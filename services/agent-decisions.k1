@@ -15,6 +15,10 @@ fn now-ms(): u64 { std/time/counter-to-nanos(std/time/read-cpu-counter()) / 1000
 // The focused button and scroll offset belong to the exact question.
 type controls = { shown: u64, index: size, scroll: size }
 
+ns for controls {
+  fn armed(self): bool { std/time/elapsed-ms(self.shown) >= 350 }
+}
+
 type choice = either(u8) { keep, save, decline }
 type decision = { buffer: size, generation: size, save: size, answer: choice }
 type question = {

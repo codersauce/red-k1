@@ -156,6 +156,10 @@ ns for app {
   fn picker-key(*self, key: string) {
     let p = self.chooser.&
     if p.kind is :themes { self.theme-key(key); return }
+    if p.kind is :packs and p.pack-page is :install and self.prompt.is-empty() {
+      if key == "<Left>" { p.move(-1); return }
+      if key == "<Right>" { p.move(1); return }
+    }
     if p.kind is :packs and (p.pack-page is :setup or p.pack-page is :servers) {
       if key == "<Esc>" or key == "<C-c>" {
         self.messages.resolve-key("language-tool:${p.owner}")

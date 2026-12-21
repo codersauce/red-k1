@@ -6,6 +6,14 @@
 
 ## 21 December 2026
 
+### Shared confirmation dialogs
+
+The language tools branch after `0cb8ad2` uses a common layout for setup, package approvals, Agent decisions, Copilot sign-in, disk review, plugin confirmations and inline history. The footer draws each shortcut separately from its label and uses the same cells for clicks. Clicking an unbound trust, save or execution choice selects it. Enter still confirms the decision.
+
+- On Apple Silicon macOS, the K1 setup screens matched Rust Red `9b987adf` at 72 and 36 columns. In temporary profiles, Esc left the server unconfigured, Tab opened more options and Enter enabled the installed K1 server. Clicking the actions after resizing produced the same results. Hover and go-to-definition worked in both editors.
+- `tests/parity/agent_native.py` matched all 53 screens, including 35 styled dialogs, and all 49 replies. `tests/parity/conversation.py` matched all 55 screens. The disk review and offline Copilot comparisons passed.
+- During integration, `make verify` passed 309 runtime tests in both configurations, 63 terminal replays and 409 process tests. After adjusting selected colors and preserving final blank lines, all 309 sanitized tests and 32 package and language tool tests passed. The benchmark took 3,110 ms for 100,000 moves and redraws with a 68,784-byte scratch peak and 3,641 retained frame bytes.
+
 ### Language pack installation, tools and profiles
 
 The language tools branch starting at `a90ce0f` adds interactive approval of exact grammar bytes and optional tool setup in `851e1c9`, profiles in `092cba4`, companion server routing in `082ce7f` and review checks in `9a6ef52`. These features track the concurrent Rust Red language tools branch based on `705bf1bd`. They extend the shipped Red 0.16.3 interface.

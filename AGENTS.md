@@ -10,6 +10,16 @@ Start with the [port plan](docs/port-plan.md) and [source map](docs/architecture
 - Keep the document module independent. Route edits through document transactions, including completion and plugin edits. Distinguish byte offsets, graphemes, display cells, Unicode scalar positions and UTF-16 units.
 - Keep platform adapters small. Prefer direct K1 bindings for simple native calls. Keep editor policy in K1.
 
+## Confirmation dialogs
+
+- Use the shared confirmation layout and `dialog-action` footer for decisions,
+  including setup, trust and plugin prompts. Extend them for new layouts.
+- Pass plain messages and labels. Keep keys and input tokens separate from
+  labels. Use the same actions for keyboard and mouse input. Let the dialog own
+  padding, the divider, wrapping and bold, theme-aware keys.
+- Preserve safe defaults, cancellation and any arming delay. Test the rendered
+  key and label styles, narrow layouts and the action each input actually takes.
+
 ## Group data by lifetime
 
 - Follow the [ownership map](docs/architecture.md#memory-ownership) and [K1 author's arena guidance](https://gist.github.com/kolemannix/f398c73b6f2cf91ed4e46da74bf130ec/147936fc5e0df3be5338e302799d38bf12b51fed).

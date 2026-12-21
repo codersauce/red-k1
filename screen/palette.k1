@@ -324,6 +324,9 @@ ns for palette {
     self.set-color(:dialog-selection, selected)
     let list-bg = card-background(colors, "list.activeSelectionBackground", surface, pick).contrast(surface, 3.0)
     let link = swatch(colors, ["textLink.foreground", "editorInfo.foreground", "focusBorder"], text)
+    self.set-color(:decision-key, link.contrast(surface, 4.5))
+    self.set-color(:decision-selected-key, link.contrast(selected, 4.5))
+    self.set-color(:decision-selected-divider, muted.contrast(selected, 3.0))
     self.set-color(:added, swatch(colors, ["gitDecoration.addedResourceForeground", "editorGutter.addedBackground",
       "testing.iconPassed"], text))
     self.set-color(:list-selection, list-bg)
@@ -360,7 +363,8 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
       :hx-point, :hx-active-point, :hx-point-ink, :hx-empty, :hx-empty-ink, :hx-candidate, :hx-hint,
       :pair-ink, :pair-paper, :action-bg, :action-text, :result-selection, :preview-focus,
       :prompt-bg, :prompt-edge, :prompt-text, :prompt-active-bg, :prompt-active-edge, :prompt-active-text,
-      :dialog, :dialog-text, :dialog-edge, :dialog-key, :dialog-hint,
+      :dialog, :dialog-text, :dialog-edge, :dialog-key, :decision-key, :dialog-hint,
+      :decision-selected-key, :decision-selected-divider,
       :dialog-selection, :dialog-selected-text, :list-selection, :selected-link, :added, :card, :card-text, :card-guide, :card-arrow
     ]
     for item in roles {

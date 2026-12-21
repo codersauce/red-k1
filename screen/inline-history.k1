@@ -22,12 +22,13 @@ fn history-geometry(cols: size, rows: size, selected: size): history-layout {
   .{ y, width, height, list-width = left, detail, page, wide, first = (selected + 1 - page).max(0) }
 }
 
+fn forget-box(a: *app): confirmation-layout {
+  confirmation-box(a.cols, confirmation-height(a), "Forget conversation?", "Remove this conversation from inline history?", [
+    decision-action("y", "forget conversation"), decision-action("<Esc>", "Cancel")
+  ], -1)
+}
+
 fn history-bar(width: size, browser: *inline-log/browser, action: string): string {
-  if browser.confirm {
-    return bar-label(width, "CONFIRM", [
-      bar-action("y forget conversation", 0), bar-action("Esc cancel", 0)
-    ])
-  }
   if browser.searching {
     return bar-label(width, "SEARCH", [
       bar-action("Enter done", 0), bar-action("Esc clear", 0)
@@ -158,6 +159,7 @@ fn draw-inline-history(a: *app, f: *frame) {
     let _ = f.label(detail.x, detail.y + it-index, detail.width, line, :text, :panel, false)
   }
   let action = if rows.is-empty() "open" else inline-log/open-label(rows.[browser.index].turn)
+  if browser.confirm { forget-box(a).draw(f, 0); return }
   let footer = history-bar(l.width, browser, action)
   let _ = f.label(1, bottom - 1, l.width, footer, :cyan, :panel, false)
 }

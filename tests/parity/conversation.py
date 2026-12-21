@@ -57,7 +57,7 @@ def run(exe, reference, native, decline=False):
         assert not messages(root, "turn/start")
         send("Enter")
         if native:
-            lines, caret = wait(view, "Trust this workspace?", "Starting agent…", FIRST, "n · Cancel", "Trust workspace")
+            lines, caret = wait(view, "Trust this workspace?", "Starting agent…", FIRST, "Esc Cancel", "Trust workspace")
             matched = SPINNER.search("\n".join(lines))
             assert matched, lines
             frames.append(([line.replace(matched[0], "⠋ Starting agent… · 0s") for line in lines], caret))

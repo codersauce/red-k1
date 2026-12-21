@@ -14,7 +14,10 @@ ns for app {
     if m.button & (64 | 2) == 66 return
     if m.button & (64 | 32 | 3) == 0 and not m.release { self.drag = :none }
     if self.vim.waiting.ticket != 0 and (m.button & 35 != 35 or m.release) self.vim.waiting.clear()
-    if self.chat.asking() return
+    if self.chat.visible-decision() is :some subject {
+      self.click-agent(subject, m)
+      return
+    }
     if self.resize.active { self.resize = .0; return }
     if self.resize.drag is :some target {
       if m.release { self.resize.drag = :none; return }
@@ -25,9 +28,13 @@ ns for app {
       // Some terminals omit releases. A new press starts its own gesture.
       self.resize.drag = :none
     }
-    if self.copilot.login.open() return
+    if self.copilot.login.open() {
+      if sign-in-box(self).clicked(m) is :some key self.sign-in-key(key)
+      return
+    }
     if self.comparison.open {
       if m.button & 64 != 0 self.comparison.scroll(if (m.button & 1 == 0) -3 else 3)
+      else if comparison-box(self).clicked(m) is :some key self.comparison-key(key)
       return
     }
     if self.shortcuts.open {
@@ -36,7 +43,14 @@ ns for app {
     }
     if self.rename.open return
     if self.hover.open() { self.hover-click(m); return }
-    for w in self.workers { if w.opening-composer or w.dialog.non-empty() return }
+    for w in self.workers {
+      if w.opening-composer return
+      if w.dialog.is-empty() continue
+      if w.confirm and plugin-decision(w, self.cols, self.rows).clicked(m) is :some key {
+        self.dialog-input(w, .{ value = key, paste = false })
+      }
+      return
+    }
     if self.inline-browser.open { self.history-click(m); return }
     if self.inline-form.open { self.inline-prompt-click(m); return }
     if self.status.open {
@@ -57,6 +71,15 @@ ns for app {
       return
     }
     if self.guide.practice.is-some() return
+    if self.mode is :picker and pack-confirming(self.chooser.&) {
+      if m.button & 64 != 0 { self.picker-key(if m.button & 1 == 0 "<Up>" else "<Down>"); return }
+      let box = pack-decision(self)
+      require box.hit(m) is :some index else { return }
+      let key = box.actions.[index].token
+      if key.non-empty() self.picker-key(key)
+      else if self.chooser.pack-page is :install and index < self.chooser.hits.len { self.chooser.index = index }
+      return
+    }
     if agent-follow/visible(self) is :some preview and contains(preview.area, m.x, m.y) {
       self.preview-mouse(preview, m)
       return

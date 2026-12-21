@@ -186,3 +186,15 @@ fn fit-popup(view: rect, width: size, desired: size, x: size, first: size, last:
   let y = if up (first - height - 2).max(0) else last + 1
   .{ x = view.x + left, y = view.y + y, width = width + 2, height = height + 2 }
 }
+
+fn draw-dialog-action(f: *frame, target: rect, item: dialog-action, key: screen/role, fg: screen/role, bg: screen/role) {
+  let width = target.width
+  let x = target.x
+  let y = target.y
+  let divider: screen/role = if (bg is :dialog-selection) :decision-selected-divider else :dialog-hint
+  f.fill-styled(x, y, width, divider, bg)
+  let offset = f.label(x, y, width, item.key, key, bg, true)
+  if offset > 0 { offset = offset + 1 }
+  let room = (width - offset).max(0)
+  let _ = f.label(x + offset, y, room, elide-right(item.label, room), fg, bg, false)
+}

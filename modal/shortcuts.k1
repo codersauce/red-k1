@@ -124,6 +124,13 @@ ns for app {
       let actions = inline-actions(self.inline-form)
       actions.sort-by(fn item. "${item.label} ${item.key}")
       for item in actions { help.local(item.key, item.label, item.token) }
+    } else if self.mode is :picker and pack-confirming(self.chooser.&) {
+      index = -1
+      let box = pack-decision(self)
+      help.surface = box.title.copied-in(a)
+      for item in box.actions {
+        if item.token.non-empty() help.local(item.key.copied-in(a), item.label.copied-in(a), item.token.copied-in(a))
+      }
     } else if self.visible-workspace() is :some target {
       index = -1
       help.workspace-actions(target.layer)

@@ -33,7 +33,7 @@ ns for app {
       let note = if item.ctx.is-some() "Review any missing prerequisites." else "Nothing to download."
       let title = server-label(command, found)
       if found.version.is-some() and found.version == item.info.recommended {
-        p.set-footer("Red found $title, the version this pack recommends.\n$note", "")
+        p.set-footer("Red found $title (recommended).\n$note", "")
       } else {
         p.set-footer("Red found $title. $note\n${pack-tools/printable(found.path)}", "")
       }

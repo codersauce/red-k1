@@ -2,32 +2,51 @@ ns editor
 use screen/frame
 use screen/role
 
-fn draw-approval(p: *picker/state, f: *frame) {
-  f.hide = true
-  let setup = p.pack-page is :setup
-  let w = (f.cols - 6).min(if setup 66 else 90)
-  let lines = wrap-guidance(p.status.split("\n").to-list().as-span(), w - 4)
-  let h = (lines.len() + 4).min(f.rows - 2)
-  let x = (f.cols - w) / 2
-  let y = (f.rows - h) / 2
-  picker-box(f, .{ x, y, width = w, height = h }, p.title)
-  p.display-rows = (h - 4).max(0)
-  p.total = lines.len()
-  p.first = p.first.min((p.total - p.display-rows).max(0))
-  for line in lines.drop(p.first) {
-    if it-index >= p.display-rows break
-    let _ = f.label(x + 2, y + 1 + it-index, w - 4, line, :text, :active, false)
+fn pack-confirming(p: *picker/state): bool {
+  p.kind is :packs and (p.pack-page is :setup or p.pack-page is :approval or p.pack-page is :tool-info or p.pack-page is :install)
+}
+
+fn pack-decision(a: *app): confirmation-layout {
+  let p = a.chooser.&
+  let cols = a.cols
+  let rows = confirmation-height(a)
+  if p.pack-page is :install {
+    // Ranking owns the selection, including the default for an untrusted update.
+    let choices: list[dialog-action] = []
+    for hit in p.hits { choices.append(decision-action("", p.entries.[hit.index].title)) }
+    let detail = if p.current() is :some selected selected.detail else "No matching install option"
+    let query = if a.prompt.is-empty() "" else "\nFilter  ${a.prompt}"
+    let message = "${p.status}\n$detail$query"
+    let close = decision-action("<Esc>", "Close")
+    if choices.is-empty() return confirmation-box(cols, rows, p.title, message, [close], -1)
+    let actions = selectable(choices.as-span()).to-list()
+    actions.append(close)
+    return confirmation-box(cols, rows, p.title, message, actions.as-span(), p.index)
   }
-  let hint = if setup "Enter ${p.entries.[0].title} · Esc Not now · Tab More options"
-             else if (p.pack-page is :tool-info) "Esc back · ↑↓ inspect"
-             else if p.total > p.display-rows "y Approve · Esc cancel · ↑↓ inspect" else "y Approve · Esc cancel"
-  if setup and display-cells(hint) > w - 4 { hint = "Enter ${p.entries.[0].title} · Esc · Tab" }
-  let _ = f.label(x + 2, y + h - 2, w - 4, hint, :amber, :active, true)
+  let actions: span[dialog-action] = if (p.pack-page is :setup) [
+    decision-action("<Enter>", p.entries.[0].title), decision-action("<Esc>", "Not now"),
+    decision-action("<Tab>", p.entries.[1].title)
+  ] else if (p.pack-page is :tool-info) [decision-action("<Esc>", "Back")]
+    else [decision-action("y", "Approve"), decision-action("<Esc>", "Cancel")]
+  let box = confirmation-box(cols, rows, p.title, p.status, actions, -1)
+  if box.limit == 0 return box
+  let more = actions.to-list()
+  more.append(.{ key = "↑↓", label = "Inspect", token = "<Down>", priority = 0 })
+  confirmation-box(cols, rows, p.title, p.status, more.as-span(), -1)
+}
+
+fn draw-approval(a: *app, f: *frame) {
+  let p = a.chooser.&
+  let box = pack-decision(a)
+  p.display-rows = box.body.height
+  p.total = box.lines.len()
+  p.first = p.first.min(box.limit)
+  box.draw(f, p.first)
 }
 
 fn draw-packs(a: *app, f: *frame) {
   let p = a.chooser.&
-  if p.pack-page is :approval or p.pack-page is :tool-info or p.pack-page is :setup { draw-approval(p, f); return }
+  if pack-confirming(p) { draw-approval(a, f); return }
   let input = p.pack-page is :source or p.pack-page is :tool-path
   let list = p.pack-page is :list
   let height = (f.rows - 2).max(3)
@@ -90,7 +109,7 @@ fn draw-packs(a: *app, f: *frame) {
   }
   let empty = if p.pack-page is {
     :list -> "Search language packs", :actions -> "Filter actions",
-    :install -> "Filter install options", _ -> ""
+    _ -> ""
   }
   let at = unicode/column(a.prompt, a.prompt-at, 1)
   let skip = unicode/at-column(a.prompt, (at - room + 1).max(0), 1)

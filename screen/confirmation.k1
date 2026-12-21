@@ -1,0 +1,141 @@
+// The frame and input event each borrow their own scratch layout. Wrap
+// whole actions so a decision never disappears behind shortcut help.
+ns editor
+use screen/frame
+use screen/role
+
+type confirmation-layout = {
+  title: string, area: rect, body: rect, lines: span[string], limit: size,
+  actions: span[dialog-action], targets: span[rect], divider: size, selected: size
+}
+
+fn decision-action(token: string, label: string): dialog-action {
+  let key = if token.starts-with("<") token.drop(1).take(token.len() - 2) else token
+  .{ key, label, token, priority = 0 }
+}
+
+let SELECTION_ACTIONS: span[dialog-action] = [
+  .{ key = "Tab", label = "Select", token = "<Tab>", priority = 0 },
+  .{ key = "Enter", label = "Confirm", token = "<Enter>", priority = 0 }
+]
+
+fn selectable(choices: span[dialog-action]): span[dialog-action] {
+  let actions = choices.to-list()
+  for item in SELECTION_ACTIONS { actions.append(item) }
+  actions.as-span()
+}
+
+// Keep the editor status and command rows outside the modal.
+fn confirmation-height(a: *app): size {
+  (a.rows - 2 - (if a.reserve-bar(a.focus) 1 else 0)).max(0)
+}
+
+fn confirmation-box(cols: size, rows: size, title: string, message: string,
+                    actions: span[dialog-action], selected: size): confirmation-layout {
+  let ideal: size = 0
+  let widths: list[size] = []
+  for item in actions {
+    let n = display-cells(item.key) + display-cells(item.label) + (if item.key.is-empty() 0 else 1)
+    widths.append(n)
+    ideal = ideal + n + (if it-index == 0 0 else 3)
+  }
+  let raw = message.split("\n").to-list()
+  if message.is-empty() or message.ends-with("\n") raw.append("")
+  ideal = ideal.max(display-cells(title))
+  for line in raw { ideal = ideal.max(display-cells(line)) }
+  let width = (ideal + 4).min(76).min((cols - 2).max(0))
+  let inset: size = if width >= 24 2 else 0
+  let room = width - 2 * inset
+  let lines = wrap-guidance(raw.as-span(), room.max(1))
+  let col: size = 0
+  let footer: size = 1
+  let targets: list[rect] = []
+  for n in widths {
+    if col > 0 and col + n > room { col = 0; footer = footer + 1 }
+    targets.append(.{ x = col, y = footer - 1, width = n.min(room), height = 1 })
+    col = col + n + 3
+  }
+  let available = (rows - 2).max(0)
+  let rule: size = if available >= footer + 2 1 else 0
+  let pad: size = if lines.len() <= 4 and available >= footer + rule + lines.len() + 2 1 else 0
+  let height = (lines.len() + 2 * pad + rule + footer).min(available)
+  let area: rect = .{ x = ((cols - width - 2) / 2).max(0), y = ((rows - height - 2) / 2).max(0),
+                      width = width + 2, height = height + 2 }
+  let body: rect = .{ x = area.x + 1 + inset, y = area.y + 1 + pad,
+                      width = room, height = (height - footer - rule - 2 * pad).max(0) }
+  let top = area.y + 1 + (height - footer).max(0)
+  let divider = if rule == 1 top - 1 else -1
+  for target in targets {
+    targets.[it-index] = target | .{ x = target.x + body.x, y = target.y + top }
+  }
+  let visible = if body.height == 0 or room < 6 0 else targets.len
+  .{ area, body, title, lines, limit = lines.len() - body.height, actions,
+     targets = targets.as-span().take(visible), divider, selected }
+}
+
+ns for confirmation-layout {
+  fn hit(self, m: terminal/mouse): ?size {
+    if m.release or m.button != 0 return :none
+    for target in self.targets { if contains(target, m.x, m.y) return :some it-index }
+    :none
+  }
+
+  fn clicked(self, m: terminal/mouse): ?string {
+    require self.hit(m) is :some index else { return :none }
+    let token = self.actions.[index].token
+    if token.non-empty() :some token else :none
+  }
+
+  fn draw(self, f: *frame, scroll: size) {
+    f.hide = true
+    let box = self.area
+    if self.targets.is-empty() {
+      centered(f, 0, "Resize or Esc to cancel", :accent)
+      return
+    }
+    rounded-box(f, box, :dialog-text, :dialog, :dialog-edge)
+    box-title(f, box, self.title, :dialog-text, :dialog)
+    for line in self.lines.drop(scroll.min(self.limit)).take(self.body.height) {
+      let _ = f.label(self.body.x, self.body.y + it-index, self.body.width, line, :dialog-text, :dialog, false)
+    }
+    if self.divider >= 0 {
+      let rule = "├".concat(repeated("─", box.width - 2)).concat("┤")
+      let _ = f.label(box.x, self.divider, box.width, rule, :dialog-edge, :dialog, false)
+    }
+    for target in self.targets {
+      let current = it-index == self.selected
+      let bg: role = if current :dialog-selection else :dialog
+      let fg: role = if current :dialog-selected-text else :dialog-text
+      let key: role = if current :decision-selected-key else :decision-key
+      draw-dialog-action(f, target, self.actions.[it-index], key, fg, bg)
+    }
+  }
+}
+
+fn(test-runtime) confirmation-keys-use-their-own-style-and-share-click-targets-after-resize() {
+  let actions: span[dialog-action] = [
+    decision-action("<Enter>", "Use this server"), decision-action("<Esc>", "Not now"),
+    decision-action("<Tab>", "More options")
+  ]
+  for width in [80, 32, 72]: span[size] {
+    let box = confirmation-box(width, 16, "Enable K1 language support?", "Red found k1lsp.\nNothing to download.", actions, -1)
+    assert-equals(box.targets.[0].y == box.targets.[2].y, width > 32)
+    for light in [false, true]: span[bool] {
+      let f = frame/new(width, 16, light)
+      box.draw(f.&, 0)
+      assert-equals(f.cells.[box.divider * width + box.area.x].text, "├")
+      for target in box.targets {
+        let first = target.y * width + target.x
+        let key = f.cells.[first]
+        let label = f.cells.[first + target.width - 1]
+        assert(key.bold and not label.bold)
+        assert(key.fg is :decision-key and label.fg is :dialog-text and key.bg == label.bg)
+        assert(f.rgb(key.fg) != f.rgb(label.fg))
+        let m = terminal/mouse.0 | .{ x = target.x + target.width - 1, y = target.y }
+        assert-equals(box.clicked(m).!, actions.[it-index].token)
+        assert(box.clicked(m | .{ release = true }).is-none())
+        assert(box.clicked(m | .{ x = m.x + 1 }).is-none())
+      }
+    }
+  }
+}

@@ -502,6 +502,33 @@ mkdir -p "$dir" && touch "$dir/lib.rs"
         self.assertIn("changed", report["instructions"])
         self.assertFalse((self.root / "ran").exists())
 
+    def test_setup_footer_clicks_follow_the_wrapped_actions(self):
+        ed = Editor(self.root, ["file.demo"], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("Demo server found")
+
+        def click(label):
+            ed.sees(label)
+            row, text = next((y, text) for y, text in ed.lines.items() if label in text)
+            col = text.index(label) + 2
+            ed.send(f"\x1b[<0;{col};{row}M\x1b[<0;{col};{row}m")
+
+        ed.send(":LspSetup\r")
+        ed.sees("Use this server")
+        ed.resize(36, 18)
+        ed.wait(lambda: any("More options" in line and "Use this server" not in line
+                            for line in ed.lines.values()))
+        click("Not now")
+        ed.wait(lambda: "More options" not in ed.screen)
+        self.assertFalse(self.status()["can_forget"])
+        ed.send(":LspSetup\r")
+        click("More options")
+        ed.sees("Locate executable")
+        ed.send("\x1b")
+        ed.send(":LspSetup\r")
+        click("Use this server")
+        ed.wait(lambda: self.status()["can_forget"])
+
     def test_setup_hint_click_advanced_and_stale_candidate(self):
         ed = Editor(self.root, ["file.demo"], self.env)
         self.addCleanup(ed.close)
@@ -511,7 +538,9 @@ mkdir -p "$dir" && touch "$dir/lib.rs"
         ed.send(f"\x1b[<0;{x};{ed.rows}M")
         ed.sees("Enable Demo language support?")
         ed.sees("demo-lsp v2.1.0")
-        ed.sees("the version this pack recommends.")
+        ed.sees("Red found demo-lsp v2.1.0 (recommended).")
+        ed.sees("Esc Not now")
+        ed.sees("Tab More options")
         ed.send("\t")
         ed.sees("Locate executable")
         self.assertNotIn("Install recommended version", ed.screen)

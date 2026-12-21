@@ -195,7 +195,7 @@ fn releases(p: *picker/state, op: operation) {
   let label = if n > 0 "Install without native highlighting" else "Install language pack"
   let why = if n > 0 "Native grammar remains disabled" else "No native grammar approval required"
   offer(p, label, why, "", op | .{ name = "catalog", trust = false })
-  offer(p, "Cancel", "Return to language packs", "", .0 | .{ name = "cancel" })
+  offer(p, "Back to packs", "Cancel installation", "cancel", .0 | .{ name = "cancel" })
   p.set-footer("v${value/prop(info, "version")} · ${value/prop(info, "repository")}", "")
 }
 
