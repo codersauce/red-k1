@@ -88,6 +88,14 @@ Run `python3 tests/parity/ex_commands.py .cache/reference/target/release/red` fo
 
 Run `python3 tests/parity/language_packs.py .cache/reference/target/release/red` to compare installing, disabling, enabling and removing a local language pack with the catalog unavailable. [Package tests](../package_test.py) simulate transfers and verify that a changed release or grammar cannot reuse a previous selection.
 
+For the language tools branch, run `PYTHONPATH=tests python3 -m unittest language_tools_test companion_servers_test package_test` after building. The [profile tests](../language_tools_test.py) use temporary installations, a simulated installer and fake rustup toolchains. The [two-server test](../companion_servers_test.py) exercises real stdio, independent diagnostics, hover priority, definition fallback, code actions and undo. To check the shared installer, built-in Rust definitions and version cases against the corresponding Rust Red checkout, set `RED_SOURCE` to its root and run these comparisons.
+
+```sh
+cmp runtime/tool_installer.py "$RED_SOURCE/src/language_tools/tool_installer.py"
+cmp runtime/rust-tools.toml "$RED_SOURCE/src/language_tools/rust.toml"
+cmp tests/parity/language_tools/versions.json "$RED_SOURCE/tests/fixtures/language_tools/versions.json"
+```
+
 With Cargo installed, run `python3 tests/parity/crates.py .cache/reference/target/release/red`. The comparison uses disposable local crates, an empty Cargo home and offline resolution. It checks exact reports, generated WebAssembly Interface Types (WIT) declarations, rejection of invalid selections and that inspection leaves no build or lockfile in the crate.
 
 ## Compare command-line startup

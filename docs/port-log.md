@@ -6,6 +6,15 @@
 
 ## 21 December 2026
 
+### Language pack installation, tools and profiles
+
+The language tools branch starting at `a90ce0f` adds interactive approval of exact grammar bytes and optional tool setup in `851e1c9`, profiles in `092cba4`, companion server routing in `082ce7f` and review checks in `9a6ef52`. These features track the concurrent Rust Red language tools branch based on `705bf1bd`. They extend the shipped Red 0.16.3 interface.
+
+- On Apple Silicon, a clean profile found K1 outside the search path, selected it, checked the upstream release and installed the official distribution. The downloaded server compiled a test file with zero errors. Hover and go-to-definition worked after excluding AppleDouble files from the extracted bundle. CSS and JSON shared one managed Prettier 3.10.3 installation.
+- Both development editors reported the same states when selecting and forgetting K1 and disabling and restoring Rust. The host tested a managed Glancer 0.5.3 download and LSP initialization. A fake rustup installation covered project-specific `rust-src` repair without changing the developer's toolchains. A [two-server test](../tests/companion_servers_test.py) exercised ordered hover, fallback navigation, independent diagnostics, code actions and undo.
+- During integration, `make verify` passed both configurations of 308 runtime tests, all 63 terminal replays and 404 process tests. The final focused run included the additional optional-companion case. All 29 tool, companion and package tests passed. All 308 sanitized runtime tests passed. In `make bench`, 100,000 moves and redraws took 2,888 ms with peak scratch usage of 68,784 bytes and 3,641 retained frame bytes.
+- Linux, Intel Macs, Windows and other real toolchains still need integration tests. Unsupported tools show setup instructions. Downloading and checking upstream versions requires Python 3.9+ on the machine running the editor. Forced termination of a worker may leave a staging directory, and external rustup changes cannot be rolled back.
+
 **Scope change.** Standalone Husk and legacy Husk plugins are outside the remaining parity work. At `560a4bc`, the [inventory](../tests/parity/README.md) separated 482 dedicated entries from the 6,172 editor entries. The earlier evidence stays in the catalog without counting toward acceptance.
 
 ### Navigating symbols from the window bar and pickers
