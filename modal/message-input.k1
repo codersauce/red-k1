@@ -53,6 +53,12 @@ ns for app {
       },
       "d" or "<Enter>" -> {
         if log.get(b.selected) is :some entry {
+          if key == "<Enter>" and entry.issue.starts-with("language-tool:") {
+            let id = entry.issue.drop(14).copied()
+            b.close()
+            self.list-tools(id, "lsp")
+            return
+          }
           entry.read = true
           if entry.phase is :running { b.show("Marked read. Operation is still running") }
           else { entry.dismissed = true; entry.persistent = false; b.show("Acknowledged") }

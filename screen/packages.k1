@@ -17,14 +17,15 @@ fn draw-approval(p: *picker/state, f: *frame) {
     if it-index >= p.display-rows break
     let _ = f.label(x + 2, y + 1 + it-index, w - 4, line, :text, :active, false)
   }
-  let hint = if p.total > p.display-rows "y Approve · Esc cancel · ↑↓ inspect" else "y Approve · Esc cancel"
+  let hint = if (p.pack-page is :tool-info) "Esc back · ↑↓ inspect"
+             else if p.total > p.display-rows "y Approve · Esc cancel · ↑↓ inspect" else "y Approve · Esc cancel"
   let _ = f.label(x + 2, y + h - 2, w - 4, hint, :amber, :active, true)
 }
 
 fn draw-packs(a: *app, f: *frame) {
   let p = a.chooser.&
-  if p.pack-page is :approval { draw-approval(p, f); return }
-  let input = p.pack-page is :source
+  if p.pack-page is :approval or p.pack-page is :tool-info { draw-approval(p, f); return }
+  let input = p.pack-page is :source or p.pack-page is :tool-path
   let list = p.pack-page is :list
   let height = (f.rows - 2).max(3)
   let size = if input 60 else if list 57.max(f.cols * 3 / 5).min(88) else 84

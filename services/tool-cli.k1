@@ -1,0 +1,105 @@
+ns pack-tools
+use std/json/json
+
+let USAGE: string = "red-k1 language tools [LANGUAGE] [--role lsp|formatter] [--json] [--file PATH]\n  [--check-updates | --install | --update | --locate PATH | --forget | --rollback]\n  [--latest-compatible] [--yes]"
+
+fn show(info: status): string {
+  let text = string-builder/new()
+  text.writeln("${label(info)} · ${info.status} · ${info.source}")
+  text.writeln("${info.origin} · ${info.project ? "all projects"}")
+  if info.path is :some path text.writeln(path)
+  for path in info.candidates { text.writeln("Candidate: $path") }
+  text.writeln(versions(info))
+  if info.compatible is :some version and version != (info.recommended ? "") {
+    text.writeln("Latest compatible: $version")
+  }
+  if info.instructions is :some instructions text.writeln(instructions)
+  if info.upstream_checked_at is :some checked text.writeln("Checked at Unix time $checked")
+  printable(text.build().trim-ascii-space())
+}
+
+fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
+  let language = ""
+  let role = ""
+  let file = ""
+  let path = ""
+  let yes = false
+  let print-json = false
+  let latest = false
+  let task = ""
+  let i: size = 0
+  while i < args.len() {
+    let arg = args.[i]
+    i = i + 1
+    let next = ""
+    if arg == "--file" or arg == "--locate" or arg == "--role" {
+      if i >= args.len() return :err USAGE
+      next = args.[i]
+      i = i + 1
+    }
+    let action = ""
+    if arg is {
+      "--role" -> {
+        if next != "lsp" and next != "formatter" return :err USAGE
+        role = next
+      },
+      "--file" -> { file = disk/canonical(next).try },
+      "--locate" -> { action = "locate"; path = disk/canonical(next).try },
+      "--install" or "--update" -> { action = "install" },
+      "--rollback" or "--forget" -> { action = arg.drop(2) },
+      "--check-updates" -> { action = "check" },
+      "--latest-compatible" -> { latest = true },
+      "--yes" -> { yes = true },
+      "--json" -> { print-json = true },
+      _ -> {
+        if language.non-empty() or arg.starts-with("-") return :err USAGE
+        language = arg
+      }
+    }
+    if action.non-empty() {
+      if task.non-empty() return :err USAGE
+      task = action
+    }
+  }
+  if latest {
+    if task != "install" return :err "Use --latest-compatible with --install or --update"
+    task = "latest"
+  }
+  let items = list-tools(cfg, explicit, language, role, file, file.non-empty()).try
+  if task == "check" {
+    let seen: list[string] = []
+    for item in items {
+      require origin(item) is :some source else { continue }
+      let key = upstream-key(source)
+      if plugins/matches(seen, key) continue
+      seen.append(key)
+      if change(item, task, "", "") is :err why eprintln(printable(why))
+    }
+  } else if task.non-empty() {
+    if items.len() != 1 return :err "Select one language and --role lsp or formatter"
+    let item = items.[0]
+    let prompt = description(item, task, path).try
+    eprintln(prompt)
+    if not yes {
+      if not packages/interactive() return :err "Use --yes to confirm"
+      eprintln("Apply this change? [y/N]")
+      let input = std/fd/reader/new(.{ raw = 0 })
+      require input.read-line() is :ok :some line and line.trim-ascii-space().to-ascii-lower() == "y"
+        else { return :err "Cancelled" }
+    }
+    let _ = change(item, task, path, "").try
+  }
+  if task.non-empty() { items = list-tools(cfg, explicit, language, role, file, file.non-empty()).try }
+  let statuses: list[status] = []
+  for item in items { statuses.append(item.info) }
+  if print-json return :ok std/json/to-string(statuses.as-span())
+  if statuses.len == 0 return :ok "No language pack tools"
+  :ok string/join(statuses.as-span().map(fn item. show(item)), "\n\n")
+}
+
+fn run(args: span[string], cfg: json, explicit: json): i32 {
+  if cli(args, cfg, explicit) is {
+    :ok report -> { println(report); 0 },
+    :err why -> { eprintln("Error: ${printable(why)}"); 1 }
+  }
+}

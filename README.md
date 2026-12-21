@@ -84,9 +84,22 @@ Starting without files restores the last completed workspace for that directory.
 
 `:SessionSave work` writes a Red schema 2 file at `workspace-work.json` in the K1 state directory. Use a separate temporary Red home to [test the return trip](docs/testing.md#check-snapshot-compatibility).
 
-Open `:plugins` to search language packs. It refreshes the catalog in the background. If the catalog is unavailable, select **Add custom source** to use a local checkout. Installed entries offer updates, enable or disable, and removal. Removal preserves saved plugin data. Native grammars require a separate approval tied to the displayed bytes.
+Open `:plugins` to search language packs. It refreshes the catalog in the background. If the catalog is unavailable, select **Add custom source** to use a local checkout. Installed entries offer updates, enable or disable, and removal. Removal preserves saved plugin data. **Install with syntax highlighting** approves the reviewed native grammars in that action. These libraries execute inside the editor. Choose **Install without native highlighting** to inspect them first.
 
-Use `red-k1 plugin list` to see installed packages. `red-k1 plugin install --path DIR` links a local checkout. `red-k1 plugin catalog` lists available language packs. Installation can add commands that run with your user permissions. Review packages before enabling them. Use `red-k1 language trust NAME` only after reviewing the native grammar. A different digest requires a fresh approval.
+Use `red-k1 plugin list` to see installed packages. `red-k1 plugin install --path DIR` links a local checkout. `red-k1 plugin catalog` lists available language packs. Installation can add commands that run with your user permissions. Review packages before enabling them. Interactive installation approves the current grammar bytes. Pass `--no-trust-native-grammars` to skip approval. Scripts and bulk updates require `--trust-native-grammars` for new approvals. `language trust NAME` and `language untrust NAME` remain available. Replacing a library after approval blocks loading until you approve its new digest.
+
+**Optional language tools.** In `:plugins`, select an installed package and open **Tools**. `:LspStatus`, `:LspInstall` and `:LspUpdate` show the servers. Inspect the details, select an existing installation or review the proposed download. Open `:LspStatus` again to cancel an active operation. User configuration and project-local formatters keep precedence.
+
+```shell
+red-k1 language tools k1 --json
+red-k1 language tools k1 --check-updates
+red-k1 language tools k1 --locate /path/to/k1lsp
+red-k1 language tools k1 --install
+red-k1 language tools k1 --update --latest-compatible
+red-k1 language tools k1 --rollback
+```
+
+Add `--file path/to/source.k1` for a project choice or `--role formatter` to select a formatter. Scripts need `--yes` to change a selection. Tool discovery works offline without Python. Release checks and downloads need Python 3.9+. The npm packages also need Node.js and npm. Set `updates.language_tools = true` for startup checks with a one-day cache. An upstream release does not authorize a download. Each install uses pinned package metadata from `red-tools.toml` and runs the tool to test it. Only install tools from sources you trust. Use `--forget` to stop using a selection. Existing versions remain on disk.
 
 Use `--runtime-files` to see which plugins and themes come from user settings, `RED_RUNTIME` or the bundled catalog. Run `--eject themes/nord.json` to customize a copy. Lua ejection includes the plugin’s modules. Use `plugin api list` to explore the Red 0.23.0 catalog and `plugin api describe editor.info` to inspect a call. The live host is still incomplete.
 

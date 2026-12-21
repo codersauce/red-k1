@@ -149,7 +149,13 @@ fn spawn(lang: string, config: json, root: string): result[*server, string] {
   let name = value/prop(config, "command")
   let args: list[string] = []
   if name.non-empty() {
-    args.append(name)
+    // posix_spawnp can search the parent's PATH rather than the child's.
+    // Honor a server-specific PATH just as the tool inspector does.
+    if value/nested(config, "env", "PATH") is :str path {
+      require diagnostics/on-path(name, formatter/expand(path, "", root)) is :some file
+        else { return :err "Cannot find $name on the language server's PATH" }
+      args.append(file)
+    } else args.append(name)
     for arg in value/elements(value/field(config, "args")) {
       require arg is :str s else { return :err "Server arguments must be strings" }
       args.append(s)

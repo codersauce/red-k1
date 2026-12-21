@@ -3,22 +3,28 @@
 ns packages
 use std/json/json
 
-type page = either(u8) { list, actions, install, source, approval }
+type page = either(u8) { list, actions, install, source, approval, tools, tool-path, tool-info, review }
 type manager = {
   catalog: lifetime/region,
   items: span[json],
   url: string,
   proc: child/process,
+  background: child/process,
   fetching: bool,
   started: u64,
   operation: lifetime/region,
   source: string,
+  task: string,
+  cancel-file: string,
   failed: bool
 }
 
 ns for manager {
   fn stop(*self) {
     self.proc.destroy()
+    if self.cancel-file.non-empty() { let _ = std/files/remove(self.cancel-file) }
+    self.cancel-file = ""
+    self.task = ""
     self.operation.release()
     self.source = ""
     self.fetching = false
@@ -26,6 +32,7 @@ ns for manager {
 
   fn destroy(*self) {
     self.stop()
+    self.background.destroy()
     self.catalog.release()
     self.* = .0
   }
@@ -37,8 +44,16 @@ ns for manager {
     self.fetching = request.name == "fetch"
     self.started = std/time/read-cpu-counter()
     self.source = request.source.copied-in(self.operation.space())
+    let wire = request
+    if request.name == "tools" or request.name == "apply-tool" or request.name == "preview" {
+      self.task = request.name.copied-in(self.operation.space())
+      if request.name == "apply-tool" {
+        self.cancel-file = "${config/directory()}/.cancel-${doc/transaction-id()}".copied-in(self.operation.space())
+        wire.shown = std/json/to-value(.{ item = request.shown, cancel = self.cancel-file })
+      }
+    }
     self.proc.close-after-write = true
-    if not self.proc.send(std/json/to-string(request)) {
+    if not self.proc.send(std/json/to-string(wire)) {
       self.stop()
       return :err "Could not send package request"
     }
@@ -146,8 +161,14 @@ fn actions(p: *picker/state, pkg: entry) {
   let status = "v${pkg.version} · $state · ${string/join(pkg.languages(), ", ")}"
   p.set-footer(status, "")
   let op = operation.0 | .{ id = pkg.id }
+  for lang in config/sorted(value/field(pkg.manifest, "languages")) {
+    if lang.value.get("lsp").is-some() or lang.value.get("formatter").is-some() {
+      offer(p, "Tools", "Language servers and formatters", "", op | .{ name = "open-tools" })
+      break
+    }
+  }
   let legacy = pkg.id == "python-language" and value/str(value/nested(pkg.record, "source", "catalog_url"), "") == OFFICIAL
-  if not legacy offer(p, "Check for updates", "Installed v${pkg.version}", "", op | .{ name = "update" })
+  if not legacy offer(p, "Check for updates", "Installed v${pkg.version}", "", op | .{ name = "updates" })
   if pkg.enabled {
     offer(p, "Disable language pack", if legacy "Python stays built in" else "Preserves files and saved data", "",
           op | .{ name = "disable" })
@@ -163,14 +184,14 @@ fn releases(p: *picker/state, op: operation) {
   let artifact = value/nested(info, "artifacts", target())
   let n = if value/field(artifact, "grammars") is :object groups groups.len() else 0
   if n > 0 {
-    offer(p, "Install with syntax highlighting", "Approve $n verified grammar(s)", "",
-          op | .{ name = "review", trust = true })
+    offer(p, "Install with syntax highlighting", "Native grammar runs inside Red", "",
+          op | .{ name = "catalog", trust = true })
   }
   let label = if n > 0 "Install without native highlighting" else "Install language pack"
   let why = if n > 0 "Native grammar remains disabled" else "No native grammar approval required"
   offer(p, label, why, "", op | .{ name = "catalog", trust = false })
   offer(p, "Cancel", "Return to language packs", "", .0 | .{ name = "cancel" })
-  p.set-footer("v${value/prop(info, "version")} · ${value/prop(info, "description")}", "")
+  p.set-footer("v${value/prop(info, "version")} · ${value/prop(info, "repository")}", "")
 }
 
 // A query can name a language and its provider in either order. Prefer

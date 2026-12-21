@@ -95,7 +95,7 @@ fn formatter-label(a: *app, b: *item): string {
   if b.file.path.is-empty() return ""
   let provider = value/prop(value/field(a.config, "formatting"), "provider")
   if provider != "lsp" {
-    let spec = value/field(value/nested(a.config, "languages", b.syntax.lang), "formatter")
+    let spec = pack-tools/effective(value/nested(a.config, "languages", b.syntax.lang), "formatter", b.file.path)
     let command = value/prop(spec, "command")
     if command.non-empty() {
       let root = formatter/root(b.file.path, value/field(spec, "root_markers"))

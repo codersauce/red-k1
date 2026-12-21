@@ -33,13 +33,22 @@ fn listing(): result[string, string] {
   :ok(if rows.len == 1 "No external plugins installed." else table(rows))
 }
 
+fn interactive(): bool {
+  std/posix/isatty(0) != 0 and std/posix/isatty(1) != 0 and
+  std/posix/isatty(2) != 0 and std/sys/env("CI").is-none()
+}
+
 fn manage(args: span[string]): result[string, string] {
   let operation = args.[0]
-  let trust = false
+  let flag: ?bool = :none
   let purge = false
   let rest: list[string] = []
   for arg in args.drop(1) {
-    if arg == "--trust-native-grammars" and (operation == "update" or operation == "install") { trust = true }
+    if (arg == "--trust-native-grammars" or arg == "--no-trust-native-grammars") and
+       (operation == "update" or operation == "install") {
+      if flag.is-some() return :err "Choose only one native grammar approval option"
+      flag = :some(arg == "--trust-native-grammars")
+    }
     else if arg == "--purge" and operation == "remove" { purge = true }
     else rest.append(arg)
   }
@@ -49,6 +58,8 @@ fn manage(args: span[string]): result[string, string] {
     if rest.len == 2 and rest.[0] == "--catalog-url" return show-catalog(rest.[1])
     return :err "Usage: red-k1 plugin catalog [--catalog-url URL]"
   }
+  let interactive = interactive()
+  let trust = consent.0 | .{ approve = flag ? false, automatic = interactive and flag.is-none() }
   if operation == "install" {
     let plugin = if rest.len == 2 and rest.[0] == "--path" {
       install(rest.[1], :null, trust).try
@@ -58,6 +69,7 @@ fn manage(args: span[string]): result[string, string] {
       install-catalog(rest.[1], url, :null, trust).try
     } else if rest.len == 1 github(rest.[0], :null, trust).try
     else { return :err "Expected --path DIR, --catalog ID or owner/repository[@tag]" }
+    if interactive print-tools(plugin)
     return :ok "Installed ${plugin.id} ${plugin.version} (${plugin.root})"
   }
   if operation == "update" and rest.len == 1 {
@@ -67,8 +79,12 @@ fn manage(args: span[string]): result[string, string] {
     } else ids.append(rest.[0])
     let messages: list[string] = []
     for id in ids {
+      if rest.[0] == "--all" { trust.automatic = false }
       if update(id, trust) is {
-        :ok plugin -> messages.append("Updated $id to ${plugin.version}"),
+        :ok plugin -> {
+          if interactive print-tools(plugin)
+          messages.append("Updated $id to ${plugin.version}")
+        },
         :err reason -> {
           if rest.[0] != "--all" return :err reason
           eprintln("Failed to update $id: $reason")
@@ -94,5 +110,14 @@ fn run(args: span[string]): i32 {
   if manage(args) is {
     :ok result -> { if result.non-empty() println(result); 0 },
     :err reason -> { eprintln("Error: $reason"); 1 }
+  }
+}
+
+fn print-tools(pkg: entry) {
+  require config/load("", []) is :ok loaded else { return }
+  if pack-tools/list-tools(loaded.effective, loaded.explicit, pkg.id, "", "", false) is :ok items {
+    for item in items {
+      eprintln("${pack-tools/label(item.info)} · ${item.info.status} · red-k1 language tools ${item.info.language}")
+    }
   }
 }

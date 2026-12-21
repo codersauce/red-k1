@@ -6,9 +6,16 @@ use std/json/json
 let PAGES: json = std/json/parse[json](catalog/read("cli-help.json")).!
 
 fn show(name: string, format: string): i32 {
+  if name == "language tools" { println(pack-tools/USAGE); return 0 }
   let page = value/field(PAGES, name)
   let text = value/str(value/field(page, format), value/prop(page, "help"))
   let missing = format == "missing"
+  if name == "language" and not missing {
+    text = text.concat("\nAdditional command\n  tools  Inspect and manage optional language pack tools\n")
+  }
+  if (name == "plugin install" or name == "plugin update") and not missing {
+    text = text.concat("\nInteractive installs approve native grammar bytes. Use --no-trust-native-grammars to skip approval.\n")
+  }
   let fd: i32 = if missing 2 else 1
   if std/fd/write-all(.{ raw = fd }, text.span-bytes()).is-ok() {
     if missing 2 else 0
@@ -48,7 +55,7 @@ fn topic(args: span[string]): ?i32 {
     }
     if leaf continue
     let page = value/field(PAGES, path)
-    if has-child(page, token) {
+    if has-child(page, token) or (path == "language" and token == "tools") {
       if (not help) and token == "help" { help = true; continue }
       path = if path.is-empty() token else "$path $token"
     } else if help or (path.non-empty() and has-child(page, "help") and not token.starts-with("-")) {

@@ -58,27 +58,31 @@ fn active(cfg: json): result[span[entry], string] {
   :ok rows.as-span()
 }
 
+// Serialized defaults add empty selectors to indentation-only settings.
+fn overrides-language(authored: json): bool {
+  if authored is :object settings {
+    for item in settings {
+      if item.key is {
+        "tabstop" or "shiftwidth" or "softtabstop" or "vartabstop" or "varsofttabstop" or
+        "copyindent" or "preserveindent" or "shiftround" or "expandtab" or "smarttab" -> {},
+        _ -> { return true }
+      }
+    }
+  }
+  false
+}
+
 fn language-config(cfg: json, explicit: json, plugins: span[entry]): result[json, string] {
   let merged = json:object []
+  let choices = if pack-tools/choices() is :ok items items else json:null
   for package in plugins {
-    let new = language-data(package).try
+    let new = pack-tools/apply(package, language-data(package).try, choices)
     merged = merged.merge(new)
   }
   if value/field(cfg, "languages") is :object user {
     for row in user {
-      let override = false
-      // Serialized defaults add empty selectors to an indentation-only
-      // layer. Consult the source keys before replacing a package grammar.
       let authored = value/nested(explicit, "languages", row.key)
-      if authored is :object settings {
-        for item in settings {
-          if item.key is {
-            "tabstop" or "shiftwidth" or "softtabstop" or "vartabstop" or "varsofttabstop" or
-            "copyindent" or "preserveindent" or "shiftround" or "expandtab" or "smarttab" -> {},
-            _ -> { override = true }
-          }
-        }
-      }
+      let override = overrides-language(authored)
       let spec = if override row.value else value/field(merged, row.key).merge(authored)
       merged = value/with-field(merged, row.key, spec)
     }

@@ -6,6 +6,7 @@ let LSP_DOCUMENT_BYTES: size = 8 * 1024 * 1024
 ns for app {
   fn link-language(*self, b: *item, server: *lsp/server, language: string) {
     b.language.attach(server, language)
+    self.messages.resolve-key("language-tool:$language")
     self.reports.bind(b, server.started)
   }
 
@@ -31,7 +32,18 @@ ns for app {
     }
     if not explicit {
       // External defaults are optional. Husk ships inside this binary.
-      if not lsp/available(route) return
+      if not lsp/available(route) {
+        let local = value/field(value/nested(self.config, "languages", route.language), "lsp")
+        if local.get("command").is-some() {
+          for notice in self.messages.entries {
+            if notice.issue == "language-tool:${route.language}" return
+          }
+          self.messages.publish-keyed("language-tool:${route.language}", "Red",
+            "Language server unavailable · ${route.language} · Enter for tools",
+            "Cannot find ${value/prop(spec, "command")}. Open :LspStatus to choose an installation.", :warning)
+        }
+        return
+      }
     }
     if self.servers.len >= 32 {
       self.warn("Language server limit reached")
@@ -50,8 +62,15 @@ ns for app {
         }
         if explicit or self.extra-language-commands() self.say("Starting ${server.command}")
       },
-      :err msg -> self.warn(msg)
+      :err msg -> { self.warn(msg); self.failed-tool(route.language, msg) }
     }
+  }
+
+  fn failed-tool(*self, id: string, why: string) {
+    let local = value/field(value/nested(self.config, "languages", id), "lsp")
+    if local.get("command").is-none() return
+    self.messages.publish-keyed("language-tool:$id", "Red",
+      "Language server failed · $id · Enter for tools", why, :warning)
   }
 
   fn stop-languages(*self) {
@@ -241,6 +260,7 @@ ns for app {
         }
         let message = s.child.stderr().split-once("\n").before
         if not s.failed self.warn("${s.command} stopped. $message")
+        self.failed-tool(s.language-id, "${s.command} stopped. $message")
         s.failed = true
         s.child.destroy()
         update = true

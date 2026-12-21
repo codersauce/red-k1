@@ -167,6 +167,7 @@ fn setting(path: span[string]): string {
     "appearance" -> {
       if path.len() == 2 and (last == "light_theme" or last == "dark_theme") return "string"
     },
+    "updates" -> { if path.len() == 2 and last == "language_tools" return "bool" },
     "commenting" -> { if path.len() == 3 and path.[1] == "languages" return "string" },
     "matchit" -> {
       if path.len() == 2 and last == "pairs" return "pairs"

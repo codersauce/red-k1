@@ -1,0 +1,298 @@
+// Inspect the effective command without executing programs from the project.
+ns pack-tools
+use std/json/json
+
+type status = {
+  package: string, language: string, role: string, command: string, status: string, source: string,
+  origin: string, project: ?string, has_upstream: bool, upstream_checked_at: ?size,
+  path: ?string, installed: ?string, recommended: ?string, compatible: ?string, latest: ?string,
+  instructions: ?string, candidates: span[string], can_locate: bool, can_forget: bool, can_rollback: bool
+}
+
+type tool = {
+  info: status,
+  key: string,
+  spec: json,
+  recipe: json,
+  preferred: json,
+  selection: json,
+  revision: string
+}
+
+fn optional(text: string): ?string {
+  if text.non-empty() :some text else :none
+}
+
+fn choices(): result[json, string] {
+  let path = "${config/directory()}/language-tools.json"
+  if disk/os/kind(path.to-c()) == -2 return :ok :object []
+  let data = disk/read(path, 4194304).try.content
+  require std/json/parse[json](data) is :ok items and items is :object _ else {
+    return :err "Invalid language tool selections"
+  }
+  :ok items
+}
+
+fn key(pkg: packages/entry, language: string, role: string, spec: json): string {
+  let source = value/field(pkg.record, "source")
+  // A new release may recommend a different version. Keep the current
+  // selection across upgrades only while the origin and launch spec agree.
+  grammar/sha256(std/json/to-string([
+    pkg.id, pkg.root, value/prop(source, "kind"), value/prop(source, "repository"),
+    value/prop(source, "catalog_url"), value/prop(value/field(pkg.manifest, "plugin"), "repository"),
+    packages/target(), language, role, std/json/to-string(spec)
+  ]: span[string]))
+}
+
+fn target(recipe: json): json { value/nested(recipe, "targets", packages/target()) }
+
+fn supported(recipe: json): bool {
+  if value/prop(recipe, "version").is-empty() return false
+  if value/prop(recipe, "method") is {
+    "archive" -> packages/valid-release(target(recipe)) and value/prop(target(recipe), "executable").non-empty(),
+    "npm" -> value/prop(recipe, "package").non-empty() and value/prop(recipe, "integrity").starts-with("sha512-"),
+    _ -> false
+  }
+}
+
+fn version-parts(text: string, scheme: string): ?span[size] {
+  let body = if text.starts-with("v") text.drop(1) else text
+  if scheme == "semver" {
+    if release/stable(body) is :err _ return :none
+  } else if scheme != "numeric" return :none
+  let parts = if scheme == "numeric" body else body.split-once("+").before
+  if parts.is-empty() or parts.ends-with(".") return :none
+  let values: list[size] = []
+  for part in parts.split(".") {
+    if part.is-empty() or part.len() > 17 return :none
+    let n = terminal/number(part, -1)
+    if n < 0 return :none
+    values.append(n)
+  }
+  :some values.as-span()
+}
+
+fn compare(current: string, wanted: string, scheme: string): string {
+  if current.is-empty() or wanted.is-empty() return "unverified"
+  if current == wanted return "up_to_date"
+  require version-parts(current, scheme) is :some a and version-parts(wanted, scheme) is :some b else {
+    return "different"
+  }
+  for i in 0.until(a.len().min(b.len())) {
+    let x = a.[i]
+    let y = b.[i]
+    if x < y return "upgrade_available"
+    if x > y return "newer"
+  }
+  if a.len() < b.len() return "upgrade_available"
+  if a.len() > b.len() return "newer"
+  "up_to_date"
+}
+
+fn releases(recipe: json): span[json] {
+  let out: list[json] = [recipe]
+  for item in value/elements(value/field(recipe, "releases")) {
+    let alternative = item
+    for field in ["method", "package", "version_scheme"]: span[string] {
+      if item.get(field).is-none() and recipe.get(field) is :some v {
+        alternative = value/with-field(alternative, field, v)
+      }
+    }
+    out.append(alternative)
+  }
+  out.as-span()
+}
+
+fn compatible(recipe: json): json {
+  let scheme = value/prop(recipe, "version_scheme")
+  if scheme != "numeric" and scheme != "semver" return if supported(recipe) recipe else json:null
+  let best = json:null
+  for candidate in releases(recipe) {
+    let version = value/prop(candidate, "version")
+    if (not supported(candidate)) or version-parts(version, scheme).is-none() continue
+    if best is :null or compare(value/prop(best, "version"), version, scheme) == "upgrade_available" {
+      best = candidate
+    }
+  }
+  best
+}
+
+fn metadata(pkg: packages/entry): result[json, string] {
+  let name = "red-tools.toml"
+  if disk/os/kind("${pkg.root}/$name".to-c()) == -2 return :ok :null
+  let path = packages/file(pkg.root, name).try
+  let doc = config/parse(disk/read(path, 262144).try.content).try
+  if value/number(value/field(doc, "schema_version"), 0) != 1 return :err "Unsupported red-tools.toml version"
+  require value/field(doc, "languages") is :object rows else { return :err "Expected tool definitions" }
+  :ok :object rows
+}
+
+fn add(out: *list[string], file: string) {
+  if out.len >= 32 or not std/files/is-executable(file) return
+  if disk/resolve(file) is :ok full and disk/os/kind(full.to-c()) == 0 and not plugins/matches(out.*, full) {
+    out.append(full)
+  }
+}
+
+fn candidates(command: string): span[string] {
+  let out: list[string] = []
+  if not assets/valid(command) return []
+  let home = std/sys/env("HOME") ? ""
+  if command == "k1lsp" {
+    if std/sys/env("K1_HOME") is :some dir {
+      add(out.&, "$dir/bin/k1lsp")
+      add(out.&, "$dir/k1lsp")
+    }
+    if diagnostics/executable("k1") is :some compiler and disk/resolve(compiler) is :ok path {
+      add(out.&, "${std/files/dir-of(path)}/k1lsp")
+    }
+    for base in ["$home/.k1", "/opt/homebrew/share/k1", "/usr/local/share/k1"]: span[string] {
+      add(out.&, "$base/bin/k1lsp")
+      if std/files/list-dir(base) is :ok dirs {
+        for dir in dirs {
+          if it-index >= 64 break
+          add(out.&, "$base/$dir/bin/k1lsp")
+          add(out.&, "$base/$dir/k1lsp")
+        }
+      }
+    }
+  }
+  for dir in ["$home/.local/bin", "$home/.cargo/bin", "$home/go/bin", "$home/.dotnet/tools", "$home/.npm-global/bin",
+              "/opt/homebrew/bin", "/usr/local/bin"]: span[string] {
+    add(out.&, "$dir/$command")
+  }
+  out.sort()
+  out.as-span()
+}
+
+fn k1-home(path: string): ?string {
+  let dir = std/files/dir-of(path)
+  for base in [dir, std/files/dir-of(dir)]: span[string] {
+    if disk/os/kind("$base/modules/core".to-c()) == 1 return :some base
+  }
+  :none
+}
+
+// Discard large executable buffers immediately. Config reload retains its arena
+// until the next successful reload.
+fn hash(path: string): string {
+  let memory = lifetime/region.0
+  defer memory.release()
+  if mem/with-arena(memory.space(), grammar/inspect(path)) is :ok image image.digest.copied() else ""
+}
+
+fn identify(recipe: json, path: string): ?string {
+  if value/prop(recipe, "method") == "npm" and disk/resolve(path) is :ok real {
+    let dir = std/files/dir-of(real)
+    for i in 0.until(6) {
+      let file = "$dir/package.json"
+      if disk/os/kind(file.to-c()) == 0 and disk/read(file, 1048576) is :ok raw and
+         std/json/parse[json](raw.content) is :ok pkg and value/prop(pkg, "name") == value/prop(recipe, "package") {
+        let version = value/prop(pkg, "version")
+        if packages/version(version) return :some version
+      }
+      let parent = std/files/dir-of(dir)
+      if parent == dir break
+      dir = parent
+    }
+  }
+  let actual = ""
+  let found = ""
+  for release in releases(recipe) {
+    let expected = value/prop(target(release), "executable_sha256")
+    if expected.is-empty() continue
+    if actual.is-empty() { actual = hash(path) }
+    if actual == expected.to-ascii-lower() {
+      let version = value/prop(release, "version")
+      if found.non-empty() and version != found return :none
+      found = version
+    }
+  }
+  optional(found)
+}
+
+fn intact(choice: json): bool {
+  let file = value/prop(choice, "path")
+  if diagnostics/executable(file).is-none() return false
+  let expected = value/prop(choice, "sha256")
+  if expected.non-empty() and hash(file) != expected return false
+  let home = value/prop(choice, "k1_home")
+  if home.non-empty() and disk/os/kind("$home/modules/core".to-c()) != 1 return false
+  for item in value/elements(value/field(choice, "required_paths")) {
+    if disk/os/kind(value/str(item, "").to-c()) < 0 return false
+  }
+  true
+}
+
+fn select-command(spec: json, active: json): json {
+  let path = value/prop(active, "path")
+  if path.is-empty() return spec
+  // A changed managed executable must not be launched, even during reload.
+  if not intact(active) return value/with-field(spec, "command", :str "${path}/.invalid-selection")
+  let result = value/with-field(spec, "command", :str path)
+  if active.get("k1_home") is :some :str home and value/nested(spec, "env", "K1_HOME") is :null {
+    result = value/with-field(result, "env", value/with-field(value/field(spec, "env"), "K1_HOME", :str home))
+  }
+  if value/field(active, "plugins") is :object extras and extras.non-empty() {
+    let args: list[json] = []
+    for original in value/elements(value/field(spec, "args")) {
+      let arg = original
+      for plugin in extras {
+        if value/str(arg, "") == "--plugin=${plugin.key}" {
+          arg = :str "--plugin=${value/str(plugin.value, "")}"
+        }
+      }
+      args.append(arg)
+    }
+    result = value/with-field(result, "args", :array args.as-span())
+  }
+  result
+}
+
+// Prepare routes once per configuration load. A project must not override
+// the selection made for a different root, or hide a project-local formatter.
+fn apply(pkg: packages/entry, languages: json, saved: json): json {
+  let merged = languages
+  for lang in config/sorted(languages) {
+    let settings = config/without(lang.value, "_tool_routes")
+    let routes = json:object []
+    for role in ["lsp", "formatter"]: span[string] {
+      let spec = value/field(settings, role)
+      if spec is :null or saved is :null continue
+      let id = key(pkg, lang.key, role, spec)
+      let group = json:object []
+      for item in config/sorted(saved) {
+        let address = item.key.split-once("|")
+        let active = value/field(item.value, "active")
+        if address.before == id and not active is :null {
+          group = value/with-field(group, address.after ? "", select-command(spec, active))
+        }
+      }
+      if group is :object entries and entries.non-empty() {
+        routes = value/with-field(routes, role, group)
+      }
+    }
+    if routes is :object roles and roles.non-empty() {
+      settings = value/with-field(settings, "_tool_routes", routes)
+    }
+    merged = value/with-field(merged, lang.key, settings)
+  }
+  merged
+}
+
+fn effective(language: json, role: string, file: string): json {
+  let spec = value/field(language, role)
+  let routes = value/nested(language, "_tool_routes", role)
+  if routes is :null return spec
+  let project = formatter/root(file, value/field(spec, "root_markers"))
+  if role == "formatter" and formatter/local-program(value/prop(spec, "command"), project).is-some() return spec
+  routes.get(project) ? (routes.get("") ? spec)
+}
+
+#if k1/test fn(test-runtime) compares-shared-language-tool-versions() {
+  let text = std/files/read-to-string("${k1/module-dir()}/tests/parity/language_tools/versions.json").!
+  for item in std/json/parse[span[json]](text).! {
+    let state = compare(value/prop(item, "installed"), value/prop(item, "wanted"), value/prop(item, "scheme"))
+    assert-equals(state, value/prop(item, "status"))
+  }
+}

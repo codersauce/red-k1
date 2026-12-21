@@ -15,6 +15,7 @@ fn k1-usage() {
   println("       red-k1 completions <bash|zsh|fish|powershell|elvish>")
   println("       red-k1 language check-indent FIXTURES | trust NAME-OR-PATH | untrust NAME-OR-PATH")
   println("       red-k1 language detect [--json] [--name NAME] <FILES>...")
+  println("       red-k1 language tools [LANGUAGE] [--json] [--file FILE]")
   println("       red-k1 update --check")
   println("       red-k1 --self-check | --bench | --version | --help")
   println("")
@@ -85,7 +86,7 @@ fn main(argc: u32, argv: ptr): i32 {
     },
     "language" -> {
       if command.len() < 2 return manual/show("language", "missing")
-      if command.[1] != "detect" and command.len() != 3 {
+      if command.[1] != "detect" and command.[1] != "tools" and command.len() != 3 {
         eprintln("Expected one argument for language ${command.[1]}")
         return 2
       }
@@ -196,6 +197,10 @@ fn main(argc: u32, argv: ptr): i32 {
   loaded.effective = cfg
   mem/with-arena(settings, loaded.finalize(opts.config-check, opts.config-file.non-empty()))
   cfg = loaded.effective
+  if sub == "language" and command.[1] == "tools" {
+    if loaded.restricted { eprintln("Invalid editor configuration"); return 1 }
+    return pack-tools/run(command.drop(2), cfg, loaded.explicit)
+  }
   if sub == "language" and (command.[1] == "trust" or command.[1] == "untrust") {
     if grammar/command(command.[2], command.[1] == "trust", cfg) is {
       :ok message -> { println(message); return 0 },

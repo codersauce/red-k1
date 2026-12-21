@@ -1,0 +1,138 @@
+ns editor
+use pack-tools/tool
+use std/json/json
+
+ns for app {
+  fn tool-context(*self, role: string): json {
+    std/json/to-value(.{
+      role, file = self.active().file.path,
+      explicit = .{ languages = value/field(self.explicit, "languages"), lsp = value/field(self.explicit, "lsp") },
+      cfg = .{
+        lsp = value/field(self.config, "lsp"),
+        formatting = value/field(self.config, "formatting"),
+        disabled_plugins = value/field(self.config, "disabled_plugins")
+      }
+    })
+  }
+
+  fn start-tool-check(*self) {
+    require child/start([std/sys/exe-path(), "--package-worker"]) is :ok started else { return }
+    let job = started
+    let op = packages/operation.0 | .{ name = "daily-tools", shown = self.tool-context("") }
+    job.close-after-write = true
+    if not job.send(std/json/to-string(op)) { job.destroy(); return }
+    self.manager.background = job
+  }
+
+  fn poll-tool-check(*self): bool {
+    let job = self.manager.background.&
+    if job.pid == 0 return false
+    job.pump()
+    if (not job.failed) and not job.done() return false
+    defer job.destroy()
+    let summary = job.incoming.view().trim-ascii-space()
+    if job.failed or job.status != 0 or summary.is-empty() return false
+    self.messages.notice(:info, "Language tool updates · See :plugins", summary)
+    true
+  }
+
+  fn list-tools(*self, filter: string, role: string) {
+    let state = self.manager.&
+    if state.fetching { state.stop() }
+    if state.task == "apply-tool" {
+      let p = self.pack-picker(:actions, "Language tools", "")
+      packages/offer(p, "Cancel tool operation", "", "", .0 | .{ name = "cancel-tool" })
+      p.rank("", true)
+      return
+    }
+    let task = self.tool-context(role)
+    if state.run(.0 | .{ name = "tools", id = filter, shown = task }) is :err why {
+      self.warn(why)
+      return
+    }
+    let p = self.pack-picker(:tools, "Language tools", "")
+    p.doc-id = self.active().data.id
+    p.revision = self.active().generation
+    p.set-footer("Checking local tools…", "")
+    p.busy = true
+  }
+
+  fn received-tools(*self, bytes: string, issue: string) {
+    let p = self.chooser.&
+    if not (self.mode is :picker and p.kind is :packs and p.pack-page is :tools) return
+    if self.active().data.id != p.doc-id or self.active().generation != p.revision {
+      p.busy = false
+      p.set-footer("Document changed. Open tools again.", "")
+      return
+    }
+    p.busy = false
+    if issue.non-empty() { p.set-footer(issue, ""); return }
+    require std/json/parse[span[tool]](bytes) is :ok items else {
+      p.set-footer("Invalid tool response", "")
+      return
+    }
+    for item in items {
+      packages/offer(p, pack-tools/label(item.info), item.info.status, item.info.package,
+                     .0 | .{ name = "tool", shown = std/json/to-value(item) })
+    }
+    p.set-footer(if items.is-empty() "No language pack tools" else "Enter to inspect", "")
+    p.rank(self.prompt, true)
+  }
+
+  fn tool-actions(*self, item: tool) {
+    let info = item.info
+    let p = self.pack-picker(:actions, pack-tools/label(info), "")
+    let op = packages/operation.0 | .{ name = "tool-review", shown = std/json/to-value(item) }
+    p.set-footer(pack-tools/versions(info), "")
+    packages/offer(p, "Details", info.status, "", op | .{ name = "tool-info" })
+    if info.can_locate {
+      for file in info.candidates {
+        packages/offer(p, "Use this installation", file, file, op | .{ id = "locate", source = file })
+      }
+      packages/offer(p, "Locate executable", "", "", op | .{ name = "tool-path", id = "locate" })
+      if pack-tools/supported(item.recipe) {
+        let verb = if info.path.is-some() "Use" else "Install"
+        packages/offer(p, "$verb recommended version", info.recommended ? "", "", op | .{ id = "install" })
+      }
+      if info.compatible is :some version and version != (info.recommended ? "") {
+        packages/offer(p, "Use latest compatible version", version, "", op | .{ id = "latest" })
+      }
+    }
+    if pack-tools/origin(item).is-some() {
+      packages/offer(p, "Check for updates", "Contact the upstream provider", "",
+                     op | .{ name = "apply-tool", id = "check" })
+    }
+    if info.can_forget { packages/offer(p, "Forget selection", "", "", op | .{ id = "forget" }) }
+    if info.can_rollback { packages/offer(p, "Roll back", "", "", op | .{ id = "rollback" }) }
+    packages/offer(p, "Back", "Language tools", "", .0 | .{ name = "open-tools", id = info.package })
+    p.rank("", true)
+  }
+
+  fn tool-choice(*self, op: packages/operation) {
+    require std/json/parse[tool](std/json/to-string(op.shown)) is :ok item else {
+      self.warn("Invalid tool selection")
+      return
+    }
+    if op.name == "tool" { self.tool-actions(item); return }
+    if op.name == "tool-path" {
+      let p = self.pack-picker(:tool-path, "Path to executable", "")
+      p.tag = std/json/to-string(op).copied-in(p.results.space())
+      return
+    }
+    if op.name == "tool-info" {
+      let p = self.pack-picker(:tool-info, pack-tools/label(item.info), "")
+      p.set-footer(pack-tools/show(item.info), "")
+      packages/offer(p, "Back", "", "", op | .{ name = "tool" })
+      p.rank("", true)
+      return
+    }
+    let text = if pack-tools/description(item, op.id, op.source) is {
+      :ok message -> message,
+      :err why -> { self.warn(why); return }
+    }
+    let p = self.pack-picker(:approval, "Language tool · ${item.info.package}", "")
+    p.set-footer(text, "")
+    packages/offer(p, "Approve", "", "", op | .{ name = "apply-tool", trust = true })
+    p.rank("", true)
+  }
+}

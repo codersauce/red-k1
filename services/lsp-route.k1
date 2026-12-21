@@ -22,7 +22,7 @@ fn resolve(a: *editor/app, b: *editor/item): route {
 }
 
 fn route-for(config: json, explicit: json, workspace: string, path: string, id: string): route {
-  let local = value/field(value/nested(config, "languages", id), "lsp")
+  let local = pack-tools/effective(value/nested(config, "languages", id), "lsp", path)
   let servers = value/nested(config, "lsp", "servers")
   let overrides = value/nested(explicit, "lsp", "servers")
   let file = disk/basename(path)
@@ -63,7 +63,8 @@ fn route-for(config: json, explicit: json, workspace: string, path: string, id: 
     language   = if code.is-empty() id else code,
     spec,
     root,
-    configured = overrides.get(name).is-some() or local.get("command").is-some()
+    configured = overrides.get(name).is-some() or
+                 value/field(value/nested(explicit, "languages", id), "lsp").get("command").is-some()
   }
 }
 
@@ -82,5 +83,7 @@ fn enabled(route, cfg: json): bool {
 }
 
 fn available(route): bool {
-  route.configured or route.server == "husk" or diagnostics/executable(value/prop(route.spec, "command")).is-some()
+  let path = value/str(value/nested(route.spec, "env", "PATH"), std/sys/env("PATH") ? "")
+  route.configured or route.server == "husk" or
+  diagnostics/on-path(value/prop(route.spec, "command"), formatter/expand(path, "", route.root)).is-some()
 }
