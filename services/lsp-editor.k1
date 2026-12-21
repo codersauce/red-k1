@@ -4,10 +4,44 @@ use std/json/json
 let LSP_DOCUMENT_BYTES: size = 8 * 1024 * 1024
 
 ns for app {
-  fn link-language(*self, b: *item, server: *lsp/server, language: string) {
-    b.language.attach(server, language)
+  fn link-language(*self, b: *item, server: *lsp/server, language: string, companions: span[*lsp/server]) {
+    let att = b.language.&
+    if att.server.is-some() and att.server.!.as[ptr] == server.as[ptr] and att.language-id == language and
+       companions.len() == att.companions.len {
+      let unchanged = true
+      for extra in companions {
+        if att.companions.[it-index].server.!.as[ptr] != extra.as[ptr] { unchanged = false; break }
+      }
+      if unchanged return
+    }
+    self.reports.forget(b)
+    att.close()
+    att.attach(server, language)
+    for extra in companions { att.add-companion(extra) }
     self.messages.resolve-key("language-tool:$language")
     self.reports.bind(b, server.started)
+    for extra in companions { self.reports.bind(b, extra.started) }
+  }
+
+  fn link-profile(*self, b: *item, server: *lsp/server, primary: lsp/route) {
+    let companions: list[*lsp/server] = []
+    for route in lsp/companions(self.config, self.explicit, b.file.path, primary) {
+      let found = false
+      for s in self.servers {
+        if s.lang == route.server and s.root == route.root and not s.failed {
+          companions.append(s)
+          found = true
+          break
+        }
+      }
+      if found or not lsp/available(route) continue
+      if self.servers.len >= 32 { self.warn("Language server limit reached"); break }
+      if lsp/spawn(route.server, route.spec, route.root) is {
+        :ok s -> { self.servers.append-in(self.registry.space(), s); companions.append(s) },
+        :err why -> self.warn("${route.server}: $why")
+      }
+    }
+    self.link-language(b, server, primary.language, companions.as-span())
   }
 
   fn attach-language(*self, b: *item, explicit: bool) {
@@ -25,7 +59,7 @@ ns for app {
     }
     for s in self.servers {
       if s.lang == lang and s.root == route.root and not s.failed {
-        self.link-language(b, s, route.language)
+        self.link-profile(b, s, route)
         if explicit self.say("${s.command} already running")
         return
       }
@@ -56,8 +90,7 @@ ns for app {
           if open.file.path.is-empty() or open.readonly or open.data.text.len() > LSP_DOCUMENT_BYTES continue
           let other = lsp/resolve(self, open)
           if other.server == lang and other.root == route.root {
-            open.language.close()
-            self.link-language(open, server, other.language)
+            self.link-profile(open, server, other)
           }
         }
         if explicit or self.extra-language-commands() self.say("Starting ${server.command}")
@@ -88,6 +121,7 @@ ns for app {
     if self.servers.len == 0 return
     if b.language.server is :some _ {
       b.language.save-pending = true
+      for other in b.language.companions { other.save-pending = true }
       b.language.publish(b.data.&, b.file.path)
     }
   }
@@ -98,14 +132,20 @@ ns for app {
     let buffer: ?*item = :none
     for b in self.buffers {
       if b.language.uri != uri continue
-      require b.language.server is :some owner and owner.as[ptr] == s.as[ptr] else { return }
+      require b.language.source(s.started) is :some att else { return }
+      let version = value/number(value/field(params, "version"), -1)
+      // An Agent-only open can advance the wire version before the first
+      // report arrives. Retain that receipt as stale, but never replace a
+      // newer report from the same producer with an out-of-order one.
+      if version >= 0 and version != att.version and self.reports.from(uri, s.started) is :some earlier and
+         earlier.version is :some n and n > version return
       buffer = :some b
       break
     }
     self.reports.record(s.started, uri, buffer, params, source)
   }
 
-  fn language-error(*self, action: lsp/action, error: json) {
+  fn language-error(*self, server: *lsp/server, action: lsp/action, error: json) {
     let code = value/number(value/field(error, "code"), 0)
     if code == -32800 or code == -32802 return
     let reason = value/prop(error, "message")
@@ -122,7 +162,6 @@ ns for app {
       _ -> { return }
     }
     let b = self.active()
-    require b.language.server is :some server else { return }
     let name = server.lang
     if code == -32801 and reason.contains-string("still being resolved") {
       self.say("$name is loading the workspace. Retry shortly.")
@@ -168,6 +207,10 @@ ns for app {
       self.code-action-response(s, request, msg)
       return
     }
+    if b.language.source(s.started).is-none() {
+      if saving self.warn("Save cancelled. Language server changed while formatting")
+      return
+    }
     if request.action is :completion {
       let menu = self.completion.&
       if menu.request != id or menu.server != s.started or not menu.current(self) return
@@ -181,7 +224,7 @@ ns for app {
     }
     if request.selection is :some owner {
       if not owner.current(self) return
-      self.hx-language-result(request, msg)
+      self.hx-language-result(s, request, msg)
       return
     }
     let document-edit = (not saving) and (request.action is :format or request.action is :rename)
@@ -192,20 +235,20 @@ ns for app {
       return
     }
     if msg.get("error") is :some err {
-      if document-edit { self.language-error(request.action, err) }
+      if document-edit { self.language-error(s, request.action, err) }
       else self.warn(value/prop(err, "message"))
       return
     }
     self.say("")
     let result = value/field(msg, "result")
     if saving {
-      if self.apply-response(b, result, false) is :err err {
+      if self.apply-response(b, result) is :err err {
         self.warn("Save cancelled. $err")
         return
       }
       if self.save(b, "", s.save-force) is :err err { self.warn(err); return }
       if s.save-close self.close-view(false)
-    } else self.language-result(b, request, result)
+    } else self.language-result(b, s, request, result)
   }
 
   fn publish-language(*self, b: *item): bool {
@@ -248,15 +291,16 @@ ns for app {
         s.failed = true
       }
       if s.pending.id > 0 and std/time/elapsed-ms(s.pending.started) > 20000 {
-        if s.pending.action is :code-actions and self.chooser.kind is :actions { self.close-actions() }
+        if s.pending.action is :code-actions { self.code-action-response(s, s.pending, :null) }
         s.cancel()
         self.say("Language server request timed out")
         update = true
       }
       if s.failed or s.child.failed or s.child.ended {
-        if self.chooser.kind is :actions and self.chooser.actions.server == s.started {
-          self.chooser.busy = false
-          self.close-actions()
+        if s.pending.action is :code-actions { self.code-action-response(s, s.pending, :null) }
+        self.reports.remove-server(s.started)
+        for b in self.buffers {
+          if b.language.source(s.started).is-some() self.reports.index(b)
         }
         let message = s.child.stderr().split-once("\n").before
         if not s.failed self.warn("${s.command} stopped. $message")
@@ -286,8 +330,7 @@ ns for app {
       if self.external-format(target, true, close) return true
     }
     if name.non-empty() return false
-    require b.language.server is :some srv else { return false }
-    if srv.failed or (not srv.ready) or not srv.formatting return false
+    require b.language.provider("documentFormattingProvider") is :some srv else { return false }
     if self.vim.depth > 0 {
       self.warn("Use :w directly to format and save")
       return true
@@ -312,7 +355,7 @@ ns for app {
       _ -> ""
     }
     if field.non-empty() {
-      require b.language.server is :some s and s.ready and (not s.failed) and lsp/capability(s.capabilities, field) else {
+      if b.language.provider(field).is-none() {
         self.say("no language server is available for this file")
         return
       }
@@ -325,7 +368,16 @@ ns for app {
     let a = b.language.&
     let provider = if self.hx.enabled hx-provider(action) else ""
     if provider.non-empty() and not self.hx-service-ready(b, action, provider) return
-    require a.server is :some s else {
+    let capability = if action is {
+      :format -> "documentFormattingProvider", :completion -> "completionProvider",
+      :code-actions -> "codeActionProvider", :rename -> "renameProvider",
+      :symbols -> "documentSymbolProvider", _ -> hx-provider(action)
+    }
+    let target = a.provider(capability)
+    // Some single-server integrations accept navigation without advertising
+    // it. Preserve that behavior only when there is no companion to route to.
+    if target.is-none() and a.companions.is-empty() { target = a.server }
+    require target is :some s else {
       self.warn("no language server is available for this file")
       return
     }
@@ -334,6 +386,22 @@ ns for app {
       return
     }
     a.publish(b.data.&, b.file.path)
+    self.issue-language(s, action, arg, provider)
+    if action is :code-actions {
+      let extra: list[*lsp/server] = []
+      for other in a.companions {
+        require other.provider(capability) is :some next and next.started != s.started else { continue }
+        self.issue-language(next, action, arg, provider)
+        extra.append(next)
+      }
+      self.begin-actions(s)
+      for next in extra { self.add-action-source(next) }
+    }
+  }
+
+  fn issue-language(*self, s: *lsp/server, action: lsp/action, arg: string, provider: string) {
+    let b = self.active()
+    let a = b.language.&
     s.cancel()
     let base = .{
       textDocument = .{ uri = a.uri },
@@ -378,7 +446,7 @@ ns for app {
     s.versions.clear()
     if action is :rename or action is :code-actions {
       for open in self.buffers {
-        if open.language.server is :some attached and attached.as[ptr] == s.as[ptr] {
+        if open.language.source(s.started).is-some() {
           open.language.publish(open.data.&, open.file.path)
           s.versions.append-in(s.memory.space(), .{
             id         = open.data.id,
@@ -396,9 +464,7 @@ ns for app {
       selection  = if provider.non-empty() :some self.hx-owner() else :none,
       started    = std/time/read-cpu-counter()
     }
-    if action is :code-actions {
-      self.begin-actions(s)
-    } else if provider.is-empty() and (not action is :completion) and self.extra-language-commands() {
+    if provider.is-empty() and (not action is :completion) and (not action is :code-actions) and self.extra-language-commands() {
       self.say("Requesting $method…")
     }
   }

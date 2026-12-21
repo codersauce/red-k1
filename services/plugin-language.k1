@@ -30,8 +30,8 @@ ns for call {
     let b = a.lookup(self.document).try
     if b.generation != self.generation or b.file.path != self.file return :none
     if self.query.is-none() and b.data.revision != self.revision return :none
-    let s = b.language.server.try
-    if s.started != self.server or s.failed return :none
+    let s = b.language.source(self.server).try.server.try
+    if s.failed return :none
     :some b
   }
 
@@ -77,7 +77,10 @@ fn start(a: *app, w: *worker, id: size, arg: json, workspace: bool): json {
   if b.file.path.is-empty() {
     return failure(if workspace "current buffer is not file-backed" else "requested buffer is not file-backed")
   }
-  require b.language.server is :some s and not s.failed else { return failure(UNAVAILABLE) }
+  let provider = if workspace "workspaceSymbolProvider" else "documentSymbolProvider"
+  let selected = b.language.provider(provider)
+  if selected.is-none() { selected = b.language.server }
+  require selected is :some s and not s.failed else { return failure(UNAVAILABLE) }
   let memory = lifetime/region.0
   let alloc = memory.space()
   let pending: call = .{
@@ -146,7 +149,7 @@ fn poll(a: *app, w: *worker) {
       finish(a, w, i, failure("language server request timed out"))
       continue
     }
-    let s = b.language.server.!
+    let s = b.language.source(pending.server).!.server.!
     if pending.wire == 0 and s.ready and pending.issue(b, s) is :err reason {
       finish(a, w, i, failure(reason))
       continue

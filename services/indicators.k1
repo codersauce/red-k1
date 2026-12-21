@@ -106,9 +106,8 @@ fn formatter-label(a: *app, b: *item): string {
       if provider == "external" return "no fmt"
     }
   }
-  if b.language.server is :some s and s.ready and not s.failed {
-    return if s.formatting "fmt" else "no fmt"
-  }
+  if b.language.provider("documentFormattingProvider").is-some() return "fmt"
+  if b.language.server is :some s and s.ready and not s.failed return "no fmt"
   ""
 }
 

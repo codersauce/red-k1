@@ -27,9 +27,7 @@ ns for app {
       self.say("Document highlights require a file-backed buffer")
       return false
     }
-    if b.language.server is :some s and s.ready and (not s.failed) and lsp/capability(s.capabilities, field) {
-      return true
-    }
+    if b.language.provider(field).is-some() return true
     if action is {
       :range-format -> self.say("No configured language server supports range formatting"),
       :highlights -> self.say("No language server provides document highlights for this file"),
@@ -46,9 +44,9 @@ ns for app {
     .{ start = lsp/locate(t, r.lo()), end = lsp/locate(t, r.hi()) }
   }
 
-  fn hx-language-result(*self, request: lsp/request, msg: json) {
+  fn hx-language-result(*self, s: *lsp/server, request: lsp/request, msg: json) {
     if msg.get("error") is :some error {
-      self.language-error(request.action, error)
+      self.language-error(s, request.action, error)
       return
     }
     let data = value/field(msg, "result")

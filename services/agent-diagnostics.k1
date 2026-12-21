@@ -119,13 +119,16 @@ fn diagnostic-page(a: *app, query: filter, status: string): result[json, failure
   let documents: list[json] = []
   let total: size = 0
   let bytes: size = 0
-  let uris: list[string] = []
-  if query.path.non-empty() uris.append(lsp/uri(query.path))
-  else {
-    for report in a.reports.entries { uris.append(report.uri) }
-    uris.sort()
+  let uri-filter = if query.path.is-empty() "" else lsp/uri(query.path)
+  let selected: list[*lsp/report] = []
+  for report in a.reports.entries {
+    if uri-filter.is-empty() or report.uri == uri-filter selected.append(report)
   }
-  for uri in uris {
+  selected.sort-by(fn r. r.uri)
+  let count = if selected.is-empty() and uri-filter.non-empty() 1 else selected.len
+  for i in 0.until(count) {
+    let report: ?*lsp/report = if selected.is-empty() :none else :some selected.[i]
+    let uri = if report is :some r r.uri else uri-filter
     require eligible-uri(a, uri) is :some file else { continue }
     let buffer = a.existing(file.absolute)
     if query.scope == "open_buffers" and buffer.is-none() continue
@@ -134,7 +137,6 @@ fn diagnostic-page(a: *app, query: filter, status: string): result[json, failure
     let observed = json:null
     let received = json:null
     let freshness = "not_received"
-    let report = a.reports.find(uri)
     if report is :some entry {
       freshness = "unversioned"
       received = :int entry.received
@@ -151,7 +153,7 @@ fn diagnostic-page(a: *app, query: filter, status: string): result[json, failure
     require report is :some entry else { continue }
     for note in entry.items {
       if note.removed continue
-      let row = note.data(buffer)
+      let row = entry.visible(note, buffer)
       if not query.accepts(row) continue
       total = total + 1
       if total <= query.offset or items.len >= query.limit or bytes >= MAX_DIAGNOSTIC_BYTES continue

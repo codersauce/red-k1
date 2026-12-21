@@ -1,6 +1,6 @@
 // A server can publish diagnostics for a document that was never opened.
 // Retain the latest report independently of the visible line index. Each
-// document owns its metadata until a new report replaces it.
+// server owns its report for a URI until it replaces or clears it.
 ns lsp
 use std/json/json
 use std/map
@@ -51,6 +51,18 @@ ns for annotation {
 }
 
 ns for report {
+  // Keep the protocol diagnostic unchanged for codeAction requests. In
+  // combined views identify the server when it omits the source field.
+  fn visible(*self, note: annotation, b: ?*item): json {
+    let data = note.data(b)
+    if value/prop(data, "source").non-empty() return data
+    if b is :some open and open.language.companions.non-empty() and
+       open.language.source(self.producer) is :some att and att.server is :some server {
+      return value/with-field(data, "source", :str server.lang)
+    }
+    data
+  }
+
   fn destroy(*self) {
     let memory = self.memory
     memory.release()
@@ -60,8 +72,8 @@ ns for report {
     if self.document != b.data.id return false
     if self.revision is :some revision and revision != b.data.revision return false
     if self.version is :some version {
-      require b.language.server is :some s and s.started == self.producer else { return false }
-      return version == b.language.version
+      require b.language.source(self.producer) is :some att else { return false }
+      return version == att.version
     }
     self.revision.is-some()
   }
@@ -73,11 +85,9 @@ ns for report {
     self.items.append-in(memory, note)
   }
 
-  fn index(*self, b: *item) {
+  fn index-into(*self, b: *item) {
     let att = b.language.&
-    att.clear-diagnostics()
-    att.diagnostics-revision = b.data.revision
-    att.before-open = self.revision.is-none()
+    if self.revision.is-none() { att.before-open = true }
     for note in self.items {
       if note.removed continue
       // The badge counts all reported problems. Inline decorations need
@@ -101,6 +111,35 @@ ns for reports {
     :none
   }
 
+  fn from(*self, uri: string, producer: u64): ?*report {
+    for entry in self.entries {
+      if entry.producer == producer and entry.uri == uri return :some entry
+    }
+    :none
+  }
+
+  // Build one visible line index. A replacement from the linter must not
+  // drop the compiler's diagnostics (including locally rebased ranges).
+  fn index(*self, b: *item) {
+    let att = b.language.&
+    att.clear-diagnostics()
+    att.diagnostics-revision = b.data.revision
+    for entry in self.entries {
+      if entry.document == b.data.id entry.index-into(b)
+    }
+  }
+
+  fn remove-server(*self, producer: u64) {
+    let count = self.entries.len
+    for i in 0.until(count) {
+      let index = count - 1 - i
+      if self.entries.[index].producer == producer {
+        self.remove(index)
+        self.generation = self.generation + 1
+      }
+    }
+  }
+
   fn remove(*self, index: size) {
     let entry = self.entries.[index]
     self.bytes = self.bytes - entry.bytes
@@ -113,33 +152,40 @@ ns for reports {
   // It can now be painted and rebased but is not a fresh server response.
   fn bind(*self, b: *item, producer: u64) {
     if self.entries.is-empty() or b.data.dirty return
-    require self.find(uri(b.file.path)) is :some entry and entry.producer == producer and
+    require self.from(uri(b.file.path), producer) is :some entry and
       entry.document == 0 and entry.version.is-none() else { return }
     entry.document = b.data.id
     for i in 0.until(entry.items.len) { entry.items.[i].&.locate-in(b.data.text.&) }
-    entry.index(b)
+    self.index(b)
     self.generation = self.generation + 1
   }
 
   fn forget(*self, b: *item) {
     if b.language.uri.is-empty() return
-    for entry in self.entries {
+    let count = self.entries.len
+    for i in 0.until(count) {
+      let index = count - 1 - i
+      let entry = self.entries.[index]
       if entry.uri != b.language.uri continue
       self.generation = self.generation + 1
-      self.remove(it-index)
-      b.language.clear-diagnostics()
-      return
+      self.remove(index)
     }
+    b.language.clear-diagnostics()
   }
 
   fn track(*self, b: *item, d: doc/delta) {
     if b.language.uri.is-empty() return
-    require self.find(b.language.uri) is :some entry and entry.document == b.data.id else { return }
+    let changed = false
+    for entry in self.entries {
+      if entry.document != b.data.id or entry.uri != b.language.uri continue
+      changed = true
+      for i in 0.until(entry.items.len) { entry.items.[i].&.track(d) }
+    }
+    if not changed return
     // The page generation advances on edits. The reception sequence is
     // unchanged so waiting for a fresh server report still waits.
     self.generation = self.generation + 1
-    for i in 0.until(entry.items.len) { entry.items.[i].&.track(d) }
-    entry.index(b)
+    self.index(b)
   }
 
   fn record(*self, producer: u64, uri: string, buffer: ?*item, data: json, source: channel) {
@@ -162,15 +208,11 @@ ns for reports {
     let push: list[json] = []
     let pull: list[json] = []
     if source is :push { push.append-span(rows) } else { pull.append-span(rows) }
-    for prior in self.entries {
-      if prior.uri != uri continue
-      if prior.producer == producer {
-        for old in prior.items {
-          if old.source == source or old.removed continue
-          if source is :pull { push.append(old.data(buffer)) } else { pull.append(old.data(buffer)) }
-        }
+    if self.from(uri, producer) is :some prior {
+      for old in prior.items {
+        if old.source == source or old.removed continue
+        if source is :pull { push.append(old.data(buffer)) } else { pull.append(old.data(buffer)) }
       }
-      break
     }
     let seen = map/new[string, size]()
     entry.bytes = uri.len()
@@ -194,13 +236,13 @@ ns for reports {
       entry.add(row, :pull, buffer)
     }
     for prior in self.entries {
-      if prior.uri == uri { self.remove(it-index); break }
+      if prior.uri == uri and prior.producer == producer { self.remove(it-index); break }
     }
     if entry.bytes > REPORT_LIMIT { entry.destroy(); return }
     while self.entries.len >= 4096 or self.bytes + entry.bytes > REPORT_LIMIT { self.remove(0) }
     self.entries.append-in(self.memory.space(), entry)
     self.bytes = self.bytes + entry.bytes
-    if buffer is :some b and entry.current(b) entry.index(b)
+    if buffer is :some b and entry.current(b) self.index(b)
   }
 
   fn destroy(*self) {

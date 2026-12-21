@@ -17,7 +17,7 @@ ns for app {
     let prefix = t.slice(start, caret)
     self.collect-words(prefix)
     menu.rank(prefix, :none)
-    if self.active().language.server is :some server and server.ready and server.completion and not server.failed {
+    if self.active().language.provider("completionProvider") is :some server {
       if server.pending.id == 0 or server.pending.action is :completion {
         menu.original = .{ start = lsp/locate(t, start), end = lsp/locate(t, caret) }
         menu.server = server.started
@@ -46,7 +46,7 @@ ns for app {
     let menu = self.completion.&
     let t = self.text()
     let at = self.view().cursor
-    if self.active().language.server is :some server {
+    if self.active().language.provider("completionProvider") is :some server {
       for trigger in server.triggers {
         if key == trigger { self.request-candidates(key); return }
       }

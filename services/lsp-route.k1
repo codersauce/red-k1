@@ -21,6 +21,19 @@ fn resolve(a: *editor/app, b: *editor/item): route {
   route-for(a.config, a.explicit, a.root, b.file.path, b.syntax.lang)
 }
 
+fn companions(config: json, explicit: json, file: string, primary: route): span[route] {
+  let result: list[route] = []
+  for spec in pack-tools/companions(config, explicit, primary.language, file) {
+    let name = value/prop(spec, "server")
+    if name.is-empty() or name == primary.server continue
+    let markers = value/field(spec, "root_markers")
+    let root = if value/elements(markers).is-empty() primary.root else formatter/root(file, markers)
+    let extra = primary | .{ server = name, root, spec, configured = false }
+    if enabled(extra, config) result.append(extra)
+  }
+  result.as-span()
+}
+
 fn route-for(config: json, explicit: json, workspace: string, path: string, id: string): route {
   let local = pack-tools/effective(value/nested(config, "languages", id), "lsp", path)
   let servers = value/nested(config, "lsp", "servers")
