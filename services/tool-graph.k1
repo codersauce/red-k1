@@ -1,0 +1,174 @@
+// A profile is a set of named tools, not a program from the package.
+ns pack-tools
+use std/json/json
+
+let RUST: string = catalog/read("rust-tools.toml")
+
+type requirement = {
+  id: string, role: string, status: string, version: ?string, path: ?string,
+  recommended: ?string, toolchain: ?string, required: bool
+}
+type profile = {
+  name: string, primary: string, optional: span[string], enabled: span[string],
+  selectable: bool, requirements: span[requirement]
+}
+type request = { name: string, optional: span[string], update: bool, latest: bool }
+type graph = { tools: json, language: json, profiles: json, standard: string }
+type expansion = { ids: list[string], stack: list[string] }
+
+fn builtin-rust(): packages/entry {
+  let server = value/field(value/nested(config/BUILTIN, "lsp", "servers"), "rust")
+  .0 | .{
+    id = "builtin-rust", compatible = true, enabled = true,
+    manifest = std/json/to-value(.{ languages = .{ rust = .{ lsp = server } } })
+  }
+}
+
+fn strings(items: json): span[string] {
+  value/elements(items).map(fn item. value/str(item, ""))
+}
+
+fn aliases(tool: json): json {
+  let recipe = tool
+  for key in ["command", "args", "requires", "optional"]: span[string] {
+    recipe = config/without(recipe, key)
+  }
+  if recipe.get("method").is-none() { recipe = value/with-field(recipe, "method", :str "manual") }
+  recipe
+}
+
+fn refs(item: json, key: string): span[string] { strings(value/field(item, key)) }
+
+ns for expansion {
+  fn visit(*self, tools: json, id: string, include-extras: bool): result[empty, string] {
+    if plugins/matches(self.ids, id) return :ok
+    if plugins/matches(self.stack, id) return :err "Tool dependency cycle at $id"
+    require tools.get(id) is :some spec else { return :err "Unknown tool $id" }
+    self.stack.append(id)
+    for dep in refs(spec, "requires") { let _ = self.visit(tools, dep, include-extras).try }
+    if include-extras {
+      for dep in refs(spec, "optional") { let _ = self.visit(tools, dep, true).try }
+    }
+    self.stack.len = self.stack.len - 1
+    self.ids.append(id)
+    :ok
+  }
+}
+
+fn requirements(g: graph, name: string, extras: span[string]): result[span[string], string] {
+  if name == "off" return :ok []
+  require g.profiles.get(name) is :some spec else { return :err "Unknown profile $name" }
+  let order = expansion.0
+  let _ = order.visit(g.tools, value/prop(spec, "primary"), false).try
+  if spec.get("formatter") is :some :str id { let _ = order.visit(g.tools, id, false).try }
+  for id in extras { let _ = order.visit(g.tools, id, false).try }
+  let pinned = json:object []
+  for id in order.ids {
+    let tool = value/field(g.tools, id)
+    let cmd = value/prop(tool, "command")
+    if cmd.is-empty() continue
+    let identity = std/json/to-string(aliases(tool))
+    if pinned.get(cmd) is :some :str earlier and earlier != identity return :err "Conflicting requirements for $cmd"
+    pinned = value/with-field(pinned, cmd, :str identity)
+  }
+  :ok order.ids.as-span()
+}
+
+fn extras(g: graph, profile: json): span[string] {
+  let result: list[string] = []
+  let reachable = expansion.0
+  let _ = reachable.visit(g.tools, value/prop(profile, "primary"), true)
+  if profile.get("formatter") is :some :str id { let _ = reachable.visit(g.tools, id, true) }
+  for id in refs(profile, "companions") {
+    result.append(id)
+    let _ = reachable.visit(g.tools, id, true)
+  }
+  for id in reachable.ids {
+    for option in refs(value/field(g.tools, id), "optional") {
+      if not plugins/matches(result, option) result.append(option)
+    }
+  }
+  result.as-span()
+}
+
+fn same-launch(endpoint: json, declared: json): bool {
+  let binary = disk/basename(value/prop(endpoint, "command"))
+  let wanted = value/prop(declared, "command")
+  (binary == wanted or binary == "$wanted.exe") and
+    config/same-values(:array value/elements(value/field(endpoint, "args")),
+                       :array value/elements(value/field(declared, "args")))
+}
+
+fn parse-graph(doc: json, id: string, manifest: json): result[graph, string] {
+  let section = value/nested(doc, "languages", id)
+  let profiles = value/field(section, "profiles")
+  let tools = value/field(doc, "tools")
+  let standard = value/prop(section, "default_profile")
+  let g: graph = .{ language = section, profiles, tools, standard }
+  require profiles is :object rows and rows.len() <= 32 and profiles.get(standard).is-some() and
+    tools is :object nodes and nodes.len() <= 128 else { return :err "Invalid profile definitions" }
+  let order = expansion.0
+  for node in nodes {
+    if not packages/valid-id(node.key) return :err "Invalid tool name"
+    let spec = node.value
+    for field in ["args", "optional", "requires"]: span[string] {
+      if spec.get(field) is :some items {
+        require items is :array entries and entries.len() <= 64 else { return :err "Invalid tool $field" }
+        for item in entries {
+          if not item is :str _ return :err "Invalid tool $field"
+        }
+      }
+    }
+    let method = value/prop(spec, "method")
+    if method == "rustup-component" {
+      let component = value/prop(spec, "component")
+      if (component != "rust-analyzer" and component != "rust-src") or
+         value/prop(spec, "scope") != "project-toolchain" return :err "Unsupported rustup component"
+      let _ = value/validate-fields(spec, [
+        "method", "scope", "component", "command", "args", "requires", "optional", "instructions"
+      ]).try
+    } else {
+      if not packages/valid-id(value/prop(spec, "command")) return :err "Expected a tool command name"
+      let _ = validate-recipe(aliases(spec)).try
+    }
+    let _ = order.visit(tools, node.key, true).try
+  }
+  for row in rows {
+    if (not packages/valid-id(row.key)) or row.key == "off" return :err "Invalid profile name"
+    let spec = row.value
+    let _ = value/validate-fields(spec, ["primary", "companions", "formatter"]).try
+    let primary = value/prop(spec, "primary")
+    if value/prop(value/field(tools, primary), "command").is-empty() return :err "Missing profile server"
+    let seen: list[string] = [primary]
+    for id in refs(spec, "companions") {
+      if plugins/matches(seen, id) or value/prop(value/field(tools, id), "command").is-empty() {
+        return :err "Invalid companion $id"
+      }
+      seen.append(id)
+    }
+    let _ = requirements(g, row.key, []).try
+  }
+  let primary = value/str(value/nested(profiles, standard, "primary"), "")
+  if not same-launch(value/field(manifest, "lsp"), value/field(tools, primary)) {
+    return :err "Default profile differs from the package manifest"
+  }
+  :ok g
+}
+
+fn profile-key(pkg: packages/entry, lang: string): string {
+  "profile-${key(pkg, lang, "lsp", value/field(value/nested(pkg.manifest, "languages", lang), "lsp"))}"
+}
+
+fn role(g: graph, profile: string, id: string): string {
+  let spec = value/field(g.profiles, profile)
+  if id == value/prop(spec, "primary") return "lsp"
+  if id == value/prop(spec, "formatter") return "formatter"
+  if refs(spec, "companions").find-index(fn[id] name. id == name).is-some() return "companion"
+  "dependency"
+}
+
+fn launch(base: json, spec: json): json {
+  if same-launch(base, spec) return base
+  let next = value/with-field(base, "command", value/field(spec, "command"))
+  value/with-field(next, "args", :array value/elements(value/field(spec, "args")))
+}

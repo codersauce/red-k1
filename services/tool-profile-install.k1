@@ -1,0 +1,199 @@
+// Build a reviewable, topologically ordered plan before starting any transfer.
+ns pack-tools
+use std/json/json
+
+type step = { id: string, text: string, download: json, component: string, mandatory: bool }
+type plan = { change: request, steps: span[step], expected: string, summary: string }
+
+fn prepare-profile(item: tool, change: request): result[plan, string] {
+  require item.ctx is :some ctx else { return :err "No profiles declared for this language" }
+  let name = change.name
+  require item.info.profiles.find-index(fn[name] p. p.name == name) is :some idx else {
+    return :err "Unknown profile $name"
+  }
+  let profile = item.info.profiles.[idx]
+  if not profile.selectable return :err "This profile is disabled or overridden by user configuration"
+  let approved: list[string] = []
+  for id in change.optional {
+    if profile.optional.find-index(fn[id] x. id == x).is-none() or plugins/matches(approved, id) {
+      return :err "Unknown or repeated optional tool $id"
+    }
+    approved.append(id)
+  }
+  let steps: list[step] = []
+  let required = requirements(ctx.g, name, []).try
+  let text = string-builder/new()
+  text.writeln("Use ${item.info.language} profile $name?")
+  text.writeln("${item.info.origin} · ${item.info.project ? "all projects"}")
+  for id in requirements(ctx.g, name, change.optional).try {
+    let spec = value/field(ctx.g.tools, id)
+    let state = node-status(ctx, name, id)
+    let kind = state.role
+    let mandatory = required.find-index(fn[id] x. x == id).is-some()
+    let explicit = kind == "lsp" and not ctx.override is :null
+    let entry: step = .0 | .{
+      id, mandatory, text = "Use $id · ${state.path ? "missing"}"
+    }
+    let found = state.path.is-some() and state.status != "altered"
+    if value/prop(spec, "method") == "rustup-component" {
+      if not found {
+        let component = value/prop(spec, "component")
+        if ctx.chain.name.is-empty() or ctx.chain.program.is-empty() {
+          return :err "$id requires an installed rustup toolchain"
+        }
+        entry.component = component
+        entry.text = "${ctx.chain.program} component add $component --toolchain ${ctx.chain.name}\nExternal toolchain in ${ctx.chain.home}. This change cannot be rolled back."
+      }
+    } else if explicit {
+      if not found return :err "Fix the explicitly configured server before changing its profile"
+    } else {
+      let recipe = aliases(spec)
+      let preferred = compatible(recipe)
+      let version = value/prop(if change.latest preferred else recipe, "version")
+      let updating = change.update and version.non-empty() and state.version != :some version
+      if (not found) or updating {
+        let node = item | .{
+          ctx = :none, spec, recipe, preferred,
+          info = item.info | .{
+            command = value/prop(spec, "command"), can_locate = true, installed = state.version,
+            role = if (kind == "companion") "lsp" else kind,
+            instructions = optional(value/prop(spec, "instructions"))
+          }
+        }
+        let action = if change.latest "latest" else "install"
+        if install-request(node, change.latest) is {
+          :ok req -> { entry.download = req; entry.text = describe(node, action, "").try },
+          :err why -> {
+            if mandatory return :err "$id: $why"
+            entry.text = "Optional $id unavailable: $why"
+          }
+        }
+      }
+    }
+    text.writeln(entry.text)
+    steps.append(entry)
+  }
+  let expected = grammar/sha256(std/json/to-string(steps.as-span()))
+  :ok .{ change, steps = steps.as-span(), expected, summary = printable(text.build()) }
+}
+
+fn check-profile(item: tool): result[empty, string] {
+  let ctx = item.ctx.!
+  let pkg = if ctx.built-in builtin-rust() else packages/installed(item.info.package).try
+  let doc = document(pkg).try
+  if grammar/sha256(std/json/to-string(doc)) != ctx.snapshot or
+     profile-key(pkg, ctx.id) != ctx.key.split-once("|").before or
+     grammar/sha256(std/json/to-string(pkg.record)) != item.revision {
+    return :err "Language profile changed after review"
+  }
+  let env = value/field(if (ctx.override is :null) ctx.original else ctx.override, "env")
+  if not config/same-values(std/json/to-value(toolchain(env, ctx.root)), std/json/to-value(ctx.chain)) {
+    return :err "Rust toolchain changed after review"
+  }
+  :ok
+}
+
+fn apply-steps(item: tool, plan, cancel: string, saved: *json, created: *list[string],
+               changed: *list[string]): result[json, string] {
+  let ctx = item.ctx.!
+  let name = plan.change.name
+  let nodes = value/field(ctx.active, "nodes")
+  for step in plan.steps {
+    if cancelled(cancel) return :err "Cancelled"
+    if step.component.non-empty() {
+      let _ = check-profile(item).try
+      if add-component(ctx.chain, step.component, cancel) is :err why {
+        if step.mandatory return :err why
+        eprintln(printable("Optional ${step.id}: $why"))
+      } else changed.append(step.id)
+    }
+    if step.download is :null continue
+    if obtain(step.download, cancel, saved.*, created) is {
+      :ok receipt -> {
+        if not intact(receipt) return :err "Component changed during installation"
+        nodes = value/with-field(nodes, step.id, receipt)
+        // Keep receipts for reuse, independently of the profile's activation.
+        let key = "component-${value/prop(receipt, "identity")}"
+        saved.* = value/with-field(saved.*, key, std/json/to-value(.{ active = receipt }))
+      },
+      :err why -> {
+        if step.mandatory return :err why
+        eprintln(printable("Optional ${step.id}: $why"))
+      }
+    }
+  }
+  let extras = plan.change.optional
+  let used = json:object []
+  for id in requirements(ctx.g, name, extras).try {
+    if nodes.get(id) is :some receipt { used = value/with-field(used, id, receipt) }
+  }
+  let active = std/json/to-value(.{
+    name, optional = extras, signature = profile-digest(ctx.g, name, extras), nodes = used,
+    latest = plan.change.latest
+  })
+  let updated = ctx | .{ active }
+  for id in requirements(ctx.g, name, []).try {
+    let state = node-status(updated, name, id)
+    if state.path.is-none() or state.status == "altered" return :err "Required tool $id unavailable"
+  }
+  :ok active
+}
+
+fn publish-profile(item: tool, action: string, path: string, cancel: string,
+                   changed: *list[string]): result[empty, string] {
+  let dir = config/directory()
+  if dir.is-empty() return :err "Missing configuration directory"
+  let _ = assets/ensure-dir(dir).try
+  let lock = session/os/lock("$dir/.language-tools.lock".to-c())
+  if lock < 0 return :err "Another language tool operation is active"
+  defer { let _ = disk/os/close(lock) }
+  let saved = choices().try
+  let ctx = item.ctx.!
+  let prior = value/field(saved, ctx.key)
+  if not config/same-values(prior, ctx.stored) return :err "Profile selection changed"
+  let _ = check-profile(item).try
+  let created: list[string] = []
+  defer { for folder in created { let _ = packages/clear(folder, 0) } }
+  let active = json:null
+  if action is {
+    "profile" -> {
+      require std/json/parse[plan](path) is :ok proposed else { return :err "Invalid profile plan" }
+      let plan = prepare-profile(item, proposed.change).try
+      if plan.expected != proposed.expected return :err "Tool requirements changed after review"
+      active = apply-steps(item, plan, cancel, saved.&, created.&, changed).try
+    },
+    "forget" -> { if not item.info.can_forget return :err "No profile selected" },
+    "rollback" -> {
+      active = value/field(prior, "previous")
+      if (not item.info.can_rollback) or not current-profile(ctx.g, active) return :err "Previous profile unavailable"
+      for entry in config/sorted(value/field(active, "nodes")) {
+        if not intact(entry.value) return :err "Previous profile altered"
+      }
+    },
+    "locate" -> {
+      if not item.info.can_locate return :err "Explicitly configured server"
+      let file = disk/canonical(path).try
+      if diagnostics/executable(file).is-none() return :err "Invalid executable"
+      let name = item.info.active_profile.!
+      let id = value/str(value/nested(ctx.g.profiles, name, "primary"), "")
+      let choice = std/json/to-value(.{ source = "selected", path = file })
+      let nodes = value/with-field(value/field(ctx.active, "nodes"), id, choice)
+      let optional = refs(ctx.active, "optional")
+      active = std/json/to-value(.{ name, nodes, optional, signature = profile-digest(ctx.g, name, optional) })
+    },
+    _ -> { return :err "Review the profile before applying changes" }
+  }
+  let package-lock = packages/claim().try
+  defer { let _ = disk/os/close(package-lock) }
+  let _ = check-profile(item).try
+  if cancelled(cancel) return :err "Cancelled"
+  let old = value/field(prior, "active")
+  if config/same-values(old, active) return :ok
+  let record = std/json/to-value(.{ active, previous = old })
+  let data = std/json/to-string(value/with-field(saved, ctx.key, record))
+  if data.len() > 4194304 return :err "Too many language tool selections"
+  let rc = disk/os/checkpoint("$dir/language-tools.json".to-c(), data.data-ptr(), data.len())
+  if rc < 0 return :err disk/message(rc)
+  created.clear()
+  :ok
+}

@@ -302,3 +302,137 @@ print(json.dumps({'executable':'demo-lsp','sha256':hashlib.sha256(dest.read_byte
         self.assertFalse(
             (self.root / "config/red-k1/plugins/demo/.red-install.json").exists()
         )
+
+    def profiles(self):
+        self.tools.write_text("""schema_version = 2
+[languages.demo]
+default_profile="default"
+[languages.demo.profiles.default]
+primary="demo"
+[languages.demo.profiles.other]
+primary="alternative"
+companions=["helper"]
+[tools.demo]
+command="demo-lsp"
+[tools.alternative]
+command="alt-lsp"
+requires=["sdk","sdk-extra"]
+[tools.sdk]
+command="sdk"
+[tools.sdk-extra]
+command="sdk-extra"
+requires=["sdk"]
+[tools.helper]
+command="helper-lsp"
+""")
+        self.env["PATH"] = f"{self.binary.parent}:/usr/bin:/bin"
+        for name in ("alt-lsp", "sdk", "sdk-extra", "helper-lsp"):
+            path = self.binary.with_name(name)
+            path.write_text(f'#!/bin/sh\ntouch "$HOME/{name}"\nsleep 5\n')
+            path.chmod(0o755)
+
+    def test_profile_dependency_order_and_project_selection(self):
+        self.profiles()
+        report = self.status("--profile", "other", "--file", self.source, "--yes")
+        self.assertEqual(report["active_profile"], "other")
+        self.assertEqual(report["command"], "alt-lsp")
+        (other,) = [p for p in report["profiles"] if p["name"] == "other"]
+        self.assertEqual(other["enabled"], [])
+        self.assertEqual(
+            [r["id"] for r in other["requirements"] if r["required"]],
+            ["sdk", "sdk-extra", "alternative"],
+        )
+        self.assertEqual(self.status()["active_profile"], "default")
+        self.assertFalse((self.root / "alt-lsp").exists())
+        ed = Editor(self.root, ["file.demo"], self.env)
+        self.addCleanup(ed.close)
+        ed.wait(lambda: (self.root / "alt-lsp").exists())
+        self.assertFalse((self.root / "helper-lsp").exists())
+        ed.quit()
+        report = self.status("--file", self.source, "--profile", "off", "--yes")
+        self.assertEqual(report["status"], "disabled")
+        self.assertEqual(
+            self.status("--file", self.source, "--rollback", "--yes")["active_profile"],
+            "other",
+        )
+        report = self.status("--file", self.source, "--optional", "helper", "--yes")
+        self.assertEqual(
+            next(p for p in report["profiles"] if p["name"] == "other")["enabled"],
+            ["helper"],
+        )
+
+    def test_invalid_profiles_never_hide_the_manifest(self):
+        self.profiles()
+        raw = self.tools.read_text()
+        for dep in ("missing", "alternative"):
+            self.tools.write_text(
+                raw.replace('requires=["sdk"]', f'requires=["{dep}"]')
+            )
+            report = self.status()
+            self.assertIsNone(report["active_profile"])
+            self.assertIn("Ignoring", report["instructions"])
+            self.assertEqual(report["command"], "demo-lsp")
+        self.tools.write_text(raw)
+        self.binary.with_name("sdk-extra").unlink()
+        result = self.exec_red(
+            "language", "tools", "demo", "--profile", "other", "--yes", check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.status()["active_profile"], "default")
+
+    def test_rust_glancer_explicit_configuration_preserves_options_and_repairs_only_its_toolchain(
+        self,
+    ):
+        self.profiles()
+        cfg = self.root / "config/red-k1/config.toml"
+        text = """[lsp.servers.rust]
+command="rust-glancer"
+args=["lsp"]
+language_id="rust"
+file_extensions=["rs"]
+root_markers=["Cargo.toml",".git"]
+[lsp.servers.rust.initialization_options.diagnostics]
+onSave=true
+"""
+        cfg.write_text(text)
+        self.binary.with_name("rust-glancer").symlink_to(self.binary)
+        rustup = self.binary.with_name("rustup")
+        rustup.write_text("""#!/bin/sh
+echo "$@" >> "$HOME/actions"
+dir="$RUSTUP_HOME/toolchains/$5/lib/rustlib/src/rust/library/core/src"
+mkdir -p "$dir" && touch "$dir/lib.rs"
+""")
+        rustup.chmod(0o755)
+        rust = self.root / ".rustup"
+        rust.mkdir()
+        (rust / "settings.toml").write_text(
+            'default_host_triple="x86_64-unknown-linux-gnu"\ndefault_toolchain="stable"\n'
+        )
+        for name in ("stable", "nightly"):
+            tools = rust / ("toolchains/" + name + "-x86_64-unknown-linux-gnu/bin")
+            tools.mkdir(parents=True)
+            (tools / "rustc").write_text("")
+        (self.root / "rust-toolchain.toml").write_text(
+            '[toolchain]\nchannel="nightly"\n'
+        )
+
+        def report(*args):
+            return json.loads(
+                self.exec_red("language", "tools", "rust", "--json", *args).stdout
+            )[0]
+
+        result = report()
+        self.assertEqual(result["active_profile"], "glancer")
+        self.assertEqual(result["status"], "component_missing")
+        self.assertFalse(result["can_locate"])
+        self.assertFalse((self.root / "actions").exists())
+        result = report("--install", "--yes")
+        self.assertEqual(result["command"], "rust-glancer")
+        self.assertEqual(
+            (self.root / "actions").read_text(),
+            "component add rust-src --toolchain nightly-x86_64-unknown-linux-gnu\n",
+        )
+        self.assertEqual(cfg.read_text(), text)
+        (self.root / "rust-toolchain.toml").unlink()
+        self.assertEqual(report()["status"], "component_missing")
+        self.assertFalse((self.root / "ran").exists())

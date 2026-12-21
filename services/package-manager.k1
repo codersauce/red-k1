@@ -153,6 +153,8 @@ fn choices(p: *picker/state, state: *manager): result[empty, string] {
   }
   offer(p, "+ Add custom source…", "", "github repository owner repo ref local path development checkout",
         .0 | .{ name = "custom" })
+  offer(p, "Rust (built in)", "Tools and profiles", "rust glancer analyzer",
+        .0 | .{ name = "open-tools", id = "builtin-rust" })
   :ok
 }
 

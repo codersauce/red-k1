@@ -85,16 +85,19 @@ ns for app {
     let op = packages/operation.0 | .{ name = "tool-review", shown = std/json/to-value(item) }
     p.set-footer(pack-tools/versions(info), "")
     packages/offer(p, "Details", info.status, "", op | .{ name = "tool-info" })
+    if info.active_profile is :some name {
+      packages/offer(p, "Profiles and prerequisites", name, "", op | .{ name = "profiles" })
+    }
     if info.can_locate {
       for file in info.candidates {
         packages/offer(p, "Use this installation", file, file, op | .{ id = "locate", source = file })
       }
       packages/offer(p, "Locate executable", "", "", op | .{ name = "tool-path", id = "locate" })
-      if pack-tools/supported(item.recipe) {
+      if item.ctx.is-none() and pack-tools/supported(item.recipe) {
         let verb = if info.path.is-some() "Use" else "Install"
         packages/offer(p, "$verb recommended version", info.recommended ? "", "", op | .{ id = "install" })
       }
-      if info.compatible is :some version and version != (info.recommended ? "") {
+      if item.ctx.is-none() and info.compatible is :some version and version != (info.recommended ? "") {
         packages/offer(p, "Use latest compatible version", version, "", op | .{ id = "latest" })
       }
     }
@@ -114,6 +117,7 @@ ns for app {
       return
     }
     if op.name == "tool" { self.tool-actions(item); return }
+    if op.name.starts-with("profile") { self.profile-choice(op, item); return }
     if op.name == "tool-path" {
       let p = self.pack-picker(:tool-path, "Path to executable", "")
       p.tag = std/json/to-string(op).copied-in(p.results.space())

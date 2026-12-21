@@ -1,0 +1,156 @@
+ns pack-tools
+use std/json/json
+
+type profile-context = {
+  g: graph, id: string, key: string, root: string, override: json, chain: rustup,
+  stored: json, active: json, original: json, built-in: bool, snapshot: string
+}
+
+fn profile-digest(g: graph, name: string, enabled: span[string]): string {
+  require requirements(g, name, enabled) is :ok ids else { return "" }
+  let specs: list[json] = []
+  for id in ids {
+    let node = value/field(g.tools, id)
+    // A version bump never silently replaces a user's selected executable.
+    specs.append(std/json/to-value(.{
+      id, command = value/prop(node, "command"), args = refs(node, "args"),
+      component = value/prop(node, "component"), requires = refs(node, "requires")
+    }))
+  }
+  grammar/sha256(std/json/to-string(.{ profile = value/field(g.profiles, name), specs = specs.as-span() }))
+}
+
+fn current-profile(g: graph, choice: json): bool {
+  let name = value/prop(choice, "name")
+  name.non-empty() and value/prop(choice, "signature") == profile-digest(g, name, refs(choice, "optional"))
+}
+
+fn node-status(ctx: profile-context, name: string, id: string): requirement {
+  let spec = value/field(ctx.g.tools, id)
+  let kind = role(ctx.g, name, id)
+  let out: requirement = .0 | .{ id, status = "missing", role = kind }
+  let action = value/nested(ctx.active, "nodes", id)
+  let override = kind == "lsp" and same-launch(ctx.override, spec)
+  out.recommended = optional(value/prop(spec, "version"))
+  if value/prop(spec, "method") == "rustup-component" and (not override) and action is :null {
+    out.toolchain = optional(ctx.chain.name)
+    out.path = component-path(ctx.chain, value/prop(spec, "component"))
+    if out.path.is-some() { out.status = "found"; out.version = out.toolchain }
+    return out
+  }
+  let command = value/prop(spec, "command")
+  let env = value/field(if (ctx.override is :null) ctx.original else ctx.override, "env")
+  let search = value/str(value/field(env, "PATH"), std/sys/env("PATH") ? "")
+  if override {
+    out.path = diagnostics/on-path(value/prop(ctx.override, "command"), search)
+  } else if not action is :null {
+    out.path = optional(value/prop(action, "path"))
+    if not intact(action) { out.status = "altered"; return out }
+    out.version = optional(value/prop(action, "version"))
+  } else { out.path = diagnostics/on-path(command, search) }
+  if out.path is :some file {
+    if out.version.is-none() { out.version = identify(spec, file) }
+    let expected = value/prop(spec, "version")
+    if value/yes(value/field(ctx.active, "latest"), false) {
+      expected = optional(value/prop(compatible(spec), "version")) ? expected
+    }
+    out.status = if expected.is-empty() "found" else compare(out.version ? "", expected, value/prop(spec, "version_scheme"))
+  }
+  out
+}
+
+fn inspected-profile(pkg: packages/entry, lang: string, cfg: json, explicit: json, saved: json,
+                     file: string, scoped: bool, doc: json): result[tool, string] {
+  let manifest = value/nested(pkg.manifest, "languages", lang)
+  let g = parse-graph(doc, lang, manifest).try
+  let original = value/field(manifest, "lsp")
+  let server = value/str(value/field(original, "server"), lang)
+  let overrides = value/nested(explicit, "languages", lang)
+  let override = value/field(value/nested(explicit, "lsp", "servers"), server)
+  if override is :null { override = value/field(overrides, "lsp") }
+  let cwd = if disk/resolve(".") is :ok dir dir else "/"
+  let project = if file.is-empty() "" else formatter/root(file, value/field(original, "root_markers"))
+  let root = if file.is-empty() cwd else std/files/dir-of(file)
+  let env = value/field(if (override is :null) original else override, "env")
+  let base = profile-key(pkg, lang)
+  let address = "$base|$project"
+  let local = value/nested(saved, address, "active")
+  let scope = project.non-empty() and (scoped or not local is :null)
+  let key = if scope address else base
+  let active = if (local is :null) value/nested(saved, base, "active") else local
+  if not current-profile(g, active) { active = json:null }
+  let name = value/str(value/field(active, "name"), g.standard)
+  if not override is :null {
+    name = "custom"
+    for item in config/sorted(g.profiles) {
+      let primary = value/field(g.tools, value/prop(item.value, "primary"))
+      if same-launch(override, primary) {
+        if name != "custom" { name = "custom"; break }
+        name = item.key
+      }
+    }
+  } else if packages/overrides-language(overrides) { name = "custom" }
+  let enabled = if value/prop(active, "name") == name refs(active, "optional") else []
+  let ctx: profile-context = .{
+    g, key, id = lang, root, override, original, active, stored = value/field(saved, key),
+    built-in = pkg.root.is-empty(), chain = toolchain(env, root), snapshot = grammar/sha256(std/json/to-string(doc))
+  }
+  let current = value/str(value/nested(g.profiles, name, "primary"), "")
+  let node = value/field(g.tools, current)
+  let spec = if current.is-empty() original else launch(original, node)
+  let recipe = if current.is-empty() json:null else aliases(node)
+  let report = inspect(pkg, lang, "lsp", spec, recipe, cfg, explicit, saved, file, "", scoped)
+  let disabled = report.info.status == "disabled"
+  let profiles: list[profile] = []
+  for item in config/sorted(g.profiles) {
+    let selected = if item.key == name enabled else []
+    let required = requirements(g, item.key, []).try
+    let options: list[string] = []
+    for id in extras(g, item.value) {
+      if required.find-index(fn[id] x. x == id).is-none() options.append(id)
+    }
+    let rows: list[requirement] = []
+    let order = expansion.0
+    for id in required { let _ = order.visit(g.tools, id, true).try }
+    for id in options { let _ = order.visit(g.tools, id, true).try }
+    for id in order.ids {
+      let req = node-status(ctx, item.key, id)
+      req.required = required.find-index(fn[id] x. x == id).is-some()
+      if req.role == "companion" { req.role = "lsp" }
+      rows.append(req)
+    }
+    profiles.append(.{
+      name = item.key, primary = value/prop(item.value, "primary"),
+      optional = options.as-span(), enabled = selected, requirements = rows.as-span(),
+      selectable = (not disabled) and (override is :null or item.key == name) and name != "custom"
+    })
+  }
+  profiles.append(.0 | .{ name = "off", selectable = (not disabled) and override is :null and name != "custom" })
+  report.ctx = :some ctx
+  report.info.profiles = profiles.as-span()
+  report.info.active_profile = :some name
+  report.info.project = if scope :some project else :none
+  report.info.can_forget = not value/field(ctx.stored, "active") is :null
+  report.info.can_rollback = (not disabled) and override is :null and not value/field(ctx.stored, "previous") is :null
+  report.info.can_locate = report.info.can_locate and current.non-empty()
+  if ctx.built-in { report.info.origin = "builtin:rust" }
+  if name == "off" { report.info.command = "off"; report.info.status = "disabled"; report.info.path = :none }
+  if (not disabled) and current.non-empty() {
+    let head = node-status(ctx, name, current)
+    report.info.path = head.path
+    report.info.installed = head.version
+    report.info.status = head.status
+    if override is :null {
+      if head.path.is-some() {
+        report.info.source = value/str(value/field(value/nested(active, "nodes", current), "source"), "PATH")
+      } else if report.info.candidates.non-empty() { report.info.status = "outside_path" }
+    }
+    for id in requirements(g, name, []).try {
+      if id != current and node-status(ctx, name, id).path.is-none() {
+        report.info.status = "component_missing"
+        report.info.instructions = :some "Missing $id for $name. Review the profile prerequisites."
+      }
+    }
+  }
+  :ok report
+}

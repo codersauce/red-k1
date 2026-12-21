@@ -1,7 +1,7 @@
 ns pack-tools
 use std/json/json
 
-let USAGE: string = "red-k1 language tools [LANGUAGE] [--role lsp|formatter] [--json] [--file PATH]\n  [--check-updates | --install | --update | --locate PATH | --forget | --rollback]\n  [--latest-compatible] [--yes]"
+let USAGE: string = "red-k1 language tools [LANGUAGE] [--role lsp|formatter] [--json] [--file PATH]\n  [--check-updates | --install | --update | --locate PATH | --forget | --rollback]\n  [--profile NAME] [--optional ID | --no-optional] [--latest-compatible] [--yes]"
 
 fn show(info: status): string {
   let text = string-builder/new()
@@ -10,6 +10,16 @@ fn show(info: status): string {
   if info.path is :some path text.writeln(path)
   for path in info.candidates { text.writeln("Candidate: $path") }
   text.writeln(versions(info))
+  if info.active_profile is :some active {
+    text.writeln("Active profile: $active")
+    for p in info.profiles {
+      text.writeln("Profile ${p.name}")
+      for req in p.requirements {
+        text.writeln("  ${req.id} · ${req.status} · ${req.version ? (req.toolchain ? "")}")
+      }
+      if p.optional.non-empty() text.writeln("  Optional: ${string/join(p.optional, ", ")}")
+    }
+  }
   if info.compatible is :some version and version != (info.recommended ? "") {
     text.writeln("Latest compatible: $version")
   }
@@ -26,13 +36,17 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
   let yes = false
   let print-json = false
   let latest = false
+  let update = false
+  let profile = ""
+  let optional: list[string] = []
+  let clear = false
   let task = ""
   let i: size = 0
   while i < args.len() {
     let arg = args.[i]
     i = i + 1
     let next = ""
-    if arg == "--file" or arg == "--locate" or arg == "--role" {
+    if arg == "--file" or arg == "--locate" or arg == "--role" or arg == "--profile" or arg == "--optional" {
       if i >= args.len() return :err USAGE
       next = args.[i]
       i = i + 1
@@ -45,7 +59,10 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
       },
       "--file" -> { file = disk/canonical(next).try },
       "--locate" -> { action = "locate"; path = disk/canonical(next).try },
-      "--install" or "--update" -> { action = "install" },
+      "--install" or "--update" -> { action = "install"; update = arg == "--update" },
+      "--profile" -> { profile = next },
+      "--optional" -> { optional.append(next) },
+      "--no-optional" -> { clear = true },
       "--rollback" or "--forget" -> { action = arg.drop(2) },
       "--check-updates" -> { action = "check" },
       "--latest-compatible" -> { latest = true },
@@ -60,6 +77,13 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
       if task.non-empty() return :err USAGE
       task = action
     }
+  }
+  let profile-mode = profile.non-empty() or optional.len != 0 or clear
+  if profile-mode {
+    if (task.non-empty() and task != "install") or role == "formatter" or
+       (clear and optional.len > 0) return :err USAGE
+    role = "lsp"
+    task = "install"
   }
   if latest {
     if task != "install" return :err "Use --latest-compatible with --install or --update"
@@ -78,6 +102,17 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
   } else if task.non-empty() {
     if items.len() != 1 return :err "Select one language and --role lsp or formatter"
     let item = items.[0]
+    if profile-mode or (item.ctx.is-some() and (task == "install" or task == "latest")) {
+      let name = if profile.non-empty() profile else item.info.active_profile ? ""
+      if optional.len == 0 and not clear {
+        for row in item.info.profiles {
+          if row.name == name optional.append-span(row.enabled)
+        }
+      }
+      let plan = prepare-profile(item, .{ name, optional = optional.as-span(), update, latest }).try
+      task = "profile"
+      path = std/json/to-string(plan)
+    }
     let prompt = description(item, task, path).try
     eprintln(prompt)
     if not yes {

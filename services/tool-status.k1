@@ -77,7 +77,7 @@ fn inspect(pkg: packages/entry, language: string, role: string, spec: json, reci
     can_forget = not local is :null,
     can_rollback = override is :null and (not disabled) and not value/field(selection, "previous") is :null
   }
-  let out: tool = .{ info, key = id, spec, recipe, preferred, selection, revision }
+  let out: tool = .{ info, key = id, spec, recipe, preferred, selection, revision, ctx = :none }
   let components = value/elements(value/field(recipe, "components")).map(fn c. value/str(c, ""))
   if components.non-empty() {
     out.info.instructions = :some "${info.instructions ? ""} Check components: ${string/join(components, ", ")}"
@@ -154,12 +154,15 @@ fn inspect(pkg: packages/entry, language: string, role: string, spec: json, reci
 fn list-tools(cfg: json, explicit: json, filter: string, wanted: string, file: string, scoped: bool): result[span[tool], string] {
   let saved = choices().try
   let out: list[tool] = []
-  for pkg in packages/inventory().try {
+  let inventory = list/from-span(packages/inventory().try)
+  inventory.append(builtin-rust())
+  for pkg in inventory {
     let warning = ""
-    let data = if metadata(pkg) is {
+    let doc = if document(pkg) is {
       :ok doc -> doc,
       :err why -> { warning = "red-tools.toml: $why"; json:null }
     }
+    let data = value/field(doc, "languages")
     for lang in config/sorted(value/field(pkg.manifest, "languages")) {
       if filter.non-empty() and filter != pkg.id and filter != lang.key continue
       for role in ["formatter", "lsp"]: span[string] {
@@ -168,6 +171,13 @@ fn list-tools(cfg: json, explicit: json, filter: string, wanted: string, file: s
         if spec is :null continue
         let recipe = value/nested(data, lang.key, role)
         let note = warning
+        if role == "lsp" and value/number(value/field(doc, "schema_version"), 0) == 2 and
+           not value/nested(data, lang.key, "profiles") is :null {
+          if inspected-profile(pkg, lang.key, cfg, explicit, saved, file, scoped, doc) is {
+            :ok profile -> { out.append(profile); continue },
+            :err why -> { recipe = json:null; note = "Ignoring red-tools.toml: $why" }
+          }
+        }
         if validate-recipe(recipe) is :err why {
           recipe = json:null
           note = "Ignoring red-tools.toml: $why"

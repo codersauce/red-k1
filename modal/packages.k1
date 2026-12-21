@@ -125,6 +125,7 @@ ns for app {
       "installed" -> self.show-actions(op.id),
       "open-tools" -> self.list-tools(op.id, ""),
       "tool" or "tool-review" or "tool-info" or "tool-path" -> self.tool-choice(op),
+      "profiles" or "profile-options" or "profile-review" -> self.tool-choice(op),
       "cancel-tool" -> {
         if self.manager.cancel-file.non-empty() {
           let _ = disk/os/checkpoint(self.manager.cancel-file.to-c(), ptr/null, 0)

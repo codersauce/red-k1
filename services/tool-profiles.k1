@@ -1,0 +1,105 @@
+// Project and profile decisions are applied to the editor routes at reload.
+// Keep executable receipts separate from the choice of the active profile.
+ns pack-tools
+use std/json/json
+
+fn selected-spec(base: json, node: json, receipt: json): json {
+  let spec = launch(base, node)
+  if receipt is :null return spec
+  select-command(spec, receipt)
+}
+
+fn profile-routes(g: graph, id: string, manifest: json, choice: json): json {
+  let name = value/prop(choice, "name")
+  let lsp = value/field(manifest, "lsp")
+  if name == "off" return std/json/to-value(.{
+    lsp = value/with-field(lsp, "enabled", :bool false)
+  })
+  let spec = value/field(g.profiles, name)
+  let primary = value/prop(spec, "primary")
+  let receipts = value/field(choice, "nodes")
+  let node = value/field(g.tools, primary)
+  let server = selected-spec(lsp, node, value/field(receipts, primary))
+  let extras = refs(choice, "optional")
+  let companions: list[json] = []
+  for child in refs(spec, "companions") {
+    if extras.find-index(fn[child] name. name == child).is-none() continue
+    let launch = value/field(g.tools, child)
+    let base = std/json/to-value(.{ root_markers = value/field(lsp, "root_markers") })
+    let config = selected-spec(base, launch, value/field(receipts, child))
+    companions.append(value/with-field(config, "server", :str "$id/$child"))
+  }
+  // A dependency installed in isolation must be visible to the server.
+  let dirs: list[string] = []
+  if requirements(g, name, extras) is :ok deps {
+    for dep in deps {
+      if role(g, name, dep) != "dependency" continue
+      if value/nested(receipts, dep, "path") is :str file {
+        let dir = std/files/dir-of(file)
+        if not plugins/matches(dirs, dir) dirs.append(dir)
+      }
+    }
+  }
+  if dirs.len > 0 {
+    let env = value/field(server, "env")
+    dirs.append(value/str(value/field(env, "PATH"), std/sys/env("PATH") ? ""))
+    let path = string/join(dirs, if params.windows ";" else ":")
+    server = value/with-field(server, "env", value/with-field(env, "PATH", :str path))
+  }
+  let result = std/json/to-value(.{ lsp = server, companions = companions.as-span() })
+  if spec.get("formatter") is :some :str fmt {
+    let original = value/field(manifest, "formatter")
+    let formatted = selected-spec(original, value/field(g.tools, fmt), value/field(receipts, fmt))
+    result = value/with-field(result, "formatter", formatted)
+  }
+  result
+}
+
+fn profile-config(cfg: json, explicit: json, installed: span[packages/entry]): json {
+  require choices() is :ok saved and saved is :object records else { return cfg }
+  if records.find-index(fn item. item.key.starts-with("profile-")).is-none() return cfg
+  let packages = list/from-span(installed)
+  packages.append(builtin-rust())
+  let languages = value/field(cfg, "languages")
+  for pkg in packages {
+    require document(pkg) is :ok doc and value/number(value/field(doc, "schema_version"), 1) == 2 else { continue }
+    for row in config/sorted(value/field(pkg.manifest, "languages")) {
+      let id = row.key
+      let spec = value/field(row.value, "lsp")
+      let name = value/str(value/field(spec, "server"), id)
+      if packages/overrides-language(value/nested(explicit, "languages", id)) or
+         value/nested(explicit, "lsp", "servers").get(name).is-some() continue
+      require parse-graph(doc, id, row.value) is :ok g else { continue }
+      let key = profile-key(pkg, id)
+      let scopes = json:object []
+      for record in records {
+        let parts = record.key.split-once("|")
+        if parts.before != key continue
+        let active = value/field(record.value, "active")
+        if not current-profile(g, active) continue
+        let routes = profile-routes(g, id, row.value, active)
+        scopes = value/with-field(scopes, parts.after ? "", routes)
+      }
+      if scopes is :object mapping and mapping.non-empty() {
+        let language = value/field(languages, id)
+        let profile = std/json/to-value(.{ scopes, markers = value/field(spec, "root_markers") })
+        languages = value/with-field(languages, id, value/with-field(language, "_profiles", profile))
+      }
+    }
+  }
+  value/with-field(cfg, "languages", languages)
+}
+
+fn resolved-profile(language: json, file: string): json {
+  let profiles = value/field(language, "_profiles")
+  if profiles is :null return :null
+  let root = formatter/root(file, value/field(profiles, "markers"))
+  let scopes = value/field(profiles, "scopes")
+  scopes.get(root) ? value/field(scopes, "")
+}
+
+fn companions(cfg: json, explicit: json, id: string, file: string): span[json] {
+  if value/nested(explicit, "lsp", "servers").get(id).is-some() return []
+  let profile = resolved-profile(value/nested(cfg, "languages", id), file)
+  value/elements(value/field(profile, "companions"))
+}

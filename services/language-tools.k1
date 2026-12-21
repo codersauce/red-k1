@@ -4,6 +4,7 @@ use std/json/json
 
 type status = {
   package: string, language: string, role: string, command: string, status: string, source: string,
+  active_profile: ?string, profiles: span[profile],
   origin: string, project: ?string, has_upstream: bool, upstream_checked_at: ?size,
   path: ?string, installed: ?string, recommended: ?string, compatible: ?string, latest: ?string,
   instructions: ?string, candidates: span[string], can_locate: bool, can_forget: bool, can_rollback: bool
@@ -16,7 +17,8 @@ type tool = {
   recipe: json,
   preferred: json,
   selection: json,
-  revision: string
+  revision: string,
+  ctx: ?profile-context
 }
 
 fn optional(text: string): ?string {
@@ -117,14 +119,20 @@ fn compatible(recipe: json): json {
   best
 }
 
-fn metadata(pkg: packages/entry): result[json, string] {
+fn document(pkg: packages/entry): result[json, string] {
+  if pkg.root.is-empty() and pkg.id == "builtin-rust" return config/parse(RUST)
   let name = "red-tools.toml"
   if disk/os/kind("${pkg.root}/$name".to-c()) == -2 return :ok :null
   let path = packages/file(pkg.root, name).try
   let doc = config/parse(disk/read(path, 262144).try.content).try
-  if value/number(value/field(doc, "schema_version"), 0) != 1 return :err "Unsupported red-tools.toml version"
-  require value/field(doc, "languages") is :object rows else { return :err "Expected tool definitions" }
-  :ok :object rows
+  let schema = value/number(value/field(doc, "schema_version"), 0)
+  if schema != 1 and schema != 2 return :err "Unsupported red-tools.toml version"
+  require value/field(doc, "languages") is :object _ else { return :err "Expected tool definitions" }
+  :ok doc
+}
+
+fn metadata(pkg: packages/entry): result[json, string] {
+  :ok value/field(document(pkg).try, "languages")
 }
 
 fn add(out: *list[string], file: string) {
@@ -216,6 +224,9 @@ fn intact(choice: json): bool {
   if diagnostics/executable(file).is-none() return false
   let expected = value/prop(choice, "sha256")
   if expected.non-empty() and hash(file) != expected return false
+  for item in config/sorted(value/field(choice, "hashes")) {
+    if hash(item.key) != value/str(item.value, "") return false
+  }
   let home = value/prop(choice, "k1_home")
   if home.non-empty() and disk/os/kind("$home/modules/core".to-c()) != 1 return false
   for item in value/elements(value/field(choice, "required_paths")) {
@@ -254,7 +265,7 @@ fn select-command(spec: json, active: json): json {
 fn apply(pkg: packages/entry, languages: json, saved: json): json {
   let merged = languages
   for lang in config/sorted(languages) {
-    let settings = config/without(lang.value, "_tool_routes")
+    let settings = config/without(config/without(lang.value, "_tool_routes"), "_profiles")
     let routes = json:object []
     for role in ["lsp", "formatter"]: span[string] {
       let spec = value/field(settings, role)
@@ -283,10 +294,11 @@ fn apply(pkg: packages/entry, languages: json, saved: json): json {
 fn effective(language: json, role: string, file: string): json {
   let spec = value/field(language, role)
   let routes = value/nested(language, "_tool_routes", role)
-  if routes is :null return spec
+  let profile = value/field(resolved-profile(language, file), role)
+  if routes is :null and profile is :null return spec
   let project = formatter/root(file, value/field(spec, "root_markers"))
   if role == "formatter" and formatter/local-program(value/prop(spec, "command"), project).is-some() return spec
-  routes.get(project) ? (routes.get("") ? spec)
+  routes.get(project) ? (routes.get("") ? (if (profile is :null) spec else profile))
 }
 
 #if k1/test fn(test-runtime) compares-shared-language-tool-versions() {

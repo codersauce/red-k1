@@ -77,6 +77,12 @@ fn managed(request: json, cancel: string): result[json, string] {
     req.append("$base/$path")
   }
   let plugins = json:object []
+  let hashes = json:object []
+  for item in config/sorted(value/field(result, "hashes")) {
+    let path = relative(stage, item.key).try
+    if not packages/hex(value/str(item.value, ""), 64) return :err "Invalid component digest"
+    hashes = value/with-field(hashes, "$base/$path", item.value)
+  }
   for plugin in config/sorted(value/field(result, "plugins")) {
     let path = relative(stage, value/str(plugin.value, "")).try
     plugins = value/with-field(plugins, plugin.key, :str "$base/$path")
@@ -90,7 +96,7 @@ fn managed(request: json, cancel: string): result[json, string] {
   if std/files/rename(stage, base) is :err _ return :err "Cannot publish staged tool"
   :ok std/json/to-value(.{
     source = "managed", version = value/prop(request, "version"), sha256 = hash,
-    path = "$base/$exe", base, k1_home = home, required_paths = req.as-span(), plugins
+    path = "$base/$exe", base, k1_home = home, required_paths = req.as-span(), plugins, hashes
   })
 }
 
@@ -107,6 +113,13 @@ fn origin(item: tool): ?json {
 fn upstream-key(request: json): string { "check-${grammar/sha256(std/json/to-string(request))}" }
 
 fn description(item: tool, action: string, path: string): result[string, string] {
+  if action == "profile" {
+    require std/json/parse[plan](path) is :ok review else { return :err "Invalid profile selection" }
+    return :ok review.summary
+  }
+  if item.ctx is :some ctx and action == "rollback" {
+    return :ok "Restore ${value/str(value/nested(ctx.stored, "previous", "name"), "")}?"
+  }
   let message = describe(item, action, path).try
   :ok printable("$message\n${item.info.origin} · ${item.info.project ? "all projects"}")
 }
@@ -140,6 +153,7 @@ fn describe(item: tool, action: string, path: string): result[string, string] {
 }
 
 fn ensure-current(item: tool): result[empty, string] {
+  if item.ctx.is-some() return check-profile(item)
   let pkg = packages/installed(item.info.package).try
   let spec = value/field(value/nested(pkg.manifest, "languages", item.info.language), item.info.role)
   let metadata = if metadata(pkg) is :ok data data else json:null
@@ -159,8 +173,17 @@ fn cancelled(path: string): bool {
 }
 
 fn change(item: tool, action: string, path: string, cancel: string): result[empty, string] {
+  if item.ctx.is-some() and action != "check" {
+    let changed: list[string] = []
+    if publish-profile(item, action, path, cancel, changed.&) is :err reason {
+      if changed.len > 0 return :err "$reason. External components installed: ${string/join(changed, ", ")}"
+      return :err reason
+    }
+    return :ok
+  }
   let _ = ensure-current(item).try
   let dir = config/directory()
+  let _ = assets/ensure-dir(dir).try
   if dir.is-empty() return :err "Missing configuration directory"
   let response = json:null
   if action == "check" {
@@ -175,8 +198,8 @@ fn change(item: tool, action: string, path: string, cancel: string): result[empt
   if not config/same-values(prior, item.selection) return :err "Tool selection changed. Review again."
   let address = item.key
   let next = prior
-  let created = ""
-  defer { if created.non-empty() { let _ = packages/clear(created, 0) } }
+  let created: list[string] = []
+  defer { for folder in created { let _ = packages/clear(folder, 0) } }
   if action == "check" {
     require origin(item) is :some request else { return :err "No upstream version source" }
     address = upstream-key(request)
@@ -198,24 +221,7 @@ fn change(item: tool, action: string, path: string, cancel: string): result[empt
         let request = install-request(item, action == "latest").try
         if item.info.source != "managed" and item.info.status == "up_to_date" and
            item.info.installed == optional(value/prop(request, "version")) return :ok
-        // Deduplicate identical distributions while keeping routing decisions
-        // private to each package. A different plugin set gets its own copy.
-        let mirror = if value/prop(request, "method") == "npm" std/sys/env("RED_NPM_REGISTRY") else :none
-        let identity = grammar/sha256(std/json/to-string(.{
-          target = packages/target(), mirror, spec = config/without(request, "language")
-        }))
-        for row in config/sorted(saved) {
-          for name in ["active", "previous"]: span[string] {
-            let found = value/field(row.value, name)
-            if value/prop(found, "identity") == identity and intact(found) { active = found; break }
-          }
-          if not active is :null break
-        }
-        if active is :null {
-          let receipt = managed(request, cancel).try
-          created = value/prop(receipt, "base")
-          active = value/with-field(receipt, "identity", :str identity)
-        }
+        active = obtain(request, cancel, saved, created.&).try
         active = value/with-field(active, "latest", :bool (action == "latest"))
       },
       _ -> { return :err "Unknown tool action" }
@@ -234,7 +240,7 @@ fn change(item: tool, action: string, path: string, cancel: string): result[empt
   if cancelled(cancel) return :err "Tool operation cancelled"
   let rc = disk/os/checkpoint("$dir/language-tools.json".to-c(), data.data-ptr(), data.len())
   if rc < 0 return :err disk/message(rc)
-  created = ""
+  created.clear()
   :ok
 }
 
@@ -258,4 +264,27 @@ fn daily(cfg: json, explicit: json): result[string, string] {
     }
   }
   :ok updates.build()
+}
+
+fn obtain(request: json, cancel: string, saved: json, created: *list[string]): result[json, string] {
+  let active = json:null
+  // Deduplicate identical distributions while keeping routing decisions
+  // private to each package. A different plugin set gets its own copy.
+  let mirror = if value/prop(request, "method") == "npm" std/sys/env("RED_NPM_REGISTRY") else :none
+  let identity = grammar/sha256(std/json/to-string(.{
+    target = packages/target(), mirror, spec = config/without(request, "language")
+  }))
+  for row in config/sorted(saved) {
+    for name in ["active", "previous"]: span[string] {
+      let found = value/field(row.value, name)
+      if value/prop(found, "identity") == identity and intact(found) { active = found; break }
+    }
+    if not active is :null break
+  }
+  if active is :null {
+    let receipt = managed(request, cancel).try
+    created.append(value/prop(receipt, "base"))
+    active = value/with-field(receipt, "identity", :str identity)
+  }
+  :ok active
 }

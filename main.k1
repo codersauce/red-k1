@@ -194,7 +194,7 @@ fn main(argc: u32, argv: ptr): i32 {
       :err reason -> { eprintln("Invalid package languages: $reason"); return 1 }
     }
   }
-  loaded.effective = cfg
+  loaded.effective = if loaded.restricted cfg else pack-tools/profile-config(cfg, loaded.explicit, installed)
   mem/with-arena(settings, loaded.finalize(opts.config-check, opts.config-file.non-empty()))
   cfg = loaded.effective
   if sub == "language" and command.[1] == "tools" {

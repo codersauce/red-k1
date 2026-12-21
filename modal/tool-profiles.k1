@@ -1,0 +1,57 @@
+ns editor
+use pack-tools/tool
+use pack-tools/request
+
+ns for app {
+  fn profile-choice(*self, op: packages/operation, item: tool) {
+    if op.name == "profiles" {
+      let p = self.pack-picker(:actions, "Profiles and prerequisites", "")
+      for profile in item.info.profiles {
+        let state = if item.info.active_profile == :some profile.name "Active" else ""
+        let req = request.0 | .{ name = profile.name, optional = profile.enabled }
+        packages/offer(p, profile.name, "$state ${profile.primary}", "",
+                       op | .{ name = "profile-options", source = std/json/to-string(req) })
+      }
+      p.rank("", true)
+      return
+    }
+    require std/json/parse[request](op.source) is :ok req else { return }
+    require item.info.profiles.find-index(fn[req] p. p.name == req.name) is :some index else { return }
+    let profile = item.info.profiles.[index]
+    if op.name == "profile-review" {
+      if pack-tools/prepare-profile(item, req) is {
+        :ok plan -> self.tool-choice(op | .{
+          name = "tool-review", id = "profile", source = std/json/to-string(plan)
+        }),
+        :err why -> self.warn(why)
+      }
+      return
+    }
+    let p = self.pack-picker(:actions, "Profile · ${profile.name}", "")
+    let details = op | .{ name = "tool-info" }
+    if profile.selectable {
+      let select = op | .{ name = "profile-review" }
+      packages/offer(p, "Use profile", "Review prerequisites", "", select)
+      if profile.name != "off" {
+        packages/offer(p, "Update recommended versions", "", "",
+                       select | .{ source = std/json/to-string(req | .{ update = true }) })
+        packages/offer(p, "Use latest compatible versions", "", "",
+                       select | .{ source = std/json/to-string(req | .{ update = true, latest = true }) })
+      }
+      for id in profile.optional {
+        let enabled = req.optional.find-index(fn[id] x. x == id).is-some()
+        let extras: list[string] = []
+        for name in req.optional { if name != id extras.append(name) }
+        if not enabled extras.append(id)
+        let state = if enabled "[x]" else "[ ]"
+        packages/offer(p, "$state $id", "Optional", "",
+                       op | .{ source = std/json/to-string(req | .{ optional = extras.as-span() }) })
+      }
+    } else p.set-footer("User configuration takes precedence", "")
+    for row in profile.requirements {
+      packages/offer(p, row.id, "${row.status} ${row.version ? ""}", "", details)
+    }
+    packages/offer(p, "Back", "", "", op | .{ name = "profiles" })
+    p.rank("", true)
+  }
+}

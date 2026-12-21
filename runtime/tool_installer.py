@@ -338,7 +338,11 @@ def probe(spec, root, result):
             env["K1_HOME"] = str(inside(root, result["k1_home"]))
         if spec["role"] == "lsp":
             args = spec.get("args") or []
-            require(args in ([], ["--stdio"]), "unsupported LSP probe arguments")
+            require(
+                args in ([], ["--stdio"])
+                or (spec.get("command") == "rust-glancer" and args == ["lsp"]),
+                "unsupported LSP probe arguments",
+            )
             with subprocess.Popen(
                 [str(executable), *args],
                 cwd=tmp,
@@ -381,7 +385,7 @@ def probe(spec, root, result):
                 require(
                     0 < output.tell() < MIB, "formatter probe returned no usable output"
                 )
-        else:
+        elif spec["role"] != "dependency":
             raise ValueError("unsupported formatter probe")
     require(result["sha256"] == digest(executable), "executable changed during test")
 
@@ -406,6 +410,13 @@ def main(spec):
         result = npm(spec, root)
     else:
         raise ValueError("unsupported installation method")
+    if spec["method"] == "npm":
+        tracked = [
+            "package-lock.json",
+            "node_modules/" + spec["package"] + "/package.json",
+        ]
+        tracked += list(result["plugins"].values())
+        result["hashes"] = {name: digest(inside(root, name)) for name in tracked}
     probe(spec, root, result)
     return result
 
