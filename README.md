@@ -88,7 +88,9 @@ Open `:plugins` to search language packs. It refreshes the catalog in the backgr
 
 Use `red-k1 plugin list` to see installed packages. `red-k1 plugin install --path DIR` links a local checkout. `red-k1 plugin catalog` lists available language packs. Installation can add commands that run with your user permissions. Review packages before enabling them. Interactive installation approves the current grammar bytes. Pass `--no-trust-native-grammars` to skip approval. Scripts and bulk updates require `--trust-native-grammars` for new approvals. `language trust NAME` and `language untrust NAME` remain available. Replacing a library after approval blocks loading until you approve its new digest.
 
-**Optional language tools.** In `:plugins`, select an installed package and open **Tools**. `:LspStatus`, `:LspInstall` and `:LspUpdate` show the servers. Inspect the details, select an existing installation or review the proposed download. Open `:LspStatus` again to cancel an active operation. User configuration and project-local formatters keep precedence.
+**Optional language tools.** If a package server is missing, click **Enable** or run `:LspSetup`. When Red finds a single installation, press Enter to use it and return to the file. Esc defers setup. Tab opens more options. If a download is required, review the source and approve it before installation. Use `:LspSetup LANGUAGE` to set up a different language.
+
+In `:plugins`, select an installed package and open **Tools**. `:LspStatus`, `:LspInstall` and `:LspUpdate` show the servers. Open `:LspStatus` again to cancel an active operation. User configuration and project-local formatters keep precedence.
 
 ```shell
 red-k1 language tools k1 --json

@@ -59,6 +59,7 @@ ns for app {
     let p = self.pack-picker(:tools, "Language tools", "")
     p.doc-id = self.active().data.id
     p.revision = self.active().generation
+    if scope == "setup" { p.tag = "setup" }
     p.set-footer("Checking local tools…", "")
     p.busy = true
   }
@@ -75,6 +76,12 @@ ns for app {
     if issue.non-empty() { p.set-footer(issue, ""); return }
     require std/json/parse[span[tool]](bytes) is :ok items else {
       p.set-footer("Invalid tool response", "")
+      return
+    }
+    if p.tag == "setup" and self.prompt.is-empty() and items.len() == 1 {
+      self.cancel-picker()
+      if pack-tools/needs-setup(items.[0].info) self.server-prompt(items.[0])
+      else self.say("No server setup needed. Use :LspStatus for details.")
       return
     }
     for item in items {
@@ -99,7 +106,9 @@ ns for app {
         packages/offer(p, "Use this installation", file, file, op | .{ id = "locate", source = file })
       }
       packages/offer(p, "Locate executable", "", "", op | .{ name = "tool-path", id = "locate" })
-      if item.ctx.is-none() and pack-tools/supported(item.recipe) {
+      let matched = info.recommended.is-some() and
+        item.candidates.find-index(fn[info] c. c.version == info.recommended).is-some()
+      if (not matched) and item.ctx.is-none() and pack-tools/supported(item.recipe) {
         let verb = if info.path.is-some() "Use" else "Install"
         packages/offer(p, "$verb recommended version", info.recommended ? "", "", op | .{ id = "install" })
       }
@@ -127,7 +136,14 @@ ns for app {
       self.warn("Invalid tool selection")
       return
     }
-    if op.name == "tool" { self.tool-actions(item); return }
+    if op.name == "tool" {
+      if pack-tools/needs-setup(item.info) self.server-prompt(item)
+      else self.tool-actions(item)
+      return
+    }
+    if op.name == "more" { self.tool-actions(item | .{ quick = false }); return }
+    if op.name == "servers" { self.server-list(item); return }
+    if op.name == "setup" { self.enable-server(op, item); return }
     if op.name == "tool-scope" { self.scoped-tools(item.info.language, item.info.role, op.id); return }
     if op.name.starts-with("profile") { self.profile-choice(op, item); return }
     if op.name == "tool-path" {
@@ -138,7 +154,7 @@ ns for app {
     if op.name == "tool-info" {
       let p = self.pack-picker(:tool-info, pack-tools/label(item.info), "")
       p.set-footer(pack-tools/show(item.info), "")
-      packages/offer(p, "Back", "", "", op | .{ name = "tool" })
+      packages/offer(p, "Back", "", "", op | .{ name = "more" })
       p.rank("", true)
       return
     }

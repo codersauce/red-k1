@@ -4,7 +4,23 @@ use std/json/json
 let LSP_DOCUMENT_BYTES: size = 8 * 1024 * 1024
 
 ns for app {
+  fn offer-server(*self, b: *item, language: string, command: string) {
+    let key = "language-tool:$language"
+    for notice in self.messages.entries {
+      if notice.issue == key { b.setup-notice = notice.id; return }
+    }
+    // This one-time lookup checks conventional locations only. Hashing
+    // candidates and reading release metadata belong to the setup worker.
+    let found = pack-tools/candidates(command).non-empty()
+    let title = language.capitalize-ascii()
+    let summary = if found "$title server found" else "$title language server optional"
+    let id = self.messages.push("Red", summary, "Press Enter to set up $command or use :LspSetup $language.", :info, :notice)
+    b.setup-notice = id
+    if self.messages.get(id) is :some notice { notice.issue = key.copied-in(notice.content.space()) }
+  }
+
   fn link-language(*self, b: *item, server: *lsp/server, language: string, companions: span[*lsp/server]) {
+    b.setup-notice = 0
     let att = b.language.&
     if att.server.is-some() and att.server.!.as[ptr] == server.as[ptr] and att.language-id == language and
        companions.len() == att.companions.len {
@@ -45,6 +61,7 @@ ns for app {
   }
 
   fn attach-language(*self, b: *item, explicit: bool) {
+    b.setup-notice = 0
     if b.file.path.is-empty() or b.readonly return
     let route = lsp/resolve(self, b)
     let lang = route.server
@@ -69,12 +86,7 @@ ns for app {
       if not lsp/available(route) {
         let local = value/field(value/nested(self.config, "languages", route.language), "lsp")
         if local.get("command").is-some() {
-          for notice in self.messages.entries {
-            if notice.issue == "language-tool:${route.language}" return
-          }
-          self.messages.publish-keyed("language-tool:${route.language}", "Red",
-            "Language server unavailable · ${route.language} · Enter for tools",
-            "Cannot find ${value/prop(spec, "command")}. Open :LspStatus to choose an installation.", :warning)
+          self.offer-server(b, route.language, value/prop(spec, "command"))
         }
         return
       }

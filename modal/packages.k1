@@ -112,6 +112,12 @@ ns for app {
       op = next
     }
     let approval = p.pack-page is :approval or p.pack-page is :install
+    if (p.pack-page is :setup or p.pack-page is :servers) and
+       (p.doc-id != self.active().data.id or p.revision != self.active().generation) {
+      self.cancel-picker()
+      self.warn("Document changed. Run :LspSetup again.")
+      return
+    }
     let from-input = p.pack-page is :source
     self.cancel-picker()
     if from-input {
@@ -125,6 +131,7 @@ ns for app {
       "installed" -> self.show-actions(op.id),
       "open-tools" -> self.list-tools(op.id, ""),
       "tool" or "tool-review" or "tool-info" or "tool-path" or "tool-scope" -> self.tool-choice(op),
+      "setup" or "servers" or "more" -> self.tool-choice(op),
       "profiles" or "profile-options" or "profile-review" -> self.tool-choice(op),
       "cancel-tool" -> {
         if self.manager.cancel-file.non-empty() {
@@ -176,8 +183,9 @@ ns for app {
       return true
     }
     if state.task == "tools" {
-      self.received-tools(data, issue)
+      let response = data.copied()
       state.stop()
+      self.received-tools(response, issue)
       return true
     }
     if catalog {
@@ -211,12 +219,13 @@ ns for app {
     let active = self.clock.last-input <= state.started and self.mode is :normal and
                  (not self.inline-browser.open) and not self.shortcuts.open
     let tool = state.task == "apply-tool"
+    let quick = state.quick
     state.stop()
     // A background task cannot take the next keystroke away from an edit
     // or another picker. Its result remains available in :messages.
     if active {
       if fail self.warn(message) else self.say(message)
-      if tool { if not fail self.list-tools("", "") }
+      if tool { if (not fail) and not quick self.list-tools("", "") }
       else self.pack-list(message, "")
     } else self.messages.notice(if fail :error else :success, message, "")
 

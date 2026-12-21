@@ -86,6 +86,27 @@ fn draw-messages(a: *app, f: *frame) {
   }
 }
 
+// Drawing and hit testing use the same visible label. An optional server
+// should never take focus or cover a command, an edit or an error.
+fn setup-hint(a: *app): ?string {
+  let b = a.active()
+  if b.setup-notice == 0 return :none
+  if (not a.mode is :normal) or a.msg.non-empty() or a.pending.non-empty() or
+     a.op.non-empty() or a.count != 0 or commands/key-prefix(a).non-empty() return :none
+  if b.language.server.is-some() or b.readonly or b.file.path.is-empty() return :none
+  let hint = ""
+  for i in 0.until(a.messages.entries.len) {
+    let notice = a.messages.entries.[i].&
+    if notice.dismissed continue
+    if notice.id == b.setup-notice and notice.severity is :info { hint = notice.summary }
+    else if notice.attention() return :none
+  }
+  if hint.is-empty() return :none
+  let title = "$hint · [Enable] · :LspSetup"
+  if display-cells(title) > a.cols { title = "[Enable] · :LspSetup" }
+  :some title
+}
+
 fn draw-issue(store: *messages/store, f: *frame, y: size, message: string, error: bool): bool {
   let latest: ?*messages/record = :none
   let count: size = 0

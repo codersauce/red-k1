@@ -32,6 +32,7 @@ type item = {
   hx-modified: bool,
   hx-continue: bool,
   language: lsp/attachment,
+  setup-notice: size,
   marks: array[?size, 26],
   special: array[?size, 7],
   syntax: syntax/state,

@@ -98,7 +98,16 @@ ns for reload {
       let b = update.buffer
       if update.server is :some next {
         a.link-language(b, next, update.language, update.companions.as-span())
-      } else { a.reports.forget(b); b.language.close() }
+      } else {
+        a.reports.forget(b)
+        b.language.close()
+        b.setup-notice = 0
+        let id = update.language
+        if id.non-empty() and value/nested(a.config, "languages", id).get("lsp").is-some() {
+          let route = lsp/route-for(a.config, a.explicit, a.root, b.file.path, id)
+          if not route.configured a.offer-server(b, id, value/prop(route.spec, "command"))
+        }
+      }
       b.markdown.clear()
       b.syntax.destroy()
       b.syntax = update.syntax

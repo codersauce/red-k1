@@ -127,7 +127,7 @@ fn worker(): i32 {
     if pack-tools/list-tools(value/field(spec, "cfg"), value/field(spec, "explicit"),
                              op.id, value/prop(spec, "role"), value/prop(spec, "file"),
                              value/yes(value/field(spec, "project"), false)) is {
-      :ok entries -> { println(std/json/to-string(entries)); return 0 },
+      :ok entries -> { println(std/json/to-string(entries.map(fn entry. pack-tools/setup-candidates(entry)))); return 0 },
       :err why -> { eprintln(why); return 1 }
     }
   }

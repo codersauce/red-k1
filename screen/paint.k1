@@ -248,6 +248,12 @@ fn footer(a: *app, f: *frame) {
     if waiting.non-empty() { let _ = f.label(room, y, f.cols - room, waiting, :text, :paper, false) }
     let msg = a.msg
     if waiting.is-empty() and draw-issue(a.messages.&, f, y, msg, a.error) return
+    if waiting.is-empty() and setup-hint(a) is :some hint {
+      let _ = f.label(0, y, f.cols, hint, :dim, :paper, false)
+      let offset = display-cells(hint.split-once("[Enable]").before)
+      let _ = f.label(offset, y, f.cols - offset, "[Enable]", :cyan, :paper, true)
+      return
+    }
     let ink: role = if a.message-style is {
       :success -> :added, :notice -> :text, :ordinary -> if a.error :accent else :dim
     }

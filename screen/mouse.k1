@@ -76,6 +76,10 @@ ns for app {
     let up = m.button & 1 == 0
     let steps: size = if up -3 else 3
     if (not scroll) and m.button & 3 != 0 return
+    if (not scroll) and (not drag) and m.y == self.rows - 1 and setup-hint(self) is :some hint {
+      let offset = display-cells(hint.split-once("[Enable]").before)
+      if m.x >= offset and m.x < offset + 8 { self.setup-server(""); return }
+    }
     if drag {
       require self.drag is :some down else { return }
       let w = self.view()

@@ -214,6 +214,7 @@ fn change(item: tool, action: string, path: string, cancel: string): result[empt
       "forget" -> {},
       "locate" -> {
         let file = disk/canonical(path).try
+        let _ = verify-candidate(item, file).try
         let home = if (item.info.command == "k1lsp") k1-home(file) else :none
         active = std/json/to-value(.{ source = "selected", path = file, k1_home = home })
       },

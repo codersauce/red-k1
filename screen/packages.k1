@@ -4,7 +4,8 @@ use screen/role
 
 fn draw-approval(p: *picker/state, f: *frame) {
   f.hide = true
-  let w = (f.cols - 6).min(90)
+  let setup = p.pack-page is :setup
+  let w = (f.cols - 6).min(if setup 66 else 90)
   let lines = wrap-guidance(p.status.split("\n").to-list().as-span(), w - 4)
   let h = (lines.len() + 4).min(f.rows - 2)
   let x = (f.cols - w) / 2
@@ -17,14 +18,16 @@ fn draw-approval(p: *picker/state, f: *frame) {
     if it-index >= p.display-rows break
     let _ = f.label(x + 2, y + 1 + it-index, w - 4, line, :text, :active, false)
   }
-  let hint = if (p.pack-page is :tool-info) "Esc back · ↑↓ inspect"
+  let hint = if setup "Enter ${p.entries.[0].title} · Esc Not now · Tab More options"
+             else if (p.pack-page is :tool-info) "Esc back · ↑↓ inspect"
              else if p.total > p.display-rows "y Approve · Esc cancel · ↑↓ inspect" else "y Approve · Esc cancel"
+  if setup and display-cells(hint) > w - 4 { hint = "Enter ${p.entries.[0].title} · Esc · Tab" }
   let _ = f.label(x + 2, y + h - 2, w - 4, hint, :amber, :active, true)
 }
 
 fn draw-packs(a: *app, f: *frame) {
   let p = a.chooser.&
-  if p.pack-page is :approval or p.pack-page is :tool-info { draw-approval(p, f); return }
+  if p.pack-page is :approval or p.pack-page is :tool-info or p.pack-page is :setup { draw-approval(p, f); return }
   let input = p.pack-page is :source or p.pack-page is :tool-path
   let list = p.pack-page is :list
   let height = (f.rows - 2).max(3)

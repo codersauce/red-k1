@@ -56,7 +56,8 @@ ns for app {
           if key == "<Enter>" and entry.issue.starts-with("language-tool:") {
             let id = entry.issue.drop(14).copied()
             b.close()
-            self.list-tools(id, "lsp")
+            if (entry.severity is :info) self.setup-server(id)
+            else self.list-tools(id, "lsp")
             return
           }
           entry.read = true

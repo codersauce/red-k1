@@ -85,7 +85,7 @@ fn inspect(pkg: packages/entry, language: string, role: string, spec: json, reci
     can_forget = not local is :null,
     can_rollback = override is :null and (not disabled) and not value/field(selection, "previous") is :null
   }
-  let out: tool = .{ info, key = id, spec, recipe, preferred, selection, revision, ctx = :none }
+  let out = tool.0 | .{ info, key = id, spec, recipe, preferred, selection, revision }
   let components = value/elements(value/field(recipe, "components")).map(fn c. value/str(c, ""))
   if components.non-empty() {
     out.info.instructions = :some "${info.instructions ? ""} Check components: ${string/join(components, ", ")}"

@@ -18,7 +18,43 @@ type tool = {
   preferred: json,
   selection: json,
   revision: string,
-  ctx: ?profile-context
+  ctx: ?profile-context,
+  candidates: span[candidate],
+  quick: bool
+}
+
+// Private setup details. Keep these out of the CLI status schema.
+type candidate = { path: string, stamp: disk/stamp, version: ?string }
+
+fn needs-setup(info: status): bool {
+  info.role == "lsp" and info.can_locate and
+    (info.status == "outside_path" or info.status == "missing")
+}
+
+fn setup-candidates(item: tool): tool {
+  if not needs-setup(item.info) return item
+  let options: list[candidate] = []
+  for path in item.info.candidates {
+    let stamp = disk/stamp.0
+    if disk/os/stat(path.to-c(), stamp.&) != 0 continue
+    if missing-component(item.recipe, :null, item.info.command, path, "") continue
+    // Only show a release number verified against this executable. Do the
+    // I/O in the package worker, never in a key handler or during paint.
+    let version = if (value/prop(item.recipe, "method") == "archive") identify(item.recipe, path) else :none
+    options.append(.{ path, stamp, version })
+  }
+  item | .{ candidates = options.as-span() }
+}
+
+fn verify-candidate(item: tool, path: string): result[empty, string] {
+  if not item.quick return :ok
+  for entry in item.candidates {
+    if entry.path != path continue
+    let stamp = disk/stamp.0
+    if disk/os/stat(path.to-c(), stamp.&) == 0 and disk/unchanged(stamp, entry.stamp) and
+       not missing-component(item.recipe, :null, item.info.command, path, "") return :ok
+  }
+  :err "Server changed. Run :LspSetup again."
 }
 
 fn optional(text: string): ?string {

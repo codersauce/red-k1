@@ -122,6 +122,7 @@ fn apply-steps(item: tool, plan, cancel: string, saved: *json, created: *list[st
     }
     if plan.change.locate.non-empty() and role(ctx.g, name, step.id) == "lsp" {
       let file = disk/canonical(plan.change.locate).try
+      let _ = verify-candidate(item, file).try
       let receipt = std/json/to-value(.{ source = "selected", path = file })
       nodes = value/with-field(nodes, step.id, receipt)
     }

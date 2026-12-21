@@ -15,6 +15,8 @@ The language tools branch starting at `a90ce0f` adds interactive approval of exa
 - During integration, `make verify` passed both configurations of 308 runtime tests, all 63 terminal replays and 404 process tests. The final focused run included the additional optional-companion case. All 29 tool, companion and package tests passed. All 308 sanitized runtime tests passed. In `make bench`, 100,000 moves and redraws took 2,888 ms with peak scratch usage of 68,784 bytes and 3,641 retained frame bytes.
 - Linux, Intel Macs, Windows and other real toolchains still need integration tests. Unsupported tools show setup instructions. Downloading and checking upstream versions requires Python 3.9+ on the machine running the editor. Forced termination of a worker may leave a staging directory, and external rustup changes cannot be rolled back.
 
+**Server setup after `8600e38`.** In a temporary Apple Silicon profile with the K1 0.2.0 pack, `:LspSetup` identified the external `k1lsp` v2026.12.02 by digest. One Enter activated it and returned to the file. `K` showed the function signature and `gd` jumped to its declaration. The focused run passed 50 package, tool, companion and language tests, including the footer click, Tab for advanced options, Escape, changed executables and download review. All 308 sanitized runtime tests passed. During integration the benchmark completed 100,000 moves and redraws in 2,268 ms.
+
 **Scope change.** Standalone Husk and legacy Husk plugins are outside the remaining parity work. At `560a4bc`, the [inventory](../tests/parity/README.md) separated 482 dedicated entries from the 6,172 editor entries. The earlier evidence stays in the catalog without counting toward acceptance.
 
 ### Navigating symbols from the window bar and pickers

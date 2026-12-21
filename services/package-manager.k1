@@ -3,7 +3,7 @@
 ns packages
 use std/json/json
 
-type page = either(u8) { list, actions, install, source, approval, tools, tool-path, tool-info, review }
+type page = either(u8) { list, actions, install, source, approval, tools, tool-path, tool-info, review, setup, servers }
 type manager = {
   catalog: lifetime/region,
   items: span[json],
@@ -15,6 +15,7 @@ type manager = {
   operation: lifetime/region,
   source: string,
   task: string,
+  quick: bool,
   cancel-file: string,
   failed: bool
 }
@@ -25,6 +26,7 @@ ns for manager {
     if self.cancel-file.non-empty() { let _ = std/files/remove(self.cancel-file) }
     self.cancel-file = ""
     self.task = ""
+    self.quick = false
     self.operation.release()
     self.source = ""
     self.fetching = false
@@ -48,6 +50,7 @@ ns for manager {
     if request.name == "tools" or request.name == "apply-tool" or request.name == "preview" {
       self.task = request.name.copied-in(self.operation.space())
       if request.name == "apply-tool" {
+        self.quick = value/yes(value/field(request.shown, "quick"), false)
         self.cancel-file = "${config/directory()}/.cancel-${doc/transaction-id()}".copied-in(self.operation.space())
         wire.shown = std/json/to-value(.{ item = request.shown, cancel = self.cancel-file })
       }
