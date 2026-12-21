@@ -35,6 +35,14 @@ fn package-source(pkg: packages/entry): string {
   }
 }
 
+fn revision(pkg: packages/entry): string {
+  let path = "${config/directory()}/config.toml"
+  let settings = if disk/resolve(path) is :ok real and disk/read(real, 1048576) is :ok config {
+    grammar/sha256(config.content)
+  } else ""
+  grammar/sha256(std/json/to-string(.{ record = pkg.record, manifest = pkg.manifest, settings }))
+}
+
 fn inspect(pkg: packages/entry, language: string, role: string, spec: json, recipe: json,
            cfg: json, explicit: json, saved: json, file: string, warning: string, scoped: bool): tool {
   let base = key(pkg, language, role, spec)
@@ -65,7 +73,7 @@ fn inspect(pkg: packages/entry, language: string, role: string, spec: json, reci
   let wanted = value/prop(recipe, "version")
   let preferred = compatible(recipe)
   let source = if (override is :null) "package" else "user"
-  let revision = grammar/sha256(std/json/to-string(pkg.record))
+  let revision = revision(pkg)
   let info: status = .0 | .{
     package = pkg.id, language, role, command = value/str(value/field(actual, "command"), command),
     status = "missing", source, recommended = optional(wanted),

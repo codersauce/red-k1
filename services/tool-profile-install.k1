@@ -5,7 +5,7 @@ use std/json/json
 type step = { id: string, text: string, download: json, component: string, mandatory: bool }
 type plan = { change: request, steps: span[step], expected: string, summary: string }
 
-fn prepare-profile(item: tool, change: request): result[plan, string] {
+fn prepare-profile(item: tool, change: request, refresh: bool): result[plan, string] {
   require item.ctx is :some ctx else { return :err "No profiles declared for this language" }
   let name = change.name
   require item.info.profiles.find-index(fn[name] p. p.name == name) is :some idx else {
@@ -27,22 +27,32 @@ fn prepare-profile(item: tool, change: request): result[plan, string] {
   text.writeln("${item.info.origin} · ${item.info.project ? "all projects"}")
   for id in requirements(ctx.g, name, change.optional).try {
     let spec = value/field(ctx.g.tools, id)
-    let state = node-status(ctx, name, id)
-    let kind = state.role
+    // Render the worker's offline diagnosis without hashing large executables
+    // on the event loop. Recheck in the worker after the user confirms.
+    require profile.requirements.find-index(fn[id] r. r.id == id) is :some pos
+      else { return :err "Missing requirement $id" }
+    let state = if refresh node-status(ctx, name, id) else profile.requirements.[pos]
+    let kind = role(ctx.g, name, id)
     let mandatory = required.find-index(fn[id] x. x == id).is-some()
     let explicit = kind == "lsp" and not ctx.override is :null
     let entry: step = .0 | .{
       id, mandatory, text = "Use $id · ${state.path ? "missing"}"
     }
     let found = state.path.is-some() and state.status != "altered"
-    if value/prop(spec, "method") == "rustup-component" {
+    if kind == "lsp" and change.locate.non-empty() {
+      if not item.info.can_locate return :err "Explicitly configured server"
+      if diagnostics/executable(change.locate).is-none() return :err "Invalid executable"
+      entry.text = "Use $id · ${change.locate}"
+    } else if value/prop(spec, "method") == "rustup-component" {
       if not found {
         let component = value/prop(spec, "component")
         if ctx.chain.name.is-empty() or ctx.chain.program.is-empty() {
-          return :err "$id requires an installed rustup toolchain"
+          if mandatory return :err "$id requires an installed rustup toolchain"
+          entry.text = "Skip $id · no rustup toolchain"
+        } else {
+          entry.component = component
+          entry.text = "${ctx.chain.program} component add $component --toolchain ${ctx.chain.name}\nExternal toolchain in ${ctx.chain.home}. This change cannot be rolled back."
         }
-        entry.component = component
-        entry.text = "${ctx.chain.program} component add $component --toolchain ${ctx.chain.name}\nExternal toolchain in ${ctx.chain.home}. This change cannot be rolled back."
       }
     } else if explicit {
       if not found return :err "Fix the explicitly configured server before changing its profile"
@@ -71,6 +81,8 @@ fn prepare-profile(item: tool, change: request): result[plan, string] {
       }
     }
     text.writeln(entry.text)
+    let args = refs(spec, "args")
+    if args.non-empty() text.writeln("Arguments: ${std/json/to-string(args)}")
     steps.append(entry)
   }
   let expected = grammar/sha256(std/json/to-string(steps.as-span()))
@@ -83,7 +95,7 @@ fn check-profile(item: tool): result[empty, string] {
   let doc = document(pkg).try
   if grammar/sha256(std/json/to-string(doc)) != ctx.snapshot or
      profile-key(pkg, ctx.id) != ctx.key.split-once("|").before or
-     grammar/sha256(std/json/to-string(pkg.record)) != item.revision {
+     revision(pkg) != item.revision {
     return :err "Language profile changed after review"
   }
   let env = value/field(if (ctx.override is :null) ctx.original else ctx.override, "env")
@@ -98,14 +110,20 @@ fn apply-steps(item: tool, plan, cancel: string, saved: *json, created: *list[st
   let ctx = item.ctx.!
   let name = plan.change.name
   let nodes = value/field(ctx.active, "nodes")
+  let warnings = string-builder/new()
   for step in plan.steps {
     if cancelled(cancel) return :err "Cancelled"
     if step.component.non-empty() {
       let _ = check-profile(item).try
       if add-component(ctx.chain, step.component, cancel) is :err why {
         if step.mandatory return :err why
-        eprintln(printable("Optional ${step.id}: $why"))
+        warnings.writeln(printable("Optional ${step.id}: $why"))
       } else changed.append(step.id)
+    }
+    if plan.change.locate.non-empty() and role(ctx.g, name, step.id) == "lsp" {
+      let file = disk/canonical(plan.change.locate).try
+      let receipt = std/json/to-value(.{ source = "selected", path = file })
+      nodes = value/with-field(nodes, step.id, receipt)
     }
     if step.download is :null continue
     if obtain(step.download, cancel, saved.*, created) is {
@@ -118,18 +136,36 @@ fn apply-steps(item: tool, plan, cancel: string, saved: *json, created: *list[st
       },
       :err why -> {
         if step.mandatory return :err why
-        eprintln(printable("Optional ${step.id}: $why"))
+        warnings.writeln(printable("Optional ${step.id}: $why"))
       }
     }
   }
-  let extras = plan.change.optional
+  // Keep an optional companion only if its entire dependency chain works.
+  // A failed update can still use the previous intact copy.
+  let candidate = ctx | .{ active = value/with-field(ctx.active, "nodes", nodes) }
+  let enabled: list[string] = []
+  for id in plan.change.optional {
+    let deps = expansion.0
+    let _ = deps.visit(ctx.g.tools, id, false).try
+    let usable = true
+    for child in deps.ids {
+      let state = node-status(candidate, name, child)
+      if state.path.is-none() or state.status == "altered" {
+        warnings.writeln("Skipped optional $id · missing $child")
+        usable = false
+        break
+      }
+    }
+    if usable enabled.append(id)
+  }
+  let extras = enabled.as-span()
   let used = json:object []
   for id in requirements(ctx.g, name, extras).try {
     if nodes.get(id) is :some receipt { used = value/with-field(used, id, receipt) }
   }
   let active = std/json/to-value(.{
     name, optional = extras, signature = profile-digest(ctx.g, name, extras), nodes = used,
-    latest = plan.change.latest
+    latest = plan.change.latest, warnings = warnings.build().trim-ascii-space()
   })
   let updated = ctx | .{ active }
   for id in requirements(ctx.g, name, []).try {
@@ -158,7 +194,7 @@ fn publish-profile(item: tool, action: string, path: string, cancel: string,
   if action is {
     "profile" -> {
       require std/json/parse[plan](path) is :ok proposed else { return :err "Invalid profile plan" }
-      let plan = prepare-profile(item, proposed.change).try
+      let plan = prepare-profile(item, proposed.change, true).try
       if plan.expected != proposed.expected return :err "Tool requirements changed after review"
       active = apply-steps(item, plan, cancel, saved.&, created.&, changed).try
     },
@@ -169,17 +205,6 @@ fn publish-profile(item: tool, action: string, path: string, cancel: string,
       for entry in config/sorted(value/field(active, "nodes")) {
         if not intact(entry.value) return :err "Previous profile altered"
       }
-    },
-    "locate" -> {
-      if not item.info.can_locate return :err "Explicitly configured server"
-      let file = disk/canonical(path).try
-      if diagnostics/executable(file).is-none() return :err "Invalid executable"
-      let name = item.info.active_profile.!
-      let id = value/str(value/nested(ctx.g.profiles, name, "primary"), "")
-      let choice = std/json/to-value(.{ source = "selected", path = file })
-      let nodes = value/with-field(value/field(ctx.active, "nodes"), id, choice)
-      let optional = refs(ctx.active, "optional")
-      active = std/json/to-value(.{ name, nodes, optional, signature = profile-digest(ctx.g, name, optional) })
     },
     _ -> { return :err "Review the profile before applying changes" }
   }

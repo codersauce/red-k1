@@ -97,7 +97,11 @@ red-k1 language tools k1 --locate /path/to/k1lsp
 red-k1 language tools k1 --install
 red-k1 language tools k1 --update --latest-compatible
 red-k1 language tools k1 --rollback
+red-k1 language tools rust --file src/lib.rs --profile glancer
+red-k1 language tools rust --file src/lib.rs --profile off
 ```
+
+**Profiles and prerequisites.** A package can declare alternative servers, formatters, required tools and optional companions in version 2 of `red-tools.toml`. Select a profile in **Tools**, choose extras and review the complete operation. Add `--optional ID` to the CLI command for each extra, or `--no-optional` to clear the selection. The editor preserves the previous profile if a required download fails. Rust ships with analyzer and Glancer profiles. If you already configured Glancer, `red-k1 language tools rust --install --file src/lib.rs` can repair `rust-src` for the installed project toolchain without changing your server settings. External rustup changes cannot be rolled back.
 
 Add `--file path/to/source.k1` for a project choice or `--role formatter` to select a formatter. Scripts need `--yes` to change a selection. Tool discovery works offline without Python. Release checks and downloads need Python 3.9+. The npm packages also need Node.js and npm. Set `updates.language_tools = true` for startup checks with a one-day cache. An upstream release does not authorize a download. Each install uses pinned package metadata from `red-tools.toml` and runs the tool to test it. Only install tools from sources you trust. Use `--forget` to stop using a selection. Existing versions remain on disk.
 

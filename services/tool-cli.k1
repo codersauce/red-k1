@@ -102,14 +102,14 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
   } else if task.non-empty() {
     if items.len() != 1 return :err "Select one language and --role lsp or formatter"
     let item = items.[0]
-    if profile-mode or (item.ctx.is-some() and (task == "install" or task == "latest")) {
+    if profile-mode or (item.ctx.is-some() and (task == "install" or task == "latest" or task == "locate")) {
       let name = if profile.non-empty() profile else item.info.active_profile ? ""
       if optional.len == 0 and not clear {
         for row in item.info.profiles {
           if row.name == name optional.append-span(row.enabled)
         }
       }
-      let plan = prepare-profile(item, .{ name, optional = optional.as-span(), update, latest }).try
+      let plan = prepare-profile(item, .{ name, optional = optional.as-span(), update, latest, locate = path }, false).try
       task = "profile"
       path = std/json/to-string(plan)
     }

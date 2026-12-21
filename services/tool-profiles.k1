@@ -3,10 +3,27 @@
 ns pack-tools
 use std/json/json
 
-fn selected-spec(base: json, node: json, receipt: json): json {
-  let spec = launch(base, node)
-  if receipt is :null return spec
-  select-command(spec, receipt)
+fn selected-spec(base: json, g: graph, id: string, choice: json): json {
+  let node = value/field(g.tools, id)
+  let receipts = value/field(choice, "nodes")
+  let spec = select-command(launch(base, node), value/field(receipts, id))
+  // Isolated dependencies must be visible to their consumer only.
+  let reachable = expansion.0
+  let _ = reachable.visit(g.tools, id, true)
+  let dirs: list[string] = []
+  for dep in reachable.ids {
+    if dep == id continue
+    let receipt = value/field(receipts, dep)
+    if receipt is :null continue
+    if not intact(receipt) return value/with-field(spec, "command", :str "/.invalid-dependency")
+    let dir = std/files/dir-of(value/prop(receipt, "path"))
+    if not plugins/matches(dirs, dir) dirs.append(dir)
+  }
+  if dirs.len == 0 return spec
+  let env = value/field(spec, "env")
+  dirs.append(value/str(value/field(env, "PATH"), std/sys/env("PATH") ? ""))
+  let path = string/join(dirs, if params.windows ";" else ":")
+  value/with-field(spec, "env", value/with-field(env, "PATH", :str path))
 }
 
 fn profile-routes(g: graph, id: string, manifest: json, choice: json): json {
@@ -17,39 +34,19 @@ fn profile-routes(g: graph, id: string, manifest: json, choice: json): json {
   })
   let spec = value/field(g.profiles, name)
   let primary = value/prop(spec, "primary")
-  let receipts = value/field(choice, "nodes")
-  let node = value/field(g.tools, primary)
-  let server = selected-spec(lsp, node, value/field(receipts, primary))
+  let server = selected-spec(lsp, g, primary, choice)
   let extras = refs(choice, "optional")
   let companions: list[json] = []
   for child in refs(spec, "companions") {
     if extras.find-index(fn[child] name. name == child).is-none() continue
-    let launch = value/field(g.tools, child)
     let base = std/json/to-value(.{ root_markers = value/field(lsp, "root_markers") })
-    let config = selected-spec(base, launch, value/field(receipts, child))
-    companions.append(value/with-field(config, "server", :str "$id/$child"))
-  }
-  // A dependency installed in isolation must be visible to the server.
-  let dirs: list[string] = []
-  if requirements(g, name, extras) is :ok deps {
-    for dep in deps {
-      if role(g, name, dep) != "dependency" continue
-      if value/nested(receipts, dep, "path") is :str file {
-        let dir = std/files/dir-of(file)
-        if not plugins/matches(dirs, dir) dirs.append(dir)
-      }
-    }
-  }
-  if dirs.len > 0 {
-    let env = value/field(server, "env")
-    dirs.append(value/str(value/field(env, "PATH"), std/sys/env("PATH") ? ""))
-    let path = string/join(dirs, if params.windows ";" else ":")
-    server = value/with-field(server, "env", value/with-field(env, "PATH", :str path))
+    let config = selected-spec(base, g, child, choice)
+    companions.append(value/with-field(config, "server", :str "profile/$id/$child"))
   }
   let result = std/json/to-value(.{ lsp = server, companions = companions.as-span() })
   if spec.get("formatter") is :some :str fmt {
     let original = value/field(manifest, "formatter")
-    let formatted = selected-spec(original, value/field(g.tools, fmt), value/field(receipts, fmt))
+    let formatted = selected-spec(original, g, fmt, choice)
     result = value/with-field(result, "formatter", formatted)
   }
   result

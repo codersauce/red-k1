@@ -296,6 +296,7 @@ fn effective(language: json, role: string, file: string): json {
   let routes = value/nested(language, "_tool_routes", role)
   let profile = value/field(resolved-profile(language, file), role)
   if routes is :null and profile is :null return spec
+  if role == "lsp" and not profile is :null return profile
   let project = formatter/root(file, value/field(spec, "root_markers"))
   if role == "formatter" and formatter/local-program(value/prop(spec, "command"), project).is-some() return spec
   routes.get(project) ? (routes.get("") ? (if (profile is :null) spec else profile))

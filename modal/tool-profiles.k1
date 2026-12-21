@@ -19,7 +19,7 @@ ns for app {
     require item.info.profiles.find-index(fn[req] p. p.name == req.name) is :some index else { return }
     let profile = item.info.profiles.[index]
     if op.name == "profile-review" {
-      if pack-tools/prepare-profile(item, req) is {
+      if pack-tools/prepare-profile(item, req, false) is {
         :ok plan -> self.tool-choice(op | .{
           name = "tool-review", id = "profile", source = std/json/to-string(plan)
         }),
@@ -44,11 +44,16 @@ ns for app {
         for name in req.optional { if name != id extras.append(name) }
         if not enabled extras.append(id)
         let state = if enabled "[x]" else "[ ]"
-        packages/offer(p, "$state $id", "Optional", "",
+        let status = "Optional"
+        for row in profile.requirements {
+          if row.id == id { status = "$status · ${row.status}" }
+        }
+        packages/offer(p, "$state $id", status, "",
                        op | .{ source = std/json/to-string(req | .{ optional = extras.as-span() }) })
       }
     } else p.set-footer("User configuration takes precedence", "")
     for row in profile.requirements {
+      if profile.selectable and profile.optional.find-index(fn[row] id. id == row.id).is-some() continue
       packages/offer(p, row.id, "${row.status} ${row.version ? ""}", "", details)
     }
     packages/offer(p, "Back", "", "", op | .{ name = "profiles" })

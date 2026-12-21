@@ -12,7 +12,7 @@ type profile = {
   name: string, primary: string, optional: span[string], enabled: span[string],
   selectable: bool, requirements: span[requirement]
 }
-type request = { name: string, optional: span[string], update: bool, latest: bool }
+type request = { name: string, optional: span[string], update: bool, latest: bool, locate: string }
 type graph = { tools: json, language: json, profiles: json, standard: string }
 type expansion = { ids: list[string], stack: list[string] }
 
@@ -124,6 +124,15 @@ fn parse-graph(doc: json, id: string, manifest: json): result[graph, string] {
       let component = value/prop(spec, "component")
       if (component != "rust-analyzer" and component != "rust-src") or
          value/prop(spec, "scope") != "project-toolchain" return :err "Unsupported rustup component"
+      let cmd = value/prop(spec, "command")
+      let args = refs(spec, "args")
+      if component == "rust-src" and (cmd.non-empty() or args.non-empty()) {
+        return :err "rust-src does not provide an executable"
+      }
+      if component == "rust-analyzer" and (cmd != component or
+          (args.non-empty() and (args.len() != 1 or args.[0] != "-v"))) {
+        return :err "Unexpected rust-analyzer launch"
+      }
       let _ = value/validate-fields(spec, [
         "method", "scope", "component", "command", "args", "requires", "optional", "instructions"
       ]).try
@@ -134,22 +143,33 @@ fn parse-graph(doc: json, id: string, manifest: json): result[graph, string] {
     let _ = order.visit(tools, node.key, true).try
   }
   for row in rows {
-    if (not packages/valid-id(row.key)) or row.key == "off" return :err "Invalid profile name"
+    if (not packages/valid-id(row.key)) or row.key == "off" or row.key == "custom" return :err "Invalid profile name"
     let spec = row.value
     let _ = value/validate-fields(spec, ["primary", "companions", "formatter"]).try
     let primary = value/prop(spec, "primary")
     if value/prop(value/field(tools, primary), "command").is-empty() return :err "Missing profile server"
+    if spec.get("formatter") is :some formatter and
+       value/prop(value/field(tools, value/str(formatter, "")), "command").is-empty() {
+      return :err "Missing profile formatter"
+    }
+    if spec.get("companions") is :some list and not list is :array _ return :err "Invalid profile companions"
     let seen: list[string] = [primary]
+    if spec.get("formatter") is :some :str fmt {
+      if primary == fmt return :err "Repeated profile tool $fmt"
+      seen.append(fmt)
+    }
     for id in refs(spec, "companions") {
       if plugins/matches(seen, id) or value/prop(value/field(tools, id), "command").is-empty() {
         return :err "Invalid companion $id"
       }
       seen.append(id)
     }
-    let _ = requirements(g, row.key, []).try
+    if requirements(g, row.key, extras(g, spec)).try.len() > 64 return :err "Too many profile requirements"
   }
   let primary = value/str(value/nested(profiles, standard, "primary"), "")
-  if not same-launch(value/field(manifest, "lsp"), value/field(tools, primary)) {
+  let standard-spec = value/field(tools, primary)
+  let lsp = value/field(manifest, "lsp")
+  if value/prop(lsp, "command") != value/prop(standard-spec, "command") or not same-launch(lsp, standard-spec) {
     return :err "Default profile differs from the package manifest"
   }
   :ok g

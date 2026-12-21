@@ -37,6 +37,10 @@ ns for app {
   }
 
   fn list-tools(*self, filter: string, role: string) {
+    self.scoped-tools(filter, role, "")
+  }
+
+  fn scoped-tools(*self, filter: string, role: string, scope: string) {
     let state = self.manager.&
     if state.fetching { state.stop() }
     if state.task == "apply-tool" {
@@ -46,6 +50,8 @@ ns for app {
       return
     }
     let task = self.tool-context(role)
+    if scope == "global" { task = value/with-field(task, "file", :str "") }
+    if scope == "project" { task = value/with-field(task, "project", :bool true) }
     if state.run(.0 | .{ name = "tools", id = filter, shown = task }) is :err why {
       self.warn(why)
       return
@@ -107,6 +113,11 @@ ns for app {
     }
     if info.can_forget { packages/offer(p, "Forget selection", "", "", op | .{ id = "forget" }) }
     if info.can_rollback { packages/offer(p, "Roll back", "", "", op | .{ id = "rollback" }) }
+    if info.project.is-some() {
+      packages/offer(p, "Configure global defaults", "", "", op | .{ name = "tool-scope", id = "global" })
+    } else if self.active().file.path.non-empty() {
+      packages/offer(p, "Configure this project", "", "", op | .{ name = "tool-scope", id = "project" })
+    }
     packages/offer(p, "Back", "Language tools", "", .0 | .{ name = "open-tools", id = info.package })
     p.rank("", true)
   }
@@ -117,6 +128,7 @@ ns for app {
       return
     }
     if op.name == "tool" { self.tool-actions(item); return }
+    if op.name == "tool-scope" { self.scoped-tools(item.info.language, item.info.role, op.id); return }
     if op.name.starts-with("profile") { self.profile-choice(op, item); return }
     if op.name == "tool-path" {
       let p = self.pack-picker(:tool-path, "Path to executable", "")
@@ -128,6 +140,13 @@ ns for app {
       p.set-footer(pack-tools/show(item.info), "")
       packages/offer(p, "Back", "", "", op | .{ name = "tool" })
       p.rank("", true)
+      return
+    }
+    if item.ctx is :some ctx and op.id == "locate" {
+      let req = pack-tools/request.0 | .{
+        name = item.info.active_profile.!, optional = pack-tools/refs(ctx.active, "optional"), locate = op.source
+      }
+      self.profile-choice(op | .{ name = "profile-review", source = std/json/to-string(req) }, item)
       return
     }
     let text = if pack-tools/description(item, op.id, op.source) is {

@@ -14,7 +14,8 @@ fn profile-digest(g: graph, name: string, enabled: span[string]): string {
     // A version bump never silently replaces a user's selected executable.
     specs.append(std/json/to-value(.{
       id, command = value/prop(node, "command"), args = refs(node, "args"),
-      component = value/prop(node, "component"), requires = refs(node, "requires")
+      component = value/prop(node, "component"), requires = refs(node, "requires"),
+      optional = refs(node, "optional")
     }))
   }
   grammar/sha256(std/json/to-string(.{ profile = value/field(g.profiles, name), specs = specs.as-span() }))
@@ -22,7 +23,8 @@ fn profile-digest(g: graph, name: string, enabled: span[string]): string {
 
 fn current-profile(g: graph, choice: json): bool {
   let name = value/prop(choice, "name")
-  name.non-empty() and value/prop(choice, "signature") == profile-digest(g, name, refs(choice, "optional"))
+  let signature = value/prop(choice, "signature")
+  name.non-empty() and signature.non-empty() and signature == profile-digest(g, name, refs(choice, "optional"))
 }
 
 fn node-status(ctx: profile-context, name: string, id: string): requirement {
@@ -78,7 +80,19 @@ fn inspected-profile(pkg: packages/entry, lang: string, cfg: json, explicit: jso
   let scope = project.non-empty() and (scoped or not local is :null)
   let key = if scope address else base
   let active = if (local is :null) value/nested(saved, base, "active") else local
-  if not current-profile(g, active) { active = json:null }
+  let stale = (not active is :null) and not current-profile(g, active)
+  if stale { active = json:null }
+  // A v1 selection still serves the unchanged default when a pack first
+  // advertises profiles. An explicit switch takes precedence over that path.
+  if active is :null {
+    let old-id = pack-tools/key(pkg, lang, "lsp", original)
+    let old = value/nested(saved, "$old-id|$project", "active")
+    if old is :null { old = value/nested(saved, old-id, "active") }
+    if not old is :null {
+      let id = value/str(value/nested(g.profiles, g.standard, "primary"), "")
+      active = std/json/to-value(.{ name = g.standard, nodes = value/with-field(json:null, id, old) })
+    }
+  }
   let name = value/str(value/field(active, "name"), g.standard)
   if not override is :null {
     name = "custom"
@@ -133,7 +147,7 @@ fn inspected-profile(pkg: packages/entry, lang: string, cfg: json, explicit: jso
   report.info.can_forget = not value/field(ctx.stored, "active") is :null
   report.info.can_rollback = (not disabled) and override is :null and not value/field(ctx.stored, "previous") is :null
   report.info.can_locate = report.info.can_locate and current.non-empty()
-  if ctx.built-in { report.info.origin = "builtin:rust" }
+  if ctx.built-in { report.info.origin = "built-in" }
   if name == "off" { report.info.command = "off"; report.info.status = "disabled"; report.info.path = :none }
   if (not disabled) and current.non-empty() {
     let head = node-status(ctx, name, current)
@@ -152,5 +166,10 @@ fn inspected-profile(pkg: packages/entry, lang: string, cfg: json, explicit: jso
       }
     }
   }
+  if stale and override is :null {
+    report.info.instructions = :some "The selected profile changed. Review it before switching from the package default."
+  }
+  let warnings = value/prop(active, "warnings")
+  if warnings.non-empty() { report.info.instructions = :some "$warnings\n${report.info.instructions ? ""}" }
   :ok report
 }

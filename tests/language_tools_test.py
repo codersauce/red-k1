@@ -263,7 +263,7 @@ print(json.dumps({'executable':'demo-lsp','sha256':hashlib.sha256(dest.read_byte
         self.addCleanup(ed.close)
         ed.sees("example")
         ed.send(":LspUpdate\r")
-        ed.sees("demo-lsp")
+        ed.sees("Enter to inspect")
         ed.send("\r")
         ed.sees("Use recommended version")
         ed.send("recommended\r")
@@ -286,6 +286,10 @@ print(json.dumps({'executable':'demo-lsp','sha256':hashlib.sha256(dest.read_byte
         )
         grammar = self.pack / "native.so"
         grammar.write_bytes(b"fixture (never loaded)")
+        second = self.pack / "second.so"
+        second.write_bytes(b"second grammar")
+        with self.manifest.open("a") as manifest:
+            manifest.write('[languages.aux.grammar]\npath="second.so"\n')
         ed = Editor(self.root, ["file.demo"], self.env)
         self.addCleanup(ed.close)
         ed.sees("example")
@@ -295,7 +299,7 @@ print(json.dumps({'executable':'demo-lsp','sha256':hashlib.sha256(dest.read_byte
         ed.sees("owner/repo")
         ed.send("./pack\r")
         ed.sees("Install with syntax highlighting")
-        grammar.write_bytes(b"changed during preview")
+        second.write_bytes(b"changed during preview")
         ed.send("\r")
         ed.sees("Package changed")
         self.assertFalse((self.root / "config/red-k1/trusted-grammars.json").exists())
@@ -380,6 +384,15 @@ command="helper-lsp"
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.status()["active_profile"], "default")
 
+    def test_missing_optional_companion_keeps_primary_usable(self):
+        self.profiles()
+        self.binary.with_name("helper-lsp").unlink()
+        report = self.status("--profile", "other", "--optional", "helper", "--yes")
+        self.assertEqual(report["active_profile"], "other")
+        self.assertIn("Skipped optional helper", report["instructions"])
+        other = next(p for p in report["profiles"] if p["name"] == "other")
+        self.assertEqual(other["enabled"], [])
+
     def test_rust_glancer_explicit_configuration_preserves_options_and_repairs_only_its_toolchain(
         self,
     ):
@@ -435,4 +448,56 @@ mkdir -p "$dir" && touch "$dir/lib.rs"
         self.assertEqual(cfg.read_text(), text)
         (self.root / "rust-toolchain.toml").unlink()
         self.assertEqual(report()["status"], "component_missing")
+        self.assertFalse((self.root / "ran").exists())
+
+    def test_profile_picker_includes_optional_and_can_cancel(self):
+        self.profiles()
+        ed = Editor(self.root, ["file.demo"], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("example")
+        ed.send(":LspInstall demo\r")
+        ed.sees("Enter to inspect")
+        ed.send("\r")
+        ed.sees("Profiles and prerequisites")
+        ed.send("profiles\r")
+        ed.sees("other")
+        ed.send("other\r")
+        ed.sees("[ ] helper")
+        ed.send("helper\r")
+        ed.sees("[x] helper")
+        ed.send("Use profile\r")
+        ed.sees("Use demo profile other?")
+        ed.sees("Use sdk")
+        ed.sees("Use helper")
+        ed.send("\x1b")
+        self.assertEqual(self.status()["active_profile"], "default")
+        self.assertFalse((self.root / "alt-lsp").exists())
+        self.assertFalse((self.root / "helper-lsp").exists())
+        ed.quit()
+
+    def test_profile_validation_and_stale_launch(self):
+        self.profiles()
+        raw = self.tools.read_text()
+        invalid = [
+            raw.replace('command="demo-lsp"', 'command="demo-lsp"\nargs=["--other"]'),
+            raw.replace('companions=["helper"]', 'companions=["alternative"]'),
+            raw.replace('companions=["helper"]', 'companions=["helper","helper"]'),
+            raw.replace(
+                'command="sdk"',
+                'command="sdk"\nmethod="rustup-component"\ncomponent="rust-src"\nscope="project-toolchain"',
+            ),
+        ]
+        for data in invalid:
+            self.tools.write_text(data)
+            report = self.status()
+            self.assertIsNone(report["active_profile"])
+            self.assertIn("Ignoring", report["instructions"])
+        self.tools.write_text(raw)
+        self.status("--profile", "other", "--yes")
+        self.tools.write_text(
+            raw.replace('command="alt-lsp"', 'command="alt-lsp"\nargs=["new"]')
+        )
+        report = self.status()
+        self.assertEqual(report["active_profile"], "default")
+        self.assertIn("changed", report["instructions"])
         self.assertFalse((self.root / "ran").exists())

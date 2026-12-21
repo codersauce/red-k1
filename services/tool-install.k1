@@ -162,7 +162,7 @@ fn ensure-current(item: tool): result[empty, string] {
   if validate-recipe(recipe) is :err _ { recipe = json:null }
   if not config/same-values(recipe, item.recipe) return :err "Tool source changed. Review again."
   if key(pkg, item.info.language, item.info.role, spec) != item.key.split-once("|").before or
-     grammar/sha256(std/json/to-string(pkg.record)) != item.revision {
+     revision(pkg) != item.revision {
     return :err "Package changed. Review again."
   }
   :ok
