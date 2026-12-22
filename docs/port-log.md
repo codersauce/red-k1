@@ -63,6 +63,8 @@ Both frozen archives passed self-checks on an Apple M5 Max, 22 keyboard protocol
 
 The signed AppKit build at `c027035` passed a hidden-window test covering Save All, undo, directory navigation, Alt-click, paste, text selection, bounds, focus, committed text, native keys and the project tree. The test captured a 1080 × 680 frame.
 
+The Intel Mac terminal and desktop binaries at `c027035` passed x86-64 architecture and signature checks. The Windows x64 builds passed console and GUI subsystem, resource and DLL import checks. These checks did not run either platform’s applications.
+
 ### Choosing a branch in Vim undo history
 
 Undo an edit, make a different edit and undo again to return to the fork. At `4dfcd92`, `g-` and `g+` select an earlier or later branch and report its position. A count such as `2g-` moves up to two branches, stopping at the end. Ctrl-R or `U` follows the selected branch.
@@ -2347,6 +2349,7 @@ The [evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1b
 
 | Revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `a9c0d86` | 6,172 | 2,812 | 3,356 | 4 |
 | `5547cdb` | 6,172 | 2,709 | 3,459 | 4 |
 | `88e19a8` | 6,172 | 2,669 | 3,499 | 4 |
 | `199fb22` | 6,172 | 2,480 | 3,688 | 4 |
@@ -2390,6 +2393,8 @@ The [evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1b
 | `e4c49ee` | 6,172 | 959 | 5,209 | 4 |
 | `1960a42` | 6,172 | 918 | 5,250 | 4 |
 | `27ed6b6` | 6,172 | 898 | 5,270 | 4 |
+
+At `a9c0d86`, the historical inventory added 103 partial records for Vim multi-cursor editing, undo branches, repeat and paste. Five records changed and 2,254 stayed unchanged. All 28 test references resolved across four revisions. These results apply to `705bf1bd` only.
 
 At `5547cdb`, the historical inventory added 40 partial records, refreshed `GenerateCommitMessage` and kept 2,218 records unchanged. All 45 distinct test references resolved across 11 revisions. No status carried over to `8d4f5bb0`.
 
