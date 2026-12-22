@@ -1,6 +1,6 @@
 # Red K1 port log
 
-**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current editor target](port-plan.md#december-22-update) is Rust Red `8d4f5bb0`. The [comparison inventory](#what-the-comparison-inventory-counts) and earlier results use [`705bf1bd`](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Each result covers the named scenarios and revision.
+**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current editor target](port-plan.md#december-22-update) is Rust Red `9aeaae7e`. The [historical inventory](#what-the-comparison-inventory-counts) uses [`705bf1bd`](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Each result covers the named scenarios and revision.
 
 [Port plan](port-plan.md) · [Current limits](compatibility.md) · [Comparison inventory](#what-the-comparison-inventory-counts) · [Typing latency](#typing-in-a-10-mib-text-file) · [Build times](#checking-and-rebuilding-after-an-edit) · [How to run the comparisons](../tests/parity/README.md)
 
@@ -38,7 +38,21 @@
 
 ### Integrating language tools and confirmation dialogs
 
-At `c027035`, the main branch incorporated [language tool setup, profiles and companion servers](#language-pack-installation-tools-and-profiles) and [shared confirmation dialogs](#shared-confirmation-dialogs). New or changed grammar files still require explicit approval before use.
+At `c027035`, the main branch incorporated seven commits covering [language tool setup, profiles and companion servers](#language-pack-installation-tools-and-profiles) and [shared confirmation dialogs](#shared-confirmation-dialogs). [Rust Red PR #537](https://github.com/codersauce/red/pull/537) brought these features to [`9aeaae7e`](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95), the upstream revision checked on December 22 at 22:11 UTC.
+
+**Grammar approval.** K1 requires explicit approval for each new or changed native grammar, including updates from an interactive terminal. Use `--trust-native-grammars` or a separate `language trust` action. The editor starts on **Skip approval**. Rust Red at this revision grants trust by default in an interactive terminal. The [approval tests](../tests/language_tools_test.py) used inert files.
+
+**Reference scope.** The new catalog contains 6,235 editor entries. Compared with `705bf1bd`, 66 names were added and three removed. No earlier status carried over.
+
+The configured registry still lacked the locked Wasmtime version 48.0.12. The isolated reference omitted the desktop, WebAssembly and standalone companion targets, as in the [earlier terminal comparison](#testing-the-updated-rust-editor). It retained 492 packages with unchanged versions and checksums and omitted 320. Full reference verification remains open.
+
+The checks at `c027035` verified 199 runtime assets and 395 public actions. The [action parser check](../tools/actions.py) covered 237 actions that take no arguments and one alias, for 238 spellings. It did not exercise every action. The [command-line help check](../tools/cli_help.py) matched 125 invocations across 44 editor topics after accounting for the executable name and explicit grammar approval.
+
+The [language tool setup comparison](../tests/parity/language_tool_setup.py) on Apple Silicon matched 27 command-line responses and 43 styled screens against the isolated Rust `9aeaae7e` terminal. The driver checked each application’s exact destination before aligning only the application prefix. Inline prompts matched 145 screens and 12 style checks.
+
+The first [Agent approval comparison](../tests/parity/agent_native.py) matched 51 of 53 screens and all 49 replies. At `c027035`, approvals wait for earlier conversation callbacks. Later streamed output cannot delay them. The rerun matched all 53 screens, including 35 styled dialogs, and 49 replies. Conversation and activity checks matched 55 and 63 screens respectively.
+
+The first [restored history comparison](../tests/parity/inline_recovery.py) missed “It is a color.” at step 14 in K1. Repeating the same test without changes matched all 58 screens, including 33 styled dialogs. The cause remains unknown.
 
 Both frozen archives passed self-checks on an Apple M5 Max, 22 keyboard protocol checks and 63 terminal replays. The desktop builds, signature checks and benchmarks passed. Each runtime count applies separately to ordinary, optimized and sanitized builds.
 
@@ -46,6 +60,8 @@ Both frozen archives passed self-checks on an Apple M5 Max, 22 keyboard protocol
 | --- | ---: | ---: | ---: | ---: |
 | `4dfcd92` before integration | 577 | 444 | 2 | 118.121 s |
 | `c027035` after integration | 584 | 466 | 2 | 159.336 s |
+
+The signed AppKit build at `c027035` passed a hidden-window test covering Save All, undo, directory navigation, Alt-click, paste, text selection, bounds, focus, committed text, native keys and the project tree. The test captured a 1080 × 680 frame.
 
 ### Choosing a branch in Vim undo history
 
@@ -56,6 +72,8 @@ The `:undotree` picker uses the shared filter and omits file previews and icons.
 On an Apple Silicon development build, the [per-key comparison](../tests/parity/undo_branches.py) against `705bf1bd` improved from 143 matches to all 150. Against the isolated `8d4f5bb0` terminal, no complete workflow matched initially. After 19 of 25 matched, a seven-case rerun passed, bringing combined coverage to all 25 workflows, 231 screens and 50 saves.
 
 The older `705bf1bd` terminal matched 217 of 231 screens and all 50 saves. Picker borders and command error colors differed. Both inspection comparisons passed, along with 49 process tests and 69 focused sanitizer checks.
+
+The first Debian x86-64 run under QEMU at `4dfcd92` passed 576 ordinary and 576 optimized tests. The process suite took 428.924 seconds, with 444 passes, one skip and one timeout. The nested `.ignore` case timed out at `Loading agent…` before the prompt was submitted. Eight isolated repeats passed on the same verified binary (digest prefix `7132ef5df484`) in 45.623 seconds.
 
 ### Editing several occurrences in Vim
 
@@ -318,7 +336,7 @@ At `f85857a`, only the [inventory tests](../tests/parity_scope_test.py) changed.
 
 ### Testing the updated Rust editor
 
-Rust Red advanced [ten commits](https://github.com/codersauce/red/compare/705bf1bd203f49d99aeedd9468bad19a1ffa54bd...8d4f5bb0a05c16494cd1f8001247fc011853cbb8) to [`8d4f5bb0`](https://github.com/codersauce/red/tree/8d4f5bb0a05c16494cd1f8001247fc011853cbb8). The [catalog comparison](../tests/parity/README.md#compare-the-updated-editor) at `ca7cf70` found 34 added editor names and three removed after ignoring line-number shifts. The new catalog has 6,203 editor entries, up from 6,172. The 482 excluded entries stayed outside the count. No earlier evidence carried over.
+Rust Red advanced [ten commits](https://github.com/codersauce/red/compare/705bf1bd203f49d99aeedd9468bad19a1ffa54bd...8d4f5bb0a05c16494cd1f8001247fc011853cbb8) to [`8d4f5bb0`](https://github.com/codersauce/red/tree/8d4f5bb0a05c16494cd1f8001247fc011853cbb8). The [catalog comparison](../tests/parity/README.md#compare-the-updated-editor) at `ca7cf70` found 34 added editor names and three removed after ignoring line-number shifts. This revision had 6,203 editor entries, up from 6,172. The 482 excluded entries stayed outside the count. No earlier evidence carried over.
 
 The configured Cargo registry lacked the locked Wasmtime 48.0.12 dependency. No matching release or Actions build was available for this revision. The comparison used an isolated terminal build without the desktop app, WebAssembly or standalone companion tools. Two conditional compilation guards covered command forwarding and its host adapter. The editor and Agent code stayed unchanged. All 492 retained packages matched the upstream lockfile by name, version, source and checksum.
 
@@ -2325,7 +2343,7 @@ Apple Silicon and Debian x86-64 under QEMU each passed 161 runtime tests per bui
 
 ### What the comparison inventory counts
 
-The [evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. The [updated catalog](#testing-the-updated-rust-editor) has its own counts at `8d4f5bb0`. The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
+The [evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor) and [6,235 at `9aeaae7e`](#integrating-language-tools-and-confirmation-dialogs). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
 
 | Revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
@@ -2437,10 +2455,11 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `b875916` took **0.19 seconds to check and 0.62 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `4dfcd92` took **0.20 seconds to check and 0.66 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `4dfcd92` | 0.20 s | 0.66 s | 4.04 s |
 | K1 `b875916` | 0.19 s | 0.62 s | 3.54 s |
 | K1 `56996ff` | 0.19 s | 0.62 s | 5.21 s |
 | K1 `cc18d5c` | 0.18 s | 0.62 s | 3.54 s |
@@ -2462,7 +2481,7 @@ After a one-line version change, the K1 terminal at `b875916` took **0.19 second
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `b875916`, checking took 0.20 seconds, building took 0.60 seconds and an optimized build took 2.09 seconds. The three optimized version edits took 5.43, 3.50 and 3.54 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `4dfcd92`, checking took 0.19 seconds, building took 0.66 seconds and an optimized build took 2.89 seconds. The three optimized version edits took 6.72, 3.95 and 4.04 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 For `b875916`, the Windows guest was idle and no other builds were running. Each edited build reported the expected new version.
 
@@ -2470,10 +2489,13 @@ For `b875916`, the Windows guest was idle and no other builds were running. Each
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
 
+With test code included at `4dfcd92`, the median terminal check took 233 ms and the desktop check took 227 ms. The corresponding runs without tests took 227 ms and 245 ms.
+
 With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and 316 ms. The 322 ms median came from a wide range of times, making a trend hard to establish.
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `4dfcd92` | 100,761 | 4,260 | 227 ms | 245 ms |
 | `b875916` | 98,362 | 4,260 | 212 ms | 213 ms |
 | `56996ff` | 96,698 | 4,260 | 230 ms | 236 ms |
 | `cc18d5c` | 95,180 | 4,260 | 212 ms | 211 ms |
