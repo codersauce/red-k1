@@ -1218,6 +1218,7 @@
   },
   "theme": "red.json",
   "updates": {
+    "language_tools": false,
     "mode": "auto"
   },
   "window_borders_ascii": false,

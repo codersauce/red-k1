@@ -31,9 +31,17 @@ ns for entry {
   }
 
   fn outcome(self, verb: string, trusted: bool): outcome {
-    let needs-approval = self.native() and self.enabled and not trusted
+    let needs-approval = self.native() and self.enabled and (not trusted) and not approved(self.id)
     let version = if (verb == "Installed" or verb == "Updated") " ${self.version}" else ""
     let note = if needs-approval " Its native grammar remains disabled until you approve it." else ""
+    if verb == "Installed" or verb == "Updated" {
+      for item in config/sorted(value/field(self.manifest, "languages")) {
+        if item.value.get("lsp").is-some() or item.value.get("formatter").is-some() {
+          note = "$note Open Tools in :plugins to configure optional tools."
+          break
+        }
+      }
+    }
     .{
       message = "$verb ${self.title()}$version.$note",
       reload  = self.languages().non-empty() and not needs-approval,
@@ -43,17 +51,22 @@ ns for entry {
 }
 
 fn transact(op: operation): result[outcome, string] {
+  if op.name == "apply-tool" {
+    if op.id != "check" and not op.trust return :err "Tool operation was not approved"
+    let bytes = std/json/to-string(value/field(op.shown, "item"))
+    require std/json/parse[pack-tools/tool](bytes) is :ok item else { return :err "Invalid tool operation" }
+    let _ = pack-tools/change(item, op.id, op.source, value/prop(op.shown, "cancel")).try
+    return :ok (outcome.0 | .{ message = "Updated ${pack-tools/label(item.info)}.", reload = op.id != "check" })
+  }
+  let policy = consent.0 | .{ approve = op.trust, expected = op.shown }
   if op.name == "source" {
-    let source = op.source.trim-ascii-space()
-    if source.is-empty() or source.contains-string("\0") return :err "plugin source cannot be empty"
-    let pkg = if disk/os/kind(source.to-c()) != -2 install(source, :null, false).try
-              else github(source, :null, false).try
-    return :ok pkg.outcome("Installed", false)
+    let pkg = from-source(op.source, policy).try
+    return :ok pkg.outcome("Installed", op.trust)
   }
   if not valid-id(op.id) return :err "Invalid plugin id"
   if op.name == "catalog" {
     if op.shown is :null return :err "Choose a release first"
-    let pkg = install-selected(op.id, op.source, :null, op.trust, op.shown).try
+    let pkg = install-selected(op.id, op.source, :null, consent.0 | .{ approve = op.trust }, op.shown).try
     return :ok pkg.outcome("Installed", op.trust)
   }
   let pkg = installed(op.id).try
@@ -65,8 +78,8 @@ fn transact(op: operation): result[outcome, string] {
       :ok changed.outcome(if on "Enabled" else "Disabled", false)
     },
     "update" -> {
-      let changed = update(op.id, false).try
-      :ok changed.outcome("Updated", false)
+      let changed = update(op.id, policy).try
+      :ok changed.outcome("Updated", op.trust)
     },
     "remove" -> {
       let _ = remove(op.id, false).try
@@ -86,9 +99,44 @@ fn transact(op: operation): result[outcome, string] {
   }
 }
 
+fn from-source(raw: string, policy: consent): result[entry, string] {
+  let source = raw.trim-ascii-space()
+  if source.is-empty() or source.contains-string("\0") return :err "plugin source cannot be empty"
+  if disk/os/kind(source.to-c()) != -2 install(source, :null, policy)
+  else github(source, :null, policy)
+}
+
 fn worker(): i32 {
   require std/fd/read-all(.{ raw = 0 }) is :ok bytes and bytes.len() <= 2 * 1024 * 1024 and
           std/json/parse[operation](bytes) is :ok op else { eprintln("Invalid package request"); return 1 }
+  if op.name == "preview" {
+    let policy = consent.0 | .{ preview = true }
+    let fresh = op.id.is-empty()
+    let pkg = if fresh from-source(op.source, policy) else update(op.id, policy)
+    if pkg is {
+      :ok entry -> {
+        let request = op | .{ name = if fresh "source" else "update", shown = entry.record }
+        println(std/json/to-string(request))
+        return 0
+      },
+      :err reason -> { eprintln(reason); return 1 }
+    }
+  }
+  if op.name == "tools" {
+    let spec = op.shown
+    if pack-tools/list-tools(value/field(spec, "cfg"), value/field(spec, "explicit"),
+                             op.id, value/prop(spec, "role"), value/prop(spec, "file"),
+                             value/yes(value/field(spec, "project"), false)) is {
+      :ok entries -> { println(std/json/to-string(entries.map(fn entry. pack-tools/setup-candidates(entry)))); return 0 },
+      :err why -> { eprintln(why); return 1 }
+    }
+  }
+  if op.name == "daily-tools" {
+    if pack-tools/daily(value/field(op.shown, "cfg"), value/field(op.shown, "explicit")) is {
+      :ok summary -> { println(summary); return 0 },
+      :err why -> { eprintln(why); return 1 }
+    }
+  }
   if op.name == "fetch" {
     if catalog(op.source) is {
       :ok entries -> { println(std/json/to-string(entries)); return 0 },

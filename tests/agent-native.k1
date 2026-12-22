@@ -2,6 +2,30 @@
   use std/json/json
   use agent-native/review-text
 
+  fn(test-runtime) approvals-follow-the-pane-events-they-describe() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("", "draft", :none)
+    let worker = plugins/new-worker("builtin:agent", "agent")
+    a.workers.append-in(a.registry.space(), worker)
+    worker.ready = true
+    worker.pending = 1
+    worker.scope = :conversation 1
+    let buttons = agent-tools/controls.0
+    assert(not agent-tools/offer(a, buttons.&))
+    assert(buttons.through > 0 and buttons.offered == 0)
+
+    // The earlier event may also be waiting behind an unrelated callback.
+    worker.scope = :event
+    worker.inbox.append-in(worker.memory.space(), .0 | .{ scope = :conversation buttons.through })
+    assert(not agent-tools/offer(a, buttons.&))
+    assert-equals(buttons.offered, 0)
+    worker.inbox.[0].scope = :conversation (buttons.through + 1)
+    assert(agent-tools/offer(a, buttons.&))
+    assert(buttons.offered > 0 and buttons.shown == 0 and not buttons.armed)
+    worker.pending = 0
+  }
+
   fn(test-runtime) only-a-presented-question-can-arm-its-buttons() {
     let a = editor/new()
     defer editor/destroy(a)

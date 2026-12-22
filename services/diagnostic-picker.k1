@@ -42,7 +42,7 @@ ns for state {
         if item.removed continue
         let mark = mem/current-arena().mark()
         defer mem/current-arena().pop-to-mark(mark)
-        let data = item.data(b)
+        let data = report.visible(item, b)
         let rank = value/number(value/field(data, "severity"), 5)
         if errors and rank != 1 continue
         require lsp/position/read(value/nested(data, "range", "start")) is :some start else { continue }

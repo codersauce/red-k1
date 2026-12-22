@@ -9,7 +9,7 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "705bf1bd203f49d99aeedd9468bad19a1ffa54bd"
+PIN = "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95"
 TARGET = ROOT / "runtime/actions.json"
 
 

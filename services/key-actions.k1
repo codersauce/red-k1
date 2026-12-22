@@ -127,6 +127,11 @@ fn(test-runtime) key-action-shapes() {
   assert-equals(value/str(normalized(:str "YankCodeBlock"), ""), "yank-code-block")
   assert(not valid(:str "Quit"))
   assert(not valid(:str "VimletInput"))
+  // A key can open review. Only the visible dialog can grant approval.
+  assert(valid(std/json/to-value(.{ PluginManagerTrustConsent = "demo" })))
+  for name in ["PluginManagerTrustConfirmed", "PluginManagerCatalogInstall", "PackageDecision", "LanguageTool"]: span[string] {
+    assert(ACTIONS.get(name).is-none())
+  }
   assert(valid(:array [:int 12, :str "Save"]))
   assert(not valid(:array [:int -1, :str "Save"]))
   let old = config/parse("x = { Quit = false }\ng = { x = 'Save' }").!

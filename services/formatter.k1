@@ -39,11 +39,17 @@ fn program(command: string, root: string): ?string {
     let file = if command.starts-with("/") command else "$root/$command"
     return diagnostics/executable(file)
   }
+  if local-program(command, root) is :some file return :some file
+  diagnostics/executable(command)
+}
+
+fn local-program(command: string, root: string): ?string {
+  if not assets/valid(command) return :none
   for directory in ["node_modules/.bin", ".venv/bin", "venv/bin", "vendor/bin"]: span[string] {
     let path = "$root/$directory/$command"
     if diagnostics/executable(path) is :some file return :some file
   }
-  diagnostics/executable(command)
+  :none
 }
 
 fn expand(text: string, path: string, root: string): string {
@@ -59,7 +65,7 @@ fn launch(a: *editor/app, b: *editor/item, path: string, saving: bool, close: bo
   let provider = value/str(value/nested(a.config, "formatting", "provider"), "auto")
   if provider == "lsp" return :ok :none
   let id = if path == b.file.path b.syntax.lang else language/syntax-for(path, b.data.text.contents(), a.config)
-  let spec = value/field(value/nested(a.config, "languages", id), "formatter")
+  let spec = pack-tools/effective(value/nested(a.config, "languages", id), "formatter", path)
   let command = value/prop(spec, "command")
   if path.is-empty() or command.is-empty() {
     if provider == "external" return :err "no external formatter is configured for this language"

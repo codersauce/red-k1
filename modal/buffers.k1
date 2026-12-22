@@ -213,7 +213,7 @@ ns for app {
     let key = name.to-ascii-lower().drop-while(fn c. c == '.')
     let choice: language/choice = if key is {
       "off" -> .{ lang = "text", label = "" },
-      "auto" -> language/choice/automatic(b.file.path, b.data.text.contents(), self.config),
+      "auto" -> language/choice/automatic(b.file.path, b.data.text.contents(), self.config, self.explicit),
       _ -> {
         let lang = if (key == "k1") "k1" else language/highlighter(key)
         let custom = grammar/expand(key, self.config)

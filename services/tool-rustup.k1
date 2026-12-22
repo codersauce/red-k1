@@ -1,0 +1,90 @@
+// Inspect installed rustup toolchains without invoking a shim. Running
+// an unconfigured shim in a project can install a toolchain as a side effect.
+ns pack-tools
+use std/json/json
+
+type rustup = { home: string, name: string, path: string, program: string }
+
+fn project-channel(root: string, settings: json): ?string {
+  let dir = root
+  loop {
+    if value/nested(settings, "overrides", dir) is :str selected return :some selected
+    for name in ["rust-toolchain", "rust-toolchain.toml"]: span[string] {
+      let file = "$dir/$name"
+      if disk/os/kind(file.to-c()) == -2 continue
+      require disk/read(file, 65536) is :ok data else { return :some "" }
+      let text = data.content.trim-ascii-space()
+      if name == "rust-toolchain" and not text.starts-with("[") return :some text
+      if config/parse(data.content) is :ok doc {
+        return :some value/str(value/nested(doc, "toolchain", "channel"), "")
+      }
+      return :some ""
+    }
+    let parent = std/files/dir-of(dir)
+    if parent == dir or parent.is-empty() break
+    dir = parent
+  }
+  :none
+}
+
+fn toolchain(env: json, root: string): rustup {
+  let default-home = "${std/sys/env("HOME") ? ""}/.rustup"
+  let home = value/str(value/field(env, "RUSTUP_HOME"), std/sys/env("RUSTUP_HOME") ? default-home)
+  if not home.starts-with("/") return .0
+  let settings = json:null
+  if disk/read("$home/settings.toml", 1048576) is :ok raw and config/parse(raw.content) is :ok data {
+    settings = data
+  }
+  let selected = optional(value/prop(env, "RUSTUP_TOOLCHAIN")) ? (std/sys/env("RUSTUP_TOOLCHAIN") ? "")
+  if selected.is-empty() {
+    selected = project-channel(root, settings) ? value/prop(settings, "default_toolchain")
+  }
+  let channel = selected.split-once("-").before
+  if selected.len() > 128 or not assets/valid(selected) return .0
+  if channel != "stable" and channel != "beta" and channel != "nightly" and
+     not packages/version(channel) return .0
+  let host = value/str(value/field(settings, "default_host_triple"), packages/target())
+  let suffix = #if params.windows ".exe" else ""
+  for name in [selected, "$selected-$host"]: span[string] {
+    if not (name.ends-with(host) and assets/valid(name)) continue
+    let path = "$home/toolchains/$name"
+    if disk/os/kind(path.to-c()) != 1 continue
+    if disk/os/kind("$path/bin/rustc$suffix".to-c()) != 0 continue
+    let program = diagnostics/executable("rustup") ? ""
+    return .{ home, name, path, program }
+  }
+  .0
+}
+
+fn component-path(r: rustup, component: string): ?string {
+  if r.name.is-empty() return :none
+  if component == "rust-src" {
+    let path = "${r.path}/lib/rustlib/src/rust/library/core/src/lib.rs"
+    if disk/os/kind(path.to-c()) == 0 return :some path
+  }
+  if component == "rust-analyzer" {
+    let suffix = #if params.windows ".exe" else ""
+    return diagnostics/executable("${r.path}/bin/rust-analyzer$suffix")
+  }
+  :none
+}
+
+fn add-component(r: rustup, component: string, cancel: string): result[empty, string] {
+  if component != "rust-src" and component != "rust-analyzer" return :err "Unsupported rustup component"
+  if r.name.is-empty() or r.program.is-empty() return :err "Choose an installed rustup toolchain first"
+  let vars = std/json/to-value(.{ RUSTUP_HOME = r.home, RUSTUP_AUTO_INSTALL = "0" })
+  let env = child/environment(vars, fn text. text).try
+  let proc = child/spawn([r.program, "component", "add", component, "--toolchain", r.name], r.home, env).try
+  defer proc.destroy()
+  proc.close-after-write = true
+  let start = std/time/read-cpu-counter()
+  while not proc.done() {
+    if cancelled(cancel) return :err "Cancelled rustup. Inspect ${r.name} before retrying."
+    if std/time/elapsed-ms(start).i() >= TIMEOUT or proc.failed return :err "Rustup component install failed"
+    proc.pump()
+    if not proc.done() std/thread/sleep-ms(8)
+  }
+  if proc.status != 0 return :err "rustup failed: ${proc.stderr()}"
+  if component-path(r, component).is-none() return :err "rustup did not install $component"
+  :ok
+}

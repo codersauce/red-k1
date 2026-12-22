@@ -1,11 +1,11 @@
 ns editor
 
 let REPLACE_TITLE: string = "Replace unsent draft?"
-let REPLACE_LABELS: span[string] = ["[ Replace draft ]", "[ Keep draft ]"]
+let REPLACE_LABELS: span[string] = ["Replace draft", "Keep draft"]
 let REPLACE_MESSAGE: string = "The composer already contains an unsent draft. Replacing it is one undoable edit; nothing will be sent."
 
-fn reuse-layout(cols: size, rows: size): confirmation-layout {
-  confirmation-content(REPLACE_MESSAGE, [], REPLACE_LABELS, true, cols, rows)
+fn reuse-layout(a: *app): confirmation-layout {
+  binary-choice(a.cols, confirmation-height(a), REPLACE_TITLE, REPLACE_MESSAGE, [], REPLACE_LABELS, a.chooser.decision.accept)
 }
 
 ns for app {
@@ -95,9 +95,8 @@ ns for app {
   }
 
   fn confirm-reuse(*self, key: string) {
-    let turn = self.chooser.turn.&
-    let limit = if (key == "<Down>") reuse-layout(self.cols, self.rows).limit else 0
-    require turn.choice.select(key, limit) is :some replace else { return }
+    let limit = if (key == "<Down>") reuse-layout(self).limit else 0
+    require self.chooser.decision.select(key, limit) is :some replace else { return }
     if replace self.turn-action("reuse-prompt")
     else {
       self.cancel-picker()

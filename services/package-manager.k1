@@ -3,22 +3,30 @@
 ns packages
 use std/json/json
 
-type page = either(u8) { list, actions, install, source, approval }
+type page = either(u8) { list, actions, install, source, approval, tools, tool-actions, tool-path, tool-info, tool-change, review, decision, setup, servers }
 type manager = {
   catalog: lifetime/region,
   items: span[json],
   url: string,
   proc: child/process,
+  background: child/process,
   fetching: bool,
   started: u64,
   operation: lifetime/region,
   source: string,
+  task: string,
+  quick: bool,
+  cancel-file: string,
   failed: bool
 }
 
 ns for manager {
   fn stop(*self) {
     self.proc.destroy()
+    if self.cancel-file.non-empty() { let _ = std/files/remove(self.cancel-file) }
+    self.cancel-file = ""
+    self.task = ""
+    self.quick = false
     self.operation.release()
     self.source = ""
     self.fetching = false
@@ -26,6 +34,7 @@ ns for manager {
 
   fn destroy(*self) {
     self.stop()
+    self.background.destroy()
     self.catalog.release()
     self.* = .0
   }
@@ -37,8 +46,17 @@ ns for manager {
     self.fetching = request.name == "fetch"
     self.started = std/time/read-cpu-counter()
     self.source = request.source.copied-in(self.operation.space())
+    let wire = request
+    if request.name == "tools" or request.name == "apply-tool" or request.name == "preview" {
+      self.task = request.name.copied-in(self.operation.space())
+      if request.name == "apply-tool" {
+        self.quick = value/yes(value/field(request.shown, "quick"), false)
+        self.cancel-file = "${config/directory()}/.cancel-${doc/transaction-id()}".copied-in(self.operation.space())
+        wire.shown = std/json/to-value(.{ item = request.shown, cancel = self.cancel-file })
+      }
+    }
     self.proc.close-after-write = true
-    if not self.proc.send(std/json/to-string(request)) {
+    if not self.proc.send(std/json/to-string(wire)) {
       self.stop()
       return :err "Could not send package request"
     }
@@ -164,6 +182,7 @@ fn choices(p: *picker/state, state: *manager): result[empty, string] {
       if restriction(item).is-none() == available catalog-line(p, item, installed, state.url)
     }
   }
+  offer(p, "Rust", "Built in · Language tools", "Language", .0 | .{ name = "open-tools", id = "builtin-rust" })
   offer(p, "+ Add custom source…", "", "github repository owner repo ref local path development checkout",
         .0 | .{ name = "custom" })
   :ok
@@ -175,7 +194,10 @@ fn actions(p: *picker/state, pkg: entry) {
   p.set-footer(status, "")
   let op = operation.0 | .{ id = pkg.id }
   let legacy = pkg.id == "python-language" and value/str(value/nested(pkg.record, "source", "catalog_url"), "") == OFFICIAL
-  if not legacy offer(p, "Check for updates", "Installed v${pkg.version}", "", op | .{ name = "update" })
+  if not legacy offer(p, "Check for updates", "Installed v${pkg.version}", "", op | .{ name = "updates" })
+  if pkg.enabled and pkg.languages().non-empty() {
+    offer(p, "Tools", "Language servers and formatters", "", op | .{ name = "open-tools" })
+  }
   if pkg.enabled {
     offer(p, "Disable language pack", if legacy "Python stays built in" else "Preserves files and saved data", "",
           op | .{ name = "disable" })
@@ -237,13 +259,13 @@ fn releases(p: *picker/state, op: operation) {
   let info = op.shown
   let artifact = value/nested(info, "artifacts", target())
   let n = if value/field(artifact, "grammars") is :object groups groups.len() else 0
-  if n > 0 {
-    offer(p, "Install with syntax highlighting", "Approve $n verified grammar(s)", "",
-          op | .{ name = "review", trust = true })
-  }
   let label = if n > 0 "Install without native highlighting" else "Install language pack"
   let why = if n > 0 "Native grammar remains disabled" else "No native grammar approval required"
   offer(p, label, why, "", op | .{ name = "catalog", trust = false })
+  if n > 0 {
+    offer(p, "Install with syntax highlighting", "Native grammar runs inside Red", "",
+          op | .{ name = "catalog", trust = true })
+  }
   offer(p, "Back to language packs", "Leave the package unchanged", "", .0 | .{ name = "cancel" })
   p.set-footer(release-status(op), "")
 }

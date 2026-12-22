@@ -1,0 +1,34 @@
+#if k1/test ns test-wrapping {
+  // These offsets come from Red's word-wrapped TextLayout. A row borrows its
+  // bytes, including elided spaces, so movement can map back to input.
+  fn check(width: size, text: string, starts: span[size]) {
+    let rows = editor/prompt-rows(text, width)
+    assert-equals(rows.len(), starts.len())
+    for row in rows {
+      assert-equals(row.start, starts.[it-index])
+      let end = if it-index + 1 < starts.len() starts.[it-index + 1] else text.len()
+      assert-equals(row.text, text.slice(row.start, end))
+    }
+  }
+
+  fn(test-runtime) confirmation-paths-wrap-at-the-last-allowed-break() {
+    // A hyphen preceding digits stays with them.
+    check(13, "aa /tmp/rk-t-98/demo", [0, 11])
+    check(7, "abc a-1/test", [0, 4, 8])
+    check(8, "one two/three", [0, 8])
+    check(6, "abc   def", [0, 6])
+    check(3, "     X", [0, 3])
+    check(3, "abc   ", [0, 3])
+    check(5, "ab-cd \t;)_", [0, 3, 6, 8])
+    check(2, "\tA  b", [0, 4])
+  }
+
+  fn(test-runtime) prompt-breaks-preserve-graphemes-and-nonbreaking-spaces() {
+    check(6, "foo bar baz", [0, 7])
+    check(5, "a b c d", [0, 8])
+    check(6, "甲乙）丙丁（戊", [0, 9, 15])
+    check(5, "mañana café", [0, 6, 8])
+    check(6, "one 👩‍💻 ok", [0, 16])
+    check(6, "á 💻🚀 hello", [0, 13])
+  }
+}

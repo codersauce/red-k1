@@ -40,15 +40,25 @@ def commands(page):
 
 
 def standalone(page):
-    return re.sub(r"(?m)^Usage: red(?= |$)", "Usage: red-k1", page)
+    text = re.sub(r"(?m)^Usage: red(?= |$)", "Usage: red-k1", page)
+    # K1 requires a deliberate grant even when all three streams are terminals.
+    return text.replace(
+        "Approve verified native grammars (default in an interactive terminal)",
+        "Explicitly approve the verified bytes of native grammars",
+    ).replace(
+        "Skip native grammar approval even in an interactive terminal",
+        "Leave new and changed native grammars unapproved (default)",
+    )
 
 
 def collect(red, root):
     if invoke(red, ["--version"], root).strip() != "red 0.16.3":
         raise ValueError("Use the pinned Red 0.16.3 binary")
-    records = {}
-    # Rust forwards the leading husk command to a second parser.
-    pending = [[], ["husk"]]
+    # Preserve the historical Husk pages. The current comparison is scoped
+    # to the editor, so red does not have to include a second CLI parser.
+    old = json.loads(TARGET.read_bytes())
+    records = {name: page for name, page in old.items() if name.split()[:1] == ["husk"]}
+    pending = [[]]
     while pending:
         path = pending.pop(0)
         name = " ".join(path)
@@ -82,10 +92,9 @@ def verify(binary, records, root):
     passed = 0
     for name, record in records.items():
         path = name.split()
-        # The generated help command treats further arguments as command
-        # names. Only the top-level Husk parser recognizes its own topics.
-        offset = 1 if path[:1] == ["husk"] else 0
-        routes = [(path[:offset] + ["help"] + path[offset:], 0, "help")]
+        if path[:1] == ["husk"]:
+            continue
+        routes = [(["help", *path], 0, "help")]
         if path[-1:] != ["help"]:
             routes.extend([([*path, "--help"], 0, "help"), ([*path, "-h"], 0, "brief")])
         if path and record.get("commands"):
@@ -95,7 +104,8 @@ def verify(binary, records, root):
             if actual != record.get(which, record["help"]):
                 raise ValueError(f"Different manual page for {args}: {actual[:100]!r}")
             passed += 1
-    print(f"{passed} help invocations matched across {len(records)} topics")
+    topics = sum(name.split()[:1] != ["husk"] for name in records)
+    print(f"{passed} editor help invocations matched across {topics} topics")
 
 
 def main():

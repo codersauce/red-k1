@@ -1,0 +1,280 @@
+ns pack-tools
+use std/json/json
+
+fn missing-component(recipe: json, active: json, command: string, path: string, file: string): bool {
+  if command == "k1lsp" {
+    let home = optional(value/prop(active, "k1_home")) ? (std/sys/env("K1_HOME") ? (k1-home(path) ? ""))
+    return home.is-empty() or disk/os/kind("$home/modules/core".to-c()) != 1 or disk/os/kind("$home/modules/std".to-c()) != 1
+  }
+  for plugin in value/elements(value/field(recipe, "plugins")) {
+    let name = value/prop(plugin, "package")
+    let selected = value/str(value/nested(active, "plugins", name), "")
+    if selected.non-empty() {
+      if disk/os/kind(selected.to-c()) != 0 return true
+      continue
+    }
+    if file.is-empty() continue
+    if packages/safe-path(name) is :err _ return true
+    let dir = std/files/dir-of(file)
+    loop {
+      if disk/os/kind("$dir/node_modules/$name/package.json".to-c()) == 0 break
+      let parent = std/files/dir-of(dir)
+      if parent == dir or parent.is-empty() return true
+      dir = parent
+    }
+  }
+  false
+}
+
+fn package-source(pkg: packages/entry): string {
+  let source = value/field(pkg.record, "source")
+  if value/prop(source, "kind") is {
+    "git_hub" -> "github:${value/prop(source, "repository")}",
+    "catalog" -> "catalog:${value/prop(source, "catalog_url")}:${value/prop(value/field(pkg.manifest, "plugin"), "repository")}",
+    _ -> "path:${pkg.root}"
+  }
+}
+
+fn revision(pkg: packages/entry): string {
+  let path = "${config/directory()}/config.toml"
+  let settings = if disk/resolve(path) is :ok real and disk/read(real, 1048576) is :ok config {
+    grammar/sha256(config.content)
+  } else ""
+  grammar/sha256(std/json/to-string(.{ record = pkg.record, manifest = pkg.manifest, settings }))
+}
+
+fn inspect(pkg: packages/entry, language: string, role: string, spec: json, recipe: json,
+           cfg: json, explicit: json, saved: json, file: string, warning: string, scoped: bool): tool {
+  let base = key(pkg, language, role, spec)
+  let project = if file.is-empty() "" else formatter/root(file, value/field(spec, "root_markers"))
+  let local-id = "$base|$project"
+  let scope = project.non-empty() and (scoped or not value/nested(saved, local-id, "active") is :null)
+  let id = if scope local-id else base
+  let selection = value/field(saved, id)
+  let local = value/field(selection, "active")
+  let active = if (local is :null) value/nested(saved, base, "active") else local
+  let server = value/str(value/field(spec, "server"), language)
+  let override = value/field(value/nested(explicit, "languages", language), role)
+  let replaces = packages/overrides-language(value/nested(explicit, "languages", language))
+  if replaces and override is :null { override = json:object [] }
+  let disabled = (not pkg.enabled) or (not pkg.compatible) or packages/disabled(cfg, pkg.id)
+  if role == "lsp" {
+    let named = value/field(value/nested(explicit, "lsp", "servers"), server)
+    if not named is :null { override = named }
+    else if spec.get("command").is-none() {
+      override = value/field(value/nested(cfg, "lsp", "servers"), server)
+      if override is :null { override = json:object [] }
+    }
+    if (not value/yes(value/nested(cfg, "lsp", "enabled"), true)) or
+       not value/yes(value/field(override, "enabled"), true) { disabled = true }
+  } else if value/str(value/nested(cfg, "formatting", "provider"), "") == "lsp" { disabled = true }
+  let command = value/prop(spec, "command")
+  let actual = if (override is :null) spec else override
+  let wanted = value/prop(recipe, "version")
+  let preferred = compatible(recipe)
+  let source = if (override is :null) "package" else "user"
+  let revision = revision(pkg)
+  let info: status = .0 | .{
+    package = pkg.id, language, role, command = value/str(value/field(actual, "command"), command),
+    status = "missing", source, recommended = optional(wanted),
+    compatible = optional(value/prop(preferred, "version")),
+    instructions = optional(if warning.non-empty() warning else value/prop(recipe, "instructions")),
+    origin = package-source(pkg),
+    project = if scope :some project else :none,
+    can_locate = override is :null and not disabled,
+    can_forget = not local is :null,
+    can_rollback = override is :null and (not disabled) and not value/field(selection, "previous") is :null
+  }
+  let out = tool.0 | .{ info, key = id, spec, recipe, preferred, selection, revision }
+  let components = value/elements(value/field(recipe, "components")).map(fn c. value/str(c, ""))
+  if components.non-empty() {
+    out.info.instructions = :some "${info.instructions ? ""} Check components: ${string/join(components, ", ")}"
+  }
+  if value/prop(recipe, "method") == "archive" and preferred is :null {
+    out.info.instructions = :some "No download for ${packages/target()}. ${out.info.instructions ? ""}"
+  }
+  if origin(out) is :some request {
+    let cached = value/field(saved, upstream-key(request))
+    out.info.has_upstream = true
+    out.info.latest = optional(value/prop(cached, "latest"))
+    if cached.get("checked_at") is :some time {
+      out.info.upstream_checked_at = :some value/number(time, 0)
+    }
+    if out.info.latest is :some upstream {
+      let reviewed = false
+      for candidate in releases(recipe) {
+        if compare(upstream, value/prop(candidate, "version"), value/prop(recipe, "version_scheme")) == "up_to_date" {
+          reviewed = true
+        }
+      }
+      if not reviewed {
+        out.info.instructions = :some "Upstream $upstream is not in this pack. ${out.info.instructions ? ""}"
+      }
+    }
+  }
+  if disabled { out.info.status = "disabled"; return out }
+  let search = value/str(value/nested(actual, "env", "PATH"), std/sys/env("PATH") ? "")
+  let path: ?string = diagnostics/on-path(info.command, formatter/expand(search, "", project))
+  if role == "formatter" and file.non-empty() {
+    let workspace = formatter/root(file, value/field(actual, "root_markers"))
+    path = formatter/program(info.command, workspace)
+    if override is :null and formatter/local-program(info.command, workspace).is-some() {
+      source = "project"
+      active = json:null
+      out.info.can_locate = false
+      out.info.can_rollback = false
+    }
+  }
+  if override is :null and not active is :null {
+    source = value/prop(active, "source")
+    path = optional(value/prop(active, "path"))
+    if not intact(active) {
+      out.info.source = source
+      out.info.path = path
+      out.info.status = "altered"
+      return out
+    }
+  }
+  if path is :some file-path {
+    out.info.path = path
+    out.info.source = if (source == "package") "PATH" else source
+    let installed = if source == "managed" optional(value/prop(active, "version"))
+                    else identify(recipe, file-path)
+    out.info.installed = installed
+    if value/yes(value/field(active, "latest"), false) {
+      wanted = info.compatible ? wanted
+    }
+    out.info.status = if (not override is :null) "overridden"
+      else if missing-component(recipe, active, command, file-path, file) "component_missing"
+      else if (recipe is :null) "found"
+      else compare(installed ? "", wanted, value/prop(recipe, "version_scheme"))
+  } else if not override is :null {
+    out.info.status = "overridden"
+    out.info.instructions = :some "Fix the explicit command or remove the override first."
+  } else {
+    out.info.candidates = candidates(command)
+    if out.info.candidates.non-empty() { out.info.status = "outside_path" }
+    else if command.contains('/') and disk/os/kind(command.to-c()) == 0 { out.info.status = "permission_denied" }
+  }
+  out
+}
+
+fn list-tools(cfg: json, explicit: json, filter: string, wanted: string, file: string, scoped: bool): result[span[tool], string] {
+  let saved = choices().try
+  let out: list[tool] = []
+  let inventory = list/from-span(packages/inventory().try)
+  let supplied = false
+  for pkg in inventory {
+    if pkg.enabled and pkg.compatible and (not packages/disabled(cfg, pkg.id)) and
+       value/field(pkg.manifest, "languages").get("rust").is-some() { supplied = true; break }
+  }
+  if not supplied {
+    inventory.append(builtin-rust())
+    inventory.sort-by(fn pkg. pkg.id)
+  }
+  for pkg in inventory {
+    let warning = ""
+    let doc = if document(pkg) is {
+      :ok doc -> doc,
+      :err why -> { warning = "red-tools.toml: $why"; json:null }
+    }
+    let data = value/field(doc, "languages")
+    for lang in config/sorted(value/field(pkg.manifest, "languages")) {
+      if filter.non-empty() and filter != pkg.id and filter != lang.key continue
+      for role in ["formatter", "lsp"]: span[string] {
+        if wanted.non-empty() and role != wanted continue
+        let spec = value/field(lang.value, role)
+        if spec is :null continue
+        let recipe = value/nested(data, lang.key, role)
+        let note = warning
+        if role == "lsp" and value/number(value/field(doc, "schema_version"), 0) == 2 and
+           not value/nested(data, lang.key, "profiles") is :null {
+          if inspected-profile(pkg, lang.key, cfg, explicit, saved, file, scoped, doc) is {
+            :ok profile -> { out.append(profile); continue },
+            :err why -> { recipe = json:null; note = "Ignoring red-tools.toml: $why" }
+          }
+        }
+        if validate-recipe(recipe) is :err why {
+          recipe = json:null
+          note = "Ignoring red-tools.toml: $why"
+        }
+        out.append(inspect(pkg, lang.key, role, spec, recipe, cfg, explicit, saved, file, note, scoped))
+      }
+    }
+  }
+  :ok out.as-span()
+}
+
+fn label(info: status): string {
+  printable("${info.language} · ${info.role} · ${info.command}")
+}
+
+fn tool-state(info: status): string {
+  let text = if (info.status == "outside_path") "Found outside PATH" else value/replace(info.status, "_", " ")
+  if info.active_profile is :some profile { text = "$text · $profile" }
+  if info.installed is :some version { text = "$text · $version" }
+  if info.installed != info.recommended and info.recommended is :some version {
+    text = "$text · pack $version"
+  }
+  printable(text)
+}
+
+fn versions(info: status): string {
+  "Installed ${info.installed ? "?"} · recommended ${info.recommended ? "?"} · latest ${info.latest ? "?"}"
+}
+
+ns for status {
+  fn scope(self): string {
+    if self.project is :some path "project $path" else "this profile"
+  }
+}
+
+ns for tool {
+  // The detail dialog and the CLI describe the very same selection.
+  fn summary(self): string {
+    let info = self.info
+    let state = value/replace(info.status, "_", " ")
+    let text = "${info.language} ${info.role} · ${info.command} · $state (${info.source})"
+    if info.path is :some path { text = "$text · $path" }
+    if info.installed is :some version { text = "$text · installed $version" }
+    if info.recommended is :some version { text = "$text · pack $version" }
+    if info.compatible is :some version and info.recommended != info.compatible {
+      text = "$text · latest compatible $version"
+    }
+    if info.latest is :some version {
+      text = "$text · upstream $version"
+      let known = false
+      for rel in releases(self.recipe) {
+        if compare(value/prop(rel, "version"), version, value/prop(rel, "version_scheme")) == "up_to_date" {
+          known = true
+          break
+        }
+      }
+      if not known { text = "$text (not in pack)" }
+      if info.upstream_checked_at is :some at and at >= 0 and
+         calendar/date/from-day(calendar/start-of-year(1970) + at / 86400) is :some day {
+        let time = "${calendar/two(at / 3600 % 24)}:${calendar/two(at / 60 % 60)}"
+        text = "$text · checked ${day.render("-")} $time UTC"
+      }
+    }
+    if info.active_profile is :some name { text = "$text · profile $name" }
+    if info.project.is-some() { text = "$text · ${info.scope()}" }
+    printable(text)
+  }
+}
+
+ns for profile {
+  fn includes(self, id: string): bool { self.enabled.find-index(fn[id] name. name == id).is-some() }
+
+  fn summary(self): string {
+    if self.primary.is-empty() return "Language server disabled"
+    let parts: list[string] = []
+    for req in self.requirements {
+      if req.required or self.includes(req.id) {
+        let state = value/replace(req.status, "_", " ")
+        parts.append("${req.id} · $state ${req.version ? ""}")
+      }
+    }
+    printable(string/join(parts.as-span(), ", "))
+  }
+}

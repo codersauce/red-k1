@@ -90,6 +90,10 @@ def run(exe, reference):
         ed.send("custom\r")
         ed.sees("GitHub owner/repo[@ref] or local path")
         ed.send("./testing\r")
+        ed.sees("Install sample-language v0.1.0")
+        ed.sees("Enter Confirm")
+        time.sleep(0.4)
+        ed.send("\r")
         verify("enabled")
         for query, state in (("disable", "disabled"), ("enable", "enabled"), ("remove", None)):
             finished()

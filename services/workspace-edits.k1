@@ -20,11 +20,11 @@ ns for app {
     for v in versions {
       require self.lookup(v.id) is :some b else { continue }
       if b.language.uri != uri continue
-      require b.language.server is :some server and server.started == producer and not server.failed else {
+      require b.language.source(producer) is :some att and att.server is :some server and not server.failed else {
         return :err "Stale workspace edit"
       }
       if b.data.revision != v.revision or b.generation != v.generation or
-         (not version is :null) and value/number(version, -1) != b.language.version {
+         (not version is :null) and value/number(version, -1) != att.version {
         return :err "Stale workspace edit"
       }
       if b.data.recording or b.readonly or b.conflict return :err "A target document is busy or read-only"
@@ -38,11 +38,6 @@ ns for app {
       return :ok
     }
     :err "Edit crosses documents unavailable at request time. No changes applied"
-  }
-
-  fn apply-workspace(*self, from: *item, result: json): result[empty, string] {
-    require from.language.server is :some srv else { return :err "Server disconnected" }
-    self.apply-versioned(srv.started, srv.versions.as-span(), result)
   }
 
   fn apply-versioned(*self, producer: u64, versions: span[lsp/version], result: json): result[empty, string] {

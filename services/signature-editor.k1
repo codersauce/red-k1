@@ -7,7 +7,7 @@ ns for app {
     if not (self.mode is :insert or self.mode is :normal) return :none
     if self.prompt-active() or self.current-panel().is-some() or self.visible-workspace().is-some() return :none
     if self.browser.open or self.tree.focus or self.comparison.open or self.shortcuts.open or self.status.open return :none
-    require self.active().language.server is :some server and server.ready and not server.failed else { return :none }
+    let server = self.active().language.provider("signatureHelpProvider").try
     if not value/field(server.capabilities, "signatureHelpProvider") is :object _ return :none
     :some server
   }

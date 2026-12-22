@@ -6,14 +6,7 @@ type segment = { start: size, text: string, whitespace: bool, alphanumeric: bool
 type properties = { category, alphanumeric: bool, picture: bool }
 
 fn lookup(cp: i32): properties {
-  let low: size = 0
-  let high = RANGES.len()
-  while low + 1 < high {
-    let middle = (low + high) / 2
-    if RANGES.[middle].as-size() >> 8 <= cp.as-size() { low = middle }
-    else { high = middle }
-  }
-  let bits = RANGES.[low].as-size()
+  let bits = unicode/property(RANGES, cp)
   .{ category = CLASSES.[bits & 31], alphanumeric = bits & 32 != 0, picture = bits & 64 != 0 }
 }
 

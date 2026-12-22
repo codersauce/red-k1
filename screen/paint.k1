@@ -313,6 +313,7 @@ fn footer(a: *app, f: *frame) {
     if waiting.non-empty() { let _ = f.label(room, y, f.cols - room, waiting, :text, :paper, false) }
     let msg = a.msg
     if draw-issue(a.messages.&, f, y, msg, a.message-style, a.error, room) return
+    if setup-hint(a, room) is :some hint { hint.draw(f, y); return }
     let ink: role = if a.message-style is {
       :success -> :added, :warning -> :diagnostic-warning,
       :notice -> :text, :failure -> :diagnostic-error,

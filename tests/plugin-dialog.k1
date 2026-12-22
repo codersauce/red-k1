@@ -21,9 +21,9 @@
       mem/current-arena().pop-to-mark(mark)
       assert(not w.choice.accept)
       let frame = editor/paint(a)
-      let box = editor/confirmation-layout(w, a.cols, a.rows).box
-      assert(frame.row-text(box.y + box.height - 3).contains-string("Check $i"))
-      assert(frame.row-text(box.y + box.height - 2).contains-string("[ Accept $i ]"))
+      let box = editor/plugin-decision(w, a.cols, a.rows)
+      assert(frame.row-text(box.body.y + box.lines.len()).contains-string("Check $i"))
+      assert(frame.row-text(box.targets.[0].y).contains-string("y Accept $i"))
       assert(sdk/input-key(a, w, "y", true).is-empty())
       if i % 2 == 1 { let _ = sdk/input-key(a, w, "<Left>", false) }
       let data = std/json/parse[json](sdk/input-key(a, w, "<Enter>", false)).!

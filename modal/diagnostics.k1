@@ -19,8 +19,16 @@ fn diagnostic-target(r: *lsp/report, at: size, forward: bool, edge: bool): ?doc/
 ns for app {
   fn move-diagnostic(*self, forward: bool, edge: bool) {
     let b = self.active()
-    if self.reports.find(b.language.uri) is :some r and r.document == b.data.id and
-       diagnostic-target(r, self.view().cursor, forward, edge) is :some target {
+    let best: ?doc/directed = :none
+    for report in self.reports.entries {
+      if report.uri != b.language.uri or report.document != b.data.id continue
+      require diagnostic-target(report, self.view().cursor, forward, edge) is :some next else { continue }
+      if best is :some previous {
+        if (if forward == edge next.anchor < previous.anchor else next.anchor >= previous.anchor) continue
+      }
+      best = :some next
+    }
+    if best is :some target {
       if self.hx.enabled {
         let selection = self.hx-set()
         self.hx-save-jump(selection)
@@ -45,11 +53,12 @@ ns for app {
     let h = self.hover.&
     h.close()
     let number: size = 0
-    if self.reports.find(b.language.uri) is :some report and report.document == b.data.id {
+    for report in self.reports.entries {
+      if report.uri != b.language.uri or report.document != b.data.id continue
       for note in report.items {
         if h.detail-bytes >= hover/CARD_LIMIT break
         if note.removed continue
-        let data = note.data(:some b)
+        let data = report.visible(note, :some b)
         let start = value/number(value/nested(value/field(data, "range"), "start", "line"), -1)
         let end = value/nested(data, "range", "end")
         let last = value/number(value/field(end, "line"), start)

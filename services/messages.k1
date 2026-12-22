@@ -10,6 +10,7 @@ let OUTPUT_LIMIT: size = 60 * 1024
 
 type severity = either(u8) { info, success, warning, error }
 type phase = either(u8) { notice, running, succeeded, failed, cancelled }
+type server-hint = { language: string, found: bool }
 type record = {
   content: lifetime/region,
   id: size,
@@ -17,6 +18,7 @@ type record = {
   phase,
   source: string,
   issue: string,
+  setup: ?server-hint,
   summary: string,
   details: string,
   count: size,
@@ -51,6 +53,7 @@ ns for record {
     let storage = next.space()
     // The caller can pass a view of the previous summary or detailed text.
     self.issue = self.issue.copied-in(storage)
+    self.setup = :none
     self.source = source.copied-in(storage)
     self.summary = bounded(summary, SUMMARY_LIMIT).copied-in(storage)
     self.details = bounded(details, DETAIL_LIMIT).copied-in(storage)

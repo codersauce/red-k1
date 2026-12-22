@@ -112,7 +112,7 @@ fn draw-picker(a: *app, f: *screen/frame) {
     return
   }
   if p.turn.confirming {
-    paint-confirmation(f, REPLACE_TITLE, reuse-layout(f.cols, f.rows), p.turn.choice.&)
+    reuse-layout(a).draw(f, p.decision.scroll)
     return
   }
   if p.kind is :packs { draw-packs(a, f); return }

@@ -1,0 +1,30 @@
+// Unicode line breaking (UAX #14). Only the caller decides where to
+// wrap and whether to elide a separator. Offsets are UTF-8 bytes.
+ns unicode/breaks
+
+type scanner = { text: string, byte: size, state: size, joined: bool, boundary: size }
+
+fn scan(text: string): scanner { .0 | .{ text, state = START } }
+
+ns for scanner {
+  // Walk once per logical line. A long word may wrap before its next
+  // boundary, so remember that boundary until a later row reaches it.
+  fn allows(*self, end: size): bool {
+    while self.boundary < end {
+      if self.byte == self.text.len() { self.boundary = self.byte; break }
+      let at = self.byte
+      let point = unicode/decode(self.text, at)
+      self.byte = point.end
+      let group = if point.value < 128 ASCII.[point.value.as-size()].as-size()
+                  else unicode/property(RANGES, point.value)
+      let step = STEPS.[self.state * COLUMNS + group].as-size()
+      // The high bits mark allowed and mandatory breaks. A zero-width
+      // joiner suppresses an optional break before the following scalar.
+      let allowed = step & 128 != 0 and ((not self.joined) or step & 64 != 0)
+      self.state = step & 63
+      self.joined = point.value == 0x200D
+      if allowed { self.boundary = at }
+    }
+    self.boundary == end
+  }
+}

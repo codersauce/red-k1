@@ -22,11 +22,12 @@ Use `python3 tests/parity/plugins.py path/to/red` to verify the plugin scenarios
 
 ## Compare the updated editor
 
-The frozen catalog and its evidence use `705bf1bd`. Compare new Agent and interface work against [`8d4f5bb0`](https://github.com/codersauce/red/tree/8d4f5bb0a05c16494cd1f8001247fc011853cbb8) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#december-22-update) too.
+The frozen catalog and its evidence use `705bf1bd`. Compare new editor and language pack work against [`9aeaae7e`](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#december-22-update) too.
 
 ```fish
 git clone https://github.com/codersauce/red.git .cache/editor-update
-git -C .cache/editor-update checkout --detach 8d4f5bb0a05c16494cd1f8001247fc011853cbb8
+git -C .cache/editor-update checkout --detach 9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95
+python3 tools/runtime.py --check .cache/editor-update
 python3 tests/parity/inventory.py .cache/reference --compare .cache/editor-update
 cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --bin red
 ```
@@ -293,31 +294,42 @@ Run `python3 tests/parity/ex_commands.py .cache/reference/target/release/red` fo
 
 Run `python3 tests/parity/lua_surfaces.py .cache/reference/target/release/red` to compare Lua’s log and language-pack actions, direct shortcuts, compact layouts, both themes and returning to unsaved work. The log is a temporary UTF-8 file. The package list uses an invalid catalog URL and the local test manifest. Compare the styled screen, both cursor positions, active text, window layout and saved log copy.
 
-Run `python3 tests/parity/language_packs.py .cache/reference/target/release/red` to compare installing, disabling, enabling and removing a local language pack with the catalog unavailable. [Package tests](../package_test.py) simulate transfers and verify that a changed release or grammar cannot reuse a previous selection.
+Run `python3 tests/parity/language_packs.py .cache/editor-update/target/release/red` to compare installing, disabling, enabling and removing a local language pack with the catalog unavailable. [Package tests](../package_test.py) simulate transfers and verify that a changed release or grammar cannot reuse a previous selection.
+
+Run `python3 tests/parity/language_tool_setup.py .cache/editor-update/target/release/red` with the current editor target. The [setup comparison](language_tool_setup.py) uses isolated, offline homes. It compares 27 CLI responses and 43 styled screens for available, missing and multiple servers, profile selection, explicit configuration and confirmation. It checks the actual installer destination in each editor before aligning only the application-specific prefix. No server or installer should run during inspection or cancellation.
+
+For K1 regression coverage, run `PYTHONPATH=tests python3 -m unittest language_tools_test companion_servers_test package_test` after building. The [profile tests](../language_tools_test.py) use temporary installations, a simulated installer and fake rustup toolchains. The [two-server test](../companion_servers_test.py) exercises real stdio, independent diagnostics, hover priority, definition fallback, code actions and undo. To check the shared installer, built-in Rust definitions and version cases against the corresponding Rust Red checkout, set `RED_SOURCE` to its root and run these comparisons.
+
+```sh
+cmp runtime/tool_installer.py "$RED_SOURCE/src/language_tools/tool_installer.py"
+cmp runtime/rust-tools.toml "$RED_SOURCE/src/language_tools/rust.toml"
+cmp tests/parity/language_tools/versions.json "$RED_SOURCE/tests/fixtures/language_tools/versions.json"
+```
 
 With Cargo installed, run `python3 tests/parity/crates.py .cache/reference/target/release/red`. The comparison uses disposable local crates, an empty Cargo home and offline resolution. It checks exact reports, generated WebAssembly Interface Types (WIT) declarations, rejection of invalid selections and that inspection leaves no build or lockfile in the crate.
 
 ## Compare command-line startup
 
 ```fish
-python3 tools/cli_help.py .cache/reference/target/release/red --k1 bin/red-k1
+python3 tools/cli_help.py .cache/editor-update/target/release/red --k1 bin/red-k1
 python3 tests/parity/launch.py .cache/reference/target/release/red
 ```
 
-The first command compares 182 help invocations across 64 topics. The second compares 89 launches, including exit status, both streams, ejected assets and process-editor output. Each launch uses a disposable home and workspace. It parses effective TOML as data, and accounts for the different executable names, versions, paths and shell function names. It does not contact providers or run an updater.
+The first command checks 125 editor help invocations across 44 topics. It accounts for the executable name and the explicit native grammar trust policy. Historical standalone Husk pages stay outside this comparison. The second compares 89 launches, including exit status, both streams, ejected assets and process-editor output. Each launch uses a disposable home and workspace. It parses effective TOML as data, and accounts for the different executable names, versions, paths and shell function names. It does not contact providers or run an updater.
 
 ## Check settings and recovery
 
 ```fish
-python3 tools/actions.py .cache/reference --check
-python3 tests/parity/settings.py .cache/reference/target/release/red
-python3 tests/parity/settings.py .cache/reference/target/release/red --group catalog
-python3 tests/parity/settings.py .cache/reference/target/release/red --group themes
+python3 tools/actions.py .cache/editor-update --check
+python3 tools/settings.py .cache/editor-update/target/release/red --check
+python3 tests/parity/settings.py .cache/editor-update/target/release/red
+python3 tests/parity/settings.py .cache/editor-update/target/release/red --group catalog
+python3 tests/parity/settings.py .cache/editor-update/target/release/red --group themes
 ```
 
-- The parser accepts 237 unit actions and one alias from the 397 public actions in the pinned enum. The other 47 enum variants are internal. This checks spelling and deserialization. Dispatch needs separate coverage.
-- The main comparison exercises 258 launches with strict overrides, user-file recovery, disabled plugins, missing tools, invalid themes and language definitions. It checks both output streams and exit status.
-- The catalog compares all 155 shipped settings from a user file and from `-c`, with both `--check-config` and `--print-config`. The theme comparison reads the resolved JSON of all 134 bundled themes.
+- The parser accepts 237 unit actions and one alias from the 395 public actions in the pinned enum. The other 51 enum variants are internal. This checks spelling and deserialization. Dispatch needs separate coverage.
+- The main comparison exercises 272 launches with strict overrides, user-file recovery, disabled plugins, missing tools, invalid themes and language definitions. It checks both output streams and exit status.
+- The catalog compares all 156 shipped settings from a user file and from `-c`, with both `--check-config` and `--print-config`. The theme comparison reads the resolved JSON of all 134 bundled themes.
 - Red serializes hash-map keys in a different order between invocations. Compare the actual TOML and JSON values and the stable precedence comments. A theme error still leaves the effective TOML on stdout.
 
 ## Compare Agent prompts and conversations
@@ -417,7 +429,7 @@ python3 tests/parity/lua_theme.py .cache/reference/target/release/red
 python3 tests/parity/lua_theme.py .cache/reference/target/release/red --themes
 python3 tests/parity/theme_picker.py .cache/editor-update/target/release/red
 python3 tests/parity/theme_picker.py .cache/editor-update/target/release/red --themes
-python3 tests/parity/settings.py .cache/reference/target/release/red --group themes
+python3 tests/parity/settings.py .cache/editor-update/target/release/red --group themes
 ```
 
 [The Lua comparison](lua_theme.py) checks style fallbacks, inherited scopes, transparency, previews, persistent changes and the order of user, runtime and embedded assets. [The picker comparison](theme_picker.py) checks the grid and saved preferences after each input, including keyboard help, resizing, mouse actions, invalid themes and restored preferences. The `--themes` sweeps run separately with each bundled theme active. Compare the [printed settings](settings.py) too, since printed layers and runtime lookup have different precedence requirements.

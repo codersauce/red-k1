@@ -1,0 +1,127 @@
+ns editor
+use pack-tools/tool
+use packages/operation
+
+fn server-label(name: string, found: pack-tools/candidate): string {
+  if found.version is :some version "$name $version" else name
+}
+
+// Compute the same dependency plan for the hint and the review. A
+// local executable only skips review if no other tool will be installed.
+fn setup-plan(item: tool, path: string): result[pack-tools/plan, string] {
+  require item.ctx is :some ctx and item.info.active_profile is :some name else {
+    return :err "No active profile"
+  }
+  let req = pack-tools/request.0 | .{
+    name, optional = pack-tools/refs(ctx.active, "optional"), locate = path
+  }
+  pack-tools/prepare-profile(item, req, false)
+}
+
+fn direct-server(item: tool, path: string): bool {
+  if item.ctx.is-none() return true
+  require setup-plan(item, path) is :ok plan else { return false }
+  for step in plan.steps {
+    if step.component.non-empty() or not step.download is :null return false
+  }
+  true
+}
+
+fn can-setup(item: tool): bool {
+  if item.ctx.is-some() return setup-plan(item, "").is-ok()
+  pack-tools/description(item, "install", "").is-ok()
+}
+
+ns for app {
+  fn setup-server(*self, language: string) {
+    let id = language
+    if id.is-empty() {
+      let b = self.active()
+      id = b.syntax.lang
+      if self.messages.get(b.setup-notice) is :some row and (not row.dismissed) and row.setup is :some setup {
+        id = setup.language
+      }
+    }
+    self.scoped-tools(id, "lsp", "setup")
+  }
+
+  fn setup-picker(*self, item: tool, page: packages/page, title: string): *picker/state {
+    let p = self.pack-picker(page, title, "")
+    p.doc-id = self.active().data.id
+    p.revision = self.active().generation
+    p.owner = item.info.language.copied-in(p.results.space())
+    p
+  }
+
+  fn server-prompt(*self, original: tool) {
+    let item = original | .{ quick = true }
+    let name = item.info.language.capitalize-ascii()
+    let p = self.setup-picker(item, :setup, "Enable $name language support?")
+    p.decision-opened = std/time/read-cpu-counter()
+    let op = operation.0 | .{ name = "setup", id = "locate", shown = std/json/to-value(item) }
+    let command = pack-tools/printable(item.info.command)
+    let action = "Use this server"
+    if item.candidates.len() == 1 {
+      let found = item.candidates.[0]
+      op.source = found.path
+      let title = server-label(command, found)
+      if not direct-server(item, found.path) {
+        action = "Review tools"
+        p.set-footer("Red found $command. Review this profile’s prerequisites.", "")
+      } else if found.version.is-some() and found.version == item.info.recommended {
+        p.set-footer("Red found $title (recommended).\nNothing to download.", "")
+      } else {
+        let note = if found.version.is-none() " Version unconfirmed." else ""
+        p.set-footer("Red found $title.$note\n${pack-tools/printable(found.path)}\nNothing to download.", "")
+      }
+    } else if item.candidates.non-empty() {
+      p.set-footer("Red found ${item.candidates.len()} installations of $command.", "")
+      action = "Choose a server"
+      op.name = "servers"
+    } else if can-setup(item) {
+      p.set-footer("$command needs setup.\nReview what Red will install.", "")
+      action = "Install missing tools"
+      op.id = "install"
+    } else {
+      let reason = item.info.instructions ? "Choose an installed executable or review setup options."
+      p.set-footer("Red could not start $command.\n${pack-tools/printable(reason)}", "")
+      action = if item.info.can_locate "Locate server" else "Review setup"
+      op.name = if item.info.can_locate "tool-path" else "more"
+      op.shown = std/json/to-value(original)
+    }
+    packages/offer(p, action, "", "", op)
+    packages/offer(p, "More options", "", "", op | .{ name = "more" })
+    p.rank("", true)
+  }
+
+  fn server-list(*self, item: tool) {
+    let p = self.setup-picker(item, :servers, "Choose a server")
+    for found in item.candidates {
+      packages/offer(p, pack-tools/printable(found.path), found.version ? "Version unconfirmed", "",
+        .0 | .{ name = "setup", id = "locate", source = found.path, shown = std/json/to-value(item) })
+    }
+    p.set-footer("Enter to use this server", "")
+    p.rank("", true)
+  }
+
+  fn enable-server(*self, op: operation, item: tool) {
+    let action = op | .{ name = "tool-review" }
+    let review = op.id != "locate"
+    if item.ctx.is-some() {
+      let plan = if setup-plan(item, op.source) is {
+        :ok value -> value,
+        :err why -> { self.warn(why); return }
+      }
+      for step in plan.steps {
+        if step.component.non-empty() or not step.download is :null { review = true }
+      }
+      action.id = "profile"
+      action.source = std/json/to-string(plan)
+    }
+    if review { self.tool-choice(action); return }
+    // Enter is sufficient consent for the exact local server shown.
+    if self.manager.run(action | .{ name = "apply-tool", trust = true }) is :err why {
+      self.warn(why)
+    } else self.say("Enabling ${item.info.language.capitalize-ascii()} language support…")
+  }
+}

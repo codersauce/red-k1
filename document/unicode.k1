@@ -13,6 +13,19 @@ ns(lib("rk")) proc {
 type cluster = { end: size, cells: size, printable: bool }
 type scalar = { value: i32, end: size }
 
+// Generated tables pack the first scalar of each range in the high
+// bits and its property in the low byte, starting at U+0000.
+fn property(ranges: span[u32], cp: i32): size {
+  let lo: size = 0
+  let hi = ranges.len()
+  while lo + 1 < hi {
+    let mid = (lo + hi) / 2
+    if ranges.[mid].as-size() >> 8 <= cp.as-size() { lo = mid }
+    else { hi = mid }
+  }
+  ranges.[lo].as-size() & 255
+}
+
 fn decode(text: string, at: size): scalar {
   let b = text.[at].as-u8()
   if b < 128 return .{ value = b.as[i32], end = at + 1 }

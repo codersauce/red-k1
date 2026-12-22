@@ -92,6 +92,8 @@ type state = {
   themes: theme-browser,
   inspection,
   pack-page: packages/page,
+  decision-opened: u64,
+  decision: plugins/prompt-choice,
   pack-footer-width: size,
   job: child/process,
   git-root: string,
@@ -181,7 +183,7 @@ ns for state {
     self.clicks.clear()
     self.job.destroy()
     self.options.clear()
-    self.turn.choice.clear()
+    self.decision.clear()
     self.themes.preview.colors.clear()
     if self.location is :some doc doc.destroy()
     self.preview-memory.release()

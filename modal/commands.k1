@@ -296,6 +296,8 @@ ns for app {
         }
       },
       "LspStart" -> self.attach-language(self.active(), true),
+      "LspStatus" or "LspInstall" or "LspUpdate" -> self.list-tools(arg, "lsp"),
+      "LspSetup" -> self.setup-server(arg),
       "LspStop" -> { self.stop-languages(); self.say("Language servers stopped") },
       "LspRestart" or "lsp-restart" -> {
         self.stop-languages()

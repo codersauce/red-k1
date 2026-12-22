@@ -42,8 +42,8 @@ def dialog_styles(tmux):
         if not inside:
             continue
         edge = plain[start]
-        assert edge in "╭│╰"
-        end = plain.rindex({"╭": "╮", "│": "│", "╰": "╯"}[edge], start + 1)
+        assert edge in "╭│├╰"
+        end = plain.rindex({"╭": "╮", "│": "│", "├": "┤", "╰": "╯"}[edge], start + 1)
         # At narrow widths the editor divider can be to the right of the box.
         if edge == "╭":
             width = end - start + 1

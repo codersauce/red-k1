@@ -25,6 +25,9 @@ def sync(red, check):
             "src/queries/textobjects",
             "src/queries/indents",
             "tests/fixtures/indent/bundled.json",
+            "tests/fixtures/language_tools/versions.json",
+            "src/language_tools/rust.toml",
+            "src/language_tools/tool_installer.py",
             "default_config.toml",
         ],
         cwd=red,
@@ -35,6 +38,12 @@ def sync(red, check):
         output = destination / name.removeprefix("src/plugin/").removeprefix("src/")
         if name == "tests/fixtures/indent/bundled.json":
             output = ROOT / "tests/indent.json"
+        elif name == "tests/fixtures/language_tools/versions.json":
+            output = ROOT / "tests/parity/language_tools/versions.json"
+        elif name == "src/language_tools/rust.toml":
+            output = destination / "rust-tools.toml"
+        elif name == "src/language_tools/tool_installer.py":
+            output = destination / "tool_installer.py"
         if source.suffix in (".json", ".lua") and name.startswith(
             ("themes/", "plugins/")
         ):

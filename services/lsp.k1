@@ -93,6 +93,9 @@ type diagnostic = { line: size, column: size, end-line: size, severity: size, me
 type diagnostic-row = { primary: size, count: size }
 type attachment = {
   identity: lifetime/region,
+  // Each server numbers and mirrors this document independently. The primary
+  // attachment also owns the ordered companions and the visible diagnostics.
+  companions: list[*attachment],
   messages: lifetime/region,
   shadow: lifetime/bytes,
   server: ?*server,
@@ -149,7 +152,13 @@ fn spawn(lang: string, config: json, root: string): result[*server, string] {
   let name = value/prop(config, "command")
   let args: list[string] = []
   if name.non-empty() {
-    args.append(name)
+    // posix_spawnp can search the parent's PATH rather than the child's.
+    // Honor a server-specific PATH just as the tool inspector does.
+    if value/nested(config, "env", "PATH") is :str path {
+      require diagnostics/on-path(name, formatter/expand(path, "", root)) is :some file
+        else { return :err "Cannot find $name on the language server's PATH" }
+      args.append(file)
+    } else args.append(name)
     for arg in value/elements(value/field(config, "args")) {
       require arg is :str s else { return :err "Server arguments must be strings" }
       args.append(s)
@@ -305,8 +314,38 @@ fn shutdown-all(servers: span[*server]) {
 }
 
 ns for attachment {
+  fn source(*self, producer: u64): ?*attachment {
+    if self.server is :some s and s.started == producer return :some self
+    for other in self.companions {
+      if other.server is :some s and s.started == producer return :some other
+    }
+    :none
+  }
+
+  fn provider(*self, field: string): ?*server {
+    if self.server is :some s and s.ready and (not s.failed) and capability(s.capabilities, field) {
+      return :some s
+    }
+    for other in self.companions {
+      if other.server is :some s and s.ready and (not s.failed) and capability(s.capabilities, field) {
+        return :some s
+      }
+    }
+    :none
+  }
+
+  fn add-companion(*self, s: *server) {
+    if self.source(s.started).is-some() return
+    let alloc = self.identity.space()
+    let other = alloc.new(attachment.0)
+    other.attach(s, self.language-id)
+    self.companions.append-in(alloc, other)
+  }
+
   fn attach(*self, server: *server, language: string) {
-    if self.server is :some previous and previous.as[ptr] != server.as[ptr] self.close()
+    if self.server is :some previous {
+      if previous.as[ptr] != server.as[ptr] or self.language-id != language self.close()
+    }
     self.server = :some server
     if self.language-id == language return
     let next = lifetime/region.0
@@ -347,17 +386,20 @@ ns for attachment {
     self.diagnostics.append-in(memory, d | .{ message = d.message.copied-in(memory) })
   }
 
-  fn close(*self) {
-    if self.server is :some srv and self.uri.non-empty() and (not srv.failed) {
+  fn close(*self) { self.retire(true) }
+
+  fn release(*self) { self.retire(false) }
+
+  // Server shutdown skips didClose. Companion objects live in the
+  // primary identity arena, but each attachment owns its own contents.
+  fn retire(*self, notify: bool) {
+    for other in self.companions { other.retire(notify) }
+    if notify and self.server is :some srv and self.version > 0 and self.uri.non-empty() and (not srv.failed) {
       srv.notify(
         "textDocument/didClose",
         std/json/to-string(.{ textDocument = .{ uri = self.uri } })
       )
     }
-    self.release()
-  }
-
-  fn release(*self) {
     self.messages.release()
     self.shadow.release()
     self.identity.release()
@@ -371,13 +413,19 @@ ns for attachment {
   // The server numbers notifications. A transaction can contain several
   // document revisions but still deliver a single ordered change batch.
   fn publish-changes(*self, d: *doc/document, path: string, changes: span[change]) {
+    for other in self.companions {
+      let batch = if other.revision == self.revision changes else []
+      other.publish-changes(d, path, batch)
+      // A companion may finish initialization before the primary.
+      if self.uri.is-empty() and other.uri.non-empty() { self.uri = other.uri.copied-in(self.identity.space()) }
+    }
     require self.server is :some srv else { return }
     if (not srv.ready) or srv.failed return
-    if self.uri.non-empty() and self.revision == d.revision and not self.save-pending return
+    if self.version > 0 and self.revision == d.revision and not self.save-pending return
     let text = d.text.contents()
     let version = self.version + 1
-    if self.uri.is-empty() {
-      self.uri = uri(path).copied-in(self.identity.space())
+    if self.version == 0 {
+      if self.uri.is-empty() { self.uri = uri(path).copied-in(self.identity.space()) }
       let id = if self.language-id.is-empty() srv.language-id else self.language-id
       let doc = .{ uri = self.uri, languageId = id, version, text }
       srv.notify("textDocument/didOpen", std/json/to-string(.{ textDocument = doc }))

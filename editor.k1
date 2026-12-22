@@ -33,6 +33,7 @@ type item = {
   hx-continue: bool,
   language: lsp/attachment,
   pending-save: ?*lsp/format-save,
+  setup-notice: size,
   marks: array[?size, 26],
   special: array[?size, 7],
   syntax: syntax/state,
@@ -678,7 +679,7 @@ ns for app {
   }
 
   fn syntax-for(*self, path: string, text: string): syntax/state {
-    let choice = language/choice/automatic(path, text, self.config)
+    let choice = language/choice/automatic(path, text, self.config, self.explicit)
     if choice.load(self.config) is {
       :ok state -> state,
       :err reason -> {

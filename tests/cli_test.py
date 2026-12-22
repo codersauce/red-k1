@@ -115,6 +115,10 @@ class UtilityTest(unittest.TestCase):
             ("tabstop=0", "between 1 and 9999"),
             ("agent.env.TEST=32", "expected a string"),
             ("keys.normal.x=Quit", "KeyAction"),
+            ('keys.normal.x={PluginManagerTrustConfirmed={package="demo",digests={}}}', "KeyAction"),
+            ('keys.normal.x={PluginManagerCatalogInstall={catalog_url="x",package={},trust_native_grammars=true}}', "KeyAction"),
+            ("keys.normal.x={PackageDecision=[1,true]}", "KeyAction"),
+            ('keys.normal.x={LanguageTool=[2,"Apply"]}', "KeyAction"),
         ]:
             with self.subTest(bad=bad):
                 result = self.cli(

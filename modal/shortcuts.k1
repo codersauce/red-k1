@@ -121,7 +121,7 @@ ns for app {
       help.field-actions()
     } else if self.field-dialog() is :some w {
       index = -1
-      help.plugin-actions(w)
+      help.plugin-actions(w, self.cols, self.rows)
     } else if self.browser.open or self.status.open {
       index = -1
       help.surface = "Dialog"
@@ -140,6 +140,13 @@ ns for app {
       let actions = inline-actions(self.inline-form)
       actions.sort-by(fn item. "${item.label} ${item.key}")
       for item in actions { help.local(item.key, item.label, item.token) }
+    } else if self.mode is :picker and pack-confirming(self.chooser.&) {
+      index = -1
+      let box = pack-decision(self)
+      help.surface = box.title.copied-in(a)
+      for item in box.actions {
+        if item.token.non-empty() help.local(item.key.copied-in(a), item.label.copied-in(a), item.token.copied-in(a))
+      }
     } else if self.mode is :picker and self.chooser.kind is :themes {
       index = -1
       let settings = self.chooser.themes.settings
@@ -152,7 +159,7 @@ ns for app {
       }
     } else if self.mode is :picker and self.chooser.turn.confirming {
       help.surface = REPLACE_TITLE
-      help.confirm-actions(REPLACE_LABELS, true)
+      help.confirm-actions(REPLACE_LABELS, reuse-layout(self).limit > 0)
     } else if self.mode is :picker and (self.chooser.bindings.non-empty() or self.chooser.files.enabled or
                self.chooser.kind is :turns or
                self.chooser.rpc-instance.non-empty() or self.chooser.kind is :packs) {
@@ -361,20 +368,20 @@ ns for shortcut-browser {
 
   fn confirm-actions(*self, labels: span[string], expanded: bool) {
     let alloc = self.memory.space()
-    self.local("← / → / Tab / Shift+Tab", "Choose an option", "")
-    self.local("Enter", "Choose selected option", "<Enter>")
+    self.local("← / → / Shift+Tab", "Choose an option", "")
+    for action in SELECTION_ACTIONS { self.local(action.key, action.label, action.token) }
     self.local("Esc", labels.[1].copied-in(alloc), "<Esc>")
     self.local("y", labels.[0].copied-in(alloc), "y")
     self.local("n", labels.[1].copied-in(alloc), "n")
     if expanded self.local("↑ / ↓", "Scroll the message", "")
   }
 
-  fn plugin-actions(*self, w: *plugins/worker) {
+  fn plugin-actions(*self, w: *plugins/worker, cols: size, rows: size) {
     let alloc = self.memory.space()
     self.dialog-id = "${w.instance}/${w.dialog}".copied-in(alloc)
     self.surface = w.dialog-title.copied-in(alloc)
     if w.confirm {
-      self.confirm-actions(w.choice.labels(), expanded-confirmation(w))
+      self.confirm-actions(w.choice.labels(), plugin-decision(w, cols, rows).limit > 0)
     } else {
       self.field-actions()
       self.local("Esc", "cancel", "<Esc>")

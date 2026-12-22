@@ -4,64 +4,31 @@ use screen/role
 use plugins/view
 use std/json/json
 
-let TRUST_CHOICES: span[string] = ["[ n · Cancel ]", "[ Trust workspace ]"]
-let EDIT_CHOICES: span[string] = ["[ u · Apply, keep unsaved ]", "[ Apply and save ]", "[ n · Don't apply ]"]
-let EXECUTION_CHOICES: span[string] = ["[ n · Decline ]", "[ Allow once ]"]
-type agent-dialog-layout = {
-  area: rect, title: string, lines: span[string], limit: size, buttons: size,
-  choices: span[string], index: size, scroll: size
-}
+type decision-text = { title: string, text: string, choices: span[dialog-action] }
 
-type decision-text = { title: string, text: string, choices: span[string] }
-
-fn agent-dialog(a: *app, subject: conversation/decision): ?agent-dialog-layout {
+fn agent-dialog(a: *app, subject: conversation/decision): confirmation-layout {
   let body: decision-text = if subject is {
     :workspace _ -> .{
-      title = "Trust this workspace?", choices = TRUST_CHOICES,
+      title = "Trust this workspace?", choices = [decision-action("<Esc>", "Cancel"), decision-action("", "Trust workspace")],
       text = "Allow native Codex in ${value/quote(a.chat.root)}?\n\nCommands can run automatically and change files outside Red undo. Codex may remember trust for the whole Git repository, including other worktrees.\n\nFor editor-only tools, restart with -c agent.native_codex=false."
     },
     :unsaved pending -> .{
-      title = "Unsaved changes in ${pending.name}", choices = EDIT_CHOICES,
+      title = "Unsaved changes in ${pending.name}", choices = [
+        decision-action("u", "Apply, keep unsaved"), decision-action("", "Apply and save"),
+        decision-action("<Esc>", "Don't apply")
+      ],
       text = "The agent wants to edit ${pending.name}, which has changes you haven't saved. Your changes stay in the buffer either way.\n\nRed remembers your answer for this file until you save it."
     },
-    :execution pending -> .{ title = "Agent approval", choices = EXECUTION_CHOICES, text = pending.message }
+    :execution pending -> .{ title = "Agent approval", choices = [decision-action("<Esc>", "Decline"), decision-action("", "Allow once")], text = pending.message }
   }
-  let choices = body.choices
-  let buttons = (choices.len() - 1) * 2
-  for choice in choices { buttons = buttons + display-cells(choice) }
-  let width = buttons
-  for line in body.text.split("\n") { width = width.max(display-cells(line)) }
-  width = (width.min(76) + 2).min(a.cols)
-  if width < buttons + 2 or a.rows < 6 return :none
-  let wrapped: list[string] = []
-  for line in body.text.split("\n") {
-    for row in cell-rows(line, width - 2) { wrapped.append(row) }
-  }
-  if body.text.ends-with("\n") wrapped.append("")
-  let lines = wrapped.as-span()
-  let title = body.title
-  let index = subject.controls().index
-  let scroll = subject.controls().scroll
-  let height = (lines.len() + 3).min(a.rows - 2)
-  let area: rect = .{ x = (a.cols - width) / 2, y = (a.rows - 2 - height) / 2, width, height }
-  :some .{ area, title, lines, limit = lines.len() + 3 - height, buttons, choices, index, scroll }
+  confirmation-box(a.cols, confirmation-height(a), body.title, body.text, selectable(body.choices), subject.controls().index)
 }
 
 fn draw-agent-dialog(a: *app, f: *frame) {
-  f.hide = true
   require a.chat.visible-decision() is :some subject else { return }
-  require agent-dialog(a, subject) is :some dialog else {
-    centered(f, 0, "Resize or Esc to cancel", :accent)
-    return
-  }
-  f.agent-offer = subject.controls().offered
-  let area = dialog.area
-  bordered-box(f, area, :dialog-text, :dialog, :dialog-edge)
-  box-title(f, area, dialog.title, :dialog-text, :dialog)
-  for line in dialog.lines.drop(dialog.scroll.min(dialog.limit)).take(area.height - 3) {
-    let _ = f.label(area.x + 1, area.y + it-index + 1, area.width - 2, line, :dialog-text, :dialog, false)
-  }
-  draw-choices(f, area, dialog.choices, dialog.buttons, dialog.index)
+  let dialog = agent-dialog(a, subject)
+  if dialog.targets.non-empty() { f.agent-offer = subject.controls().offered }
+  dialog.draw(f, subject.controls().scroll)
 }
 
 fn draw-text-panel(a: *app, f: *frame, layer: *view) {

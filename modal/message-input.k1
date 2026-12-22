@@ -65,6 +65,13 @@ ns for app {
       "d" or "<Enter>" -> {
         log.clear-overflow()
         if log.get(b.selected) is :some entry {
+          if key == "<Enter>" and entry.issue.starts-with("language-tool:") {
+            let id = entry.issue.drop(14).copied()
+            b.close()
+            if (entry.severity is :info) self.setup-server(id)
+            else self.list-tools(id, "lsp")
+            return
+          }
           entry.read = true
           b.viewed-attention = 0
           if entry.phase is :running { b.show("Marked read; operation is still running") }

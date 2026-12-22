@@ -1,86 +1,182 @@
+// The frame and input event each borrow their own scratch layout. Wrap
+// whole actions so a decision never disappears behind shortcut help.
 ns editor
 use screen/frame
 use screen/role
 use std/json/json
 
 type confirmation-layout = {
-  box: rect, message: span[string], details: span[json], labels: span[string], buttons: size, limit: size
+  title: string, area: rect, body: rect, lines: span[string], details: span[json], limit: size,
+  actions: span[dialog-action], targets: span[rect], divider: size, selected: size
 }
 
-// Keep the complete target visible for review before the user accepts.
-fn expanded-confirmation(w: *plugins/worker): bool {
-  w.input.text.contains('\n') or display-cells(w.input.text) > 60 or
-    value/elements(value/field(w.choice.options.data, "rows")).non-empty()
+fn decision-action(token: string, label: string): dialog-action {
+  let key = if token.starts-with("<") token.drop(1).take(token.len() - 2) else token
+  .{ key, label, token, priority = 0 }
 }
 
-fn confirmation-layout(w: *plugins/worker, cols: size, rows: size): confirmation-layout {
-  let details = value/elements(value/field(w.choice.options.data, "rows"))
-  confirmation-content(w.input.text, details, w.choice.labels(), expanded-confirmation(w), cols, rows)
+let SELECTION_ACTIONS: span[dialog-action] = [
+  .{ key = "Tab", label = "Select", token = "<Tab>", priority = 0 },
+  .{ key = "Enter", label = "Confirm", token = "<Enter>", priority = 0 }
+]
+
+fn selectable(choices: span[dialog-action]): span[dialog-action] {
+  let actions = choices.to-list()
+  for item in SELECTION_ACTIONS { actions.append(item) }
+  actions.as-span()
 }
 
-fn confirmation-content(
-  text: string, details: span[json], labels: span[string], expanded: bool, cols: size, rows: size
-): confirmation-layout {
-  let buttons = display-cells(labels.[0]) + display-cells(labels.[1]) + 2
-  let width = buttons
-  for line in text.split("\n") { width = width.max(display-cells(line)) }
-  for row in details { width = width.max(display-cells(sdk/lines(row, ""))) }
-  let cap: size = if expanded 76 else 60
-  width = width.min(cap.max(buttons)).min(cols - 2).max(1)
-  let lines: list[string] = []
-  if expanded {
-    for line in text.split("\n") { lines.append-span(cell-rows(line, width)) }
-    if lines.len > 0 and display-cells(lines.[lines.len - 1]) == width lines.append("")
-  } else lines.append(text)
-  let height = (lines.len + details.len() + 3).min(rows - 2).max(0)
-  let box: rect = .{ x = ((cols - width - 2) / 2).max(0), y = ((rows - 2 - height) / 2).max(0),
-                     width = width + 2, height }
-  .{ box, message = lines.as-span(), details, labels, buttons, limit = lines.len + details.len() + 3 - height }
+fn binary-choice(cols: size, rows: size, title: string, text: string, details: span[json],
+                 labels: span[string], accept: bool): confirmation-layout {
+  let actions = selectable([decision-action("y", labels.[0]), decision-action("<Esc>", labels.[1])])
+  confirmation-rows(cols, rows, title, text, details, actions, if accept 0 else 1)
 }
 
-fn draw-choices(f: *frame, area: rect, labels: span[string], buttons: size, index: size) {
-  let x = area.x + 1 + ((area.width - 2 - buttons) / 2).max(0)
-  let y = area.y + area.height - 2
-  for choice in labels {
-    let selected = index == it-index
-    let bg: role = if selected :dialog-selection else :dialog
-    let fg: role = if selected :dialog-selected-text else :dialog-text
-    let room = area.x + area.width - x - 1
-    if room <= 0 break
-    x = x + f.label(x, y, room, choice, fg, bg, false) + 2
+// Keep the editor status and command rows outside the modal.
+fn confirmation-height(a: *app): size {
+  (a.rows - 2 - (if a.reserve-bar(a.focus) 1 else 0)).max(0)
+}
+
+fn confirmation-box(cols: size, rows: size, title: string, message: string,
+                    actions: span[dialog-action], selected: size): confirmation-layout {
+  confirmation-rows(cols, rows, title, message, [], actions, selected)
+}
+
+fn confirmation-rows(cols: size, rows: size, title: string, message: string, details: span[json],
+                     actions: span[dialog-action], selected: size): confirmation-layout {
+  let ideal: size = 0
+  let widths: list[size] = []
+  for item in actions {
+    let n = display-cells(item.key) + display-cells(item.label) + (if item.key.is-empty() 0 else 1)
+    widths.append(n)
+    ideal = ideal + n + (if it-index == 0 0 else 3)
+  }
+  let raw = message.split("\n").to-list()
+  if message.is-empty() or message.ends-with("\n") raw.append("")
+  ideal = ideal.max(display-cells(title))
+  for line in raw { ideal = ideal.max(display-cells(line)) }
+  for row in details { ideal = ideal.max(display-cells(sdk/lines(row, ""))) }
+  let width = (ideal + 4).min(76).min((cols - 2).max(0))
+  let inset: size = if width >= 24 2 else 0
+  let room = width - 2 * inset
+  // Paths may break after a slash. Read-only text has no extra row
+  // for a caret when a word fills the available width exactly.
+  let wrapped: list[string] = []
+  for line in raw {
+    for row in prompt-rows(line, room.max(1)) {
+      wrapped.append(row.text.drop-right-while(fn c. c == ' ' or c == '\t'))
+    }
+  }
+  let lines = wrapped.as-span()
+  let length = lines.len() + details.len()
+  let col: size = 0
+  let footer: size = 1
+  let targets: list[rect] = []
+  for n in widths {
+    if col > 0 and col + n > room { col = 0; footer = footer + 1 }
+    targets.append(.{ x = col, y = footer - 1, width = n.min(room), height = 1 })
+    col = col + n + 3
+  }
+  let available = (rows - 2).max(0)
+  let rule: size = if available >= footer + 2 1 else 0
+  let pad: size = if length <= 4 and available >= footer + rule + length + 2 1 else 0
+  let height = (length + 2 * pad + rule + footer).min(available)
+  let area: rect = .{ x = ((cols - width - 2) / 2).max(0), y = ((rows - height - 2) / 2).max(0),
+                      width = width + 2, height = height + 2 }
+  let body: rect = .{ x = area.x + 1 + inset, y = area.y + 1 + pad,
+                      width = room, height = (height - footer - rule - 2 * pad).max(0) }
+  let top = area.y + 1 + (height - footer).max(0)
+  let divider = if rule == 1 top - 1 else -1
+  for target in targets {
+    targets.[it-index] = target | .{ x = target.x + body.x, y = target.y + top }
+  }
+  let visible = if body.height == 0 or room < 6 0 else targets.len
+  .{ area, body, title, lines, details, limit = (length - body.height).max(0), actions,
+     targets = targets.as-span().take(visible), divider, selected }
+}
+
+ns for confirmation-layout {
+  fn hit(self, m: terminal/mouse): ?size {
+    if m.release or m.button != 0 return :none
+    for target in self.targets { if contains(target, m.x, m.y) return :some it-index }
+    :none
+  }
+
+  fn clicked(self, m: terminal/mouse): ?string {
+    require self.hit(m) is :some index else { return :none }
+    let token = self.actions.[index].token
+    if token.non-empty() :some token else :none
+  }
+
+  fn draw(self, f: *frame, scroll: size) {
+    f.hide = true
+    let box = self.area
+    if self.targets.is-empty() {
+      centered(f, 0, "Resize or Esc to cancel", :accent)
+      return
+    }
+    bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
+    box-title(f, box, self.title, :dialog-text, :dialog)
+    let first = scroll.min(self.limit)
+    for line in self.lines.drop(first.min(self.lines.len())).take(self.body.height) {
+      let _ = f.label(self.body.x, self.body.y + it-index, self.body.width, line, :dialog-text, :dialog, false)
+    }
+    if self.details.non-empty() {
+      let ink: screen/override-color = .{ fg = f.rgb(:dialog-text), bg = f.rgb(:dialog) }
+      for row in self.details {
+        let line = self.lines.len() + it-index - first
+        if line < 0 continue
+        if line >= self.body.height break
+        let x = self.body.x
+        for segment in value/elements(row) {
+          let room = self.body.x + self.body.width - x
+          if room <= 0 break
+          let style = plugin-style(f, segment, ink)
+          style.ink.bg = ink.bg
+          let text = value/prop(segment, "text")
+          plugin-span(f, x, self.body.y + line, room, text, style)
+          x = x + display-cells(text)
+        }
+      }
+    }
+    if self.divider >= 0 {
+      let rule = "├".concat(repeated("─", box.width - 2)).concat("┤")
+      let _ = f.label(box.x, self.divider, box.width, rule, :dialog-edge, :dialog, false)
+    }
+    for target in self.targets {
+      let current = it-index == self.selected
+      let bg: role = if current :dialog-selection else :dialog
+      let fg: role = if current :dialog-selected-text else :dialog-text
+      let key: role = if current :decision-selected-key else :decision-key
+      draw-dialog-action(f, target, self.actions.[it-index], key, fg, bg)
+    }
   }
 }
 
-fn draw-confirmation(f: *frame, w: *plugins/worker) {
-  paint-confirmation(f, w.dialog-title, confirmation-layout(w, f.cols, f.rows), w.choice.&)
-}
-
-fn paint-confirmation(f: *frame, title: string, layout: confirmation-layout, choice: *plugins/prompt-choice) {
-  f.hide = true
-  let box = layout.box
-  if f.cols < 3 or box.height < 3 return
-  let width = box.width - 2
-  bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
-  box-title(f, box, title, :dialog-text, :dialog)
-  let first = choice.scroll.min(layout.limit)
-  let ink: screen/override-color = .{ fg = f.rgb(:dialog-text), bg = f.rgb(:dialog) }
-  for i in 0.until(box.height - 3) {
-    let y = box.y + 1 + i
-    let row = first + i
-    if row < layout.message.len() {
-      let _ = f.label(box.x + 1, y, width, layout.message.[row], :dialog-text, :dialog, false)
-    } else {
-      let x = box.x + 1
-      for segment in value/elements(layout.details.[row - layout.message.len()]) {
-        let style = plugin-style(f, segment, ink)
-        style.ink.bg = ink.bg
-        let text = value/prop(segment, "text")
-        let room = box.x + width + 1 - x
-        if room <= 0 break
-        plugin-span(f, x, y, room, text, style)
-        x = x + display-cells(text)
+fn(test-runtime) confirmation-keys-use-their-own-style-and-share-click-targets-after-resize() {
+  let actions: span[dialog-action] = [
+    decision-action("<Enter>", "Use this server"), decision-action("<Esc>", "Not now"),
+    decision-action("<Tab>", "More options")
+  ]
+  for width in [80, 32, 72]: span[size] {
+    let box = confirmation-box(width, 16, "Enable K1 language support?", "Red found k1lsp.\nNothing to download.", actions, -1)
+    assert-equals(box.targets.[0].y == box.targets.[2].y, width > 32)
+    for light in [false, true]: span[bool] {
+      let f = frame/new(width, 16, light)
+      box.draw(f.&, 0)
+      assert-equals(f.cells.[box.divider * width + box.area.x].text, "├")
+      for target in box.targets {
+        let first = target.y * width + target.x
+        let key = f.cells.[first]
+        let label = f.cells.[first + target.width - 1]
+        assert(key.bold and not label.bold)
+        assert(key.fg is :decision-key and label.fg is :dialog-text and key.bg == label.bg)
+        assert(f.rgb(key.fg) != f.rgb(label.fg))
+        let m = terminal/mouse.0 | .{ x = target.x + target.width - 1, y = target.y }
+        assert-equals(box.clicked(m).!, actions.[it-index].token)
+        assert(box.clicked(m | .{ release = true }).is-none())
+        assert(box.clicked(m | .{ x = m.x + 1 }).is-none())
       }
     }
   }
-  draw-choices(f, box, layout.labels, layout.buttons, if choice.accept 0 else 1)
 }

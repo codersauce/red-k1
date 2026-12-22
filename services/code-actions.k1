@@ -3,12 +3,11 @@ use std/json/json
 
 // Picker entries name an operation by index. The picker owns the edit
 // tree and the revisions from the request, even if another request is sent.
-type operation = { edit: json, command: json }
+type operation = { edit: json, command: json, source: size }
+type action-source = { server: u64, request: size, versions: span[version] }
 type code-menu = {
   origin: anchor,
-  server: u64,
-  request: size,
-  versions: span[version],
+  sources: list[action-source],
   operations: list[operation]
 }
 
@@ -34,7 +33,7 @@ fn code-diagnostic(value: json): json {
 
 ns for reports {
   fn for-action(*self, b: *editor/item, s: *server, range: extent): span[json] {
-    require self.find(b.language.uri) is :some report and report.producer == s.started else { return [] }
+    require self.from(b.language.uri, s.started) is :some report else { return [] }
     let items: list[json] = []
     for note in report.items {
       if note.removed continue

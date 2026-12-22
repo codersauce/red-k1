@@ -31,7 +31,7 @@ ns for app {
     let url = packages/catalog-url()
     if state.run(.0 | .{ name = "fetch", source = url }) is :err why {
       state.failed = true
-      self.pack-list("Catalog unavailable: $why · Enter to retry", "")
+      self.pack-list("Catalog unavailable: $why", "")
     } else self.pack-list("Loading official catalog…", "")
   }
 
@@ -49,38 +49,49 @@ ns for app {
   fn review-native(*self, op: operation): result[empty, string] {
     let details = string-builder/new()
     details.writeln("Native Tree-sitter grammars execute inside Red.")
-    let pending = op
-    if op.trust {
-      let item = op.shown
-      let artifact = value/nested(item, "artifacts", packages/target())
-      details.writeln("${op.id} · v${value/prop(item, "version")} · ${value/prop(item, "repository")}")
-      details.writeln("Archive SHA-256")
-      details.writeln(value/prop(artifact, "sha256"))
-      require value/field(artifact, "grammars") is :object grammars and grammars.non-empty() else {
-        return :err "No native grammars in this release"
-      }
-      for entry in grammars {
-        details.writeln(entry.key)
-        details.writeln(value/str(entry.value, ""))
-      }
-      pending.name = "catalog"
-    } else {
-      let pkg = packages/installed(op.id).try
-      let records = packages/native-approvals(pkg).try
-      if records.is-empty() return :err "No installed native grammar"
-      details.writeln("${pkg.title()} · v${pkg.version}")
-      details.writeln("Current SHA-256")
-      for record in records {
-        details.writeln(record.path)
-        details.writeln(record.digest)
-      }
-      pending = op | .{ name = "trust", trust = true, shown = std/json/to-value(records) }
+    let pkg = packages/installed(op.id).try
+    let records = packages/native-approvals(pkg).try
+    if records.is-empty() return :err "No installed native grammar"
+    details.writeln("${pkg.title()} · v${pkg.version}")
+    details.writeln("Current SHA-256")
+    for record in records {
+      details.writeln(record.path)
+      details.writeln(record.digest)
     }
+    let pending = op | .{ name = "trust", trust = true, shown = std/json/to-value(records) }
     let p = self.pack-picker(:approval, "Approve native grammars for ${op.id}", "")
     p.set-footer(details.build(), "")
     packages/offer(p, "Approve", "", "", pending)
     p.rank("", true)
     :ok
+  }
+
+  fn preview-pack(*self, task: operation) {
+    if self.manager.run(task | .{ name = "preview" }) is :err why { self.warn(why); return }
+    let p = self.pack-picker(:review, "Language pack", "")
+    p.busy = true
+    p.set-footer("Preparing package…", "")
+  }
+
+  fn offer-install(*self, task: operation) {
+    let verb = if (task.name == "source") "Install" else "Update"
+    let review = task.shown
+    let title = "$verb ${value/prop(review, "id")} v${value/prop(review, "version")}"
+    let p = self.pack-picker(:decision, title, "")
+    let count = value/elements(value/field(review, "digests")).len()
+    let message = pack-tools/printable(value/prop(review, "origin"))
+    packages/offer(p, verb, "", "", task | .{ trust = count > 0 })
+    if count > 0 {
+      let plural = if count == 1 "" else "s"
+      let changed = if value/yes(value/field(review, "changed"), false) "updated " else ""
+      message = "$message\n\n$verb · Approve $count ${changed}grammar$plural. Native code runs inside Red.\nSkip approval · Leave new grammars inactive."
+      packages/offer(p, "Skip approval", "", "", task | .{ trust = false })
+    }
+    packages/offer(p, "Cancel", "", "", .0 | .{ name = "dismiss" })
+    p.set-footer(message, "")
+    p.rank("", true)
+    if count > 0 { p.index = 1 }
+    p.decision-opened = std/time/read-cpu-counter()
   }
 
   fn choose-package(*self) {
@@ -90,6 +101,12 @@ ns for app {
     if p.pack-page is :source {
       op = operation.0 | .{ name = "source", source = self.prompt.trim-ascii-space().copied() }
       if op.source.is-empty() { self.cancel-picker(); return }
+    } else if p.pack-page is :tool-path {
+      require std/json/parse[operation](p.tag.copied()) is :ok task else { return }
+      if disk/canonical(self.prompt) is {
+        :ok path -> { op = task | .{ name = "tool-review", source = path } },
+        :err why -> { self.cancel-picker(); self.warn(why); return }
+      }
     } else {
       require p.current() is :some pick else { return }
       // String values decoded by the JSON reader can borrow the input.
@@ -97,12 +114,33 @@ ns for app {
       require std/json/parse[operation](pick.payload.copied()) is :ok next else { return }
       op = next
     }
-    let approval = p.pack-page is :approval
+    let approval = p.pack-page is :approval or p.pack-page is :tool-change or p.pack-page is :decision
+    if (p.pack-page is :setup or p.pack-page is :servers) and
+       (p.doc-id != self.active().data.id or p.revision != self.active().generation) {
+      self.cancel-picker()
+      self.warn("Document changed. Run :LspSetup again.")
+      return
+    }
+    let from-input = p.pack-page is :source
     self.cancel-picker()
+    if from-input { self.preview-pack(op); return }
     if op.name is {
+      "dismiss" -> {},
+      "dismiss-setup" -> { self.messages.resolve-key("language-tool:${op.id}") },
       "cancel" or "retry" -> self.list-plugins(),
       "custom" -> { let _ = self.pack-picker(:source, "GitHub owner/repo[@ref] or local path", "") },
       "installed" -> self.show-actions(op.id),
+      "open-tools" -> self.list-tools(op.id, ""),
+      "tool" or "tool-review" or "tool-info" or "tool-path" or "tool-scope" -> self.tool-choice(op),
+      "setup" or "servers" or "more" -> self.tool-choice(op),
+      "profiles" or "profile-options" or "profile-review" -> self.tool-choice(op),
+      "cancel-tool" -> {
+        if self.manager.cancel-file.non-empty() {
+          let _ = disk/os/checkpoint(self.manager.cancel-file.to-c(), ptr/null, 0)
+          self.say("Cancelling tool operation…")
+        }
+      },
+      "updates" -> self.preview-pack(op),
       "release" -> {
         if packages/restriction(op.shown) is :some issue {
           self.notice(issue.reason)
@@ -119,7 +157,8 @@ ns for app {
       _ -> {
         if op.trust and not approval { self.warn("Approve native grammars first"); return }
         if self.manager.run(op) is :err why { self.warn(why); return }
-        if (op.name == "source") self.say("Installing plugin from ${op.source}…")
+        if (op.name == "apply-tool") self.say("Working on language tool… :LspStatus to cancel")
+        else if (op.name == "source") self.say("Installing plugin from ${op.source}…")
         else self.say("Updating plugin installation…")
       }
     }
@@ -130,12 +169,29 @@ ns for app {
     let proc = state.proc.&
     if proc.pid == 0 return false
     proc.pump()
-    let timed-out = std/time/elapsed-ms(state.started) > 180000
+    let limit = if (state.task == "apply-tool") pack-tools/TIMEOUT + 30000 else 180000
+    let timed-out = std/time/elapsed-ms(state.started).i() > limit
     if not (proc.done() or proc.failed or timed-out) return false
     let catalog = state.fetching
     let issue = if timed-out "Package request timed out" else if proc.failed "Invalid package response"
                 else if proc.status != 0 proc.stderr().copied() else ""
     let data = proc.incoming.view()
+    if state.task == "preview" {
+      let response = data.copied()
+      state.stop()
+      if not (self.mode is :picker and self.chooser.kind is :packs and self.chooser.pack-page is :review) return false
+      self.cancel-picker()
+      if issue.non-empty() { self.warn(issue); return true }
+      if std/json/parse[operation](response) is :ok next self.offer-install(next)
+      else self.warn("Invalid package preview")
+      return true
+    }
+    if state.task == "tools" {
+      let response = data.copied()
+      state.stop()
+      self.received-tools(response, issue)
+      return true
+    }
     if catalog {
       if issue.is-empty() and not state.update(data) { issue = "Invalid package catalog" }
       state.stop()
@@ -144,7 +200,7 @@ ns for app {
       let query = self.prompt.copied()
       let n = state.items.len()
       let count = if n == 1 "1 pack" else "$n packs"
-      let label = if state.failed "Catalog unavailable: $issue · Enter to retry" else "$count · Enter open"
+      let label = if state.failed "Catalog unavailable: $issue" else count
       // Red lays out new items before replacing the loading status.
       // The next resize measures both the new rows and the final status.
       let width = pack-footer-width(self.chooser.&)
@@ -170,12 +226,15 @@ ns for app {
     }
     let active = self.clock.last-input <= state.started and self.mode is :normal and
                  (not self.inline-browser.open) and not self.shortcuts.open
+    let tool = state.task == "apply-tool"
+    let quick = state.quick
     state.stop()
     // A background task cannot take the next keystroke away from an edit
     // or another picker. Its result remains available in :messages.
     if active {
       if fail self.warn(message) else self.say(message)
-      self.pack-list(message, "")
+      if tool { if (not fail) and not quick self.list-tools("", "") }
+      else self.pack-list(message, "")
     } else self.messages.notice(if fail :error else :success, message, "")
 
     true

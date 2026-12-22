@@ -93,9 +93,28 @@ Starting without files restores the last completed workspace for that directory.
 
 `:SessionSave work` writes a Red schema 2 file at `workspace-work.json` in the K1 state directory. Use a separate temporary Red home to [test the return trip](docs/testing.md#check-snapshot-compatibility).
 
-Open `:plugins` to search language packs. It refreshes the catalog in the background. If the catalog is unavailable, select **Add custom source** to use a local checkout. Installed entries offer updates, enable or disable, and removal. Removal preserves saved plugin data. Native grammars require a separate approval tied to the displayed bytes.
+Open `:plugins` to search language packs. It refreshes the catalog in the background. If the catalog is unavailable, select **Add custom source** to use a local checkout. Installed entries offer updates, enable or disable, and removal. Removal preserves saved plugin data. **Install with syntax highlighting** approves the reviewed native grammars in that action. These libraries execute inside the editor. Choose **Install without native highlighting** to inspect them first.
 
-Use `red-k1 plugin list` to see installed packages. `red-k1 plugin install --path DIR` links a local checkout. `red-k1 plugin catalog` lists available language packs. Installation can add commands that run with your user permissions. Review packages before enabling them. Use `red-k1 language trust NAME` only after reviewing the native grammar. A different digest requires a fresh approval.
+Use `red-k1 plugin list` to see installed packages. `red-k1 plugin install --path DIR` links a local checkout. `red-k1 plugin catalog` lists available language packs. Installation can add commands that run with your user permissions. Review packages before enabling them. New or changed native grammar code stays disabled until you approve it. After reviewing the library, run `red-k1 language trust NAME` or explicitly pass `--trust-native-grammars` during installation or update. This applies equally to terminals, scripts and bulk updates. Revoke approval with `red-k1 language untrust NAME`. Replacing a library after approval blocks loading until you approve its new digest.
+
+**Optional language tools.** Click **Enable** for an installed server outside PATH, **Set up** for a missing server, or run `:LspSetup`. When Red finds a single installation, press Enter to use it and return to the file. Esc defers setup. Tab opens more options. If a download is required, review the source and approve it before installation. Use `:LspSetup LANGUAGE` to set up a different language.
+
+In `:plugins`, select an installed package and open **Tools**. `:LspStatus`, `:LspInstall` and `:LspUpdate` show the servers. Open `:LspStatus` again to cancel an active operation. User configuration and project-local formatters keep precedence.
+
+```shell
+red-k1 language tools k1 --json
+red-k1 language tools k1 --check-updates
+red-k1 language tools k1 --locate /path/to/k1lsp
+red-k1 language tools k1 --install
+red-k1 language tools k1 --update --latest-compatible
+red-k1 language tools k1 --rollback
+red-k1 language tools rust --file src/lib.rs --profile glancer
+red-k1 language tools rust --file src/lib.rs --profile off
+```
+
+**Profiles and prerequisites.** A package can declare alternative servers, formatters, required tools and optional companions in version 2 of `red-tools.toml`. Select a profile in **Tools**, choose extras and review the complete operation. Add `--optional ID` to the CLI command for each extra, or `--no-optional` to clear the selection. The editor preserves the previous profile if a required download fails. Rust ships with analyzer and Glancer profiles. If you already configured Glancer, `red-k1 language tools rust --install --file src/lib.rs` can repair `rust-src` for the installed project toolchain without changing your server settings. External rustup changes cannot be rolled back.
+
+Add `--file path/to/source.k1` for a project choice or `--role formatter` to select a formatter. Scripts need `--yes` to change a selection. Tool discovery works offline without Python. Release checks and downloads need Python 3.9+. The npm packages also need Node.js and npm. Set `updates.language_tools = true` for startup checks with a one-day cache. An upstream release does not authorize a download. Each install uses pinned package metadata from `red-tools.toml` and runs the tool to test it. Only install tools from sources you trust. Use `--forget` to stop using a selection. Existing versions remain on disk.
 
 **RPC clipboard access.** When clipboard support is enabled, invoking an RPC command or panel action lets that plugin write once, up to 1 MiB. The terminal can set a lower limit. K1 rejects automatic startup writes, macro playback and multi-action key sequences. A shortcut mapped directly to one command can copy. Disable this access with `clipboard.enabled = false`, which also turns off the editor’s system clipboard. [The permission rules](docs/architecture.md#memory-ownership) describe the timing and ownership checks.
 

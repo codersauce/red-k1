@@ -14,7 +14,7 @@ At each milestone, record user-visible changes, differences from Rust Red, test 
 | Language conventions | [K1 v2026.12.02, Style](https://github.com/kolemannix/k1/blob/v2026.12.02/docs/ai_docs/k1.md#style) | Check ambiguous cases against the bundled tests and libraries. |
 | Existing replay fixtures | Rust Red [`9887f406`](https://github.com/codersauce/red/tree/9887f406e619eaad4c4599b5841a01e524690364) | Preserve these expectations through milestone 1. |
 | Frozen catalog | [Upstream Red `main` on 2026-12-20](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd) | Build `705bf1bd203f49d99aeedd9468bad19a1ffa54bd` in an isolated checkout with its lockfile. |
-| Current editor target | [Upstream Red `main` on 2026-12-22](https://github.com/codersauce/red/tree/8d4f5bb0a05c16494cd1f8001247fc011853cbb8) | Compare new work against `8d4f5bb0a05c16494cd1f8001247fc011853cbb8`. Keep the historical catalog until its evidence has been reviewed. |
+| Current editor target | [Upstream Red `main` on 2026-12-22](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95) | Compare new work against `9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95`. Keep the historical catalog until its evidence has been reviewed. |
 
 [Two commits separate the Rust revisions](https://github.com/codersauce/red/compare/9887f406e619eaad4c4599b5841a01e524690364...705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Include restored NeoTree folders and both Revide Mac DMGs. Record new upstream commits at each milestone boundary. Before final acceptance, pin the latest upstream commit again, list all changes since the target, and verify the affected features and full regression suite. State the exact accepted revision.
 
@@ -31,6 +31,10 @@ At each milestone, record user-visible changes, differences from Rust Red, test 
 | `03f2c266` | Respect the locked Wasmtime update in full Rust builds. Standalone Husk remains excluded. |
 
 [Upstream #554](https://github.com/codersauce/red/pull/554) advanced main to [`5da5f2e1`](https://github.com/codersauce/red/commit/5da5f2e1e198b32cf39fd60a1d605699901e8971) with one test-only change. The editor and dependency inputs are identical to `8d4f5bb0`. The [Helix RPC comparison](../tests/parity/rpc_helix.py) waits for the plugin’s command reply after the document edit appears. It checks the next user edit, both saves, undo and a delayed command after switching documents. Pass `--strict` to include the extra cursor at the old column in the comparison.
+
+[Upstream #537](https://github.com/codersauce/red/pull/537) added language tools, profiles and companion servers at [`9aeaae7e`](https://github.com/codersauce/red/commit/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95). Compare tool discovery and approval, cancellation, changes after review, per-project choices and multi-server edits. Recheck dialog layout, actions and the time before an approval is accepted. Check the bundled configuration, installer, Rust tools manifest and version fixtures against this target. The daily tool update check is off by default.
+
+**Native grammar approval.** Keep trust explicit for every new or changed library. In K1 the terminal CLI requires `--trust-native-grammars` or a separate `language trust` action. In the editor, start on **Skip approval** and verify the actual digest again before recording trust. Keep the script, bulk-update, untrust and changed-after-review checks in [the tool suite](../tests/language_tools_test.py). Rust Red at `9aeaae7e` grants trust by default in an interactive terminal. Treat this as an intentional difference.
 
 Keep the package versions and checksums of the full upstream build for acceptance. Record the exact omissions for any smaller comparison build. A terminal run alone cannot verify Revide or complete this update.
 

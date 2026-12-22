@@ -1,0 +1,89 @@
+ns pack-tools
+use std/json/json
+
+fn printable(text: string): string {
+  let filter = messages/sanitizer.0
+  let out = string-builder/new()
+  filter.append(text, out.&)
+  out.build()
+}
+
+fn check-npm(dep: json): result[empty, string] {
+  let name = value/prop(dep, "package")
+  let body = if name.starts-with("@") name.drop(1) else name
+  if name.starts-with("@") != body.contains('/') or name != name.to-ascii-lower() or
+     body.is-empty() or body.ends-with("/") return :err "Invalid npm package"
+  for part in body.split("/") {
+    if it-index > 1 or part.is-empty() or "._-".contains(part.[0]) return :err "Invalid npm package"
+    for c in part {
+      if not (c.is-ascii-letter() or (c >= '0' and c <= '9') or "._-".contains(c)) return :err "Invalid npm package"
+    }
+  }
+  let version = value/prop(dep, "version")
+  if version.contains('+') or release/stable(version) is :err _ return :err "Expected an exact npm version"
+  let digest = value/prop(dep, "integrity")
+  require digest.starts-with("sha512-") and
+    core/base64/decode(digest.drop(7), core/base64/alpha-standard, true) is :some bytes and
+    bytes.len() == 64 else { return :err "Invalid npm integrity" }
+  :ok
+}
+
+fn check-target(t: json): result[empty, string] {
+  let _ = value/validate-fields(t, [
+    "url", "sha256", "executable", "executable_sha256", "k1_home", "required_paths"
+  ]).try
+  let url = value/prop(t, "url")
+  if not (url.starts-with("https://github.com/") and url.contains-string("/releases/download/") and
+          url.ends-with(".tar.gz")) return :err "Expected a GitHub release tar.gz"
+  if not packages/hex(value/prop(t, "sha256"), 64) return :err "Invalid archive digest"
+  if t.get("executable_sha256") is :some hash and not packages/hex(value/str(hash, ""), 64) {
+    return :err "Invalid executable digest"
+  }
+  let files = list/from-span(value/elements(value/field(t, "required_paths")))
+  files.append(value/field(t, "executable"))
+  if t.get("k1_home") is :some home files.append(home)
+  for file in files {
+    let path = value/str(file, "")
+    if path.contains(':') or packages/safe-path(path).try != path return :err "Invalid tool path"
+  }
+  :ok
+}
+
+fn validate-recipe(recipe: json): result[empty, string] {
+  if recipe is :null return :ok
+  let _ = value/validate-fields(recipe, [
+    "instructions", "method", "version_scheme", "upstream", "components", "releases",
+    "version", "targets", "package", "integrity", "plugins"
+  ]).try
+  let scheme = value/prop(recipe, "version_scheme")
+  if scheme.non-empty() and scheme != "numeric" and scheme != "semver" and scheme != "opaque" {
+    return :err "Unsupported version scheme"
+  }
+  if recipe.get("upstream") is :some source {
+    let _ = value/validate-fields(source, ["github"]).try
+    if not packages/repository(value/prop(source, "github")) return :err "Invalid upstream repository"
+  }
+  let method = value/prop(recipe, "method")
+  if method != "archive" and method != "npm" and method != "manual" return :err "Unknown installation method"
+  for alternative in value/elements(value/field(recipe, "releases")) {
+    if it-index >= 64 return :err "Too many releases"
+    let _ = value/validate-fields(alternative, ["version", "targets", "package", "integrity", "plugins"]).try
+  }
+  let versions: list[string] = []
+  for item in releases(recipe) {
+    let version = value/prop(item, "version")
+    if (method != "manual" and version.is-empty()) or version.len() > 96 or plugins/matches(versions, version) {
+      return :err "Invalid or repeated version"
+    }
+    versions.append(version)
+    if method == "archive" and not target(item) is :null { let _ = check-target(target(item)).try }
+    if method == "npm" {
+      let _ = check-npm(item).try
+      for plugin in value/elements(value/field(item, "plugins")) {
+        let _ = value/validate-fields(plugin, ["package", "version", "integrity"]).try
+        let _ = check-npm(plugin).try
+      }
+    }
+  }
+  :ok
+}

@@ -113,9 +113,17 @@ fn resolve(path: string, text: string, cfg: json, local: bool): filetype/detecti
 type choice = { lang: string, label: string }
 
 ns for choice {
-  fn automatic(path: string, text: string, cfg: json): choice {
+  fn automatic(path: string, text: string, cfg: json, explicit: json): choice {
     let found = resolve(path, text, cfg, true)
     let label = if found.name.non-empty() found.name else found.syntax
+    // Packs add selectors as defaults. A built-in filetype still supplies
+    // its name, while the pack's language ID routes the parser and tools.
+    if found.origin == "configured" and not packages/overrides-language(value/nested(explicit, "languages", found.name)) {
+      let detected = resolve(path, text, config/without(cfg, "languages"), true)
+      if detected.name.non-empty() and (detected.origin == "extension" or detected.origin == "filename" or detected.origin == "path") {
+        label = detected.name
+      }
+    }
     .{ lang = grammar-id(path, found, cfg), label }
   }
 
@@ -126,7 +134,9 @@ ns for choice {
   }
 }
 
-fn syntax-for(path: string, text: string, cfg: json): string { choice/automatic(path, text, cfg).lang }
+fn syntax-for(path: string, text: string, cfg: json): string {
+  grammar-id(path, resolve(path, text, cfg, true), cfg)
+}
 
 fn grammar-id(path: string, found: filetype/detection, cfg: json): string {
   let id = if found.syntax.non-empty() found.syntax else found.name

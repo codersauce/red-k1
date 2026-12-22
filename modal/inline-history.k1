@@ -210,7 +210,11 @@ ns for app {
   fn history-click(*self, m: terminal/mouse) {
     if m.release return
     let browser = self.inline-browser.&
-    if browser.searching or browser.confirm return
+    if browser.searching return
+    if browser.confirm {
+      if forget-box(self).clicked(m) is :some key self.history-input(.{ value = key, paste = false })
+      return
+    }
     let l = history-geometry(self.cols, self.rows, browser.index)
     let detail = contains(l.detail, m.x, m.y)
     let list = m.x >= 1 and m.x <= l.list-width and m.y >= l.y + 1 and m.y < l.y + 1 + l.page * (if l.wide 2 else 1)

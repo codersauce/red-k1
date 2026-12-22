@@ -31,7 +31,7 @@
     a.key("u")
     a.key("<Enter>")
     assert(a.chooser.turn.confirming)
-    assert(not a.chooser.turn.choice.accept)
+    assert(not a.chooser.decision.accept)
   }
 
   fn(test-runtime) reuse-after-new-input-or-a-new-draft-cannot-overwrite-it() {

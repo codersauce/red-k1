@@ -22,9 +22,8 @@ ns for app {
     :ok
   }
 
-  fn apply-response(*self, b: *item, result: json, workspace: bool): result[empty, string] {
+  fn apply-response(*self, b: *item, result: json): result[empty, string] {
     let patches: list[lsp/patch] = []
-    if workspace return self.apply-workspace(b, result)
     let _ = lsp/edits(b.data.text.&, result, patches.&).try
     let _ = self.apply-patches(patches.&, :lsp).try
     if self.extra-language-commands() self.say("${patches.len} language server edits")
@@ -59,14 +58,17 @@ ns for app {
     if result.get("children") is :some children self.location(children, uri, depth + 1)
   }
 
-  fn language-result(*self, b: *item, request: lsp/request, result: json) {
+  fn language-result(*self, b: *item, s: *lsp/server, request: lsp/request, result: json) {
     if result is :null {
       if not (request.action is :rename or request.action is :format) self.say("No result")
       return
     }
     if request.action is {
-      :format or :rename -> {
-        if self.apply-response(b, result, request.action is :rename) is :err err self.warn(err)
+      :rename -> {
+        if self.apply-versioned(s.started, s.versions.as-span(), result) is :err err self.warn(err)
+      },
+      :format -> {
+        if self.apply-response(b, result) is :err err self.warn(err)
       },
       :definition or :references or :symbols -> {
         self.begin-picker(:locations, "")

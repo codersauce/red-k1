@@ -1,0 +1,145 @@
+ns pack-tools
+use std/json/json
+
+let USAGE: string = "red-k1 language tools [LANGUAGE] [--role lsp|formatter] [--json] [--file PATH]\n  [--check-updates | --install | --update | --locate PATH | --forget | --rollback]\n  [--profile NAME] [--optional ID | --no-optional] [--latest-compatible] [--yes]"
+
+fn show(item: tool): string {
+  let lines: list[string] = [item.summary()]
+  let info = item.info
+  if info.instructions is :some extra lines.append(extra)
+  for p in info.profiles {
+    let marker = if info.active_profile == :some p.name "*" else " "
+    lines.append("$marker --profile ${p.name} · ${p.summary()}")
+    for id in p.optional {
+      let state = if p.includes(id) "enabled" else "optional"
+      lines.append("    --optional $id · $state")
+    }
+  }
+  for path in info.candidates { lines.append("  --locate $path") }
+  printable(string/join(lines.as-span(), "\n"))
+}
+
+fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
+  let language = ""
+  let role = ""
+  let file = ""
+  let path = ""
+  let yes = false
+  let print-json = false
+  let latest = false
+  let update = false
+  let profile = ""
+  let optional: list[string] = []
+  let clear = false
+  let task = ""
+  let i: size = 0
+  while i < args.len() {
+    let arg = args.[i]
+    i = i + 1
+    let next = ""
+    if arg == "--file" or arg == "--locate" or arg == "--role" or arg == "--profile" or arg == "--optional" {
+      if i >= args.len() return :err USAGE
+      next = args.[i]
+      i = i + 1
+    }
+    let action = ""
+    if arg is {
+      "--role" -> {
+        if next != "lsp" and next != "formatter" return :err USAGE
+        role = next
+      },
+      "--file" -> { file = disk/canonical(next).try },
+      "--locate" -> { action = "locate"; path = disk/canonical(next).try },
+      "--install" or "--update" -> { action = "install"; update = arg == "--update" },
+      "--profile" -> { profile = next },
+      "--optional" -> { optional.append(next) },
+      "--no-optional" -> { clear = true },
+      "--rollback" or "--forget" -> { action = arg.drop(2) },
+      "--check-updates" -> { action = "check" },
+      "--latest-compatible" -> { latest = true },
+      "--yes" -> { yes = true },
+      "--json" -> { print-json = true },
+      _ -> {
+        if language.non-empty() or arg.starts-with("-") return :err USAGE
+        language = arg
+      }
+    }
+    if action.non-empty() {
+      if task.non-empty() return :err USAGE
+      task = action
+    }
+  }
+  let profile-mode = profile.non-empty() or optional.len != 0 or clear
+  if profile-mode {
+    if (task.non-empty() and task != "install") or role == "formatter" or
+       (clear and optional.len > 0) return :err USAGE
+    role = "lsp"
+    task = "install"
+  }
+  if latest {
+    if task != "install" return :err "Use --latest-compatible with --install or --update"
+    task = "latest"
+  }
+  let items = list-tools(cfg, explicit, language, role, file, file.non-empty()).try
+  if task == "check" {
+    let seen: list[string] = []
+    for item in items {
+      require origin(item) is :some source else { continue }
+      let key = upstream-key(source)
+      if plugins/matches(seen, key) continue
+      seen.append(key)
+      if change(item, task, "", "") is :err why eprintln(printable(why))
+    }
+  } else if task.non-empty() {
+    if items.len() != 1 return :err "Select one installed tool with LANGUAGE and --role lsp or --role formatter"
+    let item = items.[0]
+    if profile-mode or (item.ctx.is-some() and (task == "install" or task == "latest" or task == "locate")) {
+      let name = if profile.non-empty() profile else item.info.active_profile ? ""
+      if optional.len == 0 and not clear {
+        for row in item.info.profiles {
+          if row.name == name optional.append-span(row.enabled)
+        }
+      }
+      let plan = prepare-profile(item, .{ name, optional = optional.as-span(), update, latest, locate = path }, false).try
+      task = "profile"
+      path = std/json/to-string(plan)
+    }
+    let prompt = if description(item, task, path) is {
+      :ok text -> text,
+      :err _ -> { return :err "Action unavailable. ${item.summary()}" }
+    }
+    eprintln(prompt)
+    if not yes {
+      if not packages/interactive() return :err "Review the change and pass --yes for non-interactive use"
+      eprintln("Apply this change? [y/N]")
+      let input = std/fd/reader/new(.{ raw = 0 })
+      require input.read-line() is :ok :some line and line.trim-ascii-space().to-ascii-lower() == "y"
+        else { return :err "Cancelled" }
+    }
+    let _ = change(item, task, path, "").try
+  }
+  if task.non-empty() { items = list-tools(cfg, explicit, language, role, file, file.non-empty()).try }
+  let statuses: list[status] = []
+  for item in items { statuses.append(item.info) }
+  if print-json {
+    // These fields are optional in the public CLI. The worker keeps
+    // its full typed record so it can reconstruct a pending choice.
+    let reports: list[json] = []
+    for info in statuses {
+      let row = std/json/to-value(info)
+      if info.active_profile.is-none() { row = config/without(row, "active_profile") }
+      if info.profiles.is-empty() { row = config/without(row, "profiles") }
+      reports.append(row)
+    }
+    return :ok std/json/to-string(reports.as-span())
+  }
+  if items.is-empty() return :ok "No language pack tools selected."
+  :ok string/join(items.map(fn item. show(item)), "\n")
+}
+
+fn run(args: span[string], cfg: json, explicit: json): i32 {
+  if cli(args, cfg, explicit) is {
+    :ok report -> { println(report); 0 },
+    :err why -> { eprintln("Error: ${printable(why)}"); 1 }
+  }
+}

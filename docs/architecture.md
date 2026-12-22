@@ -23,10 +23,13 @@ flowchart TB
 | [main.k1](../main.k1), [build.k1](../build.k1) | Entrypoints, module boundary, compiler settings and native linking |
 | [document/storage.k1](../document/storage.k1) | UTF-8 gap, byte and scalar line starts, lazy updates to the rest of the index |
 | [document/line-ranges.k1](../document/line-ranges.k1) | Common line boundaries for editing and Lua reads, including bare CR and Unicode separators |
+| [document/line-breaks.k1](../document/line-breaks.k1) | Unicode line-break opportunities at UTF-8 offsets. [Prompt layout](../screen/inline-prompt.k1) chooses among these at grapheme boundaries. |
 | [document/history.k1](../document/history.k1) | Saved text, content revision, ordered changes and a branching undo tree |
 | [editor.k1](../editor.k1) | Stable buffer IDs, coordinated edits, mark and view updates, active window |
 | [modal](../modal/) | Key decoding into actions, Vim operators, macros, Helix selections, prompts |
 | [screen](../screen/) | Wrapped rows, colors, hit testing, panes, pickers and overlays |
+| [Confirmation dialogs](../screen/confirmation.k1) | Measure text, buttons and click targets together. Each interaction owns its selected action and approval checks. |
+| [Language tools](../services/tool-status.k1) | Inspect package commands and profile dependencies. The [worker](../services/package-worker.k1) rechecks the selection and package before applying a reviewed plan. |
 | [files](../files/) | File identity, guarded save, external changes and private recovery records |
 | [services](../services/) | Child processes, protocol framing, result validation and application |
 | [terminal](../terminal/), [sessions](../sessions/), [desktop](../desktop/) | Frontend lifetimes and one shared [service loop](../services/loop.k1) |
@@ -107,7 +110,9 @@ The event loop owns the editor. A retained allocation belongs to the shortest li
 | [Clipboard transfer](../services/clipboard-registers.k1) | One input through confirmation, timeout or disconnect | The request owns the fragments and captures the document, window, revision and input version. Only a successful write replaces the saved fragments. A session exchanges clipboard requests before the matching render. |
 | [Keymap hints](../services/key-hints.k1) | One pending key sequence | The editor stores the prefix and timer. Both the popup and the next key look up bindings in the current configuration. Labels live for one frame. |
 | Modal commands | One prompt, recording, search, substitution or snippet | Replace register contents independently. Bound jump, selection and command histories. |
-| Language server | Start through shutdown or restart | Each document attachment owns its mirror, current diagnostics and the line index for the same server publication. The list and index reset together. Detach all clients before releasing a server. |
+| [Language servers](../services/lsp-editor.k1) | Start through shutdown or restart | Each primary or companion attachment owns its document mirror, diagnostics and line index. Route replies by server and request ID. Retire the whole attachment group before releasing a server. |
+| [Package decisions](../services/package-install.k1) | From review through activation | The picker retains the manifest snapshot and a digest per language. Recheck after staging and require an explicit approval before recording native trust. |
+| [Agent decisions](../services/agent-decisions.k1) | One pending question | Let the pane finish earlier conversation events before offering the question. A visible frame and a drained input queue are required to arm its controls. |
 | [Write all](../services/write-all.k1) | One write command or a quit waiting for pending saves | Capture document IDs, revision and save generations, and any names from native dialogs. Serialize external formatter processes. Language servers can answer out of order. Check every target again before quitting and release the group on failure or cancellation. |
 | [Format on save](../services/format-save.k1) | One request per document until write, cancellation or shutdown | Keep the [pending save](../services/lsp-save.k1) separate from cursor requests. Check the source revision, name generation, last write and the destination again before publication. For Save As, only the language server opens the provisional document. Move that attachment to the buffer once the disk write succeeds. Rejection closes it and reopens the original. |
 | [LSP progress](../services/lsp-progress.k1) | One poll of up to 64 messages | Group reports by server and token. Copy pending reports out of message scratch, flush before a matching end event and release the batch together. Each [listener](../services/plugin-editor.k1) owns its queued copy. |

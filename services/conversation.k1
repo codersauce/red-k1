@@ -44,10 +44,25 @@ type session = {
 fn emit(a: *app, event: string, payload: json) {
   for w in a.workers {
     if w.path == "builtin:agent" and w.ready and (not w.failed) and plugins/matches(w.events, event) {
-      let _ = a.enqueue-step(w, std/json/to-string(.{ event, payload }), :conversation, 0, :none)
+      let issued = std/time/read-cpu-counter()
+      let _ = a.enqueue-step(w, std/json/to-string(.{ event, payload }), :conversation issued, 0, :none)
       return
     }
   }
+}
+
+// A review can arrive in the same read as the activity it describes.
+// Wait only for earlier Agent pane events. Later streaming output must
+// not keep an approval off screen.
+fn updating(a: *app, through: u64): bool {
+  for w in a.workers {
+    if w.path != "builtin:agent" or (not w.ready) or w.failed continue
+    if w.pending > 0 and w.scope is :conversation issued and issued <= through return true
+    for item in w.inbox {
+      if item.scope is :conversation queued and queued <= through return true
+    }
+  }
+  false
 }
 
 fn native(cfg: json): bool {

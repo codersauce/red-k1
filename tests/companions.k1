@@ -1,0 +1,96 @@
+#if k1/test ns test-companions {
+  use std/json/json
+
+  fn(test-runtime) capabilities-and-diagnostics-have-independent-owners() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("example.txt", "test\n", :none)
+    let compiler = lsp/server.0 | .{
+      lang = "compiler", ready = true, started = 23,
+      capabilities = std/json/to-value(.{ hoverProvider = true })
+    }
+    let linter = lsp/server.0 | .{
+      lang = "linter", ready = true, started = 24,
+      capabilities = std/json/to-value(.{ hoverProvider = true, definitionProvider = true })
+    }
+    let other: span[*lsp/server] = [linter.&]
+    a.link-language(b, compiler.&, "fixture", other)
+    let att = b.language.&
+    let uri = lsp/uri(b.file.path)
+    att.uri = uri
+    att.version = 3
+    att.companions.[0].version = 1
+    assert-equals(att.provider("hoverProvider").!.started, compiler.started)
+    assert-equals(att.provider("definitionProvider").!.started, linter.started)
+    assert(att.provider("renameProvider").is-none())
+
+    let one = language-tool-tests/diagnostic("compiler", 0, 2)
+    let two = language-tool-tests/diagnostic("linter", 2, 4)
+    a.diagnostics(compiler.&, value/with-field(language-tool-tests/publication(uri, [one]), "version", :int 3), :push)
+    a.diagnostics(linter.&, value/with-field(language-tool-tests/publication(uri, [two]), "version", :int 1), :push)
+    assert-equals(att.errors, 2)
+    let stale = value/with-field(language-tool-tests/publication(uri, []), "version", :int 0)
+    a.diagnostics(linter.&, stale, :push)
+    assert-equals(att.errors, 2)
+    assert(a.reports.from(uri, linter.started).!.current(b))
+    let range: lsp/extent = .{ start = .{ line = 0, character = 0 }, end = .{ line = 0, character = 4 } }
+    let hits = a.reports.for-action(b, linter.&, range)
+    assert-equals(hits.len(), 1)
+    assert-equals(value/prop(hits.[0], "message"), "linter")
+    a.diagnostics(linter.&, language-tool-tests/publication(uri, []), :push)
+    assert-equals(att.errors, 1)
+    assert-equals(att.diagnostics.[0].message, "compiler")
+    compiler.failed = true
+    linter.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn reply(title: string, b: *editor/item): json {
+    let edit = std/json/to-value(.{ documentChanges = [test-code-actions/document(b, title)]: span[json] })
+    let result = [.{ title, edit }]
+    std/json/to-value(.{ result = result.as-span() })
+  }
+
+  fn(test-runtime) out-of-order-actions-use-the-producers-document-version() {
+    let baseline = lifetime/census/live
+    let root = disk/temporary-directory("red-actions").!
+    defer { let _ = std/files/remove-dir(root) }
+    let a = editor/new()
+    a.root = a.project-root.store(root)
+    let b = a.install("$root/test.txt", "old\n", :none)
+    let request = lsp/request.0 | .{ id = 7, origin = lsp/anchor/capture(a), action = :code-actions }
+    let primary = lsp/server.0 | .{ lang = "compiler", started = 1, pending = request }
+    let companion = lsp/server.0 | .{ lang = "linter", started = 2, pending = request }
+    a.link-language(b, primary.&, "fixture", [companion.&])
+    b.language.uri = lsp/uri(b.file.path)
+    let sources: span[*lsp/server] = [primary.&, companion.&]
+    for s in sources {
+      s.versions.append-in(s.memory.space(), .{
+        id = b.data.id, generation = b.generation, revision = b.data.revision
+      })
+    }
+    a.begin-actions(primary.&)
+    a.add-action-source(companion.&)
+    b.language.version = 1
+    b.language.companions.[0].version = 1
+    a.code-action-response(companion.&, request, reply("lint", b))
+    a.code-action-response(companion.&, request, reply("duplicate", b))
+    assert(a.chooser.busy)
+    b.language.version = 5
+    a.code-action-response(primary.&, request, reply("compile", b))
+    assert(not a.chooser.busy)
+    assert-equals(a.chooser.entries.len, 2)
+    assert-equals(a.chooser.entries.[0].title, "compile")
+    a.choose-code-action(a.chooser.entries.[1])
+    assert(b.data.text.matches("lint\n"))
+    a.undo(false)
+    assert(b.data.text.matches("old\n"))
+    for s in sources {
+      s.failed = true
+      s.memory.release()
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+}

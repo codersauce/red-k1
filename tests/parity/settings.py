@@ -46,6 +46,13 @@ OVERRIDES = [
     "language.rust.indent_width=6",
     "key_hints.delay_ms=x",
     "updates.mode=invalid",
+    "updates.language_tools=true",
+    "updates.language_tools=unknown",
+    'keys.normal.F6={PluginManagerTrustConsent="demo"}',
+    'keys.normal.F6={PluginManagerTrustConfirmed={package="demo",digests={}}}',
+    'keys.normal.F6={PluginManagerCatalogInstall={catalog_url="x",package={},trust_native_grammars=true}}',
+    "keys.normal.F6={PackageDecision=[1,true]}",
+    'keys.normal.F6={LanguageTool=[2,"Apply"]}',
     "cursor.insert=bad",
     "diagnostics.gutter_signs=false",
     "tabstop=0",
@@ -168,7 +175,7 @@ def shipped_settings():
             yield f"{key}={literal}"
 
     fragments = list(walk(document))
-    assert len(fragments) == 155
+    assert len(fragments) == 156
     for item in fragments:
         yield item, []
         yield None, [item]

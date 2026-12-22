@@ -58,6 +58,17 @@ ns for app {
     :ok :null
   }
 
+  fn click-agent(*self, subject: conversation/decision, m: terminal/mouse) {
+    if m.release or m.button != 0 return
+    let box = agent-dialog(self, subject)
+    require box.hit(m) is :some index else { return }
+    let key = box.actions.[index].token
+    if key.non-empty() { self.confirm-agent(.{ value = key, paste = false }); return }
+    // A click on an unbound choice only selects it. Enter still confirms.
+    let controls = subject.controls()
+    if controls.armed and index < box.actions.len() - SELECTION_ACTIONS.len() { controls.index = index }
+  }
+
   fn confirm-agent(*self, s: stroke) {
     if s.paste or self.vim.depth > 0 or self.mapping.running return
     require self.chat.visible-decision() is :some subject else { return }
@@ -67,13 +78,14 @@ ns for app {
     if s.value == "<Esc>" or s.value == "<C-c>" { subject.select(self, -1); return }
     if not controls.armed return
     if s.value == "n" { subject.select(self, -1); return }
-    require agent-dialog(self, subject) is :some dialog else { return }
+    let dialog = agent-dialog(self, subject)
+    if dialog.targets.is-empty() return
     let index = controls.index
     let scroll = controls.scroll.min(dialog.limit)
     if s.value is {
       "u" -> { if subject is :unsaved _ subject.select(self, 0) },
       "<Left>" or "<S-Tab>" or "h" or "k" -> { controls.index = (index - 1).max(0) },
-      "<Right>" or "<Tab>" or "j" or "l" -> { controls.index = (index + 1).min(dialog.choices.len() - 1) },
+      "<Right>" or "<Tab>" or "j" or "l" -> { controls.index = (index + 1).min(dialog.actions.len() - SELECTION_ACTIONS.len() - 1) },
       "<Up>" -> { controls.scroll = (scroll - 1).max(0) },
       "<Down>" -> { controls.scroll = (scroll + 1).min(dialog.limit) },
       "<Enter>" -> subject.select(self, index),

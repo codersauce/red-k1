@@ -94,6 +94,47 @@ fn draw-messages(a: *app, f: *frame) {
   draw-key-bar(f, list.x, area.y + area.height - 2, width, message-bar(a, width), :dialog, [])
 }
 
+// Drawing and hit testing use the same visible label. An optional server
+// should never take focus or cover a command, an edit or an error.
+type setup-link = { text: string, button: string, x: size }
+
+fn setup-hint(a: *app, room: size): ?setup-link {
+  let b = a.active()
+  if b.setup-notice == 0 or (not a.mode is :normal) or a.msg.non-empty() or a.pending.non-empty() or
+     a.op.non-empty() or a.count != 0 or commands/key-prefix(a).non-empty() return :none
+  if b.language.server.is-some() or b.readonly or b.file.path.is-empty() return :none
+  require a.messages.get(b.setup-notice) is :some notice else { return :none }
+  if notice.dismissed return :none
+  require notice.setup is :some hint else { return :none }
+  for i in 0.until(a.messages.entries.len) {
+    if a.messages.entries.[i].attention() return :none
+  }
+  // Keep the actionable part visible when only the button fits.
+  let button = if hint.found "[Enable]" else "[Set up]"
+  if room < button.len() return :none
+  let status = if hint.found "found" else "missing"
+  let prefix = "${hint.language.to-ascii-upper()} server $status · "
+  let suffix = " · :LspSetup"
+  let width = button.len() + display-cells(suffix)
+  if room < width + display-cells(prefix) { prefix = "" }
+  if room < width { suffix = "" }
+  :some .{ text = "$prefix$button$suffix", button, x = display-cells(prefix) }
+}
+
+ns for setup-link {
+  fn draw(self, f: *frame, y: size) {
+    let _ = f.label(0, y, f.cols, self.text, :text, :paper, false)
+    let ink = f.markdown-ink(:link)
+    for col in self.x.until(self.x + self.button.len()) {
+      let cell = f.cells.[y * f.cols + col].&
+      cell.ink = ink.slot
+      cell.bold = ink.face.bold
+      cell.italic = ink.face.italic
+      cell.underline = true
+    }
+  }
+}
+
 fn task-rank(task: *messages/record): size {
   if task.phase is { :failed -> 2, :running -> 1, _ -> 0 }
 }

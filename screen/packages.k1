@@ -2,23 +2,45 @@ ns editor
 use screen/frame
 use screen/role
 
-fn draw-approval(p: *picker/state, f: *frame) {
-  f.hide = true
-  let w = (f.cols - 6).min(90)
-  let lines = wrap-guidance(p.status.split("\n").to-list().as-span(), w - 4)
-  let h = (lines.len() + 4).min(f.rows - 2)
-  let x = (f.cols - w) / 2
-  let y = (f.rows - h) / 2
-  picker-box(f, .{ x, y, width = w, height = h }, p.title)
-  p.display-rows = (h - 4).max(0)
-  p.total = lines.len()
-  p.first = p.first.min((p.total - p.display-rows).max(0))
-  for line in lines.drop(p.first) {
-    if it-index >= p.display-rows break
-    let _ = f.label(x + 2, y + 1 + it-index, w - 4, line, :text, :active, false)
+fn pack-confirming(p: *picker/state): bool {
+  p.kind is :packs and (p.pack-page is :setup or p.pack-page is :approval or p.pack-page is :tool-info or
+                       p.pack-page is :tool-change or p.pack-page is :decision)
+}
+
+fn pack-decision(a: *app): confirmation-layout {
+  let p = a.chooser.&
+  let cols = a.cols
+  let rows = confirmation-height(a)
+  if p.pack-page is :tool-info or p.pack-page is :tool-change {
+    let labels: span[string] = [p.entries.[0].title, p.entries.[1].title]
+    return binary-choice(cols, rows, p.title, p.status, [], labels, p.decision.accept)
   }
-  let hint = if p.total > p.display-rows "y Approve · Esc cancel · ↑↓ inspect" else "y Approve · Esc cancel"
-  let _ = f.label(x + 2, y + h - 2, w - 4, hint, :amber, :active, true)
+  if p.pack-page is :decision {
+    let choices: list[dialog-action] = []
+    for item in p.entries {
+      let key = if it-index == p.entries.len - 1 "<Esc>" else ""
+      choices.append(decision-action(key, item.title))
+    }
+    return confirmation-box(cols, rows, p.title, p.status, selectable(choices.as-span()), p.index)
+  }
+  let actions: span[dialog-action] = if (p.pack-page is :setup) [
+    decision-action("<Enter>", p.entries.[0].title), decision-action("<Esc>", "Not now"),
+    decision-action("<Tab>", p.entries.[1].title)
+  ] else [decision-action("y", "Approve"), decision-action("<Esc>", "Cancel")]
+  let box = confirmation-box(cols, rows, p.title, p.status, actions, -1)
+  if box.limit == 0 or (not p.pack-page is :approval) return box
+  let more = actions.to-list()
+  more.append(.{ key = "↑↓", label = "Inspect", token = "<Down>", priority = 0 })
+  confirmation-box(cols, rows, p.title, p.status, more.as-span(), -1)
+}
+
+fn draw-approval(a: *app, f: *frame) {
+  let p = a.chooser.&
+  let box = pack-decision(a)
+  p.display-rows = box.body.height
+  p.total = box.lines.len()
+  p.first = p.first.min(box.limit)
+  box.draw(f, if (p.pack-page is :tool-info or p.pack-page is :tool-change) p.decision.scroll else p.first)
 }
 
 let PACK_PROMPT: string = "Search language packs"
@@ -29,6 +51,7 @@ fn pack-footer-width(p: *picker/state): size {
 }
 
 fn pack-width(p: *picker/state): size {
+  if p.pack-page is :tools or p.pack-page is :tool-actions or p.pack-page is :servers return 90
   if not p.pack-page is :list return 84
   let width = if p.pack-footer-width > 0 p.pack-footer-width else pack-footer-width(p)
   for entry in p.entries {
@@ -41,8 +64,8 @@ fn pack-width(p: *picker/state): size {
 
 fn draw-packs(a: *app, f: *frame) {
   let p = a.chooser.&
-  if p.pack-page is :approval { draw-approval(p, f); return }
-  if p.pack-page is :source {
+  if pack-confirming(p) { draw-approval(a, f); return }
+  if p.pack-page is :source or p.pack-page is :tool-path {
     draw-field(f, f.rows - 2, p.title, a.prompt, a.prompt-at, false)
     return
   }
@@ -51,6 +74,7 @@ fn draw-packs(a: *app, f: *frame) {
   }
   let status = if p.busy "⠋ ${p.status}" else p.status
   let area = draw-filter(a, f, p.title, hint, status, false)
+  if p.hits.is-empty() { empty-results(f, area, "No matches", false); return }
   for i in p.first.until((p.first + area.height).min(p.hits.len)) {
     let item = p.entries.[p.hits.[i].index]
     let y = area.y + i - p.first

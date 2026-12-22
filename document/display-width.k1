@@ -3,18 +3,7 @@
 // and its tab stops in unicode/source-column instead.
 ns unicode/metrics
 
-// Each range packs its first scalar and an eight-bit character class.
-// The table starts at zero and ends with the last class through U+10FFFF.
-fn group(cp: i32): size {
-  let lo: size = 0
-  let hi = RANGES.len()
-  while lo + 1 < hi {
-    let mid = (lo + hi) / 2
-    if RANGES.[mid].as-size() >> 8 <= cp.as-size() { lo = mid }
-    else { hi = mid }
-  }
-  RANGES.[lo].as-size() & 255
-}
+fn group(cp: i32): size { unicode/property(RANGES, cp) }
 
 fn scalar-width(cp: i32): size {
   if cp < 128 return if cp < 32 or cp == 127 0 else 1

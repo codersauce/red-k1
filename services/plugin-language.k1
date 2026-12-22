@@ -66,8 +66,8 @@ ns for call {
     let b = a.lookup(self.document).try
     if b.generation != self.generation or b.file.path != self.file return :none
     if (not self.operation is :workspace _) and b.data.revision != self.revision return :none
-    let s = b.language.server.try
-    if s.started != self.server or s.failed return :none
+    let s = b.language.source(self.server).try.server.try
+    if s.failed return :none
     :some b
   }
 
@@ -125,7 +125,6 @@ fn start(a: *app, w: *worker, id: size, arg: json, method: string): json {
   if b.file.path.is-empty() {
     return failure(if (method == "DocumentSymbols") "requested buffer is not file-backed" else "current buffer is not file-backed")
   }
-  require b.language.server is :some s and not s.failed else { return failure(UNAVAILABLE) }
   let range = lsp/extent.0
   if method == "InlayHints" {
     if arg is :null { range.end = lsp/locate(b.data.text.&, b.data.text.len()) }
@@ -134,6 +133,21 @@ fn start(a: *app, w: *worker, id: size, arg: json, method: string): json {
   }
   let memory = lifetime/region.0
   let alloc = memory.space()
+  let op: operation = if method is {
+    "WorkspaceSymbols" -> :workspace value/str(arg, "").copied-in(alloc),
+    "InlayHints" -> :hints range,
+    "References" -> :references .{
+      position            = lsp/locate(b.data.text.&, a.view().cursor),
+      include-declaration = value/yes(arg, true)
+    },
+    _ -> :document
+  }
+  let selected = b.language.provider(op.capability())
+  if selected.is-none() { selected = b.language.server }
+  require selected is :some s and not s.failed else {
+    memory.release()
+    return failure(UNAVAILABLE)
+  }
   let pending: call = .{
     memory,
     server     = s.started,
@@ -145,15 +159,7 @@ fn start(a: *app, w: *worker, id: size, arg: json, method: string): json {
     generation = b.generation,
     revision   = b.data.revision,
     file       = b.file.path.copied-in(alloc),
-    operation  = if method is {
-      "WorkspaceSymbols" -> :workspace value/str(arg, "").copied-in(alloc),
-      "InlayHints" -> :hints range,
-      "References" -> :references .{
-        position            = lsp/locate(b.data.text.&, a.view().cursor),
-        include-declaration = value/yes(arg, true)
-      },
-      _ -> :document
-    }
+    operation  = op
   }
   if s.ready and pending.issue(b, s) is :err reason {
     memory.release()
@@ -189,7 +195,7 @@ fn cancel-picker(a: *app, w: *worker) {
     w.language-calls.remove(i)
     defer call.memory.release()
     if call.wire != 0 and a.lookup(call.document) is :some b and
-       b.language.server is :some s and s.started == call.server and not s.failed {
+       b.language.source(call.server) is :some att and att.server is :some s and not s.failed {
       s.notify("\$/cancelRequest", std/json/to-string(.{ id = call.wire }))
     }
     a.send-step(w, std/json/to-string(.{
@@ -238,7 +244,7 @@ fn poll(a: *app, w: *worker) {
       finish(a, w, i, error)
       continue
     }
-    let s = b.language.server.!
+    let s = b.language.source(pending.server).!.server.!
     if pending.wire == 0 and s.ready and pending.issue(b, s) is :err reason {
       finish(a, w, i, failure(reason))
       continue

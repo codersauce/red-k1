@@ -15,18 +15,27 @@ ns for app {
     let p = self.chooser.&
     p.busy = true
     p.touched = std/time/read-cpu-counter()
+    p.actions.origin = s.pending.origin
+    self.add-action-source(s)
+  }
+
+  fn add-action-source(*self, s: *lsp/server) {
+    let p = self.chooser.&
     let versions: list[lsp/version] = []
     versions.append-span-in(p.results.space(), s.versions.as-span())
-    p.actions = .0 | .{
-      origin = s.pending.origin, server = s.started, request = s.pending.id, versions = versions.as-span()
-    }
+    p.actions.sources.append-in(p.results.space(), .{
+      server = s.started, request = s.pending.id, versions = versions.as-span()
+    })
   }
 
   fn close-actions(*self) {
     let p = self.chooser.&
     let saved = p.actions
-    if p.busy and self.active().language.server is :some s and s.started == saved.server and
-       s.pending.id == saved.request { s.cancel() }
+    for source in saved.sources {
+      if source.request == 0 continue
+      if self.lookup(saved.origin.document) is :some b and b.language.source(source.server) is :some att and
+         att.server is :some s and s.pending.id == source.request { s.cancel() }
+    }
     p.close()
     self.reset-keys()
     self.mode = if self.view().identity == saved.origin.window saved.origin.mode else :normal
@@ -34,27 +43,31 @@ ns for app {
 
   fn code-action-response(*self, s: *lsp/server, request: lsp/request, msg: json) {
     let p = self.chooser.&
-    if (not self.mode is :picker) or (not p.kind is :actions) or (not p.busy) or
-       p.actions.server != s.started or p.actions.request != request.id return
-    p.busy = false
+    if (not self.mode is :picker) or (not p.kind is :actions) or (not p.busy) or request.id == 0 return
+    let index = -1
+    for source in p.actions.sources {
+      if source.server == s.started and source.request == request.id { index = it-index; break }
+    }
+    if index < 0 return
+    p.actions.sources.[index].request = 0
     if not request.origin.unchanged(self) {
       self.close-actions()
       self.say("code-action response is stale; buffer changed")
       return
     }
-    if msg.get("error") is :some error {
+    if msg.get("error") is :some error and p.actions.sources.len == 1 {
       self.close-actions()
-      self.language-error(:code-actions, error)
+      self.language-error(s, :code-actions, error)
       return
     }
     let data = value/field(msg, "result")
-    if not (data is :array _ or data is :null) {
+    if p.actions.sources.len == 1 and not (data is :array _ or data is :null) {
       self.close-actions()
       self.say("invalid LSP code-action response")
       return
     }
     let alloc = p.results.space()
-    for entry in value/elements(data).take(1000) {
+    for entry in value/elements(data).take(1000 / p.actions.sources.len) {
       let title = value/prop(entry, "title")
       if title.is-empty() or entry.get("disabled").is-some() continue
       let edit = value/field(entry, "edit")
@@ -67,7 +80,7 @@ ns for app {
       let label = if kind.is-empty() s.lang else "${s.lang} · $kind"
       let preferred = value/yes(value/field(entry, "isPreferred"), false)
       p.actions.operations.append-in(alloc, .{
-        edit = value/retained(edit, alloc), command = value/retained(command, alloc)
+        edit = value/retained(edit, alloc), command = value/retained(command, alloc), source = index
       })
       p.add(.0 | .{
         id = p.actions.operations.len, title, annotation = label,
@@ -75,10 +88,22 @@ ns for app {
         detail = if preferred "preferred" else ""
       })
     }
+    for source in p.actions.sources { if source.request > 0 return }
+    p.busy = false
     if p.entries.is-empty() {
       self.close-actions()
       self.say("no applicable LSP code actions")
       return
+    }
+    // Replies can arrive in either order. Keep the profile's ordering and
+    // the operation ID so selection resolves against the producing server.
+    if p.actions.sources.len > 1 {
+      let operations = p.actions.operations.as-span()
+      p.entries.as-buffer().sort-with(fn[operations](x, y) {
+        let left = operations.[x.id - 1].source
+        let right = operations.[y.id - 1].source
+        if left == right x.id.compare(y.id) else left.compare(right)
+      })
     }
     self.start-prompt(:picker, "")
     p.rank("", true)
@@ -89,17 +114,18 @@ ns for app {
     let ticket = p.actions
     if p.busy or entry.id < 1 or entry.id > ticket.operations.len return
     let operation = ticket.operations.[entry.id - 1]
+    let source = ticket.sources.[operation.source]
     // Restore the invoking mode before mapping its selections. Keep
     // the arena alive until both the transaction and serialization finish.
     self.mode = ticket.origin.mode
     defer p.close()
-    require ticket.origin.current(self) and self.active().language.server is :some s and
-      s.started == ticket.server and not s.failed else {
+    require ticket.origin.current(self) and self.active().language.source(source.server) is :some att and
+      att.server is :some s and not s.failed else {
       self.warn("Suggestion is stale")
       return
     }
     if not operation.edit is :null {
-      if self.apply-versioned(ticket.server, ticket.versions, operation.edit) is :err err { self.warn(err); return }
+      if self.apply-versioned(source.server, source.versions, operation.edit) is :err err { self.warn(err); return }
     }
     if not operation.command is :null {
       let _ = s.request("workspace/executeCommand", std/json/to-string(operation.command))

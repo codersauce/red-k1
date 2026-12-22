@@ -118,7 +118,7 @@ fn refresh(a: *app, session: *session, id: json, params: json, args: json): resu
   let uri = b.language.uri
   if not provider is :object _ {
     if query.wait-ms == 0 return :ok :some diagnostic-page(a, query, "push_only").try
-    if a.reports.find(uri) is :some previous and previous.version.is-some() and previous.current(b) {
+    if a.reports.from(uri, s.started) is :some previous and previous.version.is-some() and previous.current(b) {
       return :ok :some diagnostic-page(a, query, "already_reported").try
     }
     let _ = hold-language(session, id, params, s, b, 0, a.reports.generation, query.wait-ms)
@@ -205,7 +205,7 @@ fn poll-language(a: *app): bool {
     let pending = a.chat.language.[i].&
     if pending.current(a) is :some b and now-ms() < pending.deadline {
       if pending.wire > 0 continue
-      require a.reports.find(b.language.uri) is :some report and report.producer == pending.server and
+      require a.reports.from(b.language.uri, pending.server) is :some report and
               report.generation > pending.sequence else { continue }
     }
     if complete-language(a, i, :none) is :err why { a.chat.fail(a, why); return true }

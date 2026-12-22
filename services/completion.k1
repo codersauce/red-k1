@@ -49,7 +49,7 @@ ns for state {
     if not (a.mode is :insert and self.origin.current(a)) return false
     if self.selection is :some owner and not owner.current(a) return false
     if self.server == 0 return true
-    require a.active().language.server is :some running else { return false }
+    require a.active().language.provider("completionProvider") is :some running else { return false }
     running.started == self.server and not running.failed
   }
 

@@ -1,0 +1,310 @@
+// Transfer and protocol probes run in an isolated worker. Only this K1
+// module publishes a prepared installation or switches a user's selection.
+ns pack-tools
+use std/json/json
+
+let INSTALLER: string = catalog/read("tool_installer.py")
+let TIMEOUT: size = 420000
+
+fn transfer(request: json, cancel: string): result[json, string] {
+  let binary = diagnostics/executable("python3") ? (diagnostics/executable("python") ? "")
+  if binary.is-empty() return :err "Install Python 3.9+ to download tools or check for updates"
+  let proc = child/start([binary, "-I", "-c", INSTALLER]).try
+  defer proc.destroy()
+  proc.close-after-write = true
+  let bytes = std/json/to-string(request).concat("\n")
+  if bytes.len() > 1048576 or not proc.send(bytes) return :err "Tool request exceeds 1 MiB"
+  let start = std/time/read-cpu-counter()
+  while not proc.done() {
+    if cancelled(cancel) return :err "Tool operation cancelled"
+    proc.pump()
+    if proc.failed or proc.incoming.view().len() > 1048576 return :err "Invalid tool worker response"
+    if std/time/elapsed-ms(start).i() >= TIMEOUT return :err "Tool worker timed out"
+    if not proc.done() std/thread/sleep-ms(8)
+  }
+  if proc.status != 0 return :err "Language tool: ${proc.stderr()}"
+  require std/json/parse[json](proc.incoming.view().copied()) is :ok reply else {
+    return :err "Invalid tool worker response"
+  }
+  :ok reply
+}
+
+fn data-dir(): string {
+  let data = std/sys/env("XDG_DATA_HOME") ? ""
+  if data.starts-with("/") return "$data/red-k1/language-tools"
+  "${config/directory()}/language-tools"
+}
+
+fn install-request(item: tool, latest: bool): result[json, string] {
+  let recipe = if latest item.preferred else item.recipe
+  if not supported(recipe) return :err (item.info.instructions ? "No supported download for this platform")
+  let request = std/json/to-value(.{
+    action = "install", method = value/prop(recipe, "method"),
+    target = target(recipe), version = value/prop(recipe, "version"),
+    language = item.info.language, role = item.info.role, command = item.info.command,
+    args = value/elements(value/field(item.spec, "args"))
+  })
+  for key in ["package", "integrity", "plugins"]: span[string] {
+    if recipe.get(key) is :some v { request = value/with-field(request, key, v) }
+  }
+  :ok request
+}
+
+fn relative(stage: string, path: string): result[string, string] {
+  let name = packages/safe-path(path).try
+  require disk/resolve("$stage/$name") is :ok file and
+          disk/resolve(stage) is :ok root and file.starts-with("$root/")
+    else { return :err "Tool path missing or outside installation" }
+  :ok name
+}
+
+fn managed(request: json, cancel: string): result[json, string] {
+  let root = data-dir()
+  let _ = assets/ensure-dir(std/files/dir-of(root)).try
+  if disk/os/private-dir(root.to-c()) < 0 return :err "Cannot secure tool directory"
+  let location = "$root/.staging-XXXXXX".to-c()
+  if disk/mkdtemp(location) == ptr/null return :err "Cannot stage language tool"
+  let stage = string/from-c(location)
+  defer { if disk/os/kind(stage.to-c()) == 1 { let _ = packages/clear(stage, 0) } }
+  let result = transfer(value/with-field(request, "directory", :str stage), cancel).try
+  let hash = value/prop(result, "sha256")
+  if not packages/hex(hash, 64) return :err "Invalid installer digest"
+  let exe = relative(stage, value/prop(result, "executable")).try
+  let base = "$root/${doc/transaction-id()}"
+  let req: list[string] = []
+  for name in value/elements(value/nested(request, "target", "required_paths")) {
+    let path = relative(stage, value/str(name, "")).try
+    req.append("$base/$path")
+  }
+  let plugins = json:object []
+  let hashes = json:object []
+  for item in config/sorted(value/field(result, "hashes")) {
+    let path = relative(stage, item.key).try
+    if not packages/hex(value/str(item.value, ""), 64) return :err "Invalid component digest"
+    hashes = value/with-field(hashes, "$base/$path", item.value)
+  }
+  for plugin in config/sorted(value/field(result, "plugins")) {
+    let path = relative(stage, value/str(plugin.value, "")).try
+    plugins = value/with-field(plugins, plugin.key, :str "$base/$path")
+    req.append("$base/$path")
+  }
+  let home: ?string = :none
+  if result.get("k1_home") is :some :str location {
+    let path = relative(stage, location).try
+    home = :some "$base/$path"
+  }
+  if std/files/rename(stage, base) is :err _ return :err "Cannot publish staged tool"
+  :ok std/json/to-value(.{
+    source = "managed", version = value/prop(request, "version"), sha256 = hash,
+    path = "$base/$exe", base, k1_home = home, required_paths = req.as-span(), plugins, hashes
+  })
+}
+
+fn origin(item: tool): ?json {
+  if value/nested(item.recipe, "upstream", "github") is :str repo {
+    return :some std/json/to-value(.{ action = "check", github = repo })
+  }
+  if value/prop(item.recipe, "method") == "npm" {
+    return :some std/json/to-value(.{ action = "check", package = value/prop(item.recipe, "package") })
+  }
+  :none
+}
+
+fn upstream-key(request: json): string { "check-${grammar/sha256(std/json/to-string(request))}" }
+
+fn description(item: tool, action: string, path: string): result[string, string] {
+  let info = item.info
+  if action == "profile" {
+    require std/json/parse[plan](path) is :ok review else { return :err "Invalid profile selection" }
+    return :ok review.summary
+  }
+  if item.ctx is :some ctx {
+    if action == "forget" and info.can_forget {
+      return :ok printable("Forget the ${info.language} profile selection for ${info.scope()}")
+    }
+    if action == "rollback" and info.can_rollback {
+      let previous = value/str(value/nested(ctx.stored, "previous", "name"), "")
+      return :ok printable("Restore $previous for ${info.language} (${info.scope()})")
+    }
+  }
+  :ok printable(describe(item, action, path).try)
+}
+
+fn describe(item: tool, action: string, path: string): result[string, string] {
+  let info = item.info
+  let target = "for ${info.language} ${info.role} (${info.origin}, ${info.scope()})"
+  if action == "forget" and info.can_forget return :ok "Forget the saved tool selection $target"
+  if not info.can_locate return :err "Disabled or explicitly configured language tool"
+  if action == "rollback" and info.can_rollback {
+    let previous = value/field(item.selection, "previous")
+    let version = value/prop(previous, "version")
+    return :ok "Use previous installation $version at ${value/prop(previous, "path")} $target"
+  }
+  if action == "locate" return :ok "Use $path $target"
+  if action != "install" and action != "latest" return :err "No applicable tool action"
+  let request = install-request(item, action == "latest").try
+  let version = value/prop(request, "version")
+  let current = info.installed ? "unknown"
+  let change = compare(current, version, value/prop(item.recipe, "version_scheme"))
+  let operation = "Install"
+  if info.status == "altered" or info.status == "component_missing" { operation = "Repair" }
+  else if change == "up_to_date" return :err "Already installed"
+  else if change == "upgrade_available" { operation = "Upgrade" }
+  else if change == "newer" { operation = "Switch to older version" }
+  let title = "$operation ${info.command} $current → $version for ${info.package} (${info.origin}, ${info.scope()})"
+  let source = ""
+  if value/prop(request, "method") == "archive" {
+    let archive = value/field(request, "target")
+    source = "${value/prop(archive, "url")} · SHA-256 ${value/prop(archive, "sha256")} · ${value/prop(archive, "executable")}"
+  } else {
+    let registry = if std/sys/env("RED_NPM_REGISTRY").is-some() "npm mirror (RED_NPM_REGISTRY)"
+                   else "registry.npmjs.org"
+    let names: list[string] = ["${value/prop(request, "package")}@$version"]
+    for dep in value/elements(value/field(request, "plugins")) {
+      names.append("${value/prop(dep, "package")}@${value/prop(dep, "version")}")
+    }
+    source = "$registry · ${string/join(names.as-span(), ", ")} · lifecycle scripts disabled"
+  }
+  :ok "$title\n$source\nDestination: ${data-dir()}\nRed will run the tool to test it. External installations stay unchanged."
+}
+
+fn ensure-current(item: tool): result[empty, string] {
+  if item.ctx.is-some() return check-profile(item)
+  let pkg = packages/installed(item.info.package).try
+  let spec = value/field(value/nested(pkg.manifest, "languages", item.info.language), item.info.role)
+  let metadata = if metadata(pkg) is :ok data data else json:null
+  let recipe = value/nested(metadata, item.info.language, item.info.role)
+  if not config/same-values(spec, item.spec) return :err "Tool command changed. Review again."
+  if validate-recipe(recipe) is :err _ { recipe = json:null }
+  if not config/same-values(recipe, item.recipe) return :err "Tool source changed. Review again."
+  if key(pkg, item.info.language, item.info.role, spec) != item.key.split-once("|").before or
+     revision(pkg) != item.revision {
+    return :err "Package changed. Review again."
+  }
+  :ok
+}
+
+fn cancelled(path: string): bool {
+  path.non-empty() and disk/os/kind(path.to-c()) != -2
+}
+
+fn change(item: tool, action: string, path: string, cancel: string): result[empty, string] {
+  if item.ctx.is-some() and action != "check" {
+    let changed: list[string] = []
+    if publish-profile(item, action, path, cancel, changed.&) is :err reason {
+      if changed.len > 0 return :err "$reason. External components installed: ${string/join(changed, ", ")}"
+      return :err reason
+    }
+    return :ok
+  }
+  let _ = ensure-current(item).try
+  let dir = config/directory()
+  let _ = assets/ensure-dir(dir).try
+  if dir.is-empty() return :err "Missing configuration directory"
+  let response = json:null
+  if action == "check" {
+    require origin(item) is :some request else { return :err "No upstream version source" }
+    response = transfer(request, cancel).try
+  }
+  let lock = session/os/lock("$dir/.language-tools.lock".to-c())
+  if lock < 0 return :err "Another language tool operation is active"
+  defer { let _ = disk/os/close(lock) }
+  let saved = choices().try
+  let prior = value/field(saved, item.key)
+  if not config/same-values(prior, item.selection) return :err "Tool selection changed. Review again."
+  let address = item.key
+  let next = prior
+  let created: list[string] = []
+  defer { for folder in created { let _ = packages/clear(folder, 0) } }
+  if action == "check" {
+    require origin(item) is :some request else { return :err "No upstream version source" }
+    address = upstream-key(request)
+    next = value/with-field(json:null, "latest", value/field(response, "version"))
+    next = value/with-field(next, "origin", request)
+    next = value/with-field(next, "checked_at", :uint (std/time/unix-nanos() / 1000000000))
+  } else {
+    let _ = description(item, action, path).try
+    let active: json = :null
+    if action is {
+      "rollback" -> { active = value/field(prior, "previous") },
+      "forget" -> {},
+      "locate" -> {
+        let file = disk/canonical(path).try
+        let _ = verify-candidate(item, file).try
+        let home = if (item.info.command == "k1lsp") k1-home(file) else :none
+        active = std/json/to-value(.{ source = "selected", path = file, k1_home = home })
+      },
+      "install" or "latest" -> {
+        let request = install-request(item, action == "latest").try
+        if item.info.source != "managed" and item.info.status == "up_to_date" and
+           item.info.installed == optional(value/prop(request, "version")) return :ok
+        active = obtain(request, cancel, saved, created.&).try
+        active = value/with-field(active, "latest", :bool (action == "latest"))
+      },
+      _ -> { return :err "Unknown tool action" }
+    }
+    if (not active is :null) and not intact(active) return :err "Executable missing or altered"
+    let old = value/field(prior, "active")
+    if config/same-values(active, old) return :ok
+    next = value/with-field(prior, "active", active)
+    next = value/with-field(next, "previous", old)
+  }
+  let package-lock = packages/claim().try
+  defer { let _ = disk/os/close(package-lock) }
+  let _ = ensure-current(item).try
+  // Forget the whole record, including rollback. Other projects may
+  // still refer to the installed files, which stay in place.
+  let updated = if action == "forget" config/without(saved, address) else value/with-field(saved, address, next)
+  let data = std/json/to-string(updated)
+  if data.len() > 4194304 return :err "Too many language tool choices"
+  if cancelled(cancel) return :err "Tool operation cancelled"
+  let rc = disk/os/checkpoint("$dir/language-tools.json".to-c(), data.data-ptr(), data.len())
+  if rc < 0 return :err disk/message(rc)
+  created.clear()
+  :ok
+}
+
+// Run only when updates.language_tools is enabled. Cache successful replies
+// per provider; an unavailable mirror doesn't invalidate the last result.
+fn daily(cfg: json, explicit: json): result[string, string] {
+  let seen: list[string] = []
+  let now = (std/time/unix-nanos() / 1000000000).i()
+  let updates = string-builder/new()
+  for item in list-tools(cfg, explicit, "", "", "", false).try {
+    if item.info.status == "disabled" or item.info.status == "overridden" continue
+    require origin(item) is :some source else { continue }
+    let key = upstream-key(source)
+    if plugins/matches(seen, key) or now - (item.info.upstream_checked_at ? 0) < 86400 continue
+    seen.append(key)
+    if change(item, "check", "", "") is :err _ continue
+    let latest = value/str(value/nested(choices().try, key, "latest"), "")
+    if compare(item.info.installed ? (item.info.recommended ? ""), latest,
+               value/prop(item.recipe, "version_scheme")) == "upgrade_available" {
+      updates.writeln("${label(item.info)} · $latest upstream")
+    }
+  }
+  :ok updates.build()
+}
+
+fn obtain(request: json, cancel: string, saved: json, created: *list[string]): result[json, string] {
+  let active = json:null
+  // Deduplicate identical distributions while keeping routing decisions
+  // private to each package. A different plugin set gets its own copy.
+  let mirror = if value/prop(request, "method") == "npm" std/sys/env("RED_NPM_REGISTRY") else :none
+  let identity = grammar/sha256(std/json/to-string(.{
+    target = packages/target(), mirror, spec = config/without(request, "language")
+  }))
+  for row in config/sorted(saved) {
+    for name in ["active", "previous"]: span[string] {
+      let found = value/field(row.value, name)
+      if value/prop(found, "identity") == identity and intact(found) { active = found; break }
+    }
+    if not active is :null break
+  }
+  if active is :null {
+    let receipt = managed(request, cancel).try
+    created.append(value/prop(receipt, "base"))
+    active = value/with-field(receipt, "identity", :str identity)
+  }
+  :ok active
+}

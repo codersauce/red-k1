@@ -16,8 +16,7 @@ ns for app {
     if self.current-panel().is-some() or self.visible-workspace().is-some() or self.tree.focus return :none
     if self.comment-view.open or self.comparison.open or self.browser.open return :none
     if self.shortcuts.open and not self.hover.open() return :none
-    require self.active().language.server is :some server and server.ready and not server.failed else { return :none }
-    if lsp/capability(server.capabilities, "hoverProvider") :some server else :none
+    self.active().language.provider("hoverProvider")
   }
 
   fn send-hover(*self, server: *lsp/server, method: string) {

@@ -78,8 +78,13 @@ fn draw-plugin-views(a: *app, f: *frame) {
   }
 }
 
+fn plugin-decision(w: *plugins/worker, cols: size, rows: size): confirmation-layout {
+  let details = value/elements(value/field(w.choice.options.data, "rows"))
+  binary-choice(cols, (rows - 2).max(0), w.dialog-title, w.input.text, details, w.choice.labels(), w.choice.accept)
+}
+
 fn draw-plugin-dialog(f: *frame, w: *plugins/worker) {
   if w.composer.area.is-some() { w.composer.draw(f, w.dialog-title); return }
-  if w.confirm draw-confirmation(f, w)
+  if w.confirm plugin-decision(w, f.cols, f.rows).draw(f, w.choice.scroll)
   else draw-field(f, f.rows - 2, w.dialog-title, w.input.text, w.input.at, w.input.selected)
 }
