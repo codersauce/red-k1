@@ -44,6 +44,8 @@ The first 78 [comment histories](../tests/parity/comments.py) matched 360 of 457
 
 The Apple Silicon development run passed 38 comparison groups against the isolated Rust `9aeaae7e` terminal. The [syntax comparison](../tests/parity/syntax_views.py) matched all 661 screens, including 81 new Python, HTML and PowerShell screens across three themes. Before the commit, `make check` and 587 tests in each of the ordinary, optimized and sanitized builds passed.
 
+The frozen Apple Silicon archive at `2f6397a` (digest prefix `6dd707df149f7e23`) passed the self-check, 587 tests per runtime configuration, 22 keyboard protocol checks and 63 terminal replays. The process suite took 128.790 seconds, with 466 passes and two skips. The desktop build, signature checks and benchmarks passed.
+
 ### Sending text styles to session clients
 
 At `82edc80`, [protocol v5 render spans](../sessions/frame.k1) include `underline` only when it is true. The editor still sends `bold` and `italic` even when they are false. The [frame test](../tests/vim-multi.k1) checks plain text and underlined links. Eleven focused sanitizer checks and `make check` passed.
@@ -84,6 +86,8 @@ The Intel Mac terminal and desktop binaries at `c027035` passed x86-64 architect
 The verified 1072 × 634 capture showed missing glyph boxes for the lightbulb emoji in both the text and the filename. The saved bytes were correct. Native Windows remains untested.
 
 **Debian x86-64 under QEMU.** The integrated `c027035` build passed 583 tests per runtime configuration and 22 keyboard protocol checks. The process suite took 308.820 seconds, with 467 passes and one skip. Verification covered the package, self-check and executable (digest prefix `6e83ec914183`). All 63 terminal replays passed before and after installation.
+
+The GTK 3.24.38 desktop at `c027035` passed strict C compilation and linking on Debian x86-64 under QEMU. Both the built and installed applications passed Xvfb checks for resize, input, private clipboard, save, undo, redo and quit. The 1080 × 655 capture was inspected. The archive checksum matched (prefix `ba392c515487`), and the extracted executable was byte-identical to the tested binary (prefix `92c94d505502`).
 
 ### Choosing a branch in Vim undo history
 
