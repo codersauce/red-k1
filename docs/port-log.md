@@ -36,6 +36,31 @@
 
 ## 22 December 2026
 
+### Editing several occurrences in Vim
+
+At `adb0577`, Ctrl-N selects the next occurrence. Ctrl-Up and Ctrl-Down add a cursor above or below. Tab toggles extension mode. Shift-Left and Shift-Right extend the selections. The checks cover skipping and removing matches, copying, pasting, deleting, undo, mouse input and remapped keys.
+
+The [per-key comparison](../tests/parity/multi_cursor.py) went from 272 matches out of 403 to all 970 states across 140 histories. With the updated reference driver, all 1,263 original states matched again. The separate movement, repeat and number suites matched 3,520, 1,612 and 1,105 states directly, with three, 26 and 13 cursor corrections checked separately.
+
+The [68 live workflows](../tests/parity/multi_cursor_writes.py) matched 594 screens and 136 saves against each of Rust `705bf1bd` and the isolated `8d4f5bb0` terminal. The current comparison passed 68 groups, including 12 multi-cursor groups, editor mouse input and Helix. Before the archive run, 102 focused sanitizer checks included [16 rounds with 128 selections](../tests/vim-multi.k1).
+
+The frozen Apple Silicon archive passed 577 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 114.294 seconds, with 442 passes and two skips. The desktop build, benchmarks and signed AppKit hidden-window test passed. The latter included a separate Helix Alt-click check.
+
+**Navigation timing.** Seven alternating pairs on an Apple Silicon Mac used a 1 MiB text file with 131,072 matches. A Debian guest was running. Each median measures the time from sending the key until the terminal reported the expected `MULTI` status, excluding display time.
+
+| Key in sequence | MULTI status | Rust `8d4f5bb0` | K1 development |
+| --- | --- | ---: | ---: |
+| Ctrl-N | 1/1 | 22.15 ms | 0.29 ms |
+| `N` | 2/2 | 1.08 ms | 2.93 ms |
+| `N` | 2/3 | 0.42 ms | 0.28 ms |
+| `N` | 2/4 | 0.41 ms | 0.31 ms |
+| `n` | 3/4 | 0.40 ms | 0.26 ms |
+| `n` | 4/4 | 0.39 ms | 0.24 ms |
+| `n` | 1/4 | 0.89 ms | 2.89 ms |
+| `n` | 2/5 | 0.38 ms | 0.24 ms |
+
+K1 reached the initial selection sooner but took longer to wrap between the first and last matches in this sample. Seven separate pairs compared two K1 development builds before final cleanup. Rescanning from the start took 13.54, 11.09 and 11.07 ms for the three `N` steps. Searching chunks of complete rows took 2.99, 0.30 and 0.32 ms.
+
 ### Pasting over a Vim character or line selection
 
 At `d2231c9`, Vim can paste characters, whole lines or a rectangular block over selected characters or lines. Use `P` to keep the original register contents. With `p`, the replaced text goes into the register. These results cover the initial paste. Repeating that paste with `.` remained a separate check.
