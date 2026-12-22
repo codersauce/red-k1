@@ -1,4 +1,4 @@
-unicode-width 0.2.1
+unicode-width 0.2.1 and 0.1.12
 Copyright 2012-2025 The Rust Project Developers
 
 Copyright (c) 2015 The Rust Project Developers

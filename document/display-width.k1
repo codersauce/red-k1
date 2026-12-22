@@ -10,6 +10,13 @@ fn scalar-width(cp: i32): size {
   SCALAR_WIDTHS.[group(cp)].as-size()
 }
 
+// Source paragraph reflow follows textwrap. Its scalar widths differ
+// from the display and plugin APIs, for example on a soft hyphen.
+fn reflow-width(cp: i32): size {
+  if cp < 128 return scalar-width(cp)
+  REFLOW_WIDTHS.[group(cp)].as-size()
+}
+
 type position = { index: size, column: size }
 
 // A target inside a wide character maps to its first cell. Zero-width

@@ -2,10 +2,25 @@
 // tools/widths.py checks the pinned table source before including it.
 include!(env!("RED_WIDTH_TABLES"));
 
+#[allow(dead_code)] // Only the scalar rule is used from this older table.
+mod reflow {
+    include!(env!("RED_REFLOW_TABLES"));
+}
+
+// The editor measures scalars and display strings with unicode-width 0.2.
+// Its textwrap dependency fits words with unicode-width 0.1.
+fn widths(c: char) -> (usize, usize) {
+    (
+        single_char_width(c).unwrap_or(0),
+        reflow::charwidth::width(c, false).unwrap_or(0),
+    )
+}
+
 use std::collections::BTreeMap;
 
 fn main() {
     assert_eq!(UNICODE_VERSION, (16, 0, 0));
+    assert_eq!(reflow::UNICODE_VERSION, (15, 1, 0));
     // Find every reachable right-hand context and every code point
     // where its transition differs from that of the previous scalar.
     let mut states = vec![WidthInfo::DEFAULT];
@@ -16,8 +31,7 @@ fn main() {
         let mut previous = None;
         for c in char::MIN..=char::MAX {
             let (delta, info) = width_in_str(c, states[cursor]);
-            let scalar = single_char_width(c).unwrap_or(0);
-            let signature = (scalar, delta, info);
+            let signature = (widths(c), delta, info);
             if previous == Some(signature) {
                 continue;
             }
@@ -39,7 +53,7 @@ fn main() {
             continue;
         }
         let c = char::from_u32(start as u32).unwrap();
-        let width = single_char_width(c).unwrap_or(0);
+        let width = widths(c);
         let steps = states
             .iter()
             .map(|&state| {
@@ -54,8 +68,8 @@ fn main() {
         });
         println!("range {start} {class}");
     }
-    for (width, steps) in rows {
-        print!("class {width}");
+    for ((width, reflow), steps) in rows {
+        print!("class {width} {reflow}");
         for next in steps {
             print!(" {next}");
         }
