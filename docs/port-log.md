@@ -36,6 +36,17 @@
 
 ## 22 December 2026
 
+### Integrating language tools and confirmation dialogs
+
+At `c027035`, the main branch incorporated [language tool setup, profiles and companion servers](#language-pack-installation-tools-and-profiles) and [shared confirmation dialogs](#shared-confirmation-dialogs). New or changed grammar files still require explicit approval before use.
+
+Both frozen archives passed self-checks on an Apple M5 Max, 22 keyboard protocol checks and 63 terminal replays. The desktop builds, signature checks and benchmarks passed. Each runtime count applies separately to ordinary, optimized and sanitized builds.
+
+| Revision | Runtime tests per build | Process tests passed | Skipped | Process suite time |
+| --- | ---: | ---: | ---: | ---: |
+| `4dfcd92` before integration | 577 | 444 | 2 | 118.121 s |
+| `c027035` after integration | 584 | 466 | 2 | 159.336 s |
+
 ### Choosing a branch in Vim undo history
 
 Undo an edit, make a different edit and undo again to return to the fork. At `4dfcd92`, `g-` and `g+` select an earlier or later branch and report its position. A count such as `2g-` moves up to two branches, stopping at the end. Ctrl-R or `U` follows the selected branch.
@@ -80,6 +91,10 @@ The first comparison matched 1,141 of 1,504 key states. Differences affected 121
 All 66 comparison groups against the isolated `8d4f5bb0` terminal passed, including 1,204 Visual paste screens and 344 saves. The separate [linewise paste check](../tests/parity/vim_put.py) matched 207 screens and 58 saves directly. Four byte-count notices and four saves were checked separately for `p` and `P` on CRLF lines in the middle and at an unterminated end of file.
 
 Fifty focused editor sanitizer checks passed. The frozen Apple Silicon archive passed 566 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 115.014 seconds, with 442 passes and two skips. The desktop build and benchmarks passed.
+
+The first Debian x86-64 run under QEMU at `d2231c9` passed 565 tests in each runtime configuration. The process suite took 309.774 seconds, with 443 passes and one skip. The host sent SIGTERM before packaging.
+
+After verification against all 1,453 input files and the init entry, the same boot image ran again. It passed 565 tests per configuration and 22 keyboard protocol checks. The process suite took 335.555 seconds, with 443 passes and one skip. All 63 terminal histories passed on both the development and installed binaries. The self-check and package checksum passed. The verified binary’s SHA-256 digest starts with `b55af5855d4b`.
 
 ### Repeating Visual edits and undoing Insert changes
 
