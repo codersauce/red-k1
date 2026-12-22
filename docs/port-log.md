@@ -46,6 +46,8 @@ The optimized Mac run passed 149 groups against the isolated Rust `9aeaae7e` ter
 
 Eight per-key comparisons used the [reference driver](../tools/oracle.rs) compiled with the same libraries Cargo selected for the isolated build. Of 11,066 states, 11,024 matched directly. The other 42 verified corrections in repeat (26), number edits (13) and movement (three).
 
+The Apple Silicon archive used tree `6aa2ad76`, the exact tree committed at `a6eae8e`. The binary (digest prefix `943902e0d4c0`) passed its self-check. The run passed 599 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 129.207 seconds, with 466 passes and two skips. The signed desktop build, benchmarks and hidden AppKit test passed, including a 1080 × 680 capture.
+
 ### Reflowing comments by hand
 
 At `3837662`, Vim’s `gq` formats text and the `gc` text object selects a comment for an operator. For example, `gqgc` wraps the current comment and `ygc` copies it. The [editing tests](../tests/reflow.k1) check tab indentation, CRLF boundaries, the last newline and undo. The live checks also cover mapped commands and repeat.
