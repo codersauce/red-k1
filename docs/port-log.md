@@ -36,6 +36,16 @@
 
 ## 22 December 2026
 
+### Editing a range from a Vim key mapping
+
+At `a6eae8e`, a mapped edit can specify a range using zero-based Unicode scalar positions. The end position is excluded. A count before `DeleteCurrentLines` repeats the command, so undo can restore one deletion at a time.
+
+The [mapped edit comparison](../tests/parity/mapped_edits.py) matched 884 screens and 304 saves across 152 histories, including undo. It covered ranges, joins, indentation and case changes. Mapped linewise yanks still need separate verification.
+
+The optimized Mac run passed 149 groups against the isolated Rust `9aeaae7e` terminal. Across 729 histories, 4,708 screens and 1,530 saves matched directly. Another 131 screens and four saves had separate checks. All 308 settings cases and 89 focused sanitizer checks passed.
+
+Eight per-key comparisons used the [reference driver](../tools/oracle.rs) compiled with the same libraries Cargo selected for the isolated build. Of 11,066 states, 11,024 matched directly. The other 42 verified corrections in repeat (26), number edits (13) and movement (three).
+
 ### Reflowing comments by hand
 
 At `3837662`, Vim’s `gq` formats text and the `gc` text object selects a comment for an operator. For example, `gqgc` wraps the current comment and `ygc` copies it. The [editing tests](../tests/reflow.k1) check tab indentation, CRLF boundaries, the last newline and undo. The live checks also cover mapped commands and repeat.
@@ -49,6 +59,8 @@ The optimized Mac run against the isolated Rust `9aeaae7e` terminal passed all 1
 These totals include the [124 comment reflow histories](../tests/parity/comment_reflow.py), with 684 matching screens, ten separately checked markers and 248 saves.
 
 The frozen Apple Silicon build (`4eaf5f79`) passed its self-check, 593 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 129.367 seconds, with 466 passes and two skips. The signed desktop build, benchmark of 100,000 moves and redraws and hidden AppKit test passed. The test captured a 1080 × 680 frame.
+
+The Windows x64 and Intel Mac builds at `3837662` passed static checks.
 
 ### Comparing Unicode widths for display and paragraph wrapping
 
