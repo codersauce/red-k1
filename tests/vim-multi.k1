@@ -145,6 +145,11 @@
     let line = session/encode-line(f.&, 0)
     assert-equals(line.spans.len(), 1)
     assert-equals(line.spans.[0].text, "XY")
+    let cache = screen/cache.0
+    defer cache.clear()
+    let plain = session/delta(f.&, cache.&, 1)
+    assert(plain.contains-string("\"italic\":false"))
+    assert(not plain.contains-string("\"underline\""))
     for i in 0.until(3) {
       let second = f.cells.[1].&
       second.bold = i == 0
@@ -153,6 +158,9 @@
       assert(not f.encode(0).ends-with("XY"))
       assert-equals(session/encode-line(f.&, 0).spans.len(), 2)
     }
+    let links = session/delta(f.&, cache.&, 2)
+    assert(links.contains-string("\"underline\":true"))
+    assert(not links.contains-string("\"underline\":false"))
   }
 
   fn(test-runtime) selection-storage-is-bounded-and-released-between-sessions() {

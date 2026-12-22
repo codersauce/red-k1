@@ -6,7 +6,9 @@ type rgb = { r: size, g: size, b: size }
 // The v5 client expects the exact variant spelling when decoding RGB colors.
 type color = { Rgb: rgb }
 
-type style = { fg: color, bg: color, bold: bool, italic: bool, underline: bool }
+// Protocol v5 includes underline only when set. The other flags are required.
+let FRAME_OPTIONS: std/codec/opts = .0 | .{ skip-none = true }
+type style = { fg: color, bg: color, bold: bool, italic: bool, underline: ?bool }
 
 type run = { text: string, style }
 
@@ -36,7 +38,7 @@ fn styled(body: string, c: screen/cell, f: *screen/frame): run {
       bg     = rgb-css(f.background(c)),
       bold   = c.bold,
       italic = c.italic,
-      underline = c.underline
+      underline = if c.underline :some true else :none
     }
   }
 }
@@ -68,7 +70,7 @@ fn delta(f: *screen/frame, cache: *screen/cache, revision: size): string {
   let x = f.cursor-x.max(0).min(f.cols - 1)
   let y = f.cursor-y.max(0).min(f.rows - 1)
   let pos: json = if f.hide :null else :array [:int x, :int y]
-  std/json/to-string(.{
+  std/json/to-string-with[o = FRAME_OPTIONS](.{
     revision, lines = lines.as-span(), cursor = [x, y]: span[size],
     cursor_state = .{
       position = pos,
