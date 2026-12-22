@@ -25,7 +25,7 @@ ns for app {
 
   fn editor-action(*self, name: string, argument: json): bool {
     if self.multi-action(name) return true
-    if self.mapped-edit(name, argument) return true
+    if self.mapped-edit(name, argument) or self.position-action(name, argument) return true
     if self.viewport-action(name, argument) return true
     if self.hx.enabled and self.hx-space-clipboard(name, self.count.max(1)) return true
     if name is {

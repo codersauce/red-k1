@@ -26,12 +26,13 @@ ns for block-put {
     true
   }
 
-  fn extend(*self, column: size, text: string): bool {
+  fn extend(*self, column: size, text: string, terminate: bool): bool {
     self.remaining = self.remaining - 1 - column - text.len()
     if self.remaining < 0 return false
-    self.extra.write("\n")
+    if not terminate self.extra.write("\n")
     self.extra.write(spaces(column))
     self.extra.write(text)
+    if terminate self.extra.write("\n")
     true
   }
 
@@ -86,7 +87,7 @@ ns for app {
         rows = next.after
       }
       if row >= t.starts.len {
-        if not plan.extend(column, text) { self.warn("Paste exceeds size limit"); return }
+        if not plan.extend(column, text, terminate = false) { self.warn("Paste exceeds size limit"); return }
       } else {
         let r = block-row.0
         let pad: size = 0

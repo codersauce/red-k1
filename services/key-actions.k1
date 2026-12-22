@@ -24,7 +24,7 @@ fn text-position(v: json): ?doc/position {
   :some .{ row, scalar }
 }
 
-fn text-range(v: json): ?{ start: doc/position, end: doc/position } {
+fn text-range(v: json): ?doc/text-range {
   let start = text-position(value/field(v, "start")).try
   let end = text-position(value/field(v, "end")).try
   :some .{ start, end }
@@ -76,6 +76,15 @@ fn single(v: json): bool {
   require v is :object fields and fields.len() == 1 else { return false }
   let field = fields.[0]
   let name = canonical(field.key)
+  if name == "InsertText" {
+    let content = value/field(field.value, "content")
+    let segments = value/field(content, "multi_cursor_segments")
+    return argument("usize", value/field(field.value, "x")) and
+           argument("usize", value/field(field.value, "y")) and
+           accepts(value/field(content, "kind"), ["Charwise", "Linewise", "Blockwise"]) and
+           argument("String", value/field(content, "text")) and
+           (segments is :null or argument("Vec<String>", segments))
+  }
   if name == "TransformTextRange" {
     return text-range(value/field(field.value, "range")).is-some() and
            argument("CaseTransform", value/field(field.value, "transform"))

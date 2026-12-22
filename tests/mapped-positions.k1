@@ -1,0 +1,82 @@
+#if k1/test ns test-mapped-positions {
+  fn(test-runtime) a-mapped-cursor-counts-graphemes-but-deletion-counts-scalars() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let source = "π🌊é雪tail\r\n"
+    let b = a.install("demo.txt", source, :none)
+    test-mapped-edits/bind(a, "{SetCursor=[3,0]}")
+    test-editor/keys(a, ["Q"])
+    assert-equals(a.view().cursor, "π🌊é".len())
+    test-mapped-edits/bind(a, "{DeleteCharAt=[3,0]}")
+    test-editor/keys(a, ["Q"])
+    assert(b.data.text.matches("π🌊e雪tail\r\n"))
+    assert-equals(a.view().cursor, "π🌊e".len())
+    test-editor/keys(a, ["u"])
+    assert(b.data.text.matches(source))
+    assert-equals(a.view().cursor, "π🌊é".len())
+  }
+
+  fn(test-runtime) block-insertion-keeps-existing-crlf-rows-and-one-undo-step() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let initial = "a\r\nbc\r\n"
+    let b = a.install("test.txt", initial, :none)
+    test-mapped-edits/bind(a, "{InsertText={x=0,y=0,content={kind='Blockwise',text=\"ab\\nxy\"}}}")
+    for 0.until(32) {
+      let mark = mem/current-arena().mark()
+      test-editor/keys(a, ["Q"])
+      assert(b.data.text.matches("aba\r\nxybc\r\n"))
+      assert-equals(b.data.text.rows(), 2)
+      test-editor/keys(a, ["u"])
+      assert(b.data.text.matches(initial))
+      assert(not b.data.dirty)
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn(test-runtime) inserting-before-an-unterminated-tail-does-not-merge-the-block-with-it() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let initial = "x\nend"
+    let b = a.install("test.txt", initial, :none)
+    test-mapped-edits/bind(a, "{InsertText={x=3,y=0,content={kind='Blockwise',text=\"a\\nb\\nc\"}}}")
+    test-editor/keys(a, ["Q"])
+    assert(b.data.text.matches("x  a\n   b\n   c\nend"))
+    test-editor/keys(a, ["u"])
+    assert(b.data.text.matches(initial))
+  }
+
+  fn(test-runtime) a-block-that-exceeds-the-document-limit-never-applies-a-prefix() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let initial = "a\nb\n"
+    let b = a.install("demo.txt", initial, :none)
+    let revision = b.data.revision
+    let long = std/json/to-value(.{ x = disk/LIMIT + 1, y = 0, content = .{ kind = "Blockwise", text = "A\nB" } })
+    let far = std/json/to-value(.{ x = 1, y = disk/LIMIT + 8, content = .{ kind = "Blockwise", text = "X" } })
+    for action in [long, far]: span[std/json/json] {
+      a.insert-content(action)
+      assert(b.data.text.matches(initial))
+      assert-equals(b.data.revision, revision)
+      assert((not b.data.dirty) and not b.data.recording)
+    }
+    b.readonly = true
+    test-mapped-edits/bind(a, "{InsertText={x=3,y=0,content={kind='Blockwise',text=\"a\\nb\"}}}")
+    test-editor/keys(a, ["Q"])
+    assert(b.data.text.matches(initial))
+    assert-equals(b.data.revision, revision)
+  }
+
+  fn(test-runtime) pasted-strings-belong-to-the-current-insert-transaction() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("demo.txt", "start\n", :none)
+    a.explicit = config/parse("keys.insert.Q={InsertPastedText=\"α\\nβ\"}").!
+    a.config = config/BUILTIN.merge(a.explicit)
+    test-editor/keys(a, ["i", "X", "Q", "Y", "<Esc>"])
+    assert(b.data.text.matches("Xα\nβYstart\n"))
+    test-editor/keys(a, ["u"])
+    assert(b.data.text.matches("start\n"))
+    assert(not b.data.dirty)
+  }
+}

@@ -1,0 +1,176 @@
+// SetCursor and typed insertion address graphemes. Explicit deletion
+// ranges and DeleteCharAt address Unicode scalars, just like TextRange.
+ns editor
+use std/json/json
+
+fn grapheme-at(t: *doc/text, row: size, column: size): size {
+  if row >= t.starts.len return t.len()
+  t.start(row) + unicode/grapheme-byte(t.line(row), column)
+}
+
+// Consume LF or CRLF while retaining an unterminated final line.
+fn content-line(rest: *string): string {
+  let part = rest.*.split-once("\n")
+  rest.* = part.after ? ""
+  if part.after.is-some() and part.before.ends-with("\r") part.before.drop-right(1) else part.before
+}
+
+ns for app {
+  fn position-action(*self, name: string, arg: json): bool {
+    let t = self.text()
+    let fields = value/elements(arg)
+    if name is {
+      "GoToLine" -> self.jump-line(value/number(arg, 1).max(1)),
+      "SetCursor" -> {
+        if fields.len() != 2 return true
+        let row = value/number(fields.[1], 0).min(t.rows() - 1)
+        self.moved(grapheme-at(t, row, value/number(fields.[0], 0)))
+      },
+      "DeleteCharAt" or "DeleteRange" -> {
+        if fields.len() != (if name == "DeleteRange" 4 else 2) return true
+        let first = bound-byte(t, .{ row = value/number(fields.[1], 0), scalar = value/number(fields.[0], 0) })
+        if fields.len() == 2 {
+          if first < t.end(t.row(first)) {
+            let next = next-scalar(t, first)
+            self.position-edit(first, next, "", "delete char")
+          }
+        } else {
+          let end = bound-byte(t, .{ row = value/number(fields.[3], 0), scalar = value/number(fields.[2], 0) })
+          if end > first self.position-edit(first, end, "", "delete range")
+        }
+      },
+      "DeleteLineAt" -> {
+        let row = value/number(arg, 0)
+        if row < t.rows() self.position-edit(t.start(row), t.after(row), "", "delete line")
+      },
+      "InsertLineAt" or "ReplaceLineAt" -> {
+        if fields.len() != 2 return true
+        let row = value/number(fields.[0], 0)
+        require fields.[1] is :str contents else { return true }
+        let start = if row >= t.starts.len t.len() else t.start(row)
+        if name == "InsertLineAt" self.position-edit(start, start, contents.concat("\n"), "insert line")
+        else self.position-edit(start, if row >= t.starts.len start else t.end(row), contents, "replace line")
+      },
+      "InsertText" -> self.insert-content(arg),
+      "InsertString" or "InsertCharAtCursorPos" or "InsertPastedText" -> {
+        if arg is :str text self.insert-bound-text(name, text)
+      },
+      _ -> { return false }
+    }
+    self.reset-keys()
+    true
+  }
+
+  // Positional edits keep the window on its original logical row and
+  // grapheme, even if the text above it changes size.
+  fn position-edit(*self, from: size, to: size, text: string, label: string) {
+    if self.block-edit(self.active(), "Buffer is read-only") return
+    let t = self.text()
+    let pos = t.caret-at(self.view().cursor)
+    self.begin-labeled(:user, label)
+    if self.edit(from, to, text) self.moved(grapheme-at(t, pos.y.min(t.rows() - 1), pos.x))
+    let _ = self.commit()
+  }
+
+  fn insert-bound-text(*self, name: string, text: string) {
+    let b = self.active()
+    if self.block-edit(b, "Buffer is read-only") return
+    if self.snippet-input(text, true) return
+    if self.owns-multi() { self.multi-input(text, false); return }
+    let t = b.data.text.&
+    let at = self.view().cursor
+    let single = name == "InsertCharAtCursorPos"
+    let paste = name == "InsertPastedText"
+    let begin = not b.data.recording
+    if begin self.begin-labeled(:user, if single "insert char" else if paste "paste" else "insert string")
+    let row = t.row(at)
+    if self.edit(at, at, text) {
+      // Literal strings advance on the current row. Paste advances
+      // to the end of the entire insertion, including any new rows.
+      let stop = at + text.len()
+      self.moved(if paste stop else stop.min(t.end(row)))
+      if single {
+        b.generated-indent = :none
+        self.reindent-key(text)
+        self.update-completion(text)
+      }
+    }
+    if begin { let _ = self.commit() }
+  }
+
+  fn insert-content(*self, arg: json) {
+    let b = self.active()
+    if self.block-edit(b, "Buffer is read-only") return
+    let x = value/number(value/field(arg, "x"), -1)
+    let y = value/number(value/field(arg, "y"), -1)
+    let content = value/field(arg, "content")
+    if x < 0 or y < 0 return
+    require value/field(content, "text") is :str text else { return }
+    let t = b.data.text.&
+    let begin = not b.data.recording
+    if begin self.begin-labeled(:user, "insert text")
+    if value/prop(content, "kind") is {
+      "Charwise" -> {
+        let at = grapheme-at(t, y, x)
+        if text.non-empty() and self.edit(at, at, text) {
+          self.moved(if text.contains('\n') at else prev-byte(t, at + text.len()))
+        }
+      },
+      "Linewise" -> {
+        let at = grapheme-at(t, y, 0)
+        let value = string-builder/new()
+        let rest = text
+        while rest.non-empty() {
+          value.write(content-line(rest.&))
+          value.write("\n")
+        }
+        if text.is-empty() value.write("\n")
+        if self.edit(at, at, value.build()) self.moved(first-text(t, y.min(t.rows() - 1)))
+      },
+      "Blockwise" -> self.insert-content-block(x, y, text),
+      _ -> {}
+    }
+    if begin { let _ = self.commit() }
+  }
+
+  // Unlike a Visual Block paste, the horizontal position is a grapheme
+  // index. Stage every short-row pad and every extra row before editing.
+  fn insert-content-block(*self, column: size, first: size, text: string) {
+    let t = self.text()
+    let limit = if self.prompt-buffer composer/LIMIT else disk/LIMIT
+    let plan = block-put.0 | .{ remaining = limit - t.len(), extra = string-builder/new() }
+    if text.is-empty() return
+    // InsertText grows a block in complete rows. A final unterminated
+    // row remains after them, unless the start lies beyond that row.
+    let final = t.starts.len - 1
+    let missing = (first - final).max(0)
+    if missing > plan.remaining or column > limit or
+       (first >= final and missing + column >= plan.remaining) {
+      self.warn("Paste exceeds size limit")
+      return
+    }
+    if missing > 0 {
+      plan.extra.write(repeated("\n", missing))
+      plan.remaining = plan.remaining - missing
+    }
+    let rest = text
+    let row = first
+    while rest.non-empty() {
+      let line = content-line(rest.&)
+      if row < final {
+        let source = t.line(row)
+        let offset = unicode/grapheme-byte(source, column)
+        let gap = if offset < source.len() 0 else (column - unicode/grapheme-index(source, offset)).max(0)
+        let at = t.start(row) + offset
+        let target = block-row.0 | .{ from = at, to = at }
+        if not plan.add(target, line, gap) { self.warn("Paste exceeds size limit"); return }
+      } else if not plan.extend(column, line, terminate = true) { self.warn("Paste exceeds size limit"); return }
+      row = row + 1
+    }
+    plan.finish(if missing > 0 t.len() else t.start(final))
+    if t.check-patches(plan.edits.as-span(), limit) is :err why { self.warn(why); return }
+    let pos = t.caret-at(self.view().cursor)
+    self.edit-backwards(plan.edits.as-span())
+    self.moved(grapheme-at(t, pos.y, pos.x))
+  }
+}

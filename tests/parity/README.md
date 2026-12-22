@@ -78,6 +78,8 @@ Use `python3 tests/parity/bracket_themes.py .cache/reference/target/release/red`
 
 Use `python3 tests/parity/comments.py .cache/editor-update/target/release/red` to compare Vim counts, motions and Visual ranges with the same input in both editors. The suite also checks Helix line and block commands, matching existing delimiters and keeping the full selection. Check both the first save and the bytes after undo, including tabs, Unicode whitespace, CRLF and an unterminated last row.
 
+Run `python3 tests/parity/mapped_positions.py .cache/editor-update/target/release/red` for explicit coordinates, typed strings, pasted text and register-shaped insertions. Deletions use Unicode scalar positions. Cursor and block placement use graphemes. With format-on-paste disabled, compare the first save, undo, cursor, screen and notices. Three CRLF block cases assert both byte sequences separately. Use `--strict` to see the original differences.
+
 Run `python3 tests/parity/mapped_edits.py .cache/editor-update/target/release/red` for range actions, joins, indentation and case changes. Explicit ranges count Unicode scalars from zero and exclude the end. The tests check the screen after each action and compare files after saving and undoing. A count before `DeleteCurrentLines` repeats the command, so that case checks the intermediate undo before saving. The driver leaves mapped linewise yanks for separate verification.
 
 Run `python3 tests/parity/comment_reflow.py .cache/editor-update/target/release/red` to compare `gq`, the `gc` text object and mapped actions. The tests replay Visual selections, counts, custom markers, Enter and open-line. They check the cursor, saved bytes and undo. A width of zero makes manual formatting use the viewport up to 79 cells.
