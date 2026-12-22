@@ -36,6 +36,16 @@
 
 ## 22 December 2026
 
+### Choosing a branch in Vim undo history
+
+Undo an edit, make a different edit and undo again to return to the fork. At `4dfcd92`, `g-` and `g+` select an earlier or later branch and report its position. A count such as `2g-` moves up to two branches, stopping at the end. Ctrl-R or `U` follows the selected branch.
+
+The `:undotree` picker uses the shared filter and omits file previews and icons. Set `k1_undo_commands = true` to enable `:u`, `:undo`, `:redo`, `:undoprev` and `:undonext`.
+
+On an Apple Silicon development build, the [per-key comparison](../tests/parity/undo_branches.py) against `705bf1bd` improved from 143 matches to all 150. Against the isolated `8d4f5bb0` terminal, no complete workflow matched initially. After 19 of 25 matched, a seven-case rerun passed, bringing combined coverage to all 25 workflows, 231 screens and 50 saves.
+
+The older `705bf1bd` terminal matched 217 of 231 screens and all 50 saves. Picker borders and command error colors differed. Both inspection comparisons passed, along with 49 process tests and 69 focused sanitizer checks.
+
 ### Editing several occurrences in Vim
 
 At `adb0577`, Ctrl-N selects the next occurrence. Ctrl-Up and Ctrl-Down add a cursor above or below. Tab toggles extension mode. Shift-Left and Shift-Right extend the selections. The checks cover skipping and removing matches, copying, pasting, deleting, undo, mouse input and remapped keys.
