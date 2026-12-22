@@ -63,7 +63,11 @@ Both frozen archives passed self-checks on an Apple M5 Max, 22 keyboard protocol
 
 The signed AppKit build at `c027035` passed a hidden-window test covering Save All, undo, directory navigation, Alt-click, paste, text selection, bounds, focus, committed text, native keys and the project tree. The test captured a 1080 × 680 frame.
 
-The Intel Mac terminal and desktop binaries at `c027035` passed x86-64 architecture and signature checks. The Windows x64 builds passed console and GUI subsystem, resource and DLL import checks. These checks did not run either platform’s applications.
+The Intel Mac terminal and desktop binaries at `c027035` passed x86-64 architecture and signature checks without a runtime test. The Windows x64 builds passed console and GUI subsystem, resource and DLL import checks.
+
+**Windows x64 under Wine 8.** The first [smoke test](../tests/windows_smoke.py) timed out waiting 60 seconds for `io.exe`. The four executables and the test script had identical hashes on retry. A fresh guest ran `wine cmd /c ver` first and used `WINEDEBUG=fixme-all`. Checks passed for private files, workers, console input, Lua file operations, authenticated session startup and shutdown, and the desktop. The initial timeout remains unexplained.
+
+The verified 1072 × 634 capture showed missing glyph boxes for the lightbulb emoji in both the text and the filename. The saved bytes were correct. Native Windows remains untested.
 
 ### Choosing a branch in Vim undo history
 
@@ -76,6 +80,8 @@ On an Apple Silicon development build, the [per-key comparison](../tests/parity/
 The older `705bf1bd` terminal matched 217 of 231 screens and all 50 saves. Picker borders and command error colors differed. Both inspection comparisons passed, along with 49 process tests and 69 focused sanitizer checks.
 
 The first Debian x86-64 run under QEMU at `4dfcd92` passed 576 ordinary and 576 optimized tests. The process suite took 428.924 seconds, with 444 passes, one skip and one timeout. The nested `.ignore` case timed out at `Loading agent…` before the prompt was submitted. Eight isolated repeats passed on the same verified binary (digest prefix `7132ef5df484`) in 45.623 seconds.
+
+The full Debian retry at `4dfcd92` ran without source or test changes. The original terminal binary’s SHA-256 digest matched before and after the run. The process suite took 334.978 seconds, with 445 passes and one skip. All 576 sanitizer checks, 22 keyboard checks, archive verification and both self-checks passed. All 63 terminal replays passed before and after installation. The cause of the first timeout remains unknown.
 
 ### Editing several occurrences in Vim
 
