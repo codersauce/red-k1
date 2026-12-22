@@ -33,6 +33,36 @@
       "tests/first_run_test.py#test_practice_rejects_project_writes_and_provider_launches"
     ]
   },
+  "action/AddCursorDown": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "action/AddCursorUp": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
   "action/AddSampleInlineComment": {
     "k1": "b04f4716dbf536d2d0400635088daa28fe93b63d",
     "note": "Replaced the sample twenty times, checked dismissal from the detail view, clear and unchanged text. The sample text varies by design.",
@@ -105,6 +135,21 @@
     "tests": [
       "tests/parity/ex_commands.py#def run(",
       "tests/editor.k1#buffer-order-and-visit-order-have-different-roles"
+    ]
+  },
+  "action/AppendAtMultiSelectionEnd": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
     ]
   },
   "action/AppendBlock": {
@@ -222,6 +267,21 @@
       "tests/settings_ui_test.py#test_bad_file_is_unchanged_and_the_preview_can_be_cancelled"
     ]
   },
+  "action/ChangeMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
   "action/ChangeSelection": {
     "k1": "baaaaa19d5515f025b8ea4fd13b9c8a20c1b0d56",
     "note": "Ran Vim motions, inner and around words, Visual changes and undo through two terminal sessions. Compared 55 histories, 365 screens and 110 saves, including exact macro-bang, whitespace and family emoji edits. Clipboard delivery and the full internal index matrix are separate.",
@@ -261,6 +321,23 @@
     "tests": [
       "tests/parity/annotations.py#def trial(",
       "tests/annotations.k1#cards-and-overlap-groups-release-retained-text-together"
+    ]
+  },
+  "action/ClearMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
     ]
   },
   "action/ClearSearchHighlight": {
@@ -465,6 +542,36 @@
       "tests/parity/movement.py#def cases("
     ]
   },
+  "action/DeleteMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "action/DeleteMultiSelectionBlackHole": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
   "action/DeleteWord": {
     "k1": "adb77c005af8ce05aa95516f2b4d305a37867bc0",
     "note": "Compared Vim word and WORD endpoints across punctuation, blank lines and Unicode, including Visual counts and saved deletions. Three separate CRLF line-end states remain open.",
@@ -609,6 +716,96 @@
       "tests/first_run_test.py#test_guided_tour_exercises_every_lesson_and_restores_unsaved_work",
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings",
       "tests/first_run_test.py#test_practice_rejects_project_writes_and_provider_launches"
+    ]
+  },
+  "action/ExtendMultiSelectionLeft": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "action/ExtendMultiSelectionLineEnd": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "action/ExtendMultiSelectionLineStart": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "action/ExtendMultiSelectionRight": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "action/ExtendMultiSelectionWordEnd": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "action/ExtendMultiSelectionWordForward": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
     ]
   },
   "action/FelixChangedFiles": {
@@ -1093,6 +1290,21 @@
       "tests/inline_history_test.py#test_forgetting_is_confirmed_and_releases_only_unused_sources"
     ]
   },
+  "action/InsertAtMultiSelectionStart": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
   "action/InsertBlock": {
     "k1": "baaaaa19d5515f025b8ea4fd13b9c8a20c1b0d56",
     "note": "Matched 51 rectangular workflows, 452 styled grids and 102 saves including undo. Insert and Change skip shorter rows. Append pads them. Tested scrolled rows and virtual register contents. Tabs and wide source rectangles remain open.",
@@ -1106,6 +1318,21 @@
       "tests/parity/vim_objects.py#def run(",
       "tests/editor.k1#block-registers-preserve-virtual-rows-but-insert-does-not-pad-them",
       "tests/editor.k1#block-edit-and-history"
+    ]
+  },
+  "action/InvertMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
     ]
   },
   "action/JoinLines": {
@@ -2502,6 +2729,20 @@
       "tests/text-mouse.k1#only-a-current-press-can-drag-or-count-as-a-double-click"
     ]
   },
+  "action/PasteAfterMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
   "action/PasteBefore": {
     "k1": "56044ab1e237967a38b6987f44c497e703ef96de",
     "note": "Compared indented linewise paste, yank and delete followed by undo across 27 histories, 183 screens and 54 saves. Checked redo cursor and viewport in the host and in per-key movement cases.",
@@ -2516,6 +2757,20 @@
       "tests/scroll.k1#replay-restores-the-recorded-scroll-position-in-the-active-window",
       "tests/scroll.k1#split-refocus-restores-margin-and-keeps-the-count",
       "tests/parity/movement.py#def cases("
+    ]
+  },
+  "action/PasteBeforeMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
     ]
   },
   "action/PlayMacro": {
@@ -2973,6 +3228,23 @@
       "tests/parity/languages.py#def run("
     ]
   },
+  "action/RemoveActiveMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
   "action/RenameSymbol": {
     "k1": "246507815bbae3b5f90307bdc20d9bf7c643b640",
     "note": "Checked the Vim and Helix rename field on the terminal, including the initially selected Unicode-adjacent word, word deletion, pasting just one line, escape, empty submission, failed replies, document switches, UTF-16 request positions, writes and undo. Prompt secrets, closed documents and resource moves are separate.",
@@ -3021,8 +3293,8 @@
     ]
   },
   "action/RepeatLastChange": {
-    "k1": "266830a8d8ea869185f6b64b3c3064a991b9d576",
-    "note": "Exercised repeat and gv for number edits, including counts, selection extent, no target and changing the edit being repeated. Other operators need separate trials.",
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open. Retained the separate number-edit and gv cases.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -3031,7 +3303,11 @@
     "tests": [
       "tests/parity/vim_numbers.py#def cases(",
       "tests/vim-numbers.k1#dot-repeats-visual-step-and-leaves-gv-at-the-original-rows",
-      "tests/vim-numbers.k1#no-target-retains-dot-and-an-ordinary-edit-replaces-it"
+      "tests/vim-numbers.k1#no-target-retains-dot-and-an-ordinary-edit-replaces-it",
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
     ]
   },
   "action/RepeatSearch": {
@@ -3499,6 +3775,68 @@
       "tests/workspace_test.py#test_variable_tab_cursor_and_mouse_share_the_same_columns"
     ]
   },
+  "action/SelectNextOccurrence": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "action/SelectNextUndoBranch": {
+    "k1": "4dfcd92e063bd3ae579ab84b4a272084d1d5e079",
+    "note": "Compared g-, g+, counted branches, choosing the next redo and opening or filtering :undotree. All 150 key states and 50 saves matched. 217 of 231 terminal frames matched this revision, with picker borders and error colors still different.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/undo_branches.py#def histories(",
+      "tests/inspection_test.py#test_undo_commands_are_optional_and_select_only_the_next_redo",
+      "tests/inspection_test.py#test_register_notation_round_trips_and_undo_tree_shows_branches"
+    ]
+  },
+  "action/SelectPreviousOccurrence": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "action/SelectPreviousUndoBranch": {
+    "k1": "4dfcd92e063bd3ae579ab84b4a272084d1d5e079",
+    "note": "Compared g-, g+, counted branches, choosing the next redo and opening or filtering :undotree. All 150 key states and 50 saves matched. 217 of 231 terminal frames matched this revision, with picker borders and error colors still different.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/undo_branches.py#def histories(",
+      "tests/inspection_test.py#test_undo_commands_are_optional_and_select_only_the_next_redo",
+      "tests/inspection_test.py#test_register_notation_round_trips_and_undo_tree_shows_branches"
+    ]
+  },
   "action/SetBufferName": {
     "k1": "61ddb9c3e12c4e3f7bf18356fde6ec39abe12f42",
     "note": "Ex invocations exercise the underlying editor operations. Direct action variants and plugin dispatch still need separate coverage.",
@@ -3649,6 +3987,23 @@
       "tests/signature-help.k1#duplicate-labels-and-utf16-parameters-use-grapheme-boundaries",
       "tests/signature-help.k1#signature-replacement-releases-old-labels-and-keeps-the-current-documentation",
       "tests/signature-help.k1#signature-box-avoids-completion-and-never-leaves-its-pane"
+    ]
+  },
+  "action/SkipMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
     ]
   },
   "action/SplitHorizontal": {
@@ -3958,6 +4313,21 @@
       "tests/ex-pty.json#ex-comment-padding"
     ]
   },
+  "action/ToggleMultiCursorExtendMode": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
   "action/ToggleWrap": {
     "k1": "ec9f40abe07d9ff363a20ad23ac21f2932945ee0",
     "note": "Compared relative and absolute line numbers in Vim and Helix, wrapping, cursor motion, aliases, rejected options and the effect of a following edit. 64 styled screens and four saves matched. Other settings and platforms remain open.",
@@ -4044,6 +4414,20 @@
       "tests/scroll.k1#replay-restores-the-recorded-scroll-position-in-the-active-window",
       "tests/scroll.k1#split-refocus-restores-margin-and-keeps-the-count",
       "tests/parity/movement.py#def cases("
+    ]
+  },
+  "action/YankMultiSelection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
     ]
   },
   "cli-Api/*": {
@@ -5494,16 +5878,18 @@
     ]
   },
   "colon/undotree": {
-    "k1": "f311444b34d117dfc42ea65d783b840f2f3a1ad6",
-    "note": "Compared macro notation, invalid input, playback and undo labels. Checked recovery and branching.",
+    "k1": "4dfcd92e063bd3ae579ab84b4a272084d1d5e079",
+    "note": "Compared g-, g+, counted branches, choosing the next redo and opening or filtering :undotree. All 150 key states and 50 saves matched. 217 of 231 terminal frames matched this revision, with picker borders and error colors still different.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
     "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
     "status": "partial",
     "tests": [
-      "tests/parity/inspection.py#def compare(",
-      "tests/inspection_test.py#test_register_notation_round_trips_and_undo_tree_shows_branches"
+      "tests/parity/undo_branches.py#def histories(",
+      "tests/inspection_test.py#test_undo_commands_are_optional_and_select_only_the_next_redo",
+      "tests/inspection_test.py#test_register_notation_round_trips_and_undo_tree_shows_branches",
+      "tests/parity/inspection.py#def compare("
     ]
   },
   "colon/vnew": {
@@ -7735,8 +8121,8 @@
     ]
   },
   "keys-vim-normal/[\".\"]": {
-    "k1": "266830a8d8ea869185f6b64b3c3064a991b9d576",
-    "note": "Exercised repeat and gv for number edits, including counts, selection extent, no target and changing the edit being repeated. Other operators need separate trials.",
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open. Retained the separate number-edit and gv cases.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -7745,7 +8131,11 @@
     "tests": [
       "tests/parity/vim_numbers.py#def cases(",
       "tests/vim-numbers.k1#dot-repeats-visual-step-and-leaves-gv-at-the-original-rows",
-      "tests/vim-numbers.k1#no-target-retains-dot-and-an-ordinary-edit-replaces-it"
+      "tests/vim-numbers.k1#no-target-retains-dot-and-an-ordinary-edit-replaces-it",
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
     ]
   },
   "keys-vim-normal/[\"/\"]": {
@@ -7843,6 +8233,36 @@
       "tests/parity/vim_navigation.py#CASES = {",
       "tests/parity/vim_objects.py#def compare(",
       "tests/navigation.k1#empty-lines-are-word-stops-with-their-own-register-shape"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-Down\"]": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-Up\"]": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
     ]
   },
   "keys-vim-normal/[\"Ctrl-a\"]": {
@@ -7947,6 +8367,23 @@
       "tests/buffer-picker.k1#recent-ids-preserve-file-order-and-include-unvisited-buffers",
       "tests/buffer-picker.k1#prefer-the-focused-view-then-visible-positions-before-saved-cursors",
       "tests/buffer-picker.k1#agent-command-exclusions-follow-buffer-ids-through-reordering"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-n\"]": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
     ]
   },
   "keys-vim-normal/[\"Ctrl-o\"]": {
@@ -9030,6 +9467,34 @@
       "tests/matchit.k1#grouped-motions-keep-operator-bounds-and-shape"
     ]
   },
+  "keys-vim-normal/[\"g\", \"+\"]": {
+    "k1": "4dfcd92e063bd3ae579ab84b4a272084d1d5e079",
+    "note": "Compared g-, g+, counted branches, choosing the next redo and opening or filtering :undotree. All 150 key states and 50 saves matched. 217 of 231 terminal frames matched this revision, with picker borders and error colors still different.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/undo_branches.py#def histories(",
+      "tests/inspection_test.py#test_undo_commands_are_optional_and_select_only_the_next_redo",
+      "tests/inspection_test.py#test_register_notation_round_trips_and_undo_tree_shows_branches"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"-\"]": {
+    "k1": "4dfcd92e063bd3ae579ab84b4a272084d1d5e079",
+    "note": "Compared g-, g+, counted branches, choosing the next redo and opening or filtering :undotree. All 150 key states and 50 saves matched. 217 of 231 terminal frames matched this revision, with picker borders and error colors still different.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/undo_branches.py#def histories(",
+      "tests/inspection_test.py#test_undo_commands_are_optional_and_select_only_the_next_redo",
+      "tests/inspection_test.py#test_register_notation_round_trips_and_undo_tree_shows_branches"
+    ]
+  },
   "keys-vim-normal/[\"g\", \"0\"]": {
     "k1": "817d914dd287cb1eb1bbf01d265545878cdfe1a6",
     "note": "In 40 long-line cases, 254 screens matched directly and 26 saves matched byte for byte. Seven Vim frames were checked by revealing the same edit target from below in Rust. Nine Helix wheel frames preserve the real selection per #536. Checked paging around the 16 KiB boundary and bounded layout on a 1 MiB line.",
@@ -9669,8 +10134,8 @@
     ]
   },
   "keys-vim-visual/[\"P\"]": {
-    "k1": "6544434cf10e816a45a0fedfd066eba017887f8c",
-    "note": "Visual Block only. Six linewise histories here covered tabs and CRLF. Checked 43 shared and ten corrected screens, eight shared saves and four explicit byte expectations. Kept cells outside the selection and whole line endings.",
+    "k1": "d2231c96ef5eb0327f38d0432ffd8d876027c111",
+    "note": "First p/P only. P kept the source register and p captured the replaced selection. 172 histories matched 1,864 key states, 1,202 of 1,204 screens and 344 saves. Two warning colors differed. Includes small one-to-many and many-to-one replacements, without a scale or system clipboard claim. Earlier block checks retained independent expectations for unselected tab cells and line endings.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -9679,7 +10144,11 @@
     "tests": [
       "tests/parity/vim_block_lines.py#EXPECTED",
       "tests/editor.k1#linewise-put-over-block-retains-tab-cells-and-undo",
-      "tests/editor.k1#block-lines-respect-tab-stops-final-separators-and-counts"
+      "tests/editor.k1#block-lines-respect-tab-stops-final-separators-and-counts",
+      "tests/parity/vim_visual_put.py#def histories(",
+      "tests/editor.k1#visual-paste-exchanges-only-for-lowercase-p",
+      "tests/editor.k1#whole-line-replacements-preserve-crlf-and-unterminated-eof",
+      "tests/editor.k1#block-over-character-selection-resumes-below-its-final-line"
     ]
   },
   "keys-vim-visual/[\"U\"]": {
@@ -9759,8 +10228,8 @@
     ]
   },
   "keys-vim-visual/[\"p\"]": {
-    "k1": "6544434cf10e816a45a0fedfd066eba017887f8c",
-    "note": "Visual Block only. Six linewise histories here covered tabs and CRLF. Checked 43 shared and ten corrected screens, eight shared saves and four explicit byte expectations. Kept cells outside the selection and whole line endings.",
+    "k1": "d2231c96ef5eb0327f38d0432ffd8d876027c111",
+    "note": "First p/P only. P kept the source register and p captured the replaced selection. 172 histories matched 1,864 key states, 1,202 of 1,204 screens and 344 saves. Two warning colors differed. Includes small one-to-many and many-to-one replacements, without a scale or system clipboard claim. Earlier block checks retained independent expectations for unselected tab cells and line endings.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -9769,7 +10238,11 @@
     "tests": [
       "tests/parity/vim_block_lines.py#EXPECTED",
       "tests/editor.k1#linewise-put-over-block-retains-tab-cells-and-undo",
-      "tests/editor.k1#block-lines-respect-tab-stops-final-separators-and-counts"
+      "tests/editor.k1#block-lines-respect-tab-stops-final-separators-and-counts",
+      "tests/parity/vim_visual_put.py#def histories(",
+      "tests/editor.k1#visual-paste-exchanges-only-for-lowercase-p",
+      "tests/editor.k1#whole-line-replacements-preserve-crlf-and-unterminated-eof",
+      "tests/editor.k1#block-over-character-selection-resumes-below-its-final-line"
     ]
   },
   "keys-vim-visual/[\"u\"]": {
@@ -15897,6 +16370,259 @@
       "tests/parity/vim_objects.py#def compare(",
       "tests/editor.k1#inner-words-count-indentation-without-the-previous-newline",
       "tests/editor.k1#word-objects-use-the-first-scalar-of-each-grapheme"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:324/keyword_matches_are_whole_words_and_wrap": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:340/next_and_previous_activate_existing_or_add_wrapped_matches": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:354/skip_follows_direction_and_remove_chooses_selected_neighbor": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:372/skipping_after_selecting_every_match_reduces_the_set": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:381/removing_the_first_selection_activates_the_next_remaining_one": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:392/collapsed_duplicate_cursors_keep_the_active_selection_index": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:401/seeded_occurrences_use_whole_graphemes_and_keyword_boundaries": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:427/punctuation_and_whitespace_select_one_grapheme": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:442/case_insensitive_matching_preserves_ranges": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:457/smartcase_keeps_uppercase_needles_case_sensitive": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:469/unicode_ranges_use_scalar_offsets": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:479/explicit_ranges_match_literal_text_instead_of_expanding_to_words": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:494/explicit_ranges_remain_the_seed_when_an_earlier_match_overlaps_them": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:506/explicit_ranges_skip_matches_that_end_inside_a_grapheme": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:521/explicit_ranges_skip_matches_that_start_inside_a_grapheme": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
     ]
   },
   "tests-src/src/editor.rs:31318/session_restore_storage_is_scoped_by_workspace": {
@@ -31744,6 +32470,171 @@
       "tests/matchit.k1#grouped-motions-keep-operator-bounds-and-shape"
     ]
   },
+  "tests-tests/tests/editing.rs:2216/change_word_and_dot_each_have_a_file_undo_entry": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2235/counted_dot_overrides_the_word_change_count_in_one_transaction": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2340/dot_repeats_a_direct_change_at_the_current_cursor": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2350/dot_repeats_an_insert_session_as_one_semantic_change": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2363/dot_repeats_inserted_and_replaced_literal_periods": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2389/dot_recomputes_operator_motion_at_the_new_location": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2399/count_before_dot_replays_the_completed_change_multiple_times": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2419/dot_covers_text_objects_replace_indent_and_open_line_changes": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2444/counted_replace_and_dot_recompute_at_the_new_cursor": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2456/dot_preserves_the_last_edit_across_counted_keyboard_undo_and_redo": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2475/dot_repeats_linewise_paste_and_visual_block_insert": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
   "tests-tests/tests/editing.rs:2612/named_mark_tracks_insertions_with_right_affinity_and_undo_redo": {
     "k1": "adb77c005af8ce05aa95516f2b4d305a37867bc0",
     "note": "Per-key snapshots and live edit trials cover named marks, previous context, Visual and last-change positions. File reopening and full recovery coverage remain separate.",
@@ -32307,6 +33198,20 @@
       "tests/parity/movement.py#def cases("
     ]
   },
+  "tests-tests/tests/editing.rs:8393/undo_tree_preserves_and_traverses_sibling_branches": {
+    "k1": "4dfcd92e063bd3ae579ab84b4a272084d1d5e079",
+    "note": "Compared g-, g+, counted branches, choosing the next redo and opening or filtering :undotree. All 150 key states and 50 saves matched. 217 of 231 terminal frames matched this revision, with picker borders and error colors still different.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/undo_branches.py#def histories(",
+      "tests/inspection_test.py#test_undo_commands_are_optional_and_select_only_the_next_redo",
+      "tests/inspection_test.py#test_register_notation_round_trips_and_undo_tree_shows_branches"
+    ]
+  },
   "tests-tests/tests/editing.rs:854/mouse_selection_highlight_survives_release_and_keyboard_adjustment_and_gv": {
     "k1": "ffac9b414fe35d5a4506c9d04d5cccf667584c4f",
     "note": "Compared 147 styled frames with real v5 session owners plus 66 saved paste and undo results. Covered word, line and block clicks, forward and reverse drags, release coordinates, motions, newlines, tabs and Unicode. Disabled format-on-save to keep trailing spaces. K1 checks gesture cancellation separately. Automatic scrolling and Insert mode remain open.",
@@ -32318,6 +33223,36 @@
     "tests": [
       "tests/parity/mouse_selection.py#def run(",
       "tests/text-mouse.k1#only-a-current-press-can-drag-or-count-as-a-double-click"
+    ]
+  },
+  "tests-tests/tests/editing.rs:8588/dot_repeats_visual_indent_by_line_count_for_forward_and_reverse_selections": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
+    ]
+  },
+  "tests-tests/tests/editing.rs:8605/dot_repeats_visual_indent_span_from_the_current_line_and_preserves_count": {
+    "k1": "6d1b377baf8b87cc5d3d56846232c7b4c45e9ad8",
+    "note": "Vim dot replay across 195 histories matched 1,612 states and separately checked 26 cursor corrections for #535. The paired save tests checked direct, Insert, literal period, replace, operators, indent and block changes. Repeating a Visual paste and Backspace at a new line boundary remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat.py#def cases(",
+      "tests/parity/vim_repeat_writes.py#def run(",
+      "tests/vim-repeat.k1#a-backward-selection-repeats-forward-and-preserves-the-gv-marks",
+      "tests/vim-repeat.k1#counted-dot-sets-indent-depth-without-replaying-the-original-movement"
     ]
   },
   "tests-tests/tests/editing.rs:875/mouse_selection_delete_and_change_use_visual_operators_and_undo": {
@@ -32374,6 +33309,66 @@
     "tests": [
       "tests/parity/mouse_insert.py#def run(",
       "tests/text-mouse.k1#insertion-after-a-pointer-selection-belongs-to-the-same-document-and-window"
+    ]
+  },
+  "tests-tests/tests/editing.rs:8992/visual_line_paste_replaces_large_interior_selection_with_one_line": {
+    "k1": "d2231c96ef5eb0327f38d0432ffd8d876027c111",
+    "note": "First p/P only. P kept the source register and p captured the replaced selection. 172 histories matched 1,864 key states, 1,202 of 1,204 screens and 344 saves. Two warning colors differed. Includes small one-to-many and many-to-one replacements, without a scale or system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_visual_put.py#def histories(",
+      "tests/editor.k1#visual-paste-exchanges-only-for-lowercase-p",
+      "tests/editor.k1#whole-line-replacements-preserve-crlf-and-unterminated-eof",
+      "tests/editor.k1#block-over-character-selection-resumes-below-its-final-line"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9026/visual_line_paste_replaces_small_interior_selection_with_many_lines": {
+    "k1": "d2231c96ef5eb0327f38d0432ffd8d876027c111",
+    "note": "First p/P only. P kept the source register and p captured the replaced selection. 172 histories matched 1,864 key states, 1,202 of 1,204 screens and 344 saves. Two warning colors differed. Includes small one-to-many and many-to-one replacements, without a scale or system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_visual_put.py#def histories(",
+      "tests/editor.k1#visual-paste-exchanges-only-for-lowercase-p",
+      "tests/editor.k1#whole-line-replacements-preserve-crlf-and-unterminated-eof",
+      "tests/editor.k1#block-over-character-selection-resumes-below-its-final-line"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9078/visual_paste_replaces_and_captures_a_unicode_grapheme": {
+    "k1": "d2231c96ef5eb0327f38d0432ffd8d876027c111",
+    "note": "First p/P only. P kept the source register and p captured the replaced selection. 172 histories matched 1,864 key states, 1,202 of 1,204 screens and 344 saves. Two warning colors differed. Includes small one-to-many and many-to-one replacements, without a scale or system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_visual_put.py#def histories(",
+      "tests/editor.k1#visual-paste-exchanges-only-for-lowercase-p",
+      "tests/editor.k1#whole-line-replacements-preserve-crlf-and-unterminated-eof",
+      "tests/editor.k1#block-over-character-selection-resumes-below-its-final-line"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9102/visual_paste_matches_selection_and_register_kinds": {
+    "k1": "d2231c96ef5eb0327f38d0432ffd8d876027c111",
+    "note": "First p/P only. P kept the source register and p captured the replaced selection. 172 histories matched 1,864 key states, 1,202 of 1,204 screens and 344 saves. Two warning colors differed. Includes small one-to-many and many-to-one replacements, without a scale or system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_visual_put.py#def histories(",
+      "tests/editor.k1#visual-paste-exchanges-only-for-lowercase-p",
+      "tests/editor.k1#whole-line-replacements-preserve-crlf-and-unterminated-eof",
+      "tests/editor.k1#block-over-character-selection-resumes-below-its-final-line"
     ]
   },
   "tests-tests/tests/editing.rs:919/mouse_selection_from_insert_separates_delete_from_typing_but_keeps_change_atomic": {
@@ -33613,6 +34608,616 @@
       "tests/parity/vim_navigation.py#CASES = {",
       "tests/parity/vim_objects.py#def compare(",
       "tests/navigation.k1#empty-lines-are-word-stops-with-their-own-register-shape"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:130/o_flips_each_extend_mode_anchor": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:147/ctrl_n_promotes_each_vertical_cursor_to_its_word": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:158/extend_mode_moves_by_grapheme_and_selects_complete_unicode_clusters": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:169/ctrl_down_skips_shorter_lines_and_inserts_at_each_vertical_cursor": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:190/vertical_cursor_direction_changes_activate_existing_cursors_before_adding": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:209/ctrl_up_orders_cursors_by_document_position": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:222/vertical_cursors_include_empty_lines_at_column_zero": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:236/vertical_cursors_preserve_display_columns_across_tabs_and_spaces": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:251/vertical_cursor_at_a_document_boundary_is_a_noop": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:263/ctrl_n_change_types_at_each_selected_occurrence_as_one_undo": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:282/visual_ctrl_n_uses_the_exact_selection_and_adds_the_next_occurrence": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:305/visual_ctrl_n_skips_literal_matches_that_split_graphemes": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:326/visual_ctrl_n_preserves_the_visual_seed_for_gv": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:348/visual_ctrl_n_keeps_multiline_selections_in_visual_mode": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:362/ctrl_n_wraps_without_adding_duplicate_selections": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:378/multi_cursor_insert_supports_backspace_and_paste": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:398/multi_cursor_i_inserts_at_each_selection_start_as_one_undo": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:419/multi_cursor_a_appends_to_each_selection_end_as_one_undo": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:43/shift_arrows_expand_vertical_cursors_like_visual_multi": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:441/overlapping_destructive_selections_edit_their_union_once": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:456/multi_cursor_backspace_and_paste_respect_grapheme_boundaries": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:480/extending_coincident_cursors_keeps_the_second_cursor_active": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:501/multi_cursor_navigation_wraps_and_reports_the_active_selection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:525/q_skips_in_the_last_direction_and_shift_q_removes_the_active_selection": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:546/skipped_occurrences_are_excluded_from_the_following_edit": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:562/multi_cursor_navigation_does_not_replace_normal_search_state": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered literal Visual seeds, skipped matches, navigation in both directions, search independence, case sensitivity and grapheme boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#skip-follows-direction-and-retains-the-other-matches",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:583/d_deletes_selected_occurrences_into_the_default_register_as_one_undo": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:607/x_deletes_selected_occurrences_without_replacing_the_default_register": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:61/tab_enters_extend_mode_and_tab_again_collapses_at_each_head": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:629/deleting_adjacent_selections_merges_the_collapsed_cursors": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:644/deleted_selections_leave_editable_cursors_across_lines": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered insertion, deletion, bracketed input and overlapping selections in one undo group. The black-hole delete keeps the register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:666/p_and_shift_p_replace_selected_occurrences_and_reselect_them": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:692/p_and_shift_p_paste_after_and_before_collapsed_cursors": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:739/blockwise_payload_mismatch_preserves_unmatched_selected_regions": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:758/blockwise_payload_mismatch_inserts_nothing_at_extra_collapsed_cursors": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:799/linewise_register_pastes_once_per_selected_region_and_merges_same_line_cursors": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:820/y_yanks_ordered_unicode_regions_and_collapses_to_their_starts": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:849/yanked_multi_cursor_payloads_paste_back_in_region_order": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:86/extend_mode_supports_word_and_line_motions": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered vertical extension, empty and short lines, tabs, direction changes, collapsing, word and line motion, and remapped keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#vertical-motion-skips-short-rows-and-a-single-undo-restores-insert",
+      "tests/vim-multi.k1#the-primary-window-and-revision-own-the-targets"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:866/y_respects_skipped_regions_and_does_not_create_an_undo_entry": {
+    "k1": "adb0577c5e49b90934d180e02fcbcdc1d0813fa1",
+    "note": "The Vim multi-cursor suite matched 970 per-key states across 140 histories and 594 terminal screens with 136 exact saves in 68 workflows. Covered ordered regions, short block and linewise registers and p/P with selections and collapsed cursors. No system clipboard claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "705bf1bd203f49d99aeedd9468bad19a1ffa54bd",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#def cases(",
+      "tests/parity/multi_cursor_writes.py#CASES = {",
+      "tests/vim-multi.k1#the-unnamed-register-survives-black-hole-delete-and-short-block-paste"
     ]
   },
   "tests-tests/tests/self_check.rs:20/self_check_reports_every_bundled_plugin_and_finishes_with_success": {
