@@ -36,6 +36,16 @@
 
 ## 22 December 2026
 
+### Editing at an explicit position
+
+At `73bcdb0`, mapped actions can delete text at a specified position, type a string or insert pasted text. Deletions count Unicode scalars. Cursor and block positions count graphemes, so a letter with a combining accent occupies one position.
+
+With format-on-paste disabled, the [position comparison](../tests/parity/mapped_positions.py) initially matched 112 of 471 screens and 90 of 170 saves. None of the first 85 histories matched completely. After the fix, all 85 passed.
+
+The expanded suite covered 146 cases. It matched 810 screens and 289 saves directly. In three block cases, K1 kept CRLF pairs intact following the [Rust #549 decision](#editing-the-last-visible-character). Nine screens and three saves were checked separately against the expected results for each editor.
+
+The optimized Mac build passed all 140 groups against the isolated Rust `9aeaae7e` terminal. Across 683 workflows, 4,595 screens and 1,359 saves matched directly, with 129 screens and seven saves checked separately. The run also passed 328 settings cases and 91 focused sanitizer checks.
+
 ### Editing a range from a Vim key mapping
 
 At `a6eae8e`, a mapped edit can specify a range using zero-based Unicode scalar positions. The end position is excluded. A count before `DeleteCurrentLines` repeats the command, so undo can restore one deletion at a time.
@@ -62,7 +72,9 @@ These totals include the [124 comment reflow histories](../tests/parity/comment_
 
 The frozen Apple Silicon build (`4eaf5f79`) passed its self-check, 593 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 129.367 seconds, with 466 passes and two skips. The signed desktop build, benchmark of 100,000 moves and redraws and hidden AppKit test passed. The test captured a 1080 × 680 frame.
 
-The Windows x64 and Intel Mac builds at `3837662` passed static checks.
+The Debian x86-64 guest under QEMU verified 1,495 files at `3837662` and passed 592 tests per runtime configuration and 22 keyboard cases. The process suite took 316.016 seconds, with 467 passes and one skip. The package and executable checksums matched (prefixes `1d288b203424` and `e990ee7fd974`). All 63 terminal replays passed before and after installation.
+
+The Windows x64 and Intel Mac builds passed static checks. After verification of the executable hashes, the Wine 8 smoke test passed. The 1072 × 634 capture (digest prefix `b38f161a783f`) still showed missing glyphs for the lightbulb emoji in the file text and project tree. The saved bytes were correct.
 
 ### Comparing Unicode widths for display and paragraph wrapping
 
@@ -96,7 +108,7 @@ At `c027035`, the main branch incorporated seven commits covering [language tool
 
 **Reference scope.** The new catalog contains 6,235 editor entries. Compared with `705bf1bd`, 66 names were added and three removed. No earlier status carried over.
 
-The configured registry still lacked the locked Wasmtime version 48.0.12. The isolated reference omitted the desktop, WebAssembly and standalone companion targets, as in the [earlier terminal comparison](#testing-the-updated-rust-editor). It retained 492 packages with unchanged versions and checksums and omitted 320. Full reference verification remains open.
+A retry on unmodified `9aeaae7e` at 23:53 UTC on December 22 still stopped because the configured registry lacked the locked Wasmtime version 48.0.12. The isolated reference omitted the desktop, WebAssembly and standalone companion targets, as in the [earlier terminal comparison](#testing-the-updated-rust-editor). It retained 492 packages with unchanged versions and checksums and omitted 320. Full reference verification remains open.
 
 The checks at `c027035` verified 199 runtime assets and 395 public actions. The [action parser check](../tools/actions.py) covered 237 actions that take no arguments and one alias, for 238 spellings. It did not exercise every action. The [command-line help check](../tools/cli_help.py) matched 125 invocations across 44 editor topics after accounting for the executable name and explicit grammar approval.
 
