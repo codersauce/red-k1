@@ -1,4 +1,4 @@
-"""Keep the control byte and its neighbor independently visible and editable (#548)."""
+"""Keep each control or invisible character and its neighbor independently editable (#548)."""
 
 import argparse
 from pathlib import Path
@@ -13,7 +13,10 @@ SAVE = ":w\r"
 CASES = {
     f"{mode}-{name}": (mode, char)
     for mode in ("vim", "helix")
-    for name, char in (("nul", "\0"), ("bell", "\a"), ("esc", "\x1b"), ("unit", "\x1f"), ("del", "\x7f"))
+    for name, char in (
+        ("nul", "\0"), ("bell", "\a"), ("esc", "\x1b"), ("unit", "\x1f"), ("del", "\x7f"),
+        ("shy", "\u00ad"), ("zwsp", "\u200b"), ("joiner", "\u2060"), ("bom", "\ufeff"),
+    )
 }
 
 

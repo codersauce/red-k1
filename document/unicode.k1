@@ -61,7 +61,9 @@ fn next[policy: tab-policy](text: string, at: size, column: size, tabs: policy):
   if first.value == 13 and first.end < text.len() and text.[first.end] == '\n' {
     return .{ end = first.end + 1, cells = 1, printable = false }
   }
-  if is-control(first.value) return .{ end = first.end, cells = 1, printable = false }
+  // A soft hyphen is a separate edit target. Terminals can discard it
+  // despite reporting one cell, so use the same marker as for controls.
+  if is-control(first.value) or first.value == 0xad return .{ end = first.end, cells = 1, printable = false }
   if first.value < 128 and (first.end == text.len() or text.[first.end].as-u8() < 128) {
     return .{ end = first.end, cells = 1, printable = true }
   }

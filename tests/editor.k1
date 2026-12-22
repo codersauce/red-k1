@@ -249,11 +249,19 @@
   }
 
   fn(test-runtime) control-marker-and-next-character-are-distinct-edit-targets() {
+    for ch in ["\0", terminal/codepoint(0xad), terminal/codepoint(0x200b),
+               terminal/codepoint(0x2060), terminal/codepoint(0xfeff)]: span[string] {
+      check-invisible-target(ch)
+    }
+  }
+
+  fn check-invisible-target(ch: string) {
+    let source = "abc${ch}def\n"
     for helix in [false, true]: span[bool] {
       let a = editor/new()
       defer editor/destroy(a)
       a.hx.enabled = helix
-      let t = a.install("sample.txt", "abc\0def\n", :none).data.text.&
+      let t = a.install("sample.txt", source, :none).data.text.&
       a.surface-size(80, 24)
       keys(a, ["l", "l", "l"])
       let marker = editor/paint(a)
@@ -265,9 +273,9 @@
       let next = editor/paint(a)
       assert-equals(next.cursor-x, 8)
       if helix keys(a, ["r", "Z"]) else a.key("x")
-      assert(t.matches(if helix "abc\0Zef\n" else "abc\0ef\n"))
+      assert(t.matches(if helix "abc${ch}Zef\n" else "abc${ch}ef\n"))
       a.key("u")
-      assert(t.matches("abc\0def\n"))
+      assert(t.matches(source))
     }
   }
 
