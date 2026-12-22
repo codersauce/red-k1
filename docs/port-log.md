@@ -36,6 +36,20 @@
 
 ## 22 December 2026
 
+### Reflowing comments by hand
+
+At `3837662`, Vim’s `gq` formats text and the `gc` text object selects a comment for an operator. For example, `gqgc` wraps the current comment and `ygc` copies it. The [editing tests](../tests/reflow.k1) check tab indentation, CRLF boundaries, the last newline and undo. The live checks also cover mapped commands and repeat.
+
+The initial direct comparison with Rust’s `reflow_text` found 2,165 differences. Handling trailing hyphens reduced that to 1,168. With the [pinned paragraph widths](#comparing-unicode-widths-for-display-and-paragraph-wrapping), all 66,765 cases matched, including 18,000 paragraphs generated from a fixed seed.
+
+At `89fcdd7`, K1 extended the [visible edit target rule](#seeing-which-control-byte-an-edit-will-change) to soft hyphens. The Vim and Helix fixtures now include U+00AD, U+200B, U+2060 and U+FEFF. Each marker keeps the invisible character distinct from its neighbor.
+
+The optimized Mac run against the isolated Rust `9aeaae7e` terminal passed all 138 groups. Across 541 histories, 3,292 screens matched directly and 155 were checked separately. Those checks covered 144 control and invisible-character screens, ten soft hyphen reflow screens and one [Rust #535](https://github.com/codersauce/red/issues/535) cursor position. The run also matched 1,178 saves, 588 Lua replies and 288 settings cases.
+
+These totals include the [124 comment reflow histories](../tests/parity/comment_reflow.py), with 684 matching screens, ten separately checked markers and 248 saves.
+
+The frozen Apple Silicon build (`4eaf5f79`) passed its self-check, 593 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 129.367 seconds, with 466 passes and two skips. The signed desktop build, benchmark of 100,000 moves and redraws and hidden AppKit test passed. The test captured a 1080 × 680 frame.
+
 ### Comparing Unicode widths for display and paragraph wrapping
 
 The editor uses `unicode-width` 0.2.1 for display. Rust Red’s `textwrap` dependency uses 0.1.12 to fit words into paragraphs. At `452e630`, the [offline exporter](../tools/widths.py) checks both pinned source files before generating the K1 tables.
