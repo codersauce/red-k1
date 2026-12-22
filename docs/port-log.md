@@ -36,6 +36,12 @@
 
 ## 22 December 2026
 
+### Comparing Unicode widths for display and paragraph wrapping
+
+The editor uses `unicode-width` 0.2.1 for display. Rust Red’s `textwrap` dependency uses 0.1.12 to fit words into paragraphs. At `452e630`, the [offline exporter](../tools/widths.py) checks both pinned source files before generating the K1 tables.
+
+The comparison covered all 1,112,064 Unicode scalars and 132 possible display transitions per scalar. The previous display widths and transitions stayed unchanged. The paragraph table assigns a different width to 285 scalars.
+
 ### Toggling comments in Vim and Helix
 
 At `2f6397a`, Vim applies the configured comment template to a count, motion or Visual selection. For example, `3gcc` toggles comments on three lines. In Helix, Space followed by `c` chooses markers for the language. Space followed by `C` toggles a block comment. The [editing tests](../tests/commenting.k1) cover Unicode indentation and overlapping marker choices.
@@ -45,6 +51,8 @@ The first 78 [comment histories](../tests/parity/comments.py) matched 360 of 457
 The Apple Silicon development run passed 38 comparison groups against the isolated Rust `9aeaae7e` terminal. The [syntax comparison](../tests/parity/syntax_views.py) matched all 661 screens, including 81 new Python, HTML and PowerShell screens across three themes. Before the commit, `make check` and 587 tests in each of the ordinary, optimized and sanitized builds passed.
 
 The frozen Apple Silicon archive at `2f6397a` (digest prefix `6dd707df149f7e23`) passed the self-check, 587 tests per runtime configuration, 22 keyboard protocol checks and 63 terminal replays. The process suite took 128.790 seconds, with 466 passes and two skips. The desktop build, signature checks and benchmarks passed.
+
+The frozen `2f6397a` run on Debian x86-64 under QEMU verified 1,491 archive files. It passed 586 tests per runtime configuration and 22 keyboard checks. The process suite took 329.392 seconds, with 467 passes and one Mac-only skip. The package checksum (prefix `4c5c737d793b`) and installed executable (digest prefix `28f424b4c8a8`) were verified. All 63 replays passed before and after installation.
 
 ### Sending text styles to session clients
 
