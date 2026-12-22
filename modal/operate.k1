@@ -78,7 +78,11 @@ ns for app {
     let end = r.to
     let first = t.row(start)
     let last = t.row((end - 1).max(start))
-    if op == "gc" { self.comment(first, last); return }
+    if op == "gc" or op == "gq" {
+      if op == "gc" self.comment(first, last) else self.format-range(first, last)
+      if self.visual() self.normal()
+      return
+    }
     if op == "gu" or op == "gU" or op == "g~" { self.change-case(op, r); return }
     if op == ">" or op == "<" {
       self.indent(first, last, op == ">", if self.visual() self.count.max(1) else 1)

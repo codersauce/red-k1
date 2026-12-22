@@ -111,6 +111,39 @@ ns for app {
       "ToggleWrap" -> self.set-wrap(not (self.view().wrap ? self.options.wrap)),
       "SetWrap" -> self.set-wrap(value/yes(argument, true)),
       "SetRelativeLineNumbers" -> { self.options.relative = value/yes(argument, false) },
+      "StartCommentOperator" or "StartFormatOperator" or "StartLowercaseOperator" or
+      "StartUppercaseOperator" or "StartToggleCaseOperator" -> {
+        let op = if name is {
+          "StartCommentOperator" -> "gc", "StartFormatOperator" -> "gq",
+          "StartLowercaseOperator" -> "gu", "StartUppercaseOperator" -> "gU", _ -> "g~"
+        }
+        self.start-g-operator(op, value/number(argument, 1))
+      },
+      "ToggleCommentSelection" or "FormatSelection" -> {
+        // The default binding follows this action with EnterMode Normal.
+        // A custom mapping can keep the selection for the next action.
+        if self.visual() {
+          let t = self.text()
+          let w = self.view()
+          let a = t.row(w.anchor)
+          let b = t.row(w.cursor)
+          if name == "ToggleCommentSelection" self.comment(a.min(b), a.max(b))
+          else self.format-range(a.min(b), a.max(b))
+        }
+      },
+      "ToggleCommentRange" or "FormatTextRange" -> {
+        if not bindings/argument("TextRange", argument) return true
+        let bottom = self.text().rows() - 1
+        let first = value/number(value/nested(argument, "start", "line"), 0).min(bottom)
+        let end = value/field(argument, "end")
+        let row = value/number(value/field(end, "line"), 0)
+        let exclusive = row > first and value/number(value/field(end, "character"), 0) == 0
+        let last = (if exclusive row - 1 else row).min(bottom)
+        if first <= last {
+          if name == "ToggleCommentRange" self.comment(first, last)
+          else self.format-range(first, last)
+        }
+      },
       "ToggleCommentLines" -> {
         let t = self.text()
         let row = t.row(self.view().cursor)

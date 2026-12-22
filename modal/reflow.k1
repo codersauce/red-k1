@@ -1,0 +1,131 @@
+// File text has different wrapping rules from editable prompts. gq keeps
+// long words intact and writes the paragraph's markers on each line.
+ns reflow
+
+type line = { prefix: string, body: string, suffix: string }
+
+fn classify(text: string, template: ?editor/comment-template): result[line, string] {
+  let indent = text.take(unicode/leading-bytes(text))
+  let content = text.drop(indent.len())
+  let plain: line = .{ prefix = indent, body = unicode/trim-end(content), suffix = "" }
+  require template is :some syntax else { return :ok plain }
+  let left = unicode/trim-end(syntax.left)
+  let right = unicode/trim-text(syntax.right)
+  if right.non-empty() and content.starts-with(unicode/trim-text(left)) and
+     not plain.body.ends-with(right) return :err "multiline block comment formatting is not supported yet"
+  if not content.starts-with(left) return :ok plain
+  let marker = syntax.leader(content)
+  let body = content.drop(marker.matched)
+  if right.non-empty() {
+    body = unicode/trim-end(body)
+    if not body.ends-with(right) return :ok plain
+    body = body.drop-right(right.len())
+  }
+  body = unicode/trim-text(body)
+  // A blank line or a bare comment marker is a literal paragraph break.
+  if body.is-empty() return :ok (line.0 | .{ prefix = text })
+  :ok .{ prefix = indent.concat(marker.prefix), body,
+         suffix = if right.is-empty() "" else syntax.right }
+}
+
+fn columns(text: string, tabs: unicode/stops): size {
+  let col: size = 0
+  let at: size = 0
+  while at < text.len() {
+    let glyph = unicode/next(text, at, col, tabs)
+    col = col + (if text.[at] == '\t' glyph.cells else unicode/metrics/width(text.slice(at, glyph.end)))
+    at = glyph.end
+  }
+  col
+}
+
+fn hyphen(cp: i32): bool { cp == 45 or cp == 0xad }
+
+// textwrap filters out hyphens, then reserves the last opportunity for
+// the remainder. With a trailing hyphen that is the previous word break.
+fn reserved-break(text: string): size {
+  if text.is-empty() or not hyphen(unicode/decode(text, unicode/scalar-start(text, text.len())).value) return 0
+  let breaks = unicode/breaks/scan(text)
+  let last: size = 0
+  let at: size = 0
+  while at < text.len() {
+    let point = unicode/decode(text, at)
+    at = point.end
+    if (not hyphen(point.value)) and breaks.allows(at) { last = at }
+  }
+  last
+}
+
+type output = { text: string-builder, newline: string, limit: size, lines: size }
+
+ns for output {
+  fn append(*self, layout: line, body: string): result[empty, string] {
+    let separator = if self.lines > 0 self.newline else ""
+    let start = self.text.peek().len() + separator.len()
+    if start + layout.prefix.len() + body.len() + layout.suffix.len() > self.limit {
+      return :err "Formatted text exceeds buffer size limit"
+    }
+    self.text.write(separator)
+    self.text.write(layout.prefix)
+    self.text.write(body)
+    self.text.write(layout.suffix)
+    self.lines = self.lines + 1
+    :ok
+  }
+
+  fn paragraph(*self, layout: line, text: string, width: size): result[empty, string] {
+    let breaks = unicode/breaks/scan(text)
+    let reserved = reserved-break(text)
+    let start: size = 0
+    let word: size = 0
+    let cells: size = 0
+    let at: size = 0
+    let used: size = 0
+    let spaces: size = 0
+    while at < text.len() {
+      let point = unicode/decode(text, at)
+      at = point.end
+      cells = cells + unicode/metrics/reflow-width(point.value)
+      spaces = if point.value == 32 spaces + 1 else 0
+      if at < text.len() and (hyphen(point.value) or at == reserved or not breaks.allows(at)) continue
+      // Separating spaces count toward a fit only when the next word
+      // stays on the row. Do not hyphenate or split the first word.
+      if used + cells - spaces > width and word > start {
+        let _ = self.append(layout, text.slice(start, word).drop-right-while(fn c. c == ' ')).try
+        start = word
+        used = 0
+      }
+      used = used + cells
+      word = at
+      cells = 0
+      spaces = 0
+    }
+    self.append(layout, text.drop(start))
+  }
+}
+
+fn format(t: *doc/text, first: size, last: size, width: size, tabs: unicode/stops,
+          template: ?editor/comment-template, newline: string, limit: size): result[output, string] {
+  let out = output.0 | .{ text = string-builder/new(), newline, limit }
+  let row = first
+  while row <= last {
+    let layout = classify(t.line(row), template).try
+    row = row + 1
+    let available = width - columns(layout.prefix, tabs) - unicode/metrics/width(layout.suffix)
+    if layout.body.is-empty() or available <= 0 {
+      let _ = out.append(layout, layout.body).try
+      continue
+    }
+    let body = string-builder/new()
+    body.write(layout.body)
+    while row <= last {
+      let next = classify(t.line(row), template).try
+      if next.body.is-empty() or next.prefix != layout.prefix or next.suffix != layout.suffix break
+      body.write(" ")
+      body.write(next.body)
+      row = row + 1
+    }
+    let _ = out.paragraph(layout, body.build(), available).try
+  }
+  :ok out
+}

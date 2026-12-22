@@ -17,6 +17,15 @@ SAVE = ":w!\r"
 # Each history produces two independently undoable edits. Saving after
 # the initial shift resets the preferred column before the next move.
 CASES = {
+    "format": ("alpha beta gamma delta\none two three four five\n", ["gqq"], ["j."],
+               "alpha beta\ngamma delta\none two three\nfour five\n"),
+    "format-lines": ("alpha beta gamma delta\none two three four five\n", ["Vgq"], ["j."],
+                     "alpha beta\ngamma delta\none two three\nfour five\n"),
+    "comment": ("alpha beta\ngamma delta\n", ["gcc"], ["j."], "// alpha beta\n// gamma delta\n"),
+    "comment-lines": ("alpha beta\ngamma delta\n", ["Vgc"], ["j."], "// alpha beta\n// gamma delta\n"),
+    "comment-object": ("// alpha\n// beta\n\n// gamma\n// delta\n", ["gcgc"], ["3j."],
+                       "alpha\nbeta\n\ngamma\ndelta\n"),
+    "delete-comments": ("// alpha\n// beta\n\n// gamma\n// delta\n", ["dgc"], ["j."], "\n\n"),
     "direct": ("abc\ndef", ["x"], ["j."], "bc\nef"),
     "insert": ("one\ntwo", ["iX", ESC], ["j."], "Xone\nXtwo"),
     "period": ("one\ntwo", ["i.foo", ESC], ["j."], ".fooone\ntw.fooo"),
@@ -56,8 +65,11 @@ def run(exe, reference, home, name):
     source, first, repeat, expected = CASES[name]
     frames, writes = [], []
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
-    with first_launch(exe, reference, name="file.txt", home=home, options=options, content=source) as (ed, _):
-        path = home / "file.txt"
+    comments = name.startswith(("format", "comment")) or name == "delete-comments"
+    path = home / ("file.rs" if comments else "file.txt")
+    if comments:
+        options.append("commenting.text_width=13")
+    with first_launch(exe, reference, name=path.name, home=home, options=options, content=source) as (ed, _):
         ed.send("q")
         ed.sees("NORMAL")
         for key in (*first, SAVE, *repeat, SAVE, "u", SAVE, "u", SAVE):

@@ -12,6 +12,27 @@ fn parse-comment(text: string): ?comment-template {
 }
 
 ns for comment-template {
+  // Keep documentation leaders such as /// and //! when wrapping or
+  // continuing a comment. Match whole scalars in user-defined markers.
+  fn leader(self, content: string): { matched: size, prefix: string } {
+    let marker = unicode/trim-end(self.left)
+    let end = marker.len()
+    if end > 0 and unicode/trim-text(self.right).is-empty() {
+      let final = unicode/decode(marker, unicode/scalar-start(marker, end)).value
+      while end < content.len() {
+        let ch = unicode/decode(content, end)
+        if ch.value != final and ch.value != 33 break
+        end = ch.end
+      }
+    }
+    .{ matched = end, prefix = content.take(end).concat(self.left.drop(marker.len())) }
+  }
+
+  fn continues(self, content: string): bool {
+    let marker = unicode/trim-end(self.left)
+    marker.non-empty() and unicode/trim-text(self.right).is-empty() and content.starts-with(marker)
+  }
+
   fn marked(self, line: string): bool {
     let body = unicode/trim-text(line)
     let start = unicode/trim-text(self.left)
@@ -71,20 +92,26 @@ ns for app {
 
   fn comment-template(*self): ?comment-template { parse-comment(self.comment-format().try) }
 
-  fn comment(*self, first: size, last: size) {
-    let t = self.text()
+  fn required-comment(*self): ?comment-template {
     let b = self.active()
     let lang = if (b.syntax.label.is-empty() and b.syntax.lang == "text") comment-extension(b.file.path) else b.syntax.lang
     require self.comment-format() is :some format else {
       let name = if lang.is-empty() "unnamed buffer" else lang
       if self.visual() self.normal() else self.notice("no comment syntax configured for $name")
-      return
+      return :none
     }
     require parse-comment(format) is :some style else {
       self.normal()
       self.notice("invalid comment syntax configured for $lang: expected exactly one %s placeholder")
-      return
+      return :none
     }
+    :some style
+  }
+
+  fn comment(*self, first: size, last: size) {
+    let t = self.text()
+    if self.block-edit(self.active(), "Buffer is read-only") return
+    require self.required-comment() is :some style else { return }
     let remove = true
     let common: ?string = :none
     for row in first.until(last + 1) {
@@ -106,7 +133,23 @@ ns for app {
     self.begin-labeled(:user, "toggle comments")
     self.edit-backwards(patches.as-span())
     self.moved(t.start(first))
-    self.normal()
     let _ = self.commit()
+  }
+
+  fn comment-object(*self) {
+    let t = self.text()
+    let row = t.row(self.view().cursor)
+    let op = self.op
+    self.reset-keys()
+    require self.required-comment() is :some style else { return }
+    if not style.marked(t.line(row)) return
+    let first = row
+    let last = row
+    while first > 0 and style.marked(t.line(first - 1)) { first = first - 1 }
+    while last + 1 < t.rows() and style.marked(t.line(last + 1)) { last = last + 1 }
+    let target = line-target(t, first, last)
+    // The final comment object stops before the last line ending.
+    if last + 1 == t.rows() { target.to = t.end(last) }
+    self.operate(op, target)
   }
 }

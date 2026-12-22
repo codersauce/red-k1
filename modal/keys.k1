@@ -1,6 +1,14 @@
 ns editor
 
 ns for app {
+  fn start-g-operator(*self, op: string, count: size) {
+    self.pending = ""
+    self.op = op
+    // G and % distinguish an explicit count of one from no count.
+    self.op-count = (if self.count > 0 self.count else count).max(1)
+    self.count = 0
+  }
+
   fn normal-key(*self, key: string) {
     let w = self.view()
     let t = self.text()
@@ -86,6 +94,8 @@ ns for app {
     }
     if pending.starts-with("mark") { self.mark-key(key, pending); return }
     if pending == "g" and self.op.non-empty() {
+      if key == "c" { self.comment-object(); return }
+      if key == "q" and self.op == "gq" { self.resolve-target(self.motion-target("q", count)); return }
       self.resolve-target(if key == "g" self.motion-target("gg", count) else :none)
       return
     }
@@ -111,18 +121,10 @@ ns for app {
       else if key == "W" { self.set-wrap(not (self.view().wrap ? self.options.wrap)) }
       else if key == "+" or key == "-" self.select-undo-branch(key == "+")
       else if key == "J" self.join(count, true)
-      else if key == "u" or key == "U" or key == "~" or key == "c" {
-        let op = if key is { "u" -> "gu", "U" -> "gU", "c" -> "gc", _ -> "g~" }
+      else if key == "u" or key == "U" or key == "~" or key == "c" or key == "q" {
+        let op = if key is { "u" -> "gu", "U" -> "gU", "c" -> "gc", "q" -> "gq", _ -> "g~" }
         if self.visual() self.operate(op, self.selection())
-        else {
-          self.pending = ""
-          self.op = op
-          // The g operators start with an explicit count of one. Both
-          // G and % distinguish that count from a missing prefix.
-          self.op-count = self.count.max(1)
-          self.count = 0
-          return
-        }
+        else { self.start-g-operator(op, 1); return }
       }
       self.reset-keys()
       return

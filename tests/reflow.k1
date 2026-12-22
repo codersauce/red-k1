@@ -1,0 +1,88 @@
+#if k1/test ns test-reflow {
+  fn new-editor(): *editor/app {
+    let a = editor/new()
+    a.config = config/BUILTIN.merge(config/parse("commenting.text_width=24").!)
+    a
+  }
+
+  fn(test-runtime) continuing-a-doc-comment-keeps-its-tab-and-unicode-leader() {
+    let a = new-editor()
+    defer editor/destroy(a)
+    a.config = a.config.merge(config/parse("expandtab=true\ncommenting.languages.rs=\"※ %s\"").!)
+    let initial = "\t※※ alpha\nnext"
+    let b = a.install("one.rs", initial, :none)
+    test-editor/keys(a, ["o", "雪", "<Esc>"])
+    assert-equals(b.data.text.contents(), "\t※※ alpha\n\t※※ 雪\nnext")
+    test-editor/keys(a, ["u", "A", "<Enter>", "雪", "<Esc>"])
+    assert-equals(b.data.text.contents(), "\t※※ alpha\n\t※※ 雪\nnext")
+    test-editor/keys(a, ["u"])
+    assert-equals(b.data.text.contents(), initial)
+  }
+
+  fn(test-runtime) mixed-terminators-normalize-only-inside-the-formatted-range() {
+    let a = new-editor()
+    defer editor/destroy(a)
+    let source = "//! alpha beta\r\n//! gamma delta\nlast\n"
+    let b = a.install("one.rs", source, :none)
+    let t = b.data.text.&
+    for 0.until(32) {
+      let mark = mem/current-arena().mark()
+      test-editor/keys(a, ["g", "q", "j"])
+      assert-equals(t.contents(), "//! alpha beta gamma\r\n//! delta\r\nlast\n")
+      assert-equals(a.view().cursor, t.start(1))
+      test-editor/keys(a, ["u"])
+      assert-equals(t.contents(), source)
+      assert(not b.data.dirty)
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn(test-runtime) the-last-comment-object-keeps-the-final-newline() {
+    let a = new-editor()
+    defer editor/destroy(a)
+    let initial = "first\n// alpha\n// beta\n"
+    let b = a.install("one.rs", initial, :none)
+    test-editor/keys(a, ["G", "d", "g", "c"])
+    assert-equals(b.data.text.contents(), "first\n\n")
+    test-editor/keys(a, ["u"])
+    assert-equals(b.data.text.contents(), initial)
+    test-editor/keys(a, ["g", "c", "g", "c"])
+    assert-equals(b.data.text.contents(), "first\nalpha\nbeta\n")
+    test-editor/keys(a, ["u"])
+    assert-equals(b.data.text.contents(), initial)
+  }
+
+  fn(test-runtime) hyphens-have-distinct-wrap-and-display-rules() {
+    assert-equals(unicode/metrics/scalar-width(0xad), 0)
+    assert-equals(unicode/metrics/reflow-width(0xad), 1)
+    let a = new-editor()
+    defer editor/destroy(a)
+    a.config = a.config.merge(config/parse("commenting.text_width=6").!)
+    let b = a.install("plain.txt", "yes bar foo-", :none)
+    test-editor/keys(a, ["g", "q", "q"])
+    assert-equals(b.data.text.contents(), "yes\nbar foo-")
+    test-editor/keys(a, ["u"])
+    assert-equals(b.data.text.contents(), "yes bar foo-")
+  }
+
+  fn(test-runtime) a-partial-output-is-never-applied() {
+    let a = new-editor()
+    defer editor/destroy(a)
+    let initial = "alpha beta gamma delta epsilon\n/* start\nend */"
+    let b = a.install("one.css", initial, :none)
+    test-editor/keys(a, ["3", "g", "q", "q"])
+    assert-equals(b.data.text.contents(), initial)
+    assert(not b.data.dirty)
+    assert(reflow/format(a.text(), 0, 0, 13, b.indentation.tabs(), :none, "\n", 16) is :err _)
+    assert-equals(b.data.text.contents(), initial)
+  }
+
+  fn(test-runtime) range-bindings-validate-both-scalar-positions() {
+    let p = std/json/to-value(.{ line = 3, character = 2 })
+    let q = std/json/to-value(.{ line = 4, character = 0 })
+    assert(bindings/argument("TextRange", std/json/to-value(.{ start = p, end = q })))
+    assert(not bindings/argument("TextRange", std/json/to-value(.{ start = p })))
+    assert(not bindings/argument("TextRange", std/json/to-value(.{ start = .{ line = -1, character = 1 }, end = q })))
+    assert(not bindings/argument("TextRange", std/json/to-value(.{ start = p, end = .{ line = 0 } })))
+  }
+}

@@ -1,0 +1,60 @@
+ns editor
+
+ns for app {
+  fn comment-width(*self): size {
+    let language = value/nested(self.config, "languages", self.active().syntax.lang)
+    let fallback = value/number(value/nested(self.config, "commenting", "text_width"), 100)
+    value/number(value/field(language, "text_width"), fallback)
+  }
+
+  fn format-rows(*self, first: size, last: size, width: size) {
+    let b = self.active()
+    if self.block-edit(b, "Buffer is read-only") return
+    let t = b.data.text.&
+    let start = t.start(first)
+    // A range ending at the next row includes the last separator. Rust
+    // normalizes mixed LF and CRLF within that range to CRLF.
+    let end = t.end(last)
+    let stop = if last + 1 < t.rows() t.after(last) else end
+    let text = t.slice(start, stop)
+    let newline = if text.contains-string("\r\n") "\r\n" else "\n"
+    let replace-lf = newline == "\r\n" and t.slice(end, stop) == "\n"
+    let room = (if self.prompt-buffer composer/LIMIT else disk/LIMIT) - (t.len() - (end - start))
+    if replace-lf { room = room - 1 }
+    let output = if reflow/format(t, first, last, width, b.indentation.tabs(),
+                                  self.comment-template(), newline, room) is {
+      :ok out -> out,
+      :err message -> { self.notice(message); return }
+    }
+    let lines = output.lines
+    // An empty final row at EOF contributes no characters to the range.
+    if stop == end and lines > 1 and output.text.peek().ends-with("\n") { lines = lines - 1 }
+    if replace-lf {
+      output.text.write(newline)
+      end = stop
+    }
+    let changed = output.text.build()
+    if text.take(end - start) == changed return
+    self.begin-labeled(:user, "format text")
+    if not self.edit(start, end, changed) {
+      let _ = self.commit()
+      return
+    }
+    let row = first + lines - 1
+    self.moved(t.start(row) + unicode/leading-bytes(t.line(row)))
+    self.commit-vim-edit()
+  }
+
+  fn format-range(*self, first: size, last: size) {
+    let visual = self.visual()
+    let width = self.comment-width()
+    if width == 0 {
+      let area = self.view().area
+      width = (area.width - self.gutter(area.width, self.active())).max(1).min(79)
+    }
+    // The exclusive end of a Visual range on an empty row is column zero.
+    let t = self.text()
+    let end = if visual and last > first and t.start(last) == t.end(last) last - 1 else last
+    self.format-rows(first, end, width)
+  }
+}

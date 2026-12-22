@@ -118,7 +118,7 @@ ns for app {
       return
     }
     let seq = v.last.keys.snapshot()
-    if seq.len() == 0 return
+    if seq.len() == 0 { self.notice("no change to repeat"); return }
     let start: size = 0
     if count > 0 {
       while start < seq.len() and terminal/number(seq.[start].value, -1) >= 0 { start = start + 1 }

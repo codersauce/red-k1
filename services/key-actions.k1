@@ -17,6 +17,10 @@ fn accepts(text: json, choices: span[string]): bool {
   choices.find-index(fn[name] s. s == name).is-some()
 }
 
+fn text-position(v: json): bool {
+  value/number(value/field(v, "line"), -1) >= 0 and value/number(value/field(v, "character"), -1) >= 0
+}
+
 fn argument(kind: string, v: json): bool {
   if kind.contains-string(", ") {
     require v is :array args else { return false }
@@ -51,7 +55,8 @@ fn argument(kind: string, v: json): bool {
     },
     "Box<KeyAction>" -> valid(v),
     "Value" -> true,
-    "record" or "TextRange" or "StatuslineConfig" or "PluginLocation" or
+    "TextRange" -> text-position(value/field(v, "start")) and text-position(value/field(v, "end")),
+    "record" or "StatuslineConfig" or "PluginLocation" or
     "Box<LspCommand>" or "ProgressParams" or "SubstituteCommand" -> v is :object _,
     _ -> v is :str _ or v is :object _
   }
