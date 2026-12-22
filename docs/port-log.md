@@ -36,6 +36,12 @@
 
 ## 22 December 2026
 
+### Sending text styles to session clients
+
+At `82edc80`, [protocol v5 render spans](../sessions/frame.k1) include `underline` only when it is true. The editor still sends `bold` and `italic` even when they are false. The [frame test](../tests/vim-multi.k1) checks plain text and underlined links. Eleven focused sanitizer checks and `make check` passed.
+
+At `31924a3`, the Helix and RPC comparisons began sharing an [in-memory session client](../tests/parity/clipboard_session.py). It exercises the clipboard protocol without reading or writing the system clipboard.
+
 ### Integrating language tools and confirmation dialogs
 
 At `c027035`, the main branch incorporated seven commits covering [language tool setup, profiles and companion servers](#language-pack-installation-tools-and-profiles) and [shared confirmation dialogs](#shared-confirmation-dialogs). [Rust Red PR #537](https://github.com/codersauce/red/pull/537) brought these features to [`9aeaae7e`](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95), the upstream revision checked on December 22 at 22:11 UTC.
@@ -68,6 +74,8 @@ The Intel Mac terminal and desktop binaries at `c027035` passed x86-64 architect
 **Windows x64 under Wine 8.** The first [smoke test](../tests/windows_smoke.py) timed out waiting 60 seconds for `io.exe`. The four executables and the test script had identical hashes on retry. A fresh guest ran `wine cmd /c ver` first and used `WINEDEBUG=fixme-all`. Checks passed for private files, workers, console input, Lua file operations, authenticated session startup and shutdown, and the desktop. The initial timeout remains unexplained.
 
 The verified 1072 × 634 capture showed missing glyph boxes for the lightbulb emoji in both the text and the filename. The saved bytes were correct. Native Windows remains untested.
+
+**Debian x86-64 under QEMU.** The integrated `c027035` build passed 583 tests per runtime configuration and 22 keyboard protocol checks. The process suite took 308.820 seconds, with 467 passes and one skip. The package and executable were verified (binary digest prefix `6e83ec914183`). The self-check and 63 terminal replays passed before and after installation.
 
 ### Choosing a branch in Vim undo history
 
