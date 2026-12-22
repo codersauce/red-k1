@@ -14,6 +14,8 @@ editing_model = "vim"
 # k1_theme_commands = true
 # Keep :keys and :keyboard-shortcuts and add K1's short guide at :help and :h.
 # k1_help_commands = true
+# Enable :u, :undo, :redo, :undoprev and :undonext in addition to Vim keys.
+# k1_undo_commands = true
 # Enable extra language-server commands such as :format, :rename and :LspInfo.
 # k1_lsp_commands = true
 # Use the K1 Git picker, :GitStage and :GitUnstage instead of the dashboard.

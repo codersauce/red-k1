@@ -292,13 +292,27 @@ ns for document {
     true
   }
 
-  fn branch(*self, next: bool): bool {
-    let child = self.nodes.[self.current].selected
-    if child == 0 return false
-    let sibling = if next self.nodes.[child].next else self.nodes.[child].prev
-    if sibling == 0 return false
-    self.nodes.[self.current].selected = sibling
-    true
+  // Selecting a child only changes the next redo. A count stops at
+  // either boundary, including the single-child case.
+  fn branch(*self, next: bool, count: size): ?{ selected: size, total: size } {
+    let parent = self.nodes.[self.current].&
+    let child = parent.selected
+    if child == 0 return :none
+    for 0.until(count.max(1)) {
+      let sibling = if next self.nodes.[child].next else self.nodes.[child].prev
+      if sibling == 0 break
+      child = sibling
+    }
+    parent.selected = child
+    let total: size = 0
+    let later: size = 0
+    let at = parent.last-child
+    while at != 0 {
+      if at == child { later = total }
+      total = total + 1
+      at = self.nodes.[at].prev
+    }
+    :some .{ selected = total - later, total }
   }
 
   fn replay-node(*self, redo: bool): ?size {
@@ -362,11 +376,12 @@ fn(test-runtime) sibling-branches-and-stale-changes() {
   let _ = d.replace(d.revision, 0, 0, "z").!
   assert(d.commit(0))
   let _ = d.replay(false).!
-  assert(d.branch(false))
+  assert-equals(d.branch(false, 99).!.selected, 1)
+  assert-equals(d.branch(false, 1).!.total, 2)
   let _ = d.replay(true).!
   assert(d.text.matches("bc"))
   let _ = d.replay(false).!
-  assert(d.branch(true))
+  assert-equals(d.branch(true, 1).!.selected, 2)
   let _ = d.replay(true).!
   assert(d.text.matches("zabc"))
 }

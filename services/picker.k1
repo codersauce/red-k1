@@ -145,6 +145,10 @@ fn score(text: string, query: string): ?size {
 ns for state {
   fn accept-label(*self): string { if self.files.enabled "open" else "select" }
 
+  fn text-list(*self): bool {
+    self.kind is :inspect and self.inspection is :view
+  }
+
   fn report-picker(*self): bool {
     self.kind is :inspect and (self.inspection is :config or self.inspection is :plugins)
   }
@@ -157,7 +161,8 @@ ns for state {
 
   fn location-picker(*self): bool {
     self.kind is :turns or self.kind is :destinations or self.kind is :actions or self.kind is :diagnostics or self.kind is :changed or
-      self.plugin-menu() or self.file-search or self.report-picker() or self.files.enabled
+      self.plugin-menu() or self.file-search or self.report-picker() or self.files.enabled or
+      self.text-list()
   }
 
   fn compact(*self): bool {
@@ -238,7 +243,7 @@ ns for state {
                        else "${c.title} ${c.annotation} ${c.detail}"
           require diagnostic-score(filter, words) is :some n else { continue }
           n
-        } else if self.kind is :turns {
+        } else if self.kind is :turns or self.text-list() {
           require skim/score(c.title, query) is :some n else { continue }
           n
         } else if self.kind is :themes {

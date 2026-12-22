@@ -73,12 +73,17 @@ ns for app {
     if out.peek().is-empty() self.notice("no registers") else self.notice(out.build())
   }
 
+  fn select-undo-branch(*self, forward: bool) {
+    let branch = self.active().data.branch(forward, self.count)
+    if branch is :some choice {
+      self.notice("undo branch ${choice.selected}/${choice.total} selected; redo to traverse")
+    } else self.notice("no alternate undo branch")
+    self.reset-keys()
+  }
+
   fn undo-tree(*self) {
     let doc = self.active().data.&
-    self.begin-picker(:inspect, "")
-    let p = self.chooser.&
-    p.title = "Undo tree"
-    p.history-key = "picker:Undo tree"
+    let p = self.inspect(:view, "Undo tree", "picker:Undo tree")
     // K1's sentinel is the unedited document. Red numbers only the
     // transactions and indents all non-root branches by one level.
     for i in 1.until(doc.nodes.len) {

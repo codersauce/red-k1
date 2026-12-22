@@ -99,6 +99,7 @@ ns for app {
     // their built-in handlers have been explicitly enabled.
     if (cmd.starts-with("Git") and not self.extra-git-commands()) or
        (k1-language-command(cmd) and not self.extra-language-commands()) or
+       (k1-undo-command(cmd) and not value/yes(value/field(self.config, "k1_undo_commands"), false)) or
        ((cmd == "help" or cmd == "h") and not value/yes(value/field(self.config, "k1_help_commands"), false)) or
        (k1-plugin-command(cmd) and not value/yes(value/field(self.config, "k1_plugin_commands"), false)) {
       if not self.invoke-plugin(cmd, arg) self.unknown-command(input)
@@ -229,10 +230,7 @@ ns for app {
       "undotree" -> self.undo-tree(),
       "u" or "undo" -> self.undo(false),
       "redo" -> self.undo(true),
-      "undoprev" or "undonext" -> {
-        if self.active().data.branch(cmd == "undonext") self.say("Selected branch. Press Ctrl-R to redo")
-        else self.say("No sibling branch here")
-      },
+      "undoprev" or "undonext" -> self.select-undo-branch(cmd == "undonext"),
       "SessionSave" or "mksession" -> {
         let name = if arg.is-empty() "default" else arg
         if workspace/save(self, name) is :err why self.warn(why)
@@ -421,6 +419,10 @@ ns for app {
       _ -> { if literal(key) self.prompt-edit(at, at, key) }
     }
   }
+}
+
+fn k1-undo-command(name: string): bool {
+  name == "u" or name == "undo" or name == "redo" or name == "undoprev" or name == "undonext"
 }
 
 fn k1-plugin-command(name: string): bool {

@@ -52,7 +52,6 @@ fn action-command(name: string): string {
     "SplitVertical" -> "vsplit", "SplitHorizontal" -> "split",
     "CloseWindow" -> "close",
     "InlineAssist" -> "Inline",
-    "SelectPreviousUndoBranch" -> "undoprev", "SelectNextUndoBranch" -> "undonext",
     _ -> ""
   }
 }

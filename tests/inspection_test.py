@@ -21,6 +21,32 @@ class InspectionTest(unittest.TestCase):
         e.sees("untouched")
         return e
 
+    def test_undo_commands_are_optional_and_select_only_the_next_redo(self):
+        e = self.start("-c", "k1_undo_commands=true", "example.txt")
+        e.send("x")
+        e.wait(lambda: "untouched" not in e.screen and "ntouched" in e.screen)
+        e.send(":undo\r")
+        e.sees("untouched")
+        e.send("rX")
+        e.sees("Xntouched")
+        e.send(":u\r")
+        e.sees("untouched")
+        e.send(":undoprev\r")
+        e.sees("undo branch 1/2 selected")
+        self.assertIn("untouched", e.screen)
+        e.send(":redo\r")
+        e.wait(lambda: "untouched" not in e.screen and "ntouched" in e.screen)
+        e.send("u")
+        e.sees("untouched")
+        e.send(":undonext\r")
+        e.sees("undo branch 2/2 selected")
+        e.send("\x12")
+        e.sees("Xntouched")
+        e.send("u")
+        e.sees("untouched")
+        e.quit()
+        self.assertEqual(self.file.read_bytes(), b"untouched\n")
+
     def test_register_notation_round_trips_and_undo_tree_shows_branches(self):
         e = self.start()
         e.send(":register A iλ<lt>ok<CR>雪<Esc>\r")

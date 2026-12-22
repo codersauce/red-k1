@@ -83,6 +83,7 @@ fn draw-location-picker(a: *app, f: *frame) {
   let actions = p.kind is :actions
   let files = p.files.enabled
   let labels = p.plugin-menu()
+  let plain = p.text-list()
   let report = p.report-picker()
   let diagnostics = p.kind is :diagnostics
   let changed = p.kind is :changed
@@ -103,7 +104,7 @@ fn draw-location-picker(a: *app, f: *frame) {
     let label = if actions "Loading actions..." else status
     status = "${screen/SPINNER.[p.spinner]} $label"
   }
-  let label = if diagnostics or labels or files or p.file-search or report p.title else picker/title(p.kind)
+  let label = if diagnostics or labels or files or p.file-search or report or plain p.title else picker/title(p.kind)
   let errors = p.diagnostic-scope is :errors
   let hint = if diagnostics { if errors "Filter errors" else "Filter diagnostics" } else ""
   if p.kind is :turns { hint = "Choose an action" }
@@ -173,7 +174,7 @@ fn draw-location-picker(a: *app, f: *frame) {
     }
   }
   let columns: ?symbol-columns = if p.label-first() or report :some symbol-widths(p, (list.width - 4).max(0)) else :none
-  let style = picker-style(a)
+  let style = if plain "none" else picker-style(a)
   let query = if files file-picker/parse(a.prompt).path else a.prompt
   let icons = value/yes(value/field(value/nested(a.config, "picker", "icons"), "color"), true)
   for i in p.first.until((p.first + list.height).min(p.hits.len)) {
