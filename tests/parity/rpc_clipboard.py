@@ -9,7 +9,9 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from helix_clipboard import BINARY, OFFLINE, input_event, owner, read, send
+from clipboard_session import input_event, read, send
+from welcome import BINARY, OFFLINE
+from wire import owner
 from rpc_status import ALPHA, install
 
 TEXT = "result 👋\n"

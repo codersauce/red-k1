@@ -2,18 +2,14 @@
 
 import argparse
 import base64
-from contextlib import contextmanager
-import json
 from pathlib import Path
 import re
-import socket
 import sys
-import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from terminal_views import capture, difference
-from welcome import BINARY, OFFLINE, first_launch
-from wire import owner
+from welcome import BINARY, first_launch
+from clipboard_session import attached, input_event, read, respond as reply, send
 
 TEXT = "a bb ccc\nsecond line\n"
 SELECT = ["%", "sa|bb\r"]
@@ -61,74 +57,11 @@ CASES = {
 }
 
 
-def send(stream, msg):
-    stream.write(json.dumps(msg, ensure_ascii=False).encode() + b"\n")
-    stream.flush()
-
-
-def read(stream):
-    msg = json.loads(stream.readline())
-    assert msg["type"] != "error", msg
-    return msg
-
-
-@contextmanager
-def attached(exe, reference, enabled):
-    with tempfile.TemporaryDirectory(prefix="hx-", dir="/tmp") as tmp:
-        root = Path(tmp).resolve()
-        env = dict(HOME=str(root), XDG_CONFIG_HOME=str(root / "cfg"),
-                   XDG_STATE_HOME=str(root / "state"), PATH="/usr/bin:/bin", TERM="xterm-256color")
-        directory = root / ("cfg/red" if reference else "cfg/red-k1")
-        endpoint = directory / "run" if reference else root / "state/red-k1/run"
-        directory.mkdir(parents=True)
-        (directory / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.16.3"}\n')
-        path = root / "demo.txt"
-        path.write_bytes(TEXT.encode())
-        flags = [*OFFLINE, "editing_model=helix", "key_hints.enabled=false",
-                 f"clipboard.enabled={str(enabled).lower()}"]
-        options = [argument for flag in flags for argument in ("-c", flag)]
-        with owner(exe, root, env, "test", endpoint, *options):
-            with socket.socket(socket.AF_UNIX) as sock:
-                sock.settimeout(5)
-                sock.connect(str(endpoint / "test.sock"))
-                with sock.makefile("rwb") as stream:
-                    send(stream, dict(type="connect", columns=96, rows=19, protocol_version=5,
-                                      reconnect_token=(endpoint / "test.token").read_text(),
-                                      last_revision=None, focused=True))
-                    answer = read(stream)
-                    assert answer["type"] == "connected"
-                    yield stream, answer, path
-                    send(stream, {"type": "stop"})
-                    assert read(stream)["type"] == "stopped"
-
-
-def input_event(key, sequence, case):
-    codes = {"\r": "enter", ESC: "escape", "\x12": {"character": "r"}, "<F12>": {"function": 12}}
-    code = codes.get(key, {"character": key})
-    event = dict(kind="key", code=code, modifiers=["control"] if key == "\x12" else [])
-    msg = dict(type="input", sequence=sequence, event=event)
-    if case != "legacy":
-        primary = {"write-only": "write_only", "unavailable": "unavailable"}.get(case, "read_write")
-        msg["clipboard"] = dict(primary=primary, system_write_only=case == "write-only")
-    return msg
-
-
-def respond(stream, msg, values, refused):
-    kind = msg["type"]
-    if kind == "clipboard_write":
-        assert msg["final_chunk"]
-        values["system"] = msg["text"]
-        return
-    if kind == "register_write":
-        text = base64.b64decode(msg["base64"], validate=True).decode()
-        if not refused:
-            values[msg["target"]] = text
-        answer = None
-    else:
-        assert kind in ("clipboard_read", "primary_read")
-        answer = values["system" if kind == "clipboard_read" else "primary"]
-    result = {"Err": "fixture refused"} if refused else {"Ok": answer}
-    send(stream, dict(type="clipboard_read_result", result=result))
+def respond(stream, msg, values, case):
+    refused = case in ("refused", "denied-search", "refused-macro") or (
+        case == "denied-history" and msg["type"] == "register_write"
+    )
+    reply(stream, msg, values, refused)
 
 
 def trial(exe, reference, case):
@@ -136,7 +69,9 @@ def trial(exe, reference, case):
     initial = None if case == "empty" else "mem"
     values = {"system": initial, "primary": initial}
     trace = []
-    with attached(exe, reference, not case.startswith("disabled")) as (stream, hello, path):
+    enabled = not case.startswith("disabled")
+    options = ["editing_model=helix", f"clipboard.enabled={str(enabled).lower()}"]
+    with attached(exe, reference, TEXT, options) as (stream, hello, path):
         rows = {row["row"]: row["text"].rstrip() for row in hello["render"]["lines"]}
         assert "NOR 1/1" in rows[17] and "a bb ccc" in rows[0]
         seq = 0
@@ -157,10 +92,7 @@ def trial(exe, reference, case):
                             break
                     else:
                         effects.append((seq, msg))
-                        refused = case in ("refused", "denied-search", "refused-macro") or (
-                            case == "denied-history" and msg["type"] == "register_write"
-                        )
-                        respond(stream, msg, values, refused)
+                        respond(stream, msg, values, case)
             trace.append((command, effects, [rows[i] for i in range(19)]))
         assert path.read_bytes() == TEXT.encode()
         if case == "changed":
