@@ -36,6 +36,14 @@
 
 ## 22 December 2026
 
+### Toggling comments in Vim and Helix
+
+At `2f6397a`, Vim applies the configured comment template to a count, motion or Visual selection. For example, `3gcc` toggles comments on three lines. In Helix, Space followed by `c` chooses markers for the language. Space followed by `C` toggles a block comment. The [editing tests](../tests/commenting.k1) cover Unicode indentation and overlapping marker choices.
+
+The first 78 [comment histories](../tests/parity/comments.py) matched 360 of 457 styled screens and 142 of 156 saves. The next run matched all 156 saves while 403 screens matched. The expanded suite matched all 627 screens and 212 saves across 106 histories, including undo. It checked the caret in an empty block, tab colors, CRLF and files without a final newline.
+
+The Apple Silicon development run passed 38 comparison groups against the isolated Rust `9aeaae7e` terminal. The [syntax comparison](../tests/parity/syntax_views.py) matched all 661 screens, including 81 new Python, HTML and PowerShell screens across three themes. Before the commit, `make check` and 587 tests in each of the ordinary, optimized and sanitized builds passed.
+
 ### Sending text styles to session clients
 
 At `82edc80`, [protocol v5 render spans](../sessions/frame.k1) include `underline` only when it is true. The editor still sends `bold` and `italic` even when they are false. The [frame test](../tests/vim-multi.k1) checks plain text and underlined links. Eleven focused sanitizer checks and `make check` passed.
@@ -75,7 +83,7 @@ The Intel Mac terminal and desktop binaries at `c027035` passed x86-64 architect
 
 The verified 1072 × 634 capture showed missing glyph boxes for the lightbulb emoji in both the text and the filename. The saved bytes were correct. Native Windows remains untested.
 
-**Debian x86-64 under QEMU.** The integrated `c027035` build passed 583 tests per runtime configuration and 22 keyboard protocol checks. The process suite took 308.820 seconds, with 467 passes and one skip. The package and executable were verified (binary digest prefix `6e83ec914183`). The self-check and 63 terminal replays passed before and after installation.
+**Debian x86-64 under QEMU.** The integrated `c027035` build passed 583 tests per runtime configuration and 22 keyboard protocol checks. The process suite took 308.820 seconds, with 467 passes and one skip. Verification covered the package, self-check and executable (digest prefix `6e83ec914183`). All 63 terminal replays passed before and after installation.
 
 ### Choosing a branch in Vim undo history
 
