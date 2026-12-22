@@ -1,9 +1,34 @@
 ns editor
 use doc/directed
 
+// Helix chooses its block syntax independently of Vim's %s templates.
+// The first pair is used for insertion. Removal prefers the longest match.
+let C_BLOCK: delimiters = .{ open = "/*", close = "*/" }
+let DOC_BLOCK: delimiters = .{ open = "/**", close = "*/" }
+
+type comment-tokens = { line: string, blocks: span[delimiters] }
+
+fn helix-comment-tokens(lang: string): comment-tokens {
+  if lang is {
+    "rust" -> .{ line = "//", blocks = [C_BLOCK, DOC_BLOCK, .{ open = "/*!", close = "*/" }] },
+    "php" -> .{ line = "//", blocks = [DOC_BLOCK, C_BLOCK] },
+    "zig" -> .{ line = "//", blocks = [] },
+    "c" or "cpp" or "c-sharp" or "go" or "javascript" or "jsx" or "typescript" or "tsx" or
+    "svelte" or "kotlin" or "swift" or "java" or "husk" -> .{ line = "//", blocks = [C_BLOCK] },
+    "css" -> .{ line = "", blocks = [C_BLOCK] },
+    "sql" -> .{ line = "--", blocks = [C_BLOCK] },
+    "html" or "vue" or "markdown" -> .{ line = "", blocks = [.{ open = "<!--", close = "-->" }] },
+    "lua" -> .{ line = "--", blocks = [.{ open = "--[[", close = "--]]" }] },
+    "powershell" -> .{ line = "#", blocks = [.{ open = "<#", close = "#>" }] },
+    "gitcommit" or "toml" or "fish" or "python" or "ruby" or "bash" or "yaml" or
+    "make" or "dockerfile" or "sh" or "py" -> .{ line = "#", blocks = [] },
+    _ -> .0
+  }
+}
+
 type comment-block = { range: directed, start: size, end: size, left: size, right: size }
 
-fn inspect-comment(t: *doc/text, r: directed, pair: delimiters): comment-block {
+fn inspect-comment(t: *doc/text, r: directed, pairs: span[delimiters]): comment-block {
   let start = r.lo()
   let stop = r.hi()
   while start < stop and hx-space(code-at(t, start)) { start = next-scalar(t, start) }
@@ -11,11 +36,11 @@ fn inspect-comment(t: *doc/text, r: directed, pair: delimiters): comment-block {
   let body = t.slice(start, stop)
   let left: size = 0
   let right: size = 0
-  if body.starts-with(pair.open) and body.ends-with(pair.close) and body.len() >= pair.open.len() + pair.close.len() {
-    left = pair.open.len()
-    right = pair.close.len()
-    if pair.open == "/*" and (body.starts-with("/**") or body.starts-with("/*!")) and body.len() >= 5 {
-      left = 3
+  for pair in pairs {
+    if body.len() < pair.open.len() + pair.close.len() or pair.open.len() <= left continue
+    if body.starts-with(pair.open) and body.ends-with(pair.close) {
+      left = pair.open.len()
+      right = pair.close.len()
     }
   }
   .{ range = r, start, end = stop, left, right }
@@ -38,21 +63,25 @@ ns for app {
     let column = t.len()
     let remove = true
     let margin: size = 1
+    let lines: list[{ row: size, first: size }] = []
     for row in rows {
-      let pos = first-text(t, row)
-      if pos == t.end(row) continue
-      column = column.min(pos - t.start(row))
-      let text = t.slice(pos, t.end(row))
+      let line = t.line(row)
+      let indent = unicode/leading-bytes(line)
+      if indent == line.len() continue
+      lines.append(.{ row, first = t.start(row) + indent })
+      // Helix aligns markers by Unicode scalar, even in a mix of tabs
+      // and multibyte whitespace. Patches still use UTF-8 byte offsets.
+      column = column.min(std/utf8/count-code-points(line.take(indent)))
+      let text = line.drop(indent)
       if not text.starts-with(marker) { remove = false }
       if text.len() <= marker.len() or text.[marker.len()] != ' ' { margin = 0 }
     }
-    for row in rows {
-      let pos = first-text(t, row)
-      if pos == t.end(row) continue
-      if remove plan.add(pos, pos + marker.len() + margin, "")
+    let prefix = marker.concat(" ")
+    for line in lines {
+      if remove plan.add(line.first, line.first + marker.len() + margin, "")
       else {
-        let start = t.start(row) + column
-        plan.add(start, start, marker.concat(" "))
+        let start = t.byte-offset(.{ row = line.row, scalar = column }).!
+        plan.add(start, start, prefix)
       }
     }
     self.hx-apply(plan.&, :normal)
@@ -90,18 +119,19 @@ ns for app {
   fn hx-comments(*self, mode: string) {
     let t = self.text()
     let s = self.hx-set()
-    let lang = self.active().syntax.lang
-    let token = filetype/comment(lang)
+    let syntax = helix-comment-tokens(self.active().syntax.lang)
     let rows = hx-selected-lines(t, s)
-    let html = lang == "html" or lang == "markdown" or lang == "xml"
-    let supports-block = token == "//" or html or lang == "css"
-    if (token.non-empty() and not supports-block) or (mode == "line" and not html) {
+    let token = syntax.line
+    let pairs = syntax.blocks
+    let block-only = token.is-empty() and pairs.non-empty()
+    if (token.non-empty() and pairs.is-empty()) or (mode == "line" and not block-only) {
       self.hx-comment-lines(rows, if token.is-empty() "#" else token)
       return
     }
-    let pair: delimiters = if html .{ open = "<!--", close = "-->" } else .{ open = "/*", close = "*/" }
+    if pairs.is-empty() { pairs = [C_BLOCK] }
+    let pair = pairs.[0]
     let selected: list[comment-block] = []
-    for r in s.ranges { selected.append(inspect-comment(t, r, pair)) }
+    for r in s.ranges { selected.append(inspect-comment(t, r, pairs)) }
     if mode == "block" {
       self.hx-blocks(selected.as-span(), pair, true)
       return
@@ -110,17 +140,17 @@ ns for app {
     for row in rows {
       let start = t.start(row)
       let stop = t.after(row)
-      lines.append(inspect-comment(t, .{ anchor = start, head = stop }, pair))
+      lines.append(inspect-comment(t, .{ anchor = start, head = stop }, pairs))
     }
-    if mode == "line" and html {
+    if mode == "line" and block-only {
       let at = t.after(rows.[rows.len() - 1])
       if at > 0 and t.byte-at(at - 1) == 10 {
-        lines.append(inspect-comment(t, point(t, at), pair))
+        lines.append(inspect-comment(t, point(t, at), pairs))
       }
       self.hx-blocks(lines.as-span(), pair, true)
     } else if all-commented(lines.as-span()) self.hx-blocks(lines.as-span(), pair, false)
     else if all-commented(selected.as-span()) self.hx-blocks(selected.as-span(), pair, false)
-    else if html self.hx-blocks(lines.as-span(), pair, false)
+    else if block-only self.hx-blocks(lines.as-span(), pair, false)
     else self.hx-comment-lines(rows, if token.is-empty() "#" else token)
   }
 }

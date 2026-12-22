@@ -180,10 +180,15 @@ fn draw-content(
         if cells > g.cells and not selection is :none {
           f.fill-styled(x + g.cells, y, cells - g.cells, colors.fg, bg)
         }
-        if (styled or marked) and (not selection is :point) and (not selection is :empty) and
-           x >= 0 and y >= 0 and x < f.cols and y < f.rows {
-          let cell = f.cells.[y * f.cols + x].&
-          let face = f.syntax-face(token.color)
+      }
+      if (styled or marked) and (not selection is :point) and (not selection is :empty) and
+         x >= 0 and y >= 0 and x < f.cols and y < f.rows {
+        // Tab expansion paints one space per cell. Each belongs to the
+        // same capture, including a tab that straddles a selection.
+        let face = f.syntax-face(token.color)
+        let n = if (text.[at] == '\t') cells.min(f.cols - x) else 1
+        for column in x.until(x + n) {
+          let cell = f.cells.[y * f.cols + column].&
           cell.bold = face.bold
           cell.italic = face.italic
           cell.underline = marked or face.underline
@@ -225,9 +230,15 @@ fn draw-content(
     }
   }
   if focus and a.hx.labels.len > 0 draw-labels(a, f, part, area.x + l.gutter, y, left, l.width)
-  if focus and (a.mode is :lines or a.mode is :block) and part.start == part.end and
-     (l.block.covers(part.row, col, col + 1) or selected(a, t, part.end, part.row)) {
-    f.put(area.x + l.gutter, y, " ", 1, :text, :hx-selection, false)
+  if focus and part.start == part.end and (a.mode is :lines or a.mode is :block) {
+    // A blank row contributes a single selection cell only when both
+    // block endpoints are in the first column. Tabs still occupy every
+    // selected display cell on nonempty rows.
+    let blank = l.block.covers(part.row, col, col + 1) and
+                w.anchor == t.start(t.row(w.anchor)) and w.cursor == t.start(t.row(w.cursor))
+    if blank or selected(a, t, part.end, part.row) {
+      f.put(area.x + l.gutter, y, " ", 1, :text, :hx-selection, false)
+    }
   }
   let width = (col - left).max(0)
   .{ width, at-end = at == text.len() and part.end == t.end(part.row) and width <= l.width }

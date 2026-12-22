@@ -28,6 +28,7 @@ flowchart TB
 | [editor.k1](../editor.k1) | Stable buffer IDs, coordinated edits, mark and view updates, active window |
 | [modal](../modal/) | Key decoding into actions, Vim operators, macros, Helix selections, prompts |
 | [screen](../screen/) | Wrapped rows, colors, hit testing, panes, pickers and overlays |
+| [Vim comments](../modal/comment.k1) and [Helix comments](../modal/helix-comments.k1) | Vim applies the configured template. Helix chooses line and block markers by language. Each submits one validated group of edits to the document. |
 | [Confirmation dialogs](../screen/confirmation.k1) | Measure text, buttons and click targets together. Each interaction owns its selected action and approval checks. |
 | [Language tools](../services/tool-status.k1) | Inspect package commands and profile dependencies. The [worker](../services/package-worker.k1) rechecks the selection and package before applying a reviewed plan. |
 | [files](../files/) | File identity, guarded save, external changes and private recovery records |

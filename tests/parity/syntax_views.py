@@ -125,7 +125,38 @@ JSON = r'''{
 '''
 JSON_EDITS = ["j", "w", "j", "2l", "j", "02w", "$", "i4", ESC, "u", "j", "j", "gg"]
 LUA_EDITS = ["j", "w", "j", "0x", "u", "j", "w", "3j", "$", "4j", "gg"]
+PYTHON = r'''# names, calls, escapes and annotations
+import json
+from pathlib import Path
+
+async def report(name: str, size: int = 2):
+    """Build a label."""
+    if name and size > 0:
+        print(f"file {name}\n")
+        return Path(name).read_text()
+    return None
+'''
+HTML = '''<!DOCTYPE html>
+<!-- the title -->
+<main id="sample">
+  <a href="/hello">Hello 🌊</a>
+  <p class='msg'>Another line.</p>
+</main>
+'''
+POWERSHELL = r'''# a function with parameters
+function Show-Label($name) {
+    $total = 17
+    if ($name) { Write-Host "Hello $name" }
+}
+<# End of label #>
+Show-Label 'name'
+'''
+COMMENT_STEPS = ["j", "w", "2j", "0x", "u", "\x12", "u", "G", "gg"]
 CASES = {
+    **{label + variant: (filename, text, COMMENT_STEPS)
+       for label, filename, text in (("python", "sample.py", PYTHON), ("html", "page.html", HTML),
+                                     ("powershell", "task.ps1", POWERSHELL))
+       for variant in ("", "-light", "-nord")},
     # Removing the first letter of elif changes how the error-recovering
     # Bash grammar interprets the following else and fi. Check both replays.
     "bash-incomplete": ("half.sh", "if foo\nthen\n  if bar\n  then echo yes\n  fi\nelif test\nelse\n  echo no\nfi\n",

@@ -9,10 +9,13 @@ let TOML: string = catalog/read("queries/highlights/toml.scm")
 let LUA: string = catalog/read("queries/highlights/lua.scm")
 let JSON: string = catalog/read("queries/highlights/json.scm")
 let BASH: string = catalog/read("queries/highlights/bash.scm")
+let PYTHON: string = catalog/read("queries/highlights/python.scm")
+let HTML: string = catalog/read("queries/highlights/html.scm")
+let POWERSHELL: string = catalog/read("queries/highlights/powershell.scm")
 
 // Raw Markdown keeps its source markers. Only the document projection
 // may conceal them. Diff and location previews use this same query.
-let MARKDOWN: string = "(atx_heading (_) @punctuation.bracket (inline) @markup.heading) (setext_heading (paragraph) @markup.heading) [(setext_h1_underline) (setext_h2_underline)] @punctuation.bracket"
+let MARKDOWN: string = "(atx_heading (_) @punctuation.bracket (inline) @markup.heading) (setext_heading (paragraph) @markup.heading) [(setext_h1_underline) (setext_h2_underline)] @punctuation.bracket ((html_block) @comment (#match? @comment \"^[[:blank:]]*<!--\"))"
 
 // Compile only on first use in a visible buffer. User-provided queries
 // own their capture names, and a shared library may use a different ABI.
@@ -20,6 +23,9 @@ fn prepare(s: *syntax/state) {
   if s.highlights != ptr/null or s.library != ptr/null or s.language == ptr/null return
   let query = if s.lang == "rust" and s.language == ts/rust() RUST
               else if s.lang == "bash" and s.language == ts/bash() BASH
+              else if s.lang == "python" and s.language == ts/python() PYTHON
+              else if s.lang == "html" and s.language == ts/html() HTML
+              else if s.lang == "powershell" and s.language == ts/powershell() POWERSHELL
               else if s.lang == "toml" and s.language == ts/toml() TOML
               else if s.lang == "lua" and s.language == ts/lua() LUA
               else if (s.lang == "json" or s.lang == "jsonc") and s.language == ts/json() JSON
@@ -131,6 +137,12 @@ fn override(f: *screen/frame, ranges: span[run], base: size, at: size, fallback:
   resolve(f, ranges, base, at, fallback, preview = false)
 }
 
+// More specific captures follow broad ones on the same bytes. Preserve
+// their relative order when both apply, as with Python escape sequences.
+fn refinement(color: role): bool {
+  color is :syntax-property or color is :syntax-escape or color is :syntax-string-escape
+}
+
 // Document text uses the narrowest capture. Previews paint successive
 // spans ordered by start and then end. A TOML property can cover its key
 // when the two captures begin together and the property ends later.
@@ -144,11 +156,7 @@ fn resolve(f: *screen/frame, ranges: span[run], base: size, at: size, fallback: 
     if r.first > base + at { result.end = result.end.min(r.first - base); break }
     if not f.styled-capture(r.color) continue
     let length = r.last - r.first
-    // A dotted TOML key carries both @type and @property over the
-    // same bytes. Keep the semantic capture regardless of query order.
-    if r.first == first and length == width and (result.color is :syntax-property or result.color is :syntax-escape) {
-      continue
-    }
+    if r.first == first and length == width and refinement(result.color) and not refinement(r.color) continue
     let preferred = if preview r.first > first or length >= width else length <= width
     if preferred {
       first = r.first

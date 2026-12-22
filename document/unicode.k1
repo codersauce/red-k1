@@ -121,21 +121,27 @@ fn scalar-start(text: string, end: size): size {
   at
 }
 
-fn trim-text(text: string): string {
+fn leading-bytes(text: string): size {
   let first: size = 0
-  let end = text.len()
-  while first < end {
+  while first < text.len() {
     let ch = decode(text, first)
     if not whitespace(ch.value) break
     first = ch.end
   }
-  while end > first {
+  first
+}
+
+fn trim-end(text: string): string {
+  let end = text.len()
+  while end > 0 {
     let at = scalar-start(text, end)
     if not whitespace(decode(text, at).value) break
     end = at
   }
-  text.slice(first, end)
+  text.take(end)
 }
+
+fn trim-text(text: string): string { trim-end(text.drop(leading-bytes(text))) }
 
 // A status position or plugin cursor counts each grapheme once, regardless
 // of the number of terminal cells occupied by a tab, emoji or wide glyph.

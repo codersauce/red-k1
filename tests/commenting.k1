@@ -1,0 +1,52 @@
+#if k1/test ns test-commenting {
+  fn(test-runtime) a-vim-range-aligns-without-splitting-leading-whitespace() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    // One ASCII space and one three-byte en space.
+    let initial = " one\r\n two\r\n"
+    let b = a.install("one.rs", initial, :none)
+    test-editor/keys(a, ["2", "g", "c", "c"])
+    assert-equals(b.data.text.contents(), " // one\r\n // two\r\n")
+    a.key("u")
+    assert-equals(b.data.text.contents(), initial)
+    assert(not b.data.dirty)
+    a.key("<C-r>")
+    assert-equals(b.data.text.contents(), " // one\r\n // two\r\n")
+  }
+
+  fn(test-runtime) helix-comments-align-at-a-scalar-column-on-each-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.hx.enabled = true
+    let initial = " one\n  two\n\n"
+    let b = a.install("one.rs", initial, :none)
+    test-editor/keys(a, ["%", " ", "c"])
+    assert-equals(b.data.text.contents(), " // one\n //  two\n\n")
+    a.key("u")
+    assert-equals(b.data.text.contents(), initial)
+  }
+
+  fn(test-runtime) block-comments-recognize-alternate-and-longer-markers() {
+    let examples: span[{ file: string, content: string, result: string }] = [
+      .{ file = "one.lua", content = "--[[ alpha --]]", result = "alpha" },
+      .{ file = "one.php", content = "/* one */", result = "one" },
+      .{ file = "one.php", content = "one", result = "/** one */" },
+      .{ file = "one.rs", content = "/*! docs */", result = "docs" },
+      .{ file = "one.ps1", content = "one", result = "<# one #>" },
+      .{ file = "one.zig", content = "one", result = "// one" }
+    ]
+    for example in examples {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      a.hx.enabled = true
+      let b = a.install(example.file, example.content, :none)
+      test-editor/keys(a, ["%", " ", "C"])
+      assert-equals(b.data.text.contents(), example.result)
+      a.key("u")
+      assert-equals(b.data.text.contents(), example.content)
+    }
+  }
+}
