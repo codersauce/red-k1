@@ -17,8 +17,17 @@ fn accepts(text: json, choices: span[string]): bool {
   choices.find-index(fn[name] s. s == name).is-some()
 }
 
-fn text-position(v: json): bool {
-  value/number(value/field(v, "line"), -1) >= 0 and value/number(value/field(v, "character"), -1) >= 0
+fn text-position(v: json): ?doc/position {
+  let row = value/number(value/field(v, "line"), -1)
+  let scalar = value/number(value/field(v, "character"), -1)
+  if row < 0 or scalar < 0 return :none
+  :some .{ row, scalar }
+}
+
+fn text-range(v: json): ?{ start: doc/position, end: doc/position } {
+  let start = text-position(value/field(v, "start")).try
+  let end = text-position(value/field(v, "end")).try
+  :some .{ start, end }
 }
 
 fn argument(kind: string, v: json): bool {
@@ -55,7 +64,7 @@ fn argument(kind: string, v: json): bool {
     },
     "Box<KeyAction>" -> valid(v),
     "Value" -> true,
-    "TextRange" -> text-position(value/field(v, "start")) and text-position(value/field(v, "end")),
+    "TextRange" -> text-range(v).is-some(),
     "record" or "StatuslineConfig" or "PluginLocation" or
     "Box<LspCommand>" or "ProgressParams" or "SubstituteCommand" -> v is :object _,
     _ -> v is :str _ or v is :object _
@@ -67,6 +76,17 @@ fn single(v: json): bool {
   require v is :object fields and fields.len() == 1 else { return false }
   let field = fields.[0]
   let name = canonical(field.key)
+  if name == "TransformTextRange" {
+    return text-range(value/field(field.value, "range")).is-some() and
+           argument("CaseTransform", value/field(field.value, "transform"))
+  }
+  if name == "ReplaceCharsAtCursor" {
+    return argument("char", value/field(field.value, "character")) and argument("u16", value/field(field.value, "count"))
+  }
+  if name == "JoinLinesInRange" {
+    return argument("usize", value/field(field.value, "start_line")) and
+           argument("usize", value/field(field.value, "end_line")) and argument("bool", value/field(field.value, "keep_spaces"))
+  }
   if name == "AdjustNumber" {
     let valid = if value/field(field.value, "delta") is {
       :int n -> n >= -2147483648 and n <= 2147483647,

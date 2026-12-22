@@ -1,0 +1,169 @@
+// A TextRange in a key binding is half-open and counts Unicode scalars.
+// Resolve both endpoints against the same pre-edit document. A linewise
+// register does not imply extending an explicit range to the next row.
+ns editor
+use std/json/json
+
+// Single-line actions preserve the caller's original undo position
+// or clear indentation. The plural actions select a counted range.
+type range-action = either { delete, delete-line, delete-lines, change, change-line, yank, transform(casing/change) }
+
+fn bound-byte(t: *doc/text, position: doc/position): size {
+  if position.row >= t.starts.len return t.len()
+  t.byte-offset(position) ? t.end(position.row)
+}
+
+fn bound-transform(argument: json): ?casing/change {
+  if value/str(argument, "") is {
+    "Lower" -> :some :lower, "Upper" -> :some :upper, "Toggle" -> :some :toggle, _ -> :none
+  }
+}
+
+ns for app {
+  fn mapped-edit(*self, name: string, argument: json): bool {
+    let count = if self.count > 0 self.count else value/number(argument, 1).max(1).min(65535)
+    if name is {
+      "DeleteTextRange" -> self.bound-range(:delete, argument, false),
+      "ChangeTextRange" -> self.bound-range(:change, argument, false),
+      "YankTextRange" -> self.bound-range(:yank, argument, false),
+      "DeleteLinewiseRange" -> self.bound-range(:delete, argument, true),
+      "ChangeLinewiseRange" -> self.bound-range(:change, argument, true),
+      "TransformTextRange" -> {
+        require bound-transform(value/field(argument, "transform")) is :some how else { return true }
+        self.bound-range(:transform how, value/field(argument, "range"), false)
+      },
+      "TransformSelection" -> {
+        if self.visual() and bound-transform(argument) is :some how self.apply-visual-transform(:change how, false)
+      },
+      "ReplaceSelection" -> {
+        if self.visual() and argument is :str ch self.transform-selection(:replace ch)
+      },
+      "JoinLines" or "JoinLinesKeepSpaces" ->
+        self.join(count.max(value/number(argument, 2)), name == "JoinLinesKeepSpaces"),
+      "JoinLinesInRange" -> {
+        let start = value/number(value/field(argument, "start_line"), 0)
+        let end = value/number(value/field(argument, "end_line"), 0)
+        if start >= 0 and start < self.text().rows() and end >= 0 {
+          self.join-range(start, end, value/yes(value/field(argument, "keep_spaces"), false))
+        }
+      },
+      "ToggleCharCase" -> {
+        let at = self.view().cursor
+        self.change-case("~", between(at, self.sideways(true, count)))
+      },
+      "ReplaceCharsAtCursor" -> {
+        require value/field(argument, "character") is :str key else { return true }
+        self.replace-at-cursor(key, value/number(value/field(argument, "count"), 0), false)
+      },
+      "IndentLine" or "UnindentLine" -> {
+        let right = name == "IndentLine"
+        self.begin-labeled(:user, if right "indent line" else "unindent line")
+        self.shift-indent(self.text().row(self.view().cursor), right, 1)
+        let _ = self.commit()
+      },
+      "IndentSelection" or "UnindentSelection" -> {
+        if self.visual() {
+          let w = self.view()
+          let t = self.text()
+          self.indent(t.row(w.cursor.min(w.anchor)), t.row(w.cursor.max(w.anchor)), name == "IndentSelection", count)
+        }
+      },
+      "DeleteCurrentLine" -> self.edit-lines(:delete-line, 1),
+      "DeleteCurrentLines" -> self.edit-lines(:delete-lines, count),
+      "ChangeCurrentLine" -> self.edit-lines(:change-line, 1),
+      "ChangeCurrentLines" -> self.edit-lines(:change, count),
+      "DeleteToLineEnd" -> self.edit-to-end(:delete, count),
+      "ChangeToLineEnd" -> self.edit-to-end(:change, count),
+      "YankToLineEnd" -> self.edit-to-end(:yank, count),
+      "DeletePreviousChars" -> self.mapped-range(:delete, self.sideways(false, count), self.view().cursor, false),
+      "ChangeCharsAtCursor" -> self.mapped-range(:change, self.view().cursor, self.sideways(true, count), false),
+      _ -> { return false }
+    }
+    self.reset-keys()
+    true
+  }
+
+  fn bound-range(*self, action: range-action, range: json, lines: bool) {
+    require bindings/text-range(range) is :some bounds else { return }
+    let t = self.text()
+    let start = bounds.start
+    let stop = bounds.end
+    let from = bound-byte(t, start)
+    let to = bound-byte(t, stop)
+    if lines and action is :change and stop.row > start.row and stop.scalar == 0 and stop.row <= t.starts.len {
+      to = t.end(stop.row - 1)
+    }
+    // A reversed range selects no text. Change still enters Insert at
+    // its starting position, and Delete moves the cursor there.
+    to = to.max(from)
+    if action is :transform how {
+      let old = t.slice(from, to)
+      let text = casing/convert(old, how)
+      if text == old or self.block-edit(self.active(), "Buffer is read-only") return
+      self.begin-labeled(:user, "change case")
+      if self.edit(from, to, text) self.moved(from)
+      let _ = self.commit()
+      return
+    }
+    self.mapped-range(action, from, to, lines)
+  }
+
+  fn edit-lines(*self, action: range-action, count: size) {
+    let t = self.text()
+    let row = t.row(self.view().cursor)
+    let last = (row + count - 1).min(t.rows() - 1)
+    let change = action is :change or action is :change-line
+    self.mapped-range(action, t.start(row), if change t.end(last) else t.after(last), true)
+  }
+
+  fn edit-to-end(*self, action: range-action, count: size) {
+    let t = self.text()
+    let start = self.view().cursor
+    let last = (t.row(start) + count - 1).min(t.rows() - 1)
+    self.mapped-range(action, start, t.end(last), false)
+  }
+
+  fn mapped-range(*self, action: range-action, from: size, to: size, lines: bool) {
+    let t = self.text()
+    let text = t.slice(from, to)
+    if action is :yank { self.remember(text, lines, false, :yank); return }
+    if self.block-edit(self.active(), "Buffer is read-only") return
+    let change = action is :change or action is :change-line
+    let indent = ""
+    let row = t.row(from)
+    if lines and action is :change {
+      let options = self.indent-options()
+      let initial = t.slice(t.start(row), first-text(t, row))
+      if options.autoindent {
+        indent = options.prefix(initial, unicode/column(initial, initial.len(), options.tabs()), true)
+      }
+    }
+    let whole = from == t.start(row) and (text.ends-with("\n") or text.ends-with("\r"))
+    let tail = to == t.end(t.rows() - 1) and from > t.start(row) and
+      (text.starts-with("\n") or text.starts-with("\r\n"))
+    self.remember(text, lines, false, :remove)
+    if not action is :delete-line { self.moved(from) }
+    if text.is-empty() and not change return
+    let label = if change (if lines "change lines" else "change text object")
+                else (if lines "delete lines" else "delete text object")
+    self.begin-labeled(:user, label)
+    // Resolve the start in the old layout before the edit shrinks the
+    // buffer. The transaction already owns the original viewport for undo.
+    if not action is :delete-line { let _ = measure(self, self.focus) }
+    if text.non-empty() and not self.edit(from, to, indent) { let _ = self.commit(); return }
+    if change {
+      let w = self.view()
+      if row == t.rows() and (w.wrap ? self.options.wrap) {
+        // The trailing empty row becomes navigable upon entering Insert.
+        w.top = t.start((t.row(w.top) + 1).min(row - 1))
+      }
+      self.start-insert(if text.is-empty() from else from + indent.len())
+      return
+    }
+    let target = row.min(t.rows() - 1)
+    if action is :delete-line or action is :delete-lines { self.moved(t.start(target)) }
+    else if lines or whole or tail self.moved(first-text(t, target))
+    else self.moved(if row != target t.start(target) else from)
+    self.commit-vim-edit()
+  }
+}

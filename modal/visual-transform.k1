@@ -30,7 +30,11 @@ ns for visual-transform {
 
 ns for app {
   fn transform-selection(*self, op: visual-transform) {
-    if self.block-edit(self.active(), "Buffer is read-only") { self.normal(); return }
+    self.apply-visual-transform(op, true)
+  }
+
+  fn apply-visual-transform(*self, op: visual-transform, finish: bool) {
+    if self.block-edit(self.active(), "Buffer is read-only") { if finish self.normal(); return }
     let t = self.text()
     let tabs = self.indent-options().tabs()
     let edits: list[doc/patch] = []
@@ -56,7 +60,7 @@ ns for app {
     if t.check-patches(edits.as-span(), limit) is :err reason { self.warn(reason); return }
     self.begin(:user)
     self.edit-backwards(edits.as-span())
-    self.normal()
+    if finish self.normal()
     self.moved(caret)
     let _ = self.commit()
   }

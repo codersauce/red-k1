@@ -182,17 +182,26 @@ ns for app {
   fn replace-chars(*self, key: string, count: size) {
     if not literal(key) return
     if self.visual() { self.transform-selection(:replace key); return }
+    self.replace-at-cursor(key, count, true)
+  }
+
+  fn replace-at-cursor(*self, key: string, count: size, advance: bool) {
     let at = self.view().cursor
     let t = self.text()
     let end = t.end(t.row(at))
     let stop = at
-    for 0.until(count) {
-      if stop >= end return
+    let remaining = count
+    while remaining > 0 and stop < end {
       stop = next-byte(t, stop)
+      remaining = remaining - 1
     }
-    self.begin(:user)
+    if count < 1 or remaining > 0 {
+      if not advance self.notice("not enough characters to replace")
+      return
+    }
+    self.begin-labeled(:user, if advance "vim edit" else "replace chars")
     let value = repeated(key, count)
-    if self.edit(at, stop, value) self.moved(at + value.len() - key.len())
+    if self.edit(at, stop, value) self.moved(if advance at + value.len() - key.len() else at)
     let _ = self.commit()
   }
 }

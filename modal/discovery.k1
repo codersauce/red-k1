@@ -25,6 +25,7 @@ ns for app {
 
   fn editor-action(*self, name: string, argument: json): bool {
     if self.multi-action(name) return true
+    if self.mapped-edit(name, argument) return true
     if self.viewport-action(name, argument) return true
     if self.hx.enabled and self.hx-space-clipboard(name, self.count.max(1)) return true
     if name is {
@@ -132,12 +133,11 @@ ns for app {
         }
       },
       "ToggleCommentRange" or "FormatTextRange" -> {
-        if not bindings/argument("TextRange", argument) return true
+        require bindings/text-range(argument) is :some range else { return true }
         let bottom = self.text().rows() - 1
-        let first = value/number(value/nested(argument, "start", "line"), 0).min(bottom)
-        let end = value/field(argument, "end")
-        let row = value/number(value/field(end, "line"), 0)
-        let exclusive = row > first and value/number(value/field(end, "character"), 0) == 0
+        let first = range.start.row.min(bottom)
+        let row = range.end.row
+        let exclusive = row > first and range.end.scalar == 0
         let last = (if exclusive row - 1 else row).min(bottom)
         if first <= last {
           if name == "ToggleCommentRange" self.comment(first, last)
@@ -147,8 +147,9 @@ ns for app {
       "ToggleCommentLines" -> {
         let t = self.text()
         let row = t.row(self.view().cursor)
-        let count = value/number(argument, 1).max(1)
+        let count = if self.count > 0 self.count else value/number(argument, 1).max(1)
         self.comment(row, (row + count - 1).min(t.rows() - 1))
+        self.reset-keys()
       },
       "PreviousDiagnostic" -> self.move-diagnostic(false, false),
       "NextDiagnostic" -> self.move-diagnostic(true, false),
