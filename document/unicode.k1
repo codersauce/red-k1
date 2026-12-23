@@ -278,3 +278,20 @@ fn single-line(text: string): string {
   }
   out.build()
 }
+
+// Normalize external text at the input boundary. Existing file bytes
+// and registers retain their own separators.
+fn normalize-newlines(value: string, newline: string): string {
+  if not value.contains('\r') {
+    if newline == "\n" or not value.contains('\n') return value
+  }
+  let out = string-builder/with-capacity(value.len())
+  let cr = false
+  for c in value {
+    if c == '\r' or c == '\n' {
+      if c != '\n' or not cr out.write(newline)
+    } else out.write-char(c)
+    cr = c == '\r'
+  }
+  out.build()
+}

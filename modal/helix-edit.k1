@@ -51,19 +51,6 @@ ns for hx-plan {
 // Felix commands move between LF-delimited logical lines.
 fn hx-newline(t: *doc/text): string { if (t.newline(0) == "\r\n") "\r\n" else "\n" }
 
-fn hx-normalize(value: string, newline: string): string {
-  if not (value.contains('\r') or value.contains('\n')) return value
-  let out = string-builder/new()
-  let cr = false
-  for c in value {
-    if c == '\r' or c == '\n' {
-      if c != '\n' or not cr out.write(newline)
-    } else out.write-char(c)
-    cr = c == '\r'
-  }
-  out.build()
-}
-
 fn hx-fragment(t: *doc/text, r: directed): string {
   t.slice(r.lo(), r.hi())
 }
@@ -131,7 +118,7 @@ ns for app {
     let total: size = 0
     for r in s.ranges {
       let value = values.[index.min(values.len() - 1)]
-      if normalize { value = hx-normalize(value, hx-newline(t)) }
+      if normalize { value = unicode/normalize-newlines(value, hx-newline(t)) }
       if normalize and r.lo() == r.hi() { value = "" } else { index = index + 1 }
       if value.len() > (disk/LIMIT - total) / count.max(1) { self.warn("Register text is too large"); return }
       let text = if value.is-empty() "" else repeated(value, count)
@@ -155,7 +142,7 @@ ns for app {
     let plan = hx-plan.0 | .{ primary = s.primary }
     let shift: size = 0
     for r in s.ranges {
-      let value = hx-normalize(values.[it-index.min(values.len() - 1)], newline)
+      let value = unicode/normalize-newlines(values.[it-index.min(values.len() - 1)], newline)
       if value.len() > (disk/LIMIT - shift) / count.max(1) { self.warn("Register text is too large"); return }
       let text = if value.is-empty() "" else repeated(value, count)
       let pos = if placement is {

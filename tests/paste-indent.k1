@@ -1,0 +1,64 @@
+#if k1/test ns test-paste-indent {
+  fn check(source: string, pasted: string, expected: string) {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("main.rs", source, :none)
+    a.layout()
+    if source.non-empty() a.key("j")
+    a.key("i")
+    a.paste(pasted)
+    a.key("<Esc>")
+    assert(b.data.text.matches(expected))
+    a.key("u")
+    assert(b.data.text.matches(source))
+    a.key("<C-r>")
+    assert(b.data.text.matches(expected))
+  }
+
+  fn block(pasted: string, expected: string) {
+    let tail = "    existing();\n}\n"
+    check("fn run() {\n$tail", pasted, "fn run() {\n$expected$tail")
+  }
+
+  fn(test-runtime) indentation-and-the-paste-share-one-undo-step() {
+    block("if ready() {\n    update();\n}\n", "    if ready() {\n        update();\n    }\n")
+  }
+
+  fn(test-runtime) dedent-a-whole-file-without-rewriting-a-raw-string() {
+    let inside = "    literal indentation\n    \"#;\n"
+    let code = "const TEXT: &str = r#\"first\n"
+    check("", "    //! A module.\n    $code$inside", "//! A module.\n$code$inside")
+  }
+
+  fn(test-runtime) equal-width-indentation-inside-a-string-is-still-data() {
+    let value = "let raw = r#\"first\n\tpayload\n\tlast\"#;\n"
+    check("", value, value)
+    block("    $value", "    $value")
+  }
+
+  fn(test-runtime) normalize-only-the-incoming-line-endings() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = "start\r\nend\r\n"
+    let b = a.install("mixed.txt", original, :none)
+    a.layout()
+    test-editor/keys(a, ["j", "i"])
+    a.paste("π\r\nα\r💡\n")
+    test-editor/keys(a, ["X", "<Esc>"])
+    assert(b.data.text.matches("start\r\nπ\nα\n💡\nXend\r\n"))
+    a.key("u")
+    assert(b.data.text.matches(original))
+  }
+
+  fn(test-runtime) limit-formatting-without-truncating-a-paste() {
+    for count in [512, 513]: span[size] {
+      let body = editor/repeated("f();\n", count)
+      block(body, if count == 512 editor/repeated("    f();\n", count) else body)
+    }
+    for extra in [0, 1]: span[size] {
+      let body = editor/repeated("x", 256 * 1024 - 1 + extra).concat("\n")
+      block(body, if extra == 0 "    ".concat(body) else body)
+    }
+  }
+}

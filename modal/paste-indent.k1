@@ -1,0 +1,108 @@
+// Align a paste as one edit, keeping relative indentation and text
+// inside ignored syntax (for example, raw strings) intact.
+ns editor
+
+type pasted-row = { row: size, width: size }
+
+ns for app {
+  // The trailing Insert row appears only when the caret reaches it.
+  // Match Red's wrapped reveal by advancing one physical row first.
+  // Beyond two screens Red centers the target instead.
+  fn reveal-paste(*self) {
+    let w = self.view()
+    if not (w.wrap ? self.options.wrap) return
+    let t = self.text()
+    let row = t.row(w.cursor)
+    let distance = row - t.row(w.top)
+    if distance < 2 return
+    let height = window-rows(self, self.active(), self.focus, w.area, true).height
+    if height < 2 return
+    if distance >= height * 2 {
+      w.top = t.start(row - (height - 1) / 2)
+      w.skip = 0
+    } else if row >= t.rows() and distance < height {
+      let layout = measure-view(self, self.focus, w, true, true)
+      if layout.lines.len() < 2 return
+      let next = layout.lines.[1]
+      w.top = t.start(next.row)
+      w.skip = next.start - w.top
+    }
+  }
+
+  fn reindent-paste(*self, first: size, text: string) {
+    if self.prompt-buffer or text.len() > 256 * 1024 return
+    if not value/yes(value/nested(self.config, "formatting", "on_paste"), true) return
+    let b = self.active()
+    let state = b.syntax.&
+    if state.indent-query == ptr/null and indent/query-for(state.lang).is-empty() return
+    let t = b.data.text.&
+    if t.len() > indent/MAX_SOURCE or first >= t.starts.len return
+    let options = b.indentation.&
+    let tabs = options.tabs()
+    let shift = options.shifts()
+    let rest = text
+    let rows: list[pasted-row] = []
+    let row = first
+    while rest.non-empty() {
+      if row - first >= 512 return
+      let line = content-line(rest.&)
+      if row < t.starts.len and unicode/trim-text(line).non-empty() {
+        rows.append(.{ row, width = indent/width(line, tabs) })
+      }
+      row = row + 1
+    }
+    if rows.len == 0 return
+
+    // Query once, before changing any leading whitespace. The captured
+    // ranges and token strings all refer to this revision.
+    let data = indent/analyze(state, b.data.&, t.end(rows.[rows.len - 1].row))
+    // If the parser or capture budget failed, we cannot tell whether
+    // a leading tab is part of a string. Leave the inserted bytes alone.
+    if not data.complete return
+    let anchor = rows.[0]
+    let top = indent/previous(t, anchor.row).is-none()
+    let desired = indent/line-columns(data, state.lang, t, anchor.row, tabs, shift, false)
+    if desired.is-none() and not top return
+    let delta = (desired ? 0) - anchor.width
+    let plan: list[{ row: size, prefix: string }] = []
+    let focused = t.row(self.view().cursor)
+    let total = t.len()
+    for r in rows {
+      let width = (r.width + delta).max(0)
+      let at = t.start(r.row)
+      let end = first-text(t, r.row)
+      let current = t.slice(at, end)
+      // A tab and four spaces can occupy the same width but store
+      // different string data. Check the capture even at equal widths.
+      if indent/inside(data, end) continue
+      if (not top) and r.row != anchor.row and indent/width(current, tabs) != width {
+        let mark = mem/current-arena().mark()
+        let keep = indent/line-columns(data, state.lang, t, r.row, tabs, shift, false).is-none()
+        mem/current-arena().pop-to-mark(mark)
+        if keep continue
+      }
+      let prefix = options.prefix(current, width, false)
+      total = total + prefix.len() - current.len()
+      if total > disk/LIMIT return
+      if prefix != current or r.row == focused { plan.append(.{ row = r.row, prefix }) }
+    }
+
+    for edit in plan {
+      let at = t.start(edit.row)
+      let end = first-text(t, edit.row)
+      let cursor = self.view().cursor
+      if edit.prefix != t.slice(at, end) { let _ = self.edit(at, end, edit.prefix) }
+      if edit.row == focused self.moved(at + edit.prefix.len() + (cursor - end).max(0))
+    }
+  }
+
+  fn place-put(*self, put: vim-put, first: size, cursor: size, text: string, lines: bool) {
+    // Vim resolves its final cursor in the insertion. A direct action
+    // places it first so it follows changes to the line's indentation.
+    if (put.kind is :direct) self.moved(cursor)
+    if text.contains('\n') or (put.kind is :direct and lines) {
+      self.reindent-paste(first, text)
+    }
+    if (put.kind is :vim) self.moved(cursor.min(self.text().len()))
+  }
+}

@@ -13,9 +13,9 @@ from terminal_test import BINARY, Editor, existing_user
 
 
 @contextmanager
-def owner(binary, root, env, name, endpoint, *options):
+def owner(binary, root, env, name, endpoint, *options, filename="demo.txt"):
     proc = subprocess.Popen(
-        [binary, "--core-session", name, *options, "demo.txt"],
+        [binary, "--core-session", name, *options, filename],
         cwd=root,
         env=env,
         stdin=subprocess.DEVNULL,

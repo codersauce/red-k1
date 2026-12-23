@@ -193,14 +193,20 @@ ns for app {
     // p replaces the register. P leaves it untouched. Keep the borrowed
     // source alive until the document has staged its own copy.
     let old = if after t.slice(area.from, area.to).copied() else ""
-    self.begin(:user)
+    self.begin-labeled(:user, if (put.kind is :direct) "visual paste" else "vim edit")
     let _ = self.edit(area.from, area.to, text)
+    if put.kind is :direct and (not area.lines) and (not reg.lines) and text.contains('\n') {
+      let end = area.from + text.len()
+      cursor = if text.ends-with("\n") end else prev-byte(t, end)
+    }
+    if (put.kind is :vim) self.normal()
+    let direct = put.kind is :direct
+    let first = t.row(if direct cursor else area.from)
+    self.place-put(put, first, cursor, if direct reg.value else text, reg.lines or area.lines)
     if after {
       let removed = if area.lines and not old.ends-with("\n") old.concat("\n") else old
       self.remember(removed, area.lines, false, :remove)
     }
-    if (put.kind is :vim) self.normal()
-    self.moved(cursor)
     self.commit-vim-edit()
   }
 
@@ -231,18 +237,23 @@ ns for app {
         self.warn("Paste exceeds size limit")
         return
       }
-      self.begin(:user)
-      if self.edit(lines.at, lines.at, lines.text) self.moved(lines.cursor)
+      self.begin-labeled(:user, if (put.kind is :direct) "paste" else "vim edit")
+      if self.edit(lines.at, lines.at, lines.text) {
+        let direct = put.kind is :direct
+        let first = t.row(if direct lines.cursor else lines.at)
+        self.place-put(put, first, lines.cursor, if direct reg.value else lines.text, true)
+      }
       if began self.commit-vim-edit()
       return
     }
     let w = self.view()
     let t = self.text()
     let at = if after self.sideways(true, 1) else w.cursor
-    self.begin(:user)
+    self.begin-labeled(:user, if (put.kind is :direct) "paste" else "vim edit")
     let text = repeated(reg.value, count)
     if self.edit(at, at, text) {
-      self.moved(if text.contains('\n') at else prev-byte(t, at + text.len()))
+      let cursor = if text.contains('\n') at else prev-byte(t, at + text.len())
+      self.place-put(put, t.row(at), cursor, text, false)
     }
     if began self.commit-vim-edit()
   }

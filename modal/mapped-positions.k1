@@ -173,6 +173,10 @@ ns for app {
       // to the end of the entire insertion, including any new rows.
       let stop = at + text.len()
       self.moved(if paste stop else stop.min(t.end(row)))
+      if paste and text.contains('\n') {
+        self.reveal-paste()
+        self.reindent-paste(row, text)
+      }
       if single {
         b.generated-indent = :none
         self.reindent-key(text)

@@ -15,8 +15,13 @@ SAVE = ":w\r"
 
 
 @dataclass(frozen=True)
+class Paste:
+    text: str
+
+
+@dataclass(frozen=True)
 class Case:
-    steps: tuple[str, ...]
+    steps: tuple[str | Paste, ...]
     saved: str
     original: str = TEXT
     undone: str | None = None
@@ -24,6 +29,7 @@ class Case:
     reads: int = 1
     flags: tuple[str, ...] = ()
     writes: tuple[str, ...] | None = None
+    filename: str = "demo.txt"
 
 
 CASES = {
@@ -161,18 +167,21 @@ def trial(exe, reference, name, case=None):
              "search.smartcase=false", "clipboard.enabled=true", *case.flags]
     values = {"system": case.clipboard, "primary": None}
     frames, effects, saves = [], [], []
-    with attached(exe, reference, case.original, flags) as (stream, hello, path):
+    with attached(exe, reference, case.original, flags, filename=case.filename) as (stream, hello, path):
         root = str(path.parent)
         rows = {}
         frames.append(screen(rows, hello["render"], root))
         sequence = 0
         for step in (*case.steps, SAVE, "u", SAVE):
-            if step.startswith("="):
+            if isinstance(step, str) and step.startswith("="):
                 values["system"] = step[1:]
                 continue
-            for key in ([step] if step == "<F12>" else step):
+            for key in ([step] if isinstance(step, Paste) or step == "<F12>" else step):
                 sequence += 1
-                send(stream, input_event(key, sequence, name))
+                if isinstance(key, Paste):
+                    send(stream, dict(type="input", sequence=sequence, event=dict(kind="paste", text=key.text)))
+                else:
+                    send(stream, input_event(key, sequence, name))
                 while True:
                     msg = read(stream)
                     if msg["type"] == "render":

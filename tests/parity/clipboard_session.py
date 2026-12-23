@@ -23,7 +23,7 @@ def read(stream):
 
 
 @contextmanager
-def attached(exe, reference, text, options):
+def attached(exe, reference, text, options, *, filename="demo.txt"):
     with tempfile.TemporaryDirectory(prefix="cb-", dir="/tmp") as tmp:
         root = Path(tmp).resolve()
         env = dict(HOME=str(root), XDG_CONFIG_HOME=str(root / "cfg"),
@@ -32,11 +32,12 @@ def attached(exe, reference, text, options):
         endpoint = directory / "run" if reference else root / "state/red-k1/run"
         directory.mkdir(parents=True)
         (directory / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.17.0"}\n')
-        path = root / "demo.txt"
+        assert filename == Path(filename).name and filename not in ("", ".", "..")
+        path = root / filename
         path.write_bytes(text.encode())
         flags = [*OFFLINE, "key_hints.enabled=false", *options]
         options = [argument for flag in flags for argument in ("-c", flag)]
-        with owner(exe, root, env, "test", endpoint, *options):
+        with owner(exe, root, env, "test", endpoint, *options, filename=filename):
             with socket.socket(socket.AF_UNIX) as sock:
                 sock.settimeout(5)
                 sock.connect(str(endpoint / "test.sock"))

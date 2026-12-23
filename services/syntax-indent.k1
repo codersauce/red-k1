@@ -3,9 +3,11 @@
 ns indent
 use syntax/ts
 
+let MAX_SOURCE: size = 2 * 1024 * 1024
+
 type kind = either(u8) { begin, end, branch, ignore, zero, continuation, tag }
 type event = { kind, start: size, end: size, line: size, key: string }
-type analysis = { events: span[event], ignored: span[event] }
+type analysis = { events: span[event], ignored: span[event], complete: bool }
 
 fn sources(): span[{ id: string, body: string }] {
   let sources: list[{ id: string, body: string }] = []
@@ -79,7 +81,7 @@ fn ensure-query(state: *syntax/state): bool {
 }
 
 fn analyze(state: *syntax/state, d: *doc/document, end: size): analysis {
-  if d.text.len() > 2097152 or not ensure-query(state) return .0
+  if d.text.len() > MAX_SOURCE or not ensure-query(state) return .0
   state.sync(d)
   if state.tree == ptr/null return .0
   let t = d.text.&
@@ -118,7 +120,7 @@ fn analyze(state: *syntax/state, d: *doc/document, end: size): analysis {
   }
   if ts/exceeded(cursor) return .0
   ignored.sort-by(fn e. e.start)
-  records.sort-by(fn e. e.start * 2097153 + e.end)
+  records.sort-by(fn e. e.start * (MAX_SOURCE + 1) + e.end)
   // A comment can contain token-shaped grammar nodes. Discard anything
   // covered by an ignored region before manipulating the delimiter stack.
   let covered: size = -1
@@ -137,7 +139,7 @@ fn analyze(state: *syntax/state, d: *doc/document, end: size): analysis {
     records.[kept] = event
     kept = kept + 1
   }
-  .{ events = records.as-span().take(kept), ignored = ignored.as-span() }
+  .{ events = records.as-span().take(kept), ignored = ignored.as-span(), complete = true }
 }
 
 fn width(text: string, tabs: unicode/stops): size {
@@ -149,7 +151,7 @@ fn previous(t: *doc/text, line: size): ?size {
   let at = line
   while at > 0 {
     at = at - 1
-    if t.line(at).trim-ascii-space().non-empty() return :some at
+    if unicode/trim-text(t.line(at)).non-empty() return :some at
   }
   :none
 }
@@ -179,13 +181,25 @@ fn columns(
   state: *syntax/state, d: *doc/document, line: size, tabs: unicode/stops, shift: unicode/stops, typed: bool
 ): ?size {
   let t = d.text.&
-  if line < 0 or line >= t.starts.len or t.len() > 2097152 return :none
+  if line < 0 or line >= t.starts.len or t.len() > MAX_SOURCE return :none
   let info = analyze(state, d, t.end(line))
-  let first = editor/first-text(t, line)
+  line-columns(info, state.lang, t, line, tabs, shift, typed)
+}
+
+fn inside(info: analysis, at: size): bool {
   for ignore in info.ignored {
-    if ignore.start < first and first < ignore.end return :none
+    if ignore.start >= at break
+    if at < ignore.end return true
   }
-  if state.lang == "python" return python(t, line, tabs, shift, info.ignored, typed)
+  false
+}
+
+fn line-columns(
+  info: analysis, language: string, t: *doc/text, line: size, tabs: unicode/stops, shift: unicode/stops, typed: bool
+): ?size {
+  let first = editor/first-text(t, line)
+  if inside(info, first) return :none
+  if language == "python" return python(t, line, tabs, shift, info.ignored, typed)
   let events = info.events
   if events.is-empty() return :none
   let stack: list[event] = []

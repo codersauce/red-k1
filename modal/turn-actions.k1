@@ -68,7 +68,7 @@ ns for app {
       self.notice("conversation composer is unavailable")
       return
     }
-    let text = composer/normalize(prompt)
+    let text = unicode/normalize-newlines(prompt, "\n")
     if text.len() > composer/LIMIT {
       self.cancel-picker()
       self.notice("selected prompt exceeds 128 KiB")
