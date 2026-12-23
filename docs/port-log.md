@@ -85,6 +85,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Retrying an incomplete Markdown parse
+
+At `39104e5`, K1 retries a missed Markdown parse once when the editor is idle. In a forced timeout test, the raw declaration previously remained visible for four ticks. The image now appears on the next idle tick. The [regression tests](../tests/markdown-images.k1) also check that a later edit invalidates a pending retry and that a missed inline parse can recover independently.
+
+The run passed 44 focused checks, then all 747 sanitizer checks and 17 comparison groups against isolated Rust `a9af0d1f`. The native layout comparison matched 232 frames directly and checked ten split placements separately. Four AppKit captures passed. The forced timeout test does not establish the cause of the earlier GTK result.
+
 ### Drawing local Markdown images in a desktop window
 
 At `00613cc`, a [native layout comparison](../tests/parity/desktop_images.py) used the Rust editor libraries and test helpers from the isolated `a9af0d1f` build. Across 28 histories, the driver checked dimensions, RGBA digests, cell rectangles and normalized texture coordinates for 227 reference image pieces.
@@ -98,6 +104,8 @@ The first development run passed 75 of 77 jobs. Two per-key scripts had been giv
 The frozen Apple Silicon archive at `00613cc` (digest prefix `a398c7786ab3`) passed its self-check, 744 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 143.355 seconds, with 497 passes and two skips. The signed hidden AppKit test repeated the four image captures. Benchmarks ran with a guest active. The Windows x64 and Intel Mac builds passed static checks without the earlier Windows warnings.
 
 On that archive all 75 live comparison groups passed. The movement and Vim search state suites ran separately again. All seven Markdown, large search and terminal graphics groups also passed.
+
+**Temporary memory.** The [field log](../meta/k1_fieldlog) at `225cb83` records a [sampler test](../tests/native-images.k1) on Apple Silicon. Preparing the three background color channels once per strip reduced the scratch arena reservation for a single 201 × 24 strip from 149,028 to 32,332 bytes in the same sanitizer build. The test checked the resulting pixels against a continuous 201 × 95 surface. This measures one operation’s temporary allocation, excluding the rest of the process.
 
 **GTK 3.24.38 at `00613cc`.** The Debian QEMU run verified 1,605 files. Both the built and installed applications passed editing, input and clipboard checks under Xvfb, with 1080 × 655 captures. The package checksum matched (prefix `87a5ad4356f4`). The two desktop executables were byte-identical (digest prefix `024236ef1094`).
 
