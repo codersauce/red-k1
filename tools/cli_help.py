@@ -43,7 +43,7 @@ def standalone(page):
     text = re.sub(r"(?m)^Usage: red(?= |$)", "Usage: red-k1", page)
     # K1 requires a deliberate grant even when all three streams are terminals.
     return text.replace(
-        "Approve verified native grammars (default in an interactive terminal)",
+        "Approve native grammars without asking. Packs from the official catalog are approved by default in an interactive terminal",
         "Explicitly approve the verified bytes of native grammars",
     ).replace(
         "Skip native grammar approval even in an interactive terminal",

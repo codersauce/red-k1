@@ -8,6 +8,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
+from helix_views import click
 from terminal_views import difference, grid, styled_cells
 from welcome import BINARY, first_launch
 
@@ -35,6 +36,15 @@ CASES = {
     "confirm-themed": ["h", "l", "y"],
     "confirm-wait": [ENTER],
     "confirm-wait-yes": ["y"],
+    "confirm-danger": [ENTER],
+    "confirm-danger-yes": [LEFT, ENTER],
+    "confirm-danger-click": [click(27, 14)],
+    "confirm-danger-click-cancel": [LEFT, click(40, 14)],
+    "confirm-danger-light": [LEFT, RIGHT, ESC],
+    "confirm-danger-rows": [(36, 12), LEFT, RIGHT, "n"],
+    "confirm-danger-wait": [ENTER],
+    "confirm-danger-wait-yes": [LEFT, ENTER],
+    "confirm-danger-wait-light": [LEFT, RIGHT, "y"],
     "input-empty": [ENTER],
     "input-space": ["   ", ENTER],
     "input-replace": ["n", "e", "w", ENTER],
@@ -94,6 +104,8 @@ red.command {name="DialogTrial", run=function()
             ids[2] = red.ui.open_confirm(title, message, {selected=approved})
         end
         ids[1] = red.ui.open_input(title, initial, {submitted=begin})
+    elseif kind:find("confirm-danger-wait", 1, true) then
+        record("waited", red.ui.confirm {title=title, message=message, destructive=true})
     elseif kind == "confirm-wait" or kind == "confirm-wait-yes" then
         record("waited", red.ui.confirm {title=title, message=message})
     elseif kind == "input-wait" or kind == "input-wait-cancel" then
@@ -103,7 +115,14 @@ red.command {name="DialogTrial", run=function()
             selected = function(item) record("selected", item) end,
             cancelled = function() record("cancelled") end,
         }
-        if kind == "confirm-options" or kind == "confirm-many" then
+        if kind == "confirm-danger-rows" then
+            handle = red.ui.open_confirm(title, message, callbacks, {
+                destructive=true, accept_label="Delete", cancel_label="Keep",
+                rows={{{text="Temporary example.txt"}}},
+            })
+        elseif kind:find("confirm-danger", 1, true) then
+            handle = red.ui.open_confirm(title, message, callbacks, {destructive=true})
+        elseif kind == "confirm-options" or kind == "confirm-many" then
             local rows = red.array()
             for i=1,(kind == "confirm-many" and 14 or 2) do
                 rows[i] = {{text="Row " .. i, style={bold=true, italic=false}}, {text="  body"}}
@@ -123,19 +142,23 @@ end}
 
 
 def run(exe, reference, case):
+    scenario, _, theme = case.partition("/")
+
     def setup(root, _):
         cfg = root / ("config/red" if reference else "config/red-k1")
         cfg.mkdir(parents=True)
         path = cfg / "question.lua"
-        path.write_text(PLUGIN.replace("CASE", json.dumps(case)))
+        path.write_text(PLUGIN.replace("CASE", json.dumps(scenario)))
         (cfg / "config.toml").write_text(f"[plugins]\nquestion={json.dumps(str(path))}\n")
 
     frames = []
-    options = ["theme=red-light.json"] if case in ("input-light", "confirm-themed") else []
+    if scenario.endswith("-light") or scenario == "confirm-themed":
+        theme = "red-light"
+    options = [f"theme={theme}.json"] if theme else []
     with first_launch(exe, reference, options=options, expect_welcome=False, prepare=setup) as (ed, cfg):
         ed.sees("untouched")
         settle(ed, 0.28)
-        for step in [":DialogTrial\r", *CASES[case]]:
+        for step in [":DialogTrial\r", *CASES[scenario]]:
             if isinstance(step, tuple):
                 ed.resize(*step)
             else:
@@ -150,6 +173,10 @@ def run(exe, reference, case):
             answer = storage["question:answer"]
         else:
             answer = json.loads((cfg.parents[1] / "state/red-k1/plugin-question.answer.json").read_bytes())
+    if scenario in ("confirm-danger", "confirm-danger-click-cancel"):
+        assert answer["action"] == "cancelled", answer
+    if scenario in ("confirm-danger-yes", "confirm-danger-click"):
+        assert answer["action"] == "selected" and answer["value"]["id"] == "accept", answer
     return frames, answer
 
 
@@ -174,6 +201,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--themes", nargs="*", help="Compare a destructive action on named or all bundled themes")
     args = parser.parse_args()
+    if args.themes is not None:
+        themes = Path(__file__).resolve().parents[2] / "runtime/themes"
+        bundled = sorted(p.stem for p in themes.glob("*.json"))
+        for name in args.themes or bundled:
+            assert name in bundled, name
+            args.cases.append(f"confirm-danger-yes/{name}")
     if not compare(args.red.resolve(), args.cases or CASES):
         raise SystemExit(1)

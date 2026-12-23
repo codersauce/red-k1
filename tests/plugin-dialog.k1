@@ -14,8 +14,10 @@
       let mark = mem/current-arena().mark()
       let part = std/json/to-value(.{ text = "Check $i", style = .{ bold = true, italic = false } })
       let rows: json = :array [:array [part]]
-      let opts = std/json/to-value(.{ accept_label = "Accept $i", rows })
-      let args: span[json] = [:str "Question $i", :str "Confirm?", opts]
+      let dangerous = i % 2 == 0
+      let opts = std/json/to-value(.{ accept_label = "Accept $i", rows, destructive = dangerous })
+      let args: span[json] = if (i % 4 < 2) [:str "Question $i", :str "Confirm?", opts]
+                             else [:str "Question $i", :str "Confirm?", :null, opts]
       let handle = sdk/host(a, w, "OpenConfirm", args, i + 100).!
       assert-equals(value/number(handle, 0), i + 1)
       mem/current-arena().pop-to-mark(mark)
@@ -24,6 +26,16 @@
       let box = editor/plugin-decision(w, a.cols, a.rows)
       assert(frame.row-text(box.body.y + box.lines.len()).contains-string("Check $i"))
       assert(frame.row-text(box.targets.[0].y).contains-string("y Accept $i"))
+      let yes = box.targets.[0]
+      let first = yes.y * frame.cols + yes.x
+      let key = frame.cells.[first]
+      let label = frame.cells.[first + 2]
+      assert-equals(key.fg is :decision-error, dangerous)
+      assert-equals(label.fg is :decision-error, dangerous)
+      assert-equals(key.bold, not dangerous)
+      assert(not label.bold)
+      let no = box.targets.[1]
+      assert(frame.cells.[no.y * frame.cols + no.x].fg is :decision-selected-key)
       assert(sdk/input-key(a, w, "y", true).is-empty())
       if i % 2 == 1 { let _ = sdk/input-key(a, w, "<Left>", false) }
       let data = std/json/parse[json](sdk/input-key(a, w, "<Enter>", false)).!

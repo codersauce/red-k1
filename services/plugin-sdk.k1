@@ -178,7 +178,12 @@ fn open-dialog(
     },
     "OpenInput" or "OpenConfirm" -> {
       w.choice.clear()
-      if method == "OpenConfirm" { let _ = w.choice.open(third).try }
+      if method == "OpenConfirm" {
+        // The worker retains callback tables. Awaited confirmations leave
+        // the empty handler position in front of their options.
+        let options = if (third is :null) value/arg(args, 3) else third
+        let _ = w.choice.open(options).try
+      }
       w.set-text(w.dialog.&, "input-$id")
       w.set-text(w.dialog-title.&, text)
       w.confirm = method == "OpenConfirm"

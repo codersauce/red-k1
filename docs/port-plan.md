@@ -14,7 +14,7 @@ At each milestone, record user-visible changes, differences from Rust Red, test 
 | Language conventions | [K1 v2026.12.02, Style](https://github.com/kolemannix/k1/blob/v2026.12.02/docs/ai_docs/k1.md#style) | Check ambiguous cases against the bundled tests and libraries. |
 | Existing replay fixtures | Rust Red [`9887f406`](https://github.com/codersauce/red/tree/9887f406e619eaad4c4599b5841a01e524690364) | Preserve these expectations through milestone 1. |
 | Frozen catalog | [Upstream Red `main` on 2026-12-20](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd) | Build `705bf1bd203f49d99aeedd9468bad19a1ffa54bd` in an isolated checkout with its lockfile. |
-| Current editor target | [Upstream Red `main` on 2026-12-22](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95) | Compare new work against `9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95`. Keep the historical catalog until its evidence has been reviewed. |
+| Current editor target | [Upstream Red `main` checked on 2026-12-23 UTC](https://github.com/codersauce/red/tree/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) | Compare new work against `ec516f8d5b57db916f0bbb2ecfc8f4183009ff87`. Keep historical evidence tied to its measured revision. |
 
 [Two commits separate the Rust revisions](https://github.com/codersauce/red/compare/9887f406e619eaad4c4599b5841a01e524690364...705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Include restored NeoTree folders and both Revide Mac DMGs. Record new upstream commits at each milestone boundary. Before final acceptance, pin the latest upstream commit again, list all changes since the target, and verify the affected features and full regression suite. State the exact accepted revision.
 
@@ -37,6 +37,17 @@ At each milestone, record user-visible changes, differences from Rust Red, test 
 **Native grammar approval.** Keep trust explicit for every new or changed library. In K1 the terminal CLI requires `--trust-native-grammars` or a separate `language trust` action. In the editor, start on **Skip approval** and verify the actual digest again before recording trust. Keep the script, bulk-update, untrust and changed-after-review checks in [the tool suite](../tests/language_tools_test.py). Rust Red at `9aeaae7e` grants trust by default in an interactive terminal. Treat this as an intentional difference.
 
 Keep the package versions and checksums of the full upstream build for acceptance. Record the exact omissions for any smaller comparison build. A terminal run alone cannot verify Revide or complete this update.
+
+### December 23 update
+
+[Four more commits](https://github.com/codersauce/red/compare/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95...ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) add seven reference tests. Check each workflow using the editor target `ec516f8d`. The [earlier inventory](https://github.com/fcoury/red-k1/tree/cd7c5257ba8f78fe316b2b9959102e49c051babb/tests/parity) stays at `9aeaae7e`. Run the comparisons again before giving the new target any credit.
+
+| Upstream change | Checks |
+|---|---|
+| [#555](https://github.com/codersauce/red/pull/555) | Keep a live recovery store exclusive. Resume another dirty draft when available, refuse unrelated clean sessions and protect the original endpoint before it writes its PID. See [ownership](../tests/parity/ownership.py). |
+| [#556](https://github.com/codersauce/red/pull/556) | Create a config while the welcome page is open. Check that pressing `c` preserves the existing file, including its identity and modification time. |
+| [#559](https://github.com/codersauce/red/pull/559) | Support host API 0.24 and older compatible manifests. Use the theme's error color on an unselected destructive action. Check the callback and waiting forms, Cancel, pointer input and the bundled Git and NeoTree actions. |
+| [#558](https://github.com/codersauce/red/pull/558) | Red now asks before trusting new native code from outside the official catalog. It can still grant trust implicitly for official packages. Keep K1's explicit approval requirement for all sources. |
 
 ## K1 review at each milestone
 

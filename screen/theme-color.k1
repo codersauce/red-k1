@@ -119,6 +119,13 @@ fn editor-colors(theme: json, colors: json): json {
   resolved
 }
 
+// Preserve translucent colors until we know which surface they cover.
+// A dialog inherits the resolved picker selection and applies its own contrast.
+type menu-colors = {
+  surface: theme-color, label: theme-color, edge: theme-color, muted: theme-color,
+  focus: channel-color, chosen: channel-color
+}
+
 ns for palette {
   fn result-ink(*self, role, tint: theme-color, paper: channel-color, highlight: channel-color) {
     self.set-color(role, tint.over(paper))
@@ -146,7 +153,7 @@ ns for palette {
     }
   }
 
-  fn picker-colors(*self, colors: json, paper: channel-color) {
+  fn picker-colors(*self, colors: json, paper: channel-color): menu-colors {
     let base = theme-color/solid(paper)
     let text = theme-swatch(colors, ["editor.foreground"]) ? theme-color/solid(.{ r = 255, g = 255, b = 255 })
     let gutter = theme-swatch(colors, ["editorLineNumber.foreground"])
@@ -221,6 +228,7 @@ ns for palette {
     self.result-ink(:git-branch-icon, branch, paper, highlight)
     self.result-ink(:git-tag-icon, tag, paper, highlight)
     self.result-ink(:git-commit-icon, commit, paper, highlight)
+    .{ surface, label, edge, muted, focus, chosen }
   }
 }
 

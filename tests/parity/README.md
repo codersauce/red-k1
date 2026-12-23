@@ -22,18 +22,18 @@ Use `python3 tests/parity/plugins.py path/to/red` to verify the plugin scenarios
 
 ## Compare the updated editor
 
-Keep the historical catalog and evidence at `705bf1bd`. Compare new editor and language pack work against [`9aeaae7e`](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#december-22-update) too.
+Keep the historical catalog and evidence at `705bf1bd`. Compare new editor and language pack work against [`ec516f8d`](https://github.com/codersauce/red/tree/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#december-23-update) too.
 
 ```fish
 git clone https://github.com/codersauce/red.git .cache/editor-update
-git -C .cache/editor-update checkout --detach 9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95
+git -C .cache/editor-update checkout --detach ec516f8d5b57db916f0bbb2ecfc8f4183009ff87
 python3 tools/runtime.py --check .cache/editor-update
 python3 tests/parity/inventory.py .cache/reference --compare .cache/editor-update
 python3 tests/parity/inventory.py .cache/editor-update --current --report .cache/parity-current.csv
 cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --bin red
 ```
 
-Use `--current` to read the [editor target catalog](catalog-current.json) and [its evidence](evidence-current.json). The same flag selects the target for `--write-lock` and `--accept`. Each record must name the exact Rust revision, even for partial checks. Re-run the workflows before recording evidence for a new target. The reports keep both baselines separate.
+Use `--current` to read the [editor target catalog](catalog-current.json) and [its evidence](evidence-current.json). The same flag selects the target for `--write-lock` and `--accept`. Each record must name the exact Rust revision, even for partial checks. Re-run the workflows before recording evidence for a new target. The reports keep both baselines separate. For the previous target, use `git show cd7c525:tests/parity/evidence-current.json` and the `catalog-current.json` file from the same commit.
 
 The new tool schema and dialog checks need the updated executable. Keep earlier results dated to their own revision. The final check still requires the full locked build and native workflows.
 
@@ -133,7 +133,7 @@ Run `python3 tests/parity/plugin_helpers.py .cache/reference/target/release/red`
 
 Run `python3 tests/parity/lua_values.py .cache/reference/target/release/red` for [Lua helper values](lua_values.py). Each command runs offline and in both live editors. Compare the full report, stored output and styled screen. The cases include return counts, Unicode scalar offsets, nested values, color forms and the 1,000-line diff preview limit.
 
-Run `python3 tests/parity/plugin_author.py .cache/reference/target/release/red` to compare plugin author commands, both output streams, exit codes and files in temporary homes. The driver requests examples for every Lua symbol and event. It accounts for the temporary roots and executable name in command suggestions, usage and guides. The generated project files must match byte for byte.
+Run `python3 tests/parity/plugin_author.py .cache/editor-update/target/release/red` to compare plugin author commands, both output streams, exit codes and files in temporary homes. The driver requests examples for every Lua symbol and event. It accounts for the temporary roots and executable name in command suggestions, usage and guides. The generated project files must match byte for byte.
 
 Run `python3 tests/parity/lua_context.py .cache/reference/target/release/red` with the local language-server fixture to compare Lua's context reply and the full terminal grid. The plugin stores the reply in its temporary home. No provider starts. The driver checks omissions, selections, Unicode truncation, and diagnostics crossing the excerpt boundaries. It checks the visible NUL marker separately.
 
@@ -209,7 +209,7 @@ Run `python3 tests/parity/helix_wheel.py .cache/reference/target/release/red` fo
 
 Run `python3 tests/parity/editor_views.py .cache/reference/target/release/red` to compare full styled screens with the bundled breadcrumb and indent guide plugins running. The checks cover split focus, window resizing, Unicode paths, wrapped lines, Vim and Helix selections, counted half pages and automatic word completion. After shifting indentation, five screens check the actual edit target separately from Rust’s misplaced block cursor. The replacement and two undo steps must produce identical files. On first attach Rust can show either the old or the new last row of guides. Two startup screens require K1 to match the complete Rust grid at the same position after scrolling. Only Rust’s early guide cells may vary.
 
-Run `python3 tests/parity/plugin_dialogs.py .cache/editor-update/target/release/red` for the Lua input and confirmation APIs. Check the styled dialog, numeric handle, selected item, submitted text and cancellation, including callbacks that open a second dialog. The [ownership tests](../plugin-dialog.k1) repeat dismissal across scratch resets, replace a plugin with the same name and reject clipboard text arriving after a field changed.
+Run `python3 tests/parity/plugin_dialogs.py .cache/editor-update/target/release/red` for the Lua input and confirmation APIs. Add `--themes` to check the destructive action, selected action and reply for every bundled theme. Check the styled dialog, numeric handle, selected item, submitted text and cancellation, including callbacks that open a second dialog. The [ownership tests](../plugin-dialog.k1) repeat dismissal across scratch resets, replace a plugin with the same name and reject clipboard text arriving after a field changed.
 
 Run `python3 tests/parity/lua_mark_args.py .cache/reference/target/release/red` to compare each fixture’s full response and error status. Run `python3 tests/parity/lua_decorations.py .cache/reference/target/release/red` for [live decorations](lua_decorations.py), including column, end-of-line and right-aligned anchors. The tests cover overlapping layers, buffer changes, selection contrast, wrapping, tabs and horizontal clipping.
 

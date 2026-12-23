@@ -474,7 +474,7 @@ fn start(name: string, rpc: bool, launch: string, unchecked: bool): result[*work
   if subscriptions.non-empty() { w.startup-events = value/elements(value/retained(:array subscriptions, a)) }
   let params = .{
     protocol_versions = [1]: span[size],
-    red_api_version   = "0.23.0",
+    red_api_version   = catalog/HOST_VERSION,
     plugin_id         = id,
     host_methods      = METHODS
   }

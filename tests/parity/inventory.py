@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 # Keep catalog IDs and historical evidence at their measured revision.
 RED = "705bf1bd203f49d99aeedd9468bad19a1ffa54bd"
-EDITOR_UPDATE = "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95"
+EDITOR_UPDATE = "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87"
 PLATFORMS = (
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",

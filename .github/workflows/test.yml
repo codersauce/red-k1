@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: codersauce/red
-          ref: 9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95
+          ref: ec516f8d5b57db916f0bbb2ecfc8f4183009ff87
           path: .cache/editor-update
           persist-credentials: false
       - name: Check embedded files against the current editor target

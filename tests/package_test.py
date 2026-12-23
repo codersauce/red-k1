@@ -440,7 +440,7 @@ class PackageTest(unittest.TestCase):
         for old, new in [
             ("init.lua", "../bad.lua"),
             ("hello-panel", "other"),
-            ("0.23.0", "0.24.0"),
+            ("0.23.0", "0.25.0"),
         ]:
             self.manifest.write_text(text.replace(old, new))
             result = self.cli("update", "hello-panel", check=False)

@@ -92,12 +92,12 @@ def run(exe, reference, home, case):
             elif step == RESET[0]:
                 ed.wait(lambda: "tracked.rs" in ed.lines.get(ed.rows - 1, "") and ed.lines.get(2, "").startswith("+"))
             elif step == RESET[-1]:
-                ed.sees("[ Reset hunk ]")
-                ed.sees("[ Cancel ]")
+                ed.sees("y Reset hunk")
+                ed.sees("Esc Cancel")
                 ed.sees("This cannot be undone by Red.")
             elif step in ("x", "X"):
-                ed.sees("[ Discard change")
-                ed.sees("[ Cancel ]")
+                ed.sees("y Discard change")
+                ed.sees("Esc Cancel")
                 ed.sees("tracked.rs")
             elif step == "w":
                 ed.sees("Worktree")

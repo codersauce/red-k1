@@ -35,7 +35,7 @@ class PluginCatalogTest(unittest.TestCase):
     def data(self, *args):
         result = json.loads(self.cli("plugin", *args, "--json").stdout)
         self.assertTrue(result["ok"])
-        self.assertEqual(result["host_api"], "0.23.0")
+        self.assertEqual(result["host_api"], "0.24.0")
         return result["data"]
 
     def test_worker_handles_pure_helpers_locally_and_yields_editor_calls_in_order(self):

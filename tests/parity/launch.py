@@ -184,7 +184,10 @@ def invoke(exe, args, reference, config=None):
 def check_grammar_help(args, left, right):
     if args[0] != "completions" or left[0] or left[2:] != right[2:] or right[0]:
         return False
-    approve = "Approve verified native grammars (default in an interactive terminal)"
+    approve = ("Approve native grammars without asking. Packs from the official catalog are "
+               "approved by default in an interactive terminal")
+    if approve not in left[1]:
+        approve = "Approve verified native grammars (default in an interactive terminal)"
     skip = "Skip native grammar approval even in an interactive terminal"
     if left[1].count(approve) != 1 or left[1].count(skip) != 2:
         return False

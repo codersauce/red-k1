@@ -1178,7 +1178,7 @@ function ui.close_window_bar(id, window_id) end
 ---@param id string
 function ui.close_workspace(id) end
 
----Ask for confirmation with title and message. Cancel returns false.
+---Ask for confirmation with title and message. Set destructive when accepting loses work. Cancel returns false.
 ---Suspends the current task while Red handles input.
 ---@param options table
 ---@return boolean?

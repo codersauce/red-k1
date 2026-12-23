@@ -7,7 +7,7 @@ use std/json/json
 
 type confirmation-layout = {
   title: string, area: rect, body: rect, lines: span[string], details: span[json], limit: size,
-  actions: span[dialog-action], targets: span[rect], divider: size, selected: size
+  actions: span[dialog-action], targets: span[rect], divider: size, selected: size, destructive: bool
 }
 
 fn decision-action(token: string, label: string): dialog-action {
@@ -92,7 +92,7 @@ fn confirmation-rows(cols: size, rows: size, title: string, message: string, det
   }
   let visible = if body.height == 0 or room < 6 0 else targets.len
   .{ area, body, title, lines, details, limit = (length - body.height).max(0), actions,
-     targets = targets.as-span().take(visible), divider, selected }
+     targets = targets.as-span().take(visible), divider, selected, destructive = false }
 }
 
 ns for confirmation-layout {
@@ -144,11 +144,8 @@ ns for confirmation-layout {
       let _ = f.label(box.x, self.divider, box.width, rule, :dialog-edge, :dialog, false)
     }
     for target in self.targets {
-      let current = it-index == self.selected
-      let bg: role = if current :dialog-selection else :dialog
-      let fg: role = if current :dialog-selected-text else :dialog-text
-      let key: role = if current :decision-selected-key else :decision-key
-      draw-dialog-action(f, target, self.actions.[it-index], key, fg, bg)
+      draw-dialog-action(f, target, self.actions.[it-index], it-index == self.selected,
+                         self.destructive and it-index == 0)
     }
   }
 }
@@ -170,7 +167,7 @@ fn(test-runtime) confirmation-keys-use-their-own-style-and-share-click-targets-a
         let key = f.cells.[first]
         let label = f.cells.[first + target.width - 1]
         assert(key.bold and not label.bold)
-        assert(key.fg is :decision-key and label.fg is :dialog-text and key.bg == label.bg)
+        assert(key.fg is :decision-key and label.fg is :decision-text and key.bg == label.bg)
         assert(f.rgb(key.fg) != f.rgb(label.fg))
         let m = terminal/mouse.0 | .{ x = target.x + target.width - 1, y = target.y }
         assert-equals(box.clicked(m).!, actions.[it-index].token)

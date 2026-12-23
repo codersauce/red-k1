@@ -63,6 +63,8 @@ ns for prompt-choice {
     for field in fields {
       if field.key == "rows" {
         if not field.value is :array _ return :err "expected confirmation rows"
+      } else if field.key == "destructive" {
+        if not field.value is :bool _ return :err "expected a destructive flag"
       } else if field.key == "accept_label" or field.key == "cancel_label" {
         if not (field.value is :str _ or field.value is :null) return :err "expected a confirmation label"
       } else return :err "unknown field `${field.key}`"

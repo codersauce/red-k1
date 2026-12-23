@@ -257,7 +257,7 @@ fn run(args: span[string]): i32 {
       :err reason -> "\"diagnostic\":${diagnostic(reason)}"
     }
     let ok = result.is-ok()
-    println("{$status,\"host_api\":\"0.23.0\",\"lua\":\"5.5\",\"ok\":$ok,\"red_version\":\"0.16.3\",\"schema_version\":1}")
+    println("{$status,\"host_api\":\"${catalog/HOST_VERSION}\",\"lua\":\"5.5\",\"ok\":$ok,\"red_version\":\"0.16.3\",\"schema_version\":1}")
   } else if result is :ok data println(message(data))
   if result is :err reason { eprintln("Error: $reason"); return 1 }
   0

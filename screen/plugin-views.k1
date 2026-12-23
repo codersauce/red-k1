@@ -79,8 +79,10 @@ fn draw-plugin-views(a: *app, f: *frame) {
 }
 
 fn plugin-decision(w: *plugins/worker, cols: size, rows: size): confirmation-layout {
-  let details = value/elements(value/field(w.choice.options.data, "rows"))
-  binary-choice(cols, (rows - 2).max(0), w.dialog-title, w.input.text, details, w.choice.labels(), w.choice.accept)
+  let options = w.choice.options.data
+  let details = value/elements(value/field(options, "rows"))
+  let box = binary-choice(cols, (rows - 2).max(0), w.dialog-title, w.input.text, details, w.choice.labels(), w.choice.accept)
+  box | .{ destructive = value/yes(value/field(options, "destructive"), false) }
 }
 
 fn draw-plugin-dialog(f: *frame, w: *plugins/worker) {

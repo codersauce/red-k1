@@ -2196,7 +2196,7 @@
   },
   {
     "callback": false,
-    "description": "Ask for confirmation with title and message. Cancel returns false.",
+    "description": "Ask for confirmation with title and message. Set destructive when accepting loses work. Cancel returns false.",
     "host": null,
     "introduced": "0.23.0",
     "params": [

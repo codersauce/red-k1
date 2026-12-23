@@ -49,7 +49,7 @@ def generate(red, home):
         )
 
     report = json.loads(run("plugin", "api", "list", "--json"))
-    assert report["ok"] and report["host_api"] == "0.23.0"
+    assert report["ok"] and report["host_api"] == "0.24.0"
     assert report["red_version"] == "0.16.3"
     symbols = report["data"]
     yield "api.json", json.dumps(
@@ -87,7 +87,7 @@ def generate(red, home):
         # K1 requires explicit approval for new and changed native code,
         # including interactive installs. Only the descriptions differ.
         source = source.replace(
-            "Approve verified native grammars (default in an interactive terminal)",
+            "Approve native grammars without asking. Packs from the official catalog are approved by default in an interactive terminal",
             "Explicitly approve the current verified native grammars shipped by the package",
         ).replace(
             "Skip native grammar approval even in an interactive terminal",

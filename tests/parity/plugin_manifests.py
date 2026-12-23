@@ -65,6 +65,8 @@ CASES = {
     "malformed-json": [{}, {ADJACENT: "{"}, {ADJACENT: SIMPLE}],
     "json-first": [{ADJACENT: "{"}, {ADJACENT: SIMPLE}],
     "invalid": [{MANIFEST: "[invalid"}, {MANIFEST: VALID}],
+    "host-current": [{MANIFEST: VALID.replace("0.23.0", "0.24.0")}, {MANIFEST: VALID}],
+    "host-future": [{MANIFEST: VALID.replace("0.23.0", "0.25.0")}, {MANIFEST: VALID}],
     "unsupported": [{MANIFEST: VALID.replace("0.23.0", "9.0.0")}, {MANIFEST: VALID}],
     "future": [{}, {ADJACENT: FUTURE}, {ADJACENT: SIMPLE}],
     "override": [{MANIFEST: VALID}, {ADJACENT: FUTURE}, {MANIFEST: None}, {ADJACENT: None}],

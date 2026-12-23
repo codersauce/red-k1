@@ -1,6 +1,6 @@
 # What 0.1 supports
 
-The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1bd`. The [current editor target](port-plan.md#december-22-update) is `9aeaae7e`. See the [port log](port-log.md) for the revision used in each test. The K1 implementation has its own releases and storage. It covers a useful subset of Red. Passing the reference scenarios does not establish complete parity.
+The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1bd`. The [current editor target](port-plan.md#december-23-update) is `ec516f8d`. See the [port log](port-log.md) for the revision used in each test. The K1 implementation has its own releases and storage. It covers a useful subset of Red. Passing the reference scenarios does not establish complete parity.
 
 | Area | Available in red-k1 | Limits |
 |---|---|---|
