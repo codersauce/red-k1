@@ -9,6 +9,20 @@ ns for app {
     let t = self.text()
     let cursor = self.view().cursor
     if name is {
+      "MoveUp" or "MoveDown" or "MoveLeft" or "MoveRight" -> {
+        if (not self.mode is :insert) or self.hx.enabled return false
+        // A physical Insert splits its undo step at an arrow. A direct
+        // EnterMode sequence can still be positioning its first edit.
+        let split = not self.vim.insertion.direct
+        if split self.begin-insert-motion(action-key(name))
+        if name == "MoveLeft" or name == "MoveRight" self.moved(self.sideways(name == "MoveRight", 1))
+        else self.vertical(if (name == "MoveDown") 1 else -1)
+        if split {
+          self.end-insert-motion()
+          self.reset-keys()
+          return true
+        }
+      },
       "MoveToLineStart" -> self.moved(t.start(t.row(cursor))),
       "MoveToLineEnd" -> {
         let row = t.row(cursor)
@@ -77,7 +91,13 @@ ns for app {
       },
       _ -> { return false }
     }
-    if self.mode is :insert and self.view().cursor != cursor { self.vim.insertion.mapped-motion = true }
+    if self.mode is :insert and self.view().cursor != cursor {
+      self.vim.insertion.mapped-motion = true
+      let b = self.active()
+      if b.data.recording and b.generated-indent is :some row and t.row(self.view().cursor) != row {
+        self.clear-generated-indent()
+      }
+    }
     self.reset-keys()
     true
   }

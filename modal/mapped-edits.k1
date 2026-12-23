@@ -100,7 +100,14 @@ ns for app {
     // A direct operation leaves Visual active with its original
     // grapheme anchor, even when the edit replaced an entire line.
     if anchor is :some p { self.view().anchor = workspace/byte-for(t, p.y, p.x) }
-    if began { let _ = self.commit() }
+    if began {
+      if action is :word {
+        // Red records the boundary left by DeleteWord before moving
+        // the Normal cursor back to the last visible character.
+        let _ = self.commit-at(self.view().cursor)
+        self.clamp(self.mode is :insert)
+      } else { let _ = self.commit() }
+    }
   }
 
   fn mapped-selection(*self, op: string) {
@@ -155,7 +162,7 @@ ns for app {
       "InsertNewLine" -> self.edit-at-cursor(:newline),
       "InsertTab" -> self.edit-at-cursor(:tab),
       "InsertLineAtCursor" or "InsertLineBelowCursor" -> {
-        self.open-line(name == "InsertLineBelowCursor")
+        self.open-line(name == "InsertLineBelowCursor", direct = not self.mapping.vim-command)
         if self.mapping.vim-command and self.mode is :insert { self.count-insertion(count, true) }
       },
       "DeleteTextRange" -> self.bound-range(:delete, argument, false),
@@ -309,6 +316,11 @@ ns for app {
       return
     }
     let target = row.min(t.rows() - 1)
+    if action is :delete-line and row > target and row < t.starts.len {
+      self.moved(t.start(target))
+      let _ = self.commit-at(t.start(row))
+      return
+    }
     if action is :delete-line or action is :delete-lines { self.moved(t.start(target)) }
     else if lines or whole or tail self.moved(first-text(t, target))
     else self.moved(if row != target t.start(target) else from)

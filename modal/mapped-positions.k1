@@ -176,7 +176,7 @@ ns for app {
       let stop = at + text.len()
       self.moved(if paste stop else stop.min(t.end(row)))
       if paste and text.contains('\n') {
-        self.reveal-paste()
+        self.reveal-insert-position()
         self.reindent-paste(row, text)
       }
       if single {

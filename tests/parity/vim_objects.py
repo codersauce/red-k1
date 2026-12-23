@@ -74,6 +74,23 @@ CASES = {
 }
 
 
+def check_last_column(name, index, source, column, rust, port):
+    # Only the column in the status line may change, including its cell.
+    rows, cursor, native, cells = rust
+    status = rows[-2]
+    assert status.endswith(f":{column + 1}"), (name, status)
+    y = int(status.split()[-1].split(":")[0])
+    assert rows[y - 1][4 + column - 1] == source.splitlines()[y - 1][-1]
+    updated = rows.copy()
+    updated[-2] = status[:-1] + str(column)
+    updated_cells = [
+        (r, x, str(column), *style) if r == len(rows) - 1 and x == len(status) - 1 else (r, x, ch, *style)
+        for r, x, ch, *style in cells
+    ]
+    assert (updated, cursor, native, updated_cells) == port, (name, index, port[0][-2])
+    return True
+
+
 def run(exe, reference, home, name, case, changed=True, helix=False, *, filename="file.txt",
         overrides=(), prepare=None, welcome=True, inspect_reference=None):
     source, steps, *expected = case
@@ -90,8 +107,11 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
             ed.send("q")
         ed.sees("NOR" if helix else "NORMAL")
         for key in [*steps, ":w!\r", "u", ":w!\r"]:
+            key, mode = key if isinstance(key, tuple) else (key, None)
             submitting = key == "\r" and ed.lines.get(ed.rows, "").startswith(("/", "?"))
             ed.send(key, frame=False)
+            if mode:
+                ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith(mode))
             if submitting:
                 # A queued prompt frame can arrive before the operator
                 # finishes. Inspect the file once it has the cursor again.

@@ -1,0 +1,87 @@
+#if k1/test ns test-insert-arrows {
+  use test-editor/keys
+
+  fn(test-runtime) horizontal-arrows-never-step-through-the-line-ending() {
+    for ending in ["\n", "\r\n", "\r"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let initial = "é🌊${ending}last"
+      let b = a.install("example.txt", initial, :none)
+      keys(a, ["A", "<Right>", "!", "<Esc>"])
+      assert(b.data.text.matches("é🌊!${ending}last"))
+      keys(a, ["u", "j", "0", "i", "<Left>", "X", "<Esc>"])
+      assert(b.data.text.matches("é🌊${ending}Xlast"))
+      a.key("u")
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) up-and-down-resolve-the-current-cell-on-each-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("file.txt", "abcdef\n雪β\nthird\n", :none)
+    keys(a, ["A", "<Down>", "Z", "<Esc>"])
+    assert(b.data.text.matches("abcdef\n雪Zβ\nthird\n"))
+    keys(a, ["u", "g", "g", "A", "<Down>", "<Down>", "!", "<Esc>"])
+    assert(b.data.text.matches("abcdef\n雪β\nth!ird\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) a-bound-arrow-and-an-ordinary-arrow-keep-their-own-insertion-targets() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "abcdef\nshort\n", :none)
+    let map = config/parse("keys.insert.F6='MoveDown'\nkeys.insert.F7='MoveRight'").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+    keys(a, ["A", "!", "<F6>", "<F7>", "Z", "<Esc>"])
+    assert(b.data.text.matches("abcdef!\nshortZ\n"))
+    a.key("u")
+    assert(b.data.text.matches("abcdef!\nshort\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) moving-off-generated-indentation-in-an-action-list-keeps-one-undo-step() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("app.py", "def run():\nnext", :none)
+    a.mapped-action(:str "InsertLineBelowCursor", 0)
+    assert(b.data.text.matches("def run():\n    \nnext"))
+    a.mapped-action(:str "MoveDown", 0)
+    assert(b.data.text.matches("def run():\n\nnext"))
+    assert-equals(a.view().cursor, b.data.text.len())
+    keys(a, ["!", "<Esc>", "u"])
+    assert(b.data.text.matches("def run():\nnext"))
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) undo-from-a-trailing-insertion-restores-column-zero() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "abcd", :none)
+    keys(a, ["o", "<Right>", "Z", "<Esc>", "u"])
+    assert(b.data.text.matches("abcd\n"))
+    assert-equals(a.view().cursor, 0)
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) saved-delete-positions-retain-the-pre-clamp-boundary() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "abc def\nlast", :none)
+    keys(a, ["w"])
+    a.mapped-action(:str "DeleteWord", 0)
+    assert(b.data.text.matches("abc \nlast"))
+    assert-equals(b.data.nodes.[b.data.current].after-location.x, 4)
+    assert-equals(a.view().cursor, 3)
+    keys(a, ["u", "G"])
+    a.mapped-action(:str "DeleteCurrentLine", 0)
+    assert-equals(b.data.nodes.[b.data.current].after-location.y, 1)
+    assert-equals(a.view().cursor, 0)
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+}

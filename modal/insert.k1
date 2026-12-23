@@ -34,8 +34,7 @@ ns for app {
     self.vim.block = :none
     self.mode = :insert
     self.moved(at)
-    self.vim.insertion = .0
-    self.vim.insertion.entry = self.text().caret-at(self.view().cursor)
+    self.vim.insertion = .0 | .{ direct, entry = self.text().caret-at(self.view().cursor) }
   }
 
   fn type-text(*self, value: string) {
@@ -94,7 +93,7 @@ ns for app {
     if not self.vim.repeating { self.vim.capture.input-start = self.vim.capture.keys.strokes.len }
   }
 
-  fn open-line(*self, below: bool) {
+  fn open-line(*self, below: bool, direct: bool) {
     let t = self.text()
     let row = t.row(self.view().cursor)
     let indent = self.new-prefix(row, t.end(row), true)
@@ -104,7 +103,7 @@ ns for app {
     let append = below and start == t.end(row)
     if self.block-edit(self.active(), "Buffer is read-only") return
     self.begin-labeled(:user, if below "insert line below" else "insert line above")
-    self.start-insert(start)
+    self.enter-insert(start, direct)
     if append {
       self.type-text("\n".concat(indent))
     } else {
@@ -213,6 +212,47 @@ ns for app {
     self.vim.insertion = .0 | .{ entry, resumed = true, mapped-motion = mapped }
   }
 
+  // The trailing Insert row appears only when the caret reaches it.
+  // Match Red's wrapped reveal by advancing one physical row first.
+  // Beyond two screens Red centers the target instead.
+  fn reveal-insert-position(*self) {
+    let w = self.view()
+    if not (w.wrap ? self.options.wrap) return
+    let t = self.text()
+    let row = t.row(w.cursor)
+    let distance = row - t.row(w.top)
+    if distance < 2 return
+    let height = window-rows(self, self.active(), self.focus, w.area, true).height
+    if height < 2 return
+    if distance >= height * 2 {
+      w.top = t.start(row - (height - 1) / 2)
+      w.skip = 0
+    } else if row >= t.rows() and distance < height {
+      let layout = measure-view(self, self.focus, w, true, true)
+      if layout.lines.len() < 2 return
+      let next = layout.lines.[1]
+      w.top = t.start(next.row)
+      w.skip = next.start - w.top
+    }
+  }
+
+  // Physical arrows follow Vim's display-column motion. A shorter row
+  // stops at its last grapheme. Down can also reach a trailing empty row.
+  fn insert-vertical(*self, delta: size) {
+    let t = self.text()
+    let at = self.view().cursor
+    let row = t.row(at)
+    let target = row + delta
+    if target < 0 or target >= t.starts.len return
+    let tabs = self.indent-options().tabs()
+    let col = unicode/column(t.line(row), at - t.start(row), tabs)
+    let line = t.line(target)
+    let local = unicode/at-column(line, col, tabs)
+    if local == line.len() and local > 0 { local = unicode/previous(line, local) }
+    self.moved(t.start(target) + local)
+    if target >= t.rows() self.reveal-insert-position()
+  }
+
   fn insert-key(*self, key: string) {
     let t = self.text()
     let w = self.view()
@@ -244,10 +284,9 @@ ns for app {
       "<C-Space>" -> self.request-language(:completion, ""),
       "<Delete>" -> self.erase-input(false),
       "<Enter>" or "<Tab>" -> self.insert-whitespace(key == "<Tab>"),
-      "<Up>" -> self.vertical(-1),
-      "<Down>" -> self.vertical(1),
-      "<Left>" -> self.moved(prev-byte(t, w.cursor)),
-      "<Right>" -> self.moved(next-byte(t, w.cursor)),
+      "<Up>" -> self.insert-vertical(-1),
+      "<Down>" -> self.insert-vertical(1),
+      "<Left>" or "<Right>" -> self.moved(self.sideways(key == "<Right>", 1)),
       "<Home>" -> self.moved(t.start(row)),
       "<End>" -> self.moved(t.end(row)),
       "<C-Left>" or "<C-Right>" -> self.moved(self.word(key, 1)),

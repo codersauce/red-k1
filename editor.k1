@@ -686,7 +686,11 @@ ns for app {
         // the cell after its final grapheme even in Normal mode.
         if self.prompt-buffer self.place-caret-at(at.byte, allow-end = true)
         else if self.hx.enabled and b.hx-selection(self.view().identity).is-some() self.restore-hx-cursor()
-        else self.moved(at.byte)
+        else if self.mode is :normal and (not self.hx.enabled) and b.data.text.row(at.byte) >= b.data.text.rows() {
+          // Insert can visit the empty row after a final newline. Normal
+          // mode keeps column zero on the last navigable row instead.
+          self.moved(b.data.text.start(b.data.text.rows() - 1))
+        } else self.moved(at.byte)
         // Only the active window returns to the transaction's viewport.
         // Other views keep the anchors adjusted by replay-document.
         if not self.hx.enabled {

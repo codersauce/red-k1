@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prose import ENDPOINTS, SAMPLES, WORDS
-from vim_objects import ESC, compare
+from vim_objects import ESC, check_last_column, compare
 
 
 CASES = {}
@@ -34,7 +34,8 @@ for keys in ("2ra", "2fex", "v2fex", "v3t.x", "d2fe", "d2is", "2dis"):
     CASES["prefix-" + keys] = ("one. two. three. more.\n", list(keys))
 
 for keys in ENDPOINTS:
-    CASES["crlf-" + keys] = (SAMPLES["crlf"][0], [*keys, "x"])
+    steps = [(key, "VISUAL") if key == "v" else key for key in keys]
+    CASES["crlf-" + keys] = (SAMPLES["crlf"][0], [*steps, "x"])
 
 
 def visible_column(name, index, rust, port):
@@ -44,21 +45,7 @@ def visible_column(name, index, rust, port):
     if index - len(keys) not in (-1, 2, 3):
         return False
     # Selection, undo and the second save share the same endpoint.
-    # Only the column in the status line may change, including its cell.
-    column = ENDPOINTS[keys]
-    rows, cursor, native, cells = rust
-    status = rows[-2]
-    assert status.endswith(f":{column + 1}"), (name, status)
-    y = int(status.split()[-1].split(":")[0])
-    assert rows[y - 1][4 + column - 1] == SAMPLES["crlf"][0].splitlines()[y - 1][-1]
-    updated = rows.copy()
-    updated[-2] = status[:-1] + str(column)
-    updated_cells = [
-        (r, x, str(column), *style) if r == len(rows) - 1 and x == len(status) - 1 else (r, x, ch, *style)
-        for r, x, ch, *style in cells
-    ]
-    assert (updated, cursor, native, updated_cells) == port, (name, index, port[0][-2])
-    return True
+    return check_last_column(name, index, SAMPLES["crlf"][0], ENDPOINTS[keys], rust, port)
 
 
 if __name__ == "__main__":

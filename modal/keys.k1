@@ -223,7 +223,7 @@ ns for app {
       "a" -> self.start-insert(self.sideways(true, 1)),
       "A" -> self.start-insert(t.end(row)),
       "I" -> self.start-insert(first-text(t, row)),
-      "o" or "O" -> self.open-line(key == "o"),
+      "o" or "O" -> self.open-line(key == "o", direct = false),
       "h" or "<Left>" or "<BS>" -> self.move-sideways(false, count),
       "l" or "<Right>" -> self.move-sideways(true, count),
       "j" or "<Down>" -> self.vertical(count),

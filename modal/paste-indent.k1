@@ -5,30 +5,6 @@ ns editor
 type pasted-row = { row: size, width: size }
 
 ns for app {
-  // The trailing Insert row appears only when the caret reaches it.
-  // Match Red's wrapped reveal by advancing one physical row first.
-  // Beyond two screens Red centers the target instead.
-  fn reveal-paste(*self) {
-    let w = self.view()
-    if not (w.wrap ? self.options.wrap) return
-    let t = self.text()
-    let row = t.row(w.cursor)
-    let distance = row - t.row(w.top)
-    if distance < 2 return
-    let height = window-rows(self, self.active(), self.focus, w.area, true).height
-    if height < 2 return
-    if distance >= height * 2 {
-      w.top = t.start(row - (height - 1) / 2)
-      w.skip = 0
-    } else if row >= t.rows() and distance < height {
-      let layout = measure-view(self, self.focus, w, true, true)
-      if layout.lines.len() < 2 return
-      let next = layout.lines.[1]
-      w.top = t.start(next.row)
-      w.skip = next.start - w.top
-    }
-  }
-
   fn reindent-paste(*self, first: size, text: string) {
     if self.prompt-buffer or text.len() > 256 * 1024 return
     if not value/yes(value/nested(self.config, "formatting", "on_paste"), true) return
