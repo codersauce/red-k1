@@ -17,6 +17,9 @@ WHOLE = TEXT.replace("foo", "X")
 FIRST = TEXT.replace("foo", "X", 1)
 ROW = TEXT.replace("foo", "X", 2)
 FAR = "foo\n" + "other\n" * 40 + "foo\n"
+MARKED = "😀 value one\r\n😀 value two\r\n😀 value three\r\n"
+LONGER = ":%s/value/longer_value/g"
+EXPANDED = MARKED.replace("value", "longer_value")
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,22 @@ def change(*steps, source=TEXT, written=None, undone=None):
 
 
 CASES = {
+    "utf-mark": change("j8l", "ma", LONGER, "`a", "u", "`a", "\x12", "`a",
+                       source=MARKED, written=EXPANDED),
+    "mark-delete": change("j8l", "ma", LONGER, "`a", "x", "u", "u", "`a", "\x12", "`a", "x",
+                          source=MARKED, written=EXPANDED.replace("two", "to"), undone=EXPANDED),
+    "mark-newline": change("j8l", "ma", r":%s/value/part\rvalue/g", "`a", "u", "`a", "\x12", "`a",
+                           source=MARKED, written=MARKED.replace("value", "part\r\nvalue")),
+    "mark-accent": change("5l", "ma", ":%s/🚀/go/g", "`a", "u", "`a", "\x12", "`a",
+                          source="foo éx 🚀\nö 🚀\r\n", written="foo éx go\nö go\r\n"),
+    "visual-breaks": change("Vj", r":s/ /\r/g", source="one two\nthree four\nkeep same",
+                            written="one\ntwo\nthree\nfour\nkeep same"),
+    "visual-crlf": change("Vj", r":s/ /\r/g", source="one two\r\nthree four\r\nkeep same",
+                          written="one\r\ntwo\r\nthree\r\nfour\r\nkeep same"),
+    "word-confirm": change(r":%s/\b/_/gc", "n", "y", "l", written=TEXT.replace("foo bar", "foo_ _bar")),
+    "apostrophe": change(r":s'a\'bc'a\'bcX'g", source="a'bc a'bc\n", written="a'bcX a'bcX\n"),
+    "emoji-delimiter": change(":s🚀foo🚀x🚀g", written=TEXT.replace("foo", "x", 2)),
+    "greek": change(":%s/Α/B/gi", source="A α α\nA β α\n", written="A B B\nA β B\n"),
     "current": change("j3l", ":s/foo/X/", written=TEXT.replace("xfoo", "xX")),
     "first": change(":%s/foo/X/", written="X bar foo\n  xX y\nbaz X fOo\n"),
     "global": change(":%s/foo/BARBAZ/g", written=TEXT.replace("foo", "BARBAZ")),
