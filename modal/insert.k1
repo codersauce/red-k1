@@ -248,6 +248,7 @@ ns for app {
     let row = t.row(at)
     let target = row + delta
     if target < 0 or target >= t.starts.len return
+    self.approach-block(target)
     let tabs = self.indent-options().tabs()
     let col = unicode/column(t.line(row), at - t.start(row), tabs)
     let line = t.line(target)

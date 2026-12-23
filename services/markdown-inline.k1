@@ -61,7 +61,10 @@ ns for index {
   }
 }
 
-type ink = either(u8) { plain, hidden, code, strong, emphasis, strike, mark, link, note, edge, html-code, keyboard }
+type ink = either(u8) {
+  plain, hidden, code, strong, emphasis, strike, mark, link, note, edge, html-code, keyboard,
+  field, value, guide, border, muted
+}
 type glyph = { at: size, column: size, width: size, text: string, style: ink, face: screen/face, marked: bool }
 type line = { glyphs: list[glyph], width: size }
 

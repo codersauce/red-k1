@@ -171,7 +171,7 @@ fn signature(a: *editor/app): string {
   }
   for i in a.windows() {
     let w = a.panes.[i].view
-    out.write("$i:${w.buffer-id}:${w.cursor}:${w.top}:${w.skip}:${w.picture-offset()}:${w.left},")
+    out.write("$i:${w.buffer-id}:${w.cursor}:${w.top}:${w.skip}:${w.projection-offset()}:${w.left},")
   }
   out.write("${a.focus}:${a.tree.visible}:${a.tree.index}:${a.inline-history.generation}")
   a.session.sidebar.signature(a, out.&)

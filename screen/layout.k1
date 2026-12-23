@@ -13,6 +13,7 @@ type segment = {
   source: string,
   table: bool,
   inline: bool,
+  block: bool,
   continuation: bool,
   projection: ?span[markdown/glyph],
   declaration: ?span[highlight/run],
@@ -39,7 +40,9 @@ type layout = {
 ns for segment {
   // The inset is padding, never a byte in the document. A click to the
   // left of the continuation selects its first source character.
-  fn left(self, scroll: size): size { if self.clipped scroll else self.column - self.inset }
+  fn left(self, scroll: size): size {
+    if self.clipped scroll else if self.block 0 else self.column - self.inset
+  }
 
   fn source-column(self, x: size, scroll: size): size {
     self.left(scroll) + x.max(self.inset)
@@ -66,6 +69,14 @@ fn continuation-inset(line: string, width: size, tabs: unicode/stops): size {
 type row-limit = { anchor: size, radius: size }
 
 ns for row-limit {
+  fn projected-rows(self, w: *window, start: size, count: size): { first: size, end: size } {
+    // The v5 protocol and Red's segment index store up to 65,535
+    // projected rows. Keep absolute indices when omitting distant rows.
+    let height = count.min(65535)
+    let center = if self.anchor > start height else if w.top == start w.projection-offset().min(height) else 0
+    .{ first = (center - self.radius).max(0), end = (center + self.radius).min(height) }
+  }
+
   fn add(self, rows: *list[segment], part: segment): bool {
     if part.start > self.anchor {
       if rows.len >= self.radius and rows.[rows.len - self.radius].start > self.anchor return false
@@ -184,10 +195,11 @@ fn compose-lines(
   let i = first
   if markdown and a.block-at(b, w, i, active) is :some block { i = block.source.first }
   while i < stop {
-    if markdown and a.block-at(b, w, i, active) is :some part and
-       i == part.source.first and a.block-segments(part, b, width, lines.&) {
-      i = part.source.last + 1
-      continue
+    if markdown and a.block-at(b, w, i, active) is :some part and i == part.source.first {
+      if motion or a.block-segments(part, b, w, width, limit, lines.&) {
+        i = part.source.last + 1
+        continue
+      }
     }
     if markdown and a.table-segments(b, w, i, raw, width, lines.&) {
       i = i + 1
@@ -211,52 +223,6 @@ fn compose-lines(
     i = i + 1
   }
   lines
-}
-
-// Selection changes reveal the nearest safe row. A distant jump centers
-// the target and fills the last page from above, including the final empty row.
-fn fit-margin(
-  lines: span[segment], cursor: size, top: size, height: size, margin: size, last: size, wrap: bool
-): size {
-  let end = height - 1
-  let full = (lines.len() - height).max(0)
-  let center = (cursor - end / 2).max(0).min(full)
-  if not wrap {
-    if top - cursor >= height or cursor - top - end >= height return center
-    let row = lines.[cursor].row
-    let upper = cursor - margin.min(row)
-    let lower = cursor - end + margin.min(last - row)
-    return top.min(upper).max(lower).max(0)
-  }
-
-  // Wrapping counts screen rows but reduces the margin at file boundaries
-  // using source lines. Only the candidate edges need to be inspected.
-  let start = top
-  for 0.until(height + 1) {
-    let first = lines.[start].row
-    let final = lines.[(start + end).min(lines.len() - 1)].row
-    // No source row survives inside both margins when a deletion
-    // leaves only the last few lines in view. Keep the remaining rows.
-    if start + margin.min(first) >= lines.len() and final == last return start
-    if cursor < start + margin.min(first) and start > 0 { start = start - 1 }
-    else if cursor > start + end - margin.min(last - final) and start < cursor { start = start + 1 }
-    else return start
-  }
-  center
-}
-
-// A counted vertical motion repeats one line at a time. In the middle
-// of a file the full margin applies. Near either edge a step can fit in
-// the reduced margin, then the next step restores the full margin. Only
-// the final two margins need replaying. Mirror the distances for EOF.
-fn toward-edge(origin: size, row: size, top: size, margin: size): size {
-  let first = origin.min(2 * margin)
-  let edge = if origin > first top.min(first - margin) else top
-  for i in 0.until((first - row).max(0)) {
-    let target = first - i - 1
-    if target < edge + margin.min(edge) { edge = (target - margin).max(0) }
-  }
-  edge
 }
 
 // Plugin viewport events describe the same usable rows as the grid.
@@ -329,16 +295,18 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   let anchor = if independent w.top + w.skip else w.cursor
   let lines = content-lines(a, w, b, width, id == a.focus, start, (origin + height + 1).min(rows), anchor)
   let cursor: size = 0
-  // Store the line start separately so edits above the viewport can remap it.
-  let view-start = w.top + w.skip
   if cards.non-empty() and height > 1 {
     lines = with-activity(lines.as-span(), cards, width, height, lane)
   }
   for line in lines {
     if line.start <= w.cursor and (line.picture.is-none() or not line.continuation) { cursor = it-index }
   }
-  if (not independent) and w.picture-offset() > 0 and b.markdown.image-at(row).is-some() { w.crop = .0 }
-  let top = first-row(w, lines.as-span())
+  if (not independent) and w.projection-offset() > 0 and b.markdown.image-at(row).is-some() { w.crop = .0 }
+  // A revealed declaration starts at its first character. A saved
+  // continuation in another shape of the block cannot select a byte.
+  if (not independent) and w.skip > 0 and b.markdown.section-at(row).is-some() { w.skip = 0 }
+  let initial = first-row(w, lines.as-span())
+  let top = initial
   if lines.[cursor].table and table-caret(lines.as-span(), t, row, w.cursor) is :some found {
     cursor = found.line
     column = found.col
@@ -351,10 +319,11 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
     w.keep-page(height, :placed)
   } else if w.page-height != height { w.page = :free }
   let pictures = has-picture(lines.as-span())
+  let blocks = a.has-blocks(b, w, id == a.focus)
   // Editing can reveal all the projected rows without removing the table.
   let tables = b.markdown.tables.non-empty() and a.tables-enabled(w)
   let margin = if id != a.focus or cards.non-empty() or (not w.page is :free) or
-      ((not a.hx.enabled) and rows <= height and not (pictures or tables)) {
+      ((not a.hx.enabled) and rows <= height and not (pictures or tables or blocks)) {
     0
   } else a.options.scrolloff.min(((height - 1) / 2).max(0))
   // A preview initially puts the requested line at the top. When it gets
@@ -364,38 +333,16 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
     if top + above < lines.len { margin = above }
   }
   let wrapping = w.wrap ? a.options.wrap
+  let page: viewport = .{ lines = lines.as-span(), cursor, height, margin, last = rows - 1 }
   // A jump can deliberately center a line near EOF. Keep that origin
   // while bounding ordinary downward scrolling by the last full page.
-  if (not independent) and height > 0 and (pictures or (tables and not a.hx.enabled)) {
-    // The next edit or vertical move can bring back just the bottom
-    // rows of a picture. Restore that margin in visible rows.
-    let above = top > 0 and lines.[top - 1].picture.is-some() and lines.[top].picture.is-none()
-    let moved = if w.reflow is :vertical previous {
-      (above and row > previous.row and cursor < top + margin) or ((not wrapping) and b.markdown.image-at(previous.row).is-some())
-    } else false
-    if tables and w.reflow is :table anchor and anchor.at <= t.len() and t.row(anchor.at) == row {
-      // A normal Vim i can move left across a soft break *after*
-      // restoring the table. Anchor the mode transition, then clamp.
-      let target = cursor
-      if anchor.at != w.cursor and lines.[cursor].table and
-         table-caret(lines.as-span(), t, row, anchor.at) is :some restored {
-        target = restored.line
-      }
-      let anchored = (target - anchor.screen.min(height - 1)).max(0).min(cursor).max(cursor - height + 1)
-      top = fit-margin(lines.as-span(), cursor, anchored, height, margin, rows - 1, true)
-    } else if w.reflow is :edited or a.mode is :insert or moved or (tables and w.reflow is :word) {
-      if tables and w.reflow is :word { top = top.min(cursor).max(cursor - height + 1) }
-      top = fit-margin(lines.as-span(), cursor, top, height, margin, rows - 1, true)
-    } else if lines.[cursor].table and cursor >= top + height and
-              lines.[cursor - height].row == row {
-      // The target lies more than a viewport into a single table row.
-      // Anchor that continuation directly.
-      top = cursor
-    } else {
-      top = fit-markdown(lines.as-span(), cursor, top, height, margin, rows - 1, w.page is :numbered)
-    }
+  if (not independent) and height > 0 and (pictures or ((tables or blocks) and not a.hx.enabled)) {
+    // When horizontal scrolling hides the target, reveal its line
+    // before fitting the vertical margin in a projected document.
+    if blocks and (not wrapping) and (column < w.left or column >= w.left + width) { top = cursor }
+    top = page.projected(a, w, b, top, tables)
   } else if a.hx.enabled and (not independent) and id == a.focus and height > 0 and cards.is-empty() {
-    top = fit-margin(lines.as-span(), cursor, top, height, margin, rows - 1, wrapping)
+    top = page.fit(top, wrapping)
   } else if not independent {
     let requested = top
     top = top.min(cursor - margin).max(cursor + 1 - height + margin).max(0)
@@ -403,50 +350,19 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
       let space = if wrapping or cards.non-empty() requested else 0
       top = top.min((lines.len - height).max(space))
       if wrapping and height > 0 and id == a.focus and cards.is-empty() {
-        // The visible first and last lines determine how much margin
-        // remains near a file edge. Start with the smallest move that
-        // brings the cursor onscreen, then fit the available margin.
-        if margin > 0 and rows > height {
-          let onscreen = requested.min(cursor).max(cursor + 1 - height)
-          top = fit-margin(lines.as-span(), cursor, onscreen, height, margin, rows - 1, true)
-        }
-        let distance = row - t.row(view-start.min(t.len()))
-        let far = distance > 0 and distance < height and cursor - requested >= 2 * height
-        if far and lines.[cursor].column > 0 {
-          // The source line can be visible while the actual edit target
-          // is many screens away. Reveal that segment and backfill at EOF.
-          top = (cursor - (height - 1) / 2).max(0).min((lines.len - height).max(0))
-        } else if w.reflow is :edited and lines.[top].column > 0 {
-          // Reflow after an edit restores the margin in screen rows, even
-          // when the logical line count fits inside this window.
-          let gap = a.options.scrolloff.min((height - 1) / 2)
-          top = fit-margin(lines.as-span(), cursor, top, height, gap, rows - 1, true)
-        } else if w.reflow is :vertical before and row > before.row and far and lines.[requested].row < row {
-          // A logical j can skip a continuation taller than a full page.
-          // Start with the destination line when a page cannot reveal it.
-          while top < cursor and lines.[top].row < row { top = top + 1 }
-        }
-        if w.reflow is :vertical prior and margin > 0 and rows > height {
-          let full = rows - height
-          let last = rows - 1
-          // A display slice with one segment per source row can use
-          // source distances. Actual continuations use fit-margin above.
-          if prior.top <= full and lines.len == (origin + height + 1).min(rows) - start {
-            if row < prior.row and row < 2 * margin {
-              top = toward-edge(prior.row, row, prior.top, margin)
-            } else if row > prior.row and last - row < 2 * margin {
-              let bottom = toward-edge(last - prior.row, last - row, full - prior.top, margin)
-              top = (full - bottom - start).max(0)
-            }
-          }
-        }
+        top = page.wrapped(w, t, requested, top, start, a.options.scrolloff)
         // Scroll the final line's remaining continuations into view, but
         // never past the screen row containing the cursor.
-        if row == rows - 1 and lines.[cursor].column > 0 {
+        if row == rows - 1 {
           top = top.max(cursor.min(lines.len - height))
         }
       }
     }
+  }
+  // Moving along a source continuation below a diagram scrolls
+  // past the block. Entering that line can still leave a partial view.
+  if blocks and (w.reflow is :resized or lines.[cursor].column > 0) and top > initial {
+    while top < cursor and lines.[top].block and lines.[top].continuation { top = top + 1 }
   }
   // Keep deliberate scrolling on a short document. Only move to the
   // first row if an edit removed the viewport's anchor and all rows fit.
@@ -457,7 +373,11 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   // to show, retain the caret's line as the visible origin.
   if height <= 0 { top = cursor }
   let first = lines.[top]
-  w.set-first-row(t, first)
+  // Keep the saved block offset across a resize even when the first
+  // painted row is now after it. Undo and a second resize use that offset.
+  let between = top == initial and top > 0 and lines.[top - 1].block and
+                lines.[top - 1].start <= w.top and w.top < first.start
+  if not between w.set-first-row(t, first)
   let current = lines.[cursor]
   if (not current.table) and current.projection is :some cells {
     column = current.column

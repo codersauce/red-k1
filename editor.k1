@@ -91,7 +91,7 @@ type window = {
   anchor: size,
   preferred: column-goal,
   screen-goal: ?size,
-  crop: picture-crop,
+  crop: projection-crop,
   top: size,
   skip: size,
   left: size,

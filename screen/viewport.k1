@@ -1,0 +1,267 @@
+// Map a window's source anchor to the rows it can actually display.
+ns editor
+
+// A picture or diagram can begin above the viewport while its source starts
+// at column zero. Never put a virtual row number into a byte offset.
+type projection-crop = { id: size, top: size, offset: size }
+
+ns for window {
+  fn projection-offset(*self): size {
+    if self.crop.id == self.buffer-id and self.crop.top == self.top and self.skip == 0 self.crop.offset else 0
+  }
+
+  fn set-first-row(*self, t: *doc/text, part: segment) {
+    self.top = t.start(part.row)
+    self.skip = part.start - self.top
+    self.crop = if part.picture.is-some() or part.block {
+      .{ id = self.buffer-id, top = self.top, offset = part.column }
+    } else .0
+  }
+}
+
+fn first-row(w: *window, lines: span[segment]): size {
+  if lines.is-empty() return 0
+  let start: size = 0
+  let crop = w.projection-offset()
+  for part in lines {
+    if part.start > w.top + w.skip continue
+    if part.start != lines.[start].start or
+        ((part.picture.is-some() or part.block) and part.start == w.top and part.column <= crop) {
+      start = it-index
+    }
+  }
+  if lines.[start].block and (w.top + w.skip > lines.[start].start or crop > lines.[start].column) {
+    // A wider window can shorten a diagram past the saved row. The
+    // next source line leads the view until the diagram grows again.
+    let anchor = lines.[start].row
+    while start + 1 < lines.len() and lines.[start].row == anchor { start = start + 1 }
+  }
+  start
+}
+
+// Selection changes reveal the nearest safe row. A distant jump centers
+// the target and fills the last page from above, including the final empty row.
+fn fit-margin(
+  lines: span[segment], cursor: size, top: size, height: size, margin: size, last: size, wrap: bool
+): size {
+  let end = height - 1
+  let full = (lines.len() - height).max(0)
+  let center = (cursor - end / 2).max(0).min(full)
+  if not wrap {
+    if top - cursor >= height or cursor - top - end >= height return center
+    let row = lines.[cursor].row
+    let upper = cursor - margin.min(row)
+    let lower = cursor - end + margin.min(last - row)
+    return top.min(upper).max(lower).max(0)
+  }
+
+  // Wrapping counts screen rows but reduces the margin at file boundaries
+  // using source lines. Only the candidate edges need to be inspected.
+  let start = top
+  for 0.until(height + 1) {
+    let first = lines.[start].row
+    let final = lines.[(start + end).min(lines.len() - 1)].row
+    // No source row survives inside both margins when a deletion
+    // leaves only the last few lines in view. Keep the remaining rows.
+    if start + margin.min(first) >= lines.len() and final == last return start
+    if cursor < start + margin.min(first) and start > 0 { start = start - 1 }
+    else if cursor > start + end - margin.min(last - final) and start < cursor { start = start + 1 }
+    else return start
+  }
+  center
+}
+
+// A numbered jump scrolls past full logical lines, including
+// every row used to display their projections.
+fn fit-numbered(rows: span[segment], cursor: size, start: size, height: size): size {
+  let top = start
+  while top < cursor and cursor >= top + height {
+    let line = rows.[top].row
+    while top < cursor and rows.[top].row == line { top = top + 1 }
+  }
+  top.min(cursor)
+}
+
+// Prefer the current page while the caret fits the visible margins.
+// Otherwise apply scrolloff in source lines. The display can contain
+// soft wraps, projected blocks or pictures between two such lines.
+fn fit-source-margin(
+  rows: span[segment], cursor: size, start: size, height: size, margin: size, last: size, anchor: size
+): size {
+  let top = start
+  let first = rows.[top].row
+  let end = rows.[(top + height - 1).min(rows.len() - 1)].row
+  let line = rows.[cursor].row
+  let edge = margin.min((height - 1) / 2)
+  if end == last and top + edge.min(first) >= rows.len() return top.min(cursor)
+  if cursor < top + edge.min(first) or cursor + edge.min(last - end) >= top + height {
+    let wanted = if line < first + margin line - margin.min(line)
+                 else (line + margin.min(last - line) + 1 - height).max(first)
+    if wanted != first {
+      // If the second adjustment returns to a wrapped line, preserve
+      // its original continuation. Never carry the offset to a new line.
+      let index = if rows.[anchor].row == wanted anchor else match-index(rows, wanted, fn part. part.row)
+      // Fit the logical line first. Its active continuation may sit
+      // one or more rows below this page. The final clamp reveals it.
+      if index <= cursor and rows.[(index + height - 1).min(rows.len() - 1)].row >= line { top = index }
+    }
+  }
+  top.min(cursor).max(cursor + 1 - height)
+}
+
+// The editor settles the old page before moving. It then checks the
+// requested line and the view after scrolloff. These two positions can
+// differ when a soft wrap takes a row or both margins overlap.
+fn fit-vertical(
+  rows: span[segment], cursor: size, start: size, height: size, margin: size, last: size,
+  prior: { row: size, top: size }
+): ?size {
+  let before = match-index(rows, prior.row, fn part. part.row)
+  let page = if rows.[start].row == prior.top start else match-index(rows, prior.top, fn part. part.row)
+  if before >= rows.len() or page >= rows.len() or rows.[page].row != prior.top or
+     rows.[before].row != prior.row return :none
+  let top = fit-source-margin(rows, before, page, height, margin, last, page)
+  top = top.min(cursor).max(cursor + 1 - height)
+  let anchor = top
+  for 0.until(2) { top = fit-source-margin(rows, cursor, top, height, margin, last, anchor) }
+  :some top
+}
+
+// A counted vertical motion repeats one line at a time. In the middle
+// of a file the full margin applies. Near either edge a step can fit in
+// the reduced margin, then the next step restores the full margin. Only
+// the final two margins need replaying. Mirror the distances for EOF.
+fn toward-edge(origin: size, row: size, top: size, margin: size): size {
+  let first = origin.min(2 * margin)
+  let edge = if origin > first top.min(first - margin) else top
+  for i in 0.until((first - row).max(0)) {
+    let target = first - i - 1
+    if target < edge + margin.min(edge) { edge = (target - margin).max(0) }
+  }
+  edge
+}
+
+// One measurement borrows the segments of this frame. A viewport
+// resolves a scroll in those rows without writing a document position.
+type viewport = { lines: span[segment], cursor: size, height: size, margin: size, last: size }
+
+ns for viewport {
+  fn fit(self, top: size, wrap: bool): size {
+    fit-margin(self.lines, self.cursor, top, self.height, self.margin, self.last, wrap)
+  }
+
+  fn fit-source(self, top: size): size {
+    fit-source-margin(self.lines, self.cursor, top, self.height, self.margin, self.last, top)
+  }
+
+  fn projected(
+    self, a: *app, w: *window, b: *item, start: size, tables: bool
+  ): size {
+    let lines = self.lines
+    let cursor = self.cursor
+    let height = self.height
+    let margin = self.margin
+    let row = lines.[cursor].row
+    let t = b.data.text.&
+    let top = start
+    let wrapping = w.wrap ? a.options.wrap
+    // The next edit or vertical move can bring back just the bottom
+    // rows of a picture. Restore that margin in visible rows.
+    let above = top > 0 and lines.[top - 1].picture.is-some() and lines.[top].picture.is-none()
+    let moved = if w.reflow is :vertical previous {
+      (above and row > previous.row and cursor < top + margin) or ((not wrapping) and b.markdown.image-at(previous.row).is-some())
+    } else false
+    if tables and w.reflow is :table anchor and anchor.at <= t.len() and t.row(anchor.at) == row {
+      // A normal Vim i can move left across a soft break *after*
+      // restoring the table. Anchor the mode transition, then clamp.
+      let target = cursor
+      if anchor.at != w.cursor and lines.[cursor].table and
+         table-caret(lines, t, row, anchor.at) is :some restored {
+        target = restored.line
+      }
+      let anchored = (target - anchor.screen.min(height - 1)).max(0).min(cursor).max(cursor - height + 1)
+      top = self.fit(anchored, true)
+    } else if w.reflow is :edited or a.mode is :insert or moved or (tables and w.reflow is :word) {
+      if tables and w.reflow is :word { top = top.min(cursor).max(cursor - height + 1) }
+      top = self.fit(top, true)
+    } else if lines.[cursor].table and cursor >= top + height and
+              lines.[cursor - height].row == row {
+      // The target lies more than a viewport into a single table row.
+      // Anchor that continuation directly.
+      top = cursor
+    } else if w.page is :numbered {
+      top = fit-numbered(lines, cursor, top, height)
+    } else {
+      top = self.fit-source(top)
+    }
+    top
+  }
+
+  fn wrapped(
+    self, w: *window, t: *doc/text, requested: size, fallback: size, start: size, scrolloff: size
+  ): size {
+    let lines = self.lines
+    let cursor = self.cursor
+    let height = self.height
+    let margin = self.margin
+    let rows = self.last + 1
+    let row = lines.[cursor].row
+    let top = fallback
+    let source-count = (row + height + 1).min(rows) - start
+    let wrapped = lines.len() > source-count
+    let distance = row - t.row((w.top + w.skip).min(t.len()))
+    let far = distance > 0 and distance < height and cursor - requested >= 2 * height
+    // A page-sized slice of one long line may start partway
+    // through it. Keep the visible segment chosen above in that case.
+    let resolve = (height <= 2 * scrolloff or wrapped) and
+                  lines.[0].start == t.start(start) and not far
+    if resolve and w.reflow is :vertical prior and scrolloff > 0 and w.page is :free and
+       (row - prior.row).abs() == 1 {
+      let gap = scrolloff.min(height - 1)
+      if fit-vertical(lines, cursor, requested, height, gap, rows - 1, prior) is :some fitted {
+        w.keep-page(height, :placed)
+        return fitted
+      }
+    }
+    // The visible first and last lines determine how much margin
+    // remains near a file edge. Start with the smallest move that
+    // brings the cursor onscreen, then fit the available margin.
+    if margin > 0 and rows > height {
+      let onscreen = requested.min(cursor).max(cursor + 1 - height)
+      if w.reflow is :vertical prior and prior.row < row and wrapped {
+        top = self.fit-source(onscreen)
+      } else {
+        top = self.fit(onscreen, true)
+      }
+    }
+    if far and lines.[cursor].column > 0 {
+      // The source line can be visible while the actual edit target
+      // is many screens away. Reveal that segment and backfill at EOF.
+      top = (cursor - (height - 1) / 2).max(0).min((lines.len() - height).max(0))
+    } else if w.reflow is :edited and lines.[top].column > 0 {
+      // Reflow after an edit restores the margin in screen rows, even
+      // when the logical line count fits inside this window.
+      let gap = scrolloff.min((height - 1) / 2)
+      top = fit-margin(lines, cursor, top, height, gap, rows - 1, true)
+    } else if w.reflow is :vertical before and row > before.row and far and lines.[requested].row < row {
+      // A logical j can skip a continuation taller than a full page.
+      // Start with the destination line when a page cannot reveal it.
+      while top < cursor and lines.[top].row < row { top = top + 1 }
+    }
+    if w.reflow is :vertical prior and margin > 0 and rows > height {
+      let full = rows - height
+      let last = rows - 1
+      // A display slice with one segment per source row can use
+      // source distances. Actual continuations use fit-margin above.
+      if prior.top <= full and lines.len() == source-count {
+        if row < prior.row and row < 2 * margin {
+          top = toward-edge(prior.row, row, prior.top, margin)
+        } else if row > prior.row and last - row < 2 * margin {
+          let bottom = toward-edge(last - prior.row, last - row, full - prior.top, margin)
+          top = (full - bottom - start).max(0)
+        }
+      }
+    }
+    top
+  }
+}

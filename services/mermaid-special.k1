@@ -109,7 +109,7 @@ fn sequence(text: string, ascii: bool): ?span[string] {
     let from = e.source.min(e.target)
     let to = e.source.max(e.target)
     let backwards = e.target < e.source
-    let line = if e.dotted { if ascii "." else "┄" } else dash
+    let line = if e.dotted and not ascii "┄" else dash
     let out = string-builder/new()
     out.write(spaces(first))
     for i in 0.until(names.len) {

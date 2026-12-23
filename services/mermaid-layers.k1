@@ -103,7 +103,7 @@ fn branching(model: *graph, ascii: bool): ?span[string] {
     let rank = ranks.[here.row].&
     if rank.ids.len > 0 { rank.width = rank.width + spacing }
     here.x = rank.width
-    here.width = vertex-width(v)
+    here.width = vertex-width(v, ascii)
     rank.width = rank.width + here.width
     width = width.max(rank.width)
     rank.ids.append(it-index)

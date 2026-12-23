@@ -245,7 +245,11 @@ ns for app {
   fn jump-line(*self, number: size) {
     let t = self.text()
     let last = t.rows() - 1
-    if number == 0 or number > last { self.jump-row(last); return }
+    if number == 0 or number > last {
+      self.approach-block(last)
+      self.jump-row(last)
+      return
+    }
     self.jump-row(number - 1)
     self.center-destination()
   }
@@ -277,7 +281,7 @@ ns for app {
       if part.start <= w.cursor { cursor = it-index }
       if part.start <= w.top + w.skip { top = it-index }
     }
-    if has-picture(rows.as-span()) and self.image-motion(delta, by-screen = true) {
+    if has-picture(rows.as-span()) and self.projected-motion(delta, by-screen = true) {
       top = first-row(w, rows.as-span())
       let origin = rows.[(top + delta).min((rows.len - height).max(top)).max(0)]
       if t.row(w.cursor) < origin.row { self.place-caret(self.at-row(origin.row)) }
@@ -324,13 +328,14 @@ ns for app {
     }
   }
 
-  // An image occupies several painted rows, but only its declaration
-  // accepts edits. Walk those wraps with the same column goal as gj/gk.
-  fn image-motion(*self, delta: size, by-screen: bool): bool {
+  // Screen motions visit an image declaration's text wraps and skip
+  // rendered blocks. No cursor may stop on a decorative row.
+  fn projected-motion(*self, delta: size, by-screen: bool): bool {
     let b = self.active()
     let w = self.view()
     if delta == 0 or self.hx.enabled or not (w.wrap ? self.options.wrap) return false
-    if (not b.prepare-markdown()) or b.markdown.images.is-empty() return false
+    if not b.prepare-markdown() return false
+    if b.markdown.images.is-empty() and ((not by-screen) or b.markdown.sections.is-empty()) return false
     let t = b.data.text.&
     let images = b.markdown.images.as-span()
     let down = delta > 0
@@ -357,8 +362,9 @@ ns for app {
         width = measure(self, self.focus).width
       }
       let step = left.min(64)
-      let first = if down row else (row - step).max(0)
-      let stop = if down (row + step + 1).min(t.rows()) else row + 1
+      let limit = self.skip-blocks(row, if down step else 0 - step)
+      let first = if down row else limit.max(0)
+      let stop = if down (limit + 1).min(t.rows()) else row + 1
       let rows = compose-lines(self, w, b, width, true, first, stop, w.cursor, motion = true)
       if rows.is-empty() break
       let i: size = 0
@@ -390,7 +396,7 @@ ns for app {
   }
 
   fn screen-key(*self, key: string, count: size) {
-    if (key == "j" or key == "k") and self.image-motion(if key == "j" count else 0 - count, by-screen = true) return
+    if (key == "j" or key == "k") and self.projected-motion(if key == "j" count else 0 - count, by-screen = true) return
     self.layout()
     if self.view().area.height == 0 return
     let m = measure(self, self.focus)

@@ -168,6 +168,7 @@ fn draw-markup(
     // A table link can itself contain emphasized code. Retain the
     // independent flags and let the innermost scope supply the colors.
     let ink = screen/inline-ink.0
+    if (not part.table) and (not part.inline) { ink.slot = f.block-ink(style) }
     if part.table {
       if style is :code { ink = f.inline-styles().table-code }
       else if cell.face.underline { ink = f.inline-styles().table-link }
@@ -371,63 +372,135 @@ ns for item {
 ns for app {
   fn block-at(*self, b: *item, w: *window, row: size, active: bool): ?markdown/section {
     let part = b.markdown.section-at(row).try
-    let enabled = if part.body is {
+    if self.displays-block(b, w, part, active) :some part else :none
+  }
+
+  // A block outside the measured window still changes how Red
+  // scrolls sideways and places a numbered jump near the last line.
+  fn has-blocks(*self, b: *item, w: *window, active: bool): bool {
+    let data = b.markdown.&
+    if data.sections.is-empty() or data.revision != b.data.revision return false
+    // The editable range is contiguous. If it covers both ends of one
+    // kind it also covers every intervening block of that kind.
+    for bounds in data.section-ends {
+      require bounds is :some ends else { continue }
+      if self.displays-block(b, w, data.sections.[ends.first], active) return true
+      if ends.last != ends.first and self.displays-block(b, w, data.sections.[ends.last], active) return true
+    }
+    false
+  }
+
+  fn displays-block(*self, b: *item, w: *window, part: markdown/section, active: bool): bool {
+    if not self.block-enabled(w, part) return false
+    if part.body is :header meta {
+      // A table too narrow even for the two-column fallback stays
+      // editable source, so movement must visit each of its lines.
+      if meta.height(w.area.width - self.gutter(w.area.width, b)) == 0 return false
+    }
+    if not active return true
+    if self.current-multi() or b.hx-ranges(w.identity).len() > 1 return false
+    let t = b.data.text.&
+    let here = t.row(w.cursor)
+    let other = if self.visual() t.row(w.anchor) else here
+    here.min(other) > part.source.last or here.max(other) < part.source.first
+  }
+
+  fn block-enabled(*self, w: *window, part: markdown/section): bool {
+    if part.body is {
       :header -> w.markup.frontmatter ? value/yes(value/field(self.config, "markdown_frontmatter"), true),
       :math -> w.markup.math ? value/yes(value/field(self.config, "markdown_math"), false),
       :diagram -> w.markup.mermaid ? value/yes(value/field(self.config, "markdown_mermaid"), true)
     }
-    if not enabled return :none
-    if active {
-      let t = b.data.text.&
-      let here = t.row(w.cursor)
-      let other = if self.visual() t.row(w.anchor) else here
-      if self.current-multi() or b.hx-ranges(self.view().identity).len() > 1 return :none
-      if here.min(other) <= part.source.last and here.max(other) >= part.source.first return :none
-    }
-    :some part
   }
 
   fn block-segments(
-    *self, part: markdown/section, b: *item, width: size, lines: *list[segment]
+    *self, part: markdown/section, b: *item, w: *window, width: size, limit: row-limit, lines: *list[segment]
   ): bool {
     let ascii = value/yes(value/field(self.config, "window_borders_ascii"), false)
-    let text = if part.body is {
-      :header meta -> frontmatter/display(meta, width, ascii),
-      :math formulas -> formulas,
-      :diagram source -> mermaid/display(source, width, ascii)
-    }
-    if text.is-empty() return false
     let row = part.source.first
     let start = b.data.text.start(row)
-    for label in text {
-      let view = markdown/line.0
-      let style: markdown/ink = if it-index % 2 == 0 and part.body is :header { :edge }
-                                else { :plain }
-      view.fixed(start, label.take(unicode/at-column(label, width, 1)), style)
+    let first: size = 0
+    let rows = if part.body is {
+      :header meta -> {
+        let visible = limit.projected-rows(w, start, meta.height(width))
+        first = visible.first
+        frontmatter/display(meta, width, ascii, first, visible.end)
+      },
+      :diagram source -> mermaid/display(source, width, ascii, start),
+      :math formulas -> {
+        let result: list[markdown/line] = []
+        let visible = limit.projected-rows(w, start, formulas.len())
+        first = visible.first
+        for label in formulas.slice(first, visible.end) {
+          result.append(markdown/block-line(start, label.take(unicode/at-column(label, width, 1)), :plain))
+        }
+        result.as-span()
+      }
+    }
+    if rows.is-empty() return false
+    for view in rows {
       lines.append(.0 | .{
         row,
         start,
         end          = b.data.text.end(row),
-        continuation = it-index > 0,
+        continuation = first + it-index > 0,
+        block        = true,
+        clipped      = not (w.wrap ? self.options.wrap),
+        column       = first + it-index,
         projection   = :some view.glyphs.as-span()
       })
     }
     true
   }
 
+  // A destination hidden in the current layout has no screen row.
+  // Move the viewport one step toward it before revealing its source.
+  fn approach-block(*self, target: size) {
+    let b = self.active()
+    if self.hx.enabled or b.markdown.sections.is-empty() or b.markdown.revision != b.data.revision return
+    let w = self.view()
+    if target <= b.data.text.row(w.cursor) or self.block-at(b, w, target, true).is-none() return
+    let view = measure(self, self.focus)
+    if view.width > 0 self.shift-rows(view, true, 1)
+  }
+
+  // Repeated j/k count navigable lines. Walk the section index once
+  // so a large count need not measure any of the skipped diagram rows.
   fn skip-blocks(*self, row: size, delta: size): size {
+    let target = row + delta
     let b = self.active()
     let data = b.markdown.&
-    if (not self.mode is :normal) or (not data.loaded) or data.revision != b.data.revision or
-       data.sections.len == 0 or delta.abs() != 1 return row
-    let next = row
-    while next >= 0 and next < b.data.text.rows() {
-      require self.block-at(b, self.view(), next, true) is :some part else { break }
-      let after = if delta > 0 part.source.last + 1 else part.source.first - 1
-      if after >= b.data.text.rows() break
-      if after < 0 return 0
-      next = after
+    if delta == 0 or self.hx.enabled or data.sections.is-empty() return target
+    let w = self.view()
+    if not self.has-blocks(b, w, true) return target
+    if delta < 0 {
+      let i = data.section-index(row)
+      while i > 0 {
+        i = i - 1
+        let area = data.sections.[i].source
+        if area.last < target break
+        if self.displays-block(b, w, data.sections.[i], true) { target = target - (area.last - area.first + 1) }
+      }
+    } else {
+      let i = data.section-index(row + 1)
+      let stop = b.data.text.rows()
+      while i < data.sections.len {
+        let area = data.sections.[i].source
+        if area.first > target break
+        i = i + 1
+        if not self.displays-block(b, w, data.sections.[i - 1], true) continue
+        let after = area.last + 1
+        // With no editable line after a run of blocks Red moves into
+        // the source. Do not skip the first block in such a run.
+        while i < data.sections.len and data.sections.[i].source.first == after and
+              self.displays-block(b, w, data.sections.[i], true) {
+          after = data.sections.[i].source.last + 1
+          i = i + 1
+        }
+        if after >= stop break
+        target = target + after - area.first
+      }
     }
-    next
+    target
   }
 }

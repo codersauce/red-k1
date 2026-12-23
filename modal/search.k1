@@ -52,7 +52,7 @@ type search-state = {
   previous: array[search-results, 6],
   serial: size,
   top: size,
-  crop: picture-crop,
+  crop: projection-crop,
   skip: size,
   left: size,
   memory: lifetime/region,

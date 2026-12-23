@@ -23,7 +23,9 @@ type index = {
   alerts: list[alert-mark],
   tables: list[table],
   scanned: bool,
-  sections: list[section]
+  sections: list[section],
+  // First and last section indices for headers, diagrams and formulas.
+  section-ends: array[?section-ends, 3]
 }
 
 fn slug(title: string): string {

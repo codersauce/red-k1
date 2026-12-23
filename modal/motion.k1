@@ -93,7 +93,7 @@ ns for app {
   }
 
   fn vertical(*self, delta: size) {
-    if not self.image-motion(delta, by-screen = false) self.vertical-lines(delta)
+    if not self.projected-motion(delta, by-screen = false) self.vertical-lines(delta)
   }
 
   fn vertical-lines(*self, delta: size) {
@@ -101,15 +101,14 @@ ns for app {
     w.screen-goal = :none
     let t = self.text()
     let row = t.row(w.cursor)
-    let target = row + delta
     if w.reflow is :steady { w.reflow = :vertical .{ row, top = t.row(w.top) } }
-    w.cursor = self.at-row(self.skip-blocks(target, delta))
+    w.cursor = self.at-row(self.skip-blocks(row, delta))
     self.clamp(self.mode is :insert)
     // Keep a scrolled continuation while the destination is on a later
     // line. Crossing back into that line restores the usual top margin.
     let crossing = w.skip == 0 or t.start(t.row(w.cursor)) <= w.top
     if delta < 0 and w.top > 0 and crossing and self.active().markdown.images.is-empty() and
-       self.active().markdown.tables.is-empty() and not self.hx.enabled {
+       self.active().markdown.tables.is-empty() and (not self.hx.enabled) and not self.has-blocks(self.active(), w, true) {
       let margin = self.options.scrolloff.min(((w.area.height - 1) / 2).max(0))
       let top = t.start((t.row(w.cursor) - margin).max(0))
       if w.top > top { w.top = top; w.skip = 0 }

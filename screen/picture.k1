@@ -3,71 +3,11 @@
 ns editor
 use screen/frame
 
-// A picture can begin above the viewport while its source still starts
-// at column zero. Never put a virtual row number into a byte offset.
-type picture-crop = { id: size, top: size, offset: size }
-
-ns for window {
-  fn picture-offset(*self): size {
-    if self.crop.id == self.buffer-id and self.crop.top == self.top and self.skip == 0 self.crop.offset else 0
-  }
-
-  fn set-first-row(*self, t: *doc/text, part: segment) {
-    self.top = t.start(part.row)
-    self.skip = part.start - self.top
-    self.crop = if part.picture.is-some() {
-      .{ id = self.buffer-id, top = self.top, offset = part.column }
-    } else .0
-  }
-}
-
 fn has-picture(lines: span[segment]): bool {
   for part in lines {
     if part.picture is :some view and view.area.rows > 1 return true
   }
   false
-}
-
-// Tables and pictures can put many screen rows between logical lines.
-// Keep the current crop when it already exposes the caret.
-fn fit-markdown(
-  rows: span[segment], cursor: size, start: size, height: size, margin: size, last: size, jump: bool
-): size {
-  let top = start
-  if jump {
-    while top < cursor and cursor >= top + height {
-      let line = rows.[top].row
-      while top < cursor and rows.[top].row == line { top = top + 1 }
-    }
-    return top.min(cursor)
-  }
-  let first = rows.[top].row
-  let end = rows.[(top + height - 1).min(rows.len() - 1)].row
-  let line = rows.[cursor].row
-  if cursor < top + margin.min(first) or cursor + margin.min(last - end) >= top + height {
-    let wanted = if line < first + margin line - margin.min(line)
-                 else (line + margin.min(last - line) + 1 - height).max(first)
-    if wanted != first {
-      let index = match-index(rows, wanted, fn part. part.row)
-      // Fit the logical line first. Its active continuation may sit
-      // one or more rows below this page. The final clamp reveals it.
-      if index <= cursor and rows.[(index + height - 1).min(rows.len() - 1)].row >= line { top = index }
-    }
-  }
-  top.min(cursor).max(cursor + 1 - height)
-}
-
-fn first-row(w: *window, lines: span[segment]): size {
-  let start: size = 0
-  let crop = w.picture-offset()
-  for part in lines {
-    if part.start > w.top + w.skip continue
-    if part.start != lines.[start].start or
-        (part.picture.is-some() and part.start == w.top and part.column <= crop) {
-      start = it-index
-    }
-  }
-  start
 }
 
 type picture-view = {

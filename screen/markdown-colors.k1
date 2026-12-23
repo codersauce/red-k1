@@ -9,7 +9,30 @@ type inline-inks = {
   html-code: inline-ink, keyboard: inline-ink
 }
 
+type block-inks = { guide: size, border: size, field: size, value: size, muted: size }
+
 ns for frame {
+  fn block-ink(*self, style: markdown/ink): size {
+    if style is :plain return 0
+    if self.block-inks.is-none() {
+      let muted = self.canvas-color("descriptionForeground") ? self.rgb(:text)
+      let guide = self.canvas-color("editorIndentGuide.background") ? muted
+      let border = self.canvas-color("editorIndentGuide.activeBackground") ? guide
+      self.block-inks = :some .{
+        guide  = self.ink-index(guide, ""),
+        border = self.ink-index(border, ""),
+        field  = self.inline-color(["support.type.property-name"], "", "").slot,
+        value  = self.inline-color(["string"], "", "").slot,
+        muted  = self.ink-index(muted, "")
+      }
+    }
+    let ink = self.block-inks.!
+    if style is {
+      :guide -> ink.guide, :field -> ink.field, :value -> ink.value,
+      :border -> ink.border, :muted -> ink.muted, _ -> 0
+    }
+  }
+
   fn code-paper(*self): string {
     let paper = self.rgb(:paper)
     let active = self.rgb(:active)
@@ -39,23 +62,23 @@ ns for frame {
     .{ slot = self.ink-index(fg, bg), face = .0 }
   }
 
-  fn inline-paper(*self, key: string): string {
-    require self.swatch(key) is :some color else { return "" }
-    color.raw.over(channels(self.rgb(:paper))).decimal()
+  fn canvas-color(*self, key: string): ?string {
+    let color = self.swatch(key).try
+    :some color.raw.over(channels(self.rgb(:paper))).decimal()
   }
 
   fn inline-styles(*self): inline-inks {
     if self.inline-inks.is-none() {
       let link = self.named("textLink.foreground") ? self.rgb(:text)
       let fg = self.named("badge.foreground") ? ""
-      let bg = self.inline-paper("badge.background")
+      let bg = self.canvas-color("badge.background") ? ""
       self.inline-inks = :some .{
         html-code = self.inline-color(["markup.inline.raw"], "", ""),
         keyboard = .{
           slot = self.ink-index(fg, bg),
           face = .0 | .{ underline = fg.is-empty() and bg.is-empty() }
         },
-        mark-paper = self.inline-paper("editor.findMatchHighlightBackground"),
+        mark-paper = self.canvas-color("editor.findMatchHighlightBackground") ? "",
         link = self.inline-color(["markup.underline.link.markdown"], link, ""),
         table-link = self.inline-color(["markup.underline.link.markdown"], "", ""),
         table-code = self.inline-color(["markup.raw.block.markdown"], "", ""),

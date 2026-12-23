@@ -5,6 +5,14 @@ ns markdown
 type contents = either { header(frontmatter/header), math(span[string]), diagram(string) }
 type section = { source: block, body: contents }
 
+// A projected block points to one source line. Keep its display
+// roles on the glyphs rather than reconstructing them in each client.
+fn block-line(at: size, text: string, style: ink): line {
+  let row = line.0
+  row.fixed(at, text, style)
+  row
+}
+
 fn display-math(t: *doc/text, start: size, data: *index): ?section {
   let raw = t.line(start).trim-ascii-space()
   let stop = start
@@ -31,13 +39,23 @@ fn display-math(t: *doc/text, start: size, data: *index): ?section {
   :some .{ source = .{ first = start, last = stop }, body = :math kept.as-span() }
 }
 
+type section-ends = { first: size, last: size }
+
 ns for index {
+  fn add-section(*self, part: section) {
+    let n = self.sections.len
+    let kind: size = if part.body is { :header -> 0, :diagram -> 1, :math -> 2 }
+    let first = if self.section-ends.[kind] is :some prior prior.first else n
+    self.section-ends.[kind] = :some .{ first, last = n }
+    self.sections.append-in(self.memory.space(), part)
+  }
+
   fn blocks(*self, t: *doc/text) {
     if self.scanned return
     self.scanned = true
     let row: size = 0
     if frontmatter/owned(t, self.memory.&) is :some header {
-      self.sections.append-in(self.memory.space(), .{
+      self.add-section(.{
         source = .{ first = 0, last = header.last },
         body = :header header
       })
@@ -56,7 +74,7 @@ ns for index {
           let kind = opening.drop(markers.len()).trim-ascii-space().take-while(fn c. not c.is-ascii-space())
           if markers.len() >= 3 and kind == "mermaid" {
             let source = t.slice(t.start(row), t.end(literal.last))
-            self.sections.append-in(self.memory.space(), .{
+            self.add-section(.{
               source = literal,
               body   = :diagram value/replace(source, "\r\n", "\n").copied-in(self.memory.space())
             })
@@ -68,7 +86,7 @@ ns for index {
       }
       let text = t.line(row).trim-ascii-space()
       if text.starts-with("\$\$") and display-math(t, row, self) is :some region {
-        self.sections.append-in(self.memory.space(), region)
+        self.add-section(region)
         row = region.source.last + 1
         continue
       }
@@ -76,13 +94,18 @@ ns for index {
     }
   }
 
-  fn section-at(*self, row: size): ?section {
+  fn section-index(*self, row: size): size {
     let lo: size = 0
     let hi = self.sections.len
     while lo < hi {
       let mid = lo + (hi - lo) / 2
       if self.sections.[mid].source.last < row { lo = mid + 1 } else { hi = mid }
     }
+    lo
+  }
+
+  fn section-at(*self, row: size): ?section {
+    let lo = self.section-index(row)
     if lo < self.sections.len and self.sections.[lo].source.first <= row return :some self.sections.[lo]
     :none
   }

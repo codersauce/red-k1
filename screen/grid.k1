@@ -203,6 +203,7 @@ type frame = {
   palette: ?*palette,
   selection-colors: buffer[string],
   inline-inks: ?inline-inks,
+  block-inks: ?block-inks,
   cols: size,
   rows: size,
   cells: buffer[cell],

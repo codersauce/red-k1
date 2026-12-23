@@ -188,7 +188,7 @@ fn window-entry(a: *editor/app, w: *editor/window, b: *editor/item, slot: size):
   let cursor = t.caret-at(w.cursor)
   let top = t.row(w.top).min(cursor.y)
   let first = t.line(top)
-  let crop = w.picture-offset()
+  let crop = w.projection-offset()
   let skipped = if crop > 0 crop else unicode/column(first, w.skip.min(first.len()), b.indentation.tabs())
   let leaf = std/json/to-value(.{
     kind         = "window",

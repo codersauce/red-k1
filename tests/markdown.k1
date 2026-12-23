@@ -338,23 +338,96 @@
 }
 
 #if k1/test ns tests-markdown {
+  fn block-text(row: markdown/line): string {
+    let text = string-builder/new()
+    for glyph in row.glyphs { text.write(glyph.text) }
+    text.build()
+  }
+
+  fn(test-runtime) projected-formulas-respect-the-pane-and-the-selection() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let source = string-builder/new()
+    source.write("first\n")
+    for 0.until(256) { source.write("\$\$x^2\$\$\n") }
+    source.write("last\n")
+    let b = a.install("equations.md", source.build(), :none)
+    let w = a.view()
+    let t = b.data.text.&
+    let mark = mem/current-arena().mark()
+    b.markdown.sync(b)
+    b.markdown.blocks(t)
+    mem/current-arena().pop-to-mark(mark)
+    assert-equals(b.markdown.sections.len, 256)
+    w.markup.math = :some false
+    assert(not a.has-blocks(b, w, true))
+    assert-equals(a.skip-blocks(0, 1), 1)
+    w.markup.math = :some true
+    assert-equals(a.skip-blocks(0, 1), 257)
+    assert-equals(a.skip-blocks(257, -1), 0)
+    a.mode = :lines
+    w.anchor = t.start(1)
+    w.cursor = t.start(255)
+    assert(a.has-blocks(b, w, true))
+    w.cursor = t.start(256)
+    assert(not a.has-blocks(b, w, true))
+    assert(a.has-blocks(b, w, false))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) tall-metadata-materializes-only-the-visible-end-of-the-table() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let source = string-builder/new()
+    source.write("---\n")
+    for i in 0.until(1200) {
+      source.write("field$i: value$i\n")
+    }
+    source.write("long: ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\n---\nlast\n")
+    let b = a.install("notes.md", source.build(), :none)
+    a.config = config/BUILTIN
+    a.view().wrap = :some true
+    a.surface-size(72, 16)
+    a.layout()
+    b.markdown.sync(b)
+    b.markdown.blocks(b.data.text.&)
+    let w = a.view()
+    w.cursor = b.data.text.start(1203)
+    w.crop = .{ id = w.buffer-id, top = 0, offset = 2390 }
+    let before = mem/current-arena().used-bytes()
+    let page = editor/measure(a, a.focus)
+    let used = mem/current-arena().used-bytes() - before
+    // Layout used nearly 6 MB when it expanded every field into glyphs.
+    assert(used < 512 * 1024)
+    assert-equals(page.lines.len(), 14)
+    assert-equals(page.lines.[0].column, 2390)
+    assert-equals(w.projection-offset(), 2390)
+    let text = string-builder/new()
+    for glyph in page.lines.[11].projection.! { text.write(glyph.text) }
+    assert(text.build().contains-string("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"))
+    assert-equals(page.lines.[13].row, 1203)
+    assert-equals(page.cursor-line, 13)
+  }
+
   fn(test-runtime) mermaid-shapes-flow-and-bounded-fallback() {
     let source = "~~~mermaid\nflowchart LR\n A[Start] --> B[Read] --> C[Done]\n~~~"
-    let horizontal = mermaid/display(source, 80, false)
+    let horizontal = mermaid/display(source, 80, false, 0)
     assert-equals(horizontal.len(), 3)
-    assert-equals(horizontal.[1], "│ Start │───►│ Read │────►│ Done │")
-    let vertical = mermaid/display(source, 15, false)
+    assert-equals(block-text(horizontal.[1]), "│ Start │───►│ Read │────►│ Done │")
+    let vertical = mermaid/display(source, 15, false, 0)
     assert-equals(vertical.len(), 15)
-    for text in vertical { assert(unicode/column(text, text.len(), 1) <= 15) }
+    for row in vertical { assert(row.width <= 15) }
     let branches = "graph TD\nA-->B\nA-->C\nB-->D\nC-->D"
     let fork = mermaid/simple(branches, 60, false).!
     assert-equals(fork.[4], "   ┌──┘ └─┐")
     assert-equals(fork.[10], "   └──┐ ┌─┘")
     let cycle = "~~~mermaid\nflowchart TD\nA-->B\nB-->A\n~~~"
-    let fallback = mermaid/display(cycle, 72, false)
-    assert-equals(fallback.[0], "~~~mermaid")
-    assert-equals(fallback.[2], "A-->B")
-    assert(fallback.[5].contains-string("could not render"))
+    let fallback = mermaid/display(cycle, 72, false, 0)
+    assert-equals(block-text(fallback.[0]), "~~~mermaid")
+    assert-equals(block-text(fallback.[2]), "A-->B")
+    assert(block-text(fallback.[5]).contains-string("could not render"))
     let pie = mermaid/simple("pie\n title Pets\n \"Dogs\" : 40\n \"Cats\" : 60", 40, true).!
     assert-equals(pie.[0], "Pets")
     assert(pie.[1].contains-string("40.0%"))
@@ -372,8 +445,8 @@
     assert-equals(data.fields.[0].value, "Release")
     assert-equals(data.fields.[1].value, "Ada, Felipe")
     assert-equals(data.fields.[2].value, "First line")
-    assert-equals(frontmatter/display(data, 36, false).len(), 11)
-    for text in frontmatter/display(data, 18, true) { assert(text.len() <= 18) }
+    assert-equals(frontmatter/display(data, 36, false, 0, data.height(36)).len(), 11)
+    for row in frontmatter/display(data, 18, true, 0, data.height(18)) { assert(row.width <= 18) }
     let invalid = doc/text/new("---\nmissing colon\n---\n")
     defer invalid.destroy()
     assert(frontmatter/parse(invalid.&) is :none)

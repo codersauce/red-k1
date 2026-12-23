@@ -24,12 +24,12 @@ fn clip(text: string, width: size): string {
 
 fn frame(v: vertex, ascii: bool): span[string] {
   if v.shape is :start { return [if ascii "o" else "●"] }
-  if v.shape is :finish { return [if ascii "O" else "◉"] }
+  if v.shape is :finish { return [if ascii "(o)" else "◉"] }
   let rounded = v.shape is :round
-  let a = if ascii "+" else if rounded "╭" else "┌"
-  let b = if ascii "+" else if rounded "╮" else "┐"
-  let c = if ascii "+" else if rounded "╰" else "└"
-  let d = if ascii "+" else if rounded "╯" else "┘"
+  let a = if ascii { if rounded "(" else "+" } else if rounded "╭" else "┌"
+  let b = if ascii { if rounded ")" else "+" } else if rounded "╮" else "┐"
+  let c = if ascii { if rounded "(" else "+" } else if rounded "╰" else "└"
+  let d = if ascii { if rounded ")" else "+" } else if rounded "╯" else "┘"
   let dash = if ascii "-" else "─"
   let rule = repeat(dash, columns(v.label) + 2)
   let bar = if ascii "|" else "│"
@@ -156,7 +156,8 @@ fn place(models: *graph, ids: span[size], pos: size): size {
   if models.reverse ids.[ids.len() - pos - 1] else ids.[pos]
 }
 
-fn vertex-width(v: vertex): size {
+fn vertex-width(v: vertex, ascii: bool): size {
+  if ascii and v.shape is :finish return 3
   if v.shape is :start or v.shape is :finish { 1 } else { columns(v.label) + 4 }
 }
 
@@ -172,8 +173,8 @@ fn across(model: *graph, ids: span[size], widest: size, ascii: bool): span[strin
     let box = frame(v, ascii)
     if pos > 0 {
       let label = if model.reverse model.edge-name(id, previous) else model.edge-name(previous, id)
-      let left = vertex-width(model.vertices.[previous])
-      let right = vertex-width(v)
+      let left = vertex-width(model.vertices.[previous], ascii)
+      let right = vertex-width(v, ascii)
       let gap = 4 + (widest - left + widest % 2) / 2 + (widest - right + 1 - widest % 2) / 2
       if label.non-empty() { gap = gap.max(columns(label) + 14) }
       let lead = if label.is-empty() 0 else 4
@@ -186,7 +187,7 @@ fn across(model: *graph, ids: span[size], widest: size, ascii: bool): span[strin
       lines.[1].write(if model.reverse "" else arrow)
       lines.[2].write(spaces(gap))
     }
-    for r in 0.until(3) { lines.[r].write(if box.len() == 3 box.[r] else if r == 1 box.[0] else " ") }
+    for r in 0.until(3) { lines.[r].write(if box.len() == 3 box.[r] else if r == 1 box.[0] else spaces(vertex-width(v, ascii))) }
     previous = id
   }
   [lines.[0].build(), lines.[1].build(), lines.[2].build()]
@@ -201,7 +202,7 @@ fn down(model: *graph, ids: span[size], widest: size, ascii: bool): span[string]
   for pos in 0.until(ids.len()) {
     let id = place(model, ids, pos)
     let v = model.vertices.[id]
-    let offset = spaces(center - vertex-width(v) / 2)
+    let offset = spaces(center - vertex-width(v, ascii) / 2)
     if pos > 0 {
       let label = if model.reverse model.edge-name(id, previous) else model.edge-name(previous, id)
       result.append(if model.reverse arrow else line)
@@ -227,7 +228,7 @@ fn simple(body: string, width: size, ascii: bool): ?span[string] {
   if text.starts-with("sequenceDiagram") return sequence(text, ascii)
   let model = graph/parse(value/replace(text, ";", "\n")).try
   let widest: size = 0
-  for v in model.vertices { widest = widest.max(vertex-width(v)) }
+  for v in model.vertices { widest = widest.max(vertex-width(v, ascii)) }
   if model.linear() is :some ids {
     if model.horizontal {
       let rows = across(model.&, ids, widest, ascii)
@@ -246,24 +247,68 @@ fn simple(body: string, width: size, ascii: bool): ?span[string] {
   branching(model.&, ascii)
 }
 
-fn display(source: string, width: size, ascii: bool): span[string] {
+fn box-char(text: string): bool {
+  let cp = unicode/decode(text, 0).value
+  cp >= 0x2500 and cp <= 0x259F
+}
+
+fn arrow-char(text: string): bool {
+  if text is {
+    "←" or "→" or "↑" or "↓" or "↔" or "⇒" or "⇐" or "➜" or "►" or "▶" or "◀" or "▲" or "▼" -> true,
+    _ -> false
+  }
+}
+
+// A minus sign on a framed row is part of a border. In a plain
+// annotation it is muted only when it belongs to a connector.
+fn diagram-row(at: size, text: string): markdown/line {
+  let row = markdown/block-line(at, text, :plain)
+  let framed = text.contains('|') or text.contains('+')
+  if not framed {
+    for glyph in row.glyphs {
+      if box-char(glyph.text) { framed = true; break }
+    }
+  }
+  let offset: size = 0
+  let end: size = 0
+  for g in row.glyphs {
+    let s = g.text
+    if (not framed) and offset >= end and (s == "-" or s == "<" or s == "=") {
+      for arrow in ["-.->", "==>", "-->", "<--", "---", "->", "<-", "=>", "--"]: span[string] {
+        if text.drop(offset).starts-with(arrow) { end = offset + arrow.len(); break }
+      }
+    }
+    if framed and (box-char(s) or s == "+" or s == "|" or s == "-" or s == "_") {
+      row.glyphs.[it-index].style = :border
+    } else if offset < end or arrow-char(s) {
+      row.glyphs.[it-index].style = :muted
+    }
+    offset = offset + s.len()
+  }
+  row
+}
+
+fn display(source: string, width: size, ascii: bool, at: size): span[markdown/line] {
   let lines = source.split("\n").to-list()
   if lines.len < 2 return []
   let last = lines.[lines.len - 1].trim-ascii-space()
   let closed = last.starts-with("~~~") or last.starts-with("```")
   let body = string/join(lines.as-span().slice(1, lines.len - (if closed 1 else 0)), "\n")
-  let rows: list[string] = []
+  let rows: list[markdown/line] = []
   if simple(body, width, ascii) is :some rendered {
     let cropped = false
     for text in rendered {
       if columns(text) > width { cropped = true }
-      rows.append(clip(text, width))
+      rows.append(diagram-row(at, clip(text, width)))
     }
-    if cropped rows.append(clip(if ascii "-> wider than window" else "→ wider than window", width))
+    if cropped {
+      let tip = if ascii "-> wider than window" else "→ wider than window"
+      rows.append(markdown/block-line(at, clip(tip, width), :muted))
+    }
   } else {
-    for text in lines { rows.append(clip(text, width)) }
+    for text in lines { rows.append(markdown/block-line(at, clip(text, width), :plain)) }
     let error = if body.trim-ascii-space().is-empty() "empty diagram" else "unknown diagram type"
-    rows.append(clip("mermaid: could not render: $error", width))
+    rows.append(markdown/block-line(at, clip("mermaid: could not render: $error", width), :muted))
   }
   rows.as-span()
 }
