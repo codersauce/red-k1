@@ -393,6 +393,8 @@ def rows(catalog, evidence):
             state = evidence.get(feature, shared)
             remaining.discard(feature)
             result = state.get("status", "unverified")
+            if state and state.get("red") != catalog["red"]:
+                raise ValueError(f"evidence for {feature} does not target Red {catalog['red']}")
             if result not in (
                 "unverified",
                 "missing",
@@ -412,11 +414,7 @@ def rows(catalog, evidence):
                 required = {item} if key in ("red", "revide") else set(PLATFORMS)
                 if not required <= platforms:
                     raise ValueError(f"incomplete target coverage for {feature}")
-                if (
-                    state.get("red") != catalog["red"]
-                    or not state.get("k1")
-                    or not state.get("platforms")
-                ):
+                if not state.get("k1") or not state.get("platforms"):
                     raise ValueError(f"missing revisions or platforms for {feature}")
                 if not state.get("tests"):
                     raise ValueError(f"missing evidence for {feature}")
@@ -478,7 +476,11 @@ def compare_source(catalog, checkout):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path, help="Pinned checkout of codersauce/red")
-    p.add_argument(
+    target = p.add_mutually_exclusive_group()
+    target.add_argument(
+        "--current", action="store_true", help="Check the current editor target against its own catalog and evidence"
+    )
+    target.add_argument(
         "--compare", type=Path, help="List catalog changes in the new editor checkout without moving evidence"
     )
     p.add_argument(
@@ -493,16 +495,19 @@ def main():
         "--accept", action="store_true", help="Require complete verification"
     )
     args = p.parse_args()
-    catalog = inventory(args.source)
-    lock = HERE / "catalog.json"
-    snapshot = {"red": RED, "groups": fingerprint(catalog["groups"])}
+    revision = EDITOR_UPDATE if args.current else RED
+    suffix = "-current" if args.current else ""
+    catalog = inventory(args.source, revision)
+    lock = HERE / f"catalog{suffix}.json"
+    evidence = HERE / f"evidence{suffix}.json"
+    snapshot = {"red": revision, "groups": fingerprint(catalog["groups"])}
     if args.write_lock:
         lock.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
     if snapshot != json.loads(lock.read_text()):
         raise SystemExit(
             "Red inventory changed. Review the pinned source and catalog before updating."
         )
-    results = list(rows(catalog, json.loads((HERE / "evidence.json").read_text())))
+    results = list(rows(catalog, json.loads(evidence.read_text())))
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         with args.report.open("w", newline="") as f:
@@ -511,7 +516,7 @@ def main():
             writer.writerows(results)
     active = [row for row in results if row["scope"] == "editor"]
     counts = collections.Counter(row["status"] for row in active)
-    print(f"Red {RED[:8]}: {len(active)} editor items", dict(counts))
+    print(f"Red {revision[:8]}: {len(active)} editor items", dict(counts))
     print(f"Excluded {len(results) - len(active)} dedicated Husk items from {len(results)} catalog rows.")
     if args.compare:
         compare_source(catalog, args.compare)

@@ -23,6 +23,8 @@ jobs:
         run: python3 tools/runtime.py --check .cache/editor-update
       - name: Check the historical catalog and list changes in the new editor
         run: python3 tests/parity/inventory.py .cache/reference --report .cache/parity.csv --compare .cache/editor-update
+      - name: Check the current editor catalog and its own evidence
+        run: python3 tests/parity/inventory.py .cache/editor-update --current --report .cache/parity-current.csv
 
   verify:
     strategy:

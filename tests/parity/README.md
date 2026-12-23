@@ -22,15 +22,18 @@ Use `python3 tests/parity/plugins.py path/to/red` to verify the plugin scenarios
 
 ## Compare the updated editor
 
-The frozen catalog and its evidence use `705bf1bd`. Compare new editor and language pack work against [`9aeaae7e`](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#december-22-update) too.
+Keep the historical catalog and evidence at `705bf1bd`. Compare new editor and language pack work against [`9aeaae7e`](https://github.com/codersauce/red/tree/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#december-22-update) too.
 
 ```fish
 git clone https://github.com/codersauce/red.git .cache/editor-update
 git -C .cache/editor-update checkout --detach 9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95
 python3 tools/runtime.py --check .cache/editor-update
 python3 tests/parity/inventory.py .cache/reference --compare .cache/editor-update
+python3 tests/parity/inventory.py .cache/editor-update --current --report .cache/parity-current.csv
 cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --bin red
 ```
+
+Use `--current` to read the [editor target catalog](catalog-current.json) and [its evidence](evidence-current.json). The same flag selects the target for `--write-lock` and `--accept`. Each record must name the exact Rust revision, even for partial checks. Re-run the workflows before recording evidence for a new target. The reports keep both baselines separate.
 
 The new tool schema and dialog checks need the updated executable. Keep earlier results dated to their own revision. The final check still requires the full locked build and native workflows.
 

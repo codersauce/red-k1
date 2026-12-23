@@ -26,12 +26,28 @@ class ParityScopeTest(unittest.TestCase):
             source="src/cli.rs", items=["husk", "plugin", "future"], mode="CLI",
             owner="main.k1", expected="Check arguments",
         )}}
-        evidence = {"cli-RootCommand/husk": {"status": "partial", "note": "Historical comparison"}}
+        evidence = {"cli-RootCommand/husk": {"red": RED, "status": "partial", "note": "Historical comparison"}}
         report = list(rows(catalog, evidence))
         self.assertEqual([row["scope"] for row in report], ["legacy-husk", "editor", "editor"])
         self.assertEqual([row["status"] for row in report], ["partial", "unverified", "unverified"])
         self.assertEqual(report[0]["note"], "Historical comparison")
         self.assertEqual({row["target"] for row in report}, {RED})
+
+    def test_same_name_is_not_evidence_for_a_different_editor_revision(self):
+        catalog = {"red": EDITOR_UPDATE, "groups": {"action": dict(
+            source="src/action.rs", items=["FormatSelection", "FormatTextRange"],
+            mode="all", owner="modal/format-text.k1", expected="Compare selection",
+        )}}
+        for identifier in ("action/FormatSelection", "action/*"):
+            for old in (RED, None):
+                with self.subTest(identifier=identifier, old=old), self.assertRaisesRegex(
+                    ValueError, "does not target Red"
+                ):
+                    list(rows(catalog, {identifier: {"status": "partial", "red": old, "note": "Older run"}}))
+        current = {"action/FormatSelection": {"status": "partial", "red": EDITOR_UPDATE, "note": "Current run"}}
+        result = list(rows(catalog, current))
+        self.assertEqual([r["status"] for r in result], ["partial", "unverified"])
+        self.assertEqual(result[0]["tested_red"], EDITOR_UPDATE)
 
     def test_moved_tests_keep_distinct_ids_but_compare_by_name_with_multiplicity(self):
         def catalog(revision, first):

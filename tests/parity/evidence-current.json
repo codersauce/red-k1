@@ -1,0 +1,1838 @@
+{
+  "action/ChangeCharsAtCursor": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in mapped_edits exercised ChangeCharsAtCursor with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#ChangeCharsAtCursor"
+    ]
+  },
+  "action/ChangeCurrentLine": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in mapped_edits exercised ChangeCurrentLine with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#ChangeCurrentLine"
+    ]
+  },
+  "action/ChangeCurrentLines": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in mapped_edits exercised ChangeCurrentLines with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#ChangeCurrentLines"
+    ]
+  },
+  "action/ChangeLinewiseRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 6 mapped histories in mapped_edits exercised ChangeLinewiseRange with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/ChangeMultiSelection": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "action/ChangeTextRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 29 mapped histories in mapped_edits exercised ChangeTextRange with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/ChangeToLineEnd": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in mapped_edits exercised ChangeToLineEnd with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#ChangeToLineEnd"
+    ]
+  },
+  "action/DeleteCharAt": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 10 mapped histories in mapped_positions exercised DeleteCharAt with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#DeleteCharAt"
+    ]
+  },
+  "action/DeleteCurrentLine": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in mapped_edits exercised DeleteCurrentLine with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#DeleteCurrentLine"
+    ]
+  },
+  "action/DeleteCurrentLines": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in mapped_edits exercised DeleteCurrentLines with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#DeleteCurrentLines"
+    ]
+  },
+  "action/DeleteLineAt": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 7 mapped histories in mapped_positions exercised DeleteLineAt with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#DeleteLineAt"
+    ]
+  },
+  "action/DeleteLinewiseRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 6 mapped histories in mapped_edits exercised DeleteLinewiseRange with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/DeleteMultiSelection": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "action/DeletePreviousChars": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in mapped_edits exercised DeletePreviousChars with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#DeletePreviousChars"
+    ]
+  },
+  "action/DeleteRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 11 mapped histories in mapped_positions exercised DeleteRange with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#DeleteRange"
+    ]
+  },
+  "action/DeleteTextRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 29 mapped histories in mapped_edits exercised DeleteTextRange with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/DeleteToLineEnd": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in mapped_edits exercised DeleteToLineEnd with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#DeleteToLineEnd"
+    ]
+  },
+  "action/EnterMode": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in comment_reflow exercised EnterMode with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#EnterMode"
+    ]
+  },
+  "action/FelixBlockComments": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "action/FelixLineComments": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "action/FelixToggleComments": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "action/FormatSelection": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 3 mapped histories in comment_reflow exercised FormatSelection with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#FormatSelection"
+    ]
+  },
+  "action/FormatTextRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in comment_reflow exercised FormatTextRange with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#FormatTextRange"
+    ]
+  },
+  "action/GoToLine": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 9 mapped histories in mapped_positions exercised GoToLine with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#GoToLine"
+    ]
+  },
+  "action/IndentLine": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in mapped_edits exercised IndentLine with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/IndentSelection": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 3 mapped histories in mapped_edits exercised IndentSelection with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/InlineAssist": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_applied.py#refine-edit",
+      "tests/parity/inline_applied.py#undo-redo",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/InlineHistoryAction": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "action/InsertCharAtCursorPos": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 9 mapped histories in mapped_positions exercised InsertCharAtCursorPos with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#InsertCharAtCursorPos"
+    ]
+  },
+  "action/InsertLineAt": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 7 mapped histories in mapped_positions exercised InsertLineAt with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#InsertLineAt"
+    ]
+  },
+  "action/InsertPastedText": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 18 mapped histories in mapped_positions exercised InsertPastedText with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#InsertPastedText"
+    ]
+  },
+  "action/InsertString": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 18 mapped histories in mapped_positions exercised InsertString with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#InsertString"
+    ]
+  },
+  "action/InsertText": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 41 mapped histories in mapped_positions exercised InsertText with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#InsertText"
+    ]
+  },
+  "action/JoinLines": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in mapped_edits exercised JoinLines with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#JoinLines"
+    ]
+  },
+  "action/JoinLinesInRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 7 mapped histories in mapped_edits exercised JoinLinesInRange with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#JoinLinesInRange"
+    ]
+  },
+  "action/JoinLinesKeepSpaces": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in mapped_edits exercised JoinLinesKeepSpaces with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#JoinLinesKeepSpaces"
+    ]
+  },
+  "action/KeepInlineAssist": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_applied.py#refine-edit",
+      "tests/parity/inline_applied.py#undo-redo",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/LanguageTool": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Compared 27 CLI responses and 43 styled language tool screens using local fixtures. No external installer executed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#def compare(",
+      "tests/parity/language_tool_setup.py#def screens(",
+      "tests/parity/language_tool_setup.py#def reports("
+    ]
+  },
+  "action/OpenInlineActivity": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "action/OpenInlineHistory": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "action/OpenLatestInlineCompletion": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "action/Paste": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "action/PasteAfterMultiSelection": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "action/PasteBefore": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "action/PasteBeforeMultiSelection": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "action/RefineInlineAssist": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_applied.py#refine-edit",
+      "tests/parity/inline_applied.py#undo-redo",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/RepeatLastChange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Compared edits, repeat and both undo steps. Four wrapped inserts use retyping as a separate control to avoid copying pre-existing words.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat_writes.py#WRAPPED",
+      "tests/parity/vim_repeat_writes.py#def compare("
+    ]
+  },
+  "action/ReplaceCharsAtCursor": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in mapped_edits exercised ReplaceCharsAtCursor with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#ReplaceCharsAtCursor"
+    ]
+  },
+  "action/ReplaceLineAt": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 7 mapped histories in mapped_positions exercised ReplaceLineAt with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#ReplaceLineAt"
+    ]
+  },
+  "action/ReplaceSelection": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 3 mapped histories in mapped_edits exercised ReplaceSelection with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#ReplaceSelection"
+    ]
+  },
+  "action/RestoreInlineAssistAnnotations": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_applied.py#refine-edit",
+      "tests/parity/inline_applied.py#undo-redo",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/SetCursor": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 9 mapped histories in mapped_positions exercised SetCursor with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#SetCursor"
+    ]
+  },
+  "action/StartCommentOperator": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in comment_reflow exercised StartCommentOperator with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#StartCommentOperator"
+    ]
+  },
+  "action/StartFormatOperator": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in comment_reflow exercised StartFormatOperator with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#StartFormatOperator"
+    ]
+  },
+  "action/StartLowercaseOperator": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in comment_reflow exercised StartLowercaseOperator with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#StartLowercaseOperator"
+    ]
+  },
+  "action/StartToggleCaseOperator": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in comment_reflow exercised StartToggleCaseOperator with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#StartToggleCaseOperator"
+    ]
+  },
+  "action/StartUppercaseOperator": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in comment_reflow exercised StartUppercaseOperator with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#StartUppercaseOperator"
+    ]
+  },
+  "action/SubmitInlineAssist": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_applied.py#refine-edit",
+      "tests/parity/inline_applied.py#undo-redo",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/ToggleCharCase": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in mapped_edits exercised ToggleCharCase with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#ToggleCharCase"
+    ]
+  },
+  "action/ToggleCommentLines": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in comment_reflow exercised ToggleCommentLines with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#ToggleCommentLines"
+    ]
+  },
+  "action/ToggleCommentRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in comment_reflow exercised ToggleCommentRange with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#ToggleCommentRange"
+    ]
+  },
+  "action/ToggleCommentSelection": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 4 mapped histories in comment_reflow exercised ToggleCommentSelection with screen, save and undo checks. Motion and range cases run through a real key binding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#ToggleCommentSelection"
+    ]
+  },
+  "action/TransformSelection": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 9 mapped histories in mapped_edits exercised TransformSelection with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#TransformSelection"
+    ]
+  },
+  "action/TransformTextRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 6 mapped histories in mapped_edits exercised TransformTextRange with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#TransformTextRange"
+    ]
+  },
+  "action/UndoInlineAssist": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_applied.py#refine-edit",
+      "tests/parity/inline_applied.py#undo-redo",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/UnindentLine": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 1 mapped history in mapped_edits exercised UnindentLine with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/UnindentSelection": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 3 mapped histories in mapped_edits exercised UnindentSelection with screen, save and undo checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/YankCurrentLine": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in mapped_edits exercised YankCurrentLine with screen, save and undo checks. Five linewise yanks are checked against ordinary yanks after verifying the differing Rust bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#YankCurrentLine"
+    ]
+  },
+  "action/YankCurrentLines": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in mapped_edits exercised YankCurrentLines with screen, save and undo checks. Five linewise yanks are checked against ordinary yanks after verifying the differing Rust bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#YankCurrentLines"
+    ]
+  },
+  "action/YankLinewiseRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 9 mapped histories in mapped_edits exercised YankLinewiseRange with screen, save and undo checks. Five linewise yanks are checked against ordinary yanks after verifying the differing Rust bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#YankLinewiseRange"
+    ]
+  },
+  "action/YankTextRange": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 13 mapped histories in mapped_edits exercised YankTextRange with screen, save and undo checks. Five linewise yanks are checked against ordinary yanks after verifying the differing Rust bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/YankToLineEnd": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. 2 mapped histories in mapped_edits exercised YankToLineEnd with screen, save and undo checks. Five linewise yanks are checked against ordinary yanks after verifying the differing Rust bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#YankToLineEnd"
+    ]
+  },
+  "cli-CompletionShell/*": {
+    "k1": "ff326577e02159e6e2ab3cebacdcd2216dd254fd",
+    "note": "Isolated Rust terminal. Checked generated scripts including the explicit native grammar approval wording. Shell execution is separate and incomplete.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/launch.py#def check_grammar_help(",
+      "tests/parity/launch.py#def compare(",
+      "tests/catalog_test.py#test_shell_completions"
+    ]
+  },
+  "cli-LanguageCommand/language tools": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Compared 27 CLI responses and 43 styled language tool screens using local fixtures. No external installer executed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#def compare(",
+      "tests/parity/language_tool_setup.py#def screens(",
+      "tests/parity/language_tool_setup.py#def reports("
+    ]
+  },
+  "cli-RootCommand/completions": {
+    "k1": "ff326577e02159e6e2ab3cebacdcd2216dd254fd",
+    "note": "Isolated Rust terminal. Checked generated scripts including the explicit native grammar approval wording. Shell execution is separate and incomplete.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/launch.py#def check_grammar_help(",
+      "tests/parity/launch.py#def compare(",
+      "tests/catalog_test.py#test_shell_completions"
+    ]
+  },
+  "colon/InlineActivity": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "colon/InlineHistoryExport": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "colon/InlineLast": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "colon/LspSetup": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Compared 27 CLI responses and 43 styled language tool screens using local fixtures. No external installer executed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#def compare(",
+      "tests/parity/language_tool_setup.py#def screens(",
+      "tests/parity/language_tool_setup.py#def reports("
+    ]
+  },
+  "colon/LspStatus": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Compared 27 CLI responses and 43 styled language tool screens using local fixtures. No external installer executed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#def compare(",
+      "tests/parity/language_tool_setup.py#def screens(",
+      "tests/parity/language_tool_setup.py#def reports("
+    ]
+  },
+  "colon/inline-activity": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "colon/inline-history": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "colon/inline-last": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "flag/--check-config": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Configuration file and override comparisons include 624 checks of shipped settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/settings.py#def shipped_settings(",
+      "tests/parity/settings.py#def compare("
+    ]
+  },
+  "flag/--print-config": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Configuration file and override comparisons include 624 checks of shipped settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/settings.py#def shipped_settings(",
+      "tests/parity/settings.py#def compare("
+    ]
+  },
+  "flag/-c": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Configuration file and override comparisons include 624 checks of shipped settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/settings.py#def shipped_settings(",
+      "tests/parity/settings.py#def compare("
+    ]
+  },
+  "keys-helix-normal/[\" \", \"Alt-c\"]": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-helix-normal/[\" \", \"C\"]": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-helix-normal/[\" \", \"c\"]": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-c\"]": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"H\"]": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"N\"]": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including retries with the same binary after waiting for the reference dialog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#def run(",
+      "tests/parity/inline.py#InlineHistoryExport",
+      "tests/parity/inline_recovery.py#def compare(",
+      "tests/parity/inline_recovery.py#\"pin\":"
+    ]
+  },
+  "keys-vim-normal/[\".\"]": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Compared edits, repeat and both undo steps. Four wrapped inserts use retyping as a separate control to avoid copying pre-existing words.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_repeat_writes.py#WRAPPED",
+      "tests/parity/vim_repeat_writes.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\"P\"]": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"c\"]": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"q\"]": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "keys-vim-normal/[\"p\"]": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "keys-vim-normal/[\"x\"]": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "keys-vim-visual/[\"P\"]": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"c\"]": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"q\"]": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "keys-vim-visual/[\"p\"]": {
+    "k1": "635b65c1dde5d9ad8835db2444f32a800423480a",
+    "note": "Isolated Rust terminal and in-memory clipboard. Compared client events, saved bytes and undo. Empty Visual paste preserves the selection and multiline multi-cursor paste keeps edit targets visible. No system clipboard access.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#def compare(",
+      "tests/parity/vim_clipboard.py#def empty_selection(",
+      "tests/parity/vim_clipboard.py#multi-change"
+    ]
+  },
+  "red/aarch64-apple-darwin": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Apple Silicon terminal. Isolated reference and local provider fixture with one undoable edit, explicit saves and untouched sibling files. The full locked Rust build remains outstanding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def run(",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/parity/inline_review.py#def prepare("
+    ]
+  },
+  "red/x86_64-apple-darwin": {
+    "k1": "383766297e53300dcda9ae7dfff6358351aad0ea",
+    "note": "Static checks only. Both Intel Mac binaries require launch and interaction checks on Intel hardware.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "blocked",
+    "tests": [
+      "tools/intel_mac.py#def verify("
+    ]
+  },
+  "red/x86_64-pc-windows-msvc": {
+    "k1": "383766297e53300dcda9ae7dfff6358351aad0ea",
+    "note": "GNU cross-build inspected on Apple Silicon. Wine cannot verify native Windows input or the MSVC target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "blocked",
+    "tests": [
+      "tools/windows.py#def verify("
+    ]
+  },
+  "revide/x86_64-apple-darwin": {
+    "k1": "383766297e53300dcda9ae7dfff6358351aad0ea",
+    "note": "Static checks only. Both Intel Mac binaries require launch and interaction checks on Intel hardware.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "blocked",
+    "tests": [
+      "tools/intel_mac.py#def verify("
+    ]
+  },
+  "revide/x86_64-pc-windows-msvc": {
+    "k1": "383766297e53300dcda9ae7dfff6358351aad0ea",
+    "note": "GNU cross-build inspected on Apple Silicon. Wine cannot verify native Windows input or the MSVC target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "blocked",
+    "tests": [
+      "tools/windows.py#def verify("
+    ]
+  },
+  "setting/*": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Compared check-config and print-config output for shipped settings passed as files and overrides. Runtime use remains separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/settings.py#def shipped_settings(",
+      "tests/parity/settings.py#def compare("
+    ]
+  },
+  "tests-tests/tests/editing.rs:1724/comment_gcc_toggles_the_current_line": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1735/comment_gcc_honors_a_line_count": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1744/comment_operator_covers_vertical_motions": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1753/comment_operator_honors_a_motion_count": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1762/comment_operator_covers_a_word_text_object_linewise": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1771/comment_range_aligns_at_the_least_indented_nonblank_line": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1780/comment_range_uncomments_only_when_every_nonblank_line_is_commented": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1789/comment_range_comments_mixed_comment_states_together": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1798/comment_characterwise_visual_selection_toggles_whole_lines": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1808/comment_linewise_visual_selection_toggles_whole_lines": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1818/comment_blockwise_visual_selection_toggles_whole_lines": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1835/comment_templates_follow_the_active_language": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1859/comment_configuration_supports_language_overrides": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1874/comment_configuration_prefers_extension_specific_overrides": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1912/comment_text_object_uncomments_the_contiguous_comment_block": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1921/comment_text_object_can_be_deleted": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1930/comment_operation_preserves_windows_line_endings": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1939/format_gqq_reflows_comments_to_the_configured_width": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1959/format_operator_honors_motions_visual_ranges_and_crlf": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1977/format_gqgq_honors_a_line_count": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1992/format_gqq_reflows_plain_text_without_a_comment_language": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:2026/insert_mode_wraps_line_comments_and_undoes_the_session_atomically": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:2044/enter_continues_documentation_comment_leaders": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:2060/open_line_commands_continue_comment_leaders": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:2076/automatic_comment_formatting_respects_language_width_and_opt_outs": {
+    "k1": "bf587e6bb1621aff4fe709407e87d86436b6aca2",
+    "note": "Isolated Rust terminal. Reflow and comment objects checked through saved text and undo, including width overrides, continuation and CRLF. Visible control markers checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\"",
+      "tests/parity/comment_reflow.py#add(\"object-delete\"",
+      "tests/parity/comment_reflow.py#add(\"insert\"",
+      "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:2116/comment_unknown_language_leaves_the_buffer_unchanged": {
+    "k1": "73bcdb0f9700d75afb8464441d8f26cf1898f055",
+    "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#def add(",
+      "tests/parity/comments.py#vim-crlf",
+      "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "theme/*": {
+    "k1": "4667a468272e6818926925f24e072bd896971b7e",
+    "note": "Isolated Rust terminal. Compared the open picker, the closed editor and the stored settings for all 134 themes. Broader surfaces remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/theme_picker.py#def compare(",
+      "tests/parity/theme_picker.py#def run("
+    ]
+  },
+  "workflow/active-buffer-and-undo": {
+    "k1": "7ac8c74f376a568d5f09af2cd5fa339383a02153",
+    "note": "Apple Silicon terminal. Isolated reference and local provider fixture with one undoable edit, explicit saves and untouched sibling files. The full locked Rust build remains outstanding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def run(",
+      "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
+      "tests/parity/inline_review.py#def prepare("
+    ]
+  },
+  "workflow/grammar-trust": {
+    "k1": "c02703565a64d13c6e6ad36743d1d766f6164ade",
+    "note": "New and changed native code requires explicit approval even in interactive installs. Checked trust records with temporary test packages. The isolated terminal reference allows implicit trust.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval",
+      "tests/language_tools_test.py#test_native_source_change_between_review_and_install"
+    ]
+  }
+}
