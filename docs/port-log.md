@@ -102,6 +102,10 @@ The Mac development build from tree `931e0c32` passed 34 focused checks, 796 san
 
 The Debian QEMU trial verified 1,645 input paths and used a loopback server with no external network interface. Across five runs with 42, 12, 42, 65 and 42 images, the development binary (digest prefix `9696aa26f6f8`) requested each URL exactly once while navigating from the beginning to the end and back. All seven network process tests and eight focused sanitizer checks passed.
 
+The wider Mac development run against isolated Rust `a9af0d1f` passed 75 of 78 groups. All three remaining groups passed on unchanged reruns. A later trial reproduced an early `G` jump after a raw Markdown frame appeared. Two short styling differences did not recur in eight repeats each.
+
+The frozen Apple Silicon build at `951578f` (digest prefix `fb740879d9d5`) passed its self-check, 796 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 175.670 seconds, with 519 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. Benchmarks ran with a guest active.
+
 ### Reviewing and repeating Vim substitutions
 
 At `d98e1c4`, use `:%s/pattern/replacement/gc` to review each match across a file. The command leaves the current search unchanged. Pressing `.` after a confirmed change asks for confirmation again. One undo restores the accepted changes together. Set `k1_substitute_options = true` for additional options such as `n` to count matches.
