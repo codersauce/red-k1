@@ -94,6 +94,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reusing colors on a Markdown page
+
+At `b5c99b9`, K1 [retains one complete page of color ranges](../screen/query.k1) for the same document revision and source bounds. It skips pages over 4 KiB, literal blocks, partial parse trees and captures over 64 KiB. A timed-out query can trigger one redraw during idle time.
+
+The Mac development build (tree `9fb6367e`) passed 59 focused checks, 802 sanitizer checks and six comparison groups against the published Rust 0.17.0 release. Before the final change to how ranges are retained, the nested, unsupported and control-tag cases each matched eight paired reruns against the isolated terminal.
+
+**Color lookups only.** An optimized test used a 178-byte document with start and stop offsets of 0 and 177. Over nine alternating pairs in one process, the median time for 240 warm lookups was 42.133916 ms without the cache and 2,083 ns with it. All cached lookups hit. The cache held 51 spans with a 1,224-byte payload. Scratch use fell from 8,832 bytes to zero. A guest was active. The test excluded painting and display time.
+
 ### Running an Ex command across open buffers
 
 At `1505460`, `:1,3bufdo %s/old/new/ge` runs the substitution in order on open buffers with IDs 1 through 3. Without `e`, a missing match stops the command on that buffer. Earlier edits remain unsaved and each buffer keeps its own undo history. Rejecting a shell command leaves shell history unchanged.
