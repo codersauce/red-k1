@@ -92,7 +92,7 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 At `2c924df`, K1 [retains rows](../services/markdown-blocks.k1) for the first width and border style used to draw each diagram. A document revision can retain up to 256 KiB of rows, glyphs and text, excluding allocator overhead. Other sizes and rows beyond the budget use temporary frame storage. The [tests](../tests/markdown.k1) check that the limit does not hide rows and that edits and undo refresh the text.
 
-The development build passed `make check` and 761 sanitizer checks. Across 85 histories against isolated Rust `a9af0d1f`, 898 of 926 screens matched directly. The remaining 28 had separate first-row checks. All 40 saves matched. Four cross-editor exchanges matched 18 screens. All 536 theme screens matched the published Rust 0.17.0 release.
+The development build passed `make check`, 761 sanitizer checks and all 48 comparison groups against isolated Rust `a9af0d1f`. Across 85 histories, 898 of 926 screens matched directly. The remaining 28 had separate first-row checks. All 40 saves matched. Four cross-editor exchanges matched 18 screens. All 536 theme screens matched the published Rust 0.17.0 release.
 
 **Layout timing and memory.** Eleven alternating pairs compared optimized builds before the temporary timing helper was replaced by two regression tests. Each trial switched between the first two lines above four left-to-right diagrams at 104 × 30. Both builds visited 564,000 glyphs across 1,000 warm layout calls.
 
@@ -103,6 +103,10 @@ The development build passed `make check` and 761 sanitizer checks. Across 85 hi
 | Reserved index memory | 4,096 bytes | 48,360 bytes |
 
 The median saving within each pair was 20.773 ms per 1,000 calls. A guest was active. This test excluded drawing, terminal output and total process memory.
+
+**Platform checks at `2c924df`.** The frozen Apple Silicon binary (digest prefix `83544ceb64b6`) passed its self-check, 761 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 141.573 seconds, with 504 passes and two skips. The desktop build passed. The benchmark took 2,222 ms with a Linux guest running. Intel Mac and Windows x64 verification covered static builds only.
+
+The first Debian run used 1,615 files and stopped at 759 of 760 ordinary tests. The [inline HTML edit and undo check](../tests/markdown.k1) failed at line 181. At `a6bcea3`, only that test switched to the longer parsing deadline used for replay fixtures. A Mac rerun with that change passed all 761 sanitizer checks.
 
 ### Showing the lines below a collapsed Markdown block
 
