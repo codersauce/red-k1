@@ -77,6 +77,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Editing to a Vim search result
+
+At `00720c3`, `d/` and `c?` wait for Enter to apply the edit. Escape cancels it. A change to the source or the owning split invalidates the pending edit. The `.` command repeats the accepted query. The `*` key searches for the keyword under the cursor, including inside longer words. Set `vim_backward_word_search = true` to bind `#`.
+
+At `b46906f`, document and workspace searches began sharing the expression parser. The Rust workspace search tool built with Cargo’s `--frozen` flag matched K1 on all 162 [content cases](../tests/parity/workspace_content.py). The Mac development [Vim search comparison](../tests/parity/vim_search.py) matched 1,259 key states and verified eight separately. Across all ten suites, 20,122 matched directly and 95 had separate checks.
+
+Against both isolated Rust `a9af0d1f` and the published 0.17.0 release, the [67 live search histories](../tests/parity/search_edits.py) matched 517 styled screens and 134 saves per reference. The [status checks](../tests/parity/search_status.py) covered 46 patterns, four separately verified caret positions and ten exact saves including undo. The test now checks both changed cells and asserts the full save count after an earlier version reused a comparison variable.
+
+**Search and resize events.** All 15 original histories matched 106 callbacks, but the five new operator cases initially failed. After correction, both development runs matched 20 histories and 139 callbacks. The broader comparison then passed 58 of 60 groups. K1 missed a resize during attachment, and one Rust capture preceded prompt closure even though the saved bytes matched.
+
+At `0a7d055`, K1 queues resizes while Lua listeners register. A [startup fixture](../tests/parity/search_events.py) made 48 local storage writes during registration. The first run passed zero of ten attempts in K1 and two of two in Rust. The rerun passed 20 of 20 in K1 and four of four in Rust. The Vim driver also waits for the document cursor before taking its next capture.
+
+**Frozen Apple Silicon run.** At `00720c3`, all 60 groups passed against the isolated reference, including 21 event histories with 144 callbacks. Other checks covered 90 search highlights, 304 Find in Files screens and nine saves, 680 file event screens with 1,306 callbacks and 239 window screens.
+
+The frozen build (digest prefix `caa2ac4eea98`) passed the self-check, 696 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 141.055 seconds, with 496 passes and two skips. The signed desktop build, hidden AppKit checks and benchmarks passed.
+
 ### Preserving Vim registers during mapped edits
 
 On the frozen `eec573c` build, 22 of 27 [mapped edit histories](../tests/parity/mapped_registers.py) differed even though the saved bytes matched. Differences in 21 register screens and 12 undo tree labels overlapped. The test starts with known values in the small-delete, numbered and yank registers. It checks `:registers`, `:undotree` and the file after editing, undo and redo.
