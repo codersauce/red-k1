@@ -106,6 +106,8 @@ The build passed `make check`, 794 sanitizer checks and [48 confirmation cycles]
 
 **Memory for one substitution plan.** A separate helper test replaced 4,096 adjacent bytes on a single line. Sharing the literal replacement reduced the combined reservation for the plan and document edits from 383,280 to 326,944 bytes. History stayed at 336,198 bytes. Scratch space used after planning was 112 bytes. This check did not measure time or total process memory.
 
+All 71 groups in the full comparison against isolated Rust `a9af0d1f` passed. The frozen Apple Silicon build at `d98e1c4` (digest prefix `070bb62b54d0`) passed its self-check, 794 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 144.301 seconds, with 519 passes and two skips. The desktop build and signed AppKit hidden-window checks passed. Benchmarks ran with a guest active.
+
 ### Checking a file before applying shell output
 
 At `397cffd`, K1 checks for changes on disk before applying a completed filter to the original document revision. When the filter returns its input byte for byte, K1 preserves mixed line endings and adds no undo step or change notification. Both [regression tests](../tests/shell.k1) failed before the fix.
@@ -149,6 +151,8 @@ The final development run passed 44 comparison groups against isolated Rust `a9a
 The signed hidden AppKit test passed text, accessibility, save and undo checks and captured a 1080 × 680 frame. Benchmarks ran with a Debian guest active.
 
 The first Debian run at `4d153be` stopped at 782 of 783 ordinary tests. The image index contained zero rows where the fixture expected 42. With only the image and job fixture changes from `2f3ed40`, the same terminal binary (digest prefix `a4dbf7bf215d`) passed five runs of seven focused checks, 783 ordinary and 783 optimized tests and 63 terminal replays. The original cause remains unconfirmed.
+
+The `4d153be` Debian retry then stopped in the [42-image test](../tests/picture_network_test.py). The process suite took 401.171 seconds, with 516 passes, two skips and one failure. On the same binary, a local test server received all 12 expected requests in a smaller trial. It received none in three 42-image trials and one 65-image trial. Editing the document did not restore the requests.
 
 ### Reflowing Helix selections in one undo step
 
