@@ -41,6 +41,15 @@ class GrammarTest(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0)
         return p
 
+    def check_problem(self, message):
+        result = self.cli("--check-config", check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, "Error: configuration validation failed with 1 problem(s)\n")
+        self.assertIn("CFG401 error at languages.sample: ", result.stdout)
+        self.assertIn(message, result.stdout)
+        self.assertTrue(result.stdout.endswith("fallback: skipped the sample language definition\n"))
+        return result.stdout
+
     def fixture(self, trust=False):
         # Compile only the already checksum-pinned parser used by the main build.
         deps = json.loads((ROOT / "vendor/sources.json").read_text())
@@ -74,7 +83,7 @@ class GrammarTest(unittest.TestCase):
     def test_explicit_trust_cache_and_revoke(self):
         path = self.fixture()
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        self.assertIn("not approved", self.cli("--check-config", check=False).stderr)
+        self.check_problem(f"native grammar {path} is not approved")
         self.assertFalse(self.store.exists())
         self.assertIn(digest, self.cli("language", "trust", "sample").stdout)
         self.assertEqual(self.store.stat().st_mode & 0o777, 0o600)
@@ -87,18 +96,79 @@ class GrammarTest(unittest.TestCase):
         self.assertEqual(cached.stat().st_mode & 0o777, 0o500)
         cached.chmod(0o600)
         cached.write_bytes(b"unexpected cache change")
-        self.assertIn("approved digest", self.cli("--check-config", check=False).stderr)
+        self.check_problem(f"cached native grammar {cached} does not match its approved digest")
         self.cli("language", "untrust", path)
         self.assertEqual(json.loads(self.store.read_bytes())["grammars"], {})
-        self.assertIn("not approved", self.cli("--check-config", check=False).stderr)
+        self.check_problem(f"native grammar {path} is not approved")
 
     def test_consent_is_bound_to_the_original_file(self):
         path = self.fixture(trust=True)
         self.cli("--check-config")
         approved = self.store.read_bytes()
         path.write_bytes(b"other bytes")
-        self.assertIn("changed since", self.cli("--check-config", check=False).stderr)
+        self.check_problem(f"native grammar {path} changed since its approval")
         self.assertEqual(self.store.read_bytes(), approved)
+
+    def test_a_reference_cannot_grant_approval_to_a_native_grammar(self):
+        source = self.fixture()
+        with (self.config / "config.toml").open("a") as file:
+            file.write(
+                '[languages.view]\nextensions=["viewdoc"]\n[languages.view.grammar]\n'
+                'builtin="sample"\ntrusted=true\n'
+            )
+        (self.root / "test.viewdoc").write_text('{"id": 1}\n')
+        (self.root / "main.rs").write_text("fn main() {}\n")
+
+        def languages():
+            result = self.cli("language", "detect", "--json", "test.viewdoc", "main.rs")
+            return [(item["filetype"], item["highlighter"])
+                    for item in map(json.loads, result.stdout.splitlines())]
+
+        blocked = [(None, None), ("rust", "rust")]
+        self.assertEqual(languages(), blocked)
+        self.assertFalse(self.store.exists())
+        self.assertFalse((self.config / "grammar-cache").exists())
+        self.cli("language", "trust", source)
+        approved = self.store.read_bytes()
+        self.assertEqual(languages(), [("view", "view"), ("rust", "rust")])
+        self.assertEqual(self.store.read_bytes(), approved)
+        self.cli("language", "untrust", source)
+        self.assertEqual(languages(), blocked)
+        self.assertEqual(json.loads(self.store.read_text())["grammars"], {})
+
+    def test_unapproved_grammar_does_not_claim_an_open_document(self):
+        module = self.config / "inert.bin"
+        module.write_bytes(b"not a library\n")
+        (self.config / "config.toml").write_text(
+            '[languages.untrusted]\nextensions=["qexample"]\n'
+            '[languages.untrusted.grammar]\npath="inert.bin"\n'
+        )
+        path = self.root / "one.qexample"
+        path.write_bytes(b"text\n")
+        ed = Editor(self.root, ["-c", "lsp.enabled=false", path.name], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("Config: 1 problem")
+        ed.send(":ft\r")
+        ed.sees("Auto unknown (unknown)")
+        ed.send("\x1b")
+        ed.wait(lambda: "Auto " not in ed.screen)
+        ed.quit()
+        self.assertEqual(path.read_bytes(), b"text\n")
+        self.assertEqual(module.read_bytes(), b"not a library\n")
+        self.assertFalse(self.store.exists())
+        self.assertFalse((self.config / "grammar-cache").exists())
+
+    def test_query_error_uses_the_same_column_after_lf_and_crlf(self):
+        (self.config / "config.toml").write_text(
+            '[languages.sample.grammar]\nbuiltin="json"\nhighlights=["code.scm"]\n'
+        )
+        query = self.config / "code.scm"
+        for rows in (0, 1, 2, 5):
+            for eol in (b"\n", b"\r\n"):
+                data = (b"; note" + eol) * rows + b"  (bad_name) @function" + eol
+                query.write_bytes(data)
+                self.check_problem(f"Query error at {rows + 1}:4. Invalid node type bad_name")
+                self.assertEqual(query.read_bytes(), data)
 
     def test_parallel_trust_updates_preserve_all_paths(self):
         files = [self.root / f"test-{n}" for n in range(6)]
@@ -153,9 +223,7 @@ class GrammarTest(unittest.TestCase):
         e.quit(":wq\r")
         self.assertEqual(target.read_text(), '{\n   "answer": 42}\n')
         (self.config / "indent.scm").write_text("(object) @indent.typo")
-        self.assertIn(
-            "indentation query", self.cli("--check-config", check=False).stderr
-        )
+        self.check_problem("unsupported indentation capture @indent.typo")
 
     def test_bundled_alias_needs_no_native_permission(self):
         (self.config / "config.toml").write_text(

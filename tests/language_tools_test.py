@@ -340,8 +340,11 @@ class LanguageToolsTest(unittest.TestCase):
         self.exec_red("plugin", "update", "--all")
         self.assertEqual(trust.read_bytes(), before)
         p = self.exec_red("--check-config", check=False)
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("changed", p.stderr)
+        self.assertEqual(p.returncode, 1)
+        self.assertEqual(p.stderr, "Error: configuration validation failed with 1 problem(s)\n")
+        self.assertIn("CFG401 error at languages.demo: ", p.stdout)
+        self.assertIn(f"native grammar {grammar} changed since its approval", p.stdout)
+        self.assertEqual(trust.read_bytes(), before)
         self.exec_red("plugin", "update", "demo", "--trust-native-grammars")
         self.assertEqual(
             json.loads(trust.read_text())["grammars"][str(grammar)],

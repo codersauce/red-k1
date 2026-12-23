@@ -3,13 +3,9 @@
 ns config
 use std/json/json
 
-fn valid-interpreter(name: string): bool {
-  if name.is-empty() or name.contains('/') or name.contains('\\') return false
-  for cp in std/utf8/code-points(name) {
-    if unicode/whitespace(cp.i()) return false
-  }
-  true
-}
+// Discovery checks names and selectors without loading native code.
+// Inspection also prepares grammars. A full check diagnoses missing tools.
+type language-check = either { discovery, startup, inspect, all }
 
 fn language-problem(name: string, language: json, servers: json): ?string {
   if language.get("comment") is :some :str comment {
@@ -20,11 +16,6 @@ fn language-problem(name: string, language: json, servers: json): ?string {
   }
   if value/number(value/field(language, "indent_width"), -1) == 0 {
     return :some "indent_width must be positive"
-  }
-  for item in value/elements(value/field(language, "shebangs")) {
-    if not valid-interpreter(value/str(item, "")) {
-      return :some "language `$name` has an invalid shebang interpreter"
-    }
   }
   if language.get("lsp") is :some local {
     if local.get("command") is :some :str command {
@@ -97,7 +88,7 @@ ns for loaded {
     self.effective = replace(self.effective, ["lsp", "servers", id], spec)
   }
 
-  fn finalize-languages(*self, check: bool) {
+  fn finalize-languages(*self, mode: language-check) {
     if self.effective.get("filetypes") is :some options and filetype/validate(options) is :err why {
       self.report("CFG401", ["filetypes"], why, "kept built-in filetype detection")
       self.effective = replace(self.effective, ["filetypes"], BUILTIN.get("filetypes"))
@@ -105,7 +96,7 @@ ns for loaded {
     let cfg = self.effective
     let servers = value/nested(cfg, "lsp", "servers")
     let explicit = value/nested(self.explicit, "lsp", "servers")
-    let check-tools = check and value/yes(value/nested(cfg, "lsp", "enabled"), true)
+    let check-tools = mode is :all and value/yes(value/nested(cfg, "lsp", "enabled"), true)
     if check-tools {
       for row in sorted(explicit) {
         if row.value.get("command").is-none() continue
@@ -122,6 +113,17 @@ ns for loaded {
         self.report("CFG401", ["languages", row.key], why, "quarantined only the affected language")
         self.effective = replace(self.effective, ["languages", row.key], :none)
         continue
+      }
+      if grammar/register(row.key, row.value, self.effective, mode) is {
+        :err reason -> {
+          self.report("CFG401", ["languages", row.key], reason, "skipped the ${row.key} language definition")
+          self.effective = replace(self.effective, ["languages", row.key], :none)
+          continue
+        },
+        :ok :some resolved -> {
+          self.effective = replace(self.effective, ["languages", row.key, "grammar"], :some resolved)
+        },
+        :ok :none -> {}
       }
       // Both the detected ID and the file extension can name a comment
       // template, even when the automatic highlighter comes from elsewhere.
@@ -151,13 +153,14 @@ ns for loaded {
     self.resolve-optional-server("blood")
   }
 
-  fn finalize(*self, check: bool, custom: bool) {
+  fn finalize(*self, mode: language-check, custom: bool) {
     if self.restricted {
       self.effective = restricted-settings(self.effective)
       return
     }
     self.missing-plugins()
-    self.finalize-languages(check)
+    self.finalize-languages(mode)
+    let check = mode is :all
     let theme = value/prop(self.effective, "theme")
     if check or self.explicit.get("theme").is-some() {
       if screen/resolve-theme(theme) is :err reason {

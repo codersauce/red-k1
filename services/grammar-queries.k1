@@ -1,0 +1,72 @@
+// Tree-sitter reports byte offsets and TSQueryError values. Copy the
+// relevant source into the diagnostic before releasing the temporary query.
+ns grammar
+use syntax/ts
+
+fn problem(message: string, detail: string): string {
+  "$message\n\nDetails: $message: $detail"
+}
+
+fn query-name(source: string, offset: size): string {
+  let rest = source.drop(offset)
+  if offset == 0 or source.[offset - 1] != '"' {
+    return rest.take-while(fn c. c.is-ascii-letter() or c.is-ascii-digit() or c == '_' or c == '-' or c.as-u8() >= 128)
+  }
+  let escaped = false
+  for c in rest {
+    if c == '"' and not escaped return rest.take(it-index)
+    escaped = c == '\\' and not escaped
+  }
+  rest
+}
+
+fn query-error(text: string, offset: u32, kind: u32): string {
+  let at = unicode/floor(text, offset.as-size().min(text.len()))
+  let row: size = 1
+  let start: size = 0
+  for c in text.take(at) {
+    if c == '\n' { row = row + 1; start = it-index + 1 }
+  }
+  let column = at - start
+  let place = "Query error at $row:${column + 1}. "
+  if kind >= 2 and kind <= 4 {
+    let label = if kind == 2 "node type" else if kind == 3 "field name" else "capture name"
+    return "${place}Invalid $label ${query-name(text, at)}"
+  }
+  let why = if kind == 5 "Impossible pattern" else "Invalid syntax"
+  if start == text.len() return "$place$why:\nUnexpected EOF"
+  let line = text.drop(start).take-while(fn c. c != '\n').drop-right-while(fn c. c == '\r')
+  "$place$why:\n$line\n${editor/spaces(column)}^"
+}
+
+fn declared-query(id: string, lang: ptr, text: string, kind: string): result[ptr, string] {
+  if lang == ptr/null return :ok ptr/null
+  if compile(lang, text, kind) is {
+    :ok query -> :ok query,
+    :err why -> :err problem("language `$id` has an invalid $kind query", why)
+  }
+}
+
+// Structural commands must not interpret patterns whose requested
+// transformations we cannot apply.
+fn object-problem(query: ptr): ?string {
+  if query == ptr/null return :none
+  for pattern in 0.until(ts/pattern-count(query).as-size()) {
+    let count: u32 = 0
+    let steps = ts/predicates(query, pattern.low[u32], count.&)
+    let first = true
+    for i in 0.until(count.as-size()) {
+      let step = steps.ref-at[syntax/predicate-step](i).*
+      if first and step.kind == 2 {
+        let name = syntax/constant(query, step.id)
+        if name is {
+          "set!" or "is?" or "is-not?" or "eq?" or "not-eq?" or "match?" or "not-match?" or
+          "any-of?" or "not-any-of?" or "any-eq?" or "any-not-eq?" or "any-match?" or "any-not-match?" -> {},
+          _ -> { return :some name }
+        }
+      }
+      first = step.kind == 0
+    }
+  }
+  :none
+}

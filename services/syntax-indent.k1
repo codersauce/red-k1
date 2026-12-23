@@ -60,13 +60,32 @@ fn compile(lang: ptr, source: string): ptr {
   let err: u32 = 0
   let query = ts/query(lang, source.data-ptr(), source.len().low[u32], at.&, err.&)
   if query == ptr/null return ptr/null
+  if query-problem(query).is-some() { ts/free-query(query); return ptr/null }
+  query
+}
+
+fn query-problem(query: ptr): ?string {
   for i in 0.until(ts/names(query).as-size()) {
-    if capture-kind(query, i.low[u32]).is-none() { ts/free-query(query); return ptr/null }
+    if capture-kind(query, i.low[u32]).is-some() continue
+    let length: u32 = 0
+    let addr = ts/name(query, i.low[u32], length.&)
+    let name = string/wrap-raw(addr, length.as-size())
+    return :some "unsupported indentation capture @$name"
   }
   for i in 0.until(ts/pattern-count(query).as-size()) {
-    if group(query, i.low[u32]).is-none() { ts/free-query(query); return ptr/null }
+    if group(query, i.low[u32]).is-some() continue
+    let n: u32 = 0
+    let steps = ts/predicates(query, i.low[u32], n.&)
+    if n >= 3 {
+      let op = steps.ref-at[syntax/predicate-step](0).*
+      let key = steps.ref-at[syntax/predicate-step](1).*
+      if op.kind == 2 and key.kind == 2 and syntax/constant(query, op.id) == "set!" {
+        return :some "unsupported indentation property ${syntax/constant(query, key.id)}"
+      }
+    }
+    return :some "unsupported indentation predicate in pattern $i"
   }
-  query
+  :none
 }
 
 fn closing(text: string): string {

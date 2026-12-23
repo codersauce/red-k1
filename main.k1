@@ -224,7 +224,10 @@ fn main(argc: u32, argv: ptr): i32 {
     }
   }
   loaded.effective = if loaded.restricted cfg else pack-tools/profile-config(cfg, loaded.explicit, installed)
-  mem/with-arena(settings, loaded.finalize(opts.config-check, opts.config-file.non-empty()))
+  let validation: config/language-check = if opts.config-check :all
+    else if operation is :some :detect _ or operation is :some :check-indent _ :inspect
+    else if opts.utility-requested() :discovery else :startup
+  mem/with-arena(settings, loaded.finalize(validation, opts.config-file.non-empty()))
   cfg = loaded.effective
   if operation is :some :tools tools {
     if loaded.restricted { eprintln("Invalid editor configuration"); return 1 }
@@ -238,13 +241,7 @@ fn main(argc: u32, argv: ptr): i32 {
   }
   if operation is :some :detect _ {
     for issue in loaded.issues {
-      if issue.key == "filetypes" or issue.key.starts-with("filetypes.") return cli/failure(issue.render(loaded.file))
-    }
-  }
-  if opts.config-check or sub == "language" {
-    if grammar/validate(cfg) is :err reason {
-      eprintln("Error: $reason")
-      return 1
+      if issue.section == "filetypes" return cli/failure(issue.render(loaded.file))
     }
   }
   if operation is :some :check-indent path { return indent/run(path, cfg) }

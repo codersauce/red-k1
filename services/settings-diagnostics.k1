@@ -4,7 +4,9 @@ ns config
 
 type location = { line: size, column: size, offset: size }
 type marker = { key: string, location }
-type issue = { code: string, key: string, message: string, fallback: string, location }
+// A quoted key can render as languages["bad.name"]. Keep the original
+// section for validation and reserve the formatted key for display.
+type issue = { code: string, section: string, key: string, message: string, fallback: string, location }
 
 fn leading(text: string): size { text.take-while(fn c. c.is-ascii-space()).len() }
 
@@ -183,7 +185,8 @@ ns for loaded {
   fn report(*self, code: string, path: span[string], message: string, fallback: string) {
     let key = label(path)
     let location = self.locate(key)
-    self.issues.append(.{ code, key, message, fallback, location })
+    let section = if path.is-empty() "" else path.[0].copied()
+    self.issues.append(.{ code, section, key, message, fallback, location })
   }
 
   fn ordered(*self): span[issue] {

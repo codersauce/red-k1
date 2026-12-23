@@ -27,12 +27,10 @@ fn read-languages(startup: startup-settings): result[config/loaded, string] {
     data.effective = packages/language-config(data.effective, data.explicit, installed).try
   }
   data.effective = pack-tools/profile-config(data.effective, data.explicit, installed)
-  data.finalize-languages(false)
+  data.finalize-languages(:inspect)
   for issue in data.issues {
-    let key = issue.key.split-once(".").before
-    if config/language-field(key) return :err "${issue.message}; the previous languages remain active"
+    if config/language-field(issue.section) return :err "${issue.message}; the previous languages remain active"
   }
-  let _ = grammar/validate(data.effective).try
   :ok data
 }
 
@@ -157,6 +155,7 @@ ns for app {
     self.explicit = explicit
     self.startup.problems = data.issues.as-span()
     changes.commit(self)
+    self.messages.resolve-key("languages")
     previous.release()
     committed = true
     :ok(if value/field(data.effective, "languages") is :object items items.len() else 0)
@@ -168,7 +167,11 @@ ns for app {
         let label = if count == 1 "language" else "languages"
         self.say("reloaded $count configured $label")
       },
-      :err why -> self.warn("Language reload failed: $why. Fix configuration and retry :languages reload.")
+      :err why -> {
+        let message = "Language reload failed: $why. Fix configuration and retry :languages reload."
+        self.messages.publish-keyed("languages", "Red", message, message, :error)
+        self.command-error("× $message")
+      }
     }
   }
 }

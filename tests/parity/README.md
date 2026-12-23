@@ -530,10 +530,17 @@ Use the same reference executable for the language commands.
 ```fish
 set red .cache/editor-update/target/release/red
 python3 tests/parity/language_commands.py $red
+python3 tests/parity/grammar_definitions.py $red
 python3 tests/parity/indent_commands.py $red
 python3 tests/parity/tool_choices.py $red
 python3 tests/parity/language_tool_setup.py $red
 ```
+
+The [grammar tests](grammar_definitions.py) compare both streams from
+`--check-config` and every JSON report from `language detect`. They put a valid
+language beside each test definition and check that no grammar approval or
+cache entry appears. Only the configuration root and the executable in the
+trust hint differ between installations.
 
 The [argument comparison](language_commands.py) checks exit status, the two output
 streams, and the grammar approval file in temporary homes. Help and usage keep

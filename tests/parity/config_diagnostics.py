@@ -26,7 +26,24 @@ FILETYPE_ISSUES = {
     "ft-key": "[[filetypes.rules]]\nfiletype='lua'\npattern='.*'\nextra=true\n",
     "ft-priority": "[[filetypes.rules]]\nfiletype='lua'\npattern='.*'\npriority=2147483648\n",
 }
+LANGUAGE_ISSUES = {
+    "lang-name": '[languages.Invalid]\nextensions=["qexample"]\n',
+    "lang-dot": '[languages."bad.name"]\ncomment="# %s"\n',
+    "lang-space": '[languages."bad name"]\nextensions=["example"]\n',
+    "lang-indent": "[languages.app-source]\nindent_width=0\n",
+    "lang-alias": "[languages.demo.grammar]\nbuiltin='missing'\n",
+    "lang-shell": "[languages.demo]\nshebangs=['/bin/sh']\n",
+    "lang-command": "[languages.demo.lsp]\ncommand='   '\n",
+    "lang-comment": "[languages.demo]\ncomment='missing slot'\n",
+    "lang-mixed": '[languages.first]\ncomment="wrong"\n[languages."bad.name"]\nextensions=["x"]\n',
+    "lang-forward": "[languages.one.grammar]\nbuiltin='two'\n[languages.two.grammar]\nbuiltin='lua'\n",
+    "lang-chain": "[languages.two.grammar]\nbuiltin='one'\n[languages.one.grammar]\nbuiltin='lua'\n",
+    "lang-no-grammar": "[languages.one]\n[languages.two.grammar]\nbuiltin='one'\n",
+}
+
+
 CASES = {
+    **{name: (source, 138, 27, [], [OPEN, "cfg401", ESC]) for name, source in LANGUAGE_ISSUES.items()},
     **{key: (source, 128, 32, [], [OPEN, "filetype", "\r", ESC]) for key, source in FILETYPE_ISSUES.items()},
     "bad": ("wrap=[", 96, 26, [], [ESC, OPEN, "cfg002", ESC]),
     "bad-enter": ("wrap=true\n\n[search\n", 141, 30, [], ["cfg002", "\r"]),

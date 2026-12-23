@@ -110,15 +110,28 @@ fn command(arg: string, trust: bool, cfg: json): result[string, string] {
   :ok out.success("Revoked native grammar trust for $label")
 }
 
-fn stage(path: string, consent: bool): result[string, string] {
+// Opening an editor can check configured images without loading them or
+// granting trust. Staging checks the bytes again immediately before use.
+fn verified(path: string, consent: bool): result[{ source: image, record: bool }, string] {
   let source = inspect(path).try
   let data = store().try
   if data.get(source.path) is :some approved {
     if value/str(approved, "") != source.digest {
-      return :err "native grammar $path changed since its approval. Run red-k1 language trust $path to approve its current contents"
+      return :err "native grammar ${source.path} changed since its approval; run `red-k1 language trust ${source.path}` to approve its current contents"
     }
   } else {
-    if not consent return :err "native grammar $path is not approved. Run red-k1 language trust $path"
+    if not consent {
+      return :err "native grammar ${source.path} is not approved; run `red-k1 language trust ${source.path}` or set grammar.trusted = true explicitly"
+    }
+    return :ok .{ source, record = true }
+  }
+  :ok .{ source, record = false }
+}
+
+fn stage(path: string, consent: bool): result[string, string] {
+  let checked = verified(path, consent).try
+  let source = checked.source
+  if checked.record {
     let _ = change([.{ path = source.path, digest = source.digest }], false).try
   }
   let dir = "${config/directory()}/grammar-cache"
@@ -133,6 +146,6 @@ fn stage(path: string, consent: bool): result[string, string] {
     if rc < 0 return :err disk/message(rc)
   }
   let staged = disk/read(cached, disk/LIMIT).try
-  if sha256(staged.content) != source.digest return :err "Cached native grammar does not match its approved digest"
+  if sha256(staged.content) != source.digest return :err "cached native grammar $cached does not match its approved digest"
   :ok cached
 }

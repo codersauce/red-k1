@@ -48,6 +48,60 @@ class LanguageReloadTest(unittest.TestCase):
         ed.quit()
         self.assertEqual(path.read_bytes(), b"first\n")
 
+    def test_invalid_language_keeps_the_entire_live_registry_until_a_successful_retry(self):
+        path = self.root / "source.qexample"
+        path.write_bytes(b"text\n")
+        original = '[languages.owned]\nextensions=["qexample"]\ncomment="; %s"\n'
+        update = original.replace("; %s", "// %s")
+        self.settings.write_text(original)
+        ed = self.start(path.name, "-c", "formatting.on_save=false")
+        ed.sees("owned")
+        ed.send("A draft")
+        ed.sees("text draft")
+        ed.send("\x1b")
+        ed.sees("NORMAL")
+
+        def save(previous, expected):
+            self.assertEqual(path.read_bytes(), previous)
+            ed.send(":w!\r", frame=False)
+            # The warning badge can clip the count on a long temporary path.
+            ed.wait(lambda: ed.lines.get(ed.rows, "").startswith('✓ "') and path.read_bytes() != previous)
+            self.assertEqual(path.read_bytes(), expected)
+
+        # Both a valid hyphenated name and an invalid identifier produce
+        # quoted diagnostic keys. Neither may replace the other definitions.
+        previous = b"text\n"
+        for name, error in (("app_source", "indent_width=0"), ("app-source", "indent_width=0"),
+                            ('"bad.name"', ""), ("c-sharp", "indent_width=0")):
+            candidate = update + f"[languages.{name}]\n{error}\n"
+            self.settings.write_text(candidate)
+            ed.send(":languages reload\r")
+            ed.sees("Language reload failed")
+            ed.sees("1 needs attention")
+            ed.send("0gcc")
+            ed.sees("; text draft")
+            save(previous, b"; text draft\n")
+            ed.send("u")
+            ed.wait(lambda: "; text draft" not in ed.screen and "text draft" in ed.screen)
+            self.assertEqual(self.settings.read_text(), candidate)
+            save(b"; text draft\n", b"text draft\n")
+            previous = b"text draft\n"
+
+        self.settings.write_text(update)
+        ed.send(":languages reload\r")
+        ed.sees("reloaded 1 configured language")
+        self.assertNotIn("needs attention", ed.screen)
+        ed.send("0gcc")
+        ed.sees("// text draft")
+        save(previous, b"// text draft\n")
+        ed.send("u")
+        ed.wait(lambda: "// text draft" not in ed.screen and "text draft" in ed.screen)
+        save(b"// text draft\n", b"text draft\n")
+        ed.send("u")
+        ed.wait(lambda: "draft" not in ed.screen and "text" in ed.screen)
+        save(b"text draft\n", b"text\n")
+        ed.quit()
+
     def test_explicit_file_and_cli_flags_win_across_reloads(self):
         config = self.root / "custom.toml"
         config.write_text("[languages.rust]\nshiftwidth=2\n")

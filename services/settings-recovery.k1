@@ -52,6 +52,7 @@ ns for loaded {
     self.effective = restricted-settings(BUILTIN)
     self.issues.append(.{
       code, message, location,
+      section  = "",
       key      = "<document>",
       fallback = "started with the fail-closed embedded profile"
     })

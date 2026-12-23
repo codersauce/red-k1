@@ -103,6 +103,18 @@ python3 tests/parity/plugins.py bin/red-k1
 
 Use `--update` only with a reviewed reference build after changing a scenario or the pinned Red revision. Inspect the JSON diff before committing it. The authoring worker uses simulated time, process events and service replies. A passing fixture does not establish that a real process or server works.
 
+## Check language definitions
+
+Run `red-k1 --check-config` to see the source location and reason for each problem.
+The diagnostics go to standard output. If a check fails, the summary goes to
+standard error. Startup skips a rejected definition and keeps valid languages.
+An interactive `:languages reload` keeps the previous rules if validation fails.
+Fix the reported setting and repeat the command to clear the warning.
+
+The [grammar checks](../tests/grammar_test.py) cover changed files, cached
+copies, aliases and revoked approvals. A language referring to another
+definition cannot grant trust to its native code.
+
 ## Check language tool selection
 
 A language server receives documents selected by filename or extension. A modeline, a content rule or a syntax change can affect highlighting without starting a server. For example, this configuration routes Rust files to a trusted local server.

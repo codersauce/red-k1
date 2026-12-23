@@ -1,4 +1,38 @@
 #if k1/test ns test-languages {
+  fn(test-runtime) failed-reload-retains-one-message-and-all-current-rules() {
+    let live = lifetime/census/live
+    let root = disk/temporary-directory("grammar").!
+    defer { let _ = std/files/remove-dir(root) }
+    let path = "$root/config.toml"
+    defer { let _ = std/files/remove(path) }
+    let a = editor/new()
+    a.startup = .0 | .{ file = path, flags = ["lsp.enabled=false"] }
+    let b = a.install("$root/doc.samplefile", "let zero = 0\n", :none)
+    let valid = "[languages.a.grammar]\nbuiltin='lua'\n[languages.demo]\nextensions=['samplefile']\n[languages.demo.grammar]\nbuiltin='a'\n"
+    let invalid = "[languages.\"bad.id\"]\nextensions=['samplefile']\n"
+    let scratch = mem/current-arena()
+    for i in 0.until(32) {
+      let accept = i == 0 or i == 31
+      let text = if accept valid else invalid
+      assert-equals(disk/os/checkpoint(path.to-c(), text.data-ptr(), text.len()), 0)
+      let mark = scratch.mark()
+      a.reload-languages()
+      scratch.pop-to-mark(mark)
+      assert-equals(b.syntax.lang, "demo")
+      assert-equals(b.syntax.grammar-name(), "lua")
+      assert(b.data.text.matches("let zero = 0\n"))
+      if i > 0 {
+        assert-equals(a.messages.entries.len, 1)
+        let notice = a.messages.entries.[0]
+        assert-equals(notice.dismissed, accept)
+        assert-equals(notice.count, i.min(30))
+        assert(notice.summary.contains-string("bad.id"))
+      }
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
   fn(test-runtime) reload-language-layers-own-only-the-current-revision() {
     let before = lifetime/census/live
     let root = disk/temporary-directory("reload").!
@@ -111,7 +145,7 @@
         let path = if (field == "filenames") "NewName" else "file.NewName"
         let user = config/parse("[languages.$lang]\n$field=['NewName']\n[languages.$lang.lsp]\ncommand='local'").!
         let data = config/loaded.0 | .{ effective = config/BUILTIN.merge(user), explicit = user }
-        data.finalize-languages(false)
+        data.finalize-languages(:discovery)
         let excluded = lsp/route-for(data.effective, user, ".", before)
         assert(excluded.spec is :null)
         let selected = lsp/route-for(data.effective, user, ".", path)
@@ -125,7 +159,7 @@
     let command: span[string] = ["lsp", "servers", "blood", "command"]
     let cfg = config/replace(config/BUILTIN, command, :some :str "${std/sys/exe-path()}/missing")
     let data = config/loaded.0 | .{ effective = cfg }
-    data.finalize-languages(false)
+    data.finalize-languages(:discovery)
     for name in ["main.blood", "package.blood", "workspace.blood"]: span[string] {
       let choice = language/choice/automatic(name, "", data.effective, :null)
       let state = choice.load(data.effective).!
@@ -136,7 +170,7 @@
     }
     let tools = config/parse("[lsp.servers.blood]\ncommand='missing'").!
     data = config/loaded.0 | .{ effective = cfg.merge(tools), explicit = tools }
-    data.finalize-languages(false)
+    data.finalize-languages(:discovery)
     let route = lsp/route-for(data.effective, tools, ".", "main.blood")
     assert(route.configured and route.language == "blood")
     assert-equals(value/prop(route.spec, "command"), "missing")
@@ -150,7 +184,7 @@
     for path in [missing, executable]: span[string] {
       let cfg = config/replace(config/BUILTIN, command, :some :str path)
       let data = config/loaded.0 | .{ effective = cfg }
-      data.finalize-languages(false)
+      data.finalize-languages(:discovery)
       for file in ["main.py", "gui.pyw", "types.pyi"]: span[string] {
         let route = lsp/route-for(data.effective, data.explicit, ".", file)
         if path == missing assert(route.spec is :null)
@@ -164,7 +198,7 @@
     ]: span[string] {
       let explicit = config/parse(source).!
       let data = config/loaded.0 | .{ effective = cfg.merge(explicit), explicit }
-      data.finalize-languages(false)
+      data.finalize-languages(:discovery)
       assert(value/nested(data.effective, "lsp", "servers").get("python").is-none())
       let route = lsp/route-for(data.effective, explicit, ".", "types.pyi")
       assert-equals(route.server, "alt")
@@ -176,7 +210,7 @@
     for source in ["[lsp.servers.python]\ncommand='missing'", "[languages.python.lsp]\ncommand='missing'"]: span[string] {
       let explicit = config/parse(source).!
       let data = config/loaded.0 | .{ effective = config/BUILTIN.merge(explicit), explicit }
-      data.finalize-languages(false)
+      data.finalize-languages(:discovery)
       let route = lsp/route-for(data.effective, explicit, ".", "types.pyi")
       assert(route.configured)
       assert-equals(value/prop(route.spec, "command"), "missing")

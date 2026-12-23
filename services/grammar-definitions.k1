@@ -1,0 +1,87 @@
+// Validate one language before it can claim selectors or a comment rule.
+// Definitions are visited in name order, so references to earlier grammars
+// can use the already resolved fields without following an alias chain.
+ns grammar
+use std/json/json
+
+fn valid-id(id: string): bool {
+  if id.is-empty() return false
+  for c in id {
+    if not ((c >= 'a' and c <= 'z') or c.is-ascii-digit() or c == '-' or c == '_') return false
+  }
+  true
+}
+
+fn valid-interpreter(name: string): bool {
+  if name.is-empty() or name.contains('/') or name.contains('\\') return false
+  for cp in std/utf8/code-points(name) {
+    if unicode/whitespace(cp.i()) return false
+  }
+  true
+}
+
+fn inherit(id: string, declared: json, cfg: json): result[?json, string] {
+  require declared.get("builtin") is :some :str key else { return :ok :none }
+  let previous = value/field(cfg, "languages").get(key)
+  if not (key.compare(id) is :less and previous.is-some()) {
+    if language/bundled-id(key) return :ok :none
+    return :err "language `$id` refers to unknown bundled grammar `$key`"
+  }
+  let base = spec(key, cfg)
+  if base is :null and language/bundled-id(key) return :ok :none
+  let derived = config/without(declared, "builtin")
+  if base.get("builtin") is :some name { derived = value/with-field(derived, "builtin", name) }
+  // A reference cannot grant trust to its target. The loader still checks
+  // the original native path and approved digest on every use.
+  if declared.get("path").is-none() and base.get("path") is :some path {
+    let fallback = key.map(fn c. if (c == '-') '_' else c)
+    let symbol = value/str(value/field(base, "symbol"), "tree_sitter_$fallback")
+    derived = value/with-field(derived, "path", path)
+    derived = value/with-field(derived, "symbol", :str symbol)
+    derived = value/with-field(derived, "trusted", :bool false)
+  }
+  for field in ["highlights", "textobjects", "indents", "injections"]: span[string] {
+    let current = value/field(declared, field)
+    if current is :str _ or value/elements(current).non-empty() continue
+    if base.get(field) is :some paths { derived = value/with-field(derived, field, paths) }
+  }
+  :ok :some derived
+}
+
+fn validate(name: string, definition: json, mode: config/language-check): result[empty, string] {
+  let path = value/prop(definition, "path")
+  if mode is :startup and path.non-empty() {
+    let _ = verified(configured-path(path), value/yes(value/field(definition, "trusted"), false)).try
+  } else {
+    let parser = build(name, definition).try
+    parser.destroy()
+  }
+  :ok
+}
+
+fn failure(declared: json, why: string): string {
+  let path = value/prop(declared, "path")
+  if path.is-empty() return why.copied()
+  let message = "failed to resolve native grammar ${configured-path(path)}"
+  if why.starts-with("$message: ") return "$message\nGrammar: $path\n\nDetails: $why"
+  "$why\nGrammar: $path"
+}
+
+fn register(name: string, language: json, cfg: json, mode: config/language-check): result[?json, string] {
+  if not valid-id(name) return :err "invalid language identifier `$name`"
+  for item in value/elements(value/field(language, "shebangs")) {
+    if not valid-interpreter(value/str(item, "")) {
+      return :err "language `$name` has an invalid shebang interpreter"
+    }
+  }
+  require language.get("grammar") is :some declared else { return :ok :none }
+  let linked = inherit(name, declared, cfg).try
+  if not mode is :discovery {
+    // Keep query sources and grammar images out of the settings arena.
+    let temp = lifetime/region.0
+    defer temp.release()
+    let verified = mem/with-arena(temp.space(), validate(name, linked ? declared, mode))
+    if verified is :err reason return :err failure(declared, reason)
+  }
+  :ok linked
+}
