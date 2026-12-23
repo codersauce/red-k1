@@ -91,6 +91,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking a file before applying shell output
+
+At `397cffd`, K1 checks for changes on disk before applying a completed filter to the original document revision. When the filter returns its input byte for byte, K1 preserves mixed line endings and adds no undo step or change notification. Both [regression tests](../tests/shell.k1) failed before the fix.
+
+The Mac development build (tree `f1a7d170`) passed `make check`, 786 sanitizer checks, 133 process tests and 13 focused groups against the published 0.17.0 release. The [15 shell I/O histories](../tests/parity/shell_io.py) ran against both that release and isolated Rust `a9af0d1f`. Each run matched 37 screens directly and checked 12 read-only or quoted-path screens separately, with ten filter saves and two argument captures.
+
+In a [local language server test](../tests/language_test.py), typing, echoing, saving, undoing and saving again produced exactly two change notifications and two save notifications in alternating order. Before the final ordering cleanup, the isolated comparison also verified filtering and undo on 9,009,000-byte and 36,036,000-byte files.
+
+### Making job age and input timing explicit in tests
+
+The first Mac sanitizer run passed 784 of 786 checks. Filling the job history took 6.55 seconds, beyond the four-second retention window. Of 1,024 entries, 357 expired and 667 remained. A forced 4.1-second pause after entry 357 reproduced the count.
+
+A separate diagnostic checked a Markdown paragraph with 65 image references. The initial parse missed the image rows in 16 of 16 trials at a one-microsecond deadline, three of 16 at 10 ms and zero of 16 at one second. Every missed parse recovered on retry.
+
+At `2f3ed40`, the job fixture assigns retained entries a common timestamp, and the image tests use the replay parsing budget. Production behavior stayed unchanged. The 38 focused checks and all 786 sanitizer checks passed.
+
+The earlier isolated comparison passed 65 of 66 groups. A separate capture showed Insert mode at column 192 before the cursor reached column 300 and all 300 callbacks arrived. After the [driver](../tests/parity/file_events.py) waited for Normal mode at the target column, the same binary matched 16 screens and 366 callbacks in the affected group.
+
 ### Filtering an Ex range through a shell command
 
 At `4d153be`, Ex filters accept a whole file, numbered lines or the last Visual selection in the active buffer. Set `k1_filter_addresses = true` to use `.` and `$` as line addresses. The editor checks that the document is still current, restores line boundaries using the first line ending and applies the result as one undoable edit. A shell command can also write files directly.
