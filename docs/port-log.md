@@ -42,9 +42,12 @@ The [inventory tool](../tests/parity/inventory.py) selects this catalog and [its
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `7b88437` | 6,242 | 647 | 5,591 | 4 |
 | `0f50446` | 6,242 | 578 | 5,660 | 4 |
 
-The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 distinct test references resolved across three K1 revisions. The inventory expands shared checks across groups of settings, themes and shell completions. The `--accept` check still fails.
+At `7b88437`, 69 new partial records brought the total to 360 records. All 291 earlier records stayed unchanged. The 203 distinct test references resolved across six K1 revisions. The current `--accept` check still fails.
+
+The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 distinct test references resolved across three K1 revisions. The inventory expands shared checks across groups of settings, themes and shell completions.
 
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
@@ -52,7 +55,7 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ### Opening files and locations from Vim mappings
 
-At `895bc61`, file mappings can open the current window or a horizontal or vertical split. The editor resolves positions against the live destination, including unsaved text. `MoveToFilePos` takes a one-based line and a grapheme column. `OpenLocation` takes a zero-based line and a specified column encoding. An invalid byte boundary produces a warning.
+At `895bc61`, a mapping can open a file in the current window or a horizontal or vertical split. The editor resolves positions against the live destination, including unsaved text. `MoveToFilePos` takes a one-based line and a grapheme column. `OpenLocation` takes a zero-based line and a specified column encoding. An invalid byte boundary produces a warning.
 
 The initial six cases failed to open the destination. Before the final fixes, 54 of 55 groups passed against the isolated Rust `ec516f8d` terminal. The 55 [mapping histories](../tests/parity/mapped_files.py) matched 468 screens and 116 saves, with three [Rust #550](https://github.com/codersauce/red/issues/550) highlights checked separately. The remaining group differed in the color of the E37 warning for unsaved changes. All 202 settings checks passed on this build.
 
@@ -2752,10 +2755,13 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `73bcdb0` took **0.20 seconds to check and 0.67 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `895bc61` took **0.40 seconds to check and 1.16 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+
+**Host load rose during this sample.** The guest was off, but inventory checks overlapped the last runs. Each of the three optimized binaries reported its changed version. These measurements alone cannot establish a compiler slowdown.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `895bc61` | 0.40 s | 1.16 s | 10.69 s |
 | K1 `73bcdb0` | 0.20 s | 0.67 s | 4.34 s |
 | K1 `4dfcd92` | 0.20 s | 0.66 s | 4.04 s |
 | K1 `b875916` | 0.19 s | 0.62 s | 3.54 s |
@@ -2779,7 +2785,7 @@ After a one-line version change, the K1 terminal at `73bcdb0` took **0.20 second
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `73bcdb0`, checking took 0.20 seconds, building took 0.66 seconds and an optimized build took 2.42 seconds. The three optimized version edits took 6.20, 4.12 and 4.34 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `895bc61`, checking took 0.40 seconds, building took 1.13 seconds and an optimized build took 5.48 seconds. The three optimized version edits took 15.35, 10.69 and 9.97 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 For `73bcdb0`, the Linux guest and other project builds were idle. A short shell completion check ran during the measurements. For `b875916`, the Windows guest was idle and no other builds were running. Each edited build reported the expected new version.
 
@@ -2787,12 +2793,13 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
 
-With test code included at `73bcdb0`, the median check took 236 ms for the terminal and 272 ms for the desktop. At `4dfcd92`, these checks took 233 ms and 227 ms respectively.
+With test code included at `895bc61`, the median check took 394 ms for the terminal and 413 ms for the desktop. At `73bcdb0`, these checks took 236 ms and 272 ms respectively. At `4dfcd92`, they took 233 ms and 227 ms.
 
 With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and 316 ms. The 322 ms median came from a wide range of times, making a trend hard to establish.
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `895bc61` | 107,400 | 4,260 | 376 ms | 396 ms |
 | `73bcdb0` | 105,669 | 4,260 | 225 ms | 225 ms |
 | `4dfcd92` | 100,761 | 4,260 | 227 ms | 245 ms |
 | `b875916` | 98,362 | 4,260 | 212 ms | 213 ms |
