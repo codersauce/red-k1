@@ -40,6 +40,14 @@ At `064ced4`, the reference moved to [Rust Red 0.17.0](https://github.com/coders
 
 The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
 
+| K1 revision | Editor entries | Partial | Unverified | Blocked |
+| --- | ---: | ---: | ---: | ---: |
+| `f05445f` | 6,259 | 668 | 5,587 | 4 |
+
+At `f05445f`, all 238 distinct test references in 380 evidence records resolved across three K1 revisions. Group records cover multiple entries, including 156 settings, 134 themes and five shell completion formats. These counts do not measure a percentage of the editor completed.
+
+Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
+
 The configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 ### Editor inventory at ec516f8d
@@ -58,6 +66,12 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
 ## 23 December 2026
+
+### Wrapping submitted Agent messages
+
+The first safety comparison at `064ced4` passed 12 of 13 groups. Two of ten [launch policy screens](../tests/parity/agent_policy.py) wrapped the separator before `:AgentHistory` differently. The launch arguments and thread requests matched. At `148d667`, submitted messages wrap at whitespace. The [layout test](../tests/agent-activity.k1) checks that copying a wrapped message preserves the original text.
+
+All 22 optimized Agent comparison groups passed with local providers. They covered all ten launch policies, 12 resize samples across 11 widths from 70 to 155 columns and back to the starting size, and 55 conversation screens. The write checks matched 69 screens, 135 replies and 18 files. Other checks matched 192 language tool replies and 273 other tool replies. The run passed 59 process tests and 639 sanitizer checks.
 
 ### Keeping Lua cursor reads on the original document
 
