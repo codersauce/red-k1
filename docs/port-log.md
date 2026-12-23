@@ -48,6 +48,14 @@ The 137 records include 130 individual partial checks, four blocked checks and t
 
 Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The current `--accept` check still fails. The [historical results](#what-the-comparison-inventory-counts) remain unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
 
+### Opening language tools from the command palette
+
+The offline Vim fixture showed 118 entries in K1 and 120 in Rust Red. At `db99bf3`, K1 added **Language tools** and **Set up language server**. The [setup comparison](../tests/parity/language_tool_setup.py) checked both commands and confirmed that cancelling left the server disabled.
+
+The registry exported from the isolated Rust `9aeaae7e` terminal contains 112 built-in commands. With all bundled plugins, the [Vim palette](../tests/parity/palette.json) has 147 rows. Testing 44 queries against every row checked 6,468 match decisions. All 262 shortcuts and 316 action labels stayed unchanged.
+
+The Apple Silicon run passed 15 comparison groups. It matched 162 styled command screens, 17 search and history checks, 27 command-line responses, 52 language setup screens and 185 status line screens with eight exact TOML saves. It also passed 33 process tests and 20 sanitizer checks. A separate run before catalog regeneration matched 627 comment screens and 212 saves.
+
 ### Keeping status line shortcuts visible while scrolling
 
 At `2c99b3b`, `:statusline` reserves a full row below the columns for actions. The [footer test](../tests/settings_ui_test.py) scrolls the list, clicks F1 in the unchanged footer and cancels without writing settings.
