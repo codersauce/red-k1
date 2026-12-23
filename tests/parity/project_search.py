@@ -107,7 +107,8 @@ def run(exe, reference, case, home):
         initial = source.read_bytes()
         ed.resize(cols, rows)
         settle(ed, 0.14)
-        for i, step in enumerate(steps):
+        query = ""
+        for step in steps:
             if isinstance(step, tuple):
                 ed.resize(*step)
             else:
@@ -115,7 +116,12 @@ def run(exe, reference, case, home):
             if step == OPEN or step == " g":
                 ed.sees("Find in Files")
             elif isinstance(step, str) and step.lower().endswith("orchid"):
-                ed.sees("matches")
+                # "No matches" is also the initial loading row. Wait for the
+                # completed query before moving to a result or opening a split.
+                needle = b"Orchid" if step.endswith("Orchid") else b"orchid"
+                data = initial if needle == b"Orchid" else initial.lower()
+                count = sum(needle in line for line in data.splitlines())
+                ed.wait(lambda: f"{count} matches" in ed.screen and "sample.rs" in ed.screen)
             elif step in ("\r", "\x16", "\x13") and case != "help-run":
                 if case.startswith("outside"):
                     ed.wait(lambda: "Find in Files" not in ed.screen and "花 magnolia" in ed.screen)
@@ -125,17 +131,26 @@ def run(exe, reference, case, home):
                 ed.saved(home / "demo.txt")
                 saves.append((home / "demo.txt").read_bytes())
                 assert saves[-1] == b"untouched\n"
-            settle(ed, 0.21 if isinstance(step, str) and len(step) <= 2 else 0.13)
-            if case == "rapid" and step in ("z", "\x7f"):
-                # Record the in-flight state at the original sample time.
-                # Compare only once this exact query has produced its rows.
-                if "Searching (" in ed.screen:
-                    print("Rust" if reference else "K1", "search pending at 210 ms", repr(step))
-                if step == "z":
-                    ed.wait(lambda: "orchidz" in ed.screen and "0 matches" in ed.screen)
+            delay = 0.21 if isinstance(step, str) and len(step) <= 2 else 0.13
+            settle(ed, delay)
+            if "Searching (" in ed.screen:
+                print("Rust" if reference else "K1", f"search pending at {delay * 1000:.0f} ms", repr(step))
+                ed.wait(lambda: "Searching (" not in ed.screen)
+            if case == "typing" and step in ("x", "y", "\x7f"):
+                query = query[:-1] if step == "\x7f" else query + step
+                if query:
+                    ed.wait(lambda: f"/ {query} " in ed.screen and "0 matches" in ed.screen)
                 else:
-                    ed.wait(lambda: "orchidz" not in ed.screen and "orchid" in ed.screen
-                            and "sample.rs" in ed.screen and "Searching (" not in ed.screen)
+                    ed.sees("Type to search")
+            elif case == "rapid" and step == "z":
+                ed.wait(lambda: "orchidz" in ed.screen and "0 matches" in ed.screen)
+            elif case == "rapid" and step == "\x7f":
+                ed.wait(lambda: "orchidz" not in ed.screen and "orchid" in ed.screen and "3 matches" in ed.screen)
+            elif case == "delete-word" and step == ESC + "\x7f":
+                # Removing the word leaves the space after orchid in the query.
+                ed.wait(lambda: "grass" not in ed.screen and "2 matches" in ed.screen)
+            elif case == "unicode" and step in ("🌺", "種"):
+                ed.wait(lambda: step in ed.screen and "1 matches" in ed.screen and "sample.rs" in ed.screen)
             frames.append((*grid(ed), styled_cells(ed)))
         if case in ("choose", "vertical", "horizontal", "preview-off"):
             token = b"Orchid" if case == "choose" else b"orchid blossom"

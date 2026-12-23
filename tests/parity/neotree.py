@@ -242,6 +242,11 @@ def run(exe, reference, case, home):
                         )
 
                     ed.wait(revealed, timeout=8)
+            if case == "click-dir" and isinstance(step, str) and step.startswith("\x1b[<"):
+                # The second click expands the folder. Move only once the
+                # first child has replaced the temporary loading row.
+                ed.wait(lambda: "added.markdown" in ed.lines.get(3, "")[:30] and
+                        "help.md" in ed.lines.get(4, "")[:30], timeout=8)
             if case == "search-nav" and step == "a":
                 # The query appears before its results. Arrow keys here should
                 # exercise the filtered list even when the scan takes longer.

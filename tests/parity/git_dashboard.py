@@ -163,6 +163,10 @@ def run(exe, reference, case):
                     ed.sees("Untracked")
                 elif ed.cols >= 96:
                     ed.sees("Hunk 1 of 1")
+            if case == "open-line" and step == "jj":
+                # The name appears before the diff for that selection.
+                ed.wait(lambda: "sample.rs" in ed.lines.get(3, "") and
+                        "Hunk 1 of 1" in ed.lines.get(4, ""))
             if case == "open-file" and i == 3:
                 # Git paints the removal sign after the empty buffer opens.
                 # Both the target buffer and the later sign have to appear.
