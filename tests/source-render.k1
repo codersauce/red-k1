@@ -213,7 +213,7 @@
     for 0.until(60) {
       let before = scratch.used-bytes()
       let view = highlight/pane-source(b, 0, stop)
-      assert(view.tree == ptr/null)
+      assert(view.tree != ptr/null and view.tree == b.syntax.tree and not view.owned)
       assert-equals(view.markup.!.len(), stored.spans.len())
       assert-equals(scratch.used-bytes(), before)
       assert-equals(b.markdown.memory.reserved(), room)
@@ -235,6 +235,26 @@
     assert-equals(b.markdown.revision, b.data.revision)
     editor/destroy(a)
     assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) a-cached-page-keeps-unstyled-text-beside-a-markdown-table() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("links.md", "top\n\n| Key | Item |\n| --- | --- |\n| a | [hello](#end) |\n| b | other |\n\n# End\n", :none)
+    a.surface-size(60, 17)
+    let first = editor/paint(a)
+    assert(b.markdown.colors is :ready _)
+    let next = editor/paint(a)
+    for i in 0.until(first.cells.len) {
+      let x = first.cells.[i]
+      let y = next.cells.[i]
+      assert-equals(x.text, y.text)
+      assert(x.same-style(y))
+      assert-equals(first.foreground(x), next.foreground(y))
+    }
   }
 
   fn(test-runtime) a-missed-embedded-query-gets-one-idle-redraw() {

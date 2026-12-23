@@ -172,7 +172,11 @@ fn pane-source(b: *editor/item, start: size, stop: size): source {
     return window-source(s, d, start, stop)
   }
   if index.colors is :ready page {
-    if page.stop == stop return source.0 | .{ markup = :some page.spans }
+    // The painter uses the current tree to distinguish deliberately
+    // unstyled text from a missing parse. Borrow it for this frame only.
+    if page.stop == stop and s.tree != ptr/null and s.current-view(d.revision) {
+      return source.0 | .{ tree = s.tree, markup = :some page.spans }
+    }
     return window-source(s, d, start, stop)
   }
 
