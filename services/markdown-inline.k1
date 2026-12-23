@@ -42,27 +42,83 @@ ns for index {
   }
 }
 
+// After a timeout, finish this paragraph and any later ones in order.
+// Only the current paragraph needs a parser. The queue owns its input
+// because the document gap and frame scratch can both move between ticks.
+type paragraph = { base: size, text: string }
+type inline-work = {
+  memory: lifetime/region, parser: syntax/state, started: u64,
+  queue: list[paragraph], next: size
+}
+
+ns for inline-work {
+  fn add(*self, base: size, text: string) {
+    let alloc = self.memory.space()
+    self.queue.append-in(alloc, .{ base, text = text.copied-in(alloc) })
+  }
+
+  fn destroy(*self) {
+    self.parser.destroy()
+    self.memory.release()
+  }
+}
+
 ns for index {
-  fn index-inline(*self, t: *doc/text, n: syntax/node, inline: *syntax/state) {
-    let text = syntax/node-text(t, n)
+  fn resume-inline(*self, t: *doc/text, job: *inline-work, micros: u64): bool {
+    let start = std/time/read-cpu-counter()
+    if std/time/elapsed-ms(job.started) <= 30000 {
+      while job.next < job.queue.len {
+        let spent = std/time/elapsed-nanos(start) / 1000
+        if spent >= micros return false
+        let item = job.queue.[job.next]
+        if not job.parser.parse-slice(item.text, micros - spent) return false
+        let mark = mem/current-arena().mark()
+        self.collect-inline(t, item.base, item.text, job.parser.tree)
+        mem/current-arena().pop-to-mark(mark)
+        job.parser.invalidate()
+        job.next = job.next + 1
+      }
+    }
+    // HTML blocks are found by the outer parser and can follow a
+    // deferred paragraph. Restore source order before the first lookup.
+    if self.images.len > 1 self.images.sort-by(fn image. image.row)
+    job.destroy()
+    self.inlines = :none
+    self.loaded = true
+    self.retry = :tried
+    true
+  }
+
+  fn index-inline(*self, t: *doc/text, base: size, text: string, inline: *syntax/state) {
     if not interesting(text) return
-    // A paragraph can have both live declarations and multiline code
-    // spans. Only inspect full source rows starting with a live inline node.
+    if self.inlines is :some job { job.add(base, text); return }
     if inline.language == ptr/null {
       inline.* = syntax/state/create-for("markdown_inline", ts/markdown-inline())
     }
     if inline.parser == ptr/null return
     let tree = ts/parse(inline.parser, ptr/null, text.data-ptr(), text.len().low[u32])
     if tree == ptr/null {
+      // Restart once on the immutable copy, then resume that same parse
+      // across idle slices. The index now owns the parser.
       ts/reset(inline.parser)
+      let job = self.memory.space().new(inline-work.0)
+      job.parser = inline.*
+      inline.* = .0
+      job.started = std/time/read-cpu-counter()
+      job.add(base, text)
+      self.inlines = :some job
+      self.loaded = false
       self.missed-parse(self.revision)
       return
     }
     defer ts/destroy-tree(tree)
+    self.collect-inline(t, base, text, tree)
+  }
+
+  fn collect-inline(*self, t: *doc/text, base: size, text: string, tree: ptr) {
     // The parser already knows about quoted attributes and escaped
     // punctuation. Collect tags inside emphasis in the same walk.
     let pending: list[syntax/node] = [ts/root(tree)]
-    let base = syntax/start(n)
     let checked: size = -1
     let emphasis-end: size = 0
     while pending.len > 0 {

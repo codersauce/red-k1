@@ -87,7 +87,7 @@ ns for index {
   }
 
   fn blocks(*self, t: *doc/text) {
-    if self.scanned return
+    if self.scanned or self.inlines.is-some() return
     self.scanned = true
     let row: size = 0
     if frontmatter/owned(t, self.memory.&) is :some header {

@@ -13,6 +13,7 @@ type parse-job = { parser: syntax/state, input: string, started: u64 }
 type index = {
   memory: lifetime/region,
   parsing: ?*parse-job,
+  inlines: ?*inline-work,
   loaded: bool,
   retry: either(u8) { fresh, pending, tried },
   revision: size,
@@ -163,6 +164,7 @@ fn title-of(t: *doc/text, n: node): { title: string, level: size } {
 ns for index {
   fn clear(*self) {
     if self.parsing is :some job job.parser.destroy()
+    if self.inlines is :some work work.destroy()
     self.memory.release()
     self.* = .0
   }
@@ -176,7 +178,7 @@ ns for index {
   }
 
   fn sync(*self, b: *editor/item) {
-    if self.loaded and self.revision == b.data.revision return
+    if (self.loaded or self.inlines.is-some()) and self.revision == b.data.revision return
     self.clear()
     self.revision = b.data.revision
     if b.syntax.lang != "markdown" or b.data.text.len() > LIMIT return
@@ -242,7 +244,7 @@ ns for index {
              t.line(first - 1).trim-ascii-space().non-empty() continue
           if first < last { self.tables.append-in(self.memory.space(), .0 | .{ rows = .{ first, last } }) }
         },
-        "inline" -> { self.index-inline(t, n, inline.&) },
+        "inline" -> { self.index-inline(t, syntax/start(n), syntax/node-text(t, n), inline.&) },
         _ -> {
           let i = ts/count(n).as-size()
           while i > 0 {

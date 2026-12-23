@@ -123,6 +123,7 @@ fn image-line(line: string): ?image-ref {
 
 ns for index {
   fn image-at(*self, row: size): ?image-ref {
+    if self.inlines.is-some() return :none
     let entries = self.images.as-span()
     let i = editor/match-index(entries, row, fn image. image.row)
     if i < entries.len() and entries.[i].row == row :some entries.[i] else :none

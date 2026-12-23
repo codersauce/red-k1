@@ -417,6 +417,7 @@ ns for item {
       data.clear()
       return false
     }
+    if data.inlines is :some job return data.resume-inline(self.data.text.&, job, micros)
     if self.syntax.tree == ptr/null and self.syntax.language == syntax/ts/markdown() {
       if data.parsing.is-none() {
         let worker = syntax/state/create("markdown")
@@ -451,6 +452,7 @@ ns for item {
     if self.syntax.tree == ptr/null or self.syntax.revision != self.data.revision return false
     data.loaded = false
     data.sync(self)
+    if data.inlines.is-some() return false
     data.retry = :tried
     true
   }
@@ -466,6 +468,7 @@ ns for item {
         return false
       }
       data.sync(self)
+      if not data.loaded return false
     }
     data.blocks(self.data.text.&)
     true

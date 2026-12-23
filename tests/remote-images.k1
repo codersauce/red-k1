@@ -24,6 +24,88 @@
     }
   }
 
+  fn queued-paragraphs(a: *editor/app): *editor/item {
+    let source = editor/repeated("![source](https://example.invalid/icon.png)\n", 128)
+    let last = "![last](https://example.invalid/last.png)"
+    let b = a.install("paragraphs.md", "$source\n<img src='extra.png'>\n\n$last\n", :none)
+    let t = b.data.text.&
+    b.syntax.sync(b.data.&)
+    let data = b.markdown.&
+    data.clear()
+    data.revision = b.data.revision
+    data.loaded = true
+
+    // Give the first real inline parse too little time to finish. The
+    // following HTML block is indexed by the separate block parser.
+    let inline = syntax/state/create-for("markdown_inline", syntax/ts/markdown-inline())
+    defer inline.destroy()
+    syntax/ts/timeout(inline.parser, 1)
+    data.index-inline(t, 0, source, inline.&)
+    assert(data.inlines.is-some())
+    assert(inline.parser == ptr/null)
+    data.html-images(t, .{ first = 129, last = 129 })
+    data.index-inline(t, t.start(131), last, inline.&)
+    assert-equals(data.inlines.!.queue.len, 2)
+    assert(data.retry is :pending)
+    assert(not b.prepare-markdown())
+    assert(data.image-at(129).is-none())
+    assert(not b.resume-markdown(1))
+    b
+  }
+
+  fn(test-runtime) deferred-inline-images-resume-in-source-order() {
+    let before = lifetime/census/live
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let a = editor/new()
+    let mark = mem/current-arena().mark()
+    let b = queued-paragraphs(a)
+    mem/current-arena().pop-to-mark(mark)
+    let data = b.markdown.&
+    for 0.until(2048) {
+      if b.retry-markdown() break
+      assert(data.retry is :pending)
+      assert(not b.prepare-markdown())
+    }
+    assert(data.retry is :tried and data.loaded and data.inlines.is-none())
+    assert-equals(data.images.len, 130)
+    for row in 0.until(128) {
+      assert-equals(data.image-at(row).!.target, "https://example.invalid/icon.png")
+    }
+    assert-equals(data.image-at(129).!.target, "extra.png")
+    assert-equals(data.image-at(131).!.target, "https://example.invalid/last.png")
+    a.pictures.reconcile([b])
+    // Registration alone performs no I/O. Repeated URLs share one request.
+    assert-equals(a.pictures.requests.current.items.len, 2)
+    assert(not b.retry-markdown())
+    assert(not b.data.dirty)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) replacing-or-closing-the-source-releases-a-deferred-inline-parse() {
+    let before = lifetime/census/live
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    for i in 0.until(12) {
+      let mark = mem/current-arena().mark()
+      let a = editor/new()
+      let b = queued-paragraphs(a)
+      if i % 2 == 0 {
+        a.begin(:user)
+        assert(a.edit(0, b.data.text.len(), "no images\n"))
+        assert(a.commit())
+        assert(not b.retry-markdown())
+        assert(b.markdown.inlines.is-none())
+        b.markdown.sync(b)
+        assert(b.markdown.images.is-empty())
+      }
+      editor/destroy(a)
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(lifetime/census/live, before)
+    }
+  }
+
   fn(test-runtime) url-input-cannot-add-curl-options() {
     assert(picture/url-line("https://example.invalid/a\noutput=other").is-none())
     assert(picture/url-line("https://example.invalid/a\r").is-none())

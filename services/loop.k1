@@ -158,7 +158,7 @@ ns for app {
     if self.mapping.timer.started != 0 and not self.mapping.timer.visible return 12
     if self.explore.parsing.queued != 0 return 1
     if time/elapsed-ms(self.clock.last-input) >= 40 {
-      for b in self.buffers { if b.markdown.parsing.is-some() return 1 }
+      for b in self.buffers { if b.markdown.retry is :pending return 1 }
     }
     if self.explore.scan.proc.pid > 0 or self.pictures.requests.waiting() return 5
     if self.manager.proc.pid > 0 or self.guide.notes.source.transfer.pid > 0 return 12
