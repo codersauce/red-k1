@@ -42,14 +42,17 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `3e9670c` | 6,259 | 1,485 | 4,770 | 4 |
 | `1726563` | 6,259 | 1,389 | 4,866 | 4 |
 | `b390ede` | 6,259 | 1,046 | 5,209 | 4 |
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
 
-At `1726563`, the inventory added 343 partial records and preserved all 758 earlier records. Of 210 [Rust test functions](#checking-mixed-editor-actions-against-rust-test-assertions) with portable checks, 185 gained new records and 25 were already represented. The 1,101 records now cite 670 distinct test references in 186 file revisions across 23 K1 commits.
+At `3e9670c`, the inventory added 96 records and preserved all 1,101 earlier records. The 1,197 records cite 751 distinct test references in 210 file revisions across 32 K1 commits. Four scope tests and both catalog checks passed. The acceptance check still rejects incomplete coverage.
 
-The current and historical comparisons, four scope tests and `make check` passed. The `--accept` check still fails.
+At `1726563`, the inventory added 343 partial records and preserved all 758 earlier records. Of 210 [Rust test functions](#checking-mixed-editor-actions-against-rust-test-assertions) with portable checks, 185 gained new records and 25 were already represented. The 1,101 records cited 670 distinct test references in 186 file revisions across 23 K1 commits.
+
+The current and historical comparisons, four scope tests and `make check` passed at that revision. The `--accept` check still failed.
 
 At `b390ede`, the inventory added 249 partial records and preserved all 509 previous records. The 430 distinct test references in the 758 records resolved across 17 K1 revisions. Both inventory reports, four scope tests and `make check` passed.
 
@@ -89,6 +92,12 @@ At `00613cc`, a [native layout comparison](../tests/parity/desktop_images.py) us
 An early run matched 231 of 242 frames directly. After resolving a short search difference, 232 matched directly. Five vertical and five stacked split frames had independent placement checks for each pane. The `--strict` comparison reports all ten differences.
 
 The first AppKit build read blue as alpha. Fixing byte order corrected the image. A color profile change then exposed clipping when the test converted captured colors back to the original space. The [pixel test](../tests/desktop_picture_pixels.py) now converts the expected colors into the capture’s color space and allows a difference of two per channel. All four hidden-window Mac fixtures and 744 development sanitizer checks passed. These checks do not establish identical GPU rendering.
+
+The first development run passed 75 of 77 jobs. Two per-key scripts had been given the wrong driver. A separate run of all 13 state comparison suites matched 28,382 states directly and checked 116 corrections separately.
+
+The frozen Apple Silicon archive at `00613cc` (digest prefix `a398c7786ab3`) passed its self-check, 744 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 143.355 seconds, with 497 passes and two skips. The signed hidden AppKit test repeated the four image captures. Benchmarks ran with a guest active. The Windows x64 and Intel Mac builds passed static checks without the earlier Windows warnings.
+
+On that archive all 75 live comparison groups passed. The movement and Vim search state suites ran separately again. All seven Markdown, large search and terminal graphics groups also passed.
 
 ### Finding text and undoing edits below a Markdown image
 
