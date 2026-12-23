@@ -50,6 +50,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 22 December 2026
 
+### Moving with custom Vim key bindings
+
+At `e5f7545`, a mapped key can move by word, sentence, paragraph or screen position in Normal, Insert and Visual modes. For example, setting `keys.insert.F6 = "MoveToLineEnd"` moves the insertion point to the end of the line.
+
+None of the first 12 cases matched completely. The expanded [navigation comparison](../tests/parity/mapped_navigation.py) on Apple Silicon against the isolated Rust `ec516f8d` terminal covered 120 Normal, 29 Insert and 11 Visual histories. Across all 160, 1,106 screens and 320 saves matched directly. For 20 additional screens, the driver checked the position and line colors after Rust redrew the view. Four more checked the caret against the actual line-end edit position. A strict sample matched 12 of 14 raw screens and all four saves.
+
+An intermediate Escape change broke 32 repeat states. Limiting the change to mapped movement restored all 1,263 original states. The repeat suite matched 1,629 states directly and checked 27 separately.
+
+The final development run passed 49 groups and 89 focused sanitizer checks. It included 72 Vim navigation histories with 458 screens and 144 saves, and 55 repeat histories with 467 matching screens, one separate cursor check and 220 saves.
+
 ### Approving language tools in a terminal
 
 At `a41be45`, the [terminal comparison](../tests/parity/package_terminal.py) on Apple Silicon matched ten plugin command transcripts against isolated Rust `ec516f8d`, including terminal colors. Nine tool selection trials checked the prompts and exit codes. They covered accepting with `y` or `yes`, declining, pressing Enter and reaching the end of input. The candidate program never ran.
