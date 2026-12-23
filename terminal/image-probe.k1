@@ -1,0 +1,78 @@
+ns terminal
+use std/time
+
+let IMAGE_WAIT_MS: u64 = 60
+let IMAGE_QUERY: string = "${ESC}_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA${ESC}\\"
+let IMAGE_OK: string = "${ESC}_Gi=31;OK${ESC}\\"
+
+fn passthrough(tmux: bool, data: string): string {
+  if not tmux return data
+  let out = string-builder/new()
+  out.write("${ESC}Ptmux;$ESC")
+  for c in data {
+    if c.as-u8() == 27 out.write(ESC)
+    out.write-char(c)
+  }
+  out.write("${ESC}\\")
+  out.build()
+}
+
+fn image-query(tmux: bool): string {
+  let out = string-builder/new()
+  for query in [IMAGE_QUERY, "${ESC}[c", "${ESC}[16t"] {
+    out.write(passthrough(tmux, query))
+  }
+  out.build()
+}
+
+// The regular input decoder reads replies. Do not grab a second block
+// of stdin here: it can contain edits, bracketed paste or keyboard replies.
+type image-probe = { started: u64, answer: picture/probe, changed: bool, measured: bool }
+
+ns for image-probe {
+  fn start(*self, a: *editor/app) {
+    #if (not params.windows) {
+      if value/prop(a.config, "markdown_images") == "off" return
+      let width: u16 = 0
+      let height: u16 = 0
+      os/cell-size(width.&, height.&)
+      a.display.probe.cell = .{ width = width.as-size(), height = height.as-size() }
+      self.answer = a.display.probe
+      if emit(image-query(a.display.hints.tmux)) { self.started = time/read-cpu-counter() }
+    }
+  }
+
+  fn remaining-ms(*self): i32 {
+    if self.started == 0 return 0
+    let elapsed = time/elapsed-ms(self.started)
+    (IMAGE_WAIT_MS - elapsed.min(IMAGE_WAIT_MS)).low[i32]
+  }
+
+  fn listening(*self): bool {
+    if self.started == 0 return false
+    if self.remaining-ms() > 0 return true
+    self.started = 0
+    false
+  }
+
+  fn observe(*self, args: string, command: char) {
+    if command == 'c' and args.starts-with("?") {
+      let supported = false
+      for field in args.drop(1).split(";") {
+        let n = number(field, -1)
+        if n < 0 return
+        if n == 4 { supported = true }
+      }
+      if supported { self.answer.sixel = true; self.changed = true }
+    } else if command == 't' and args.starts-with("6;") {
+      let fields = args.drop(2).split-once(";")
+      let height = number(fields.before, 0)
+      let width = number(fields.after ? "", 0)
+      if height > 0 and width > 0 {
+        self.answer.cell = .{ width, height }
+        self.changed = true
+        self.measured = true
+      }
+    }
+  }
+}

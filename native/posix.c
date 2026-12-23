@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -40,6 +41,13 @@ int rk_signal(void) {
     return 0;
 }
 void rk_suspend(void) { raise(SIGSTOP); }
+
+void rk_cell_size(uint16_t *width, uint16_t *height) {
+    struct winsize size;
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) || !size.ws_col || !size.ws_row) return;
+    *width = size.ws_xpixel / size.ws_col;
+    *height = size.ws_ypixel / size.ws_row;
+}
 
 /* A timeout also lets the editor check for external file changes. */
 int rk_input(void *data, size_t capacity, int timeout) {

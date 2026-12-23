@@ -4,6 +4,7 @@ use std/fd
 let ESC: string = string/wrap-bytes([27u8])
 
 ns(lib("rk")) os {
+  #if (not params.windows) fn(extern("rk_cell_size")) cell-size(width: *u16, height: *u16)
   fn(extern("rk_signals")) setup-signals()
   fn(extern("rk_signal")) take-signal(): i32
   fn(extern("rk_suspend")) stop-self()

@@ -1,0 +1,74 @@
+#if k1/test ns test-graphics {
+  use terminal/ESC
+  use terminal/IMAGE_OK
+
+  fn(test-runtime) image-replies-preserve-surrounding-key-and-paste-events() {
+    let seq = "a${IMAGE_OK}${ESC}[?61;4;22c${ESC}[6;24;12tb"
+    for cut in 0.until(seq.len() + 1) {
+      let input = terminal/decoder.0
+      defer input.destroy()
+      let keys = string-builder/new()
+      let da = false
+      for chunk in [seq.take(cut), seq.drop(cut)] {
+        input.images.started = std/time/read-cpu-counter()
+        input.feed(chunk)
+        while input.take(false) is :some event {
+          if event is {
+            :key key -> keys.write(key),
+            :protocol name -> { da = name == "device" },
+            :ignore -> {},
+            _ -> { assert(false) }
+          }
+        }
+      }
+      assert-equals(keys.build(), "ab")
+      assert(da and input.idle() and input.images.changed)
+      assert(input.images.answer.kitty and input.images.answer.sixel)
+      assert-equals(input.images.answer.cell.width, 12)
+      assert-equals(input.images.answer.cell.height, 24)
+    }
+
+    let input = terminal/decoder.0
+    defer input.destroy()
+    input.images.started = std/time/read-cpu-counter()
+    input.feed("${ESC}[200~${seq}${ESC}[201~")
+    assert(input.take(false).! is :ignore)
+    assert(input.take(false).! is :paste text and text == seq)
+    assert(not input.images.changed)
+  }
+
+  fn(test-runtime) invalid-or-unsolicited-replies-never-enable-graphics() {
+    let input = terminal/decoder.0
+    defer input.destroy()
+    input.feed("${IMAGE_OK}${ESC}[6;23;9t${ESC}[?4c")
+    while input.take(false).is-some() {}
+    assert(not input.images.changed)
+    input.images.started = std/time/read-cpu-counter()
+    input.feed("${ESC}_Gi=31;EINVAL${ESC}\\${ESC}[6;0;12t${ESC}[?64;14;22c")
+    while input.take(false).is-some() {}
+    assert(not input.images.changed)
+    input.images.observe("6;400;500", 't')
+    let display = picture/display.0 | .{ probe = input.images.answer }
+    assert-equals(display.cell().width, 128)
+    assert-equals(display.cell().height, 256)
+  }
+
+  fn(test-runtime) ignore-inherited-protocols-until-the-multiplexer-replies() {
+    let d = picture/display.0
+    d.hints = picture/hints/read(fn name. if name is {
+      "TERM_PROGRAM" -> :some "WezTerm", "TMUX" -> :some "test", _ -> :none
+    })
+    assert(d.choose("auto") is :blocks)
+    d.probe.sixel = true
+    assert(d.choose("auto") is :sixel)
+    d.probe.kitty = true
+    assert(d.choose("auto") is :kitty)
+    assert(d.choose("off") is :label)
+    assert(d.choose("iterm2") is :iterm)
+    assert(d.choose("halfblocks") is :blocks)
+    d.native = true
+    assert(d.choose("auto") is :native)
+    assert(d.choose("off") is :label)
+    assert(d.choose("halfblocks") is :blocks)
+  }
+}

@@ -225,6 +225,7 @@ type app = {
   status: status-layout,
   explore: explore/state,
   pictures: picture/cache,
+  display: picture/display,
   minutes: i32,
   explicit: std/json/json,
   chooser: picker/state,
@@ -296,6 +297,7 @@ fn new(): *app {
   a.cols = 80
   a.rows = 24
   a.options = defaults()
+  a.display.hints = picture/hints/read(fn name. std/sys/env(name))
   a.state-dir = recovery/directory().copied-in(registry)
   a.refresh-root()
   // A full binary tree of 32 windows needs 31 extra nodes for splits.

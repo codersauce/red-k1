@@ -22,6 +22,7 @@ type decoder = {
   pasting: bool,
   scanned: size,
   discard: bool,
+  images: image-probe,
   string-control: bool
 }
 let MAX_PASTE: size = 16 * 1024 * 1024
@@ -184,6 +185,14 @@ ns for decoder {
     if data.[0].as-u8() == 27 {
       if n == 1 return if timed-out self.consume(1, :key "<Esc>") else :none
       if data.[1].as-u8() == 27 return self.consume(1, :key "<Esc>")
+      if data.[1] == '_' and self.images.listening() {
+        if n < IMAGE_OK.len() and IMAGE_OK.starts-with(data) and not timed-out return :none
+        if data.starts-with(IMAGE_OK) {
+          self.images.answer.kitty = true
+          self.images.changed = true
+          return self.consume(IMAGE_OK.len(), :ignore)
+        }
+      }
       if data.[1] == ']' or data.[1] == 'P' or data.[1] == '_' {
         if n == 2 and not timed-out return :none
         if n > 2 {
@@ -200,6 +209,7 @@ ns for decoder {
               self.pasting = true
               return self.consume(i + 1, :ignore)
             }
+            if data.[1] == '[' and self.images.listening() { self.images.observe(args, data.[i]) }
             return self.consume(i + 1, csi(args, data.[i]))
           }
           if b < 32 return self.consume(i, :ignore)

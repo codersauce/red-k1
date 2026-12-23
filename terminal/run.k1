@@ -11,6 +11,15 @@ fn run(a: *editor/app): i32 {
   if not terminal/enter(device.&) return 1
   let decoder = terminal/decoder.0
   defer decoder.destroy()
+  decoder.images.start(a)
+  // Only Markdown layout needs a measured cell before first paint.
+  // Size the editor and arm Welcome before accepting any early input.
+  let waiting = a.active().syntax.lang == "markdown" and decoder.images.listening()
+  if waiting {
+    a.surface-size(device.cols, device.rows)
+    a.present-guide()
+    a.layout()
+  }
   let cache = screen/cache.0
   defer cache.clear()
   let scratch = arena/init(2 * arena/mb)
@@ -48,11 +57,17 @@ fn run(a: *editor/app): i32 {
       check = time/read-cpu-counter()
     }
     terminal/update-protocol(device.&, "")
+    if decoder.images.changed {
+      decoder.images.changed = false
+      a.display.probe = decoder.images.answer
+      redraw = true
+    }
+    if waiting and (decoder.images.measured or not decoder.images.listening()) { waiting = false }
     let background = a.tick()
     if a.quit break
     // Do not acknowledge a lone Escape while its prefix is still waiting
     // for a possible Alt or CSI suffix. Decode the input before painting.
-    if (redraw or background) and not decoder.escape-wait() {
+    if (not waiting) and (redraw or background) and not decoder.escape-wait() {
       a.surface-size(device.cols, device.rows)
       let frame = editor/paint(a)
       screen/terminal-cursor(a, frame.&)
@@ -74,6 +89,7 @@ fn run(a: *editor/app): i32 {
     }
     if not queued {
       let delay: i32 = if decoder.escape-wait() 25 else a.wait-ms()
+      if waiting { delay = delay.min(decoder.images.remaining-ms()) }
       let n = terminal/os/read(input.data-ptr(), 8192, delay)
       if n < 0 {
         a.checkpoint-all()
@@ -93,6 +109,7 @@ fn run(a: *editor/app): i32 {
         continue
       }
       if not event is :ignore {
+        waiting = false
         if event is :focus true { terminal/query-appearance() }
         a.event(event)
         redraw = true

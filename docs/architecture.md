@@ -44,7 +44,7 @@ The [macOS and Linux build](../tools/native.sh) compiles the seven top-level C f
 
 | K1 owner | Native contract to preserve |
 |---|---|
-| [Terminal](../terminal/device.k1) | [POSIX](../native/posix.c) signal handlers only set flags. Interrupted reads wake the loop. [Windows](../native/windows/terminal.c) translates console records into the same input stream. |
+| [Terminal](../terminal/device.k1) | [POSIX](../native/posix.c) signal handlers only set flags. Interrupted reads wake the loop. The native adapter also reports cell dimensions. The [input decoder](../terminal/decode.k1) handles graphics replies alongside typed keys and paste. [Windows](../native/windows/terminal.c) translates console records into the same input stream. |
 | [Children](../services/child.k1) | [POSIX](../native/child.c) sets up nonblocking pipes, process groups and signal masks. [Windows](../native/windows/child.c) limits inherited handles and puts the child in a job before resuming it. |
 | [Sessions](../sessions/endpoint.k1) | [Unix sockets](../native/endpoint.c) use different peer credential APIs on macOS and Linux. [Windows named pipes](../native/windows/session.c) reject remote clients and expose the server PID. K1 handles the protocol. |
 | [Files](../files/disk.k1) | [POSIX](../native/files.c) and [Windows](../native/windows/files.c) expose file identity, non-truncating open, locks and checkpoint replacement. K1 decides whether the current bytes permit a save. |
