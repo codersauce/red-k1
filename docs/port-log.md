@@ -111,6 +111,10 @@ An earlier sweep passed 32 of 34 groups. Running Vim search with the correct sta
 
 The same Mac development binary at `1b68c28` also passed [formatting checks](../tests/parity/servers.py) with installed Taplo and clangd servers. Both workflows verified formatting, undo, redo and the bytes written to disk.
 
+The fresh Apple Silicon archive at `1b68c28` (digest prefix `70f8283a323b`) passed its self-check, 815 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 190.808 seconds, with 522 passes and three skips. The signed desktop build passed hidden AppKit checks for text, selection, bounds, focus, Save All, directory input, drafts and undo, including a 1080 × 680 capture. Benchmarks ran with a Debian guest active.
+
+The same archive matched all 4,991 [filetype reports](../tests/parity/filetype_reports.py) per reference against isolated Rust `a9af0d1f` and the published 0.17.0 terminal. These totals include 1,639 configured reports and 3,352 standard-input reports for each reference.
+
 ### Checking terminal key reports and help colors
 
 At `1f637d9`, the standalone `keys` diagnostic waits up to two seconds for the terminal’s response. Editor startup keeps its 180 ms negotiation window and continues handling input. The [key tests](../tests/parity/key_reports.py) cover Ctrl-J, Enter, Backspace, Escape, Shift with Unicode text and Enter before the Kitty response, including `--count 0`.
