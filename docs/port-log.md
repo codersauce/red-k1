@@ -69,9 +69,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reloading desktop fonts and padding
+
+At `ebfaf00`, the [desktop window](../desktop/profile.k1) watches both settings files for changes to the font family, size, weight and padding. Invalid settings leave the last valid layout in place. The box drawing option currently controls only Powerline separators.
+
+The comparison with the published Revide executable matched all 258 settings checks across 137 cases, including a symbolic link. Across 48 settings replacements, reserved capacity stayed constant. Sixteen sanitizer tests passed, along with strict C and Objective-C checks for the three desktop adapters.
+
+The first synthetic Option key trial read a pending document-open event. After processing the startup queue first, the signed optimized Mac build passed [hidden-window checks](../desktop/window-check.k1) in four profiles. They covered the default settings, a linked configuration using Courier at 18.5 points with weight 700 and padding 23, and sizes of 8 and 64 points.
+
+Typed `XY` survived an invalid setting and recovery. A synthetic Option-A produced one Alt shortcut or one `å`, depending on configuration. F6 and accessibility checks passed.
+
 ### Reading and checking desktop settings
 
-At `a9ae439`, K1 reads `revide.toml` alongside `config.toml`. Entries in `[revide]` override the separate file, followed by command-line overrides and dedicated font or cursor arguments. **The native window used only the font size, rounded to an integer, at this revision.**
+At `a9ae439`, K1 reads `revide.toml` alongside `config.toml`. Entries in `[revide]` override the separate file, followed by command-line overrides and dedicated font or cursor arguments. The native window used only the rounded font size at this revision. A [later update](#reloading-desktop-fonts-and-padding) added live font and padding changes.
 
 The [desktop comparison](../tests/parity/desktop_settings.py) checked exit codes, printed settings, diagnostics and files against the verified Revide 0.17.0 executable (digest prefix `b7062699985e`). The first run matched 40 of 203 checks. After all 203 matched, expanded coverage exposed nine differences in 246 checks. The final development and optimized AppKit builds each matched all 256 checks across 136 cases.
 
@@ -2876,12 +2886,13 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, a repeat measurement of the K1 terminal at `895bc61` took **0.20 seconds to check and 0.68 seconds to build**. The [field log](../meta/k1_fieldlog) records both samples, the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `a9ae439` took **0.20 seconds to check and 0.65 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
-**Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
+At `a9ae439`, the guest was off and no other project builds ran. Every rebuilt executable reported its changed version.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `a9ae439` | 0.20 s | 0.65 s | 4.03 s |
 | K1 `895bc61` | 0.40 s | 1.16 s | 10.69 s |
 | K1 repeat `895bc61` | 0.20 s | 0.68 s | 4.67 s |
 | K1 `73bcdb0` | 0.20 s | 0.67 s | 4.34 s |
@@ -2907,7 +2918,9 @@ After a one-line version change, a repeat measurement of the K1 terminal at `895
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `a9ae439`, checking took 0.20 seconds, building took 0.63 seconds and an optimized build took 2.29 seconds. The three optimized version edits took 5.92, 4.02 and 4.03 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+
+**Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
 At `895bc61`, the three optimized edits took 15.35, 10.69 and 9.97 seconds in the first sample and 6.79, 4.67 and 4.56 seconds in the repeat. With no edits, check, build and optimized build took 0.40, 1.13 and 5.48 seconds initially and 0.20, 0.68 and 2.61 seconds on repeat.
 
@@ -2917,12 +2930,15 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
 
+At `a9ae439`, native setup took 6.210 seconds for the terminal and another 1.549 seconds for the desktop in the same export. Including test code, the median checks took 240 ms and 250 ms respectively.
+
 With test code included at `895bc61`, the median check took 394 ms for the terminal and 413 ms for the desktop in the first sample, then 253 ms and 249 ms on repeat. At `73bcdb0`, these checks took 236 ms and 272 ms respectively. At `4dfcd92`, they took 233 ms and 227 ms.
 
 With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and 316 ms. The 322 ms median came from a wide range of times, making a trend hard to establish.
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `a9ae439` | 108,385 | 4,260 | 220 ms | 233 ms |
 | `895bc61` | 107,400 | 4,260 | 376 ms | 396 ms |
 | Repeat `895bc61` | 107,400 | 4,260 | 240 ms | 239 ms |
 | `73bcdb0` | 105,669 | 4,260 | 225 ms | 225 ms |
