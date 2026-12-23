@@ -69,15 +69,27 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Drawing box and block characters without seams
+
+At `a598764`, the [native drawing code](../desktop/box-drawing.k1) aligns box, block and Powerline edges to physical pixels. Accessibility keeps the original text.
+
+The [geometry comparison](../tests/parity/box_drawing.py) used Revide’s unmodified drawing module from Rust `a9af0d1f`, egui 0.32.3 and 39 locked dependencies. It checked 164 symbols and eight text controls at 16 cell sizes and positions. Both development and optimized builds passed all 2,752 checks covering 13,846 triangles. After accounting for opposite vertex order, the largest coordinate difference was 0.000000477 points.
+
+The [Mac pixel test](../tests/desktop_pixels.py) caught a separate problem. An early build showed ten dim columns at default settings and 13 with fractional settings. The first alignment fix still left 1,020 incorrect pixels across five rows with fractional padding. Aligning the AppKit background fill to the same pixel grid fixed the seams. The test failed on the earlier signed build and passed on the optimized build across solid regions of 222 × 110 and 205 × 105 pixels.
+
+Eleven sanitizer checks passed, including [32 passes over all 164 symbols](../tests/desktop-drawing.k1). The three platform adapters passed strict syntax checks.
+
 ### Reloading desktop fonts and padding
 
-At `ebfaf00`, the [desktop window](../desktop/profile.k1) watches both settings files for changes to the font family, size, weight and padding. Invalid settings leave the last valid layout in place. The box drawing option currently controls only Powerline separators.
+At `ebfaf00`, the [desktop window](../desktop/profile.k1) watches both settings files for changes to the font family, size, weight and padding. Invalid settings leave the last valid layout in place. At this revision the box drawing option covered only Powerline separators. The [next drawing update](#drawing-box-and-block-characters-without-seams) extended it to box and block characters.
 
 The comparison with the published Revide executable matched all 258 settings checks across 137 cases, including a symbolic link. Across 48 settings replacements, reserved capacity stayed constant. Sixteen sanitizer tests passed, along with strict C and Objective-C checks for the three desktop adapters.
 
 The first synthetic Option key trial read a pending document-open event. After processing the startup queue first, the signed optimized Mac build passed [hidden-window checks](../desktop/window-check.k1) in four profiles. They covered the default settings, a linked configuration using Courier at 18.5 points with weight 700 and padding 23, and sizes of 8 and 64 points.
 
 Typed `XY` survived an invalid setting and recovery. A synthetic Option-A produced one Alt shortcut or one `å`, depending on configuration. F6 and accessibility checks passed.
+
+The frozen Apple Silicon archive at `ebfaf00` (digest prefix `546195b26013`) passed its self-check, 645 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 136.941 seconds, with 496 passes and two skips. The signed hidden AppKit test passed. Benchmarks ran with a guest active. Windows x64 and Intel Mac checks at this revision covered static verification only.
 
 ### Reading and checking desktop settings
 
