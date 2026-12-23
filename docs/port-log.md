@@ -94,6 +94,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Undoing prompt text and detaching a session
+
+At `237a590`, interactive `--detach` checks that both input and output are terminals before launching. The client waits for the owner to accept the connection before switching screens. Ctrl-Z reaches the focused prompt. Use Ctrl-4 or Ctrl-\\ to detach.
+
+Four of the first six key probes differed. All six matched after the fix. The optimized Mac candidate (tree `0cdd1f22`) matched 40 [attachment screens](../tests/parity/detach.py), 74 diagnostics and five saves against each Rust reference. Only the executable name in the reconnect hint was normalized.
+
+The run passed 14 comparison groups against isolated Rust `a9af0d1f`, including 27 shutdown records, and four groups against the published 0.17.0 release. Both [tree comparisons](../tests/parity/tree_panel.py) matched 109 screens and 100 events. Ctrl-Z produced the same payloads through the attached client as in the standalone editors.
+
+One resize test reached 72 × 18 but timed out waiting for the process to exit. Draining the terminal output let the same binary pass ten repeats. Two additional trials dropped a local terminal connection during work with a fixture provider and a shell filter. The candidate passed `make check`, 807 sanitizer checks and 120 process tests, with one skip.
+
 ### Checking clipboard reports and complete terminal writes
 
 At `f2ef510`, the command line and attached client both end OSC 52 clipboard writes with BEL (`0x07`). The tests compared the destination, Base64 payload and final byte. They used private terminals and in-memory clients without accessing the system clipboard.
@@ -109,6 +119,8 @@ One of the first 97 RPC and related tests failed when a new command-line error r
 The frozen Apple Silicon build at `f2ef510` (terminal digest prefix `c70b6633f49a`) passed its self-check, 807 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 171.146 seconds, with 519 passes and three skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran with a guest active.
 
 The frozen binary passed all 47 groups against isolated Rust `a9af0d1f`, covering clipboard behavior, options, Ex commands, search, messages and shell checks. It also matched 82 launch cases and passed the separate completion script checks.
+
+At `f2ef510`, the Intel Mac build passed architecture and signature checks. Windows x64 passed static checks and the Wine 8 smoke test. Verification covered six input hashes and both transferred captures. Tests exercised the console, Ex commands, a Helix pipe, Lua file operations, authenticated session ownership, desktop text and input, and picture colors, orientation, seams and transparency. They did not use the system clipboard or run on native Windows or Intel Mac hardware.
 
 ### Checking Agent readiness offline
 
@@ -2906,7 +2918,7 @@ All 35 retest groups passed, including 44 path search screens and replies, 25 di
 
 At `a0c1b7b`, use `/` to jump to a path, `D` to search directories and `f` to keep a filter visible while navigating. The search field has its own undo history. Cancelling restores the previous selection. Typing the query together with `Ctrl-E` also restores the original root on cancellation.
 
-The [NeoTree comparison](../tests/parity/neotree.py) matched 775 styled screens and both cursor positions across 112 cases. All 112 Git indexes stayed unchanged. [Custom Lua trees](../tests/parity/tree_panel.py) matched 101 screens and 100 complete callback events. The undo case ran directly in both editors because attached clients reserve `Ctrl-Z` for detaching.
+The [NeoTree comparison](../tests/parity/neotree.py) matched 775 styled screens and both cursor positions across 112 cases. All 112 Git indexes stayed unchanged. [Custom Lua trees](../tests/parity/tree_panel.py) matched 101 screens and 100 complete callback events. The undo case ran directly in both editors because the attached client reserved Ctrl-Z for detaching at that revision. The [later attachment checks](#undoing-prompt-text-and-detaching-a-session) verified prompt undo through the client.
 
 The first run captured loading rows. Waiting for the selected file and Git badges fixed the settled views, but two aliases never opened the tree. After correcting the wait, the six cases in the affected groups matched all 37 screens. The totals above include those reruns. The two startup tests still sent keys immediately. Each preserved file bytes across eight repeats.
 
