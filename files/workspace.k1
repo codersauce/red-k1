@@ -90,6 +90,8 @@ ns for app {
       contents = img.content
       stamp = :some img.info
     }
+    // Capture pending reads before the new file enters the buffer list.
+    if self.view().buffer-id != 0 and existing.is-none() self.preserve-cursor-events()
     let b = if existing is :some loaded loaded else {
       // Keep the spelling the user opened while identifying the backing file.
       let display = if alias path-spelling(self.root, name) else path

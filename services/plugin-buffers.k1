@@ -16,7 +16,7 @@ ns for app {
   // The running callback may continue after a host call that changes
   // the active document. Other queued callbacks keep their own anchors.
   fn follow-document(*self, w: *worker) {
-    w.snapshot = :none
+    w.clear-snapshot()
     w.from-id = self.view().buffer-id
     w.from-revision = self.active().data.revision
   }

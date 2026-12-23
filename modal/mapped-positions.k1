@@ -85,7 +85,7 @@ ns for app {
     if name == "MoveToFilePos" and switched {
       // Both OpenFile and its caller observe the same window transition.
       let previous = self.observed
-      self.publish-file-action("OpenFile", before)
+      self.publish-visit("OpenFile", before, command = false)
       self.observed = previous
     }
     if destination is :some at self.finish-location(from, at)
@@ -93,7 +93,7 @@ ns for app {
       // Escape still compares against the original Insert entry.
       self.resume-insert(self.vim.insertion.entry, true)
     }
-    self.publish-file-action(name, before)
+    self.publish-visit(name, before, command = false)
     self.reset-keys()
     true
   }

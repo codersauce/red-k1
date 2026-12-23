@@ -85,7 +85,17 @@ for target in TARGETS:
         "{OpenLocation=[{path='two.txt',line=0,column=2,column_encoding='utf-16'},'" + target + "']}"
     )
 F6 = "\x1b[17~"
+COMPOUND = {
+    "trace-edit": ["2l", ":e two.txt\r"],
+    "trace-vertical": ["2l", ":vs two.txt\r"],
+    "trace-back": ["2l", ":e two.txt\r:bp\r"],
+    "trace-close": ["2l", ":vs two.txt\r:close\r"],
+    "trace-unknown": [":helpful\r"],
+    "trace-cancel": [":ab" + ESC],
+    "trace-insert": ["iX" + ESC],
+}
 CASES = {
+    **COMPOUND,
     **{name: ["2l", F6, "0", F6] for name in MAPPINGS},
     **{"lua-" + target: ["2l", ":JumpToTwo\r", "0", ":JumpToTwo\r"] for target in TARGETS},
     **WINDOWS,
@@ -154,7 +164,9 @@ def run(exe, reference, root, case):
     frames, events, files = [], [], []
     options = ["editing_model=helix"] if case.startswith("helix") else []
     script = PLUGIN
-    if case in MAPPINGS or case.startswith("lua-"):
+    if case in COMPOUND:
+        script = PLUGIN.replace('"file:opened"', '"cursor:moved", "mode:changed", "file:opened"')
+    elif case in MAPPINGS or case.startswith("lua-"):
         script = PLUGIN.replace('"file:opened"', '"cursor:moved", "file:opened"')
     if case in MAPPINGS:
         options.append("keys.normal.F6=" + MAPPINGS[case])

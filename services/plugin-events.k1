@@ -140,7 +140,7 @@ ns for app {
 // that completed without a key (reloads, formatters and plugin replies).
 type window-sample = { id: size, area: rect }
 type view-origin = either(u8) {
-  tick, action(string), command(string), file({ name: string, input: ?event-state })
+  tick, action(string), visit({ name: string, input: ?event-state, command: bool })
 }
 type observed-views = {
   motion: ?{ point: event-point, window: size, document: size, revision: size },
@@ -198,10 +198,13 @@ ns for app {
 
   // File actions publish focus and buffer changes before the cursor,
   // then the viewport. A same-file move may only affect the cursor.
-  fn publish-file-action(*self, name: string, input: ?event-state) {
+  fn publish-visit(*self, name: string, input: ?event-state, command: bool) {
     let serial = self.input-events
-    self.publish-views(:file .{ name, input })
-    if serial == self.input-events and input is :some state self.notify-input(state, name, local = false)
+    self.publish-views(:visit .{ name, input, command })
+    if serial == self.input-events and input is :some state {
+      self.notify-input(state, name, local = false)
+      if command self.notify-input(state, "Command", local = false)
+    }
   }
 
   fn publish-views(*self, origin: view-origin) {
@@ -274,12 +277,12 @@ ns for app {
     // An Ex invocation dispatches its named action inside Command.
     // Both observe the same transition. Close old resources only once.
     let action = if origin is {
-      :command name -> name, :action name -> name, :file event -> event.name,
+      :action name -> name, :visit event -> event.name,
       :tick -> if resized "Layout" else if focused "Focus" else if switched "Buffer" else "Update"
     }
     let index = sdk/index-of(self, b.data.id)
     let windows = if layout sdk/windows(self) else json:null
-    let passes = if (origin is :command _) 2 else 1
+    let passes = if origin is :visit event and event.command 2 else 1
     for pass in 0.until(passes) {
       let cause = if pass == 0 action else "Command"
       for number in closed {
@@ -294,7 +297,7 @@ ns for app {
       if (not focused) and switched {
         self.plugin-event("window:buffer_changed", std/json/to-string(.{ window_id = id, buffer_index = index, cause }))
       }
-      if origin is :file event and event.input is :some state self.notify-input(state, cause, local = false)
+      if origin is :visit event and event.input is :some state self.notify-input(state, cause, local = false)
       if pass == 0 and changed and not switched self.notify-buffer-change(b, false)
       if viewport {
         self.plugin-event("viewport:changed", std/json/to-string(.{

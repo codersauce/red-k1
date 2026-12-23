@@ -778,6 +778,7 @@ ns for app {
     let w = self.view()
     let previous = w.buffer-id
     if previous == b.data.id return
+    if previous != 0 self.preserve-cursor-events()
     self.visit-buffer(b.data.id)
     self.clock.view-changed = true
     if self.lookup(previous) is :some old {

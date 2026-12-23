@@ -179,7 +179,44 @@ fn windows-at(a: *app, saved: ?view-state): json {
 type view-state = {
   window: size, document: size, generation: size, revision: size,
   area: editor/rect, cursor: size, preferred: editor/column-goal, top: size, left: size, skip: size,
-  initial: bool
+  initial: bool, saved: ?saved-view
+}
+
+// A queued motion normally borrows its document and stores only geometry.
+// Just before a different view takes focus, preserve the three read-only
+// replies while the original window and document still agree.
+type saved-view = { info: string, viewport: string, windows: string }
+
+ns for saved-view {
+  fn read(self, method: string, request: size): ?json {
+    let text = if method is {
+      "editor_info" -> self.info,
+      "viewport_layout" -> self.viewport,
+      "windows" -> self.windows,
+      _ -> return :none
+    }
+    let data = std/json/parse[json](text).!
+    if method == "windows" return :some data
+    :some value/with-field(data, "request_id", std/json/to-value(request))
+  }
+}
+
+fn preserve(a: *app, snapshot: *?view-state, memory: *lifetime/region, limit: size): size {
+  require snapshot.* is :some state else { return 0 }
+  if state.initial or state.saved.is-some() or limit <= 0 or not state.current(a) return 0
+  let mark = mem/current-arena().mark()
+  defer mem/current-arena().pop-to-mark(mark)
+  let info = std/json/to-string(info-at(a, 0, snapshot.*))
+  let viewport = std/json/to-string(viewport-for(a, 0, snapshot.*))
+  let windows = std/json/to-string(windows-at(a, snapshot.*))
+  let bytes = info.len() + viewport.len() + windows.len()
+  if bytes > limit return 0
+  let space = memory.space()
+  let views: saved-view = .{
+    info = info.copied-in(space), viewport = viewport.copied-in(space), windows = windows.copied-in(space)
+  }
+  snapshot.* = :some (state | .{ saved = :some views })
+  bytes
 }
 
 ns for view-state {
@@ -189,8 +226,14 @@ ns for view-state {
     .{
       window = v.identity, document = v.buffer-id, generation = b.generation, revision = b.data.revision,
       area = v.area, cursor = v.cursor, preferred = v.preferred, top = v.top, left = v.left, skip = v.skip,
-      initial
+      initial, saved = :none
     }
+  }
+
+  fn can-deliver(self, a: *app): bool {
+    if self.saved.is-none() return self.current(a)
+    require a.lookup(self.document) is :some b else { return false }
+    self.generation == b.generation and self.revision == b.data.revision
   }
 
   fn current(self, a: *app): bool {

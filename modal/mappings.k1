@@ -83,7 +83,7 @@ fn default-cause(m: mode, s: stroke): string {
     if action is :str name return name
     if action is :object fields and fields.len() == 1 return fields.[0].key
   }
-  if (m is :insert) "InsertChar" else "Action"
+  if (m is :insert) "InsertCharAtCursorPos" else "Action"
 }
 
 ns for app {

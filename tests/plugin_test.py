@@ -328,6 +328,50 @@ red.command {
         self.assertEqual((self.root / "two.txt").read_text(), "another")
         e.quit()
 
+    def test_cursor_switch_keeps_origin_reads_and_blocks_late_actions(self):
+        (self.root / "moves.lua").write_text("""
+local red = require("red")
+local result = "not delivered"
+red.on("cursor:moved", function(ctx, event)
+    if event.buffer_index ~= 0 or event.to.x ~= 1 then return end
+    local info = red.snapshot.info()
+    local view = red.snapshot.viewport()
+    local windows = red.snapshot.windows()
+    local file = "unknown"
+    for _, b in ipairs(info.buffers) do if b.active then file = b.name end end
+    if file:match("one.txt$") and info.cx == 1 and view.cursor.x == 1
+       and windows.windows[1].cursor.x == 1 then
+        result = "source read"
+    else
+        result = "wrong snapshot"
+    end
+    ctx.editor.set_cursor_position(3, 0)
+    result = "applied stale action"
+end)
+red.command {name="ReportMoves", run=function(ctx)
+    ctx.ui.message("Callback: " .. result)
+end}
+""")
+        e = self.e
+        e.send(":PluginLoad moves.lua\r")
+        e.sees("Loaded moves")
+        e.send("l:bn\r:ReportMoves\r", frame=False)
+        e.sees("another")
+        e.sees("Callback: source read")
+        e.send("x")
+        e.sees("nother")
+        e.send(":w\r")
+        second = self.root / "two.txt"
+        e.saved(second)
+        self.assertEqual(second.read_text(), "nother")
+        e.send("u")
+        e.sees("another")
+        e.send(":w\r")
+        e.saved(second)
+        self.assertEqual(second.read_text(), "another")
+        self.assertEqual(self.file.read_text(), "a👨‍👩‍👧‍👦b\n")
+        e.quit()
+
     def test_late_effect_cancels_just_the_stale_handler(self):
         (self.root / "late.lua").write_text("""
 local red = require("red")

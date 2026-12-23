@@ -138,6 +138,7 @@ type worker = {
   reload,
   stopping: shutdown,
   snapshot: ?sdk/view-state,
+  saved-view: lifetime/region,
   automatic: bool,
   announce: bool,
   language-calls: list[plugin-lsp/call],
@@ -258,6 +259,11 @@ ns for worker {
     false
   }
 
+  fn clear-snapshot(*self) {
+    self.snapshot = :none
+    self.saved-view.release()
+  }
+
   fn retire-prompt(*self) {
     if self.submitted is :some prompt prompt.destroy()
     self.submitted = :none
@@ -265,6 +271,7 @@ ns for worker {
 
   fn destroy(*self) {
     self.retire-prompt()
+    self.clear-snapshot()
     self.writes.clear()
     self.reload.clear()
     for i in 0.until(self.language-calls.len) { self.language-calls.[i].memory.release() }

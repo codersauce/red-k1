@@ -91,12 +91,34 @@ ns for app {
     w.scope = scope
     w.snapshot = snapshot
     w.input-at-dispatch = self.clock.last-input
-    w.from-id = self.view().buffer-id
-    w.from-revision = self.active().data.revision
+    if snapshot is :some state and not state.initial {
+      w.from-id = state.document
+      w.from-revision = state.revision
+    } else {
+      w.from-id = self.view().buffer-id
+      w.from-revision = self.active().data.revision
+    }
     w.from-search = self.search.generation
-    if not w.request("runtime/step", data) { w.failed = true; return false }
+    if not w.request("runtime/step", data) { w.clear-snapshot(); w.failed = true; return false }
     w.submitted = submission
     true
+  }
+
+  fn preserve-cursor-events(*self) {
+    if self.workers.is-empty() or self.lookup(self.view().buffer-id).is-none() return
+    for w in self.workers {
+      if w.rpc or w.failed or not w.subscribed("cursor:moved") continue
+      let room = plugins/FRAME_LIMIT
+      for task in w.inbox { room = room - task.bytes }
+      let retained = sdk/preserve(self, w.snapshot.&, w.saved-view.&, room)
+      room = room - retained
+      for i in 0.until(w.inbox.len) {
+        let item = w.inbox.[i].&
+        let added = sdk/preserve(self, item.snapshot.&, item.storage.&, room)
+        item.bytes = item.bytes + added
+        room = room - added
+      }
+    }
   }
 
   fn dispatch-next(*self, w: *worker) {
@@ -107,7 +129,7 @@ ns for app {
       for i in 1.until(w.inbox.len) { w.inbox.[i - 1] = w.inbox.[i] }
       w.inbox.len = w.inbox.len - 1
       let accepted = false
-      if item.snapshot is :some state and not state.current(self) {
+      if item.snapshot is :some state and not state.can-deliver(self) {
         self.cancel-playback(item.ticket)
       } else if self.playback-current(item.ticket) {
         if item.document == 0 or
@@ -120,7 +142,11 @@ ns for app {
         }
       }
       if (not accepted) and item.submission is :some prompt prompt.destroy()
-      item.storage.release()
+      if accepted and item.snapshot is :some state and state.saved.is-some() {
+        // Move the packet arena to the outstanding callback. The next
+        // request cannot borrow it after completion or worker teardown.
+        w.saved-view = item.storage
+      } else item.storage.release()
     }
 
     // A handler can cancel its own zero-delay timeout before returning.
@@ -387,7 +413,7 @@ ns for app {
         let from = self.location-here()
         let visit = self.open-resolved(name, path, split, false, :some file-position/read(first)).try
         self.finish-location(from, visit.at)
-        self.publish-file-action(method, before)
+        self.publish-visit(method, before, command = false)
         w.from-id = self.view().buffer-id
         w.from-revision = self.active().data.revision
         return :ok :null
@@ -443,6 +469,13 @@ ns for app {
     self.view().buffer-id == w.from-id and self.active().data.revision == w.from-revision
   }
 
+  fn abandon-callback(*self, w: *worker) {
+    w.set-text(w.staged.&, "")
+    w.writes.clear()
+    self.cancel-playback(w.ticket)
+    w.resume-step("{\"abandon\":true}")
+  }
+
   fn runtime-step(*self, w: *worker, result: json) {
     let method = value/prop(result, "method")
     // The Lua task has already retired its continuation. Cancel only
@@ -470,7 +503,7 @@ ns for app {
         self.finish-handoff(w, result, :none)
         return
       }
-      w.snapshot = :none
+      w.clear-snapshot()
       w.retire-prompt()
       if unchanged and value/yes(value/field(result, "finished"), false) self.plugin-complete(w.ticket)
       else self.cancel-playback(w.ticket)
@@ -494,6 +527,12 @@ ns for app {
       :some self.lua-requests.next()
     } else :none
     let id = request ? value/number(value/field(result, "id"), -1)
+    if w.snapshot is :some state and state.saved is :some old and not state.current(self) {
+      if old.read(method, id) is :some data {
+        w.resume-call(request, sdk/answer(w, method, data))
+      } else self.abandon-callback(w)
+      return
+    }
     let hook = w.reload.running-hook() or
                (w.activating and w.configured-lua() and value/yes(value/field(result, "lifecycle"), false))
     if hook and plugins/deferred-effect(kind, method) {
@@ -523,10 +562,7 @@ ns for app {
     else if w.ready {
       // An edit can overtake a yielded handler, e.g. Undo right after the
       // history view closes. Retire that event and keep the worker and queue.
-      w.set-text(w.staged.&, "")
-      w.writes.clear()
-      self.cancel-playback(w.ticket)
-      w.resume-step("{\"abandon\":true}")
+      self.abandon-callback(w)
       return
     } else :err "Plugin command context changed"
     let message = if reply is {

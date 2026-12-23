@@ -57,6 +57,7 @@ ns for app {
     self.unzoom()
     self.resize = .0
     if self.windows().len >= 32 { self.warn("Too many splits"); return false }
+    self.preserve-cursor-events()
     let id = self.focus
     let _ = self.window-identity()
     let w = self.view().*
@@ -138,6 +139,7 @@ ns for app {
 
   fn select-window(*self, index: size) {
     if self.focus == index return
+    self.preserve-cursor-events()
     self.unzoom()
     self.last-focus = self.focus
     self.focus = index
@@ -174,6 +176,7 @@ ns for app {
       }
       if not shown { self.warn("Unsaved changes. Use :w or :q!"); return }
     }
+    self.preserve-cursor-events()
     b.remember-view(self.view())
     let index = self.windows().as-span().find-index(fn[self] i. i == self.focus) ? 0
     let p = self.panes.[self.focus].parent

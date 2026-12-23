@@ -85,7 +85,8 @@ ns for app {
     let arg = call.args
     let force = call.force
     let action = ""
-    defer { if action.non-empty() self.publish-views(:command action) }
+    let before = self.observe-input()
+    defer { if action.non-empty() self.publish-visit(action, before, command = true) }
     if batch and not ex/safe-in-bufdo(call) {
       self.warn("bufdo does not support commands outside its supported non-interactive subset: ${value/quote(input)}")
       return
@@ -403,9 +404,14 @@ ns for app {
         let mode = self.mode
         let command = text.copied()
         if mode is :command or mode is :search { self.record-prompt(mode is :command, command) }
+        let before = self.observe-input()
         self.leave-prompt()
-        if (mode is :command) self.command(command)
-        else {
+        if mode is :command {
+          // A command handler sees Normal mode. Publish the change before
+          // it runs, so plugins observe the same order as the editor.
+          if before is :some state self.notify-input(state, "EnterMode", local = false)
+          self.command(command)
+        } else {
           self.restore-search()
           if command.is-empty() { self.backward = self.search.old-direction; return }
           self.pattern = self.pattern-storage.store(command)

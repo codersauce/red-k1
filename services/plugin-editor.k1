@@ -529,6 +529,7 @@ ns for app {
         self.finish-handoff(w, :null, :some value/prop(error, "message"))
         return true
       }
+      w.clear-snapshot()
       w.retire-prompt()
       self.cancel-playback(w.ticket)
       w.ticket = 0

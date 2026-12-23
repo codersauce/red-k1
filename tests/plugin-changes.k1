@@ -40,4 +40,90 @@
     editor/destroy(a)
     assert-equals(lifetime/census/live, live)
   }
+
+  fn(test-runtime) parked-cursor-reads-outlive-the-packet-but-never-move-the-live-view() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("first.txt", "π🌊abc\n", :none)
+    let other = a.install("second.txt", "origin\n", :none)
+    let _ = a.window-identity()
+    a.layout()
+    let w = plugins/new-worker("fixture:events", "events")
+    // Exercise real request ownership. The fixture supplies the replies
+    // below, so the child needs only a live input pipe.
+    w.child = child/start(["/bin/sh", "-c", "while read -r line; do :; done"]).!
+    w.ready = true
+    w.events.append-in(w.memory.space(), "cursor:moved")
+    a.workers.append-in(a.registry.space(), w)
+    let peak: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.switch-to(b)
+      a.moved(0)
+      test-editor/keys(a, ["l", "l"])
+      assert-equals(w.inbox.len, 1)
+      a.switch-to(other)
+      mem/current-arena().pop-to-mark(mark)
+      for x in 1.until(3) {
+        let snapshot = w.snapshot.!
+        assert(not snapshot.current(a))
+        assert(snapshot.can-deliver(a))
+        let saved = snapshot.saved.!
+        let info = saved.read("editor_info", 17).!
+        let port = saved.read("viewport_layout", 41).!
+        let windows = value/elements(value/field(saved.read("windows", 0).!, "windows"))
+        assert-equals(value/number(value/field(info, "request_id"), 0), 17)
+        assert-equals(value/number(value/field(port, "request_id"), 0), 41)
+        assert-equals(value/number(value/field(info, "cx"), -1), x)
+        assert-equals(value/number(value/nested(port, "cursor", "x"), -1), x)
+        assert-equals(value/number(value/nested(windows.[0], "cursor", "x"), -1), x)
+        assert(saved.read("SetCursorPosition", 1).is-none())
+        a.runtime-step(w, :object [])
+        assert(w.snapshot.is-none() and w.saved-view.memory.is-none())
+        a.dispatch-next(w)
+      }
+      assert(w.inbox.is-empty() and w.pending == 0)
+      assert-equals(a.view().buffer-id, other.data.id)
+      assert-equals(a.view().cursor, 0)
+      if i == 0 { peak = lifetime/census/live }
+      assert-equals(lifetime/census/live, peak)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) editing-an-inactive-document-expires-its-queued-view() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let next = a.install("next.txt", "destination\n", :none)
+    let old = a.install("old.txt", "source\n", :none)
+    let w = plugins/new-worker("fixture:reads", "reads")
+    w.ready = true
+    w.pending = 1
+    w.events.append-in(w.memory.space(), "cursor:moved")
+    a.workers.append-in(a.registry.space(), w)
+    let _ = a.window-identity()
+    a.layout()
+    a.key("l")
+    assert-equals(w.inbox.len, 1)
+    let queued = w.inbox.[0].&
+    let initial = queued.bytes
+    // A nearly full queue cannot retain half a snapshot.
+    assert-equals(sdk/preserve(a, queued.snapshot.&, queued.storage.&, 8), 0)
+    assert(queued.snapshot.!.saved.is-none())
+    a.switch-to(next)
+    assert(queued.bytes > initial and queued.bytes <= plugins/FRAME_LIMIT)
+    assert(queued.snapshot.!.can-deliver(a))
+    old.data.begin(0, :user)
+    let _ = old.data.replace(old.data.revision, 0, 0, "!").!
+    assert(old.data.commit(0))
+    assert(not queued.snapshot.!.can-deliver(a))
+    w.pending = 0
+    a.dispatch-next(w)
+    assert(w.inbox.is-empty() and w.snapshot.is-none() and not w.failed)
+    assert(next.data.text.matches("destination\n") and not next.data.dirty)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
 }
