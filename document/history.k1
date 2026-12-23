@@ -158,7 +158,16 @@ ns for document {
   fn begin(*self, cursor: size, source: origin) {
     if self.recording return
     self.recording = true
-    self.pending = .0 | .{ before = cursor, before-location = self.text.caret-at(cursor), origin = source }
+    self.pending = .0 | .{ origin = source }
+    self.start-at(cursor, 0)
+  }
+
+  // A resumed insertion can have a different undo origin from its caret.
+  // The byte and the persisted grapheme location must describe the same text.
+  fn start-at(*self, cursor: size, top: size) {
+    if (not self.recording) or self.pending.changes.non-empty() return
+    self.pending.before = cursor
+    self.pending.before-location = self.text.caret-at(cursor) | .{ vtop = top }
   }
 
   // All edits go through this checked boundary, including service results.

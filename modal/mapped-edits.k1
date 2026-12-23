@@ -20,9 +20,43 @@ fn bound-transform(argument: json): ?casing/change {
 }
 
 ns for app {
+  // A history node's byte offsets only apply to the text at that node.
+  // Close Insert before replay, even when the transaction is still empty.
+  fn mapped-history(*self, redo: bool) {
+    self.snippet.close()
+    let b = self.active()
+    if self.hx.enabled {
+      let paused = self.pause-typing(replacing = false)
+      self.hx-undo(redo)
+      self.resume-typing(paused)
+      return
+    }
+    if (not self.mode is :insert) or not b.data.recording { self.undo(redo); return }
+    let typed = b.data.pending.changes.non-empty()
+    let after = self.insert-history-cursor()
+    let before = if typed b.data.text.caret-at(after) | .{ vtop = b.data.text.row(self.view().top) }
+                 else b.data.pending.before-location
+    let entry = self.vim.insertion.entry
+    b.generated-indent = :none
+    self.vim.block = :none
+    self.commit-mapped-insert(b, after)
+    self.undo(redo)
+    let t = self.text()
+    if typed and not redo {
+      self.resume-insert(t.caret-at(self.view().cursor), false)
+      return
+    }
+    // New typing created a branch tip. A refused Redo continues after
+    // that text, like reopening with a. An empty insertion instead keeps
+    // its original starting position in the restored document.
+    self.resume-insert(if typed t.caret-at(self.view().cursor) else entry, true)
+    b.data.start-at(workspace/byte-for(t, before.y, before.x), before.vtop)
+  }
+
   fn mapped-edit(*self, name: string, argument: json): bool {
     let count = if self.count > 0 self.count else value/number(argument, 1).max(1).min(65535)
     if name is {
+      "Undo" or "Redo" -> self.mapped-history(name == "Redo"),
       "DeleteTextRange" -> self.bound-range(:delete, argument, false),
       "ChangeTextRange" -> self.bound-range(:change, argument, false),
       "YankTextRange" -> self.bound-range(:yank, argument, false),

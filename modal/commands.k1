@@ -66,8 +66,8 @@ ns for app {
       self.notice("Save As cancelled; destination is already open in another buffer: ${other.file.path}")
       return false
     }
-    let paused = self.pause-file-edit(reload = false)
-    defer self.resume-file-edit(paused)
+    let paused = self.pause-typing(replacing = false)
+    defer self.resume-typing(paused)
     if self.schedule-save(b, path, close, force) return true
     if self.save(b, path, force) is :err reason {
       self.failed-save(b, reason)
@@ -100,8 +100,8 @@ ns for app {
           self.warn("Invalid UTF-8")
           return
         }
-        let paused = self.pause-file-edit(reload = true)
-        defer self.resume-file-edit(paused)
+        let paused = self.pause-typing(replacing = true)
+        defer self.resume-typing(paused)
         self.reconcile(b, image.content, :disk)
         b.data.mark-saved(image.content)
         b.save-generation = b.save-generation + 1

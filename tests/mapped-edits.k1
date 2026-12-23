@@ -5,6 +5,49 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) mapped-history-during-insert-preserves-both-lines-and-the-earlier-branch() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "abc\ndef\n", :none)
+    let map = config/parse("keys.insert.F6.F7='Undo'\nkeys.insert.F8='Redo'\n").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+    test-editor/keys(a, ["A", "!", "<Esc>", "j", "0", "i", "X", "<F6>", "<F7>"])
+    assert(a.mode is :insert and b.data.recording)
+    assert(b.data.text.matches("abc!\ndef\n"))
+    assert-equals(a.view().cursor, 5)
+    test-editor/keys(a, ["<F8>", "Y", "<Esc>"])
+    // Redo restores the cursor on X, just like a Normal-mode redo.
+    assert(b.data.text.matches("abc!\nYXdef\n"))
+    test-editor/keys(a, ["u", "u", "u"])
+    assert(b.data.text.matches("abc\ndef\n"))
+    // A new insertion makes a sibling of the earlier branch. It cannot
+    // safely replay the old exclamation mark through the live X.
+    test-editor/keys(a, ["G", "0", "i", "X", "<F8>"])
+    assert(a.mode is :insert and b.data.recording)
+    assert(b.data.text.matches("abc\nXdef\n"))
+    test-editor/keys(a, ["Y", "<Esc>", "u", "u"])
+    assert(b.data.text.matches("abc\ndef\n"))
+    assert-equals(b.data.branch(false, 1).!.total, 2)
+    a.key("<C-r>")
+    assert(b.data.text.matches("abc!\ndef\n"))
+  }
+
+  fn(test-runtime) undo-without-new-text-restores-the-prior-edit-and-resumes-insert() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "abc\ndef\n", :none)
+    let map = config/parse("keys.insert.F6='Undo'\n").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+    test-editor/keys(a, ["A", "!", "<Esc>", "j", "0", "i", "<F6>", "雪", "<Esc>"])
+    assert(a.mode is :normal and b.data.text.matches("雪abc\ndef\n"))
+    a.key("u")
+    assert-equals(a.view().cursor, 4)
+    a.key(".")
+    assert(b.data.text.matches("abc\n雪def\n"))
+  }
+
   fn(test-runtime) ranges-clamp-to-the-line-at-scalar-boundaries() {
     let a = editor/new()
     defer editor/destroy(a)

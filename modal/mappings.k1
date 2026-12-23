@@ -41,7 +41,7 @@ fn repeats-line-action(action: json): bool {
 fn action-key(name: string): string {
   if name is {
     "MoveUp" -> "<Up>", "MoveDown" -> "<Down>", "MoveLeft" -> "<Left>", "MoveRight" -> "<Right>",
-    "Undo" -> "u", "Redo" -> "<C-r>", "DeleteCharAtCursorPos" -> "x",
+    "DeleteCharAtCursorPos" -> "x",
     "InsertNewLine" -> "<Enter>", "InsertTab" -> "<Tab>", "DeletePreviousChar" -> "<BS>",
     "InsertLineBelowCursor" -> "o", "InsertLineAtCursor" -> "O", "PasteBefore" -> "P",
     "PasteAfter" -> "p", "Yank" -> "y", "Delete" -> "d", "ChangeSelection" -> "c",

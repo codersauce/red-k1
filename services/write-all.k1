@@ -47,8 +47,8 @@ ns for app {
       self.notice("A write is already pending")
       return
     }
-    let paused = self.active().data.dirty and self.pause-file-edit(reload = false)
-    defer self.resume-file-edit(paused)
+    let paused = self.active().data.dirty and self.pause-typing(replacing = false)
+    defer self.resume-typing(paused)
     for b in self.buffers {
       if b.scratch.is-none() and b.data.dirty group.add(b, "")
     }

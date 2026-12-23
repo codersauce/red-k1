@@ -80,8 +80,6 @@ ns for app {
       "ListPlugins" -> self.list-plugins(),
       "PluginManagerSelect" -> { return self.select-tool-page(value/str(argument, "")) },
       "SetSyntax" -> self.set-syntax(value/str(argument, "")),
-      "Undo" -> self.undo(false),
-      "Redo" -> self.undo(true),
       "SelectPreviousUndoBranch" -> self.select-undo-branch(false),
       "SelectNextUndoBranch" -> self.select-undo-branch(true),
       "Hover" -> self.request-language(:hover, ""),

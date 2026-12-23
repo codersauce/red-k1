@@ -43,16 +43,22 @@ ns for app {
     }
   }
 
+  fn insert-history-cursor(*self): size {
+    let at = self.view().cursor
+    let t = self.text()
+    let entry = self.vim.insertion.entry
+    let pos = t.caret-at(at)
+    let advanced = pos.y > entry.y or (pos.y == entry.y and pos.x > entry.x)
+    if pos.x > 0 and (advanced or at == t.end(pos.y)) prev-byte(t, at) else at
+  }
+
   fn finish-insert(*self) {
     // Red closes the edit at the original insertion point, before moving
     // the normal-mode cursor to the counted or rectangular result.
     let original = self.view().cursor
     let text = self.text()
     let insertion = self.vim.insertion
-    let entry = insertion.entry
-    let pos = text.caret-at(original)
-    let advanced = pos.y > entry.y or (pos.y == entry.y and pos.x > entry.x)
-    let after = if pos.x > 0 and (advanced or original == text.end(pos.y)) prev-byte(text, original) else original
+    let after = self.insert-history-cursor()
     self.vim.insertion = .0
     let repeats = insertion.count - 1
     if repeats > 0 {
@@ -154,8 +160,8 @@ ns for app {
     if (not self.vim.repeating) and self.vim.capture.take-last-key(key) self.split-insert()
   }
 
-  // A switch or reload replaces the text under the caret. Keep only
-  // the typed part of the old document for dot-repeat.
+  // Switching, reloading and traversing history can all replace the text
+  // under the caret. Retain only the typed part for dot-repeat.
   fn commit-mapped-insert(*self, source: *item, cursor: size) {
     let changed = source.data.commit(cursor)
     if self.vim.repeating return
@@ -164,17 +170,17 @@ ns for app {
     self.split-insert()
   }
 
-  fn pause-file-edit(*self, reload: bool): bool {
+  fn pause-typing(*self, replacing: bool): bool {
     let b = self.active()
     if (not self.mode is :insert) or not b.data.recording return false
     if self.hx.enabled { let _ = self.commit() }
-    else if reload self.commit-mapped-insert(b, self.view().cursor)
+    else if replacing self.commit-mapped-insert(b, self.view().cursor)
     // Split undo at the save point without ending the continuous insertion.
     else { let _ = b.data.commit(self.view().cursor) }
     true
   }
 
-  fn resume-file-edit(*self, paused: bool) {
+  fn resume-typing(*self, paused: bool) {
     if (not paused) or self.quit or not self.mode is :insert return
     if self.hx.enabled self.begin(:user)
     else self.resume-insert(self.vim.insertion.entry, true)
