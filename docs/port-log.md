@@ -44,6 +44,10 @@ Four [repeat checks](../tests/parity/vim_repeat_writes.py) used retyping as a co
 
 The optimized Apple Silicon run against the isolated Rust `9aeaae7e` terminal passed 125 of 131 groups initially. Six groups started before the executable was ready. All six passed on retry with the same binary. Across 643 histories, the comparisons covered 3,955 shared screens and 1,367 shared saves, plus 20 separate marker or cursor checks and three CRLF byte checks. The 106 focused sanitizer checks and all 59 Vim clipboard histories passed.
 
+**Apple Silicon retry at `bf587e6`.** The first process run had 466 passes, two skips and one Learn failure. The test read a stale screen after closing Learn. Thirty isolated retries passed, but a queued resize reproduced the failure in all five attempts. At `a30ea2b`, the [Learn test](../tests/learn_test.py) waits for the restored editor before checking both unsaved panes. All 20 forced retries passed.
+
+Only that test file changed for the full rerun on the same binary (digest prefix `4f07273f324f`). The process suite took 144.853 seconds, with 467 passes and two skips. The build passed 615 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The signed desktop build and benchmarks passed.
+
 ### Protecting Vim selections during clipboard requests
 
 At `635b65c`, a delayed clipboard reply belongs to the selection that requested it. An empty reply leaves the selection and document unchanged. If a read is missing or refused, K1 can use a local register.
@@ -73,6 +77,8 @@ The expanded suite covered 146 cases. It matched 810 screens and 289 saves direc
 The optimized Mac build passed all 140 groups against the isolated Rust `9aeaae7e` terminal. Across 683 workflows, 4,595 screens and 1,359 saves matched directly, with 129 screens and seven saves checked separately. The run also passed 328 settings cases and 91 focused sanitizer checks.
 
 The frozen Apple Silicon archive used tree `dd50adb9`. It differed from `73bcdb0` only in this log. The archive passed 604 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 129.226 seconds, with 466 passes and two skips. The desktop build, benchmarks and signed AppKit test passed, including a 1080 × 680 capture.
+
+Under Debian x86-64 in QEMU, the `73bcdb0` run verified 1,501 files and passed 603 tests per runtime configuration and 22 keyboard checks. The process suite took 362.970 seconds, with 467 passes and one skip. All 63 terminal replays passed before and after installation. The archive and executable digest prefixes were `c76bfd981730` and `df5f1ec7eed2` respectively.
 
 ### Editing a range from a Vim key mapping
 
