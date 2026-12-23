@@ -94,6 +94,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking Agent readiness offline
+
+At `ddfd09a`, `--agent-check` uses the shared semantic version parser. The [offline comparison](../tests/parity/agent_check.py) checks command selection, Unicode output, directories, exit status and colors. Standard output and standard error were independently connected to pipes or terminals. The local programs received only `--version`.
+
+An early run with the corrected terminal driver found 63 differences in 118 reports, including 12 readiness decisions. The final comparison matched 298 reports across 74 fixtures per reference. The development build ran against isolated Rust `a9af0d1f` and the optimized build against the published 0.17.0 release. The run passed 805 sanitizer checks and 89 process tests.
+
 ### Reusing colors on a Markdown page
 
 At `b5c99b9`, K1 [retains one complete page of color ranges](../screen/query.k1) for the same document revision and source bounds. It skips pages over 4 KiB, literal blocks, partial parse trees and captures over 64 KiB. A timed-out query can trigger one redraw during idle time.
@@ -101,6 +107,12 @@ At `b5c99b9`, K1 [retains one complete page of color ranges](../screen/query.k1)
 The Mac development build (tree `9fb6367e`) passed 59 focused checks, 802 sanitizer checks and six comparison groups against the published Rust 0.17.0 release. Before the final change to how ranges are retained, the nested, unsupported and control-tag cases each matched eight paired reruns against the isolated terminal.
 
 **Color lookups only.** An optimized test used a 178-byte document with start and stop offsets of 0 and 177. Over nine alternating pairs in one process, the median time for 240 warm lookups was 42.133916 ms without the cache and 2,083 ns with it. All cached lookups hit. The cache held 51 spans with a 1,224-byte payload. Scratch use fell from 8,832 bytes to zero. A guest was active. The test excluded painting and display time.
+
+**A wider check caught a color regression.** The frozen Apple Silicon archive at `b5c99b9` (digest prefix `d6bf9f048fc5`) passed its self-check, 802 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 206.237 seconds, with 519 passes and two skips. The desktop build and benchmarks passed with a guest active. Only 49 of 78 broader comparison groups passed.
+
+On a cache hit, the painter lacked the syntax tree and applied lexical colors to plain text in tables and headings. At `818738a`, the painter borrows the current tree for one frame. All 16 table groups passed, with 630 direct screens, 39 separate checks and 40 saves. After 60 focused checks and 803 sanitizer checks, the optimized build passed all 78 groups against the isolated Rust terminal.
+
+At `f3d2485`, ten additional cases checked named marks, Unicode substitutions and undo on the optimized `818738a` build. All 82 histories matched 431 screens and 164 saves against isolated Rust. The ten new cases matched 76 screens and 20 saves against the published 0.17.0 release.
 
 ### Running an Ex command across open buffers
 
@@ -131,6 +143,10 @@ The Debian QEMU trial verified 1,645 input paths and used a loopback server with
 The wider Mac development run against isolated Rust `a9af0d1f` passed 75 of 78 groups. All three remaining groups passed on unchanged reruns. A later trial reproduced an [early `G` jump](#keeping-the-final-page-full-after-a-markdown-jump) after a raw Markdown frame appeared. Two short styling differences did not recur in eight repeats each.
 
 The frozen Apple Silicon build at `951578f` (digest prefix `fb740879d9d5`) passed its self-check, 796 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 175.670 seconds, with 519 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. Benchmarks ran with a guest active.
+
+**Debian retry.** The first run at `951578f` stopped at 794 of 795 ordinary tests. The test saw zero of 256 expected formulas. A diagnostic with a one-microsecond inline parse limit saw zero and then all 256 after one idle interval in each of eight trials. At 10 ms and one second, all eight trials per setting showed the formulas immediately. The diagnostic does not establish the cause of the original failure.
+
+At `3e11f9d`, the [test](../tests/markdown.k1) waits for the index to finish before checking the layout. The Debian retry on binary `3f75c881d37e` passed five rounds of six focused checks and all 795 ordinary tests.
 
 ### Reviewing and repeating Vim substitutions
 
