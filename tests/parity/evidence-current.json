@@ -1622,6 +1622,22 @@
       "tests/parity/plugin_commands.py#def compare("
     ]
   },
+  "action/MarkdownOutline": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
   "action/MoveDown": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 3 mapped histories include MoveDown. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
@@ -3452,6 +3468,64 @@
       "tests/parity/comment_reflow.py#ToggleCommentSelection"
     ]
   },
+  "action/ToggleMarkdownFrontmatter": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "action/ToggleMarkdownMath": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-math",
+      "tests/parity/blocks.py#DOC =",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "action/ToggleMarkdownMermaid": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "action/ToggleMarkdownTask": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\"gT\")",
+      "tests/markdown_test.py#def test_toggle_task_preserves_the_other_bytes_and_cannot_change_code(",
+      "tests/markdown.k1#task-markers-use-grammar-and-reject-literal-code"
+    ]
+  },
   "action/ToggleMultiCursorExtendMode": {
     "k1": "ce4e158ab9006a7f3fd4e016de4eb49ed042ce57",
     "note": "The pinned editor and K1 matched 970 multi-cursor states after individual inputs. Included vertical cursors, repeated occurrences, extending, skipping, collapsing, undo and register contents. The direct harness disables the system clipboard.",
@@ -3616,6 +3690,20 @@
       "tests/parity/mapped_selection.py#ACTIONS =",
       "tests/parity/mapped_selection.py#def control(",
       "tests/parity/mapped_input.py#def compare("
+    ]
+  },
+  "action/YankCodeBlock": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the warning outside a fence, pasting a captured Rust block and undo. K1 checks empty and unclosed fences separately. No host clipboard involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#:yank-code-block",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#def test_yank_includes_empty_lines_and_works_outside_markdown("
     ]
   },
   "action/YankCurrentLine": {
@@ -4143,6 +4231,22 @@
       "tests/language_tools_test.py#test_language_commands_inspect_without_enabling_a_server"
     ]
   },
+  "colon/MarkdownOutline": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
   "colon/bnext": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
@@ -4357,6 +4461,50 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "colon/markdown-frontmatter": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "colon/markdown-math": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-math",
+      "tests/parity/blocks.py#DOC =",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "colon/markdown-mermaid": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
   "colon/noh": {
     "k1": "00720c31f9df551ebf8b74149a0f188c5b0bfe50",
     "note": "Compared keyword searches, direction, preview, cancellation, history and mapped navigation against the isolated terminal. Included 90 highlight grids, 67 live search and operator cases with 134 saves, and a separate published release run. Large-file preview remains bounded.",
@@ -4538,6 +4686,20 @@
     "tests": [
       "tests/parity/write_all.py#def run(",
       "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "colon/yank-code-block": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the warning outside a fence, pasting a captured Rust block and undo. K1 checks empty and unclosed fences separately. No host clipboard involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#:yank-code-block",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#def test_yank_includes_empty_lines_and_works_outside_markdown("
     ]
   },
   "flag/--attach": {
@@ -6560,6 +6722,20 @@
       "tests/parity/visual_restore.py#def launch(",
       "tests/visual-restore.k1#a-raw-join-tracks-a-previous-area-without-replacing-it",
       "tests/visual-restore.k1#commenting-retains-the-original-grapheme-columns-in-either-direction"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"T\"]": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\"gT\")",
+      "tests/markdown_test.py#def test_toggle_task_preserves_the_other_bytes_and_cannot_change_code(",
+      "tests/markdown.k1#task-markers-use-grammar-and-reject-literal-code"
     ]
   },
   "keys-vim-normal/[\"g\", \"U\"]": {
@@ -9494,6 +9670,62 @@
       "tests/palette.k1#help-topics-select-the-catalog-and-keep-the-document-untouched"
     ]
   },
+  "tests-src/src/editor.rs:39566/search_match_cache_reuses_matches_and_invalidates_on_revision_or_case_change": {
+    "k1": "c3746268832e0b986c40a4b8660418e1f747e312",
+    "note": "Case, revision and buffer checks guard reused results. The paired prefix and Backspace trial on 5.3 MiB counted every hit. K1 still took longer to build the first results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#prior-queries-never-cross-a-buffer-revision-or-case-change",
+      "tests/search.k1#very-common-queries-leave-the-history-on-replacement",
+      "tests/parity/search_large.py#def measure("
+    ]
+  },
+  "tests-src/src/editor.rs:39590/search_match_cache_distinguishes_buffers_with_the_same_revision": {
+    "k1": "c3746268832e0b986c40a4b8660418e1f747e312",
+    "note": "Case, revision and buffer checks guard reused results. The paired prefix and Backspace trial on 5.3 MiB counted every hit. K1 still took longer to build the first results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#prior-queries-never-cross-a-buffer-revision-or-case-change",
+      "tests/search.k1#very-common-queries-leave-the-history-on-replacement",
+      "tests/parity/search_large.py#def measure("
+    ]
+  },
+  "tests-src/src/editor.rs:39604/incremental_search_reuses_bounded_prior_queries_without_stale_matches": {
+    "k1": "c3746268832e0b986c40a4b8660418e1f747e312",
+    "note": "Case, revision and buffer checks guard reused results. The paired prefix and Backspace trial on 5.3 MiB counted every hit. K1 still took longer to build the first results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#prior-queries-never-cross-a-buffer-revision-or-case-change",
+      "tests/search.k1#very-common-queries-leave-the-history-on-replacement",
+      "tests/parity/search_large.py#def measure("
+    ]
+  },
+  "tests-src/src/editor.rs:39635/incremental_search_does_not_retain_pathologically_dense_prior_matches": {
+    "k1": "c3746268832e0b986c40a4b8660418e1f747e312",
+    "note": "Case, revision and buffer checks guard reused results. The paired prefix and Backspace trial on 5.3 MiB counted every hit. K1 still took longer to build the first results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#prior-queries-never-cross-a-buffer-revision-or-case-change",
+      "tests/search.k1#very-common-queries-leave-the-history-on-replacement",
+      "tests/parity/search_large.py#def measure("
+    ]
+  },
   "tests-src/src/editor.rs:39654/search_match_navigation_preserves_direction_boundaries_and_wrapping": {
     "k1": "00720c31f9df551ebf8b74149a0f188c5b0bfe50",
     "note": "Compared keyword searches, direction, preview, cancellation, history and mapped navigation against the isolated terminal. Included 90 highlight grids, 67 live search and operator cases with 134 saves, and a separate published release run. Large-file preview remains bounded.",
@@ -9508,6 +9740,22 @@
       "tests/parity/search_edits.py#\"preview\":",
       "tests/parity/search_views.py#def colors(",
       "tests/parity/search_status.py#def expressions("
+    ]
+  },
+  "tests-src/src/editor.rs:39719/incremental_search_on_an_oversized_line_only_finds_the_next_match": {
+    "k1": "e28183a6455a49db6fd5985d067238722ef96895",
+    "note": "Paired large-file searches checked 54 screens, 12 saves and separate preview latency. One long line exceeds 2 MiB. This covers terminal output and the search index, excluding display latency and broader memory or workload comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_large.py#\"dense\":",
+      "tests/parity/search_large.py#\"preview\":",
+      "tests/parity/search_large.py#def time_search(",
+      "tests/search.k1#oversized-line-preview-finds-one-hit-before-building-the-index",
+      "tests/search.k1#streaming-search-and-full-index-choose-the-same-hit"
     ]
   },
   "tests-src/src/editor.rs:40043/yaml_highlighting_keeps_document_context_after_an_edit": {
@@ -10295,6 +10543,1128 @@
       "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
+  "tests-src/src/editor/markdown_blocks.rs:1067/motion_skips_a_rendered_block_and_writes_no_undo_entry": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1112/a_collapsed_block_keeps_the_following_line_on_screen": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:806/reserves_rows_and_collapses_them_when_the_range_is_revealed": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1370/hides_link_emphasis_code_image_and_strike_markers": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared 42 styled inline frames across six themes and two widths. The local process suite also checks source reveal and wrapping. This does not cover every delimiter or input mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_inline.py#TEXT =",
+      "tests/parity/markdown_inline.py#WALK =",
+      "tests/markdown_test.py#def test_wrap_counts_visible_columns_and_preserves_literal_code(",
+      "tests/markdown_test.py#def test_concealed_label_hit_test_keyboard_reveal_and_per_window_toggle("
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1488/wrapped_markdown_uses_visible_width_and_screen_lines": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared 42 styled inline frames across six themes and two widths. The local process suite also checks source reveal and wrapping. This does not cover every delimiter or input mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_inline.py#TEXT =",
+      "tests/parity/markdown_inline.py#WALK =",
+      "tests/markdown_test.py#def test_wrap_counts_visible_columns_and_preserves_literal_code(",
+      "tests/markdown_test.py#def test_concealed_label_hit_test_keyboard_reveal_and_per_window_toggle("
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1565/insert_reveals_only_the_cursor_line_and_other_languages_stay_raw": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared 42 styled inline frames across six themes and two widths. The local process suite also checks source reveal and wrapping. This does not cover every delimiter or input mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_inline.py#TEXT =",
+      "tests/parity/markdown_inline.py#WALK =",
+      "tests/markdown_test.py#def test_wrap_counts_visible_columns_and_preserves_literal_code(",
+      "tests/markdown_test.py#def test_concealed_label_hit_test_keyboard_reveal_and_per_window_toggle("
+    ]
+  },
+  "tests-src/src/editor/markdown_fence.rs:114/an_empty_fence_copies_an_empty_string": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the warning outside a fence, pasting a captured Rust block and undo. K1 checks empty and unclosed fences separately. No host clipboard involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#:yank-code-block",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#def test_yank_includes_empty_lines_and_works_outside_markdown("
+    ]
+  },
+  "tests-src/src/editor/markdown_fence.rs:61/yank_copies_the_fence_around_the_cursor_without_editing": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the warning outside a fence, pasting a captured Rust block and undo. K1 checks empty and unclosed fences separately. No host clipboard involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#:yank-code-block",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#def test_yank_includes_empty_lines_and_works_outside_markdown("
+    ]
+  },
+  "tests-src/src/editor/markdown_fence.rs:93/yank_outside_a_fence_leaves_the_register_and_buffer_alone": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the warning outside a fence, pasting a captured Rust block and undo. K1 checks empty and unclosed fences separately. No host clipboard involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#:yank-code-block",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#def test_yank_includes_empty_lines_and_works_outside_markdown("
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:329/flat_pairs_are_a_horizontal_table": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:357/lists_and_nested_maps_are_inline": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:380/five_pairs_stack_and_a_narrow_window_truncates": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:410/invalid_or_missing_frontmatter_stays_source": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:454/reveal_and_toggle_keep_the_buffer": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:2900/text_images_reuse_each_source_and_size_across_redraws": {
+    "k1": "614324ff4294b422c33fe4cc3912c5920611bad0",
+    "note": "Compared local PNG cells, edits, replacement and cache pressure. Matched 64 resizes with identical RGBA input. JPEG decoding can differ from the reference.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"refresh\":",
+      "tests/parity/markdown_images.py#\"picture\":",
+      "tests/parity/markdown_images.py#\"cache-pressure\":",
+      "tests/parity/markdown_images.py#\"edit-live\":",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs",
+      "tests/pictures.k1#text-grids-survive-redraw-and-retire-by-size"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:2930/parses_local_absolute_and_remote_image_lines": {
+    "k1": "22589506e5f47871a79b9349c417a35924744aa2",
+    "note": "Exercised quoted attributes, entities, standalone targets and code boundaries in the K1 parser. This checks recognition of remote URLs only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#image-declarations-respect-markdown-blocks-and-spanning-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:2961/html_img_lines_read_quoted_and_unquoted_attributes": {
+    "k1": "22589506e5f47871a79b9349c417a35924744aa2",
+    "note": "Exercised quoted attributes, entities, standalone targets and code boundaries in the K1 parser. This checks recognition of remote URLs only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#image-declarations-respect-markdown-blocks-and-spanning-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3040/oversized_html_images_fit_both_axes_proportionally": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3056/html_width_maps_pixels_and_percent_and_caps_rows": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3093/html_img_reveal_marks_the_source_line": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3111/html_images_decode_references_once_before_resolving_the_source": {
+    "k1": "22589506e5f47871a79b9349c417a35924744aa2",
+    "note": "Exercised quoted attributes, entities, standalone targets and code boundaries in the K1 parser. This checks recognition of remote URLs only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#image-declarations-respect-markdown-blocks-and-spanning-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3132/images_are_indexed_only_in_live_markdown": {
+    "k1": "22589506e5f47871a79b9349c417a35924744aa2",
+    "note": "Exercised quoted attributes, entities, standalone targets and code boundaries in the K1 parser. This checks recognition of remote URLs only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#image-declarations-respect-markdown-blocks-and-spanning-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3163/fenced_images_are_not_document_images": {
+    "k1": "22589506e5f47871a79b9349c417a35924744aa2",
+    "note": "Exercised quoted attributes, entities, standalone targets and code boundaries in the K1 parser. This checks recognition of remote URLs only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#image-declarations-respect-markdown-blocks-and-spanning-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3172/reserves_rows_from_aspect_ratio_and_caps_height": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3190/virtual_rows_collapse_when_the_line_is_revealed": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3213/layout_reserves_vertical_space_for_an_image_line": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3239/probe_response_detects_kitty_ok_and_sixel_attribute": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Thirteen automatic choices or overrides and shutdown sequences matched each Rust terminal. Four first-draw size checks passed. Two separate checks preserve early Insert input and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols(",
+      "tests/parity/terminal_graphics.py#def compare_cells(",
+      "tests/parity/terminal_graphics.py#def input_trial(",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#image-replies-preserve-surrounding-key-and-paste-events"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3253/env_hints_prefer_kitty_then_iterm_then_sixel": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Thirteen automatic choices or overrides and shutdown sequences matched each Rust terminal. Four first-draw size checks passed. Two separate checks preserve early Insert input and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols(",
+      "tests/parity/terminal_graphics.py#def compare_cells(",
+      "tests/parity/terminal_graphics.py#def input_trial(",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#image-replies-preserve-surrounding-key-and-paste-events"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3310/tmux_ignores_env_graphics_until_a_query_succeeds": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Thirteen automatic choices or overrides and shutdown sequences matched each Rust terminal. Four first-draw size checks passed. Two separate checks preserve early Insert input and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols(",
+      "tests/parity/terminal_graphics.py#def compare_cells(",
+      "tests/parity/terminal_graphics.py#def input_trial(",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#image-replies-preserve-surrounding-key-and-paste-events"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3348/auto_falls_back_to_halfblocks_then_placeholder": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Thirteen automatic choices or overrides and shutdown sequences matched each Rust terminal. Four first-draw size checks passed. Two separate checks preserve early Insert input and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols(",
+      "tests/parity/terminal_graphics.py#def compare_cells(",
+      "tests/parity/terminal_graphics.py#def input_trial(",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#image-replies-preserve-surrounding-key-and-paste-events"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3378/placeholder_names_the_image_and_the_error": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3392/halfblocks_sample_top_and_bottom_pixels": {
+    "k1": "614324ff4294b422c33fe4cc3912c5920611bad0",
+    "note": "Compared local PNG cells, edits, replacement and cache pressure. Matched 64 resizes with identical RGBA input. JPEG decoding can differ from the reference.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"refresh\":",
+      "tests/parity/markdown_images.py#\"picture\":",
+      "tests/parity/markdown_images.py#\"cache-pressure\":",
+      "tests/parity/markdown_images.py#\"edit-live\":",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs",
+      "tests/pictures.k1#text-grids-survive-redraw-and-retire-by-size"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3405/kitty_sixel_and_iterm_payloads_carry_the_image": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3432/graphics_rasters_use_cell_pixels_not_cell_counts": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3475/resampling_mixes_neighbors_instead_of_copying_one_pixel": {
+    "k1": "614324ff4294b422c33fe4cc3912c5920611bad0",
+    "note": "Compared local PNG cells, edits, replacement and cache pressure. Matched 64 resizes with identical RGBA input. JPEG decoding can differ from the reference.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"refresh\":",
+      "tests/parity/markdown_images.py#\"picture\":",
+      "tests/parity/markdown_images.py#\"cache-pressure\":",
+      "tests/parity/markdown_images.py#\"edit-live\":",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs",
+      "tests/pictures.k1#text-grids-survive-redraw-and-retire-by-size"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3503/decodes_a_generated_png": {
+    "k1": "614324ff4294b422c33fe4cc3912c5920611bad0",
+    "note": "Compared local PNG cells, edits, replacement and cache pressure. Matched 64 resizes with identical RGBA input. JPEG decoding can differ from the reference.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"refresh\":",
+      "tests/parity/markdown_images.py#\"picture\":",
+      "tests/parity/markdown_images.py#\"cache-pressure\":",
+      "tests/parity/markdown_images.py#\"edit-live\":",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs",
+      "tests/pictures.k1#text-grids-survive-redraw-and-retire-by-size"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3514/display_layout_reserves_image_rows_and_scrolls_inside_them": {
+    "k1": "db948cee19678425309598a034e3289fa55f0f48",
+    "note": "Checked motion, paging, resizing, two cross-editor session restores and the saved crop. K1 preserves five missing source characters after a counted jump. Other image positions need further coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tall-wheel\":",
+      "tests/parity/markdown_images.py#\"tall-motion\":",
+      "tests/parity/markdown_images.py#\"tall-jump\":",
+      "tests/parity/markdown_images.py#\"tall-page\":",
+      "tests/parity/markdown_restore.py#def layout(",
+      "tests/parity/markdown_restore.py#def compare(",
+      "tests/scroll.k1#cropped-picture-rows-never-become-source-columns"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3572/normal_mode_draws_a_placeholder_until_the_cursor_lands_on_the_image": {
+    "k1": "f964cb0d7540cfb63601ca366225cd7224e325f1",
+    "note": "Compared 148 styled placeholder and source frames with the isolated terminal, including narrow wraps, HTML dimensions and six saves. Also checked 402 frames across 134 themes. Local files only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"sizes\":",
+      "tests/parity/markdown_images.py#\"files\":",
+      "tests/parity/markdown_images.py#\"html\":",
+      "tests/parity/markdown_images.py#\"wrap-write\":",
+      "tests/parity/markdown_images.py#def compare(",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3618/halfblocks_paint_away_from_the_cursor_and_source_returns_on_the_line": {
+    "k1": "614324ff4294b422c33fe4cc3912c5920611bad0",
+    "note": "Compared local PNG cells, edits, replacement and cache pressure. Matched 64 resizes with identical RGBA input. JPEG decoding can differ from the reference.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"refresh\":",
+      "tests/parity/markdown_images.py#\"picture\":",
+      "tests/parity/markdown_images.py#\"cache-pressure\":",
+      "tests/parity/markdown_images.py#\"edit-live\":",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs",
+      "tests/pictures.k1#text-grids-survive-redraw-and-retire-by-size"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3709/vertical_motion_steps_over_image_rows": {
+    "k1": "db948cee19678425309598a034e3289fa55f0f48",
+    "note": "Checked motion, paging, resizing, two cross-editor session restores and the saved crop. K1 preserves five missing source characters after a counted jump. Other image positions need further coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tall-wheel\":",
+      "tests/parity/markdown_images.py#\"tall-motion\":",
+      "tests/parity/markdown_images.py#\"tall-jump\":",
+      "tests/parity/markdown_images.py#\"tall-page\":",
+      "tests/parity/markdown_restore.py#def layout(",
+      "tests/parity/markdown_restore.py#def compare(",
+      "tests/scroll.k1#cropped-picture-rows-never-become-source-columns"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3828/kitty_image_cells_stay_blank_when_a_popup_opens": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Compared help, messages, source reveal and two images in a viewport. Checked separate visible Kitty rectangles and suppression of covered in-band images. Further overlay combinations remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"overlay\":",
+      "tests/parity/terminal_graphics.py#\"popup\":",
+      "tests/parity/terminal_graphics.py#\"duet\":",
+      "tests/graphics.k1#popup-cuts-placements-without-changing-the-raster"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3924/overlay_rects_hide_an_intersecting_image_and_ignore_the_rest": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Compared help, messages, source reveal and two images in a viewport. Checked separate visible Kitty rectangles and suppression of covered in-band images. Further overlay combinations remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"overlay\":",
+      "tests/parity/terminal_graphics.py#\"popup\":",
+      "tests/parity/terminal_graphics.py#\"duet\":",
+      "tests/graphics.k1#popup-cuts-placements-without-changing-the-raster"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3976/kitty_placement_stays_under_an_overlay_and_sixel_is_removed": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Compared help, messages, source reveal and two images in a viewport. Checked separate visible Kitty rectangles and suppression of covered in-band images. Further overlay combinations remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"overlay\":",
+      "tests/parity/terminal_graphics.py#\"popup\":",
+      "tests/parity/terminal_graphics.py#\"duet\":",
+      "tests/graphics.k1#popup-cuts-placements-without-changing-the-raster"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4147/forced_redraw_deletes_kitty_ids_before_forgetting_them": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4168/scroll_deletes_a_placement_that_left_the_screen_and_moves_one_that_stayed": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4193/tmux_passthrough_wraps_stale_placement_deletes": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4211/multiplexers_use_kitty_when_the_query_succeeds": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Thirteen automatic choices or overrides and shutdown sequences matched each Rust terminal. Four first-draw size checks passed. Two separate checks preserve early Insert input and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols(",
+      "tests/parity/terminal_graphics.py#def compare_cells(",
+      "tests/parity/terminal_graphics.py#def input_trial(",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#image-replies-preserve-surrounding-key-and-paste-events"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4261/fingerprint_covers_every_painted_image_row": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Compared help, messages, source reveal and two images in a viewport. Checked separate visible Kitty rectangles and suppression of covered in-band images. Further overlay combinations remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"overlay\":",
+      "tests/parity/terminal_graphics.py#\"popup\":",
+      "tests/parity/terminal_graphics.py#\"duet\":",
+      "tests/graphics.k1#popup-cuts-placements-without-changing-the-raster"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4318/cropped_kitty_placement_uses_a_source_rect": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4363/cropped_placement_keeps_pixels_per_row_as_the_scroll_offset_changes": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4380/a_top_crop_is_placed_instead_of_scaling_the_whole_image": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4420/sixel_and_iterm_crop_the_bitmap_to_the_visible_rows": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4461/declaration_line_keeps_the_image_block_the_same_height": {
+    "k1": "97a1b91d544e7fd151c49e282d98c323b4bf6c2d",
+    "note": "Standalone PTYs matched 59 Kitty stages and 50 each for Sixel and iTerm2, including resize, crop and positioning. Checked two independent Kitty placements where Rust combined the panes. Compared decoded PNG samples. Emulator pixels are outside the test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def uploads(",
+      "tests/parity/terminal_graphics.py#def compare_kitty(",
+      "tests/parity/terminal_graphics.py#def check_split(",
+      "tests/parity/terminal_graphics.py#def compare_rasters(",
+      "tests/parity/terminal_graphics.py#def rasters(",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels",
+      "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:124/task_lookup_recognizes_nested_ordered_quoted_and_crlf_items": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\"gT\")",
+      "tests/markdown_test.py#def test_toggle_task_preserves_the_other_bytes_and_cannot_change_code(",
+      "tests/markdown.k1#task-markers-use-grammar-and-reject-literal-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:144/task_lookup_excludes_code_escaped_markers_and_continuation_lines": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\"gT\")",
+      "tests/markdown_test.py#def test_toggle_task_preserves_the_other_bytes_and_cannot_change_code(",
+      "tests/markdown.k1#task-markers-use-grammar-and-reject-literal-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:161/task_toggle_preserves_cursor_unicode_crlf_and_each_undo_step": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\"gT\")",
+      "tests/markdown_test.py#def test_toggle_task_preserves_the_other_bytes_and_cannot_change_code(",
+      "tests/markdown.k1#task-markers-use-grammar-and-reject-literal-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:201/task_toggle_rejects_non_tasks_and_non_markdown_without_edits": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\"gT\")",
+      "tests/markdown_test.py#def test_toggle_task_preserves_the_other_bytes_and_cannot_change_code(",
+      "tests/markdown.k1#task-markers-use-grammar-and-reject-literal-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:403/unicode_maps_scripts_symbols_and_fractions": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-math",
+      "tests/parity/blocks.py#DOC =",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:469/display_math_is_a_block_and_unknown_commands_stay_source": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-math",
+      "tests/parity/blocks.py#DOC =",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:570/inline_math_renders_reveals_and_toggles": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-math",
+      "tests/parity/blocks.py#DOC =",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:596/math_stays_source_when_the_setting_is_off": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-math",
+      "tests/parity/blocks.py#DOC =",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:605/display_math_is_a_block_until_the_cursor_or_toggle": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-math",
+      "tests/parity/blocks.py#DOC =",
+      "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:613/finds_mermaid_fences_and_ignores_other_code": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:631/a_fenced_example_stays_literal_until_its_outer_fence_closes": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:645/pie_rows_show_shares_and_ascii_bars": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:660/wide_class_diagram_stacks_cards": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:681/parse_error_keeps_the_fence_and_a_muted_line": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:693/flowchart_sequence_and_state_render_at_two_widths": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:796/motion_skips_a_diagram_and_reveal_shows_the_fence": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#:markdown-mermaid",
+      "tests/parity/blocks.py#def diagrams(",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
+      "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_outline.rs:167/outline_jumps_to_the_active_heading_and_control_o_returns": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
+  "tests-src/src/editor/markdown_outline.rs:191/command_opens_the_outline_and_other_languages_do_not_take_space_o": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1170/failed_save_remains_one_issue_until_the_buffer_is_saved": {
     "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
     "note": "Compared the failed save status and refusal text. Local tests exercised repeated reports and a locked file, recovery, discard and independent document ownership.",
@@ -10407,6 +11777,70 @@
       "tests/parity/package_terminal.py#def compare(",
       "tests/language_tools_test.py#test_terminal_tool_selection_accepts_only_an_explicit_yes",
       "tests/parity/language_tool_setup.py#def command("
+    ]
+  },
+  "tests-src/src/markdown_outline.rs:145/nested_setext_quoted_and_listed_headings_keep_levels": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
+  "tests-src/src/markdown_outline.rs:171/fences_and_indented_code_are_not_headings": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
+  "tests-src/src/markdown_outline.rs:180/duplicate_slugs_follow_link_suffixes_and_strip_emphasis": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
+  "tests-src/src/markdown_outline.rs:207/active_section_tracks_the_cursor_and_stays_in_the_window": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "Compared the outline picker, heading choices and unsaved draft history with the isolated editor. K1 also checks duplicate Unicode slugs and the return column. Other languages need paired replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#ed.send(\":MarkdownOutline",
+      "tests/parity/markdown.py#ed.sees(\"Draft title\")",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
+      "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
     ]
   },
   "tests-src/src/onboarding.rs:177/write_default_assets_creates_config_only": {
@@ -15683,6 +17117,37 @@
       "tests/parity/annotations.py#def compare("
     ]
   },
+  "workflow/data-loss-checks": {
+    "k1": "176a9fef0570f280839860f165417ff170af49c8",
+    "note": "Tested the actual edit target after undo below a picture. Both references and K1 saved 269 bytes and restored 270. K1 displays the first letter under the caret. Other hidden-target and persistence tests remain separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"undo-target\": Case",
+      "tests/parity/markdown_images.py#\"search-accept\": Case",
+      "tests/parity/markdown_images.py#def visible_first_row(",
+      "tests/scroll.k1#search-and-undo-below-an-image-reveal-the-real-edit-target"
+    ]
+  },
+  "workflow/editor-performance": {
+    "k1": "e28183a6455a49db6fd5985d067238722ef96895",
+    "note": "Paired large-file searches checked 54 screens, 12 saves and separate preview latency. One long line exceeds 2 MiB. This covers terminal output and the search index, excluding display latency and broader memory or workload comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_large.py#\"dense\":",
+      "tests/parity/search_large.py#\"preview\":",
+      "tests/parity/search_large.py#def time_search(",
+      "tests/search.k1#oversized-line-preview-finds-one-hit-before-building-the-index",
+      "tests/search.k1#streaming-search-and-full-index-choose-the-same-hit"
+    ]
+  },
   "workflow/first-run": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. The starter config and nine tutorial states matched. K1 also preserved a config created by another writer at the welcome screen, including its original inode and modification time.",
@@ -15725,6 +17190,39 @@
       "tests/parity/search_edits.py#\"preview\":",
       "tests/parity/search_views.py#def colors(",
       "tests/parity/search_status.py#def expressions("
+    ]
+  },
+  "workflow/large-document": {
+    "k1": "e28183a6455a49db6fd5985d067238722ef96895",
+    "note": "Paired large-file searches checked 54 screens, 12 saves and separate preview latency. One long line exceeds 2 MiB. This covers terminal output and the search index, excluding display latency and broader memory or workload comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_large.py#\"dense\":",
+      "tests/parity/search_large.py#\"preview\":",
+      "tests/parity/search_large.py#def time_search(",
+      "tests/search.k1#oversized-line-preview-finds-one-hit-before-building-the-index",
+      "tests/search.k1#streaming-search-and-full-index-choose-the-same-hit"
+    ]
+  },
+  "workflow/markdown-presentation": {
+    "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
+    "note": "The isolated embedded core and K1 agreed directly on 232 native frames. Checked ten split frames independently, including the two crop extents. Four hidden K1 AppKit captures checked color, alpha, seams and disabled images. No pixel comparison with Revide's GPU.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/desktop_images.py#def check_split(",
+      "tests/parity/desktop_images.py#def geometry(",
+      "tests/parity/desktop_images.py#def compare(",
+      "tests/desktop_picture_pixels.py#def verify(",
+      "tests/native-images.k1#adjacent-picture-strips-agree-at-fractional-boundaries",
+      "tests/native-images.k1#the-row-cache-detects-crops-and-replacements-on-blank-cells"
     ]
   },
   "workflow/protocol-5-bidirectional": {
