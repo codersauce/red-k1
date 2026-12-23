@@ -139,7 +139,9 @@ ns for app {
 // batch. Report the final identities at the tick boundary, including edits
 // that completed without a key (reloads, formatters and plugin replies).
 type window-sample = { id: size, area: rect }
-type view-origin = either(u8) { tick, action(string), command(string) }
+type view-origin = either(u8) {
+  tick, action(string), command(string), file({ name: string, input: ?event-state })
+}
 type observed-views = {
   motion: ?{ point: event-point, window: size, document: size, revision: size },
   count: size, windows: array[window-sample, 32],
@@ -192,6 +194,14 @@ ns for app {
   fn notify-views(*self) {
     self.notify-compact-panels()
     self.publish-views(:tick)
+  }
+
+  // File actions publish focus and buffer changes before the cursor,
+  // then the viewport. A same-file move may only affect the cursor.
+  fn publish-file-action(*self, name: string, input: ?event-state) {
+    let serial = self.input-events
+    self.publish-views(:file .{ name, input })
+    if serial == self.input-events and input is :some state self.notify-input(state, name, local = false)
   }
 
   fn publish-views(*self, origin: view-origin) {
@@ -264,7 +274,7 @@ ns for app {
     // An Ex invocation dispatches its named action inside Command.
     // Both observe the same transition. Close old resources only once.
     let action = if origin is {
-      :command name -> name, :action name -> name,
+      :command name -> name, :action name -> name, :file event -> event.name,
       :tick -> if resized "Layout" else if focused "Focus" else if switched "Buffer" else "Update"
     }
     let index = sdk/index-of(self, b.data.id)
@@ -284,6 +294,7 @@ ns for app {
       if (not focused) and switched {
         self.plugin-event("window:buffer_changed", std/json/to-string(.{ window_id = id, buffer_index = index, cause }))
       }
+      if origin is :file event and event.input is :some state self.notify-input(state, cause, local = false)
       if pass == 0 and changed and not switched self.notify-buffer-change(b, false)
       if viewport {
         self.plugin-event("viewport:changed", std/json/to-string(.{

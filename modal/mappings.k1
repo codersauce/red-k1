@@ -3,7 +3,7 @@ use std/json/json
 
 type mapping = {
   storage: lifetime/bytes, prefix: string,
-  timer: commands/hint-clock, running: bool, budget: size
+  timer: commands/hint-clock, running: bool, budget: size, capture-start: size
 }
 
 ns for mapping {
@@ -124,6 +124,7 @@ ns for app {
       let item = members.[0]
       name = item.key
       argument = item.value
+      if self.file-action(name, argument, before) return
       let arg = value/str(item.value, "")
       if item.key == "EnterMode" {
         if arg == "Normal" { self.apply-key("<Esc>"); return }
@@ -191,6 +192,7 @@ ns for app {
       }
       return nested
     }
+    if not nested { m.capture-start = (self.vim.capture.keys.strokes.len - 1).max(0) }
     if bound is :object _ and not bindings/single(bound) {
       m.extend(label)
       self.pending = "mapping"

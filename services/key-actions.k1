@@ -65,10 +65,23 @@ fn argument(kind: string, v: json): bool {
     "Box<KeyAction>" -> valid(v),
     "Value" -> true,
     "TextRange" -> text-range(v).is-some(),
-    "record" or "StatuslineConfig" or "PluginLocation" or
+    "OpenLocationTarget" -> accepts(v, ["current", "horizontal", "vertical"]),
+    "PluginLocation" -> location(v),
+    "record" or "StatuslineConfig" or
     "Box<LspCommand>" or "ProgressParams" or "SubstituteCommand" -> v is :object _,
     _ -> v is :str _ or v is :object _
   }
+}
+
+fn location(v: json): bool {
+  require v is :object fields else { return false }
+  for field in fields {
+    if field.key == "column_encoding" {
+      if not accepts(field.value, ["utf8-byte", "utf-16"]) return false
+    } else if field.key != "path" and field.key != "line" and field.key != "column" return false
+  }
+  argument("String", value/field(v, "path")) and argument("usize", value/field(v, "line")) and
+    argument("usize", value/field(v, "column"))
 }
 
 fn single(v: json): bool {
@@ -127,7 +140,14 @@ fn valid(v: json): bool {
 
 fn normalized(v: json): json {
   if v is :str name return :str canonical(name)
-  if single(v) return v
+  if single(v) {
+    // Rust serializes the default unit even when the user omitted it.
+    if value/field(v, "OpenLocation") is :array args and args.[0].get("column_encoding").is-none() {
+      let point = value/with-field(args.[0], "column_encoding", :str "utf8-byte")
+      return value/with-field(v, "OpenLocation", :array [point, args.[1]])
+    }
+    return v
+  }
   if v is :array items {
     let out: list[json] = []
     for item in items { out.append(normalized(item)) }

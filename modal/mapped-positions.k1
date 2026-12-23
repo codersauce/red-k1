@@ -16,6 +16,88 @@ fn content-line(rest: *string): string {
 }
 
 ns for app {
+  // MoveToFilePos takes a one-based row and a grapheme column.
+  // OpenLocation has a zero-based row and an explicit column encoding.
+  fn mapped-destination(*self, name: string, args: span[json]): result[size, string] {
+    let point = value/arg(args, 0)
+    if name == "MoveToFilePos" {
+      if args.len() != 3 return :err "Expected a file, column and line"
+      let b = self.open-text(value/str(point, "")).try
+      let row = (value/number(args.[2], 1).max(1) - 1).min(b.data.text.rows() - 1)
+      return :ok grapheme-at(b.data.text.&, row, value/number(args.[1], 0))
+    }
+    let path = value/prop(point, "path")
+    if path.is-empty() return :err "Expected a file"
+    let split = location-split(value/str(value/arg(args, 1), "")).try
+    let visit = self.open-resolved(path, disk/canonical(path).try, split, false, :some file-position/read(point)).try
+    :ok visit.at
+  }
+
+  // Complete the source transaction only after a successful switch. Dot
+  // repeats the typed text without the shortcut that opened the file.
+  fn leave-file-insert(*self, source: *item, cursor: size) {
+    source.generated-indent = :none
+    let changed = source.data.commit(cursor)
+    self.vim.block = :none
+    if not self.vim.repeating {
+      let keys = self.vim.capture.keys.&
+      keys.strokes.len = if changed self.mapping.capture-start.min(keys.strokes.len) else 0
+      self.split-insert()
+    }
+    if not self.block-edit(self.active(), "Buffer is read-only") { self.mode = :insert }
+  }
+
+  fn file-action(*self, name: string, arg: json, before: ?event-state): bool {
+    let from = self.location-here()
+    let window = self.view().identity
+    let anchor = self.view().anchor
+    let prior = self.mode
+    let destination: ?size = :none
+    if name is {
+      "OpenFile" -> self.open-path(value/str(arg, "")),
+      "SplitVerticalWithFile" or "SplitHorizontalWithFile" -> {
+        let vertical = name == "SplitVerticalWithFile"
+        if self.open-in(value/str(arg, ""), :some vertical, allow-directory = true) is :err why {
+          self.warn("Failed to open file: $why")
+        }
+      },
+      "OpenLocation" or "MoveToFilePos" -> {
+        if self.mapped-destination(name, value/elements(arg)) is {
+          :ok at -> { destination = :some at },
+          :err why -> self.warn(why)
+        }
+      },
+      _ -> { return false }
+    }
+    let switched = from.id != self.view().buffer-id
+    let changed = switched or window != self.view().identity
+    if changed and (not self.hx.enabled) and self.lookup(from.id) is :some source {
+      if prior is :insert {
+        self.leave-file-insert(source, from.byte)
+      } else if prior is :visual or prior is :lines or prior is :block {
+        // A selection follows row and grapheme coordinates. A byte offset
+        // from the other file might land inside a character here.
+        let point = source.data.text.caret-at(anchor)
+        self.view().anchor = workspace/byte-for(self.text(), point.y, point.x)
+        self.mode = prior
+      }
+    }
+    if name == "MoveToFilePos" and switched {
+      // Both OpenFile and its caller observe the same window transition.
+      let previous = self.observed
+      self.publish-file-action("OpenFile", before)
+      self.observed = previous
+    }
+    if destination is :some at self.finish-location(from, at)
+    if changed and prior is :insert and self.mode is :insert and not self.hx.enabled {
+      // Escape still compares against the original Insert entry.
+      self.resume-insert(self.vim.insertion.entry, true)
+    }
+    self.publish-file-action(name, before)
+    self.reset-keys()
+    true
+  }
+
   fn position-action(*self, name: string, arg: json): bool {
     let t = self.text()
     let fields = value/elements(arg)

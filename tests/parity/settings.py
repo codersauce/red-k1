@@ -103,6 +103,15 @@ OVERRIDES = [
     'keys.normal." ".x={PluginCommand="Mock"}',
     "keys.normal.x=['MoveDown','MoveUp']",
     "keys.normal.x={EnterMode='Insert'}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=2},'current']}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=3,column_encoding='utf-16'},'vertical']}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=6,column_encoding='utf8-byte'},'horizontal']}",
+    "keys.normal.F6={OpenLocation=[{line=1,column=2},'current']}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=-1},'current']}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=true,column=2},'current']}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=2,extra=0},'current']}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=2,column_encoding='byte'},'current']}",
+    "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=2},'unknown']}",
 ]
 
 DOCUMENTS = [

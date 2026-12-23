@@ -195,7 +195,8 @@ ns for app {
         else if self.active().file.path.non-empty() {
           let b = self.active()
           if b.data.dirty and not force {
-            self.command-error("E37: No write since last change (add ! to override)")
+            self.notice("E37: No write since last change (add ! to override)")
+            self.error = true
             return
           }
           if disk/read(b.file.path, disk/LIMIT) is {

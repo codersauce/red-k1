@@ -189,7 +189,9 @@ ns for app {
     // observe the resolved destination, including jumps from a bar.
     let navigation = method == "OpenLocation" or method == "SetCursorPosition"
     let before = if navigation self.observe-input() else :none
-    defer { if before is :some state self.notify-input(state, method, local = false) }
+    defer {
+      if method == "SetCursorPosition" and before is :some state self.notify-input(state, method, local = false)
+    }
     if method is {
       "GetAgentContext" -> { return :ok conversation/active-context(self, local-plugin = true) },
       "OpenDynamicPicker" or "OpenAgentComposer" -> {
@@ -361,8 +363,14 @@ ns for app {
         return :ok :null
       },
       "OpenLocation" -> {
+        if not w.ready return :err "Plugin is not initialized"
+        if not self.mode is :normal return :err "Editor busy"
         let target = value/prop(first, "path")
-        if self.existing(target).is-none() {
+        let name = target
+        let path = if self.existing(target) is :some b {
+          name = b.file.path
+          b.file.path
+        } else {
           let resolved = w.search-links.resolve(self.root, target)
           // The Git dashboard can open a deleted path as an empty buffer.
           // Resolve the parent first and never follow a dangling link.
@@ -372,16 +380,14 @@ ns for app {
             if disk/canonical(target) is :ok name and name.starts-with(prefix) { resolved = :some name }
           }
           require resolved is :some local else { return :err "Location outside workspace" }
-          let previous = self.active()
-          let name = if w.search-links.has(target) target else local
-          let _ = self.open-resolved(name, local, :none, allow-directory = false).try
-          self.switch-to(previous)
-          first = value/with-field(first, "path", :str local)
+          if not w.search-links.has(target) { name = local }
+          local
         }
-        let order = value/str(value/arg(args, 1), "")
-        let direction = if order == "horizontal" or order == "vertical" order else ""
-        let location = std/json/to-value(.{ location = first, direction })
-        let _ = self.plugin-host(w, "location", location).try
+        let split = location-split(value/str(value/arg(args, 1), "")).try
+        let from = self.location-here()
+        let visit = self.open-resolved(name, path, split, false, :some file-position/read(first)).try
+        self.finish-location(from, visit.at)
+        self.publish-file-action(method, before)
         w.from-id = self.view().buffer-id
         w.from-revision = self.active().data.revision
         return :ok :null

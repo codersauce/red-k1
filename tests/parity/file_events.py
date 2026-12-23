@@ -71,7 +71,23 @@ WINDOWS = {
     "helix-hs-now": [":hs\r", WIN + "w", WIN + "q"],
     "helix-jump": [":hs two.txt\r", "\x0f", WIN + "w"],
 }
+# Listen for cursor movement as well as changes of view. A file location
+# reports both the inner MoveTo and the action that opened the destination.
+MAPPINGS = {
+    "map-open": "{OpenFile='two.txt'}",
+    "map-vertical": "{SplitVerticalWithFile='two.txt'}",
+    "map-horizontal": "{SplitHorizontalWithFile='two.txt'}",
+    "map-position": "{MoveToFilePos=['two.txt',1,1]}",
+}
+TARGETS = ("current", "horizontal", "vertical")
+for target in TARGETS:
+    MAPPINGS["map-" + target + "-location"] = (
+        "{OpenLocation=[{path='two.txt',line=0,column=2,column_encoding='utf-16'},'" + target + "']}"
+    )
+F6 = "\x1b[17~"
 CASES = {
+    **{name: ["2l", F6, "0", F6] for name in MAPPINGS},
+    **{"lua-" + target: ["2l", ":JumpToTwo\r", "0", ":JumpToTwo\r"] for target in TARGETS},
     **WINDOWS,
     "split-start": [":vs\r", "j3l", "rewrite", WIN + "w", "x", WRITE, "u", WRITE],
     "split-word": ["j3l", ":vs\r", "rewrite", WIN + "w", "x", WRITE, "u", WRITE],
@@ -103,6 +119,7 @@ CASES = {
     "partial": ["l", "i!" + ESC, RELOAD, "u"],
     "dirty": ["iHEAD" + ESC, "update", RELOAD, "u"],
     "guard": ["i!" + ESC, ":e\r", RELOAD],
+    "guard-undo": ["i!" + ESC, ":edit\r", "u", ":e\r"],
     "same-edit": ["l", "rX", RELOAD, "u", REDO],
     "vim-column": ["j3l", "update", "u", REDO, RELOAD],
     "vim-clamp": ["j$", "update", RELOAD],
@@ -136,7 +153,18 @@ def run(exe, reference, root, case):
 
     frames, events, files = [], [], []
     options = ["editing_model=helix"] if case.startswith("helix") else []
-    with with_plugin(exe, reference, root, PLUGIN, setup=setup, content=final, options=options) as (
+    script = PLUGIN
+    if case in MAPPINGS or case.startswith("lua-"):
+        script = PLUGIN.replace('"file:opened"', '"cursor:moved", "file:opened"')
+    if case in MAPPINGS:
+        options.append("keys.normal.F6=" + MAPPINGS[case])
+    elif case.startswith("lua-"):
+        script += """
+red.command {name="JumpToTwo",run=function(ctx)
+    ctx.editor.open_location({path="two.txt",line=0,column=2,column_encoding="utf-16"},"TARGET")
+end}
+""".replace("TARGET", case.removeprefix("lua-"))
+    with with_plugin(exe, reference, root, script, setup=setup, content=final, options=options) as (
         ed,
         stored,
     ):

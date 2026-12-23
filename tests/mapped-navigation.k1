@@ -53,4 +53,83 @@
     assert-equals(a.view().cursor, 1)
     assert(not b.data.dirty)
   }
+
+  fn(test-runtime) a-failed-location-keeps-the-original-pane-and-edit() {
+    let dir = disk/temporary-directory("red-location").!
+    defer { let _ = std/files/remove-dir(dir) }
+    let path = "$dir/target.txt"
+    let _ = std/files/write-entire-file(path, "π🌊last\n").!
+    defer { let _ = std/files/remove(path) }
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = a.install("", "first\n", :none)
+    test-mapped-edits/bind(a, "{OpenLocation=[{path='$path',line=0,column=1},'vertical']}")
+    test-editor/keys(a, ["i", "!", "<Esc>", "l"])
+    let from = a.location-here()
+    for _ in 0.until(16) {
+      a.key("Q")
+      assert-equals(a.buffers.len, 1)
+      assert-equals(a.windows().len, 1)
+      assert-equals(a.location-here(), from)
+    }
+    assert(original.data.text.matches("!first\n") and original.data.dirty)
+    assert-equals(disk/read(path, 64).!.content, "π🌊last\n")
+    a.key("u")
+    assert(original.data.text.matches("first\n") and not original.data.dirty)
+  }
+
+  fn(test-runtime) a-location-uses-the-live-buffer-and-one-jump-origin() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let path = disk/canonical("mapped-navigation-target.txt").!
+    let target = a.install(path, "π🌊last\n", :none)
+    test-editor/keys(a, ["i", "x", "x", "<Esc>"])
+    let origin = a.install("", "first\n", :none)
+    test-mapped-edits/bind(a, "{OpenLocation=[{path='$path',line=0,column=3,column_encoding='utf-16'},'current']}")
+    test-editor/keys(a, ["l", "Q"])
+    assert-equals(a.buffers.len, 2)
+    assert-equals(a.view().buffer-id, target.data.id)
+    assert-equals(a.view().cursor, "xxπ".len())
+    test-editor/keys(a, ["x"])
+    assert(target.data.text.matches("xxπlast\n"))
+    test-editor/keys(a, ["u", "<C-o>"])
+    assert(target.data.text.matches("xxπ🌊last\n") and target.data.dirty)
+    assert-equals(a.view().buffer-id, origin.data.id)
+    assert-equals(a.view().cursor, 1)
+  }
+
+  fn(test-runtime) dot-after-an-insert-switch-repeats-text-without-opening-the-file() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let target = a.install(disk/canonical("other.txt").!, "two\n", :none)
+    let source = a.install("", "one\n", :none)
+    let bindings = config/parse("keys.insert.F6.F7={OpenFile='other.txt'}\nclipboard.enabled=false").!
+    a.explicit = bindings
+    a.config = config/BUILTIN.merge(bindings)
+    test-editor/keys(a, ["i", "X", "<F6>", "<F7>"])
+    assert(a.mode is :insert)
+    assert-equals(a.view().buffer-id, target.data.id)
+    assert(source.data.text.matches("Xone\n") and not source.data.recording)
+    test-editor/keys(a, ["<Esc>", ".", "."])
+    assert(target.data.text.matches("XXtwo\n"))
+    assert-equals(a.buffers.len, 2)
+    test-editor/keys(a, ["u", "u", "<C-o>", "u"])
+    assert-equals(a.view().buffer-id, source.data.id)
+    assert(target.data.text.matches("two\n") and not target.data.dirty)
+    assert(source.data.text.matches("one\n") and not source.data.dirty)
+  }
+  fn(test-runtime) an-empty-insert-before-a-file-switch-keeps-the-last-change() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let target = a.install(disk/canonical("another.txt").!, "next\n", :none)
+    let source = a.install("", "one\n", :none)
+    let bindings = config/parse("keys.insert.F6={OpenFile='another.txt'}\n").!
+    a.explicit = bindings
+    a.config = config/BUILTIN.merge(bindings)
+    test-editor/keys(a, ["A", "!", "<Esc>", "i", "<F6>", "<Esc>", "."])
+    assert(source.data.text.matches("one!\n"))
+    assert(target.data.text.matches("next!\n"))
+    a.key("u")
+    assert(target.data.text.matches("next\n") and not target.data.dirty)
+  }
 }

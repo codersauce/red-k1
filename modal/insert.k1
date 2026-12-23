@@ -136,11 +136,10 @@ ns for app {
 
   // An arrow closes one undo step. Dot keeps the change before the
   // move until the user actually edits again at the new position.
-  fn split-insert(*self, key: string) {
+  fn split-insert(*self) {
     let v = self.vim.&
     let keys = v.capture.keys.&
-    if v.repeating or not v.capture.take-last-key(key) return
-    if (not v.insertion.resumed) or keys.strokes.len > 1 {
+    if keys.strokes.non-empty() and ((not v.insertion.resumed) or keys.strokes.len > 1) {
       keys.push(.{ value = "<Esc>", paste = false })
       self.keep-change()
     }
@@ -152,14 +151,16 @@ ns for app {
   fn begin-insert-motion(*self, key: string) {
     self.active().generated-indent = :none
     let _ = self.active().data.commit(self.view().cursor)
-    self.split-insert(key)
+    if (not self.vim.repeating) and self.vim.capture.take-last-key(key) self.split-insert()
   }
 
   fn end-insert-motion(*self) {
+    self.resume-insert(self.text().caret-at(self.view().cursor), false)
+  }
+
+  fn resume-insert(*self, entry: doc/caret, mapped: bool) {
     self.begin-labeled(:user, "insert")
-    self.vim.insertion = .0
-    self.vim.insertion.entry = self.text().caret-at(self.view().cursor)
-    self.vim.insertion.resumed = true
+    self.vim.insertion = .0 | .{ entry, resumed = true, mapped-motion = mapped }
   }
 
   fn insert-key(*self, key: string) {

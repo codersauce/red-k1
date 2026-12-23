@@ -233,6 +233,100 @@ class EditorTest(unittest.TestCase):
         e.wait(lambda: e.frames > 0)
         return e
 
+    def test_location_that_no_longer_lands_on_a_utf8_boundary_preserves_the_edit(self):
+        self.file.write_bytes(b"abc\n")
+        location = "{path='sample.txt',line=0,column=1}"
+        binding = f"keys.normal.F6={{OpenLocation=[{location},'current']}}"
+        e = self.start("-c", binding, "-c", "formatting.on_save=false", "sample.txt")
+
+        def on_letter(letter):
+            if not e.cursor:
+                return False
+            x, y = e.cursor
+            return e.lines.get(y, "")[x - 1:x] == letter
+
+        e.send("$")
+        e.send("\x1b[17~")
+        e.wait(lambda: on_letter("b"))
+        e.send("0iπ")
+        e.sees("πabc")
+        e.send("\x1b")
+        e.sees("NORMAL")
+        e.send("$")
+        e.wait(lambda: on_letter("c"))
+        e.send("\x1b[17~")
+        e.sees("Location splits a UTF-8 character")
+        self.assertTrue(on_letter("c"))
+        self.assertIn("πabc", e.screen)
+        self.assertEqual(self.file.read_bytes(), b"abc\n")
+        e.send(":w\r")
+        e.saved(self.file)
+        self.assertEqual(self.file.read_bytes(), "πabc\n".encode())
+        e.send("u")
+        e.wait(lambda: "πabc" not in e.screen and "abc" in e.screen)
+        e.send(":w\r")
+        e.saved(self.file)
+        self.assertEqual(self.file.read_bytes(), b"abc\n")
+
+    def test_insert_switch_has_independent_undo_in_each_file(self):
+        dest = self.root / "target.txt"
+        dest.write_bytes(b"target\n")
+        e = self.start("-c", "keys.insert.F6={OpenFile='target.txt'}",
+                       "-c", "formatting.on_save=false", "sample.txt")
+        e.send("2liX")
+        e.sees("inXitial")
+        e.send("\x1b[17~")
+        e.wait(lambda: "target.txt" in e.screen and "INSERT" in e.screen)
+        e.send("Y")
+        e.sees("Ytarget")
+        e.send("\x1b")
+        e.sees("NORMAL")
+
+        def write(path, expected):
+            e.send(":w!\r")
+            e.saved(path)
+            self.assertEqual(path.read_bytes(), expected)
+
+        write(dest, b"Ytarget\n")
+        self.assertEqual(self.file.read_bytes(), b"initial\n")
+        e.send("u")
+        e.wait(lambda: "Ytarget" not in e.screen)
+        write(dest, b"target\n")
+        e.send(":b#\r")
+        e.sees("inXitial")
+        e.send("u")
+        e.wait(lambda: "initial" in e.screen and "inXitial" not in e.screen)
+        write(self.file, b"initial\n")
+        e.send("\x12")
+        e.sees("inXitial")
+        write(self.file, b"inXitial\n")
+        self.assertEqual(dest.read_bytes(), b"target\n")
+
+    def test_escape_after_a_visual_switch_clears_the_destination_selection(self):
+        self.file.write_bytes(b"first buffer\nfrom this word\nlast\n")
+        dest = self.root / "dest.txt"
+        content = "target file\nπ🌊é雪word\n  final line\n".encode()
+        dest.write_bytes(content)
+        e = self.start("-c", "keys.visual.F6={OpenFile='dest.txt'}",
+                       "-c", "formatting.on_save=false", "sample.txt")
+        e.send("j2lvw")
+        e.sees("VISUAL")
+        e.send("\x1b[17~")
+        e.wait(lambda: "target file" in e.screen and "VISUAL" in e.screen)
+        e.send("\x1b")
+        e.sees("NORMAL")
+        e.send("x")
+        e.wait(lambda: "arget file" in e.screen and "target file" not in e.screen)
+        e.send(":w!\r")
+        e.saved(dest)
+        self.assertEqual(dest.read_bytes(), content[1:])
+        e.send("u")
+        e.sees("target file")
+        e.send(":w!\r")
+        e.saved(dest)
+        self.assertEqual(dest.read_bytes(), content)
+        self.assertEqual(self.file.read_bytes(), b"first buffer\nfrom this word\nlast\n")
+
     def test_locked_and_existing_files(self):
         e = self.start()
         e.send("iK1 ")
