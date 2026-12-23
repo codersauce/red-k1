@@ -1,0 +1,65 @@
+#if k1/test ns test-markdown-images {
+  fn(test-runtime) adjacent-remote-images-keep-each-source-row() {
+    for count in [12, 42, 65]: span[size] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let body = string-builder/new()
+      body.write("top\n\n")
+      for row in 0.until(count) { body.write("![p$row](http://127.0.0.1:49152/p$row)\n") }
+      body.write("\nbottom\n")
+      let b = a.install("doc.md", body.build(), :none)
+      b.markdown.sync(b)
+      a.pictures.reconcile([b, b])
+      let current = a.pictures.requests.current.&
+      assert-equals(b.markdown.images.len, count)
+      for row in 0.until(count) {
+        let name = "http://127.0.0.1:49152/p$row"
+        assert-equals(b.markdown.image-at(row + 2).!.target, name)
+        assert-equals(current.by-url.get(name).!, row)
+      }
+      assert-equals(current.items.len, count)
+    }
+  }
+
+  fn(test-runtime) url-input-cannot-add-curl-options() {
+    assert(picture/url-line("https://example.invalid/a\noutput=other").is-none())
+    assert(picture/url-line("https://example.invalid/a\r").is-none())
+    assert(picture/url-line("http://example.invalid/\0").is-none())
+    assert-equals(picture/url-line("https://example.invalid/日本語 a\"b\\c").!,
+                  "url = \"https://example.invalid/日本語%20a%22b%5Cc\"\n")
+  }
+
+  fn(test-runtime) visible-url-index-releases-each-generation() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let url = "https://example.invalid/test.png"
+    let b = a.install("doc.md", "top\n\n![a]($url)\n", :none)
+    let other = a.install("book.md", "![a]($url)\n\n![b]($url?alt)\n", :none)
+    b.markdown.sync(b)
+    other.markdown.sync(other)
+    let cache = a.pictures.&
+    let image = disk/read("${k1/module-dir()}/packaging/icons/red-k1-16.png", picture/MAX_BYTES).!.content
+    let slot = cache.reserve(url, .0)
+    cache.install(slot, image)
+    let id = slot.id
+    let live: size = 0
+    for pass in 0.until(64) {
+      let mark = mem/current-arena().mark()
+      if pass % 2 == 0 cache.reconcile([b]) else cache.reconcile([other, b])
+      let batch = cache.requests.current.&
+      assert-equals(batch.items.len, 1 + pass % 2)
+      assert(batch.items.[0].phase is :finished)
+      if pass % 2 == 1 { assert(batch.items.[1].phase is :queued) }
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(cache.remote-source(url).id, id)
+      assert-equals(cache.bytes, 1024)
+      if pass == 0 { live = lifetime/census/live }
+      assert-equals(lifetime/census/live, live)
+    }
+    cache.reconcile([])
+    assert(cache.requests.current.memory.memory.is-none())
+    assert(not cache.requests.waiting())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+}

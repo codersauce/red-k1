@@ -548,6 +548,19 @@
     draw(a, cache, draw-boxes)
     // A capture has no idle tick between the first frame and export.
     if a.active().retry-markdown() draw(a, cache, draw-boxes)
+    // The normal event loop polls remote images. Give this one-shot
+    // capture the same results without waiting on unrelated services.
+    let started = std/time/read-cpu-counter()
+    let changed = false
+    loop {
+      let mark = mem/current-arena().mark()
+      if a.poll-pictures() { changed = true }
+      mem/current-arena().pop-to-mark(mark)
+      if not a.pictures.requests.waiting() break
+      if std/time/elapsed-ms(started) > 6000 break
+      if not a.pictures.requests.active-pipe() std/thread/sleep-ms(3)
+    }
+    if changed draw(a, cache, draw-boxes)
     if os/capture(path.to-c()) == 0 return 1
     println("Committed text and literal input passed")
     println("Native key input, undo, project tree and frame capture passed")

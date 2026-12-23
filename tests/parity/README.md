@@ -311,6 +311,14 @@ Run `python3 tests/parity/markdown_wrap.py .cache/editor-update/target/release/r
 
 Run `python3 tests/parity/markdown_blocks.py .cache/editor-update/target/release/red` to compare styled front matter, diagrams and formulas. The [driver](markdown_blocks.py) checks Vim motions over collapsed blocks, direct jumps into source, edits, undo, ASCII rules, horizontal scrolling and resize. Use `--all-themes` for projected and source rows across the bundled palettes. When scrolling leaves a line number without its text, the default check requires the exact visible word, the cursor and every cell style. Use `--strict` to report those differences directly.
 
+Run `python3 tests/parity/markdown_remote.py .cache/editor-update/target/release/red`
+with system curl and OpenSSL to compare requests to a temporary loopback
+server. The test checks startup, pending downloads, redirects, status
+messages, response limits, splits, source reveal and exact file contents.
+Add `--graphics` to check standalone Kitty, iTerm2 and Sixel payloads.
+The [K1 process suite](../picture_network_test.py) covers a temporary
+HTTPS trust root, cancellation, timeouts, scrolling and offline mode.
+
 Run `python3 tests/parity/markdown_images.py .cache/editor-update/target/release/red` for local image labels, missing and invalid files, HTML sizing, source reveal, counts and saved edits. One narrow view checks that `3j` reaches the `t` in `alt` before `x`. The colored-block cases compare the glyph and both colors on every cell. They include a mid-session file replacement, 42 separate thumbnails, a click and two views of one image. Use `--all-themes` to compare the placeholder, revealed source and line selection for each bundled theme.
 
 The tall-picture tests cover wheels, jumps, paging, scrolling with a mapping, selection, resizing and search. After `20j` or undo just below a picture, the reference can paint a line number with no text. The driver checks every other cell, both cursors and all styles. It requires K1 to show the missing text and verifies that the next deletion removes the character under the caret. Use `--strict` to include those cells in the direct comparison. Run `python3 tests/parity/markdown_restore.py .cache/editor-update/target/release/red` to exchange cropped image and diagram views through both standalone editors with tmux. It checks the saved row offset and original file and session bytes in each direction.

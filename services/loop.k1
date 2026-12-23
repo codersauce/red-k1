@@ -8,6 +8,30 @@ type clock = {
 }
 
 ns for app {
+  fn poll-pictures(*self): bool {
+    let transfers = self.pictures.requests.&
+    if value/prop(self.config, "markdown_images") == "off" {
+      if transfers.current.documents.non-empty() transfers.close()
+      return false
+    }
+    let sources: list[*item] = []
+    let pending = false
+    for id in self.windows() {
+      require self.lookup(self.panes.[id].view.buffer-id) is :some b else { continue }
+      if b.syntax.lang != "markdown" or b.data.text.len() > markdown/LIMIT continue
+      if b.prepare-markdown() {
+        if b.markdown.images.non-empty() sources.append(b)
+      } else if b.syntax.parser != ptr/null and
+                (b.syntax.revision != b.data.revision or b.markdown.retry is :pending) {
+        // An edit can reach this tick before the highlighter. Keep
+        // draining live transfers, but never start one from stale text.
+        pending = true
+      }
+    }
+    if not pending self.pictures.reconcile(sources.as-span())
+    self.pictures.poll(pending)
+  }
+
   fn tick(*self): bool {
     defer self.reconcile-previews()
     let changed = self.browser.open and time/elapsed-ms(self.browser.refreshed) >= 500
@@ -48,6 +72,7 @@ ns for app {
         if b.retry-markdown() { changed = true }
       }
     }
+    if self.poll-pictures() { changed = true }
     if self.poll-formatter() { changed = true }
     if self.poll-shell() { changed = true }
     if self.poll-update() { changed = true }
@@ -91,6 +116,7 @@ ns for app {
     // A small pipe can fill between two bounded reads. Check user input
     // between chunks and resume the normal idle wait when progress stops.
     if self.chooser.job.active-pipe() or self.chooser.files.active-pipe() or self.tree-paths.proc.active-pipe() return 0
+    if self.pictures.requests.active-pipe() return 0
     if self.shell.proc.active-pipe() return 0
     for job in self.jobs { if job.shell.proc.active-pipe() return 0 }
     // Agent tools reply over two pipes. A worker may accept only part
@@ -128,7 +154,7 @@ ns for app {
     if time/elapsed-ms(self.clock.last-input) >= 40 {
       for b in self.buffers { if b.markdown.parsing.is-some() return 1 }
     }
-    if self.explore.scan.proc.pid > 0 return 5
+    if self.explore.scan.proc.pid > 0 or self.pictures.requests.waiting() return 5
     if self.manager.proc.pid > 0 or self.guide.notes.source.transfer.pid > 0 return 12
     if self.opener.pid > 0 or self.jobs.len > 0 or self.updater.worker.pid > 0 or self.formatter.child.pid > 0 or
        self.shell.proc.pid > 0 or self.copilot.scheduled or self.copilot.server.is-some() or self.clip.proc.pid > 0 or

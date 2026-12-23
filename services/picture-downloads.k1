@@ -1,0 +1,144 @@
+// Loading is an editor service. A repaint only reads the current result.
+// Multiple windows can share a URL and a pending response across edits.
+ns picture
+use std/map
+
+type revision = { id: size, generation: size, version: size }
+type request = { url: string, phase: either(u8) { queued, active, finished } }
+type batch = {
+  memory: lifetime/region, documents: list[revision],
+  by-url: map[string, size], items: list[request], next: size
+}
+type transfer = { proc: child/process, index: size, started: u64 }
+type downloads = { current: batch, jobs: array[transfer, 4] }
+
+ns for downloads {
+  fn close(*self) {
+    for i in 0.until(self.jobs.len()) { self.jobs.[i].proc.destroy() }
+    self.current.memory.release()
+    self.* = .0
+  }
+
+  fn waiting(*self): bool {
+    if self.current.next < self.current.items.len return true
+    for job in self.jobs { if job.proc.pid > 0 return true }
+    false
+  }
+
+  fn active-pipe(*self): bool {
+    for i in 0.until(self.jobs.len()) { if self.jobs.[i].proc.active-pipe() return true }
+    false
+  }
+
+  fn same(*self, documents: span[*editor/item]): bool {
+    if self.current.documents.len != documents.len() return false
+    for b in documents {
+      let prior = self.current.documents.[it-index]
+      if prior.id != b.data.id or prior.generation != b.generation or prior.version != b.data.revision return false
+    }
+    true
+  }
+}
+
+ns for cache {
+  fn cached(*self, url: string): ?*original {
+    for i in 0.until(self.entries.len) {
+      let entry = self.entries.[i].&
+      if entry.path == url return :some entry
+    }
+    :none
+  }
+
+  fn remote-source(*self, url: string): source {
+    if self.cached(url) is :some slot {
+      self.clock = self.clock + 1
+      slot.used = self.clock
+      if slot.note.non-empty() return .0 | .{ note = slot.note.copied() }
+      return .{ id = slot.id, width = slot.pixels.width, height = slot.pixels.height, note = "" }
+    }
+    let current = self.requests.current.&
+    if current.by-url.get(url) is :some i and current.items.[i].phase is :finished {
+      // A large page may evict its own first image. Repainting it must
+      // never start a new round of downloads.
+      return .0 | .{ note = "cache full" }
+    }
+    .0 | .{ note = "loading" }
+  }
+
+  fn reconcile(*self, documents: span[*editor/item]) {
+    let state = self.requests.&
+    if state.same(documents) return
+    if documents.is-empty() { state.close(); return }
+    let old = state.current.&
+    let next = batch.0
+    let alloc = next.memory.space()
+    for b in documents {
+      next.documents.append-in(alloc, .{ id = b.data.id, generation = b.generation, version = b.data.revision })
+      for ref in b.markdown.images {
+        if (not ref.remote()) or next.by-url.contains(ref.target) continue
+        let url = ref.target.copied-in(alloc)
+        let item = request.{ url, phase = :queued }
+        if old.by-url.get(url) is :some i { item.phase = old.items.[i].phase }
+        else if self.cached(url).is-some() { item.phase = :finished }
+        next.by-url.insert-in(alloc, url, next.items.len)
+        next.items.append-in(alloc, item)
+      }
+    }
+    // Rebind a surviving request by URL before releasing the old index.
+    // Jobs never borrow pointers into a document or a previous batch.
+    for i in 0.until(state.jobs.len()) {
+      let job = state.jobs.[i].&
+      if job.proc.pid <= 0 continue
+      let url = old.items.[job.index].url
+      if next.by-url.get(url) is :some index { job.index = index }
+      else job.proc.destroy()
+    }
+    old.memory.release()
+    state.current = next
+  }
+
+  fn poll(*self, pending-parse: bool): bool {
+    let state = self.requests.&
+    let current = state.current.&
+    let changed = false
+    for i in 0.until(state.jobs.len()) {
+      let job = state.jobs.[i].&
+      let proc = job.proc.&
+      if proc.pid > 0 {
+        proc.pump()
+        if (not proc.failed) and (not proc.done()) and proc.incoming.view().len() <= MAX_BYTES and
+           std/time/elapsed-ms(job.started) < 5500 continue
+        let item = current.items.[job.index].&
+        let slot = self.reserve(item.url, .0)
+        let reason = result-note(proc)
+        if reason.is-empty() self.install(slot, proc.incoming.view())
+        else { slot.note = reason.copied-in(slot.memory.space()) }
+        proc.destroy()
+        item.phase = :finished
+        changed = true
+      }
+      if pending-parse continue
+      while current.next < current.items.len and not current.items.[current.next].phase is :queued {
+        current.next = current.next + 1
+      }
+      if current.next >= current.items.len continue
+      let item = current.items.[current.next].&
+      job.index = current.next
+      current.next = current.next + 1
+      if download(item.url) is {
+        :ok process -> {
+          job.proc = process
+          job.started = std/time/read-cpu-counter()
+          item.phase = :active
+        },
+        :err reason -> {
+          let slot = self.reserve(item.url, .0)
+          slot.note = reason.copied-in(slot.memory.space())
+          item.phase = :finished
+          changed = true
+        }
+      }
+    }
+    changed
+  }
+}

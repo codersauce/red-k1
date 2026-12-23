@@ -1,0 +1,86 @@
+// Fetch image bodies through private pipes. Only the final HTTP status
+// travels on stderr. Never include the URL in a shell command or job list.
+ns picture
+
+let UNAVAILABLE: string = "download unavailable"
+let FAILED: string = "download failed"
+
+fn client(): string {
+  // A document can trigger this lookup. Never run a program found
+  // relative to the document, even if the caller has "." on PATH.
+  #if params.windows {
+    let root = std/sys/env("SystemRoot") ? "C:/Windows"
+    directory/join(root, "System32/curl.exe")
+  } else {
+    for name in ["/usr/bin/curl", "/bin/curl", "/usr/local/bin/curl", "/opt/homebrew/bin/curl"] {
+      if disk/os/kind(name.to-c()) >= 0 return name
+    }
+    ""
+  }
+}
+
+// Use curl's quoted config syntax on stdin so query strings stay out of
+// the process arguments. Reject line breaks rather than starting a new option.
+fn url-line(target: string): ?string {
+  let out = string-builder/new()
+  out.write("url = \"")
+  for c in target {
+    if c.as-u8() < 32 or c.as-u8() == 127 return :none
+    if c == '"' out.write("%22")
+    else if c == ' ' out.write("%20")
+    else if c == '\\' out.write("%5C")
+    else out.write-char(c)
+  }
+  out.write("\"\n")
+  :some out.build()
+}
+
+fn download(url: string): result[child/process, string] {
+  let program = client()
+  if program.is-empty() return :err UNAVAILABLE
+  require url-line(url) is :some line else { return :err FAILED }
+  let args: span[string] = [
+    program, "-q", "--silent", "--globoff", "--fail", "--location", "--max-redirs", "10",
+    "--proto", "=http,https", "--proto-redir", "=http,https", "--disallow-username-in-url",
+    "--max-time", "5", "--max-filesize", "$MAX_BYTES", "--write-out", "%{stderr}%{http_code}", "--config", "-"
+  ]
+  let proc = if child/spawn(args, "", :some packages/tool-environment("curl")) is {
+    :ok child -> child,
+    :err _ -> { return :err UNAVAILABLE }
+  }
+  if not proc.send(line) { proc.destroy(); return :err FAILED }
+  proc.close-after-write = true
+  :ok proc
+}
+
+fn status-label(status: size): string {
+  let phrase = if status is {
+    300 -> "Multiple Choices", 301 -> "Moved Permanently", 302 -> "Found", 303 -> "See Other",
+    304 -> "Not Modified", 307 -> "Temporary Redirect", 308 -> "Permanent Redirect",
+    400 -> "Bad Request", 401 -> "Unauthorized", 402 -> "Payment Required", 403 -> "Forbidden",
+    404 -> "Not Found", 405 -> "Method Not Allowed", 406 -> "Not Acceptable",
+    407 -> "Proxy Authentication Required", 408 -> "Request Timeout", 409 -> "Conflict", 410 -> "Gone",
+    411 -> "Length Required", 412 -> "Precondition Failed", 413 -> "Payload Too Large", 414 -> "URI Too Long",
+    415 -> "Unsupported Media Type", 416 -> "Range Not Satisfiable", 417 -> "Expectation Failed",
+    418 -> "I'm a teapot", 421 -> "Misdirected Request", 422 -> "Unprocessable Entity",
+    423 -> "Locked", 424 -> "Failed Dependency", 425 -> "Too Early", 426 -> "Upgrade Required",
+    428 -> "Precondition Required", 429 -> "Too Many Requests", 431 -> "Request Header Fields Too Large",
+    451 -> "Unavailable For Legal Reasons", 500 -> "Internal Server Error", 501 -> "Not Implemented",
+    502 -> "Bad Gateway", 503 -> "Service Unavailable", 504 -> "Gateway Timeout",
+    505 -> "HTTP Version Not Supported", 506 -> "Variant Also Negotiates", 507 -> "Insufficient Storage",
+    508 -> "Loop Detected", 510 -> "Not Extended", 511 -> "Network Authentication Required",
+    _ -> "<unknown status code>"
+  }
+  "http $status $phrase"
+}
+
+// Enforce the body limit on the bytes received too. The server may
+// stream without a Content-Length or declare a length it cannot supply.
+fn result-note(proc: *child/process): string {
+  if proc.status == 63 or proc.incoming.view().len() > MAX_BYTES return "too large"
+  if proc.failed or not proc.done() return FAILED
+  let status = terminal/number(proc.stderr(), 0)
+  if (proc.status == 22 or proc.status == 0) and status >= 300 return status-label(status)
+  if proc.status != 0 or status < 200 return FAILED
+  ""
+}

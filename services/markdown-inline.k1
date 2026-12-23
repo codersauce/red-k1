@@ -96,6 +96,10 @@ ns for index {
       }
       if kind == "html_tag" {
         self.record-tag(text.slice(syntax/start(child), syntax/end(child)), start)
+      } else if kind == "inline_link" and start > base and text.[start - base - 1] == '!' {
+        // Among adjacent images the inline parser can attach the leading
+        // bang to the previous token. Still require a complete image row.
+        start = start - 1
       } else if kind != "image" {
         let i = ts/count(child).as-size()
         while i > 0 {

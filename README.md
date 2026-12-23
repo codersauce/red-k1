@@ -166,6 +166,13 @@ Press **u** to undo and **Ctrl-R** to redo. After undoing an edit, making a diff
 
 Use `:markdown-conceal`, `:markdown-extended-marks`, `:markdown-tables`, `:markdown-frontmatter`, `:markdown-mermaid` and `:markdown-math` to switch individual features in the current pane. Math starts off. Moving into a rendered block with a line-number command reveals the underlying text. The display does not create edits or undo records.
 
+Opening a Markdown file can contact image hosts immediately, including
+while the welcome screen is open. With the default `markdown_images = "auto"`,
+K1 downloads standalone HTTP and HTTPS images even if the terminal only
+shows labels. Set `markdown_images = "off"` before opening a file to
+prevent these requests. For one launch, use
+`red-k1 -c markdown_images=off notes.md`.
+
 ## Themes and overrides
 
 Press **Space t** or run `:ThemeBrowser` to preview a theme. **Enter** saves the choice and **Esc** restores the original palette. **Ctrl-T** opens light and dark preferences. Enable automatic switching there to follow your terminal. Use **Tab** to switch between preferences and **Ctrl-R** to include all themes.

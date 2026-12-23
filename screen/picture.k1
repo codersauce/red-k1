@@ -23,10 +23,11 @@ ns for app {
     let t = b.data.text.&
     let row = ref.row
     let base = if b.file.path.is-empty() self.root else std/files/dir-of(b.file.path)
-    let source = self.pictures.local-source(base, ref)
+    let requested = value/prop(self.config, "markdown_images")
+    let source = if requested == "off" and ref.remote() picture/source.0 else self.pictures.resolve(base, ref)
     let max-rows = value/number(value/field(self.config, "markdown_image_max_height"), 16)
     if max-rows <= 0 { max-rows = 16 }
-    let choice = self.display.choose(value/prop(self.config, "markdown_images"))
+    let choice = self.display.choose(requested)
     if choice is :label { source = source | .{ id = 0, width = 0, height = 0 } }
     let area = picture/fit(ref, source, width, max-rows, self.display.cell())
     let first = t.start(row)
@@ -66,7 +67,7 @@ ns for picture-view {
     if cache.grid(self.source.id, width, height) is :some result return :some result
     // A window can show more thumbnails than the cache holds. An earlier
     // slot may have been recycled while laying out the rest of this page.
-    self.source = cache.local-source(self.base, self.ref)
+    self.source = cache.resolve(self.base, self.ref)
     cache.grid(self.source.id, width, height)
   }
 

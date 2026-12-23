@@ -157,6 +157,11 @@ python3 tests/parity/desktop_images.py .cache/editor-update/target/release/examp
 
 The [scene comparison](../tests/parity/desktop_images.py) checks each image’s source dimensions, RGBA digest, cell rectangle and normalized texture coordinates after each key and resize. It checks split panes separately when the reference combines both placements. Use `--strict` to require identical placements there as well.
 
+Add `--http` to the pixel test command below to serve the same PNG on a
+temporary loopback port. It checks one request in each enabled profile
+and none in the disabled profile. The measurements use the captured
+window pixels and compare the original Markdown bytes after each run.
+
 With Pillow and its color management module installed, run the [pixel test](../tests/desktop_picture_pixels.py) against a local K1 desktop build. Use a disposable Xvfb display on Linux. The hidden-window captures check corner colors, orientation, row seams, transparent pixels, fractional sizing, a forced terminal protocol and disabled images. The source file must remain unchanged.
 
 ```fish

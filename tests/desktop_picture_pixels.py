@@ -1,4 +1,4 @@
-"""Use the hidden window to verify a local Markdown image against known pixels."""
+"""Use the hidden window to verify a Markdown image against known pixels."""
 
 import argparse
 from collections import Counter
@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import zlib
 
@@ -90,7 +91,7 @@ def verify(path, off=False):
         print(f"{path.name} {w}×{h} opaque corners, row seams, orientation and transparent center passed")
 
 
-def run(binary, folder):
+def run(binary, folder, server=None):
     for name, flags in [
         ("normal", []),
         ("fractional", ["--font-size", "14.75", "-c", "revide.padding=8.5"]),
@@ -100,16 +101,26 @@ def run(binary, folder):
         home = folder / name
         home.mkdir()
         source = fixture(home)
+        text = TEXT
+        if server is not None:
+            server.requests.clear()
+            server.image = (home / "alpha.png").read_bytes()
+            text = TEXT.replace(b"alpha.png", f"{server.url}/alpha.png".encode())
+            source.write_bytes(text)
         image = home / (name + ".png")
         env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / "config"),
                    XDG_DATA_HOME=str(home / "data"), XDG_STATE_HOME=str(home / "state"),
                    XDG_CACHE_HOME=str(home / "cache"))
+        if server is not None:
+            env["NO_PROXY"] = env["no_proxy"] = "127.0.0.1"
         if os.name == "nt":
             env["USERPROFILE"] = str(home)
         subprocess.run([binary, "--desktop-test", image, *flags, "-c", "disable_ai=true",
                         "-c", "updates.mode=off", "-c", "clipboard.enabled=false", source],
                        cwd=home, env=env, check=True, capture_output=True, timeout=60)
-        assert source.read_bytes() == TEXT
+        assert source.read_bytes() == text
+        if server is not None:
+            assert server.requests == ([] if name == "off" else ["/alpha.png"]), server.requests
         verify(image, off=name == "off")
     print("All four captures preserved the original Markdown. Disabled images stayed hidden.")
 
@@ -117,6 +128,15 @@ def run(binary, folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--http", action="store_true", help="Load the image from a local HTTP fixture")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="rk-picture-") as root:
-        run(args.binary.resolve(), Path(root).resolve())
+        folder = Path(root).resolve()
+        if args.http:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from picture_server import pictures
+
+            with pictures() as server:
+                run(args.binary.resolve(), folder, server)
+        else:
+            run(args.binary.resolve(), folder)
