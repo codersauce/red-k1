@@ -60,6 +60,7 @@ ns for app {
     if view.lines.is-empty() { self.end-gesture(); return }
     let row = (y - view.y).max(0).min(view.lines.len() - 1)
     while row > 0 and view.lines.[row].card.is-some() { row = row - 1 }
+    drag.revealed-table = (not held.started) and view.lines.[row].table
     let at = self.pointer-byte(view, view.lines.[row], x)
     if self.hx.enabled {
       self.hx-pointer(at, false, true)

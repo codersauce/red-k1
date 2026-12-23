@@ -11,7 +11,11 @@ ns for app {
     if m.button & (64 | 32 | 3) == 0 and not m.release { self.drag = :none }
     let continuing = (m.release or m.button & 32 != 0) and m.button & 3 == 0
     if continuing and self.drag is :some drag {
-      if drag.x != m.x or drag.y != m.y self.extend-drag(drag, m.x, m.y, m.release)
+      // A drag can reveal source under the pointer. Resolve the
+      // release against that view even if its coordinates did not move.
+      if drag.x != m.x or drag.y != m.y or (m.release and drag.revealed-table) {
+        self.extend-drag(drag, m.x, m.y, m.release)
+      }
       return
     }
     if self.vim.waiting.ticket != 0 and (m.button & 35 != 35 or m.release) self.vim.waiting.clear()

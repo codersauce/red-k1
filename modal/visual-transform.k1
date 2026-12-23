@@ -58,6 +58,7 @@ ns for app {
     // change can expand a single scalar into several output characters.
     let limit = if self.prompt-buffer composer/LIMIT else disk/LIMIT
     if t.check-patches(edits.as-span(), limit) is :err reason { self.warn(reason); return }
+    if finish self.anchor-table(caret)
     self.begin(:user)
     self.edit-backwards(edits.as-span())
     if finish self.normal()

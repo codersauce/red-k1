@@ -5,7 +5,7 @@ ns markdown
 type alignment = either(u8) { left, center, right }
 type cell-range = { first: size, end: size }
 type table = { rows: block, widths: buffer[size], align: buffer[alignment], ready: bool }
-type piece = { glyphs: span[glyph], width: size }
+type piece = { glyphs: span[glyph], width: size, separator: ?size }
 
 fn split-cells(text: string): span[cell-range] {
   let cells: list[cell-range] = []
@@ -26,20 +26,68 @@ fn split-cells(text: string): span[cell-range] {
   cells.as-span()
 }
 
-fn content(
-  data: *index, text: string, first: size, tabs: unicode/stops
-): line {
+fn escapable(c: char): bool {
+  let n = c.as-u8()
+  (n >= 33 and n <= 47) or (n >= 58 and n <= 64) or
+    (n >= 91 and n <= 96) or (n >= 123 and n <= 126)
+}
+
+fn content(data: *index, text: string, first: size): line {
   let result = line.0
-  if text.is-empty() return result
-  let leading = text.take-while(fn c. c.is-ascii-space()).len()
-  let trimmed = text.trim-ascii-space()
-  let styles = buffer/filled(trimmed.len(), ink:plain)
-  link-ink(data, first + leading, styles)
-  delimiters(trimmed, true, styles)
-  for i in 1.until(trimmed.len()) {
-    if trimmed.[i] == '|' and trimmed.[i - 1] == '\\' { styles.[i - 1] = :hidden }
+  let body = text.trim-ascii-space()
+  if body.is-empty() return result
+  let start = first + text.take-while(fn c. c.is-ascii-space()).len()
+  let styles = buffer/filled(body.len(), ink:plain)
+  link-ink(data, start, styles)
+  let faces = buffer/filled[screen/face](body.len(), .0)
+  for style in styles.as-span() {
+    if style is :link { faces.[it-index].underline = true }
   }
-  result.source(first + leading, trimmed, styles.as-span(), tabs)
+  delimiters(body, false, styles, :some faces)
+
+  // Put adjacent pieces back together before measuring graphemes.
+  // Markup can separate a base letter from its combining accent.
+  let bytes = string-builder/with-capacity(body.len())
+  let offsets = buffer/allocate[size](body.len())
+  let i: size = 0
+  while i < body.len() {
+    if styles.[i] is :hidden { i = i + 1; continue }
+    let code = styles.[i] is :code
+    let c = body.[i]
+    if c == '&' and (not code) and entity(body.drop(i + 1)) is :some ref {
+      for b in ref.text {
+        offsets.[bytes.peek().len()] = i
+        bytes.write-char(b)
+      }
+      i = i + 1 + ref.used
+      continue
+    }
+    if c == '\\' and i + 1 < body.len() and
+       (body.[i + 1] == '|' or ((not code) and escapable(body.[i + 1]))) {
+      i = i + 1
+    }
+    offsets.[bytes.peek().len()] = i
+    bytes.write-char(if body.[i] == '\t' ' ' else body.[i])
+    i = i + 1
+  }
+  let visible = bytes.build()
+  i = 0
+  while i < visible.len() {
+    let g = unicode/next(visible, i, result.width, 1)
+    let face = screen/face.0
+    let style = ink:plain
+    for j in i.until(g.end) {
+      let at = offsets.[j]
+      if styles.[at] is :code { style = :code }
+      if faces.[at].underline { face.underline = true }
+      if faces.[at].bold { face.bold = true }
+      if faces.[at].italic { face.italic = true }
+    }
+    let label = if g.printable visible.slice(i, g.end) else "·"
+    result.add(start + offsets.[i], label, g.cells, style)
+    result.glyphs.[result.glyphs.len - 1].face = face
+    i = g.end
+  }
   result
 }
 
@@ -54,7 +102,31 @@ ns for index {
     if lo < self.tables.len and self.tables.[lo].rows.first <= row :some self.tables.[lo].& else :none
   }
 
-  fn measure-table(*self, grid: *table, t: *doc/text, tabs: unicode/stops) {
+  // A hidden source marker can share a projected position with a
+  // different letter. Check only the active cell, once per layout.
+  fn concealed(*self, t: *doc/text, row: size, at: size): bool {
+    require self.table-at(row) is :some grid else { return false }
+    if row == grid.rows.first + 1 return false
+    let text = t.line(row)
+    let first = t.start(row)
+    let byte = at - first
+    if text.len() > 16384 or byte < 0 or byte >= text.len() return false
+    if text.[byte].is-ascii-space() return false
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    for part in split-cells(text) {
+      if byte < part.first or byte >= part.end continue
+      self.collect-links(t)
+      let cell = content(self, text.slice(part.first, part.end), first + part.first)
+      for g in cell.glyphs {
+        if g.at == at return not text.drop(byte).starts-with(g.text)
+      }
+      return true
+    }
+    false
+  }
+
+  fn measure-table(*self, grid: *table, t: *doc/text) {
     if grid.ready return
     grid.ready = true
     let delimiter = t.line(grid.rows.first + 1)
@@ -77,7 +149,7 @@ ns for index {
       let text = t.line(i)
       if text.len() > 16384 { grid.widths = .0; return }
       for part in split-cells(text).take(grid.widths.len) {
-        let cell = content(self, text.slice(part.first, part.end), t.start(i) + part.first, tabs)
+        let cell = content(self, text.slice(part.first, part.end), t.start(i) + part.first)
         grid.widths.[it-index] = grid.widths.[it-index].max(cell.width)
       }
     }
@@ -117,27 +189,32 @@ fn fit-minimum(preferred: buffer[size], width: size, minimum: size): buffer[size
 }
 
 fn pieces(cell: line, width: size): span[piece] {
-  let parts: list[piece] = []
   let glyphs = cell.glyphs.as-span()
-  let start: size = 0
-  while start < glyphs.len() {
-    let end = start
-    let space = start
+  if glyphs.is-empty() return []
+  if cell.width <= width return [.{ glyphs, width = cell.width, separator = :none }]
+  let text = string-builder/new()
+  for glyph in glyphs { text.write(glyph.text) }
+  let parts: list[piece] = []
+  let at: size = 0
+  let next: size = 0
+  for row in unicode/breaks/wrap(text.build(), width) {
+    let start = next
     let used: size = 0
-    while end < glyphs.len() {
-      let g = glyphs.[end]
-      if g.text == " " { space = end }
-      if used + g.width > width and end != start break
+    while next < glyphs.len() and at < row.start + row.text.len() {
+      let g = glyphs.[next]
       used = used + g.width
-      end = end + 1
+      at = at + g.text.len()
+      next = next + 1
     }
-    if end < glyphs.len() and space > start {
-      end = space
-      used = glyphs.[end].column - glyphs.[start].column
+    // Alignment uses the visible word width. Consume the trailing
+    // separators so the following row still starts at its own glyph.
+    let end = next
+    while end > start and glyphs.[end - 1].text == " " {
+      end = end - 1
+      used = used - 1
     }
-    parts.append(.{ glyphs = glyphs.slice(start, end), width = used })
-    start = end
-    while start < glyphs.len() and glyphs.[start].text == " " { start = start + 1 }
+    let separator: ?size = if end < next :some glyphs.[end].at else :none
+    parts.append(.{ glyphs = glyphs.slice(start, end), width = used, separator })
   }
   parts.as-span()
 }
@@ -166,10 +243,10 @@ fn delimiter-line(text: string, first: size, widths: buffer[size], ascii: bool):
 
 fn project-table(
   data: *index, grid: *table, t: *doc/text, row: size,
-  tabs: unicode/stops, width: size, wrap: bool, ascii: bool
+  width: size, wrap: bool, ascii: bool
 ): span[line] {
   data.collect-links(t)
-  data.measure-table(grid, t, tabs)
+  data.measure-table(grid, t)
   if grid.widths.len == 0 return []
   let widths = fit(grid.widths, width, wrap)
   let text = t.line(row)
@@ -180,7 +257,7 @@ fn project-table(
   let height: size = 1
   for w in widths.as-span() {
     let part = if it-index < ranges.len() ranges.[it-index] else cell-range.0
-    let cell = content(data, text.slice(part.first, part.end), first + part.first, tabs)
+    let cell = content(data, text.slice(part.first, part.end), first + part.first)
     let lines = pieces(cell, w)
     height = height.max(lines.len())
     columns.append(lines)
@@ -203,17 +280,24 @@ fn project-table(
       let spare = (w - fragment.width).max(0)
       let shift = if grid.align.[i] is { :right -> spare, :center -> spare / 2, :left -> 0 }
       let source = text.slice(part.first, part.end)
-      let left = if n == 0 and source.starts-with(" ") first + part.first else -1
-      let right = if n == parts.len() - 1 and source.ends-with(" ") first + part.end - 1 else -1
+      let left = if n == 0 and source.non-empty() and source.[0].is-ascii-space() first + part.first else -1
+      let right = if n == parts.len() - 1 and source.non-empty() and source.[source.len() - 1].is-ascii-space() {
+        first + part.end - 1
+      } else -1
       pad(result.&, shift, -1)
       pad(result.&, 1, left)
       for g in fragment.glyphs {
-        let style = if row == grid.rows.first and g.style is :plain { ink:strong } else g.style
-        result.add(g.at, g.text, g.width, style)
+        let face = g.face | .{ bold = g.face.bold or row == grid.rows.first }
+        result.glyphs.append(g | .{ column = result.width, face })
+        result.width = result.width + g.width
       }
-      pad(result.&, 1, right)
+      // The space at a soft break is still an editable source character.
+      pad(result.&, 1, fragment.separator ? right)
       pad(result.&, spare - shift, -1)
-      result.add(if n == 0 and part.end < text.len() first + part.end else -1, bar, 1, :edge)
+      // The closing pipe belongs to the last wrapped piece of this
+      // source cell, even though every display row repeats the border.
+      let pipe = n == (parts.len() - 1).max(0) and i < ranges.len() and part.end < text.len()
+      result.add(if pipe first + part.end else -1, bar, 1, :edge)
     }
     rows.append(result)
   }

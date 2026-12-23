@@ -20,7 +20,7 @@ type text-unit = either(u8) { character, word, line, block }
 type text-drag = {
   window: size, document: size, revision: size, x: size, y: size,
   at: size, end: size, unit: text-unit, started: bool, from-insert: bool,
-  scrolling: bool, scrolled: u64
+  scrolling: bool, scrolled: u64, revealed-table: bool
 }
 
 fn pointer-class(line: string, byte: size): size {

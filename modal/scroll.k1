@@ -85,7 +85,9 @@ ns for app {
     w.top = t.start(first)
     w.skip = 0
     w.crop = .0
-    if has-picture(view.lines) { w.keep-page(height, :numbered) } else { w.page = :free }
+    if has-picture(view.lines) or self.active().markdown.tables.non-empty() {
+      w.keep-page(height, :numbered)
+    } else { w.page = :free }
   }
 
   fn full-page(*self, down: bool, count: size) {
@@ -144,7 +146,7 @@ ns for app {
     if view.height <= 0 or view.lines.is-empty() return
     let w = self.view()
     let distance = count.min(65535)
-    if self.scroll-pictures(view, down, distance) {
+    if self.scroll-markdown(view, down, distance) {
       w.page = :free
       return
     }
@@ -163,7 +165,7 @@ ns for app {
     self.layout()
     let view = measure(self, self.focus)
     if view.height <= 0 or view.lines.is-empty() return
-    if self.scroll-pictures(view, down, distance) {
+    if self.scroll-markdown(view, down, distance) {
       self.view().page = :free
       return
     }
@@ -235,11 +237,11 @@ ns for app {
     byte
   }
 
-  // Count picture rows while scrolling. A declaration occupies one or
-  // more text rows but the pixels below it never become cursor targets.
-  fn scroll-pictures(*self, view: layout, down: bool, distance: size): bool {
+  // Tables and pictures scroll by visible rows. A picture can span
+  // many rows but its pixels are never cursor targets.
+  fn scroll-markdown(*self, view: layout, down: bool, distance: size): bool {
     let b = self.active()
-    if b.markdown.images.is-empty() or self.hx.enabled return false
+    if self.hx.enabled or (b.markdown.images.is-empty() and b.markdown.tables.is-empty()) return false
     let w = self.view()
     let t = b.data.text.&
     let left = distance
@@ -251,7 +253,10 @@ ns for app {
       let first = (here - view.height - step).max(0)
       let end = (here + step + view.height + 2).min(t.rows())
       let rows = content-lines(self, w, b, view.width, true, first, end, w.top + w.skip)
-      if left == distance and not has-picture(rows.as-span()) return false
+      if left == distance and (not has-picture(rows.as-span())) and
+         (b.markdown.tables.is-empty() or not self.tables-enabled(w)) {
+        return false
+      }
       if rows.is-empty() break
       let at = first-row(w, rows.as-span())
       let index = (if down at + step else at - step).min(rows.len - 1).max(0)
@@ -315,6 +320,44 @@ ns for app {
       return false
     }
     let target = rows.[index]
+    // A table row can contain fragments from several disjoint source
+    // ranges. Keep the original character when possible, then choose
+    // the nearest source position inside the visible margin.
+    if target.table {
+      let text = t.line(target.row)
+      let start = t.start(target.row)
+      let byte = start + unicode/at-column(text, col, tabs)
+      let before: size = -1
+      let after: size = -1
+      for i in low.until(high + 1) {
+        let part = rows.[i]
+        if part.row != target.row or not part.table continue
+        for g in part.projection.! {
+          if g.at < start continue
+          if g.at <= byte { before = before.max(g.at) }
+          else if after < 0 or g.at < after { after = g.at }
+        }
+      }
+      // Measure only the nearest candidates on each side of the byte.
+      // Recomputing every glyph's column would rescan a long row.
+      let closest = before
+      if before < 0 { closest = after }
+      else if after >= 0 and before != byte {
+        let left = unicode/column(text, before - start, tabs)
+        let right = unicode/column(text, after - start, tabs)
+        if right - col < col - left { closest = after }
+      }
+      // A hidden delimiter still occupies a source position. Keep it
+      // when its projected row fits, then let paint reveal the real byte.
+      if byte != closest and b.markdown.concealed(t, target.row, byte) and
+         table-caret(rows.as-span(), t, target.row, byte) is :some pos and pos.line >= low and pos.line <= high {
+        closest = byte
+      }
+      if closest >= 0 {
+        if w.cursor != closest self.place-caret(closest)
+        return true
+      }
+    }
     let pos = screen-byte(t, target, col, tabs, self.hx.enabled)
     if target.end > target.start and pos >= target.end and (not self.mode is :insert) and not self.hx.enabled {
       pos = prev-byte(t, target.end)

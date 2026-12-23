@@ -23,8 +23,32 @@ ns for app {
     self.refresh = true
     if name == "conceal" or name == "extended-marks" {
       let label = if (name == "conceal") name else "highlight marks"
-      self.say("Markdown $label ${if current "disabled" else "enabled"}")
+      self.notice("Markdown $label ${if current "disabled" else "enabled"}")
     }
+  }
+
+  fn tables-enabled(*self, w: *window): bool {
+    w.markup.tables ? value/yes(value/field(self.config, "markdown_tables"), true)
+  }
+
+  // Entering or leaving an editing mode can change every row of a
+  // wrapped table. Keep the old screen row, never the borrowed layout.
+  fn anchor-table(*self, at: size) {
+    let b = self.active()
+    if self.hx.enabled or b.markdown.tables.is-empty() return
+    let w = self.view()
+    let row = b.data.text.row(w.cursor)
+    if (not self.tables-enabled(w)) or b.markdown.table-at(row).is-none() return
+    let old = measure(self, self.focus)
+    let screen = old.cursor-line
+    // A Visual operator returns to the start of the range, which can
+    // sit on an earlier wrap than its active end.
+    if self.visual() and at != w.cursor {
+      for part in old.lines {
+        if at >= part.start and at < part.end { screen = it-index; break }
+      }
+    }
+    if screen < old.height { w.reflow = :table .{ at, screen } }
   }
 
   fn reveal-source(*self, b: *item, w: *window, row: size): bool {
@@ -43,7 +67,7 @@ ns for app {
     if active and self.reveal-source(b, w, row) return :none
     let data = b.markdown.&
     if data.in-code(row) return :none
-    if data.table-at(row).is-some() and (w.markup.tables ? value/yes(value/field(self.config, "markdown_tables"), true)) return :none
+    if data.table-at(row).is-some() and self.tables-enabled(w) return :none
     let t = b.data.text.&
     let hide = (w.wrap ? self.options.wrap) and (w.markup.conceal ? value/yes(value/field(self.config, "markdown_conceal"), true))
     let math = w.markup.math ? value/yes(value/field(self.config, "markdown_math"), false)
@@ -96,73 +120,108 @@ fn draw-markup(
   for cell in cells {
     let col = cell.column - part.left(scroll)
     if col < 0 or col + cell.width > width or left + col + cell.width > f.cols continue
-    let fg: role = if cell.style is {
-      :link -> :blue, :strong -> :bright, :emphasis -> :violet, :code -> :green,
+    let style = cell.style
+    let fg: role = if part.table {
+      if style is :edge and cell.text != " " :gutter else :text
+    } else if style is {
       :strike or :edge -> :dim, :mark -> :amber, :note -> :cyan, _ -> :text
     }
-    if part.table {
-      if cell.style is :edge { fg = if cell.text == " " :text else :gutter }
-      if cell.style is :strong { fg = :text }
-    }
-    let bold = cell.style is :strong or cell.style is :note
-    let base = if (cell.style is :mark) role:other-match else paper
+    let base = if (style is :mark) role:other-match else paper
     let bg = highlights.background(cell.at, cell.at + 1, base)
     if cell.text.is-empty() { f.fill(left + col, y, cell.width, bg); continue }
-    let scoped = (not part.table) and (cell.style is :link or cell.style is :strong or
-                 cell.style is :emphasis or cell.style is :code)
-    f.put(left + col, y, cell.text, cell.width, if scoped :text else fg, bg, bold)
-    if scoped {
-      let ink = f.markdown-ink(cell.style)
+
+    // A table link can itself contain emphasized code. Retain the
+    // independent flags and let the innermost scope supply the colors.
+    let ink = if not part.table f.markdown-ink(style)
+              else if style is :code { f.inline-styles().table-code }
+              else if cell.face.underline { f.inline-styles().table-link }
+              else screen/inline-ink.0
+    let bold = cell.face.bold or ink.face.bold or style is :strong or style is :note
+    let italic = cell.face.italic or ink.face.italic or style is :emphasis
+    let underline = cell.face.underline or ink.face.underline or style is :link
+    f.put(left + col, y, cell.text, cell.width, fg, bg, bold)
+    if ink.slot != 0 or italic or underline or (bold and cell.width > 1) {
       for x in (left + col).until(left + col + cell.width) {
         let dest = f.cells.[y * f.cols + x].&
         dest.ink = ink.slot
-        dest.bold = bold or ink.face.bold
-        dest.italic = ink.face.italic or cell.style is :emphasis
-        dest.underline = ink.face.underline or cell.style is :link
+        dest.bold = bold
+        dest.italic = italic
+        dest.underline = underline
       }
     }
   }
-  if part.table and cells.non-empty() {
+  if part.table and width >= 4 and cells.non-empty() {
     let last = cells.[cells.len() - 1]
     let skip = if part.clipped scroll else 0
     let ascii = value/yes(value/field(a.config, "window_borders_ascii"), false)
     if last.column + last.width > width + skip {
-      f.put(left + width - 1, y, if ascii ">" else "›", 1, :dim, paper, false)
+      f.put(left + width - 1, y, if ascii ">" else "›", 1, :gutter, paper, false)
     }
-    if skip > 0 f.put(left, y, if ascii "<" else "‹", 1, :dim, paper, false)
+    if skip > 0 f.put(left, y, if ascii "<" else "‹", 1, :gutter, paper, false)
   }
 }
 
 ns for app {
+  fn raw-tables(*self, b: *item, w: *window): ?markdown/block {
+    let t = b.data.text.&
+    if b.markdown.tables.is-empty() return :none
+    if self.current-multi() or b.hx-ranges(w.identity).len() > 1 {
+      return :some .{ first = 0, last = t.rows() }
+    }
+    let here = t.row(w.cursor)
+    if self.visual() {
+      let other = t.row(w.anchor)
+      return :some .{ first = here.min(other), last = here.max(other) }
+    }
+    // A command prefix such as g leaves the table in place. Operators
+    // and commands waiting for a character work on the source text.
+    let awaiting = if self.pending is {
+      "r" or "f" or "F" or "t" or "T" or "q" or "@" or "register" -> true,
+      _ -> false
+    }
+    if self.mode is :insert or self.mode is :search or self.op.non-empty() or awaiting or
+       b.markdown.concealed(t, here, w.cursor) {
+      return :some .{ first = here, last = here }
+    }
+    :none
+  }
+
   fn table-segments(
-    *self, b: *item, w: *window, row: size, active: bool, width: size, lines: *list[segment]
+    *self, b: *item, w: *window, row: size, raw: ?markdown/block, width: size, lines: *list[segment]
   ): bool {
     if b.syntax.lang != "markdown" or b.data.text.len() > markdown/LIMIT return false
-    if not (w.markup.tables ? value/yes(value/field(self.config, "markdown_tables"), true)) return false
+    if not self.tables-enabled(w) return false
     let data = b.markdown.&
     require data.table-at(row) is :some grid else { return false }
     let t = b.data.text.&
-    if active {
-      let here = t.row(w.cursor)
-      let other = if self.visual() t.row(w.anchor) else here
-      if self.current-multi() or b.hx-ranges(self.view().identity).len() > 1 return false
-      if here.min(other) <= grid.rows.last and here.max(other) >= grid.rows.first and
-         (self.visual() or self.mode is :insert or self.mode is :search or self.op.non-empty() or self.pending.non-empty()) {
-        return false
-      }
-    }
+    if raw is :some range and range.first <= grid.rows.last and range.last >= grid.rows.first return false
     let ascii = value/yes(value/field(self.config, "window_borders_ascii"), false)
     let result = markdown/project-table(
-      data, grid, t, row, b.indentation.tabs(), width, w.wrap ? self.options.wrap, ascii
+      data, grid, t, row, width, w.wrap ? self.options.wrap, ascii
     )
     for line in result {
+      let continuation = it-index > 0
+      // Each wrapped row can anchor the viewport. Its first real source
+      // byte also round-trips through the session's skip column.
+      let start = t.start(row)
+      if continuation {
+        for g in line.glyphs {
+          if g.at >= 0 { start = g.at; break }
+        }
+      }
+      // A colon sets the column's alignment. Leave it visible under the
+      // caret instead of disguising the next edit as a horizontal rule.
+      if row == grid.rows.first + 1 and w.cursor >= start and w.cursor < t.end(row) and
+         t.byte-at(w.cursor) == ':'.as-u8() {
+        for g in line.glyphs {
+          if g.at == w.cursor { line.glyphs.[it-index].text = ":"; break }
+        }
+      }
       lines.append(.0 | .{
-        row,
-        start        = t.start(row),
+        row, start, continuation,
         end          = t.end(row),
         table        = true,
-        clipped      = not (w.wrap ? self.options.wrap),
-        continuation = it-index > 0,
+        clipped      = (not (w.wrap ? self.options.wrap)) or line.width > width,
         projection   = :some line.glyphs.as-span()
       })
     }
@@ -172,7 +231,20 @@ ns for app {
 
 // A wrapped cell can continue below text from a later source column.
 // Choose the nearest mapped glyph across all pieces of this logical row.
-fn table-caret(lines: span[segment], row: size, at: size): ?{ line: size, col: size } {
+fn table-caret(lines: span[segment], t: *doc/text, row: size, at: size): ?{ line: size, col: size } {
+  let line = t.line(row)
+  let start = t.start(row)
+  let offset = at - start
+  let target = at
+  // A run of source spaces at a cell boundary occupies one pad.
+  if offset >= 0 and offset < line.len() and line.[offset].is-ascii-space() {
+    for range in markdown/split-cells(line) {
+      if offset < range.first or offset >= range.end continue
+      if line.slice(range.first, offset).trim-ascii-space().is-empty() { target = start + range.first }
+      else if line.slice(offset, range.end).trim-ascii-space().is-empty() { target = start + range.end - 1 }
+      break
+    }
+  }
   let nearest: size = 2147483647
   let pos: ?{ line: size, col: size } = :none
   for part in lines {
@@ -180,7 +252,7 @@ fn table-caret(lines: span[segment], row: size, at: size): ?{ line: size, col: s
     let index = it-index
     for g in part.projection.! {
       if g.at < 0 continue
-      let gap = (g.at - at).abs()
+      let gap = (g.at - target).abs()
       if gap < nearest { nearest = gap; pos = :some .{ line = index, col = g.column } }
     }
   }

@@ -30,6 +30,7 @@ ns for app {
 
   fn enter-insert(*self, at: size, direct: bool) {
     if self.block-edit(self.active(), "Buffer is read-only") return
+    self.anchor-table(at)
     if direct self.begin-labeled(:user, "insert") else self.begin(:user)
     self.vim.block = :none
     self.mode = :insert
@@ -62,6 +63,7 @@ ns for app {
     let text = self.text()
     let insertion = self.vim.insertion
     let after = self.insert-history-cursor()
+    self.anchor-table(after)
     self.vim.insertion = .0
     let repeats = insertion.count - 1
     if repeats > 0 {

@@ -40,10 +40,9 @@ fn decode-fragment(text: string, escapes: bool): string {
       out.write-char(text.[i])
       i = i + 1
     } else if c == '&' {
-      let part = text.drop(i).take((text.len() - i).min(12))
-      if part.index-of-string(";") is :some stop and decode-entity(part.take(stop)) is :some value {
-        out.write(value)
-        i = i + stop + 1
+      if entity(text.drop(i)) is :some value {
+        out.write(value.text)
+        i = i + value.used
       } else out.write-char(c)
     } else out.write-char(c)
   }

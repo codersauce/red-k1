@@ -28,9 +28,9 @@ fn has-picture(lines: span[segment]): bool {
   false
 }
 
-// Keep an existing safe viewport. If a logical margin would hide the
-// caret behind a picture, keep the current crop and expose the nearest edge.
-fn fit-pictures(
+// Tables and pictures can put many screen rows between logical lines.
+// Keep the current crop when it already exposes the caret.
+fn fit-markdown(
   rows: span[segment], cursor: size, start: size, height: size, margin: size, last: size, jump: bool
 ): size {
   let top = start
@@ -49,7 +49,9 @@ fn fit-pictures(
                  else (line + margin.min(last - line) + 1 - height).max(first)
     if wanted != first {
       let index = match-index(rows, wanted, fn part. part.row)
-      if index <= cursor and cursor < index + height { top = index }
+      // Fit the logical line first. Its active continuation may sit
+      // one or more rows below this page. The final clamp reveals it.
+      if index <= cursor and rows.[(index + height - 1).min(rows.len() - 1)].row >= line { top = index }
     }
   }
   top.min(cursor).max(cursor + 1 - height)

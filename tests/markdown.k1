@@ -133,6 +133,92 @@
 }
 
 #if k1/test ns tests-markdown {
+  fn(test-runtime) table-edit-targets-distinguish-a-marker-from-its-letter() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let original = "top\n\nKey | Item\n--- | ---\n**one** | [next](#end)\n\n# End\n"
+    let t = a.install("notes.md", original, :none).data.text.&
+    a.view().wrap = :some true
+    a.surface-size(60, 17)
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["4", "j"])
+    for i in 0.until(16) {
+      let scratch = mem/current-arena()
+      let mark = scratch.mark()
+      defer scratch.pop-to-mark(mark)
+      let letter = i % 2 == 1
+      a.key("0")
+      if letter { test-editor/keys(a, ["2", "l"]) }
+      let view = editor/paint(a)
+      assert-equals(view.cells.[view.cols * view.cursor-y + view.cursor-x].text, if letter "o" else "*")
+      assert-equals(view.row-text(view.cursor-y).contains-string("**one**"), not letter)
+      a.key("x")
+      assert-equals(t.line(4), if letter "**ne** | [next](#end)" else "*one** | [next](#end)")
+      a.key("u")
+      assert(t.matches(original))
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) wrapped-table-click-and-wheel-stay-on-source-characters() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.options.scrolloff = 3
+    let text = "top\n\nKey | Value\n:--- | ---\nfirst | alpha bravo charlie delta echo foxtrot golf ".concat(
+      "hotel india juliet\nlast | okay\n\nend\n"
+    )
+    let t = a.install("notes.md", text, :none).data.text.&
+    a.view().wrap = :some true
+    a.surface-size(24, 10)
+    let _ = editor/paint(a)
+    a.click(.0 | .{ x = 16, y = 5 })
+    a.click(.0 | .{ x = 16, y = 5, release = true })
+    let expected: span[string] = ["a", "c", "f", " ", " "]
+    for ch in expected {
+      let view = editor/paint(a)
+      let at = a.view().cursor
+      assert-equals(t.row(at), 4)
+      assert-equals(t.slice(at, at + 1), ch)
+      if ch != " " { assert-equals(view.cells.[view.cols * view.cursor-y + view.cursor-x].text, ch) }
+      if it-index < 4 a.wheel(it-index < 2)
+    }
+  }
+
+  fn(test-runtime) table-mode-changes-keep-the-screen-row-of-a-wrapped-cell() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.options.scrolloff = 3
+    let source = string-builder/new()
+    for 0.until(19) { source.write("Before\n") }
+    source.write("\nA | B\n--- | ---\n")
+    for 0.until(45) { source.write("words ") }
+    source.write(" | tail\n\nAfter\n")
+    let original = source.build()
+    let b = a.install("long.md", original, :none)
+    a.surface-size(40, 12)
+    a.view().wrap = :some true
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["2", "2", "j"])
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["2", "0", "w"])
+    let frame = editor/paint(a)
+    assert-equals(frame.cursor-y, 7)
+    assert-equals(a.view().cursor, b.data.text.start(22) + 120)
+    a.key("i")
+    assert-equals(editor/paint(a).cursor-y, 7)
+    // Plain i steps left across the wrap on return. Subsequent Visual
+    // transitions should retain this new row across repeated repaints.
+    for key in ["<Esc>", "v", "<Esc>", "V", "<Esc>"]: span[string] {
+      a.key(key)
+      for 0.until(2) { assert-equals(editor/paint(a).cursor-y, 6) }
+    }
+    assert(b.data.text.matches(original))
+  }
+
   fn(test-runtime) table-widths-preserve-compact-columns-and-fit-available-space() {
     let preferred = buffer/allocate[size](4)
     preferred.[0] = 3

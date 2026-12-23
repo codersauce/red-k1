@@ -134,6 +134,7 @@ ns for app {
     let write: register-write = if direct.is-some() :direct else if op == "y" :yank
                                 else if r.numbered :numbered else :remove
     self.remember(payload, r.lines, false, write)
+    if self.visual() and direct.is-none() and op != "c" self.anchor-table(start)
     if op == "y" {
       self.reveal-after-page()
       if direct is :some p {
@@ -306,6 +307,7 @@ ns for app {
   }
 
   fn toggle-visual(*self, mode) {
+    self.anchor-table(self.view().cursor)
     if self.mode == mode { self.normal(); return }
     if not self.visual() { self.view().anchor = self.view().cursor }
     self.view().preferred = :unset

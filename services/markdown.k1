@@ -71,6 +71,14 @@ fn decode-entity(text: string): ?string {
   }
 }
 
+// Start just after the ampersand. Count the terminating semicolon in
+// the consumed bytes, even when the entity becomes a single character.
+fn entity(text: string): ?{ text: string, used: size } {
+  let part = text.take(text.len().min(12))
+  let end = part.index-of-string(";").try
+  :some .{ text = decode-entity(part.take(end)).try, used = end + 1 }
+}
+
 // Remove paired inline markup from outline labels while retaining code
 // and link text. An unmatched marker belongs to the title itself.
 fn plain-title(source: string): string {
@@ -87,10 +95,9 @@ fn plain-title(source: string): string {
       continue
     }
     if c == '&' {
-      let part = source.drop(i).take((source.len() - i).min(12))
-      if part.index-of-string(";") is :some stop and decode-entity(part.take(stop)) is :some decoded {
-        result.write(decoded)
-        i = i + stop + 1
+      if entity(source.drop(i)) is :some decoded {
+        result.write(decoded.text)
+        i = i + decoded.used
         continue
       }
     }
@@ -216,6 +223,11 @@ ns for index {
         "pipe_table" -> {
           let first = t.row(syntax/start(n))
           let last = t.row((syntax/end(n) - 1).max(syntax/start(n)))
+          // A table cannot interrupt a paragraph. The block grammar
+          // recognizes the pipe row even without a separating blank.
+          let prior = ts/prior-sibling(n)
+          if first > 0 and syntax/kind(prior) == "paragraph" and
+             t.line(first - 1).trim-ascii-space().non-empty() continue
           if first < last { self.tables.append-in(self.memory.space(), .0 | .{ rows = .{ first, last } }) }
         },
         "inline" -> { self.inline-images(t, n, inline.&) },

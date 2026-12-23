@@ -126,10 +126,27 @@ ns for source-rows {
 
 ns for app {
   fn reveal-column(*self, w: *window, width: size, column: size) {
+    self.reveal-text(w, width, column, :none)
+  }
+
+  fn reveal-text(*self, w: *window, width: size, column: size, table: ?span[markdown/glyph]) {
     let margin = self.options.sidescrolloff.min(width - 1)
     let left = if self.hx.enabled self.options.scrolloff.min((width - 1) / 2) else margin
     let right = if self.hx.enabled self.options.scrolloff.min(width / 2) else margin
     let step = if self.hx.enabled 1 else self.options.sidescroll
+    if table is :some cells {
+      require cells.last() is :some last and last.column + last.width > width else { w.left = 0; return }
+      // Do not let an overflow arrow replace the caret or the trailing
+      // cell of a wide glyph. Tables scroll by the exact distance needed.
+      let arrow: size = if width >= 4 1 else 0
+      let extra: size = 0
+      for cell in cells {
+        if column == cell.column { extra = (cell.width - 1).max(0); break }
+      }
+      left = left.max(arrow)
+      right = right.max(arrow + extra)
+      step = 1
+    }
     if column < w.left + left { w.left = (column - left - step + 1).max(0) }
     else if column >= w.left + width - right { w.left = (column + right + step - width).max(0) }
   }
@@ -162,6 +179,7 @@ fn compose-lines(
   let t = b.data.text.&
   let tabs = b.indentation.tabs()
   let markdown = b.prepare-markdown()
+  let raw = if markdown and active a.raw-tables(b, w) else :none
   let i = first
   if markdown and a.block-at(b, w, i, active) is :some block { i = block.source.first }
   while i < stop {
@@ -170,7 +188,7 @@ fn compose-lines(
       i = part.source.last + 1
       continue
     }
-    if markdown and a.table-segments(b, w, i, active, width, lines.&) {
+    if markdown and a.table-segments(b, w, i, raw, width, lines.&) {
       i = i + 1
       continue
     }
@@ -320,7 +338,7 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   }
   if (not independent) and w.picture-offset() > 0 and b.markdown.image-at(row).is-some() { w.crop = .0 }
   let top = first-row(w, lines.as-span())
-  if lines.[cursor].table and table-caret(lines.as-span(), row, w.cursor) is :some found {
+  if lines.[cursor].table and table-caret(lines.as-span(), t, row, w.cursor) is :some found {
     cursor = found.line
     column = found.col
   }
@@ -332,8 +350,10 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
     w.keep-page(height, :placed)
   } else if w.page-height != height { w.page = :free }
   let pictures = has-picture(lines.as-span())
+  // Editing can reveal all the projected rows without removing the table.
+  let tables = b.markdown.tables.non-empty() and a.tables-enabled(w)
   let margin = if id != a.focus or cards.non-empty() or (not w.page is :free) or
-      ((not a.hx.enabled) and rows <= height and not pictures) {
+      ((not a.hx.enabled) and rows <= height and not (pictures or tables)) {
     0
   } else a.options.scrolloff.min(((height - 1) / 2).max(0))
   // A preview initially puts the requested line at the top. When it gets
@@ -345,17 +365,33 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   let wrapping = w.wrap ? a.options.wrap
   // A jump can deliberately center a line near EOF. Keep that origin
   // while bounding ordinary downward scrolling by the last full page.
-  if (not independent) and height > 0 and pictures {
+  if (not independent) and height > 0 and (pictures or (tables and not a.hx.enabled)) {
     // The next edit or vertical move can bring back just the bottom
     // rows of a picture. Restore that margin in visible rows.
     let above = top > 0 and lines.[top - 1].picture.is-some() and lines.[top].picture.is-none()
     let moved = if w.reflow is :vertical previous {
       (above and row > previous.row and cursor < top + margin) or ((not wrapping) and b.markdown.image-at(previous.row).is-some())
     } else false
-    if w.reflow is :edited or a.mode is :insert or moved {
+    if tables and w.reflow is :table anchor and anchor.at <= t.len() and t.row(anchor.at) == row {
+      // A normal Vim i can move left across a soft break *after*
+      // restoring the table. Anchor the mode transition, then clamp.
+      let target = cursor
+      if anchor.at != w.cursor and lines.[cursor].table and
+         table-caret(lines.as-span(), t, row, anchor.at) is :some restored {
+        target = restored.line
+      }
+      let anchored = (target - anchor.screen.min(height - 1)).max(0).min(cursor).max(cursor - height + 1)
+      top = fit-margin(lines.as-span(), cursor, anchored, height, margin, rows - 1, true)
+    } else if w.reflow is :edited or a.mode is :insert or moved or (tables and w.reflow is :word) {
+      if tables and w.reflow is :word { top = top.min(cursor).max(cursor - height + 1) }
       top = fit-margin(lines.as-span(), cursor, top, height, margin, rows - 1, true)
+    } else if lines.[cursor].table and cursor >= top + height and
+              lines.[cursor - height].row == row {
+      // The target lies more than a viewport into a single table row.
+      // Anchor that continuation directly.
+      top = cursor
     } else {
-      top = fit-pictures(lines.as-span(), cursor, top, height, margin, rows - 1, w.page is :numbered)
+      top = fit-markdown(lines.as-span(), cursor, top, height, margin, rows - 1, w.page is :numbered)
     }
   } else if a.hx.enabled and (not independent) and id == a.focus and height > 0 and cards.is-empty() {
     top = fit-margin(lines.as-span(), cursor, top, height, margin, rows - 1, wrapping)
@@ -432,7 +468,9 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   let visible = (not independent) or
                 (cursor >= top and cursor < top + height and current.row == row and current.start <= w.cursor)
   if visible and not fixed {
-    if current.clipped a.reveal-column(w, width, column) else { w.left = 0 }
+    if current.table a.reveal-text(w, width, column, current.projection)
+    else if current.clipped a.reveal-column(w, width, column)
+    else { w.left = 0 }
   }
   // The newline participates in hit testing and horizontal scrolling,
   // while the block caret still paints on the last visible grapheme.

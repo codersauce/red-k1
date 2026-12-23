@@ -11,12 +11,12 @@ type overrides = {
   math: ?bool
 }
 type ink = either(u8) { plain, hidden, code, strong, emphasis, strike, mark, link, note, edge, protected }
-type glyph = { at: size, column: size, width: size, text: string, style: ink }
+type glyph = { at: size, column: size, width: size, text: string, style: ink, face: screen/face }
 type line = { glyphs: list[glyph], width: size }
 
 ns for line {
   fn add(*self, at: size, text: string, width: size, style: ink) {
-    self.glyphs.append(.{ at, column = self.width, width, text, style })
+    self.glyphs.append(.{ at, column = self.width, width, text, style, face = .0 })
     self.width = self.width + width
   }
 
@@ -85,7 +85,9 @@ fn html-ink(text: string, at: size, styles: buffer[ink]): ?size {
   if style is :code { :some(end + close.len()) } else { :some begin }
 }
 
-fn delimiters(text: string, marks: bool, styles: buffer[ink]) {
+// A table can carry emphasis and a link on the same glyph. Keep its
+// faces independent of the ink that conceals the source delimiters.
+fn delimiters(text: string, marks: bool, styles: buffer[ink], table: ?buffer[screen/face]) {
   // Each delimiter family has its own open position. Store offset plus
   // one so a run in the first column is distinct from an absent opener.
   let opens: array[size, 8] = .0
@@ -94,7 +96,8 @@ fn delimiters(text: string, marks: bool, styles: buffer[ink]) {
     let c = text.[i]
     if styles.[i] is :hidden or styles.[i] is :code { i = i + 1; continue }
     if c == '\\' { i = i + 2; continue }
-    if c == '<' and html-ink(text, i, styles) is :some end { i = end; continue }
+    if table.is-none() and c == '<' and html-ink(text, i, styles) is :some end { i = end; continue }
+    if table.is-some() and c == '~' { i = i + 1; continue }
     if c == '`' {
       let run = text.drop(i).take-while(fn c. c == '`')
       let start = i + run.len()
@@ -102,6 +105,13 @@ fn delimiters(text: string, marks: bool, styles: buffer[ink]) {
         let end = start + length
         apply(styles, i, start, :hidden)
         apply(styles, start, end, :code)
+        // A code span drops one padding space on each side unless it
+        // consists entirely of spaces.
+        if table.is-some() and length > 1 and text.[start] == ' ' and text.[end - 1] == ' ' and
+           text.slice(start, end).trim-ascii-space().non-empty() {
+          styles.[start] = :hidden
+          styles.[end - 1] = :hidden
+        }
         apply(styles, end, end + run.len(), :hidden)
         i = end + run.len()
       } else { i = start }
@@ -119,6 +129,24 @@ fn delimiters(text: string, marks: bool, styles: buffer[ink]) {
       i = i + count
       continue
     }
+    // Removing a marker can leave unequal runs around a table value.
+    // Pair the inner markers and keep the excess punctuation literal.
+    if table.is-some() and left and previous < 0 and (c == '*' or c == '_') {
+      let base: size = if c == '*' 0 else 3
+      let opener: size = 0
+      for length in 1.until(4) {
+        let candidate = base + length - 1
+        if opens.[candidate] > opener {
+          slot = candidate
+          opener = opens.[candidate]
+        }
+      }
+      if opener > 0 {
+        let length = slot - base + 1
+        width = width.min(length)
+        previous = opener - 1 + length - width
+      }
+    }
     if previous >= 0 and left and previous + width < i {
       let style: ink = if c == '~' :strike else if c == '=' :mark else if width > 1 :strong else :emphasis
       let nested = false
@@ -129,7 +157,12 @@ fn delimiters(text: string, marks: bool, styles: buffer[ink]) {
       }
       if not nested {
         apply(styles, previous, previous + width, :hidden)
-        apply(styles, previous + width, i, style)
+        if table is :some faces {
+          for at in (previous + width).until(i) {
+            if width > 1 { faces.[at].bold = true }
+            if width != 2 { faces.[at].italic = true }
+          }
+        } else apply(styles, previous + width, i, style)
         apply(styles, i, i + width, :hidden)
       }
       opens.[slot] = 0
@@ -169,7 +202,7 @@ fn present-line(
   }
   let styles = buffer/filled(text.len(), ink:plain)
   link-ink(data, first, styles)
-  delimiters(text, marks, styles)
+  delimiters(text, marks, styles, :none)
   let replacements: span[formula/swap] = if math formula/formulas(text, styles) else []
   if not hide {
     if replacements.is-empty() return :none

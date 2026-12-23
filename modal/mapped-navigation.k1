@@ -44,14 +44,14 @@ ns for app {
         }
         self.moved(t.start(row) + at)
       },
-      "MoveToNextWord" -> self.moved(self.word("w", count)),
-      "MoveToNextWordEnd" -> self.moved(self.word("e", count)),
-      "MoveToPreviousWord" -> self.moved(self.word("b", count)),
-      "MoveToNextBigWord" -> self.moved(self.word("W", count)),
-      "MoveToNextBigWordEnd" -> self.moved(self.word("E", count)),
-      "MoveToPreviousBigWord" -> self.moved(self.word("B", count)),
+      "MoveToNextWord" -> self.move-word(self.word("w", count)),
+      "MoveToNextWordEnd" -> self.move-word(self.word("e", count)),
+      "MoveToPreviousWord" -> self.move-word(self.word("b", count)),
+      "MoveToNextBigWord" -> self.move-word(self.word("W", count)),
+      "MoveToNextBigWordEnd" -> self.move-word(self.word("E", count)),
+      "MoveToPreviousBigWord" -> self.move-word(self.word("B", count)),
       "MoveToPreviousBigWordEnd" or "MoveToPreviousWordEnd" -> {
-        self.moved(prior-end(t, cursor, name == "MoveToPreviousBigWordEnd", count))
+        self.move-word(prior-end(t, cursor, name == "MoveToPreviousBigWordEnd", count))
       },
       "MoveToNextSentence" -> self.text-boundary(")", count),
       "MoveToPreviousSentence" -> self.text-boundary("(", count),
