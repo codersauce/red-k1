@@ -108,6 +108,8 @@ The Mac development build matched all 84 [grammar configuration checks](../tests
 
 The development run passed 16 comparison groups, eight focused grammar tests and 832 sanitizer tests. The process suite had 88 passes and one Linux-only skip.
 
+The frozen Apple Silicon archive at `2d46c8a` (terminal digest prefix `f4c6188f23d0`) passed `make check verify sanitize desktop bench` with a Debian guest active. The terminal passed its self-check, 832 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 154.690 seconds, with 530 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks for input, menus, saved bytes, undo, drafts, multiple carets, focus and tree navigation, including a 1080 × 680 capture.
+
 ### Preserving Markdown line breaks on save
 
 At `6f5b040`, K1 checks `formatting.trim_trailing_whitespace_exclude` against the destination filename. An ordinary save uses the name opened, including a symbolic link’s name. Save As uses the new name. If the name has no registered language, K1 falls back to the buffer’s editing language. With Markdown excluded, saving `sample.md` preserves the two trailing spaces that create a hard line break, even after `:syntax off`.
