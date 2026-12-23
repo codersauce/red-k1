@@ -17,6 +17,7 @@ type index = {
   literal: span[block],
   linked: bool,
   links: span[link],
+  images: list[image-ref],
   tables: list[table],
   scanned: bool,
   sections: list[section]
@@ -173,6 +174,8 @@ ns for index {
     let headings: list[heading] = []
     let tasks: list[size] = []
     let literal: list[block] = []
+    let inline = syntax/state.0
+    defer inline.destroy()
     let stack: list[node] = [ts/root(tree)]
     while stack.len > 0 {
       let n = stack.[stack.len - 1]
@@ -194,17 +197,19 @@ ns for index {
           tasks.append-in(self.memory.space(), syntax/start(n) + 1)
         },
         "indented_code_block" or "fenced_code_block" or "html_block" -> {
-          literal.append-in(self.memory.space(), .{
+          let rows: block = .{
             first = t.row(syntax/start(n)),
             last  = t.row((syntax/end(n) - 1).max(syntax/start(n)))
-          })
+          }
+          literal.append-in(self.memory.space(), rows)
+          if syntax/kind(n) == "html_block" { self.html-images(t, rows) }
         },
         "pipe_table" -> {
           let first = t.row(syntax/start(n))
           let last = t.row((syntax/end(n) - 1).max(syntax/start(n)))
           if first < last { self.tables.append-in(self.memory.space(), .0 | .{ rows = .{ first, last } }) }
         },
-        "inline" -> {},
+        "inline" -> { self.inline-images(t, n, inline.&) },
         _ -> {
           let i = ts/count(n).as-size()
           while i > 0 {

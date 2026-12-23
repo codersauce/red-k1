@@ -1,0 +1,172 @@
+// Only a complete image declaration can replace a source row. Ordinary
+// links and inline images keep the usual Markdown text layout.
+ns markdown
+
+type length = { value: size, percent: bool }
+type image-ref = { row: size, alt: string, target: string, width: length, height: length }
+
+ns for image-ref {
+  fn retained(self, row: size, alloc: *arena): image-ref {
+    self | .{ row, alt = self.alt.copied-in(alloc), target = self.target.copied-in(alloc) }
+  }
+
+  fn remote(self): bool {
+    self.target.starts-with-ignore-ascii-case("http://") or self.target.starts-with-ignore-ascii-case("https://")
+  }
+}
+
+// A zero value means the author did not specify this side.
+fn css-length(text: string): length {
+  let raw = unicode/trim-text(text)
+  let percent = raw.ends-with("%")
+  let pixels = raw.len() >= 2 and raw.take-right(2).equals-ignore-ascii-case("px")
+  let digits = unicode/trim-end(raw.drop-right(if percent 1 else if pixels 2 else 0))
+  let value: size = 0
+  for c in digits {
+    if not c.is-ascii-digit() return .0
+    value = 10 * value + c.as-u8().as-size() - 48
+    if value > 4294967295 return .0
+  }
+  .{ value, percent }
+}
+
+fn image-quote(c: char): bool { c == '"' or c == '\'' }
+
+fn image-link(text: string): ?image-ref {
+  let label = text.drop(2).split-once("]")
+  let tail = label.after.try
+  if not tail.starts-with("(") return :none
+  let body = tail.drop(1).trim-ascii-space()
+  let target = ""
+  if body.starts-with("<") {
+    let pair = body.drop(1).split-once(">")
+    target = if component(pair.before) is :ok name name else pair.before
+    body = pair.after.try.trim-ascii-space()
+  } else {
+    target = body.take-while(fn c. c != ' ' and c != '\t' and c != ')')
+    body = body.drop(target.len()).trim-ascii-space()
+  }
+  if body.non-empty() and image-quote(body.[0]) {
+    let end = body.drop(1).index-of-string(body.take(1)).try
+    body = body.drop(end + 2).trim-ascii-space()
+  }
+  if body != ")" return :none
+  :some (.0 | .{ alt = label.before, target })
+}
+
+fn image-tag-body(text: string): ?string {
+  if not text.starts-with-ignore-ascii-case("<p") return :some text
+  if text.len() < 7 or not text.take-right(4).equals-ignore-ascii-case("</p>") return :none
+  if text.[2].is-ascii-letter() or text.[2].is-ascii-digit() return :none
+  let quote: char = '\0'
+  for i in 2.until(text.len() - 4) {
+    let c = text.[i]
+    if quote != '\0' {
+      if c == quote { quote = '\0' }
+    } else if image-quote(c) { quote = c }
+    else if c == '>' { return :some unicode/trim-text(text.slice(i + 1, text.len() - 4)) }
+  }
+  :none
+}
+
+fn image-attr(rest: *string): ?string {
+  let text = rest.*
+  if text.is-empty() return :none
+  if image-quote(text.[0]) {
+    let end = text.drop(1).index-of-string(text.take(1)).try + 1
+    rest.* = text.drop(end + 1)
+    return :some text.slice(1, end)
+  }
+  let value = text.take-while(fn c. (not c.is-ascii-space()) and c != '>')
+  if value.ends-with("/") and text.drop(value.len()).starts-with(">") { value = value.drop-right(1) }
+  if value.is-empty() return :none
+  rest.* = text.drop(value.len())
+  :some value
+}
+
+fn image-tag(text: string): ?image-ref {
+  let tag = image-tag-body(text).try
+  if not tag.starts-with-ignore-ascii-case("<img") return :none
+  let rest = tag.drop(4)
+  if rest.non-empty() and (rest.[0].is-ascii-letter() or rest.[0].is-ascii-digit()) return :none
+  let image = image-ref.0
+  loop {
+    rest = rest.drop-while(fn c. c.is-ascii-space())
+    if rest == ">" or rest == "/>" break
+    let name = rest.take-while(fn c. c.is-ascii-letter() or c.is-ascii-digit() or c == '-' or c == ':')
+    if name.is-empty() return :none
+    rest = rest.drop(name.len()).drop-while(fn c. c.is-ascii-space())
+    if not rest.starts-with("=") continue
+    rest = rest.drop(1).drop-while(fn c. c.is-ascii-space())
+    // Decode only after separating the attributes. An encoded quote is
+    // part of a value and must never terminate that value early.
+    let value = image-attr(rest.&).try
+    if name.to-ascii-lower() is {
+      "src" -> { image.target = decode-fragment(value, false) },
+      "alt" -> { image.alt = decode-fragment(value, false) },
+      "width" -> { image.width = css-length(decode-fragment(value, false)) },
+      "height" -> { image.height = css-length(decode-fragment(value, false)) },
+      _ -> {}
+    }
+  }
+  :some image
+}
+
+fn image-line(line: string): ?image-ref {
+  let text = unicode/trim-text(line)
+  let image = if text.starts-with("![") image-link(text).try
+              else if text.starts-with("<") image-tag(text).try
+              else return :none
+  if image.target.is-empty() or image.target.starts-with-ignore-ascii-case("data:") return :none
+  :some image
+}
+
+ns for index {
+  fn image-at(*self, row: size): ?image-ref {
+    let entries = self.images.as-span()
+    let i = editor/match-index(entries, row, fn image. image.row)
+    if i < entries.len() and entries.[i].row == row :some entries.[i] else :none
+  }
+
+  fn html-images(*self, t: *doc/text, rows: block) {
+    // CommonMark can group consecutive tags. A comment, preformatted
+    // example or any other block opener rules out the rest of this block.
+    for row in rows.first.until(rows.last + 1) {
+      let line = unicode/trim-text(t.line(row))
+      if not line.starts-with("<") break
+      require image-line(line) is :some image else { break }
+      let alloc = self.memory.space()
+      self.images.append-in(alloc, image.retained(row, alloc))
+    }
+  }
+
+  fn inline-images(*self, t: *doc/text, n: syntax/node, inline: *syntax/state) {
+    let text = syntax/node-text(t, n)
+    if (not text.contains-string("![")) and not text.contains('<') return
+    // A paragraph can have both live declarations and multiline code
+    // spans. Only inspect full source rows starting with a live inline node.
+    if inline.language == ptr/null {
+      inline.* = syntax/state/create-for("markdown_inline", syntax/ts/markdown-inline())
+    }
+    if inline.parser == ptr/null return
+    let tree = syntax/ts/parse(inline.parser, ptr/null, text.data-ptr(), text.len().low[u32])
+    if tree == ptr/null { syntax/ts/reset(inline.parser); return }
+    defer syntax/ts/destroy-tree(tree)
+    let root = syntax/ts/root(tree)
+    let checked: size = -1
+    for i in 0.until(syntax/ts/count(root).as-size()) {
+      let child = syntax/ts/child(root, i.low[u32])
+      let kind = syntax/kind(child)
+      if kind != "image" and kind != "html_tag" continue
+      let start = syntax/start(n) + syntax/start(child)
+      let row = t.row(start)
+      if row == checked continue
+      checked = row
+      let line = t.line(row)
+      if t.start(row) + unicode/leading-bytes(line) != start continue
+      require image-line(line) is :some image else { continue }
+      let alloc = self.memory.space()
+      self.images.append-in(alloc, image.retained(row, alloc))
+    }
+  }
+}

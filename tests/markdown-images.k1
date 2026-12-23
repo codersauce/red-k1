@@ -1,0 +1,62 @@
+#if k1/test ns tests-markdown {
+  fn(test-runtime) only-a-complete-image-line-claims-a-row() {
+    let link = markdown/image-line("  ![月](<a%20b.png> 'title')  ").!
+    assert-equals(link.alt, "月")
+    assert-equals(link.target, "a b.png")
+    assert(not link.remote())
+    assert-equals(markdown/image-line("![](/tmp/shot.png)").!.target, "/tmp/shot.png")
+    assert(markdown/image-line("  ![a](https://example.invalid/img.png \"title\") ").!.remote())
+    assert(markdown/image-line("![](HTTP://example.invalid/a.jpg)").!.remote())
+    for text in [
+      "see ![alt](pic.png)", "![alt](pic.png) rest", "![alt][ref]", "![]()", "![a](two words)",
+      "<img src='data:image/png;base64,aaaa'>", "<img src=''>", "<img alt=only>", "<img src=data&#58;image/png>",
+      "<div><img src='a.png'></div>", "<img src='a.png'> trailing", "<p><img src=x>",
+      "<img src='unterminated>", "<imgsrc=a.png>", "<img src=/>", "<img src=anything"
+    ] { assert(markdown/image-line(text).is-none()) }
+  }
+
+  fn(test-runtime) html-image-attributes-end-before-entity-decoding() {
+    let line = `<img src="a&amp;b.png" alt="&quot;A&#x26;B&quot; &amp;amp;" width="&#53;0%">`
+    let image = markdown/image-line(line).!
+    assert-equals(image.target, "a&b.png")
+    assert-equals(image.alt, "\"A&B\" &amp;")
+    assert-equals(image.width.value, 50)
+    assert(image.width.percent)
+    assert-equals(markdown/image-line("<img src=&#x03B1;.png/>").!.target, "α.png")
+    let tag = markdown/image-line(`<P title=">"><IMG SRC='./A.png' alt=Hi WIDTH=" 200pX " height="40%"></p>`).!
+    assert-equals(tag.alt, "Hi")
+    assert-equals(tag.target, "./A.png")
+    assert-equals(tag.width.value, 200)
+    assert(not tag.width.percent)
+    assert-equals(tag.height.value, 40)
+    assert(tag.height.percent)
+    for raw in ["", "0", "0%", "1😀", "€", "4294967296", "1.5%", "10em"] {
+      assert-equals(markdown/css-length(raw).value, 0)
+    }
+  }
+
+  fn(test-runtime) image-declarations-respect-markdown-blocks-and-spanning-code() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let source = string/join([
+      "<!--", "<img src=https://example.invalid/hidden.png>", "-->", "    <img src=indented.png>", "",
+      "text `code", "<img src=span.png>", "end`", "", "````text", "```", "<img src=fenced.png>",
+      "```", "````", "<pre>", "<img src=raw.png>", "</pre>", "", "<img src=one.png>",
+      "<p><img src=two.png></p>", "", "![three](three.png)"
+    ], "\r\n")
+    let b = a.install("notes.md", source, :none)
+    for i in 0.until(16) {
+      let mark = mem/current-arena().mark()
+      b.markdown.sync(b)
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(b.markdown.images.len, 3)
+      assert-equals(b.markdown.image-at(18).!.target, "one.png")
+      assert-equals(b.markdown.image-at(19).!.target, "two.png")
+      assert-equals(b.markdown.image-at(21).!.alt, "three")
+      assert(b.markdown.image-at(20).is-none())
+      b.markdown.clear()
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+}

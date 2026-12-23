@@ -142,8 +142,6 @@ def main():
             )
         else:
             for parser in sorted(path.rglob("parser.c")):
-                if "tree-sitter-markdown-inline" in parser.parts:
-                    continue
                 include = ["-I" + str(parser.parent)]
                 trees.append((parser, include, name))
                 scanner = parser.with_name("scanner.c")

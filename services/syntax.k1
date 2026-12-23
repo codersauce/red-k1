@@ -39,6 +39,7 @@ ns(lib("trees")) ts {
   fn(extern("tree_sitter_toml")) toml(): ptr
   fn(extern("tree_sitter_yaml")) yaml(): ptr
   fn(extern("tree_sitter_markdown")) markdown(): ptr
+  fn(extern("tree_sitter_markdown_inline")) markdown-inline(): ptr
   fn(extern("tree_sitter_powershell")) powershell(): ptr
   fn(extern("tree_sitter_lua")) lua(): ptr
 }

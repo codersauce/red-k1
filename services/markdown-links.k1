@@ -27,14 +27,16 @@ fn reference-name(text: string): string {
   out.build()
 }
 
-fn unescape(text: string): string {
+fn unescape(text: string): string { decode-fragment(text, true) }
+
+fn decode-fragment(text: string, escapes: bool): string {
   if (not text.contains('\\')) and not text.contains('&') return text
   let out = string-builder/new()
   let i: size = 0
   while i < text.len() {
     let c = text.[i]
     i = i + 1
-    if c == '\\' and i < text.len() {
+    if escapes and c == '\\' and i < text.len() {
       out.write-char(text.[i])
       i = i + 1
     } else if c == '&' {
