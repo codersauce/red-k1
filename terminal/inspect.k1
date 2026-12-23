@@ -79,9 +79,9 @@ ns for key-info {
   }
 }
 
-fn protocol-label(d: *device): string {
+fn protocol-label(_d: *device): string {
   #if params.windows { "native Windows console" }
-  else if d.protocol is {
+  else if _d.protocol is {
     "kitty" -> "Kitty disambiguation",
     "xterm" -> "xterm modifyOtherKeys requested (support unconfirmed)",
     _ -> "legacy"
