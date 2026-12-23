@@ -104,6 +104,23 @@
     }
   }
 
+  fn(test-runtime) replacing-optional-server-selectors-excludes-the-old-files() {
+    for lang in ["python", "blood"]: span[string] {
+      let before = if (lang == "python") "before.py" else "before.blood"
+      for field in ["filenames", "extensions"]: span[string] {
+        let path = if (field == "filenames") "NewName" else "file.NewName"
+        let user = config/parse("[languages.$lang]\n$field=['NewName']\n[languages.$lang.lsp]\ncommand='local'").!
+        let data = config/loaded.0 | .{ effective = config/BUILTIN.merge(user), explicit = user }
+        data.finalize-languages(false)
+        let excluded = lsp/route-for(data.effective, user, ".", before)
+        assert(excluded.spec is :null)
+        let selected = lsp/route-for(data.effective, user, ".", path)
+        assert-equals(selected.language, lang)
+        assert-equals(value/prop(selected.spec, "command"), "local")
+      }
+    }
+  }
+
   fn(test-runtime) blood-uses-the-bundled-parser-even-without-a-server() {
     let command: span[string] = ["lsp", "servers", "blood", "command"]
     let cfg = config/replace(config/BUILTIN, command, :some :str "${std/sys/exe-path()}/missing")

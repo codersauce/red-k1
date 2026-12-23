@@ -69,6 +69,22 @@ CASES = {
     "user-selector": Case("doc.test", server="rust"),
     "user-exclusion": Case("doc.rs", formatter="rust"),
 }
+# A language-local command inherits the optional server's suffixes only
+# when both lists are empty. The formatter has its own path registry.
+SELECTORS = {}
+for language, suffixes in (("python", ("py", "pyw", "pyi")), ("blood", ("blood",))):
+    for kind, rule, target in (
+        ("extension", 'extensions=["mysrc"]', "doc.mysrc"),
+        ("exact", 'filenames=["Program"]', "Program"),
+    ):
+        group = f"replace-{language}-{kind}"
+        SELECTORS[group] = (language, rule)
+        CASES[group] = Case(target, formatter=language, server=language)
+        for suffix in suffixes:
+            case = f"{group}-{suffix}"
+            SELECTORS[case] = (language, rule)
+            CASES[case] = Case(f"doc.{suffix}", formatter=language if kind == "exact" else "")
+
 for scalar in ("a", "🌊"):
     for ending in ("\n", "\r\n"):
         for width in (512, 513):
@@ -83,7 +99,10 @@ def configuration(root, name):
         '[[filetypes.rules]]\nfiletype="demo"\npattern=".*"\ncontents="^# marker"',
         '[[filetypes.rules]]\nfiletype="demo"\npattern=".*[.]special"',
     ]
-    for language in ("demo", "other", "rust", "python", "bash"):
+    local, rule = SELECTORS.get(name, ("python", ""))
+    if rule:
+        commands.append(f"[languages.{local}]\n{rule}")
+    for language in ("demo", "other", "rust", local, "bash"):
         if language in ("demo", "other"):
             ext = "one" if language == "demo" else "oth"
             commands.append(f'[languages.{language}]\nextensions=["{ext}"]\nshebangs=["{language}-runtime"]')

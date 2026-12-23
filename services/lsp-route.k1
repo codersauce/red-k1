@@ -70,7 +70,13 @@ fn route-for(config: json, explicit: json, workspace: string, path: string): rou
   let inherited = if ext is {
     "py" or "pyw" or "pyi" -> "python", "blood" -> "blood", "k1" -> "k1", _ -> ""
   }
-  if id.is-empty() { id = inherited }
+  if id.is-empty() and inherited.non-empty() {
+    // A language-local server with its own selectors must never receive
+    // a document just because its former extension was bundled.
+    let definition = value/field(langs, inherited)
+    if value/elements(value/field(definition, "extensions")).is-empty() and
+       value/elements(value/field(definition, "filenames")).is-empty() { id = inherited }
+  }
   let local = pack-tools/effective(value/field(langs, id), "lsp", path)
   let name = ""
   let code = ""
