@@ -31,7 +31,7 @@ ns for palette {
   }
 }
 
-type patch-ink = { code: u8, gutter: u8, base: u8, word: u8 }
+type patch-ink = { code: size, gutter: size, base: size, word: size }
 
 ns for frame {
   fn patch-ink-for(*self, kind: string, selected: bool, cursor: bool): patch-ink {

@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[2]
 ESC = "\x1b"
 SAVE = ":w!\r"
 OFF = ("markdown_images=off",)
+BLOCKS = ("markdown_images=halfblocks",)
+WALK = ("", "j", "j", "k", "Vj", ESC, "gg", (24, 14), "j", "k", "G")
+REPLACE, BREAK = "replace-image", "invalid-image"
+MANY = "above\n\n" + "".join(f"<img src=photo-{i}.png width=64 height=20>\n" for i in range(42)) + "\nafter\n"
+PHOTO = "before\n![large](b.png)\nafter\n"
 LABELS = """before
 ![ok](a.png)
 ![gone](missing.png)
@@ -39,9 +44,31 @@ class Case:
     steps: tuple
     options: tuple = OFF
     writes: tuple = ()
+    env: tuple = ()
 
 
 CASES = {
+    "cache-pressure": Case(MANY, ((80, 54), "20G", "gg", "G"), BLOCKS),
+    "picture": Case(ONE, WALK, BLOCKS),
+    "two": Case("a\n![a](a.png)\n![b](a.png)\nb\n", WALK, BLOCKS),
+    "errors": Case(LABELS, WALK, BLOCKS),
+    "tag-pixels": Case(TAGS, WALK, BLOCKS),
+    "wide": Case("雪\n![🐦](a.png)\n🌊\n", WALK, BLOCKS),
+    "light-pixels": Case(ONE, WALK, (*BLOCKS, "theme=red-light.json")),
+    "shrink": Case(PHOTO, WALK, BLOCKS),
+    "short": Case(PHOTO, WALK, (*BLOCKS, "markdown_image_max_height=4")),
+    "default-size": Case(PHOTO, ("", "j", "k"), (*BLOCKS, "markdown_image_max_height=0")),
+    "percent": Case("top\n\n<img src=b.png width=28%>\n\nnext\n",
+                    ("", "2j", "2k", (55, 17), "j", (35, 15), "gg"), BLOCKS),
+    "pixel-box": Case("top\n\n<img src=a.png width=200 height=160>\n\nnext\n",
+                      ("", "2j", "j", "k", (34, 12), "gg"), BLOCKS),
+    "click": Case(ONE, ("", ESC + "[<0;8;5M", ESC + "[<0;8;5m", "j", "k", "gg"), BLOCKS),
+    "pane": Case(ONE, ("", ":vsplit\r", "j", "\x17l", "G", "\x17h", "gg"), BLOCKS),
+    "refresh": Case(ONE, ("", REPLACE, "j", "k", BREAK, "j", "k"), BLOCKS),
+    "edit-live": Case(ONE, ("", "j", "fa", "rZ", SAVE, "k", "u", SAVE, "k"),
+                      BLOCKS, (ONE.replace("a.png", "Z.png"), ONE)),
+    "auto-rgb": Case(ONE, ("", "j", "k"), (), env=(("COLORTERM", "truecolor"),)),
+    "off-rgb": Case(ONE, ("", "j", "k"), OFF, env=(("COLORTERM", "truecolor"),)),
     "files": Case(LABELS, ("", "j", "Vj", ESC, "gg", "/gone\r", "n", (40, 15), (20, 12))),
     "auto": Case(LABELS, ("", "j", "Vj", ESC, "gg", (40, 15), (20, 12)), ()),
     "light": Case(ONE, ("", "j", "V", ESC, "k"), (*OFF, "theme=red-light.json")),
@@ -76,9 +103,13 @@ CASES = {
 def prepare(root, env):
     data = (ROOT / "packaging/icons/red-k1-16.png").read_bytes()
     (root / "folder").mkdir()
+    (root / "b.png").write_bytes((ROOT / "packaging/icons/red-k1-128.png").read_bytes())
     for filename in ("a.png", "a b.png", "folder/icon.png"):
         (root / filename).write_bytes(data)
     (root / "link.png").symlink_to("a.png")
+    if (root / "example.md").read_bytes() == MANY.encode():
+        for i in range(42):
+            (root / f"photo-{i}.png").write_bytes(data)
     (root / "bad.png").write_bytes(b"not an image")
     with (root / "huge.png").open("wb") as handle:
         handle.truncate(8 * 1024 * 1024 + 1)
@@ -88,13 +119,17 @@ def run(exe, reference, case):
     frames = []
     options = [*case.options, "formatting.on_save=false", "key_hints.enabled=false"]
     with first_launch(exe, reference, name="example.md", options=options, content=case.text,
-                      prepare=prepare) as (ed, config):
+                      prepare=prepare, extra_env=dict(case.env)) as (ed, config):
         path = config.parents[1] / "example.md"
         ed.send("q")
         ed.sees("NORMAL")
         writes = iter(case.writes)
         for step in case.steps:
-            if isinstance(step, tuple):
+            if step in (REPLACE, BREAK):
+                data = (path.parent / "b.png").read_bytes() if step == REPLACE else b"invalid"
+                (path.parent / "a.png").write_bytes(data)
+                ed.send("0", frame=False)
+            elif isinstance(step, tuple):
                 ed.resize(*step)
             elif step:
                 ed.send(step, frame=False)

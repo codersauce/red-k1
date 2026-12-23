@@ -1,0 +1,51 @@
+// Each text cell represents a two-by-two sample. Use the lightest and
+// darkest RGB samples as the ink and paper, with one bit per quadrant.
+ns screen
+
+let QUADRANTS: span[string] = [
+  " ", "▘", "▝", "▀", "▖", "▌", "▞", "▛", "▗", "▚", "▐", "▜", "▄", "▙", "▟", "█"
+]
+
+fn sample-color(data: span[u8], at: size): channel-color {
+  .{ r = data.[at].as-size(), g = data.[at + 1].as-size(), b = data.[at + 2].as-size() }
+}
+
+ns for channel-color {
+  fn brightness(self): size { self.r * 3 + self.g * 6 + self.b }
+
+  fn distance(self, other: channel-color): size {
+    let red = self.r - other.r
+    let green = self.g - other.g
+    let blue = self.b - other.b
+    red * red + green * green + blue * blue
+  }
+}
+
+ns for frame {
+  fn picture-row(*self, x: size, y: size, grid: picture/image, row: size) {
+    let stride = grid.width * 4
+    let start = y * self.cols + x
+    for col in 0.until((grid.width / 2).min(self.cols - x)) {
+      let at = stride * row * 2 + col * 8
+      let colors: array[channel-color, 4] = [
+        sample-color(grid.rgba, at), sample-color(grid.rgba, at + 4),
+        sample-color(grid.rgba, at + stride), sample-color(grid.rgba, at + stride + 4)
+      ]
+      let low = colors.[0]
+      let high = colors.[0]
+      for color in colors {
+        if color.brightness() < low.brightness() { low = color }
+        if color.brightness() > high.brightness() { high = color }
+      }
+      let mask: size = 0
+      if low.distance(high) >= 24 * 24 {
+        for color in colors {
+          if color.distance(high) <= color.distance(low) { mask = mask | (1 << it-index) }
+        }
+      }
+      self.put(x + col, y, QUADRANTS.[mask], 1, :text, :paper, false)
+      self.picture-inks.append(.{ fg = high.decimal(), bg = low.decimal() })
+      self.cells.[start + col].ink = 0 - self.picture-inks.len
+    }
+  }
+}

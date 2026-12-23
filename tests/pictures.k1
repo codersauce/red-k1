@@ -119,3 +119,63 @@
     assert-equals(lifetime/census/live, before)
   }
 }
+
+#if k1/test ns test-pictures {
+  fn(test-runtime) resize-matches-reds-rgba-before-the-terminal-selects-glyphs() {
+    // Raw bytes from image 0.25.10 on the same checked-in PNG. The
+    // reduced sample uses Lanczos3, the wider one uses Catmull-Rom.
+    let path = "${k1/module-dir()}/packaging/icons/red-k1-16.png"
+    let bytes = disk/read(path, picture/MAX_BYTES).!.content
+    let image = picture/decode(bytes, mem/current-arena()).!
+    let small = image.resized(10, 8, mem/current-arena())
+    let large = image.resized(32, 16, mem/current-arena())
+    assert-equals(grammar/sha256(string/wrap-bytes(small.rgba)),
+      "6f7f3d76ca3e2181e056c79fd230a3d53dbd953d0eeb70f87cec6cfbf293aa65")
+    assert-equals(grammar/sha256(string/wrap-bytes(large.rgba)),
+      "196a8254a1029a269c81e995e946b894a3816eeaebf63717259f635bb2bdd648")
+  }
+
+  fn(test-runtime) text-grids-survive-redraw-and-retire-by-size() {
+    let before = lifetime/census/live
+    let root = "${k1/module-dir()}/packaging/icons"
+    let ref = markdown/image-line("![icon](red-k1-16.png)").!
+    let cache = picture/cache.0
+    let source = cache.local-source(root, ref)
+    let mark = mem/current-arena().mark()
+    let first = cache.grid(source.id, 32, 16).!
+    mem/current-arena().pop-to-mark(mark)
+    let _ = cache.grid(source.id, 12, 6).!
+    let again = cache.grid(source.id, 32, 16).!
+    assert(first.rgba.data-ptr() == again.rgba.data-ptr())
+    assert-equals(cache.next, 2)
+    for i in 0.until(64) {
+      let width = 2 * (1 + i % 22)
+      let _ = cache.grid(source.id, width, 18).!
+    }
+    assert-equals(cache.next, 2)
+    for grid in cache.samples { assert-equals(grid.pixels.height, 18) }
+    cache.release()
+    assert-equals(before, lifetime/census/live)
+  }
+
+  fn(test-runtime) picture-cells-do-not-consume-plugin-or-theme-colors() {
+    let f = screen/frame/new(96, 6, false)
+    let prior = f.ink-index("12;23;34", "")
+    let colors = buffer/filled[u8](96 * 6 * 16, 0)
+    for i in 0.until(96 * 6 * 4) {
+      colors.[i * 4] = (i / 256).low[u8]
+      colors.[i * 4 + 1] = (i % 256).low[u8]
+      colors.[i * 4 + 3] = 255
+    }
+    let grid = picture/image.{ width = 192, height = 12, rgba = colors.as-span() }
+    for row in 0.until(6) { f.picture-row(0, row, grid, row) }
+    assert-equals(f.picture-inks.len, 576)
+    assert-equals(f.inks.len, 1)
+    assert(f.foreground(f.cells.[575]) != f.foreground(f.cells.[0]))
+    assert-equals(f.ink-index("12;23;34", ""), prior)
+    f.put(95, 5, "A", 1, :text, :paper, false)
+    f.tint(95, 5, 1, "123;114;215")
+    assert-equals(f.foreground(f.cells.[575]), "123;114;215")
+    assert-equals(f.background(f.cells.[575]), f.rgb(:paper))
+  }
+}

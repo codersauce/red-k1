@@ -26,7 +26,7 @@ ns for bracket-colors {
 }
 
 ns for frame {
-  fn bracket-ink(*self, fg: role, bg: role): u8 {
+  fn bracket-ink(*self, fg: role, bg: role): size {
     require self.palette is :some theme else { return 0 }
     let pair = theme.brackets.over(channels(self.rgb(fg)), channels(self.rgb(bg)))
     self.ink-index(pair.fg.decimal(), pair.bg.decimal())

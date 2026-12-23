@@ -88,7 +88,7 @@ fn draw-source(
     draw-connector(f, area.x + numbers, y, l, part)
   }
   if part.picture is :some image {
-    image.draw(f, area.x + l.gutter, y, l.width, part.column)
+    image.draw(a.pictures.&, f, area.x + l.gutter, y, l.width, part.column)
     return .0
   }
   draw-content(a, f, w, b, l, part, y, focus, highlights, ranges, active, paper)

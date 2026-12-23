@@ -163,7 +163,7 @@ type cell = {
   bold: bool,
   italic: bool,
   underline: bool,
-  ink: u8
+  ink: size
 }
 
 ns for cell {
@@ -189,6 +189,7 @@ type frame = {
   caret-color: string,
   caret-ink: string,
   inks: list[override-color],
+  picture-inks: list[override-color],
   follow-added: string,
   follow-removed: string,
   cursor-x: size,
@@ -321,12 +322,18 @@ ns for frame {
 
   // File icons and plugin segments can supply their own RGB color. Keep
   // the strings once per frame. Slot zero falls back to the theme role.
-  fn ink-index(*self, fg: string, bg: string): u8 {
+  fn ink-index(*self, fg: string, bg: string): size {
     if fg.is-empty() and bg.is-empty() return 0
     let n = self.inks.as-span().find-index(fn[fg, bg] c. c.fg == fg and c.bg == bg) ? self.inks.len
     if n >= 255 return 0
     if n == self.inks.len self.inks.append(.{ fg, bg })
-    (n + 1).low[u8]
+    n + 1
+  }
+
+  // Image cells can have thousands of unique color pairs. Give them
+  // negative slots without scanning or consuming the theme's small table.
+  fn override(*self, ink: size): override-color {
+    if ink < 0 self.picture-inks.[0 - ink - 1] else self.inks.[ink - 1]
   }
 
   fn tint(*self, x: size, y: size, width: size, rgb: string) {
@@ -337,7 +344,7 @@ ns for frame {
 
   fn background(*self, c: cell): string {
     if c.ink != 0 {
-      let bg = self.inks.[c.ink.as-size() - 1].bg
+      let bg = self.override(c.ink).bg
       if bg.non-empty() return bg
     }
     self.rgb(c.bg)

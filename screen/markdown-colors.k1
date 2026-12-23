@@ -2,7 +2,7 @@
 // Resolve inline scopes once per frame and reuse its existing ink slots.
 ns screen
 
-type inline-ink = { slot: u8, face }
+type inline-ink = { slot: size, face }
 type inline-inks = { strong: inline-ink, emphasis: inline-ink, code: inline-ink, link: inline-ink }
 
 ns for frame {

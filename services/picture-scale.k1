@@ -1,0 +1,83 @@
+// Match Red's separable filters. Scale vertically into one floating
+// point row, then horizontally into the destination. Round only once.
+ns picture
+use std/math/trig
+
+type weights = { start: size, taps: span[f32] }
+
+fn sinc(x: f32): f32 {
+  if x == 0.0 return 1.0
+  let angle = x * 3.141592653589793
+  angle.sin() / angle
+}
+
+fn kernel(x: f32, down: bool): f32 {
+  let d = x.abs()
+  if down {
+    if d >= 3.0 return 0.0
+    return sinc(x) * sinc(x / 3.0)
+  }
+  // Catmull-Rom spline with B = 0 and C = 1/2.
+  let square = d * d
+  let cube = square * d
+  if d < 1.0 (9.0 * cube - 15.0 * square + 6.0) / 6.0
+  else if d < 2.0 (15.0 * square - 3.0 * cube - 24.0 * d + 12.0) / 6.0
+  else 0.0
+}
+
+fn samples(input: size, output: size, down: bool): span[weights] {
+  let ratio = input.to-f32() / output.to-f32()
+  let scale = ratio.max(1.0)
+  let radius = scale * (if down 3.0 else 2.0)
+  let result = buffer/allocate[weights](output)
+  for i in 0.until(output) {
+    let center = (i.to-f32() + 0.5) * ratio
+    let start = (center - radius).trunc[size].max(0).min(input - 1)
+    let end = (center + radius).trunc[size]
+    if end.to-f32() < center + radius { end = end + 1 }
+    let weights = buffer/allocate[f32](end.max(start + 1).min(input) - start)
+    let sum: f32 = 0.0
+    for j in 0.until(weights.len) {
+      let value = kernel(((start + j).to-f32() - (center - 0.5)) / scale, down)
+      weights.[j] = value
+      sum = sum + value
+    }
+    // At an edge some taps fall outside the source. Renormalize the rest.
+    for j in 0.until(weights.len) { weights.[j] = weights.[j] / sum }
+    result.[i] = .{ start, taps = weights.as-span() }
+  }
+  result.as-span()
+}
+
+ns for image {
+  fn resized(self, width: size, height: size, alloc: *arena): image {
+    if width == self.width and height == self.height return self | .{ rgba = self.rgba.copied-in(alloc) }
+    let down = width < self.width or height < self.height
+    let columns = samples(self.width, width, down)
+    let rows = samples(self.height, height, down)
+    let stride = self.width * 4
+    let line = buffer/allocate[f32](stride)
+    let out = alloc.alloc-buffer[u8](width * height * 4)
+    for y in 0.until(height) {
+      let row = rows.[y]
+      line.fill(0.0)
+      for w in row.taps {
+        let first = (row.start + it-index) * stride
+        for i in 0.until(stride) {
+          line.[i] = line.[i] + self.rgba.[first + i].to-f32() * w
+        }
+      }
+      for x in 0.until(width) {
+        let column = columns.[x]
+        for c in 0.until(4) {
+          let sum: f32 = 0.0
+          for w in column.taps {
+            sum = sum + line.[4 * (column.start + it-index) + c] * w
+          }
+          out.[4 * (y * width + x) + c] = (sum.max(0.0).min(255.0) + 0.5).trunc[u8]
+        }
+      }
+    }
+    .{ width, height, rgba = out.as-span() }
+  }
+}

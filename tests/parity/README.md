@@ -265,7 +265,7 @@ Run `python3 tests/parity/plugin_dialogs.py .cache/editor-update/target/release/
 
 Run `python3 tests/parity/lua_mark_args.py .cache/reference/target/release/red` to compare each fixture’s full response and error status. Run `python3 tests/parity/lua_decorations.py .cache/reference/target/release/red` for [live decorations](lua_decorations.py), including column, end-of-line and right-aligned anchors. The tests cover overlapping layers, buffer changes, selection contrast, wrapping, tabs and horizontal clipping.
 
-Run `python3 tests/parity/markdown_images.py .cache/editor-update/target/release/red` for local image labels, missing and invalid files, HTML sizing, source reveal, counts and saved edits. One narrow view checks that `3j` reaches the `t` in `alt` before `x`. Use `--all-themes` to compare the placeholder, revealed source and line selection for each bundled theme.
+Run `python3 tests/parity/markdown_images.py .cache/editor-update/target/release/red` for local image labels, missing and invalid files, HTML sizing, source reveal, counts and saved edits. One narrow view checks that `3j` reaches the `t` in `alt` before `x`. The colored-block cases compare the glyph and both colors on every cell. They include a mid-session file replacement, 42 separate thumbnails, a click and two views of one image. Use `--all-themes` to compare the placeholder, revealed source and line selection for each bundled theme.
 
 Run `python3 tests/parity/markdown_inline.py .cache/reference/target/release/red` to compare emphasized text, links and code spans while moving the cursor and resizing. Add `--all-themes` to compare the active and inactive row under every bundled palette.
 

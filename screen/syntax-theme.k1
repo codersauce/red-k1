@@ -183,7 +183,7 @@ ns for frame {
   // and surface, shared by the terminal, session and desktop encoders.
   fn foreground(*self, c: cell): string {
     if c.ink != 0 {
-      let fg = self.inks.[c.ink.as-size() - 1].fg
+      let fg = self.override(c.ink).fg
       if fg.non-empty() return fg
     }
     if c.fg is :status-error or c.fg is :status-warning {

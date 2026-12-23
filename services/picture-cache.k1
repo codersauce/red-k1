@@ -13,7 +13,10 @@ type local = {
   used: size,
   id: size
 }
-type cache = { entries: array[local, 32], bytes: size, clock: size }
+type cache = {
+  entries: array[local, 32], bytes: size, clock: size,
+  samples: array[sampled, 16], next: size
+}
 type source = { id: size, width: size, height: size, note: string }
 
 ns for cache {
@@ -25,6 +28,8 @@ ns for cache {
 
   fn release(*self) {
     for i in 0.until(self.entries.len()) { self.discard(self.entries.[i].&) }
+    for i in 0.until(self.samples.len()) { self.samples.[i].memory.release() }
+    self.* = .0
   }
 
   fn load(*self, path: string, info: disk/stamp): *local {
@@ -98,5 +103,33 @@ ns for cache {
     if info.bytes > MAX_BYTES return .0 | .{ note = "too large" }
     let slot = self.load(path, info)
     .{ id = slot.id, width = slot.pixels.width, height = slot.pixels.height, note = slot.note }
+  }
+}
+
+// Queried by source identity and geometry. The cache owns each sampled
+// grid separately, so a resize can keep the old size for another split.
+type sampled = { memory: lifetime/region, source: size, pixels: image }
+
+ns for cache {
+  fn grid(*self, id: size, width: size, height: size): ?image {
+    if id == 0 or not fits(width, height) return :none
+    for sample in self.samples {
+      if sample.source == id and sample.pixels.width == width and sample.pixels.height == height {
+        return :some sample.pixels
+      }
+    }
+    for i in 0.until(self.entries.len()) {
+      let slot = self.entries.[i].&
+      if slot.id != id or slot.pixels.rgba.is-empty() continue
+      let sample = self.samples.[self.next].&
+      self.next = (self.next + 1) % self.samples.len()
+      sample.memory.reset()
+      sample.source = id
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      sample.pixels = slot.pixels.resized(width, height, sample.memory.space())
+      return :some sample.pixels
+    }
+    :none
   }
 }
