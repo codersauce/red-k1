@@ -109,6 +109,10 @@ Each reference matched 125 terminal help routes across 44 editor topics, 101 set
 
 The candidate also passed `make check`, 811 sanitizer checks, 22 protocol cases and 125 plain help pages. The focused process suite had 138 passes and one Linux-only skip.
 
+The frozen Apple Silicon archive at `1f637d9` (digest prefix `fd330c116760`) passed its self-check, 811 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 167.063 seconds, with 522 passes and three skips. The signed desktop build, hidden AppKit checks and benchmarks passed.
+
+The Intel Mac and Windows x64 builds passed static checks. At `08a1d55`, a fresh Windows cross-build verified the cleanup of an unused argument in the key diagnostic.
+
 ### Reconnecting without replaying a partial paste
 
 At `b409895`, the session owner keeps one screen cache. A heartbeat or an unfinished paste can receive a reply without changing the screen revision. Disconnecting clears partial input. A 13-message probe that had ended at revision 14 now ended at 7 in both editors. Across 64 height changes, the [cache test](../sessions/frame.k1) kept one live cache, reused the same space at the smaller size and returned to baseline on teardown.
@@ -124,6 +128,8 @@ The Mac development tree `c086510e` passed all 42 comparison groups against the 
 The clean Apple Silicon archive at `b409895` (digest prefix `92beee8b3658`) passed its self-check, 809 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 145.841 seconds, with 522 passes and three platform skips. The signed hidden AppKit test passed. Benchmarks ran with a guest active.
 
 The same archive passed 17 additional groups against isolated Rust `a9af0d1f`. The full protocol v5 comparison used the published Rust owner and a Rust client compiled against the isolated reference. Both mouse header cases passed.
+
+The first Debian run at `b409895` passed 808 ordinary tests and 805 of 808 optimized tests. The three failures concerned Explore, a late Markdown syntax tree and an image crop. Each of those optimized tests passed six repeats on Mac.
 
 ### Undoing prompt text and detaching a session
 
