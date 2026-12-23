@@ -134,6 +134,16 @@ The driver creates a separate home for each invocation. It compares exit codes, 
 
 K1 reads `revide.toml` alongside its own `config.toml`. Desktop settings in `[revide]` override matching fields in `revide.toml`. Command-line `-c revide.…` overrides apply in order. Dedicated font and cursor arguments take precedence. The older K1 `[desktop]` font size remains a fallback. Use the native checks below for keyboard, pointer and rendering behavior.
 
+### Compare desktop drawing
+
+Use `python3 tests/parity/box_drawing.py .cache/editor-update --optimize` after populating Cargo's local cache. The [comparison](../tests/parity/box_drawing.py) builds Revide's unmodified drawing module with its locked egui types. It also builds the same [K1 geometry](../desktop/box-drawing.k1) used by each native window. It checks 164 box, block and Powerline symbols plus ordinary text and combined graphemes at 16 sizes and positions. The test compares color over a known background, triangle counts and vertices within 0.0001 point, allowing reversed winding. Run without `--optimize` for the development build.
+
+With Pillow installed, run the [native pixel test](../tests/desktop_pixels.py) on the built app. It opens hidden windows in a disposable workspace and checks the entire rectangle of 23 by five full blocks at ordinary and fractional settings. A geometry match alone can miss a seam caused by the window's background fill.
+
+```fish
+python3 tests/desktop_pixels.py "./bin/Red K1.app/Contents/MacOS/red-k1-desktop"
+```
+
 ### Exercise the native window
 
 From an interactive macOS login session, run `make desktop`. Select a new output path for each capture. The test uses a hidden window.

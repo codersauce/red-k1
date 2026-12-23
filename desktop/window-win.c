@@ -24,7 +24,7 @@ static struct {
     HBITMAP image;
     HGDIOBJ previous;
     void *pixels;
-    int width, height, line, pitch, dpi, weight, inset, box_drawing;
+    int width, height, line, pitch, dpi, weight, inset;
     float size, padding;
     wchar_t family[LF_FACESIZE];
     int cx, cy, bar, visible;
@@ -159,7 +159,9 @@ void rk_gui_size(int64_t *cols, int64_t *rows) {
     *rows = h > 2 * gui.inset + gui.line ? (h - 2 * gui.inset) / gui.line : 1;
 }
 
-void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, const char *title) {
+void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, const char *title,
+                  RKGrid *grid) {
+    *grid = (RKGrid){gui.pitch, gui.line, gui.inset, 1};
     (void)rows;
     (void)light;
     if (gui.paper != paper && gui.image) {
@@ -174,23 +176,24 @@ void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, cons
 }
 
 void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
-                int face, const void *data, size_t n) {
+                int face, const void *data, size_t n, const RKPoint *points, size_t count) {
     if (!gui.image || n > INT_MAX || (unsigned)face >= RK_FACE_COUNT) return;
     int left = gui.inset + (int)x * gui.pitch, top = gui.inset + (int)y * gui.line;
     RECT area = {left, top, left + (int)width * gui.pitch, top + gui.line};
     HDC dc = gui.surface;
     fill(dc, &area, bg);
-    int separator = gui.box_drawing ? rk_powerline(data, n) : 0;
-    if (separator) {
-        int start = separator < 3 ? left : area.right - 1;
-        int tip = separator < 3 ? area.right - 1 : left;
-        POINT points[] = {{start, top}, {tip, top + gui.line / 2}, {start, area.bottom - 1}};
-        HGDIOBJ pen = SelectObject(dc, GetStockObject(DC_PEN));
+    if (count) {
+        HGDIOBJ pen = SelectObject(dc, GetStockObject(NULL_PEN));
         HGDIOBJ brush = SelectObject(dc, GetStockObject(DC_BRUSH));
-        SetDCPenColor(dc, color(fg));
         SetDCBrushColor(dc, color(fg));
-        if (separator & 1) Polygon(dc, points, 3);
-        else Polyline(dc, points, 3);
+        for (size_t i = 0; i + 2 < count; i += 3) {
+            POINT tri[3];
+            for (size_t j = 0; j < 3; ++j) {
+                tri[j].x = (LONG)(points[i+j].x + 0.5f);
+                tri[j].y = (LONG)(points[i+j].y + 0.5f);
+            }
+            Polygon(dc, tri, 3);
+        }
         SelectObject(dc, brush);
         SelectObject(dc, pen);
         return;
@@ -485,7 +488,6 @@ static LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp)
 void rk_gui_appearance(const RKAppearance *settings) {
     gui.weight = settings->weight;
     gui.padding = settings->padding;
-    gui.box_drawing = settings->box_drawing;
     if (!*settings->family ||
         !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, settings->family, -1, gui.family, LF_FACESIZE))
         wcscpy(gui.family, L"Consolas");

@@ -19,7 +19,7 @@ static struct {
     RKInput *last;
     char *destination, *marked;
     float point;
-    int pitch, line, width, height, scale, inset, weight, box_drawing;
+    int pitch, line, width, height, scale, inset, weight;
     int cx, cy, bar, visible;
     uint32_t paper, accent;
     double scroll;
@@ -138,7 +138,9 @@ void rk_gui_size(int64_t *cols, int64_t *rows) {
     *rows = MAX(1, (view.height - 2 * view.inset) / view.line);
 }
 
-void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, const char *title) {
+void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, const char *title,
+                  RKGrid *grid) {
+    *grid = (RKGrid){view.pitch, view.line, view.inset, view.scale};
     (void)rows;
     if (paper != view.paper) {
         g_object_set(gtk_settings_get_default(), "gtk-application-prefer-dark-theme", !light, NULL);
@@ -152,7 +154,7 @@ void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, cons
 }
 
 void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
-                int face, const void *data, size_t n) {
+                int face, const void *data, size_t n, const RKPoint *points, size_t count) {
     if (!view.cr || n > G_MAXINT) return;
     double left = view.inset + x * view.pitch, top = view.inset + y * view.line;
     cairo_save(view.cr);
@@ -160,20 +162,16 @@ void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
     cairo_clip(view.cr);
     color(view.cr, bg, 1);
     cairo_paint(view.cr);
-    int separator = view.box_drawing ? rk_powerline(data, n) : 0;
-    if (separator) {
-        double right = left + view.pitch;
-        double start = separator < 3 ? left : right;
-        double point = separator < 3 ? right : left;
+    if (count) {
         color(view.cr, fg, 1);
-        cairo_move_to(view.cr, start, top);
-        cairo_line_to(view.cr, point, top + view.line * .5);
-        cairo_line_to(view.cr, start, top + view.line);
-        if (separator & 1) cairo_fill(view.cr);
-        else {
-            cairo_set_line_width(view.cr, 1.5);
-            cairo_stroke(view.cr);
+        cairo_set_antialias(view.cr, CAIRO_ANTIALIAS_NONE);
+        for (size_t i = 0; i + 2 < count; i += 3) {
+            cairo_move_to(view.cr, points[i].x, points[i].y);
+            cairo_line_to(view.cr, points[i+1].x, points[i+1].y);
+            cairo_line_to(view.cr, points[i+2].x, points[i+2].y);
+            cairo_close_path(view.cr);
         }
+        cairo_fill(view.cr);
     } else if (n > 0) {
         pango_font_description_set_weight(view.font, (face & RK_BOLD) ? PANGO_WEIGHT_BOLD : view.weight);
         pango_font_description_set_style(view.font, (face & RK_ITALIC) ? PANGO_STYLE_ITALIC : PANGO_STYLE_NORMAL);
@@ -509,7 +507,6 @@ static void dropped(GtkWidget *widget, GdkDragContext *ctx, gint x, gint y,
 void rk_gui_appearance(const RKAppearance *settings) {
     view.inset = (int)(settings->padding + 0.5f);
     view.weight = settings->weight;
-    view.box_drawing = settings->box_drawing;
     pango_font_description_set_family(view.font, *settings->family ? settings->family : "Monospace");
     resize_font(settings->size);
 }

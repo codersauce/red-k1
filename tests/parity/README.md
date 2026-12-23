@@ -39,6 +39,8 @@ Blood and topic help need the Red 0.17.0 executable. Keep earlier results dated 
 
 Use [the desktop settings comparison](../../docs/testing.md#compare-desktop-settings) with a Revide binary. It runs separately from the terminal `settings.py` suite and uses the configuration and diagnostics of the native application.
 
+The [desktop drawing checks](../../docs/testing.md#compare-desktop-drawing) compare geometry directly with Revide and check for gaps in K1 window captures. The two tests cover different stages of drawing.
+
 ## Compare every key with recovery state
 
 The original [per-key corpus](../reference.json) checks 734 events in 138 sequences. [The extended check](editor.py) adds [47 editing sequences](editing.json), [13 window sequences](windows.json) and [12 quote-key sequences](register-compat.json). All 1,263 steps run with the default bindings. The [live editor tests](../workspace_test.py) also check named and clipboard registers with `vim_register_prefix=true`. The pinned Rust binary supplies fresh expectations for the added inputs. It asks both editors for live schema 2 snapshots without closing the current insert or writing a recovery file. It also compares pending input, command prompt, viewport and rendered caret. Both drivers disable plugins, clipboard, AI, LSP and format-on-save.

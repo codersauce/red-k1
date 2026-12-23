@@ -18,14 +18,11 @@ static inline int rk_mouse_modifiers(int shift, int alt, int control) {
 
 _Static_assert(sizeof(RKInput) == 56 && offsetof(RKInput, text) == 40, "K1 input layout");
 
-// Powerline separators occupy exactly one cell. Classify U+E0B0 through
-// U+E0B3 before font fallback can replace them with a missing-glyph box.
-static inline int rk_powerline(const void *data, size_t length) {
-    const unsigned char *s = data;
-    if (length == 3 && s[0] == 0xee && s[1] == 0x82 && s[2] >= 0xb0 && s[2] <= 0xb3)
-        return s[2] - 0xb0 + 1;
-    return 0;
-}
+// Each run borrows aligned triangles from K1. The window consumes or
+// copies them before the next run reuses the frame's vertex storage.
+typedef struct { float x, y; } RKPoint;
+typedef struct { float pitch, line, inset, scale; } RKGrid;
+_Static_assert(sizeof(RKPoint) == 8 && sizeof(RKGrid) == 16, "K1 grid layout");
 
 enum { RK_BOLD = 1, RK_ITALIC = 2, RK_UNDERLINE = 4, RK_FACE_COUNT = 8 };
 // A committed composition can contain just one ASCII character. Keep it
@@ -37,19 +34,20 @@ enum { RK_IME_COMMIT = 9 };
 typedef struct {
     const char *family;
     float size, padding;
-    int32_t weight, box_drawing, option_as_alt;
+    int32_t weight, option_as_alt;
 } RKAppearance;
 
-_Static_assert(sizeof(RKAppearance) == 32 && offsetof(RKAppearance, weight) == 16, "K1 appearance layout");
+_Static_assert(sizeof(RKAppearance) == 24 && offsetof(RKAppearance, weight) == 16, "K1 appearance layout");
 int rk_gui_start(int hidden, const RKAppearance *settings);
 void rk_gui_appearance(const RKAppearance *settings);
 int rk_gui_icons(void);
 void rk_gui_end(void);
 int rk_gui_event(RKInput *input, int timeout);
 void rk_gui_size(int64_t *cols, int64_t *rows);
-void rk_gui_frame(int64_t rows, uint32_t background, uint32_t accent, int light, const char *title);
+void rk_gui_frame(int64_t rows, uint32_t background, uint32_t accent, int light, const char *title,
+                  RKGrid *grid);
 void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
-                int face, const void *data, size_t n);
+                int face, const void *data, size_t n, const RKPoint *points, size_t count);
 void rk_gui_cursor(int64_t x, int64_t y, int bar, int visible);
 #ifdef __APPLE__
 // The text and column boundaries borrow a single K1 frame.

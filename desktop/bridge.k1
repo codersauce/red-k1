@@ -5,9 +5,24 @@
   #static types/assert-layout[input](56, 8, [0, 8, 16, 24, 32, 40, 48])
 
   type appearance = {
-    family: *u8, point: f32, padding: f32, weight: i32, box: i32, option-as-alt: i32
+    family: *u8, point: f32, padding: f32, weight: i32, option-as-alt: i32
   }
-  #static types/assert-layout[appearance](32, 8, [0, 8, 12, 16, 20, 24])
+  #static types/assert-layout[appearance](24, 8, [0, 8, 12, 16, 20])
+
+  type metrics = { pitch: f32, line: f32, inset: f32, scale: f32 }
+  #static types/assert-layout[metrics](16, 4, [0, 4, 8, 12])
+  #static types/assert-layout[boxes/point](8, 4, [0, 4])
+
+  ns for metrics {
+    fn bounds(self, first: size, last: size, row: size): boxes/bounds {
+      .{
+        left   = self.inset + first.to-f32() * self.pitch,
+        right  = self.inset + last.to-f32() * self.pitch,
+        top    = self.inset + row.to-f32() * self.line,
+        bottom = self.inset + (row + 1).to-f32() * self.line
+      }
+    }
+  }
 
   fn native-settings(s: revide/settings): appearance {
     let name = s.font ? ""
@@ -16,7 +31,6 @@
       point         = s.font_size,
       padding       = s.padding,
       weight        = s.font_weight.low[i32],
-      box           = if s.box_drawing 1 else 0,
       option-as-alt = if s.option_as_alt 1 else 0
     }
   }
@@ -33,7 +47,8 @@
       background: u32,
       accent: u32,
       light: i32,
-      title: *u8
+      title: *u8,
+      grid: *metrics
     )
     fn(extern("rk_gui_run")) draw(
       x: size,
@@ -43,7 +58,9 @@
       bg: u32,
       face: i32,
       data: ptr,
-      n: size
+      n: size,
+      points: ?*boxes/point,
+      count: size
     )
     fn(extern("rk_gui_cursor")) cursor(x: size, y: size, bar: i32, visible: i32)
     fn(extern("rk_gui_destination")) destination(suggested: *u8): ?*u8
@@ -73,7 +90,7 @@
     (rgb.r * 65536 + rgb.g * 256 + rgb.b).low[u32]
   }
 
-  fn draw-row(f: *screen/frame, y: size) {
+  fn draw-row(f: *screen/frame, y: size, grid: metrics, shapes: *boxes/mesh, draw-boxes: bool) {
     #if k1/platform-macos {
       let line = accessible-row(f, y)
       os/access-row(y, line.text.data-ptr(), line.text.len(), line.offsets.[0].&, line.offsets.len)
@@ -82,36 +99,39 @@
     while x < f.cols {
       let start = x
       let c = f.cells.[y * f.cols + x]
-      let out = string-builder/new()
-      out.write(c.text)
+      let text = c.text
       x = x + (if c.wide 2 else 1)
       // Keep non-ASCII graphemes at explicit cell offsets. A fallback
       // font can have a different advance from the active monospace font.
       if c.text.len() == 1 {
+        let out = string-builder/new()
+        out.write(c.text)
         while x < f.cols {
           let n = f.cells.[y * f.cols + x]
           if n.text.len() != 1 or not n.same-style(c) break
           out.write(n.text)
           x = x + 1
         }
+        text = out.build()
       }
-      let text = out.build()
       // Keep the font flags in sync with desktop/window.h.
       let face: i32 = (if c.bold 1 else 0) | (if c.italic 2 else 0) | (if c.underline 4 else 0)
-      os/draw(
-        start,
-        y,
-        x - start,
-        packed-color(f.foreground(c)),
-        packed-color(f.background(c)),
-        face,
-        text.data-ptr(),
-        text.len()
-      )
+      let fg = packed-color(f.foreground(c))
+      let bg = packed-color(f.background(c))
+      // Only single box glyphs become triangles. Text and accessibility
+      // keep the original graphemes even when a font lacks this drawing.
+      let points: ?*boxes/point = :none
+      let count: size = 0
+      if draw-boxes and text.len() == 3 and shapes.draw(text, grid.bounds(start, x, y), grid.scale) {
+        count = shapes.vertices.len
+        if count > 0 { points = :some shapes.vertices.[0].& }
+        fg = shapes.color(fg, bg)
+      }
+      os/draw(start, y, x - start, fg, bg, face, text.data-ptr(), text.len(), points, count)
     }
   }
 
-  fn draw(a: *editor/app, cache: *screen/cache) {
+  fn draw(a: *editor/app, cache: *screen/cache, draw-boxes: bool) {
     let cols = a.cols
     let rows = a.rows
     os/dimensions(cols.&, rows.&)
@@ -121,10 +141,12 @@
     a.refresh = false
     let name = editor/single-row(disk/basename(a.active().path()))
     let title = if name.non-empty() "$name  —  Red K1" else "Red K1"
-    os/frame(f.rows, color(f.&, :paper), color(f.&, :accent), if f.light 1 else 0, title.to-c())
+    let grid = metrics.0
+    let shapes = boxes/mesh.0
+    os/frame(f.rows, color(f.&, :paper), color(f.&, :accent), if f.light 1 else 0, title.to-c(), grid.&)
     for y in 0.until(f.rows) {
       let fresh = f.encode(y)
-      if cache.changed(y, fresh) draw-row(f.&, y)
+      if cache.changed(y, fresh) draw-row(f.&, y, grid, shapes.&, draw-boxes)
     }
     os/cursor(f.cursor-x, f.cursor-y, if f.bar 1 else 0, if f.hide 0 else 1)
     a.chat.presented(f.agent-offer)
@@ -333,11 +355,11 @@
     let _ = probe.install("sample.txt", "é東京\nsecond\n", :none)
     probe.key("v")
     probe.key("l")
-    draw(probe, cache)
+    draw(probe, cache, true)
     if os/test-access() == 0 return false
     probe.key("<Esc>")
     probe.key(":")
-    draw(probe, cache)
+    draw(probe, cache, true)
     os/test-access() != 0
   }
 
@@ -482,7 +504,7 @@
     os/configure(style.&)
   }
 
-  fn smoke(a: *editor/app, path: string, cache: *screen/cache): i32 {
+  fn smoke(a: *editor/app, path: string, cache: *screen/cache, draw-boxes: bool): i32 {
     let e = input.0
     let initial = a.text().contents().copied()
     let practice = a.new-practice("lesson")
@@ -517,7 +539,7 @@
     a.toggle-tree()
     a.key("<Esc>")
     a.key("j")
-    draw(a, cache)
+    draw(a, cache, draw-boxes)
     if os/capture(path.to-c()) == 0 return 1
     println("Committed text and literal input passed")
     println("Native key input, undo, project tree and frame capture passed")
@@ -565,7 +587,7 @@
       while os/event(pending.&, 0) != 0 { handle(a, pending) }
       if not check-appearance(profile.current) { eprintln("Native appearance check failed"); return 1 }
       println("Live font, padding, native input and settings recovery passed")
-      return smoke(a, capture, cache.&)
+      return smoke(a, capture, cache.&, profile.current.box_drawing)
     }
     if profile.problem.non-empty() report-settings(a, profile.problem)
     let scratch = arena/init(2 * arena/mb)
@@ -581,7 +603,7 @@
       if terminal/os/take-signal() == 1 { a.checkpoint-all(); return 1 }
       if update-appearance(a, profile) { redraw = true }
       if a.tick() { redraw = true }
-      if redraw { draw(a, cache.&); redraw = false }
+      if redraw { draw(a, cache.&, profile.current.box_drawing); redraw = false }
       if os/event(event.&, a.wait-ms()) != 0 { handle(a, event); redraw = true }
       else a.chat.input-drained()
       a.suspend = false

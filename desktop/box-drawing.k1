@@ -1,0 +1,303 @@
+ns boxes {
+  // U+2500 through U+257F, in Unicode order. Left, right, up, down.
+  // 0 is absent, 1 light, 2 heavy, 3 double. Dashes, arcs and diagonals
+  // use separate geometry and have no entry points on these axes.
+  let ARMS: span[array[size, 4]] = [
+    [1, 1, 0, 0], [2, 2, 0, 0], [0, 0, 1, 1], [0, 0, 2, 2], // ─ ━ │ ┃
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], // ┄ ┅ ┆ ┇
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], // ┈ ┉ ┊ ┋
+    [0, 1, 0, 1], [0, 2, 0, 1], [0, 1, 0, 2], [0, 2, 0, 2], // ┌ ┍ ┎ ┏
+    [1, 0, 0, 1], [2, 0, 0, 1], [1, 0, 0, 2], [2, 0, 0, 2], // ┐ ┑ ┒ ┓
+    [0, 1, 1, 0], [0, 2, 1, 0], [0, 1, 2, 0], [0, 2, 2, 0], // └ ┕ ┖ ┗
+    [1, 0, 1, 0], [2, 0, 1, 0], [1, 0, 2, 0], [2, 0, 2, 0], // ┘ ┙ ┚ ┛
+    [0, 1, 1, 1], [0, 2, 1, 1], [0, 1, 2, 1], [0, 1, 1, 2], // ├ ┝ ┞ ┟
+    [0, 1, 2, 2], [0, 2, 2, 1], [0, 2, 1, 2], [0, 2, 2, 2], // ┠ ┡ ┢ ┣
+    [1, 0, 1, 1], [2, 0, 1, 1], [1, 0, 2, 1], [1, 0, 1, 2], // ┤ ┥ ┦ ┧
+    [1, 0, 2, 2], [2, 0, 2, 1], [2, 0, 1, 2], [2, 0, 2, 2], // ┨ ┩ ┪ ┫
+    [1, 1, 0, 1], [2, 1, 0, 1], [1, 2, 0, 1], [2, 2, 0, 1], // ┬ ┭ ┮ ┯
+    [1, 1, 0, 2], [2, 1, 0, 2], [1, 2, 0, 2], [2, 2, 0, 2], // ┰ ┱ ┲ ┳
+    [1, 1, 1, 0], [2, 1, 1, 0], [1, 2, 1, 0], [2, 2, 1, 0], // ┴ ┵ ┶ ┷
+    [1, 1, 2, 0], [2, 1, 2, 0], [1, 2, 2, 0], [2, 2, 2, 0], // ┸ ┹ ┺ ┻
+    [1, 1, 1, 1], [2, 1, 1, 1], [1, 2, 1, 1], [2, 2, 1, 1], // ┼ ┽ ┾ ┿
+    [1, 1, 2, 1], [1, 1, 1, 2], [1, 1, 2, 2], [2, 1, 2, 1], // ╀ ╁ ╂ ╃
+    [1, 2, 2, 1], [2, 1, 1, 2], [1, 2, 1, 2], [2, 2, 2, 1], // ╄ ╅ ╆ ╇
+    [2, 2, 1, 2], [2, 1, 2, 2], [1, 2, 2, 2], [2, 2, 2, 2], // ╈ ╉ ╊ ╋
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], // ╌ ╍ ╎ ╏
+    [3, 3, 0, 0], [0, 0, 3, 3], [0, 3, 0, 1], [0, 1, 0, 3], // ═ ║ ╒ ╓
+    [0, 3, 0, 3], [3, 0, 0, 1], [1, 0, 0, 3], [3, 0, 0, 3], // ╔ ╕ ╖ ╗
+    [0, 3, 1, 0], [0, 1, 3, 0], [0, 3, 3, 0], [3, 0, 1, 0], // ╘ ╙ ╚ ╛
+    [1, 0, 3, 0], [3, 0, 3, 0], [0, 3, 1, 1], [0, 1, 3, 3], // ╜ ╝ ╞ ╟
+    [0, 3, 3, 3], [3, 0, 1, 1], [1, 0, 3, 3], [3, 0, 3, 3], // ╠ ╡ ╢ ╣
+    [3, 3, 0, 1], [1, 1, 0, 3], [3, 3, 0, 3], [3, 3, 1, 0], // ╤ ╥ ╦ ╧
+    [1, 1, 3, 0], [3, 3, 3, 0], [3, 3, 1, 1], [1, 1, 3, 3], // ╨ ╩ ╪ ╫
+    [3, 3, 3, 3], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], // ╬ ╭ ╮ ╯
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], // ╰ ╱ ╲ ╳
+    [1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1], // ╴ ╵ ╶ ╷
+    [2, 0, 0, 0], [0, 0, 2, 0], [0, 2, 0, 0], [0, 0, 0, 2], // ╸ ╹ ╺ ╻
+    [1, 2, 0, 0], [0, 0, 1, 2], [2, 1, 0, 0], [0, 0, 2, 1], // ╼ ╽ ╾ ╿
+  ]
+
+  type point = { x: f32, y: f32 }
+  type bounds = { left: f32, top: f32, right: f32, bottom: f32 }
+
+  // One reusable triangle list per frame. All the arithmetic before
+  // output is in physical pixels so adjacent cells share their edges.
+  type mesh = {
+    scale: f32, origin: point, width: f32, height: f32, stroke: f32,
+    vertices: list[point], shade: size
+  }
+
+  fn round(n: f32): f32 {
+    (if n < 0.0 n - 0.5 else n + 0.5).round-to-zero()
+  }
+
+  fn component(fg: size, bg: size, shade: size): size {
+    let alpha = (255 * shade + 2) / 4
+    (fg * shade + 2) / 4 + (bg * (255 - alpha) + 127) / 255
+  }
+
+  ns for mesh {
+    fn color(*self, fg: u32, bg: u32): u32 {
+      if self.shade == 4 return fg
+      let result: u32 = 0
+      for shift in [0, 8, 16]: span[u32] {
+        let front = ((fg >> shift) & 255).as-size()
+        let back = ((bg >> shift) & 255).as-size()
+        result = result | (component(front, back, self.shade).low[u32] << shift)
+      }
+      result
+    }
+
+    fn at(*self, x: f32, y: f32): point {
+      .{ x = (self.origin.x + x) / self.scale, y = (self.origin.y + y) / self.scale }
+    }
+
+    // Use one winding direction, including reflected diagonal strokes.
+    // Overlapping triangles then form a union when a native path is filled.
+    fn triangle(*self, a: point, b: point, c: point) {
+      let reverse = (b.x - a.x) * (c.y - a.y) < (b.y - a.y) * (c.x - a.x)
+      self.vertices.append(a)
+      self.vertices.append(if reverse c else b)
+      self.vertices.append(if reverse b else c)
+    }
+
+    fn fill(*self, left: f32, top: f32, right: f32, bottom: f32) {
+      if left >= right or top >= bottom return
+      let b = self.at(right, top)
+      let c = self.at(left, bottom)
+      self.triangle(self.at(left, top), b, c)
+      self.triangle(c, b, self.at(right, bottom))
+    }
+
+    fn block(*self, index: size) {
+      let w = self.width
+      let h = self.height
+      let x = round(w / 2.0)
+      let y = round(h / 2.0)
+      if index == 0 self.fill(0.0, 0.0, w, y)
+      else if index <= 8 {
+        let top = round(h * (8 - index).to-f32() / 8.0)
+        self.fill(0.0, top.min(h - 1.0), w, h)
+      } else if index < 16 {
+        let right = round(w * (16 - index).to-f32() / 8.0)
+        self.fill(0.0, 0.0, right.max(1.0), h)
+      } else if index == 16 self.fill(x, 0.0, w, h)
+      else if index < 20 {
+        self.shade = index - 16
+        self.fill(0.0, 0.0, w, h)
+      } else if index == 20 self.fill(0.0, 0.0, w, round(h / 8.0).max(1.0))
+      else if index == 21 self.fill(w - self.stroke, 0.0, w, h)
+      else {
+        // Upper left, upper right, lower left and lower right quadrants.
+        let masks: span[size] = [4, 8, 1, 13, 9, 7, 11, 2, 6, 14]
+        let mask = masks.[index - 22]
+        if (mask & 1) != 0 self.fill(0.0, 0.0, x, y)
+        if (mask & 2) != 0 self.fill(x, 0.0, w, y)
+        if (mask & 4) != 0 self.fill(0.0, y, x, h)
+        if (mask & 8) != 0 self.fill(x, y, w, h)
+      }
+    }
+
+    fn strip(*self, vertical: bool, a: f32, b: f32, top: f32, thickness: f32) {
+      if vertical self.fill(top, a, top + thickness, b)
+      else self.fill(a, top, b, top + thickness)
+    }
+
+    fn dashes(*self, code: size, count: size) {
+      let vertical = (code & 2) != 0
+      let length = if vertical self.height else self.width
+      let breadth = if vertical self.width else self.height
+      let thickness = self.stroke * (1 + (code & 1)).to-f32()
+      let top = round((breadth - thickness) / 2.0)
+      let step = length / count.to-f32()
+      let gap = round(step / 4.0).max(1.0)
+      for i in 0.until(count) {
+        let from = round(i.to-f32() * step)
+        let to = (round((i + 1).to-f32() * step) - gap).max(from + 1.0).min(length)
+        self.strip(vertical, from, to, top, thickness)
+      }
+    }
+
+    fn axis(*self, vertical: bool, along: span[size], across: span[size]) {
+      let length = if vertical self.height else self.width
+      let breadth = if vertical self.width else self.height
+      let other = across.[0].max(across.[1])
+      let middle = round(length / 2.0)
+      for weight in along {
+        if weight == 0 continue
+        let side = it-index
+        let end = middle
+        if along.[1 - side] == 0 and other != 0 {
+          let cross = self.stroke * other.to-f32()
+          let low = round((length - cross) / 2.0)
+          let high = low + cross
+          // Stop at the near rail of a double tee. At a corner the
+          // outside edges must meet even if the line weights differ.
+          if across.[0] != 0 and across.[1] != 0 {
+            if other == 3 { end = if side == 0 low + self.stroke else high - self.stroke }
+          } else { end = if side == 0 high else low }
+        }
+        let start: f32 = if side == 0 0.0 else end
+        let stop = if side == 0 end else length
+        let width = self.stroke * weight.to-f32()
+        let first = round((breadth - width) / 2.0)
+        if weight == 3 {
+          self.strip(vertical, start, stop, first, self.stroke)
+          self.strip(vertical, start, stop, first + 2.0 * self.stroke, self.stroke)
+        } else self.strip(vertical, start, stop, first, width)
+      }
+    }
+
+    fn double-junction(*self, horizontal: span[size], vertical: span[size]) {
+      let w = self.width
+      let h = self.height
+      let t = self.stroke
+      let left = round((w - 3.0 * t) / 2.0)
+      let top = round((h - 3.0 * t) / 2.0)
+      for i in 0.until(2) {
+        let x = left + 2.0 * t * i.to-f32()
+        let inner = horizontal.[i] != 0
+        if (not inner) and vertical.[0] != 0 and vertical.[1] != 0 self.fill(x, 0.0, x + t, h)
+        for j in 0.until(2) {
+          let y = top + 2.0 * t * j.to-f32()
+          if inner != (vertical.[j] != 0) continue
+          if (i == 0) == inner self.fill(0.0, y, x + t, y + t)
+          else self.fill(x, y, w, y + t)
+          if (j == 0) == inner self.fill(x, 0.0, x + t, y + t)
+          else self.fill(x, y, x + t, h)
+        }
+      }
+      for j in 0.until(2) {
+        let y = top + 2.0 * t * j.to-f32()
+        if vertical.[j] == 0 and horizontal.[0] != 0 and horizontal.[1] != 0 self.fill(0.0, y, w, y + t)
+      }
+    }
+
+    fn bend(*self, cx: f32, cy: f32, dx: f32, dy: f32, radius: f32, angle: f32): point {
+      self.at(cx - dx * std/libc/math/sin_f32(angle) * radius, cy - dy * std/libc/math/cos_f32(angle) * radius)
+    }
+
+    fn rounded(*self, code: size) {
+      let w = self.width
+      let h = self.height
+      let t = self.stroke
+      let x = round((w - t) / 2.0)
+      let y = round((h - t) / 2.0)
+      let right = code == 0x256d or code == 0x2570
+      let down = code <= 0x256e
+      let dx: f32 = if right 1.0 else -1.0
+      let dy: f32 = if down 1.0 else -1.0
+      let inner = x.min(w - x - t).min(y).min(h - y - t).max(0.0)
+      let radius = inner + t / 2.0
+      let outer = inner + t
+      let cx = x + t / 2.0 + dx * radius
+      let cy = y + t / 2.0 + dy * radius
+      if right self.fill(cx, y, w, y + t) else self.fill(0.0, y, cx, y + t)
+      if down self.fill(x, cy, x + t, h) else self.fill(x, 0.0, x + t, cy)
+      let steps = radius.ceil().max(4.0)
+      let quarter: f32 = 1.5707963267948966
+      let outside = self.bend(cx, cy, dx, dy, outer, 0.0)
+      let inside = self.bend(cx, cy, dx, dy, inner, 0.0)
+      for i in 1.until(steps.trunc[size] + 1) {
+        let angle = quarter * i.to-f32() / steps
+        let a = self.bend(cx, cy, dx, dy, outer, angle)
+        let b = self.bend(cx, cy, dx, dy, inner, angle)
+        self.triangle(outside, a, b)
+        self.triangle(outside, b, inside)
+        outside = a
+        inside = b
+      }
+    }
+
+    fn diagonals(*self, code: size) {
+      let w = self.width
+      let h = self.height
+      let d = self.stroke * (w * w + h * h).sqrt() * 0.5
+      let dx = d / h
+      let dy = d / w
+      for forward in [false, true]: span[bool] {
+        if (forward and code == 0x2572) or ((not forward) and code == 0x2571) continue
+        let a = self.at(if forward w else 0.0, 0.0)
+        let b = self.at(if forward w - dx else dx, 0.0)
+        let c = self.at(if forward 0.0 else w, h - dy)
+        let e = self.at(if forward 0.0 else w, h)
+        let f = self.at(if forward dx else w - dx, h)
+        let g = self.at(if forward w else 0.0, dy)
+        self.triangle(a, b, c)
+        self.triangle(a, c, e)
+        self.triangle(a, e, f)
+        self.triangle(a, f, g)
+      }
+    }
+
+    fn separator(*self, code: size) {
+      let right = code <= 0xe0b1
+      let base: f32 = if right 0.0 else self.width
+      let tip = if right self.width else 0.0
+      let middle = self.at(tip, self.height / 2.0)
+      if (code & 1) == 0 {
+        self.triangle(self.at(base, 0.0), middle, self.at(base, self.height))
+      } else {
+        let t = if right self.stroke else 0.0 - self.stroke
+        let back = self.at(tip - t, self.height / 2.0)
+        for y in [0.0, self.height]: span[f32] {
+          let start = self.at(base, y)
+          self.triangle(start, self.at(base + t, y), middle)
+          self.triangle(start, middle, back)
+        }
+      }
+    }
+
+    fn draw(*self, glyph: string, cell: bounds, scale: f32): bool {
+      self.vertices.len = 0
+      self.shade = 4
+      if glyph.len() != 3 return false
+      let code: size = 0
+      for c in std/utf8/code-points(glyph) { code = c.i(); break }
+      if not ((code >= 0x2500 and code <= 0x259f) or (code >= 0xe0b0 and code <= 0xe0b3)) return false
+      self.scale = scale
+      self.origin = .{ x = round(cell.left * scale), y = round(cell.top * scale) }
+      self.width = round(cell.right * scale) - self.origin.x
+      self.height = round(cell.bottom * scale) - self.origin.y
+      if self.width <= 0.0 or self.height <= 0.0 return true
+      self.stroke = round(self.width / 8.0).max(1.0)
+      if code >= 0xe0b0 self.separator(code)
+      else if code >= 0x2580 self.block(code - 0x2580)
+      else if code >= 0x2571 and code <= 0x2573 self.diagonals(code)
+      else if code >= 0x256d and code <= 0x2570 self.rounded(code)
+      else if code >= 0x254c and code <= 0x254f self.dashes(code, 2)
+      else if code >= 0x2504 and code <= 0x250b self.dashes(code, if code < 0x2508 3 else 4)
+      else {
+        let arms = ARMS.[code - 0x2500].as-span()
+        let horizontal = arms.take(2)
+        let vertical = arms.drop(2)
+        if horizontal.contains(3) and vertical.contains(3) self.double-junction(horizontal, vertical)
+        else {
+          self.axis(false, horizontal, vertical)
+          self.axis(true, vertical, horizontal)
+        }
+      }
+      true
+    }
+  }
+}

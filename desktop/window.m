@@ -14,7 +14,7 @@
 @interface RKRun : NSObject
 @property NSInteger x, width;
 @property(strong) NSColor *background, *foreground;
-@property int separator;
+@property(strong) NSBezierPath *shape;
 @property(copy) NSAttributedString *string;
 @end
 @implementation RKRun
@@ -36,6 +36,16 @@ static void queue(RKInput input, NSString *text) {
 static void push(int type, NSString *text) { queue((RKInput){.type = type}, text); }
 static NSString *string(const void *bytes, size_t length) {
     return [[NSString alloc] initWithBytes:bytes length:length encoding:NSUTF8StringEncoding] ?: @"";
+}
+
+// Snap in the flipped view's coordinates. Converting to AppKit's
+// bottom-up backing coordinates first rounds half-pixel ties the other way.
+static NSRect pixelBounds(NSRect area, CGFloat scale) {
+    CGFloat x = round(NSMinX(area) * scale);
+    CGFloat y = round(NSMinY(area) * scale);
+    CGFloat right = round(NSMaxX(area) * scale);
+    CGFloat bottom = round(NSMaxY(area) * scale);
+    return NSMakeRect(x / scale, y / scale, (right - x) / scale, (bottom - y) / scale);
 }
 
 static NSColor *color(uint32_t rgb) {
@@ -77,7 +87,7 @@ static NSColor *color(uint32_t rgb) {
 @property CGFloat pitch, line, fontSize;
 @property(copy) NSString *family;
 @property NSInteger weight;
-@property BOOL drawBoxes, optionAsAlt;
+@property BOOL optionAsAlt;
 @property NSInteger cx, cy;
 @property BOOL cursorVisible, cursorBar, interpretingMarkedText;
 - (void)resizeFont:(CGFloat)size;
@@ -129,27 +139,24 @@ static NSFont *iconFont(CGFloat size) {
 }
 - (NSRect)caret { return [self cell:_cx row:_cy count:1]; }
 - (void)drawRect:(NSRect)rect {
+    CGFloat scale = self.window.backingScaleFactor;
     [_paper setFill];
     NSRectFill(rect);
     for (NSUInteger y = 0; y < _rows.count; ++y) {
         if (inset + (y + 1) * _line < NSMinY(rect) || inset + y * _line > NSMaxY(rect)) continue;
         for (RKRun *run in _rows[y]) {
             NSRect area = [self cell:run.x row:y count:run.width];
+            // A fractional background can shade the preceding glyph's last
+            // pixel. Meet the same physical edges as the two adjacent cells.
             [run.background setFill];
-            NSRectFill(area);
+            NSRectFill(pixelBounds(area, scale));
             [NSGraphicsContext saveGraphicsState];
-            NSRectClip(area);
-            if (run.separator) {
-                CGFloat x = run.separator < 3 ? NSMinX(area) : NSMaxX(area);
-                CGFloat tip = run.separator < 3 ? NSMaxX(area) : NSMinX(area);
-                NSBezierPath *arrow = [NSBezierPath bezierPath];
-                [arrow moveToPoint:NSMakePoint(x, NSMinY(area))];
-                [arrow lineToPoint:NSMakePoint(tip, NSMidY(area))];
-                [arrow lineToPoint:NSMakePoint(x, NSMaxY(area))];
-                [run.foreground set];
-                if (run.separator & 1) [arrow fill];
-                else { arrow.lineWidth = 1.5; [arrow stroke]; }
+            if (run.shape) {
+                NSGraphicsContext.currentContext.shouldAntialias = NO;
+                [run.foreground setFill];
+                [run.shape fill];
             } else {
+                NSRectClip(area);
                 [run.string drawAtPoint:NSMakePoint(area.origin.x, area.origin.y + 1)];
             }
             [NSGraphicsContext restoreGraphicsState];
@@ -356,6 +363,7 @@ static Controller *controller;
     for (NSString *name in names) push(6, name);
     [sender replyToOpenOrPrint:NSApplicationDelegateReplySuccess];
 }
+- (void)windowDidChangeBackingProperties:(NSNotification *)n { (void)n; push(8, nil); }
 - (void)windowDidResize:(NSNotification *)n { (void)n; push(8, nil); }
 - (void)action:(NSMenuItem *)item {
     NSString *command = item.representedObject;
@@ -388,7 +396,6 @@ void rk_gui_appearance(const RKAppearance *settings) {
         inset = settings->padding;
         canvas.family = [NSString stringWithUTF8String:settings->family];
         canvas.weight = settings->weight;
-        canvas.drawBoxes = settings->box_drawing;
         canvas.optionAsAlt = settings->option_as_alt;
         [canvas resizeFont:settings->size];
         [canvas setNeedsDisplay:YES];
@@ -472,7 +479,9 @@ void rk_gui_size(int64_t *cols, int64_t *rows) {
     *rows = fmax(1, floor((canvas.bounds.size.height - 2 * inset) / canvas.line));
 }
 
-void rk_gui_frame(int64_t rows, uint32_t background, uint32_t accent, int light, const char *title) {
+void rk_gui_frame(int64_t rows, uint32_t background, uint32_t accent, int light, const char *title,
+                  RKGrid *grid) {
+    *grid = (RKGrid){canvas.pitch, canvas.line, inset, window.backingScaleFactor};
     @autoreleasepool {
         canvas.paper = color(background);
         canvas.accent = color(accent);
@@ -487,15 +496,23 @@ void rk_gui_frame(int64_t rows, uint32_t background, uint32_t accent, int light,
 }
 
 void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
-                int face, const void *data, size_t n) {
+                int face, const void *data, size_t n, const RKPoint *points, size_t count) {
     @autoreleasepool {
         if (x == 0) [canvas.rows[y] removeAllObjects];
         RKRun *run = [RKRun new];
         run.x = x; run.width = width;
         run.background = color(bg);
         run.foreground = color(fg);
-        run.separator = canvas.drawBoxes ? rk_powerline(data, n) : 0;
-        if (!run.separator) {
+        if (count) {
+            NSBezierPath *path = [NSBezierPath bezierPath];
+            for (size_t i = 0; i + 2 < count; i += 3) {
+                [path moveToPoint:NSMakePoint(points[i].x, points[i].y)];
+                [path lineToPoint:NSMakePoint(points[i+1].x, points[i+1].y)];
+                [path lineToPoint:NSMakePoint(points[i+2].x, points[i+2].y)];
+                [path closePath];
+            }
+            run.shape = path;
+        } else {
             NSString *text = string(data, n);
             NSFont *font = (face & RK_BOLD) ? canvas.bold : canvas.regular;
             // The bridge sends each non-ASCII grapheme at its own grid offset.
