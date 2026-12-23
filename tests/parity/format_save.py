@@ -88,16 +88,20 @@ def run(exe, reference, root, case):
     new = root / CASES[case] if CASES[case] else old
     old.write_bytes(ORIGINAL)
     ed = Editor(root, [*options(root, case), old], fresh=True, binary=exe)
+
+    def wait_for(method, path, count=1):
+        ed.wait(lambda: sum(e[1:3] == (method, path.name) for e in events(root)) >= count)
+
     try:
         ed.sees("xyz")
         if not first:
-            ed.wait(lambda: any(e[1] == "didOpen" for e in events(root)))
+            wait_for("didOpen", old)
         if case == "enew":
             ed.send(":enew\r", frame=False)
             settle(ed, 0.14)
         ed.send("i👋xyz!" if case == "enew" else "A!", frame=False)
         if not first:
-            ed.wait(lambda: any(e[1] == "didChange" for e in events(root)))
+            wait_for("didChange", old)
         else:
             settle(ed, 0.12)
         ed.send("\x1b", frame=False)
@@ -129,8 +133,21 @@ def run(exe, reference, root, case):
         if case == "write-quit":
             ed.wait(lambda: ed.proc.poll() is not None)
             assert ed.proc.returncode == 0
+        elif case in REJECT:
+            # A rejected Save As closes its provisional document and
+            # restores the source before a second write can target it.
+            wait_for("didClose", new)
+            wait_for("didOpen", old, 2)
+        elif case == "force-later":
+            wait_for("didClose", new)
+            ed.wait(lambda: (root / "different.txt").exists())
+        elif case == "plain":
+            wait_for("didClose", old)
+            ed.wait(new.exists)
         else:
-            settle(ed, 0.45)
+            # A forced write can finish before the new server starts.
+            # Do not undo or quit until it has seen the first save.
+            wait_for("didSave", new)
         saved = (read(old), read(new))
         if case == "switch":
             assert (root / "other.txt").read_text() == "not a target\n"
@@ -146,12 +163,12 @@ def run(exe, reference, root, case):
             # Prove which identity survived cancellation without changing
             # any file outside the private workspace.
             ed.send(":w!\r", frame=False)
-            settle(ed, 0.23)
+            wait_for("didSave", old)
         elif case not in ("write-quit", "forced", "disabled", "unsupported", "plain", "error", "empty", "null"):
             ed.send("u", frame=False)
             settle(ed, 0.08)
             ed.send(":w!\r", frame=False)
-            settle(ed, 0.23)
+            wait_for("didSave", new, 2)
         final = (read(old), read(new))
         if case != "write-quit":
             ed.quit()
