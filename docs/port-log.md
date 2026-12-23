@@ -97,6 +97,26 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Keeping editing rules when highlighting changes
+
+At `03bf849` (tree `b4d715b2`), `:ft` opens the [syntax picker](../tests/parity/syntax_picker.py) with the detected filetype. In a Rust file, a `syn=toml` modeline changes the highlighter while comments and indentation still follow Rust rules. `:syntax off` keeps those editing rules too. Use `:syntax auto` to restore automatic highlighting.
+
+The CLI and editor share a filetype detector. [Live checks](../services/live-filetype.k1) reuse the document’s line index. When the filename alone determines the language, K1 can check the first and last lines for possible modelines and skip a full scan. The two input paths were compared on 3,352 inputs. Helix takes its first indentation cues from the original document.
+
+The first picker comparison matched 261 of 287 screens. Differences included grammar selection, configuration colors and F1 help. Before the editing rules changed, [INI and configuration highlighting](../tests/parity/config_highlights.py) improved from 878 to 938 matching screens out of 938 across 134 themes against isolated Rust `a9af0d1f`. In 12 early Vim editing workflows, 22 of 152 screens and nine of 48 saves differed. The first Helix run differed on 19 of 42 indentation choices.
+
+The Mac development build matched all 72 picker and editing workflows against the published 0.17.0 terminal, including 638 styled screens and 107 saves. The isolated Rust comparison covered the 38 new histories, with 351 matching screens and 100 saves. All 49 [Helix indentation and undo cases](../tests/parity/helix_indent.py) matched each reference. The build passed `make check` and 820 sanitizer tests. Thirteen key suites matched 28,382 states directly and checked 116 separately.
+
+**Cost of rechecking a filetype.** One optimized Mac binary alternated full detection with the check for modelines. Each file had one inserted `Z` and no modeline. After a warm-up, nine pairs of 1,000 lookups produced these median times. The text and number of live arenas stayed the same.
+
+| File | Full detection per 1,000 lookups | Check first and last lines per 1,000 lookups |
+| --- | ---: | ---: |
+| Plain text, 2 KiB | 66.2614 ms | 0.0340 ms |
+| Rust, 6 KiB | 76.8659 ms | 0.1848 ms |
+| Markdown, 8 KiB | 86.9339 ms | 0.0165 ms |
+
+Only the detector was timed. A Linux guest was running, and typing samples varied too much to establish a trend. At 21:46 UTC, upstream main still pointed to `a9af0d1f`. The locked build still could not resolve Wasmtime 48.0.12.
+
 ### Checking saved language tool choices
 
 At `2c55ce3`, K1 checks the executable digest for individual tools and profiles. Use `--locate` to select a tool again if an older K1 record stored only its path. The [selection tests](../tests/parity/tool_choices.py) used inert local files. They checked a missing digest, a change to the last byte with the file size unchanged, restoring the original bytes and a path-only record.
