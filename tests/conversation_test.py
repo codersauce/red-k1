@@ -129,7 +129,11 @@ enabled_codex_features = ["apps", "orchestrator_mcp"]
         ed.sees("Replace unsent draft?")
         ed.send("y")
         ed.sees("prompt loaded for editing")
+        # A resize can repaint the composer before Escape leaves Insert.
+        # Wait for the cursor on the last letter so u cannot become Alt-u.
+        x, y = ed.native_cursor
         ed.send("\x1b")
+        ed.wait(lambda: ed.native_cursor == (x - 1, y))
         ed.send("u")
         ed.sees("draft 👋")
         self.assertEqual(len(self.calls()), 1)
