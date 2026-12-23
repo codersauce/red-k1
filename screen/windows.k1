@@ -81,8 +81,7 @@ ns for app {
       let _ = self.active().add-hx-view(identity, copy)
     }
     self.last-focus = a
-    self.normal()
-    self.restore-hx-cursor()
+    self.enter-window()
     self.layout()
     true
   }
@@ -137,6 +136,16 @@ ns for app {
     }
   }
 
+  // Helix owns Select mode across window changes. Each document view
+  // owns its own ranges, including when both panes show the same file.
+  fn enter-window(*self) {
+    if self.hx.enabled and self.mode is :visual {
+      self.reset-keys()
+      self.clamp(true)
+    } else self.normal()
+    self.restore-hx-cursor()
+  }
+
   fn select-window(*self, index: size) {
     if self.focus == index return
     self.preserve-cursor-events()
@@ -146,8 +155,7 @@ ns for app {
     self.mouse-selection = .0
     self.restore-page-margin()
     self.visit-buffer(self.view().buffer-id)
-    self.normal()
-    self.restore-hx-cursor()
+    self.enter-window()
   }
 
   fn close-view(*self, force: bool) {
@@ -201,8 +209,7 @@ ns for app {
     self.visit-buffer(self.view().buffer-id)
     self.last-focus = self.focus
     self.balance()
-    self.normal()
-    self.restore-hx-cursor()
+    self.enter-window()
   }
 
   fn split-blank(*self, vertical: bool) {

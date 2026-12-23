@@ -197,7 +197,9 @@ ns for app {
     }
     let delta = if reverse targets.len - 1 else 1
     let target = targets.[(active + delta) % targets.len]
-    self.focus-panel(target.id)
+    // Cycling between editor panes leaves the host panel focus alone.
+    // Entering a panel would also cancel Helix Select before the move.
+    if (not editor) or target.index < 0 self.focus-panel(target.id)
     if target.index >= 0 self.select-window(target.index)
   }
 

@@ -31,6 +31,9 @@ CASES = {
     "light": (['theme="red-light.json"'], COMMON),
     "disabled": (["key_hints.enabled=false"], COMMON),
     "compact": ([], ["g", WINDOW, " ", " h"]),
+    "helix-user-map": (['editing_model="helix"', 'keys.normal." ".v="Delete"',
+                        'keys.normal."Ctrl-w".s="Save"', 'keys.normal." ".z.q="DeleteWord"'],
+                       [" ", WINDOW, " z", WINDOW + "e"]),
     "helix": (['editing_model="helix"'], [" ", WINDOW, " w", " z", " o", " B",
                                         WINDOW + "n", WINDOW + "e", "g"]),
 }

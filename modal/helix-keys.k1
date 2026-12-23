@@ -134,6 +134,9 @@ ns for app {
       self.reset-keys()
       if key == "g" or key == "e" or key == "|" self.hx-save-jump(s)
       if key == "n" or key == "p" {
+        // Unlike a host window command, gn and gp end Select mode
+        // even if the buffer list wraps back to the same document.
+        self.mode = :normal
         self.switch-relative(if key == "n" 1 else -1)
         self.hx-cursor()
       } else if key == "a" or key == "m" self.hx-recent(key == "m")
@@ -279,7 +282,12 @@ ns for app {
           self.mapped-action(binding, 0)
           return true
         }
-        self.hx-unbound(key)
+        // The optional register-copy shortcut fills an unbound key
+        // only. It never replaces an existing Helix motion or prefix.
+        let keys = value/nested(self.explicit, "keys", "normal")
+        if self.mode is :normal and value/prop(keys, setting-key(key)) == "FelixCopyBetweenRegisters" {
+          self.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+        } else self.hx-unbound(key)
       }
     }
     self.hx-cursor()

@@ -186,6 +186,7 @@ ns for app {
       }
     }
     if id != 0 and self.lookup(id) is :some b {
+      self.mode = :normal
       self.switch-to(b)
       self.hx-cursor()
     }

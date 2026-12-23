@@ -202,6 +202,9 @@ ns for app {
   }
 
   fn remap(*self, key: string): bool {
+    // The configured Vim maps must not intercept a Helix command.
+    // Its file keys and host prefixes both belong to Felix.
+    if self.hx.enabled return false
     let m = self.mapping.&
     // A mapped action can re-enter key dispatch. Resolve it exactly once.
     if m.running or (m.prefix.is-empty() and self.explicit.get("keys").is-none()) return false
@@ -240,7 +243,7 @@ ns for app {
     // Split the insert transaction at the physical key. A remapped
     // Home or End still starts a new undo step at its destination.
     let action = value/str(bound, "")
-    m.vim-command = (not self.hx.enabled) and file-key(key) and vim-binding(bound)
+    m.vim-command = file-key(key) and vim-binding(bound)
     let edge = self.mode is :insert and (action == "MoveToLineStart" or action == "MoveToLineEnd")
     if edge self.begin-insert-motion(key)
     // A counted direct edit repeats the whole binding with separate undo

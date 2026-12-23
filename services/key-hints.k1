@@ -117,14 +117,14 @@ fn continuations(a: *app, prefix: string): json {
     :insert -> "insert", :visual -> "visual", :lines -> "visual_line",
     :block -> "visual_block", :command -> "command", _ -> "normal"
   }
+  let panel = a.current-panel().is-some()
+  if a.hx.enabled and not panel {
+    let host = if (mode == "insert") "insert" else "normal"
+    return key-group(value/field(FELIX, host), prefix)
+  }
   let keys = configured-keys(a)
   let normal = key-group(value/field(keys, "normal"), prefix)
-  if a.current-panel().is-some() return subset(a, normal, :panel)
-  if a.hx.enabled {
-    let host = if (mode == "insert") "insert" else "normal"
-    let native = key-group(value/field(FELIX, host), prefix)
-    return overlay-group(native, key-group(value/nested(a.explicit, "keys", host), prefix))
-  }
+  if panel return subset(a, normal, :panel)
   if not a.visual() return key-group(value/field(keys, mode), prefix)
   let visual = overlay-group(subset(a, normal, :visual), key-group(value/field(keys, "visual"), prefix))
   if mode == "visual" return visual

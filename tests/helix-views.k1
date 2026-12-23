@@ -1,4 +1,63 @@
 #if k1/test ns test-helix-views {
+  fn(test-runtime) a-vim-map-cannot-intercept-a-helix-motion-or-insertion() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let b = a.install("keys.txt", "abc def\n", :none)
+    a.explicit = config/parse("keys.normal.l='DeleteWord'\nkeys.visual.l='Delete'\nkeys.insert.q='DeleteCurrentLine'").!
+    a.config = config/BUILTIN.merge(a.explicit)
+    test-editor/keys(a, ["l", "v", "l", "c", "q", "<Esc>"])
+    assert(b.data.text.matches("aq def\n"))
+    a.key("u")
+    assert(b.data.text.matches("abc def\n"))
+  }
+
+  fn(test-runtime) select-mode-survives-a-split-and-window-cycle-with-independent-ranges() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let b = a.install("shared.txt", "abc def\nnext\n", :none)
+    let first = a.window-identity()
+    test-editor/keys(a, ["v", "l", "<C-w>", "v", "l"])
+    assert(a.mode is :visual)
+    assert-equals(b.hx-ranges(first).[0].hi(), 2)
+    assert-equals(a.hx-set().active().hi(), 3)
+    test-editor/keys(a, ["<C-w>", "w"])
+    assert(a.mode is :visual)
+    assert-equals(a.window-identity(), first)
+    a.key("d")
+    assert(b.data.text.matches("c def\nnext\n"))
+    a.key("u")
+    assert(b.data.text.matches("abc def\nnext\n"))
+  }
+
+  fn(test-runtime) undo-keeps-the-inactive-pane-on-its-first-visible-character() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let b = a.install("shared.txt", "abc def\nabc other\nlast\n", :none)
+    // j moves by screen row. Give it the same pane width as the editor.
+    a.layout()
+    test-editor/keys(a, ["C", "v", "j", "<C-w>", "s", "l", "d", "u"])
+    assert(b.data.text.matches("abc def\nabc other\nlast\n"))
+    assert-equals(a.panes.[a.last-focus].view.top, b.data.text.start(2))
+    assert-equals(a.view().top, 0)
+  }
+
+  fn(test-runtime) jumps-keep-select-mode-and-buffer-navigation-ends-it() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let b = a.install("first.txt", "abc def\n", :none)
+    test-editor/keys(a, ["v", "l", "g", "n"])
+    assert(a.mode is :normal)
+    let c = a.install("second.txt", "xyz\n", :none)
+    test-editor/keys(a, ["v", "l", "<C-o>"])
+    assert(a.view().buffer-id == b.data.id and a.mode is :visual)
+    test-editor/keys(a, ["g", "p"])
+    assert(a.view().buffer-id == c.data.id and a.mode is :normal)
+  }
+
   fn(test-runtime) each-window-keeps-its-own-matches-and-undo-restores-the-active-set() {
     let a = editor/new()
     defer editor/destroy(a)

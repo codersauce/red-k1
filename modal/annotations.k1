@@ -23,7 +23,7 @@ ns for app {
     let row = self.text().row(self.view().cursor)
     require self.comments().move(row, direction) is :some dest else {
       if self.current-panel().is-none() {
-        self.warn(if direction.local() "! No more inline items to move to" else "! no inline comments in this buffer")
+        self.routine-warning(if direction.local() "No more inline items to move to" else "no inline comments in this buffer")
       }
       return
     }
@@ -58,7 +58,7 @@ ns for app {
   fn comment-at-cursor(*self, dismiss: bool) {
     let row = self.text().row(self.view().cursor)
     require self.comments().at(row) is :some group else {
-      self.warn("! no inline comment at the cursor")
+      self.routine-warning("no inline comment at the cursor")
       return
     }
     let entry = group.active()
