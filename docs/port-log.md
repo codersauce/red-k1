@@ -96,7 +96,11 @@ The first 15 histories matched 91 of 134 screens. The development build from tre
 
 All 764 sanitizer checks passed. Separate scanner tests rejected 12,000 nested square roots and checked 10,000 replacements in mixed code and math. These tested scanning only.
 
-The related comparison run passed 79 of 80 groups. During a drag and undo case, the Rust test read the same 853 bytes twice. An isolated rerun without changes matched all 17 screens and ten saves. The cause remains unknown.
+The related comparison run passed 79 of 80 groups. During a drag and undo case, the Rust test read the same 853 bytes twice. An isolated rerun without changes matched all 17 screens and ten saves. The failure did not recur in 24 further trials. Its cause remains unknown.
+
+At `baacbb9`, the [drag test](../tests/parity/mouse_scroll.py) began waiting for both the save notice and changed bytes on disk. The revised driver matched 109 screens and 66 saves against isolated Rust. The affected group matched 17 screens and ten saves against the published release.
+
+The frozen Apple Silicon build at `7e3e362` (digest prefix `aace53c4a49d`) passed its self-check, 764 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 142.903 seconds, with 504 passes and two skips. The desktop build passed. The benchmark took 2,069 ms with a guest active.
 
 ### Reusing Mermaid diagram rows
 
