@@ -99,6 +99,12 @@ The frozen Apple Silicon archive at `00613cc` (digest prefix `a398c7786ab3`) pas
 
 On that archive all 75 live comparison groups passed. The movement and Vim search state suites ran separately again. All seven Markdown, large search and terminal graphics groups also passed.
 
+**GTK 3.24.38 at `00613cc`.** The Debian QEMU run verified 1,605 files. Both the built and installed applications passed editing, input and clipboard checks under Xvfb, with 1080 × 655 captures. The package checksum matched (prefix `87a5ad4356f4`). The two desktop executables were byte-identical (digest prefix `024236ef1094`).
+
+An additional 160 × 168 image check passed on the built application. The installed application initially showed raw Markdown. All 16 alternating repeats passed, eight per application. The cause of the first difference remains unknown.
+
+**Windows x64 under Wine 8.** The smoke test ran with Symbola installed in the guest. All six hashes matched. A second local Markdown capture passed host-side checks for colors, seams and transparency over a 160 × 168 region. Native Windows remains untested.
+
 ### Finding text and undoing edits below a Markdown image
 
 At `176a9fe`, search and undo keep the edit target visible below a tall image. Two of seven initial search cases passed. The [driver](../tests/parity/markdown_images.py) also corrected an expected cursor column from eight to seven after observing Insert undo.
