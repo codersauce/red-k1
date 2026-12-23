@@ -123,19 +123,48 @@ class FirstRunTest(unittest.TestCase):
         e.send("q")
         e.quit()
 
-    def test_resume_without_a_snapshot_prepares_the_config_directory(self):
-        result = subprocess.run(
-            [BINARY, "--resume"],
-            cwd=self.root,
-            env={
-                "PATH": "/usr/bin:/bin",
-                "XDG_CONFIG_HOME": str(self.root / "config"),
-                "HOME": str(self.root),
-            },
-            capture_output=True,
-            text=True,
-            timeout=10,
+    def utility(self, *args, with_home=True):
+        env = {"PATH": "/usr/bin:/bin"}
+        if with_home:
+            env.update(HOME=str(self.root), XDG_CONFIG_HOME=str(self.home.parent))
+        return subprocess.run(
+            [BINARY, *args], cwd=self.root, env=env, text=True, capture_output=True, timeout=10
         )
+
+    def test_check_before_first_launch_prepares_only_the_default_log(self):
+        # Validation cannot invent directories for a user-supplied path.
+        invalid = self.utility("--check-config", "-c", 'log_file="missing/trace.log"')
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertIn("CFG303", invalid.stdout)
+        self.assertFalse(self.home.exists())
+        first = self.utility("--check-config")
+        self.assertEqual(first.returncode, 0, first.stdout)
+        self.assertEqual(first.stdout.strip(), "config ok")
+        log = self.home / "red.log"
+        self.assertEqual(list(self.home.iterdir()), [log])
+        log.write_bytes(b"keep\n")
+        again = self.utility("--check-config")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual(log.read_bytes(), b"keep\n")
+        self.assertFalse(self.prefs.exists())
+        self.assertFalse((self.home / "config.toml").exists())
+
+    def test_first_check_can_select_a_different_log_in_the_settings_directory(self):
+        result = self.utility("--check-config", "-c", 'log_file="inspect.log"')
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(list(self.home.iterdir()), [self.home / "inspect.log"])
+
+    def test_missing_home_never_redirects_logging_to_root_or_the_working_directory(self):
+        for name in ("trace.log", "~/trace.log"):
+            with self.subTest(name=name):
+                result = self.utility("--check-config", "-c", f'log_file="{name}"', with_home=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("CFG303", result.stdout)
+                self.assertIn("Set HOME", result.stdout)
+                self.assertFalse((self.root / "trace.log").exists())
+
+    def test_resume_without_a_snapshot_prepares_the_config_directory(self):
+        result = self.utility("--resume")
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue((self.home / "red.log").is_file())
         self.assertFalse((self.home / "config.toml").exists())

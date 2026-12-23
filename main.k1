@@ -163,7 +163,7 @@ fn main(argc: u32, argv: ptr): i32 {
   let first = false
   let prefs = std/json/json:object []
   if not opts.utility-requested() {
-    if preferences/directory() is :ok dir {
+    if config/prepare-directory() is :ok dir {
       first = opts.config-file.is-empty() and disk/os/kind("$dir/config.toml".to-c()) == -2 and
               disk/os/kind("$dir/preferences.json".to-c()) == -2
       if preferences/read(dir) is :ok data { prefs = data }

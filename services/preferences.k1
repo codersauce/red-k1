@@ -6,14 +6,6 @@ use std/json/json
 let LIMIT: size = 8 * 1024 * 1024
 let PATH: string = "preferences.json"
 
-fn directory(): result[string, string] {
-  let dir = config/directory()
-  if dir.is-empty() return :err "Set HOME or XDG_CONFIG_HOME for preferences"
-  if disk/os/kind(dir.to-c()) == 2 return disk/canonical(dir)
-  let _ = assets/ensure-dir(dir).try
-  :ok dir
-}
-
 fn read(dir: string): result[json, string] {
   let path = "$dir/$PATH"
   let kind = disk/os/kind(path.to-c())
@@ -53,7 +45,7 @@ fn writer-lock(dir: string): result[i32, string] {
 // Only the old Agent picker used this reserved prompt history. Remove
 // that entry when opening its replacement, preserving other pickers.
 fn remove-legacy-prompt(): result[empty, string] {
-  let dir = directory().try
+  let dir = config/prepare-directory().try
   let lock = writer-lock(dir).try
   defer { let _ = disk/os/close(lock) }
   let current = read(dir).try
@@ -74,7 +66,7 @@ fn append-history(name: string, key: string, line: string): result[empty, string
 }
 
 fn store(patch: json, lesson: string, history: string, key: string, text: string): result[empty, string] {
-  let dir = directory().try
+  let dir = config/prepare-directory().try
   let lock = writer-lock(dir).try
   defer { let _ = disk/os/close(lock) }
   let current = read(dir).try
@@ -112,7 +104,7 @@ fn starter(): string {
 }
 
 fn create-config(): result[string, string] {
-  let dir = directory().try
+  let dir = config/prepare-directory().try
   let path = "$dir/config.toml"
   let kind = disk/os/kind(path.to-c())
   if kind == 0 return :ok path
@@ -130,7 +122,7 @@ fn(test-runtime) starter-is-an-empty-override() {
 // Read under the same lock used for command history. Two editors can
 // update different panels or workspaces without losing the other change.
 fn panel-layout(root: string, id: string, choice: ?dock/layout): result[bool, string] {
-  let dir = directory().try
+  let dir = config/prepare-directory().try
   let lock = writer-lock(dir).try
   defer { let _ = disk/os/close(lock) }
   let current = read(dir).try
@@ -169,7 +161,7 @@ fn trusts-native(root: string): bool {
 
 fn trust-native(root: string): result[empty, string] {
   if disk/canonical(root).try != root return :err "Workspace path changed"
-  let dir = directory().try
+  let dir = config/prepare-directory().try
   let lock = writer-lock(dir).try
   defer { let _ = disk/os/close(lock) }
   let current = read(dir).try

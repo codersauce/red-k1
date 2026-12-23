@@ -6,7 +6,7 @@ type kind = either(u8) { files, content }
 
 fn preference-path(root: string, which: kind, save: bool): ?string {
   let project = editor/git-root(root) ? root
-  let dir = preferences/directory().as-ok().try
+  let dir = config/prepare-directory().as-ok().try
   let folder = "$dir/picker-filters"
   if save and assets/ensure-dir(folder) is :err _ return :none
   let kind = disk/os/kind(folder.to-c())

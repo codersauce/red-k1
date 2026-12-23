@@ -27,16 +27,23 @@ fn language-problem(name: string, language: json, servers: json): ?string {
 fn log-path(configured: string): result[string, string] {
   let file = configured
   if configured.starts-with("~/") {
-    file = "${std/sys/env("HOME") ? "."}/${configured.drop(2)}"
+    let home = std/sys/env("HOME") ? ""
+    if home.is-empty() return :err "Set HOME for a log path under ~"
+    file = "$home/${configured.drop(2)}"
   } else if not (file.starts-with("/") or (params.windows and file.len() > 1 and file.[1] == ':')) {
-    file = "${directory()}/$file"
+    let dir = directory()
+    if dir.is-empty() return :err "Set HOME or XDG_CONFIG_HOME for a relative log path"
+    file = "$dir/$file"
   }
   if file.contains-string("\0") return :err "Invalid path"
   :ok file
 }
 
 fn check-log(configured: string): result[string, string] {
+  // Validation can precede the first launch. Prepare the same directory
+  // as the editor for its own log, never a caller-supplied parent path.
   let file = log-path(configured).try
+  if std/files/dir-of(file) == directory() { let _ = prepare-directory().try }
   let path = file.to-c()
   let kind = disk/os/kind(path)
   // Do not truncate existing logs, follow symlinks or block on a pipe.

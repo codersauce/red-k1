@@ -59,6 +59,14 @@ fn home(name: string): string {
 fn directory(): string { home("red-k1") }
 fn red-directory(): string { home("red") }
 
+fn prepare-directory(): result[string, string] {
+  let dir = directory()
+  if dir.is-empty() return :err "Set HOME or XDG_CONFIG_HOME for editor settings"
+  if disk/os/kind(dir.to-c()) == 2 return disk/canonical(dir)
+  let _ = assets/ensure-dir(dir).try
+  :ok dir
+}
+
 // LSP and external formatters use the nearest marker, but their fallback
 // directories differ when the file is outside a marked project.
 fn marker-root(path: string, markers: json): ?string {
