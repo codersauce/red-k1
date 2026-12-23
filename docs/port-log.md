@@ -36,6 +36,18 @@
 
 ## 22 December 2026
 
+### Protecting Vim selections during clipboard requests
+
+At `635b65c`, a delayed clipboard reply belongs to the selection that requested it. An empty reply leaves the selection and document unchanged. If a read is missing or refused, K1 can use a local register.
+
+With `clipboard.sync_on_yank = true`, the default register also sends text removed by `x`, `dd`, `cw` and lowercase Visual `p`. Uppercase `P` preserves the register. The [port plan](port-plan.md#milestone-2--full-parity-with-rust-red) at `28291ef` records the selection and clipboard rules.
+
+The [Vim comparison](../tests/parity/vim_clipboard.py) on Mac used the isolated Rust `9aeaae7e` terminal and an in-memory clipboard. Across 59 histories it checked 652 styled screens, 67 client operations and 118 saves, including undo. These totals include two empty-paste controls and three separately verified multiline selection highlights.
+
+The Helix comparison checked 315 screens and 135 client operations. A separate terminal run checked 15 screens, four OSC 52 writes and two saves. The RPC tests verified 15 transfers and seven blocked writes. None of these tests accessed the live system clipboard. The focused run passed 23 sanitizer checks and 74 process tests.
+
+The frozen Apple Silicon archive passed its self-check, 612 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 151.523 seconds, with 467 passes and two skips. The signed AppKit build, hidden-window test and benchmarks passed.
+
 ### Completing language tool and grammar approval commands
 
 At `ff32657`, the [editor command-line comparison](../tests/parity/launch.py) matched 82 invocations directly. Four additional checks verified K1’s wording for explicit native grammar approval. Three standalone commands were outside the editor comparison. The focused run passed 64 process tests and 18 sanitizer checks.
