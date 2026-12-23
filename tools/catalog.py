@@ -61,6 +61,15 @@ def generate(red, home):
         source = source.replace("__fish_red_", "__fish_red_k1_")
         source = re.sub(r"\b_red\b", "_red_k1", source)
         source = re.sub(r"(?<![\w-])red(?![\w-])", "red-k1", source)
+        # K1 requires explicit approval for new and changed native code,
+        # including interactive installs. Only the descriptions differ.
+        source = source.replace(
+            "Approve verified native grammars (default in an interactive terminal)",
+            "Explicitly approve the current verified native grammars shipped by the package",
+        ).replace(
+            "Skip native grammar approval even in an interactive terminal",
+            "Skip approval of new or changed native grammars",
+        )
         yield "completions/" + shell, source
 
 

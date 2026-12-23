@@ -297,6 +297,7 @@ Register-ArgumentCompleter -Native -CommandName 'red-k1' -ScriptBlock {
             [CompletionResult]::new('--catalog', '--catalog', [CompletionResultType]::ParameterName, 'Install a curated language pack by its stable catalog id')
             [CompletionResult]::new('--catalog-url', '--catalog-url', [CompletionResultType]::ParameterName, 'Override the official catalog URL for this catalog installation')
             [CompletionResult]::new('--trust-native-grammars', '--trust-native-grammars', [CompletionResultType]::ParameterName, 'Explicitly approve the current verified native grammars shipped by the package')
+            [CompletionResult]::new('--no-trust-native-grammars', '--no-trust-native-grammars', [CompletionResultType]::ParameterName, 'Skip approval of new or changed native grammars')
             [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
             break
@@ -315,6 +316,7 @@ Register-ArgumentCompleter -Native -CommandName 'red-k1' -ScriptBlock {
         'red-k1;plugin;update' {
             [CompletionResult]::new('--all', '--all', [CompletionResultType]::ParameterName, 'Update every enabled external plugin')
             [CompletionResult]::new('--trust-native-grammars', '--trust-native-grammars', [CompletionResultType]::ParameterName, 'Explicitly approve the updated bytes of package-provided native grammars')
+            [CompletionResult]::new('--no-trust-native-grammars', '--no-trust-native-grammars', [CompletionResultType]::ParameterName, 'Skip approval of new or changed native grammars')
             [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
             break
@@ -454,6 +456,7 @@ Register-ArgumentCompleter -Native -CommandName 'red-k1' -ScriptBlock {
             [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('detect', 'detect', [CompletionResultType]::ParameterValue, 'Explain the detected filetype and available highlighter without opening the editor')
+            [CompletionResult]::new('tools', 'tools', [CompletionResultType]::ParameterValue, 'Inspect optional language servers and formatters, or change a selected tool')
             [CompletionResult]::new('trust', 'trust', [CompletionResultType]::ParameterValue, 'Approve the exact current bytes of a native grammar path or language id')
             [CompletionResult]::new('untrust', 'untrust', [CompletionResultType]::ParameterValue, 'Revoke the current approval associated with a native grammar path or id')
             [CompletionResult]::new('check-indent', 'check-indent', [CompletionResultType]::ParameterValue, 'Check portable indentation fixtures using the effective language configuration')
@@ -463,6 +466,25 @@ Register-ArgumentCompleter -Native -CommandName 'red-k1' -ScriptBlock {
         'red-k1;language;detect' {
             [CompletionResult]::new('--name', '--name', [CompletionResultType]::ParameterName, 'Give standard input a filename, for example ghostty/config')
             [CompletionResult]::new('--json', '--json', [CompletionResultType]::ParameterName, 'Print one JSON object per document')
+            [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
+            [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
+            break
+        }
+        'red-k1;language;tools' {
+            [CompletionResult]::new('--file', '--file', [CompletionResultType]::ParameterName, 'Use this file''s project to inspect or save a project-specific selection')
+            [CompletionResult]::new('--role', '--role', [CompletionResultType]::ParameterName, 'Select one kind of tool')
+            [CompletionResult]::new('--profile', '--profile', [CompletionResultType]::ParameterName, 'Choose an LSP profile and review its prerequisites')
+            [CompletionResult]::new('--optional', '--optional', [CompletionResultType]::ParameterName, 'Select an optional prerequisite or companion. Repeat for more than one')
+            [CompletionResult]::new('--locate', '--locate', [CompletionResultType]::ParameterName, 'Use an existing executable, including one outside PATH')
+            [CompletionResult]::new('--json', '--json', [CompletionResultType]::ParameterName, 'Print a JSON array of tool reports')
+            [CompletionResult]::new('--no-optional', '--no-optional', [CompletionResultType]::ParameterName, 'Deselect all optional components of the chosen profile')
+            [CompletionResult]::new('--check-updates', '--check-updates', [CompletionResultType]::ParameterName, 'Query the supplier for the latest stable release')
+            [CompletionResult]::new('--install', '--install', [CompletionResultType]::ParameterName, 'Install an isolated copy of the version recommended by the pack')
+            [CompletionResult]::new('--update', '--update', [CompletionResultType]::ParameterName, 'Upgrade to the version recommended by the pack')
+            [CompletionResult]::new('--latest-compatible', '--latest-compatible', [CompletionResultType]::ParameterName, 'Select the newest compatible release offered by the pack')
+            [CompletionResult]::new('--forget', '--forget', [CompletionResultType]::ParameterName, 'Remove the saved selection without deleting the executable')
+            [CompletionResult]::new('--rollback', '--rollback', [CompletionResultType]::ParameterName, 'Restore the previous selection')
+            [CompletionResult]::new('--yes', '--yes', [CompletionResultType]::ParameterName, 'Authorize this tool change without prompting')
             [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
             break
@@ -484,6 +506,7 @@ Register-ArgumentCompleter -Native -CommandName 'red-k1' -ScriptBlock {
         }
         'red-k1;language;help' {
             [CompletionResult]::new('detect', 'detect', [CompletionResultType]::ParameterValue, 'Explain the detected filetype and available highlighter without opening the editor')
+            [CompletionResult]::new('tools', 'tools', [CompletionResultType]::ParameterValue, 'Inspect optional language servers and formatters, or change a selected tool')
             [CompletionResult]::new('trust', 'trust', [CompletionResultType]::ParameterValue, 'Approve the exact current bytes of a native grammar path or language id')
             [CompletionResult]::new('untrust', 'untrust', [CompletionResultType]::ParameterValue, 'Revoke the current approval associated with a native grammar path or id')
             [CompletionResult]::new('check-indent', 'check-indent', [CompletionResultType]::ParameterValue, 'Check portable indentation fixtures using the effective language configuration')
@@ -491,6 +514,9 @@ Register-ArgumentCompleter -Native -CommandName 'red-k1' -ScriptBlock {
             break
         }
         'red-k1;language;help;detect' {
+            break
+        }
+        'red-k1;language;help;tools' {
             break
         }
         'red-k1;language;help;trust' {
@@ -642,12 +668,16 @@ Register-ArgumentCompleter -Native -CommandName 'red-k1' -ScriptBlock {
         }
         'red-k1;help;language' {
             [CompletionResult]::new('detect', 'detect', [CompletionResultType]::ParameterValue, 'Explain the detected filetype and available highlighter without opening the editor')
+            [CompletionResult]::new('tools', 'tools', [CompletionResultType]::ParameterValue, 'Inspect optional language servers and formatters, or change a selected tool')
             [CompletionResult]::new('trust', 'trust', [CompletionResultType]::ParameterValue, 'Approve the exact current bytes of a native grammar path or language id')
             [CompletionResult]::new('untrust', 'untrust', [CompletionResultType]::ParameterValue, 'Revoke the current approval associated with a native grammar path or id')
             [CompletionResult]::new('check-indent', 'check-indent', [CompletionResultType]::ParameterValue, 'Check portable indentation fixtures using the effective language configuration')
             break
         }
         'red-k1;help;language;detect' {
+            break
+        }
+        'red-k1;help;language;tools' {
             break
         }
         'red-k1;help;language;trust' {

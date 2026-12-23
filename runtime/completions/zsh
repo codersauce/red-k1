@@ -382,6 +382,7 @@ _arguments "${_arguments_options[@]}" : \
 '(--path)--catalog=[Install a curated language pack by its stable catalog id]:ID:_default' \
 '--catalog-url=[Override the official catalog URL for this catalog installation]:URL:_default' \
 '--trust-native-grammars[Explicitly approve the current verified native grammars shipped by the package]' \
+'(--trust-native-grammars)--no-trust-native-grammars[Skip approval of new or changed native grammars]' \
 '-h[Print help]' \
 '--help[Print help]' \
 '::source -- GitHub repository in `owner/repository` form, optionally followed by `@tag`:_default' \
@@ -404,6 +405,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '--all[Update every enabled external plugin]' \
 '--trust-native-grammars[Explicitly approve the updated bytes of package-provided native grammars]' \
+'(--trust-native-grammars)--no-trust-native-grammars[Skip approval of new or changed native grammars]' \
 '-h[Print help]' \
 '--help[Print help]' \
 '::id -- Installed plugin identifier:_default' \
@@ -622,6 +624,27 @@ _arguments "${_arguments_options[@]}" : \
 '*::files -- Paths to inspect, or '\''-'\'' for standard input:_files' \
 && ret=0
 ;;
+(tools)
+_arguments "${_arguments_options[@]}" : \
+'--file=[Use this file'\''s project to inspect or save a project-specific selection]:FILE:_files' \
+'--role=[Select one kind of tool]:ROLE:(lsp formatter)' \
+'(--locate --forget --rollback)--profile=[Choose an LSP profile and review its prerequisites]:PROFILE:_default' \
+'*--optional=[Select an optional prerequisite or companion. Repeat for more than one]:ID:_default' \
+'--locate=[Use an existing executable, including one outside PATH]:PATH:_files' \
+'--json[Print a JSON array of tool reports]' \
+'(--optional)--no-optional[Deselect all optional components of the chosen profile]' \
+'(--install --update --locate --forget --rollback --profile)--check-updates[Query the supplier for the latest stable release]' \
+'--install[Install an isolated copy of the version recommended by the pack]' \
+'--update[Upgrade to the version recommended by the pack]' \
+'(--locate --forget --rollback)--latest-compatible[Select the newest compatible release offered by the pack]' \
+'--forget[Remove the saved selection without deleting the executable]' \
+'--rollback[Restore the previous selection]' \
+'--yes[Authorize this tool change without prompting]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'::language -- Language ID, for example k1:_default' \
+&& ret=0
+;;
 (trust)
 _arguments "${_arguments_options[@]}" : \
 '-h[Print help]' \
@@ -656,6 +679,10 @@ _arguments "${_arguments_options[@]}" : \
         curcontext="${curcontext%:*:*}:red-language-help-command-$line[1]:"
         case $line[1] in
             (detect)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(tools)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -890,6 +917,10 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
+(tools)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
 (trust)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -983,6 +1014,7 @@ _red__subcmd__help__subcmd__keys_commands() {
 _red__subcmd__help__subcmd__language_commands() {
     local commands; commands=(
 'detect:Explain the detected filetype and available highlighter without opening the editor' \
+'tools:Inspect optional language servers and formatters, or change a selected tool' \
 'trust:Approve the exact current bytes of a native grammar path or language id' \
 'untrust:Revoke the current approval associated with a native grammar path or id' \
 'check-indent:Check portable indentation fixtures using the effective language configuration' \
@@ -998,6 +1030,11 @@ _red__subcmd__help__subcmd__language__subcmd__check-indent_commands() {
 _red__subcmd__help__subcmd__language__subcmd__detect_commands() {
     local commands; commands=()
     _describe -t commands 'red-k1 help language detect commands' commands "$@"
+}
+(( $+functions[_red__subcmd__help__subcmd__language__subcmd__tools_commands] )) ||
+_red__subcmd__help__subcmd__language__subcmd__tools_commands() {
+    local commands; commands=()
+    _describe -t commands 'red-k1 help language tools commands' commands "$@"
 }
 (( $+functions[_red__subcmd__help__subcmd__language__subcmd__trust_commands] )) ||
 _red__subcmd__help__subcmd__language__subcmd__trust_commands() {
@@ -1194,6 +1231,7 @@ _red__subcmd__keys_commands() {
 _red__subcmd__language_commands() {
     local commands; commands=(
 'detect:Explain the detected filetype and available highlighter without opening the editor' \
+'tools:Inspect optional language servers and formatters, or change a selected tool' \
 'trust:Approve the exact current bytes of a native grammar path or language id' \
 'untrust:Revoke the current approval associated with a native grammar path or id' \
 'check-indent:Check portable indentation fixtures using the effective language configuration' \
@@ -1215,6 +1253,7 @@ _red__subcmd__language__subcmd__detect_commands() {
 _red__subcmd__language__subcmd__help_commands() {
     local commands; commands=(
 'detect:Explain the detected filetype and available highlighter without opening the editor' \
+'tools:Inspect optional language servers and formatters, or change a selected tool' \
 'trust:Approve the exact current bytes of a native grammar path or language id' \
 'untrust:Revoke the current approval associated with a native grammar path or id' \
 'check-indent:Check portable indentation fixtures using the effective language configuration' \
@@ -1237,6 +1276,11 @@ _red__subcmd__language__subcmd__help__subcmd__help_commands() {
     local commands; commands=()
     _describe -t commands 'red-k1 language help help commands' commands "$@"
 }
+(( $+functions[_red__subcmd__language__subcmd__help__subcmd__tools_commands] )) ||
+_red__subcmd__language__subcmd__help__subcmd__tools_commands() {
+    local commands; commands=()
+    _describe -t commands 'red-k1 language help tools commands' commands "$@"
+}
 (( $+functions[_red__subcmd__language__subcmd__help__subcmd__trust_commands] )) ||
 _red__subcmd__language__subcmd__help__subcmd__trust_commands() {
     local commands; commands=()
@@ -1246,6 +1290,11 @@ _red__subcmd__language__subcmd__help__subcmd__trust_commands() {
 _red__subcmd__language__subcmd__help__subcmd__untrust_commands() {
     local commands; commands=()
     _describe -t commands 'red-k1 language help untrust commands' commands "$@"
+}
+(( $+functions[_red__subcmd__language__subcmd__tools_commands] )) ||
+_red__subcmd__language__subcmd__tools_commands() {
+    local commands; commands=()
+    _describe -t commands 'red-k1 language tools commands' commands "$@"
 }
 (( $+functions[_red__subcmd__language__subcmd__trust_commands] )) ||
 _red__subcmd__language__subcmd__trust_commands() {

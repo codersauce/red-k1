@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -345,6 +346,49 @@ end
             script = self.cli("completions", shell).stdout
             self.assertIn("red-k1", script)
             self.assertIn("plugin", script)
+            self.assertEqual(script, (ROOT / "runtime/completions" / shell).read_text())
+            self.assertIn("latest-compatible", script)
+            self.assertIn("no-trust-native-grammars", script)
+            self.assertNotIn("default in an interactive terminal", script)
+            if shell != "bash":
+                self.assertIn("Explicitly approve the current verified native grammars", script)
+                self.assertIn("Skip approval of new or changed native grammars", script)
         self.assertNotEqual(
             self.cli("completions", "missing", check=False).returncode, 0
         )
+
+    def test_nested_shell_candidates(self):
+        requests = {
+            "language too": "tools",
+            "language tools --profi": "--profile",
+            "language tools --latest-comp": "--latest-compatible",
+            "plugin install --trust-n": "--trust-native-grammars",
+            "plugin install --no-trust-n": "--no-trust-native-grammars",
+            "plugin update --no-trust-n": "--no-trust-native-grammars",
+        }
+        for shell in ("bash", "fish"):
+            exe = shutil.which(shell)
+            if not exe:
+                continue
+            source = self.root / "completion"
+            source.write_text(self.cli("completions", shell).stdout)
+            if shell == "bash":
+                flags = ["--norc", "--noprofile"]
+                script = r"""
+source ./completion
+read -ra COMP_WORDS <<< "$REQUEST"
+COMP_CWORD=$((${#COMP_WORDS[@]} - 1))
+_red_k1 red-k1 "${COMP_WORDS[COMP_CWORD]}" "${COMP_WORDS[COMP_CWORD-1]}"
+printf '%s\n' "${COMPREPLY[@]}"
+"""
+            else:
+                flags = ["--no-config"]
+                script = 'source ./completion; complete -C "$REQUEST"'
+            for query, expected in requests.items():
+                with self.subTest(shell=shell, query=query):
+                    result = subprocess.run(
+                        [exe, *flags, "-c", script],
+                        env=dict(self.env, REQUEST="red-k1 " + query), cwd=self.root,
+                        text=True, capture_output=True, check=True, timeout=5,
+                    )
+                    self.assertIn(expected, [s.split("\t")[0] for s in result.stdout.splitlines()])

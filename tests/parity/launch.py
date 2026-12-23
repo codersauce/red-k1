@@ -178,13 +178,30 @@ def invoke(exe, args, reference, config=None):
         return result.returncode, normalize(out), normalize(err), output
 
 
-def compare(red, k1, cases):
+def check_grammar_help(args, left, right):
+    if args[0] != "completions" or left[0] or left[2:] != right[2:] or right[0]:
+        return False
+    approve = "Approve verified native grammars (default in an interactive terminal)"
+    skip = "Skip native grammar approval even in an interactive terminal"
+    if left[1].count(approve) != 1 or left[1].count(skip) != 2:
+        return False
+    expected = left[1].replace(
+        approve, "Explicitly approve the current verified native grammars shipped by the package"
+    ).replace(skip, "Skip approval of new or changed native grammars")
+    return expected == right[1]
+
+
+def compare(red, k1, cases, strict=False):
     failures = []
+    grammar = 0
     for case in cases:
         args = shlex.split(case)
         left = invoke(red, args, True)
         right = invoke(k1, args, False)
         if left == right:
+            continue
+        if not strict and check_grammar_help(args, left, right):
+            grammar += 1
             continue
         failures.append(case)
         print(f"{case} (Red {left[0]}, K1 {right[0]})")
@@ -200,7 +217,9 @@ def compare(red, k1, cases):
                 print("".join(delta)[:760])
         if left[3] != right[3]:
             print("Files differ:", list(left[3]), list(right[3]))
-    print(f"{len(cases) - len(failures)}/{len(cases)} launch comparisons passed")
+    if grammar:
+        print(f"Verified {grammar} separate shell descriptions for explicit grammar approval.")
+    print(f"{len(cases) - len(failures) - grammar}/{len(cases) - grammar} launch comparisons passed")
     if failures:
         raise SystemExit(1)
 
@@ -209,5 +228,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("--k1", type=Path, default=ROOT / "bin/red-k1")
+    parser.add_argument("--editor-only", action="store_true", help="Exclude standalone Husk commands")
+    parser.add_argument("--strict", action="store_true", help="Require Rust's interactive grammar help verbatim")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.k1.resolve(), CASES)
+    cases = [c for c in CASES if not args.editor_only or shlex.split(c)[0] != "husk"]
+    if len(cases) != len(CASES):
+        print(f"Excluded {len(CASES) - len(cases)} standalone Husk commands.")
+    compare(args.red.resolve(), args.k1.resolve(), cases, args.strict)

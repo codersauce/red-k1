@@ -252,6 +252,7 @@ set edit:completion:arg-completer[red-k1] = {|@words|
             cand --catalog 'Install a curated language pack by its stable catalog id'
             cand --catalog-url 'Override the official catalog URL for this catalog installation'
             cand --trust-native-grammars 'Explicitly approve the current verified native grammars shipped by the package'
+            cand --no-trust-native-grammars 'Skip approval of new or changed native grammars'
             cand -h 'Print help'
             cand --help 'Print help'
         }
@@ -267,6 +268,7 @@ set edit:completion:arg-completer[red-k1] = {|@words|
         &'red-k1;plugin;update'= {
             cand --all 'Update every enabled external plugin'
             cand --trust-native-grammars 'Explicitly approve the updated bytes of package-provided native grammars'
+            cand --no-trust-native-grammars 'Skip approval of new or changed native grammars'
             cand -h 'Print help'
             cand --help 'Print help'
         }
@@ -373,6 +375,7 @@ set edit:completion:arg-completer[red-k1] = {|@words|
             cand -h 'Print help'
             cand --help 'Print help'
             cand detect 'Explain the detected filetype and available highlighter without opening the editor'
+            cand tools 'Inspect optional language servers and formatters, or change a selected tool'
             cand trust 'Approve the exact current bytes of a native grammar path or language id'
             cand untrust 'Revoke the current approval associated with a native grammar path or id'
             cand check-indent 'Check portable indentation fixtures using the effective language configuration'
@@ -381,6 +384,24 @@ set edit:completion:arg-completer[red-k1] = {|@words|
         &'red-k1;language;detect'= {
             cand --name 'Give standard input a filename, for example ghostty/config'
             cand --json 'Print one JSON object per document'
+            cand -h 'Print help'
+            cand --help 'Print help'
+        }
+        &'red-k1;language;tools'= {
+            cand --file 'Use this file''s project to inspect or save a project-specific selection'
+            cand --role 'Select one kind of tool'
+            cand --profile 'Choose an LSP profile and review its prerequisites'
+            cand --optional 'Select an optional prerequisite or companion. Repeat for more than one'
+            cand --locate 'Use an existing executable, including one outside PATH'
+            cand --json 'Print a JSON array of tool reports'
+            cand --no-optional 'Deselect all optional components of the chosen profile'
+            cand --check-updates 'Query the supplier for the latest stable release'
+            cand --install 'Install an isolated copy of the version recommended by the pack'
+            cand --update 'Upgrade to the version recommended by the pack'
+            cand --latest-compatible 'Select the newest compatible release offered by the pack'
+            cand --forget 'Remove the saved selection without deleting the executable'
+            cand --rollback 'Restore the previous selection'
+            cand --yes 'Authorize this tool change without prompting'
             cand -h 'Print help'
             cand --help 'Print help'
         }
@@ -398,12 +419,15 @@ set edit:completion:arg-completer[red-k1] = {|@words|
         }
         &'red-k1;language;help'= {
             cand detect 'Explain the detected filetype and available highlighter without opening the editor'
+            cand tools 'Inspect optional language servers and formatters, or change a selected tool'
             cand trust 'Approve the exact current bytes of a native grammar path or language id'
             cand untrust 'Revoke the current approval associated with a native grammar path or id'
             cand check-indent 'Check portable indentation fixtures using the effective language configuration'
             cand help 'Print this message or the help of the given subcommand(s)'
         }
         &'red-k1;language;help;detect'= {
+        }
+        &'red-k1;language;help;tools'= {
         }
         &'red-k1;language;help;trust'= {
         }
@@ -517,11 +541,14 @@ set edit:completion:arg-completer[red-k1] = {|@words|
         }
         &'red-k1;help;language'= {
             cand detect 'Explain the detected filetype and available highlighter without opening the editor'
+            cand tools 'Inspect optional language servers and formatters, or change a selected tool'
             cand trust 'Approve the exact current bytes of a native grammar path or language id'
             cand untrust 'Revoke the current approval associated with a native grammar path or id'
             cand check-indent 'Check portable indentation fixtures using the effective language configuration'
         }
         &'red-k1;help;language;detect'= {
+        }
+        &'red-k1;help;language;tools'= {
         }
         &'red-k1;help;language;trust'= {
         }
