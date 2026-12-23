@@ -77,6 +77,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Which Vim keys carry over to Visual mode
+
+At `ce4e158`, Visual mode inherits Normal-mode movements and `:`. Character selections also inherit Ctrl-N. A binding such as `keys.normal.Q = "DeleteCurrentLine"` stays in Normal mode. Use `keys.visual.Q` to assign the key during a selection.
+
+An unbound key preserves the selection and count. Set `vim_extra_keys = true` to restore the earlier Backspace motion and additional Visual shortcuts, including `s`, `S`, `C`, `X` and `Y`.
+
+The preliminary terminal probes improved from 21 matches out of 79 to all 79. In development, the [Vim key suite](../tests/parity/vim_keys.py) matched 4,563 states directly and checked 12 shift carets separately. Across all 13 suites, 28,382 states matched directly and 116 were checked separately. The two Ctrl-P cases ran in live editors because the state driver has no file picker. Another 75 command-line, workspace and terminal tests passed.
+
+The frozen Apple Silicon binary passed 33 comparison groups against the published Rust 0.17.0 release. The [152 Visual histories](../tests/parity/visual_keys.py) matched 956 screens and 304 exact saves. Find Files matched seven screens and two preference checks. Search covered 46 expressions, ten separate caret checks and 25 saves.
+
+The Intel Mac and Windows x64 binaries passed static checks. The Windows build also passed under Wine 8 in a guest with Symbola. All payload hashes and the 1072 × 634 capture were verified.
+
 ### Restoring a Vim selection after commenting or joining
 
 At `4794cbc`, Vim keeps both ends of the selection at their grapheme columns through comment changes, reversed selections, mapped deletion and undo. A raw join with `gJ` preserves the previous selection. Pressing `J` with just one row selected leaves the following line intact.
@@ -90,6 +102,8 @@ An interim run passed 79 of 80 groups, with two block highlight differences. All
 At `f7f903e`, the [action comparison](../tests/parity/source_actions.py) used [374 histories](../tests/parity/source_actions.json) drawn from 210 Rust editing and movement test functions. The driver first checked 769 source assertions covering 986 fields. A deliberately changed expectation failed as intended. The histories cover the portable parts of those tests and exclude cases requiring live services or a simulated clipboard.
 
 Of 1,802 complete states, 1,798 matched directly. Two [Rust #549 line endings](#editing-the-last-visible-character) and two Insert caret positions were checked against the actual edit targets. Across all 12 suites, 23,819 states matched directly and 104 had separate checks.
+
+The frozen Apple Silicon build at `f7f903e` (digest prefix `76c29e8ee616`) passed its self-check, 706 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 137.385 seconds, with 496 passes and two skips. Benchmarks and the signed hidden AppKit test passed with a 1080 × 680 capture. The same binary passed 94 comparison groups against isolated Rust `a9af0d1f`, including the 76 Visual restoration histories and all [Rust #550 controls](#matching-visual-block-highlights-to-edits).
 
 ### Moving with arrow keys in Insert mode
 
@@ -120,6 +134,8 @@ At `0a7d055`, K1 queues resizes while Lua listeners register. A [startup fixture
 **Frozen Apple Silicon run.** At `00720c3`, all 60 groups passed against the isolated reference, including 21 event histories with 144 callbacks. The archive repeated the 517 search screens and 134 saves, 46 expressions and four two-cell cursor checks with ten saves. Other checks covered 90 search highlights, 304 Find in Files screens and nine saves, 680 file event screens with 1,306 callbacks and 239 window screens.
 
 The frozen build (digest prefix `caa2ac4eea98`) passed the self-check, 696 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 141.055 seconds, with 496 passes and two skips. The signed desktop build, hidden AppKit checks and benchmarks passed.
+
+The Debian x86-64 run under QEMU at `00720c3` verified 1,565 source files. It passed 695 tests per runtime configuration, both self-checks and 22 keyboard cases. The process suite took 328.259 seconds, with 496 passes and two skips. The archive checksum matched (prefix `590d08bd872d`). The original and packaged executables were identical (digest prefix `e7a9e753a7e1`). Both passed all 63 replays.
 
 ### Preserving Vim registers during mapped edits
 
