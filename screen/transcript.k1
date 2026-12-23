@@ -138,9 +138,33 @@ fn selected-turn(layer: *plugins/view, lines: span[transcript-line]): size {
   0
 }
 
-// A submitted paragraph collapses spaces before wrapping. Each hard
-// newline still starts a row, even at the end. Only an editable draft
-// needs an extra caret row when its text exactly fills the last column.
+// A submitted message wraps at whitespace. Editable drafts have additional
+// Unicode break opportunities and a trailing cursor cell.
+fn append-plain(lines: *list[transcript-line], text: string, width: size) {
+  let rest = text
+  loop {
+    let end = unicode/at-column(rest, width, 1)
+    if end == rest.len() {
+      lines.append(.0 | .{ content = rest })
+      return
+    }
+    // A separator just past the right edge belongs to this row too.
+    // A word wider than one row breaks only between graphemes.
+    let split = end
+    while split > 0 and rest.[split] != ' ' { split = split - 1 }
+    if split > 0 { end = split }
+    let part = if end == 0 {
+      end = unicode/next(rest, 0, 0, 1).end
+      "…"
+    } else rest.take(end)
+    let space = end < rest.len() and rest.[end] == ' '
+    lines.append(.0 | .{ content = part, soft-space = space })
+    rest = rest.drop(end + (if space 1 else 0))
+    if rest.is-empty() return
+  }
+}
+
+// Collapse internal whitespace but keep every hard line, including the last.
 fn plain-lines(text: string, width: size): span[transcript-line] {
   let lines: list[transcript-line] = []
   let rest = text
@@ -157,9 +181,7 @@ fn plain-lines(text: string, width: size): span[transcript-line] {
         space = false
       }
     }
-    for part in prompt-rows(words.build(), width) {
-      lines.append(.0 | .{ content = part.text.trim-ascii-space(), soft-space = part.text.ends-with(" ") })
-    }
+    append-plain(lines.&, words.build(), width)
     require line.after is :some tail else { break }
     rest = tail
   }

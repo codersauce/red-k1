@@ -129,6 +129,29 @@
     }
   }
 
+  fn(test-runtime) transcript-wraps-at-spaces-and-copies-the-original-message() {
+    let first = "One u undoes an agent edit ·"
+    let second = ":AgentHistory lists them"
+    let text = "$first $second"
+    let reply = std/json/to-value(.{ kind = "agent", format = "plain", text })
+    for width in [31, 42, 43, 52, 84]: span[size] {
+      let rows = editor/panel-lines([reply], width, false, [])
+      let layout = editor/transcript-geometry.0 | .{ lines = rows }
+      let start = unicode/grapheme-index(first, first.len()) + 1
+      let pos = layout.locate(start).!
+      assert-equals(layout.offset-at(pos.row, pos.column), start)
+      if width == 43 {
+        assert-equals(rows.len(), 2)
+        assert-equals(rows.[0].content, first)
+        assert(rows.[0].soft-space)
+        assert-equals(rows.[1].content, second)
+      }
+      assert-equals(editor/transcript-text([reply], 0, false).!, text)
+    }
+    let narrow = editor/plain-lines("雪λ", 1)
+    assert-equals(string/join(plain-text(narrow), "|"), "…|λ")
+  }
+
   fn(test-runtime) plain-rows-preserve-breaks-without-a-phantom-caret() {
     let rows = editor/plain-lines("  alpha  beta gamma\n\nlast\tline\n", 10)
     assert-equals(rows.len(), 5)

@@ -11,6 +11,9 @@ from conversation import BINARY, messages, setup, terminal, wait
 
 
 CASES = ("defaults", "granted", "blocked", "managed", "legacy")
+# Revisit the initial size after moving the message separator across a wrap.
+SIZES = ((96, 26), (89, 22), (80, 24), (79, 24), (78, 24), (83, 23),
+         (70, 30), (103, 30), (110, 26), (127, 31), (155, 42), (96, 26))
 
 
 def prepare(native, case):
@@ -61,7 +64,17 @@ def trial(exe, reference, native, case):
             assert "local-only" not in json.dumps(request)
             assert set(request["config"]["mcp_servers"]) == {"asset", "asset-other", "internal"}
             request["cwd"] = "$PROJECT"
-        return launch, threads, view()
+        initial = view()
+        resized = []
+        if not native and case == "defaults":
+            for width, height in SIZES:
+                send((width, height))
+                time.sleep(0.25)
+                rows, cursor = view()
+                assert len(rows) == height and "Agent" in rows[0], (width, rows)
+                resized.append((width, rows, cursor))
+            assert not messages(root, "turn/start")
+        return launch, threads, initial, resized
 
 
 def compare(red):
@@ -71,9 +84,21 @@ def compare(red):
             target = trial(red, True, native, case)
             actual = trial(BINARY, False, native, case)
             if target != actual:
-                for key, expected, got in zip(("launch", "thread", "screen"), target, actual, strict=True):
+                for key, expected, got in zip(("launch", "thread", "screen", "resized"), target, actual, strict=True):
                     if expected != got:
-                        print(native, case, key, str(expected)[:180], str(got)[:180])
+                        if key in ("screen", "resized"):
+                            a = [expected] if key == "screen" else expected
+                            b = [got] if key == "screen" else got
+                            for left, right in zip(a, b, strict=True):
+                                if left == right:
+                                    continue
+                                for i, (x, y) in enumerate(zip(left[-2], right[-2], strict=True)):
+                                    if x != y:
+                                        print(native, case, key, len(x), "row", i + 1, repr(x), repr(y))
+                                if left[-1] != right[-1]:
+                                    print(native, case, key, "cursor", left[-1], right[-1])
+                        else:
+                            print(native, case, key, str(expected)[:180], str(got)[:180])
             else:
                 count += 1
     print(f"{count}/{len(CASES) * 2} launch arguments, thread requests and final screens matched")
