@@ -88,6 +88,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Completing Helix shell prompts
+
+At `9ca91ff`, K1 supports five Helix shell actions, Tab completion, quoted paths, register input and command history. Ctrl-C cancels an active prompt first. A failed filter leaves the edit unapplied.
+
+The first Mac comparison matched 35 of 159 prompt screens against isolated Rust `a9af0d1f`. The optimized development build (tree `6e0238f2`) then matched 525 styled screens and 80 saves across [85 workflows](../tests/parity/helix_shell.py) against each of the isolated terminal and published 0.17.0 release. Ten K1 safeguards were checked separately with each reference. A strict sample flagged all five intentional differences.
+
+The first sanitizer run passed 768 of 769 checks. Two checkpoints in one Felix test differed. The test kept the original fixtures, ten cases and 99 keys, with three corrected fields on two Enter events. The final run passed `make check`, all 769 sanitizer checks including 64 prompt cycles, and 31 workspace process tests covering output limits and prior undo history.
+
 ### Checking Helix window commands under both prefixes
 
 At `eb2f04d`, the [window comparison](../tests/parity/helix_windows.py) ran the same actions under Ctrl-W and Space followed by `w`. It checked focus through pane swaps, transposes, moves to an edge, closing a pane and opening local files. After each edit, it checked the intended file, all sibling files and a second save after undo.
@@ -3530,12 +3538,13 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `6e1a2e3` took **0.20 seconds to check and 0.69 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `3dff23c` took **0.27 seconds to check and 0.88 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
-At `6e1a2e3`, `b3bc6a2`, `ce4e158` and `a9ae439`, no guest or other project build ran during these measurements. Every rebuilt executable reported its changed version.
+At `3dff23c`, no guest or parallel project build ran. The host’s one-minute load average rose from 14.15 to 16.83. This sample alone cannot attribute a change in build time to the code. Each rebuilt executable reported the expected version.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `3dff23c` | 0.27 s | 0.88 s | 7.70 s |
 | K1 `6e1a2e3` | 0.20 s | 0.69 s | 4.71 s |
 | K1 `b3bc6a2` | 0.20 s | 0.70 s | 4.52 s |
 | K1 `ce4e158` | 0.20 s | 0.72 s | 4.25 s |
@@ -3565,7 +3574,7 @@ At `6e1a2e3`, `b3bc6a2`, `ce4e158` and `a9ae439`, no guest or other project buil
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `6e1a2e3`, checking took 0.20 seconds, building took 0.68 seconds and an optimized build took 2.38 seconds. The three optimized version edits took 6.16, 4.71 and 4.54 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `3dff23c`, checking took 0.29 seconds, building took 0.98 seconds and an optimized build took 2.82 seconds. The three optimized version edits took 8.69, 7.70 and 6.76 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -3576,6 +3585,10 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
+
+At `3dff23c`, the uncached checks excluded 8.436 seconds for terminal setup and another 1.585 seconds for desktop setup in the same export. With test code included, the median checks took 242 ms and 246 ms respectively.
+
+The measurements at `6e1a2e3`, `b3bc6a2`, `ce4e158` and `a9ae439` also ran without a guest or another project build. Each rebuilt executable reported its changed version.
 
 At `6e1a2e3`, the uncached checks excluded 8.302 seconds for terminal setup and another 1.556 seconds for desktop setup in the same export. With test code included, the median checks took 237 ms and 236 ms respectively.
 
@@ -3591,6 +3604,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `3dff23c` | 116,310 | 4,402 | 225 ms | 230 ms |
 | `6e1a2e3` | 115,265 | 4,402 | 229 ms | 230 ms |
 | `b3bc6a2` | 113,669 | 4,352 | 220 ms | 222 ms |
 | `ce4e158` | 111,269 | 4,344 | 224 ms | 222 ms |
