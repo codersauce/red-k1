@@ -146,7 +146,7 @@ fn main(argc: u32, argv: ptr): i32 {
     :ok data -> data,
     :err reason -> {
       if params.desktop { eprintln(reason); return 2 }
-      if reason.starts-with("invalid config override") { eprintln("Error: $reason"); return 1 }
+      if reason.starts-with("invalid config override") return cli/failure(reason)
       eprintln("Invalid red-k1 configuration: $reason")
       return 2
     }
@@ -168,9 +168,9 @@ fn main(argc: u32, argv: ptr): i32 {
   }
   if opts.agent-check and (not opts.config-check) and sub.is-empty() {
     if loaded.issues.len > 0 {
-      eprintln("Error: configuration validation failed:")
+      let status = cli/failure("configuration validation failed:")
       for item in loaded.issues { eprintln(item.render(loaded.file)) }
-      return 1
+      return status
     }
     return diagnostics/agent-check(cfg, opts.strict)
   }

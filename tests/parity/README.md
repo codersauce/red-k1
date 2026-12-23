@@ -490,6 +490,12 @@ For the two Rust prompts about new or changed native code, the test declines wit
 
 ## Compare command-line startup
 
+Run `python3 tests/parity/agent_check.py .cache/editor-update/target/release/red`
+for the offline Agent checks. The command compares stdout, stderr, status
+and every invocation of a local stand-in. It exercises normal and strict
+reports with the two streams attached to independent terminals or pipes.
+The fixture PATH excludes installed providers. No login is attempted.
+
 ```fish
 python3 tools/cli_help.py .cache/editor-update/target/release/red --k1 bin/red-k1
 python3 tests/parity/launch.py .cache/editor-update/target/release/red --editor-only

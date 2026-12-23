@@ -6,10 +6,19 @@ fn executable(command: string): ?string {
   on-path(command, std/sys/env("PATH") ? "")
 }
 
+// An executable directory grants traversal, but it cannot be launched.
+// Follow an installed symlink for the check and report its original name.
+fn regular-file(path: string): bool {
+  let kind = disk/os/kind(path.to-c())
+  if kind != 2 return kind == 0
+  require disk/resolve(path) is :ok resolved else { return false }
+  disk/os/kind(resolved.to-c()) == 0
+}
+
 fn on-path(command: string, path: string): ?string {
   if command.is-empty() or command.contains-string("\0") return :none
   if command.contains('/') or (params.windows and command.contains('\\')) {
-    if std/files/is-executable(command) return :some command
+    if std/files/is-executable(command) and regular-file(command) return :some command
     return :none
   }
   let separator = #if params.windows ";" else ":"
@@ -19,7 +28,7 @@ fn on-path(command: string, path: string): ?string {
     #if params.windows {
       if not full.to-ascii-lower().ends-with(".exe") { full = full.concat(".exe") }
     }
-    if std/files/is-executable(full) and disk/os/kind(full.to-c()) != 1 return :some full
+    if std/files/is-executable(full) and regular-file(full) return :some full
   }
   :none
 }
@@ -36,23 +45,33 @@ fn version(path: string): ?string {
   }
   if child.status != 0 return :none
   let text = child.incoming.view()
-  if not std/utf8/is-valid(text.span-bytes()) return :none
-  :some text.trim-ascii-space().copied()
+  :some unicode/trim-text(unicode/lossy(text)).copied()
 }
 
-fn supported(token: string, minimum: string): bool {
-  let base = token.split-once("+").before
-  let release = base.split-once("-").before
-  let parts = release.split(".").to-list()
-  if parts.len != 3 return false
-  let cmp: size = 0
-  for part in minimum.split(".") {
-    let field = parts.[it-index]
-    let n = terminal/number(field, -1)
-    if n < 0 or (field.len() > 1 and field.starts-with("0")) return false
-    if cmp == 0 { cmp = n - terminal/number(part, 0) }
+// Claude prints the version first. Codex prints it last. Both split
+// their trimmed response on Unicode whitespace.
+fn installed-version(text: string, claude: bool): ?semver/version {
+  let start: size = 0
+  let end: size = 0
+  while end < text.len() {
+    let cp = unicode/decode(text, end)
+    if unicode/whitespace(cp.value) {
+      if claude break
+      start = cp.end
+    }
+    end = cp.end
   }
-  cmp > 0 or (cmp == 0 and base == release)
+  if semver/parse(text.slice(start, end), false) is {
+    :ok v -> :some v,
+    :err _ -> :none
+  }
+}
+
+fn supported(v: semver/version, minimum: string): bool {
+  // This is a direct version comparison. A later prerelease can
+  // exceed the minimum without matching a Cargo dependency range.
+  let test = semver/comparator.{ op = :at-least, bound = semver/parse(minimum, false).! }
+  test.accepts(v)
 }
 
 fn missing-host(exe: string, args: span[json]): bool {
@@ -71,9 +90,10 @@ fn missing-host(exe: string, args: span[json]): bool {
               bytes.[2].as-size() * 256 + bytes.[3].as-size()
   if magic != 0x7F454C46 and magic != 0xCFFAEDFE and magic != 0xFEEDFACF and magic != 0xCAFEBABE and
      not (bytes.[0] == 77 and bytes.[1] == 90) return false
+  let host = #if params.windows "codex-code-mode-host.exe" else "codex-code-mode-host"
   let root = std/files/dir-of(path)
   for dir in [root, "$root/codex-resources", "$root/../codex-resources"]: span[string] {
-    if disk/os/kind("$dir/codex-code-mode-host".to-c()) == 0 return false
+    if regular-file("$dir/$host") return false
   }
   true
 }
@@ -94,35 +114,35 @@ fn agent-check(cfg: json, strict: bool): i32 {
   let missing = false
   if found is :some path {
     description = version(path)
-    if description is :some text {
-      let parts = text.split-by-ascii-space()
-      if parts.len > 0 {
-        let token = parts.[if claude 0 else parts.len - 1]
-        if (not claude) and supported(token, "0.175.0") {
-          missing = missing-host(path, value/elements(value/field(agent, "args")))
-        }
-        ready = supported(token, minimum) and not missing
+    if description is :some text and installed-version(text, claude) is :some v {
+      if (not claude) and supported(v, "0.175.0") {
+        missing = missing-host(path, value/elements(value/field(agent, "args")))
       }
+      ready = supported(v, minimum) and not missing
     }
   }
-  println("agent support: ${if enabled "enabled" else "disabled"}")
-  println("backend: ${if claude "Claude Code" else "Codex app-server"}")
-  println("command: $command")
-  println("minimum $name version: $minimum")
-  println("authentication: ${if enabled auth else "not checked while `disable_ai = true`"}")
-  println("agent-edit readiness: ${if ready "ready" else "not ready"}")
-  if found is :some path println("executable: $path")
-  if description is :some text println("installed version: $text")
-  if not enabled println("- Red will not launch $name.")
-  else if found.is-none() println("- $name was not found. Check the executable path and sign in with the CLI.")
-  else if missing println("- Missing codex-code-mode-host. Install the complete matching Codex CLI package and retry. No files were written.")
-  else if not ready println("- $name $minimum or newer is required for the Red tool contract.")
-  else println("- The check is offline; authentication is verified when the first session starts.")
+
+  let out = cli/output/stream(1)
+  out.field("agent support", if enabled out.paint(:green, "enabled") else out.paint(:yellow, "disabled"))
+  out.field("backend", if claude "Claude Code" else "Codex app-server")
+  out.field("command", command)
+  out.field("minimum $name version", minimum)
+  out.field("authentication", if enabled auth else "not checked while `disable_ai = true`")
+  out.field("agent-edit readiness", if ready out.paint(:bold-green, "ready") else out.paint(:error, "not ready"))
+  if found is :some path out.field("executable", path)
+  if description is :some text out.field("installed version", text)
+  if not enabled out.note("Red will not launch $name.")
+  else if found.is-none() out.note("$name was not found. Check the executable path and sign in with the CLI.")
+  else if missing {
+    out.note("Missing codex-code-mode-host. Install the complete matching Codex CLI package and retry. No files were written.")
+  } else if not ready out.note("$name $minimum or newer is required for the Red tool contract.")
+  else out.note("The check is offline; authentication is verified when the first session starts.")
   if claude and enabled {
-    if executable(codex).is-some() println("- Inline assist and commit messages use a separate Codex CLI. Check it with -c agent.backend=codex.")
-    else println("- Inline assist and commit messages require Codex. Install it and run `codex login` to enable them.")
+    if executable(codex).is-some() {
+      out.note("Inline assist and commit messages use a separate Codex CLI. Check it with -c agent.backend=codex.")
+    } else out.note("Inline assist and commit messages require Codex. Install it and run `codex login` to enable them.")
   }
-  if strict and not ready { eprintln("Error: $name agent-edit readiness check failed"); return 1 }
+  if strict and not ready return cli/failure("$name agent-edit readiness check failed")
   0
 }
 
@@ -170,4 +190,39 @@ fn clipboard-check(cfg: json, copy: bool): i32 {
   if state.proc.status != 0 return 1
   println("Sent test text; paste in a client-side application to verify")
   0
+}
+
+#if k1/test ns test-readiness {
+  fn(test-runtime) version-output-uses-the-backends-own-word-and-semantic-ordering() {
+    let current = diagnostics/installed-version("codex-cli 0.144.1+build.001", false).!
+    assert(diagnostics/supported(current, "0.144.1"))
+    let pre = diagnostics/installed-version("2.1.322-rc.1 (Claude Code)", true).!
+    assert(not diagnostics/supported(pre, "2.1.322"))
+    let ahead = diagnostics/installed-version("2.1.323-rc.1 (Claude Code)", true).!
+    assert(diagnostics/supported(ahead, "2.1.322"))
+    assert(diagnostics/installed-version("0.145.0-01", false).is-none())
+    assert(diagnostics/installed-version("0.145.0+", false).is-none())
+    assert(diagnostics/installed-version("codex-cli 0.145.1 extra", false).is-none())
+  }
+
+  fn(test-runtime) native-packages-and-launcher-scripts-have-different-companion-checks() {
+    let dir = disk/temporary-directory("companion").!
+    defer { let _ = std/files/remove-dir(dir) }
+    let file = "$dir/tool"
+    let launcher = "$dir/wrapper"
+    let host = if params.windows "$dir/codex-code-mode-host.exe" else "$dir/codex-code-mode-host"
+    // Only inspect the headers. These fixtures are never executed.
+    let _ = disk/write(launcher, .0, "", "#!/bin/sh\n", false).!
+    defer { let _ = std/files/remove(launcher) }
+    assert(not diagnostics/missing-host(launcher, []))
+    let _ = disk/write(file, .0, "", "MZ00", false).!
+    defer { let _ = std/files/remove(file) }
+    assert(not diagnostics/regular-file(dir))
+    assert(diagnostics/missing-host(file, []))
+    assert(not diagnostics/missing-host(file, [:str "--code-mode-host", :str "unused"]))
+    assert(not diagnostics/missing-host(file, [:str "--code-mode-host=unused"]))
+    let _ = disk/write(host, .0, "", "fixture", false).!
+    defer { let _ = std/files/remove(host) }
+    assert(not diagnostics/missing-host(file, []))
+  }
 }
