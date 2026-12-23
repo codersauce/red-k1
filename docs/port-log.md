@@ -97,6 +97,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking terminal key reports and help colors
+
+At `1f637d9`, the standalone `keys` diagnostic waits up to two seconds for the terminal’s response. Editor startup keeps its 180 ms negotiation window and continues handling input. The [key tests](../tests/parity/key_reports.py) cover Ctrl-J, Enter, Backspace, Escape, Shift with Unicode text and Enter before the Kitty response, including `--count 0`.
+
+The optimized Mac candidate (tree `b6a00622`) ran against isolated Rust `a9af0d1f` and the published 0.17.0 release separately. Each comparison matched 46 paired terminal trials and 148 redacted event reports. The driver checked the complete negotiation bytes and verified that the original terminal settings were restored.
+
+Initially 19 of 34 plain command checks differed. After all 34 matched, terminal output still differed in 23 cases until K1 added colors. The [command-line tests](../tests/parity/cli_reports.py) read both output streams while the child runs and keep the terminal open through the final read.
+
+Each reference matched 125 terminal help routes across 44 editor topics, 101 sets of `keys` arguments through both pipes and terminals, and 108 stream and environment checks. The help comparison accounted for the executable name and explicit grammar approval. All 82 direct launch comparisons and the separate completion checks passed.
+
+The candidate also passed `make check`, 811 sanitizer checks, 22 protocol cases and 125 plain help pages. The focused process suite had 138 passes and one Linux-only skip.
+
 ### Reconnecting without replaying a partial paste
 
 At `b409895`, the session owner keeps one screen cache. A heartbeat or an unfinished paste can receive a reply without changing the screen revision. Disconnecting clears partial input. A 13-message probe that had ended at revision 14 now ended at 7 in both editors. Across 64 height changes, the [cache test](../sessions/frame.k1) kept one live cache, reused the same space at the smaller size and returned to baseline on teardown.
@@ -108,6 +120,10 @@ A 1 MiB plain text copy used eight chunks. Placing an emoji across the first chu
 The [Rust protocol client](../tools/wire-check.rs) built against the isolated editor checked incomplete paste, resize, heartbeat and reconnect with current and stale revisions on both Rust binaries and K1. The [two-way comparison](../tests/parity/wire.py) against isolated Rust included both mouse header cases.
 
 The Mac development tree `c086510e` passed all 42 comparison groups against the isolated terminal, `make check`, 809 sanitizer checks and 72 process tests. All 63 terminal replays passed separately on this K1 build, the isolated Rust terminal and the published Rust release.
+
+The clean Apple Silicon archive at `b409895` (digest prefix `92beee8b3658`) passed its self-check, 809 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 145.841 seconds, with 522 passes and three platform skips. The signed hidden AppKit test passed. Benchmarks ran with a guest active.
+
+The same archive passed 17 additional groups against isolated Rust `a9af0d1f`. The full protocol v5 comparison used the published Rust owner and a Rust client compiled against the isolated reference. Both mouse header cases passed.
 
 ### Undoing prompt text and detaching a session
 
