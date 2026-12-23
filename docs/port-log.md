@@ -1,6 +1,6 @@
 # Red K1 port log
 
-**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current inventory](#current-editor-inventory) tracks Rust Red `ec516f8d`. Earlier inventories remain separate for [`9aeaae7e`](#editor-inventory-at-9aeaae7e) and [`705bf1bd`](#what-the-comparison-inventory-counts). Each result covers the named scenarios and revision.
+**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current inventory](#current-editor-inventory) tracks Rust Red 0.17.0 at `a9af0d1f`. Earlier inventories remain separate for [`ec516f8d`](#editor-inventory-at-ec516f8d), [`9aeaae7e`](#editor-inventory-at-9aeaae7e) and [`705bf1bd`](#what-the-comparison-inventory-counts).
 
 [Port plan](port-plan.md) · [Current limits](compatibility.md) · [Comparison inventory](#current-editor-inventory) · [Typing latency](#typing-in-a-10-mib-text-file) · [Build times](#checking-and-rebuilding-after-an-edit) · [How to run the comparisons](../tests/parity/README.md)
 
@@ -36,22 +36,64 @@
 
 ## Current editor inventory
 
-At `08bc618`, K1 pinned [Rust Red `ec516f8d`](https://github.com/codersauce/red/tree/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) for editor comparisons, CI and imported assets. The [current catalog](../tests/parity/catalog-current.json) has 6,242 editor entries, seven more than the previous revision. Another 482 excluded entries stay outside the count.
+At `064ced4`, the reference moved to [Rust Red 0.17.0](https://github.com/codersauce/red/tree/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). The [six intervening commits](port-plan.md#red-0170) added 17 editor entries and removed none. The [current catalog](../tests/parity/catalog-current.json) has 6,259 editor entries, with 482 excluded entries outside that count.
 
-The [inventory tool](../tests/parity/inventory.py) selects this catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. The first records for this target covered the [recovery work](#resuming-a-draft-while-another-editor-is-open) at `cbf477a`.
+The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
+
+The configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+
+### Editor inventory at ec516f8d
+
+At `08bc618`, K1 pinned [Rust Red `ec516f8d`](https://github.com/codersauce/red/tree/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) for editor comparisons, CI and imported assets. The [catalog and evidence at `7b88437`](https://github.com/fcoury/red-k1/tree/7b884376dd1bab6e32e94cd79f3a0908da285147/tests/parity) preserve the results for that revision. The first records covered [recovery](#resuming-a-draft-while-another-editor-is-open) at `cbf477a`.
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
 | `7b88437` | 6,242 | 647 | 5,591 | 4 |
 | `0f50446` | 6,242 | 578 | 5,660 | 4 |
 
-At `7b88437`, 69 new partial records brought the total to 360 records. All 291 earlier records stayed unchanged. The 203 distinct test references resolved across six K1 revisions. The current `--accept` check still fails.
+At `7b88437`, 69 new partial records brought the total to 360 records. All 291 earlier records stayed unchanged. The 203 distinct test references resolved across six K1 revisions. The `--accept` check failed at this revision.
 
 The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 distinct test references resolved across three K1 revisions. The inventory expands shared checks across groups of settings, themes and shell completions.
 
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
 ## 23 December 2026
+
+### Checking the Red 0.17.0 integration
+
+On Apple Silicon, the frozen `064ced4` build passed 636 ordinary and 636 optimized tests, 22 keyboard protocol cases and 63 terminal replays. The first process run took 141.705 seconds. Among 490 tests, one catalog test failed in five subcases and two tests were skipped.
+
+At `823e7d6`, the isolated Rust terminal regenerated only five [splash screen version strings](../tests/parity/plugins.json) from 0.16.3 to 0.17.0. Both editors then passed 13 plugin scenarios and 39 plugin tests. All 17 K1 catalog tests passed.
+
+With only the fixture file replaced, the same Mac binary (digest prefix `643b2bca2815`) passed the self-check, 63 terminal replays and 488 process tests with two skips in 129.787 seconds. All 636 sanitizer checks, the desktop build, benchmarks and hidden AppKit checks passed.
+
+Eight per-key suites against Rust `a9af0d1f` matched 11,083 states directly and verified 43 deliberate corrections separately. The run included 582 structural editing states.
+
+The Intel Mac and Windows x64 builds at `aec19a4` passed static checks. The same Windows binaries passed two Wine 8 runs. The first capture (`f83101d4585b`) showed missing glyph boxes for the lightbulb emoji. After adding the existing Symbola font only to the guest, the second capture (`668731b97183`) showed the emoji in both the file text and name. Native Windows remains untested.
+
+### Searching keyboard shortcuts by topic
+
+At `064ced4`, `:help` and `:h` open keyboard shortcuts by default. Try `:h close window` to search across contexts. Tab returns to the current context, where Enter can run a matching action. Set `k1_help_commands = true` to use the K1 guide.
+
+Five alias cases and an F6 startup check failed initially. In the final development run against the isolated Rust `a9af0d1f` terminal, all 16 groups passed. They included 206 [keyboard help screens](../tests/parity/shortcut_help.py) with 17 new topic cases, 23 command screens, 72 syntax screens and 66 structural screens with 26 saves. The structural results include 47 Blood screens and 18 saves.
+
+The run also checked 356 settings launches, 628 catalog cases, 125 help invocations, generated sources and palette metadata. Of 86 launch comparisons, 82 matched directly and four scripts had separate checks.
+
+### Editing Blood files and Markdown code blocks
+
+K1 bundles syntax highlighting, indentation and structural navigation for Blood source files and manifests. When `blood` is available, the default language server command is `blood lsp`. The [local server fixture](../tests/parity/blood.py) improved from six matches out of nine to all nine. The server starts in the editor’s working directory. Its protocol workspace URI still follows markers such as `workspace.blood` and `package.blood`. All 12 workspace checks passed.
+
+Before the grammar was added, none of the initial 48 syntax screens matched. The next run matched 41. Closing the Markdown scanner before parsing embedded code fixed later fences. The expanded cases checked mixed languages across three themes. K1 reuses one bundled parser per language per document and limits viewport work to 16 fences and 64 KiB.
+
+**Typing above fenced code.** The [typing test](../tools/latency.py) used a 3,000-byte Markdown file at 96 × 26. Three alternating trials per build sent 64 keys each and checked the saved bytes. The times below are medians to terminal output and exclude display time.
+
+| Build | Typing p50 | Typing p95 |
+| --- | ---: | ---: |
+| K1 before parser reuse | 63.781 ms | 68.162 ms |
+| K1 with parser reuse | 0.584 ms | 0.775 ms |
+| Isolated Rust `a9af0d1f` | 0.548 ms | 0.844 ms |
+
+The precommit run passed 636 sanitizer checks, including 32 edit and undo cycles. At `aec19a4`, 16 grammar archives were verified for offline cross-builds.
 
 ### Opening files and locations from Vim mappings
 
@@ -139,7 +181,7 @@ Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Repor
 
 At `cbf477a`, K1 [claims a recovery store](../sessions/resume.k1) before opening its workspace and reads it again under the lock. If the newest unsaved draft is in use, K1 can open an older unsaved draft. It refuses to substitute an unrelated clean session. Earlier K1 and Rust `9aeaae7e` could both open an occupied store twice.
 
-**Reference at the time of the test.** Rust `ec516f8d` was four commits and 25 changed files beyond `9aeaae7e`. The locked build still required the unavailable Wasmtime 48.0.12. The isolated terminal comparison used the same omissions as before and retained 492 packages. All 25 changed files matched upstream byte for byte. The inventory stayed at `9aeaae7e` until [the next pin](#current-editor-inventory).
+**Reference at the time of the test.** Rust `ec516f8d` was four commits and 25 changed files beyond `9aeaae7e`. The locked build still required the unavailable Wasmtime 48.0.12. The isolated terminal comparison used the same omissions as before and retained 492 packages. All 25 changed files matched upstream byte for byte. The inventory stayed at `9aeaae7e` until [the next pin](#editor-inventory-at-ec516f8d).
 
 The [recovery comparison](../tests/parity/ownership.py) matched Rust `ec516f8d` for active and released claims, including a detached session that had yet to publish its process ID. Both launch orders protected the live session. Importing into K1 left the Rust store unchanged.
 
@@ -1233,7 +1275,7 @@ The [manifest comparison](../tests/parity/plugin_manifests.py) went from eight m
 
 At `437a427`, all 10,788 [version comparisons](../tests/plugin-versions.k1) under the sanitizer agreed with Rust Red’s locked `semver` 1.0.28 library. These checked API version ranges, prereleases and malformed input. The focused run passed 53 sanitizer checks and 96 process tests.
 
-Since `4753698`, plugins can supply `:help` and `:h` by default. Set `k1_help_commands = true` to use the K1 guide. The new checks matched 18 screens and two callbacks.
+At `4753698`, plugins could supply `:help` and `:h` by default and `k1_help_commands = true` enabled the K1 guide. The checks matched 18 screens and two callbacks. The [later topic help update](#searching-keyboard-shortcuts-by-topic) changed the default.
 
 ### Reloading Lua plugins and opening errors at their source
 
@@ -2642,7 +2684,7 @@ Apple Silicon and Debian x86-64 under QEMU each passed 161 runtime tests per bui
 
 ### What the comparison inventory counts
 
-The [historical evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor), [6,235 at `9aeaae7e`](#editor-inventory-at-9aeaae7e) and [6,242 at `ec516f8d`](#current-editor-inventory). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
+The [historical evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor), [6,235 at `9aeaae7e`](#editor-inventory-at-9aeaae7e), [6,242 at `ec516f8d`](#editor-inventory-at-ec516f8d) and [6,259 at `a9af0d1f`](#current-editor-inventory). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
 
 | Revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
@@ -2757,13 +2799,14 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `895bc61` took **0.40 seconds to check and 1.16 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, a repeat measurement of the K1 terminal at `895bc61` took **0.20 seconds to check and 0.68 seconds to build**. The [field log](../meta/k1_fieldlog) records both samples, the commands, first runs and source counts.
 
-**Host load rose during this sample.** The guest was off, but inventory checks overlapped the last runs. Each of the three optimized binaries reported its changed version. These measurements alone cannot establish a compiler slowdown.
+**Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
 | K1 `895bc61` | 0.40 s | 1.16 s | 10.69 s |
+| K1 repeat `895bc61` | 0.20 s | 0.68 s | 4.67 s |
 | K1 `73bcdb0` | 0.20 s | 0.67 s | 4.34 s |
 | K1 `4dfcd92` | 0.20 s | 0.66 s | 4.04 s |
 | K1 `b875916` | 0.19 s | 0.62 s | 3.54 s |
@@ -2787,7 +2830,9 @@ After a one-line version change, the K1 terminal at `895bc61` took **0.40 second
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `895bc61`, checking took 0.40 seconds, building took 1.13 seconds and an optimized build took 5.48 seconds. The three optimized version edits took 15.35, 10.69 and 9.97 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+
+At `895bc61`, the three optimized edits took 15.35, 10.69 and 9.97 seconds in the first sample and 6.79, 4.67 and 4.56 seconds in the repeat. With no edits, check, build and optimized build took 0.40, 1.13 and 5.48 seconds initially and 0.20, 0.68 and 2.61 seconds on repeat.
 
 For `73bcdb0`, the Linux guest and other project builds were idle. A short shell completion check ran during the measurements. For `b875916`, the Windows guest was idle and no other builds were running. Each edited build reported the expected new version.
 
@@ -2795,13 +2840,14 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
 
-With test code included at `895bc61`, the median check took 394 ms for the terminal and 413 ms for the desktop. At `73bcdb0`, these checks took 236 ms and 272 ms respectively. At `4dfcd92`, they took 233 ms and 227 ms.
+With test code included at `895bc61`, the median check took 394 ms for the terminal and 413 ms for the desktop in the first sample, then 253 ms and 249 ms on repeat. At `73bcdb0`, these checks took 236 ms and 272 ms respectively. At `4dfcd92`, they took 233 ms and 227 ms.
 
 With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and 316 ms. The 322 ms median came from a wide range of times, making a trend hard to establish.
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
 | `895bc61` | 107,400 | 4,260 | 376 ms | 396 ms |
+| Repeat `895bc61` | 107,400 | 4,260 | 240 ms | 239 ms |
 | `73bcdb0` | 105,669 | 4,260 | 225 ms | 225 ms |
 | `4dfcd92` | 100,761 | 4,260 | 227 ms | 245 ms |
 | `b875916` | 98,362 | 4,260 | 212 ms | 213 ms |
