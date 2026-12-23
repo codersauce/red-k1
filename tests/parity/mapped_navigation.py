@@ -124,6 +124,22 @@ for name, edit, result in (
     CASES[case] = (*CASES[case], result + "\nlast\n")
 
 
+# A direct EnterMode action remembers the entry column. The ordinary
+# Vim i command still steps left when leaving Insert without typing.
+for label, source, start, direct, plain in (
+    ("middle", "read here now\n", "5l", "read ere now\n", "readhere now\n"),
+    ("end", "read here now\n", "$", "read here no\n", "read here nw\n"),
+    ("wide", "a🌊bla\n", "2l", "a🌊la\n", "abla\n"),
+    ("accent", "abCéde\n", "4l", "abCée\n", "abCde\n"),
+    ("line", "first\nsecond\n", "j2l", "first\nseond\n", "first\nscond\n"),
+    ("start", "abc\n", "0", "bc\n", "bc\n"),
+):
+    for kind, key, expected in (("direct", F6, direct), ("plain", "i", plain)):
+        name = "enter-" + kind + "-" + label
+        OPTIONS[name] = dict(overrides=['keys.normal.F6={ EnterMode = "Insert" }'])
+        CASES[name] = source, [start, key, ESC, "x"], expected
+
+
 # These targets have a four-cell gutter, plain ASCII and no wrapped rows.
 # A resize refreshes Red's stale position without moving the insertion.
 REFRESHED = {}

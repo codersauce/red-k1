@@ -76,9 +76,11 @@ ns for app {
     let w = self.view()
     let t = self.text()
     if origin is :some at { w.cursor = at.min(t.len()) }
-    // Direct movement actions can leave the insertion before its entry.
-    // Escape then uses the same cursor as the transaction's redo record.
-    else if insertion.mapped-motion and repeats <= 0 and w.cursor == original { w.cursor = after }
+    // Direct mode changes use the recorded cursor even when no text
+    // was inserted. The Vim i command keeps its own step-left behavior.
+    else if (insertion.direct or insertion.mapped-motion) and repeats <= 0 and w.cursor == original {
+      w.cursor = after
+    }
     else if w.cursor > t.start(t.row(w.cursor)) { w.cursor = prev-byte(t, w.cursor) }
     if t.row(w.cursor) >= t.rows() { w.cursor = t.start(t.rows() - 1) }
     self.normal()

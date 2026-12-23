@@ -5,6 +5,22 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) mapped-insert-without-typing-preserves-the-entry-grapheme() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let text = "a🌊bla\n"
+    let t = a.install("", text, :none).data.text.&
+    configure(a, "keys.normal.F6={ EnterMode = 'Insert' }")
+    test-editor/keys(a, ["2", "l", "<F6>", "<Esc>"])
+    assert-equals(a.view().cursor, "a🌊".len())
+    a.key("x")
+    assert(t.matches("a🌊la\n"))
+    test-editor/keys(a, ["u", "0", "2", "l", "i", "<Esc>", "x"])
+    assert(t.matches("abla\n"))
+    a.key("u")
+    assert(t.matches(text))
+  }
+
   fn(test-runtime) physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character() {
     let a = editor/new()
     defer editor/destroy(a)
