@@ -85,6 +85,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Styling inline Markdown and nested HTML
+
+At `63fc607`, K1 resolves inline styles at their original source positions. The [rich Markdown comparison](../tests/parity/markdown_rich.py) checked keyboard labels, escaped tags, accents, nested emphasis and links, code fences, search and undo. Against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release, all 20 histories matched 171 styled screens and two saves. The other Markdown checks matched 42 inline screens and 105 source screens directly, with three restored styles checked separately.
+
+The Mac development build from tree `8adc2e8c` passed all 58 groups against the isolated terminal, including 973 syntax screens. It also passed `make check` and 756 sanitizer checks. Before the final change to a single pass over the text, successive theme runs matched 244, then 440, then all 536 screens across 134 themes.
+
+**Nested underlines.** One optimized test ran the helper 20 times over 1,400 nested pairs of underline tags. Across three trials, median time for the 20 calls fell from 73.4 ms to 0.3 ms. The test excluded parsing and painting. QEMU and other tests were running.
+
 ### Closing a pane and keeping unsaved edits
 
 At `e12c4bc`, `:close`, Ctrl-W c and Ctrl-W q close one pane. The last pane stays open and hidden buffers keep their edits. The `:q` command checks the whole editor. Even `:q!` and `:wq!` stop when another buffer has unsaved changes. Use `:wqa` to save all files and quit. A failed link, buffer lookup or quit stops the remaining commands in a mapping or macro.
@@ -118,6 +126,8 @@ An earlier development sweep against isolated Rust `a9af0d1f` passed all 50 grou
 The frozen Apple Silicon build at `c40e3a2` (terminal digest prefix `502e879e60a4`) passed its self-check, 752 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 139.867 seconds, with 497 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran alongside other comparisons.
 
 The frozen `c40e3a2` binary matched all 536 table theme screens in a separate rerun against the published Rust 0.17.0 release.
+
+The Debian x86-64 terminal run under QEMU at `c40e3a2` verified 1,608 source files and passed 751 tests per runtime configuration and 22 keyboard cases. The process suite took 327.512 seconds, with 497 passes and two skips. The archive checksum matched (prefix `8ff6e13b28e5`). The original and packaged executables had the same digest prefix `f2f281585fbb` and passed all 63 terminal replays.
 
 ### Leaving a mapped Insert command without typing
 
