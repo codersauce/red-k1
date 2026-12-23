@@ -21,7 +21,7 @@ type change = { main: lsp/patch, extra: list[lsp/patch], snippet: ?snippet/expan
 
 type state = {
   memory: lifetime/region,
-  selection: ?editor/hx-owner,
+  selection: ?editor/selection-owner,
   checkpoint: size,
   prefix: size,
   preview: projection,
@@ -62,7 +62,7 @@ ns for state {
 
   fn begin(*self, a: *editor/app, start: size) {
     self.close()
-    if a.hx.enabled { self.selection = :some a.hx-owner() }
+    if a.hx.enabled { self.selection = :some a.selection-owner() }
     self.origin = lsp/anchor/capture(a)
     self.start = start
     if self.selection.is-some() {

@@ -2,7 +2,10 @@ ns editor
 
 ns for app {
   fn copy-text(*self, text: string) {
-    if self.vim.depth > 0 return
+    // A direct dot repeats one edit. A recorded macro, including one
+    // that invokes dot, must not acquire access to the clipboard.
+    if self.vim.depth > 0 and not (self.vim.depth == 1 and self.vim.repeating and
+                                  self.vim.macro-depth == 0 and self.clip.dispatching) return
     if clipboard/backend(self.config) == "none" {
       self.warn("Clipboard disabled")
       return
@@ -86,17 +89,123 @@ ns for app {
     if c.transfer.active() and (not c.remote) and std/time/elapsed-ms(c.transfer.started) > 3000 {
       c.proc.destroy()
       c.reading = false
-      self.hx-clipboard-reply(:err "Clipboard timed out")
+      self.clipboard-reply(:err "Clipboard timed out")
       return true
     }
     require c.poll(3000) is :some result else { return false }
     if c.receipt.owner.non-empty() self.finish-rpc-copy(result)
-    else if c.transfer.active() self.hx-clipboard-reply(result)
+    else if c.transfer.active() self.clipboard-reply(result)
     else if result is :err reason self.warn(reason)
     else if result is :ok :some text {
       if not self.paste-current() self.warn("Paste destination changed")
       else self.paste(text)
     }
     true
+  }
+}
+
+// Suspend only the resolved operation. A reply must not replay a
+// keymap, record a second macro key or reuse a different selection.
+type vim-put = { after: bool, multiple: bool, count: size }
+
+ns for app {
+  fn request-put(*self, put: vim-put) {
+    let c = self.clip.&
+    if c.transfer.active() { self.say("A clipboard operation is already pending"); return }
+    let mode = clipboard/backend(self.config)
+    let sync = value/yes(value/nested(self.config, "clipboard", "sync_on_paste"), true)
+    let direct = c.dispatching and self.vim.target == 0 and self.vim.depth == 0 and not self.vim.repeating
+    // An outgoing yank still owns the latest bytes until delivery.
+    let readable = if (c.remote) not c.capabilities.system-write-only else c.desktop or mode == "native"
+    if (not direct) or (not sync) or mode == "none" or (not readable) or c.pending or
+       c.proc.pid > 0 or c.receipt.owner.non-empty() or self.prompt-buffer {
+      self.apply-put(put)
+      return
+    }
+    if self.block-edit(self.active(), "Read-only buffer") return
+    c.transfer = .0 | .{
+      operation = :vim put, target = :system, owner = self.selection-owner(),
+      started = std/time/read-cpu-counter()
+    }
+    if not c.remote {
+      if self.begin-register-read(:system) is :err reason {
+        c.transfer.clear()
+        self.apply-put(put)
+        self.paste-warning(reason)
+      }
+    }
+  }
+
+  fn apply-put(*self, put: vim-put) {
+    if put.multiple self.multi-put(put.after)
+    else self.put-register(put.after, put.count)
+  }
+
+  fn paste-warning(*self, why: string) {
+    self.notice("clipboard read failed: $why; using Red's register")
+  }
+
+  fn begin-register-read(*self, target: clipboard/target): result[empty, string] {
+    #if params.desktop {
+      if self.clip.desktop {
+        self.clip.request = self.clip.request + 1
+        self.clip.reading = true
+        desktop/os/paste(self.clip.request, if (target is :primary) 1 else 0)
+        return :ok
+      }
+    }
+    self.clip.start-target(:none, target)
+  }
+
+  fn clipboard-reply(*self, result: result[?string, string]) {
+    if not self.clip.transfer.active() return
+    let t = self.clip.transfer
+    self.clip.transfer = .0
+    defer t.clear()
+    if not t.owner.current(self) {
+      self.hx.playback.cancel()
+      self.say("Paste destination changed")
+      return
+    }
+    if t.operation is :vim put {
+      if put.multiple != self.owns-multi() { self.say("Paste destination changed"); return }
+      if result is :ok :some text {
+        // An empty string is a successful read, not a fallback. It must
+        // never replace a selection or clear the last local register.
+        if text.is-empty() and (self.visual() or put.multiple) return
+        // A native clipboard only stores plain text. Keep line, block
+        // and multi-cursor boundaries when our own copy comes back.
+        if self.vim.registers.[0].value != text self.set-register(0, text, false, false)
+      }
+      let key = if put.after "p" else "P"
+      self.edit-input(.{ value = key, paste = false }, :some put)
+      if result is :err why self.paste-warning(why)
+      return
+    }
+    self.hx-register-reply(t.&, result)
+  }
+
+  fn local-clipboard(*self) {
+    let c = self.clip.&
+    let t = c.transfer.&
+    #if params.desktop {
+      if c.desktop and clipboard/backend(self.config) != "none" {
+        let primary: i32 = if (t.target is :primary) 1 else 0
+        if t.writing() {
+          let text = t.text()
+          if desktop/os/copy(text.data-ptr(), text.len(), primary) == 0 {
+            self.clipboard-reply(:err "Native clipboard unavailable")
+          } else self.clipboard-reply(:ok :none)
+        } else if self.begin-register-read(t.target) is :err why self.clipboard-reply(:err why)
+        return
+      }
+    }
+    if t.writing() {
+      if c.deliver-target(self.config, t.text(), t.target) is :err why {
+        self.clipboard-reply(:err why)
+      } else if c.proc.pid == 0 self.clipboard-reply(:ok :none)
+    } else if clipboard/backend(self.config) == "native" {
+      if self.begin-register-read(t.target) is :err why self.clipboard-reply(:err why)
+    } else self.clipboard-reply(:ok :none)
   }
 }

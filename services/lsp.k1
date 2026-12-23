@@ -61,7 +61,7 @@ ns for anchor {
 type request = {
   id: size,
   origin: anchor,
-  selection: ?editor/hx-owner,
+  selection: ?editor/selection-owner,
   action,
   started: u64
 }

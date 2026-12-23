@@ -535,7 +535,7 @@ ns for app {
       id,
       action,
       origin     = lsp/anchor/capture(self),
-      selection  = if provider.non-empty() :some self.hx-owner() else :none,
+      selection  = if provider.non-empty() :some self.selection-owner() else :none,
       started    = std/time/read-cpu-counter()
     }
     if provider.is-empty() and (not action is :completion) and (not action is :code-actions) and self.extra-language-commands() {

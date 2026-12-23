@@ -22,7 +22,7 @@ fn local(config: json): capabilities {
 }
 
 type operation = either(u8) {
-  idle, yank, yank-primary, delete, change, before, after, replace, insert,
+  idle, vim(editor/vim-put), yank, yank-primary, delete, change, before, after, replace, insert,
   query, repeat-search(bool), check-history(bool), write-history(bool),
   play-macro, record-macro
 }
@@ -30,7 +30,7 @@ type transfer = {
   operation,
   target,
   count: size,
-  owner: editor/hx-owner,
+  owner: editor/selection-owner,
   fragments: editor/slot,
   started: u64
 }

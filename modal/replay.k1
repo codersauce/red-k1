@@ -197,7 +197,9 @@ ns for app {
     self.set-register(0, value, lines, block)
     // A local yank still succeeds with the system clipboard disabled.
     // An explicit clipboard register should report a disabled backend.
-    if v.target == 38 self.copy-text(value) else if yank self.sync-yank(value)
+    // sync_on_yank follows the default register, including text removed
+    // by a deletion, change or lowercase Visual paste.
+    if v.target == 38 self.copy-text(value) else self.sync-yank(v.registers.[0].value)
   }
 
   fn play(*self, seq: span[stroke], count: size) {
@@ -355,11 +357,17 @@ ns for app {
       if (ready or selected) and self.count == 0 and v.target == 0 { v.capture.clear() }
       v.capture.keys.push(s)
     }
+    self.edit-input(s, :none)
+  }
+
+  fn edit-input(*self, s: stroke, paste: ?vim-put) {
     let id = self.view().buffer-id
     let revision = self.active().data.revision
     let before = self.observe-input()
     let origin = if self.servers.non-empty() lsp/anchor/capture(self) else lsp/anchor.0
-    if s.paste self.apply-paste(s.value) else self.apply-key(s.value)
+    if paste is :some put self.apply-put(put)
+    else if s.paste self.apply-paste(s.value) else self.apply-key(s.value)
+    if self.clip.transfer.operation is :vim _ return
     self.finish-pointer-command()
     if self.view().buffer-id == id and self.active().data.revision != revision {
       self.notify-buffer-change(self.active(), false)

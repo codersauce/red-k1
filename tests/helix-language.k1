@@ -42,7 +42,7 @@
     a.layout()
     a.key("l")
     let start = a.view().cursor
-    let owner = a.hx-owner()
+    let owner = a.selection-owner()
     assert(owner.current(a))
     test-editor/keys(a, ["l", "h"])
     assert-equals(a.view().cursor, start)

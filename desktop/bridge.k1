@@ -255,8 +255,8 @@
         if e.x != c.request or not c.reading return
         c.reading = false
         if c.transfer.active() {
-          if text.len() > clipboard/LIMIT a.hx-clipboard-reply(:err "clipboard read exceeds 1 MiB")
-          else a.hx-clipboard-reply(:ok(if e.y == 0 :none else :some text))
+          if text.len() > clipboard/LIMIT a.clipboard-reply(:err "clipboard read exceeds 1 MiB")
+          else a.clipboard-reply(:ok(if e.y == 0 :none else :some text))
           return
         }
         if not a.paste-current() {
@@ -459,7 +459,7 @@
     let prior = probe.active().data.current
     menu(probe, "cut")
     if probe.clip.transfer.text() != string/join(["a", "c"], clipboard/SEPARATOR) return false
-    probe.hx-clipboard-reply(:err "fixture unavailable")
+    probe.clipboard-reply(:err "fixture unavailable")
     probe.active().data.current == prior and probe.text().matches("abc\n") and probe.hx-set().ranges.len == 2
   }
 

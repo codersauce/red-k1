@@ -57,11 +57,11 @@ ns for app {
     let target: clipboard/target = if name == "*" :primary else :system
     let t = c.transfer.&
     t.* = .0 | .{
-      operation = op, target, count, owner = self.hx-owner(), started = std/time/read-cpu-counter()
+      operation = op, target, count, owner = self.selection-owner(), started = std/time/read-cpu-counter()
     }
     let primary = target is :primary
     if primary and c.capabilities.primary is :unavailable {
-      self.hx-clipboard-reply(:err(if t.writing() "primary selection clipboard is unavailable"
+      self.clipboard-reply(:err(if t.writing() "primary selection clipboard is unavailable"
                                    else "Primary selection clipboard is unavailable"))
       return
     }
@@ -73,38 +73,29 @@ ns for app {
       let size = (values.len() - 1).max(0) * clipboard/SEPARATOR.len()
       for value in values { size = size + value.len() }
       if size > clipboard/LIMIT {
-        self.hx-clipboard-reply(:err "clipboard write exceeds 1 MiB")
+        self.clipboard-reply(:err "clipboard write exceeds 1 MiB")
         return
       }
       t.fragments.replace(values)
       if c.remote and not c.capabilities.acknowledge {
         // Older protocol 5 clients only accept the deferred write effect.
         self.copy-text(t.text())
-        if c.pending self.hx-clipboard-reply(:ok :none)
-        else self.hx-clipboard-reply(:err "clipboard not available")
+        if c.pending self.clipboard-reply(:ok :none)
+        else self.clipboard-reply(:err "clipboard not available")
         return
       }
     } else {
       if supplied.non-empty() t.fragments.replace(supplied)
       if (if primary c.capabilities.primary is :write-only else c.capabilities.system-write-only) {
-        self.hx-clipboard-reply(:ok :none)
+        self.clipboard-reply(:ok :none)
         return
       }
     }
-    if not c.remote self.hx-local-clipboard()
+    if not c.remote self.local-clipboard()
   }
 
-  fn hx-clipboard-reply(*self, result: result[?string, string]) {
+  fn hx-register-reply(*self, t: *clipboard/transfer, result: result[?string, string]) {
     let c = self.clip.&
-    if not c.transfer.active() return
-    let t = c.transfer
-    c.transfer = .0
-    defer t.clear()
-    if not t.owner.current(self) {
-      self.hx.playback.cancel()
-      self.say("Paste destination changed")
-      return
-    }
     require result is :ok value else {
       self.hx.playback.cancel()
       let action = if t.writing() {
@@ -161,33 +152,5 @@ ns for app {
       :insert -> self.hx-paste(fragments, 1),
       _ -> {}
     }
-  }
-
-  fn hx-local-clipboard(*self) {
-    let c = self.clip.&
-    let t = c.transfer.&
-    #if params.desktop {
-      if c.desktop and clipboard/backend(self.config) != "none" {
-        let primary: i32 = if (t.target is :primary) 1 else 0
-        if t.writing() {
-          let text = t.text()
-          if desktop/os/copy(text.data-ptr(), text.len(), primary) == 0 {
-            self.hx-clipboard-reply(:err "Native clipboard unavailable")
-          } else self.hx-clipboard-reply(:ok :none)
-        } else {
-          c.request = c.request + 1
-          c.reading = true
-          desktop/os/paste(c.request, primary)
-        }
-        return
-      }
-    }
-    if t.writing() {
-      if c.deliver-target(self.config, t.text(), t.target) is :err why {
-        self.hx-clipboard-reply(:err why)
-      } else if c.proc.pid == 0 self.hx-clipboard-reply(:ok :none)
-    } else if clipboard/backend(self.config) == "native" {
-      if c.start-target(:none, t.target) is :err why self.hx-clipboard-reply(:err why)
-    } else self.hx-clipboard-reply(:ok :none)
   }
 }

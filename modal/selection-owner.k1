@@ -1,0 +1,43 @@
+// A delayed operation belongs to one editing surface. Returning to the
+// same byte after another input does not make the previous request valid.
+ns editor
+
+type selection-owner = {
+  document: size, window: size, generation: size, revision: size,
+  helix: bool, input: u64, mode, cursor: size, anchor: size
+}
+
+ns for app {
+  fn selection-owner(*self): selection-owner {
+    let b = self.active()
+    let w = self.view()
+    .{
+      document   = b.data.id,
+      window     = self.window-identity(),
+      generation = b.generation,
+      revision   = b.data.revision,
+      helix      = self.hx.enabled,
+      input      = if self.hx.enabled self.hx.input-version else self.clock.last-input,
+      mode       = self.mode,
+      cursor     = w.cursor,
+      anchor     = w.anchor
+    }
+  }
+}
+
+ns for selection-owner {
+  fn current(self, a: *app): bool {
+    if a.hx.enabled != self.helix or a.mode != self.mode return false
+    let w = a.view()
+    if w.identity != self.window or w.buffer-id != self.document return false
+    if self.helix {
+      if a.hx.input-version != self.input return false
+    } else if a.clock.last-input != self.input or w.cursor != self.cursor or w.anchor != self.anchor {
+      return false
+    }
+    let b = a.active()
+    if b.generation != self.generation or b.data.revision != self.revision return false
+    if a.prompt-active() or a.current-panel().is-some() or a.visible-workspace().is-some() return false
+    not (a.tree.focus or a.status.open or a.comparison.open or a.shortcuts.open or a.browser.open)
+  }
+}

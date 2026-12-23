@@ -1,0 +1,178 @@
+#if k1/test ns test-vim-clipboard {
+  // These tests answer the editor's request directly. No native helper
+  // or system clipboard participates, including on the desktop build.
+  fn fixture(): *editor/app {
+    let a = editor/new()
+    a.config = config/BUILTIN
+    a.clip.remote = true
+    a.clip.capabilities = .{ primary = :unavailable, system-write-only = false, acknowledge = true }
+    let _ = a.install("scratch.txt", "abc\nabc\n", :none)
+    a.layout()
+    a
+  }
+
+  fn request(a: *editor/app, key: string) {
+    let mark = mem/current-arena().mark()
+    a.event(:key key)
+    mem/current-arena().pop-to-mark(mark)
+    assert(a.clip.transfer.operation is :vim _)
+  }
+
+  fn(test-runtime) a-fresh-clipboard-value-replaces-the-default-register-only() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.set-register(0, "previous", false, false)
+    a.set-register(1, "saved", false, false)
+    a.event(:key "2")
+    request(a, "p")
+    assert(a.text().matches("abc\nabc\n"))
+    let mark = mem/current-arena().mark()
+    a.clipboard-reply(:ok :some "λ".copied())
+    mem/current-arena().pop-to-mark(mark)
+    assert(not a.clip.transfer.active())
+    assert(a.text().matches("aλλbc\nabc\n"))
+    assert-equals(a.vim.registers.[1].value, "saved")
+    assert-equals(a.vim.registers.[0].value, "λ")
+    a.event(:key "u")
+    assert(a.text().matches("abc\nabc\n"))
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) matching-text-retains-multiple-regions-and-a-change-replaces-them() {
+    let a = fixture()
+    defer editor/destroy(a)
+    test-editor/keys(a, ["<C-n>", "<C-n>", "d"])
+    assert-equals(a.clip.take().!, "abc\nabc")
+    a.set-multi-register(0, ["one", "TWO"])
+    request(a, "P")
+    a.clipboard-reply(:ok :some "one\nTWO")
+    assert(a.text().matches("one\nTWO\n"))
+    assert(a.vim.registers.[0].data is :multi _)
+    request(a, "P")
+    a.clipboard-reply(:ok :some "λ")
+    // P puts cursors before the inserted bytes. A second P inserts there.
+    assert(a.text().matches("λone\nλTWO\n"))
+    assert(a.vim.registers.[0].data is :plain)
+    a.key("u")
+    assert(a.text().matches("one\nTWO\n"))
+  }
+
+  fn(test-runtime) a-late-paste-cannot-follow-a-split-edit-or-round-trip-movement() {
+    for change in ["split", "edit", "move", "mode"]: span[string] {
+      let a = fixture()
+      defer editor/destroy(a)
+      a.set-register(0, "saved", false, false)
+      request(a, "P")
+      if change is {
+        "split" -> assert(a.split(true)),
+        "edit" -> a.event(:key "x"),
+        "move" -> { a.event(:key "l"); a.event(:key "h") },
+        _ -> a.event(:key "v")
+      }
+      let revision = a.active().data.revision
+      a.clipboard-reply(:ok :some "late")
+      assert-equals(a.msg, "Paste destination changed")
+      assert-equals(a.active().data.revision, revision)
+      assert-equals(a.vim.registers.[0].value, if (change == "edit") "a" else "saved")
+      assert(not a.clip.transfer.active())
+    }
+  }
+
+  fn(test-runtime) fallback-uses-the-original-linewise-register() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.set-register(0, "first\n", true, false)
+    request(a, "p")
+    a.clipboard-reply(:ok :none)
+    assert(a.text().matches("abc\nfirst\nabc\n"))
+    a.key("u")
+    request(a, "P")
+    a.clipboard-reply(:err "denied")
+    assert(a.text().matches("first\nabc\nabc\n"))
+    assert(a.msg.contains-string("denied"))
+    assert(a.vim.registers.[0].lines)
+    assert(not a.clip.transfer.active())
+  }
+
+  fn(test-runtime) empty-clipboard-never-erases-the-selection-or-pastes-a-stale-register() {
+    for key in ["p", "P"]: span[string] {
+      let a = fixture()
+      defer editor/destroy(a)
+      a.set-register(0, "unrelated", false, false)
+      test-editor/keys(a, ["v", "i", "w"])
+      let selection = a.selection()
+      let cursor = a.view().cursor
+      let revision = a.active().data.revision
+      for 0.until(32) {
+        request(a, key)
+        a.clipboard-reply(:ok :some "")
+        assert(a.mode is :visual)
+        assert-equals(a.view().cursor, cursor)
+        assert-equals(a.selection().from, selection.from)
+        assert-equals(a.selection().to, selection.to)
+        assert(a.text().matches("abc\nabc\n"))
+        assert-equals(a.active().data.revision, revision)
+        assert(not a.active().data.recording)
+        assert-equals(a.vim.registers.[0].value, "unrelated")
+        assert(a.clip.take().is-none())
+      }
+    }
+  }
+
+  fn(test-runtime) deletes-and-replacements-obey-the-same-sync-setting-as-yank() {
+    for sync in [false, true]: span[bool] {
+      let a = fixture()
+      defer editor/destroy(a)
+      if not sync { a.config = a.config.merge(config/parse("clipboard.sync_on_yank=false").!) }
+      test-editor/keys(a, ["d", "d"])
+      let deleted = a.clip.take()
+      if sync assert-equals(deleted.!, "abc\n") else assert(deleted.is-none())
+      assert-equals(a.vim.registers.[0].value, "abc\n")
+      test-editor/keys(a, ["u", "v", "i", "w"])
+      request(a, "p")
+      a.clipboard-reply(:ok :some "λ")
+      let replaced = a.clip.take()
+      if sync assert-equals(replaced.!, "abc") else assert(replaced.is-none())
+      assert(a.text().matches("λ\nabc\n"))
+      test-editor/keys(a, ["u", "v", "i", "w"])
+      request(a, "P")
+      a.clipboard-reply(:ok :some "π")
+      assert(a.clip.take().is-none())
+      assert(a.text().matches("π\nabc\n"))
+    }
+  }
+
+  fn(test-runtime) a-direct-repeat-syncs-but-a-dot-inside-a-macro-does-not() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.event(:key "x")
+    assert-equals(a.clip.take().!, "a")
+    a.event(:key ".")
+    assert-equals(a.clip.take().!, "b")
+    a.set-register(1, ".", false, false)
+    a.event(:key "@")
+    a.event(:key "a")
+    assert(a.text().matches("\nabc\n"))
+    assert(a.clip.take().is-none())
+    assert(not a.clip.transfer.active())
+  }
+
+  fn(test-runtime) multi-selection-deletion-covers-all-inserted-rows() {
+    let a = fixture()
+    defer editor/destroy(a)
+    test-editor/keys(a, ["<C-n>", "<C-n>"])
+    request(a, "P")
+    let mark = mem/current-arena().mark()
+    a.clipboard-reply(:ok :some "XY\nQR".copied())
+    mem/current-arena().pop-to-mark(mark)
+    let text = a.text()
+    assert(text.matches("XY\nQR\nXY\nQR\n"))
+    let ranges = a.active().selected.ranges
+    assert-equals(ranges.len(), 2)
+    for r in ranges { assert-equals(text.slice(r.lo(), r.hi()), "XY\nQR") }
+    a.key("x")
+    assert(text.matches("\n\n"))
+    a.key("u")
+    assert(text.matches("XY\nQR\nXY\nQR\n"))
+  }
+}

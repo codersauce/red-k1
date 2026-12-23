@@ -70,6 +70,9 @@ class Editor:
             "XDG_STATE_HOME": str(root / "state"),
             "TERM": "xterm-256color",
             "COLORTERM": "truecolor",
+            # Keep automatic clipboard writes inside this private PTY.
+            # The in-memory session client tests clipboard reads separately.
+            "SSH_TTY": os.ttyname(self.slave),
             "PATH": "/usr/bin:/bin",
             **(env or {}),
         }

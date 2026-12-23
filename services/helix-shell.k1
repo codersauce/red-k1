@@ -5,7 +5,7 @@ ns editor
 type filter-batch = {
   kind: string,
   original: visit,
-  owner: hx-owner,
+  owner: selection-owner,
   outputs: list[string],
   keep: list[bool],
   bytes: size
@@ -39,7 +39,7 @@ ns for app {
       }
       let s = self.shell.&
       close-shell(s)
-      let owner = self.hx-owner()
+      let owner = self.selection-owner()
       let memory = s.memory.space()
       s.command = command.copied-in(memory)
       s.batch = .0 | .{

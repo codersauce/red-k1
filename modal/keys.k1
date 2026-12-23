@@ -197,7 +197,7 @@ ns for app {
       "V" -> self.toggle-visual(:lines),
       "<C-v>" -> self.toggle-visual(:block),
       "r" -> { self.pending = "r"; return },
-      "p" or "P" -> self.put-register(key == "p", count),
+      "p" or "P" -> self.request-put(.{ after = key == "p", count, multiple = false }),
       "x" or "X" or "s" or "<Delete>" -> {
         let r = between(w.cursor, self.sideways(key != "X", count))
         self.operate(if (key == "s") "c" else "d", r)

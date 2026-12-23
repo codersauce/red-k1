@@ -47,7 +47,7 @@ ns for owner {
       return
     }
     self.clipboard-sequence = :none
-    self.editor.hx-clipboard-reply(result)
+    self.editor.clipboard-reply(result)
     // Updating a clipboard search register verifies its contents before
     // writing. The two effects belong to the same input sequence.
     if self.editor.clip.transfer.active() self.ask-clipboard(sequence)

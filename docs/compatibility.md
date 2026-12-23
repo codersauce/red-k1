@@ -1,6 +1,6 @@
 # What 0.1 supports
 
-The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1bd`. The [current editor target](port-plan.md#december-22-update) is `8d4f5bb0`. See the [port log](port-log.md) for the revision used in each test. The K1 implementation has its own releases and storage. It covers a useful subset of Red. Passing the reference scenarios does not establish complete parity.
+The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1bd`. The [current editor target](port-plan.md#december-22-update) is `9aeaae7e`. See the [port log](port-log.md) for the revision used in each test. The K1 implementation has its own releases and storage. It covers a useful subset of Red. Passing the reference scenarios does not establish complete parity.
 
 | Area | Available in red-k1 | Limits |
 |---|---|---|
@@ -34,6 +34,8 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 | Desktop | AppKit, GTK 3 and Win32 frontends share the editor, keyboard, mouse, clipboard and cell renderer. | The Windows tests ran under Wine. Revide effects and image surfaces are incomplete. AppKit exposes the visible grid, focus and selection as a text area. Live input methods, screen-reader navigation, other platforms’ accessibility adapters and external displays still need testing. |
 
 ## Decisions that matter when switching
+
+- **Vim clipboard.** With `clipboard.sync_on_yank = true`, the default register also sends text removed by `x`, `dd`, `cw` and lowercase Visual `p` to the clipboard. Uppercase `P` preserves the register. Set this option to `false` to keep automatic copies local. `clipboard.sync_on_paste` controls reads separately. An empty reply preserves the selection. A missing or refused read can use a local register. Multiline pastes keep each selected range visible. [Session tests](../tests/parity/vim_clipboard.py) check the saved bytes and the order of clipboard requests.
 
 - **Wrapping and scrolling.** `breakindent` preserves leading whitespace on continuation rows while reserving at least twenty columns for text when possible. With `wrap=false`, `sidescroll` sets the scroll step and `sidescrolloff` sets the margin. Use `zs` or `ze` to move the cursor's column to either edge.
 - **Helix reloads.** Changes on disk move selections with the text. A manual reload follows the selection. An automatic reload preserves the viewport. When the comparison exceeds its time, memory or edit limits, K1 drops the old ranges so the next edit cannot replace a large block by mistake. Check the selection count before editing after a major rewrite.

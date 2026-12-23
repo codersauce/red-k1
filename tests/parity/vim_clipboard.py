@@ -1,0 +1,229 @@
+"""Compare Vim paste through real session owners and an in-memory clipboard."""
+
+import argparse
+from dataclasses import dataclass, replace
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from clipboard_session import attached, input_event, read, respond, send
+from welcome import BINARY
+
+PAIR = "\x0e\x0e"
+TEXT = "foo FOO"
+SAVE = ":w\r"
+
+
+@dataclass(frozen=True)
+class Case:
+    steps: tuple[str, ...]
+    saved: str
+    original: str = TEXT
+    undone: str | None = None
+    clipboard: str | None = "X"
+    reads: int = 1
+    flags: tuple[str, ...] = ()
+    writes: tuple[str, ...] | None = None
+
+
+CASES = {
+    "delete": Case(("x",), "oo bar\n", "foo bar\n", reads=0, writes=("f",)),
+    "delete-line": Case(("dd",), "next\n", "foo bar\nnext\n", reads=0, writes=("foo bar\n",)),
+    "change": Case(("cw", "Y\x1b"), "Y bar\n", "foo bar\n", reads=0, writes=("foo",)),
+    "repeat-delete": Case(("x", "."), "o bar\n", "foo bar\n", "oo bar\n", reads=0, writes=("f", "o")),
+    "repeat-lines": Case(("dd", "."), "line 3\n", "line 1\nline 2\nline 3\n", "line 2\nline 3\n",
+                         reads=0, writes=("line 1\n", "line 2\n")),
+    "delete-read": Case(("dd", "p"), "line 2\nline 1\nline 3\n", "line 1\nline 2\nline 3\n",
+                        "line 2\nline 3\n", writes=("line 1\n",)),
+    "delete-last": Case(("G", "dd"), "line 1", "line 1\nline 2\n", reads=0, writes=("line 2\n",)),
+    "delete-bare": Case(("G", "dd"), "line 1", "line 1\nline 2", reads=0, writes=("line 2\n",)),
+    "change-line": Case(("cc", "X\x1b"), "  X\nnext\n", "  foo bar\nnext\n", reads=0, writes=("  foo bar\n",)),
+    "delete-word": Case(("dw",), "next\n", "word next\n", reads=0, writes=("word ",)),
+    "visual-delete": Case(("viwd",), " bar\n", "foo bar\n", reads=0, writes=("foo",)),
+    "put-line": Case(("V", "p"), "X\nnext\n", "foo bar\nnext\n", writes=("foo bar\n",)),
+    "put-newline": Case(("viwp",), "XY\n bar\n", "foo bar\n", clipboard="XY\n", writes=("foo",)),
+    "put-block": Case(("\x16jlp",), "Xc\nXf\n", "abc\ndef\n", writes=("ab\nde\n",)),
+    "delete-block": Case(("\x16jld",), "c\nf\n", "abc\ndef\n", reads=0, writes=("ab\nde\n",)),
+    "multi-x": Case((PAIR, "x"), "\n\n", "abc\nABC\n", reads=0, writes=()),
+    "multi-change": Case((PAIR, "c", "X\x1b"), "X\nX\n", "abc\nABC\n", reads=0, writes=()),
+    "delete-paste-off": Case(("x", "p"), "ofo bar\n", "foo bar\n", "oo bar\n", reads=0,
+                             flags=("clipboard.sync_on_paste=false",), writes=("f",)),
+    "delete-paste-disabled": Case(("x", "p"), "ofo bar\n", "foo bar\n", "oo bar\n", reads=0,
+                                  flags=("clipboard.enabled=false",), writes=()),
+    "delete-off": Case(("x",), "oo bar\n", "foo bar\n", reads=0, writes=(),
+                       flags=("clipboard.sync_on_yank=false",)),
+    "delete-disabled": Case(("dd",), "next\n", "foo bar\nnext\n", reads=0, writes=(),
+                            flags=("clipboard.enabled=false",)),
+    "change-off": Case(("cw", "Y\x1b"), "Y bar\n", "foo bar\n", reads=0, writes=(),
+                       flags=("clipboard.sync_on_yank=false",)),
+    "put-after": Case(("viw", "p"), "X bar\n", "foo bar\n", writes=("foo",)),
+    "put-before": Case(("viw", "P"), "X bar\n", "foo bar\n", writes=()),
+    "visual-missing": Case(("viw", "P", "\x1b"), "foo bar\n", "foo bar\n", clipboard=None, writes=()),
+    "visual-empty-p": Case(("viw", "p", "\x1b"), "foo bar\n", "foo bar\n", clipboard="", writes=()),
+    "visual-empty-P": Case(("viw", "P", "\x1b"), "foo bar\n", "foo bar\n", clipboard="", writes=()),
+    "unchanged": Case((PAIR, "d", "P"), "fooFOO ", undone=" "),
+    "changed": Case((PAIR, "d", "=X", "P"), "XX ", undone=" "),
+    "legacy": Case((PAIR, "d", "=X", "P"), "XX ", undone=" "),
+    "refused": Case((PAIR, "d", "=X", "P"), "fooFOO ", undone=" "),
+    "write-only": Case((PAIR, "d", "=X", "P"), "fooFOO ", undone=" ", reads=0),
+    "disabled": Case((PAIR, "d", "=X", "P"), "fooFOO ", undone=" ", reads=0,
+                     flags=("clipboard.enabled=false",)),
+    "no-read": Case((PAIR, "d", "=X", "P"), "fooFOO ", undone=" ", reads=0,
+                    flags=("clipboard.sync_on_paste=false",)),
+    "no-write": Case((PAIR, "d", "P"), "XX ", undone=" ", flags=("clipboard.sync_on_yank=false",)),
+    "same-lines": Case((PAIR, "d", "P"), "abc\nABC\n", original="abc\nABC\n", undone="\n\n"),
+    "second": Case((PAIR, "d", "P", "=λ", "P"), "λabc\nλABC\n", original="abc\nABC\n", reads=2),
+    "replace": Case((PAIR, "p"), "X X"),
+    "replace-lines": Case((PAIR, "P"), "XY\n\nXY\n\n", original="abc\nABC\n", clipboard="XY\n"),
+    "multi-delete": Case((PAIR, "P", "x"), "\n\n", "abc\nABC\n", "XY\n\nXY\n\n", "XY\n", writes=()),
+    "multi-tail": Case((PAIR, "P", "x"), "\n\n", "abc\nABC\n", "XY\nQR\nXY\nQR\n", "XY\nQR", writes=()),
+    "empty": Case(("p",), TEXT, clipboard=""),
+    "empty-after-yank": Case(("yy", "=", "P"), TEXT),
+    "empty-disabled": Case(("P",), TEXT, reads=0, flags=("clipboard.enabled=false",)),
+    "empty-write-only": Case(("P",), TEXT, reads=0, flags=("clipboard.sync_on_paste=false",)),
+    "absent": Case(("P",), TEXT, clipboard=None),
+    "after": Case(("p",), "fXoo FOO"),
+    "before": Case(("P",), "Xfoo FOO"),
+    "count": Case(("2p",), "fλλoo FOO", clipboard="λ"),
+    "grapheme": Case(("lp",), "a雪Xb\n", original="a雪b\n"),
+    "multiline": Case(("lP",), "aXY\nbc\nABC\n", original="abc\nABC\n", clipboard="XY\n"),
+    "multiline-after": Case(("lp",), "abXY\nc\nABC\n", original="abc\nABC\n", clipboard="XY\n"),
+    "linewise": Case(("yy", "jp"), "abc\ndef\nabc\n", original="abc\ndef\n"),
+    "new-value": Case(("yy", "=λ", "P"), "λfoo FOO"),
+    "no-value": Case(("yy", "P"), "foo FOO\nfoo FOO", flags=("clipboard.sync_on_yank=false",), clipboard=None),
+    "selection": Case(("viw", "P"), "X FOO"),
+    "visual": Case(("viw", "p"), "X FOO", flags=("clipboard.sync_on_yank=false",)),
+    "repeat": Case(("p", "=Y", "."), "fXXoo FOO", undone="fXoo FOO"),
+    "mapping": Case(("<F12>",), "Xfoo FOO", flags=('keys.normal.F12="PasteBefore"',)),
+}
+
+
+def screen(rows, delta, directory):
+    for line in delta["lines"]:
+        text = line["text"].replace(directory, "#" * len(directory))
+        styles = tuple(span["style"] for span in line["spans"] for _ in span["text"])
+        rows[line["row"]] = text, styles
+    return tuple(rows[i] for i in range(19)), delta["cursor"], delta["cursor_state"]
+
+
+def trial(exe, reference, name, case=None):
+    case = case or CASES[name]
+    flags = ["editing_model=vim", "formatting.on_save=false", "search.ignorecase=true",
+             "search.smartcase=false", "clipboard.enabled=true", *case.flags]
+    values = {"system": case.clipboard, "primary": None}
+    frames, effects, saves = [], [], []
+    with attached(exe, reference, case.original, flags) as (stream, hello, path):
+        root = str(path.parent)
+        rows = {}
+        frames.append(screen(rows, hello["render"], root))
+        sequence = 0
+        for step in (*case.steps, SAVE, "u", SAVE):
+            if step.startswith("="):
+                values["system"] = step[1:]
+                continue
+            for key in ([step] if step == "<F12>" else step):
+                sequence += 1
+                send(stream, input_event(key, sequence, name))
+                while True:
+                    msg = read(stream)
+                    if msg["type"] == "render":
+                        visible = screen(rows, msg["delta"], root)
+                        if msg["sequence"] == sequence:
+                            frames.append(visible)
+                            break
+                        continue
+                    effects.append((sequence, msg))
+                    respond(stream, msg, values, name == "refused" and msg["type"] == "clipboard_read")
+            if step == SAVE:
+                saves.append(path.read_bytes())
+    return frames, effects, saves
+
+
+def selected_rows(before, after, tail):
+    # The selection prior to paste supplies both highlight colors and
+    # the active caret. Only the last two cells of each range differ.
+    rows, cursor, state = after
+    last = 1 if tail else 0
+    assert cursor == [5, last + 2]
+    assert state["color"]["Rgb"] == {"r": 229, "g": 72, "b": 77}
+    updated = list(rows)
+    for line, source in ((last, 0), (last + 2, 1)):
+        text, styles = rows[line]
+        assert text[4:6] == ("QR" if tail else "XY")
+        assert styles[4]["bg"] == styles[6]["bg"]
+        selected = before[0][source][1]
+        updated[line] = text, (*styles[:4], selected[4], selected[6], *styles[6:])
+    return tuple(updated), cursor, before[2]
+
+
+def empty_selection(red, name, case, changed, events, writes):
+    # Verify the destructive reference result before comparing the safe
+    # path with a fresh owner that has neither text nor a local register.
+    assert writes == [b" bar\n", case.original.encode()]
+    assert changed[4][0][0][0].rstrip() == "  1  bar"
+    assert "NORMAL" in changed[4][0][17][0]
+    assert [e["text"] for _, e in events if e["type"] == "clipboard_write"] == (
+        ["foo"] if name.endswith("p") else []
+    )
+    baseline, reads, saved = trial(red, True, name, replace(case, clipboard=None))
+    assert reads == [(4, {"type": "clipboard_read"})]
+    assert baseline[4] == baseline[3] and "VISUAL" in baseline[4][0][17][0]
+    assert saved == [case.original.encode()] * 2
+    return baseline, reads, saved
+
+
+def compare(red, names, strict):
+    failures = frames = effects = saves = 0
+    selections = empty = 0
+    for name in names:
+        case = CASES[name]
+        left, events, written = trial(red, True, name)
+        right, actual, saved = trial(BINARY, False, name)
+        expected = [case.saved.encode(), (case.original if case.undone is None else case.undone).encode()]
+        if name.startswith("visual-empty-"):
+            if not strict:
+                left, events, written = empty_selection(red, name, case, left, events, written)
+                empty += 1
+            assert right[3] == right[4] and saved == expected, (name, saved)
+        elif name in ("replace-lines", "multi-delete", "multi-tail") and not strict:
+            left[3] = selected_rows(left[2], left[3], name == "multi-tail")
+            selections += 1
+        else:
+            assert written == expected, (name, written, expected)
+        assert saved == expected, (name, saved, expected)
+        if case.writes is not None:
+            writes = tuple(m["text"] for _, m in actual if m["type"] == "clipboard_write")
+            assert writes == case.writes, (name, writes)
+        assert sum(m["type"] == "clipboard_read" for _, m in events) == case.reads, (name, events)
+        if name in ("unchanged", "changed"):
+            assert events[0][1]["text"] == "foo\nFOO"
+            assert "MULTI 2/2" in left[4][0][17][0]
+        if events != actual or written != saved:
+            print(name, "effects/saves:", events, actual, written, saved)
+            failures += 1
+        frames += len(left)
+        effects += len(events)
+        saves += len(written)
+        for i, (old, new) in enumerate(zip(left, right, strict=True)):
+            if old == new:
+                continue
+            failures += 1
+            for row, (a, b) in enumerate(zip(old[0], new[0], strict=True)):
+                if a != b:
+                    print(name, i, row, repr(a[0].rstrip()), repr(b[0].rstrip()))
+                    break
+            else:
+                print(name, i, "cursor", old[1:], new[1:])
+    if empty or selections:
+        print(f"Verified {empty} empty-paste controls and {selections} corrected selection frames.")
+    print(f"{len(names)} histories, {frames} styled frames, {effects} effects, {saves} saves, {failures} differences.")
+    return int(failures != 0)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("red", type=Path)
+    parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="Show all raw reference differences")
+    args = parser.parse_args()
+    raise SystemExit(compare(args.red.resolve(), args.cases or CASES, args.strict))
