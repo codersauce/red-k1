@@ -42,6 +42,14 @@ The [inventory tool](../tests/parity/inventory.py) selects this catalog and [its
 
 ## 22 December 2026
 
+### Approving language tools in a terminal
+
+At `a41be45`, the [terminal comparison](../tests/parity/package_terminal.py) on Apple Silicon matched ten plugin command transcripts against isolated Rust `ec516f8d`, including terminal colors. Nine tool selection trials checked the prompts and exit codes. They covered accepting with `y` or `yes`, declining, pressing Enter and reaching the end of input. The candidate program never ran.
+
+The grammar check used plain text and no live catalog. Rust asked for approval on new and changed bytes. Enter declined both prompts. K1 reported that the grammar was inactive and showed how to approve it explicitly. The comparison matched eight stored approval records separately from the prompts. The checks also verified the trusted digest and removal of trust.
+
+The [setup checks](../tests/parity/language_tool_setup.py) matched 27 command-line responses, including the order of JSON fields, and 52 styled screens. The run passed 85 process tests and 16 focused sanitizer checks. Of 86 editor launches, 82 matched directly and four shell scripts had separate checks for the intended differences.
+
 ### Recognizing destructive actions before confirming
 
 At `08bc618`, an unselected destructive action uses the theme’s error color against the dialog background. The host API is now 0.24.0. Lua packages can still declare `red_api = "^0.23.0"`. K1 continues to require explicit approval for every new or changed native grammar, including official packages.
@@ -111,6 +119,8 @@ The Apple Silicon run passed 15 comparison groups. It matched 162 styled command
 **Theme rerun.** At `db99bf3`, 267 of 268 palette screens matched. The Rust capture for Gruvbox showed **Disable line wrapping** first. Four isolated pairs matched all eight frames. Replaying the prefixes showed both editors ranked **Disable line wrapping** first for `wr` and **Toggle line wrapping** first for `wrap`.
 
 At `df3fb16`, only the [comparison driver](../tests/parity/command_views.py) changed. It waits for the complete query in both editors before checking order, cell styles, cursor and the view after closing the picker. The same Mac binary matched all 268 screens across 134 themes against the isolated Rust `9aeaae7e` terminal.
+
+The initial Debian process suite at `db99bf3` had 471 passes, one skip and seven timeouts across 479 tests. All seven passed in isolation on the unchanged binary (digest prefix `f96d72ed0b0e`).
 
 ### Keeping status line shortcuts visible while scrolling
 
