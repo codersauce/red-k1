@@ -89,6 +89,8 @@ The frozen Apple Silicon binary passed 33 comparison groups against the publishe
 
 The Intel Mac and Windows x64 binaries passed static checks. The Windows build also passed under Wine 8 in a guest with Symbola. All payload hashes and the 1072 × 634 capture were verified.
 
+The frozen Apple Silicon build at `ce4e158` (binary digest prefix `120989c6c8d4`) passed its self-check, 710 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 141.773 seconds, with 497 passes and two skips. The signed AppKit hidden-window test passed, including a 1080 × 680 capture. The benchmark ran with a guest active.
+
 ### Restoring a Vim selection after commenting or joining
 
 At `4794cbc`, Vim keeps both ends of the selection at their grapheme columns through comment changes, reversed selections, mapped deletion and undo. A raw join with `gJ` preserves the previous selection. Pressing `J` with just one row selected leaves the following line intact.
@@ -3111,12 +3113,13 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `a9ae439` took **0.20 seconds to check and 0.65 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `ce4e158` took **0.20 seconds to check and 0.72 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
-At `a9ae439`, the guest was off and no other project builds ran. Every rebuilt executable reported its changed version.
+At `ce4e158` and `a9ae439`, no guest or other project build ran during these measurements. Every rebuilt executable reported its changed version.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `ce4e158` | 0.20 s | 0.72 s | 4.25 s |
 | K1 `a9ae439` | 0.20 s | 0.65 s | 4.03 s |
 | K1 `895bc61` | 0.40 s | 1.16 s | 10.69 s |
 | K1 repeat `895bc61` | 0.20 s | 0.68 s | 4.67 s |
@@ -3143,7 +3146,7 @@ At `a9ae439`, the guest was off and no other project builds ran. Every rebuilt e
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `a9ae439`, checking took 0.20 seconds, building took 0.63 seconds and an optimized build took 2.29 seconds. The three optimized version edits took 5.92, 4.02 and 4.03 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `ce4e158`, checking took 0.20 seconds, building took 0.76 seconds and an optimized build took 2.39 seconds. The three optimized version edits took 5.93, 4.20 and 4.25 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -3155,6 +3158,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
 
+At `ce4e158`, native setup took 6.225 seconds for the terminal and another 1.513 seconds for the desktop in the same export. Including test code, the median checks took 236 ms and 232 ms respectively.
+
 At `a9ae439`, native setup took 6.210 seconds for the terminal and another 1.549 seconds for the desktop in the same export. Including test code, the median checks took 240 ms and 250 ms respectively.
 
 With test code included at `895bc61`, the median check took 394 ms for the terminal and 413 ms for the desktop in the first sample, then 253 ms and 249 ms on repeat. At `73bcdb0`, these checks took 236 ms and 272 ms respectively. At `4dfcd92`, they took 233 ms and 227 ms.
@@ -3163,6 +3168,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `ce4e158` | 111,269 | 4,344 | 224 ms | 222 ms |
 | `a9ae439` | 108,385 | 4,260 | 220 ms | 233 ms |
 | `895bc61` | 107,400 | 4,260 | 376 ms | 396 ms |
 | Repeat `895bc61` | 107,400 | 4,260 | 240 ms | 239 ms |
