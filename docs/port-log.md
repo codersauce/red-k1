@@ -88,6 +88,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Running shell filters and draining active pipes
+
+At `0d7ffeb`, Ex and Helix share a Windows adapter that passes typed commands to the command interpreter. The first combined [console test](../tests/windows_console.c) stopped before its Ex checkpoint. With the same editor executable (digest prefix `468ae915959d`), the test helper waited 250 ms between Escape and the colon. Both the standard and new smoke checks then passed under Wine 8 with Symbola.
+
+The checks covered paths containing `&`, a failed filter and CRLF output. All six hashes and the host-side picture check passed. This Windows build predates the pipe change below. Native Windows remains untested.
+
+**Oversized filter test.** An earlier run passed 37 of 38 process tests. One filter exceeded 20 seconds. On retry the command was still active at 40 seconds and Ctrl-C cancelled it. The cause of the initial timeout remains unknown.
+
+At `5702b02`, the editor drains active shell pipes between keyboard polls. Ten runs of the oversized filter test took 0.410 to 0.713 seconds each while a guest was running. All 38 process tests, 769 sanitizer checks and `make check` passed. The build with the shared adapter passed 11 comparison groups against isolated Rust.
+
 ### Completing Helix shell prompts
 
 At `9ca91ff`, K1 supports five Helix shell actions, Tab completion, quoted paths, register input and command history. Ctrl-C cancels an active prompt first. A failed filter leaves the edit unapplied.
@@ -98,7 +108,7 @@ The first sanitizer run passed 768 of 769 checks. Two checkpoints in one Felix t
 
 The frozen Apple Silicon build at `9ca91ff` (digest prefix `dfdc96e9dc46`) passed its self-check, 769 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 140.700 seconds, with 506 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran with a guest active.
 
-The Windows x64 and Intel Mac builds passed static checks. Under Wine 8 with Symbola, the standard smoke test and both exported capture checks passed. **Windows Helix filters remain unverified.** A separate filter test stopped before its first checkpoint. A direct check of the command adapter returned status 9009 even for `echo hello`.
+The Windows x64 and Intel Mac builds passed static checks. Under Wine 8 with Symbola, the standard smoke test and both exported capture checks passed. A separate Helix filter test at `9ca91ff` stopped before its first checkpoint. A direct check of the command adapter returned status 9009 even for `echo hello`. The [later Windows adapter checks](#running-shell-filters-and-draining-active-pipes) covered both Ex and Helix.
 
 ### Checking Helix window commands under both prefixes
 
