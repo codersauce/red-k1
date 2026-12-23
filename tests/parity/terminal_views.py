@@ -26,6 +26,20 @@ def styled_cells(ed):
     return cells
 
 
+# A stale continuation can leave just the line number at the top.
+# Require the exact source text and preserve every style and cursor.
+def visible_first_row(original, actual, line, point, *, offset=5):
+    rows, cursor, native, cells = original
+    assert rows[0] == line[:offset - 1] and cursor == point, (rows[:2], cursor, point)
+    restored = []
+    for y, x, char, *style in cells:
+        if y == 1 and offset <= x < len(line):
+            assert char == " "
+            char = line[x]
+        restored.append((y, x, char, *style))
+    assert ([line, *rows[1:]], cursor, native, restored) == actual
+
+
 def saved_grid(ed, source):
     root = source.parent
     # Normalize only the generated session directory in the save message.

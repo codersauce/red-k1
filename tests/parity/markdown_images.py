@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
-from terminal_views import difference, grid, saved_grid, styled_cells
+from terminal_views import difference, grid, saved_grid, styled_cells, visible_first_row
 from welcome import BINARY, first_launch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -194,18 +194,6 @@ TOP_AFTER_UNDO = {
     "undo-redo": {5: (7, 2)},
     "search-accept": {5: (7, 2), 6: (7, 2)},
 }
-
-
-def visible_first_row(original, actual, line, point):
-    rows, cursor, native, cells = original
-    assert rows[0] == line[:4] and cursor == point, (rows[:2], cursor, point)
-    restored = []
-    for y, x, char, *style in cells:
-        if y == 1 and 5 <= x < len(line):
-            assert char == " "
-            char = line[x]
-        restored.append((y, x, char, *style))
-    assert ([line, *rows[1:]], cursor, native, restored) == actual
 
 
 def compare(red, names, themes=False, strict=False):

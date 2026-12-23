@@ -19976,7 +19976,7 @@
     "tests": [
       "tests/parity/markdown_images.py#\"undo-target\": Case",
       "tests/parity/markdown_images.py#\"search-accept\": Case",
-      "tests/parity/markdown_images.py#def visible_first_row(",
+      "tests/parity/markdown_images.py#visible_first_row(a, b, \"   4 end\", TOP_AFTER_UNDO[name][i])",
       "tests/scroll.k1#search-and-undo-below-an-image-reveal-the-real-edit-target"
     ]
   },
