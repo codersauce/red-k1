@@ -42,6 +42,7 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `40f9d05` | 6,259 | 1,753 | 4,502 | 4 |
 | `19006a7` | 6,259 | 1,696 | 4,559 | 4 |
 | `347e84f` | 6,259 | 1,651 | 4,604 | 4 |
 | `3e9670c` | 6,259 | 1,485 | 4,770 | 4 |
@@ -50,7 +51,9 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
 
-At `19006a7`, the inventory added 45 partial records and kept the 1,363 records from the preceding revision unchanged. The 1,408 records cite 975 distinct test references in 257 file revisions across 47 K1 commits. Both catalog checks, four scope tests and `make check` passed. The `--accept` check still rejects incomplete coverage.
+At `40f9d05`, the inventory added 57 partial records and preserved all 1,408 earlier records. The 1,465 records cite 1,081 distinct test references in 277 file revisions across 50 commits. Acceptance remains open.
+
+At `19006a7`, the inventory added 45 partial records and kept the 1,363 records from the preceding revision unchanged. The 1,408 records cited 975 distinct test references in 257 file revisions across 47 K1 commits. Both catalog checks, four scope tests and `make check` passed. The `--accept` check rejected incomplete coverage.
 
 At `347e84f`, the inventory added 166 partial records and preserved all 1,197 earlier records. The 1,363 records cited 900 distinct test references in 240 file revisions across 39 K1 commits. At `5da3876`, one reference changed when the first-row comparison moved to a shared helper.
 
@@ -98,6 +101,12 @@ At `397cffd`, K1 checks for changes on disk before applying a completed filter t
 The Mac development build (tree `f1a7d170`) passed `make check`, 786 sanitizer checks, 133 process tests and 13 focused groups against the published 0.17.0 release. The [15 shell I/O histories](../tests/parity/shell_io.py) ran against both that release and isolated Rust `a9af0d1f`. Each run matched 37 screens directly and checked 12 read-only or quoted-path screens separately, with ten filter saves and two argument captures.
 
 In a [local language server test](../tests/language_test.py), typing, echoing, saving, undoing and saving again produced exactly two change notifications and two save notifications in alternating order. Before the final ordering cleanup, the isolated comparison also verified filtering and undo on 9,009,000-byte and 36,036,000-byte files.
+
+The final Mac development run passed all 66 groups against isolated Rust `a9af0d1f`. File events matched 680 screens, 1,306 callbacks and ten saves. History matched 392 screens with three register saves. The Helix shell comparison matched 525 screens and 80 saves. Ex filters matched 285 screens and 107 saves with 13 separate cursor checks. Six language server cases matched 23 messages and ten saves.
+
+The frozen Apple Silicon build at `397cffd` (digest prefix `c94b113018cf`) passed its self-check, 786 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 179.075 seconds, with 518 passes and two skips. The desktop build and signed hidden AppKit test passed with a 1080 × 680 capture. Benchmarks ran with a guest active.
+
+Renaming a line-ending test broke three historical evidence links. At `4dc5310`, a separate [filter output test](../tests/jobs_test.py) restored the check. The Jobs view hides terminal escape sequences. Saving the filtered text preserves those bytes and CRLF endings. All 11 Jobs tests passed.
 
 ### Making job age and input timing explicit in tests
 
