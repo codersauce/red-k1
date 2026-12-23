@@ -85,6 +85,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Showing the current Markdown link destination
+
+At `baee2f6`, the status line follows the destination when a pane moves. Closing the pane or clearing the destination updates the display. A missing file produces a temporary notice. An early trial without `482fb52` lacked the link underline. The first combined build displayed the missing file as a warning.
+
+The combined Mac build (`454e58b41472`) passed `make check` and 13 Markdown process tests. The [link comparison](../tests/parity/links.py) matched the original workflow and six additional histories with 50 styled screens against both isolated Rust `a9af0d1f` and the published 0.17.0 release.
+
+### Restoring Markdown source styles after undo
+
+At `482fb52`, the [source comparison](../tests/parity/markdown_source.py) checked lists, emphasis, code, links, HTML and headings with markup visible. Across 14 histories, 105 of 108 styled screens matched directly. Three checks compared the restored row to its original styles, including italic code and two muted delimiters. Eight saves and all 42 inline screens matched against both Rust references.
+
+The Mac candidate (`f4d59c57d3f3`) passed `make check` and 748 sanitizer checks. The initial broader run against the isolated terminal passed 32 of 38 groups. The block group and five image groups showed earlier frames. An image subset passed 40 of 43 groups, then all 43.
+
+The unchanged full rerun passed all 38 groups. It included 973 syntax screens, 575 direct image matches and 12 separate checks, 16 saves, 17 block screens and two cross-editor restores. The cause of the earlier captures remains unknown.
+
 ### Wrapping Unicode text in prompts and dialogs
 
 At `d5a7cd3`, prompts, annotations, confirmations and diagnostic details share the [Unicode wrapping code](../document/word-wrap.k1). Each displayed row retains its position in the source text, including spaces at a wrap. The [boundary tests](../tests/word-wrap.k1) check those positions for indentation, tabs, nonbreaking spaces and combined characters.
