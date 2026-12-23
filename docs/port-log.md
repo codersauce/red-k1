@@ -91,6 +91,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Filtering an Ex range through a shell command
+
+At `4d153be`, Ex filters accept a whole file, numbered lines or the last Visual selection in the active buffer. Set `k1_filter_addresses = true` to use `.` and `$` as line addresses. The editor checks that the document is still current, restores line boundaries using the first line ending and applies the result as one undoable edit. A shell command can also write files directly.
+
+The first 48 probes found 15 different saves. All 48 matched after the fix. The final Mac development build (tree `66bc5c53`) matched 285 of 298 screens directly across [52 workflows](../tests/parity/shell_filters.py) against isolated Rust `a9af0d1f`. It verified 13 cursor positions separately and matched all 107 saves. A strict four-case sample matched 32 of 36 screens and all 12 saves.
+
+Six [local language server cases](../tests/parity/shell_language.py) matched 23 messages and ten saves. The same shell and language server totals matched the published 0.17.0 release before the final ownership cleanup.
+
+K1 initially refused a 9,009,000-byte filter. The input and output limits are now 64 MiB each. Both editors filtered and restored files of 9,009,000 and 36,036,000 bytes exactly.
+
+During development, fixed storage for command text caused five failures in 105 tests. Letting each job grow its own storage brought the result to 105 of 105. Eight cycles alternating long and short commands, `make check` and 784 sanitizer checks passed. Separately, a Jobs test missed the opening of Messages in Rust. It passed unchanged on retry. The driver now waits for result lines. The original cause remains unknown.
+
 ### Reflowing Helix selections in one undo step
 
 At `599c68d`, `:reflow` wraps each selection independently. Use `:reflow 80` to override the configured comment width. Helix infers indentation from the selection, splits long words and uses LF between output lines. The limit is 1,048,576 possible breaks per selection. If a selection exceeds the limit, the entire edit stays unapplied.
