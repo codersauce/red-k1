@@ -1,0 +1,97 @@
+// Helix typed commands act on the same directed ranges as normal keys.
+// Numeric commands are a second spelling of :goto, including its jump origin.
+ns editor
+
+type hx-sort-value = { text: string, key: string, index: size }
+
+fn hx-number(text: string): ?size {
+  let digits = if text.starts-with("+") text.drop(1) else text
+  if digits.is-empty() return :none
+  for c in digits { if not c.is-ascii-digit() return :none }
+  require u64/from-string(digits) is :ok number else { return :none }
+  :some number.min(i64/max-value.u()).i()
+}
+
+ns for app {
+  fn hx-typed(*self, input: string): bool {
+    let split = input.split-once(" ")
+    let name = split.before
+    let args = unicode/trim-text(split.after ? "")
+    if name is {
+      "sort" -> self.hx-sort(args),
+      "g" or "goto" -> {
+        if hx-number(args) is :some line self.hx-goto(line)
+        else self.refuse-command("$name requires a line number")
+      },
+      "earlier" or "ear" or "later" or "lat" -> {
+        if hx-number(if args.is-empty() "1" else args) is :some steps {
+          self.hx-history-command(name.starts-with("l"), steps)
+        } else self.refuse-command("$name only accepts a number of steps")
+      },
+      _ -> {
+        if hx-number(input) is :some line self.hx-goto(line)
+        else return self.hx-typed-filter(name, args)
+      }
+    }
+    true
+  }
+
+  fn hx-goto(*self, line: size) {
+    if line == 0 return
+    self.hx-save-jump(self.hx-set())
+    let t = self.text()
+    // Helix centers the requested source row, including an empty EOF
+    // row. The selection itself stops on the last navigable line.
+    let target = (line - 1).min(t.starts.len - 1)
+    self.moved(t.start(target.min(t.rows() - 1)))
+    self.hx-cursor()
+    self.hx-scroll(t.start((target - self.hx-height() / 2).max(0)))
+    self.view().crop = .0
+  }
+
+  // A count traverses chronological history, including sibling branches.
+  // Clamp before adding to the node index, even for a maximum usize count.
+  fn hx-history-command(*self, later: bool, count: size) {
+    if count == 0 return
+    let d = self.active().data.&
+    let available = if later d.nodes.len - d.current - 1 else d.current
+    if available > 0 self.hx-time(later, count.min(available))
+    if count > available {
+      self.notice(if later "Already at newest change" else "Already at oldest change")
+    }
+  }
+
+  fn hx-sort(*self, args: string) {
+    let reverse = false
+    let insensitive = false
+    for flag in args.split-by-ascii-space() {
+      let seen = if flag is {
+        "-i" or "--insensitive" -> insensitive.&,
+        "-r" or "--reverse" -> reverse.&,
+        _ -> { self.refuse-command("unrecognized flag '$flag'"); return }
+      }
+      if seen.* { self.refuse-command("flag '$flag' specified more than once"); return }
+      seen.* = true
+    }
+    let ranges = self.hx-set().ranges.as-span()
+    if ranges.len() < 2 {
+      self.notice("Sorting requires multiple selections. Hint: split selection first")
+      return
+    }
+    let values: list[hx-sort-value] = list/new(ranges.len())
+    for r in ranges {
+      let text = hx-fragment(self.text(), r)
+      let key = if insensitive casing/lowercase(text) else text
+      values.append(.{ text, key, index = it-index })
+    }
+    // Stable ties keep the original order even for a descending sort.
+    values.as-buffer().sort-with(fn[reverse] (a, b) {
+      if a.key == b.key a.index.compare(b.index)
+      else if reverse b.key.compare(a.key)
+      else a.key.compare(b.key)
+    })
+    let sorted: list[string] = list/new(values.len)
+    for value in values { sorted.append(value.text) }
+    self.hx-replace-in(sorted.as-span(), 1, false, self.mode)
+  }
+}

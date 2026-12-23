@@ -165,6 +165,13 @@ Run `python3 tests/parity/vim_clipboard.py .cache/editor-update/target/release/r
 
 Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red` for multi-selection clipboard commands. In-memory clients supply system and primary text, reject writes, simulate external copies and exercise legacy attachments. A private PTY captures OSC 52 output from the K1 client against both owners. The in-memory provider also checks clipboard searches, nested macros, invalid notation and their read and write order. The [Felix harness](../felix.k1) follows Rust’s special register-copy token for F12. A separate session sends an ordinary F12 event. The test checks decoded fragments, ordering, terminal frames, saved bytes and undo without reading or writing a desktop clipboard.
 
+Run `python3 tests/parity/helix_typed.py .cache/editor-update/target/release/red`
+for sorting selected fragments, numeric jumps, history navigation, command
+errors, edits and undo. Use `helix_history_steps.py` with the same binary
+to check counted history navigation against separate single steps. The
+driver checks both saved results and each undo. Add `--strict` to require
+identical results from the counted commands themselves.
+
 Run `python3 tests/parity/helix_shell.py .cache/editor-update/target/release/red` on Unix
 to compare shell completions, register and history input, cancellation and the five
 typed filter forms. The fixture supplies a private PATH. It checks completed

@@ -108,9 +108,13 @@ ns for app {
   }
 
   fn hx-replace(*self, values: span[string], count: size, normalize: bool) {
+    self.hx-replace-in(values, count, normalize, :normal)
+  }
+
+  fn hx-replace-in(*self, values: span[string], count: size, normalize: bool, mode) {
     let t = self.text()
     let s = self.hx-set()
-    self.mode = :normal
+    self.mode = mode
     if values.is-empty() return
     let plan = hx-plan.0 | .{ primary = s.primary }
     let shift: size = 0
@@ -128,7 +132,7 @@ ns for app {
       plan.ranges.append(hx-bounds(r, start, start + text.len()))
       shift = shift + text.len() - (r.hi() - r.lo())
     }
-    self.hx-apply(plan.&, :normal)
+    self.hx-apply(plan.&, mode)
   }
 
   fn hx-put(*self, values: span[string], placement: string, count: size) {

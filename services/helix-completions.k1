@@ -166,12 +166,12 @@ fn complete(alloc: *arena, names: span[string], parent: string, query: string): 
     a.vim.depth = 1
     a.key("|")
     assert(a.mode is :normal)
-    assert(a.hx-typed-filter("pipe printf abc"))
+    assert(a.hx-typed("pipe printf abc"))
     assert(a.error)
     assert-equals(a.shell.proc.pid, 0)
     a.vim.depth = 0
     a.active().readonly = true
-    assert(a.hx-typed-filter("insert-output printf abc"))
+    assert(a.hx-typed("insert-output printf abc"))
     assert-equals(a.msg, "Read-only buffer")
     assert-equals(a.shell.proc.pid, 0)
     assert(a.text().matches("abc\n"))

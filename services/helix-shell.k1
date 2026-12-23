@@ -65,8 +65,7 @@ ns for app {
 
   // Only the command prompt accepts typed filters. Do not treat an
   // abbreviated Ex command or an argument to :bufdo as permission to run one.
-  fn hx-typed-filter(*self, input: string): bool {
-    let name = input.take-while(fn c. not c.is-ascii-space())
+  fn hx-typed-filter(*self, name: string, command: string): bool {
     let kind: filter-kind = if name is {
       "pipe" or "|" -> :pipe,
       "pipe-to" -> :pipe-to,
@@ -74,7 +73,6 @@ ns for app {
       "append-output" -> :append,
       _ -> { return false }
     }
-    let command = input.drop(name.len()).trim-ascii-space()
     if command.is-empty() self.refuse-command("$name requires a shell command")
     else self.hx-start-filter(kind, command)
     true

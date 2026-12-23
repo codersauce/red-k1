@@ -1,0 +1,64 @@
+#if k1/test ns test-helix-commands {
+  fn open(text: string): *editor/app {
+    let a = editor/new()
+    a.hx.enabled = true
+    a.config = config/BUILTIN
+    let _ = a.install("buffer.txt", text, :none)
+    a.layout()
+    a
+  }
+
+  fn(test-runtime) folded-ties-stay-in-source-order-through-sort-and-undo() {
+    let text = editor/repeated("d a D A ", 16)
+    let a = open(text)
+    defer editor/destroy(a)
+    test-editor/keys(a, ["%", "s", "[", "a", "-", "z", "A", "-", "Z", "]", "<Enter>"])
+    assert-equals(a.hx-set().ranges.len, 64)
+    let original = a.hx-set().snapshot(mem/current-arena())
+    assert(a.hx-typed("sort -i --reverse"))
+    let first = editor/repeated("d D ", 16)
+    let last = editor/repeated("a A ", 16)
+    assert(a.text().matches(first.concat(last)))
+    a.hx-undo(false)
+    assert(a.text().matches(text))
+    assert-equals(a.hx-set().primary, original.primary)
+    assert-equals(a.hx-set().ranges.len, original.ranges.len())
+    for r in a.hx-set().ranges {
+      assert-equals(r.anchor, original.ranges.[it-index].anchor)
+      assert-equals(r.head, original.ranges.[it-index].head)
+    }
+  }
+
+  fn(test-runtime) counted-history-tracks-the-current-branch() {
+    let a = open("base\n")
+    defer editor/destroy(a)
+    test-editor/keys(a, ["i", "A", "<Esc>", "i", "B", "<Esc>", "u", "i", "C", "<Esc>"])
+    assert(a.text().matches("ACbase\n"))
+    assert(a.hx-typed("earlier 2"))
+    assert(a.text().matches("Abase\n"))
+    assert(a.hx-typed("lat 1"))
+    assert(a.text().matches("ABbase\n"))
+    assert(a.hx-typed("later 18446744073709551615"))
+    assert(a.text().matches("ACbase\n"))
+    assert-equals(a.msg, "Already at newest change")
+    assert(a.hx-typed("ear 18446744073709551616"))
+    assert-equals(a.msg, "ear only accepts a number of steps")
+    assert(a.text().matches("ACbase\n"))
+    assert(a.hx-typed("earlier 3"))
+    assert(a.text().matches("base\n"))
+  }
+
+  fn(test-runtime) a-numeric-command-centers-the-request-and-selects-a-real-character() {
+    let a = open(editor/repeated("αbc\n", 50))
+    defer editor/destroy(a)
+    test-editor/keys(a, ["x"])
+    assert(a.hx-typed("18446744073709551615"))
+    assert-equals(a.view().cursor, a.text().start(49))
+    assert-equals(a.view().top, a.text().start(50 - a.hx-height() / 2))
+    a.key("<C-o>")
+    assert-equals(a.view().cursor, 4)
+    assert-equals(editor/hx-fragment(a.text(), a.hx-set().active()), "αbc\n")
+    assert(a.hx-typed("goto 0"))
+    assert-equals(a.view().cursor, 4)
+  }
+}
