@@ -19,6 +19,7 @@ ns for app {
     let args = unicode/trim-text(split.after ? "")
     if name is {
       "sort" -> self.hx-sort(args),
+      "reflow" -> self.hx-reflow(args),
       "g" or "goto" -> {
         if hx-number(args) is :some line self.hx-goto(line)
         else self.refuse-command("$name requires a line number")
@@ -59,6 +60,44 @@ ns for app {
     if count > available {
       self.notice(if later "Already at newest change" else "Already at oldest change")
     }
+  }
+
+  fn hx-reflow(*self, args: string) {
+    let width = self.format-width()
+    if args.non-empty() {
+      if args.split-by-ascii-space().len > 1 {
+        self.refuse-command("reflow takes at most one argument")
+        return
+      }
+      require hx-number(args) is :some n else {
+        let digits = args.take-while(fn c. c.is-ascii-digit())
+        self.refuse-command(if digits == args "number too large to fit in target type" else "invalid digit found in string")
+        return
+      }
+      width = n
+    }
+    let t = self.text()
+    let ranges = self.hx-set().ranges.as-span()
+    let room = disk/LIMIT - t.len()
+    for r in ranges { room = room + r.hi() - r.lo() }
+    // The break table dies with each selection. Keep just the replacement
+    // strings until every range is ready for the single transaction.
+    let owner = lifetime/region.0
+    defer owner.release()
+    let fragments: list[string] = list/new(ranges.len())
+    let scratch = mem/current-arena()
+    for r in ranges {
+      let mark = scratch.mark()
+      defer scratch.pop-to-mark(mark)
+      if hx-reflow/format(hx-fragment(t, r), width, room) is {
+        :ok text -> {
+          room = room - text.len()
+          fragments.append(text.copied-in(owner.space()))
+        },
+        :err reason -> { self.refuse-command(reason); return }
+      }
+    }
+    self.hx-replace-in(fragments.as-span(), 1, false, self.mode)
   }
 
   fn hx-sort(*self, args: string) {

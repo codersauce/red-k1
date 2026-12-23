@@ -51,13 +51,16 @@ ns for app {
     }
   }
 
+  fn format-width(*self): size {
+    let width = self.comment-width()
+    if width != 0 return width
+    let area = self.view().area
+    (area.width - self.gutter(area.width, self.active())).max(1).min(79)
+  }
+
   fn format-range(*self, first: size, last: size) {
     let visual = self.visual()
-    let width = self.comment-width()
-    if width == 0 {
-      let area = self.view().area
-      width = (area.width - self.gutter(area.width, self.active())).max(1).min(79)
-    }
+    let width = self.format-width()
     // The exclusive end of a Visual range on an empty row is column zero.
     let t = self.text()
     let end = if visual and last > first and t.start(last) == t.end(last) last - 1 else last

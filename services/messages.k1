@@ -184,8 +184,7 @@ ns for store {
 
 // Keep a separate decoder for each pipe. Escape sequences and CRLF can be
 // split across arbitrary reads, including at the output retention limit.
-type escape = either(u8) { text, start, control, osc, terminator }
-type sanitizer = { state: escape, cr: bool }
+type sanitizer = { state: terminal/escape, cr: bool }
 
 ns for sanitizer {
   fn append(*self, bytes: string, out: *string-builder) {
@@ -193,21 +192,9 @@ ns for sanitizer {
       let ch = c.as-u8()
       let skip = self.cr and c == '\n'
       self.cr = false
-      if skip continue
-      if self.state is {
-        :text -> {
-          if ch == 27 { self.state = :start }
-          else if c == '\r' { out.write("\n"); self.cr = true }
-          else if c == '\n' or c == '\t' or (ch >= 32 and ch != 127) out.write-char(c)
-        },
-        :start -> { self.state = if c is { '[' -> :control, ']' -> :osc, _ -> :text } },
-        :control -> { if ch >= 64 and ch <= 126 { self.state = :text } },
-        :osc -> {
-          if ch == 7 { self.state = :text }
-          else if ch == 27 { self.state = :terminator }
-        },
-        :terminator -> { self.state = if (c == '\\') :text else :osc }
-      }
+      if skip or self.state.consumes(c) continue
+      if c == '\r' { out.write("\n"); self.cr = true }
+      else if c == '\n' or c == '\t' or (ch >= 32 and ch != 127) out.write-char(c)
     }
   }
 }

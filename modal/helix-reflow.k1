@@ -1,0 +1,224 @@
+// Refill each selection as one paragraph. Unlike Vim gq, Helix infers
+// indentation from the selected bytes and splits long words at scalars.
+ns hx-reflow
+
+type paragraph = { first: string, rest: string, text: string, newline: bool }
+
+fn prefix(c: char): bool {
+  c == ' ' or c == '-' or c == '+' or c == '*' or c == '>' or c == '#' or c == '/'
+}
+
+fn flatten(input: string): paragraph {
+  let p = paragraph.0
+  for line in input.split("\n") {
+    let indent = line.take-while(prefix)
+    if it-index == 0 { p.first = indent }
+    else if it-index == 1 { p.rest = indent }
+    else {
+      let common: size = 0
+      while common < p.rest.len().min(indent.len()) and p.rest.[common] == indent.[common] {
+        common = common + 1
+      }
+      p.rest = p.rest.take(common)
+    }
+  }
+  let body = string-builder/with-capacity(input.len())
+  let offset: size = 0
+  let seen = false
+  for raw in input.split("\n") {
+    offset = offset + raw.len() + 1
+    let line = if offset <= input.len() and raw.ends-with("\r") raw.drop-right(1) else raw
+    if line.is-empty() continue
+    if seen body.write(" ")
+    body.write(line.drop(if seen p.rest.len() else p.first.len()))
+    seen = true
+  }
+  p.text = body.build()
+  p.newline = seen and input.ends-with("\n")
+  p
+}
+
+// A boundary follows a word and the spaces after it. When a line ends
+// here, omit those spaces from both the measured width and the output.
+type boundary = { after: i32, columns: i32, spaces: i32, prior: i32, cost: size }
+let MAX_BREAKS: size = 1024 * 1024
+type candidate = { start: size, from: size }
+type layout = { breaks: list[boundary], first: size, rest: size }
+
+ns for layout {
+  fn add(*self, after: size, width: size, spaces: size): bool {
+    if self.breaks.len > MAX_BREAKS return false
+    let columns = self.breaks.last().!.columns.as-size() + width + spaces
+    self.breaks.append(.0 | .{ after = after.low[i32], columns = columns.low[i32], spaces = spaces.low[i32] })
+    true
+  }
+
+  fn measure(*self, p: paragraph, width: size): bool {
+    self.first = (width - p.first.len()).max(1)
+    self.rest = (width - p.rest.len()).max(0)
+    // Count space runs, then allow room for hard breaks. A full chunk
+    // before a wide character occupies at least width - 1 bytes.
+    let count: size = 1
+    let space = false
+    for c in p.text {
+      if (not space) and c == ' ' { count = count + 1 }
+      space = c == ' '
+    }
+    let needed = count + p.text.len() / (self.rest - 1).max(1)
+    self.breaks = list/new(needed.min(p.text.len()).min(MAX_BREAKS) + 2)
+    self.breaks.append(.0)
+    // An initial indent can consume the first line on its own.
+    if p.first.non-empty() self.breaks.append(.0)
+    let at: size = 0
+    while at < p.text.len() {
+      let escape: terminal/escape = :text
+      let cells: size = 0
+      while at < p.text.len() and p.text.[at] != ' ' {
+        let cp = unicode/decode(p.text, at)
+        if escape.consumes(p.text.[at]) { at = cp.end; continue }
+        let next = unicode/metrics/reflow-width(cp.value)
+        if cells > 0 and cells + next > self.rest {
+          if not self.add(at, cells, 0) return false
+          cells = 0
+        }
+        cells = cells + next
+        at = cp.end
+      }
+      let end = at
+      while at < p.text.len() and p.text.[at] == ' ' { at = at + 1 }
+      if not self.add(at, cells, at - end) return false
+    }
+    self.rest = self.rest.max(1)
+    true
+  }
+
+  // Match the line costs of textwrap 0.16.1. An ordinary line pays
+  // for the square of its unused width. Only a lone, very short word
+  // incurs a penalty on the final line.
+  fn cost(*self, start: size, stop: size): size {
+    let left = self.breaks.[start]
+    let right = self.breaks.[stop]
+    let width = (right.columns - right.spaces - left.columns).as-size()
+    let target = if start == 0 self.first else self.rest
+    let gap = target - width
+    let price = if gap < 0 (0 - gap) * 2500
+                else if stop < self.breaks.len - 1 gap * gap
+                else if start + 1 == stop and width * 4 < target 25
+                else 0
+    left.cost + 1000 + price
+  }
+
+  fn better(*self, start: size, prior: size, end: size): bool {
+    self.cost(start, end) < self.cost(prior, end)
+  }
+
+  fn choose(*self, end: size, start: size) {
+    self.breaks.[end].prior = start.low[i32]
+    self.breaks.[end].cost = self.cost(start, end)
+  }
+
+  // When each fragment already fills its line, combining any pair
+  // costs at least one overflow cell (2500), more than a new line.
+  fn forced(*self): bool {
+    for i in 1.until(self.breaks.len) {
+      let word = self.breaks.[i]
+      let width = (word.columns - word.spaces - self.breaks.[i - 1].columns).as-size()
+      if width < (if i == 1 self.first else self.rest) return false
+    }
+    true
+  }
+
+  // For two candidate starts the later one can only get more attractive
+  // as the endpoint moves right. Keep each start until its first loss.
+  // Binary search finds the handoff without trying every line length.
+  fn balance(*self) {
+    let last = self.breaks.len - 1
+    if self.forced() {
+      for end in 1.until(self.breaks.len) { self.choose(end, end - 1) }
+      return
+    }
+    let choices: list[candidate] = []
+    let head: size = 0
+    for stop in 1.until(last) {
+      while head + 1 < choices.len and choices.[head + 1].from <= stop { head = head + 1 }
+      if head > 0 and head * 2 >= choices.len {
+        let remaining = choices.len - head
+        for i in 0.until(remaining) { choices.[i] = choices.[head + i] }
+        choices.len = remaining
+        head = 0
+      }
+      let start: size = 0
+      if head < choices.len and self.better(choices.[head].start, 0, stop) { start = choices.[head].start }
+      self.choose(stop, start)
+      if stop + 1 == last break
+      let from = stop + 1
+      while head < choices.len {
+        let old = choices.last().!
+        let lo = from.max(old.from)
+        if self.better(stop, old.start, lo) { choices.len = choices.len - 1; continue }
+        // Most lines end within a few words. Grow the search window
+        // only while the later start still loses.
+        let span: size = 1
+        let hi = lo + 1
+        while hi < last and not self.better(stop, old.start, hi) {
+          lo = hi
+          span = span * 2
+          hi = if lo + 1 == last last else (lo + span).min(last - 1)
+        }
+        if hi == last { from = last; break }
+        while lo + 1 < hi {
+          let mid = (lo + hi) / 2
+          if self.better(stop, old.start, mid) { hi = mid }
+          else { lo = mid }
+        }
+        from = hi
+        break
+      }
+      if from < last choices.append(.{ start = stop, from })
+    }
+    // The final line has a different cost. Check all starts just once.
+    let final: size = 0
+    for start in 1.until(last) {
+      if self.better(start, final, last) { final = start }
+    }
+    self.choose(last, final)
+  }
+}
+
+fn format(input: string, width: size, limit: size): result[string, string] {
+  let p = flatten(input)
+  let out = string-builder/new()
+  if p.first.len() + p.text.len() <= width or p.text.is-empty() {
+    out.write(p.first)
+    out.write(p.text.drop-right-while(fn c. c == ' '))
+  } else {
+    let plan = layout.0
+    if not plan.measure(p, width) return :err "Too many word breaks to reflow"
+    plan.balance()
+    // Reverse the chosen links in place. The costs are no longer needed.
+    let next: size = 0
+    let i = plan.breaks.len - 1
+    while i > 0 {
+      let prior = plan.breaks.[i].prior.as-size()
+      plan.breaks.[i].prior = next.low[i32]
+      next = i
+      i = prior
+    }
+    out = string-builder/with-capacity(input.len())
+    while next > 0 {
+      let line = plan.breaks.[next]
+      let start = plan.breaks.[i].after.as-size()
+      let part = p.text.slice(start, (line.after - line.spaces).as-size())
+      let indent = if i == 0 p.first else p.rest
+      if out.peek().len() + indent.len() + part.len() > limit return :err "Reflow exceeds the document limit"
+      if i != 0 out.write("\n")
+      out.write(indent)
+      out.write(part)
+      i = next
+      next = line.prior.as-size()
+    }
+  }
+  if p.newline out.write("\n")
+  if out.peek().len() > limit return :err "Reflow exceeds the document limit"
+  :ok out.build()
+}

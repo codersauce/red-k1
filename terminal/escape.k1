@@ -1,0 +1,25 @@
+// Consume terminal control sequences while retaining their boundaries
+// across reads. Callers decide whether to omit the bytes or just their width.
+ns terminal
+
+type escape = either(u8) { text, start, control, osc, terminator }
+
+ns for escape {
+  fn consumes(*self, c: char): bool {
+    let byte = c.as-u8()
+    if self.* is {
+      :text -> {
+        if byte != 27 return false
+        self.* = :start
+      },
+      :start -> { self.* = if c is { '[' -> :control, ']' -> :osc, _ -> :text } },
+      :control -> { if byte >= 64 and byte <= 126 { self.* = :text } },
+      :osc -> {
+        if byte == 7 { self.* = :text }
+        else if byte == 27 { self.* = :terminator }
+      },
+      :terminator -> { self.* = if (c == '\\') :text else :osc }
+    }
+    true
+  }
+}

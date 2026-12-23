@@ -172,6 +172,12 @@ to check counted history navigation against separate single steps. The
 driver checks both saved results and each undo. Add `--strict` to require
 identical results from the counted commands themselves.
 
+Run `python3 tests/parity/helix_reflow.py .cache/editor-update/target/release/red`
+to compare ASCII spacing, prefixes, long words, Unicode, selection
+direction, CRLF input and atomic undo. The ESC and soft hyphen cases
+check visible control markers independently. Use `--strict` to count
+their raw screen differences too.
+
 Run `python3 tests/parity/helix_shell.py .cache/editor-update/target/release/red` on Unix
 to compare shell completions, register and history input, cancellation and the five
 typed filter forms. The fixture supplies a private PATH. It checks completed

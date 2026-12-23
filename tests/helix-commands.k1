@@ -8,6 +8,68 @@
     a
   }
 
+  fn(test-runtime) reflow-keeps-words-and-places-prefixes-on-their-own-lines() {
+    let list = "- one two three\n  four five six\n"
+    let wrapped = "- one\n  two\n  three\n  four\n  five\n  six\n"
+    assert-equals(hx-reflow/format(list, 7, wrapped.len()).!, wrapped)
+    assert(hx-reflow/format(list, 7, wrapped.len() - 1) is :err)
+    assert-equals(hx-reflow/format("// one two three\n", 7, 100).!, "// \none two\nthree\n")
+    assert-equals(hx-reflow/format("## one  two\r\n## three   four\r\n", 11, 100).!,
+                  "## one  two\n## three\n## four\n")
+    assert-equals(hx-reflow/format("ab🌊cd 荷花 mixedΣ É\n", 4, 100).!, "ab🌊\ncd\n荷花\nmixe\ndΣ É\n")
+  }
+
+  fn(test-runtime) color-controls-cost-no-width-and-preserve-their-original-bytes() {
+    let esc = terminal/ESC
+    let bell = string/wrap-bytes([7u8])
+    let red = "$esc[31mred$esc[0m"
+    let green = "$esc[32mgreen$esc[0m"
+    assert-equals(hx-reflow/format("$red and $green", 6, 128).!, "$red\nand\n$green")
+    let label = "$esc]8;;test${bell}abc$esc]8;;$esc\\"
+    assert-equals(hx-reflow/format("$label defg", 4, 128).!, "$label\ndefg")
+  }
+
+  fn(test-runtime) reflow-balances-lines-like-an-exhaustive-search() {
+    let source = "well  spaced 🌊 words are wrapped where the paragraph reads best"
+    let scratch = mem/current-arena()
+    for prefix in ["", "# ", "- ", "    "] {
+      let p = hx-reflow/paragraph.{ first = prefix, rest = "  ", text = source, newline = false }
+      for width in 0.until(32) {
+        let mark = scratch.mark()
+        defer scratch.pop-to-mark(mark)
+        let plan = hx-reflow/layout.0
+        assert(plan.measure(p, width))
+        plan.balance()
+        // Check every prefix. Equal scores must choose the earlier break.
+        for end in 1.until(plan.breaks.len) {
+          let best: size = 0
+          for start in 1.until(end) {
+            if plan.better(start, best, end) { best = start }
+          }
+          assert-equals(plan.breaks.[end].prior.as-size(), best)
+          assert-equals(plan.breaks.[end].cost, plan.cost(best, end))
+        }
+      }
+    }
+  }
+
+  fn(test-runtime) reflow-selection-results-survive-scratch-reset-and-one-undo() {
+    let before = lifetime/census/live
+    let text = "abc def ghi\nxyz xyz hello\n"
+    let a = open(text)
+    test-editor/keys(a, ["%", "<A-s>"])
+    let mark = mem/current-arena().mark()
+    assert(a.hx-typed("reflow 6"))
+    mem/current-arena().pop-to-mark(mark)
+    assert(a.text().matches("abc\ndef\nghi\nxyz\nxyz\nhello\n"))
+    assert-equals(a.hx-set().ranges.len, 2)
+    a.key("u")
+    assert(a.text().matches(text))
+    assert-equals(a.hx-set().ranges.len, 2)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) folded-ties-stay-in-source-order-through-sort-and-undo() {
     let text = editor/repeated("d a D A ", 16)
     let a = open(text)
