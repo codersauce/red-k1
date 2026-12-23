@@ -82,9 +82,9 @@ fn explicit-syntax(cfg: json, raw: string): ?choice {
   let id = ""
   if value/field(cfg, "languages") is :object languages {
     for item in languages {
-      if item.key == name return :some .{ lang = item.key, label = item.key }
+      if item.key == name return :some choice/named(item.key)
       for alias in value/elements(value/field(item.value, "aliases")) {
-        if value/str(alias, "").to-ascii-lower() == name return :some .{ lang = item.key, label = item.key }
+        if value/str(alias, "").to-ascii-lower() == name return :some choice/named(item.key)
       }
       for suffix in value/elements(value/field(item.value, "extensions")) {
         if value/str(suffix, "").to-ascii-lower() == ext { id = item.key }
@@ -93,10 +93,14 @@ fn explicit-syntax(cfg: json, raw: string): ?choice {
   }
   if id.is-empty() { id = if name == ext named-syntax(name) else bundled-extension(ext) }
   if id.is-empty() return :none
-  :some .{ lang = id, label = id }
+  :some choice/named(id)
 }
 
 fn resolve(path: string, text: string, cfg: json, local: bool): filetype/detection {
+  resolve-input(path, :flat text, cfg, local)
+}
+
+fn resolve-input(path: string, source: filetype/input, cfg: json, local: bool): filetype/detection {
   let opts = options(cfg)
   if local {
     opts.exists = disk/os/kind(path.to-c()) == 0
@@ -106,31 +110,50 @@ fn resolve(path: string, text: string, cfg: json, local: bool): filetype/detecti
                       disk/os/kind("$dir/../configure.ac".to-c()) == 0
     }
   }
-  filetype/resolve(path, text, opts)
+  filetype/detect(path, source, opts)
 }
 
-// Red names the detected filetype even when several filetypes share a
-// parser. Unknown files may use an internal fallback without a label.
-type choice = { lang: string, label: string }
+// Highlighting, status text and editing can differ. In an .rs file
+// with a syn=toml modeline, only the highlighter switches to TOML.
+type choice = { lang: string, label: string, editing: string, edge-lines: size }
+
+fn editing-id(path: string, detected: string, cfg: json): string {
+  if detected.is-empty() return if path.ends-with(".k1") "k1" else ""
+  if value/field(cfg, "languages").get(detected).is-some() return detected
+  let provider = highlighter(detected)
+  if provider.is-empty() detected else provider
+}
 
 ns for choice {
+  fn named(id: string): choice { .{ lang = id, label = id, editing = id, edge-lines = 0 } }
+
+  fn off(path: string, text: string, cfg: json): choice {
+    for-input(path, :flat text, cfg, :null, true)
+  }
+
   fn automatic(path: string, text: string, cfg: json, explicit: json): choice {
-    let found = resolve(path, text, cfg, true)
+    for-input(path, :flat text, cfg, explicit, false)
+  }
+
+  fn for-input(path: string, source: filetype/input, cfg: json, explicit: json, off: bool): choice {
+    let found = resolve-input(path, source, cfg, true)
+    let editing = editing-id(path, found.name, cfg)
+    if off return .{ lang = "text", label = "", editing, edge-lines = found.edge-lines }
     let label = if found.name.non-empty() found.name else found.syntax
     // Packs add selectors as defaults. A built-in filetype still supplies
     // its name, while the pack's language ID routes the parser and tools.
     if found.origin == "configured" and not packages/overrides-language(value/nested(explicit, "languages", found.name)) {
-      let detected = resolve(path, text, config/without(cfg, "languages"), true)
+      let detected = resolve-input(path, source, config/without(cfg, "languages"), true)
       if detected.name.non-empty() and (detected.origin == "extension" or detected.origin == "filename" or detected.origin == "path") {
         label = detected.name
       }
     }
-    .{ lang = grammar-id(path, found, cfg), label }
+    .{ lang = grammar-id(path, found, cfg), label, editing, edge-lines = found.edge-lines }
   }
 
   fn load(self, cfg: json): result[syntax/state, string] {
     let parser = grammar/load(self.lang, cfg).try
-    parser.set-label(self.label)
+    parser.set-names(self.label, self.editing, self.edge-lines)
     :ok parser
   }
 }

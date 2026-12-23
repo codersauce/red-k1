@@ -181,7 +181,7 @@ ns for app {
       help.surface = REPLACE_TITLE
       help.confirm-actions(REPLACE_LABELS, reuse-layout(self).limit > 0)
     } else if self.mode is :picker and (self.chooser.bindings.non-empty() or self.chooser.files.enabled or
-               self.chooser.kind is :turns or
+               self.chooser.text-list() or self.chooser.kind is :turns or
                self.chooser.rpc-instance.non-empty() or self.chooser.kind is :packs) {
       help.picker-actions(self.chooser.&, source is :picker-bar, self.hx.enabled)
     } else if self.visible-workspace() is :some target {
@@ -244,7 +244,7 @@ ns for app {
       group = "Help", key = "F1 or Alt+/", label = "Toggle keyboard shortcuts", here = true
     })
     if help.panel-id.non-empty() or help.picker-owner.non-empty() or (self.mode is :picker and
-       (self.chooser.files.enabled or self.chooser.kind is :themes or self.chooser.kind is :packs or self.chooser.kind is :turns)) {
+       (self.chooser.files.enabled or self.chooser.text-list() or self.chooser.kind is :themes or self.chooser.kind is :packs or self.chooser.kind is :turns)) {
       help.rows.sort-by(fn item. "${item.group}\0${item.label}\0${item.key}")
     }
     if self.rename.open {

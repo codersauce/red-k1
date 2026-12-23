@@ -100,7 +100,7 @@
     for i in 0.until(24) {
       let mark = mem/current-arena().mark()
       let lang = if i % 2 == 0 "json" else "jsonc"
-      let _ = a.apply-syntax(b, .{ lang, label = lang }, true).!
+      let _ = a.apply-syntax(b, language/choice/named(lang), true).!
       s.sync(b.data.&)
       let view = highlight/visible(s, b.data.&, 0, t.len())
       let ranges = highlight/runs(s, view, t, 0, t.len())
@@ -134,7 +134,7 @@
     for 0.until(6) {
       for lang in ["javascript", "typescript", "tsx", "jsx"]: span[string] {
         let mark = mem/current-arena().mark()
-        let _ = a.apply-syntax(b, .{ lang, label = lang }, true).!
+        let _ = a.apply-syntax(b, language/choice/named(lang), true).!
         s.sync(b.data.&)
         let view = highlight/visible(s, b.data.&, 0, t.len())
         let global-name = false
@@ -279,5 +279,65 @@
     let _ = editor/paint(a)
     require data.colors is :ready page else { crash("expected the successful retry") }
     assert(page.spans.non-empty())
+  }
+}
+
+#if k1/test ns test-source-render {
+  fn(test-runtime) ini-uses-logical-lines-and-only-highlights-whole-comment-words() {
+    let source = " [one] ; TODO\n  雪 = '##' # FIXME XXX_ notTODO\n"
+    let t = doc/text/new(source)
+    defer t.destroy()
+    let model = highlight/configuration(t.&, 0, t.len(), true)
+    let actual = model.markup.!
+    let expected: span[string] = ["[one]", "; TODO", "TODO", "雪", "'##'", "# FIXME XXX_ notTODO", "FIXME"]
+    let roles: span[screen/role] = [
+      :config-section, :config-comment, :config-todo, :config-key,
+      :config-string, :config-comment, :config-todo
+    ]
+    assert-equals(actual.len(), expected.len())
+    for range in actual {
+      assert-equals(t.slice(range.first, range.last), expected.[it-index])
+      assert-equals(range.color, roles.[it-index])
+    }
+    let fragment = highlight/configuration(t.&, t.start(1) + 4, t.len(), false)
+    let generic = fragment.markup.!
+    assert-equals(generic.len(), 3)
+    assert-equals(generic.[0].color, screen/role:config-string)
+    assert-equals(generic.[1].first, actual.[5].first)
+  }
+
+  fn(test-runtime) unmatched-escaped-quotes-keep-later-comments-visible() {
+    let prefix = "name = \"".concat(editor/repeated("\\\"", 16000))
+    let t = doc/text/new(prefix.concat(" # TODO\n"))
+    defer t.destroy()
+    let ranges = highlight/configuration(t.&, 0, t.len(), true).markup.!
+    assert-equals(ranges.len(), 3)
+    assert-equals(ranges.[1].first, prefix.len() + 1)
+    assert-equals(ranges.[2].color, screen/role:config-todo)
+  }
+
+  fn(test-runtime) custom-syntax-owns-the-bundled-name-after-reload-scratch-is-released() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("example.unknown", "fn greet() {}\n", :none)
+    let scratch = mem/current-arena()
+    for i in 0.until(24) {
+      let frame = scratch.mark()
+      let alias = if i % 2 == 0 "rust" else "conf"
+      let cfg = config/parse("[languages.demo.grammar]\nbuiltin='$alias'\n").!
+      let next = language/choice/named("demo".copied()).load(cfg).!
+      b.syntax.destroy()
+      b.syntax = next
+      scratch.pop-to-mark(frame)
+      assert-equals(b.syntax.grammar-name(), alias)
+      assert-equals(b.syntax.lang, "demo")
+      assert-equals(b.language-id(), "demo")
+      if alias == "rust" {
+        highlight/prepare(b.syntax.&)
+        assert(b.syntax.highlights != ptr/null and b.syntax.builtin-highlights)
+      } else assert(b.syntax.parser == ptr/null)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
   }
 }

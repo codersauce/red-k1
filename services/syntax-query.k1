@@ -171,7 +171,7 @@ fn accepts(s: *state, query: ptr, t: *doc/text, hit: query-match, base: size): b
 ns for state {
   fn captures(*self, t: *doc/text, name: string, motion: bool, around: bool): span[directed] {
     if self.tree == ptr/null return []
-    if self.query == ptr/null and self.library == ptr/null { self.query = compile-query(self.lang) }
+    if self.query == ptr/null and self.library == ptr/null { self.query = compile-query(self.grammar-name()) }
     if self.query == ptr/null return []
     require capture-index(self.query, name, motion, around) is :some index else { return [] }
     let cursor = ts/cursor()

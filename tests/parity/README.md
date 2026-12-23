@@ -133,6 +133,22 @@ Run `python3 tests/parity/mapped_edits.py .cache/editor-update/target/release/re
 
 Run `python3 tests/parity/comment_reflow.py .cache/editor-update/target/release/red` to compare `gq`, the `gc` text object and mapped actions. The tests replay Visual selections, counts, custom markers, Enter, open-line and automatic wrapping. They check the cursor, saved bytes and undo. The [repeat checks](vim_repeat_writes.py) verify that repeating a wrapped comment inserts only what was typed. A width of zero disables automatic wrapping and makes manual formatting use the viewport up to 79 cells.
 
+Compare the syntax picker, editing language and theme rules with the current editor target.
+
+```fish
+set red .cache/editor-update/target/release/red
+python3 tests/parity/syntax_picker.py $red
+python3 tests/parity/helix_indent.py $red
+python3 tests/parity/config_highlights.py $red
+```
+
+[Syntax selection](syntax_picker.py) checks the automatic label, keyboard help, search,
+clicks, resizing, comment markers, indentation and undo. It compares the saved bytes
+before and after undo. [Helix](helix_indent.py) checks document indentation against
+both configured widths and language defaults. [Configuration highlighting](config_highlights.py)
+checks quotes, section names, keys, comments and task markers in each bundled theme.
+Append one or more case names or theme names to narrow a run.
+
 Use `python3 tests/parity/syntax_views.py .cache/editor-update/target/release/red` for source colors, font styles, bracket pairs and counted jumps. The Python, HTML, PowerShell, JavaScript, JSX, TypeScript, TSX, YAML and Fish histories exercise an edit, undo and redo on three themes. Bash checks cover commands, flags, substitutions, branches and replay of an incomplete conditional. The `last-` cases verify that a file ending without a newline is highlighted through the last complete line, including after deletion and undo. The JSON and JSONC cases cover keys, escaped strings, comments, numbers, malformed input and undo under three themes. The Lua cases cover function calls, keywords, table literals, broken code and overlapping captures under three themes. The TOML cases check nested captures, dotted keys, comments, numbers, strings, edits and undo in three themes. The large Rust case moves well beyond the first viewport, edits a function name and checks undo. The prefix cases compare typing key by key, a single burst and bracketed paste. In an incomplete declaration those paths can leave different colors even when the final text is identical. After a build, `python3 tools/highlights.py .cache/editor-update --check` checks the bundled queries against the pinned grammar archives, notices, Red’s capture refinements and its theme mapping.
 
 Use `python3 tests/parity/helix_bindings.py .cache/editor-update/target/release/red` to check Helix input when the Vim keymap has overlapping shortcuts. The driver inspects both files after every step to catch early writes. In split and navigation cases it saves the deletion and the following undo separately. [Window tests](../helix-views.k1) check the active mode, each view's range and the inactive pane's first visible row.

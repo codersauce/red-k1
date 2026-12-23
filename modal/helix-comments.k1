@@ -119,7 +119,7 @@ ns for app {
   fn hx-comments(*self, mode: string) {
     let t = self.text()
     let s = self.hx-set()
-    let syntax = helix-comment-tokens(self.active().syntax.lang)
+    let syntax = helix-comment-tokens(self.active().language-id())
     let rows = hx-selected-lines(t, s)
     let token = syntax.line
     let pairs = syntax.blocks

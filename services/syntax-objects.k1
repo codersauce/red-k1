@@ -5,7 +5,7 @@ use pattern/hit
 
 type object-kind = either(u8) { call, function, class, comment, parameter }
 type object-query = { code: ptr, inner: ?u32, outer: ?u32, checked: bool }
-type object-queries = { base: string, custom: bool, slots: array[object-query, 5] }
+type object-queries = { custom: bool, slots: array[object-query, 5] }
 
 ns for object-kind {
   fn name(self): string {
@@ -100,7 +100,7 @@ ns for object-queries {
 
 ns for state {
   fn object-source(*self): ?string {
-    let name = if self.objects.base.non-empty() self.objects.base else self.lang
+    let name = self.grammar-name()
     let lang = if name is { "jsonc" -> "json", "c_sharp" -> "c-sharp", _ -> name }
     for entry in STRUCTURAL {
       if entry.language != lang continue

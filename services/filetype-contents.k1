@@ -106,7 +106,7 @@ ns for detector {
   }
 
   fn contents(*self): bool {
-    if self.text.is-empty() return false
+    if self.input.empty() return false
     let first = self.line(0)
     if first.starts-with("﻿") { first = first.drop(3) }
     let id = ""

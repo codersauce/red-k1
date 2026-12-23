@@ -4,7 +4,7 @@ ns editor
 
 ns for app {
   fn comment-width(*self): size {
-    let language = value/nested(self.config, "languages", self.active().syntax.lang)
+    let language = value/nested(self.config, "languages", self.active().language-id())
     let fallback = value/number(value/nested(self.config, "commenting", "text_width"), 100)
     value/number(value/field(language, "text_width"), fallback)
   }

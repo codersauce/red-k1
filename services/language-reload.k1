@@ -71,8 +71,11 @@ ns for reload {
   fn prepare(*self, a: *app, data: config/loaded): result[empty, string] {
     let cfg = data.effective
     for b in a.buffers {
-      let choice = if b.manual-syntax language/choice.{ lang = b.syntax.lang, label = b.syntax.label }
-                   else language/choice/automatic(b.file.path, b.data.text.contents(), cfg, data.explicit)
+      let choice = if not b.manual-syntax {
+        language/choice/automatic(b.file.path, b.data.text.contents(), cfg, data.explicit)
+      } else if b.syntax.label.is-empty() {
+        language/choice/off(b.file.path, b.data.text.contents(), cfg)
+      } else language/choice/named(b.syntax.lang)
       let syntax = choice.load(cfg).try
       self.updates.append(.{ buffer = b, syntax, server = :none, companions = [], language = "" })
       if b.file.path.is-empty() or b.readonly or b.data.text.len() > 8 * 1024 * 1024 continue
@@ -114,8 +117,9 @@ ns for reload {
       b.markdown.clear()
       b.syntax.destroy()
       b.syntax = update.syntax
+      b.check-filetype = false
       b.indentation.destroy()
-      b.indentation = indentation-for(a.config, a.options, b.syntax.lang)
+      b.indentation = indentation-for(a.config, a.options, b.language-id(), b.filename-suffix())
     }
     for s in a.servers {
       if not has-server(self.servers.as-span(), s) {

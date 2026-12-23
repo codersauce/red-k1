@@ -36,20 +36,11 @@ fn name-color(s: string, next: char): role {
 
 // Tree-sitter reports absolute bytes. Tokens end at a byte within this line.
 fn classify(s: *syntax/state, text: string, base: size, start: size, extra-lexical: bool): token {
-  let lang = s.lang
+  let lang = s.grammar-name()
   let end = text.len()
   if lang.is-empty() or lang == "text" or lang == "gitignore" return .{ end, color = :text }
   if lang == "gitcommit" return git-commit(text, start)
-  if lang == "conf" or lang == "cfg" or lang == "dosini" or lang == "confini" or lang == "gitconfig" {
-    let body = text.trim-ascii-space()
-    if body.starts-with("#") or body.starts-with(";") return .{ end, color = :dim }
-    if body.starts-with("[") and body.ends-with("]") return .{ end, color = :blue }
-    if text.index-of-string("=") is :some divider {
-      if start < divider return .{ end = divider, color = :cyan }
-      if start == divider return .{ end = divider + 1, color = :dim }
-    }
-    return .{ end, color = :text }
-  }
+  if syntax/configuration(lang) return .{ end, color = :text }
   if lang == "diff" return .{ end, color = diff-color(text) ? role:text }
   if lang == "markdown" {
     let color: role = if text.starts-with("#") :blue else if text.starts-with(">") :dim else :text

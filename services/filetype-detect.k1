@@ -21,6 +21,7 @@ type options = {
 }
 
 type detection = {
+  edge-lines: size,
   name: string,
   origin: string,
   syntax: string,
@@ -38,8 +39,9 @@ type detector = {
   suffix: span[string],
   prefix: ?string,
   last: string,
-  text: string,
+  input,
   found: detection,
+  checked-contents: bool,
   retry: size
 }
 
@@ -80,8 +82,49 @@ fn line-content(raw: string): string {
   raw.drop-right-while(fn c. c == '\r' or c == '\n')
 }
 
-fn inputs(text: string, options: options): detector {
-  let source = doc/source-lines.0 | .{ source = text }
+// The CLI borrows flat strings. A live buffer can borrow the document's
+// existing line index, copying only a row that straddles its gap.
+type input = either { flat(string), indexed(*doc/text) }
+type reader = { flat: doc/source-lines, indexed: ?*doc/text, position: size, stop: size }
+
+ns for input {
+  fn empty(self): bool {
+    if self is { :flat s -> s.is-empty(), :indexed t -> t.len() == 0 }
+  }
+
+  fn lines(self, tail: size): reader {
+    if self is {
+      :flat text -> {
+        let source = if tail == 0 text else doc/last-lines(text, tail)
+        .0 | .{ flat = doc/source-lines.0 | .{ source } }
+      },
+      :indexed t -> {
+        let stop = t.rows()
+        let position = if tail == 0 0 else (stop - tail).max(0)
+        .0 | .{ indexed = :some t, position, stop }
+      }
+    }
+  }
+}
+
+ns for reader {
+  fn done(*self): bool {
+    if self.indexed.is-some() self.position == self.stop else self.flat.start == self.flat.source.len()
+  }
+
+  fn next(*self): ?string {
+    if self.indexed is :some t {
+      if self.position >= self.stop return :none
+      let row = self.position
+      self.position = self.position + 1
+      return :some t.line-range(row, row + 1)
+    }
+    self.flat.next()
+  }
+}
+
+fn inputs(input, options): detector {
+  let source = input.lines(0)
   let lines: list[string] = []
   while lines.len < 2000 {
     require source.next() is :some raw else { break }
@@ -90,23 +133,27 @@ fn inputs(text: string, options: options): detector {
   if lines.len == 0 lines.append("")
   let limit = options.modelines.max(0).min(100)
   let tail = lines.as-span()
-  if source.start < text.len() {
-    let end = doc/source-lines.0 | .{ source = doc/last-lines(text, limit.max(1)) }
+  if not source.done() {
+    let end = input.lines(limit.max(1))
     let last: list[string] = []
     while end.next() is :some raw { last.append(line-content(raw)) }
     tail = last.as-span()
   }
   let final = tail.[tail.len() - 1]
   // In a short document the first and last modeline windows can overlap.
-  let first = if source.start == text.len() limit else 0
+  let first = if source.done() limit else 0
   let suffix = tail.drop(first.max(tail.len() - limit).min(tail.len()))
-  .0 | .{ options, lines = lines.as-span(), suffix, last = final, text }
+  .0 | .{ options, lines = lines.as-span(), suffix, last = final, input }
 }
 
 fn resolve(path: string, text: string, options): detection {
+  detect(path, :flat text, options)
+}
+
+fn detect(path: string, input, options): detection {
   let name = if path.contains('\\') path.map(fn c. if (c == '\\') '/' else c) else path
   if name.starts-with("~") and options.home.non-empty() { name = options.home.concat(name.drop(1)) }
-  let ctx = inputs(text, options)
+  let ctx = inputs(input, options)
   let backup = false
   loop {
     ctx.found = .0 | .{ origin = "unknown" }
@@ -125,6 +172,12 @@ fn resolve(path: string, text: string, options): detection {
   }
   if backup and ctx.found.name.non-empty() { ctx.found.origin = "backup" }
   ctx.modeline()
+  // A fixed filename match still allows modelines. Any earlier test
+  // that could have declined based on contents must be evaluated again.
+  let fixed = ctx.found.origin == "extension" or ctx.found.origin == "filename" or ctx.found.origin == "path"
+  if fixed and (not ctx.checked-contents) and options.rules.is-empty() and ctx.found.syntax.is-empty() {
+    ctx.found.edge-lines = options.modelines.min(100).max(1)
+  }
   ctx.found
 }
 
@@ -157,6 +210,9 @@ ns for detector {
   }
 
   fn run(*self, action, origin: string): bool {
+    // Markdown uses a preference. Txt only checks the final Vim hint.
+    let edges = action.kind == "Check" and (action.name == "Markdown" or action.name == "Txt")
+    if action.kind != "Fixed" and not edges { self.checked-contents = true }
     let name = if action.kind is {
       "Fixed" -> action.name,
       "Check" -> self.handle(action.name),

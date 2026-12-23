@@ -3,6 +3,7 @@ use std/json/json
 use unicode/stops
 
 type indentation = {
+  configured: bool,
   hard-memory: lifetime/region,
   soft-memory: lifetime/region,
   tabstop: size,
@@ -31,13 +32,64 @@ fn intervals(option: json, memory: *lifetime/region): list[size] {
   ends
 }
 
-fn indentation-for(cfg: json, s: settings, lang: string): indentation {
-  let local = value/nested(cfg, "languages", lang)
-  let baseline: size = if lang is {
-    "javascript" or "jsx" or "typescript" or "tsx" or "json" or "jsonc" or
-    "toml" or "yaml" or "bash" or "sh" or "zsh" -> 2,
-    _ -> 4
+// A language definition with indentation options takes precedence over
+// built-in widths. Look up both the editing id and the file extension.
+fn builtin-width(id: string): size {
+  if id is {
+    "js" or "javascript" or "jsx" or "mjs" or "cjs" or "ts" or "typescript" or "tsx" or
+    "json" or "jsonc" or "toml" or "yaml" or "yml" or "bash" or "sh" or "zsh" -> 2,
+    "rust" or "rs" or "fish" or "python" or "blood" -> 4,
+    _ -> 0
   }
+}
+
+fn defines-indent(spec: json): bool {
+  require spec is :object options else { return false }
+  for item in options {
+    if item.key is {
+      "indent_width" or "tabstop" or "shiftwidth" or "softtabstop" or "vartabstop" or
+      "varsofttabstop" or "expandtab" or "smarttab" or "copyindent" or "preserveindent" or
+      "shiftround" -> return true,
+      _ -> {}
+    }
+  }
+  false
+}
+
+type indent-rule = { id: string, spec: json }
+
+fn indent-rule-for(languages: json, key: string): ?indent-rule {
+  if key.is-empty() return :none
+  require languages is :object entries else { return :none }
+  let choice: ?indent-rule = :none
+  for row in entries {
+    if not defines-indent(row.value) continue
+    let rule = indent-rule.{ id = row.key, spec = row.value }
+    if row.key == key return :some rule
+    if choice is :some prior and not row.key.compare(prior.id) is :less continue
+    for item in value/elements(value/field(row.value, "extensions")) {
+      let ext = value/str(item, "").drop-while(fn c. c == '.').to-ascii-lower()
+      if ext == key { choice = :some rule; break }
+    }
+  }
+  choice
+}
+
+fn indentation-for(cfg: json, s: settings, lang: string, suffix: string): indentation {
+  let languages = value/field(cfg, "languages")
+  let rule = indent-rule-for(languages, lang)
+  if rule.is-none() and lang != suffix { rule = indent-rule-for(languages, suffix) }
+  let local = json:null
+  let baseline = builtin-width(lang)
+  if rule is :some chosen {
+    local = chosen.spec
+    baseline = builtin-width(chosen.id)
+    for item in value/elements(value/field(local, "extensions")) {
+      if baseline > 0 break
+      baseline = builtin-width(value/str(item, "").drop-while(fn c. c == '.').to-ascii-lower())
+    }
+  } else if baseline == 0 { baseline = builtin-width(suffix) }
+  if baseline == 0 { baseline = 4 }
   let fallback = value/number(value/field(local, "indent_width"), baseline).max(1).min(9999)
   let get = fn[local, cfg] (key: string) { local.get(key) ? value/field(cfg, key) }
   let hard-memory = lifetime/region.0
@@ -47,6 +99,7 @@ fn indentation-for(cfg: json, s: settings, lang: string): indentation {
   let tab = value/number(get("tabstop"), fallback).max(1).min(9999)
   let shift = value/number(get("shiftwidth"), fallback)
   .{
+    configured     = rule.is-some(),
     hard-memory,
     soft-memory,
     tabstop        = tab,

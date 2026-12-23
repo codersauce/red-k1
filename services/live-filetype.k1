@@ -1,0 +1,37 @@
+// Apply a completed edit once, after the command has finished using its
+// original parser. Background changes and larger inputs wait for a tick.
+// No edit can opt a document into a new language server or formatter.
+ns editor
+
+let IMMEDIATE_FILETYPE_BYTES: size = 16 * 1024
+
+fn possible-modeline(text: string): bool {
+  text.contains(':') and (text.contains-string("vi") or text.contains-string("Vim") or text.contains-string("ex:"))
+}
+
+fn check-edges(t: *doc/text, count: size): bool {
+  let rows = t.rows()
+  let first = rows.min(count)
+  if possible-modeline(t.line-range(0, first)) return true
+  rows > first and possible-modeline(t.line-range(first.max(rows - count), rows))
+}
+
+ns for app {
+  fn refresh-filetype(*self, b: *item): bool {
+    if not b.check-filetype return false
+    b.check-filetype = false
+    if b.readonly or b.directory.is-some() or b.preview.is-some() or self.prompt-buffer return false
+    if b.manual-syntax and b.syntax.label.non-empty() return false
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    if b.syntax.edge-lines > 0 and not check-edges(b.data.text.&, b.syntax.edge-lines) return false
+    let name = if b.spelling.non-empty() b.spelling else b.file.path
+    let choice = language/choice/for-input(name, :indexed b.data.text.&, self.config, self.explicit, b.manual-syntax)
+    if choice.lang == b.syntax.lang and choice.label == b.syntax.label and choice.editing == b.syntax.editing {
+      b.syntax.edge-lines = choice.edge-lines
+      return false
+    }
+    if self.apply-syntax(b, choice, b.manual-syntax) is :err reason self.warn(reason)
+    true
+  }
+}

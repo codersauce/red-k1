@@ -1,0 +1,100 @@
+// Configuration and INI highlights are local to a logical line. Keep
+// byte offsets absolute so wrapped rows share one pass over the source.
+ns highlight
+use screen/role
+
+fn quoted-end(line: string, first: size): ?size {
+  let quote = line.[first]
+  let at = first + 1
+  while at < line.len() {
+    if line.[at] == quote return :some(at + 1)
+    at = at + (if line.[at] == '\\' 2 else 1)
+  }
+  :none
+}
+
+type config-line = { text: string, base: size, runs: *list[run] }
+
+ns for config-line {
+  fn push(self, first: size, last: size, color: role) {
+    if last <= first or self.runs.len >= 100000 return
+    self.runs.append(.{ first = self.base + first, last = self.base + last, color, face = .0 })
+  }
+
+  fn prefix(self): size {
+    let text = self.text
+    let start = unicode/leading-bytes(text)
+    if start == text.len() return start
+    if text.[start] == '[' {
+      require text.drop(start).index-of-string("]") is :some end else { return start }
+      self.push(start, start + end + 1, :config-section)
+      return start + end + 1
+    }
+    if text.[start] == '#' or text.[start] == ';' return start
+    for i in start.until(text.len()) {
+      if text.[i] == '=' or text.[i] == ':' {
+        let key = unicode/trim-end(text.slice(start, i))
+        self.push(start, start + key.len(), :config-key)
+        return i + 1
+      }
+    }
+    start
+  }
+
+  fn comment(self, start: size) {
+    let text = self.text
+    self.push(start, text.len(), :config-comment)
+    let first = start
+    let at = start
+    loop {
+      let cp = if at < text.len() unicode/decode(text, at) else unicode/scalar.0
+      if at == text.len() or not editor/keyword-char(cp.value) {
+        let word = text.slice(first, at)
+        if word == "TODO" or word == "FIXME" or word == "XXX" {
+          self.push(first, at, :config-todo)
+        }
+        if at == text.len() break
+        first = cp.end
+      }
+      at = cp.end
+    }
+  }
+
+  fn scan(self, ini: bool) {
+    let text = self.text
+    let at = if ini self.prefix() else 0
+    // A failed search rules out every later unescaped closer of that
+    // kind. An unterminated quote must not make the scan quadratic.
+    let unmatched: array[bool, 2] = .0
+    while at < text.len() {
+      let c = text.[at]
+      if (c == '#' or (ini and c == ';')) and (at == 0 or text.[at - 1].is-ascii-space()) {
+        self.comment(at)
+        return
+      }
+      if c == '"' or c == '\'' {
+        let kind: size = if c == '"' 1 else 0
+        if not unmatched.[kind] {
+          if quoted-end(text, at) is :some end {
+            self.push(at, end, :config-string)
+            at = end
+            continue
+          }
+          unmatched.[kind] = true
+        }
+      }
+      at = at + 1
+    }
+  }
+}
+
+fn configuration(t: *doc/text, first: size, stop: size, ini: bool): source {
+  if first >= stop return .0
+  let runs: list[run] = []
+  for row in t.row(first).until(t.row(stop - 1) + 1) {
+    if runs.len >= 100000 break
+    let line = config-line.{ text = t.line(row), base = t.start(row), runs = runs.& }
+    line.scan(ini)
+  }
+  source.0 | .{ markup = :some runs.as-span() }
+}

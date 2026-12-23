@@ -170,7 +170,12 @@ type role = either(u8) {
   md-done,
   md-reference,
   md-quote,
-  md-rule
+  md-rule,
+  config-section,
+  config-key,
+  config-todo,
+  config-comment,
+  config-string
 }
 
 type override-color = { fg: string, bg: string }

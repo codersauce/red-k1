@@ -32,7 +32,7 @@ ns for app {
     })
     let syntax = language/highlighter(value/prop(commands, "syntax"))
     if syntax.non-empty() {
-      let _ = self.apply-syntax(b, .{ lang = syntax, label = syntax }, true)
+      let _ = self.apply-syntax(b, language/choice/named(syntax), true)
     }
     self.switch-to(b)
     if self.hx.enabled self.hx-cursor()

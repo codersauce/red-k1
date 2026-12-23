@@ -39,6 +39,7 @@ type item = {
   syntax: syntax/state,
   brackets: brackets/cache,
   manual-syntax: bool,
+  check-filetype: bool,
   indicators: indicators,
   matches: search-results,
   markdown: markdown/index,
@@ -107,8 +108,7 @@ ns for item {
 
   // Plain text can be a fallback for an unrecognized file extension.
   fn language-id(*self): string {
-    if self.syntax.label.is-empty() and self.syntax.lang == "text" return self.filename-suffix()
-    self.syntax.lang
+    if self.syntax.editing.is-empty() self.filename-suffix() else self.syntax.editing
   }
 
   // Hidden buffers keep the last viewport in document bytes. Resolve
@@ -540,6 +540,7 @@ ns for app {
   // An edit can move marks and jumps even in windows showing another buffer.
   // Helix updates its own ranges while applying a multi-selection edit.
   fn track(*self, b: *item, deltas: span[doc/delta]) {
+    b.check-filetype = true
     self.notes.track(b, deltas)
     for d in deltas { self.track-delta(b, d, it-index + 1 == deltas.len()) }
     if not self.hx.applying b.rebase-hx-views(deltas)
@@ -747,7 +748,7 @@ ns for app {
       :err reason -> {
         self.warn(reason)
         let parser = syntax/state/create(choice.lang)
-        parser.set-label(choice.label)
+        parser.set-names(choice.label, choice.editing, choice.edge-lines)
         parser
       }
     }
@@ -782,9 +783,9 @@ ns for app {
     b.owner = owner
     b.data = doc/document/new(id, contents)
     if display != path { b.spelling = display.copied-in(b.metadata.space()) }
-    b.syntax = self.syntax-for(display, contents)
-    b.indentation = indentation-for(self.config, self.options, b.syntax.lang)
     b.file.path = b.filename.store(path)
+    b.syntax = self.syntax-for(display, contents)
+    b.indentation = indentation-for(self.config, self.options, b.language-id(), b.filename-suffix())
     if metadata is :some info { b.file.present = true; b.file.info = info }
     self.buffers.append-in(self.registry.space(), b)
     b

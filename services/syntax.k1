@@ -56,6 +56,14 @@ fn budget-us(interactive: u64): u64 {
 
 fn parse-budget-us(): u64 { budget-us(10000) }
 
+fn configuration(lang: string): bool {
+  lang == "conf" or lang == "cfg" or lang == "dosini" or lang == "confini" or lang == "gitconfig"
+}
+
+fn line-grammar(lang: string): bool {
+  configuration(lang) or lang == "gitcommit" or lang == "diff"
+}
+
 fn grammar(lang: string): ptr {
   if lang is {
     "rust" -> ts/rust(), "json" or "jsonc" -> ts/json(), "toml" -> ts/toml(), "yaml" -> ts/yaml(),
@@ -89,6 +97,9 @@ type state = {
   memory: lifetime/region,
   lang: string,
   label: string,
+  editing: string,
+  edge-lines: size,
+  base-grammar: string,
   parser: ptr,
   language: ptr,
   library: ptr,
@@ -108,6 +119,12 @@ type state = {
 }
 
 ns for state {
+  // A user language keeps its own id and borrows the bundled grammar's
+  // queries. A native library never inherits queries from a name alone.
+  fn grammar-name(*self): string {
+    if self.base-grammar.non-empty() self.base-grammar else self.lang
+  }
+
   fn create(lang: string): state { create-for(lang, grammar(lang)) }
 
   fn create-for(lang: string, language: ptr): state {
@@ -115,6 +132,7 @@ ns for state {
     let s = state.0 | .{ revision = -1, tracked = -1 }
     if lang.non-empty() { s.lang = lang.copied-in(s.memory.space()) }
     s.label = s.lang
+    s.editing = s.lang
     s.language = language
     if language != ptr/null {
       let parser = ts/parser()
@@ -145,8 +163,11 @@ ns for state {
     :some child
   }
 
-  fn set-label(*self, label: string) {
+  fn set-names(*self, label: string, editing: string, edge-lines: size) {
+    self.edge-lines = edge-lines
     self.label = if label == self.lang self.lang else label.copied-in(self.memory.space())
+    self.editing = if editing == self.lang self.lang else if editing == self.label self.label
+                   else editing.copied-in(self.memory.space())
   }
 
   fn invalidate(*self) {

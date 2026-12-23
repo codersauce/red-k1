@@ -3,7 +3,7 @@ use doc/directed
 
 // Choose a unit from increases in indentation, ignoring blank lines and
 // mixtures where two widths are equally plausible. Zero denotes a tab.
-fn hx-indent-width(t: *doc/text, fallback: size): size {
+fn hx-indent-width(t: *doc/text): size {
   let frequency: array[size, 17] = .0
   let previous: size = 0
   let prior = ' '
@@ -13,7 +13,16 @@ fn hx-indent-width(t: *doc/text, fallback: size): size {
     let c = line.[0]
     if c != ' ' and c != '\t' { previous = 0; continue }
     let width = line.take(257).take-while(fn[c] b. b == c).len()
-    if width > 256 or (width == line.len() and i + 1 < t.starts.len) continue
+    if width > 256 continue
+    if i + 1 < t.starts.len {
+      let at = width
+      while at < line.len() {
+        let cp = unicode/decode(line, at)
+        if not object-space(cp.value) break
+        at = cp.end
+      }
+      if at == line.len() continue
+    }
     if (c == prior or previous == 0) and width > previous {
       let n = if (c == '\t') 0 else width - previous
       if n <= 16 { frequency.[n] = frequency.[n] + (if n == 0 2 else 1) }
@@ -29,7 +38,7 @@ fn hx-indent-width(t: *doc/text, fallback: size): size {
       best = i
     } else { second = second.max(frequency.[i]) }
   }
-  if second * 100 < frequency.[best] * 66 best else fallback
+  if second * 100 < frequency.[best] * 66 best else -1
 }
 
 fn hx-argument(key: string): string {
@@ -58,13 +67,35 @@ fn hx-alnum(cp: i32): bool {
   (kind >= 1 and kind <= 5) or (kind >= 9 and kind <= 11)
 }
 
+// Prefer an observed unit. A configured language then takes precedence
+// over the Helix defaults for the highlighter present at the first key.
+fn hx-fallback-unit(b: *item): string {
+  let indent = b.indentation.&
+  if not indent.configured {
+    let ext = language/extension(disk/basename(b.file.path))
+    let highlighted = b.syntax.language != ptr/null or syntax/line-grammar(b.syntax.grammar-name())
+    if (not highlighted) and (ext.is-empty() or ext == "txt" or ext == "text") return "\t"
+    if highlighted {
+      if b.syntax.lang is {
+        "rust" or "python" or "fish" or "php" or "kotlin" or "zig" or "sql" -> return "    ",
+        "go" or "c-sharp" or "c_sharp" or "csharp" -> return "\t",
+        "markdown" or "typescript" or "tsx" or "javascript" or "json" or "toml" or
+        "bash" or "yaml" or "c" or "cpp" or "java" or "lua" or "ruby" or "html" or
+        "css" or "nix" or "elixir" -> return "  ",
+        _ -> {}
+      }
+    }
+  }
+  indent.whitespace(0, indent.shiftwidth)
+}
+
 ns for app {
   fn hx-unit(*self): string {
     let b = self.active()
     if b.hx-unit.is-empty() {
-      let fallback = if b.syntax.lang == "text" or not b.indentation.expandtab 0 else b.indentation.shiftwidth
-      let width = hx-indent-width(self.text(), fallback)
-      b.hx-unit = if width == 0 "\t" else spaces(width).copied-in(b.metadata.space())
+      let width = hx-indent-width(self.text())
+      let unit = if width < 0 hx-fallback-unit(b) else if width == 0 "\t" else spaces(width)
+      b.hx-unit = unit.copied-in(b.metadata.space())
     }
     b.hx-unit
   }
@@ -193,7 +224,7 @@ ns for app {
         stop = start
       } else {
         let leading = t.slice(start, hx-nonblank(t, row))
-        let token = filetype/comment(self.active().syntax.lang)
+        let token = filetype/comment(self.active().language-id())
         if token.non-empty() and prefix.drop(leading.len()).starts-with(token) {
           insert = "$newline$leading$token "
         } else { insert = newline.concat(self.hx-indent(leading)) }

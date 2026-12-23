@@ -155,6 +155,26 @@ fn markdown-token(
   .{ rank = 1, rgb, bg, raw = fg, face }
 }
 
+// Configuration files use the palette's ordered scope lookup. The
+// Tree-sitter capture normalizer can split a comma-separated selector,
+// which would create a style that the line highlighter never requested.
+let CONFIG_STYLES: span[{ color: role, scopes: span[string] }] = [
+  .{ color = :config-comment, scopes = ["comment"] },
+  .{ color = :config-string, scopes = ["string"] },
+  .{ color = :config-todo, scopes = ["keyword.other.todo", "keyword"] },
+  .{ color = :config-section, scopes = ["entity.name.section", "markup.heading", "keyword"] },
+  .{ color = :config-key, scopes = ["property", "variable.other.property", "variable.object.property", "keyword"] }
+]
+
+fn configuration-style(scopes: span[scope-entry], names: span[string], paper: channel-color): syntax-match {
+  for name in names {
+    require resolve-scope(scopes, name) is :some style else { continue }
+    let rgb = if style.fg is :some color color.over(paper).decimal() else ""
+    return .{ rank = 1, rgb, bg = "", raw = style.fg, face = style.face }
+  }
+  .0
+}
+
 fn token-styles(theme: json, scopes: span[scope-entry]): array[syntax-match, ROLE_COUNT] {
   let matches: array[syntax-match, ROLE_COUNT] = .0
   let colors = editor-colors(theme, value/field(theme, "colors"))
@@ -177,6 +197,9 @@ fn token-styles(theme: json, scopes: span[scope-entry]): array[syntax-match, ROL
     if not capture.name.ends-with(".markdown") continue
     let i = capture.role.enum-value().as-size()
     matches.[i] = markdown-token(capture.role, capture.name, scopes, muted, link, checked, paper)
+  }
+  for style in CONFIG_STYLES {
+    matches.[style.color.enum-value().as-size()] = configuration-style(scopes, style.scopes, paper)
   }
   for name in [role:syntax-heading, :syntax-diff-changed]: span[role] {
     let entry = matches.[name.enum-value().as-size()].&
@@ -243,21 +266,23 @@ ns for frame {
 }
 
 ns for palette {
+  fn apply-token(*self, r: role, style: syntax-match) {
+    let index = r.enum-value().as-size()
+    self.styled.[index] = style.rank > 0
+    self.token-color.[index] = style.rgb.non-empty()
+    self.faces.[index] = style.face
+    if style.bg.non-empty() { self.token-paper.[index] = style.bg.copied-in(self.memory.space()) }
+    if style.raw is :some tint and tint.opacity < 255 {
+      self.translucent.append-in(self.memory.space(), .{ fg = r, tint })
+    }
+    self.rgb.[index] = if style.rgb.non-empty() style.rgb.copied-in(self.memory.space())
+                       else self.rgb.[role:text.enum-value().as-size()]
+  }
+
   fn syntax-colors(*self, theme: json) {
     let matches = token-styles(theme, self.scopes)
-    for capture in CAPTURES {
-      let index = capture.role.enum-value().as-size()
-      let style = matches.[index]
-      self.styled.[index] = style.rank > 0
-      self.token-color.[index] = style.rgb.non-empty()
-      self.faces.[index] = style.face
-      if style.bg.non-empty() { self.token-paper.[index] = style.bg.copied-in(self.memory.space()) }
-      if style.raw is :some tint and tint.opacity < 255 {
-        self.translucent.append-in(self.memory.space(), .{ fg = capture.role, tint })
-      }
-      self.rgb.[index] = if style.rgb.non-empty() style.rgb.copied-in(self.memory.space())
-                         else self.rgb.[role:text.enum-value().as-size()]
-    }
+    for c in CAPTURES { self.apply-token(c.role, matches.[c.role.enum-value().as-size()]) }
+    for c in CONFIG_STYLES { self.apply-token(c.color, matches.[c.color.enum-value().as-size()]) }
     self.rgb.[role:hx-hint.enum-value().as-size()] = self.rgb.[role:syntax-comment.enum-value().as-size()]
   }
 }

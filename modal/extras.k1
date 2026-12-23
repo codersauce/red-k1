@@ -219,7 +219,7 @@ ns for app {
       return
     }
     let config = value/field(self.config, "matchit")
-    require matchit/find(t, start.byte, self.active().syntax.lang, config, action) is :some hit else {
+    require matchit/find(t, start.byte, self.active().language-id(), config, action) is :some hit else {
       if action is {
         :around -> self.notice("text object not found"),
         :previous or :next -> self.routine-warning("No more matches to move to"),

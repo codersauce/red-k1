@@ -25,7 +25,12 @@
     if path.starts-with("\${HOME}") { path = opts.home.concat(path.drop(7)) }
     if path.starts-with("\${XDG_CONFIG_HOME}") { path = opts.xdg.concat(path.drop(18)) }
     if path.starts-with("\${GNUPGHOME}") { path = opts.gnupg.concat(path.drop(12)) }
-    let result = filetype/resolve(path, value/prop(data, "text"), opts)
+    let text = value/prop(data, "text")
+    let result = filetype/resolve(path, text, opts)
+    let live = doc/text/new(text)
+    defer live.destroy()
+    let indexed = filetype/detect(path, :indexed live.&, opts)
+    assert-equals(std/json/to-string(indexed), std/json/to-string(result))
     let expected = value/prop(data, "ft")
     let candidates = value/elements(value/field(data, "neovim"))
     if candidates.non-empty() { expected = value/str(candidates.[0], "") }
@@ -80,13 +85,13 @@
   fn(test-runtime) configured-content-has-bounded-complete-lines-and-utf8() {
     let opts = filetype/defaults()
     let start = editor/repeated("a", 16380)
-    let full = filetype/inputs("${start}🌊extra", opts)
+    let full = filetype/inputs(:flat "${start}🌊extra", opts)
     assert-equals(full.rule-prefix(), "${start}🌊")
-    let split = filetype/inputs("${start}a🌊", opts)
+    let split = filetype/inputs(:flat "${start}a🌊", opts)
     assert-equals(split.rule-prefix(), "${start}a")
-    let row = filetype/inputs("${start}aaa\r\nmore", opts)
+    let row = filetype/inputs(:flat "${start}aaa\r\nmore", opts)
     assert-equals(row.rule-prefix(), "${start}aaa\n")
-    let hundred = filetype/inputs(editor/repeated("a\r\n", 99).concat("last\rhidden"), opts)
+    let hundred = filetype/inputs(:flat editor/repeated("a\r\n", 99).concat("last\rhidden"), opts)
     assert-equals(hundred.rule-prefix(), editor/repeated("a\n", 99).concat("last"))
     assert-equals(hundred.last, "hidden")
   }
@@ -100,6 +105,63 @@
     assert-equals(filetype/resolve("a.rs", text, opts).name, "toml")
     assert-equals(filetype/resolve("a.rs", text.concat(editor/repeated("\r", 5)), opts).name, "rust")
     assert-equals(filetype/resolve("a.rs", "vim<4294967295:ft=toml\r\n", opts).name, "toml")
+  }
+
+  fn(test-runtime) live-rules-use-the-edited-lines-and-keep-manual-syntax() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN.merge(config/parse("[lsp]\nenabled=false").!)
+    let b = a.install("notes.unknown", "body\n", :none)
+    let scratch = mem/current-arena()
+    let source = "# vim: set ft=lua :\n"
+    for i in 0.until(24) {
+      let mark = scratch.mark()
+      let pin = i % 3 == 1
+      let off = i % 3 == 2
+      a.set-syntax(if pin "rust" else if off "off" else "auto")
+      a.begin(:user)
+      assert(a.edit(0, 0, source))
+      assert(a.commit())
+      let _ = a.refresh-filetype(b)
+      scratch.pop-to-mark(mark)
+      assert-equals(b.language-id(), if pin "rust" else "lua")
+      assert-equals(b.syntax.lang, if pin "rust" else if off "text" else "lua")
+      let changed = scratch.mark()
+      a.undo(false)
+      let _ = a.refresh-filetype(b)
+      scratch.pop-to-mark(changed)
+      assert(b.data.text.matches("body\n"))
+      assert-equals(b.syntax.label, if pin "rust" else "")
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) live-modelines-at-both-edges-survive-the-quick-check() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN.merge(config/parse("[lsp]\nenabled=false").!)
+    let b = a.install("example.rs", editor/repeated("fn sample() {}\n", 2200), :none)
+    assert(b.syntax.edge-lines > 0)
+    let end = b.data.text.len()
+    a.begin(:user)
+    assert(a.edit(end, end, "// Vim: set syn=toml:\n"))
+    assert(a.commit())
+    assert(a.refresh-filetype(b))
+    assert-equals(b.syntax.lang, "toml")
+    assert-equals(b.language-id(), "rust")
+    assert-equals(b.indentation.shiftwidth, 4)
+    assert-equals(b.syntax.edge-lines, 0)
+    a.undo(false)
+    assert(a.refresh-filetype(b))
+    assert-equals(b.syntax.lang, "rust")
+    let first = b.data.text.start(2)
+    a.begin(:user)
+    assert(a.edit(first, first, " ex: ft=typescriptreact\n"))
+    assert(a.commit())
+    assert(a.refresh-filetype(b))
+    assert-equals(b.syntax.lang, "tsx")
+    assert-equals(b.syntax.label, "typescriptreact")
   }
 
   fn(test-runtime) upstream-filetypes() { verify("filetypes.jsonl", 2751) }

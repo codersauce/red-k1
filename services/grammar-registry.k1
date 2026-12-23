@@ -62,7 +62,9 @@ fn load(id: string, cfg: json): result[syntax/state, string] {
   let key = value/prop(g, "builtin")
   let alias = if key.is-empty() id else key
   let lang = syntax/grammar(alias)
-  if key.non-empty() and lang == ptr/null return :err "Unknown bundled grammar $key"
+  if key.non-empty() and lang == ptr/null and not syntax/line-grammar(key) {
+    return :err "Unknown bundled grammar $key"
+  }
   let library = ptr/null
   if path.non-empty() {
     let file = stage(configured-path(path), value/yes(value/field(g, "trusted"), false)).try
@@ -88,9 +90,9 @@ fn load(id: string, cfg: json): result[syntax/state, string] {
   state.injections = compile(lang, queries(g, "injections").try, "injection").try
   state.query = compile(lang, queries(g, "textobjects").try, "text object").try
   state.objects.custom = state.query != ptr/null
-  if (not state.objects.custom) and key.non-empty() and path.is-empty() {
-    state.objects.base = key.copied-in(state.memory.space())
-    state.query = syntax/compile-query(key)
+  if key.non-empty() and path.is-empty() {
+    state.base-grammar = key.copied-in(state.memory.space())
+    if (not state.objects.custom) and lang != ptr/null { state.query = syntax/compile-query(key) }
   }
   keep = true
   :ok state

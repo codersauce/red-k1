@@ -146,7 +146,7 @@ Use `:statusline` to preview the layout. Move between columns with **h/l**, sele
 
 Blood source and manifest files use the bundled grammar. The editor can highlight, indent and navigate `.blood` files without an external tool. When `blood` is on `PATH`, the default language server runs `blood lsp` and looks for `workspace.blood` or `package.blood`.
 
-Use `:config-diagnostics` to inspect ignored settings and jump to a reported line. `:plugin-status` shows current plugin activity and rejected reloads. Pick a syntax with `:ft` or restore automatic detection with `:syntax auto`.
+Use `:config-diagnostics` to inspect ignored settings and jump to a reported line. `:plugin-status` shows current plugin activity and rejected reloads. Open `:ft` to choose a syntax and see the filetype Red detected. `:syntax off` hides highlighting while keeping the detected language’s editing rules. `:syntax auto` restores automatic highlighting.
 
 Run `:!command` for a shell job or `:%!command` to filter a document. For example, `:2,5!sort` replaces just lines 2 through 5. Use `:!!` to repeat the last shell command and `:%!!` to use it as a filter. Within a command, `%` names the current file and `#` names the alternate. Escape a literal placeholder with a backslash, as in `:!printf '\%s' hello`. **Esc** returns to editing while the job continues. Use `:jobs` to review captured output or cancel the selected command with **Ctrl-C**. Open `:messages` for issues that need attention. You can also click the notification line.
 

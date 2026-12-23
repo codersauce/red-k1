@@ -143,8 +143,9 @@ ns for app {
     b.syntax.destroy()
     b.syntax = self.syntax-for(b.file.path, b.data.text.contents())
     b.manual-syntax = false
+    b.check-filetype = false
     b.indentation.destroy()
-    b.indentation = indentation-for(self.config, self.options, b.syntax.lang)
+    b.indentation = indentation-for(self.config, self.options, b.language-id(), b.filename-suffix())
     if b.pending-save is :some job and job.renaming and job.path == path and not job.server.failed {
       // Adopt the open destination so didSave follows the formatter's
       // didChange without an intervening close/open pair.
@@ -210,14 +211,14 @@ ns for app {
     }
     let key = name.to-ascii-lower().drop-while(fn c. c == '.')
     let choice: language/choice = if key is {
-      "off" -> .{ lang = "text", label = "" },
+      "off" -> language/choice/off(b.file.path, b.data.text.contents(), self.config),
       "auto" -> language/choice/automatic(b.file.path, b.data.text.contents(), self.config, self.explicit),
       _ -> {
         let lang = if (key == "k1") "k1" else language/highlighter(key)
         let custom = grammar/expand(key, self.config)
         if value/field(self.config, "languages").get(custom).is-some() { lang = custom }
         if lang.is-empty() { self.refuse-command("unknown syntax ${value/quote(name)} (try :syntax)"); return }
-        .{ lang, label = lang }
+        language/choice/named(lang)
       }
     }
     if self.apply-syntax(b, choice, key != "auto") is :err message { self.warn(message); return }
@@ -231,8 +232,9 @@ ns for app {
     b.syntax.destroy()
     b.syntax = next
     b.manual-syntax = manual
+    b.check-filetype = false
     b.indentation.destroy()
-    b.indentation = indentation-for(self.config, self.options, choice.lang)
+    b.indentation = indentation-for(self.config, self.options, b.language-id(), b.filename-suffix())
     :ok
   }
 }

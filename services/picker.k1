@@ -148,7 +148,7 @@ ns for state {
   fn accept-label(*self): string { if self.files.enabled "open" else "select" }
 
   fn text-list(*self): bool {
-    self.kind is :inspect and self.inspection is :view
+    self.kind is :inspect and (self.inspection is :view or self.inspection is :syntax)
   }
 
   fn report-picker(*self): bool {

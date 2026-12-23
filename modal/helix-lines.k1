@@ -49,7 +49,7 @@ ns for app {
     let t = self.text()
     let s = self.hx-set()
     let plan = hx-plan.0 | .{ primary = s.primary }
-    let token = filetype/comment(self.active().syntax.lang)
+    let token = filetype/comment(self.active().language-id())
     let shift: size = 0
     let last: size = -1
     for r in s.ranges {
@@ -86,7 +86,7 @@ ns for app {
     let plan = hx-plan.0
     let newline = hx-newline(t)
     let shift: size = 0
-    let token = filetype/comment(self.active().syntax.lang)
+    let token = filetype/comment(self.active().language-id())
     if count > 10000 / s.ranges.len { self.warn("Too many selections"); return }
     for r in s.ranges {
       let edge = if below (r.hi() - 1).max(r.lo()) else r.lo()

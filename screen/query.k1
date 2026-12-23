@@ -88,23 +88,24 @@ fn declaration(s: *syntax/state, t: *doc/text, row: size): span[run] {
 // own their capture names, and a shared library may use a different ABI.
 fn prepare(s: *syntax/state) {
   if s.highlights != ptr/null or s.library != ptr/null or s.language == ptr/null return
-  let query = if s.lang == "rust" and s.language == ts/rust() RUST
-              else if s.lang == "javascript" and s.language == ts/javascript() JAVASCRIPT
-              else if s.lang == "jsx" and s.language == ts/javascript() JSX
-              else if s.lang == "typescript" and s.language == ts/typescript() TYPESCRIPT
-              else if s.lang == "tsx" and s.language == ts/tsx() TSX
-              else if s.lang == "yaml" and s.language == ts/yaml() YAML
-              else if s.lang == "fish" and s.language == ts/fish() FISH
-              else if s.lang == "bash" and s.language == ts/bash() BASH
-              else if s.lang == "blood" and s.language == ts/blood() BLOOD
-              else if s.lang == "python" and s.language == ts/python() PYTHON
-              else if s.lang == "html" and s.language == ts/html() HTML
-              else if s.lang == "powershell" and s.language == ts/powershell() POWERSHELL
-              else if s.lang == "toml" and s.language == ts/toml() TOML
-              else if s.lang == "lua" and s.language == ts/lua() LUA
-              else if (s.lang == "json" or s.lang == "jsonc") and s.language == ts/json() JSON
-              else if s.lang == "markdown" and s.language == ts/markdown() MARKDOWN
-              else if s.lang == "markdown_inline" and s.language == ts/markdown-inline() MARKDOWN_INLINE
+  let id = s.grammar-name()
+  let query = if id == "rust" and s.language == ts/rust() RUST
+              else if id == "javascript" and s.language == ts/javascript() JAVASCRIPT
+              else if id == "jsx" and s.language == ts/javascript() JSX
+              else if id == "typescript" and s.language == ts/typescript() TYPESCRIPT
+              else if id == "tsx" and s.language == ts/tsx() TSX
+              else if id == "yaml" and s.language == ts/yaml() YAML
+              else if id == "fish" and s.language == ts/fish() FISH
+              else if id == "bash" and s.language == ts/bash() BASH
+              else if id == "blood" and s.language == ts/blood() BLOOD
+              else if id == "python" and s.language == ts/python() PYTHON
+              else if id == "html" and s.language == ts/html() HTML
+              else if id == "powershell" and s.language == ts/powershell() POWERSHELL
+              else if id == "toml" and s.language == ts/toml() TOML
+              else if id == "lua" and s.language == ts/lua() LUA
+              else if (id == "json" or id == "jsonc") and s.language == ts/json() JSON
+              else if id == "markdown" and s.language == ts/markdown() MARKDOWN
+              else if id == "markdown_inline" and s.language == ts/markdown-inline() MARKDOWN_INLINE
               else { return }
   require grammar/compile(s.language, query, "highlight") is :ok result else { return }
   s.highlights = result
@@ -205,6 +206,10 @@ ns for page-colors {
 fn window-source(s: *syntax/state, d: *doc/document, start: size, stop: size): source {
   let t = d.text.&
   let end = t.start(t.starts.len - 1)
+  let lang = s.grammar-name()
+  if s.library == ptr/null and syntax/configuration(lang) {
+    return configuration(t, start, stop.min(end), lang != "conf")
+  }
   if end == t.len() or stop < end return visible(s, d, start, stop)
   if start >= end return .0
   viewport-fragment(s, t, start, end)

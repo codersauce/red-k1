@@ -94,6 +94,8 @@ ns for app {
         return true
       }
     }
+    // Sample once before a command can change the source or syntax.
+    let _ = self.hx-unit()
     // Window commands above leave the previous split at its wheel position.
     self.view().wheel-scrolled = false
     self.hx.input-version = self.hx.input-version + 1

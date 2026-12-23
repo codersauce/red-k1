@@ -43,7 +43,7 @@ ns for app {
     let hint = value/prop(request, "syntax")
     let lang = language/highlighter(hint)
     let filename = if hint.non-empty() hint else title
-    let choice: language/choice = if lang.non-empty() .{ lang, label = lang }
+    let choice: language/choice = if lang.non-empty() language/choice/named(lang)
                                   else language/choice/automatic(filename, text, self.config, self.explicit)
     let _ = self.apply-syntax(b, choice, hint.non-empty())
     let line = workspace/num(request, "line").min(b.data.text.rows() - 1)

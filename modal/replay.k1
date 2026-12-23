@@ -385,7 +385,9 @@ ns for app {
       }
     }
     if self.view().buffer-id == id and self.active().data.revision != revision {
-      self.notify-buffer-change(self.active(), false)
+      let b = self.active()
+      if b.data.text.len() <= IMMEDIATE_FILETYPE_BYTES { let _ = self.refresh-filetype(b) }
+      self.notify-buffer-change(b, false)
     }
     if before is :some state {
       self.notify-input(state, default-cause(state.mode, prefix, s), local = true)

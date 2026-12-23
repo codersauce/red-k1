@@ -124,7 +124,8 @@ fn draw-content(
   }
   let col = part.column
   // Git prefixes style the whole logical line, including each wrapped row.
-  let git = b.syntax.lang == "gitcommit" or b.syntax.lang == "diff"
+  let lang = b.syntax.grammar-name()
+  let git = lang == "gitcommit" or lang == "diff"
   let from = if part.source.is-empty() part.start else t.start(part.row)
   let text = if part.source.is-empty() t.slice(part.start, part.end)
              else part.source.slice(part.start - from, part.end - from)
@@ -134,7 +135,7 @@ fn draw-content(
   let at: size = 0
   let token = highlight/token.0
   let face = screen/face.0
-  let styled = b.syntax.builtin-highlights or git
+  let styled = b.syntax.builtin-highlights or syntax/line-grammar(lang)
   let tail = part.row == t.starts.len - 1 and not a.options.extra-lexical
   let spans: span[highlight/run] = if tail [] else part.declaration ?
     highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
