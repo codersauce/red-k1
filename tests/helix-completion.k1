@@ -4,10 +4,11 @@
     // a current syntax tree renders source and owns no Markdown index.
     syntax/replaying-fixtures = true
     defer { syntax/replaying-fixtures = false }
-    for unavailable in 0.until(3) { preview-cycle(unavailable) }
+    for unavailable in 0.until(3) { preview-cycle(unavailable, fragment = true) }
+    for unavailable in 1.until(3) { preview-cycle(unavailable, fragment = false) }
   }
 
-  fn preview-cycle(unavailable: size) {
+  fn preview-cycle(unavailable: size, fragment: bool) {
     let baseline = lifetime/census/live
     let a = editor/new()
     a.config = config/BUILTIN
@@ -33,12 +34,21 @@
       mem/current-arena().pop-to-mark(mark)
       // Model sync's cached timeout without depending on a timer firing.
       for page in menu.preview.pages.as-span().take(unavailable) {
-        page.file.syntax.invalidate()
-        page.file.syntax.revision = page.file.data.revision
+        let state = page.file.syntax.&
+        if fragment state.invalidate()
+        else {
+          // With no parser, even the short-lived viewport parse is
+          // unavailable. Replacing this state must release its owner.
+          state.destroy()
+          state.* = syntax/state/create-for("markdown", ptr/null)
+        }
+        state.revision = page.file.data.revision
       }
       let frame = editor/paint(a)
       for page in menu.preview.pages {
         assert-equals(page.file.markdown.loaded, it-index >= unavailable)
+        let inline = fragment or it-index >= unavailable
+        assert-equals(page.file.syntax.embedded.len, if inline 1 else 0)
       }
       assert(frame.row-text(0).contains-string(menu.selected().!.label.split-once("\n").before))
       assert(origin.current(a))

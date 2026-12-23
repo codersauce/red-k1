@@ -155,6 +155,8 @@
 
 #if k1/test ns test-source-render {
   fn(test-runtime) inline-markdown-retains-link-and-heading-styles-across-redraws() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     let before = lifetime/census/live
     let a = editor/new()
     let text = "# [*word* and `code`](some.md)\n\n- [X] done\n\nA <kbd>key</kbd>\n"

@@ -180,7 +180,7 @@ fn fragment(s: *syntax/state, t: *doc/text, from: size, stop: size): source {
   if s.highlights == ptr/null return .0
   while end > from and not t.is-boundary(end) { end = end - 1 }
   let text = t.slice(from, end)
-  ts/timeout(s.parser, 2000)
+  ts/timeout(s.parser, syntax/budget-us(2000))
   let tree = ts/parse(s.parser, ptr/null, text.data-ptr(), text.len().low[u32])
   if tree == ptr/null ts/reset(s.parser)
   ts/timeout(s.parser, syntax/parse-budget-us())
@@ -207,7 +207,7 @@ fn collect(s: *syntax/state, src: source, t: *doc/text, start: size, end: size):
   let inline: list[inline-range] = []
   let cursor = ts/cursor()
   defer ts/free-cursor(cursor)
-  ts/limit(cursor, 15000)
+  ts/limit(cursor, syntax/budget-us(15000))
   ts/bound(cursor, 8192)
   let _ = ts/byte-range(cursor, (start - src.base).low[u32], (end - src.base).low[u32])
   ts/exec(cursor, s.highlights, ts/root(src.tree))

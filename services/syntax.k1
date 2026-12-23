@@ -46,12 +46,15 @@ ns(lib("trees")) ts {
 
 #if k1/test let(mutable, tls) replaying-fixtures: bool = false
 
-fn parse-budget-us(): u64 {
-  // Recorded selections depend on a complete tree. A descheduled test or
-  // an emulated CPU must not silently turn them into plain-text motions.
+// A fixture checking syntax or ownership needs the same availability
+// for full trees, viewport fragments and nested highlights. Keep the
+// requested interactive deadline in all other cases.
+fn budget-us(interactive: u64): u64 {
   #if k1/test { if replaying-fixtures return 1000000 }
-  10000
+  interactive
 }
+
+fn parse-budget-us(): u64 { budget-us(10000) }
 
 fn grammar(lang: string): ptr {
   if lang is {
@@ -197,7 +200,7 @@ ns for state {
       return
     }
     if self.tree == ptr/null or self.parser == ptr/null or self.revision == d.revision return
-    ts/timeout(self.parser, 2000)
+    ts/timeout(self.parser, budget-us(2000))
     self.sync(d)
     ts/timeout(self.parser, parse-budget-us())
   }
