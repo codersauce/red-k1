@@ -1,0 +1,100 @@
+ns editor
+
+// All nonempty regex matches are disjoint. For a frequent pattern, mark
+// the first and last byte of each hit instead of retaining two offsets per
+// occurrence. Each block counts both edges in preceding blocks. A match
+// can span a block boundary (or many lines).
+type match-block = { first: u64, last: u64, starts: u32, ends: u32 }
+type search-index = { count: size, ranges: span[pattern/hit], blocks: span[match-block] }
+
+fn mark-hit(blocks: buffer[match-block], h: pattern/hit) {
+  let first = blocks.[h.from / 64].&
+  let last = blocks.[(h.to - 1) / 64].&
+  first.first = first.first | (1u64 << (h.from % 64))
+  last.last = last.last | (1u64 << ((h.to - 1) % 64))
+}
+
+// Once a literal is frequent enough for the bitmap, compare a vector at
+// a time. A case-sensitive ASCII byte cannot match inside another scalar.
+fn mark-byte(blocks: buffer[match-block], text: string, letter: char) {
+  let needle = vector/splat[u8, k1/simd-bytes](letter.as-u8())
+  let i: size = 0
+  while i + k1/simd-bytes <= text.len() {
+    let bytes = vector/load-unchecked[u8, k1/simd-bytes](text.data-ptr().add-bytes(i))
+    let b = blocks.[i / 64].&
+    b.first = b.first | (bytes.eq-lanes(needle).to-mask() << (i % 64))
+    b.last = b.first
+    i = i + k1/simd-bytes
+  }
+  for at in i.until(text.len()) {
+    if text.[at] == letter { mark-hit(blocks, .{ from = at, to = at + 1 }) }
+  }
+}
+
+fn index-matches(text: string, search: *search-state, memory: *lifetime/region): search-index {
+  let regex = search.regex.&
+  let ranges: list[pattern/hit] = []
+  let blocks: buffer[match-block] = .0
+  let pos: size = 0
+  while pos <= text.len() {
+    require regex.find(text, pos) is :some h else { break }
+    pos = pattern/advance(text, h)
+    if h.from == h.to continue
+    if blocks.len == 0 {
+      // Keep short lists cheap even when the document is very large.
+      if ranges.len < (text.len() / 128).max(512) {
+        ranges.append(h)
+        continue
+      }
+      blocks = memory.space().alloc-buffer[match-block]((text.len() + 63) / 64)
+      blocks.fill(.0)
+      if search.term.len() == 1 and (not search.nocase) and pattern/literal(search.term) == search.term {
+        mark-byte(blocks, text, search.term.[0])
+        break
+      }
+      for prev in ranges { mark-hit(blocks, prev) }
+    }
+    mark-hit(blocks, h)
+  }
+  if regex.error != 0 return .0
+  if blocks.len == 0 {
+    if ranges.len == 0 return .0
+    return .{ count = ranges.len, ranges = ranges.as-span().copied-in(memory.space()), blocks = [] }
+  }
+  // There is at most one start per byte of a 64 MiB document.
+  let starts: size = 0
+  let ends: size = 0
+  for i in 0.until(blocks.len) {
+    let b = blocks.[i].&
+    b.starts = starts.low[u32]
+    b.ends = ends.low[u32]
+    starts = starts + b.first.count-ones()
+    ends = ends + b.last.count-ones()
+  }
+  .{ count = starts, ranges = [], blocks = blocks.as-span() }
+}
+
+ns for search-index {
+  fn before(self, byte: size): size {
+    if self.blocks.is-empty() return match-index(self.ranges, byte, fn hit. hit.from)
+    if byte / 64 >= self.blocks.len() return self.count
+    let b = self.blocks.[byte / 64]
+    b.starts.as-size() + (b.first & u64/bitmask-low(byte % 64)).count-ones()
+  }
+
+  fn ended(self, byte: size): size {
+    if self.blocks.is-empty() return match-index(self.ranges, byte + 1, fn hit. hit.to)
+    if byte / 64 >= self.blocks.len() return self.count
+    let b = self.blocks.[byte / 64]
+    b.ends.as-size() + (b.last & u64/bitmask-low(byte % 64)).count-ones()
+  }
+
+  fn start(self, index: size): size {
+    if self.blocks.is-empty() return self.ranges.[index].from
+    let i = match-index(self.blocks, index + 1, fn b. b.starts.as-size()) - 1
+    let b = self.blocks.[i]
+    let bits = b.first
+    for b.starts.as-size().until(index) { bits = bits & (bits - 1) }
+    i * 64 + bits.trailing-zeros()
+  }
+}

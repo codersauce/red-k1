@@ -441,9 +441,10 @@
       a.pattern = a.pattern-storage.store(if first == 0 "one" else "two")
       let hits = a.search-hits(b)
       mem/current-arena().pop-to-mark(mark)
-      assert-equals(hits.len(), 512)
-      assert-equals(hits.[0].from, first)
-      assert-equals(hits.[511].to, 511 * 8 + first + 3)
+      assert-equals(hits.count, 512)
+      assert-equals(hits.start(0), first)
+      assert-equals(hits.ended(511 * 8 + first + 2), 511)
+      assert-equals(hits.ended(511 * 8 + first + 3), 512)
       if i == 0 { reserved = b.matches.memory.reserved() }
       assert-equals(b.matches.memory.reserved(), reserved)
     }

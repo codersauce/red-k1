@@ -11,32 +11,33 @@ fn mode-name(m: mode): string {
 
 // Keep the document offsets from navigation. A match can cross a wrap or
 // a newline, and a Markdown glyph can conceal part of the matched source.
-type search-highlights = { ranges: span[pattern/hit], index: size, current: size }
+type search-highlights = { hits: search-index, current: size }
 
-fn visible-hits(a: *app, b: *item, cursor: size): search-highlights {
+fn visible-hits(a: *app, b: *item, cursor: size, lines: span[segment]): search-highlights {
   let preview = a.mode is :search and a.prompt.non-empty()
-  if (not preview) and (a.search.hidden or not a.search-setting("hlsearch")) return .0
-  // Incremental search defers a whole-document scan on large buffers.
-  if preview and b.data.text.len() > SEARCH_PREVIEW_LIMIT return .0
-  let current = if (a.mode is :search) { a.search.preview ? -1 } else cursor
-  .{ ranges = a.search-hits(b), index = 0, current }
+  if (not preview) and (a.pattern.is-empty() or a.search.hidden or not a.search-setting("hlsearch")) return .0
+  // Red still navigates and counts matches when an oversized visible
+  // line disables the highlight layer. Include the line ending in its size.
+  let t = b.data.text.&
+  if t.len() > 512 * 1024 {
+    for part in lines {
+      if t.after(part.row) - t.start(part.row) > 512 * 1024 return .0
+    }
+  }
+  let hits = a.search-hits(b)
+  let at = if a.mode is :search { a.search.preview ? -1 } else cursor
+  let i = if at >= 0 hits.before(at) else hits.count
+  .{ hits, current = if i < hits.count and hits.start(i) == at i else -1 }
 }
 
 ns for search-highlights {
-  fn start(*self, at: size) {
-    self.index = match-index(self.ranges, at + 1, fn hit. hit.to)
-  }
-
   fn background(*self, from: size, to: size, paper: role): role {
-    while self.index < self.ranges.len() {
-      let hit = self.ranges.[self.index]
-      if hit.from >= to return paper
-      if hit.to > from and hit.from < hit.to {
-        return if hit.from == self.current :match else :other-match
-      }
-      self.index = self.index + 1
-    }
-    paper
+    if self.hits.count == 0 return paper
+    // Ignore matches ending before the cell. The first remaining one
+    // overlaps exactly when it begins before the end of this grapheme.
+    let i = self.hits.ended(from)
+    if i >= self.hits.before(to) return paper
+    if i == self.current :match else :other-match
   }
 }
 
@@ -95,7 +96,6 @@ fn draw-content(
 ): painted-row {
   let area = w.area
   let t = b.data.text.&
-  highlights.start(part.start)
   let multi = (not a.hx.enabled) and ranges.non-empty()
   let left = part.left(w.left)
   if part.projection is :some cells {
@@ -268,7 +268,7 @@ fn draw-pane(a: *app, f: *frame, id: size, site: *popup-site) {
   }
   if b.directory is :some folder and l.y > area.y draw-directory(a, f, area, l.y - area.y, folder)
   else if l.header draw-header(a, f, w, id)
-  let highlights = if focus visible-hits(a, b, w.cursor) else search-highlights.0
+  let highlights = if focus visible-hits(a, b, w.cursor, l.lines) else search-highlights.0
   let notes = visible-diagnostics(a, b)
   let marks = visible-marks(a, b, notes)
   if b.directory.is-none() {

@@ -107,7 +107,7 @@ ns for app {
     if not self.mode is :search return
     if self.search.pending is :some op and not op.current(self) return
     self.restore-search()
-    if self.prompt.non-empty() and self.search-setting("incsearch") and self.text().len() <= SEARCH_PREVIEW_LIMIT {
+    if self.prompt.non-empty() and self.search-setting("incsearch") {
       self.seek-pattern(self.backward, 1, true, "")
     }
   }

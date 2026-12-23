@@ -66,6 +66,77 @@
     assert-equals(a.messages.entries.len, count)
   }
 
+  fn(test-runtime) indexed-matches-keep-both-edges-across-lines-and-utf8() {
+    // The 513th hit switches this input from a list to the bitmap.
+    // Nine-byte rows put each edge at every possible position in a block.
+    for n in [512, 513, 4096] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let text = string-builder/new()
+      for 0.until(n) { text.write("猫b\n雪!") }
+      let b = a.install("", text.build(), :none)
+      a.pattern = a.pattern-storage.store("b\\n雪")
+      let hits = a.search-hits(b)
+      assert-equals(hits.count, n)
+      assert-equals(hits.blocks.is-empty(), n == 512)
+      for i in 0.until(n) {
+        let start = i * 9 + 3
+        assert-equals(hits.start(i), start)
+        assert-equals(hits.before(start), i)
+        assert-equals(hits.before(start + 1), i + 1)
+        assert-equals(hits.ended(start + 4), i)
+        assert-equals(hits.ended(start + 5), i + 1)
+      }
+      assert-equals(hits.before(n * 9), n)
+      assert-equals(hits.ended(n * 9), n)
+    }
+  }
+
+  fn(test-runtime) dense-search-respects-case-regex-and-the-final-byte() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let text = string-builder/new()
+    for 0.until(1025) { text.write("xX雪x") }
+    let b = a.install("", text.build(), :none)
+    a.pattern = a.pattern-storage.store("x")
+    let hits = a.search-hits(b)
+    assert-equals(hits.count, 2050)
+    for i in 0.until(1025) {
+      assert-equals(hits.start(2 * i), 6 * i)
+      assert-equals(hits.start(2 * i + 1), 6 * i + 5)
+    }
+    a.options.ignorecase = true
+    assert-equals(a.search-hits(b).count, 3075)
+    a.options.ignorecase = false
+    a.pattern = a.pattern-storage.store(".")
+    assert-equals(a.search-hits(b).count, 4100)
+    a.pattern = a.pattern-storage.store("x|^")
+    assert-equals(a.search-hits(b).count, 2050)
+  }
+
+  fn(test-runtime) dense-navigation-reuses-its-ranges-across-scratch-resets() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let text = string-builder/new()
+    for 0.until(8192) { text.writeln("abcdefghijklmnopqrstuvwxyz 01234") }
+    let b = a.install("", text.build(), :none)
+    let reserved: size = 0
+    for i in 0.until(12) {
+      let mark = mem/current-arena().mark()
+      a.pattern = a.pattern-storage.store(if i % 2 == 0 "." else "[a-z]")
+      let hits = a.search-hits(b)
+      mem/current-arena().pop-to-mark(mark)
+      let width = if i % 2 == 0 32 else 26
+      assert-equals(hits.count, 8192 * width)
+      assert-equals(hits.start(hits.count - 1), 8191 * 33 + width - 1)
+      assert-equals(hits.blocks.len(), 8192 * 33 / 64)
+      if i == 0 { reserved = b.matches.memory.reserved() }
+      assert-equals(b.matches.memory.reserved(), reserved)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
   fn(test-runtime) search-navigation-skips-empty-boundaries() {
     let subject = "alpha\nbeta\n"
     let a = editor/new()
@@ -73,8 +144,8 @@
     let b = a.install("test.txt", subject, :none)
     a.pattern = a.pattern-storage.store("^|beta|\$")
     let hits = a.search-hits(b)
-    assert-equals(hits.len(), 1)
-    assert-equals(hits.[0].from, 6)
+    assert-equals(hits.count, 1)
+    assert-equals(hits.start(0), 6)
   }
 
   fn(test-runtime) operators-retire-their-query-with-the-recorded-change() {

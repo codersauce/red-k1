@@ -1,14 +1,12 @@
 ns editor
 
-let SEARCH_PREVIEW_LIMIT: size = 2 * 1024 * 1024
-
 // The compiled pattern belongs to the prompt. Match offsets belong to the
 // buffer, so split windows share one scan and edits invalidate only that file.
 type search-results = {
   memory: lifetime/region,
   serial: size,
   revision: size,
-  ranges: span[pattern/hit],
+  index: search-index,
   error: string
 }
 
@@ -165,47 +163,33 @@ ns for app {
     w.left = self.search.left
   }
 
-  fn search-hits(*self, b: *item): span[pattern/hit] {
+  fn search-hits(*self, b: *item): search-index {
     let term = if self.mode is :search and self.prompt.non-empty() self.prompt else self.pattern
     self.matches-for(b, term)
   }
 
-  fn matches-for(*self, b: *item, term: string): span[pattern/hit] {
+  fn matches-for(*self, b: *item, term: string): search-index {
     let regex = self.regex(term)
-    if regex.code == ptr/null return []
+    if regex.code == ptr/null return .0
     let cache = b.matches.&
-    if cache.serial == self.search.serial and cache.revision == b.data.revision return cache.ranges
+    if cache.serial == self.search.serial and cache.revision == b.data.revision return cache.index
     cache.memory.reset()
     cache.serial = self.search.serial
     cache.revision = b.data.revision
-    cache.ranges = []
     cache.error = ""
-    let source = b.data.text.contents()
-    let hits: list[pattern/hit] = []
-    let pos: size = 0
-    while pos <= source.len() {
-      require regex.find(source, pos) is :some h else { break }
-      pos = pattern/advance(source, h)
-      if h.from == h.to continue
-      if hits.len >= 250000 {
-        cache.error = "Too many matches. Narrow the search"
-        return []
-      }
-      hits.append-in(cache.memory.space(), h)
-    }
-    if regex.error != 0 {
-      cache.error = pattern/message(regex.error).copied-in(cache.memory.space())
-      return []
-    }
-    cache.ranges = hits.as-span()
-    cache.ranges
+    // A split gap and the transient list of sparse matches use scratch.
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    cache.index = index-matches(b.data.text.contents(), self.search.&, cache.memory.&)
+    if regex.error != 0 { cache.error = pattern/message(regex.error).copied-in(cache.memory.space()) }
+    cache.index
   }
 
   fn search-position(*self, b: *item, caret: size): string {
     let hits = self.search-hits(b)
-    if hits.is-empty() return ""
-    let index = match-index(hits, caret, fn hit. hit.from).min(hits.len() - 1)
-    "${index + 1}/${hits.len()}"
+    if hits.count == 0 return ""
+    let index = hits.before(caret).min(hits.count - 1)
+    "${index + 1}/${hits.count}"
   }
 
   fn clear-search(*self) {
@@ -241,14 +225,14 @@ ns for app {
       return :none
     }
     let at = self.view().cursor
-    let before = match-index(hits, if backwards at else at + 1, fn hit. hit.from)
-    let wrapped = if backwards count > before else count > hits.len() - before
-    if hits.is-empty() or (wrapped and not self.search-setting("wrapscan")) {
+    let before = hits.before(if backwards at else at + 1)
+    let wrapped = if backwards count > before else count > hits.count - before
+    if hits.count == 0 or (wrapped and not self.search-setting("wrapscan")) {
       if not preview self.routine-warning("Pattern not found: $query")
       return :none
     }
-    let delta = if backwards hits.len() - count % hits.len() else count - 1
-    :some .{ target = hits.[(before + delta) % hits.len()].from, wrapped }
+    let delta = if backwards hits.count - count % hits.count else count - 1
+    :some .{ target = hits.start((before + delta) % hits.count), wrapped }
   }
 
   fn seek-pattern(*self, backwards: bool, count: size, preview: bool, cause: string) {
