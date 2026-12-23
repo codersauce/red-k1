@@ -106,7 +106,8 @@ ns for app {
 
 // Suspend only the resolved operation. A reply must not replay a
 // keymap, record a second macro key or reuse a different selection.
-type vim-put = { after: bool, multiple: bool, count: size }
+type put-kind = either(u8) { vim, direct, multiple }
+type vim-put = { after: bool, kind: put-kind, count: size }
 
 ns for app {
   fn request-put(*self, put: vim-put) {
@@ -137,8 +138,16 @@ ns for app {
   }
 
   fn apply-put(*self, put: vim-put) {
-    if put.multiple self.multi-put(put.after)
-    else self.put-register(put.after, put.count)
+    if put.kind is :multiple { self.multi-put(put.after); return }
+    // A direct Paste binding leaves Visual active. Preserve its anchor
+    // so the highlighted range is the one the next command will use.
+    let keep = put.kind is :direct and self.visual()
+    let anchor: ?doc/caret = if keep :some self.text().caret-at(self.view().anchor) else :none
+    let revision = self.active().data.revision
+    self.put-register(put)
+    if self.active().data.revision == revision return
+    if anchor is :some p { self.view().anchor = workspace/byte-for(self.text(), p.y, p.x) }
+    if self.mode is :insert { self.vim.insertion.mapped-motion = true }
   }
 
   fn paste-warning(*self, why: string) {
@@ -168,11 +177,11 @@ ns for app {
       return
     }
     if t.operation is :vim put {
-      if put.multiple != self.owns-multi() { self.say("Paste destination changed"); return }
+      if (put.kind is :multiple) != self.owns-multi() { self.say("Paste destination changed"); return }
       if result is :ok :some text {
         // An empty string is a successful read, not a fallback. It must
         // never replace a selection or clear the last local register.
-        if text.is-empty() and (self.visual() or put.multiple) return
+        if text.is-empty() and (self.visual() or put.kind is :multiple) return
         // A native clipboard only stores plain text. Keep line, block
         // and multi-cursor boundaries when our own copy comes back.
         if self.vim.registers.[0].value != text self.set-register(0, text, false, false)

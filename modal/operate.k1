@@ -88,25 +88,34 @@ ns for app {
       self.reset-keys()
       return
     }
-    let t = self.text()
-    let start = r.from
-    let end = r.to
-    let first = t.row(start)
-    let last = t.row((end - 1).max(start))
-    if op == "gc" or op == "gq" {
+    if op == "gc" or op == "gq" or op == ">" or op == "<" {
+      let t = self.text()
+      let first = t.row(r.from)
+      let last = t.row((r.to - 1).max(r.from))
+      if op == ">" or op == "<" {
+        self.indent(first, last, op == ">", if self.visual() self.count.max(1) else 1)
+        return
+      }
       if op == "gc" self.comment(first, last) else self.format-range(first, last)
       if self.visual() self.normal()
       return
     }
     if op == "gu" or op == "gU" or op == "g~" { self.change-case(op, r); return }
-    if op == ">" or op == "<" {
-      self.indent(first, last, op == ">", if self.visual() self.count.max(1) else 1)
-      return
-    }
+    self.apply-range(op, r, :none)
+  }
+
+  // A direct selection action keeps Visual mode and the starting
+  // column, even on whole lines. Capture that caret in the undo step.
+  fn apply-range(*self, op: string, r: target, direct: ?doc/caret) {
     if op != "y" and self.block-edit(self.active(), "Buffer is read-only") {
       self.normal()
       return
     }
+    let t = self.text()
+    let start = r.from
+    let end = r.to
+    let first = t.row(start)
+    let last = t.row((end - 1).max(start))
     // Line changes keep the existing terminator outside the replaced range.
     if r.lines and op == "c" { end = t.end(last) }
     let old = t.slice(start, end)
@@ -115,6 +124,11 @@ ns for app {
     self.remember(payload, r.lines, false, write)
     if op == "y" {
       self.reveal-after-page()
+      if direct is :some p {
+        self.moved(workspace/byte-for(t, p.y, p.x))
+        if r.lines and last - first >= 2 { self.notice("${last - first + 1} lines yanked") }
+        return
+      }
       let cursor = self.view().cursor
       let at = if self.visual() start else if r.lines cursor else cursor.min(start)
       self.normal()
@@ -123,30 +137,34 @@ ns for app {
     }
     self.begin(:user)
     if r.lines and op == "c" {
-      let indent = if self.indent-options().autoindent t.slice(start, first-text(t, first)) else ""
+      let indent = if direct.is-none() and self.indent-options().autoindent t.slice(start, first-text(t, first)) else ""
       let size = indent.len()
       let _ = self.edit(start, end, indent)
       self.start-insert(start + size)
       return
     }
-    // At EOF the linewise delete includes the previous line break. The
-    // register contains just the selected rows, without that separator.
-    let from = if r.lines and op == "d" and first > 0 and end == t.len() t.end(first - 1) else start
+    // Vim's linewise operator takes the previous separator at EOF.
+    // A bound Delete removes only the selected rows.
+    let remove-break = direct.is-none() and r.lines and first > 0 and end == t.len()
+    let from = if remove-break t.end(first - 1) else start
     let _ = self.edit(from, end, "")
     if op == "c" {
       self.start-insert(from)
       return
     }
-    self.normal()
-    let pos = if r.lines first-text(t, first.min(t.rows() - 1)) else from
-    self.moved(pos)
+    if direct is :some p self.moved(workspace/byte-for(t, p.y, p.x))
+    else {
+      self.normal()
+      self.moved(if r.lines first-text(t, first.min(t.rows() - 1)) else from)
+    }
     self.commit-vim-edit()
   }
 
-  fn put-selection(*self, reg: *register, after: bool, count: size) {
+  fn put-selection(*self, reg: *register, put: vim-put) {
+    let after = put.after
     let t = self.text()
     let area = self.selection()
-    let text = repeated(if reg.block reg.block-text() else reg.value, count)
+    let text = repeated(if reg.block reg.block-text() else reg.value, put.count)
     let cursor = area.from
     if area.lines {
       // A whole-line replacement inherits the destination's final
@@ -176,12 +194,14 @@ ns for app {
       let removed = if area.lines and not old.ends-with("\n") old.concat("\n") else old
       self.remember(removed, area.lines, false, :remove)
     }
-    self.normal()
+    if (put.kind is :vim) self.normal()
     self.moved(cursor)
     self.commit-vim-edit()
   }
 
-  fn put-register(*self, after: bool, count: size) {
+  fn put-register(*self, put: vim-put) {
+    let count = put.count
+    let after = put.after
     let reg = self.vim.registers.[self.vim.target].&
     if reg.value.is-empty() and self.active().preview.is-some() return
     if self.block-edit(self.active(), "Read-only buffer") return
@@ -194,10 +214,11 @@ ns for app {
       return
     }
     if self.mode is :block or (reg.block and not self.mode is :lines) {
-      self.put-block(reg, after, count)
+      self.put-block(reg, put)
       return
     }
-    if self.visual() { self.put-selection(reg, after, count); return }
+    if self.visual() { self.put-selection(reg, put); return }
+    let began = not self.active().data.recording
     if reg.lines {
       let t = self.text()
       let row = t.row(self.view().cursor)
@@ -207,7 +228,7 @@ ns for app {
       }
       self.begin(:user)
       if self.edit(lines.at, lines.at, lines.text) self.moved(lines.cursor)
-      self.commit-vim-edit()
+      if began self.commit-vim-edit()
       return
     }
     let w = self.view()
@@ -218,7 +239,7 @@ ns for app {
     if self.edit(at, at, text) {
       self.moved(if text.contains('\n') at else prev-byte(t, at + text.len()))
     }
-    self.commit-vim-edit()
+    if began self.commit-vim-edit()
   }
 
   fn visual-key(*self, key: string): bool {

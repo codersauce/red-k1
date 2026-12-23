@@ -78,9 +78,12 @@ ns for app {
   fn before-user-edit(*self): size {
     let w = self.view()
     if self.visual() and not self.hx.enabled {
-      // A repeated range starts at the actual cursor. Its synthetic
-      // far end must never become the destination of undo.
-      if self.vim.repeating return w.anchor
+      // Vim repeats from the original cursor. A direct binding gets
+      // the completed selection, with its cursor at the other end.
+      if self.vim.repeating {
+        if self.mapping.running and not self.mapping.vim-command return w.cursor
+        return w.anchor
+      }
       self.vim.capture.extent = visual-extent/capture(self)
     }
     self.keep-visual()

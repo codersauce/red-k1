@@ -134,8 +134,8 @@ def visible_break(frame):
     return (*frame[:3], [marked if c == plain else c for c in frame[3]])
 
 
-def run(binary, reference, home, name, *, line_break=None, resume=False):
-    action, mode, source, steps, settings = CASES[name]
+def run(binary, reference, home, name, case, *, line_break=None, resume_at=None):
+    action, mode, source, steps, settings = case
     if line_break:
         source = source.replace(line_break, "\n")
     target = home / "work.txt"
@@ -150,14 +150,19 @@ def run(binary, reference, home, name, *, line_break=None, resume=False):
         def take(key):
             if mode == "insert" and key in (F6, "Q"):
                 ed.wait(lambda: "INSERT" in ed.lines.get(ed.rows - 1, ""))
-            ed.send(key, frame=False)
+            if isinstance(key, tuple):
+                key, visible = key
+                ed.send(key, frame=False)
+                ed.sees(visible)
+            else:
+                ed.send(key, frame=False)
             if key == ESC:
                 ed.wait(lambda: "NORMAL" in ed.lines.get(ed.rows - 1, ""))
             settle(ed, 0.16)
             frames.append((*grid(ed), styled_cells(ed)))
 
         for i, key in enumerate(steps):
-            if resume and i == (4 if name == "after-word-delete" else 3):
+            if i == resume_at:
                 # Re-enter Insert at the same boundary before a motion
                 # or forward deletion which the reference would ignore.
                 position = ed.cursor
@@ -177,34 +182,40 @@ def run(binary, reference, home, name, *, line_break=None, resume=False):
     return frames, saves
 
 
-def compare(red, names, strict):
+def input_control(red, home, name, before, old):
+    expected, files = before.copy(), old
+
+    if name in JOINS:
+        ending = JOINS[name]
+        expected, control = run(red, True, home, name, CASES[name], line_break=ending)
+        files = [data.replace(b"\n", ending.encode()) for data in control]
+        assert expected != before, "Review join behavior if upstream changes"
+        if name.startswith("join-"):
+            if name.endswith("-normal"):
+                direct, target = b"oneto", b"onewo"
+            else:
+                direct, target = b"onetXwo", b"oneXtwo"
+            suffix = ending.encode() + b"last" + ending.encode()
+            assert old[0] == direct + suffix and files[0] == target + suffix
+    if (name.startswith("after-word-") and name != "after-word-dot") or name == "insert-delete-word":
+        resume = 4 if name == "after-word-delete" else 3
+        expected, files = run(red, True, home, name, CASES[name], resume_at=resume)
+        assert old != files, "Recheck input after the word action"
+    if name in ("reverse-newline", "select-edit-newline"):
+        expected[2] = visible_break(before[2])
+        if name == "select-edit-newline":
+            assert old[:2] == [b"zero one\nab def\nxyz\n", b"zero one\nab\nc def\nxyz\n"]
+    return expected, files
+
+
+def compare(red, names, strict, cases=CASES, control=input_control):
     matched = saves = corrected = adjusted = failures = 0
     for name in names:
         with tempfile.TemporaryDirectory(prefix="rk-bound-", dir="/tmp") as tmp:
             root = Path(tmp).resolve()
-            before, old = run(red, True, root / "rust", name)
-            after, new = run(BINARY, False, root / "k1", name)
-            expected, files = before.copy(), old
-            if not strict and name in JOINS:
-                ending = JOINS[name]
-                expected, control = run(red, True, root / "control", name, line_break=ending)
-                files = [data.replace(b"\n", ending.encode()) for data in control]
-                assert expected != before, "Review join behavior if upstream changes"
-                if name.startswith("join-"):
-                    if name.endswith("-normal"):
-                        direct, target = b"oneto", b"onewo"
-                    else:
-                        direct, target = b"onetXwo", b"oneXtwo"
-                    suffix = ending.encode() + b"last" + ending.encode()
-                    assert old[0] == direct + suffix and files[0] == target + suffix
-            if not strict and ((name.startswith("after-word-") and name != "after-word-dot")
-                               or name == "insert-delete-word"):
-                expected, files = run(red, True, root / "resumed", name, resume=True)
-                assert old != files, "Recheck input after the word action"
-            if not strict and name in ("reverse-newline", "select-edit-newline"):
-                expected[2] = visible_break(before[2])
-                if name == "select-edit-newline":
-                    assert old[:2] == [b"zero one\nab def\nxyz\n", b"zero one\nab\nc def\nxyz\n"]
+            before, old = run(red, True, root / "rust", name, cases[name])
+            after, new = run(BINARY, False, root / "k1", name, cases[name])
+            expected, files = (before, old) if strict else control(red, root / "control", name, before, old)
             for i, (left, right) in enumerate(zip(expected, after, strict=True)):
                 diff = difference(left, right)
                 if diff:

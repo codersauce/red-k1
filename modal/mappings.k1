@@ -42,12 +42,28 @@ fn file-key(key: string): bool {
   }
 }
 
+// Only the complete Visual operator and mode change form a single
+// Vim command. A standalone Delete or Yank keeps Visual active.
+fn vim-binding(bound: json): bool {
+  if bound is :array steps {
+    if steps.len() != 2 or value/prop(steps.[1], "EnterMode") != "Normal" return false
+    if value/str(steps.[0], "") is {
+      "Yank" or "Delete" or "Paste" or "PasteBefore" -> true,
+      _ -> false
+    }
+  } else if value/str(bound, "") is {
+    "" or "Yank" or "Delete" -> false,
+    _ -> true
+  }
+}
+
 fn repeats-binding(action: json, vim-command: bool): bool {
   let name = if action is :object fields and fields.len() == 1 fields.[0].key else value/str(action, "")
   if name is {
     "DeleteCurrentLine" or "DeleteCurrentLines" or "YankCurrentLine" or "YankCurrentLines" or
     "DeletePreviousChar" or "DeleteWord" or "InsertTab" or "InsertNewLine" -> true,
-    "DeleteCharAtCursorPos" or "InsertLineBelowCursor" or "InsertLineAtCursor" -> not vim-command,
+    "DeleteCharAtCursorPos" or "InsertLineBelowCursor" or "InsertLineAtCursor" or
+    "Paste" or "PasteBefore" -> not vim-command,
     _ -> false
   }
 }
@@ -55,8 +71,6 @@ fn repeats-binding(action: json, vim-command: bool): bool {
 fn action-key(name: string): string {
   if name is {
     "MoveUp" -> "<Up>", "MoveDown" -> "<Down>", "MoveLeft" -> "<Left>", "MoveRight" -> "<Right>",
-    "PasteBefore" -> "P",
-    "PasteAfter" -> "p", "Yank" -> "y", "Delete" -> "d", "ChangeSelection" -> "c",
     "RepeatLastChange" -> ".", "ShowLineDiagnostics" -> "D",
     _ -> ""
   }
@@ -226,7 +240,7 @@ ns for app {
     // Split the insert transaction at the physical key. A remapped
     // Home or End still starts a new undo step at its destination.
     let action = value/str(bound, "")
-    m.vim-command = (not self.hx.enabled) and action.non-empty() and file-key(key)
+    m.vim-command = (not self.hx.enabled) and file-key(key) and vim-binding(bound)
     let edge = self.mode is :insert and (action == "MoveToLineStart" or action == "MoveToLineEnd")
     if edge self.begin-insert-motion(key)
     // A counted direct edit repeats the whole binding with separate undo

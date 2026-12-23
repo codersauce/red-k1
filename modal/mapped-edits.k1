@@ -103,10 +103,48 @@ ns for app {
     if began { let _ = self.commit() }
   }
 
+  fn mapped-selection(*self, op: string) {
+    if self.hx.enabled or not self.visual() return
+    if self.mode is :block { self.block-operate(op); return }
+    if op == "A" return
+    let w = self.view()
+    let t = self.text()
+    let first = w.cursor.min(w.anchor)
+    if op == "I" {
+      if self.block-edit(self.active(), "Read-only buffer") return
+      let last = t.row(w.cursor.max(w.anchor))
+      let row = t.row(first)
+      // Red moves to the first row before opening this undo step.
+      self.moved(first)
+      self.start-insert(first)
+      self.vim.block = :some .{
+        document = w.buffer-id, first = row, last, origin = first, at = first,
+        column = :grapheme t.caret-at(first).x
+      }
+      return
+    }
+    if self.mapping.vim-command { self.operate(op, self.selection()); return }
+
+    // Direct Delete and Yank act on the current selection. Only an
+    // accompanying EnterMode action takes the editor back to Normal.
+    let anchor = t.caret-at(w.anchor)
+    self.apply-range(op, self.selection(), :some t.caret-at(first))
+    if self.visual() { w.anchor = workspace/byte-for(t, anchor.y, anchor.x) }
+  }
+
   fn mapped-edit(*self, name: string, argument: json): bool {
     let count = if self.count > 0 self.count else value/number(argument, 1).max(1).min(65535)
     if name is {
       "Undo" or "Redo" -> self.mapped-history(name == "Redo"),
+      "Yank" -> self.mapped-selection("y"),
+      "Delete" -> self.mapped-selection("d"),
+      "ChangeSelection" -> self.mapped-selection("c"),
+      "InsertBlock" -> self.mapped-selection("I"),
+      "AppendBlock" -> self.mapped-selection("A"),
+      "Paste" or "PasteBefore" -> {
+        let kind: put-kind = if self.owns-multi() :multiple else if self.mapping.vim-command :vim else :direct
+        self.request-put(.{ after = name == "Paste", kind, count })
+      },
       "DeleteCharAtCursorPos" -> {
         if self.mapping.vim-command and not self.mode is :insert {
           self.operate("d", between(self.view().cursor, self.sideways(true, count)))

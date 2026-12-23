@@ -1,0 +1,137 @@
+#if k1/test ns test-bound-selection {
+  fn fixture(text: string, flags: string): *editor/app {
+    let a = editor/new()
+    let _ = a.install("", text, :none)
+    test-mapped-input/configure(a, flags)
+    a
+  }
+
+  fn(test-runtime) selection-actions-never-type-their-normal-mode-shortcut() {
+    let a = fixture("abc\n", "keys.insert.F6='Delete'\nkeys.insert.F7='Yank'\nkeys.insert.F8='ChangeSelection'")
+    defer editor/destroy(a)
+    test-editor/keys(a, ["l", "i", "x", "<F6>", "<F7>", "<F8>", "y", "<Esc>"])
+    assert(a.text().matches("axybc\n"))
+    a.key("u")
+    assert(a.text().matches("abc\n"))
+  }
+
+  fn(test-runtime) bound-deletion-uses-the-selection-without-taking-an-earlier-separator() {
+    let a = fixture("zero one\nabc def\nxyz\n", "keys.visual_line.F6='Delete'")
+    defer editor/destroy(a)
+    test-editor/keys(a, ["j", "l", "V", "j", "<F6>"])
+    assert(a.mode is :lines and a.text().matches("zero one\n"))
+    assert-equals(a.view().cursor, 1)
+    test-editor/keys(a, ["<Esc>", "u"])
+    assert(a.text().matches("zero one\nabc def\nxyz\n"))
+    a.key("<C-r>")
+    assert-equals(a.view().cursor, 1)
+  }
+
+  fn(test-runtime) changing-a-block-finishes-all-rows-when-the-completion-menu-closes() {
+    for key in ["c", "<F6>"]: span[string] {
+      let a = fixture("abc\nABC\n", "keys.visual_block.F6='ChangeSelection'\ncompletion.debounce_ms=0")
+      defer editor/destroy(a)
+      test-editor/keys(a, ["<C-v>", "l", "j", key, "Y"])
+      let _ = a.poll-completion()
+      assert(a.completion.visible(a))
+      a.key("<Esc>")
+      assert(a.mode is :normal and a.text().matches("Yc\nYC\n"))
+      a.key("u")
+      assert(a.text().matches("abc\nABC\n"))
+      a.key("<C-r>")
+      assert(a.text().matches("Yc\nYC\n"))
+    }
+  }
+
+  fn(test-runtime) a-linear-block-insertion-reuses-the-grapheme-index-and-clamps-short-lines() {
+    let original = "字abc\nabcd\n\nend\n"
+    let a = fixture(original, "keys.visual_line.F6='InsertBlock'")
+    defer editor/destroy(a)
+    test-editor/keys(a, ["l", "V", "2", "j", "<F6>", "Y", "Z", "<Esc>"])
+    assert(a.text().matches("字YZabc\naYZbcd\nYZ\nend\n"))
+    assert-equals(a.view().cursor, "字Y".len())
+    a.key("u")
+    assert(a.text().matches(original))
+    assert-equals(a.view().cursor, "字".len())
+  }
+
+  fn(test-runtime) block-paste-keeps-the-letter-outside-a-wide-cell-boundary() {
+    let original = "π字👋d e\nαbβc\n"
+    for action in ["Paste", "PasteBefore"]: span[string] {
+      let a = fixture(original, "keys.visual_block.F6='$action'")
+      defer editor/destroy(a)
+      a.set-register(0, "zero", false, false)
+      test-editor/keys(a, ["l", "<C-v>", "l", "j", "<F6>"])
+      assert(a.text().matches("πzero d e\nαzero\n"))
+      test-editor/keys(a, ["<Esc>", "u"])
+      assert(a.text().matches(original))
+    }
+  }
+
+  fn(test-runtime) direct-paste-and-the-following-delete-have-one-visible-range() {
+    let a = fixture("abc def\n", "keys.visual.F6='Paste'")
+    defer editor/destroy(a)
+    a.set-register(0, "zero", false, false)
+    test-editor/keys(a, ["l", "v", "l", "<F6>"])
+    assert(a.mode is :visual)
+    let r = a.selection()
+    assert-equals(a.text().slice(r.from, r.to), "zero")
+    assert-equals(a.vim.registers.[0].value, "bc")
+    a.key("x")
+    assert(a.text().matches("a def\n"))
+    a.key("u")
+    assert(a.text().matches("azero def\n"))
+    a.key("u")
+    assert(a.text().matches("abc def\n"))
+  }
+
+  fn(test-runtime) a-bound-paste-keeps-its-target-through-a-delayed-read() {
+    let a = test-vim-clipboard/fixture()
+    defer editor/destroy(a)
+    a.explicit = config/parse("keys.visual.F6='PasteBefore'").!
+    a.config = config/BUILTIN.merge(a.explicit)
+    a.set-register(0, "old", false, false)
+    test-editor/keys(a, ["v", "l"])
+    test-vim-clipboard/request(a, "<F6>")
+    a.clipboard-reply(:ok :some "")
+    assert(a.mode is :visual and not a.active().data.dirty)
+    assert-equals(a.vim.registers.[0].value, "old")
+    test-vim-clipboard/request(a, "<F6>")
+    a.event(:key "h")
+    a.event(:key "l")
+    a.clipboard-reply(:ok :some "late")
+    assert(a.mode is :visual and not a.active().data.dirty)
+    assert-equals(a.vim.registers.[0].value, "old")
+    test-vim-clipboard/request(a, "<F6>")
+    a.clipboard-reply(:ok :some "replacement")
+    assert(a.mode is :visual)
+    let selected = a.selection()
+    assert-equals(a.text().slice(selected.from, selected.to), "replacement")
+    assert(a.clip.take().is-none())
+    test-editor/keys(a, ["<Esc>", "u"])
+    assert(a.text().matches("abc\nabc\n"))
+  }
+
+  fn(test-runtime) a-bound-paste-in-insert-participates-in-the-active-undo-step() {
+    let a = test-vim-clipboard/fixture()
+    defer editor/destroy(a)
+    a.explicit = config/parse("keys.insert.F6='PasteBefore'").!
+    a.config = config/BUILTIN.merge(a.explicit)
+    test-editor/keys(a, ["l", "i", "X"])
+    test-vim-clipboard/request(a, "<F6>")
+    a.clipboard-reply(:ok :some "yz")
+    test-editor/keys(a, ["!", "<Esc>"])
+    assert(a.text().matches("aXy!zbc\nabc\n"))
+    a.key("u")
+    assert(a.text().matches("abc\nabc\n"))
+  }
+
+  fn(test-runtime) undo-after-a-repeated-action-restores-its-real-input-cursor() {
+    for key in ["d", "<F6>"]: span[string] {
+      let a = fixture("abcd\nxyz\n", "keys.visual.F6='Delete'")
+      defer editor/destroy(a)
+      test-editor/keys(a, ["l", "v", "l", key, "<Esc>", "j", "0", ".", "u", "x"])
+      assert(a.text().matches(if (key == "d") "ad\nyz\n" else "ad\nxz\n"))
+    }
+  }
+}

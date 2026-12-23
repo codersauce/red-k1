@@ -156,7 +156,7 @@ ns for app {
     if key != "y" and self.block-edit(self.active(), "Read-only buffer") return true
     if key is {
       "i" or "a" or "y" -> self.multi-collapse(key),
-      "p" or "P" -> self.request-put(.{ after = key == "p", count = 1, multiple = true }),
+      "p" or "P" -> self.request-put(.{ after = key == "p", count = 1, kind = :multiple }),
       "c" -> self.multi-replace(:change, ""),
       _ -> self.multi-replace(if (key == "d") :delete else :discard, "")
     }

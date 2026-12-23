@@ -98,6 +98,55 @@ CASES = {
 }
 
 
+# Bind the action by itself, without an implicit mode change. Compare
+# both directions of the in-memory clipboard protocol before saving.
+BLOCK_SOURCE = "abc\nABC\n"
+BOUND = {
+    # model, starting keys, removed text, saved text for Delete and ChangeSelection
+    "normal":       ("l",     "",           BLOCK_SOURCE, BLOCK_SOURCE),
+    "insert":       ("liZ",   "",           "aZYbc\nABC\n", "aZYbc\nABC\n"),
+    "visual":       ("vl",    "ab",         "c\nABC\n", "Yc\nABC\n"),
+    "visual_line":  ("V",     "abc\n",      "ABC\n", "Y\nABC\n"),
+    "visual_block": ("\x16lj", "ab\nAB\n",   "c\nC\n", "Yc\nYC\n"),
+    "multi":        (PAIR,    "",           BLOCK_SOURCE, BLOCK_SOURCE),
+}
+PASTED = {
+    "normal": ("abXYc\nABC\n", "aXYbc\nABC\n"),
+    "insert": ("aZbXYYc\nABC\n", "aZXYYbc\nABC\n"),
+    "visual": ("XYc\nABC\n", "XYc\nABC\n"),
+    "visual_line": ("XY\nABC\n", "XY\nABC\n"),
+    "visual_block": ("XYc\nXYC\n", "XYc\nXYC\n"),
+    "multi": ("abc\nABCXY\n", "abc\nABXYC\n"),
+}
+for scope, (enter, copied, cut, changed) in BOUND.items():
+    model = "normal" if scope == "multi" else scope
+    for action in ("Yank", "Delete", "ChangeSelection", "Paste", "PasteBefore"):
+        typing = model == "insert" or (model.startswith("visual") and action == "ChangeSelection")
+        saved = {
+            "Yank": changed if model == "insert" else BLOCK_SOURCE,
+            "Delete": cut,
+            "ChangeSelection": changed,
+            "Paste": PASTED[scope][0],
+            "PasteBefore": PASTED[scope][1],
+        }[action]
+        CASES[f"bound-{action}-{scope}"] = Case(
+            (enter, "<F12>", "Y\x1b" if typing else "\x1b"), saved, BLOCK_SOURCE, clipboard="XY",
+            reads=int(action in ("Paste", "PasteBefore")),
+            flags=(f'keys.{model}.F12="{action}"', "completion.auto_trigger=false"),
+            writes=(copied,) if copied and action != "PasteBefore" else (),
+        )
+
+
+def reveal_paste(red, name, case, frames, events, saves):
+    # The bound key can hide the active range. An adjacent round trip
+    # in Red restores its selection colors without another copy or read.
+    visible, extra, written = trial(red, True, name, replace(case, steps=(*case.steps[:2], "hl", "\x1b")))
+    assert events == extra and saves == written, name
+    assert visible[3] == frames[3] and visible[5] != frames[3] and visible[5][1:] == frames[3][1:], name
+    assert visible[5][0][0][0] == frames[3][0][0][0]
+    frames[3] = visible[5]
+
+
 def screen(rows, delta, directory):
     for line in delta["lines"]:
         text = line["text"].replace(directory, "#" * len(directory))
@@ -180,6 +229,9 @@ def compare(red, names, strict):
         left, events, written = trial(red, True, name)
         right, actual, saved = trial(BINARY, False, name)
         expected = [case.saved.encode(), (case.original if case.undone is None else case.undone).encode()]
+        if name in ("bound-Paste-visual", "bound-PasteBefore-visual") and not strict:
+            reveal_paste(red, name, case, left, events, written)
+            selections += 1
         if name.startswith("visual-empty-"):
             if not strict:
                 left, events, written = empty_selection(red, name, case, left, events, written)

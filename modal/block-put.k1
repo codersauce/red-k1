@@ -47,7 +47,11 @@ ns for block-put {
 }
 
 ns for app {
-  fn put-block(*self, reg: *register, after: bool, count: size) {
+  fn put-block(*self, reg: *register, put: vim-put) {
+    let count = put.count
+    // In the direct editor action both directions place full lines
+    // below the block. PasteBefore still preserves the source register.
+    let after = put.after or (reg.lines and put.kind is :direct)
     let t = self.text()
     let tabs = self.indent-options().tabs()
     let replacing = self.mode is :block
@@ -122,13 +126,14 @@ ns for app {
     if reg.lines and after plan.edits.append(insertion)
     plan.finish(t.len())
     if t.check-patches(plan.edits.as-span(), limit) is :err reason { self.warn(reason); return }
+    let began = not self.active().data.recording
     self.begin(:user)
     self.edit-backwards(plan.edits.as-span())
     if replacing or character {
-      if after self.remember(removed.build(), false, replacing, :remove)
-      self.normal()
+      if put.after self.remember(removed.build(), false, replacing, :remove)
+      if (put.kind is :vim) self.normal()
     }
     self.moved(at)
-    self.commit-vim-edit()
+    if began self.commit-vim-edit()
   }
 }

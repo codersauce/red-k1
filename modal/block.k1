@@ -1,15 +1,16 @@
 ns editor
 
-// This is the only state a block edit carries through Insert mode. Keep
-// byte positions separate from the display column on subsequent rows.
+// A rectangle addresses display cells. InsertBlock on a character
+// or line selection instead repeats at a grapheme index on each row.
+type block-column = either { display({ cell: size, append: bool }), grapheme(size) }
+
 type block-insert = {
   document: size,
   first: size,
   last: size,
   origin: size,
   at: size,
-  column: size,
-  append: bool
+  column: block-column
 }
 
 // The right edge is exclusive. Both endpoints include the entire
@@ -154,8 +155,7 @@ ns for app {
         last,
         origin,
         at       = insert-at,
-        column   = if op == "A" shape.right else shape.left,
-        append   = op == "A"
+        column   = :display .{ cell = if op == "A" shape.right else shape.left, append = op == "A" }
       }
     } else {
       self.moved(insert-at)
@@ -169,35 +169,42 @@ ns for app {
     if plan.document != self.view().buffer-id return :none
     let t = self.text()
     let pos = self.view().cursor
-    if pos <= plan.at or t.row(pos) != plan.first or not t.is-boundary(plan.at) return :some plan.origin
+    let origin: ?size = if plan.column is :grapheme _ :none else :some plan.origin
+    if pos <= plan.at or t.row(pos) != plan.first or not t.is-boundary(plan.at) return origin
     let ins = t.slice(plan.at, pos).copied()
     let tabs = self.indent-options().tabs()
     let remaining = (if self.prompt-buffer composer/LIMIT else disk/LIMIT) - t.len()
     let insertions: list[doc/patch] = []
     for row in (plan.first + 1).until((plan.last + 1).min(t.rows())) {
       let line = t.line(row)
-      let rel = unicode/at-column(line, plan.column, tabs)
-      let col = unicode/column(line, rel, tabs)
-      let pad = plan.column - col
-      if rel == line.len() and pad > 0 and not plan.append continue
-      // A tab can split around the insertion. For a wide grapheme the
-      // padding precedes the new text and the original glyph stays whole.
-      let split = pad > 0 and rel < line.len() and line.[rel] == '\t'
-      let tail = if split tabs.next(col) - plan.column else 0
+      let pad: size = 0
+      let tail: size = 0
+      let rel = if plan.column is {
+        :grapheme x -> unicode/grapheme-byte(line, x),
+        :display dest -> {
+          let byte = unicode/at-column(line, dest.cell, tabs)
+          let col = unicode/column(line, byte, tabs)
+          pad = dest.cell - col
+          if byte == line.len() and pad > 0 and not dest.append continue
+          // Only a tab splits around the insertion. A wide glyph
+          // stays whole, with padding before the inserted text.
+          if pad > 0 and byte < line.len() and line.[byte] == '\t' {
+            tail = tabs.next(col) - dest.cell
+          }
+          byte
+        }
+      }
       let at = t.start(row) + rel
-      let stop = if split at + 1 else at
+      let stop = if tail > 0 at + 1 else at
       remaining = remaining - pad - ins.len() - tail + (stop - at)
       if remaining < 0 {
         self.warn("Block insertion exceeds the document size limit")
-        return :some plan.origin
+        return origin
       }
       let text = if pad > 0 spaces(pad).concat(ins).concat(spaces(tail)) else ins
       insertions.append(.{ start = at, stop, text })
     }
-    for i in 0.until(insertions.len) {
-      let entry = insertions.[insertions.len - 1 - i]
-      let _ = self.edit(entry.start, entry.stop, entry.text)
-    }
-    :some plan.origin
+    self.edit-backwards(insertions.as-span())
+    origin
   }
 }
