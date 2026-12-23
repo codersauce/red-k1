@@ -7,6 +7,7 @@ Start with the [port plan](docs/port-plan.md) and [source map](docs/architecture
 
 - Match the pinned Rust Red and Revide behavior by default. Keep K1 extensions opt-in. Follow the current [parity scope](docs/port-plan.md#milestone-2--full-parity-with-rust-red) and preserve the safeguards against data loss.
 - Find the code that owns the decision. The editor loop applies actions. The terminal, desktop and session clients share it. Rendering reads the resulting state. Pass the resolved action to consumers instead of interpreting the same keys again.
+- When a Rust bug would lose data, hide an edit target or repeat unintended input, fix the K1 behavior and add a separate draft to the local Rust issue handoff. Reuse the decisions in the port plan for similar cases. Ask only when the issue needs a different decision, such as a new permission. Keep private reports out of the repository.
 - Keep the document module independent. Route edits through document transactions, including completion and plugin edits. Distinguish byte offsets, graphemes, display cells, Unicode scalar positions and UTF-16 units.
 - Keep platform adapters small. Prefer direct K1 bindings for simple native calls. Keep editor policy in K1.
 
