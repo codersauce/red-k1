@@ -42,7 +42,10 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
+
+At `4eafef8`, 129 new partial records brought the total to 509. The earlier 380 records stayed unchanged. The 59 distinct test references in the additions resolved at six K1 revisions.
 
 At `f05445f`, all 238 distinct test references in 380 evidence records resolved across three K1 revisions. Group records cover multiple entries, including 156 settings, 134 themes and five shell completion formats. These counts do not measure a percentage of the editor completed.
 
@@ -69,6 +72,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Finishing typed input before a mapped undo or redo
+
+At `7297c2d`, K1 finishes the pending insertion before applying a mapped history command. The [18 history cases](../tests/parity/mapped_history.py) ran separately against the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. Each run matched 84 screens and 54 saves directly. Another 46 screens and 30 saves matched a control that finished the edit before moving through history. A strict comparison of two cases reported 22 differences.
+
+The wider run passed 54 groups and 651 sanitizer checks. Per-key checks matched 11,083 states directly and verified 43 corrections separately.
+
 ### Drawing box and block characters without seams
 
 At `a598764`, the [native drawing code](../desktop/box-drawing.k1) aligns box, block and Powerline edges to physical pixels. Accessibility keeps the original text.
@@ -81,7 +90,14 @@ Eleven sanitizer checks passed, including [32 passes over all 164 symbols](../te
 
 The frozen Apple Silicon archive at `a598764` (binary digest prefix `2dddb1f4ea58`) passed its self-check, 649 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 136.888 seconds, with 496 passes and two skips. The signed desktop build and benchmarks passed with a guest active.
 
-The Windows x64 and Intel Mac builds passed static checks. The Windows builds also ran under Wine 8 in a Debian QEMU guest with Symbola installed. Checks passed for files, private state, plugins, the console, Lua file operations, session ownership, desktop input and undo. All five digests were verified, including the captured frame (prefix `88324efe180a`).
+The Windows x64 and Intel Mac builds passed static checks. The Windows builds also ran under Wine 8 in a Debian QEMU guest with Symbola installed. Checks passed for files, private state, plugins, the console, Lua file operations, session ownership, desktop input and undo. Verification covered five digests and the captured frame (prefix `88324efe180a`).
+
+The GTK desktop at `a598764` passed under Xvfb in Debian. Verification included the installed build, package (digest prefix `18aa8811b5e8`) and desktop executable (`7cf98842201d`).
+
+**Two Apple Silicon comparison runs at `a598764`.** Both used local services and the isolated Rust `a9af0d1f` terminal.
+
+- All 78 language and save groups passed. Language checks matched 924 screens, 162 requests and 68 saves, with six [Rust #535](https://github.com/codersauce/red/issues/535) cursor checks counted separately. Helix completion matched 442 screens, 79 requests and 65 saves. References matched 171 screens and 75 messages.
+- All 32 Agent and inline groups passed. They included 69 write screens, 135 replies, 18 files and 192 language server tool replies.
 
 ### Reloading desktop fonts and padding
 
