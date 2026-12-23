@@ -73,7 +73,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-Rust Red’s main branch still pointed to `a9af0d1f` at 17:46 UTC on December 23. The configured registry still lacked Wasmtime 48.0.12 for the full locked build. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19, 14:58 and 16:08–16:09 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+Rust Red’s main branch still pointed to `a9af0d1f` at 18:46 UTC on December 23. A full locked build at 18:56 UTC still stopped because the configured registry lacked Wasmtime 48.0.12. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19, 14:58, 16:08–16:09 and 17:46 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -99,6 +99,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 At `ddfd09a`, `--agent-check` uses the shared semantic version parser. The [offline comparison](../tests/parity/agent_check.py) checks command selection, Unicode output, directories, exit status and colors. Standard output and standard error were independently connected to pipes or terminals. The local programs received only `--version`.
 
 An early run with the corrected terminal driver found 63 differences in 118 reports, including 12 readiness decisions. The final comparison matched 298 reports across 74 fixtures per reference. The development build ran against isolated Rust `a9af0d1f` and the optimized build against the published 0.17.0 release. The run passed 805 sanitizer checks and 89 process tests.
+
+The frozen Apple Silicon archive at `ddfd09a` (digest prefix `9ea0ea2dd948`) passed 805 ordinary and 805 optimized tests. The first process run took 287.444 seconds, with 518 passes, two skips and one cleanup error. The linter recreated its log while processing the undo notification for document version 3.
+
+A test copy with a 180 ms linter delay wrote version 3 after editor shutdown in all three trials. At `1cf6662`, only the [companion server test](../tests/companion_servers_test.py) changed. It waits for both servers to receive versions 2 and 3 before quitting gracefully. The original binary passed six delayed and six ordinary repeats.
+
+The full rerun with only that test file replaced took 208.275 seconds, with 519 passes and two skips. The terminal digest stayed unchanged. The archive passed all 805 sanitizer checks, the self-check, 22 keyboard cases and 63 terminal replays. The signed desktop build and hidden AppKit test passed. Benchmarks ran alongside other builds and a guest.
 
 ### Reusing colors on a Markdown page
 
