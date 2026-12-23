@@ -150,9 +150,12 @@ class AgentPluginTest(AgentFixture):
         before = (self.root / "loose.lua").read_bytes()
         self.editor.send(":edit loose.lua\r")
         self.editor.sees("SayHello")
-        self.editor.send("i-- hi")
-        self.editor.send("\x1b")
-        self.editor.sees("-- hi")
+        self.editor.send("i-- hi", frame=False)
+        self.editor.send("\x1b", frame=False)
+        # A completion frame can already show the draft while Escape
+        # still prefixes the next key. Wait before sending Space A.
+        self.editor.wait(lambda: "-- hi" in self.editor.screen
+                         and "NORMAL" in self.editor.lines.get(self.editor.rows - 1, ""))
         failed, state = self.ask(overlay())
         self.assertFalse(failed["ok"])
         self.assertIn("loose.lua:3:", failed["diagnostic"])
