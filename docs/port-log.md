@@ -72,6 +72,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Running mapped cursor edits in Vim and Learn
+
+At `ebbae10`, a mapped key can delete a character or word, backspace, insert a tab or newline, or open a line above or below. The physical Delete key remains unbound by default in Normal and Visual modes. An explicit binding can delete a character.
+
+The first 35 F6 workflows matched 97 of 213 screens and 46 of 105 saves against the isolated Rust `a9af0d1f` terminal. The expanded [input comparison](../tests/parity/mapped_input.py) covered 188 histories with seven actions, counts, physical keys and printable bindings. The final development run matched 1,041 screens and 535 saves directly. Another 67 screens and 29 saves used controls for CR and CRLF joins, selected line breaks, and Insert movement or Delete after `DeleteWord`. The published 0.17.0 release gave the same totals just before the final Learn fix.
+
+The first sanitizer run passed 656 of 657 checks. Routing practice actions directly to the lesson buffer fixed the remaining motion check. All 657 then passed, along with 40 process tests, 31 Essentials checkpoints, 22 guided and nine quick-tour states. The per-key suites matched 11,083 states directly and verified 43 corrections separately. The 18 mapped history and 59 clipboard cases also passed.
+
 ### Finishing typed input before a mapped undo or redo
 
 At `7297c2d`, K1 finishes the pending insertion before applying a mapped history command. The [18 history cases](../tests/parity/mapped_history.py) ran separately against the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. Each run matched 84 screens and 54 saves directly. Another 46 screens and 30 saves matched a control that finished the edit before moving through history. A strict comparison of two cases reported 22 differences.
