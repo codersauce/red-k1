@@ -108,6 +108,8 @@ The first [save comparison](../tests/parity/trim_save.py) differed in eight of 1
 
 The same development executable passed all 47 groups against isolated Rust. These included 35 format-on-save workflows, 14 two-file workflows and 83 syntax picker workflows with 772 matching screens and 129 saves. A separate check of the modeline on line 2,201 matched ten screens and two saves against each Rust reference.
 
+The frozen Apple Silicon archive at `6f5b040` (terminal digest prefix `00d453fde9d7`) passed `make check verify sanitize desktop bench`, its self-check, 831 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 167.429 seconds, with 526 passes and three skips. The signed AppKit build passed hidden-window checks for input, undo, Save All, multiple carets, drafts and focus, including a 1080 × 680 capture. The guest ran during the early checks and finished before the benchmark.
+
 Both Windows x64 builds passed static DLL and resource checks. The Intel Mac build passed architecture and signature checks.
 
 **Windows x64 under Wine 8 at `6f5b040`.** All six input hashes matched on three checks with Symbola in the guest. The smoke run covered files, private state, self-check, workers, console and Ex commands, Helix pipes, Lua file operations and session shutdown. Desktop settings, input, save, undo and tree checks passed. Verification covered the 1072 × 634 capture and a 160 × 168 picture’s orientation, colors, seams and transparency.
