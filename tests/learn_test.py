@@ -84,7 +84,10 @@ class LearnTest(unittest.TestCase):
         e.send(":learn next\r")
         e.sees("What would you like to do?")
         self.assertFalse(note.parent.exists())
+        # A queued resize can render the hub again after q is sent.
+        # Wait for the editor frame before checking both unsaved views.
         e.send("q")
+        e.sees("abckeep this file")
         self.assertEqual(e.screen.count("abckeep this file"), 2)
         e.quit()
         self.assertEqual(self.source.read_text(), "keep this file\n")
