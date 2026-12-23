@@ -104,6 +104,12 @@ A diagnostic with a one-microsecond limit for parsing a fragment reproduced both
 
 At `c428446`, the test deadline also applies to partial parses and nested highlighting queries. Interactive deadlines stayed unchanged. Both focused checks passed, followed by all 756 sanitizer checks on the isolated change and all 757 on the integrated build.
 
+The frozen Apple Silicon archive at `6e1a2e3` (digest prefix `a22ce8180806`) passed its self-check, 757 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 148.893 seconds, with 504 passes and two skips.
+
+The signed hidden AppKit test passed input, Visual selection, menu, paste, bounds, project tree, save and undo checks and captured a 1080 × 680 frame. The benchmark completed 100,000 moves and redraws in 2,276 ms while a Debian guest and other checks ran.
+
+The same frozen build passed 26 comparison groups against the published Rust 0.17.0 release. Rich Markdown matched 265 screens and inline styling matched 42. Source views matched 105 screens with three separate style checks. Image views matched 575 screens with 12 separate checks. All 17 block screens matched.
+
 ### Stopping a macro when a pane move fails
 
 At `03fdcd0`, a failed pane move reports the missing direction and stops the remaining keys in a macro or mapping. The [terminal test](../tests/terminal_test.py) checks that a delete meant for the pane below leaves the original file alone. Once the pane exists, the macro edits the intended file.
@@ -137,6 +143,10 @@ Another 11 selected groups passed on the development build after the refusal cha
 The same frozen binary passed all 13 groups against the published Rust 0.17.0 release, covering quit, failed command sequences, links, Ex commands and plugin macros. It also passed a full rerun of the earlier 54 groups against isolated Rust `a9af0d1f`.
 
 The first Debian x86-64 run at `e12c4bc` (binary digest prefix `6028427d74a1`) passed all 752 ordinary tests and 751 of 752 optimized tests. The [source rendering check](../tests/source-render.k1) stopped at line 176 when the Markdown token lacked the expected link color. A [later diagnostic](#testing-syntax-availability-in-nested-markdown) reproduced a similar symptom with a forced timeout.
+
+The full Debian retry used the verified `e12c4bc` sources with only the four files from `c428446` replaced. The terminal executable retained its original SHA-256 digest. Both focused optimized tests passed five times. The full run passed 752 tests per runtime configuration, the self-check and 22 keyboard cases. The process suite took 346.984 seconds, with 503 passes and two skips.
+
+The ELF and package checksum checks passed (archive digest prefix `386ad9619bdc`). The packaged executable matched the original. Both passed all 63 terminal replays. A parser timeout remains a possible explanation for the original failure, but the rerun did not establish its cause.
 
 ### Editing wrapped Markdown tables
 
