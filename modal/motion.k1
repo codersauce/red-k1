@@ -93,6 +93,10 @@ ns for app {
   }
 
   fn vertical(*self, delta: size) {
+    if not self.image-motion(delta, by-screen = false) self.vertical-lines(delta)
+  }
+
+  fn vertical-lines(*self, delta: size) {
     let w = self.view()
     w.screen-goal = :none
     let t = self.text()

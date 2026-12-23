@@ -1,0 +1,64 @@
+// Image rows borrow the current document index. Pixels belong to the
+// editor cache, so no cached pointer crosses layout or slot replacement.
+ns editor
+use screen/frame
+
+type picture-view = { ref: markdown/image-ref, source: picture/source, area: picture/extent }
+
+ns for app {
+  fn picture-rows(
+    *self, w: *window, b: *item, ref: markdown/image-ref, width: size,
+    active: bool, limit: row-limit, lines: *list[segment]
+  ): bool {
+    let t = b.data.text.&
+    let row = ref.row
+    let base = if b.file.path.is-empty() self.root else std/files/dir-of(b.file.path)
+    let source = self.pictures.local-source(base, ref)
+    let max-rows = value/number(value/field(self.config, "markdown_image_max_height"), 16)
+    if max-rows <= 0 { max-rows = 16 }
+    let area = picture/fit(ref, .0, width, max-rows, picture/DEFAULT_CELL)
+    let first = t.start(row)
+    let used: size = 0
+    if active and (t.row(w.cursor) == row or self.reveal-source(b, w, row)) {
+      let raw = source-rows/new(self, w, b, row, width)
+      let spans = highlight/declaration(b.syntax.&, t, row)
+      while not raw.done {
+        if not limit.add(lines, raw.next() | .{ declaration = :some spans }) return false
+        used = used + 1
+      }
+    }
+    // The declaration replaces as many rows of its picture as it occupies.
+    if used >= area.rows return true
+    let view = mem/current-arena().new(picture-view.{ ref, source, area })
+    for i in used.until(area.rows) {
+      if not limit.add(lines, .0 | .{
+        row, start = first, end = first, column = i,
+        continuation = i != 0, picture = :some view
+      }) return false
+    }
+    true
+  }
+}
+
+ns for picture-view {
+  fn caption(*self, width: size): string {
+    let note = if self.source.note.is-empty() "" else " - ${self.source.note}"
+    let text = "[image: ${self.ref.alt} (${self.ref.target})$note]"
+    if width == 1 "[" else elide-right(text, width)
+  }
+
+  fn draw(*self, f: *frame, x: size, y: size, width: size, index: size) {
+    if index != 0 return
+    f.fill(x, y, width, :paper)
+    let ink = if f.scope("markup.underline.link.markdown") is :none {
+      screen/inline-ink.{ slot = f.ink-index("120;170;220", ""), face = .0 | .{ italic = true } }
+    } else f.inline-color(["markup.underline.link.markdown"], "", "")
+    let count = f.label(x, y, width, self.caption(width), :text, :paper, ink.face.bold)
+    for col in x.until(x + count) {
+      let cell = f.cells.[y * f.cols + col].&
+      cell.ink = ink.slot
+      cell.italic = ink.face.italic
+      cell.underline = ink.face.underline
+    }
+  }
+}

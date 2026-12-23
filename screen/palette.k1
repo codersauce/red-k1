@@ -13,6 +13,7 @@ type palette = {
   scopes: span[scope-entry],
   rgb: array[string, ROLE_COUNT],
   selected: list[{ fg: role, value: string }],
+  translucent: list[{ fg: role, tint: theme-color }],
   faces: array[face, ROLE_COUNT],
   styled: array[bool, ROLE_COUNT],
   patch: patch-theme,
@@ -364,6 +365,14 @@ fn card-background(colors: json, key: string, paper: channel-color, fallback: ch
   tint.rgb.over(paper, tint.opacity)
 }
 
+// A theme with no selection style uses Red's white fallback. A
+// foreground-only selection keeps the surface it is being drawn over.
+fn selection-paper(colors: json, base: channel-color): channel-color {
+  let fallback = if theme-swatch(colors, ["editor.selectionForeground"]).is-some() base
+                 else channel-color.{ r = 255, g = 255, b = 255 }
+  card-background(colors, "editor.selectionBackground", base, fallback).contrast(base, 3.0)
+}
+
 ns for palette {
   fn surface-colors(*self, colors: json, paper: channel-color, light: bool) {
     let primary = swatch(colors, ["editor.foreground"], channels(color(:text, light))).contrast(paper, 4.5)
@@ -397,8 +406,8 @@ ns for palette {
   fn helix-colors(*self, colors: json, paper: channel-color, light: bool, pair: channel-color, pair-ink: channel-color) {
     let ink = swatch(colors, ["editor.foreground"], channels(color(:text, light)))
     let active = card-background(colors, "editor.lineHighlightBackground", paper, paper)
-    let selection = card-background(colors, "editor.selectionBackground", paper, ink).contrast(paper, 3.0)
-    let focus = card-background(colors, "editor.selectionBackground", active, ink).contrast(active, 3.0)
+    let selection = selection-paper(colors, paper)
+    let focus = selection-paper(colors, active)
     self.selection-foreground = rgb-code(value/prop(colors, "editor.selectionForeground")).is-some()
     let selected-ink = swatch(colors, ["editor.selectionForeground"], ink)
     let requested = swatch(colors, ["editorCursor.foreground"], ink)
@@ -412,13 +421,13 @@ ns for palette {
     self.set-color(:hx-active-point, active-point)
     // The primary snippet field is a second selection over the
     // existing Helix selection, including its synthetic caret.
-    self.set-color(:hx-field, card-background(colors, "editor.selectionBackground", focus, ink).contrast(focus, 3.0))
-    self.set-color(:hx-field-point, card-background(colors, "editor.selectionBackground", active-point, ink).contrast(active-point, 3.0))
+    self.set-color(:hx-field, selection-paper(colors, focus))
+    self.set-color(:hx-field-point, selection-paper(colors, active-point))
     let background = swatch(colors, ["editorCursor.background"], paper)
     self.set-color(:hx-point-ink, background.contrast(point, 4.5))
     // The matching bracket is painted first. Compute the selection and
     // synthetic caret against that fill, including during insertion.
-    let marked = card-background(colors, "editor.selectionBackground", pair, ink).contrast(pair, 3.0)
+    let marked = selection-paper(colors, pair)
     let caret = requested.contrast(marked, 3.0)
     self.set-color(:hx-pair-selection, marked)
     self.set-color(:hx-pair-ink, swatch(colors, ["editor.selectionForeground"], pair-ink).contrast(marked, 4.5))

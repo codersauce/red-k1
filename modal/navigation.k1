@@ -316,7 +316,73 @@ ns for app {
     }
   }
 
+  // An image occupies several painted rows, but only its declaration
+  // accepts edits. Walk those wraps with the same column goal as gj/gk.
+  fn image-motion(*self, delta: size, by-screen: bool): bool {
+    let b = self.active()
+    let w = self.view()
+    if delta == 0 or self.hx.enabled or not (w.wrap ? self.options.wrap) return false
+    if (not b.prepare-markdown()) or b.markdown.images.is-empty() return false
+    let t = b.data.text.&
+    let images = b.markdown.images.as-span()
+    let down = delta > 0
+    let left = delta.abs()
+    let width: size = 0
+    while left > 0 {
+      let row = t.row(w.cursor)
+      if not by-screen {
+        let next = match-index(images, row, fn ref. ref.row)
+        if next == images.len() or images.[next].row != row {
+          // Regular j/k stay on logical lines until an image is reached.
+          let count = if down and next < images.len() images.[next].row - row
+                      else if (not down) and next > 0 row - images.[next - 1].row else left
+          let step = left.min(count)
+          self.vertical-lines(if down step else 0 - step)
+          left = left - step
+          continue
+        }
+      }
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      if width == 0 {
+        self.layout()
+        width = measure(self, self.focus).width
+      }
+      let step = left.min(64)
+      let first = if down row else (row - step).max(0)
+      let stop = if down (row + step + 1).min(t.rows()) else row + 1
+      let rows = compose-lines(self, w, b, width, true, first, stop, w.cursor, motion = true)
+      if rows.is-empty() break
+      let i: size = 0
+      for part in rows { if part.start <= w.cursor { i = it-index } }
+      let current = rows.[i]
+      let goal = w.screen-goal ? (unicode/column(t.line(row), w.cursor - t.start(row), b.indentation.tabs()) - current.left(0))
+      let target = i
+      for 0.until(step) {
+        let index = if down target + 1 else target - 1
+        if index < 0 or index >= rows.len break
+        target = index
+        if (not by-screen) and rows.[index].row != row break
+      }
+      if target == i break
+      self.move-to-segment(rows.[target], goal)
+      left = left - (target - i).abs()
+    }
+    true
+  }
+
+  fn move-to-segment(*self, dest: segment, goal: size) {
+    let w = self.view()
+    let t = self.text()
+    let col = dest.source-column(goal, w.left)
+    let pos = screen-byte(t, dest, col, self.indent-options().tabs(), self.hx.enabled)
+    if dest.end > dest.start and pos >= dest.end { pos = prev-byte(t, dest.end) }
+    self.moved(pos.max(dest.start).min(dest.end))
+    w.screen-goal = :some goal
+  }
+
   fn screen-key(*self, key: string, count: size) {
+    if (key == "j" or key == "k") and self.image-motion(if key == "j" count else 0 - count, by-screen = true) return
     self.layout()
     if self.view().area.height == 0 return
     let m = measure(self, self.focus)
@@ -350,12 +416,7 @@ ns for app {
         self.vertical(dest.row - current.row)
         return
       }
-      let goal = w.screen-goal ? m.cursor-column
-      let col = dest.source-column(goal, w.left)
-      let pos = screen-byte(t, dest, col, self.indent-options().tabs(), self.hx.enabled)
-      if dest.end > dest.start and pos >= dest.end { pos = prev-byte(t, dest.end) }
-      self.moved(pos.max(dest.start).min(dest.end))
-      w.screen-goal = :some goal
+      self.move-to-segment(dest, w.screen-goal ? m.cursor-column)
     }
   }
 }

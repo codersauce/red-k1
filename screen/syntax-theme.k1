@@ -7,6 +7,8 @@ type face = { bold: bool, italic: bool, underline: bool }
 let SCOPES: json = std/json/parse[json](catalog/read("syntax-scopes.json")).!
 let CAPTURES: span[{ name: string, role }] = [
   .{ name = "markup.heading", role = :syntax-heading },
+  .{ name = "markup.underline.link.markdown", role = :syntax-link },
+  .{ name = "punctuation.definition.link.markdown", role = :syntax-link-marker },
   .{ name = "markup.raw.block.markdown", role = :syntax-code-block },
   .{ name = "punctuation.definition.raw.markdown", role = :syntax-code-fence },
   .{ name = "markup.inserted.diff", role = :syntax-diff-inserted },
@@ -67,7 +69,7 @@ fn scope-name(name: string): string {
   value/str(value/field(SCOPES, name), name)
 }
 
-type syntax-match = { rank: size, rgb: string, face }
+type syntax-match = { rank: size, rgb: string, face, raw: ?theme-color }
 
 fn font-face(settings: json): face {
   let flags = value/prop(settings, "fontStyle")
@@ -79,7 +81,8 @@ fn font-face(settings: json): face {
 }
 
 fn consider(matches: *array[syntax-match, ROLE_COUNT], raw: string, settings: json, paper: channel-color) {
-  let color = if theme-swatch(settings, ["foreground"]) is :some tint tint.over(paper).decimal() else ""
+  let fg = theme-swatch(settings, ["foreground"])
+  let color = if fg is :some tint tint.over(paper).decimal() else ""
   let face = font-face(settings)
   for scope in raw.split(",") {
     let name = scope-name(scope.trim-ascii-space())
@@ -88,12 +91,12 @@ fn consider(matches: *array[syntax-match, ROLE_COUNT], raw: string, settings: js
       if not capture.name.starts-with(name) continue
       if capture.name != name and not capture.name.drop(name.len()).starts-with(".") continue
       let best = matches.[capture.role.enum-value().as-size()].&
-      if best.rank < name.len() { best.* = .{ rank = name.len(), rgb = color, face } }
+      if best.rank < name.len() { best.* = .{ rank = name.len(), rgb = color, face, raw = fg } }
     }
   }
 }
 
-fn token-styles(theme: json): array[syntax-match, ROLE_COUNT] {
+fn token-styles(theme: json, scopes: span[scope-entry]): array[syntax-match, ROLE_COUNT] {
   let matches: array[syntax-match, ROLE_COUNT] = .0
   let colors = editor-colors(theme, value/field(theme, "colors"))
   let paper = swatch(colors, ["editor.background"], .0)
@@ -102,6 +105,23 @@ fn token-styles(theme: json): array[syntax-match, ROLE_COUNT] {
     let scope = value/field(item, "scope")
     if scope is :str name consider(matches.&, name, settings, paper)
     for name in value/elements(scope) { consider(matches.&, value/str(name, ""), settings, paper) }
+  }
+  // Raw links follow Markdown's TextMate aliases. A link in an image
+  // caption uses the theme style as-is, while the destination in the
+  // declaration supplies a link color and underline when unspecified.
+  let popup = theme-swatch(colors, ["quickInput.foreground", "editorWidget.foreground", "editor.foreground"]) ?
+    theme-color/solid(.{ r = 255, g = 255, b = 255 })
+  let link = resolve-scope(scopes, "markup.underline.link.markdown") ? scope-entry.0
+  let fg = link.fg ? (theme-swatch(colors, ["textLink.foreground"]) ? popup)
+  matches.[role:syntax-link.enum-value().as-size()] = .{
+    rank = 1, rgb = fg.over(paper).decimal(), raw = :some fg, face = link.face | .{ underline = true }
+  }
+  let muted = theme-swatch(colors, [
+    "input.placeholderForeground", "descriptionForeground", "editorLineNumber.foreground"
+  ]) ? popup.adjusted(-76)
+  let marker = resolve-scope(scopes, "punctuation.definition.link.markdown") ? (scope-entry.0 | .{ fg = :some muted })
+  matches.[role:syntax-link-marker.enum-value().as-size()] = .{
+    rank = 1, rgb = if marker.fg is :some color color.over(paper).decimal() else "", raw = marker.fg, face = marker.face
   }
   for name in [role:syntax-heading, :syntax-diff-changed]: span[role] {
     let entry = matches.[name.enum-value().as-size()].&
@@ -112,8 +132,8 @@ fn token-styles(theme: json): array[syntax-match, ROLE_COUNT] {
 
 // Startup and theme previews can use the bundled palettes without
 // reparsing their JSON at runtime. Use the same scope resolver for both.
-let DARK_SYNTAX: array[syntax-match, ROLE_COUNT] = token-styles(std/json/parse[json](catalog/read("themes/red.json")).!)
-let LIGHT_SYNTAX: array[syntax-match, ROLE_COUNT] = token-styles(std/json/parse[json](catalog/read("themes/red-light.json")).!)
+let DARK_SYNTAX: array[syntax-match, ROLE_COUNT] = token-styles(std/json/parse[json](catalog/read("themes/red.json")).!, DARK_SCOPES)
+let LIGHT_SYNTAX: array[syntax-match, ROLE_COUNT] = token-styles(std/json/parse[json](catalog/read("themes/red-light.json")).!, LIGHT_SCOPES)
 
 fn default-token(r: role, light: bool): syntax-match {
   let i = r.enum-value().as-size()
@@ -141,12 +161,15 @@ ns for frame {
 
 ns for palette {
   fn syntax-colors(*self, theme: json) {
-    let matches = token-styles(theme)
+    let matches = token-styles(theme, self.scopes)
     for capture in CAPTURES {
       let index = capture.role.enum-value().as-size()
       let style = matches.[index]
       self.styled.[index] = style.rank > 0
       self.faces.[index] = style.face
+      if style.raw is :some tint and tint.opacity < 255 {
+        self.translucent.append-in(self.memory.space(), .{ fg = capture.role, tint })
+      }
       self.rgb.[index] = if style.rgb.non-empty() style.rgb.copied-in(self.memory.space())
                          else self.rgb.[role:text.enum-value().as-size()]
     }
@@ -194,7 +217,14 @@ ns for frame {
     let cached = self.selection-colors.[index].&
     if cached.is-empty() {
       let ink = if (c.bg is :hx-field) self.foreground(c | .{ bg = :hx-active-selection }) else self.rgb(c.fg)
-      cached.* = channels(ink).contrast(channels(self.rgb(c.bg)), 4.5).decimal()
+      let surface = channels(self.rgb(c.bg))
+      let source = channels(ink)
+      if plane <= 1 and self.palette is :some p {
+        for color in p.translucent {
+          if color.fg == c.fg { source = color.tint.over(surface); break }
+        }
+      }
+      cached.* = source.contrast(surface, 4.5).decimal()
     }
     cached.*
   }

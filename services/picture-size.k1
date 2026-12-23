@@ -1,0 +1,44 @@
+ns picture
+
+type extent = { cols: size, rows: size }
+type cell-size = { width: size, height: size }
+let DEFAULT_CELL: cell-size = .{ width = 10, height = 20 }
+
+fn cells(length: markdown/length, limit: size, pixels: size): size {
+  if length.value == 0 return 0
+  let n = if length.percent length.value * limit / 100 else length.value / pixels
+  n.max(1)
+}
+
+// Preserve the source aspect ratio when zero or one HTML dimension is
+// supplied. The normal text fallback has one cell per source pixel across.
+// Bounds on CSS values, image edges and cell dimensions keep products in size.
+fn fit(ref: markdown/image-ref, image: source, width: size, height: size, cell: cell-size): extent {
+  if width <= 0 or height <= 0 return .0
+  let max-cols = width.min(65535)
+  let max-rows = height.min(64)
+  let cols = cells(ref.width, max-cols, cell.width)
+  let rows = cells(ref.height, max-rows, cell.height)
+  let across = image.width * cell.height
+  let down = image.height * cell.width
+  if rows == 0 and across > 0 {
+    cols = max-cols.min(if cols == 0 image.width else cols)
+    rows = (cols * down / across).max(1)
+    if ref.width.value == 0 and rows > max-rows {
+      return .{ cols = (max-rows * across / down).max(1).min(max-cols), rows = max-rows }
+    }
+  } else if cols == 0 and down > 0 {
+    rows = rows.min(max-rows)
+    cols = (rows * across / down).max(1)
+  }
+  cols = cols.max(1)
+  rows = rows.max(1)
+  if cols > max-cols and rows * max-cols <= cols * max-rows {
+    rows = (rows * max-cols / cols).max(1)
+    cols = max-cols
+  } else if rows > max-rows {
+    cols = (cols * max-rows / rows).max(1)
+    rows = max-rows
+  }
+  .{ cols, rows }
+}

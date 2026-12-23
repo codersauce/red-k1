@@ -87,6 +87,10 @@ fn draw-source(
     f.fill(area.x + numbers, y, l.lane, :paper)
     draw-connector(f, area.x + numbers, y, l, part)
   }
+  if part.picture is :some image {
+    image.draw(f, area.x + l.gutter, y, l.width, part.column)
+    return .0
+  }
   draw-content(a, f, w, b, l, part, y, focus, highlights, ranges, active, paper)
 }
 
@@ -116,7 +120,8 @@ fn draw-content(
   let token = highlight/token.0
   let styled = b.syntax.builtin-highlights or git
   let tail = part.row == t.starts.len - 1 and not a.options.extra-lexical
-  let spans: span[highlight/run] = if tail [] else highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
+  let spans: span[highlight/run] = if tail [] else part.declaration ?
+    highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
   let snip = a.snippet.&
   let field: ?snippet/stop = if focus and a.hx.enabled and snip.replace and snip.id == b.data.id and
      snip.revision == b.data.revision and snip.window == w.identity {

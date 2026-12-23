@@ -11,14 +11,6 @@ type service = {
   proc: child/process, memory: lifetime/region, waiting: list[request], bytes: size, failed: bool
 }
 
-fn absolute(root: string, path: string): string {
-  if path.starts-with("/") return path
-  #if params.windows { if path.len() > 1 and path.[1] == ':' return path }
-  let relative = path
-  while relative.starts-with("./") { relative = relative.drop(2) }
-  if relative.is-empty() or relative == "." root else directory/join(root, relative)
-}
-
 ns for request {
   fn deliver(self, a: *editor/app, data: string): bool {
     for w in a.workers {
@@ -47,7 +39,7 @@ ns for service {
   fn start(
     *self, w: *plugins/worker, id: size, root: string, args: span[json]
   ): result[json, string] {
-    let path = absolute(root, value/str(value/arg(args, 0), "."))
+    let path = directory/absolute(root, value/str(value/arg(args, 0), "."))
     if path.contains-string("\0") return :err "Invalid path for workspace search"
     let query = value/str(value/arg(args, 1), "")
     let directories = value/yes(value/arg(args, 2), false)

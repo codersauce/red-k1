@@ -14,6 +14,8 @@ type segment = {
   table: bool,
   continuation: bool,
   projection: ?span[markdown/glyph],
+  declaration: ?span[highlight/run],
+  picture: ?*picture-view,
   card: ?*card-row
 }
 type layout = {
@@ -148,6 +150,12 @@ ns for app {
 fn content-lines(
   a: *app, w: *window, b: *item, width: size, active: bool, first: size, stop: size, anchor: size
 ): list[segment] {
+  compose-lines(a, w, b, width, active, first, stop, anchor, motion = false)
+}
+
+fn compose-lines(
+  a: *app, w: *window, b: *item, width: size, active: bool, first: size, stop: size, anchor: size, motion: bool
+): list[segment] {
   // A scroll step can span up to 64 rows even in a shorter window.
   let limit: row-limit = .{ anchor, radius = (w.area.height * 2 + 2).max(65) }
   let lines: list[segment] = []
@@ -166,7 +174,13 @@ fn content-lines(
       i = i + 1
       continue
     }
-    if markdown and a.display-line(b, w, i, active, width) is :some projected {
+    let image = if markdown b.markdown.image-at(i) else :none
+    if (not motion) and image is :some ref {
+      if not a.picture-rows(w, b, ref, width, active, limit, lines.&) return lines
+      i = i + 1
+      continue
+    }
+    if markdown and image.is-none() and a.display-line(b, w, i, active, width) is :some projected {
       let inset = if a.options.breakindent continuation-inset(t.line(i), width, tabs) else 0
       project-line(t, i, projected, width, inset, lines.&)
     } else {
@@ -303,7 +317,7 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
     lines = with-activity(lines.as-span(), cards, width, height, lane)
   }
   for line in lines {
-    if line.start <= w.cursor { cursor = it-index }
+    if line.start <= w.cursor and (line.picture.is-none() or not line.continuation) { cursor = it-index }
     // An inline card and its source can begin at the same byte. A
     // stored document offset names the first screen row at that byte.
     if line.start <= view-start and line.start != lines.[top].start { top = it-index }

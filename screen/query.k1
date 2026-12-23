@@ -28,6 +28,25 @@ let POWERSHELL: string = catalog/read("queries/highlights/powershell.scm")
 // may conceal them. Diff and location previews use this same query.
 let MARKDOWN: string = "[(fenced_code_block) (indented_code_block)] @markup.raw.block.markdown (fenced_code_block_delimiter) @punctuation.definition.raw.markdown (atx_heading (_) @punctuation.bracket (inline) @markup.heading) (setext_heading (paragraph) @markup.heading) [(setext_h1_underline) (setext_h2_underline)] @punctuation.bracket ((html_block) @comment (#match? @comment \"^[[:blank:]]*<!--\"))"
 
+// Preserve punctuation and link decoration on a revealed Markdown image.
+// HTML declarations use the ordinary tag and attribute query.
+let IMAGE_LINK: string = `
+(image ["!" "[" "]" "(" ")"] @punctuation.definition.link.markdown)
+(link_destination) @markup.underline.link.markdown
+(link_destination ["<" ">"] @punctuation.definition.link.markdown)
+`
+
+fn declaration(s: *syntax/state, t: *doc/text, row: size): span[run] {
+  let first = t.start(row)
+  let last = t.end(row)
+  if last - first > 65536 return []
+  let language = if unicode/trim-text(t.line(row)).starts-with("<") "html" else "markdown_inline"
+  require s.embedded-parser(language) is :some parser else { return [] }
+  let src = fragment(parser, t, first, last)
+  defer src.release()
+  runs(parser, src, t, first, last)
+}
+
 // Compile only on first use in a visible buffer. User-provided queries
 // own their capture names, and a shared library may use a different ABI.
 fn prepare(s: *syntax/state) {
@@ -48,6 +67,7 @@ fn prepare(s: *syntax/state) {
               else if s.lang == "lua" and s.language == ts/lua() LUA
               else if (s.lang == "json" or s.lang == "jsonc") and s.language == ts/json() JSON
               else if s.lang == "markdown" and s.language == ts/markdown() MARKDOWN
+              else if s.lang == "markdown_inline" and s.language == ts/markdown-inline() IMAGE_LINK
               else { return }
   require grammar/compile(s.language, query, "highlight") is :ok result else { return }
   s.highlights = result
@@ -190,7 +210,7 @@ fn include-fences(s: *syntax/state, blocks: span[syntax/node], src: source,
     let from = src.base + syntax/start(code.content)
     let to = src.base + syntax/end(code.content)
     if from >= end or to <= start or to - from > remaining continue
-    require s.fence-parser(code.lang) is :some parser else { continue }
+    require s.embedded-parser(code.lang) is :some parser else { continue }
     remaining = remaining - (to - from)
     let body = doc/text/new(t.slice(from, to))
     defer body.destroy()

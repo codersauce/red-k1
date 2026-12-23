@@ -1,0 +1,102 @@
+// One bounded cache per editor. A slot owns the path, decoded pixels
+// and any samples of this file revision. A layout keeps only its identity.
+ns picture
+
+let CACHE_BYTES: size = 64 * 1024 * 1024
+
+type local = {
+  memory: lifetime/region,
+  path: string,
+  stamp: disk/stamp,
+  pixels: image,
+  note: string,
+  used: size,
+  id: size
+}
+type cache = { entries: array[local, 32], bytes: size, clock: size }
+type source = { id: size, width: size, height: size, note: string }
+
+ns for cache {
+  fn discard(*self, slot: *local) {
+    self.bytes = self.bytes - slot.pixels.rgba.len()
+    slot.memory.release()
+    slot.* = .0
+  }
+
+  fn release(*self) {
+    for i in 0.until(self.entries.len()) { self.discard(self.entries.[i].&) }
+  }
+
+  fn load(*self, path: string, info: disk/stamp): *local {
+    self.clock = self.clock + 1
+    let slot = self.entries.[0].&
+    for i in 0.until(self.entries.len()) {
+      let entry = self.entries.[i].&
+      if entry.path != path {
+        if entry.used < slot.used { slot = entry }
+        continue
+      }
+      if disk/unchanged(entry.stamp, info) {
+        entry.used = self.clock
+        return entry
+      }
+      slot = entry
+      break
+    }
+    self.discard(slot)
+    slot.path = path.copied-in(slot.memory.space())
+    slot.used = self.clock
+    slot.id = self.clock
+    slot.stamp = info
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    require disk/read(path, MAX_BYTES) is :ok data and disk/unchanged(info, data.info) else {
+      slot.note = "unreadable"
+      return slot
+    }
+    if decode(data.content, slot.memory.space()) is {
+      :ok pixels -> {
+        slot.pixels = pixels
+        self.bytes = self.bytes + pixels.rgba.len()
+        while self.bytes > CACHE_BYTES { self.discard(self.oldest-loaded()) }
+      },
+      :err reason -> { slot.note = reason }
+    }
+    slot
+  }
+
+  fn oldest-loaded(*self): *local {
+    let oldest: ?*local = :none
+    for i in 0.until(self.entries.len()) {
+      let entry = self.entries.[i].&
+      if entry.pixels.rgba.is-empty() continue
+      if oldest is :some prior and prior.used < entry.used continue
+      oldest = :some entry
+    }
+    oldest.!
+  }
+
+  fn local-source(*self, base: string, image: markdown/image-ref): source {
+    if image.remote() return .0
+    let name = image.target
+    if name.starts-with("file://") {
+      require markdown/component(name.drop(7)) is :ok target else { return .0 | .{ note = "unreadable" } }
+      name = target
+    }
+    if name.contains('\0') return .0 | .{ note = "unreadable" }
+    #if params.windows {
+      if name.starts-with("\\\\") or name.starts-with("//") return .0 | .{ note = "unreadable" }
+    }
+    let file = directory/absolute(base, name)
+    let path = if disk/resolve(file) is {
+      :ok path -> path,
+      :err code -> { return .0 | .{ note = if code == -2 "not found" else "unreadable" } }
+    }
+    let info = disk/stamp.0
+    let rc = disk/os/stat(path.to-c(), info.&)
+    if rc < 0 return .0 | .{ note = if rc == -22 "not a file" else "unreadable" }
+    if info.bytes > MAX_BYTES return .0 | .{ note = "too large" }
+    let slot = self.load(path, info)
+    .{ id = slot.id, width = slot.pixels.width, height = slot.pixels.height, note = slot.note }
+  }
+}

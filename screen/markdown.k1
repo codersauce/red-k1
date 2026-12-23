@@ -78,6 +78,7 @@ fn project-line(
 }
 
 fn screen-byte(t: *doc/text, part: segment, col: size, tabs: unicode/stops, helix: bool): size {
+  if part.picture.is-some() return part.start
   if part.projection is :some cells {
     if part.table return table-byte(cells, col, part.start)
     for cell in cells { if col < cell.column + cell.width return cell.at }

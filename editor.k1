@@ -223,6 +223,7 @@ type app = {
   overrides: config/overrides,
   status: status-layout,
   explore: explore/state,
+  pictures: picture/cache,
   minutes: i32,
   explicit: std/json/json,
   chooser: picker/state,
@@ -326,6 +327,7 @@ fn destroy(a: *app) {
   if a.guide.practice is :some practice destroy(practice)
   if a.practice-dir.non-empty() a.discard-note()
   a.explore.clear()
+  a.pictures.release()
   for draft in a.drafts { draft.destroy() }
   a.notes.destroy()
   a.inline-browser.close()

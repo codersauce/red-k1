@@ -146,6 +146,8 @@ type role = either(u8) {
   syntax-variable-builtin,
   syntax-variable-parameter,
   syntax-namespace,
+  syntax-link,
+  syntax-link-marker,
   syntax-code-block,
   syntax-code-fence
 }

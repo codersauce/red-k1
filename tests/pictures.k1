@@ -41,3 +41,81 @@
     assert(picture/decode(too-long, memory) is :err msg and msg == "too large")
   }
 }
+
+#if k1/test ns test-pictures {
+  fn(test-runtime) image-layout-fits-pixel-and-percent-dimensions() {
+    let natural = picture/source.0 | .{ width = 1000, height = 200 }
+    let cell = picture/DEFAULT_CELL
+    for text in [
+      "<img src=x width=1000>", "<img src=x height=200px>", "<img src=x width=1000 height=200>"
+    ] {
+      let ref = markdown/image-line(text).!
+      let wide = picture/fit(ref, natural, 50, 16, cell)
+      assert-equals(wide.cols, 50)
+      assert-equals(wide.rows, 5)
+      let short = picture/fit(ref, natural, 50, 4, cell)
+      assert-equals(short.cols, 40)
+      assert-equals(short.rows, 4)
+    }
+    let word = markdown/image-line("<img src=x width=50%>").!
+    let size = picture/fit(word, natural | .{ width = 200, height = 100 }, 80, 16, cell)
+    assert-equals(size.cols, 40)
+    assert-equals(size.rows, 10)
+    let box = markdown/image-line("<img src=x width=800 height=800>").!
+    let placeholder = picture/fit(box, .0, 80, 16, cell)
+    assert-equals(placeholder.cols, 32)
+    assert-equals(placeholder.rows, 16)
+  }
+
+  fn(test-runtime) picture-slots-reuse-pixels-and-retire-changed-files() {
+    let before = lifetime/census/live
+    let cache = picture/cache.0
+    let root = disk/temporary-directory("red-k1-picture").!
+    defer { let _ = std/files/remove-dir(root) }
+    let path = "$root/one.png"
+    defer { let _ = std/files/remove(path) }
+    let data = disk/read("${k1/module-dir()}/packaging/icons/red-k1-16.png", picture/MAX_BYTES).!.content
+    let ref = markdown/image-line("![demo](one.png)").!
+    assert-equals(cache.local-source(root, ref).note, "not found")
+    let _ = std/files/write-entire-file(path, data).!
+    let first = cache.local-source(root, ref)
+    assert-equals(first.width, 16)
+    for 0.until(16) {
+      let mark = mem/current-arena().mark()
+      assert-equals(cache.local-source(root, ref).id, first.id)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    assert-equals(cache.bytes, 16 * 16 * 4)
+    let _ = std/files/write-entire-file(path, "missing data").!
+    assert-equals(cache.local-source(root, ref).note, "unsupported image")
+    assert-equals(cache.bytes, 0)
+    let _ = std/files/write-entire-file(path, data).!
+    assert(cache.local-source(root, ref).id != first.id)
+    cache.release()
+    assert-equals(cache.bytes, 0)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) more-files-than-picture-slots-reuse-storage() {
+    let before = lifetime/census/live
+    let cache = picture/cache.0
+    let root = disk/temporary-directory("red-k1-pictures").!
+    defer { let _ = std/files/remove-dir(root) }
+    let data = disk/read("${k1/module-dir()}/packaging/icons/red-k1-16.png", picture/MAX_BYTES).!.content
+    let hot = markdown/image-line("![hot](0.png)").!
+    let _ = std/files/write-entire-file("$root/0.png", data).!
+    defer { let _ = std/files/remove("$root/0.png") }
+    let first = cache.local-source(root, hot).id
+    for i in 1.until(65) {
+      let path = "$root/$i.png"
+      let _ = std/files/write-entire-file(path, data).!
+      let ref = markdown/image-ref.0 | .{ target = "$i.png" }
+      assert-equals(cache.local-source(root, ref).width, 16)
+      assert-equals(cache.local-source(root, hot).id, first)
+      let _ = std/files/remove(path)
+    }
+    assert-equals(cache.bytes, 32 * 16 * 16 * 4)
+    cache.release()
+    assert-equals(lifetime/census/live, before)
+  }
+}
