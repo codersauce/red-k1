@@ -1,0 +1,194 @@
+// Report the physical modifiers before the editor folds a key into a
+// command. Only the diagnostic requests this extra information. Ordinary
+// characters never enter the printable description.
+ns terminal
+
+let MODIFIERS: span[{ bit: size, name: string }] = [
+  .{ bit = 1, name = "SHIFT" }, .{ bit = 4, name = "CONTROL" }, .{ bit = 2, name = "ALT" },
+  .{ bit = 8, name = "SUPER" }, .{ bit = 16, name = "HYPER" }, .{ bit = 32, name = "META" }
+]
+
+type key-info = { label: string, modifiers: size, exit: bool, kind: string }
+
+type inspection = { current: key-info, uppercase: pattern/matcher }
+
+ns for inspection {
+  fn unicode-key(*self, text: string, alt: bool) {
+    // Legacy input infers Shift from the Unicode Uppercase property.
+    // It includes characters such as circled capitals and Roman numerals.
+    if self.uppercase.code == ptr/null { self.uppercase = pattern/compile("\\p{Uppercase}", false).! }
+    self.current.modifiers = if alt 2 else 0
+    if self.uppercase.find(text, 0).is-some() { self.current.modifiers = self.current.modifiers | 1 }
+  }
+}
+
+ns for key-info {
+  fn record(*self, code: size, mods: size) {
+    let control = mods & 4 != 0
+    self.modifiers = mods
+    self.exit = code == 27 or (control and (code == 99 or code == 67))
+    self.label = if code is {
+      13 or 57414 -> "Enter", 127 -> "Backspace", 27 -> "Escape", 10 -> "LF",
+      106 or 74 -> if control "Ctrl+J" else "",
+      _ -> ""
+    }
+  }
+
+  fn legacy(*self, code: size, alt: bool) {
+    let mods: size = if alt 2 else 0
+    if code < 32 and code != 9 and code != 13 and code != 27 {
+      // Control-H is a character here. Only DEL identifies Backspace.
+      self.record(if (code <= 26) 96 + code else 24 + code, mods | 4)
+      return
+    }
+    if code >= 65 and code <= 90 { mods = mods | 1 }
+    self.record(code, mods)
+  }
+
+  fn extended(*self, code: size, mask: size, alternate: string) {
+    let mods = mask
+    // Kitty's separate left and right modifier keys imply their own bit.
+    if code >= 57441 and code <= 57452 {
+      mods = mods | MODIFIERS.[(code - 57441) % 6].bit
+    }
+    if mods & 1 != 0 and alternate.non-empty() {
+      let shifted = number(alternate.split-once(":").before, -1)
+      if shifted >= 0 and shifted <= 0x10ffff and (shifted < 0xd800 or shifted > 0xdfff) {
+        self.record(shifted, mods - 1)
+        if shifted == 13 { self.label = "CR" }
+        return
+      }
+    }
+    self.record(code, mods)
+  }
+
+  fn describe(self): string {
+    let names: list[string] = []
+    for flag in MODIFIERS { if self.modifiers & flag.bit != 0 names.append(flag.name) }
+    let flags = if names.len == 0 "0x0" else string/join(names.as-span(), " | ")
+    let key = if self.label.is-empty() "other key (hidden)" else self.label
+    "code=$key modifiers=KeyModifiers($flags) kind=${self.kind}\r\n"
+  }
+
+  fn print-key(self, count: *u64, limit: ?u64): ?i32 {
+    if not emit(self.describe()) return :some 1
+    count.* = count.* + 1
+    if self.exit and self.kind != "Release" return :some 0
+    if limit is :some n and count.* >= n return :some 0
+    :none
+  }
+}
+
+fn protocol-label(d: *device): string {
+  #if params.windows { "native Windows console" }
+  else if d.protocol is {
+    "kitty" -> "Kitty disambiguation",
+    "xterm" -> "xterm modifyOtherKeys requested (support unconfirmed)",
+    _ -> "legacy"
+  }
+}
+
+fn keys(args: span[string]): i32 {
+  let options = if cli/inspect-arguments(args) is {
+    :ok :help page -> return manual/show("keys", page),
+    :ok :run parsed -> parsed,
+    :err problem -> { eprintln(problem.message); return problem.code }
+  }
+  let d = device.0
+  if not init(d.&) return cli/failure("key inspection requires a terminal")
+  defer close(d.&)
+  let requested = #if params.windows "legacy" else options.requested
+  if not enter-with(d.&, requested, false) return 1
+  let input = decoder.0
+  defer input.destroy()
+  let inspector = inspection.0
+  defer inspector.uppercase.destroy()
+  let buf: array[u8, 1024] = .0
+  // The diagnostic waits for a protocol answer before printing. Bound
+  // queued descriptions to one read of single-byte keys. On a longer
+  // burst choose the fallback immediately and finish draining the input.
+  let pending = buffer/allocate[key-info](if d.automatic buf.len() else 0)
+  let waiting: size = 0
+  let count: u64 = 0
+  let ready = false
+  let mark = mem/current-arena().mark()
+  loop {
+    mem/current-arena().pop-to-mark(mark)
+    if os/take-signal() == 1 break
+    resolve-protocol(d.&, "", 2000)
+    if (not ready) and not d.automatic {
+      let description = "Press Enter, Backspace, or their modified shortcuts; Esc/Ctrl+C exits. Text is not recorded."
+      if not emit("Keyboard protocol: ${protocol-label(d.&)}\r\n$description\r\n") return 1
+      ready = true
+      if options.limit is :some 0 break
+      for at in 0.until(waiting) {
+        if pending.[at].print-key(count.&, options.limit) is :some status return status
+      }
+    }
+    let n = os/read(buf.data-ptr(), 1024, if input.escape-wait() 25 else 50)
+    if n < 0 break
+    if n > 0 input.feed(string/wrap-raw(buf.data-ptr(), n.as-size()))
+    while input.take-details(n == 0, :some inspector.&) is :some e {
+      let info = inspector.current
+      info.kind = if e is {
+        :protocol name -> { resolve-protocol(d.&, name, 2000); continue },
+        :key _ -> "Press", :repeat _ -> "Repeat", :release _ -> "Release",
+        _ -> { continue }
+      }
+      if not ready {
+        pending.[waiting] = info
+        waiting = waiting + 1
+        if waiting == pending.len { resolve-protocol(d.&, "device", 0); break }
+      } else if info.print-key(count.&, options.limit) is :some status return status
+    }
+  }
+  0
+}
+
+#if k1/test ns test-key-inspection {
+  fn(test-runtime) normal-key-delivery-is-independent-of-diagnostic-detail() {
+    let before = lifetime/census/live
+    let input = decoder.0
+    let details = inspection.0
+    defer details.uppercase.destroy()
+    for i in 0.until(64) {
+      let mark = mem/current-arena().mark()
+      input.feed("${ESC}[106;8:2u")
+      assert(input.take-details(false, :some details.&) is :some :repeat "<C-A-j>")
+      assert-equals(details.current.label, "Ctrl+J")
+      assert-equals(details.current.modifiers, 7)
+      input.feed("${ESC}[106;8:2u")
+      assert(input.take(false) is :some :repeat "<C-A-j>")
+      input.feed("Ⅹ")
+      assert(input.take-details(false, :some details.&) is :some :key "Ⅹ")
+      let key = details.current
+      key.kind = "Press"
+      assert-equals(key.describe(), "code=other key (hidden) modifiers=KeyModifiers(SHIFT) kind=Press\r\n")
+      input.feed("a")
+      assert(input.take-details(true, :some details.&) is :some :key "a")
+      assert-equals(details.current.modifiers, 0)
+      assert(details.current.label.is-empty())
+      mem/current-arena().pop-to-mark(mark)
+    }
+    input.destroy()
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) shifted-alternates-and-legacy-backspace-stay-distinct() {
+    let key = key-info.0
+    key.extended(106, 5, "74")
+    assert-equals(key.modifiers, 4)
+    assert-equals(key.label, "Ctrl+J")
+    key.legacy(8, false)
+    assert-equals(key.modifiers, 4)
+    assert(key.label.is-empty())
+    key.legacy(127, false)
+    assert-equals(key.modifiers, 0)
+    assert-equals(key.label, "Backspace")
+    key.extended(10, 0, "")
+    assert-equals(key.label, "LF")
+    key.legacy(10, true)
+    assert-equals(key.label, "Ctrl+J")
+    assert-equals(key.modifiers, 6)
+  }
+}

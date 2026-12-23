@@ -14,12 +14,52 @@ fn usage(name: string): string {
   name
 }
 
+// Apply emphasis only to the generated page structure. The examples in
+// the description can also start with a flag and must stay plain.
+fn styled(out: cli/output, page: json, name: string, text: string): string {
+  if (not out.colored) or name == "husk" or name.starts-with("husk ") return text
+  let command = if name.is-empty() "red-k1" else "red-k1 $name"
+  let prefix = "Usage: $command"
+  let rendered = string-builder/with-capacity(text.len())
+  let heading = ""
+  let rest = text
+  while rest.non-empty() {
+    let part = rest.split-once("\n")
+    let line = part.before
+    if line.starts-with(prefix) {
+      rendered.write(out.usage(command, line.drop(prefix.len()).trim-ascii-space()))
+    } else if line == "Options:" or line == "Arguments:" or line == "Commands:" {
+      heading = line
+      rendered.write(out.paint(:heading, line))
+    } else if heading == "Commands:" and line.starts-with("  ") and has-child(page, line.drop(2).split-once(" ").before) {
+      let token = line.drop(2).split-once(" ").before
+      rendered.write("  ")
+      rendered.write(out.paint(:bold, token))
+      rendered.write(line.drop(2 + token.len()))
+    } else if heading == "Options:" and line.len() > 6 and line.drop(6).starts-with("--") {
+      if line.starts-with("  -") {
+        rendered.write("  ")
+        rendered.write(out.paint(:bold, line.slice(2, 4)))
+        rendered.write(", ")
+      } else rendered.write(line.take(6))
+      let flag = line.drop(6).take-while(fn c. c.is-ascii-letter() or c == '-')
+      rendered.write(out.paint(:bold, flag))
+      rendered.write(line.drop(6 + flag.len()))
+    } else rendered.write(line)
+    require part.after is :some more else { break }
+    rendered.write("\n")
+    rest = more
+  }
+  rendered.build()
+}
+
 fn show(name: string, format: string): i32 {
   let page = value/field(PAGES, name)
   let text = value/str(value/field(page, format), value/prop(page, "help"))
   let missing = format == "missing"
   let fd: i32 = if missing 2 else 1
-  if std/fd/write-all(.{ raw = fd }, text.span-bytes()).is-ok() {
+  let output = styled(cli/output/parser(fd), page, name, text)
+  if std/fd/write-all(.{ raw = fd }, output.span-bytes()).is-ok() {
     if missing 2 else 0
   } else 1
 }
@@ -45,6 +85,8 @@ fn topic(args: span[string]): ?i32 {
     // Everything after the separator belongs to the file list or script.
     if token == "--" return :none
     if not help {
+      // Validate preceding options before honoring help for this command.
+      if path == "keys" return :none
       if token == "-h" return :some show(path, "brief")
       if token == "--help" return :some show(path, "help")
       if token == "-V" or token == "--version" return :none

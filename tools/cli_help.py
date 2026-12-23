@@ -40,7 +40,10 @@ def commands(page):
 
 
 def standalone(page):
+    # Keep the executable name and the explicit trust policy in both
+    # plain and terminal help. Preserve every original style boundary.
     text = re.sub(r"(?m)^Usage: red(?= |$)", "Usage: red-k1", page)
+    text = re.sub(r"(\x1b\[1m)red(?= |\x1b)", r"\1red-k1", text)
     # K1 requires a deliberate grant even when all three streams are terminals.
     return text.replace(
         "Approve native grammars without asking. Packs from the official catalog are approved by default in an interactive terminal",
@@ -88,8 +91,7 @@ def collect(red, root):
     return records
 
 
-def verify(binary, records, root):
-    passed = 0
+def editor_routes(records):
     for name, record in records.items():
         path = name.split()
         if path[:1] == ["husk"]:
@@ -100,10 +102,16 @@ def verify(binary, records, root):
         if path and record.get("commands"):
             routes.append((path, 2, "missing"))
         for args, code, which in routes:
-            actual = invoke(binary, args, root, code)
-            if actual != record.get(which, record["help"]):
-                raise ValueError(f"Different manual page for {args}: {actual[:100]!r}")
-            passed += 1
+            yield args, code, record.get(which, record["help"])
+
+
+def verify(binary, records, root):
+    passed = 0
+    for args, code, expected in editor_routes(records):
+        actual = invoke(binary, args, root, code)
+        if actual != expected:
+            raise ValueError(f"Different manual page for {args}: {actual[:100]!r}")
+        passed += 1
     topics = sum(name.split()[:1] != ["husk"] for name in records)
     print(f"{passed} editor help invocations matched across {topics} topics")
 

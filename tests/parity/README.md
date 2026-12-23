@@ -490,6 +490,17 @@ For the two Rust prompts about new or changed native code, the test declines wit
 
 ## Compare command-line startup
 
+Run `python3 tests/parity/key_reports.py .cache/editor-update/target/release/red`
+to compare the two `keys` diagnostics in private PTYs. The checks cover the
+banner, automatic negotiation, early keys, press, repeat, release, shortcuts,
+hidden ordinary text and restoring terminal settings.
+
+Run `python3 tests/parity/cli_reports.py .cache/editor-update/target/release/red`
+to compare terminal help pages, `keys` options, error streams, exit status and
+color policy. The [help importer](../../tools/cli_help.py) accounts for the
+executable name and explicit grammar trust. Keep redirected output separate
+from terminal output.
+
 Run `python3 tests/parity/clipboard_report.py .cache/editor-update/target/release/red`
 to compare clipboard routing, exact OSC 52 output, byte limits and exit status.
 It captures stdout and stderr in separate private terminals or pipes. Automatic

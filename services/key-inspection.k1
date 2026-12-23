@@ -1,0 +1,95 @@
+// --count is an unsigned command-line argument. Escape-sequence fields
+// have a smaller bound and a different error policy.
+ns cli
+
+let KEY_PROTOCOLS: span[string] = ["auto", "legacy", "kitty", "xterm"]
+let KEY_FLAGS: span[string] = ["protocol", "count", "help"]
+type key-options = { requested: string, limit: ?u64 }
+type key-command = either { run(key-options), help(string) }
+
+fn key-count(text: string): result[u64, string] {
+  if text.is-empty() return :err "cannot parse integer from empty string"
+  let digits = if (text.starts-with("+")) text.drop(1) else text
+  if digits.is-empty() or digits.take-while(fn c. c.is-ascii-digit()) != digits {
+    return :err "invalid digit found in string"
+  }
+  require u64/from-string(digits) is :ok n else { return :err "number too large to fit in target type" }
+  :ok n
+}
+
+fn unknown-key-option(raw: string, seen: bool): problem {
+  let out = output/parser(2)
+  let flag = raw
+  let hint = ""
+  let usage = "[OPTIONS]"
+  if raw.starts-with("--") {
+    flag = raw.split-once("=").before
+    let hits = suggestions(flag.drop(2), KEY_FLAGS)
+    let best = if hits.is-empty() "" else hits.[hits.len() - 1]
+    if best.non-empty() { hint = out.suggestion(best) }
+    let group = "<--protocol <PROTOCOL>|--count <COUNT>>"
+    if best == "help" {
+      usage = out.paint(:bold, "--help")
+      if seen { usage = "$usage $group" }
+    } else if seen or best.non-empty() { usage = group }
+  } else if raw.starts-with("-") and raw.len() > 1 {
+    flag = raw.take(unicode/decode(raw, 1).end)
+  }
+  out.problem("red-k1 keys", "unexpected argument '${out.paint(:argument, flag)}' found$hint", usage)
+}
+
+fn missing-key-value(spec: string, protocol: bool): problem {
+  let out = output/parser(2)
+  let text = "a value is required for '${out.paint(:argument, spec)}' but none was supplied"
+  if protocol { text = "$text\n  [possible values: ${out.choices(KEY_PROTOCOLS)}]" }
+  out.problem("", text, "")
+}
+
+fn inspect-arguments(args: span[string]): result[key-command, problem] {
+  let out = output/parser(2)
+  let requested: ?string = :none
+  let limit: ?u64 = :none
+  let i: size = 1
+  while i < args.len() {
+    let raw = args.[i]
+    i = i + 1
+    if raw == "--help" return :ok :help "help"
+    if raw == "-h" return :ok :help "brief"
+    if raw == "--" {
+      if i == args.len() break
+      return :err out.problem("red-k1 keys", "unexpected argument '${out.paint(:argument, args.[i])}' found", "[OPTIONS]")
+    }
+    let seen = requested.is-some() or limit.is-some()
+    let flag = raw.split-once("=")
+    let protocol = flag.before == "--protocol"
+    if (not protocol) and flag.before != "--count" return :err unknown-key-option(raw, seen)
+    let spec = if protocol "--protocol <PROTOCOL>" else "--count <COUNT>"
+    let text = flag.after ? ""
+    if flag.after.is-none() {
+      if i == args.len() return :err missing-key-value(spec, protocol)
+      text = args.[i]
+      i = i + 1
+      if text.starts-with("-") and text != "-" {
+        let next = text.split-once("=").before
+        if next == "--" or next == "-h" or (next.starts-with("--") and KEY_FLAGS.contains(next.drop(2))) {
+          return :err missing-key-value(spec, protocol)
+        }
+        return :err unknown-key-option(text, seen)
+      }
+    }
+    if (protocol and requested.is-some()) or ((not protocol) and limit.is-some()) {
+      return :err out.problem("red-k1 keys", "the argument '${out.paint(:argument, spec)}' cannot be used multiple times", "[OPTIONS]")
+    }
+    if protocol {
+      if text.is-empty() return :err missing-key-value(spec, true)
+      if not KEY_PROTOCOLS.contains(text) return :err bad-choice(spec, text, KEY_PROTOCOLS)
+      requested = :some text
+    } else {
+      if key-count(text) is {
+        :ok count -> { limit = :some count },
+        :err why -> { return :err out.invalid-option(spec, text, ": $why") }
+      }
+    }
+  }
+  :ok :run .{ requested = requested ? "auto", limit }
+}

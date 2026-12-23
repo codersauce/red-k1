@@ -71,7 +71,7 @@ fn number(s: string, default: size): size {
   n
 }
 
-fn csi(args: string, last: char): event {
+fn csi(args: string, last: char, details: ?*key-info): event {
   if args.starts-with("?") {
     if last == 'n' and (args == "?997;1" or args == "?997;2") return :appearance(args == "?997;2")
     if last == 'u' return :protocol "kitty"
@@ -81,7 +81,8 @@ fn csi(args: string, last: char): event {
   if args.starts-with(">") return :ignore
   let mouse-event = args.starts-with("<")
   let parts = (if mouse-event args.drop(1) else args).split(";").to-list()
-  let first = if parts.len > 0 number(parts.[0].split-once(":").before, 1) else 1
+  let codes = (if parts.len > 0 parts.[0] else "").split-once(":")
+  let first = number(codes.before, 1)
   let second = if parts.len > 1 parts.[1] else ""
   let flags = second.split-once(":")
   let kind = number(flags.after ? "", 1)
@@ -94,8 +95,16 @@ fn csi(args: string, last: char): event {
       release = last == 'm'
     }
   }
-  if last == 'u' return lifecycle(encoded-key(first, mod), kind)
-  if last == '~' and first == 27 and parts.len >= 3 return encoded-key(number(parts.[2], -1), mod)
+  if last == 'u' {
+    if details is :some info { info.extended(first, if mod < 255 mod else 0, codes.after ? "") }
+    return lifecycle(encoded-key(first, mod), kind)
+  }
+  if last == '~' and first == 27 and parts.len >= 3 {
+    let code = number(parts.[2], -1)
+    if details is :some info { info.record(code, mod) }
+    return encoded-key(code, mod)
+  }
+  if details is :some info { info.modifiers = if last == 'Z' 1 else mod }
   if last == 'I' return :focus true
   if last == 'O' return :focus false
   if last == 'Z' return :key "<S-Tab>"
@@ -146,7 +155,13 @@ ns for decoder {
   }
 
   // Borrowed payloads remain valid until feed() or the next scratch reset.
-  fn take(*self, timed-out: bool): ?event {
+  fn take(*self, timed-out: bool): ?event { self.take-details(timed-out, :none) }
+
+  fn take-details(*self, timed-out: bool, observer: ?*inspection): ?event {
+    let details: ?*key-info = if observer is :some viewer {
+      viewer.current = .0
+      :some viewer.current.&
+    } else :none
     let data = string/wrap-bytes(self.bytes.as-span()).drop(self.head)
     let n = data.len()
     if n == 0 return :none
@@ -183,8 +198,11 @@ ns for decoder {
     }
     let alt = false
     if data.[0].as-u8() == 27 {
-      if n == 1 return if timed-out self.consume(1, :key "<Esc>") else :none
-      if data.[1].as-u8() == 27 return self.consume(1, :key "<Esc>")
+      if n == 1 and not timed-out return :none
+      if n == 1 or data.[1].as-u8() == 27 {
+        if details is :some info { info.record(27, 0) }
+        return self.consume(1, :key "<Esc>")
+      }
       if data.[1] == '_' and self.images.listening() {
         if n < IMAGE_OK.len() and IMAGE_OK.starts-with(data) and not timed-out return :none
         if data.starts-with(IMAGE_OK) {
@@ -210,7 +228,7 @@ ns for decoder {
               return self.consume(i + 1, :ignore)
             }
             if data.[1] == '[' and self.images.listening() { self.images.observe(args, data.[i]) }
-            return self.consume(i + 1, csi(args, data.[i]))
+            return self.consume(i + 1, csi(args, data.[i], details))
           }
           if b < 32 return self.consume(i, :ignore)
         }
@@ -222,6 +240,7 @@ ns for decoder {
     let i: size = if alt 1 else 0
     let b = data.[i].as-u8()
     if b < 128 {
+      if details is :some info { info.legacy(b.as-size(), alt) }
       let event: event = if (not alt) and b >= 32 and b < 127 :key data.take(1)
                          else encoded-key(b.as-size(), if alt 2 else 0)
       return self.consume(i + 1, event)
@@ -230,6 +249,7 @@ ns for decoder {
     if n - i < need return :none
     let ch = data.slice(i, i + need)
     if not std/utf8/is-valid(ch.span-bytes()) return self.consume(i + 1, :ignore)
+    if observer is :some viewer { viewer.unicode-key(ch, alt) }
     self.consume(i + need, :key(if alt modified(ch, false, 2) else ch))
   }
 }

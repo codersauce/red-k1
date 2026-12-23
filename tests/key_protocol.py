@@ -1,71 +1,82 @@
 #!/usr/bin/env python3
-"""Exercise Red's real Crossterm reader in a Unix PTY, without starting an agent."""
+"""Exercise the key diagnostic in a private Unix PTY without starting an editor."""
 
 import argparse
-import errno
+from contextlib import ExitStack
 import os
 from pathlib import Path
 import pty
 import select
-import signal
 import subprocess
+import tempfile
+import termios
 import time
 
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def run_case(binary, name, protocol, chunks, expected, reply=None, chunk_interval=0.01):
-    master, slave = pty.openpty()
-    process = subprocess.Popen(
-        [str(binary), "keys", "--protocol", protocol, "--count", "1"],
-        stdin=slave, stdout=slave, stderr=slave,
-        env={**os.environ, "TERM": "xterm-256color"},
-        start_new_session=True,
-    )
-    os.close(slave)
-    output = bytearray()
-    sent_reply = False
-    sent_keys = False
-    deadline = time.monotonic() + 8
-    try:
-        while time.monotonic() < deadline:
-            if reply and not sent_reply and b"\x1b[?u\x1b[c" in output:
-                os.write(master, reply)
-                sent_reply = True
-            if not sent_keys and b"Text is not recorded." in output:
-                for index, chunk in enumerate(chunks):
-                    if index:
-                        time.sleep(chunk_interval)
-                    os.write(master, chunk)
-                sent_keys = True
-            if select.select([master], [], [], 0.05)[0]:
-                try:
-                    data = os.read(master, 65536)
-                except OSError as error:
-                    if error.errno == errno.EIO:
+def capture(binary, protocol, chunks, reply=None, chunk_interval=0.01, *,
+            term="xterm-256color", count=1, early=False, delay=0):
+    """Run a diagnostic with synthetic input, independent of the user's terminal."""
+    command = [str(binary), "keys", "--protocol", protocol]
+    if count is not None:
+        command += ["--count", str(count)]
+    with ExitStack() as stack:
+        home = stack.enter_context(tempfile.TemporaryDirectory(prefix="rk-key-", dir="/tmp"))
+        master, slave = pty.openpty()
+        stack.callback(os.close, master)
+        stack.callback(os.close, slave)
+        before = termios.tcgetattr(slave)
+        process = subprocess.Popen(
+            command, cwd=home, stdin=slave, stdout=slave, stderr=slave,
+            env=dict(HOME=home, XDG_CONFIG_HOME=home + "/config", PATH="/usr/bin:/bin", TERM=term),
+            start_new_session=True,
+        )
+        output = bytearray()
+        probe = b"\x1b[?u\x1b[c"
+        sent_keys = False
+        deadline = time.monotonic() + 8
+        try:
+            while time.monotonic() < deadline:
+                if not sent_keys and (probe if early else b"Text is not recorded.") in output:
+                    for index, chunk in enumerate(chunks):
+                        if index:
+                            time.sleep(chunk_interval)
+                        os.write(master, chunk)
+                    sent_keys = True
+                if reply and probe in output:
+                    if delay:
+                        time.sleep(delay)
+                    os.write(master, reply)
+                    reply = None
+                # Hold the slave open while reading the final mode reset.
+                if select.select([master], [], [], 0.04)[0]:
+                    block = os.read(master, 65536)
+                    if not block:
                         break
-                    raise
-                if not data:
+                    output.extend(block)
+                elif process.poll() is not None:
                     break
-                output.extend(data)
-            elif process.poll() is not None:
-                break
-        if process.poll() is None:
-            process.wait(timeout=1)
-        text = output.decode("utf-8", errors="replace")
-        assert process.returncode == 0, (name, process.returncode, text)
-        assert expected in text, (name, expected, text)
-        if protocol == "kitty" or (protocol == "auto" and reply and b"[?1u" in reply):
-            assert b"\x1b[>1u" in output and b"\x1b[<1u" in output, (name, text)
-        if protocol == "xterm":
-            assert b"\x1b[>4;2m" in output and b"\x1b[>4m" in output, (name, text)
-        print(f"PASS {name}")
-    finally:
-        if process.poll() is None:
-            os.killpg(process.pid, signal.SIGTERM)
-            process.wait(timeout=3)
-        os.close(master)
+            assert process.wait(timeout=1) == 0, (command, bytes(output))
+            select.select([slave], [], [], 0)
+            assert termios.tcgetattr(slave) == before, (command, "changed terminal settings")
+            return bytes(output)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=3)
+
+
+def run_case(binary, name, protocol, chunks, expected, reply=None, chunk_interval=0.01):
+    output = capture(binary, protocol, chunks, reply, chunk_interval)
+    text = output.decode("utf-8")
+    assert expected in text, (name, expected, text)
+    if protocol == "kitty" or (protocol == "auto" and reply and b"[?1u" in reply):
+        assert b"\x1b[>1u" in output and b"\x1b[<1u" in output, (name, text)
+    if protocol == "xterm":
+        assert b"\x1b[>4;2m" in output and b"\x1b[>4m" in output, (name, text)
+    print(f"PASS {name}")
 
 
 def main():

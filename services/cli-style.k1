@@ -2,7 +2,7 @@
 // Redirecting one stream must not change the other or the returned bytes.
 ns cli
 
-type tone = either(u8) { plain, bold, dim, red, green, yellow, cyan, error, bold-green }
+type tone = either(u8) { plain, bold, dim, red, green, yellow, cyan, error, bold-green, heading, parse-error, argument }
 type output = { colored: bool }
 
 ns for output {
@@ -10,13 +10,39 @@ ns for output {
     .{ colored = std/posix/isatty(fd) != 0 and std/sys/env("NO_COLOR").is-none() }
   }
 
+  // Argument parsing and help follow the CLI parser's color policy.
+  // Runtime messages use the stream rule above.
+  fn parser(fd: i32): output {
+    if (std/sys/env("NO_COLOR") ? "").non-empty() return .0
+    if (std/sys/env("CLICOLOR_FORCE") ? "").non-empty() return .{ colored = true }
+    let override = std/sys/env("CLICOLOR")
+    if std/posix/isatty(fd) == 0 or (override ? "") == "0" return .0
+    let term = std/sys/env("TERM") ? (if params.windows "" else "dumb")
+    .{ colored = term != "dumb" or override.is-some() or std/sys/env("CI").is-some() }
+  }
+
   fn paint(self, tone, text: string): string {
-    if (not self.colored) or text.is-empty() return text
+    if (not self.colored) or (text.is-empty() and not tone is :argument) return text
     let code = if tone is {
       :plain -> return text, :bold -> "1", :dim -> "2", :red -> "31",
-      :green -> "32", :yellow -> "33", :cyan -> "36", :error -> "1;31", :bold-green -> "1;32"
+      :green -> "32", :yellow or :argument -> "33", :cyan -> "36", :error -> "1;31", :bold-green -> "1;32",
+      :heading -> "4", :parse-error -> "31"
     }
-    "${terminal/ESC}[${code}m$text${terminal/ESC}[0m"
+    let extra = if (tone is :heading or tone is :parse-error) "${terminal/ESC}[1m" else ""
+    "$extra${terminal/ESC}[${code}m$text${terminal/ESC}[0m"
+  }
+
+  fn usage(self, command: string, args: string): string {
+    let header = self.paint(:heading, "Usage:")
+    let program = self.paint(:bold, command)
+    if args.is-empty() "$header $program" else "$header $program $args"
+  }
+
+  fn problem(self, command: string, message: string, args: string): problem {
+    let hint = if args.is-empty() "" else "\n\n${self.usage(command, args)}"
+    let prefix = self.paint(:parse-error, "error:")
+    let help = self.paint(:bold, "--help")
+    .{ code = 2, message = "$prefix $message$hint\n\nFor more information, try '$help'." }
   }
 
   fn field(self, label: string, value: string) {

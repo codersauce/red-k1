@@ -65,17 +65,44 @@ fn suggestions(text: string, options: span[string]): span[string] {
   names.as-span()
 }
 
+ns for output {
+  fn choices(self, options: span[string]): string {
+    let names: list[string] = []
+    for item in options { names.append(self.paint(:green, item)) }
+    string/join(names.as-span(), ", ")
+  }
+
+  fn tip(self, noun: string, text: string, options: span[string]): string {
+    let hits = suggestions(text, options)
+    if hits.is-empty() return ""
+    let prefix = self.paint(:green, "tip:")
+    let names: list[string] = []
+    for hit in hits { names.append(self.paint(:green, hit)) }
+    if names.len == 1 return "\n\n  $prefix a similar $noun exists: '${names.[0]}'"
+    "\n\n  $prefix some similar ${noun}s exist: '${string/join(names.as-span(), "', '")}'"
+  }
+
+  fn suggestion(self, best: string): string {
+    let prefix = self.paint(:green, "tip:")
+    let flag = self.paint(:green, "--$best")
+    "\n\n  $prefix a similar argument exists: '$flag'"
+  }
+
+  fn invalid-option(self, spec: string, text: string, detail: string): problem {
+    let bad = self.paint(:argument, text)
+    let name = self.paint(:bold, spec)
+    self.problem("", "invalid value '$bad' for '$name'$detail", "")
+  }
+}
+
 fn tip(noun: string, text: string, options: span[string]): string {
-  let hits = suggestions(text, options)
-  if hits.is-empty() return ""
-  if hits.len() == 1 return "\n\n  tip: a similar $noun exists: '${hits.[0]}'"
-  "\n\n  tip: some similar ${noun}s exist: '${string/join(hits, "', '")}'"
+  output.0.tip(noun, text, options)
 }
 
 fn bad-choice(spec: string, text: string, choices: span[string]): problem {
-  let values = string/join(choices, ", ")
-  let hint = tip("value", text, choices)
-  syntax("invalid value '$text' for '$spec'\n  [possible values: $values]$hint", "")
+  let out = output/parser(2)
+  let hint = out.tip("value", text, choices)
+  out.invalid-option(spec, text, "\n  [possible values: ${out.choices(choices)}]$hint")
 }
 
 fn unexpected(flag: string, usage: string): problem {
