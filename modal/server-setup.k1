@@ -33,14 +33,27 @@ fn can-setup(item: tool): bool {
 }
 
 ns for app {
+  fn server-suggestion(*self): ?messages/server-hint {
+    let b = self.active()
+    if b.setup-notice == 0 or b.language.server.is-some() return :none
+    let row = self.messages.get(b.setup-notice).try
+    if row.dismissed return :none
+    row.setup
+  }
+
+  // "Not now" hides the link. A later :LspSetup still needs the
+  // failed server's language, which can differ from the filetype.
+  fn hide-server-hint(*self, language: string) {
+    require self.messages.get(self.active().setup-notice) is :some row else { return }
+    if row.setup is :some hint and hint.language == language {
+      row.setup = :some (hint | .{ hidden = true })
+    }
+  }
+
   fn setup-server(*self, language: string) {
     let id = language
     if id.is-empty() {
-      let b = self.active()
-      id = b.language-id()
-      if self.messages.get(b.setup-notice) is :some row and (not row.dismissed) and row.setup is :some setup {
-        id = setup.language
-      }
+      id = if self.server-suggestion() is :some hint hint.language else self.active().language-id()
     }
     if id.is-empty() { self.say("Choose a language with :LspSetup <id>"); return }
     self.scoped-tools(id, "lsp", "setup")

@@ -1,4 +1,28 @@
 #if k1/test ns test-messages {
+  fn(test-runtime) hiding-a-setup-link-keeps-the-server-for-an-explicit-retry() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("file.demo", "example\n", :none)
+    let mark = mem/current-arena().mark()
+    a.offer-server(b, "demo".copied(), "red-test-absent-language-server")
+    mem/current-arena().pop-to-mark(mark)
+    let notice = b.setup-notice
+    assert(a.server-suggestion() is :some first and not first.hidden)
+    a.hide-server-hint("unrelated")
+    assert(not a.server-suggestion().!.hidden)
+    for i in 0.until(32) {
+      a.hide-server-hint("demo")
+      let hint = a.server-suggestion().!
+      assert(hint.hidden)
+      assert-equals(hint.language, "demo")
+      assert-equals(b.setup-notice, notice)
+    }
+    a.messages.resolve-key("language-tool:demo")
+    assert(a.server-suggestion().is-none())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
   fn(test-runtime) save-failures-follow-the-document-until-write-or-discard() {
     let live = lifetime/census/live
     let a = editor/new()

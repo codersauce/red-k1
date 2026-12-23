@@ -10,7 +10,7 @@ let OUTPUT_LIMIT: size = 60 * 1024
 
 type severity = either(u8) { info, success, warning, error }
 type phase = either(u8) { notice, running, succeeded, failed, cancelled }
-type server-hint = { language: string, found: bool }
+type server-hint = { language: string, found: bool, hidden: bool }
 type record = {
   content: lifetime/region,
   id: size,

@@ -126,7 +126,7 @@ ns for app {
     if from-input { self.preview-pack(op); return }
     if op.name is {
       "dismiss" -> {},
-      "dismiss-setup" -> { self.messages.resolve-key("language-tool:${op.id}") },
+      "dismiss-setup" -> { self.hide-server-hint(op.id) },
       "cancel" or "retry" -> self.list-plugins(),
       "custom" -> { let _ = self.pack-picker(:source, "GitHub owner/repo[@ref] or local path", "") },
       "installed" -> self.show-actions(op.id),

@@ -235,7 +235,7 @@ ns for app {
     }
     if p.kind is :packs and (p.pack-page is :setup or p.pack-page is :servers) {
       if key == "<Esc>" or key == "<C-c>" {
-        self.messages.resolve-key("language-tool:${p.owner}")
+        self.hide-server-hint(p.owner)
         self.cancel-picker()
         return
       }

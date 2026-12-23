@@ -19,7 +19,7 @@ ns for app {
     if self.messages.get(b.setup-notice) is :some notice {
       let storage = notice.content.space()
       notice.issue = key.copied-in(storage)
-      notice.setup = :some .{ language = language.copied-in(storage), found }
+      notice.setup = :some .{ language = language.copied-in(storage), found, hidden = false }
     }
   }
 
