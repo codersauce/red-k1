@@ -76,7 +76,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-Rust Red’s main branch still pointed to `a9af0d1f` at 19:46 UTC on December 23. A full locked build at 19:46 UTC still stopped because the configured registry lacked Wasmtime 48.0.12. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19, 14:58, 16:08–16:09, 17:46 and 18:56 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+Rust Red’s main branch still pointed to `a9af0d1f` at 20:46 UTC on December 23. A full locked build at 20:46 UTC still stopped because the configured registry lacked Wasmtime 48.0.12. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19, 14:58, 16:08–16:09, 17:46, 18:56 and 19:46 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -96,6 +96,18 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
 ## 23 December 2026
+
+### Choosing a language server or formatter independently of highlighting
+
+At `1b68c28`, language servers use registered filenames or extensions. A modeline or content rule can change highlighting without starting a server. Python and Blood retain default file associations when only the server command is configured. The repository’s `tools/edit` helper explicitly enables the K1 server.
+
+An external formatter first looks for a registered filename or extension. If neither matches, it checks a manual syntax choice and then a registered interpreter on the first line. The [interpreter check](../services/language-selectors.k1) accepts up to 512 Unicode scalars, including the line ending.
+
+The initial `1f637d9` build differed on 257 of 1,639 [filetype reports](../tests/parity/filetype_reports.py). Before tool selection changed, a development build matched all 1,639 reports and two additional standard-input sets of 2,751 and 601 reports against both Rust references.
+
+The final combined Mac candidate (tree `acf966b5`, executable digest prefix `7a90b146f20c`) matched the 1,639 reports against each of isolated Rust `a9af0d1f` and the published 0.17.0 release. This included 25 settings across 29 files, six across 72, two across 218 and 46 other reports. The [44 tool workflows](../tests/parity/tool_selection.py) checked edits, saves, undo and forced writes, with 29 formatter calls and 13 server opens per editor. The [reload checks](../tests/parity/languages.py) covered unsaved text, rejected rules and undoing a comment change.
+
+An earlier sweep passed 32 of 34 groups. Running Vim search with the correct state driver matched 1,259 states directly and verified eight separately. Another check initially missed `+hidden` on one of 44 screens. All 44 matched unchanged on retry. The cause remains unknown. The combined candidate passed `make check`, its self-check and 32 focused sanitizer checks.
 
 ### Checking terminal key reports and help colors
 
