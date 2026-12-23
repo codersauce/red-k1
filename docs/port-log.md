@@ -112,7 +112,7 @@ Both Windows x64 builds passed static DLL and resource checks. The Intel Mac bui
 
 **Windows x64 under Wine 8 at `6f5b040`.** All six input hashes matched on three checks with Symbola in the guest. The smoke run covered files, private state, self-check, workers, console and Ex commands, Helix pipes, Lua file operations and session shutdown. Desktop settings, input, save, undo and tree checks passed. Verification covered the 1072 × 634 capture and a 160 × 168 picture’s orientation, colors, seams and transparency.
 
-Ten additional CLI calls included an integrity check on a 131,333-byte tool and seven filetype reports with exact inputs. The last file used CRLF endings and a Lua hint on line 2,201. Native Windows execution remains unverified.
+Ten additional CLI calls included an integrity check on a 131,333-byte tool and seven filetype reports with exact inputs. The final case used a 2,201-line file with CRLF endings and a Lua hint. Native Windows execution remains unverified.
 
 Upstream main still pointed to `a9af0d1f` at 22:45:58 UTC. At 22:46 UTC the locked build still could not resolve Wasmtime 48.0.12.
 
@@ -169,6 +169,8 @@ The two changes were tested separately on Mac against the same base, `ffdd2ec`. 
 | --- | --- | --- |
 | [File selection](../tests/parity/tool_selection.py), `f07832c1a115` | 56 workflows including 12 new cases, 37 formatter calls and 17 server opens | Check, build, eight sanitizer tests and 63 process tests |
 | [Server setup](../tests/parity/language_tool_setup.py), `59ca38a76e72` | 29 CLI reports and 52 setup screens | Six sanitizer tests and 27 process tests |
+
+**Debian x86-64 at `1cf05b2`.** All 1,670 source files matched the frozen export. The guest used only private loopback networking. The terminal passed its self-check, 22 keyboard cases and 821 tests per runtime configuration. The process suite took 476.121 seconds, with 526 passes and two skips. Zsh was absent and the Trash check applies only to macOS. Both the built and installed terminals passed all 63 replays. The archive checksum matched (`a1d6c1d8a58b`), and the packaged executable matched the original byte for byte (`73225fd81431`).
 
 ### Keeping editing rules when highlighting changes
 
