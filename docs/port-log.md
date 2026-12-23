@@ -42,6 +42,7 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `64eae66` | 6,259 | 1,879 | 4,376 | 4 |
 | `4454a15` | 6,259 | 1,822 | 4,433 | 4 |
 | `40f9d05` | 6,259 | 1,753 | 4,502 | 4 |
 | `19006a7` | 6,259 | 1,696 | 4,559 | 4 |
@@ -52,7 +53,9 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
 
-At `4454a15`, the inventory added 69 partial records and kept all 1,465 earlier records unchanged. The 1,534 records cite 1,241 distinct test references in 308 file revisions across 58 commits. All four scope tests, both catalog checks and `make check` passed. The `--accept` check still rejects incomplete coverage.
+At `64eae66`, the inventory added 57 partial records for keyboard input and language workflows. All 1,534 earlier records stayed unchanged. The 1,591 records cite 1,328 distinct test references, verified in 333 file revisions across 64 commits. The scope checks and both inventory reports passed. Acceptance remains open.
+
+At `4454a15`, the inventory added 69 partial records and kept all 1,465 earlier records unchanged. The 1,534 records cited 1,241 distinct test references in 308 file revisions across 58 commits. All four scope tests, both catalog checks and `make check` passed. The `--accept` check rejected incomplete coverage.
 
 At `40f9d05`, the inventory added 57 partial records and preserved all 1,408 earlier records. The 1,465 records cited 1,081 distinct test references in 277 file revisions across 50 commits.
 
