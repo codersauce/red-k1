@@ -327,10 +327,12 @@ With Cargo installed, run `python3 tests/parity/crates.py .cache/reference/targe
 
 ```fish
 python3 tools/cli_help.py .cache/editor-update/target/release/red --k1 bin/red-k1
-python3 tests/parity/launch.py .cache/reference/target/release/red
+python3 tests/parity/launch.py .cache/editor-update/target/release/red --editor-only
 ```
 
-The first command checks 125 editor help invocations across 44 topics. It accounts for the executable name and the explicit native grammar trust policy. Historical standalone Husk pages stay outside this comparison. The second compares 89 launches, including exit status, both streams, ejected assets and process-editor output. Each launch uses a disposable home and workspace. It parses effective TOML as data, and accounts for the different executable names, versions, paths and shell function names. It does not contact providers or run an updater.
+The first command checks 125 editor help invocations across 44 topics. It accounts for the executable name and the explicit native grammar trust policy. Historical standalone Husk pages stay outside this comparison. The second compares 86 editor launches, including exit status, both streams, ejected assets and process-editor output. Each launch uses a disposable home and workspace. It parses effective TOML as data, and accounts for the different executable names, versions, paths and shell function names. It does not contact providers or run an updater.
+
+Use `--strict` to see the original shell scripts after executable name normalization. The ordinary run checks the exact approval wording and the Zsh fix that lets commands and filenames share the first argument. The [catalog tests](../catalog_test.py) inspect actual Bash, Fish and Zsh completions when the shells are installed. The Zsh test reads the input buffer in a temporary terminal and clears it without executing any suggestion.
 
 ## Check settings and recovery
 

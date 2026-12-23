@@ -3,6 +3,11 @@
 autoload -U is-at-least
 
 _red_k1() {
+    # After --, even a filename such as "language" is a path.
+    if (( ${words[(i)--]} < CURRENT )); then
+        _files
+        return
+    fi
     typeset -A opt_args
     typeset -a _arguments_options
     local ret=1
@@ -39,16 +44,15 @@ _red_k1() {
 '--help[Print help (see more with '\''--help'\'')]' \
 '-V[Print version]' \
 '--version[Print version]' \
-'::files -- Files to edit:_default' \
-":: :_red_commands" \
+'1: :_alternative "commands:command:_red_commands" "files:file:_files"' \
 "*::: :->red-k1" \
 && ret=0
     case $state in
     (red-k1)
-        words=($line[2] "${words[@]}")
+        words=($line[1] "${words[@]}")
         (( CURRENT += 1 ))
-        curcontext="${curcontext%:*:*}:red-command-$line[2]:"
-        case $line[2] in
+        curcontext="${curcontext%:*:*}:red-command-$line[1]:"
+        case $line[1] in
             (update)
 _arguments "${_arguments_options[@]}" : \
 '(--auto)--check[Report availability without downloading or installing the release]' \
@@ -949,6 +953,7 @@ _arguments "${_arguments_options[@]}" : \
     ;;
 esac
 ;;
+(*) _files && ret=0 ;;
         esac
     ;;
 esac

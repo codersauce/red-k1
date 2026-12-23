@@ -357,6 +357,60 @@ end
             self.cli("completions", "missing", check=False).returncode, 0
         )
 
+    def test_zsh_completes_commands_and_files_at_the_same_position(self):
+        exe = shutil.which("zsh")
+        if not exe:
+            self.skipTest("Zsh is unavailable")
+        (self.root / "completion").write_text(self.cli("completions", "zsh").stdout)
+        for name in ("first.txt", "second.txt", "third.txt"):
+            (self.root / name).touch()
+        cases = {
+            "langu": "language",
+            "language too": "language tools",
+            "language tools --profi": "language tools --profile=",
+            "--root /tmp language tru": "--root /tmp language trust",
+            "plugin install --trust-n": "plugin install --trust-native-grammars",
+            "plugin update --no-trust-n": "plugin update --no-trust-native-grammars",
+            "fir": "first.txt",
+            "first.txt sec": "first.txt second.txt",
+            "first.txt second.txt thi": "first.txt second.txt third.txt",
+            "-- language sec": "-- language second.txt",
+        }
+        # A ZLE widget reads and clears the edit buffer. No completed command runs.
+        (self.root / "init.zsh").write_text(r"""autoload -Uz compinit
+compinit -i -D
+source ./completion
+show_result() {
+  print -r -- "RESULT<$BUFFER>"
+  BUFFER=""
+  zle reset-prompt
+}
+zle -N show_result
+bindkey '^X' show_result
+bindkey '^I' complete-word
+print READY
+""")
+        script = r"""zmodload zsh/zpty || exit 1
+zpty editor "$ZSH_EXE" -f -i || exit 1
+trap 'zpty -d editor' EXIT
+zpty -w editor 'source ./init.zsh'
+zpty -r editor reply '*READY*' || exit 1
+for query in "$@"; do
+    zpty -w -n editor "red-k1 $query"$'\t\030'
+    zpty -r editor reply '*RESULT<*>' || exit 1
+    print -r -- "${${reply##*RESULT<}%>}"
+done
+"""
+        result = subprocess.run(
+            [exe, "-f", "-c", script, "probe", *cases],
+            env=dict(self.env, ZDOTDIR=str(self.root), ZSH_EXE=exe, TERM="xterm-256color"),
+            cwd=self.root, capture_output=True, text=True, timeout=30, check=True,
+        )
+        self.assertEqual(
+            [s.rstrip() for s in result.stdout.splitlines()],
+            ["red-k1 " + expected for expected in cases.values()],
+        )
+
     def test_nested_shell_candidates(self):
         requests = {
             "language too": "tools",

@@ -12,6 +12,29 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def zsh_positionals(script):
+    # Red treats the first word as a command or a filename. Two optional
+    # positional specs make Zsh look for the command in the second word.
+    files = "'::files -- Files to edit:_default' \\"
+    commands = '":: :_red_commands" \\'
+    first = """'1: :_alternative "commands:command:_red_commands" "files:file:_files"' \\"""
+    pair = files + "\n" + commands
+    end = "        esac\n    ;;\nesac\n}\n\n(( $+functions[_red_commands]"
+    if script.count(pair) != 1 or script.count(end) != 1 or script.count("$line[2]") != 3:
+        raise ValueError("Review the top-level Zsh command and file arguments")
+    entry = "_red_k1() {\n"
+    if script.count(entry) != 1:
+        raise ValueError("Review the Zsh entry point")
+    script = script.replace(entry, entry + '''    # After --, even a filename such as "language" is a path.
+    if (( ${words[(i)--]} < CURRENT )); then
+        _files
+        return
+    fi
+''')
+    script = script.replace(pair, first).replace("$line[2]", "$line[1]")
+    return script.replace(end, "(*) _files && ret=0 ;;\n" + end)
+
+
 def generate(red, home):
     def run(*args):
         return subprocess.check_output(
@@ -70,6 +93,8 @@ def generate(red, home):
             "Skip native grammar approval even in an interactive terminal",
             "Skip approval of new or changed native grammars",
         )
+        if shell == "zsh":
+            source = zsh_positionals(source)
         yield "completions/" + shell, source
 
 

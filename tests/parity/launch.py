@@ -7,10 +7,13 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
 import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from catalog import zsh_positionals
 
 # Do not run the provider, updater or plugin installer. The shell, state and
 # workspace here are independent of the editor in the developer's session.
@@ -188,12 +191,15 @@ def check_grammar_help(args, left, right):
     expected = left[1].replace(
         approve, "Explicitly approve the current verified native grammars shipped by the package"
     ).replace(skip, "Skip approval of new or changed native grammars")
+    if args == ["completions", "zsh"]:
+        # The PTY test in catalog_test.py verifies the candidates independently.
+        expected = zsh_positionals(expected)
     return expected == right[1]
 
 
 def compare(red, k1, cases, strict=False):
     failures = []
-    grammar = 0
+    adjusted = []
     for case in cases:
         args = shlex.split(case)
         left = invoke(red, args, True)
@@ -201,7 +207,7 @@ def compare(red, k1, cases, strict=False):
         if left == right:
             continue
         if not strict and check_grammar_help(args, left, right):
-            grammar += 1
+            adjusted.append(args[1])
             continue
         failures.append(case)
         print(f"{case} (Red {left[0]}, K1 {right[0]})")
@@ -217,9 +223,12 @@ def compare(red, k1, cases, strict=False):
                 print("".join(delta)[:760])
         if left[3] != right[3]:
             print("Files differ:", list(left[3]), list(right[3]))
-    if grammar:
-        print(f"Verified {grammar} separate shell descriptions for explicit grammar approval.")
-    print(f"{len(cases) - len(failures) - grammar}/{len(cases) - grammar} launch comparisons passed")
+    if adjusted:
+        print(f"Verified explicit native grammar approval text in {', '.join(adjusted)}.")
+        if "zsh" in adjusted:
+            print("Verified the Zsh command and filename correction.")
+    direct = len(cases) - len(adjusted)
+    print(f"{direct - len(failures)}/{direct} launch comparisons passed")
     if failures:
         raise SystemExit(1)
 
@@ -229,7 +238,7 @@ if __name__ == "__main__":
     parser.add_argument("red", type=Path)
     parser.add_argument("--k1", type=Path, default=ROOT / "bin/red-k1")
     parser.add_argument("--editor-only", action="store_true", help="Exclude standalone Husk commands")
-    parser.add_argument("--strict", action="store_true", help="Require Rust's interactive grammar help verbatim")
+    parser.add_argument("--strict", action="store_true", help="Compare completion scripts without the approval and Zsh corrections")
     args = parser.parse_args()
     cases = [c for c in CASES if not args.editor_only or shlex.split(c)[0] != "husk"]
     if len(cases) != len(CASES):
