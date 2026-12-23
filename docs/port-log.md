@@ -72,6 +72,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Keeping mapped Vim actions inside the selection
+
+At `19146ad`, Vim runs a mapped selection action directly. A paste or deletion keeps the full Visual target visible, including a selected newline. Block paste follows display columns at wide characters. Dismissing an automatic suggestion finishes the change on every selected row.
+
+An earlier run passed 47 of 49 groups across 291 histories. Two controls used incorrect test names. The focused rerun passed all five groups, including four completion cases.
+
+The final Mac development run (tree `f1f47e3c`) passed all 77 groups against the isolated Rust `a9af0d1f` terminal. The [295 selection workflows](../tests/parity/mapped_selection.py) matched 2,231 screens and 872 saves directly. Another 56 screens and 13 saves used separate checks for the intended selection and edit.
+
+The [in-memory protocol v5 client](../tests/parity/vim_clipboard.py) covered 89 clipboard histories, 1,020 screens including controls, 91 clipboard operations and 178 saves. The system clipboard stayed untouched. All 666 sanitizer checks passed.
+
 ### Running mapped cursor edits in Vim and Learn
 
 At `ebbae10`, a mapped key can delete a character or word, backspace, insert a tab or newline, or open a line above or below. The physical Delete key remains unbound by default in Normal and Visual modes. An explicit binding can delete a character.
@@ -83,6 +93,12 @@ The first sanitizer run passed 656 of 657 checks. Routing practice actions direc
 The frozen Apple Silicon build at `ebbae10` (binary digest prefix `55baf678b762`) passed its self-check, 657 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 141.141 seconds, with 496 passes and two skips. Desktop signature verification and the hidden AppKit smoke test passed. Benchmarks ran while a Debian guest and other terminal tests were active.
 
 That same binary repeated all 188 workflows against the published Rust 0.17.0 release with the same 1,041 direct and 67 separate screen checks, plus 535 direct and 29 separate save checks. A development build passed 75 additional groups against isolated Rust `a9af0d1f`, covering repeat, navigation, text objects, mapped edits, Helix views, Insert mouse input and number edits.
+
+**Offline plugin checks.** The same `ebbae10` Apple Silicon binary passed 67 comparison groups across 16 drivers against the isolated Rust `a9af0d1f` terminal. The run covered 365 named cases plus the [Lua JSON checks](../tests/parity/plugin_json.py).
+
+The comparisons included 256 dependency screens, 187 manifest screens, 133 status screens and 27 shutdown records. They also checked 148 reload screens and 86 snapshots, 85 watch screens, 316 stream events and 205 dialog screens with 51 replies.
+
+The [failure comparison](../tests/parity/plugin_failures.py) matched 42 of 46 screens exactly. Four screens retained the known host traceback differences. All 11 source jumps reached the correct location. The offline fixtures cover only these workflows. Native platform acceptance remains open.
 
 ### Finishing typed input before a mapped undo or redo
 
