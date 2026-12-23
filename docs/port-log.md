@@ -97,6 +97,10 @@ At `39104e5`, K1 retries a missed Markdown parse once when the editor is idle. I
 
 The run passed 44 focused checks, then all 747 sanitizer checks and 17 comparison groups against isolated Rust `a9af0d1f`. The native layout comparison matched 232 frames directly and checked ten split placements separately. Four AppKit captures passed. The forced timeout test does not establish the cause of the earlier GTK result.
 
+The Debian QEMU run at `39104e5` verified 1,605 files and the init entry. Under Xvfb, the built and packaged GTK applications passed editing and clipboard checks with 1080 × 655 captures. Both passed the extra 160 × 168 local picture checks for corner colors, seams and the transparent center.
+
+The package checksum matched (prefix `4d13c369b983`). The original and packaged executables were identical (digest prefix `8c378098c4af`). All 16 additional capture trials passed, eight per location. The earlier isolated GTK failure remains unexplained.
+
 ### Drawing local Markdown images in a desktop window
 
 At `00613cc`, a [native layout comparison](../tests/parity/desktop_images.py) used the Rust editor libraries and test helpers from the isolated `a9af0d1f` build. Across 28 histories, the driver checked dimensions, RGBA digests, cell rectangles and normalized texture coordinates for 227 reference image pieces.
