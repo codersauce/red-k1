@@ -1,4 +1,34 @@
 {
+  "action/AcceptTutorialProposal": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/welcome.py#def state(",
+      "tests/parity/welcome.py#Take the guided tour",
+      "tests/parity/welcome.py#finish guided",
+      "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
+    ]
+  },
+  "action/AdvanceTutorial": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/welcome.py#def state(",
+      "tests/parity/welcome.py#Take the guided tour",
+      "tests/parity/welcome.py#finish guided",
+      "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
+    ]
+  },
   "action/CancelStatuslineLayout": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -237,6 +267,21 @@
       "tests/parity/mapped_edits.py#DeleteToLineEnd"
     ]
   },
+  "action/DismissWelcome": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Completed four Essentials lessons, checked 31 checkpoints and two practice saves. K1 also restored a dirty split after practice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/learn.py#STEPS",
+      "tests/parity/learn.py#def completed(",
+      "tests/parity/learn.py#Today I learned:First save second",
+      "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
   "action/EnterMode": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. 2 mapped histories in comment_reflow exercised EnterMode with screen, save and undo checks. Motion and range cases run through a real key binding.",
@@ -289,6 +334,47 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "action/FindCharBackward": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 5 mapped histories include FindCharBackward. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#FindCharBackward",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/FindCharForward": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 10 mapped histories include FindCharForward. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#FindCharForward",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/FinishLearnLesson": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Completed four Essentials lessons, checked 31 checkpoints and two practice saves. K1 also restored a dirty split after practice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/learn.py#STEPS",
+      "tests/parity/learn.py#def completed(",
+      "tests/parity/learn.py#Today I learned:First save second",
+      "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
   "action/FormatSelection": {
@@ -478,6 +564,45 @@
       "tests/parity/mapped_edits.py#JoinLinesKeepSpaces"
     ]
   },
+  "action/JumpBack": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 2 mapped histories include JumpBack. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#JumpBack",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/JumpForward": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 2 mapped histories include JumpForward. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#JumpForward",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/JumpToMark": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 2 mapped histories include JumpToMark. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#JumpToMark",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
   "action/KeepInlineAssist": {
     "k1": "a41be450592d91265d672fcc05407aa325c028e9",
     "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
@@ -525,6 +650,419 @@
       "tests/language_tools_test.py#test_language_commands_inspect_without_enabling_a_server"
     ]
   },
+  "action/MoveDown": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveDown. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveDown",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveLeft": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveLeft. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveLeft",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveRight": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveRight. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveRight",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveScreenLineDown": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveScreenLineDown. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveScreenLineDown",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveScreenLineUp": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveScreenLineUp. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveScreenLineUp",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveTo": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 6 mapped histories include MoveTo. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveTo",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToBottom": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveToBottom. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToBottom",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToFilePercent": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 7 mapped histories include MoveToFilePercent. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToFilePercent",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToFilePos": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. The final file comparison subset checked 37 mappings, 306 shared screens, three corrected block highlights and 80 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_files.py#OpenLocation",
+      "tests/parity/mapped_files.py#MoveToFilePos",
+      "tests/parity/mapped_files.py#def check_highlight(",
+      "tests/parity/file_events.py#map-open",
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
+      "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
+  "action/MoveToFirstLineChar": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 8 mapped histories include MoveToFirstLineChar. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToFirstLineChar",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToLastLineChar": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 7 mapped histories include MoveToLastLineChar. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToLastLineChar",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToLineEnd": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 6 mapped histories include MoveToLineEnd. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToLineEnd",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToLineStart": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveToLineStart. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToLineStart",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToNextBigWord": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 6 mapped histories include MoveToNextBigWord. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToNextBigWord",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToNextBigWordEnd": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 5 mapped histories include MoveToNextBigWordEnd. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToNextBigWordEnd",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToNextParagraph": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include MoveToNextParagraph. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToNextParagraph",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToNextSentence": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include MoveToNextSentence. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToNextSentence",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToNextWord": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveToNextWord. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToNextWord",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToNextWordEnd": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include MoveToNextWordEnd. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToNextWordEnd",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToPreviousBigWord": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include MoveToPreviousBigWord. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToPreviousBigWord",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToPreviousBigWordEnd": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include MoveToPreviousBigWordEnd. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToPreviousBigWordEnd",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToPreviousParagraph": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include MoveToPreviousParagraph. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToPreviousParagraph",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToPreviousSentence": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include MoveToPreviousSentence. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToPreviousSentence",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToPreviousWord": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveToPreviousWord. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToPreviousWord",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToPreviousWordEnd": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 5 mapped histories include MoveToPreviousWordEnd. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToPreviousWordEnd",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToScreenLineEnd": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveToScreenLineEnd. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToScreenLineEnd",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToScreenLineFirstNonBlank": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 2 mapped histories include MoveToScreenLineFirstNonBlank. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToScreenLineFirstNonBlank",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToScreenLineStart": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveToScreenLineStart. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToScreenLineStart",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveToTop": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveToTop. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveToTop",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/MoveUp": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 3 mapped histories include MoveUp. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#MoveUp",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/OpenFile": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. The final file comparison subset checked 37 mappings, 306 shared screens, three corrected block highlights and 80 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_files.py#OpenLocation",
+      "tests/parity/mapped_files.py#MoveToFilePos",
+      "tests/parity/mapped_files.py#def check_highlight(",
+      "tests/parity/file_events.py#map-open",
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
+      "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
   "action/OpenInlineActivity": {
     "k1": "a41be450592d91265d672fcc05407aa325c028e9",
     "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including literal filenames in the review.",
@@ -570,6 +1108,39 @@
       "tests/parity/inline_recovery.py#\"pin\":"
     ]
   },
+  "action/OpenLearn": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Completed four Essentials lessons, checked 31 checkpoints and two practice saves. K1 also restored a dirty split after practice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/learn.py#STEPS",
+      "tests/parity/learn.py#def completed(",
+      "tests/parity/learn.py#Today I learned:First save second",
+      "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
+  "action/OpenLocation": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. The final file comparison subset checked 37 mappings, 306 shared screens, three corrected block highlights and 80 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_files.py#OpenLocation",
+      "tests/parity/mapped_files.py#MoveToFilePos",
+      "tests/parity/mapped_files.py#def check_highlight(",
+      "tests/parity/file_events.py#map-open",
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
+      "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
   "action/OpenStatuslineManager": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -582,6 +1153,21 @@
       "tests/parity/settings_ui.py#def layout(",
       "tests/parity/settings_ui.py#footer-scroll",
       "tests/parity/settings_ui.py#def compare("
+    ]
+  },
+  "action/OpenWhatsNew": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/welcome.py#def state(",
+      "tests/parity/welcome.py#Take the guided tour",
+      "tests/parity/welcome.py#finish guided",
+      "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
     ]
   },
   "action/Paste": {
@@ -685,6 +1271,46 @@
       "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
     ]
   },
+  "action/ReloadFile": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the unsaved reload notice, successful forced reload, undo and external changes. A first color difference was fixed before repeating the relevant groups.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#guard-undo",
+      "tests/parity/file_events.py#RELOAD",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "action/RepeatCharSearch": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include RepeatCharSearch. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#RepeatCharSearch",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/RepeatCharSearchOpposite": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include RepeatCharSearchOpposite. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#RepeatCharSearchOpposite",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
   "action/RepeatLastChange": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. Compared edits, repeat and both undo steps. Compared separate controls for four wrapped insertions and 12 Visual replacements. The original repeat supplies the undo cursor.",
@@ -751,6 +1377,19 @@
       "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
     ]
   },
+  "action/RestoreLastVisualSelection": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 1 mapped histories include RestoreLastVisualSelection. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#RestoreLastVisualSelection",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
   "action/SaveStatuslineLayout": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -777,6 +1416,55 @@
       "tests/parity/mapped_positions.py#SetCursor"
     ]
   },
+  "action/SetMark": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 2 mapped histories include SetMark. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#SetMark",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/SplitHorizontalWithFile": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. The final file comparison subset checked 37 mappings, 306 shared screens, three corrected block highlights and 80 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_files.py#OpenLocation",
+      "tests/parity/mapped_files.py#MoveToFilePos",
+      "tests/parity/mapped_files.py#def check_highlight(",
+      "tests/parity/file_events.py#map-open",
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
+      "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
+  "action/SplitVerticalWithFile": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. The final file comparison subset checked 37 mappings, 306 shared screens, three corrected block highlights and 80 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_files.py#OpenLocation",
+      "tests/parity/mapped_files.py#MoveToFilePos",
+      "tests/parity/mapped_files.py#def check_highlight(",
+      "tests/parity/file_events.py#map-open",
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
+      "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
   "action/StartCommentOperator": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. 1 mapped history in comment_reflow exercised StartCommentOperator with screen, save and undo checks. Motion and range cases run through a real key binding.",
@@ -801,6 +1489,21 @@
       "tests/parity/comment_reflow.py#StartFormatOperator"
     ]
   },
+  "action/StartLearnLessonAt": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Completed four Essentials lessons, checked 31 checkpoints and two practice saves. K1 also restored a dirty split after practice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/learn.py#STEPS",
+      "tests/parity/learn.py#def completed(",
+      "tests/parity/learn.py#Today I learned:First save second",
+      "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
   "action/StartLowercaseOperator": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. 1 mapped history in comment_reflow exercised StartLowercaseOperator with screen, save and undo checks. Motion and range cases run through a real key binding.",
@@ -823,6 +1526,21 @@
     "status": "partial",
     "tests": [
       "tests/parity/comment_reflow.py#StartToggleCaseOperator"
+    ]
+  },
+  "action/StartTutorial": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/welcome.py#def state(",
+      "tests/parity/welcome.py#Take the guided tour",
+      "tests/parity/welcome.py#finish guided",
+      "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
     ]
   },
   "action/StartUppercaseOperator": {
@@ -851,6 +1569,32 @@
       "tests/parity/inline_applied.py#undo-redo",
       "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
       "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/TillCharBackward": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 5 mapped histories include TillCharBackward. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#TillCharBackward",
+      "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/TillCharForward": {
+    "k1": "e5f75458c6f3d691872bd44af8b5eb1d9696ad50",
+    "note": "Isolated Rust terminal. 4 mapped histories include TillCharForward. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#TillCharForward",
+      "tests/parity/mapped_navigation.py#def correction("
     ]
   },
   "action/ToggleCharCase": {
@@ -1522,6 +2266,20 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "colon/edit": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the unsaved reload notice, successful forced reload, undo and external changes. A first color difference was fixed before repeating the relevant groups.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#guard-undo",
+      "tests/parity/file_events.py#RELOAD",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
   "colon/inline-activity": {
     "k1": "a41be450592d91265d672fcc05407aa325c028e9",
     "note": "Isolated Rust terminal. Offline history and exports compared 25 screens. Separate restored histories cover 156 screens, including literal filenames in the review.",
@@ -1599,6 +2357,21 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "colon/learn": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Completed four Essentials lessons, checked 31 checkpoints and two practice saves. K1 also restored a dirty split after practice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/learn.py#STEPS",
+      "tests/parity/learn.py#def completed(",
+      "tests/parity/learn.py#Today I learned:First save second",
+      "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
   "colon/nowrap": {
     "k1": "08bc6181404c9a36c947f15a031250a99c5c1392",
     "note": "Isolated Rust terminal. Compared 162 styled command and search grids, 17 selected titles, wrap toggles, shortcut search and saved query history.",
@@ -1627,6 +2400,21 @@
       "tests/parity/settings_ui.py#def layout(",
       "tests/parity/settings_ui.py#footer-scroll",
       "tests/parity/settings_ui.py#def compare("
+    ]
+  },
+  "colon/tutorial": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/welcome.py#def state(",
+      "tests/parity/welcome.py#Take the guided tour",
+      "tests/parity/welcome.py#finish guided",
+      "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
     ]
   },
   "flag/--attach": {
@@ -2922,6 +3710,128 @@
       "tests/parity/plugin_dialogs.py#series"
     ]
   },
+  "plugin-calls/OpenLocation": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. The final file comparison subset checked 37 mappings, 306 shared screens, three corrected block highlights and 80 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_files.py#OpenLocation",
+      "tests/parity/mapped_files.py#MoveToFilePos",
+      "tests/parity/mapped_files.py#def check_highlight(",
+      "tests/parity/file_events.py#map-open",
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
+      "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
+  "plugin-events/cursor:moved": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the ordered callbacks from mapped and Lua opens, including MoveTo inside OpenLocation. A queued cursor event can still be dropped when the file changes while a worker is busy.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/parity/file_events.py#map-position",
+      "tests/parity/file_events.py#cursor:moved",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "plugin-events/file:opened": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the ordered callbacks from mapped and Lua opens, including MoveTo inside OpenLocation. A queued cursor event can still be dropped when the file changes while a worker is busy.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/parity/file_events.py#map-position",
+      "tests/parity/file_events.py#cursor:moved",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "plugin-events/file:reloaded": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the unsaved reload notice, successful forced reload, undo and external changes. A first color difference was fixed before repeating the relevant groups.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#guard-undo",
+      "tests/parity/file_events.py#RELOAD",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "plugin-events/viewport:changed": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the ordered callbacks from mapped and Lua opens, including MoveTo inside OpenLocation. A queued cursor event can still be dropped when the file changes while a worker is busy.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/parity/file_events.py#map-position",
+      "tests/parity/file_events.py#cursor:moved",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "plugin-events/window:buffer_changed": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the ordered callbacks from mapped and Lua opens, including MoveTo inside OpenLocation. A queued cursor event can still be dropped when the file changes while a worker is busy.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/parity/file_events.py#map-position",
+      "tests/parity/file_events.py#cursor:moved",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "plugin-events/window:focused": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the ordered callbacks from mapped and Lua opens, including MoveTo inside OpenLocation. A queued cursor event can still be dropped when the file changes while a worker is busy.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/parity/file_events.py#map-position",
+      "tests/parity/file_events.py#cursor:moved",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "plugin-events/window:layout_changed": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. Compared the ordered callbacks from mapped and Lua opens, including MoveTo inside OpenLocation. A queued cursor event can still be dropped when the file changes while a worker is busy.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/parity/file_events.py#map-position",
+      "tests/parity/file_events.py#cursor:moved",
+      "tests/parity/file_events.py#def compare("
+    ]
+  },
   "plugin-lua_helpers/config.get": {
     "k1": "a41be450592d91265d672fcc05407aa325c028e9",
     "note": "Isolated Rust terminal. Compared public settings, restricted reads and restored preferences across 14 local histories with isolated plugins. Offline and restart trials are separate.",
@@ -3186,6 +4096,54 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "tests-src/src/editor.rs:31538/learn_red_restores_the_original_workspace_and_protects_files": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Completed four Essentials lessons, checked 31 checkpoints and two practice saves. K1 also restored a dirty split after practice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/learn.py#STEPS",
+      "tests/parity/learn.py#def completed(",
+      "tests/parity/learn.py#Today I learned:First save second",
+      "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
+  "tests-src/src/editor.rs:31984/fresh_install_welcome_waits_for_an_explicit_user_decision": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/welcome.py#def state(",
+      "tests/parity/welcome.py#Take the guided tour",
+      "tests/parity/welcome.py#finish guided",
+      "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
+    ]
+  },
+  "tests-src/src/editor.rs:49184/open_location_converts_utf8_bytes_and_reuses_buffers_for_splits": {
+    "k1": "895bc617a9a5d7d99a37dec31c3664bf05864440",
+    "note": "Isolated Rust terminal. The final file comparison subset checked 37 mappings, 306 shared screens, three corrected block highlights and 80 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_files.py#OpenLocation",
+      "tests/parity/mapped_files.py#MoveToFilePos",
+      "tests/parity/mapped_files.py#def check_highlight(",
+      "tests/parity/file_events.py#map-open",
+      "tests/parity/file_events.py#JumpToTwo",
+      "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
+      "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
   "tests-src/src/headless/mod.rs:1042/a_second_owner_cannot_replace_incomplete_rendezvous_files": {
     "k1": "cbf477a3c813593f89dbc7e9466c1e500d992f38",
     "note": "Isolated Rust terminal. Removing the PID file did not allow a second owner to replace an active endpoint. The original token, client attach and clean stop were checked.",
@@ -3283,6 +4241,21 @@
       "tests/parity/package_terminal.py#def grammars(",
       "tests/language_tools_test.py#test_interactive_install_reports_the_inactive_grammar_and_how_to_approve_it",
       "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "tests-src/src/preferences.rs:864/welcome_decision_and_tutorial_progress_survive_reload": {
+    "k1": "ebb7f8c889a36674a3ed316562dc4ec210f1660d",
+    "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "ec516f8d5b57db916f0bbb2ecfc8f4183009ff87",
+    "status": "partial",
+    "tests": [
+      "tests/parity/welcome.py#def state(",
+      "tests/parity/welcome.py#Take the guided tour",
+      "tests/parity/welcome.py#finish guided",
+      "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
     ]
   },
   "tests-src/src/session.rs:3369/a_running_editor_keeps_others_out_of_its_recovery_session": {
