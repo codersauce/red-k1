@@ -1,0 +1,73 @@
+// Keep placement geometry with the frame. An overlay replaces the cells
+// it occupies, including blank padding. No decoded pixels are retained here.
+ns screen
+use editor/rect
+
+type graphic = { view: *editor/picture-view, area: rect, first: size }
+
+ns for frame {
+  fn stage(*self, view: *editor/picture-view, x: size, y: size, index: size) {
+    let width = view.area.cols.min(self.cols - x)
+    if width <= 0 or y < 0 or y >= self.rows return
+    // A line highlight covers the image cells on a revealed source
+    // line. In-band protocols cannot place pixels behind that highlight.
+    if (view.mode is :iterm or view.mode is :sixel) and
+       self.background(self.cells.[y * self.cols + x]) != self.rgb(:paper) return
+    for col in x.until(x + width) { self.cells.[y * self.cols + col].graphic = true }
+    if self.graphics.len > 0 {
+      let last = self.graphics.[self.graphics.len - 1].&
+      if last.view.as[ptr] == view.as[ptr] and last.area.y + last.area.height == y and
+         last.first + last.area.height == index {
+        last.area.height = last.area.height + 1
+        return
+      }
+    }
+    self.graphics.append(.{ view, area = .{ x, y, width, height = 1 }, first = index })
+  }
+}
+
+ns for graphic {
+  // Merge equal horizontal runs on adjacent rows. This keeps a popup
+  // out of a Kitty placement even when a multiplexer draws images last.
+  fn uncovered(self, f: *frame): span[rect] {
+    let pieces: list[rect] = []
+    let zone = self.area
+    let active = buffer/filled[size](zone.width, -1)
+    for y in zone.y.until(zone.y + zone.height) {
+      let start = y * f.cols + zone.x
+      let col: size = 0
+      while col < zone.width {
+        if not f.cells.[start + col].graphic { col = col + 1; continue }
+        let left = col
+        while col < zone.width and f.cells.[start + col].graphic { col = col + 1 }
+        let id = active.[left]
+        let width = col - left
+        if id >= 0 and pieces.[id].width == width and pieces.[id].y + pieces.[id].height == y {
+          pieces.[id].height = pieces.[id].height + 1
+        } else {
+          active.[left] = pieces.len
+          pieces.append(.{ x = zone.x + left, y, width, height = 1 })
+        }
+      }
+    }
+    pieces.as-span()
+  }
+
+  // Keep one vertical scale as the first visible row changes. A crop
+  // starting at y=0 can still end above the bottom of the picture.
+  fn pixels(self, size: picture/extent, piece: rect): rect {
+    let full = self.view.area.rows
+    let height = size.rows
+    let y: size = 0
+    if self.first > 0 or self.area.height < full {
+      let per-row = (size.rows / full).max(1)
+      y = (self.first * per-row).min(size.rows - 1)
+      height = (per-row * self.area.height).min(size.rows - y)
+    }
+    let left = (piece.x - self.area.x) * size.cols / self.area.width
+    let right = (piece.x - self.area.x + piece.width) * size.cols / self.area.width
+    let top = (piece.y - self.area.y) * height / self.area.height
+    let bottom = (piece.y - self.area.y + piece.height) * height / self.area.height
+    .{ x = left, y = y + top, width = (right - left).max(1), height = (bottom - top).max(1) }
+  }
+}

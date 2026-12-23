@@ -1,6 +1,9 @@
 """Exercise standalone image protocols without writing graphics to the real terminal."""
 
 import argparse
+import base64
+import hashlib
+import io
 from contextlib import contextmanager
 import fcntl
 import os
@@ -8,6 +11,7 @@ from pathlib import Path
 import pty
 import re
 import select
+import signal
 import struct
 import subprocess
 import sys
@@ -64,7 +68,12 @@ class Screen:
         return bytes(data)
 
     def step(self, keys):
-        self.send(keys)
+        if isinstance(keys, tuple):
+            cols, rows = keys
+            fcntl.ioctl(self.master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
+            self.proc.send_signal(signal.SIGWINCH)
+        else:
+            self.send(keys)
         return self.receive()
 
 
@@ -79,6 +88,7 @@ def terminal(exe, reference, mode, text=SOURCE, env=None, pixels=(0, 0)):
         (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"99.0.0"}')
         path = home / "photo.md"
         path.write_text(text)
+        (home / "bad.png").write_bytes(b"not an image")
         for n in (16, 32, 128, 256):
             image = HERE.parents[1] / f"packaging/icons/red-k1-{n}.png"
             (home / f"photo-{n}.png").write_bytes(image.read_bytes())
@@ -107,6 +117,227 @@ def terminal(exe, reference, mode, text=SOURCE, env=None, pixels=(0, 0)):
                 proc.wait(timeout=5)
             os.close(master)
             os.close(slave)
+
+
+MUX = re.compile(rb"\x1bPtmux;\x1b((?:[^\x1b]|\x1b\x1b)*)\x1b\\")
+PACKET = re.compile(rb"(\x1b\[\d+;\d+H)?\x1b_G(.*?)\x1b\\", re.S)
+SPLIT = "top\n<img src=photo-128.png width=500 height=240>\nnext\n"
+RESIZES = [(28, 11), (80, 25), (52, 20), (60, 18)]
+LARGE = "intro\n\n![two](photo-128.png)\nend\n" + "ordinary\n" * 35
+
+
+def unwrapped(data):
+    return MUX.sub(lambda pair: pair[1].replace(b"\x1b\x1b", b"\x1b"), data)
+
+
+def packets(data):
+    return [(m[1], m[2]) for m in PACKET.finditer(unwrapped(data))]
+
+
+def uploads(records):
+    # Validate the encoding separately. Two truncated packets should
+    # never pass even if the same bytes came out of both terminals.
+    chunks = []
+    images = []
+    for _, payload in records:
+        header, _, body = payload.partition(b";")
+        params = dict(pair.split(b"=", 1) for pair in header.split(b","))
+        if params.get(b"a") == b"t":
+            assert not chunks and params[b"f"] == b"32"
+            width, height = int(params[b"s"]), int(params[b"v"])
+        elif b"m" not in params:
+            continue
+        assert len(body) <= 4096
+        chunks.append(body)
+        if params.get(b"m") == b"1":
+            assert len(body) == 4096
+            continue
+        pixels = base64.b64decode(b"".join(chunks), validate=True)
+        assert len(pixels) == width * height * 4
+        images.append((width, height, hashlib.sha256(pixels).hexdigest()))
+        chunks.clear()
+    assert not chunks
+    return images
+
+
+def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b""):
+    with terminal(exe, reference, mode, text, env) as screen:
+        initial = screen.receive(reply=reply, start=True)
+        assert QUERY in unwrapped(initial)
+        if env and "TMUX" in env:
+            assert b"\x1bPtmux;" in initial and QUERY not in initial
+        stages = [packets(initial)]
+        for keys in steps:
+            stages.append(packets(screen.step(keys)))
+    return [*stages, packets(screen.shutdown)]
+
+
+def check_split(rust, port):
+    # The same source appears in two panes. Red combines the rows
+    # under one image ID even though each pane has a separate text area.
+    def places(commands):
+        return [(xy, header.split(b",c=")[1]) for xy, header in commands if header.startswith(b"a=p,")]
+
+    assert places(rust) == [(b"\x1b[2;5H", b"25,r=12,q=2,z=-1")]
+    assert places(port) == [(b"\x1b[2;5H", b"25,r=6,q=2,z=-1"), (b"\x1b[2;35H", b"26,r=6,q=2,z=-1")]
+    assert uploads(rust) * 2 == uploads(port)
+    ids = [c.split(b",")[1] for _, c in port if c.startswith(b"a=p,")]
+    assert len(set(ids)) == 2
+
+
+def compare_kitty(red, strict):
+    histories = {
+        "reply": (SOURCE, [b"j", b"j", b"k", b"gg", b"l"], "auto", {}, REPLY),
+        "hint": (SOURCE, [b"j", b"j"], "auto", {"TERM": "xterm-kitty"}),
+        "tmux": (SOURCE, [b"j", b"j", b"k", b"G"], "auto", {"TMUX": "fixture"}, REPLY),
+        "large-tmux": (SPLIT, [b"j", b"k"], "kitty", {"TMUX": "fixture"}),
+        "resize": (SPLIT, RESIZES),
+        "replace": (SOURCE, [b"j", b"f1", b"r3", b"k", b"u", b"gg"]),
+        "split": (SPLIT, [b":help\r", b"q", b":vsplit\r", b"\x17l", b"gg"]),
+        "scroll": (LARGE, [b"2j", b"j", b"j", b"k", b"k", b"G", b"gg", b"j", b"G", b"gg"]),
+        "overlay": (LARGE, [b":help\r", b"q", b"j", b"k"]),
+    }
+    total = corrected = failed = 0
+    for name, args in histories.items():
+        rust = kitty_trial(red, True, *args)
+        port = kitty_trial(BINARY, False, *args)
+        assert uploads(port[0]), name
+        if name == "resize":
+            for stage in port[1:-1]:
+                assert stage[0][1] == b"a=d,d=i,i=1,p=1,q=2"
+                assert uploads(stage) and stage[-1][1].startswith(b"a=p,")
+        if name == "large-tmux":
+            # This 128×128 image needs more than one batch of 16 chunks.
+            assert len(port[0]) > 16
+            assert uploads(port[0])[0][:2] == (128, 128)
+        if name == "reply":
+            assert uploads(port[0]) == [(16, 16, "d7afffaeb874d47ea0d95b222a5b436779fc857c3bd69d0f472c00746bb1970d")]
+            assert all(not uploads(stage) for stage in port[1:])
+            assert port[1] == [(b"\x1b[3;5H", b"a=p,i=1,p=1,x=0,y=2,w=16,h=14,c=16,r=7,q=2,z=-1")]
+            assert not port[-2]
+        for step, (left, right) in enumerate(zip(rust, port, strict=True)):
+            total += 1
+            if left == right:
+                continue
+            if not strict and name == "split" and step == 3:
+                check_split(left, right)
+                corrected += 1
+                continue
+            failed += 1
+            print(name, step, "packet counts", len(left), len(right), "uploads", uploads(left), uploads(right))
+    print(f"{total-corrected-failed}/{total} identical Kitty stages and {corrected} checked split layouts.")
+    if failed:
+        raise SystemExit(1)
+
+
+SIXEL = re.compile(rb"(\x1b\[\d+;\d+H)\x1bPq(.*?)\x1b\\", re.S)
+ITERM = re.compile(rb"(\x1b\[\d+;\d+H)\x1b\]1337;File=([^:]+):([^\x07]+)\x07")
+DUET = "before\n![one](photo-16.png)\nbetween\n![two](photo-32.png)\nafter\n"
+DA_SIXEL = b"\x1b[?1;2;4c\x1b[6;20;10t"
+
+
+def rasters(data, mode):
+    data = unwrapped(data)
+    if mode == "sixel":
+        frames = SIXEL.findall(data)
+        assert len(frames) == data.count(b"\x1bPq")
+        return frames
+
+    # Encoders can choose different PNG filters and compression levels.
+    from PIL import Image
+
+    images = []
+    for position, tag, payload in ITERM.findall(data):
+        with Image.open(io.BytesIO(base64.b64decode(payload, validate=True))) as image:
+            assert image.format == "PNG" and image.mode == "RGBA"
+            images.append((position, tag, image.size, image.tobytes()))
+    assert len(images) == data.count(b"\x1b]1337;File=")
+    return images
+
+
+def raster_trial(exe, reference, mode, text, steps, reply=b"", env=None):
+    with terminal(exe, reference, mode, text, env) as screen:
+        first = screen.receive(reply=reply, start=True)
+        if env and "TMUX" in env:
+            assert b"\x1bPtmux;" in first and QUERY not in first
+        stages = [rasters(first, mode)]
+        for keys in steps:
+            stages.append(rasters(screen.step(keys), mode))
+        return stages
+
+
+def compare_rasters(red):
+    histories = {
+        "simple": (SOURCE, [b"l", b"j", b"j", b"k", b"gg"]),
+        "resize": (SPLIT, RESIZES),
+        "duet": (DUET, [b"j", b"V", b"\x1b", b"j", b"j", b"k", b"G", b"gg"]),
+        "box": (SPLIT, [b":help\r", b"q", b"j", b"k"], b"\x1b[6;18;9t"),
+        "popup": (SPLIT, [b":messages\r", b"q", b":help\r", b"q", b"j", b"V", b"\x1b", b"gg"]),
+        "tall": (LARGE, [b"j", b"j", b"V", b"\x1b", b"j", b"j", b"\x04", b"\x15", b"G", b"gg"]),
+        "tmux": (SPLIT, [b"j", b"j", b"k", b"gg"], b"", {"TMUX": "fixture"}),
+    }
+    for mode in ("iterm2", "sixel"):
+        count = 0
+        for name, args in histories.items():
+            rust = raster_trial(red, True, mode, *args)
+            port = raster_trial(BINARY, False, mode, *args)
+            assert len(port[0]) == (2 if name == "duet" else 1), (mode, name)
+            if name == "resize":
+                assert all(len(frame) == 1 for frame in port)
+            for step, (left, right) in enumerate(zip(rust, port, strict=True)):
+                assert left == right, (mode, name, step, len(left), len(right))
+                count += 1
+        print(f"{count} {mode} stages matched including positions, crops, overlays and tmux.")
+
+
+def protocol(exe, reference, mode, env, reply):
+    with terminal(exe, reference, mode, env=env) as screen:
+        first = screen.receive(reply=reply, start=True)
+        data = unwrapped(first)
+        assert (QUERY in data) == (mode != "off")
+        assert (b"\x1bPtmux;" in first) == ("TMUX" in env)
+    markers = {
+        "kitty": b"\x1b_Ga=t,", "iterm2": b"\x1b]1337;File=", "sixel": b"\x1bPq",
+        "blocks": "▀".encode(), "label": b"[image:",
+    }
+    selected, = (name for name, marker in markers.items() if marker in data)
+    return selected, packets(screen.shutdown)
+
+
+def compare_protocols(red):
+    cases = [
+        ("iterm2", {"TERM_PROGRAM": "iTerm2"}, b""),
+        ("iterm2", {"TERM_PROGRAM": "vscode"}, b""),
+        ("sixel", {"WT_SESSION": "fixture"}, b""),
+        ("sixel", {"TERM": "foot"}, b""),
+        ("iterm2", {"TERM_PROGRAM": "iTerm.app"}, DA_SIXEL),
+        ("kitty", {"TERM_PROGRAM": "iTerm.app"}, REPLY),
+        ("sixel", {"TERM_PROGRAM": "iTerm.app", "ZELLIJ": "fixture"}, DA_SIXEL),
+        ("sixel", {"TMUX": "fixture", "TERM_PROGRAM": "iTerm.app"}, DA_SIXEL),
+        ("blocks", {"TMUX": "fixture", "TERM_PROGRAM": "iTerm.app"}, b""),
+        ("blocks", {"TERM": "screen", "TERM_PROGRAM": "iTerm.app"}, b""),
+        ("blocks", {"HERDR_ENV": "1", "GHOSTTY_RESOURCES_DIR": "fixture"}, b""),
+        ("label", {}, b""),
+        ("label", {"TERM": "xterm-kitty"}, b"", "off"),
+    ]
+    for expected, env, reply, *override in cases:
+        mode = override[0] if override else "auto"
+        rust = protocol(red, True, mode, env, reply)
+        port = protocol(BINARY, False, mode, env, reply)
+        assert rust == port and port[0] == expected, (mode, env, expected, rust[0], port[0])
+    print(f"{len(cases)} choices and shutdown sequences matched.")
+
+
+def compare_invalid(red):
+    document = "top\n![broken](bad.png)\nbottom\n"
+    for mode in ("kitty", "iterm2", "sixel"):
+        for exe, reference in ((red, True), (BINARY, False)):
+            with terminal(exe, reference, mode, document) as screen:
+                first = screen.receive(start=True)
+                assert b"[image: broken (bad.png) - unsupported image]" in first, mode
+                assert not uploads(packets(first))
+                assert not SIXEL.search(first) and not ITERM.search(first)
+    print("Three invalid image fallbacks showed the error and transmitted no pixels.")
 
 
 def measure(exe, reference, pixels, answer):
@@ -163,7 +394,16 @@ def compare_input(red, strict):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
-    parser.add_argument("--strict", action="store_true", help="Include lost Insert keys in the direct comparison.")
+    parser.add_argument("--strict", action="store_true", help="Require identical keys and placements too.")
+    parser.add_argument("--only", choices=("probe", "kitty", "raster", "modes"))
     args = parser.parse_args()
-    compare_input(args.red.resolve(), args.strict)
-    compare_cells(args.red.resolve())
+    if args.only in (None, "probe"):
+        compare_input(args.red.resolve(), args.strict)
+        compare_cells(args.red.resolve())
+    if args.only in (None, "kitty"):
+        compare_kitty(args.red.resolve(), args.strict)
+    if args.only in (None, "raster"):
+        compare_rasters(args.red.resolve())
+    if args.only in (None, "modes"):
+        compare_protocols(args.red.resolve())
+        compare_invalid(args.red.resolve())

@@ -87,7 +87,9 @@
     }
     assert-equals(cache.bytes, 16 * 16 * 4)
     let _ = std/files/write-entire-file(path, "missing data").!
-    assert-equals(cache.local-source(root, ref).note, "unsupported image")
+    let failed = cache.local-source(root, ref)
+    assert-equals(failed.note, "unsupported image")
+    assert-equals(failed.id, 0)
     assert-equals(cache.bytes, 0)
     let _ = std/files/write-entire-file(path, data).!
     assert(cache.local-source(root, ref).id != first.id)
@@ -142,6 +144,9 @@
     let cache = picture/cache.0
     let source = cache.local-source(root, ref)
     let mark = mem/current-arena().mark()
+    let full = cache.grid(source.id, 16, 16).!
+    assert(full.rgba.data-ptr() == cache.entries.[0].pixels.rgba.data-ptr())
+    assert-equals(cache.sample-bytes, 0)
     let first = cache.grid(source.id, 32, 16).!
     mem/current-arena().pop-to-mark(mark)
     let _ = cache.grid(source.id, 12, 6).!
@@ -156,6 +161,26 @@
     for grid in cache.samples { assert-equals(grid.pixels.height, 18) }
     cache.release()
     assert-equals(before, lifetime/census/live)
+  }
+
+  fn(test-runtime) large-samples-exhaust-the-byte-budget-before-the-slot-limit() {
+    let before = lifetime/census/live
+    let cache = picture/cache.0
+    let bytes = picture/MAX_PIXELS * 4
+    for i in 1.until(9) {
+      let slot = cache.reserve-sample(bytes)
+      slot.source = i
+      slot.pixels.rgba = slot.memory.space().alloc-buffer[u8](bytes).as-span()
+      let total: size = 0
+      for grid in cache.samples {
+        total = total + grid.pixels.rgba.len()
+        if grid.source != 0 assert(grid.source + 1 >= i)
+      }
+      assert-equals(total, cache.sample-bytes)
+      assert-equals(total, (bytes * i).min(picture/CACHE_BYTES))
+    }
+    cache.release()
+    assert-equals(lifetime/census/live, before)
   }
 
   fn(test-runtime) picture-cells-do-not-consume-plugin-or-theme-colors() {

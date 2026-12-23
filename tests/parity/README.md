@@ -265,7 +265,14 @@ Run `python3 tests/parity/plugin_dialogs.py .cache/editor-update/target/release/
 
 Run `python3 tests/parity/lua_mark_args.py .cache/reference/target/release/red` to compare each fixture’s full response and error status. Run `python3 tests/parity/lua_decorations.py .cache/reference/target/release/red` for [live decorations](lua_decorations.py), including column, end-of-line and right-aligned anchors. The tests cover overlapping layers, buffer changes, selection contrast, wrapping, tabs and horizontal clipping.
 
-Run `python3 tests/parity/terminal_graphics.py .cache/editor-update/target/release/red` to exercise standalone graphics queries in an isolated pseudo-terminal. Verify the first layout with default, reported and OS-provided cell sizes. The input tests send Insert alongside a reply in both orders and after startup. They check the saved file and undo. Use `--strict` to require direct agreement even when the reference drops a key.
+Run `python3 tests/parity/terminal_graphics.py .cache/editor-update/target/release/red` in a Python environment with Pillow to compare the standalone graphics protocols. The test captures an isolated pseudo-terminal. It never forwards graphics to the user's terminal.
+
+- `--only probe` checks the first layout with default, reported and OS-provided cell sizes. The input tests send Insert alongside a probe reply in both orders and after startup. They check the saved file and undo.
+- `--only modes` checks automatic choices, shutdown and invalid files.
+- `--only kitty` checks chunks, RGBA bytes, placement, deletion and reuse. A split must display a separate copy in each pane.
+- `--only raster` compares whole Sixel payloads and decodes iTerm2 PNGs with Pillow. Compare the positions, dimensions and RGBA bytes because lossless compressors can choose different filters.
+
+The graphics tests cover resizes, popup coverage, scrolling and tmux wrapping. Use `--strict` to require direct agreement even for lost input and the split placement. These checks stop at the wire. They do not test an emulator's final pixels.
 
 Run `python3 tests/parity/markdown_images.py .cache/editor-update/target/release/red` for local image labels, missing and invalid files, HTML sizing, source reveal, counts and saved edits. One narrow view checks that `3j` reaches the `t` in `alt` before `x`. The colored-block cases compare the glyph and both colors on every cell. They include a mid-session file replacement, 42 separate thumbnails, a click and two views of one image. Use `--all-themes` to compare the placeholder, revealed source and line selection for each bundled theme.
 

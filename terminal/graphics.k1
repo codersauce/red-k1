@@ -1,0 +1,192 @@
+// Each entry remembers what the terminal has, without borrowing a file
+// path, pixels or decoded data beyond this draw.
+ns terminal
+use editor/rect
+
+type upload = {
+  document: size, window: size, row: size, used: size,
+  source: size, width: size, height: size, mode: picture/mode
+}
+type placement = { id: size, part: size, area: rect, pixels: rect, mode: picture/mode }
+type graphic-draw = { id: size, draw: screen/graphic, pieces: span[rect] }
+type graphics = {
+  registry: lifetime/region, uploads: list[upload], generation: size,
+  memory: lifetime/region, previous: span[placement]
+}
+
+fn same-area(a: rect, b: rect): bool {
+  a.x == b.x and a.y == b.y and a.width == b.width and a.height == b.height
+}
+
+ns for placement {
+  fn key(self, other: placement): bool {
+    self.id == other.id and self.part == other.part and self.mode == other.mode
+  }
+
+  fn same(self, other: placement): bool {
+    self.key(other) and same-area(self.area, other.area) and same-area(self.pixels, other.pixels)
+  }
+}
+
+// An ordinary text frame still needs just one write. On the first
+// graphics command send its rows, then restore the cursor after the last.
+type delivery = { packet: screen/packet, started: bool, tmux: bool }
+
+ns for delivery {
+  fn start(*self): bool {
+    if self.started return true
+    self.started = true
+    emit(self.packet.bytes.take(self.packet.controls))
+  }
+
+  fn remove(*self, old: placement): bool {
+    if not old.mode is :kitty return true
+    self.start() and emit(passthrough(self.tmux, kitty-remove(old.id, old.part)))
+  }
+
+  fn finish(*self): bool {
+    if self.started return emit(self.packet.bytes.drop(self.packet.controls))
+    (not self.packet.changed) or emit(self.packet.bytes)
+  }
+
+  // Keep encoded colors, compression buffers and wrapper bytes for
+  // this placement only. No prior frame owns a slice of this memory.
+  fn place(*self, item: placement, size: picture/extent, image: ?picture/image): bool {
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    let box = item.area
+    let command = if image is :some source {
+      let crop = crop-image(source, item.pixels)
+      if (item.mode is :sixel) sixel-image(crop) else iterm-image(crop, box)
+    } else {
+      kitty-place(item.id, item.part, box, item.pixels, size)
+    }
+    // A failed encoder must never end the editing session.
+    if command.is-empty() return true
+    self.start() and emit("${ESC}[${box.y + 1};${box.x + 1}H") and emit(passthrough(self.tmux, command))
+  }
+}
+
+ns for graphics {
+  fn release(*self) {
+    self.registry.release()
+    self.memory.release()
+    self.* = .0
+  }
+
+  fn leave(*self, display: picture/display) {
+    if display.hints.kitty or display.probe.kitty or self.previous.find-index(fn p. p.mode is :kitty).is-some() {
+      let _ = emit(passthrough(display.hints.tmux, "${ESC}_Ga=d,d=A,q=2${ESC}\\"))
+    }
+    self.release()
+  }
+
+  // A placement is pane-local. When scrolling through many files, reuse
+  // numbers that were absent from both the last frame and this one.
+  fn identify(*self, view: *editor/picture-view): size {
+    let free: size = -1
+    for i in 0.until(self.uploads.len) {
+      let entry = self.uploads.[i].&
+      if entry.document == view.document and entry.window == view.window and entry.row == view.ref.row {
+        entry.used = self.generation
+        return i + 1
+      }
+      if entry.used + 1 < self.generation { free = i }
+    }
+    let next = upload.0 | .{
+      document = view.document, window = view.window, row = view.ref.row, used = self.generation
+    }
+    if self.uploads.len >= 256 and free >= 0 {
+      self.uploads.[free] = next
+      return free + 1
+    }
+    self.uploads.append-in(self.registry.space(), next)
+    self.uploads.len
+  }
+
+  // A full text redraw erases in-band pictures. Decide that before
+  // encoding any image, including a sibling that did not itself move.
+  fn plan(*self, f: *screen/frame): span[graphic-draw] {
+    let visible: list[graphic-draw] = []
+    for draw in f.graphics {
+      let id = self.identify(draw.view)
+      let pieces = draw.uncovered(f)
+      if pieces.is-empty() continue
+      if (not draw.view.mode is :kitty) and
+         (pieces.len() != 1 or not same-area(draw.area, pieces.[0])) continue
+      visible.append(.{ id, draw, pieces })
+    }
+    visible.as-span()
+  }
+
+  fn repaint(*self, plan: span[graphic-draw]): bool {
+    for old in self.previous {
+      if (not old.mode is :kitty) and plan.find-index(fn[old] p. p.id == old.id).is-none() return true
+    }
+    for p in plan {
+      if p.draw.view.mode is :kitty continue
+      if self.previous.find-index(fn[p] old. old.id == p.id and old.mode == p.draw.view.mode).is-none() return true
+    }
+    false
+  }
+
+  fn present(*self, a: *editor/app, f: *screen/frame, cache: *screen/cache, input: bool): bool {
+    if f.graphics.is-empty() and self.previous.is-empty() {
+      let text = cache.update(f, a.refresh, input)
+      return text.is-empty() or emit(text)
+    }
+    self.generation = self.generation + 1
+    let plan = self.plan(f)
+    let reset = a.refresh or self.repaint(plan)
+    let tx = delivery.{
+      packet = cache.encode(f, reset, input), started = false, tmux = a.display.hints.tmux
+    }
+    let next: list[placement] = []
+    if reset {
+      for old in self.previous {
+        if not tx.remove(old) return false
+        self.uploads.[old.id - 1].source = 0
+      }
+    }
+    for entry in plan {
+      let id = entry.id
+      let draw = entry.draw
+      let view = draw.view
+      let size = picture/raster(view.source, view.area, a.display.cell())
+      let prior = self.uploads.[id - 1].&
+      let changed = prior.source != view.source.id or prior.width != size.cols or prior.height != size.rows or
+                    prior.mode != view.mode
+      if changed and view.mode is :kitty {
+        require view.raster(a.pictures.&, size.cols, size.rows) is :some image else { continue }
+        if not (tx.start() and kitty-transmit(id, image, tx.tmux)) return false
+      }
+      for piece in entry.pieces {
+        let part = if same-area(draw.area, piece) 1 else it-index + 2
+        let pixels = draw.pixels(size, piece)
+        let item: placement = .{ id, part, area = piece, pixels, mode = view.mode }
+        if changed or self.previous.find-index(fn[item] old. old.same(item)).is-none() {
+          let image: ?picture/image = :none
+          if not view.mode is :kitty {
+            image = view.raster(a.pictures.&, size.cols, size.rows)
+            if image.is-none() break
+          }
+          if not tx.place(item, size, image) return false
+        }
+        next.append(item)
+      }
+      prior.source = view.source.id
+      prior.width = size.cols
+      prior.height = size.rows
+      prior.mode = view.mode
+    }
+    if not reset {
+      for old in self.previous {
+        if next.as-span().find-index(fn[old] item. item.key(old)).is-some() continue
+        if not tx.remove(old) return false
+      }
+    }
+    self.memory.reset()
+    self.previous = next.as-span().copied-in(self.memory.space())
+    tx.finish()
+  }
+}

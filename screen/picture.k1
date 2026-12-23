@@ -68,7 +68,10 @@ fn first-row(w: *window, lines: span[segment]): size {
   start
 }
 
-type picture-view = { ref: markdown/image-ref, base: string, source: picture/source, area: picture/extent }
+type picture-view = {
+  ref: markdown/image-ref, base: string, source: picture/source, area: picture/extent,
+  document: size, window: size, mode: picture/mode
+}
 
 ns for app {
   fn picture-rows(
@@ -82,7 +85,7 @@ ns for app {
     let max-rows = value/number(value/field(self.config, "markdown_image_max_height"), 16)
     if max-rows <= 0 { max-rows = 16 }
     let choice = self.display.choose(value/prop(self.config, "markdown_images"))
-    if not choice is :blocks { source = source | .{ id = 0, width = 0, height = 0 } }
+    if choice is :label { source = source | .{ id = 0, width = 0, height = 0 } }
     let area = picture/fit(ref, source, width, max-rows, self.display.cell())
     let first = t.start(row)
     let used: size = 0
@@ -96,7 +99,9 @@ ns for app {
     }
     // The declaration replaces as many rows of its picture as it occupies.
     if used >= area.rows return true
-    let view = mem/current-arena().new(picture-view.{ ref, base, source, area })
+    let view = mem/current-arena().new(picture-view.{
+      ref, base, source, area, document = b.data.id, window = w.identity, mode = choice
+    })
     for i in used.until(area.rows) {
       if not limit.add(lines, .0 | .{
         row, start = first, end = first, column = i,
@@ -114,10 +119,8 @@ ns for picture-view {
     if width == 1 "[" else elide-right(text, width)
   }
 
-  fn samples(*self, cache: *picture/cache): ?picture/image {
+  fn raster(*self, cache: *picture/cache, width: size, height: size): ?picture/image {
     if self.source.id == 0 return :none
-    let width = 2 * self.area.cols
-    let height = 2 * self.area.rows
     if cache.grid(self.source.id, width, height) is :some result return :some result
     // A window can show more thumbnails than the cache holds. An earlier
     // slot may have been recycled while laying out the rest of this page.
@@ -126,7 +129,11 @@ ns for picture-view {
   }
 
   fn draw(*self, cache: *picture/cache, f: *frame, x: size, y: size, width: size, index: size) {
-    if self.samples(cache) is :some grid {
+    if self.source.id != 0 and not self.mode is :blocks {
+      f.stage(self, x, y, index)
+      return
+    }
+    if self.raster(cache, 2 * self.area.cols, 2 * self.area.rows) is :some grid {
       f.picture-row(x, y, grid, index)
       return
     }

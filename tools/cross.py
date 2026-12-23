@@ -83,6 +83,6 @@ def stage(root):
         shutil.copy2(ROOT / name, dest)
     cache = root / ".cache/sources"
     cache.mkdir(parents=True, exist_ok=True)
-    for pattern in ("*.crate", "tree-sitter-*.tar.gz", "wuffs-*.tar.gz", "*.tar.bz2"):
+    for pattern in ("*.crate", "tree-sitter-*.tar.gz", "wuffs-*.tar.gz", "miniz-*.tar.gz", "*.tar.bz2"):
         for archive in (ROOT / ".cache/sources").glob(pattern):
             shutil.copy2(archive, cache / archive.name)

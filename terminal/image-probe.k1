@@ -5,15 +5,17 @@ let IMAGE_WAIT_MS: u64 = 60
 let IMAGE_QUERY: string = "${ESC}_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA${ESC}\\"
 let IMAGE_OK: string = "${ESC}_Gi=31;OK${ESC}\\"
 
-fn passthrough(tmux: bool, data: string): string {
+fn passthrough(tmux: bool, data: string): string { fragment(tmux, data, true, true) }
+
+fn fragment(tmux: bool, data: string, first: bool, last: bool): string {
   if not tmux return data
-  let out = string-builder/new()
-  out.write("${ESC}Ptmux;$ESC")
+  let out = string-builder/with-capacity(data.len() + 128)
+  if first out.write("${ESC}Ptmux;$ESC")
   for c in data {
     if c.as-u8() == 27 out.write(ESC)
     out.write-char(c)
   }
-  out.write("${ESC}\\")
+  if last out.write("${ESC}\\")
   out.build()
 }
 

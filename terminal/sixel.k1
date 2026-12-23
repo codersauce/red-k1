@@ -1,0 +1,71 @@
+ns terminal
+
+// Index a six-level RGB cube in the same order as the terminal palette.
+fn sixel-color(rgba: span[u8], start: size): size {
+  let r = rgba.[start].as-size() / 51
+  let g = rgba.[start + 1].as-size() / 51
+  let b = rgba.[start + 2].as-size() / 51
+  r * 36 + g * 6 + b
+}
+
+fn sixel-line(out: *string-builder, line: buffer[u8]) {
+  let col: size = 0
+  while col < line.len {
+    let value = line.[col]
+    let count: size = 1
+    while col + count < line.len and count < 255 and line.[col + count] == value {
+      count = count + 1
+    }
+    if count >= 3 {
+      out.write("!")
+      count.print-to(out)
+    } else if count == 2 out.write-byte(value + 63)
+    out.write-byte(value + 63)
+    col = col + count
+  }
+  out.write("\$")
+}
+
+fn sixel-image(image: picture/image): string {
+  let width = image.width
+  let colors = buffer/allocate[u8](width * image.height)
+  let used: array[bool, 216] = .0
+  for i in 0.until(colors.len) {
+    let id = sixel-color(image.rgba, i * 4)
+    colors.[i] = id.low[u8]
+    used.[id] = true
+  }
+  let out = string-builder/new()
+  out.write("${ESC}Pq")
+  for id in 0.until(216) {
+    if not used.[id] continue
+    out.write("#$id;2;${(id / 36) * 20};${(id / 6 % 6) * 20};${(id % 6) * 20}")
+  }
+  // A byte in each color plane contains the six vertical dots at one
+  // column. Reuse one band of storage and clear only the planes touched.
+  let dots = buffer/filled[u8](216 * width, 0)
+  let y: size = 0
+  while y < image.height {
+    let band: array[bool, 216] = .0
+    for dy in 0.until((image.height - y).min(6)) {
+      for x in 0.until(width) {
+        let id = colors.[(y + dy) * width + x].as-size()
+        band.[id] = true
+        let at = id * width + x
+        dots.[at] = dots.[at] | (1u8 << dy)
+      }
+    }
+    for id in 0.until(216) {
+      if not band.[id] continue
+      out.write("#")
+      id.print-to(out.&)
+      let line = dots.slice(id * width, (id + 1) * width)
+      sixel-line(out.&, line)
+      line.fill(0)
+    }
+    out.write("-")
+    y = y + 6
+  }
+  out.write("${ESC}\\")
+  out.build()
+}

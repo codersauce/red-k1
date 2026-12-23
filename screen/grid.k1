@@ -163,6 +163,7 @@ type cell = {
   bold: bool,
   italic: bool,
   underline: bool,
+  graphic: bool,
   ink: size
 }
 
@@ -190,6 +191,7 @@ type frame = {
   caret-ink: string,
   inks: list[override-color],
   picture-inks: list[override-color],
+  graphics: list[graphic],
   follow-added: string,
   follow-removed: string,
   cursor-x: size,
@@ -197,6 +199,10 @@ type frame = {
   bar: bool,
   hide: bool
 }
+
+// Graphics commands can move the terminal cursor. Send them between
+// the changed rows and the final cursor controls, inside one update.
+type packet = { bytes: string, controls: size, changed: bool }
 
 type retained-row = { text: string, storage: buffer[u8] }
 type cache = {
@@ -462,6 +468,11 @@ ns for cache {
   // Input gets a frame even when a key was ignored. A background service
   // only needs to send changes, including a cursor-only change.
   fn update(*self, f: *frame, reset: bool, input: bool): string {
+    let batch = self.encode(f, reset, input)
+    if batch.changed batch.bytes else ""
+  }
+
+  fn encode(*self, f: *frame, reset: bool, input: bool): packet {
     let esc = terminal/ESC
     self.prepare(f.cols, f.rows, reset)
     let out = string-builder/new()
@@ -495,7 +506,7 @@ ns for cache {
       self.cursor.text = string/wrap-raw(self.cursor.storage.data, n)
       changed = true
     }
-    if changed text else ""
+    .{ bytes = text, controls, changed }
   }
 }
 

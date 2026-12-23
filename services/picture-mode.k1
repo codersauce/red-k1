@@ -3,7 +3,7 @@
 ns picture
 
 type mode = either(u8) { label, blocks, kitty, iterm, sixel, native }
-type hints = { preferred: mode, truecolor: bool, tmux: bool }
+type hints = { preferred: mode, truecolor: bool, tmux: bool, kitty: bool }
 type probe = { kitty: bool, sixel: bool, cell: cell-size }
 type display = { hints, probe, native: bool }
 
@@ -25,7 +25,7 @@ ns for hints {
       get("ZELLIJ").is-some() or get("ZELLIJ_SESSION_NAME").is-some()
     let preferred: mode = if relay :label else if kitty :kitty else if iterm :iterm else if sixel :sixel else :label
     let truecolor = kitty or iterm or sixel or color == "truecolor" or color == "24bit" or term.contains-string("truecolor")
-    .{ preferred, truecolor, tmux }
+    .{ preferred, truecolor, tmux, kitty }
   }
 }
 

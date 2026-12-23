@@ -42,3 +42,17 @@ fn fit(ref: markdown/image-ref, image: source, width: size, height: size, cell: 
   }
   .{ cols, rows }
 }
+
+// Graphics transports use measured cell pixels and never enlarge a
+// source bitmap. The same raster covers every visible piece.
+fn raster(source, area: extent, cell: cell-size): extent {
+  if source.width <= 0 or source.height <= 0 return .0
+  let width = source.width.min((area.cols * cell.width).min(4096))
+  let height = source.height.min((area.rows * cell.height).min(4096))
+  if source.width * height > source.height * width {
+    height = (source.height * width / source.width).max(1)
+  } else {
+    width = (source.width * height / source.height).max(1)
+  }
+  .{ cols = width, rows = height }
+}

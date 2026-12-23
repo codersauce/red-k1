@@ -1,0 +1,44 @@
+// Each chunk carries at most 4096 base64 characters. Encode groups of
+// 16 chunks on scratch so even a large upload keeps just one group live.
+// The entire transmission belongs to one tmux passthrough envelope.
+ns terminal
+use editor/rect
+
+fn kitty-transmit(id: size, image: picture/image, tmux: bool): bool {
+  let at: size = 0
+  let n = image.rgba.len()
+  while at < n {
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    let first = at == 0
+    let end = (at + 16 * 3072).min(n)
+    let capacity = core/base64/encoded-len(end - at, true) + 384
+    let out = string-builder/with-capacity(capacity)
+    while at < end {
+      let stop = (at + 3072).min(end)
+      out.write("${ESC}_G")
+      if at == 0 {
+        out.write("a=t,f=32,s=${image.width},v=${image.height},i=$id,q=2")
+        if stop < n out.write(",")
+      }
+      if n > 3072 out.write(if stop == n "m=0" else "m=1")
+      out.write(";")
+      out.write(core/base64/encode(image.rgba.slice(at, stop), core/base64/alpha-standard, true))
+      out.write("${ESC}\\")
+      at = stop
+    }
+    if not emit(fragment(tmux, out.build(), first, end == n)) return false
+  }
+  true
+}
+
+fn kitty-place(id: size, part: size, box: rect, source: rect, size: picture/extent): string {
+  let crop = if source.x == 0 and source.y == 0 and source.width == size.cols and source.height == size.rows {
+    ""
+  } else ",x=${source.x},y=${source.y},w=${source.width},h=${source.height}"
+  "${ESC}_Ga=p,i=$id,p=$part$crop,c=${box.width},r=${box.height},q=2,z=-1${ESC}\\"
+}
+
+fn kitty-remove(id: size, part: size): string {
+  "${ESC}_Ga=d,d=i,i=$id,p=$part,q=2${ESC}\\"
+}

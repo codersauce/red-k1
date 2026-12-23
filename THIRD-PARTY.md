@@ -18,6 +18,7 @@ The original editor, test inputs, Lua examples, logo and themed presentation der
 | [Neovim](https://github.com/neovim/neovim) filetype registry and tests | v0.12.6 via [Red](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd/crates/red-filetype) | [Neovim and Vim notices](licenses/neovim.txt) |
 | [PCRE2](https://github.com/PCRE2Project/pcre2) | 10.49 | [PCRE2](licenses/pcre2.md) |
 | [Lua](https://www.lua.org/) and [json.lua](https://github.com/rxi/json.lua) | 5.5.1 and dbf4b2d | [Lua](licenses/lua-MIT.txt), [Lua sources](licenses/lua-src.txt), [json.lua](licenses/json-lua.txt) |
+| [miniz](https://github.com/richgel999/miniz/tree/174573d60290f447c13a2b1b3405de2b96e27d6c) | 3.1.0, in-memory PNG encoder for terminal graphics | [MIT](licenses/miniz.txt) |
 | [Wuffs](https://github.com/google/wuffs-mirror-release-c/tree/04a296e3ba98e00bcf0476f23a996e409eddc5c6) | 0.4.0-alpha.13+4116.20261212, PNG, JPEG and GIF decoders | [MIT](licenses/wuffs.txt) |
 | [Tree-sitter Blood](https://github.com/anomalyco/tree-sitter-blood/tree/53868306130cb4039580b2d12bf9d57684f93ab8) | Parser and scanner from `53868306`, highlight and editing queries from [Red](https://github.com/codersauce/red/tree/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c/src/queries) | [MIT](licenses/tree-sitter-blood.txt) |
 | [Tree-sitter](https://github.com/tree-sitter/tree-sitter) and grammars | [Version and checksum list](vendor/sources.json) | [Runtime and grammar notices](licenses/) |

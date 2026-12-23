@@ -30,8 +30,7 @@ def source(dep):
     archive = archive_name(dep)
     candidates = [CACHE / archive]
     if "repository" in dep:
-        # Source pins include Wuffs and the Blood grammar, whose name on
-        # crates.io belongs to a different parser.
+        # Blood's name on crates.io belongs to a different parser.
         url = f"https://codeload.github.com/{dep['repository']}/tar.gz/{dep['version']}"
     else:
         url = f"https://static.crates.io/crates/{name}/{archive}"
@@ -103,6 +102,7 @@ def main():
     LIBS.mkdir(exist_ok=True)
     deps = json.loads(Path("vendor/sources.json").read_text())
     trees = []
+    pixels = []
     for dep in deps:
         name = dep["name"]
         path = source(dep)
@@ -121,6 +121,19 @@ def main():
             build(units, "liblua")
             for header in lua.glob("*.h"):
                 shutil.copyfile(header, LIBS / header.name)
+        elif name == "miniz":
+            # Static linkage, PNG encoder only. Disabling inflate also
+            # excludes the archive reader and writer.
+            (LIBS / "miniz_export.h").write_text("#define MINIZ_EXPORT\n")
+            flags = [
+                "-I" + str(LIBS),
+                "-DMINIZ_NO_STDIO",
+                "-DMINIZ_NO_TIME",
+                "-DMINIZ_NO_INFLATE_APIS",
+                "-DMINIZ_NO_ZLIB_APIS",
+            ]
+            for unit in ("miniz.c", "miniz_tdef.c"):
+                pixels.append((path / unit, flags, "miniz"))
         elif name == "wuffs-mirror-release-c":
             # Use only Red's three formats and their compression dependencies.
             modules = "BASE ADLER32 CRC32 DEFLATE GIF JPEG LZW PNG ZLIB"
@@ -131,7 +144,7 @@ def main():
                 "-DWUFFS_CONFIG__MODULES",
                 *["-DWUFFS_CONFIG__MODULE__" + m for m in modules.split()],
             ]
-            build([(path / "release/c/wuffs-v0.4.c", flags, "wuffs")], "libpixels")
+            pixels.append((path / "release/c/wuffs-v0.4.c", flags, "wuffs"))
         elif name == "tree-sitter":
             trees.append(
                 (
@@ -148,6 +161,7 @@ def main():
                 if scanner.exists():
                     trees.append((scanner, include, name))
     build(trees, "libtrees")
+    build(pixels, "libpixels")
 
 
 if __name__ == "__main__":

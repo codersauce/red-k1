@@ -72,3 +72,80 @@
     assert(d.choose("halfblocks") is :blocks)
   }
 }
+
+#if k1/test ns test-graphics {
+  fn(test-runtime) popup-cuts-placements-without-changing-the-raster() {
+    let view = editor/picture-view.0 | .{ mode = :kitty, area = .{ cols = 8, rows = 6 } }
+    let frame = screen/frame/new(12, 8, false)
+    for row in 0.until(4) { frame.stage(view.&, 2, row + 1, row + 1) }
+    assert-equals(frame.graphics.len, 1)
+    let draw = frame.graphics.[0]
+    let size = picture/extent.{ cols = 80, rows = 60 }
+    let full = draw.pixels(size, draw.area)
+    assert(terminal/same-area(full, .{ x = 0, y = 10, width = 80, height = 40 }))
+    for y in 2.until(4) { frame.fill(4, y, 2, :popup) }
+    let pieces = draw.uncovered(frame.&)
+    assert-equals(pieces.len(), 4)
+    assert(terminal/same-area(pieces.[0], .{ x = 2, y = 1, width = 8, height = 1 }))
+    assert(terminal/same-area(pieces.[1], .{ x = 2, y = 2, width = 2, height = 2 }))
+    assert(terminal/same-area(pieces.[2], .{ x = 6, y = 2, width = 4, height = 2 }))
+    assert(terminal/same-area(pieces.[3], .{ x = 2, y = 4, width = 8, height = 1 }))
+    assert(terminal/same-area(draw.pixels(size, pieces.[2]), .{ x = 40, y = 20, width = 40, height = 20 }))
+    let g = terminal/graphics.0
+    defer g.release()
+    assert-equals(g.plan(frame.&).len(), 1)
+    view.mode = :sixel
+    assert(g.plan(frame.&).is-empty())
+    view.mode = :iterm
+    assert(g.plan(frame.&).is-empty())
+    for y in 1.until(5) { frame.fill(2, y, 8, :popup) }
+    assert(draw.uncovered(frame.&).is-empty())
+  }
+
+  fn(test-runtime) terminal-image-ids-stay-with-their-pane-and-recycle-offscreen() {
+    let before = lifetime/census/live
+    let g = terminal/graphics.0
+    let view = editor/picture-view.0 | .{ window = 1, mode = :kitty }
+    let second = view | .{ window = 2 }
+    for i in 0.until(1024) {
+      g.generation = g.generation + 1
+      view.document = i
+      let id = g.identify(view.&)
+      assert-equals(g.identify(view.&), id)
+      assert-equals(g.identify(second.&), 2)
+      assert(id != 2)
+    }
+    assert-equals(g.uploads.len, 256)
+    g.release()
+    assert-equals(before, lifetime/census/live)
+  }
+
+  fn(test-runtime) iterm-encodes-just-the-visible-pixels() {
+    let bytes = disk/read("${k1/module-dir()}/packaging/icons/red-k1-16.png", picture/MAX_BYTES).!.content
+    let source = picture/decode(bytes, mem/current-arena()).!
+    let area = editor/rect.{ x = 4, y = 2, width = 6, height = 8 }
+    let visible = terminal/crop-image(source, area)
+    let command = terminal/iterm-image(visible, area)
+    let header = "${terminal/ESC}]1337;File=inline=1;width=6;height=8;preserveAspectRatio=1:"
+    assert(command.starts-with(header))
+    let payload = command.slice(header.len(), command.len() - 1)
+    let data = core/base64/decode(payload, core/base64/alpha-standard, true).!
+    let pixels = picture/decode(string/wrap-bytes(data), mem/current-arena()).!
+    assert-equals(pixels.width, area.width)
+    assert-equals(pixels.height, area.height)
+    for y in 0.until(area.height) {
+      let offset = ((y + area.y) * source.width + area.x) * 4
+      for x in 0.until(area.width * 4) {
+        assert-equals(source.rgba.[offset + x], pixels.rgba.[y * area.width * 4 + x])
+      }
+    }
+  }
+
+  fn(test-runtime) sixel-runs-stop-at-255-and-next-band-starts-fresh() {
+    let dots = buffer/filled[u8](258 * 7 * 4, 0)
+    for i in 0.until(258) { dots.[i * 4] = 255 }
+    let encoded = terminal/sixel-image(.{ width = 258, height = 7, rgba = dots.as-span() })
+    let palette = "#0;2;0;0;0#180;2;100;0;0"
+    assert-equals(encoded, "${terminal/ESC}Pq${palette}#0!255}!3}\$#180!255@!3@\$-#0!255@!3@\$-${terminal/ESC}\\")
+  }
+}

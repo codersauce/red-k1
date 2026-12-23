@@ -1,5 +1,5 @@
-// One bounded cache per editor. A slot owns the path, decoded pixels
-// and any samples of this file revision. A layout keeps only its identity.
+// One bounded cache per editor. A slot owns a file revision. Resampled
+// pixels have their own budget. A layout keeps only the source identity.
 ns picture
 
 let CACHE_BYTES: size = 64 * 1024 * 1024
@@ -15,7 +15,7 @@ type local = {
 }
 type cache = {
   entries: array[local, 32], bytes: size, clock: size,
-  samples: array[sampled, 16], next: size
+  samples: array[sampled, 16], next: size, sample-bytes: size
 }
 type source = { id: size, width: size, height: size, note: string }
 
@@ -102,6 +102,7 @@ ns for cache {
     if rc < 0 return .0 | .{ note = if rc == -22 "not a file" else "unreadable" }
     if info.bytes > MAX_BYTES return .0 | .{ note = "too large" }
     let slot = self.load(path, info)
+    if slot.pixels.rgba.is-empty() return .0 | .{ note = slot.note }
     .{ id = slot.id, width = slot.pixels.width, height = slot.pixels.height, note = slot.note }
   }
 }
@@ -111,6 +112,23 @@ ns for cache {
 type sampled = { memory: lifetime/region, source: size, pixels: image }
 
 ns for cache {
+  // Retire samples in insertion order, including on resizes that
+  // exhaust the byte budget before all slots have been used.
+  fn reserve-sample(*self, bytes: size): *sampled {
+    let slot = self.samples.[self.next].&
+    self.sample-bytes = self.sample-bytes + bytes
+    for 0.until(self.samples.len()) {
+      let old = self.samples.[self.next].&
+      self.next = (self.next + 1) % self.samples.len()
+      self.sample-bytes = self.sample-bytes - old.pixels.rgba.len()
+      old.memory.release()
+      old.* = .0
+      if self.sample-bytes <= CACHE_BYTES break
+    }
+    slot
+  }
+
+  // The caller consumes the pixels before requesting another image.
   fn grid(*self, id: size, width: size, height: size): ?image {
     if id == 0 or not fits(width, height) return :none
     for sample in self.samples {
@@ -121,9 +139,8 @@ ns for cache {
     for i in 0.until(self.entries.len()) {
       let slot = self.entries.[i].&
       if slot.id != id or slot.pixels.rgba.is-empty() continue
-      let sample = self.samples.[self.next].&
-      self.next = (self.next + 1) % self.samples.len()
-      sample.memory.reset()
+      if slot.pixels.width == width and slot.pixels.height == height return :some slot.pixels
+      let sample = self.reserve-sample(width * height * 4)
       sample.source = id
       let mark = mem/current-arena().mark()
       defer mem/current-arena().pop-to-mark(mark)

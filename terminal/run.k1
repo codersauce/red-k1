@@ -20,6 +20,8 @@ fn run(a: *editor/app): i32 {
     a.present-guide()
     a.layout()
   }
+  let graphics = terminal/graphics.0
+  defer { if device.active graphics.leave(a.display) }
   let cache = screen/cache.0
   defer cache.clear()
   let scratch = arena/init(2 * arena/mb)
@@ -38,6 +40,7 @@ fn run(a: *editor/app): i32 {
     mem/tmp().pop-to-mark(temp)
     let signal = terminal/os/take-signal()
     if signal == 1 {
+      graphics.leave(a.display)
       terminal/leave(device.&)
       a.checkpoint-all()
       return 1
@@ -45,6 +48,7 @@ fn run(a: *editor/app): i32 {
     if signal == 2 or a.suspend {
       a.suspend = false
       a.checkpoint-all()
+      graphics.leave(a.display)
       terminal/leave(device.&)
       terminal/os/stop-self()
       if not terminal/enter(device.&) return 1
@@ -71,8 +75,7 @@ fn run(a: *editor/app): i32 {
       a.surface-size(device.cols, device.rows)
       let frame = editor/paint(a)
       screen/terminal-cursor(a, frame.&)
-      let output = cache.update(frame.&, a.refresh, redraw)
-      if output.non-empty() and not terminal/emit(output) {
+      if not graphics.present(a, frame.&, cache.&, redraw) {
         a.checkpoint-all()
         return 1
       }
