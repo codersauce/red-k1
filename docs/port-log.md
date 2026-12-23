@@ -101,6 +101,14 @@ The Mac development build (tree `378c6ca6`) matched 130 styled screens and 21 sa
 
 All 772 sanitizer checks and 21 process tests passed. The [K1 tests](../tests/picture_network_test.py) included HTTPS with a temporary certificate authority, timeouts and redirect handling.
 
+The wider development run against `a9af0d1f` passed 57 of 59 groups. Two status cursor comparisons differed, at step 10 of `jump` and step 2 of `meta-count`. The same executable and drivers matched all 131 and 79 frames in the respective reruns. Sixteen repeats of each move in each editor also matched at 150 ms. The original cause remains unknown.
+
+The first frozen Apple Silicon process run at `76562d3` had 512 passes, two skips and one Agent test failure.
+
+The draft had become `-- hiA` while the editor was still in Insert mode. Eighteen normal retries passed, but forcing an early frame around Escape reproduced the failure three times out of three. At `46f8710`, the [Agent plugin test](../tests/agent_plugins_test.py) waits for both the draft and Normal mode before sending the shortcut. All eight forced and 15 ordinary retries passed.
+
+With only the test file replaced, the verified original binary (digest prefix `60d56865f16e`) passed 513 process tests with two skips in 189.017 seconds. The archive passed its self-check, 772 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The signed hidden AppKit HTTP test passed with four captures. Benchmarks ran with a guest active.
+
 ### Running shell filters and draining active pipes
 
 At `0d7ffeb`, Ex and Helix share a Windows adapter that passes typed commands to the command interpreter. The first combined [console test](../tests/windows_console.c) stopped before its Ex checkpoint. With the same editor executable (digest prefix `468ae915959d`), the test helper waited 250 ms between Escape and the colon. Both the standard and new smoke checks then passed under Wine 8 with Symbola.
