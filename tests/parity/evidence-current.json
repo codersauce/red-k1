@@ -1075,6 +1075,29 @@
       "tests/parity/helix_completion.py#def trial("
     ]
   },
+  "action/FelixSplitAtFile": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
   "action/FelixSwapWindow": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
@@ -1128,6 +1151,25 @@
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare(",
       "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/FelixTypedCommand": {
+    "k1": "9ca91ff3eb34fcbd4760c53dae4c19b0d48a5ed4",
+    "note": "Compared pipe, its bar alias, pipe-to, insert-output and append-output, including missing arguments. K1 preserves every selection when one replacement fails. Separate controls check diagnostic handling and strict mode still exposes the differences. Other typed commands remain open here.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_shell.py#\"typed-visual\":",
+      "tests/parity/helix_shell.py#\"typed-empty\":",
+      "tests/parity/helix_shell.py#\"usage-\"",
+      "tests/parity/helix_shell.py#\"typed-\"",
+      "tests/parity/helix_filter_status.py#\"typed\":",
+      "tests/parity/helix_filter_status.py#\"later\":",
+      "tests/parity/helix_filter_status.py#\"both\":",
+      "tests/workspace_test.py#test_helix_filter_failure_leaves_the_previous_edit_on_top_of_undo"
     ]
   },
   "action/FilePicker": {
@@ -6127,6 +6169,282 @@
       "tests/parity/comments.py#hx-direct"
     ]
   },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-h\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-j\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-k\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-l\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-o\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-q\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-s\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-t\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-v\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Ctrl-w\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Down\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"F\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
   "keys-helix-normal/[\"Ctrl-w\", \"H\"]": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
@@ -6139,6 +6457,29 @@
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare(",
       "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"J\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
     ]
   },
   "keys-helix-normal/[\"Ctrl-w\", \"K\"]": {
@@ -6155,6 +6496,98 @@
       "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
+  "keys-helix-normal/[\"Ctrl-w\", \"L\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Left\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Right\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"Up\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
   "keys-helix-normal/[\"Ctrl-w\", \"e\", \"h\"]": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
@@ -6167,6 +6600,29 @@
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare(",
       "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"e\", \"j\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
     ]
   },
   "keys-helix-normal/[\"Ctrl-w\", \"e\", \"k\"]": {
@@ -6183,6 +6639,52 @@
       "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
+  "keys-helix-normal/[\"Ctrl-w\", \"e\", \"l\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"f\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
   "keys-helix-normal/[\"Ctrl-w\", \"h\"]": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
@@ -6195,6 +6697,29 @@
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare(",
       "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"j\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
     ]
   },
   "keys-helix-normal/[\"Ctrl-w\", \"k\"]": {
@@ -6223,6 +6748,52 @@
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare(",
       "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"n\", \"Ctrl-s\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"n\", \"Ctrl-v\"]": {
+    "k1": "eb2f04d1002b9811285c374f343a6858aa08e4f3",
+    "note": "Replayed Helix window shortcuts and the parallel Space w routes against the pinned Rust terminal and 0.17.0 release. Checks include styled panes, active files, selection ownership and edits through undo. The split-at-file cases use local paths. The frozen K1 executable was built at 3dff23c before the driver was added.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_windows.py#\"v-split-controls\":",
+      "tests/parity/helix_windows.py#\"h-split-controls\":",
+      "tests/parity/helix_windows.py#\"arrows\":",
+      "tests/parity/helix_windows.py#\"switch-side\":",
+      "tests/parity/helix_windows.py#\"new\":",
+      "tests/parity/helix_windows.py#\"edge\":",
+      "tests/parity/helix_windows.py#\"rotary\":",
+      "tests/parity/helix_windows.py#\"two-rows\":",
+      "tests/parity/helix_windows.py#\"duplicate\":",
+      "tests/parity/helix_windows.py#\"unicode\":",
+      "tests/parity/helix_windows.py#\"space\":",
+      "tests/parity/helix_windows.py#\"ctrl-o\":"
     ]
   },
   "keys-helix-normal/[\"Ctrl-w\", \"n\", \"s\"]": {
@@ -12250,6 +12821,83 @@
       "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
+  "tests-src/src/editor/felix/shell.rs:385/quoted_directory_candidates_can_be_traversed": {
+    "k1": "9ca91ff3eb34fcbd4760c53dae4c19b0d48a5ed4",
+    "note": "Compared the whole prompt including register previews, history, completion cycling, directory traversal and cancellation. Local commands checked exact arguments with spaces, apostrophes, Unicode and shell metacharacters. Saved bytes and undo were checked on both editors.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_shell.py#\"intermediate\":",
+      "tests/parity/helix_shell.py#\"syntax-quote\":",
+      "tests/parity/helix_shell.py#\"syntax\":",
+      "tests/parity/helix_shell.py#\"unicode\":",
+      "tests/parity/helix_shell.py#\"directory\":",
+      "services/helix-completions.k1#preserve-argument-boundaries"
+    ]
+  },
+  "tests-src/src/editor/felix/shell.rs:409/rejects_oversized_stdout_and_stderr": {
+    "k1": "9ca91ff3eb34fcbd4760c53dae4c19b0d48a5ed4",
+    "note": "The K1 terminal refused 8 MiB plus one byte on each stream separately. The original file stayed intact. Paired smaller cases cover status, input and output. No Rust capacity claim from this run.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/workspace_test.py#test_helix_filter_rejects_oversized_output_on_either_pipe",
+      "tests/parity/helix_shell.py#\"pipe-to\":",
+      "tests/parity/helix_shell.py#\"failure\":"
+    ]
+  },
+  "tests-src/src/editor/felix/shell.rs:423/completed_filenames_round_trip_as_one_literal_argument": {
+    "k1": "9ca91ff3eb34fcbd4760c53dae4c19b0d48a5ed4",
+    "note": "Compared the whole prompt including register previews, history, completion cycling, directory traversal and cancellation. Local commands checked exact arguments with spaces, apostrophes, Unicode and shell metacharacters. Saved bytes and undo were checked on both editors.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_shell.py#\"intermediate\":",
+      "tests/parity/helix_shell.py#\"syntax-quote\":",
+      "tests/parity/helix_shell.py#\"syntax\":",
+      "tests/parity/helix_shell.py#\"unicode\":",
+      "tests/parity/helix_shell.py#\"directory\":",
+      "services/helix-completions.k1#preserve-argument-boundaries"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1027/code_below_a_collapsed_block_keeps_its_syntax_color": {
+    "k1": "08e225f1b875f883d89751317ee138f7a9e6037a",
+    "note": "Compared Rust syntax before and after a collapsed diagram, then moved through it, resized and returned. Also checked the visible body below successive diagrams.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#\"code-below\":",
+      "tests/parity/markdown_blocks.py#\"many-below\":",
+      "tests/parity/markdown_blocks.py#TWIN ="
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1055/moving_outside_a_diagram_reuses_its_rendered_rows": {
+    "k1": "2c924df8c457b247a54b61cb917d31da97e79a5c",
+    "note": "Checked reused rows, reflow on width or border change, invalidation on edit, and fallback over the document budget. The terminal comparison includes motion on either side of a diagram.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/markdown.k1#diagram-rows-survive-frame-replacement-until-an-edit",
+      "tests/markdown.k1#diagram-budget-does-not-limit-visible-rows",
+      "tests/parity/markdown_blocks.py#\"flow\":",
+      "tests/parity/markdown_blocks.py#\"clip-before\":"
+    ]
+  },
   "tests-src/src/editor/markdown_blocks.rs:1067/motion_skips_a_rendered_block_and_writes_no_undo_entry": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
@@ -12282,6 +12930,22 @@
       "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
     ]
   },
+  "tests-src/src/editor/markdown_blocks.rs:1138/sideways_scroll_crops_a_block_row": {
+    "k1": "1d36324891eee611057d368df6e8dc251899929d",
+    "note": "Compared the diagram, surrounding lines and caret while moving between short and long lines. Checks include horizontal clipping and wrap changes. The comparison checks visible source independently at a stale top-row offset.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#\"wrap-after\":",
+      "tests/parity/markdown_blocks.py#\"clip-both\":",
+      "tests/parity/markdown_blocks.py#\"clip-sequence-last\":",
+      "tests/parity/markdown_blocks.py#\"clip-above\":",
+      "tests/parity/markdown_blocks.py#FIRST_ROWS"
+    ]
+  },
   "tests-src/src/editor/markdown_blocks.rs:806/reserves_rows_and_collapses_them_when_the_range_is_revealed": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "The 17 paired block screens include flow, sequence, state, pie and class diagrams and motion past a collapsed range. K1 retains source for unsupported graphs including cycles.",
@@ -12298,6 +12962,54 @@
       "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
     ]
   },
+  "tests-src/src/editor/markdown_blocks.rs:854/scrolls_inside_a_tall_block_with_skipcol": {
+    "k1": "1d36324891eee611057d368df6e8dc251899929d",
+    "note": "Compared tall metadata and diagrams at viewport edges, including moves and changes of size. Round trips across both editors checked the saved vertical offset inside a tall image and diagram.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#\"tall\":",
+      "tests/parity/markdown_blocks.py#\"leading\":",
+      "tests/parity/markdown_blocks.py#\"trailing\":",
+      "tests/parity/markdown_restore.py#VIEWS =",
+      "tests/parity/markdown_restore.py#(2, 17, 0, 5)"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:877/places_a_block_at_the_top_and_clips_one_at_the_bottom": {
+    "k1": "1d36324891eee611057d368df6e8dc251899929d",
+    "note": "Compared tall metadata and diagrams at viewport edges, including moves and changes of size. Round trips across both editors checked the saved vertical offset inside a tall image and diagram.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#\"tall\":",
+      "tests/parity/markdown_blocks.py#\"leading\":",
+      "tests/parity/markdown_blocks.py#\"trailing\":",
+      "tests/parity/markdown_restore.py#VIEWS =",
+      "tests/parity/markdown_restore.py#(2, 17, 0, 5)"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:927/wrap_changes_source_rows_and_leaves_the_block_intact": {
+    "k1": "1d36324891eee611057d368df6e8dc251899929d",
+    "note": "Compared the diagram, surrounding lines and caret while moving between short and long lines. Checks include horizontal clipping and wrap changes. The comparison checks visible source independently at a stale top-row offset.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#\"wrap-after\":",
+      "tests/parity/markdown_blocks.py#\"clip-both\":",
+      "tests/parity/markdown_blocks.py#\"clip-sequence-last\":",
+      "tests/parity/markdown_blocks.py#\"clip-above\":",
+      "tests/parity/markdown_blocks.py#FIRST_ROWS"
+    ]
+  },
   "tests-src/src/editor/markdown_conceal.rs:1370/hides_link_emphasis_code_image_and_strike_markers": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "Compared 42 styled inline frames across six themes and two widths. The local process suite also checks source reveal and wrapping. This does not cover every delimiter or input mode.",
@@ -12311,6 +13023,40 @@
       "tests/parity/markdown_inline.py#WALK =",
       "tests/markdown_test.py#def test_wrap_counts_visible_columns_and_preserves_literal_code(",
       "tests/markdown_test.py#def test_concealed_label_hit_test_keyboard_reveal_and_per_window_toggle("
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1407/leaves_code_fences_escapes_and_reference_definitions_visible": {
+    "k1": "7e3e3627fe33d1d62722291d880c4a629ca719f6",
+    "note": "Compared escaped delimiters, code and reference definitions, and moving to and from each line of multiline emphasis and extended marks. Source bytes were checked separately during edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"italic-multi\":",
+      "tests/parity/markdown_math.py#\"both-multi\":",
+      "tests/parity/markdown_math.py#\"marked\":",
+      "tests/parity/markdown_math.py#\"slash\":",
+      "tests/parity/markdown_math.py#\"link-def\":",
+      "tests/parity/markdown_math.py#\"edit-code\":"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1420/multiline_emphasis_hides_each_delimiter_on_its_own_line": {
+    "k1": "7e3e3627fe33d1d62722291d880c4a629ca719f6",
+    "note": "Compared escaped delimiters, code and reference definitions, and moving to and from each line of multiline emphasis and extended marks. Source bytes were checked separately during edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"italic-multi\":",
+      "tests/parity/markdown_math.py#\"both-multi\":",
+      "tests/parity/markdown_math.py#\"marked\":",
+      "tests/parity/markdown_math.py#\"slash\":",
+      "tests/parity/markdown_math.py#\"link-def\":",
+      "tests/parity/markdown_math.py#\"edit-code\":"
     ]
   },
   "tests-src/src/editor/markdown_conceal.rs:1488/wrapped_markdown_uses_visible_width_and_screen_lines": {
@@ -12356,6 +13102,40 @@
       "tests/parity/markdown_rich.py#\"marks\":",
       "tests/parity/markdown_rich.py#\"search\":",
       "tests/parity/markdown_rich.py#--all-themes"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1638/alert_markers_are_concealed_and_other_quotes_stay_visible": {
+    "k1": "6e1a2e37935cad75390b70a89e4b0428086d2418",
+    "note": "Compared five alert types, nested quotes, body text and ordinary quotes, including reveal, edits, narrow panes and search. The 134-theme sweep covers the marker and surrounding text in the terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"alert-kinds\":",
+      "tests/parity/markdown_rich.py#\"alert-nested\":",
+      "tests/parity/markdown_rich.py#\"alert-body\":",
+      "tests/parity/markdown_rich.py#\"alert-edit\":",
+      "tests/parity/markdown_rich.py#\"alert-search\":",
+      "tests/markdown.k1#nested-alerts-retain-their-own-markers-until-the-header-changes"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1729/github_alerts_render_labels_colors_and_reveal_on_the_marker": {
+    "k1": "6e1a2e37935cad75390b70a89e4b0428086d2418",
+    "note": "Compared five alert types, nested quotes, body text and ordinary quotes, including reveal, edits, narrow panes and search. The 134-theme sweep covers the marker and surrounding text in the terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"alert-kinds\":",
+      "tests/parity/markdown_rich.py#\"alert-nested\":",
+      "tests/parity/markdown_rich.py#\"alert-body\":",
+      "tests/parity/markdown_rich.py#\"alert-edit\":",
+      "tests/parity/markdown_rich.py#\"alert-search\":",
+      "tests/markdown.k1#nested-alerts-retain-their-own-markers-until-the-header-changes"
     ]
   },
   "tests-src/src/editor/markdown_conceal.rs:1859/literal_html_content_keeps_markdown_delimiters_and_link_destinations": {
@@ -12451,6 +13231,23 @@
       "tests/parity/markdown_rich.py#\"raw\":",
       "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
       "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:2149/extended_marks_conceal_leaf_pairs_and_leave_literals": {
+    "k1": "7e3e3627fe33d1d62722291d880c4a629ca719f6",
+    "note": "Compared escaped delimiters, code and reference definitions, and moving to and from each line of multiline emphasis and extended marks. Source bytes were checked separately during edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"italic-multi\":",
+      "tests/parity/markdown_math.py#\"both-multi\":",
+      "tests/parity/markdown_math.py#\"marked\":",
+      "tests/parity/markdown_math.py#\"slash\":",
+      "tests/parity/markdown_math.py#\"link-def\":",
+      "tests/parity/markdown_math.py#\"edit-code\":"
     ]
   },
   "tests-src/src/editor/markdown_conceal.rs:2180/extended_marks_paint_reveal_and_follow_the_setting": {
@@ -13504,6 +14301,78 @@
       "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
     ]
   },
+  "tests-src/src/editor/markdown_math.rs:415/sizing_commands_keep_visible_delimiters_and_group_scripted_fractions": {
+    "k1": "7e3e3627fe33d1d62722291d880c4a629ca719f6",
+    "note": "Compared sizing commands and scripts, ambiguous dollars, code across lines, link labels and destinations, and a deep expression that stays literal. Includes a visible source edit and undo. The independent page test covers longer lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"symbols\":",
+      "tests/parity/markdown_math.py#\"price\":",
+      "tests/parity/markdown_math.py#\"links\":",
+      "tests/parity/markdown_math.py#\"cross-tick\":",
+      "tests/parity/markdown_math.py#\"stack\":",
+      "tests/parity/markdown_math.py#\"edit-script\":",
+      "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:432/unambiguous_delimiters_and_code_spans": {
+    "k1": "7e3e3627fe33d1d62722291d880c4a629ca719f6",
+    "note": "Compared sizing commands and scripts, ambiguous dollars, code across lines, link labels and destinations, and a deep expression that stays literal. Includes a visible source edit and undo. The independent page test covers longer lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"symbols\":",
+      "tests/parity/markdown_math.py#\"price\":",
+      "tests/parity/markdown_math.py#\"links\":",
+      "tests/parity/markdown_math.py#\"cross-tick\":",
+      "tests/parity/markdown_math.py#\"stack\":",
+      "tests/parity/markdown_math.py#\"edit-script\":",
+      "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:448/dense_inline_math_skips_code_and_indexes_every_swap": {
+    "k1": "3dff23cf3eba45f8b6331566b59bff46ca02290b",
+    "note": "Counted 10,000 substitutions interleaved with 10,000 protected code spans. Compared terminal pages, wrapping and resizing across long lines. A partial Helix selection inside a formula keeps its real edit target visible in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"10000\": PAIR",
+      "tests/parity/markdown_math.py#\"nested\": \"$\"",
+      "tests/parity/markdown_math.py#long_line_ready",
+      "tests/parity/markdown_wrap.py#\"cut-active\":",
+      "tests/parity/markdown_wrap.py#\"cut-tab\":",
+      "tests/markdown.k1#long-formulas-only-build-glyphs-for-retained-pages",
+      "tests/markdown.k1#projected-formulas-respect-the-pane-and-the-selection"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:459/excessive_command_and_script_nesting_keeps_the_whole_formula_raw": {
+    "k1": "7e3e3627fe33d1d62722291d880c4a629ca719f6",
+    "note": "Compared sizing commands and scripts, ambiguous dollars, code across lines, link labels and destinations, and a deep expression that stays literal. Includes a visible source edit and undo. The independent page test covers longer lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"symbols\":",
+      "tests/parity/markdown_math.py#\"price\":",
+      "tests/parity/markdown_math.py#\"links\":",
+      "tests/parity/markdown_math.py#\"cross-tick\":",
+      "tests/parity/markdown_math.py#\"stack\":",
+      "tests/parity/markdown_math.py#\"edit-script\":",
+      "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
+    ]
+  },
   "tests-src/src/editor/markdown_math.rs:469/display_math_is_a_block_and_unknown_commands_stay_source": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "Compared inline and block formulas in the toggle and resize trial with the isolated editor. Local checks include scripts, unknown commands and original file contents.",
@@ -13516,6 +14385,24 @@
       "tests/parity/blocks.py#:markdown-math",
       "tests/parity/blocks.py#DOC =",
       "tests/markdown_test.py#def test_metadata_and_formulas_preserve_source_and_undo_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:549/math_renders_in_link_labels_but_not_destinations_or_literal_code": {
+    "k1": "7e3e3627fe33d1d62722291d880c4a629ca719f6",
+    "note": "Compared sizing commands and scripts, ambiguous dollars, code across lines, link labels and destinations, and a deep expression that stays literal. Includes a visible source edit and undo. The independent page test covers longer lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#\"symbols\":",
+      "tests/parity/markdown_math.py#\"price\":",
+      "tests/parity/markdown_math.py#\"links\":",
+      "tests/parity/markdown_math.py#\"cross-tick\":",
+      "tests/parity/markdown_math.py#\"stack\":",
+      "tests/parity/markdown_math.py#\"edit-script\":",
+      "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
     ]
   },
   "tests-src/src/editor/markdown_math.rs:570/inline_math_renders_reveals_and_toggles": {
@@ -13574,6 +14461,20 @@
       "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
       "tests/markdown_test.py#def test_diagram_reflows_and_direct_navigation_reveals_original_fence(",
       "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:623/oversized_diagrams_stay_as_source": {
+    "k1": "08e225f1b875f883d89751317ee138f7a9e6037a",
+    "note": "Compared literal Markdown fallback above the source line, byte and diagram count limits through cursor movement. Tests use generated local fences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#\"too-many-lines\":",
+      "tests/parity/markdown_blocks.py#\"too-many-bytes\":",
+      "tests/parity/markdown_blocks.py#\"diagram-limit\":"
     ]
   },
   "tests-src/src/editor/markdown_mermaid.rs:631/a_fenced_example_stays_literal_until_its_outer_fence_closes": {
