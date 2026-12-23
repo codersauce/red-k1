@@ -67,7 +67,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-Rust Red’s main branch still pointed to `a9af0d1f` at 12:18 UTC on December 23. The configured registry lacked Wasmtime 48.0.12 for full locked builds at 04:37, 08:39, 10:11 and 12:19 UTC that day. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+Rust Red’s main branch still pointed to `a9af0d1f` at 13:54 UTC on December 23. The configured registry lacked Wasmtime 48.0.12 for full locked builds at 04:37, 08:39, 10:11 and 12:19 UTC that day. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -87,6 +87,18 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
 ## 23 December 2026
+
+### Keeping Markdown blocks in place during movement and restore
+
+At `1d36324`, K1 tracks the visible part of a tall diagram or image separately from the source byte position. The [restore checks](../tests/parity/markdown_restore.py) exchanged both kinds of sessions between K1 and Rust in both directions. All 18 screens and four exchanges matched, including a view starting 17 rows into a diagram. The source and original snapshot bytes stayed unchanged.
+
+The final Mac development build (tree `2cce9444`) ran 77 [Markdown block histories](../tests/parity/markdown_blocks.py) against isolated Rust `a9af0d1f`. It matched 837 styled screens directly and all 40 saves across wrapping, horizontal scrolling, resizing, editing and undo. For 28 more screens, the [shared comparison](../tests/parity/terminal_views.py) added at `5da3876` checked the expected text in the first row, the cursor and all styles separately. A strict subset matched 32 of 60 screens and all ten saves.
+
+Before the final viewport refactor, [short-page checks](../tests/parity/scrolling.py) against both Rust references matched 505 screens and two saves, with three separate first-row checks. A final strict sample matched 30 of 33 screens against the isolated terminal. The earlier theme run matched all 536 block screens before the last adjustments.
+
+An earlier development sweep passed 82 of 85 groups. Three groups failed on long lines. Six focused histories passed after the fix. The final long-line comparison matched 254 screens and 26 saves, with seven viewport and nine wheel corrections checked separately. The build passed `make check` and 759 sanitizer checks. Across 13 per-key suites, 28,382 states matched directly and 116 had independent checks.
+
+**Layout memory.** In an optimized [front matter test](../tests/markdown.k1), temporary storage fell from 5,949,816 bytes to 168,336 bytes. Both runs used 1,201 fields and displayed the last 14 rows starting at offset 2,390. The measurement excluded parsing.
 
 ### Recognizing Markdown alerts inside quotes
 
@@ -3422,12 +3434,13 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `b3bc6a2` took **0.20 seconds to check and 0.70 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `6e1a2e3` took **0.20 seconds to check and 0.69 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
-At `b3bc6a2`, `ce4e158` and `a9ae439`, no guest or other project build ran during these measurements. Every rebuilt executable reported its changed version.
+At `6e1a2e3`, `b3bc6a2`, `ce4e158` and `a9ae439`, no guest or other project build ran during these measurements. Every rebuilt executable reported its changed version.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `6e1a2e3` | 0.20 s | 0.69 s | 4.71 s |
 | K1 `b3bc6a2` | 0.20 s | 0.70 s | 4.52 s |
 | K1 `ce4e158` | 0.20 s | 0.72 s | 4.25 s |
 | K1 `a9ae439` | 0.20 s | 0.65 s | 4.03 s |
@@ -3456,7 +3469,7 @@ At `b3bc6a2`, `ce4e158` and `a9ae439`, no guest or other project build ran durin
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `b3bc6a2`, checking took 0.19 seconds, building took 0.70 seconds and an optimized build took 2.38 seconds. The three optimized version edits took 6.02, 4.52 and 4.52 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `6e1a2e3`, checking took 0.20 seconds, building took 0.68 seconds and an optimized build took 2.38 seconds. The three optimized version edits took 6.16, 4.71 and 4.54 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -3467,6 +3480,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
+
+At `6e1a2e3`, the uncached checks excluded 8.302 seconds for terminal setup and another 1.556 seconds for desktop setup in the same export. With test code included, the median checks took 237 ms and 236 ms respectively.
 
 At `b3bc6a2`, native setup included the Wuffs decoder and miniz encoder. It took 8.312 seconds for the terminal and another 2.056 seconds for the desktop in the same export. Including test code, the median checks took 233 ms and 234 ms respectively.
 
@@ -3480,6 +3495,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `6e1a2e3` | 115,265 | 4,402 | 229 ms | 230 ms |
 | `b3bc6a2` | 113,669 | 4,352 | 220 ms | 222 ms |
 | `ce4e158` | 111,269 | 4,344 | 224 ms | 222 ms |
 | `a9ae439` | 108,385 | 4,260 | 220 ms | 233 ms |
