@@ -546,6 +546,8 @@
     a.key("<Esc>")
     a.key("j")
     draw(a, cache, draw-boxes)
+    // A capture has no idle tick between the first frame and export.
+    if a.active().retry-markdown() draw(a, cache, draw-boxes)
     if os/capture(path.to-c()) == 0 return 1
     println("Committed text and literal input passed")
     println("Native key input, undo, project tree and frame capture passed")

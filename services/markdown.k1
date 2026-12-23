@@ -11,6 +11,7 @@ type block = { first: size, last: size }
 type index = {
   memory: lifetime/region,
   loaded: bool,
+  retry: either(u8) { fresh, pending, tried },
   revision: size,
   headings: span[heading],
   tasks: span[size],
@@ -147,6 +148,14 @@ ns for index {
   fn clear(*self) {
     self.memory.release()
     self.* = .0
+  }
+
+  fn missed-parse(*self, revision: size) {
+    if self.revision != revision {
+      self.clear()
+      self.revision = revision
+    }
+    if self.retry is :fresh { self.retry = :pending }
   }
 
   fn sync(*self, b: *editor/item) {

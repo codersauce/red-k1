@@ -202,12 +202,35 @@ fn table-byte(cells: span[markdown/glyph], col: size, fallback: size): size {
 // A block consumes its source lines only in the view that displays it.
 // Entering those lines directly reveals source without changing the index.
 ns for item {
+  // A missed highlighting deadline must not suppress the whole revision.
+  // Retry once outside paint with the usual budget. A newer edit or a
+  // language change invalidates the request before touching the parser.
+  fn retry-markdown(*self): bool {
+    let data = self.markdown.&
+    if not data.retry is :pending return false
+    data.retry = :tried
+    if self.syntax.lang != "markdown" or self.data.revision != data.revision return false
+    if self.syntax.tree == ptr/null {
+      self.syntax.invalidate()
+      self.syntax.sync(self.data.&)
+    }
+    if self.syntax.tree == ptr/null or self.syntax.revision != self.data.revision return false
+    data.loaded = false
+    data.sync(self)
+    data.retry = :tried
+    true
+  }
+
   fn prepare-markdown(*self): bool {
     if self.syntax.lang != "markdown" or self.data.text.len() > markdown/LIMIT return false
     let data = self.markdown.&
     // Never retry a timed-out parse while painting an interactive frame.
     if (not data.loaded) or data.revision != self.data.revision {
-      if self.syntax.tree == ptr/null or self.syntax.revision != self.data.revision return false
+      if self.syntax.revision != self.data.revision return false
+      if self.syntax.tree == ptr/null {
+        if self.syntax.parser != ptr/null data.missed-parse(self.data.revision)
+        return false
+      }
       data.sync(self)
     }
     data.blocks(self.data.text.&)

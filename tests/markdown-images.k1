@@ -60,3 +60,76 @@
     assert-equals(lifetime/census/live, before)
   }
 }
+
+#if k1/test ns tests-markdown {
+  fn missed-declaration(a: *editor/app): *editor/item {
+    a.config = value/with-field(config/BUILTIN, "disable_ai", :bool true)
+    a.display.native = true
+    let b = a.install("${k1/module-dir()}/packaging/icons/check.md",
+        "Title\nSecond\n\n![demo](red-k1-16.png)\n\nLast\n", :none)
+    a.surface-size(60, 18)
+    // Force the state after a parser timeout without relying on CPU speed.
+    b.syntax.invalidate()
+    b.syntax.revision = b.data.revision
+    b.syntax.tracked = b.data.revision
+    let raw = editor/paint(a)
+    assert(raw.graphics.is-empty())
+    assert(raw.row-text(3).contains-string("![demo]"))
+    assert(b.markdown.retry is :pending)
+    b
+  }
+
+  fn(test-runtime) image-index-after-a-missed-highlight() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = missed-declaration(a)
+    let revision = b.data.revision
+    a.clock.checked = std/time/read-cpu-counter()
+    a.clock.checkpoint = a.clock.checked
+    a.clock.last-input = 0
+    assert(a.tick())
+    assert(b.markdown.retry is :tried)
+    let f = editor/paint(a)
+    assert-equals(f.graphics.len, 1)
+    assert-equals(b.data.revision, revision)
+    assert(not b.data.dirty)
+    assert(not b.retry-markdown())
+
+    // If the same revision already spent its retry, a later failed
+    // highlight cannot start a loop. The foreground stays responsive.
+    b.markdown.missed-parse(revision)
+    assert(not b.retry-markdown())
+  }
+
+  fn(test-runtime) pending-image-index-never-applies-to-newer-text() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = missed-declaration(a)
+    let t = b.data.text.&
+    a.begin(:user)
+    assert(a.edit(t.start(3), t.end(3), "plain"))
+    assert(a.commit())
+    assert(not b.retry-markdown())
+    let f = editor/paint(a)
+    assert(f.graphics.is-empty())
+    assert(f.row-text(3).contains-string("plain"))
+    assert(b.markdown.images.is-empty())
+  }
+
+  fn(test-runtime) missed-inline-parse-reindexes-even-when-the-block-tree-is-current() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = missed-declaration(a)
+    b.syntax.invalidate()
+    b.syntax.sync(b.data.&)
+    let original = b.syntax.tree
+    assert(original != ptr/null)
+    b.markdown.loaded = true
+    assert(b.retry-markdown())
+    assert-equals(b.markdown.images.len, 1)
+    assert(b.syntax.tree == original)
+    assert(not b.retry-markdown())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+}

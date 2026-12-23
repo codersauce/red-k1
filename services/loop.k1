@@ -39,8 +39,14 @@ ns for app {
       if self.error and not had-error { changed = true }
       clock.checkpoint = time/read-cpu-counter()
     }
+    let idle = clock.last-input == 0 or time/elapsed-ms(clock.last-input) >= 40
     for b in self.buffers {
       if b.indicators.job.pid > 0 and b.indicators.poll() { changed = true }
+      // Allow at most one parse retry per idle tick across all buffers.
+      if idle and b.markdown.retry is :pending {
+        idle = false
+        if b.retry-markdown() { changed = true }
+      }
     }
     if self.poll-formatter() { changed = true }
     if self.poll-shell() { changed = true }

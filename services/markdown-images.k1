@@ -150,7 +150,11 @@ ns for index {
     }
     if inline.parser == ptr/null return
     let tree = syntax/ts/parse(inline.parser, ptr/null, text.data-ptr(), text.len().low[u32])
-    if tree == ptr/null { syntax/ts/reset(inline.parser); return }
+    if tree == ptr/null {
+      syntax/ts/reset(inline.parser)
+      self.missed-parse(self.revision)
+      return
+    }
     defer syntax/ts/destroy-tree(tree)
     let root = syntax/ts/root(tree)
     let checked: size = -1
