@@ -56,7 +56,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-At 04:37 UTC on December 23, the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+The configured registry still lacked Wasmtime 48.0.12 for full locked builds at 04:37 and 08:39 UTC on December 23. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -76,6 +76,20 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
 ## 23 December 2026
+
+### Restoring a Vim selection after commenting or joining
+
+At `4794cbc`, Vim keeps both ends of the selection at their grapheme columns through comment changes, reversed selections, mapped deletion and undo. A raw join with `gJ` preserves the previous selection. Pressing `J` with just one row selected leaves the following line intact.
+
+On Apple Silicon, the [76 restoration histories](../tests/parity/visual_restore.py) matched 652 screens and 156 saves against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. Six more screens checked [Rust #550 highlights](#matching-visual-block-highlights-to-edits) separately.
+
+An interim run passed 79 of 80 groups, with two block highlight differences. All 106 existing comment histories and 295 mapped selection workflows passed. The final comparison against the published release passed all 60 groups, including the comment and block cell checks. The run also passed 706 sanitizer checks.
+
+### Checking mixed editor actions against Rust test assertions
+
+At `f7f903e`, the [action comparison](../tests/parity/source_actions.py) used [374 histories](../tests/parity/source_actions.json) drawn from 210 Rust editing and movement test functions. The driver first checked 769 source assertions covering 986 fields. A deliberately changed expectation failed as intended. The histories cover the portable parts of those tests and exclude cases requiring live services or a simulated clipboard.
+
+Of 1,802 complete states, 1,798 matched directly. Two [Rust #549 line endings](#editing-the-last-visible-character) and two Insert caret positions were checked against the actual edit targets. Across all 12 suites, 23,819 states matched directly and 104 had separate checks.
 
 ### Moving with arrow keys in Insert mode
 
