@@ -77,6 +77,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Preserving Vim registers during mapped edits
+
+On the frozen `eec573c` build, 22 of 27 [mapped edit histories](../tests/parity/mapped_registers.py) differed even though the saved bytes matched. Differences in 21 register screens and 12 undo tree labels overlapped. The test starts with known values in the small-delete, numbered and yank registers. It checks `:registers`, `:undotree` and the file after editing, undo and redo.
+
+The first development run passed six of seven groups. The Rust undo tree was still open when the driver sent `:w`. The driver now waits for the picker to close and checks the starting register values. Before the final Insert helper cleanup, all 27 histories matched 189 styled screens and 81 saves against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release.
+
+At `4716dcc`, all 120 comparison groups passed against the isolated terminal. The run included those 27 histories plus 188 mapped input cases, 295 selection cases, 165 range edits, 18 undo and redo histories, 146 position cases and 89 clipboard histories. All 687 sanitizer checks passed.
+
 ### Formatting a paste with an attached language server
 
 At `eec573c`, Vim sends the updated document before requesting formatting of the pasted range. This requires `formatting.on_paste` and an attached, enabled server that supports document synchronization and range formatting. Choosing an external formatter disables this request. K1 ignores superseded or stale replies, replies from detached servers and invalid or overlapping edits.
@@ -93,7 +101,7 @@ The frozen Apple Silicon build at `eec573c` (digest prefix `a433a591f0fc`) passe
 
 The same archive repeated all 47 workflows against the published Rust 0.17.0 release. It confirmed the 43 requests, 307 screens and 141 saves, including both ordering controls.
 
-The Windows x64 and Intel Mac builds at `eec573c` passed static checks only.
+The Windows x64 and Intel Mac builds at `eec573c` passed static checks. The Windows build also passed under Wine 8 in a guest with Symbola installed. Checks covered private console input, session ownership, files, Lua and desktop behavior. All hashes and the 1072 × 634 capture were verified.
 
 ### Indenting pasted Vim code in one undo step
 
