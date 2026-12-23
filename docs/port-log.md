@@ -108,6 +108,8 @@ The Windows x64 and Intel Mac builds passed static checks. At `b3bc6a2`, compili
 
 The frozen Mac terminal at `97a1b91` passed 22 comparison groups against isolated Rust `a9af0d1f`. These covered terminal graphics, Markdown and 466 scrolling frames with 22 saves. The archive also passed the separate [graphics comparison](../tests/parity/terminal_graphics.py) against the published Rust 0.17.0 release.
 
+The Windows x64 binaries at `97a1b91` passed under Wine 8 in a guest with Symbola. All five payload hashes matched. The smoke test covered private files, plugin workers, Lua file operations, console input, authenticated session ownership, desktop input, undo and the project tree, with a 1072 × 634 capture. This test did not cover Markdown image rendering.
+
 ### Preserving typed input during terminal startup
 
 At `5748ca5`, K1 keeps typed input available while checking terminal capabilities. Each [startup comparison](../tests/parity/terminal_graphics.py) covered three input timings, two separately verified corrections, six saves, six exact undos and four cell-size cases. The checks ran against both the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release.
@@ -3264,12 +3266,13 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `ce4e158` took **0.20 seconds to check and 0.72 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `b3bc6a2` took **0.20 seconds to check and 0.70 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
-At `ce4e158` and `a9ae439`, no guest or other project build ran during these measurements. Every rebuilt executable reported its changed version.
+At `b3bc6a2`, `ce4e158` and `a9ae439`, no guest or other project build ran during these measurements. Every rebuilt executable reported its changed version.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `b3bc6a2` | 0.20 s | 0.70 s | 4.52 s |
 | K1 `ce4e158` | 0.20 s | 0.72 s | 4.25 s |
 | K1 `a9ae439` | 0.20 s | 0.65 s | 4.03 s |
 | K1 `895bc61` | 0.40 s | 1.16 s | 10.69 s |
@@ -3297,7 +3300,7 @@ At `ce4e158` and `a9ae439`, no guest or other project build ran during these mea
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `ce4e158`, checking took 0.20 seconds, building took 0.76 seconds and an optimized build took 2.39 seconds. The three optimized version edits took 5.93, 4.20 and 4.25 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `b3bc6a2`, checking took 0.19 seconds, building took 0.70 seconds and an optimized build took 2.38 seconds. The three optimized version edits took 6.02, 4.52 and 4.52 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -3309,6 +3312,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
 
+At `b3bc6a2`, native setup included the Wuffs decoder and miniz encoder. It took 8.312 seconds for the terminal and another 2.056 seconds for the desktop in the same export. Including test code, the median checks took 233 ms and 234 ms respectively.
+
 At `ce4e158`, native setup took 6.225 seconds for the terminal and another 1.513 seconds for the desktop in the same export. Including test code, the median checks took 236 ms and 232 ms respectively.
 
 At `a9ae439`, native setup took 6.210 seconds for the terminal and another 1.549 seconds for the desktop in the same export. Including test code, the median checks took 240 ms and 250 ms respectively.
@@ -3319,6 +3324,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `b3bc6a2` | 113,669 | 4,352 | 220 ms | 222 ms |
 | `ce4e158` | 111,269 | 4,344 | 224 ms | 222 ms |
 | `a9ae439` | 108,385 | 4,260 | 220 ms | 233 ms |
 | `895bc61` | 107,400 | 4,260 | 376 ms | 396 ms |
