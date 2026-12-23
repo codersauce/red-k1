@@ -42,6 +42,7 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `19006a7` | 6,259 | 1,696 | 4,559 | 4 |
 | `347e84f` | 6,259 | 1,651 | 4,604 | 4 |
 | `3e9670c` | 6,259 | 1,485 | 4,770 | 4 |
 | `1726563` | 6,259 | 1,389 | 4,866 | 4 |
@@ -49,7 +50,9 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
 
-At `347e84f`, the inventory added 166 partial records and preserved all 1,197 earlier records. The 1,363 records cite 900 distinct test references in 240 file revisions across 39 K1 commits. Acceptance remains open.
+At `19006a7`, the inventory added 45 partial records and kept the 1,363 records from the preceding revision unchanged. The 1,408 records cite 975 distinct test references in 257 file revisions across 47 K1 commits. Both catalog checks, four scope tests and `make check` passed. The `--accept` check still rejects incomplete coverage.
+
+At `347e84f`, the inventory added 166 partial records and preserved all 1,197 earlier records. The 1,363 records cited 900 distinct test references in 240 file revisions across 39 K1 commits. At `5da3876`, one reference changed when the first-row comparison moved to a shared helper.
 
 At `3e9670c`, the inventory added 96 records and preserved all 1,101 earlier records. The 1,197 records cited 751 distinct test references in 210 file revisions across 32 K1 commits. Four scope tests and both catalog checks passed. The acceptance check rejected incomplete coverage.
 
