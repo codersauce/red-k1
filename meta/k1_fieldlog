@@ -260,6 +260,7 @@ results in the [port log](../docs/port-log.md).
 | b3bc6a2 | 113,669 | 4,352 |
 | 6e1a2e3 | 115,265 | 4,402 |
 | 3dff23c | 116,310 | 4,402 |
+| b409895 | 118,866 | 4,424 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -323,6 +324,8 @@ Count physical lines, including comments, blanks and tests. Use
 | 6e1a2e3 | Desktop | 230 ms | 236 ms |
 | 3dff23c | Terminal | 225 ms | 242 ms |
 | 3dff23c | Desktop | 230 ms | 246 ms |
+| b409895 | Terminal | 233 ms | 245 ms |
+| b409895 | Desktop | 228 ms | 242 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -422,6 +425,15 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | 3dff23c | `./tools/k1 check .` | 12.59 s | 0.29 s | 0.27 s |
 | 3dff23c | `./tools/k1 build .` | 11.71 s | 0.98 s | 0.88 s |
 | 3dff23c | `./tools/k1 build . --optimize` | 21.14 s | 2.82 s | 7.70 s |
+| b409895 | `./tools/k1 check .` | 9.64 s | 0.21 s | 0.21 s |
+| b409895 | `./tools/k1 build .` | 9.17 s | 0.70 s | 0.72 s |
+| b409895 | `./tools/k1 build . --optimize` | 15.85 s | 2.88 s | 5.08 s |
+
+At `b409895`, the three optimized edits took 7.32, 5.08 and 5.07 s.
+Every rebuilt executable printed its edited version. I ran the measurements
+without a guest or another project build. The host's one-minute load
+average went from 14.08 to 24.57. The uncached checks exclude 8.536 s
+of terminal setup and another 1.588 s for desktop in the same export.
 
 At `3dff23c`, the optimized edits took 8.69, 7.70 and 6.76 s. I checked
 the version in every rebuilt executable. I ran no guest or parallel
