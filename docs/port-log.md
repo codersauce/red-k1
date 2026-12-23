@@ -69,6 +69,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking configuration before first launch
+
+At `784a484`, checking the configuration before first launch can prepare the editor’s settings directory for its log. Validation does not create missing parent directories for custom paths. A relative log path requires a known settings directory. The [first-run tests](../tests/first_run_test.py) cover default and custom logs.
+
+The focused run passed 117 process tests and nine sanitizer checks. Against the isolated Rust `a9af0d1f` terminal, 356 settings checks and 82 launch comparisons matched. Four completion scripts had separate checks for intentional differences.
+
+### Comparing the published Linux terminal
+
+On Debian x86-64 under QEMU, the `823e7d6` K1 executable (`b22fc89b5f06`) was compared with the published Rust Red 0.17.0 Linux release. Verification covered the signed checksum list, archive (`761ef0541b01`) and executable (`b763deb66d6d`).
+
+The first session tests stopped before registration. With a 96 × 26 controlling terminal, both self-checks passed. The comparison matched 48 styled Blood screens, 22 keyboard help screens, 116 split reload screens and 28 saves. Three [Rust #535](https://github.com/codersauce/red/issues/535) cursor corrections were checked separately. Rust Red still emitted a warning about a weak `GLIBC_2.39` dependency. A separate K1 trial verified session registration and shutdown in both directions.
+
+At `2fedbe0`, the [session tests](../tests/session_test.py) start the owner without a controlling terminal and give the attaching client its own terminal. All 35 Mac session tests passed.
+
 ### Saving from a Vim mapping without leaving Insert mode
 
 At `b8be538`, a mapped save keeps Insert mode active. A save or successful reload creates an undo boundary. Undo after a forced reload restores the typed text. The `.` command repeats the text without repeating a file operation, even if the write failed.
