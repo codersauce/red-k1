@@ -325,7 +325,10 @@ ns for app {
       return
     }
     let side = if key is { "h" -> "to the left", "l" -> "to the right", "j" -> "below", _ -> "above" }
-    self.warn("no window $side")
+    // A following macro key belongs to the requested pane. Keep the
+    // routine warning visible and stop before editing the source.
+    self.routine-warning("no window $side")
+    self.error = true
   }
 }
 

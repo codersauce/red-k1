@@ -143,7 +143,7 @@ Run `python3 tests/parity/helix_completion.py .cache/reference/target/release/re
 
 Run `python3 tests/parity/quit.py .cache/editor-update/target/release/red` to compare closing the last pane, keeping a hidden draft and reporting unsaved files. Standalone terminals check exit status, terminal restoration and disk bytes. With two dirty files, K1 checks that `:q!` and `:wq!` leave the other edit available to save. Use `--strict` to count these protections as differences.
 
-Run `python3 tests/parity/sequence_failures.py .cache/editor-update/target/release/red` to compare a macro or mapping that tries to edit after following a link, switching buffers or quitting. Check both files, save and undo. A rejected command in K1 keeps its notice and stops the remaining keys. Use `--strict` to include the reference’s subsequent edits.
+Run `python3 tests/parity/sequence_failures.py .cache/editor-update/target/release/red` to compare a macro or mapping that tries to edit after following a link, moving to another pane, switching buffers or quitting. Check both files, save and undo. A rejected command in K1 keeps its notice and stops the remaining keys. Use `--strict` to include the reference’s subsequent edits.
 
 Run `python3 tests/parity/write_all.py .cache/editor-update/target/release/red` to compare two documents served by the same formatter, including `SaveAll` and `ForceSaveAll` mappings. Check both files before releasing the first reply, then check their final contents, each notification and whether the editor stayed open. Forced writes skip the barrier. [External tools](write_external.py) check the recorded input and destination for each call, and the active file after `:wa`. [A gated process test](../formatter_test.py) types in the second document while the first process waits. The [lifetime tests](../write-all.k1) cover an unrelated edit during quit and retiring an incomplete group.
 
@@ -165,7 +165,7 @@ Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red
 
 Run `python3 tests/parity/helix_filters.py .cache/reference/target/release/red` on Unix to test late filter results after the cursor moves away and back. Closing the originating split and keeping only a different split both stop the child process. The driver checks that a new filter can run and that undo restores the file.
 
-Use `python3 tests/parity/windows.py .cache/reference/target/release/red` for keyboard and mouse divider changes, nested splits, zoom and balance. Compare the full styled grid and both cursor positions through focus loss, an interrupted drag and terminal resizing. The [callback comparison](file_events.py) also checks the order of individual divider moves within a single input batch.
+Use `python3 tests/parity/windows.py .cache/reference/target/release/red` for keyboard and mouse divider changes, nested splits, zoom and balance. The focus cases exercise all four directions, previous panes and edges with `wrap_window_navigation` on and off. Compare the full styled grid and both cursor positions through focus loss, an interrupted drag and terminal resizing. The [callback comparison](file_events.py) also checks the order of individual divider moves within a single input batch.
 
 Use `python3 tests/parity/divider_themes.py .cache/reference/target/release/red` for the split divider at rest, during keyboard resize and after release. Check every cell across all bundled themes and 12 fixtures with transparency, low contrast and accent fallbacks.
 

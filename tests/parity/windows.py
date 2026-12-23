@@ -57,10 +57,39 @@ CASES = {
 }
 
 
+def directions(*keys):
+    return [PANE + key for key in keys]
+
+
+CASES.update({
+    "focus-single": directions("j", "k", "h", "l", "w", "W", "p", PANE),
+    "focus-down": [H, "3l", *directions("k", "j", "j", "k", "p", "W", PANE)],
+    "focus-horizontal": [V, "4l", *directions("h", "l", "l", "h", "p", "W", PANE)],
+    "focus-cross": [H, V, "2l", *directions("k", "j", "h", "k", "j", "l", "W", "p")],
+    "focus-alignment": [V, H, "3l", *directions("h", "l", "k", "h", "l", "j", "W", "p")],
+    "focus-edges": [V, H, *directions("j", "H", "l", "K", "k", "L", "h", "J", "j", "p")],
+    "focus-previous": [V, H, *directions("w", "p", "p", "W", PANE, "c", "p", "W", "w")],
+    "focus-zoom": [V, H, *directions("z", "j", "z", "p", "z", "h", "z", "k", "o")],
+    "focus-small": [(31, 12), V, H, *directions("j", "k", "h", "l", "J", "H", "w", "p")],
+    "focus-columns": [H, V, "3l", NEXT, V, "5l", *directions("j", "k", "h", "j", "k", "l", "j", "p")],
+    "nowrap-single": directions("j", "k", "h", "l"),
+    "nowrap-stack": [H, *directions("j", "k", "k", "j", "l", "h", "p")],
+    "nowrap-side": [V, *directions("l", "h", "h", "l", "k", "j", "p")],
+    "nowrap-grid": [V, H, *directions("j", "k", "h", "l", "j", "p", "l")],
+    "nowrap-light": [V, H, *directions("l", "j", "k", "k", "h", "h")],
+    "alternate-split": directions("|", "d", "W", PANE, "h", "l", "p", "n", "k", "j", "o"),
+})
+
+
 def run(exe, reference, home, name):
     options = {"light": ["theme=red-light.json"], "ascii": ["window_borders_ascii=true"]}
+    settings = options.get(name, [])
+    if name.startswith("nowrap-"):
+        settings.append("wrap_window_navigation=false")
+        if name == "nowrap-light":
+            settings.append("theme=red-light.json")
     results = []
-    with first_launch(exe, reference, home=home, options=options.get(name, [])) as (ed, _):
+    with first_launch(exe, reference, home=home, options=settings) as (ed, _):
         for key in ["q", *CASES[name]]:
             if isinstance(key, tuple):
                 ed.resize(*key)

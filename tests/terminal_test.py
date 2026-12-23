@@ -577,6 +577,25 @@ class EditorTest(unittest.TestCase):
         e.quit(":wq\r")
         self.assertEqual(self.file.read_bytes(), b"other initial\n")
 
+    def test_failed_macro_pane_move_keeps_edits_in_the_requested_window(self):
+        other = self.root / "two.txt"
+        other.write_bytes(b"top\nbottom\n")
+        ed = self.start("-c", "clipboard.enabled=false", "sample.txt")
+        ed.send(":register a <C-w>jdd\r")
+        ed.send("@a")
+        ed.sees("! no window below")
+        ed.sees("initial")
+        ed.send(":split two.txt\r")
+        ed.sees("[2/2]")
+        ed.send("\x17k")
+        ed.sees("[1/2]")
+        ed.send("@a")
+        ed.sees("[2/2]")
+        ed.wait(lambda: "bottom" in ed.screen and "top" not in ed.screen)
+        ed.quit(":wqa!\r")
+        self.assertEqual(self.file.read_bytes(), b"initial\n")
+        self.assertEqual(other.read_bytes(), b"bottom\n")
+
     def test_close_keeps_a_dirty_document_and_quit_checks_it(self):
         other = self.root / "second.txt"
         other.write_bytes(b"second\n")

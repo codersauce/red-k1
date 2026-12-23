@@ -15,10 +15,13 @@ OTHER = b"target\nkeep\n"
 F6 = "\x1b[17~"
 QUIT = "The following buffers have unwritten changes"
 MISSING = "Cannot open linked file"
+NO_PANE = "! no window below"
 CASES = {
     "link": ("gx", MISSING),
     "split": ("<C-w>x", MISSING),
     "buffer": (":b 88<CR>", "No buffer matching"),
+    "pane": ("<C-w>j", NO_PANE),
+    "mapped-pane": ('"MoveWindowDown"', NO_PANE),
     "quit": (":q<CR>", QUIT),
     "mapped-link": ('"FollowLink"', MISSING),
     "mapped-split": ('"FollowLinkInSplit"', MISSING),
@@ -31,6 +34,8 @@ def run(exe, reference, home, name, found):
     mapped = name.startswith("mapped-")
     options = ["key_hints.enabled=false", "formatting.on_save=false", "markdown_link_split_focus=target"]
     keys = ["iX", "\x1b"] if message == QUIT else []
+    if message == NO_PANE and found:
+        keys.extend([":split other.md\r", "\x17k"])
     if mapped:
         options.append(f'keys.normal.F6=[{command},"DeleteCurrentLine"]')
         keys.append(F6)
@@ -77,7 +82,7 @@ def run(exe, reference, home, name, found):
 def compare(red, names, strict):
     checked = guarded = matches = fails = 0
     for name in names:
-        variants = (False, True) if CASES[name][1] == MISSING else (False,)
+        variants = (False, True) if CASES[name][1] in (MISSING, NO_PANE) else (False,)
         for found in variants:
             with tempfile.TemporaryDirectory(prefix="rk-m-", dir="/tmp") as tmp:
                 home = Path(tmp).resolve() / "work"
