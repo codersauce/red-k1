@@ -82,6 +82,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Drawing local Markdown images in terminal cells
+
+At `614324f`, the [terminal renderer](../screen/picture-cells.k1) chooses a block character and two colors for each group of four pixels. The [cell comparison](../tests/parity/markdown_images.py) checks the character, foreground and background.
+
+The Mac development run against isolated Rust `a9af0d1f` matched 291 screens and eight saves across 37 workflows. Before the final cache fix, a separate run against the published 0.17.0 release matched 287 screens and eight saves in 36 workflows. A case with 42 different files initially lost six to ten thumbnails. All four screens in that case matched after the fix. The development build passed 730 sanitizer checks.
+
+**Decoding and scaling.** For three PNG files, Wuffs and Rust’s `image` 0.25.10 produced identical pixels before resizing and at all 16 sizes per file. For the Markdown documentation JPEG, 4,492 of 5,779,200 channel bytes differed by at most three. Eight of its 16 resized outputs differed. With identical starting pixels, all 64 [scaled RGBA outputs](../tests/pictures.k1) matched byte for byte.
+
+A separate scrolling trial with 16 image rows and 11 visible rows matched only 41 of 84 screens.
+
 ### Navigating local image labels in Markdown
 
 At `2258950`, the Markdown index recognizes a standalone image, an HTML `<img>` tag or a single image inside a `<p>` element. Literal text and code regions keep their source. Fifteen sanitizer checks passed, including [16 rounds of rebuilding and releasing the index](../tests/markdown-images.k1).
@@ -89,6 +99,10 @@ At `2258950`, the Markdown index recognizes a standalone image, an HTML `<img>` 
 At `f964cb0`, the [Mac development comparison](../tests/parity/markdown_images.py) against the isolated Rust `a9af0d1f` terminal covered local file checks, label styling, CSS sizes, revealed source and wrapped movement with `j`, `k`, `gj` and `gk`. At 34 columns, `3j` followed by `x` deleted the `t` in `alt`. The test widened the terminal, checked the saved file, undid the edit and verified the next save.
 
 The first run matched 83 of 86 screens. The expanded 19 histories matched 148 styled screens and six saves. A separate label comparison checked three screens per theme across all 134 bundled themes. Matches rose from 267 to 389 and then all 402. The development build passed 727 sanitizer checks.
+
+All 105 development comparison groups passed against isolated Rust `a9af0d1f`. They included the 148 label screens, 42 additional Markdown screens, 973 syntax screens, 488 Helix views, 198 status lines and 187 mouse screens with 82 saves. The run checked mapped selections and Helix wheel behavior separately, with 209 shared wheel screens, 61 verified corrections and 64 saves.
+
+The frozen Apple Silicon archive at `f964cb0` (terminal digest prefix `ef2cdcc77ede`) passed its self-check, 727 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 135.043 seconds, with 497 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. Benchmarks ran while a guest and a separate comparison were active.
 
 ### Decoding local image data in memory
 
