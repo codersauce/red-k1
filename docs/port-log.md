@@ -48,7 +48,9 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-The configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+At 04:37 UTC on December 23, the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+
+The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
 ### Editor inventory at ec516f8d
 
@@ -67,11 +69,32 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Saving from a Vim mapping without leaving Insert mode
+
+At `b8be538`, a mapped save keeps Insert mode active. A save or successful reload creates an undo boundary. Undo after a forced reload restores the typed text. The `.` command repeats the text without repeating a file operation, even if the write failed.
+
+The [mapping tests](../tests/parity/mapped_saves.py) covered Save, Save As, Save All, forced writes and reloads across Normal, Insert and three Visual modes. Each step checked the cursor, styled screen and three files. A separate Normal-mode control verified the restored text and cursor after undoing a forced reload.
+
+The isolated Rust `a9af0d1f` terminal and the signed Apple Silicon release at `4da31e70` were tested independently. Each run produced the following results.
+
+| Comparison | Result per Rust reference |
+| --- | --- |
+| 64 mapped workflows | 486 exact screens, one separate undo check and 487 checks of three files |
+| [Formatting](../tests/parity/format_save.py) | 35 runs and 251 document messages |
+| [Two documents](../tests/parity/write_all.py) | 14 runs and 129 document messages |
+| [External formatters](../tests/parity/write_external.py) | Eight groups and 12 calls |
+
+The 50 groups against the isolated terminal included 116 split screens, three separate cursor checks and 28 saves, plus 32 Helix screens and ten saves, 392 message screens and three saves, and job checks. The focused run passed 133 process tests and 640 sanitizer checks.
+
+At `3151614`, the [Save As comparison](../tests/parity/format_save.py) replaced a fixed 450 ms delay with a wait for the server’s document notifications. Six formatting groups had failed under load while Rust’s `didOpen` or `didSave` messages were still pending. The revised driver matched all 29 workflows and 211 reference document messages on the frozen `064ced4` binary against the isolated Rust `a9af0d1f` terminal.
+
 ### Wrapping submitted Agent messages
 
 The first safety comparison at `064ced4` passed 12 of 13 groups. Two of ten [launch policy screens](../tests/parity/agent_policy.py) wrapped the separator before `:AgentHistory` differently. The launch arguments and thread requests matched. At `148d667`, submitted messages wrap at whitespace. The [layout test](../tests/agent-activity.k1) checks that copying a wrapped message preserves the original text.
 
 All 22 optimized Agent comparison groups passed with local providers. They covered all ten launch policies, 12 resize samples across 11 widths from 70 to 155 columns and back to the starting size, and 55 conversation screens. The write checks matched 69 screens, 135 replies and 18 files. Other checks matched 192 language tool replies and 273 other tool replies. The run passed 59 process tests and 639 sanitizer checks.
+
+The frozen Apple Silicon build at `148d667` (digest prefix `ec046c73d522`) passed its self-check, 639 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 138.675 seconds, with 489 passes and two skips. The desktop build and benchmarks passed. A signed AppKit test in a hidden window covered native input, undo, saving during Insert mode, Save All, a rejected clipboard operation, accessibility and frame capture.
 
 ### Keeping Lua cursor reads on the original document
 
@@ -94,6 +117,8 @@ Eight per-key suites against Rust `a9af0d1f` matched 11,083 states directly and 
 The Intel Mac and Windows x64 builds at `aec19a4` passed static checks. The same Windows binaries passed two Wine 8 runs. The first capture (`f83101d4585b`) showed missing glyph boxes for the lightbulb emoji. After adding the existing Symbola font only to the guest, the second capture (`668731b97183`) showed the emoji in both the file text and name. Native Windows remains untested.
 
 The first broad terminal comparison on the frozen `064ced4` build passed 269 groups, including 55 file mapping histories and 733 syntax screens. Separate approval and command comparisons passed across all 134 bundled themes.
+
+On Debian x86-64 under QEMU, the `823e7d6` run used 1,524 files. It passed 635 ordinary and 635 optimized tests, 22 keyboard cases and 63 terminal replays. The first process run took 498.646 seconds, with 486 passes, two platform skips and two inline history timeouts. Both timed-out tests passed in isolation on the unchanged binary (digest prefix `b22fc89b5f06`).
 
 ### Searching keyboard shortcuts by topic
 
