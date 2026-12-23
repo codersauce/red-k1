@@ -194,6 +194,10 @@ for name, body in LONG_LINES.items():
     CASES[f"long-{name}"] = Case("intro\n\n" + body + "\n\ntail\n", ("", "G", "gg", (55, 15), "G", "gg"), MATH)
 
 
+# Deliver G before waiting for formulas, then repeat after the initial layout.
+CASES["long-early-jump"] = Case(CASES["long-mixed"].text, ("G", "gg", "G"), MATH)
+
+
 def long_line_ready(ed, case, step):
     # A jump over ten thousand formulas can take longer than one
     # normal refresh. Require the actual destination in both editors.
@@ -202,6 +206,8 @@ def long_line_ready(ed, case, step):
     if step == "" and case.text.startswith("intro\n\n`$a^2$`"):
         # K1 can show source while its idle parser completes the tree.
         ed.wait(lambda: "$a^2$ x²" in ed.lines.get(3, ""))
+    if case.text == CASES["long-mixed"].text:
+        ed.wait(lambda: "x² note" in ed.screen)
 
 
 def compare(red, names, themes=False):
@@ -212,6 +218,9 @@ def compare(red, names, themes=False):
         expected = run(red, True, case, wait_for=ready)
         actual = run(BINARY, False, case, wait_for=ready)
         saves += len(case.writes)
+        if name == "long-early-jump":
+            for frames in (expected, actual):
+                assert frames[0] == frames[-1], difference(frames[0], frames[-1])
         if name in ACTIVE and not themes:
             for frames in (expected, actual):
                 rows, caret = frames[-1][:2]

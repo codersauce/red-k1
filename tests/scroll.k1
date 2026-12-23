@@ -85,6 +85,70 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) an-early-jump-keeps-the-last-page-full-after-markdown-concealment() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let a = editor/new()
+    defer editor/destroy(a)
+    let long = editor/repeated("`a` \$x^2\$ **note** ", 2000)
+    let b = a.install("scroll.md", "intro\n\n$long\n\ntail\n", :none)
+    a.config = config/BUILTIN.merge(config/parse("markdown_math=true").!)
+    a.surface-size(96, 26)
+    let w = a.view()
+    w.wrap = :some true
+
+    // Model the first source frame after the foreground parser yielded.
+    b.syntax.invalidate()
+    b.syntax.revision = b.data.revision
+    b.syntax.tracked = b.data.revision
+    b.markdown.missed-parse(b.data.revision)
+    let _ = editor/paint(a)
+    a.key("G")
+    let raw = editor/paint(a)
+    assert(w.skip > 0)
+    assert(b.markdown.retry is :pending)
+    a.clock.checked = std/time/read-cpu-counter()
+    a.clock.checkpoint = a.clock.checked
+    a.clock.last-input = 0
+    for 0.until(2048) {
+      let _ = a.tick()
+      if b.markdown.loaded break
+    }
+    assert(b.markdown.loaded)
+    let first = editor/paint(a)
+    let top = w.top
+    let skip = w.skip
+    test-editor/keys(a, ["g", "g", "G"])
+    let again = editor/paint(a)
+    assert-equals(raw.cursor-y, first.cursor-y)
+    assert-equals(first.cursor-y, again.cursor-y)
+    assert-equals(top, w.top)
+    assert-equals(skip, w.skip)
+    assert(first.row-text(first.cursor-y).contains-string("tail"))
+  }
+
+  fn(test-runtime) a-deferred-parse-preserves-manual-and-inactive-views() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    for i in 0.until(3) {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("scroll.md", "a long paragraph\n\ntail\n", :none)
+      b.markdown.sync(b)
+      if i == 2 {
+        let _ = a.install("other.txt", "another paragraph\n\nend\n", :none)
+      }
+      let w = a.view()
+      w.cursor = a.text().start(2)
+      w.skip = 4
+      w.page = if i == 0 :placed else :free
+      w.wheel-scrolled = i == 1
+      b.markdown.missed-parse(b.data.revision)
+      assert(a.resume-markdown-layout(b))
+      assert-equals(w.skip, 4)
+    }
+  }
+
   fn(test-runtime) search-and-undo-below-an-image-reveal-the-real-edit-target() {
     // Assert the projected rows after parsing. The timeout tests exercise
     // the intervening raw Markdown frame and its idle retry separately.

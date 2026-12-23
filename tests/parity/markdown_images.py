@@ -162,7 +162,9 @@ def run(exe, reference, case, *, wait_for=None):
                       prepare=prepare, extra_env=dict(case.env)) as (ed, config):
         path = config.parents[1] / "example.md"
         ed.send("q")
-        ed.sees("NOR" if "editing_model=helix" in options else "NORMAL")
+        mode = "NOR" if "editing_model=helix" in options else "NORMAL"
+        # The status line can already be present behind Welcome.
+        ed.wait(lambda: mode in ed.screen and "WELCOME TO RED" not in ed.screen)
         writes = iter(case.writes)
         for step in case.steps:
             if step in (REPLACE, BREAK):

@@ -476,6 +476,20 @@ ns for item {
 }
 
 ns for app {
+  fn resume-markdown-layout(*self, b: *item): bool {
+    if not b.retry-markdown() return false
+    let w = self.view()
+    if self.hx.enabled or w.buffer-id != b.data.id or w.wheel-scrolled or
+       w.skip == 0 or not w.page is :free return true
+    // A jump to EOF can wrap the source before the projection is ready.
+    // Refit the final page from the line boundary. A byte offset picked
+    // for a much longer raw paragraph leaves blank rows below the caret.
+    let t = b.data.text.&
+    let last = t.start(t.rows() - 1)
+    if w.cursor >= last and w.top < last { w.skip = 0 }
+    true
+  }
+
   fn block-at(*self, b: *item, w: *window, row: size, active: bool): ?markdown/section {
     let part = b.markdown.section-at(row).try
     if self.displays-block(b, w, part, active) :some part else :none

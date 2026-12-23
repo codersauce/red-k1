@@ -75,7 +75,7 @@ ns for app {
       // Allow at most one parse retry per idle tick across all buffers.
       if idle and b.markdown.retry is :pending {
         idle = false
-        if b.retry-markdown() { changed = true }
+        if self.resume-markdown-layout(b) { changed = true }
       }
     }
     if self.poll-pictures() { changed = true }
