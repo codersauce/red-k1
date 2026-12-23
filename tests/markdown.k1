@@ -166,6 +166,8 @@
   }
 
   fn(test-runtime) inline-html-pairs-preserve-source-and-reset-after-edits() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     let before = lifetime/census/live
     let a = editor/new()
     a.config = config/BUILTIN
