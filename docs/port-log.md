@@ -1,8 +1,8 @@
 # Red K1 port log
 
-**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current editor target](port-plan.md#december-22-update) is Rust Red `9aeaae7e`. The [historical inventory](#what-the-comparison-inventory-counts) uses [`705bf1bd`](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Each result covers the named scenarios and revision.
+**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current inventory](#current-editor-inventory) tracks Rust Red `9aeaae7e`. The [historical inventory](#what-the-comparison-inventory-counts) tracks [`705bf1bd`](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Each result covers the named scenarios and revision.
 
-[Port plan](port-plan.md) · [Current limits](compatibility.md) · [Comparison inventory](#what-the-comparison-inventory-counts) · [Typing latency](#typing-in-a-10-mib-text-file) · [Build times](#checking-and-rebuilding-after-an-edit) · [How to run the comparisons](../tests/parity/README.md)
+[Port plan](port-plan.md) · [Current limits](compatibility.md) · [Comparison inventory](#current-editor-inventory) · [Typing latency](#typing-in-a-10-mib-text-file) · [Build times](#checking-and-rebuilding-after-an-edit) · [How to run the comparisons](../tests/parity/README.md)
 
 ## Rust Red bugs
 
@@ -35,6 +35,18 @@
 </details>
 
 ## 22 December 2026
+
+### Current editor inventory
+
+At `cd7c525`, the [current catalog](../tests/parity/catalog-current.json) and [its evidence](../tests/parity/evidence-current.json) track Rust Red `9aeaae7e` independently. The [inventory tool](../tests/parity/inventory.py) selects them with `--current`. It rejects evidence for a different Rust revision, even for partial results that cover a group.
+
+| K1 revision | Editor entries | Partial | Unverified | Blocked |
+| --- | ---: | ---: | ---: | ---: |
+| `cd7c525` | 6,235 | 424 | 5,807 | 4 |
+
+The 137 records include 130 individual partial checks, four blocked checks and three groups. The groups cover five completion shells, 155 settings and 134 themes. All 80 distinct test references resolved at their eight cited K1 revisions.
+
+Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The current `--accept` check still fails. The [historical results](#what-the-comparison-inventory-counts) remain unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
 
 ### Highlighting the selected picker row
 
@@ -2483,7 +2495,7 @@ Apple Silicon and Debian x86-64 under QEMU each passed 161 runtime tests per bui
 
 ### What the comparison inventory counts
 
-The [evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor) and [6,235 at `9aeaae7e`](#integrating-language-tools-and-confirmation-dialogs). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
+The [historical evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor) and [6,235 at `9aeaae7e`](#current-editor-inventory). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
 
 | Revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
