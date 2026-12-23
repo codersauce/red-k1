@@ -173,6 +173,37 @@
       "tests/parity/helix_language.py#def requests("
     ]
   },
+  "action/BalanceWindows": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "action/BufferDo": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared line and range joins, printed errors and a limited set of accepted and rejected commands over listed buffers. Further address grammar and batch command cases remain.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#JOINS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/ex_commands.py#:10bufdo",
+      "tests/parity/ex_commands.py#:5,3join"
+    ]
+  },
   "action/CancelSearch": {
     "k1": "00720c31f9df551ebf8b74149a0f188c5b0bfe50",
     "note": "Compared keyword searches, direction, preview, cancellation, history and mapped navigation against the isolated terminal. Included 90 highlight grids, 67 live search and operator cases with 134 saves, and a separate published release run. Large-file preview remains bounded.",
@@ -329,6 +360,24 @@
       "tests/parity/annotations.py#def compare("
     ]
   },
+  "action/ClearLinkDestination": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared all cells and both cursor forms after changing focus, moving and closing panes, reusing a destination and clearing it by key. The local document retains edits. Nested or restored routes need dedicated histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def compare_routes(",
+      "tests/parity/links.py#\"focus\":",
+      "tests/parity/links.py#\"reorder\":",
+      "tests/parity/links.py#\"dirty\":",
+      "tests/parity/links.py#\"close\":",
+      "tests/parity/links.py#keys.normal.F3=ClearLinkDestination",
+      "tests/markdown_test.py#def test_link_target_focus_reuse_reorder_and_manual_clear("
+    ]
+  },
   "action/ClearMultiSelection": {
     "k1": "ce4e158ab9006a7f3fd4e016de4eb49ed042ce57",
     "note": "The pinned editor and K1 matched 970 multi-cursor states after individual inputs. Included vertical cursors, repeated occurrences, extending, skipping, collapsing, undo and register contents. The direct harness disables the system clipboard.",
@@ -459,6 +508,22 @@
       "tests/parity/mapped_selection.py#ACTIONS =",
       "tests/parity/mapped_selection.py#def control(",
       "tests/parity/mapped_input.py#def compare("
+    ]
+  },
+  "action/DeleteBuffer": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
     ]
   },
   "action/DeleteCharAt": {
@@ -700,6 +765,24 @@
       "tests/parity/comment_reflow.py#EnterMode"
     ]
   },
+  "action/EnterPaneResizeMode": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
   "action/EnterSearch": {
     "k1": "00720c31f9df551ebf8b74149a0f188c5b0bfe50",
     "note": "Compared keyword searches, direction, preview, cancellation, history and mapped navigation against the isolated terminal. Included 90 highlight grids, 67 live search and operator cases with 134 saves, and a separate published release run. Large-file preview remains bounded.",
@@ -727,6 +810,24 @@
     "tests": [
       "tests/parity/helix_language.py#def compare(",
       "tests/parity/helix_language.py#def requests("
+    ]
+  },
+  "action/ExitPaneResizeMode": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
     ]
   },
   "action/ExtendMultiSelectionLeft": {
@@ -1114,6 +1215,39 @@
       "tests/parity/learn.py#def completed(",
       "tests/parity/learn.py#Today I learned:First save second",
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
+  "action/FollowLink": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared local file and reference links from the same working directory, including an encoded space and hash, duplicate headings and unsaved target text. Checked both jump directions and an exact source column in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def run(",
+      "tests/parity/links.py#guide%20%23a.md",
+      "tests/parity/links.py#iDRAFT ",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump("
+    ]
+  },
+  "action/FollowLinkInSplit": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared all cells and both cursor forms after changing focus, moving and closing panes, reusing a destination and clearing it by key. The local document retains edits. Nested or restored routes need dedicated histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def compare_routes(",
+      "tests/parity/links.py#\"focus\":",
+      "tests/parity/links.py#\"reorder\":",
+      "tests/parity/links.py#\"dirty\":",
+      "tests/parity/links.py#\"close\":",
+      "tests/parity/links.py#keys.normal.F3=ClearLinkDestination",
+      "tests/markdown_test.py#def test_link_target_focus_reuse_reorder_and_manual_clear("
     ]
   },
   "action/ForceSave": {
@@ -1609,6 +1743,22 @@
       "tests/language_tools_test.py#test_language_commands_inspect_without_enabling_a_server"
     ]
   },
+  "action/ListBuffers": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
   "action/ListPlugins": {
     "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
     "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
@@ -1636,6 +1786,22 @@
       "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
       "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
       "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
+  "action/MaximizeWindow": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
     ]
   },
   "action/MoveDown": {
@@ -2078,6 +2244,24 @@
       "tests/parity/mapped_navigation.py#def correction("
     ]
   },
+  "action/MoveWindowDown": {
+    "k1": "03fdcd0a0a963b0a29812e15f0a23ee07aed47a4",
+    "note": "Compared whole styled grids and focus movement with wrapping on and off, including the missing-pane warning. After a refused move K1 stops a macro or action list before editing. With two documents, the edit reaches the lower file and leaves the source intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"focus-single\":",
+      "tests/parity/windows.py#\"focus-down\":",
+      "tests/parity/windows.py#\"focus-alignment\":",
+      "tests/parity/windows.py#\"nowrap-grid\":",
+      "tests/parity/sequence_failures.py#\"mapped-pane\":",
+      "tests/parity/sequence_failures.py#\"pane\":",
+      "tests/terminal_test.py#def test_failed_macro_pane_move_keeps_edits_in_the_requested_window("
+    ]
+  },
   "action/MoveWindowLeft": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
@@ -2106,6 +2290,28 @@
       "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
+  "action/MoveWindowToBottom": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
   "action/MoveWindowToLeft": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
@@ -2118,6 +2324,28 @@
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare(",
       "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/MoveWindowToRight": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
     ]
   },
   "action/MoveWindowToTop": {
@@ -2159,6 +2387,22 @@
     "tests": [
       "tests/parity/annotations.py#def trial(",
       "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "action/NewBuffer": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
     ]
   },
   "action/NextBuffer": {
@@ -2253,6 +2497,22 @@
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare(",
       "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/OpenBuffer": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
     ]
   },
   "action/OpenDiagnosticsPicker": {
@@ -2492,6 +2752,24 @@
       "tests/parity/vim_clipboard.py#multi-change"
     ]
   },
+  "action/PlayMacro": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Both editors run a macro on valid link targets. On failed navigation, a refused quit or an RPC error, K1 stops before editing the wrong document. Compared file contents, undo and the next independent input separately from raw Rust results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/sequence_failures.py#\"link\":",
+      "tests/parity/sequence_failures.py#\"quit\":",
+      "tests/parity/sequence_failures.py#\"buffer\":",
+      "tests/parity/sequence_failures.py#def run(",
+      "tests/parity/macro_plugins.py#def run(",
+      "tests/parity/macro_plugins.py#def apply_before_save(",
+      "tests/markdown_test.py#def test_macro_stops_before_editing_the_source_of_a_missing_link("
+    ]
+  },
   "action/PluginCommand": {
     "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
     "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
@@ -2601,6 +2879,28 @@
       "tests/parity/annotations.py#def compare("
     ]
   },
+  "action/PreviousWindow": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
   "action/Print": {
     "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
     "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
@@ -2639,6 +2939,23 @@
     "tests": [
       "tests/parity/plugin_commands.py#def run(",
       "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
+  "action/Quit": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Checked mapped and Ex quit, the last pane, save and exit, and refusal with open or hidden edits in both session clients and standalone terminals. Only explicit all-buffer discard may drop a sibling edit in K1. The comparison keeps four protected exits separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"mapped-quit\":",
+      "tests/parity/quit.py#\"exit-clean\":",
+      "tests/parity/quit.py#\"guard-write-\"",
+      "tests/parity/quit.py#\"guard-quit-\"",
+      "tests/parity/quit.py#\"discard-all\":",
+      "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
     ]
   },
   "action/Redo": {
@@ -2858,6 +3175,78 @@
     "tests": [
       "tests/parity/completion_server.py#def run(",
       "tests/parity/completion_server.py#CASES ="
+    ]
+  },
+  "action/ResizeWindowDown": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "action/ResizeWindowLeft": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "action/ResizeWindowRight": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "action/ResizeWindowUp": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
     ]
   },
   "action/ResolvePluginRequest": {
@@ -3091,6 +3480,22 @@
       "tests/parity/undo_branches.py#THREE ="
     ]
   },
+  "action/SetBufferName": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
   "action/SetCursor": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 9 mapped histories in mapped_positions exercised SetCursor with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
@@ -3101,6 +3506,24 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_positions.py#SetCursor"
+    ]
+  },
+  "action/SetMacroRegister": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Both editors run a macro on valid link targets. On failed navigation, a refused quit or an RPC error, K1 stops before editing the wrong document. Compared file contents, undo and the next independent input separately from raw Rust results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/sequence_failures.py#\"link\":",
+      "tests/parity/sequence_failures.py#\"quit\":",
+      "tests/parity/sequence_failures.py#\"buffer\":",
+      "tests/parity/sequence_failures.py#def run(",
+      "tests/parity/macro_plugins.py#def run(",
+      "tests/parity/macro_plugins.py#def apply_before_save(",
+      "tests/markdown_test.py#def test_macro_stops_before_editing_the_source_of_a_missing_link("
     ]
   },
   "action/SetMark": {
@@ -3468,6 +3891,25 @@
       "tests/parity/comment_reflow.py#ToggleCommentSelection"
     ]
   },
+  "action/ToggleMarkdownConceal": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared inline tags, literal code, nested text, quoted tag attributes, disabled concealment, source reveal, edit and undo. The same-line parser keeps source byte offsets. Multiline and unusual escaping cases are still open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"html\":",
+      "tests/parity/markdown_rich.py#\"pairs\":",
+      "tests/parity/markdown_rich.py#\"unsupported\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#\"edit\":",
+      "tests/parity/markdown_rich.py#\"raw\":",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
   "action/ToggleMarkdownFrontmatter": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
@@ -3512,6 +3954,23 @@
       "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
     ]
   },
+  "action/ToggleMarkdownTables": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared alignment, padding, clipping, CRLF and source mode on live Vim tables. Alignment punctuation and hidden edit targets are checked separately against the source. Saved bytes and undo must still match.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"compact\":",
+      "tests/parity/markdown_tables.py#\"plain-crlf\":",
+      "tests/parity/markdown_tables.py#\"touch\":",
+      "tests/parity/markdown_tables.py#\"wheel-colon\":",
+      "tests/parity/markdown_tables.py#def source_frames(",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
   "action/ToggleMarkdownTask": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
@@ -3540,6 +3999,22 @@
       "tests/parity/multi_cursor.py#\"extend\"",
       "tests/parity/multi_cursor.py#\"navigate\"",
       "tests/parity/vim_keys.py#def cases("
+    ]
+  },
+  "action/TogglePaneZoom": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
     ]
   },
   "action/ToggleWrap": {
@@ -4247,6 +4722,70 @@
       "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
     ]
   },
+  "colon/b": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/b#": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/bd": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/bdelete": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
   "colon/bnext": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
@@ -4275,6 +4814,21 @@
       "tests/parity/helix_bindings.py#def compare("
     ]
   },
+  "colon/bufdo": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared line and range joins, printed errors and a limited set of accepted and rejected commands over listed buffers. Further address grammar and batch command cases remain.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#JOINS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/ex_commands.py#:10bufdo",
+      "tests/parity/ex_commands.py#:5,3join"
+    ]
+  },
   "colon/buffer": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
@@ -4287,6 +4841,86 @@
       "tests/parity/helix_bindings.py#OTHER_TARGETS",
       "tests/parity/helix_bindings.py#def run(",
       "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
+  "colon/buffer-delete": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/buffer-next": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/buffer-prev": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/buffers": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/close": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex close and both Ctrl-W actions in one pane, a split and the nested window workflow. Closed views leave their document available. K1 verifies the hidden change can be undone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"single\":",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"clean\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
     ]
   },
   "colon/command-palette": {
@@ -4333,6 +4967,71 @@
       "tests/parity/file_events.py#guard-undo",
       "tests/parity/file_events.py#RELOAD",
       "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "colon/enew": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/exit": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Checked mapped and Ex quit, the last pane, save and exit, and refusal with open or hidden edits in both session clients and standalone terminals. Only explicit all-buffer discard may drop a sibling edit in K1. The comparison keeps four protected exits separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"mapped-quit\":",
+      "tests/parity/quit.py#\"exit-clean\":",
+      "tests/parity/quit.py#\"guard-write-\"",
+      "tests/parity/quit.py#\"guard-quit-\"",
+      "tests/parity/quit.py#\"discard-all\":",
+      "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
+    ]
+  },
+  "colon/file": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/files": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
     ]
   },
   "colon/h": {
@@ -4414,6 +5113,36 @@
       "tests/parity/inline_recovery.py#\"pin\":"
     ]
   },
+  "colon/j": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared line and range joins, printed errors and a limited set of accepted and rejected commands over listed buffers. Further address grammar and batch command cases remain.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#JOINS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/ex_commands.py#:10bufdo",
+      "tests/parity/ex_commands.py#:5,3join"
+    ]
+  },
+  "colon/join": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared line and range joins, printed errors and a limited set of accepted and rejected commands over listed buffers. Further address grammar and batch command cases remain.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#JOINS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/ex_commands.py#:10bufdo",
+      "tests/parity/ex_commands.py#:5,3join"
+    ]
+  },
   "colon/keyboard-shortcuts": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 162 styled command and search grids, 17 selected titles, wrap toggles, shortcut search and saved query history.",
@@ -4461,6 +5190,41 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "colon/ls": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex file and buffer lists, number and alternate lookup, switching, naming, deleting and errors. Checked the alternate document after hiding an unsaved split, with undo and a subsequent quit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#BUFFERS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"hidden\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "colon/markdown-conceal": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared inline tags, literal code, nested text, quoted tag attributes, disabled concealment, source reveal, edit and undo. The same-line parser keeps source byte offsets. Multiline and unusual escaping cases are still open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"html\":",
+      "tests/parity/markdown_rich.py#\"pairs\":",
+      "tests/parity/markdown_rich.py#\"unsupported\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#\"edit\":",
+      "tests/parity/markdown_rich.py#\"raw\":",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
   "colon/markdown-frontmatter": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "The paired block trial toggles metadata and reveals source. Local tests check stacked fields, scalars, clipping and malformed input. Nested map coverage remains partial.",
@@ -4505,6 +5269,37 @@
       "tests/markdown_test.py#def test_mermaid_literal_and_failure_keep_source("
     ]
   },
+  "colon/markdown-tables": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared alignment, padding, clipping, CRLF and source mode on live Vim tables. Alignment punctuation and hidden edit targets are checked separately against the source. Saved bytes and undo must still match.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"compact\":",
+      "tests/parity/markdown_tables.py#\"plain-crlf\":",
+      "tests/parity/markdown_tables.py#\"touch\":",
+      "tests/parity/markdown_tables.py#\"wheel-colon\":",
+      "tests/parity/markdown_tables.py#def source_frames(",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "colon/new": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#WINDOWS =",
+      "tests/parity/file_events.py#\"blank\":",
+      "tests/parity/file_events.py#\"trace-close\":"
+    ]
+  },
   "colon/noh": {
     "k1": "00720c31f9df551ebf8b74149a0f188c5b0bfe50",
     "note": "Compared keyword searches, direction, preview, cancellation, history and mapped navigation against the isolated terminal. Included 90 highlight grids, 67 live search and operator cases with 134 saves, and a separate published release run. Large-file preview remains bounded.",
@@ -4537,6 +5332,20 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "colon/only": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#WINDOWS =",
+      "tests/parity/file_events.py#\"blank\":",
+      "tests/parity/file_events.py#\"trace-close\":"
+    ]
+  },
   "colon/plugin-status": {
     "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
     "note": "Compared 133 plugin status screens across sizes, themes, filters and custom sources. Checked disabled and registered commands before and after use.",
@@ -4564,6 +5373,75 @@
       "tests/parity/plugin_commands.py#def compare("
     ]
   },
+  "colon/qall": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Checked mapped and Ex quit, the last pane, save and exit, and refusal with open or hidden edits in both session clients and standalone terminals. Only explicit all-buffer discard may drop a sibling edit in K1. The comparison keeps four protected exits separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"mapped-quit\":",
+      "tests/parity/quit.py#\"exit-clean\":",
+      "tests/parity/quit.py#\"guard-write-\"",
+      "tests/parity/quit.py#\"guard-quit-\"",
+      "tests/parity/quit.py#\"discard-all\":",
+      "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
+    ]
+  },
+  "colon/quit": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Checked mapped and Ex quit, the last pane, save and exit, and refusal with open or hidden edits in both session clients and standalone terminals. Only explicit all-buffer discard may drop a sibling edit in K1. The comparison keeps four protected exits separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"mapped-quit\":",
+      "tests/parity/quit.py#\"exit-clean\":",
+      "tests/parity/quit.py#\"guard-write-\"",
+      "tests/parity/quit.py#\"guard-quit-\"",
+      "tests/parity/quit.py#\"discard-all\":",
+      "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
+    ]
+  },
+  "colon/quitall": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Checked mapped and Ex quit, the last pane, save and exit, and refusal with open or hidden edits in both session clients and standalone terminals. Only explicit all-buffer discard may drop a sibling edit in K1. The comparison keeps four protected exits separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"mapped-quit\":",
+      "tests/parity/quit.py#\"exit-clean\":",
+      "tests/parity/quit.py#\"guard-write-\"",
+      "tests/parity/quit.py#\"guard-quit-\"",
+      "tests/parity/quit.py#\"discard-all\":",
+      "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
+    ]
+  },
+  "colon/register": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Both editors run a macro on valid link targets. On failed navigation, a refused quit or an RPC error, K1 stops before editing the wrong document. Compared file contents, undo and the next independent input separately from raw Rust results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/sequence_failures.py#\"link\":",
+      "tests/parity/sequence_failures.py#\"quit\":",
+      "tests/parity/sequence_failures.py#\"buffer\":",
+      "tests/parity/sequence_failures.py#def run(",
+      "tests/parity/macro_plugins.py#def run(",
+      "tests/parity/macro_plugins.py#def apply_before_save(",
+      "tests/markdown_test.py#def test_macro_stops_before_editing_the_source_of_a_missing_link("
+    ]
+  },
   "colon/registers": {
     "k1": "4716dcc88962f1162c38d8f787b2ac648e1a906e",
     "note": "Compared the visible registers and undo tree before and after direct and Visual bindings. The 27 live histories include 189 styled screens and 81 writes on the pinned and released terminals. The system clipboard was off.",
@@ -4589,6 +5467,20 @@
     "tests": [
       "tests/parity/format_save.py#\"saveas\": \"out.py\"",
       "tests/parity/format_save.py#def events("
+    ]
+  },
+  "colon/sp": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#WINDOWS =",
+      "tests/parity/file_events.py#\"blank\":",
+      "tests/parity/file_events.py#\"trace-close\":"
     ]
   },
   "colon/split": {
@@ -4648,6 +5540,34 @@
       "tests/mapped-edits.k1#direct-edits-keep-the-vim-registers-and-own-their-undo-label"
     ]
   },
+  "colon/vnew": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#WINDOWS =",
+      "tests/parity/file_events.py#\"blank\":",
+      "tests/parity/file_events.py#\"trace-close\":"
+    ]
+  },
+  "colon/vs": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#WINDOWS =",
+      "tests/parity/file_events.py#\"blank\":",
+      "tests/parity/file_events.py#\"trace-close\":"
+    ]
+  },
   "colon/vsplit": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
@@ -4686,6 +5606,55 @@
     "tests": [
       "tests/parity/write_all.py#def run(",
       "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "colon/write": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared force on the write separately from quitting the editor. Both files survive a refused quit and a later Write All. Checked the resulting commands with a limited set of spellings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"force-xit\":",
+      "tests/parity/quit.py#\"write-force\":",
+      "tests/parity/quit.py#\"exit-force\":",
+      "tests/parity/write_all.py#\"exit\": \"xa\"",
+      "tests/parity/write_all.py#\"force-quit\""
+    ]
+  },
+  "colon/xall": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared force on the write separately from quitting the editor. Both files survive a refused quit and a later Write All. Checked the resulting commands with a limited set of spellings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"force-xit\":",
+      "tests/parity/quit.py#\"write-force\":",
+      "tests/parity/quit.py#\"exit-force\":",
+      "tests/parity/write_all.py#\"exit\": \"xa\"",
+      "tests/parity/write_all.py#\"force-quit\""
+    ]
+  },
+  "colon/xit": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Checked mapped and Ex quit, the last pane, save and exit, and refusal with open or hidden edits in both session clients and standalone terminals. Only explicit all-buffer discard may drop a sibling edit in K1. The comparison keeps four protected exits separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"mapped-quit\":",
+      "tests/parity/quit.py#\"exit-clean\":",
+      "tests/parity/quit.py#\"guard-write-\"",
+      "tests/parity/quit.py#\"guard-quit-\"",
+      "tests/parity/quit.py#\"discard-all\":",
+      "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
     ]
   },
   "colon/yank-code-block": {
@@ -6075,6 +7044,458 @@
       "tests/parity/editor.py#def compare("
     ]
   },
+  "keys-vim-normal/[\"Ctrl-w\", \"+\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"-\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"<\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"=\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \">\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"Ctrl-w\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"H\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"J\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"K\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"L\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"W\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"_\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"c\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex close and both Ctrl-W actions in one pane, a split and the nested window workflow. Closed views leave their document available. K1 verifies the hidden change can be undone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"single\":",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"clean\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"d\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"h\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"j\"]": {
+    "k1": "03fdcd0a0a963b0a29812e15f0a23ee07aed47a4",
+    "note": "Compared whole styled grids and focus movement with wrapping on and off, including the missing-pane warning. After a refused move K1 stops a macro or action list before editing. With two documents, the edit reaches the lower file and leaves the source intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"focus-single\":",
+      "tests/parity/windows.py#\"focus-down\":",
+      "tests/parity/windows.py#\"focus-alignment\":",
+      "tests/parity/windows.py#\"nowrap-grid\":",
+      "tests/parity/sequence_failures.py#\"mapped-pane\":",
+      "tests/parity/sequence_failures.py#\"pane\":",
+      "tests/terminal_test.py#def test_failed_macro_pane_move_keeps_edits_in_the_requested_window("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"k\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"l\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"n\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"o\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"p\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"q\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex close and both Ctrl-W actions in one pane, a split and the nested window workflow. Closed views leave their document available. K1 verifies the hidden change can be undone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"single\":",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"clean\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"r\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
   "keys-vim-normal/[\"Ctrl-w\", \"s\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'windows-horizontal' in editor. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -6097,6 +7518,84 @@
     "status": "partial",
     "tests": [
       "tests/parity/editor.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"w\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"x\"]": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared all cells and both cursor forms after changing focus, moving and closing panes, reusing a destination and clearing it by key. The local document retains edits. Nested or restored routes need dedicated histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def compare_routes(",
+      "tests/parity/links.py#\"focus\":",
+      "tests/parity/links.py#\"reorder\":",
+      "tests/parity/links.py#\"dirty\":",
+      "tests/parity/links.py#\"close\":",
+      "tests/parity/links.py#keys.normal.F3=ClearLinkDestination",
+      "tests/markdown_test.py#def test_link_target_focus_reuse_reorder_and_manual_clear("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"z\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"|\"]": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
     ]
   },
   "keys-vim-normal/[\"Ctrl-x\"]": {
@@ -6890,6 +8389,21 @@
       "tests/visual-restore.k1#commenting-retains-the-original-grapheme-columns-in-either-direction"
     ]
   },
+  "keys-vim-normal/[\"g\", \"x\"]": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared local file and reference links from the same working directory, including an encoded space and hash, duplicate headings and unsaved target text. Checked both jump directions and an exact source column in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def run(",
+      "tests/parity/links.py#guide%20%23a.md",
+      "tests/parity/links.py#iDRAFT ",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump("
+    ]
+  },
   "keys-vim-normal/[\"h\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'readonly_noop' in editor. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -7528,6 +9042,67 @@
       "tests/parity/command_views.py#def compare(",
       "tests/parity/discovery.py#def selected(",
       "tests/parity/discovery.py#def run("
+    ]
+  },
+  "parser/abbreviations": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#WINDOWS =",
+      "tests/parity/file_events.py#\"blank\":",
+      "tests/parity/file_events.py#\"trace-close\":"
+    ]
+  },
+  "parser/addresses": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared line and range joins, printed errors and a limited set of accepted and rejected commands over listed buffers. Further address grammar and batch command cases remain.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#JOINS =",
+      "tests/parity/ex_commands.py#MORE =",
+      "tests/parity/ex_commands.py#:10bufdo",
+      "tests/parity/ex_commands.py#:5,3join"
+    ]
+  },
+  "parser/force": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared force on the write separately from quitting the editor. Both files survive a refused quit and a later Write All. Checked the resulting commands with a limited set of spellings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"force-xit\":",
+      "tests/parity/quit.py#\"write-force\":",
+      "tests/parity/quit.py#\"exit-force\":",
+      "tests/parity/write_all.py#\"exit\": \"xa\"",
+      "tests/parity/write_all.py#\"force-quit\""
+    ]
+  },
+  "parser/write-quit": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared force on the write separately from quitting the editor. Both files survive a refused quit and a later Write All. Checked the resulting commands with a limited set of spellings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"force-xit\":",
+      "tests/parity/quit.py#\"write-force\":",
+      "tests/parity/quit.py#\"exit-force\":",
+      "tests/parity/write_all.py#\"exit\": \"xa\"",
+      "tests/parity/write_all.py#\"force-quit\""
     ]
   },
   "plugin-calls/AgentListModels": {
@@ -8320,6 +9895,28 @@
       "tests/parity/file_events.py#trace-edit",
       "tests/parity/file_events.py#trace-close",
       "tests/plugin_test.py#test_cursor_switch_keeps_origin_reads_and_blocks_late_actions"
+    ]
+  },
+  "plugin-events/window:focus_changed": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
     ]
   },
   "plugin-events/window:focused": {
@@ -9636,6 +11233,37 @@
       "tests/parity/plugin_commands.py#def compare("
     ]
   },
+  "tests-src/src/editor.rs:34803/managed_scratch_buffers_route_write_and_quit_commands_to_their_owner": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Exercised submit and cancel on plugin scratch buffers with two local plugin owners. Paired saves, callbacks and visible grids cover only the fixture commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_buffers.py#SAVE, QUIT",
+      "tests/parity/lua_buffers.py#CANCEL =",
+      "tests/parity/lua_buffers.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:34931/quit_all_and_exit_commands_follow_vim": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Checked mapped and Ex quit, the last pane, save and exit, and refusal with open or hidden edits in both session clients and standalone terminals. Only explicit all-buffer discard may drop a sibling edit in K1. The comparison keeps four protected exits separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"mapped-quit\":",
+      "tests/parity/quit.py#\"exit-clean\":",
+      "tests/parity/quit.py#\"guard-write-\"",
+      "tests/parity/quit.py#\"guard-quit-\"",
+      "tests/parity/quit.py#\"discard-all\":",
+      "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
+    ]
+  },
   "tests-src/src/editor.rs:35488/help_colon_aliases_open_and_close_the_shortcut_explorer": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Across 27 shortcut histories the F1 and topic viewer matched in 206 styled frames. Compared misses, focus, nested mappings, help aliases and action selection in a split. The shorter K1 guide is opt-in.",
@@ -9668,6 +11296,51 @@
       "tests/parity/plugin_commands.py#override-",
       "tests/parity/plugin_commands.py#expected = []",
       "tests/palette.k1#help-topics-select-the-catalog-and-keep-the-document-untouched"
+    ]
+  },
+  "tests-src/src/editor.rs:38949/bundled_insert_keys_keep_every_cursor_layer_synchronized": {
+    "k1": "f887c1ad7ab90cf425c343c97eeb7c906c8ffffe",
+    "note": "Compared direct EnterMode Insert and ordinary Vim i at six boundaries. Escape, x and undo matched through combined accents, wide glyphs, line boundaries and the first character. Longer sequences and other mappings need separate evidence.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#name = \"enter-\"",
+      "tests/parity/mapped_navigation.py#keys.normal.F6={ EnterMode",
+      "tests/mapped-input.k1#mapped-insert-without-typing-preserves-the-entry-grapheme"
+    ]
+  },
+  "tests-src/src/editor.rs:39050/bundled_insert_keys_exit_immediately_at_the_entry_cursor": {
+    "k1": "f887c1ad7ab90cf425c343c97eeb7c906c8ffffe",
+    "note": "Compared direct EnterMode Insert and ordinary Vim i at six boundaries. Escape, x and undo matched through combined accents, wide glyphs, line boundaries and the first character. Longer sequences and other mappings need separate evidence.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#name = \"enter-\"",
+      "tests/parity/mapped_navigation.py#keys.normal.F6={ EnterMode",
+      "tests/mapped-input.k1#mapped-insert-without-typing-preserves-the-entry-grapheme"
+    ]
+  },
+  "tests-src/src/editor.rs:39545/deferred_quit_is_cancelled_when_another_buffer_becomes_dirty": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "K1 checks a clean save, a late edit, a dirty sibling and successful format on quit through an external formatter and a local language server. Paired trials also hold the first reply in a two-file save. Additional response orderings are open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/formatter_test.py#def test_formatted_write_and_quit_finishes_after_saving_a_split(",
+      "tests/formatter_test.py#def test_user_edit_cancels_pending_write_and_quit(",
+      "tests/formatter_test.py#def test_formatted_write_and_quit_cannot_discard_a_dirty_sibling(",
+      "tests/language_test.py#def test_format_on_save_in_a_split_finishes_before_editor_quit(",
+      "tests/write-all.k1#a-fresh-edit-in-an-unrelated-buffer-prevents-a-deferred-quit",
+      "tests/parity/write_all.py#\"quit-pending\":"
     ]
   },
   "tests-src/src/editor.rs:39566/search_match_cache_reuses_matches_and_invalidates_on_revision_or_case_change": {
@@ -10189,6 +11862,23 @@
       "tests/parity/mapped_saves.py#def run("
     ]
   },
+  "tests-src/src/editor.rs:47391/wq_waits_for_the_requested_write_even_when_the_buffer_is_clean": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "K1 checks a clean save, a late edit, a dirty sibling and successful format on quit through an external formatter and a local language server. Paired trials also hold the first reply in a two-file save. Additional response orderings are open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/formatter_test.py#def test_formatted_write_and_quit_finishes_after_saving_a_split(",
+      "tests/formatter_test.py#def test_user_edit_cancels_pending_write_and_quit(",
+      "tests/formatter_test.py#def test_formatted_write_and_quit_cannot_discard_a_dirty_sibling(",
+      "tests/language_test.py#def test_format_on_save_in_a_split_finishes_before_editor_quit(",
+      "tests/write-all.k1#a-fresh-edit-in-an-unrelated-buffer-prevents-a-deferred-quit",
+      "tests/parity/write_all.py#\"quit-pending\":"
+    ]
+  },
   "tests-src/src/editor.rs:47444/wq_quits_after_delayed_format_save_completes": {
     "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
     "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
@@ -10227,6 +11917,23 @@
     "tests": [
       "tests/parity/write_all.py#def run(",
       "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:47609/wq_stays_open_when_buffer_changes_while_formatting_is_pending": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "K1 checks a clean save, a late edit, a dirty sibling and successful format on quit through an external formatter and a local language server. Paired trials also hold the first reply in a two-file save. Additional response orderings are open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/formatter_test.py#def test_formatted_write_and_quit_finishes_after_saving_a_split(",
+      "tests/formatter_test.py#def test_user_edit_cancels_pending_write_and_quit(",
+      "tests/formatter_test.py#def test_formatted_write_and_quit_cannot_discard_a_dirty_sibling(",
+      "tests/language_test.py#def test_format_on_save_in_a_split_finishes_before_editor_quit(",
+      "tests/write-all.k1#a-fresh-edit-in-an-unrelated-buffer-prevents-a-deferred-quit",
+      "tests/parity/write_all.py#\"quit-pending\":"
     ]
   },
   "tests-src/src/editor.rs:47682/named_save_as_uses_the_destination_language_formatter": {
@@ -10634,6 +12341,131 @@
       "tests/parity/markdown_inline.py#WALK =",
       "tests/markdown_test.py#def test_wrap_counts_visible_columns_and_preserves_literal_code(",
       "tests/markdown_test.py#def test_concealed_label_hit_test_keyboard_reveal_and_per_window_toggle("
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1586/search_highlight_follows_visible_columns_on_other_lines": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Replayed search across code and marked text, reveals and deliberate theme changes. All characters and styles were compared. The target's other toggles and combinations with selected text still need work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"match\":",
+      "tests/parity/markdown_rich.py#\"marks\":",
+      "tests/parity/markdown_rich.py#\"search\":",
+      "tests/parity/markdown_rich.py#--all-themes"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1859/literal_html_content_keeps_markdown_delimiters_and_link_destinations": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared inline tags, literal code, nested text, quoted tag attributes, disabled concealment, source reveal, edit and undo. The same-line parser keeps source byte offsets. Multiline and unusual escaping cases are still open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"html\":",
+      "tests/parity/markdown_rich.py#\"pairs\":",
+      "tests/parity/markdown_rich.py#\"unsupported\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#\"edit\":",
+      "tests/parity/markdown_rich.py#\"raw\":",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1868/escaped_tags_stay_literal_beside_live_tags": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared inline tags, literal code, nested text, quoted tag attributes, disabled concealment, source reveal, edit and undo. The same-line parser keeps source byte offsets. Multiline and unusual escaping cases are still open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"html\":",
+      "tests/parity/markdown_rich.py#\"pairs\":",
+      "tests/parity/markdown_rich.py#\"unsupported\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#\"edit\":",
+      "tests/parity/markdown_rich.py#\"raw\":",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1878/inline_html_tags_conceal_balanced_pairs_only": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared inline tags, literal code, nested text, quoted tag attributes, disabled concealment, source reveal, edit and undo. The same-line parser keeps source byte offsets. Multiline and unusual escaping cases are still open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"html\":",
+      "tests/parity/markdown_rich.py#\"pairs\":",
+      "tests/parity/markdown_rich.py#\"unsupported\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#\"edit\":",
+      "tests/parity/markdown_rich.py#\"raw\":",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1958/unmatched_openers_stop_at_the_next_tag_but_quoted_angles_do_not": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared inline tags, literal code, nested text, quoted tag attributes, disabled concealment, source reveal, edit and undo. The same-line parser keeps source byte offsets. Multiline and unusual escaping cases are still open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"html\":",
+      "tests/parity/markdown_rich.py#\"pairs\":",
+      "tests/parity/markdown_rich.py#\"unsupported\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#\"edit\":",
+      "tests/parity/markdown_rich.py#\"raw\":",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1990/inline_html_renders_styles_reveal_and_wraps_without_the_tags": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared inline tags, literal code, nested text, quoted tag attributes, disabled concealment, source reveal, edit and undo. The same-line parser keeps source byte offsets. Multiline and unusual escaping cases are still open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"html\":",
+      "tests/parity/markdown_rich.py#\"pairs\":",
+      "tests/parity/markdown_rich.py#\"unsupported\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#\"edit\":",
+      "tests/parity/markdown_rich.py#\"raw\":",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:2180/extended_marks_paint_reveal_and_follow_the_setting": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Replayed search across code and marked text, reveals and deliberate theme changes. All characters and styles were compared. The target's other toggles and combinations with selected text still need work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"match\":",
+      "tests/parity/markdown_rich.py#\"marks\":",
+      "tests/parity/markdown_rich.py#\"search\":",
+      "tests/parity/markdown_rich.py#--all-themes"
     ]
   },
   "tests-src/src/editor/markdown_fence.rs:114/an_empty_fence_copies_an_empty_string": {
@@ -11395,6 +13227,213 @@
       "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
     ]
   },
+  "tests-src/src/editor/markdown_links.rs:1047/follows_document_relative_encoded_file_and_heading": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared local file and reference links from the same working directory, including an encoded space and hash, duplicate headings and unsaved target text. Checked both jump directions and an exact source column in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def run(",
+      "tests/parity/links.py#guide%20%23a.md",
+      "tests/parity/links.py#iDRAFT ",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1068/reuses_unsaved_target_and_finds_its_unsaved_heading": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared local file and reference links from the same working directory, including an encoded space and hash, duplicate headings and unsaved target text. Checked both jump directions and an exact source column in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def run(",
+      "tests/parity/links.py#guide%20%23a.md",
+      "tests/parity/links.py#iDRAFT ",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1090/failures_leave_current_buffer_cursor_and_history_unchanged": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "A missing path keeps focus, cursor, panes and file bytes intact. Compared the full notice at the same temporary path, both before and after establishing a target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#\"missing\":",
+      "tests/parity/links.py#def routes(",
+      "tests/markdown_test.py#def test_failed_split_does_not_change_the_layout_buffer_or_jump_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:560/split_reuse_preserves_source_and_records_only_target_history_in_both_focus_modes": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared all cells and both cursor forms after changing focus, moving and closing panes, reusing a destination and clearing it by key. The local document retains edits. Nested or restored routes need dedicated histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def compare_routes(",
+      "tests/parity/links.py#\"focus\":",
+      "tests/parity/links.py#\"reorder\":",
+      "tests/parity/links.py#\"dirty\":",
+      "tests/parity/links.py#\"close\":",
+      "tests/parity/links.py#keys.normal.F3=ClearLinkDestination",
+      "tests/markdown_test.py#def test_link_target_focus_reuse_reorder_and_manual_clear("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:619/split_handles_same_document_anchors_and_table_links_without_changing_source": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Exercised clicks, a routed table link, source reveal and four drag directions. Each drag checks the text obtained by pasting the yank and undoing the paste, including a revealed opening bracket.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"split\":",
+      "tests/parity/markdown_tables.py#\"source-click\":",
+      "tests/parity/markdown_tables.py#\"drag-left\":",
+      "tests/parity/markdown_tables.py#def drag(",
+      "tests/markdown_test.py#def test_table_mouse_maps_link_label_to_source_and_navigation("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:635/failed_split_links_do_not_change_layout_focus_or_history": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "A missing path keeps focus, cursor, panes and file bytes intact. Compared the full notice at the same temporary path, both before and after establishing a target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#\"missing\":",
+      "tests/parity/links.py#def routes(",
+      "tests/markdown_test.py#def test_failed_split_does_not_change_the_layout_buffer_or_jump_history("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:669/destination_edits_and_manual_buffer_changes_keep_route_and_unsaved_contents": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared all cells and both cursor forms after changing focus, moving and closing panes, reusing a destination and clearing it by key. The local document retains edits. Nested or restored routes need dedicated histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def compare_routes(",
+      "tests/parity/links.py#\"focus\":",
+      "tests/parity/links.py#\"reorder\":",
+      "tests/parity/links.py#\"dirty\":",
+      "tests/parity/links.py#\"close\":",
+      "tests/parity/links.py#keys.normal.F3=ClearLinkDestination",
+      "tests/markdown_test.py#def test_link_target_focus_reuse_reorder_and_manual_clear("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:712/routes_survive_reordering_but_clear_on_source_change_explicit_clear_and_closure": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared all cells and both cursor forms after changing focus, moving and closing panes, reusing a destination and clearing it by key. The local document retains edits. Nested or restored routes need dedicated histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def compare_routes(",
+      "tests/parity/links.py#\"focus\":",
+      "tests/parity/links.py#\"reorder\":",
+      "tests/parity/links.py#\"dirty\":",
+      "tests/parity/links.py#\"close\":",
+      "tests/parity/links.py#keys.normal.F3=ClearLinkDestination",
+      "tests/markdown_test.py#def test_link_target_focus_reuse_reorder_and_manual_clear("
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:883/indexes_full_source_ranges_and_resolved_reference_destinations": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "The Mac tests index references across scratch resets and skip literal code. They check escaped targets, headings and invalid UTF-8. Terminal comparisons exercise local links only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#SOURCE =",
+      "tests/parity/links.py#def run(",
+      "tests/markdown.k1#references-ignore-code-and-survive-scratch-reset",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown.k1#link-target-syntax-and-utf8-validation"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:910/ignores_literal_links_and_reports_undefined_references": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "The Mac tests index references across scratch resets and skip literal code. They check escaped targets, headings and invalid UTF-8. Terminal comparisons exercise local links only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#SOURCE =",
+      "tests/parity/links.py#def run(",
+      "tests/markdown.k1#references-ignore-code-and-survive-scratch-reset",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown.k1#link-target-syntax-and-utf8-validation"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:925/headings_use_rendered_text_unicode_and_unique_duplicate_slugs": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "The Mac tests index references across scratch resets and skip literal code. They check escaped targets, headings and invalid UTF-8. Terminal comparisons exercise local links only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#SOURCE =",
+      "tests/parity/links.py#def run(",
+      "tests/markdown.k1#references-ignore-code-and-survive-scratch-reset",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown.k1#link-target-syntax-and-utf8-validation"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:945/target_syntax_is_split_before_percent_decoding": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "The Mac tests index references across scratch resets and skip literal code. They check escaped targets, headings and invalid UTF-8. Terminal comparisons exercise local links only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#SOURCE =",
+      "tests/parity/links.py#def run(",
+      "tests/markdown.k1#references-ignore-code-and-survive-scratch-reset",
+      "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
+      "tests/markdown.k1#link-target-syntax-and-utf8-validation"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:998/gx_follows_heading_and_control_o_i_restore_exact_source_cursor": {
+    "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
+    "note": "Compared local file and reference links from the same working directory, including an encoded space and hash, duplicate headings and unsaved target text. Checked both jump directions and an exact source column in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#def run(",
+      "tests/parity/links.py#guide%20%23a.md",
+      "tests/parity/links.py#iDRAFT ",
+      "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump("
+    ]
+  },
   "tests-src/src/editor/markdown_lists.rs:124/task_lookup_recognizes_nested_ordered_quoted_and_crlf_items": {
     "k1": "00613ccfa0811f5ccc2c4a468c9e06101a41547c",
     "note": "Paired gT and undo on an unchecked task. Local tests exercise CRLF, ordered and nested items, fenced code and preservation of other source bytes.",
@@ -11665,6 +13704,297 @@
       "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
     ]
   },
+  "tests-src/src/editor/markdown_tables.rs:1278/aligns_columns_without_rewriting_source_spacing": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared alignment, padding, clipping, CRLF and source mode on live Vim tables. Alignment punctuation and hidden edit targets are checked separately against the source. Saved bytes and undo must still match.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"compact\":",
+      "tests/parity/markdown_tables.py#\"plain-crlf\":",
+      "tests/parity/markdown_tables.py#\"touch\":",
+      "tests/parity/markdown_tables.py#\"wheel-colon\":",
+      "tests/parity/markdown_tables.py#def source_frames(",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1291/borders_and_padding_are_reachable_by_keyboard_and_mouse": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared alignment, padding, clipping, CRLF and source mode on live Vim tables. Alignment punctuation and hidden edit targets are checked separately against the source. Saved bytes and undo must still match.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"compact\":",
+      "tests/parity/markdown_tables.py#\"plain-crlf\":",
+      "tests/parity/markdown_tables.py#\"touch\":",
+      "tests/parity/markdown_tables.py#\"wheel-colon\":",
+      "tests/parity/markdown_tables.py#def source_frames(",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1317/reveals_entire_intersecting_table_only": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared pending operations and simple key prefixes, Insert and Visual mode and toggling table presentation in a split. Tested source visibility near hidden punctuation and after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"toggle\":",
+      "tests/parity/markdown_tables.py#\"padded\":",
+      "tests/parity/markdown_tables.py#\"modes\":",
+      "tests/parity/markdown_tables.py#\"prefix-\"",
+      "tests/markdown_test.py#def test_table_source_reveal_escape_and_raw_byte_preservation("
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1328/ignores_fences_containers_and_malformed_headers": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Checked this part of table recognition with the same text after ordinary paragraphs, quotes, lists, headings, completed fences and blank lines. Further malformed header and container coverage is open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"after-\"",
+      "tests/parity/markdown_tables.py#(\"paragraph\",",
+      "tests/parity/markdown_tables.py#(\"quote\",",
+      "tests/parity/markdown_tables.py#(\"tilde\","
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1343/maps_wrapped_unicode_cells_and_hidden_markup_to_source": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared alignment, padding, clipping, CRLF and source mode on live Vim tables. Alignment punctuation and hidden edit targets are checked separately against the source. Saved bytes and undo must still match.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"compact\":",
+      "tests/parity/markdown_tables.py#\"plain-crlf\":",
+      "tests/parity/markdown_tables.py#\"touch\":",
+      "tests/parity/markdown_tables.py#\"wheel-colon\":",
+      "tests/parity/markdown_tables.py#def source_frames(",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1387/long_wrapped_unicode_rows_preserve_source_ranges_after_resizing": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared repeated mode changes and counted jumps in a table taller than one screen. K1 checks the source and caret after repaints. Separate edit histories compare saved and restored bytes, without checking every internal revision.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"insert-anchor\":",
+      "tests/parity/markdown_tables.py#\"mapped-anchor\":",
+      "tests/parity/markdown_tables.py#\"long-word\":",
+      "tests/parity/markdown_tables.py#\"wheel-cjk\":",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1425/keeps_missing_cells_empty_and_handles_crlf_and_ascii_borders": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared alignment, padding, clipping, CRLF and source mode on live Vim tables. Alignment punctuation and hidden edit targets are checked separately against the source. Saved bytes and undo must still match.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"compact\":",
+      "tests/parity/markdown_tables.py#\"plain-crlf\":",
+      "tests/parity/markdown_tables.py#\"touch\":",
+      "tests/parity/markdown_tables.py#\"wheel-colon\":",
+      "tests/parity/markdown_tables.py#def source_frames(",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1471/revealing_near_document_start_keeps_cursor_visible": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared repeated mode changes and counted jumps in a table taller than one screen. K1 checks the source and caret after repaints. Separate edit histories compare saved and restored bytes, without checking every internal revision.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"insert-anchor\":",
+      "tests/parity/markdown_tables.py#\"mapped-anchor\":",
+      "tests/parity/markdown_tables.py#\"long-word\":",
+      "tests/parity/markdown_tables.py#\"wheel-cjk\":",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1489/editor_mode_changes_preserve_bytes_revision_dirty_state_and_undo": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared repeated mode changes and counted jumps in a table taller than one screen. K1 checks the source and caret after repaints. Separate edit histories compare saved and restored bytes, without checking every internal revision.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"insert-anchor\":",
+      "tests/parity/markdown_tables.py#\"mapped-anchor\":",
+      "tests/parity/markdown_tables.py#\"long-word\":",
+      "tests/parity/markdown_tables.py#\"wheel-cjk\":",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1534/pending_operators_and_replacement_reveal_source": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared pending operations and simple key prefixes, Insert and Visual mode and toggling table presentation in a split. Tested source visibility near hidden punctuation and after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"toggle\":",
+      "tests/parity/markdown_tables.py#\"padded\":",
+      "tests/parity/markdown_tables.py#\"modes\":",
+      "tests/parity/markdown_tables.py#\"prefix-\"",
+      "tests/markdown_test.py#def test_table_source_reveal_escape_and_raw_byte_preservation("
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1581/mouse_click_uses_rendered_cell_position": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Exercised clicks, a routed table link, source reveal and four drag directions. Each drag checks the text obtained by pasting the yank and undoing the paste, including a revealed opening bracket.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"split\":",
+      "tests/parity/markdown_tables.py#\"source-click\":",
+      "tests/parity/markdown_tables.py#\"drag-left\":",
+      "tests/parity/markdown_tables.py#def drag(",
+      "tests/markdown_test.py#def test_table_mouse_maps_link_label_to_source_and_navigation("
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1623/first_mouse_drag_maps_before_revealing_source": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Exercised clicks, a routed table link, source reveal and four drag directions. Each drag checks the text obtained by pasting the yank and undoing the paste, including a revealed opening bracket.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"split\":",
+      "tests/parity/markdown_tables.py#\"source-click\":",
+      "tests/parity/markdown_tables.py#\"drag-left\":",
+      "tests/parity/markdown_tables.py#def drag(",
+      "tests/markdown_test.py#def test_table_mouse_maps_link_label_to_source_and_navigation("
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1661/clicking_visual_source_maps_before_restoring_the_grid": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Exercised clicks, a routed table link, source reveal and four drag directions. Each drag checks the text obtained by pasting the yank and undoing the paste, including a revealed opening bracket.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"split\":",
+      "tests/parity/markdown_tables.py#\"source-click\":",
+      "tests/parity/markdown_tables.py#\"drag-left\":",
+      "tests/parity/markdown_tables.py#def drag(",
+      "tests/markdown_test.py#def test_table_mouse_maps_link_label_to_source_and_navigation("
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1695/wheel_scroll_clamps_to_a_real_visible_cell_in_wrapped_rows": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared narrow, overflowing and wrapped rows after scrolling, resizes and clicks. Checked source edits on five wheel positions and which endpoint moves when extending a selection. Strict mode also compares hidden markers and the stale Visual caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"wheel-motion\":",
+      "tests/parity/markdown_tables.py#\"overflow\":",
+      "tests/parity/markdown_tables.py#\"wheel-save-",
+      "tests/parity/markdown_tables.py#def active_endpoint(",
+      "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1719/horizontal_overflow_does_not_cover_the_cursor_text": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared narrow, overflowing and wrapped rows after scrolling, resizes and clicks. Checked source edits on five wheel positions and which endpoint moves when extending a selection. Strict mode also compares hidden markers and the stale Visual caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"wheel-motion\":",
+      "tests/parity/markdown_tables.py#\"overflow\":",
+      "tests/parity/markdown_tables.py#\"wheel-save-",
+      "tests/parity/markdown_tables.py#def active_endpoint(",
+      "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1762/source_toggle_and_split_presentation_are_independent": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared pending operations and simple key prefixes, Insert and Visual mode and toggling table presentation in a split. Tested source visibility near hidden punctuation and after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"toggle\":",
+      "tests/parity/markdown_tables.py#\"padded\":",
+      "tests/parity/markdown_tables.py#\"modes\":",
+      "tests/parity/markdown_tables.py#\"prefix-\"",
+      "tests/markdown_test.py#def test_table_source_reveal_escape_and_raw_byte_preservation("
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1791/wrapped_navigation_and_reveal_keep_cursor_visible_and_anchored": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared repeated mode changes and counted jumps in a table taller than one screen. K1 checks the source and caret after repaints. Separate edit histories compare saved and restored bytes, without checking every internal revision.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"insert-anchor\":",
+      "tests/parity/markdown_tables.py#\"mapped-anchor\":",
+      "tests/parity/markdown_tables.py#\"long-word\":",
+      "tests/parity/markdown_tables.py#\"wheel-cjk\":",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1835/scrolling_and_resizing_keep_full_table_widths_and_source_positions": {
+    "k1": "c40e3a2ad4f620fd02b604bde2d5c5fb0b5d3a9d",
+    "note": "Compared narrow, overflowing and wrapped rows after scrolling, resizes and clicks. Checked source edits on five wheel positions and which endpoint moves when extending a selection. Strict mode also compares hidden markers and the stale Visual caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#\"wheel-motion\":",
+      "tests/parity/markdown_tables.py#\"overflow\":",
+      "tests/parity/markdown_tables.py#\"wheel-save-",
+      "tests/parity/markdown_tables.py#def active_endpoint(",
+      "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1170/failed_save_remains_one_issue_until_the_buffer_is_saved": {
     "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
     "note": "Compared the failed save status and refusal text. Local tests exercised repeated reports and a locked file, recovery, discard and independent document ownership.",
@@ -11721,6 +14051,76 @@
       "tests/plugin-status.k1#registered-commands-survive-scratch-before-the-first-worker"
     ]
   },
+  "tests-src/src/editor/rendering.rs:6815/per_window_render_leaves_separator_to_split_renderer": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Dragged horizontal and vertical dividers in the terminal, including extreme positions, focus loss and resize mid-gesture. Reviewed painted cells and focus. Window origins and native dragging remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"vertical-drag\":",
+      "tests/parity/windows.py#\"horizontal-drag\":",
+      "tests/parity/windows.py#\"drag-focus\":",
+      "tests/parity/windows.py#\"drag-resize\":",
+      "tests/parity/windows.py#\"extreme\":",
+      "tests/parity/windows.py#\"corner\":"
+    ]
+  },
+  "tests-src/src/editor/rendering.rs:6844/nested_split_separators_preserve_unicode_junctions": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Dragged horizontal and vertical dividers in the terminal, including extreme positions, focus loss and resize mid-gesture. Reviewed painted cells and focus. Window origins and native dragging remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"vertical-drag\":",
+      "tests/parity/windows.py#\"horizontal-drag\":",
+      "tests/parity/windows.py#\"drag-focus\":",
+      "tests/parity/windows.py#\"drag-resize\":",
+      "tests/parity/windows.py#\"extreme\":",
+      "tests/parity/windows.py#\"corner\":"
+    ]
+  },
+  "tests-src/src/editor/rendering.rs:6875/active_split_dividers_use_the_theme_accent_in_ascii_and_unicode": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "tests-src/src/editor/rendering.rs:6951/active_nested_divider_preserves_junctions_and_unrelated_split_styles": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
   "tests-src/src/headless/mod.rs:1042/a_second_owner_cannot_replace_incomplete_rendezvous_files": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Removing the PID file did not allow a second owner to replace an active endpoint. The original token, client attach and clean stop were checked.",
@@ -11746,6 +14146,116 @@
       "tests/parity/syntax_views.py#blood-markdown",
       "tests/parity/syntax_views.py#MIXED_FENCES",
       "tests/project.k1#embedded-parsers-follow-the-document-and-release-all-their-queries"
+    ]
+  },
+  "tests-src/src/highlighter/markdown_inline.rs:174/emphasis_combines_nested_attributes_and_keeps_delimiters_subdued": {
+    "k1": "482fb52e2fe767ab22367409cf810494632af2f1",
+    "note": "Compared the visible Markdown source in two terminal builds, including nested code, links, emphasis, and emphasis delimiters. Repeated the heading and link lookup across scratch resets. Custom query behavior remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_source.py#\"emphasis\":",
+      "tests/parity/markdown_source.py#\"links\":",
+      "tests/parity/markdown_source.py#\"reference\":",
+      "tests/parity/markdown_source.py#\"heading-link\":",
+      "tests/source-render.k1#inline-markdown-retains-link-and-heading-styles-across-redraws"
+    ]
+  },
+  "tests-src/src/highlighter/markdown_inline.rs:209/markdown_links_style_labels_destinations_references_and_autolinks": {
+    "k1": "482fb52e2fe767ab22367409cf810494632af2f1",
+    "note": "Compared the visible Markdown source in two terminal builds, including nested code, links, emphasis, and emphasis delimiters. Repeated the heading and link lookup across scratch resets. Custom query behavior remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_source.py#\"emphasis\":",
+      "tests/parity/markdown_source.py#\"links\":",
+      "tests/parity/markdown_source.py#\"reference\":",
+      "tests/parity/markdown_source.py#\"heading-link\":",
+      "tests/source-render.k1#inline-markdown-retains-link-and-heading-styles-across-redraws"
+    ]
+  },
+  "tests-src/src/highlighter/markdown_inline.rs:246/links_preserve_nested_emphasis_and_code_even_when_capture_ranges_match": {
+    "k1": "482fb52e2fe767ab22367409cf810494632af2f1",
+    "note": "Compared the visible Markdown source in two terminal builds, including nested code, links, emphasis, and emphasis delimiters. Repeated the heading and link lookup across scratch resets. Custom query behavior remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_source.py#\"emphasis\":",
+      "tests/parity/markdown_source.py#\"links\":",
+      "tests/parity/markdown_source.py#\"reference\":",
+      "tests/parity/markdown_source.py#\"heading-link\":",
+      "tests/source-render.k1#inline-markdown-retains-link-and-heading-styles-across-redraws"
+    ]
+  },
+  "tests-src/src/highlighter/markdown_inline.rs:279/link_edits_preserve_fresh_styles_and_leave_code_and_escapes_literal": {
+    "k1": "482fb52e2fe767ab22367409cf810494632af2f1",
+    "note": "Changed and undid the opening characters of Markdown source lines in both editors. Eight saves matched. For three frames K1 kept the original emphasis that disappeared in the reference. Strict comparison exposes all three.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_source.py#def restored_code(",
+      "tests/parity/markdown_source.py#change-code",
+      "tests/parity/markdown_source.py#(\"links\", \"[**bold\""
+    ]
+  },
+  "tests-src/src/highlighter/markdown_inline.rs:326/source_contexts_receive_inline_styles_without_styling_code_blocks": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared headings containing inline emphasis and code against both terminal builds. Included bundled themes, inline keyboard labels and Markdown inside a fence. User-provided overrides and non-editor previews need further replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"heading\":",
+      "tests/parity/markdown_rich.py#\"links\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#--all-themes",
+      "tests/parity/markdown_inline.py#THEMES =",
+      "tests/markdown.k1#a-markdown-example-cannot-add-another-level-of-markdown"
+    ]
+  },
+  "tests-src/src/highlighter/markdown_inline.rs:353/inline_code_background_tracks_light_and_dark_themes_and_respects_overrides": {
+    "k1": "63fc6076fd7a5d77a305c809e8b479f9e342b20a",
+    "note": "Compared headings containing inline emphasis and code against both terminal builds. Included bundled themes, inline keyboard labels and Markdown inside a fence. User-provided overrides and non-editor previews need further replay.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#\"heading\":",
+      "tests/parity/markdown_rich.py#\"links\":",
+      "tests/parity/markdown_rich.py#\"example\":",
+      "tests/parity/markdown_rich.py#--all-themes",
+      "tests/parity/markdown_inline.py#THEMES =",
+      "tests/markdown.k1#a-markdown-example-cannot-add-another-level-of-markdown"
+    ]
+  },
+  "tests-src/src/highlighter/markdown_inline.rs:398/inline_edits_and_undo_match_fresh_highlighting": {
+    "k1": "482fb52e2fe767ab22367409cf810494632af2f1",
+    "note": "Changed and undid the opening characters of Markdown source lines in both editors. Eight saves matched. For three frames K1 kept the original emphasis that disappeared in the reference. Strict comparison exposes all three.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_source.py#def restored_code(",
+      "tests/parity/markdown_source.py#change-code",
+      "tests/parity/markdown_source.py#(\"links\", \"[**bold\""
     ]
   },
   "tests-src/src/language.rs:304/blood_works_without_setup_and_attaches_only_an_available_server": {
@@ -12514,6 +15024,344 @@
       "tests/parity/settings_ui.py#def layout(",
       "tests/parity/settings_ui.py#footer-scroll",
       "tests/parity/settings_ui.py#def compare("
+    ]
+  },
+  "tests-src/src/window.rs:400/vertical_split_divider_hit_testing_finds_the_actual_shared_column": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Dragged horizontal and vertical dividers in the terminal, including extreme positions, focus loss and resize mid-gesture. Reviewed painted cells and focus. Window origins and native dragging remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"vertical-drag\":",
+      "tests/parity/windows.py#\"horizontal-drag\":",
+      "tests/parity/windows.py#\"drag-focus\":",
+      "tests/parity/windows.py#\"drag-resize\":",
+      "tests/parity/windows.py#\"extreme\":",
+      "tests/parity/windows.py#\"corner\":"
+    ]
+  },
+  "tests-src/src/window.rs:416/horizontal_split_divider_hit_testing_finds_the_actual_shared_row": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Dragged horizontal and vertical dividers in the terminal, including extreme positions, focus loss and resize mid-gesture. Reviewed painted cells and focus. Window origins and native dragging remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"vertical-drag\":",
+      "tests/parity/windows.py#\"horizontal-drag\":",
+      "tests/parity/windows.py#\"drag-focus\":",
+      "tests/parity/windows.py#\"drag-resize\":",
+      "tests/parity/windows.py#\"extreme\":",
+      "tests/parity/windows.py#\"corner\":"
+    ]
+  },
+  "tests-src/src/window.rs:480/dragging_a_vertical_divider_preserves_window_identity_and_focus": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Dragged horizontal and vertical dividers in the terminal, including extreme positions, focus loss and resize mid-gesture. Reviewed painted cells and focus. Window origins and native dragging remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"vertical-drag\":",
+      "tests/parity/windows.py#\"horizontal-drag\":",
+      "tests/parity/windows.py#\"drag-focus\":",
+      "tests/parity/windows.py#\"drag-resize\":",
+      "tests/parity/windows.py#\"extreme\":",
+      "tests/parity/windows.py#\"corner\":"
+    ]
+  },
+  "tests-src/src/window.rs:496/vim_width_resize_grows_and_shrinks_either_side_by_exact_cells": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "tests-src/src/window.rs:513/vim_height_resize_grows_and_shrinks_either_side_by_exact_cells": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "tests-src/src/window.rs:598/extreme_divider_drags_preserve_nonempty_child_windows": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Dragged horizontal and vertical dividers in the terminal, including extreme positions, focus loss and resize mid-gesture. Reviewed painted cells and focus. Window origins and native dragging remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"vertical-drag\":",
+      "tests/parity/windows.py#\"horizontal-drag\":",
+      "tests/parity/windows.py#\"drag-focus\":",
+      "tests/parity/windows.py#\"drag-resize\":",
+      "tests/parity/windows.py#\"extreme\":",
+      "tests/parity/windows.py#\"corner\":"
+    ]
+  },
+  "tests-src/src/window.rs:616/resize_reaches_nested_split_after_outer_membership_check": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "tests-src/src/window.rs:635/resizing_single_window_reports_noop": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared whole styled grids on both sides of a divider, in nested panes, a single pane and small layouts. Checked arrow keys, unit steps, Enter and Escape under dark, light and ASCII settings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"above\":",
+      "tests/parity/windows.py#\"right\":",
+      "tests/parity/windows.py#\"nested\":",
+      "tests/parity/windows.py#\"ascii\":",
+      "tests/parity/windows.py#\"cancel\":",
+      "tests/parity/file_events.py#\"resize-corner\":",
+      "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "tests-src/src/window.rs:642/stable_window_ids_survive_tree_reordering": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "tests-src/src/window.rs:670/close_first_window_in_split_keeps_sibling": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex close and both Ctrl-W actions in one pane, a split and the nested window workflow. Closed views leave their document available. K1 verifies the hidden change can be undone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"single\":",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"clean\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "tests-src/src/window.rs:682/closing_a_nested_window_balances_the_remaining_layout": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared Ex close and both Ctrl-W actions in one pane, a split and the nested window workflow. Closed views leave their document available. K1 verifies the hidden change can be undone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/quit.py#\"single\":",
+      "tests/parity/quit.py#\"hide-\"",
+      "tests/parity/quit.py#\"clean\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
+    ]
+  },
+  "tests-src/src/window.rs:696/balance_windows_restores_even_split_ratios": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "tests-src/src/window.rs:712/window_zoom_preserves_nested_layout_and_stable_ids": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "tests-src/src/window.rs:751/maximize_window_expands_active_window": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "tests-src/src/window.rs:764/only_window_collapses_to_active_window": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared terminal grids and cursors through maximization, zoom, balancing and returning to one pane. The event listener checks changes of layout. Size limits, stable identities and other platforms need more trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/windows.py#\"three\":",
+      "tests/parity/windows.py#\"light\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/file_events.py#\"resize-keys\":"
+    ]
+  },
+  "tests-src/src/window.rs:869/wrapped_navigation_uses_the_opposite_edge_and_preserves_alignment": {
+    "k1": "03fdcd0a0a963b0a29812e15f0a23ee07aed47a4",
+    "note": "Compared whole styled grids and focus movement with wrapping on and off, including the missing-pane warning. After a refused move K1 stops a macro or action list before editing. With two documents, the edit reaches the lower file and leaves the source intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"focus-single\":",
+      "tests/parity/windows.py#\"focus-down\":",
+      "tests/parity/windows.py#\"focus-alignment\":",
+      "tests/parity/windows.py#\"nowrap-grid\":",
+      "tests/parity/sequence_failures.py#\"mapped-pane\":",
+      "tests/parity/sequence_failures.py#\"pane\":",
+      "tests/terminal_test.py#def test_failed_macro_pane_move_keeps_edits_in_the_requested_window("
+    ]
+  },
+  "tests-src/src/window.rs:888/wrapped_navigation_has_no_target_for_a_single_window": {
+    "k1": "03fdcd0a0a963b0a29812e15f0a23ee07aed47a4",
+    "note": "Compared whole styled grids and focus movement with wrapping on and off, including the missing-pane warning. After a refused move K1 stops a macro or action list before editing. With two documents, the edit reaches the lower file and leaves the source intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/windows.py#\"focus-single\":",
+      "tests/parity/windows.py#\"focus-down\":",
+      "tests/parity/windows.py#\"focus-alignment\":",
+      "tests/parity/windows.py#\"nowrap-grid\":",
+      "tests/parity/sequence_failures.py#\"mapped-pane\":",
+      "tests/parity/sequence_failures.py#\"pane\":",
+      "tests/terminal_test.py#def test_failed_macro_pane_move_keeps_edits_in_the_requested_window("
+    ]
+  },
+  "tests-src/src/window.rs:902/move_window_to_each_edge_preserves_identity_state_and_unaffected_ratios": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
+    ]
+  },
+  "tests-src/src/window.rs:979/moving_a_single_window_to_any_edge_is_a_no_op": {
+    "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
+    "note": "Compared a local plugin's event records during navigation, edge moves and closing views. Checked the previous pane and reused link destinations after reordering. This does not check all possible trees or retained proportions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/file_events.py#\"transpose\":",
+      "tests/parity/file_events.py#\"focus\":",
+      "tests/parity/file_events.py#\"new-blank\":",
+      "tests/parity/file_events.py#\"window:focus_changed\"",
+      "tests/parity/file_events.py#\"bar\":",
+      "tests/parity/file_events.py#\"duplicate\":",
+      "tests/parity/file_events.py#\"ctrl-cycle\":",
+      "tests/parity/file_events.py#\"key-win\":",
+      "tests/parity/windows.py#\"none\":",
+      "tests/parity/windows.py#\"workflow\":",
+      "tests/parity/links.py#\"reorder\":"
     ]
   },
   "tests-tests/tests/completion.rs:114/request_completion_sends_trigger_character_context": {
