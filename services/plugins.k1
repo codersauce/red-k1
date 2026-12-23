@@ -48,7 +48,9 @@ ns for timer {
   fn token(*self): string { string/wrap-bytes(self.id.&.as-span()) }
 }
 
-type scope = either(u8) { event, buffer-change, document, conversation(u64), panel, picker, picker-input, symbol-picker(size) }
+type scope = either(u8) {
+  event, startup-resize, buffer-change, document, conversation(u64), panel, picker, picker-input, symbol-picker(size)
+}
 
 ns for scope {
   fn picker-callback(self): bool { self is :picker or self is :picker-input }

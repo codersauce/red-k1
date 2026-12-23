@@ -1,6 +1,32 @@
 #if k1/test ns test-plugin-changes {
   use std/json/json
 
+  fn(test-runtime) queued-resizes-expire-if-the-worker-never-subscribes() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("test", "abc", :none)
+    let w = plugins/new-worker("fixture:resize", "resize")
+    a.workers.append-in(a.registry.space(), w)
+    w.startup.order = 1
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.plugin-event("editor:resize", "[${80 + i},24]")
+      mem/current-arena().pop-to-mark(mark)
+    }
+    assert-equals(w.inbox.len, 32)
+    for i in 0.until(w.inbox.len) {
+      let packet = std/json/parse[json](w.inbox.[i].message()).!
+      assert-equals(value/prop(packet, "event"), "editor:resize")
+      assert-equals(value/number(value/elements(value/field(packet, "payload")).[0], 0), 80 + i)
+    }
+    w.ready = true
+    a.dispatch-next(w)
+    assert-equals(w.inbox.len, 0)
+    assert(not w.failed)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) one-typing-burst-preserves-all-revisions-and-the-position-at-each-edit() {
     let live = lifetime/census/live
     let a = editor/new()
