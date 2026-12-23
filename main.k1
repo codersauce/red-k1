@@ -248,7 +248,7 @@ fn main(argc: u32, argv: ptr): i32 {
     }
   }
   if operation is :some :check-indent path { return indent/run(path, cfg) }
-  if operation is :some :detect sources { return language/detect(sources, cfg) }
+  if operation is :some :detect sources { return language/detect(sources, cfg, loaded.explicit) }
   if opts.config-check {
     if params.desktop and loaded.issues.non-empty() {
       for issue in loaded.ordered() { eprintln(issue.render(loaded.file)) }

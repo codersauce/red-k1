@@ -40,6 +40,27 @@ fn zone(s: string): bool {
   s.contains-string("\$ORIGIN") or s.contains-string("\$TTL") or matches(s, "^; <<>> DiG [0-9.]+.* <<>>|IN\\s+SOA")
 }
 
+fn shell-word(c: char): bool { c.is-ascii-letter() or c.is-ascii-digit() or c == '_' }
+
+// The dialect depends on whole words in the original line, including
+// version separators. A bare "#!bash" is too early for a dialect marker.
+fn shell-marker(line: string): string {
+  let words: span[string] = ["csh", "tcsh", "zsh", "ksh", "bash", "bash2", "dash", "sh"]
+  let priority = words.len()
+  let remaining = line.drop(2)
+  while remaining.non-empty() {
+    remaining = remaining.drop-while(fn c. not shell-word(c))
+    let word = remaining.take-while(fn c. shell-word(c))
+    if line.len() - remaining.len() >= 4 {
+      for i in 0.until(priority) {
+        if word == words.[i] { priority = i; break }
+      }
+    }
+    remaining = remaining.drop(word.len())
+  }
+  if priority < words.len() words.[priority] else ""
+}
+
 ns for detector {
   fn dialect(*self, family: string, value: string, name: string): string {
     self.found.dialect = family
@@ -63,10 +84,11 @@ ns for detector {
       if self.pref("filetype_csh").non-empty() return self.pref("filetype_csh")
       if self.options.shell.contains-string("tcsh") return "tcsh"
     }
-    if name == "csh" or name == "tcsh" or name == "zsh" return name
-    if name == "ksh" return self.dialect("shell", "ksh", "sh")
-    if name == "bash" or name == "bash2" or self.enabled("bash_is_sh") return self.dialect("shell", "bash", "sh")
-    if name == "sh" or name == "dash" return self.dialect("shell", "sh", "sh")
+    let id = if name.starts-with("#!") shell-marker(name) else name
+    if id == "csh" or id == "tcsh" or id == "zsh" return id
+    if id == "ksh" return self.dialect("shell", "ksh", "sh")
+    if id == "bash" or id == "bash2" or self.enabled("bash_is_sh") return self.dialect("shell", "bash", "sh")
+    if id == "sh" or id == "dash" return self.dialect("shell", "sh", "sh")
     "sh"
   }
 
@@ -105,30 +127,50 @@ ns for detector {
     ""
   }
 
+  fn shebang(*self, line: string): bool {
+    let cmd = if self.line(2).starts-with("exec wish") "wish" else interpreter(line)
+    if cmd.is-empty() return false
+    let base = language/versionless(cmd)
+    if self.configured("shebangs", cmd) or self.configured("shebangs", base) return true
+    let id = ""
+    if matches(cmd, "^(bash[0-9]*|dash|ksh[0-9]*|sh)\\b") {
+      id = self.shell(line)
+    } else if matches(cmd, "^t?csh\\b") {
+      id = self.shell(if cmd.starts-with("t") "tcsh" else "csh")
+    } else {
+      for spec in TABLES.interpreters {
+        if spec.test.accepts(cmd) { id = spec.name; break }
+      }
+      if id.is-empty() {
+        for name in [cmd, base]: span[string] {
+          if name.non-empty() and self.default-for("shebangs", name, language/bundled-interpreter(name), "shebang") return true
+        }
+        // An interpreter can also be an extension. A backup suffix here
+        // belongs to the program name, never to the document path.
+        if not self.extension(cmd) return false
+        if self.retry >= 0 { self.retry = -1; return false }
+        id = self.found.name
+      }
+    }
+    if not self.allowed("shebangs", id) return false
+    self.found.name = id
+    self.found.origin = "shebang"
+    true
+  }
+
   fn contents(*self): bool {
     if self.input.empty() return false
     let first = self.line(0)
     if first.starts-with("﻿") { first = first.drop(3) }
-    let id = ""
-    let origin = "contents"
     if first.starts-with("#!") {
-      origin = "shebang"
-      let cmd = if self.line(2).starts-with("exec wish") "wish" else interpreter(first)
-      if cmd.is-empty() return false
-      if self.configured("shebangs", cmd) or self.configured("shebangs", language/versionless(cmd)) return true
-      if matches(cmd, "^(bash[0-9]*|dash|ksh[0-9]*|sh|t?csh)\\b") {
-        id = self.shell(cmd)
-      } else {
-        for spec in TABLES.interpreters {
-          if spec.test.accepts(cmd) { id = spec.name; break }
-        }
-        if id.is-empty() and lookup(TABLES.extensions, cmd) is :some a return self.run(a, origin)
-      }
-    } else if first == ":" { id = self.shell("") }
-    else { id = self.signature() }
+      if self.shebang(first) return true
+      self.found = .0 | .{ origin = "unknown" }
+      return false
+    }
+    let id = if first == ":" self.shell("") else self.signature()
     if id.is-empty() return false
     self.found.name = id
-    self.found.origin = origin
+    self.found.origin = "contents"
     true
   }
 

@@ -211,7 +211,7 @@ ns for app {
     }
     let key = name.to-ascii-lower().drop-while(fn c. c == '.')
     let choice: language/choice = if key is {
-      "off" -> language/choice/off(b.file.path, b.data.text.contents(), self.config),
+      "off" -> language/choice/off(b.file.path, b.data.text.contents(), self.config, self.explicit),
       "auto" -> language/choice/automatic(b.file.path, b.data.text.contents(), self.config, self.explicit),
       _ -> {
         let lang = if (key == "k1") "k1" else language/highlighter(key)

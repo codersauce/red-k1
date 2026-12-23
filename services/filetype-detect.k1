@@ -11,7 +11,8 @@ type options = {
   term: string,
   shell: string,
   preferences: json,
-  languages: json,
+  config: json,
+  overrides: json,
   bundled: bool,
   rules: span[json],
   modelines: size,
@@ -150,9 +151,13 @@ fn resolve(path: string, text: string, options): detection {
   detect(path, :flat text, options)
 }
 
-fn detect(path: string, input, options): detection {
+fn normalized(path: string, home: string): string {
   let name = if path.contains('\\') path.map(fn c. if (c == '\\') '/' else c) else path
-  if name.starts-with("~") and options.home.non-empty() { name = options.home.concat(name.drop(1)) }
+  if name.starts-with("~") and home.non-empty() home.concat(name.drop(1)) else name
+}
+
+fn detect(path: string, input, options): detection {
+  let name = normalized(path, options.home)
   let ctx = inputs(input, options)
   let backup = false
   loop {
@@ -240,7 +245,11 @@ ns for detector {
       },
       _ -> ""
     }
-    if name.is-empty() return false
+    let field = if (origin == "extension") "extensions" else "filenames"
+    if not self.allowed(field, name) {
+      self.found = .0 | .{ origin = "unknown" }
+      return false
+    }
     self.found.name = name
     self.found.origin = origin
     true
@@ -278,36 +287,54 @@ ns for detector {
     false
   }
 
-  fn configured(*self, selector: string, value: string): bool {
-    let id = language/registered(self.options.languages, selector, value)
+  fn configured(*self, field: string, key: string): bool {
+    let id = language/association(self.options.overrides, field, key, :configured self.options.home)
     if id.is-empty() return false
     self.found = .0 | .{ name = id, origin = "configured" }
     true
   }
 
+  // Only a nonempty user list replaces associations, and only within
+  // its own category. Generated results can name the provider indirectly.
+  fn allowed(*self, field: string, id: string): bool {
+    if id.is-empty() return false
+    let overrides = self.options.overrides
+    require overrides is :object items else { return true }
+    if items.is-empty() return true
+    if language/inherited(overrides, field, id).is-empty() return false
+    let provider = language/provider(id, self.options.config)
+    provider == id or language/inherited(overrides, field, provider).non-empty()
+  }
+
+  // Package selectors fill gaps after the generated table. In particular,
+  // a package that supports .ts must still allow XML detection in .ts files.
+  fn default-for(*self, field: string, key: string, fallback: string, origin: string): bool {
+    if not self.options.bundled return false
+    let id = language/association(value/field(self.options.config, "languages"), field, key, :registry)
+    if id.is-empty() { id = fallback }
+    if not self.allowed(field, id) return false
+    self.found = .0 | .{ name = id, origin }
+    true
+  }
+
+  fn filename(*self, key: string, origin: string): bool {
+    if self.configured("filenames", key) return true
+    if lookup(TABLES.names, key) is :some a and self.run(a, origin) return true
+    self.default-for("filenames", key, language/bundled-filename(key), origin)
+  }
+
+  fn extension(*self, ext: string): bool {
+    let key = ext.to-ascii-lower()
+    if self.configured("extensions", key) return true
+    if lookup(TABLES.extensions, ext) is :some a return self.run(a, "extension")
+    self.default-for("extensions", key, language/bundled-extension(key), "extension")
+  }
+
   fn select(*self) {
-    if self.configured("filenames", self.absolute) or self.configured("filenames", self.tail) return
-    if lookup(TABLES.names, self.absolute) is :some a and self.run(a, "path") return
-    if lookup(TABLES.names, self.tail) is :some a and self.run(a, "filename") return
-    if self.options.bundled and self.tail == "SQUASH_MSG" {
-      self.found = .0 | .{ name = "gitcommit", origin = "filename" }
-      return
-    }
+    if self.filename(self.absolute, "path") or self.filename(self.tail, "filename") return
     if self.custom-rule(0) or self.patterns(TABLES.early, false) return
     let base = stem(self.tail)
-    if base.len() < self.tail.len() {
-      let ext = self.tail.drop(base.len() + 1)
-      if self.configured("extensions", ext.to-ascii-lower()) return
-      if lookup(TABLES.extensions, ext) is :some a {
-        if self.run(a, "extension") return
-      } else if self.options.bundled {
-        let id = language/bundled-extension(ext)
-        if id.non-empty() {
-          self.found = .0 | .{ name = id, origin = "extension" }
-          return
-        }
-      }
-    }
+    if base.len() < self.tail.len() and self.extension(self.tail.drop(base.len() + 1)) return
     if self.custom-rule(1) or self.patterns(TABLES.late, true) return
     if self.contents() or self.custom-rule(2) return
     if self.options.preferences.get("ft_ignore_pat") is :some :str term and rule-matches(self.absolute, term) return

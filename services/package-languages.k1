@@ -58,18 +58,27 @@ fn active(cfg: json): result[span[entry], string] {
   :ok rows.as-span()
 }
 
-// Serialized defaults add empty selectors to indentation-only settings.
+// Only indentation settings overlay a pack. An empty language table
+// deliberately replaces the definition. Empty selector arrays are also
+// present in serialized defaults, so they carry no choice on their own.
 fn overrides-language(authored: json): bool {
-  if authored is :object settings {
-    for item in settings {
-      if item.key is {
-        "tabstop" or "shiftwidth" or "softtabstop" or "vartabstop" or "varsofttabstop" or
-        "copyindent" or "preserveindent" or "shiftround" or "expandtab" or "smarttab" -> {},
-        _ -> { return true }
-      }
-    }
+  require authored is :object settings else { return false }
+  let indent = false
+  for item in settings {
+    if config/indentation(item.key).non-empty() { indent = true; continue }
+    if config/LANGUAGE_DEFAULTS.get(item.key).is-some() and item.value is :array values and values.is-empty() continue
+    return true
   }
-  false
+  not indent
+}
+
+fn overlay-indent(definition: json, authored: json): json {
+  require authored is :object settings else { return definition }
+  let patch: list[{ key: string, value: json }] = []
+  for item in settings {
+    if config/indentation(item.key).non-empty() patch.append(item)
+  }
+  definition.merge(:object patch.as-span())
 }
 
 fn language-config(cfg: json, explicit: json, plugins: span[entry]): result[json, string] {
@@ -82,8 +91,10 @@ fn language-config(cfg: json, explicit: json, plugins: span[entry]): result[json
   if value/field(cfg, "languages") is :object user {
     for row in user {
       let authored = value/nested(explicit, "languages", row.key)
-      let override = overrides-language(authored)
-      let spec = if override row.value else value/field(merged, row.key).merge(authored)
+      let spec = row.value
+      if merged.get(row.key) is :some pack and not overrides-language(authored) {
+        spec = overlay-indent(pack, authored)
+      }
       merged = value/with-field(merged, row.key, spec)
     }
   }

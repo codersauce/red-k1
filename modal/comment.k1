@@ -72,8 +72,6 @@ ns for app {
   fn comment-format(*self): ?string {
     let b = self.active()
     let lang = b.language-id()
-    let local = value/field(value/nested(self.config, "languages", lang), "comment")
-    if local is :str text return :some text
     let formats = value/nested(self.config, "commenting", "languages")
     let extension = b.filename-suffix()
     let name = value/field(formats, lang)

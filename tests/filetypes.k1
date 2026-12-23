@@ -164,6 +164,53 @@
     assert-equals(b.syntax.label, "typescriptreact")
   }
 
+  fn(test-runtime) selector-overrides-filter-the-provider-independently() {
+    let user = config/parse("[languages.bash]\nextensions=['mysh']\n").!
+    let opts = language/options(user, user)
+    assert-equals(filetype/resolve("f.zsh", "", opts).name, "")
+    assert-equals(filetype/resolve("f.mysh", "", opts).name, "bash")
+    assert-equals(filetype/resolve("f.sh~", "", opts).name, "")
+    assert-equals(filetype/resolve(".zshrc", "", opts).name, "zsh")
+    assert-equals(filetype/resolve("f.sh", "#!/bin/bash", opts).name, "sh")
+    let separate = user.merge(config/parse("[languages.zsh.grammar]\nbuiltin='bash'\n").!)
+    let restored = filetype/resolve("f.zsh", "", language/options(separate, separate))
+    assert-equals(restored.name, "zsh")
+    assert-equals(language/highlighted(restored, separate), "zsh")
+  }
+
+  fn(test-runtime) pack-defaults-preserve-generated-rules-and-explicit-choices-win() {
+    let pack = config/parse("[languages.demo]\nextensions=['ts','newtype']\nshebangs=['example']\n").!
+    let sample = "<?xml version='1.0'?>\n"
+    let indent = config/parse("[languages.demo]\ntabstop=2\n").!
+    for explicit in [json:null, indent]: span[json] {
+      let opts = language/options(pack, explicit)
+      assert-equals(filetype/resolve("demo.ts", sample, opts).name, "xml")
+      let custom = filetype/resolve("demo.newtype", "", opts)
+      assert-equals(custom.name, "demo")
+      assert-equals(custom.origin, "extension")
+      assert-equals(filetype/resolve("demo", "#!/bin/example3.1", opts).origin, "shebang")
+    }
+    let chosen = filetype/resolve("demo.ts", sample, language/options(pack, pack))
+    assert-equals(chosen.name, "demo")
+    assert-equals(chosen.origin, "configured")
+  }
+
+  fn(test-runtime) declining-an-interpreter-leaves-no-stale-dialect() {
+    let user = config/parse("[languages.bash]\nshebangs=['custom']\n").!
+    let opts = language/options(user, user)
+    for script in ["#!/bin/bash", "#!/usr/bin/env sh", "#!/usr/bin/env ash"]: span[string] {
+      let found = filetype/resolve("script", script, opts)
+      assert-equals(found.name, "conf")
+      assert-equals(found.origin, "fallback")
+      assert-equals(found.dialect, "")
+    }
+    let custom = filetype/resolve("script", "#!/bin/custom5.1", opts)
+    assert-equals(custom.name, "bash")
+    assert-equals(custom.origin, "configured")
+    assert-equals(filetype/resolve("script", "#!/bin/bash-4.3", filetype/defaults()).flavor, "bash")
+    assert-equals(filetype/resolve("script", "#!bash", filetype/defaults()).dialect, "")
+  }
+
   fn(test-runtime) upstream-filetypes() { verify("filetypes.jsonl", 2751) }
   fn(test-runtime) supplemental-filetypes() { verify("filetype-probes.jsonl", 601) }
 }

@@ -81,11 +81,9 @@ ns for app {
 
   fn syntax-picker(*self) {
     let b = self.active()
-    let detected = language/resolve(b.file.path, self.text().contents(), self.config, true)
+    let detected = language/resolve-input(b.file.path, :indexed b.data.text.&, self.config, self.explicit, true)
     let kind = if detected.name.is-empty() "unknown" else detected.name
-    let key = if detected.syntax.non-empty() detected.syntax else kind
-    let id = grammar/expand(key, self.config)
-    let provider = if grammar/available(id, self.config) id else language/highlighter(id)
+    let provider = language/highlighted(detected, self.config)
     if provider.is-empty() { provider = "none" }
     let p = self.inspect(:syntax, "Syntax", "")
     p.set-footer("Auto $kind (${detected.origin}) · Highlighter $provider", "")

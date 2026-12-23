@@ -3,6 +3,14 @@
 ns config
 use std/json/json
 
+fn valid-interpreter(name: string): bool {
+  if name.is-empty() or name.contains('/') or name.contains('\\') return false
+  for cp in std/utf8/code-points(name) {
+    if unicode/whitespace(cp.i()) return false
+  }
+  true
+}
+
 fn language-problem(name: string, language: json, servers: json): ?string {
   if language.get("comment") is :some :str comment {
     let slot = comment.split-once("%s")
@@ -12,6 +20,11 @@ fn language-problem(name: string, language: json, servers: json): ?string {
   }
   if value/number(value/field(language, "indent_width"), -1) == 0 {
     return :some "indent_width must be positive"
+  }
+  for item in value/elements(value/field(language, "shebangs")) {
+    if not valid-interpreter(value/str(item, "")) {
+      return :some "language `$name` has an invalid shebang interpreter"
+    }
   }
   if language.get("lsp") is :some local {
     if local.get("command") is :some :str command {
@@ -102,11 +115,25 @@ ns for loaded {
       }
     }
     let languages = value/field(cfg, "languages")
+    let chosen-comments = value/nested(self.explicit, "commenting", "languages")
+    let comments: list[entry] = []
     for row in sorted(languages) {
       if language-problem(row.key, row.value, servers) is :some why {
         self.report("CFG401", ["languages", row.key], why, "quarantined only the affected language")
         self.effective = replace(self.effective, ["languages", row.key], :none)
         continue
+      }
+      // Both the detected ID and the file extension can name a comment
+      // template, even when the automatic highlighter comes from elsewhere.
+      if row.value.get("comment") is :some format and chosen-comments.get(row.key).is-none() {
+        comments.append(.{ key = row.key, value = format })
+      }
+      if row.value.get("lsp").is-some() and value/elements(value/field(row.value, "extensions")).is-empty() and
+         value/elements(value/field(row.value, "filenames")).is-empty() {
+        let defaults = language/optional-extensions(row.key)
+        if defaults.non-empty() {
+          self.effective = replace(self.effective, ["languages", row.key, "extensions"], :some std/json/to-value(defaults))
+        }
       }
       if not check-tools continue
       let local = value/field(value/nested(self.explicit, "languages", row.key), "lsp")
@@ -115,6 +142,10 @@ ns for loaded {
       if explicit.get(name).is-none() {
         self.server-command(name, ["languages", row.key, "lsp", "command"], local)
       }
+    }
+    if comments.len > 0 {
+      let formats = value/nested(cfg, "commenting", "languages").merge(:object comments.as-span())
+      self.effective = replace(self.effective, ["commenting", "languages"], :some formats)
     }
     self.resolve-optional-server("python")
     self.resolve-optional-server("blood")

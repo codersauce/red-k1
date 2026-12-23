@@ -7,7 +7,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
-from terminal_views import difference, grid, styled_cells
+from terminal_views import difference, grid, resize_grid, styled_cells
 from welcome import BINARY, first_launch
 
 ESC, ENTER = "\x1b", "\r"
@@ -140,6 +140,28 @@ for label, file, text, choice in (
         OPTIONS[case] = ["editing_model=helix"]
         CASES[case] = ([choice] if choice else []) + ["j", key, SAVE, "u", SAVE]
 
+# Exercise syntax, language-specific comment edits and undo with the same associations as the CLI.
+BASH = '[languages.bash]\nextensions=["mysh"]\n'
+PYTHON = '[languages.python]\nshebangs=["pyx"]\n'
+for name, file, first, config in (
+    ("hidden", "sample.sh", "echo foo", BASH),
+    ("profile", ".zshrc", "echo foo", BASH),
+    ("override", "sample.mysh", "echo foo", BASH),
+    ("provider", "sample.zsh", "echo foo", BASH + '[languages.zsh.grammar]\nbuiltin="bash"\n'),
+    ("shell-fallback", "sample.sh", "#!/usr/bin/env pwsh", BASH),
+    ("backup", "sample.py.bak", "print(3)", '[languages.python]\nextensions=["myp"]\n'),
+    ("interpreter", "runme", "#!/usr/bin/env python3.12", PYTHON),
+    ("version", "runme", "#!/usr/bin/env pyx3.12", PYTHON),
+    ("custom-alias", "example", "# vim: set ft=note :", '[languages.python]\naliases=["Note"]\n'),
+    ("plain", "example", "# vim: set ft=pyi :", ""),
+    ("no-grammar", "example.jjs", "const x = 42;", '[languages.js]\nextensions=["jjs"]\n'),
+    ("renamed", "example.jsx", "let x = 2;", '[languages.jsx]\nextensions=["custom"]\n'),
+):
+    case = "replace-" + name
+    FILES[case] = (file, first + "\nplain\n")
+    SETTINGS[case] = config
+    CASES[case] = [FT, ESC, "j", "gcc", SAVE, "u", SAVE, ":syntax off\r", FT, ESC, ":syntax auto\r"]
+
 for label, file, before, added, options in (
     ("first", "script", "body\n", "O#!/usr/bin/env python3", []),
     ("last", "notes", "line one\nline two\n", "Go# vim: set ft=lua:", []),
@@ -171,12 +193,16 @@ def run(exe, reference, home, name):
     with first_launch(exe, reference, name=file, content=content, options=opts,
                       prepare=setup, home=home, expect_welcome=False) as (ed, _):
         ed.sees(content.splitlines()[0])
-        ed.resize(*DIMENSIONS.get(name, (96, 26)))
+        resize_grid(ed, *DIMENSIONS.get(name, (96, 26)))
         for step in ["", *CASES[name]]:
             if isinstance(step, tuple):
-                ed.resize(*step)
+                resize_grid(ed, *step)
             elif step:
                 ed.send(step, frame=False)
+                if name.startswith("change-") and step.startswith(("Go", "O")):
+                    # Red may draw several prefixes of this one write. Wait
+                    # for the input only, without assuming its filetype.
+                    ed.sees(step[2:] if step.startswith("Go") else step[1:])
                 if step == SAVE:
                     ed.saved(source)
                     saves.append(source.read_bytes())

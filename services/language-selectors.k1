@@ -4,17 +4,49 @@
 ns language
 use std/json/json
 
+type lookup = either { tool, registry, configured(string) }
+
 fn registered(languages: json, field: string, token: string): string {
+  association(languages, field, token, :tool)
+}
+
+// An explicit name can refer to the user's home. Tools and pack defaults
+// use literal keys. The registry installs configured IDs in sorted order.
+fn association(languages: json, field: string, token: string, lookup): string {
   if token.is-empty() return ""
+  let chosen = ""
   require languages is :object entries else { return "" }
   for entry in entries {
     for item in value/elements(value/field(entry.value, field)) {
       require item is :str name else { continue }
-      let key = if field == "extensions" name.drop-while(fn c. c == '.').to-ascii-lower() else name
-      if token == key return entry.key
+      let key = if field is {
+        "extensions" -> name.drop-while(fn c. c == '.').to-ascii-lower(),
+        "aliases" -> name.to-ascii-lower(),
+        "filenames" -> if lookup is :configured base filetype/normalized(name, base) else name,
+        _ -> name
+      }
+      if token != key continue
+      if lookup is :tool return entry.key
+      if chosen.compare(entry.key) is :less { chosen = entry.key }
+      break
     }
   }
-  ""
+  chosen
+}
+
+fn optional-extensions(id: string): span[string] {
+  if id is {
+    "python" -> ["py", "pyw", "pyi"],
+    "blood" -> ["blood"],
+    _ -> []
+  }
+}
+
+fn bundled-filename(file: string): string {
+  if file is {
+    "COMMIT_EDITMSG" or "MERGE_MSG" or "SQUASH_MSG" or "TAG_EDITMSG" -> "gitcommit",
+    _ -> ""
+  }
 }
 
 fn extension(file: string): string {
@@ -38,11 +70,8 @@ fn path-language(languages: json, path: string): string {
   }
   let name = registered(languages, "filenames", file)
   if name.non-empty() return name
-  if file is {
-    "COMMIT_EDITMSG" or "MERGE_MSG" or "SQUASH_MSG" or "TAG_EDITMSG" ->
-      { return inherited(languages, "filenames", "gitcommit") },
-    _ -> {}
-  }
+  let bundled = bundled-filename(file)
+  if bundled.non-empty() return inherited(languages, "filenames", bundled)
   let ext = extension(file)
   let id = registered(languages, "extensions", ext)
   if id.non-empty() return id
@@ -52,7 +81,11 @@ fn path-language(languages: json, path: string): string {
 fn interpreter-language(languages: json, command: string): string {
   let explicit = registered(languages, "shebangs", command)
   if explicit.non-empty() return explicit
-  let id = if command is {
+  inherited(languages, "shebangs", bundled-interpreter(command))
+}
+
+fn bundled-interpreter(command: string): string {
+  if command is {
     "sh" or "bash" or "dash" or "ash" or "zsh" -> "bash",
     "fish" -> "fish",
     "pwsh" or "powershell" -> "powershell",
@@ -61,7 +94,6 @@ fn interpreter-language(languages: json, command: string): string {
     "lua" or "luajit" -> "lua",
     _ -> ""
   }
-  inherited(languages, "shebangs", id)
 }
 
 fn versionless(name: string): string {

@@ -244,7 +244,7 @@ ns for detector {
         if self.any(5, "<!DOCTYPE.*DocBook") return self.dialect("doc_book", "sgml", "docbk")
         "sgml"
       },
-      "Sh" -> self.shell(if first.starts-with("#!") interpreter(first) else first),
+      "Sh" -> self.shell(first),
       "Sig" -> {
         let s = self.nonblank()
         if matches(s, "^\\s*(/\\*|%|sig\\s+[a-zA-Z])") return "lprolog"

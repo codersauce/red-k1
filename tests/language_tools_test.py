@@ -59,6 +59,34 @@ class LanguageToolsTest(unittest.TestCase):
             self.exec_red("language", "tools", "demo", "--json", *args).stdout
         )[0]
 
+    def test_disabled_pack_cannot_supply_file_associations(self):
+        # .demo is already recognized as Maxima by the default detector.
+        data = self.manifest.read_text().replace('extensions=["demo"]', 'extensions=["qexample"]')
+        self.manifest.write_text(data)
+        source = self.source.with_suffix(".qexample")
+        source.write_bytes(self.source.read_bytes())
+
+        def detected():
+            return json.loads(self.exec_red("language", "detect", "--json", source).stdout)["filetype"]
+
+        self.assertEqual(detected(), "demo")
+        cfg = self.root / "config/red-k1/config.toml"
+        cfg.write_text('disabled_plugins=["demo"]\n')
+        self.assertEqual(self.status()["status"], "disabled")
+        self.assertIsNone(detected())
+        ed = Editor(self.root, ["-c", "formatting.on_save=false", source.name], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("example")
+        ed.send(":ft\r")
+        ed.sees("Auto unknown (unknown)")
+        ed.send("\x1b")
+        ed.wait(lambda: "Auto " not in ed.screen)
+        ed.send("gcc")
+        ed.send(":w!\r", frame=False)
+        ed.saved(source)
+        self.assertEqual(source.read_bytes(), b"example\n")
+        self.assertFalse((self.root / "ran").exists())
+
     def check_selected_tool(self, profile):
         # This fixture only asks for status. Do not run the file under test.
         target = self.root / "selected tool"

@@ -14,6 +14,25 @@ MENU_ROW = re.compile(r"╭[^╮]*╮|│[^│]*│|╰[^╯]*╯")
 STYLE = re.compile(rb"\x1b\[0;((?:[134];)*)38;2;(\d+;\d+;\d+);48;2;(\d+;\d+;\d+)m([^\x1b]+)")
 
 
+def resize_grid(ed, cols, rows):
+    """Read the resized frame before indexing its rows or sending more input."""
+    if (ed.cols, ed.rows) == (cols, rows):
+        return
+    from terminal_test import visible_columns
+
+    frame = ed.frames
+    ed.resize(cols, rows)
+
+    def ready():
+        if ed.frames == frame or not all(y in ed.ansi_rows for y in range(1, rows + 1)):
+            return False
+        # On a shrink, all target row numbers may still exist in the old frame.
+        bottom = "".join(run.decode() for _, _, _, run in STYLE.findall(ed.ansi_rows[rows]))
+        return visible_columns(bottom) == cols
+
+    ed.wait(ready)
+
+
 def styled_cells(ed):
     cells = []
     for row in range(1, ed.rows + 1):

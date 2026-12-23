@@ -2,14 +2,26 @@
 ns language
 use std/json/json
 
-fn options(cfg: json): filetype/options {
+fn options(cfg: json, explicit: json): filetype/options {
   let settings = value/field(cfg, "filetypes")
+  let languages = value/field(cfg, "languages")
+  // Only accepted user definitions can mask a stock selector. A rejected
+  // definition may still be present in the authored settings for diagnostics.
+  let overrides: list[config/entry] = []
+  if value/field(explicit, "languages") is :object entered {
+    for item in entered {
+      if languages.get(item.key) is :some definition and packages/overrides-language(item.value) {
+        overrides.append(.{ key = item.key, value = definition })
+      }
+    }
+  }
   filetype/defaults() | .{
     bundled     = true,
     preferences = value/field(settings, "preferences"),
     rules       = value/elements(value/field(settings, "rules")),
     modelines   = value/number(value/field(settings, "modelines"), 5),
-    languages   = value/field(cfg, "languages")
+    config      = cfg,
+    overrides   = :object overrides.as-span()
   }
 }
 
@@ -42,28 +54,70 @@ fn bundled-extension(ext: string): string {
   }
 }
 
-fn highlighter(id: string): string {
+fn mapped-id(id: string): string {
   if id is {
-    "typescriptreact" -> "tsx",
+    "sh" or "zsh" or "ksh" -> "bash",
     "javascriptreact" -> "jsx",
-    "ksh" -> "bash",
-    _ -> named-syntax(id)
+    "typescriptreact" -> "tsx",
+    "ps1" -> "powershell",
+    "cs" -> "c-sharp",
+    _ -> id
+  }
+}
+
+fn highlighter(id: string): string { named-syntax(mapped-id(id)) }
+
+fn bundled-id(id: string): bool {
+  if id is {
+    "cfg" or "gitconfig" or "gitcommit" or "conf" or "confini" or
+    "dosini" or "husk" or "jsonc" or "diff" or "jsx" or "markdown_inline" -> true,
+    _ -> {
+      for lang in syntax/LANGUAGES { if lang == id return true }
+      false
+    }
+  }
+}
+
+fn bundled-alias(id: string): string {
+  if id is {
+    "sh" or "zsh" or "shell" -> "bash",
+    "ps1" or "pwsh" -> "powershell",
+    "commit" or "git-commit" -> "gitcommit",
+    "py3" or "python3" -> "python",
+    "rs" or "js" or "mjs" or "cjs" or "ts" or "yml" or "md" or "htm" or "py" or "hk" or "ini" ->
+      bundled-extension(id),
+    _ -> ""
   }
 }
 
 fn named-syntax(id: string): string {
-  if id is {
-    "sh" or "bash" or "zsh" or "shell" -> "bash",
-    "ps1" or "pwsh" -> "powershell",
-    "commit" or "git-commit" -> "gitcommit",
-    "py3" or "python3" -> "python",
-    "cfg" or "gitconfig" or "gitcommit" or "conf" or "confini" -> id,
-    "dosini" or "husk" or "jsonc" or "diff" or "jsx" or "markdown_inline" -> id,
-    _ -> {
-      for lang in syntax/LANGUAGES { if lang == id return lang }
-      bundled-extension(id)
-    }
-  }
+  if bundled-id(id) return id
+  let alias = bundled-alias(id)
+  if alias.non-empty() alias else bundled-extension(id)
+}
+
+// A filetype can share a provider (e.g. zsh and bash) until it declares
+// its own grammar. Only aliases, not arbitrary extensions, name providers.
+fn provider(id: string, cfg: json): string {
+  if id.is-empty() return ""
+  if bundled-id(id) or grammar/available(id, cfg) return id
+  let languages = value/field(cfg, "languages")
+  let mapped = mapped-id(id)
+  if bundled-id(mapped) or languages.get(mapped).is-some() return mapped
+  let alias = association(languages, "aliases", id, :registry)
+  if alias.non-empty() return alias
+  let bundled = bundled-alias(id)
+  if bundled.non-empty() bundled else id
+}
+
+fn highlighted(found: filetype/detection, cfg: json): string {
+  let name = if found.syntax.non-empty() found.syntax else found.name
+  let id = provider(name, cfg)
+  if bundled-id(id) return id
+  let spec = grammar/spec(id, cfg)
+  if value/prop(spec, "builtin").non-empty() or
+     (value/prop(spec, "path").non-empty() and value/elements(value/field(spec, "highlights")).non-empty()) return id
+  ""
 }
 
 // Explicit syntax names use the highlighter registry, not the filetype
@@ -97,11 +151,11 @@ fn explicit-syntax(cfg: json, raw: string): ?choice {
 }
 
 fn resolve(path: string, text: string, cfg: json, local: bool): filetype/detection {
-  resolve-input(path, :flat text, cfg, local)
+  resolve-input(path, :flat text, cfg, cfg, local)
 }
 
-fn resolve-input(path: string, source: filetype/input, cfg: json, local: bool): filetype/detection {
-  let opts = options(cfg)
+fn resolve-input(path: string, source: filetype/input, cfg: json, explicit: json, local: bool): filetype/detection {
+  let opts = options(cfg, explicit)
   if local {
     opts.exists = disk/os/kind(path.to-c()) == 0
     if path.ends-with(".m4") {
@@ -120,15 +174,14 @@ type choice = { lang: string, label: string, editing: string, edge-lines: size }
 fn editing-id(path: string, detected: string, cfg: json): string {
   if detected.is-empty() return if path.ends-with(".k1") "k1" else ""
   if value/field(cfg, "languages").get(detected).is-some() return detected
-  let provider = highlighter(detected)
-  if provider.is-empty() detected else provider
+  provider(detected, cfg)
 }
 
 ns for choice {
   fn named(id: string): choice { .{ lang = id, label = id, editing = id, edge-lines = 0 } }
 
-  fn off(path: string, text: string, cfg: json): choice {
-    for-input(path, :flat text, cfg, :null, true)
+  fn off(path: string, text: string, cfg: json, explicit: json): choice {
+    for-input(path, :flat text, cfg, explicit, true)
   }
 
   fn automatic(path: string, text: string, cfg: json, explicit: json): choice {
@@ -136,18 +189,10 @@ ns for choice {
   }
 
   fn for-input(path: string, source: filetype/input, cfg: json, explicit: json, off: bool): choice {
-    let found = resolve-input(path, source, cfg, true)
+    let found = resolve-input(path, source, cfg, explicit, true)
     let editing = editing-id(path, found.name, cfg)
     if off return .{ lang = "text", label = "", editing, edge-lines = found.edge-lines }
     let label = if found.name.non-empty() found.name else found.syntax
-    // Packs add selectors as defaults. A built-in filetype still supplies
-    // its name, while the pack's language ID routes the parser and tools.
-    if found.origin == "configured" and not packages/overrides-language(value/nested(explicit, "languages", found.name)) {
-      let detected = resolve-input(path, source, config/without(cfg, "languages"), true)
-      if detected.name.non-empty() and (detected.origin == "extension" or detected.origin == "filename" or detected.origin == "path") {
-        label = detected.name
-      }
-    }
     .{ lang = grammar-id(path, found, cfg), label, editing, edge-lines = found.edge-lines }
   }
 
@@ -164,11 +209,7 @@ fn syntax-for(path: string, text: string, cfg: json): string {
 
 fn grammar-id(path: string, found: filetype/detection, cfg: json): string {
   let id = if found.syntax.non-empty() found.syntax else found.name
-  let custom = grammar/expand(id, cfg)
-  if grammar/available(custom, cfg) return custom
-  let lang = highlighter(id)
-  if lang.non-empty() return lang
-  if id.non-empty() return id
+  if id.non-empty() return provider(id, cfg)
   // Keep the language ID for comments, indentation and opt-in lexical colors.
   if path.ends-with(".k1") "k1" else "text"
 }
@@ -189,11 +230,10 @@ fn dialect(result: filetype/detection): string {
   "{${value/quote(kind)}:$data}"
 }
 
-fn describe(name: ?string, text: string, cfg: json, local: bool, structured: bool) {
-  let result = resolve(name ? "", text, cfg, local)
+fn describe(name: ?string, text: string, cfg: json, explicit: json, local: bool, structured: bool) {
+  let result = resolve-input(name ? "", :flat text, cfg, explicit, local)
   let ft = result.name
-  let key = grammar/expand(if result.syntax.non-empty() result.syntax else ft, cfg)
-  let lang = if grammar/available(key, cfg) key else highlighter(key)
+  let lang = highlighted(result, cfg)
   if structured {
     let line = string-builder/new()
     line.write("{\"dialect\":${dialect(result)},\"fallback\":${result.origin == "fallback"}")
@@ -210,7 +250,7 @@ fn describe(name: ?string, text: string, cfg: json, local: bool, structured: boo
   }
 }
 
-fn detect(request: sources, cfg: json): i32 {
+fn detect(request: sources, cfg: json, explicit: json): i32 {
   for file in request.files {
     let mark = mem/current-arena().mark()
     defer { mem/current-arena().pop-to-mark(mark) }
@@ -223,7 +263,7 @@ fn detect(request: sources, cfg: json): i32 {
       :ok data -> data,
       :err why -> { return cli/failure("could not read $file: $why") }
     }
-    describe(if pipe request.name else :some file, text, cfg, not pipe, request.structured)
+    describe(if pipe request.name else :some file, text, cfg, explicit, not pipe, request.structured)
   }
   0
 }

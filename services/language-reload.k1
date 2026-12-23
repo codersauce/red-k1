@@ -74,7 +74,7 @@ ns for reload {
       let choice = if not b.manual-syntax {
         language/choice/automatic(b.file.path, b.data.text.contents(), cfg, data.explicit)
       } else if b.syntax.label.is-empty() {
-        language/choice/off(b.file.path, b.data.text.contents(), cfg)
+        language/choice/off(b.file.path, b.data.text.contents(), cfg, data.explicit)
       } else language/choice/named(b.syntax.lang)
       let syntax = choice.load(cfg).try
       self.updates.append(.{ buffer = b, syntax, server = :none, companions = [], language = "" })
