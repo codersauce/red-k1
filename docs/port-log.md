@@ -73,7 +73,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-Rust Red’s main branch still pointed to `a9af0d1f` at 18:46 UTC on December 23. A full locked build at 18:56 UTC still stopped because the configured registry lacked Wasmtime 48.0.12. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19, 14:58, 16:08–16:09 and 17:46 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+Rust Red’s main branch still pointed to `a9af0d1f` at 19:46 UTC on December 23. A full locked build at 19:46 UTC still stopped because the configured registry lacked Wasmtime 48.0.12. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19, 14:58, 16:08–16:09, 17:46 and 18:56 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -104,7 +104,7 @@ A 1 MiB plain text copy used eight chunks. Placing an emoji across the first chu
 
 The [Rust protocol client](../tools/wire-check.rs) built against the isolated editor checked incomplete paste, resize, heartbeat and reconnect with current and stale revisions on both Rust binaries and K1. The [two-way comparison](../tests/parity/wire.py) against isolated Rust included both mouse header cases.
 
-The Mac development tree `c086510e` passed all 42 comparison groups against the isolated terminal, `make check`, 809 sanitizer checks and 72 process tests.
+The Mac development tree `c086510e` passed all 42 comparison groups against the isolated terminal, `make check`, 809 sanitizer checks and 72 process tests. All 63 terminal replays passed separately on this K1 build, the isolated Rust terminal and the published Rust release.
 
 ### Undoing prompt text and detaching a session
 
@@ -194,7 +194,15 @@ The frozen Apple Silicon build at `951578f` (digest prefix `fb740879d9d5`) passe
 
 **Debian retry.** The first run at `951578f` stopped at 794 of 795 ordinary tests. The test saw zero of 256 expected formulas. A diagnostic with a one-microsecond inline parse limit saw zero and then all 256 after one idle interval in each of eight trials. At 10 ms and one second, all eight trials per setting showed the formulas immediately. The diagnostic does not establish the cause of the original failure.
 
-At `3e11f9d`, the [test](../tests/markdown.k1) waits for the index to finish before checking the layout. The Debian retry on binary `3f75c881d37e` passed five rounds of six focused checks and all 795 ordinary tests.
+At `3e11f9d`, the [test](../tests/markdown.k1) waits for the index to finish before checking the layout. Five rounds of six focused checks passed.
+
+The Debian retry at `951578f` kept the original terminal executable (digest prefix `3f75c881d37e`) and replaced only `tests/markdown.k1` and `tests/markdown-images.k1` from `3e11f9d`. The run passed 795 ordinary tests, 795 optimized tests, 22 keyboard checks and 63 replays.
+
+In 1,001.397 seconds, the 521 process tests recorded 472 passes, two skips and 47 distinct failing methods. There were 49 timeouts across these methods, including 47 test or subtest assertions and two subprocess errors. All 47 methods passed separately in 113.482 seconds. The executable digest, fixtures and deadlines stayed unchanged. The cause remains unknown.
+
+**Two failures remained in the second full process run.** It took 508.635 seconds, with 517 passes and two skips. Two different checks, Agent Follow with a temporary supporting file and mixed-language refresh, failed while waiting for the Agent prompt.
+
+All 795 sanitizer checks passed. The original binary digest and package checksum (prefix `68aa8e84c064`) were verified. Both the built and the installed terminal passed all 63 replays.
 
 ### Reviewing and repeating Vim substitutions
 
