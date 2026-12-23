@@ -82,6 +82,8 @@ The 26 isolated comparison groups included 61 hint screens and 162 command scree
 
 Nine of ten [window tests](../tests/helix-views.k1) passed before the fixture initialized its layout. All ten passed with the original assertion after setup was corrected. The frozen Apple Silicon build (digest prefix `f70b4a9d400b`) passed its self-check, 670 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 141.454 seconds, with 496 passes and two skips. The desktop build, benchmarks and static checks for Windows x64 and Intel Mac passed.
 
+The signed AppKit build at `59331ce` passed its hidden-window checks. The Windows x64 build passed under Wine 8 in a QEMU guest with Symbola installed. All five payload hashes matched. Tests covered the console and editor, plugin workers, Lua file operations, authenticated shutdown, desktop input, undo, the project tree and frame capture (digest prefix `de365ad85566`). Native Windows remains untested.
+
 ### Keeping mapped Vim actions inside the selection
 
 At `19146ad`, Vim runs a mapped selection action directly. A paste or deletion keeps the full Visual target visible, including a selected newline. Block paste follows display columns at wide characters. Dismissing an automatic suggestion finishes the change on every selected row.
@@ -95,6 +97,8 @@ The [in-memory protocol v5 client](../tests/parity/vim_clipboard.py) covered 89 
 The frozen Apple Silicon build from tree `f1f47e3c` (binary digest prefix `30fd571a7f07`) passed its self-check, 666 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 136.166 seconds, with 496 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran with a guest active.
 
 The same binary passed all 65 comparison groups against the published Rust Red 0.17.0 release. The 295 selection workflows and 89 attached clipboard histories reproduced the development run’s exact matches and separate control checks.
+
+The Debian run at `19146ad` verified 1,541 files, the ELF executable (digest prefix `d6b9f3b474dc`) and the package checksum (prefix `a6988b9ea0a9`). The self-check, 665 tests per runtime configuration and 22 keyboard checks passed. The process suite took 322.361 seconds, with 496 passes and two skips. All 63 terminal replays passed before and after installation.
 
 ### Running mapped cursor edits in Vim and Learn
 
