@@ -341,6 +341,10 @@ ns for app {
     let height = window-rows(self, self.active(), self.focus, w.area, true).height.max(1)
     w.top = t.start((t.row(w.cursor) - height / 2).max(0))
     w.skip = 0
+    // Search centers on a source line. If a tall image still conceals
+    // the hit, advance past its declaration as for a numbered jump.
+    w.crop = .0
+    if self.active().markdown.images.non-empty() w.keep-page(height, :numbered)
     if found.wrapped and not preview {
       if backwards self.routine-warning("search hit TOP, continuing at BOTTOM")
       else self.routine-warning("search hit BOTTOM, continuing at TOP")

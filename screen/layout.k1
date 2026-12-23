@@ -346,7 +346,13 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   // A jump can deliberately center a line near EOF. Keep that origin
   // while bounding ordinary downward scrolling by the last full page.
   if (not independent) and height > 0 and pictures {
-    if (not wrapping) and w.reflow is :vertical previous and b.markdown.image-at(previous.row).is-some() {
+    // The next edit or vertical move can bring back just the bottom
+    // rows of a picture. Restore that margin in visible rows.
+    let above = top > 0 and lines.[top - 1].picture.is-some() and lines.[top].picture.is-none()
+    let moved = if w.reflow is :vertical previous {
+      (above and row > previous.row and cursor < top + margin) or ((not wrapping) and b.markdown.image-at(previous.row).is-some())
+    } else false
+    if w.reflow is :edited or a.mode is :insert or moved {
       top = fit-margin(lines.as-span(), cursor, top, height, margin, rows - 1, true)
     } else {
       top = fit-pictures(lines.as-span(), cursor, top, height, margin, rows - 1, w.page is :numbered)

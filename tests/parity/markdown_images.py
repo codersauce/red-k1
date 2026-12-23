@@ -19,6 +19,7 @@ WALK = ("", "j", "j", "k", "Vj", ESC, "gg", (24, 14), "j", "k", "G")
 REPLACE, BREAK = "replace-image", "invalid-image"
 MANY = "above\n\n" + "".join(f"<img src=photo-{i}.png width=64 height=20>\n" for i in range(42)) + "\nafter\n"
 TALL = "".join(f"row {i}\n" if i not in (3, 9, 25, 26) else "![demo](b.png)\n" for i in range(1, 42))
+SEARCH = "intro\n\n![two](b.png)\nend\n" + "normal\n" * 35
 SHORT = "top\n![photo](b.png)\nafter\nnext\nlast\n"
 DOWN, UP = ESC + "[<65;13;4M", ESC + "[<64;13;4M"
 NARROW = ((48, 13), "")
@@ -52,6 +53,22 @@ class Case:
 
 
 CASES = {
+    "search-cancel": Case(SEARCH, ((60, 18), "/", "o", "r", "d", ESC, "j", "j"), BLOCKS),
+    "search-forward": Case(SEARCH, ((60, 18), "/", "or", "\r", "n", "n", "N", "N", "gg"), BLOCKS),
+    "search-backward": Case(SEARCH, ((60, 18), "10G", "?", "e", "n", "\r", "N", "n", "gg"), BLOCKS),
+    "search-accept": Case(SEARCH, ((60, 18), "/or\r", "x", (96, 18), SAVE, "u", SAVE, "gg"),
+                          BLOCKS, (SEARCH.replace("normal", "nrmal", 1), SEARCH)),
+    "search-target": Case(SEARCH, ((60, 18), "/", "t", "w", "o", "\r", "n", "N", "gg"), BLOCKS),
+    "search-tall": Case(TALL, NARROW + ("/row 4\r", "n", "N", "gg", "G", "?row 4\r", "gg"), BLOCKS),
+    "search-plain": Case(SEARCH, ((60, 18), "/or", "\r", "n", "N", "gg"), OFF),
+    "undo-target": Case(SEARCH, ((60, 18), "4G", "x", "u", "x", SAVE, "u", SAVE, "gg"),
+                        BLOCKS, (SEARCH.replace("end\n", "nd\n"), SEARCH)),
+    "undo-move": Case(SEARCH, ((60, 18), "/or\r", "x", "u", "k", "x", SAVE, "u", SAVE, "gg"),
+                      BLOCKS, (SEARCH.replace("end\n", "ed\n"), SEARCH)),
+    "undo-insert": Case(SEARCH, ((60, 18), "/or\r", "i", "Z", ESC, "u", "l", "j", "k", "gg"), BLOCKS),
+    "undo-numbered": Case(SEARCH, ((60, 18), "5G", "x", "u", "j", "k", "gg", "5G", "l", "x", "u"), BLOCKS),
+    "undo-redo": Case(SEARCH, ((60, 18), "/or\r", "x", "x", "u", "u", "\x12", "\x12", "0", "gg"), BLOCKS),
+    "search-word": Case(SEARCH, ((60, 18), "/or\r", "l", "0", "w", "h", "x", "u", "j", "k"), BLOCKS),
     "tall-walk": Case(TALL, NARROW + ("j",) * 9 + ("k",) * 10, BLOCKS),
     "tall-jump": Case(TALL, NARROW + ("3G", "4G", "8G", "9G", "10G", "gg", "G", "25G", "26G", "27G", "gg"), BLOCKS),
     "tall-half": Case(TALL, NARROW + ("\x04",) * 4 + ("\x15",) * 4 + ("gg",), BLOCKS),
@@ -167,12 +184,21 @@ def run(exe, reference, case):
     return frames
 
 
-def visible_first_row(original, actual):
-    """Only the five non-space cells of 'row 14' may differ."""
+# After undo, the top row is a normal source line. It must never inherit
+# the scroll offset from the picture above it. Check every other cell too.
+TOP_AFTER_UNDO = {
+    "undo-target": {3: (6, 1), 6: (6, 1), 7: (6, 1)},
+    "undo-move": {3: (7, 2)},
+    "undo-insert": {5: (7, 2), 6: (8, 2)},
+    "undo-numbered": {3: (6, 2), 10: (7, 2)},
+    "undo-redo": {5: (7, 2)},
+    "search-accept": {5: (7, 2), 6: (7, 2)},
+}
+
+
+def visible_first_row(original, actual, line, point):
     rows, cursor, native, cells = original
-    assert rows[0] == "  14" and rows[1] == "  15 row 15", rows[:2]
-    assert rows[-2].endswith("21:1") and cursor == (6, 8)
-    line = "  14 row 14"
+    assert rows[0] == line[:4] and cursor == point, (rows[:2], cursor, point)
     restored = []
     for y, x, char, *style in cells:
         if y == 1 and 5 <= x < len(line):
@@ -193,7 +219,13 @@ def compare(red, names, themes=False, strict=False):
             total += 1
             if diff := difference(a, b):
                 if not strict and name == "tall-motion" and case.steps[i] == "20j":
-                    visible_first_row(a, b)
+                    assert a[0][1] == "  15 row 15" and a[0][-2].endswith("21:1")
+                    visible_first_row(a, b, "  14 row 14", (6, 8))
+                    corrected += 1
+                    continue
+                if not strict and i in TOP_AFTER_UNDO.get(name, {}):
+                    assert a[0][1] == "   5 normal"
+                    visible_first_row(a, b, "   4 end", TOP_AFTER_UNDO[name][i])
                     corrected += 1
                     continue
                 print(name, i, repr(case.steps[i]), diff)
@@ -208,7 +240,7 @@ if __name__ == "__main__":
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--all-themes", action="store_true", help="Check the caption, source and Visual selection")
-    parser.add_argument("--strict", action="store_true", help="Include the missing source text after 20j")
+    parser.add_argument("--strict", action="store_true", help="Include hidden source text after scrolling and undo")
     args = parser.parse_args()
     if args.all_themes:
         themes = sorted(p.stem for p in (ROOT / "runtime/themes").glob("*.json"))

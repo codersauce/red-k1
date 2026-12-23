@@ -85,6 +85,45 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) search-and-undo-below-an-image-reveal-the-real-edit-target() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = "intro\n\n![two](red-k1-128.png)\nend\nnormal\n${source(35)}"
+    let b = a.install("${k1/module-dir()}/packaging/icons/notes.md", original, :none)
+    a.config = config/BUILTIN.merge(config/parse("markdown_images='halfblocks'").!)
+    a.options.scrolloff = 3
+    a.view().wrap = :some true
+    a.surface-size(60, 18)
+    let _ = editor/paint(a)
+    let w = a.view()
+    let t = b.data.text.&
+    test-editor/keys(a, ["/", "o", "r"])
+    let preview = editor/paint(a)
+    assert(preview.row-text(0).contains-string("end"))
+    assert-equals(w.top, t.start(3))
+    assert-equals(w.cursor, t.start(4) + 1)
+    a.key("<Esc>")
+    let _ = editor/paint(a)
+    assert-equals(w.top, 0)
+    assert-equals(w.cursor, 0)
+    test-editor/keys(a, ["4", "G"])
+    let _ = editor/paint(a)
+    for 0.until(2) {
+      a.key("x")
+      let _ = editor/paint(a)
+      assert-equals(t.line(3), "nd")
+      assert(w.picture-offset() > 0)
+      a.key("u")
+      let restored = editor/paint(a)
+      assert(t.matches(original))
+      assert-equals(w.picture-offset(), 0)
+      assert-equals(w.cursor, t.start(3))
+      assert-equals(restored.cursor-y, 0)
+      assert-equals(restored.cells.[restored.cursor-x].text, "e")
+      assert(restored.row-text(0).contains-string("end"))
+    }
+  }
+
   fn(test-runtime) a-half-page-keeps-its-origin-until-the-action-is-complete() {
     let a = editor/new()
     defer editor/destroy(a)
