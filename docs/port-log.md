@@ -91,6 +91,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Sorting Helix selections and moving through edit history
+
+At `1424113`, `:sort` reorders selected fragments and preserves the separators between them. Use `-i` to ignore case and `-r` for descending order. Equal keys retain their relative order. The [focused tests](../tests/helix-commands.k1) include 64 case-insensitive ties and edits on sibling undo branches.
+
+In Helix, `:goto 35`, `:g 35` and `:35` jump to line 35 and keep the previous selection available to Ctrl-O. In the past-end test, the first visible row moved from 37 to 47 during development. The final view started at row 48 with the selection on row 59, and the saved file matched.
+
+The [43 typed workflows](../tests/parity/helix_typed.py) matched 252 styled screens and 86 saves against isolated Rust `a9af0d1f`. The Mac development build matched the same totals against the published 0.17.0 release before the final flag whitespace cleanup.
+
+Use `:earlier` or `:ear` to move backward through edits in time order, and `:later` or `:lat` to move forward. A count follows the same path as separate steps. The [12 counted histories](../tests/parity/helix_history_steps.py) checked 102 screens and 24 saves against those steps. The strict sample flagged both cases. All 52 development groups against the isolated terminal passed, along with `make check` and 775 sanitizer tests.
+
 ### Loading Markdown images over HTTP and HTTPS
 
 At `76562d3`, opening a Markdown file can start requests for standalone images immediately, even during the welcome screen or when the terminal displays only labels. The default is `markdown_images = "auto"`. **Set `markdown_images = "off"` before opening the file to prevent these requests.** For one launch, use `red-k1 -c markdown_images=off notes.md`.
@@ -108,6 +118,8 @@ The first frozen Apple Silicon process run at `76562d3` had 512 passes, two skip
 The draft had become `-- hiA` while the editor was still in Insert mode. Eighteen normal retries passed, but forcing an early frame around Escape reproduced the failure three times out of three. At `46f8710`, the [Agent plugin test](../tests/agent_plugins_test.py) waits for both the draft and Normal mode before sending the shortcut. All eight forced and 15 ordinary retries passed.
 
 With only the test file replaced, the verified original binary (digest prefix `60d56865f16e`) passed 513 process tests with two skips in 189.017 seconds. The archive passed its self-check, 772 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The signed hidden AppKit HTTP test passed with four captures. Benchmarks ran with a guest active.
+
+The unchanged frozen Mac binary at `76562d3` passed all 21 enabled HTTP image histories against the published Rust 0.17.0 terminal. All 130 styled screens and 21 saved sources matched. Kitty, iTerm2 and Sixel each matched six standalone stages, including the transmitted data and two resizes.
 
 ### Running shell filters and draining active pipes
 
