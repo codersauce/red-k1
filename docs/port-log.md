@@ -82,6 +82,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reusing recent results while editing a search
+
+At `c374626`, K1 can restore one of six recent search results when the query changes. Before reuse it checks the document, revision and case settings. It discards a result with more than 16,384 matches when another query replaces it.
+
+The [query edit benchmark](../tests/parity/search_large.py) used a 5,554,179-byte file. Seven fresh pairs alternated the two builds with a guest running. The timer stopped when the attached terminal showed the expected query, mode and match count. These medians exclude display time and precede the final simplification of how K1 chooses a result to replace.
+
+| Build | `/[a-z]+der` | Add `s` | Backspace | Add `s` again |
+| --- | ---: | ---: | ---: | ---: |
+| Isolated Rust `a9af0d1f` | 145.83 ms | 2.16 ms | 0.26 ms | 0.25 ms |
+| K1 development | 488.43 ms | 106.98 ms | 0.33 ms | 0.26 ms |
+
+The initial search processes intermediate prefixes. K1 still took longer on the first query and the first added letter. The final development build passed `make check`, 716 sanitizer checks and all 27 comparison groups, including five large-file cases, 21 event histories and search and status line checks.
+
 ### Searching large files and frequent matches
 
 At `23da570`, the Vim preview for `/zebra` reached line 123,458 of a 2,222,237-byte file where K1 had stayed on line 1. A search for `/x` that previously failed now found 250,052 matches in 275,076 bytes.
@@ -98,6 +111,10 @@ On Apple Silicon, all 37 development comparison groups passed against the isolat
 | 524,288 | K1 development | 7.02 ms | 1.05 ms | 0.23 ms |
 | 10,354,688 | Rust `a9af0d1f` | 149.65 ms | 0.59 ms | 0.42 ms |
 | 10,354,688 | K1 development | 6.71 ms | 1.05 ms | 0.22 ms |
+
+The Mac development build also passed all 26 groups against the published Rust 0.17.0 release. The run matched 45 large-file screens and ten saves, 90 highlight screens, 517 edit screens and 134 saves, and 144 callbacks across 21 searches. Long lines matched 254 screens and 26 saves, with seven viewport and nine wheel corrections checked separately. The Markdown draft check also passed.
+
+The fresh Apple Silicon archive at `23da570` (executable digest prefix `515420faba0b`) passed its self-check, 713 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 139.391 seconds, with 497 passes and two skips. The signed AppKit hidden-window test passed with a 1080 × 680 capture. Benchmarks ran with a guest active.
 
 ### Which Vim keys carry over to Visual mode
 
