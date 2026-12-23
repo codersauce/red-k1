@@ -127,8 +127,34 @@ ns for store {
   }
 
   fn save(*self, a: *app, data: json): result[empty, string] {
+    // An undo or a completion replaces the history arena. Only a selection
+    // with the same request, marker kind and buffer survives the swap.
+    let selected: list[{ request: string, slot: size, buffer: size, serial: size }] = []
+    if self.markers.non-empty() {
+      for index in a.windows() {
+        let w = a.panes.[index].view.&
+        if w.annotation == 0 continue
+        for item in self.markers {
+          if item.serial != w.annotation or not item.visible continue
+          let mark = self.anchors.[item.index]
+          selected.append(.{
+            request = request(item.turn).copied(), slot = mark.slot, buffer = mark.buffer, serial = item.serial
+          })
+          break
+        }
+      }
+    }
     let _ = self.replace(data).try
     self.bind(a)
+    for old in selected {
+      for item in self.markers {
+        let mark = self.anchors.[item.index]
+        if item.visible and mark.buffer == old.buffer and mark.slot == old.slot and request(item.turn) == old.request {
+          self.markers.[it-index].serial = old.serial
+          break
+        }
+      }
+    }
     :ok
   }
 }

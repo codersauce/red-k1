@@ -10,6 +10,8 @@ type row = {
   action: ?size,
   rule: bool,
   code: bool,
+  patch: string,
+  location: ?{ first: size, end: size },
   spans: span[highlight/run]
 }
 type layout = { lines: list[row], phase, rule-width: size, width: size, height: size, limit: size, box: rect }
@@ -23,7 +25,7 @@ ns for layout {
       let width = line.indent
       for c in line.cells { width = width + c.width }
       self.width = self.width.max(width)
-      self.lines.append(.{ text = line, action, rule = line.rule, code, spans, detail = :none })
+      self.lines.append(.0 | .{ text = line, action, code, spans, rule = line.rule })
     }
   }
 
@@ -33,6 +35,20 @@ ns for layout {
     for line in body.split("\n") {
       self.add(line, false, :none, true, start, spans)
       start = start + line.len() + 1
+    }
+  }
+
+  fn review-heading(*self, review: inline-log/review) {
+    self.add(review.status, false, :none, false, 0, [])
+    self.lines.append(.0)
+    // A file path is a literal edit target. Only the request below the
+    // heading is Markdown. Link offsets refer to the whole unwrapped row.
+    let prefix = if review.count > 0 "Change ${review.index + 1} of ${review.count} · " else ""
+    let suffix = if review.count == 0 " Historical diff · changed-location navigation unavailable" else ""
+    let start = self.lines.len
+    self.add("$prefix${review.location}$suffix", false, :none, false, 0, [])
+    for i in start.until(self.lines.len) {
+      self.lines.[i].location = :some .{ first = prefix.len(), end = prefix.len() + review.location.len() }
     }
   }
 
@@ -48,7 +64,8 @@ ns for layout {
     let fence = ""
     let language = ""
     let code = string-builder/new()
-    let space = false
+    if h.review is :some review view.review-heading(review)
+    let space = h.review.is-some()
     for raw in h.source.split("\n") {
       let line = raw.trim-ascii-space()
       if fence.non-empty() {
@@ -78,7 +95,7 @@ ns for layout {
     }
     if fence.non-empty() view.code-block(language, code.build())
     view.rule-width = view.width.min(width)
-    view.width = view.width.max(36).min(width)
+    if h.review.is-none() { view.width = view.width.max(36).min(width) }
     view
   }
 }
@@ -109,28 +126,45 @@ ns for state {
       bar.append(.{ key = "K", label, token = "K", priority = 0 })
     }
     bar.append(.{ key = "Esc", label = "close", token = "<Esc>", priority = 0 })
+    if self.review is :some review {
+      // The menu invokes History directly. A terminal's shifted H
+      // leaves this dialog in place, as in the reference editor.
+      bar.append(.{ key = "H", label = "history", token = "<InlineHistory>", priority = 0 })
+      if review.count > 1 {
+        bar.append(.{ key = "[", label = "previous change", token = "[", priority = 0 })
+        bar.append(.{ key = "]", label = "next change", token = "]", priority = 0 })
+      }
+      if review.undo bar.append(.{ key = "u", label = "undo edit", token = "u", priority = 0 })
+    }
     if (not preview) and self.choices.non-empty() {
       bar.append(.{ key = "j/k", label = "select", token = "j", priority = 2 })
       bar.append(.{ key = "Enter", label = "open", token = "<Enter>", priority = 0 })
       bar.append(.{ key = "Tab", label = "actions", token = "<Tab>", priority = 2 })
     }
     if (not preview) and self.layout.lines.len > self.layout.height {
-      bar.append(.{ key = "Ctrl-d/u", label = "scroll", token = "<C-d>", priority = 2 })
+      let scroll = if self.review.is-some() "↑↓" else "Ctrl-d/u"
+      bar.append(.{ key = scroll, label = "scroll", token = "<C-d>", priority = 2 })
     }
     bar
   }
 
-  fn paint(*self, f: *frame, view: rect) {
+  fn paint(*self, f: *frame, view: rect, cfg: std/json/json) {
     if view.width < 5 or view.height < 4 return
     let diagnostics = self.details.non-empty()
-    let limit = if diagnostics view.width - 2 else (view.width - 2).min(if self.markup and
+    let limit = if diagnostics view.width - 2 else (view.width - 2).min(if self.review.is-some() or self.markup and
       (self.source.contains-string("```") or self.source.contains-string("~~~")) 120 else 80)
     if self.layout.limit != limit or self.layout.phase != self.phase {
       self.flow.reset()
       self.layout = mem/with-arena(self.flow.space(), layout/build(self, limit))
+      if self.review is :some review {
+        mem/with-arena(self.flow.space(), self.layout.add-review(review, cfg))
+      }
     }
     let l = self.layout.&
     let at = if self.prompt-column.is-some() view.height - 1 else f.cursor-y - view.y
+    if self.review is :some review and review.anchor-row is :some row {
+      at = row.min(view.height - 1)
+    }
     let x = self.prompt-column ? f.cursor-x
     let footer: size = if diagnostics 0 else 1
     let box = editor/fit-popup(view, l.width, l.lines.len + footer, x - view.x, at, at)
@@ -139,7 +173,8 @@ ns for state {
     l.height = box.height - 2 - footer
     self.shift(0)
     let max = l.lines.len - l.height
-    let title = if max > 0 "Hover · ${self.scroll + 1}/${max + 1}" else "Hover"
+    let label = if self.review.is-some() "Inline changes" else "Hover"
+    let title = if max > 0 "$label · ${self.scroll + 1}/${max + 1}" else label
     editor/bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
     if not diagnostics editor/box-title(f, box, title, :dialog-text, :dialog)
     if self.phase is :loading {
@@ -155,6 +190,7 @@ ns for state {
 
 fn draw-line(f: *frame, x: size, y: size, width: size, line: row, chosen: bool) {
   if line.detail is :some item { draw-detail(f, x, y, width, item); return }
+  if line.patch.non-empty() { editor/draw-history-ink(f, x, y, width, line, []); return }
   if line.rule {
     for i in 0.until(width) { f.put(x + i, y, "─", 1, :hint, :dialog, false) }
     return
@@ -168,7 +204,8 @@ fn draw-line(f: *frame, x: size, y: size, width: size, line: row, chosen: bool) 
   let col = r.indent
   for cell in r.cells {
     if col + cell.width > width break
-    let link = line.action.is-some() or cell.style is :link
+    let link = line.action.is-some() or cell.style is :link or
+      (line.location is :some loc and cell.at >= loc.first and cell.at < loc.end)
     let fg: role = if chosen :selected-link else if link :surface-accent
       else if heading :syntax-keyword
       else if r.quote :hint
@@ -186,5 +223,19 @@ fn draw-line(f: *frame, x: size, y: size, width: size, line: row, chosen: bool) 
       painted.underline = link or face.underline
     }
     col = col + cell.width
+  }
+}
+
+ns for layout {
+  fn add-review(*self, review: inline-log/review, cfg: std/json/json) {
+    let content = editor/history-lines.0 | .{ width = self.limit }
+    content.diff(review.path, review.diff, cfg)
+    self.lines.append(.0)
+    for line in content.rows {
+      let cells = line.content.text.indent
+      for cell in line.content.text.cells { cells = cells + cell.width }
+      self.width = self.width.max(cells.min(self.limit))
+      self.lines.append(line.content)
+    }
   }
 }

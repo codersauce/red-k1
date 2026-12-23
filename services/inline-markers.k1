@@ -10,6 +10,13 @@ type marker = {
   index: size, serial: size, turn: json, source: string, message: string, visible: bool
 }
 
+fn turn-in(data: json, id: string): ?json {
+  for group in groups(data) {
+    for turn in turns(group) { if request(turn) == id return :some turn }
+  }
+  :none
+}
+
 fn comments(turn: json): span[json] {
   value/elements(value/nested(turn, "result", "comments"))
 }
@@ -182,12 +189,7 @@ fn concealed(turn: json, slot: size): json {
 }
 
 ns for store {
-  fn find-turn(*self, id: string): ?json {
-    for group in groups(self.snapshot()) {
-      for turn in turns(group) { if request(turn) == id return :some turn }
-    }
-    :none
-  }
+  fn find-turn(*self, id: string): ?json { turn-in(self.snapshot(), id) }
 
   fn show(*self, a: *app, turn: json): bool {
     if not can-pin(turn) return false

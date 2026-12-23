@@ -50,6 +50,11 @@ ns for app {
       self.say("no background inline completion yet · Space H opens history")
       return
     }
+    self.inline-history.notice = .0
+    if self.inline-history.find-turn(id) is :some turn and inline-log/changed(turn) {
+      self.review-change(id, 0)
+      return
+    }
     self.open-history()
     let browser = self.inline-browser.&
     for group in inline-log/groups(self.inline-history.snapshot()) {
@@ -61,7 +66,6 @@ ns for app {
       if inline-log/request(item.turn) != id continue
       browser.index = it-index
       if self.assist.history-id == id self.open-turn(item)
-      else if inline-log/changed(item.turn) { browser.view = 4 }
       return
     }
     self.close-history()
@@ -175,6 +179,10 @@ ns for app {
   fn open-turn(*self, item: inline-log/row) {
     if value/prop(item.turn, "state") == "draft" {
       self.resume-draft(value/prop(item.group, "id"))
+      return
+    }
+    if inline-log/changed(item.turn) {
+      self.review-change(inline-log/request(item.turn), 0)
       return
     }
     if self.assist.history-id == inline-log/request(item.turn) and not self.assist.stage is :idle {

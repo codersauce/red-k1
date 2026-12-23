@@ -63,6 +63,10 @@ ns for app {
     }
     let entry = group.active()
     if dismiss self.dismiss-comment(entry)
+    else if entry.history is :some pin and pin.slot < 0 {
+      self.view().annotation = entry.serial
+      self.review-change(pin.id, 0)
+    }
     else {
       self.view().annotation = entry.serial
       self.comment-view = .0 | .{ open = true, serial = entry.serial }

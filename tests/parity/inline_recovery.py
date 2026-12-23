@@ -26,7 +26,27 @@ CASES = {
     "pin": [" H", "p", " H", "d", "p", " H", "q", "u", " H", "s", " H", "q"],
     "comment": [" H", "q", " x", " H", "p", " v", "Escape", " H", "d", "q", " H", "s"],
 }
-DIALOGS = {"answers": 16, "edit": 6, "pin": 6, "comment": 5}
+# Navigation, approval and dismissal go through the actual terminal. A
+# newer user transaction must make undo unavailable inside the review.
+CASES.update({
+    "card": [" v", "Escape", " x", " H", "p", " v", "u", "Escape", " H", "q"],
+    "enter": [" H", "Enter", "H", "Enter", "Escape", "u", " H", "Enter", "Escape"],
+    "newer": ["A!", "Escape", " H", "Enter", "u", "Escape", "u", " H", "Enter", "Escape", "u", " H", "q"],
+    "clear": [" X", " H", "q", " H", "p", "u", " H", "s"],
+    "literal": [":w", "Enter", " v", "u", "Escape", ":w", "Enter"],
+    "latest": [" v", "u", "Escape", "l", " H", "q", " N", "Escape", "j"],
+    "pointer": [
+        " v", "\x1b[<0;34;9M\x1b[<0;34;9m", "Escape", " v", "u", "Escape",
+        "\x1b[<0;27;26M\x1b[<0;27;26m", "Escape",
+    ],
+    "shortcuts": [" v", "\x1bOP", "j", "Enter", "Escape", "u"],
+    "locations": ["gg", " v", "]", "[", "]", "]", "u", "Escape", " N", "Escape"],
+})
+DIALOGS = {
+    "answers": 16, "edit": 6, "pin": 6, "comment": 5, "card": 2, "enter": 2, "newer": 3,
+    "clear": 3, "literal": 0, "latest": 1, "pointer": 0, "shortcuts": 1, "locations": 0,
+}
+MULTILINE = "red\nλ\nyellow\n"
 
 
 def snapshot(root):
@@ -77,20 +97,20 @@ def with_comment(root):
     return data
 
 
-def recorded(root):
+def recorded(root, multiple=False, filename="sample.txt"):
     """Keep the real K1 transaction ID and dirty buffer for Red to undo."""
     provider = root / "fixture"
     shutil.copyfile(TESTS / "agent_fixture.py", provider)
     provider.chmod(0o755)
-    (root / "sample.txt").write_text("red\n")
+    (root / filename).write_text(MULTILINE if multiple else "red\n")
     editor = Editor(root, [
         "-c", "disable_ai=false", "-c", "agent.backend=codex", "-c", "inline_context_preview=true",
         "-c", "clipboard.enabled=false", "-c", "lsp.enabled=false",
-        "-c", f"agent.command={json.dumps(str(provider))}", "sample.txt",
+        "-c", f"agent.command={json.dumps(str(provider))}", filename,
     ])
     try:
         editor.sees("NORMAL")
-        editor.send(" ireword this\x13")
+        editor.send("V2j ichange two lines\x13" if multiple else " ireword this\x13")
         editor.sees("PROPOSED")
         editor.send("a")
         editor.sees("Applied without saving")
@@ -131,10 +151,20 @@ def visible_cells(raw, root):
     return rows
 
 
-def run(exe, reference, name):
-    live = name in ("edit", "pin")
-    with tempfile.TemporaryDirectory(prefix="rk-ih-", dir="/tmp") as tmp:
+def run(exe, reference, name, *, directory="_src_"):
+    live = name not in ("answers", "comment")
+    multiple = name == "locations"
+    # Keep random underscores inside words. Use an explicit pair of real
+    # directories below to test a filename that Markdown would shorten.
+    with tempfile.TemporaryDirectory(prefix="rkih", suffix="xx", dir="/tmp") as tmp:
         root = Path(tmp).resolve()
+        filename = "sample.txt"
+        if name == "literal":
+            filename = f"{directory}/sample.txt"
+            (root / directory).mkdir()
+            (root / "src").mkdir()
+            decoy = root / "src/sample.txt"
+            decoy.write_bytes(b"untouched\n")
         env = dict(
             HOME=str(root), XDG_CONFIG_HOME=str(root / "config"),
             XDG_STATE_HOME=str(root / "state"), XDG_DATA_HOME=str(root / "data"),
@@ -152,7 +182,10 @@ def run(exe, reference, name):
             '{"welcome_completed":true,"last_seen_version":"99.0.0"}\n'
         )
         source = folder / "latest.json"
-        original = recorded(root) if live else with_comment(root) if name == "comment" else snapshot(root)
+        if live:
+            original = recorded(root, multiple, filename)
+        else:
+            original = with_comment(root) if name == "comment" else snapshot(root)
         source.write_text(json.dumps(original))
         events = (root / "provider.events").read_bytes() if live else None
         source.chmod(0o600)
@@ -182,10 +215,15 @@ def run(exe, reference, name):
                 captured = visible_cells(tmux("capture-pane", "-t", "history:0", "-p", "-e"), root)
                 captures.append(captured)
                 screens.append("\n".join(row for row, _ in captured))
+                if name == "literal":
+                    assert decoy.read_bytes() == b"untouched\n"
+                    if len(screens) in (2, 7):
+                        expected = b"Edited\n" if len(screens) == 2 else b"red\n"
+                        assert (root / filename).read_bytes() == expected, screens[-1]
             report = json.loads((root / "log.json").read_text())
             groups = report["conversations"]
             if live:
-                assert "Applied" in screens[0], screens[0]
+                assert any("Applied" in screen for screen in screens)
                 assert any("✓ Undone" in screen for screen in screens)
                 if name == "pin":
                     assert "[resolved]" in screens[3] and "change summary restored" in screens[4]
@@ -197,7 +235,20 @@ def run(exe, reference, name):
                 for key in ("transaction_id", "request_id", "session_id"):
                     assert target[key] == applied[key], key
                 assert target["disposition"] == "undone"
-                assert target["before"] == "red" and target["result"]["replacement"] == "Edited"
+                if multiple:
+                    assert target["before"] == MULTILINE and target["result"]["replacement"] == "Blue\nλ\ngreen\n"
+                    assert [h["start_char"] for h in target["change_summary"]["hunks"]] == [0, 7]
+                    assert "Change 2 of 2" in screens[2] and "sample.txt:3" in screens[2]
+                    assert "Change 1 of 2" in screens[5] and "sample.txt:1" in screens[5]
+                else:
+                    assert target["before"] == "red" and target["result"]["replacement"] == "Edited"
+                if name == "newer":
+                    assert "undo edit" not in screens[3] and screens[3] == screens[4]
+                    assert "Edited!" in screens[5] and "undo edit" in screens[8]
+                if name in ("latest", "pointer"):
+                    assert "Inline changes" in screens[6] and "Undone" in screens[6]
+                if name == "shortcuts":
+                    assert "Keyboard shortcuts" in screens[1] and "Inline history" in screens[3]
                 assert (root / "provider.events").read_bytes() == events
             elif name == "comment":
                 assert "Consider blue instead" in screens[1] and "Consider blue instead" not in screens[2]
@@ -210,7 +261,7 @@ def run(exe, reference, name):
                 assert len(groups) == 2 and groups[1]["resolved"] is True
                 assert [entry["request_id"] for entry in groups[1]["turns"]] == ["id-1", "id-2"]
                 assert "It is a color." in screens[14]
-            assert (root / "sample.txt").read_bytes() == b"red\n"
+            assert (root / filename).read_bytes() == (MULTILINE.encode() if multiple else b"red\n")
             tmux("send-keys", "-t", "history:0", ":qa!", "Enter")
             time.sleep(0.15)
         finally:
@@ -219,9 +270,21 @@ def run(exe, reference, name):
         return captures
 
 
-def compare(exe, name):
+def compare(exe, name, strict=False):
     red = run(exe, True, name)
     k1 = run(BINARY, False, name)
+    if name == "literal" and not strict:
+        # Rust parses the path as emphasis. Check its faulty title and
+        # compare with a literal, equal-width name for the corrected view.
+        control = run(exe, True, name, directory="xsrcx")
+        for step in (2, 3):
+            assert any("/src/sample.txt:1" in line for line, _ in red[step])
+            assert any("/_src_/sample.txt:1" in line for line, _ in k1[step])
+            red[step] = [
+                (text.replace("xsrcx/sample.txt", "_src_/sample.txt"), styles)
+                for text, styles in control[step]
+            ]
+        print("Verified two literal path screens and both files before and after undo.")
     for step, (old, new) in enumerate(zip(red, k1, strict=True)):
         for row, ((text, left), (other, right)) in enumerate(zip(old, new, strict=True)):
             assert text == other, (name, step, row, text, other)
@@ -235,8 +298,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="Compare the reference's shortened path literally")
     args = parser.parse_args()
     if not shutil.which("tmux"):
         parser.error("Install tmux to compare the two terminal renderers")
-    total = sum(compare(args.red.resolve(), name) for name in args.cases or CASES)
+    total = sum(compare(args.red.resolve(), name, args.strict) for name in args.cases or CASES)
     print(f"{total} restored inline history screens and conversation exports checked.")

@@ -100,7 +100,7 @@ fn history-tone(turn: json): role {
 
 type history-span = { end: size, color: role }
 type history-line = {
-  content: hover/row, tones: span[history-span], patch: string
+  content: hover/row, tones: span[history-span]
 }
 type history-lines = { width: size, rows: list[history-line] }
 
@@ -178,8 +178,8 @@ ns for history-lines {
     }
     for line in rows {
       let text = line | .{ marker = prefix, indent = prefix.len() }
-      let content = hover/row.0 | .{ text, code = true, spans }
-      self.rows.append(.0 | .{ content, patch })
+      let content = hover/row.0 | .{ text, code = true, spans, patch }
+      self.rows.append(.0 | .{ content })
     }
   }
 
@@ -226,37 +226,37 @@ ns for history-lines {
 
 ns for history-line {
   fn paint(self, f: *frame, x: size, y: size, width: size) {
-    let part = self.content
-    if self.patch.is-empty() and self.tones.is-empty() {
-      hover/draw-line(f, x, y, width, part, false)
-      return
+    if self.tones.is-empty() hover/draw-line(f, x, y, width, self.content, false)
+    else draw-history-ink(f, x, y, width, self.content, self.tones)
+  }
+}
+
+fn draw-history-ink(f: *frame, x: size, y: size, width: size, part: hover/row, tones: span[history-span]) {
+  let line = part.text
+  let ink = screen/patch-ink.0
+  if part.patch.non-empty() and part.patch != "context" {
+    ink = f.patch-ink-for(part.patch, false, false)
+  }
+  let col = f.label(x, y, width, line.marker, :dialog-text, :dialog, false)
+  if col > 0 { f.cells.[f.cols * y + x].ink = ink.gutter }
+  for glyph in line.cells {
+    if col + glyph.width > width break
+    let fg: role = :dialog-text
+    for mark in tones {
+      if glyph.at < mark.end { fg = mark.color; break }
     }
-    let line = part.text
-    let ink = screen/patch-ink.0
-    if self.patch.non-empty() and self.patch != "context" {
-      ink = f.patch-ink-for(self.patch, false, false)
+    if part.code {
+      fg = highlight/override(f, part.spans, 0, glyph.at, .{ color = fg, end = glyph.at + glyph.text.len() }).color
     }
-    let col = f.label(x, y, width, line.marker, :dialog-text, :dialog, false)
-    if col > 0 { f.cells.[f.cols * y + x].ink = ink.gutter }
-    for glyph in line.cells {
-      if col + glyph.width > width break
-      let fg: role = :dialog-text
-      for mark in self.tones {
-        if glyph.at < mark.end { fg = mark.color; break }
-      }
-      if part.code {
-        fg = highlight/override(f, part.spans, 0, glyph.at, .{ color = fg, end = glyph.at + glyph.text.len() }).color
-      }
-      let face = if part.code f.syntax-face(fg) else screen/face.0
-      f.put(x + col, y, glyph.text, glyph.width, fg, :dialog, face.bold)
-      let cell = f.cells.[y * f.cols + x + col].&
-      cell.italic = face.italic
-      cell.underline = face.underline
-      cell.ink = if (fg is :dialog-text) ink.base else ink.code
-      col = col + glyph.width
-    }
-    if ink.gutter != 0 {
-      for i in col.until(width) { f.cells.[y * f.cols + x + i].ink = ink.gutter }
-    }
+    let face = if part.code f.syntax-face(fg) else screen/face.0
+    f.put(x + col, y, glyph.text, glyph.width, fg, :dialog, face.bold)
+    let cell = f.cells.[y * f.cols + x + col].&
+    cell.italic = face.italic
+    cell.underline = face.underline
+    cell.ink = if (fg is :dialog-text) ink.base else ink.code
+    col = col + glyph.width
+  }
+  if ink.gutter != 0 {
+    for i in col.until(width) { f.cells.[y * f.cols + x + i].ink = ink.gutter }
   }
 }

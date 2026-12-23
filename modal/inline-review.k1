@@ -1,0 +1,74 @@
+ns editor
+
+ns for app {
+  fn review-change(*self, id: string, which: size) {
+    let key = id.copied()
+    let data = self.inline-history.current(self)
+    require inline-log/turn-in(data, key) is :some turn and inline-log/changed(turn) else { return }
+    self.inline-browser.close()
+    self.comment-view = .0
+    let h = self.hover.&
+    let cycling = h.review.is-some()
+    h.close()
+    let index = which.min((inline-log/hunks(turn).len() - 1).max(0))
+    let site = inline-log/review-source(self, turn, index)
+    if site.target is :some src {
+      self.switch-to(src.buffer)
+      self.moved(src.start)
+    }
+    // The open review hides the rendered cursor. When cycling use
+    // the source row in the pane, excluding virtual annotation rows.
+    let anchor-row: ?size = if cycling {
+      let t = self.text()
+      :some((t.row(self.view().cursor) - t.row(self.view().top)).max(0))
+    } else :none
+    let alloc = h.memory.space()
+    h.origin = lsp/anchor/capture(self)
+    let prompt = value/prop(turn, "prompt")
+    h.source = "Request: $prompt".copied-in(alloc)
+    h.phase = :focused
+    h.markup = true
+    h.review = :some .{
+      id = key.copied-in(alloc), path = value/str(value/nested(turn, "location", "file"), "").copied-in(alloc),
+      status = site.status.copied-in(alloc), location = site.location.copied-in(alloc),
+      index, count = site.available, undo = site.undo, anchor-row,
+      diff = .{
+        before = value/prop(turn, "before").copied-in(alloc),
+        after = inline-log/reviewed(turn).copied-in(alloc), label = "after inline edit"
+      }
+    }
+  }
+
+  fn review-input(*self, review: inline-log/review, key: string): bool {
+    let h = self.hover.&
+    if key == "<InlineHistory>" {
+      h.close()
+      self.open-history()
+      return true
+    }
+    if review.count > 1 and (key == "[" or key == "]") {
+      let step = if (key == "[") review.count - 1 else 1
+      self.review-change(review.id, (review.index + step) % review.count)
+      return true
+    }
+    if key != "u" or not review.undo return false
+    // An edit or a buffer switch can arrive after the footer was drawn.
+    // Even within the same file, never undo a different transaction.
+    let id = review.id.copied()
+    require h.origin.current(self) and self.inline-history.find-turn(id) is :some turn and
+      inline-log/can-undo(self.active(), turn) else {
+      h.close()
+      self.notice("inline edit is no longer the latest change. Use transaction history to revert it")
+      return true
+    }
+    let revision = self.active().data.revision
+    h.close()
+    self.undo(false)
+    if self.active().data.revision != revision {
+      self.say("")
+      self.inline-history.notify(id)
+      self.review-change(id, 0)
+    }
+    true
+  }
+}

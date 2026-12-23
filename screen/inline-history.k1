@@ -98,3 +98,43 @@ fn draw-inline-history(a: *app, f: *frame) {
   let footer = history-bar(l.width, browser, action, pin)
   draw-key-bar(f, 1, bottom - 1, l.width, footer, :dialog, [])
 }
+
+fn draw-inline-notice(a: *app, f: *frame, y: size, room: size): bool {
+  let log = a.inline-history.&
+  let notice = log.notice.&
+  if (not notice.active) or room < 1 or notice.expired() return false
+  if a.hover.open() or a.comment-view.open or a.shortcuts.open or a.mode is :picker or
+     a.dialog-worker().is-some() or a.inline-browser.confirm return false
+  for group in inline-log/groups(log.snapshot()) {
+    for turn in inline-log/turns(group) {
+      if inline-log/request(turn) != log.completion continue
+      let status = inline-log/notice-status(turn)
+      if status.is-empty() return false
+      let place = value/field(turn, "location")
+      let file = display-name(value/prop(group, "cwd"), value/prop(place, "file"))
+      let first = inline-log/position(place, "start", "line") + 1
+      let range = inline-log/range-label(place)
+      let source = if (range == "$first–$first") "$file:$first" else "$file:$range"
+      let hint = if room >= 48 " · Space N" else ""
+      let prefix = if room >= 48 "$status · " else ""
+      let x = f.label(0, y, room, prefix, :text, :paper, false)
+      let width = (room - x - display-cells(hint)).max(0)
+      if display-cells(source) > width - 2 { source = "…".concat(title-tail(source, (width - 3).max(0))) }
+      let n = f.label(x, y, width, "[$source]", :text, :paper, true)
+      let link = f.markdown-ink(:link)
+      for i in x.until(x + n) {
+        let c = f.cells.[f.cols * y + i].&
+        c.ink = link.slot
+        c.underline = true
+      }
+      let _ = f.label(x + n, y, room - x - n, hint, :text, :paper, false)
+      if n > 0 {
+        notice.left = x
+        notice.right = x + n
+        if notice.shown == 0 { notice.shown = std/time/read-cpu-counter() }
+      }
+      return true
+    }
+  }
+  false
+}

@@ -1,0 +1,83 @@
+// A review outlives the selected history row. Copy only its display
+// fields into the hover. Navigation and undo look up the request again.
+ns inline-log
+use std/json/json
+
+type review = {
+  id: string, path: string, status: string, location: string, index: size, count: size, undo: bool,
+  anchor-row: ?size, diff: editor/history-diff
+}
+
+fn can-undo(b: *editor/item, turn: json): bool {
+  if value/prop(turn, "disposition") == "undone" return false
+  require b.data.replay-node(false) is :some index else { return false }
+  let tx = value/prop(turn, "transaction_id")
+  tx.non-empty() and tx == b.data.nodes.[index].id
+}
+
+type review-site = { status: string, location: string, target: ?source, available: size, undo: bool }
+
+fn review-source(a: *editor/app, turn: json, which: size): review-site {
+  let location = value/field(turn, "location")
+  let path = value/prop(location, "file")
+  let first = position(location, "start", "line") + 1
+  let status = if (value/prop(turn, "disposition") == "undone") "Undone" else "Applied · source unavailable"
+  let count = hunks(turn).len()
+  let available: size = 0
+  let undo = false
+  let target: ?source = :none
+  if locate(a, turn) is :some src {
+    let b = src.buffer
+    let t = b.data.text.&
+    let expected = reviewed(turn)
+    let same = src.end - src.start == expected.len() and t.slice(src.start, src.end) == expected
+    status = change-label(turn, same, b.data.dirty)
+    let at = src.start
+    if same and value/prop(turn, "disposition") != "undone" {
+      available = count
+      at = hunk-location(t, src.start, src.end, turn, which)
+    }
+    first = t.row(at) + 1
+    target = :some(src | .{ start = at })
+    undo = can-undo(b, turn)
+  }
+  .{ status, location = "$path:$first", target, available, undo }
+}
+
+// The latest request remains addressable after its short-lived link expires.
+type notification = { active: bool, shown: u64, left: size, right: size }
+
+ns for notification {
+  fn expired(self): bool { self.shown != 0 and std/time/elapsed-ms(self.shown) >= 12000 }
+
+  fn hit(self, column: size): bool {
+    self.active and self.left <= column and column < self.right and not self.expired()
+  }
+}
+
+ns for store {
+  fn notify(*self, id: string) {
+    self.completion = self.latest.store(id)
+    self.notice = .0 | .{ active = true }
+  }
+
+  fn expire-notice(*self): bool {
+    if not self.notice.expired() return false
+    self.notice = .0
+    true
+  }
+}
+
+fn notice-status(turn: json): string {
+  let state = value/prop(turn, "state")
+  if state is {
+    "ready" -> if proposed(turn) "Inline edit ready" else "Inline answer retained",
+    "completed" -> if value/nested(turn, "result", "needs_agent") is :str _ "Inline needs Agent"
+      else if not changed(turn) "Inline finished"
+      else if (value/prop(turn, "disposition") == "undone") "Inline edit undone"
+      else "Inline edit applied",
+    "declined" -> "Inline edit declined",
+    "failed" or "rejected" -> "Inline failed",
+    _ -> ""
+  }
+}

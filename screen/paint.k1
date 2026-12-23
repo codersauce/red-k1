@@ -299,6 +299,7 @@ fn draw-pane(a: *app, f: *frame, id: size, site: *popup-site) {
 }
 
 fn footer(a: *app, f: *frame) {
+  a.inline-history.notice.right = 0
   let y = f.rows - 1
   if a.mode is :select-query or a.hx.register-prompt.non-empty() { draw-hx-prompt(a, f); return }
   if a.mode is :command or a.mode is :search {
@@ -323,6 +324,7 @@ fn footer(a: *app, f: *frame) {
     let room = if waiting.is-empty() f.cols else (f.cols - 10).max(0)
     if waiting.non-empty() { let _ = f.label(room, y, f.cols - room, waiting, :text, :paper, false) }
     let msg = a.msg
+    if msg.is-empty() and draw-inline-notice(a, f, y, room) return
     if draw-issue(a.messages.&, f, y, msg, a.message-style, a.error, room) return
     if setup-hint(a, room) is :some hint { hint.draw(f, y); return }
     let ink: role = if a.message-style is {
@@ -435,7 +437,7 @@ fn paint(a: *app): frame {
   if a.hover.open() and a.hover.origin.current(a) {
     // A documentation card can span a vertical divider. Its height
     // still follows the rows available in the active window.
-    a.hover.paint(f.&, site.viewport | .{ x = 0, width = f.cols })
+    a.hover.paint(f.&, site.viewport | .{ x = 0, width = f.cols }, a.config)
   }
   if a.rename.open draw-rename(a, f.&, site.viewport)
   if (a.mode is :picker) draw-picker(a, f.&)

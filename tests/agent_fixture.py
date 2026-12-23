@@ -51,7 +51,9 @@ def main():
         if "id" not in req:
             continue
         result = {}
-        if name == "config/read":
+        if name == "account/read":
+            result = {"account": {"type": "chatgpt"}, "requiresOpenaiAuth": True}
+        elif name == "config/read":
             result = {"config": {"mcp_servers": {"must_be_disabled": {}}}}
         elif name == "configRequirements/read":
             result = {
@@ -66,7 +68,22 @@ def main():
             result = {"thread": {"id": "test"}}
         elif name == "turn/start":
             assert p["environments"] == [] and p["sandboxPolicy"]["type"] == "readOnly"
-            info = json.loads(p["input"][0]["text"])
+            prompt = p["input"][0]["text"]
+            if prompt.startswith("Instruction:\n"):
+                # The interactive Codex backend submits the proposal as a
+                # tool call. Keep this separate from the JSON-only adapter.
+                assert prompt.startswith("Instruction:\nreplace the color line\n\nEditor-owned target and context:")
+                send(id_=req["id"], result={"turn": {"id": "turn"}})
+                print(json.dumps({
+                    "method": "item/tool/call", "id": "replace",
+                    "params": {"threadId": "test", "turnId": "turn", "callId": "proposal",
+                               "tool": "submit_replacement", "arguments": {"replacement": "Edited\n"}},
+                }), flush=True)
+                acknowledgement = json.loads(sys.stdin.readline())
+                assert acknowledgement["id"] == "replace" and acknowledgement["result"]["success"]
+                send("turn/completed", {"threadId": "test", "turn": {"id": "turn", "status": "completed"}})
+                continue
+            info = json.loads(prompt)
             if info["instruction"] == "missing turn":
                 send(id_=req["id"], result={"turn": {}})
                 continue
@@ -83,6 +100,10 @@ def main():
                         raise TimeoutError("disconnected session did not release the proposal")
                     time.sleep(0.05)
             reply = {"message": "Test proposal", "replacement": "Edited"}
+            if info["instruction"] == "replace the color line":
+                reply["replacement"] = "Edited\n"
+            if info["instruction"] == "change two lines":
+                reply["replacement"] = "Blue\nλ\ngreen\n"
             send(
                 "item/completed",
                 {

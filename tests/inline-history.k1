@@ -90,6 +90,56 @@
     assert(b.data.text.matches("blue\n"))
   }
 
+  fn(test-runtime) review-never-undoes-an-edit-after-the-displayed-transaction() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN.merge(std/json/to-value(.{ inline_context_preview = true }))
+    a.surface-size(96, 26)
+    let b = a.install("sample.txt", "red\n", :none)
+    a.prepare-agent(true, "")
+    let _ = a.inline-history.begin-turn(a, "rewrite").!
+    a.assist.complete(std/json/to-value(.{ message = "Done", replacement = "blue" }))
+    a.inline-history.received(a, false)
+    a.apply-proposal(false)
+    let turn = inline-log/turns(inline-log/groups(a.inline-history.snapshot()).[0]).[0]
+    let id = inline-log/request(turn).copied()
+    let scratch = mem/current-arena().mark()
+    for i in 0.until(24) {
+      a.review-change(id, 0)
+      let frame = editor/paint(a)
+      assert(frame.row-text(5).contains-string("Inline changes"))
+      assert(a.hover.review.!.undo)
+      mem/current-arena().pop-to-mark(scratch)
+      assert-equals(a.hover.review.!.id, id)
+      if i < 23 a.key("<Esc>")
+    }
+    // Simulate a background write after the frame with "u undo edit".
+    a.begin(:plugin)
+    assert(a.edit(0, 0, "later "))
+    assert(a.commit())
+    let changed = b.data.revision
+    a.key("u")
+    assert(not a.hover.open())
+    assert(b.data.text.matches("later blue\n"))
+    assert-equals(b.data.revision, changed)
+    assert(a.msg.contains-string("no longer the latest change"))
+    a.undo(false)
+    a.review-change(id, 0)
+    a.key("u")
+    assert(b.data.text.matches("red\n"))
+    assert(not a.hover.review.!.undo)
+    assert(a.inline-history.notice.active)
+    let _ = editor/paint(a)
+    assert-equals(a.inline-history.notice.shown, 0)
+    a.key("<Esc>")
+    let frame = editor/paint(a)
+    assert(frame.row-text(25).contains-string("Inline edit undone"))
+    assert(a.inline-history.notice.hit(25))
+    a.last-inline()
+    assert(not a.inline-history.notice.active)
+    assert-equals(a.hover.review.!.id, id)
+  }
+
   fn(test-runtime) a-reused-pane-slot-cannot-inherit-an-inline-edit() {
     let a = editor/new()
     defer editor/destroy(a)

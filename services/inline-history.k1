@@ -15,6 +15,7 @@ type store = {
   generation: size,
   latest: lifetime/bytes,
   completion: string,
+  notice: notification,
   anchors: list[anchor],
   markers: list[marker],
   moved: bool

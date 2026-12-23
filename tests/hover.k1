@@ -36,7 +36,7 @@
       assert-equals(h.choices.[0].label, "Go to /tmp/hover $cycle.rs:4:9")
       for width in [98, 29, 98]: span[size] {
         let f = screen/frame/new(width, 19, false)
-        h.paint(f.&, .{ x = 0, y = 0, width, height = 17 })
+        h.paint(f.&, .{ x = 0, y = 0, width, height = 17 }, config/BUILTIN)
         assert(h.layout.box.x + h.layout.box.width <= width)
         assert(h.layout.box.y + h.layout.box.height <= 17)
         assert(h.source.contains-string("for $cycle"))

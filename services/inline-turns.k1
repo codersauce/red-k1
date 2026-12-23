@@ -130,7 +130,7 @@ ns for store {
       session_id       = if r.thread.is-empty() json:null else json:str r.thread
     })
     if self.patch(a, r.history-id, values) and background {
-      self.completion = self.latest.store(r.history-id)
+      self.notify(r.history-id)
     }
   }
 

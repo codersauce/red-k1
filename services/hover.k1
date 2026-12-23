@@ -23,6 +23,7 @@ type state = {
   markup: bool,
   choices: list[choice],
   details: list[detail],
+  review: ?inline-log/review,
   detail-bytes: size,
   selected: size,
   scroll: size,

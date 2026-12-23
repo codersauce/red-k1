@@ -53,6 +53,10 @@ ns for app {
       }
       return
     }
+    if (not m.release) and m.button == 0 and m.y == self.rows - 1 and self.inline-history.notice.hit(m.x) {
+      self.last-inline()
+      return
+    }
     if self.inline-browser.open { self.history-click(m); return }
     if self.inline-form.open { self.inline-prompt-click(m); return }
     if self.status.open {

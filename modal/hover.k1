@@ -82,7 +82,7 @@ ns for app {
   fn poll-hover(*self): bool {
     let h = self.hover.&
     if h.phase is :closed return false
-    if h.details.non-empty() and h.origin.current(self) return false
+    if (h.details.non-empty() or h.review.is-some()) and h.origin.current(self) return false
     let valid = h.origin.current(self) or self.hover-over-prompt()
     if valid and self.hover-server() is :some s and s.started == h.server {
       if h.request == 0 or std/time/elapsed-ms(h.started) < 20000 return false
@@ -137,6 +137,7 @@ ns for app {
     if not h.open() return false
     let key = if stroke.paste "" else stroke.value
     if key == "<Esc>" or key == "q" { h.close(); return true }
+    if h.review is :some review and self.review-input(review, key) return true
     if h.phase is :preview and (key == "K" or key == "<Tab>" or key == "<S-Tab>") {
       self.request-hover()
       return true
