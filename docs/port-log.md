@@ -72,6 +72,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Selecting sentences and paragraphs with Vim counts
+
+At `447ddaf`, Vim accounts for the spaces between sentences when a count changes the selection. Visual paragraph selections cover whole lines. The [per-key comparison](../tests/parity/prose.py) also checked operators ending at `ge` or `gE`, undo and redo.
+
+Across 1,078 histories against isolated Rust `a9af0d1f`, the first run matched 4,806 of 7,824 states. The final run matched 7,780 directly and checked 44 carriage-return positions separately under the [Rust #549 decision](#editing-the-last-visible-character).
+
+The first live run missed counted Visual prefixes and line-end status columns. The final [67 live histories](../tests/parity/prose_writes.py) matched 488 screens and 134 saves on each of the isolated terminal and the published 0.17.0 release. Another 33 screens checked the corrected status separately. Seven additional count cases matched 50 screens and 14 saves per reference.
+
+Selecting the last sentence in a [65,537-sentence paragraph](../tests/prose.k1) used zero additional bytes in the event arena in that test. The measurement began after constructing the document.
+
+The frozen Apple Silicon build (digest prefix `fce4dba3bc4d`) passed its self-check, 675 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 137.419 seconds, with 496 passes and two skips. The desktop build and benchmarks passed.
+
 ### Keeping Vim shortcuts out of Helix editing
 
 An F6 binding for Vim’s `ForceSave` could write a Helix draft in Normal, Select or Insert mode. At `59331ce`, Vim bindings no longer intercept Helix file editing. Splitting a view or cycling windows keeps Select mode and each pane’s own ranges. Moving between buffers with `gn` or `gp` ends Select mode.
