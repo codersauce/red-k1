@@ -89,6 +89,8 @@ An earlier run against the isolated reference passed 48 of 51 groups before thos
 
 The frozen Apple Silicon build (digest prefix `a759129ac5ca`) passed its self-check, 702 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 139.096 seconds, with 496 passes and two skips. The signed AppKit hidden-window checks passed, including a 1080 × 680 capture. Benchmarks ran with a guest active.
 
+The frozen `8bc62ec` binary then passed 133 groups against isolated Rust `a9af0d1f`. The 140 Insert arrow histories matched 972 screens and 280 saves, with eight [Rust #549](https://github.com/codersauce/red/issues/549) columns checked separately. The 160 mapped navigation histories used the same controls as the published release. The 74 prose cases matched 538 screens and 148 saves with 33 additional line-end checks. The run included 361 local paste cases with the earlier controls and 188 mapped input cases.
+
 ### Editing to a Vim search result
 
 At `00720c3`, `d/` and `c?` wait for Enter to apply the edit. Escape cancels it. A change to the source or the owning split invalidates the pending edit. The `.` command repeats the accepted query. The `*` key searches for the keyword under the cursor, including inside longer words. Set `vim_backward_word_search = true` to bind `#`.
@@ -116,6 +118,8 @@ At `4716dcc`, all 120 comparison groups passed against the isolated terminal. Th
 The frozen Apple Silicon build at `4716dcc` (digest prefix `2e809f245ddd`) passed the self-check, 687 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 136.739 seconds, with 496 passes and two skips. The signed desktop build and hidden AppKit test passed, including a 1080 × 680 capture. Benchmarks ran with a guest active.
 
 The frozen binary also repeated the comparison against the published Rust 0.17.0 release. All 27 histories, 189 styled screens and 81 saves matched.
+
+The Debian run at `4716dcc` verified 1,560 files and passed 686 tests per runtime configuration and 22 keyboard cases. The process suite took 327.621 seconds, with 496 passes and two skips. The archive checksum matched (prefix `00a9a120fc7c`). The original and packaged executables were byte-identical (digest prefix `956006193671`), and both passed all 63 terminal replays.
 
 ### Formatting a paste with an attached language server
 
