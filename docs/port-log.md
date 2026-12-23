@@ -50,6 +50,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 22 December 2026
 
+### Moving to the right character in Learn practice
+
+The frozen Apple Silicon archive at `e5f7545` passed 627 ordinary and 627 optimized tests. The process suite took 159.311 seconds, with 484 passes, two skips and one Learn failure. In practice, `$x` deleted the first letter of `let` instead of the extra semicolon. The same executable reproduced the error in all 12 attempts.
+
+At `ebb7f8c`, Learn uses the editor’s navigation handler for permitted lesson actions. The [practice check](../modal/tutorial.k1) verifies that movements affect only the lesson and that an unrelated document stays unchanged. Twelve focused repeats, 28 process tests and five sanitizer checks passed.
+
+To address separate timing differences, the [Essentials comparison](../tests/parity/learn.py) waits for help to close and the third completion ID to be saved. The [tour comparison](../tests/parity/welcome.py) waits for the theme picker to open and close. Three complete runs against the isolated Rust `ec516f8d` terminal each matched 31 Essentials checkpoints, four completions, two practice saves, nine quick-tour states and 22 guided-tour states.
+
 ### Moving with custom Vim key bindings
 
 At `e5f7545`, a mapped key can move by word, sentence, paragraph or screen position in Normal, Insert and Visual modes. For example, setting `keys.insert.F6 = "MoveToLineEnd"` moves the insertion point to the end of the line.
