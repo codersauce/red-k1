@@ -36,6 +36,14 @@
 
 ## 22 December 2026
 
+### Repeating typed text after automatic wrapping
+
+At `bf587e6`, repeating an insertion after a comment wraps inserts only the text the user typed. A mapped linewise yank keeps all selected characters and line separators, including text on a final line without a newline.
+
+Four [repeat checks](../tests/parity/vim_repeat_writes.py) used retyping as a control. Five [mapped yank checks](../tests/parity/mapped_edits.py) used ordinary `yy`. The tests also verified the original Rust output bytes separately.
+
+The optimized Apple Silicon run against the isolated Rust `9aeaae7e` terminal passed 125 of 131 groups initially. Six groups started before the executable was ready. All six passed on retry with the same binary. Across 643 histories, the comparisons covered 3,955 shared screens and 1,367 shared saves, plus 20 separate marker or cursor checks and three CRLF byte checks. The 106 focused sanitizer checks and all 59 Vim clipboard histories passed.
+
 ### Protecting Vim selections during clipboard requests
 
 At `635b65c`, a delayed clipboard reply belongs to the selection that requested it. An empty reply leaves the selection and document unchanged. If a read is missing or refused, K1 can use a local register.
@@ -70,7 +78,7 @@ The frozen Apple Silicon archive used tree `dd50adb9`. It differed from `73bcdb0
 
 At `a6eae8e`, a mapped edit can specify a range using zero-based Unicode scalar positions. The end position is excluded. A count before `DeleteCurrentLines` repeats the command, so undo can restore one deletion at a time.
 
-The [mapped edit comparison](../tests/parity/mapped_edits.py) matched 884 screens and 304 saves across 152 histories, including undo. It covered ranges, joins, indentation and case changes. Mapped linewise yanks still need separate verification.
+The [mapped edit comparison](../tests/parity/mapped_edits.py) matched 884 screens and 304 saves across 152 histories, including undo. It covered ranges, joins, indentation and case changes. [Mapped linewise yanks](#repeating-typed-text-after-automatic-wrapping) were checked later.
 
 The optimized Mac run passed 149 groups against the isolated Rust `9aeaae7e` terminal. Across 729 histories, 4,708 screens and 1,530 saves matched directly. Another 131 screens and four saves had separate checks. All 308 settings cases and 89 focused sanitizer checks passed.
 
