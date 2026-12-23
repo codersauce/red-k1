@@ -109,6 +109,8 @@ The final combined Mac candidate (tree `acf966b5`, executable digest prefix `7a9
 
 An earlier sweep passed 32 of 34 groups. Running Vim search with the correct state driver matched 1,259 states directly and verified eight separately. Another check initially missed `+hidden` on one of 44 screens. All 44 matched unchanged on retry. The cause remains unknown. The combined candidate passed `make check`, its self-check and 32 focused sanitizer checks.
 
+The same Mac development binary at `1b68c28` also passed [formatting checks](../tests/parity/servers.py) with installed Taplo and clangd servers. Both workflows verified formatting, undo, redo and the bytes written to disk.
+
 ### Checking terminal key reports and help colors
 
 At `1f637d9`, the standalone `keys` diagnostic waits up to two seconds for the terminal’s response. Editor startup keeps its 180 ms negotiation window and continues handling input. The [key tests](../tests/parity/key_reports.py) cover Ctrl-J, Enter, Backspace, Escape, Shift with Unicode text and Enter before the Kitty response, including `--count 0`.
@@ -151,7 +153,9 @@ A Mac diagnostic on the same source set a one-microsecond foreground limit. Expl
 
 At `d124108`, only the tests changed. They allow the parser to finish pending work before checking the published index. Each optimized test passed six repeats even with a one-microsecond default. At the original limits, `make check` and 51 focused sanitizer checks passed.
 
-The Debian retry with the test changes from `d124108` passed five repetitions of each of the three focused checks.
+The Debian QEMU retry used the original `b409895` terminal (digest prefix `b4064217ba0d`) and only the three test files from `d124108`. Each focused check passed five repeats. All 808 ordinary tests, 808 optimized tests and 63 replays passed. The process suite took 816.348 seconds, with 516 passes, two skips and seven timeouts across one companion server test, five conversation tests and one draft panel test.
+
+A fresh guest used the same executable, test files and deadlines. All seven timed-out checks passed in 15.145 seconds. The full process suite then took 594.559 seconds, with 523 passes and two skips for Zsh and Finder. Both retries passed the self-check and 22 keyboard cases. The final run passed all 808 sanitizer checks and 63 terminal replays before and after installation. The verified archive (digest prefix `a46c2ab47bca`) contained a byte-identical executable. The cause of the earlier timeouts remains unknown.
 
 ### Undoing prompt text and detaching a session
 
