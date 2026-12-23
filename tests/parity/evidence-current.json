@@ -452,6 +452,23 @@
       "tests/parity/helix_language.py#def requests("
     ]
   },
+  "action/Command": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared Ex prompt echoes and destination rows, numbered and last-line addresses, direct buffer choices and stable IDs after closing a buffer. The checks include malformed and overflowing addresses.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"go\":",
+      "tests/parity/buffer_do.py#\"bottom\":",
+      "tests/parity/buffer_do.py#\"stable\":",
+      "tests/parity/buffer_do.py#\"overflow\":",
+      "tests/parity/ex_commands.py#\":buffer 1\"",
+      "tests/parity/ex_commands.py#\":$\""
+    ]
+  },
   "action/CommandPalette": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 162 styled command and search grids, 17 selected titles, wrap toggles, shortcut search and saved query history.",
@@ -509,6 +526,25 @@
     "tests": [
       "tests/parity/agent_policy.py#def trial(",
       "tests/parity/agent_policy.py#def compare("
+    ]
+  },
+  "action/ConfirmSubstitute": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Checked the active match, another page, skipped and accepted matches, quit, last, cancellation and one-step undo. Fresh answers after dot are checked against an independently repeated command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"confirm\":",
+      "tests/parity/substitute.py#\"quit\":",
+      "tests/parity/substitute.py#\"escape\":",
+      "tests/parity/substitute.py#\"last\":",
+      "tests/parity/substitute.py#\"far\":",
+      "tests/parity/substitute_repeat.py#\"yes\":",
+      "tests/parity/substitute_repeat.py#\"quit\":",
+      "tests/substitute.k1#a-pending-answer-only-applies-to-the-original-revision"
     ]
   },
   "action/Delete": {
@@ -2596,6 +2632,23 @@
       "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
     ]
   },
+  "action/OpenBufferById": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared Ex prompt echoes and destination rows, numbered and last-line addresses, direct buffer choices and stable IDs after closing a buffer. The checks include malformed and overflowing addresses.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"go\":",
+      "tests/parity/buffer_do.py#\"bottom\":",
+      "tests/parity/buffer_do.py#\"stable\":",
+      "tests/parity/buffer_do.py#\"overflow\":",
+      "tests/parity/ex_commands.py#\":buffer 1\"",
+      "tests/parity/ex_commands.py#\":$\""
+    ]
+  },
   "action/OpenDiagnosticsPicker": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
@@ -3707,6 +3760,40 @@
       "tests/parity/mapped_navigation.py#def correction("
     ]
   },
+  "action/SetRelativeLineNumbers": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked Vim and Helix gutter repaint after the long and short relative-number commands. Also checked wrap toggles, unsupported switches, cursor positions, undo and saved bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/set_options.py#\":set rnu\"",
+      "tests/parity/set_options.py#\":set nornu\"",
+      "tests/parity/set_options.py#\":set relativenumber\"",
+      "tests/parity/set_options.py#\":set norelativenumber\"",
+      "tests/parity/set_options.py#\"wrap\":",
+      "tests/parity/set_options.py#UNSUPPORTED"
+    ]
+  },
+  "action/SetWrap": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked Vim and Helix gutter repaint after the long and short relative-number commands. Also checked wrap toggles, unsupported switches, cursor positions, undo and saved bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/set_options.py#\":set rnu\"",
+      "tests/parity/set_options.py#\":set nornu\"",
+      "tests/parity/set_options.py#\":set relativenumber\"",
+      "tests/parity/set_options.py#\":set norelativenumber\"",
+      "tests/parity/set_options.py#\"wrap\":",
+      "tests/parity/set_options.py#UNSUPPORTED"
+    ]
+  },
   "action/ShowDialog": {
     "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
     "note": "Compared 51 Lua dialog histories and 205 screens with the isolated editor. Covered explicit cancellation, dangerous actions, key and pointer choices, queued input and narrow layouts.",
@@ -3983,6 +4070,24 @@
       "tests/parity/inline_applied.py#undo-redo",
       "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
       "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/Substitute": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Compared current, numeric and whole-buffer replacements and character, line and block selections. Reversed selections, recalled marks, exact saves and undo are included.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"current\":",
+      "tests/parity/substitute.py#\"numeric\":",
+      "tests/parity/substitute.py#\"global\":",
+      "tests/parity/substitute.py#\"visual\":",
+      "tests/parity/substitute.py#\"reverse\":",
+      "tests/parity/substitute.py#\"block\":",
+      "tests/parity/substitute.py#\"marks\":"
     ]
   },
   "action/TillCharBackward": {
@@ -4701,6 +4806,24 @@
       "tests/parity/package_terminal.py#def grammars("
     ]
   },
+  "cli-RootCommand/clipboard": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Captured reports and explicit test copies inside private pipes and terminals. Checked each exit, error stream, empty output on invalid settings and packet absence under disabled or oversized conditions. The limit counts UTF-8 bytes before encoding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/clipboard_report.py#\"disabled-osc\":",
+      "tests/parity/clipboard_report.py#\"zero\":",
+      "tests/parity/clipboard_report.py#\"too-large\":",
+      "tests/parity/clipboard_report.py#\"bad-backend\":",
+      "tests/parity/clipboard_report.py#len(TOKEN) - 1",
+      "tests/parity/clipboard_report.py#len(TOKEN) + 1",
+      "tests/parity/clipboard_report.py#out.count(PACKET)"
+    ]
+  },
   "cli-RootCommand/completions": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared five generated scripts. Four spell out explicit native grammar approval. The Zsh root argument is corrected. Checked real Bash, Fish and Zsh buffers separately.",
@@ -4797,6 +4920,23 @@
       "tests/parity/plugin_author.py#def compare(",
       "tests/parity/plugin_author.py#def snapshot(",
       "tests/parity/plugin_author.py#def run("
+    ]
+  },
+  "colon/$": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared Ex prompt echoes and destination rows, numbered and last-line addresses, direct buffer choices and stable IDs after closing a buffer. The checks include malformed and overflowing addresses.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"go\":",
+      "tests/parity/buffer_do.py#\"bottom\":",
+      "tests/parity/buffer_do.py#\"stable\":",
+      "tests/parity/buffer_do.py#\"overflow\":",
+      "tests/parity/ex_commands.py#\":buffer 1\"",
+      "tests/parity/ex_commands.py#\":$\""
     ]
   },
   "colon/InlineActivity": {
@@ -5296,6 +5436,22 @@
       "tests/parity/ex_commands.py#:5,3join"
     ]
   },
+  "colon/jobs": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked both history commands, help, filtering, detail, dismissal and copying a Unicode message. Timed jobs and register saves use a local fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\":jobs",
+      "tests/parity/messages.py#\":messages",
+      "tests/parity/messages.py#\"help-jobs\":",
+      "tests/parity/messages.py#\"help-details\":",
+      "tests/parity/messages.py#\"copy-unicode\":"
+    ]
+  },
   "colon/join": {
     "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
     "note": "Compared line and range joins, printed errors and a limited set of accepted and rejected commands over listed buffers. Further address grammar and batch command cases remain.",
@@ -5454,6 +5610,22 @@
       "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
     ]
   },
+  "colon/messages": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked both history commands, help, filtering, detail, dismissal and copying a Unicode message. Timed jobs and register saves use a local fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\":jobs",
+      "tests/parity/messages.py#\":messages",
+      "tests/parity/messages.py#\"help-jobs\":",
+      "tests/parity/messages.py#\"help-details\":",
+      "tests/parity/messages.py#\"copy-unicode\":"
+    ]
+  },
   "colon/new": {
     "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
     "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
@@ -5482,6 +5654,20 @@
       "tests/parity/search_edits.py#\"preview\":",
       "tests/parity/search_views.py#def colors(",
       "tests/parity/search_status.py#def expressions("
+    ]
+  },
+  "colon/nohlsearch": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Compared the highlighted search after clearing it using the short and long commands, then moving to another match and back.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/command_views.py#\":noh",
+      "tests/parity/command_views.py#\":nohlsearch",
+      "tests/parity/search_views.py#\":nohlsearch"
     ]
   },
   "colon/nowrap": {
@@ -5637,6 +5823,23 @@
       "tests/parity/format_save.py#def events("
     ]
   },
+  "colon/set": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked Vim and Helix gutter repaint after the long and short relative-number commands. Also checked wrap toggles, unsupported switches, cursor positions, undo and saved bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/set_options.py#\":set rnu\"",
+      "tests/parity/set_options.py#\":set nornu\"",
+      "tests/parity/set_options.py#\":set relativenumber\"",
+      "tests/parity/set_options.py#\":set norelativenumber\"",
+      "tests/parity/set_options.py#\"wrap\":",
+      "tests/parity/set_options.py#UNSUPPORTED"
+    ]
+  },
   "colon/sp": {
     "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
     "note": "Compared the common short and long Ex forms for horizontal, vertical and new splits, with file arguments, closing, Only and alternate navigation. Does not cover the complete abbreviation registry.",
@@ -5776,6 +5979,23 @@
       "tests/parity/write_all.py#def compare("
     ]
   },
+  "colon/wrap": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked Vim and Helix gutter repaint after the long and short relative-number commands. Also checked wrap toggles, unsupported switches, cursor positions, undo and saved bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/set_options.py#\":set rnu\"",
+      "tests/parity/set_options.py#\":set nornu\"",
+      "tests/parity/set_options.py#\":set relativenumber\"",
+      "tests/parity/set_options.py#\":set norelativenumber\"",
+      "tests/parity/set_options.py#\"wrap\":",
+      "tests/parity/set_options.py#UNSUPPORTED"
+    ]
+  },
   "colon/write": {
     "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
     "note": "Compared force on the write separately from quitting the editor. Both files survive a refused quit and a later Write All. Checked the resulting commands with a limited set of spellings.",
@@ -5839,6 +6059,24 @@
       "tests/markdown_test.py#def test_yank_includes_empty_lines_and_works_outside_markdown("
     ]
   },
+  "flag/--agent-check": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared offline readiness with local version fixtures, including the threshold, prereleases, failed processes, directories and both providers installed. Only the configured command received --version. Local header tests distinguish launchers from native packages. No live provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"working\":",
+      "tests/parity/agent_check.py#\"directory-link\":",
+      "tests/parity/agent_check.py#\"claude-both\":",
+      "tests/parity/agent_check.py#\"claude-old\":",
+      "tests/parity/agent_check.py#\"0.144.0\"",
+      "tests/parity/agent_check.py#\"0.144.1\"",
+      "services/diagnostics.k1#native-packages-and-launcher-scripts-have-different-companion-checks"
+    ]
+  },
   "flag/--attach": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Connected both v5 clients to the other editor's local owner. Checked typed text, paste, resize, reconnect, mouse edits and owner shutdown.",
@@ -5864,6 +6102,42 @@
       "tests/parity/settings.py#def compare("
     ]
   },
+  "flag/--config": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared ordered overrides, malformed values, a multi-line section and a command with spaces. File and root settings here cover the offline check, including a relative command with a root argument.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"overrides\":",
+      "tests/parity/agent_check.py#\"multi-line\":",
+      "tests/parity/agent_check.py#\"malformed\":",
+      "tests/parity/agent_check.py#\"spaces\":",
+      "tests/parity/agent_check.py#\"root\":",
+      "tests/parity/agent_check.py#\"missing-root\":",
+      "tests/parity/agent_check.py#\"relative-root\":"
+    ]
+  },
+  "flag/--config-override": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared ordered overrides, malformed values, a multi-line section and a command with spaces. File and root settings here cover the offline check, including a relative command with a root argument.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"overrides\":",
+      "tests/parity/agent_check.py#\"multi-line\":",
+      "tests/parity/agent_check.py#\"malformed\":",
+      "tests/parity/agent_check.py#\"spaces\":",
+      "tests/parity/agent_check.py#\"root\":",
+      "tests/parity/agent_check.py#\"missing-root\":",
+      "tests/parity/agent_check.py#\"relative-root\":"
+    ]
+  },
   "flag/--core-session": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Removing the PID file did not allow a second owner to replace an active endpoint. The original token, client attach and clean stop were checked.",
@@ -5874,6 +6148,25 @@
     "status": "partial",
     "tests": [
       "tests/parity/ownership.py#def rendezvous("
+    ]
+  },
+  "flag/--detach": {
+    "k1": "237a590814c2e084df19c37c926b5f6d252ec873",
+    "note": "Compared initial names, duplicates, busy clients, empty names and missing endpoints. Both editors edited a Unicode draft, disconnected, reattached to the same owner and saved after undo and redo. K1 requires both streams to be terminals before spawning the first owner.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/detach.py#\"default\":",
+      "tests/parity/detach.py#\"named\":",
+      "tests/parity/detach.py#\"modified\":",
+      "tests/parity/detach.py#\"repeat\":",
+      "tests/parity/detach.py#\"errors\":",
+      "tests/parity/detach.py#def rejected(",
+      "tests/session_test.py#test_interactive_detach_needs_both_streams_before_starting_an_owner",
+      "tests/session_test.py#test_resize_while_waiting_for_the_initial_frame"
     ]
   },
   "flag/--eject": {
@@ -5959,6 +6252,24 @@
       "tests/parity/ownership.py#def rejected("
     ]
   },
+  "flag/--root": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared ordered overrides, malformed values, a multi-line section and a command with spaces. File and root settings here cover the offline check, including a relative command with a root argument.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"overrides\":",
+      "tests/parity/agent_check.py#\"multi-line\":",
+      "tests/parity/agent_check.py#\"malformed\":",
+      "tests/parity/agent_check.py#\"spaces\":",
+      "tests/parity/agent_check.py#\"root\":",
+      "tests/parity/agent_check.py#\"missing-root\":",
+      "tests/parity/agent_check.py#\"relative-root\":"
+    ]
+  },
   "flag/--runtime-files": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Checked status, both streams and temporary files where applicable across the CLI launch and help comparisons. Excluded standalone Husk commands.",
@@ -5997,6 +6308,24 @@
     "status": "partial",
     "tests": [
       "tests/parity/wire.py#def verify("
+    ]
+  },
+  "flag/--strict": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared offline readiness with local version fixtures, including the threshold, prereleases, failed processes, directories and both providers installed. Only the configured command received --version. Local header tests distinguish launchers from native packages. No live provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"working\":",
+      "tests/parity/agent_check.py#\"directory-link\":",
+      "tests/parity/agent_check.py#\"claude-both\":",
+      "tests/parity/agent_check.py#\"claude-old\":",
+      "tests/parity/agent_check.py#\"0.144.0\"",
+      "tests/parity/agent_check.py#\"0.144.1\"",
+      "services/diagnostics.k1#native-packages-and-launcher-scripts-have-different-companion-checks"
     ]
   },
   "flag/--version": {
@@ -6052,6 +6381,24 @@
       "tests/parity/launch.py#def invoke(",
       "tests/parity/launch.py#def compare(",
       "tools/cli_help.py#def verify("
+    ]
+  },
+  "flag/-r": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared ordered overrides, malformed values, a multi-line section and a command with spaces. File and root settings here cover the offline check, including a relative command with a root argument.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"overrides\":",
+      "tests/parity/agent_check.py#\"multi-line\":",
+      "tests/parity/agent_check.py#\"malformed\":",
+      "tests/parity/agent_check.py#\"spaces\":",
+      "tests/parity/agent_check.py#\"root\":",
+      "tests/parity/agent_check.py#\"missing-root\":",
+      "tests/parity/agent_check.py#\"relative-root\":"
     ]
   },
   "keys-helix-insert/[\"Alt-k\"]": {
@@ -9770,6 +10117,26 @@
       "tests/parity/ex_commands.py#:5,3join"
     ]
   },
+  "parser/filter": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Ex jobs and ranged filters were exercised through a terminal. Checked command working directory, closed input, cancellation and Visual and numeric ranges. Cursor and safe output controls are distinct from direct matches.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"stdin\":",
+      "tests/parity/shell_io.py#\"cwd\":",
+      "tests/parity/shell_io.py#\"cancel\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"marks\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"crlf\":"
+    ]
+  },
   "parser/force": {
     "k1": "e12c4bc44fe3b59d83981e5f9e583244c05a76ba",
     "note": "Compared force on the write separately from quitting the editor. Both files survive a refused quit and a later Write All. Checked the resulting commands with a limited set of spellings.",
@@ -9784,6 +10151,61 @@
       "tests/parity/quit.py#\"exit-force\":",
       "tests/parity/write_all.py#\"exit\": \"xa\"",
       "tests/parity/write_all.py#\"force-quit\""
+    ]
+  },
+  "parser/line-number": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared Ex prompt echoes and destination rows, numbered and last-line addresses, direct buffer choices and stable IDs after closing a buffer. The checks include malformed and overflowing addresses.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"go\":",
+      "tests/parity/buffer_do.py#\"bottom\":",
+      "tests/parity/buffer_do.py#\"stable\":",
+      "tests/parity/buffer_do.py#\"overflow\":",
+      "tests/parity/ex_commands.py#\":buffer 1\"",
+      "tests/parity/ex_commands.py#\":$\""
+    ]
+  },
+  "parser/shell": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Ex jobs and ranged filters were exercised through a terminal. Checked command working directory, closed input, cancellation and Visual and numeric ranges. Cursor and safe output controls are distinct from direct matches.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"stdin\":",
+      "tests/parity/shell_io.py#\"cwd\":",
+      "tests/parity/shell_io.py#\"cancel\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"marks\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"crlf\":"
+    ]
+  },
+  "parser/substitutions": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Compared current, numeric and whole-buffer replacements and character, line and block selections. Reversed selections, recalled marks, exact saves and undo are included.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"current\":",
+      "tests/parity/substitute.py#\"numeric\":",
+      "tests/parity/substitute.py#\"global\":",
+      "tests/parity/substitute.py#\"visual\":",
+      "tests/parity/substitute.py#\"reverse\":",
+      "tests/parity/substitute.py#\"block\":",
+      "tests/parity/substitute.py#\"marks\":"
     ]
   },
   "parser/write-quit": {
@@ -11445,6 +11867,24 @@
       "tests/desktop-settings.k1#a-live-window-retains-one-valid-replacement-through-scratch-resets"
     ]
   },
+  "tests-src/src/agent_check.rs:260/checks_native_packages_but_leaves_wrappers_to_the_launcher": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared offline readiness with local version fixtures, including the threshold, prereleases, failed processes, directories and both providers installed. Only the configured command received --version. Local header tests distinguish launchers from native packages. No live provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"working\":",
+      "tests/parity/agent_check.py#\"directory-link\":",
+      "tests/parity/agent_check.py#\"claude-both\":",
+      "tests/parity/agent_check.py#\"claude-old\":",
+      "tests/parity/agent_check.py#\"0.144.0\"",
+      "tests/parity/agent_check.py#\"0.144.1\"",
+      "services/diagnostics.k1#native-packages-and-launcher-scripts-have-different-companion-checks"
+    ]
+  },
   "tests-src/src/agent_tools.rs:1060/utf16_edits_replace_unicode_and_preserve_crlf": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
@@ -11559,6 +11999,154 @@
     "tests": [
       "tests/parity/mapped_saves.py#def run(",
       "tests/terminal_test.py#test_mapped_save_keeps_insert_and_separates_undo_without_repeating_the_write"
+    ]
+  },
+  "tests-src/src/cli.rs:421/parses_repeated_config_overrides": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared ordered overrides, malformed values, a multi-line section and a command with spaces. File and root settings here cover the offline check, including a relative command with a root argument.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"overrides\":",
+      "tests/parity/agent_check.py#\"multi-line\":",
+      "tests/parity/agent_check.py#\"malformed\":",
+      "tests/parity/agent_check.py#\"spaces\":",
+      "tests/parity/agent_check.py#\"root\":",
+      "tests/parity/agent_check.py#\"missing-root\":",
+      "tests/parity/agent_check.py#\"relative-root\":"
+    ]
+  },
+  "tests-src/src/cli.rs:710/utility_flags_reject_files_to_edit": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Compared utility launches, version spelling, rejected file arguments and --strict with no readiness command. Standalone Husk was excluded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/launch.py#--strict --self-check",
+      "tests/parity/launch.py#--agent-check x",
+      "tests/parity/launch.py#--runtime-files x",
+      "tests/parity/launch.py#--version"
+    ]
+  },
+  "tests-src/src/cli.rs:754/parses_version_flag": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Compared utility launches, version spelling, rejected file arguments and --strict with no readiness command. Standalone Husk was excluded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/launch.py#--strict --self-check",
+      "tests/parity/launch.py#--agent-check x",
+      "tests/parity/launch.py#--runtime-files x",
+      "tests/parity/launch.py#--version"
+    ]
+  },
+  "tests-src/src/cli.rs:760/strict_requires_agent_check": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Compared utility launches, version spelling, rejected file arguments and --strict with no readiness command. Standalone Husk was excluded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/launch.py#--strict --self-check",
+      "tests/parity/launch.py#--agent-check x",
+      "tests/parity/launch.py#--runtime-files x",
+      "tests/parity/launch.py#--version"
+    ]
+  },
+  "tests-src/src/clipboard/transport.rs:286/herdr_without_ssh_variables_uses_the_terminal_clipboard": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Exercised automatic routing for Herdr, SSH, tmux, empty markers, a dumb terminal and redirected output. The comparison checks reporting and terminal routing only. It does not test a live native clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/clipboard_report.py#\"herdr\":",
+      "tests/parity/clipboard_report.py#\"herdr-program\":",
+      "tests/parity/clipboard_report.py#\"ssh-client\":",
+      "tests/parity/clipboard_report.py#\"tmux\":",
+      "tests/parity/clipboard_report.py#\"non-markers\":",
+      "services/clipboard.k1#automatic-delivery-uses-only-active-terminal-markers"
+    ]
+  },
+  "tests-src/src/clipboard/transport.rs:316/osc52_primary_selection_uses_a_separate_bounded_target": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Each terminal client wrote four complete OSC 52 packets into a private PTY. Checked system and primary destinations, ordered payloads, terminators, file bytes and undo. The K1 client also drove the Rust owner.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#terminal(red, True, red)",
+      "tests/parity/helix_clipboard.py#base64.b64encode(value)",
+      "tests/parity/helix_clipboard.py#versions ==",
+      "services/clipboard.k1#terminal-writes-select-the-register-and-reject-oversized-utf8"
+    ]
+  },
+  "tests-src/src/clipboard/transport.rs:338/automatic_routing_preserves_native_and_headless_behavior": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Exercised automatic routing for Herdr, SSH, tmux, empty markers, a dumb terminal and redirected output. The comparison checks reporting and terminal routing only. It does not test a live native clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/clipboard_report.py#\"herdr\":",
+      "tests/parity/clipboard_report.py#\"herdr-program\":",
+      "tests/parity/clipboard_report.py#\"ssh-client\":",
+      "tests/parity/clipboard_report.py#\"tmux\":",
+      "tests/parity/clipboard_report.py#\"non-markers\":",
+      "services/clipboard.k1#automatic-delivery-uses-only-active-terminal-markers"
+    ]
+  },
+  "tests-src/src/clipboard/transport.rs:358/denied_and_oversized_copies_emit_nothing": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Captured reports and explicit test copies inside private pipes and terminals. Checked each exit, error stream, empty output on invalid settings and packet absence under disabled or oversized conditions. The limit counts UTF-8 bytes before encoding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/clipboard_report.py#\"disabled-osc\":",
+      "tests/parity/clipboard_report.py#\"zero\":",
+      "tests/parity/clipboard_report.py#\"too-large\":",
+      "tests/parity/clipboard_report.py#\"bad-backend\":",
+      "tests/parity/clipboard_report.py#len(TOKEN) - 1",
+      "tests/parity/clipboard_report.py#len(TOKEN) + 1",
+      "tests/parity/clipboard_report.py#out.count(PACKET)"
+    ]
+  },
+  "tests-src/src/clipboard/transport.rs:396/configured_backends_and_invalid_limits_are_validated": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Captured reports and explicit test copies inside private pipes and terminals. Checked each exit, error stream, empty output on invalid settings and packet absence under disabled or oversized conditions. The limit counts UTF-8 bytes before encoding.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/clipboard_report.py#\"disabled-osc\":",
+      "tests/parity/clipboard_report.py#\"zero\":",
+      "tests/parity/clipboard_report.py#\"too-large\":",
+      "tests/parity/clipboard_report.py#\"bad-backend\":",
+      "tests/parity/clipboard_report.py#len(TOKEN) - 1",
+      "tests/parity/clipboard_report.py#len(TOKEN) + 1",
+      "tests/parity/clipboard_report.py#out.count(PACKET)"
     ]
   },
   "tests-src/src/command_palette.rs:2022/palette_lists_builtin_shortcuts_and_colon_aliases": {
@@ -11928,6 +12516,40 @@
     "tests": [
       "tests/parity/plugin_commands.py#def run(",
       "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:34726/set_relative_line_number_commands_update_and_repaint_the_gutter": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked Vim and Helix gutter repaint after the long and short relative-number commands. Also checked wrap toggles, unsupported switches, cursor positions, undo and saved bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/set_options.py#\":set rnu\"",
+      "tests/parity/set_options.py#\":set nornu\"",
+      "tests/parity/set_options.py#\":set relativenumber\"",
+      "tests/parity/set_options.py#\":set norelativenumber\"",
+      "tests/parity/set_options.py#\"wrap\":",
+      "tests/parity/set_options.py#UNSUPPORTED"
+    ]
+  },
+  "tests-src/src/editor.rs:34771/set_relative_line_number_aliases_match_neovim": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Checked Vim and Helix gutter repaint after the long and short relative-number commands. Also checked wrap toggles, unsupported switches, cursor positions, undo and saved bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/set_options.py#\":set rnu\"",
+      "tests/parity/set_options.py#\":set nornu\"",
+      "tests/parity/set_options.py#\":set relativenumber\"",
+      "tests/parity/set_options.py#\":set norelativenumber\"",
+      "tests/parity/set_options.py#\"wrap\":",
+      "tests/parity/set_options.py#UNSUPPORTED"
     ]
   },
   "tests-src/src/editor.rs:34803/managed_scratch_buffers_route_write_and_quit_commands_to_their_owner": {
@@ -12861,6 +13483,24 @@
     "tests": [
       "tests/parity/agent_policy.py#def trial(",
       "tests/parity/agent_policy.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/edit_batch.rs:630/substitute_publishes_one_unicode_crlf_frame_and_preserves_undo": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Checked saved CRLF bytes, mixed line endings and literal CR searches. The local language server recorded Unicode document updates for a full substitution, confirmation, cancellation, save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"literal-cr\":",
+      "tests/parity/substitute.py#\"crlf\":",
+      "tests/parity/substitute.py#\"mixed\":",
+      "tests/parity/substitute_language.py#\"lines\":",
+      "tests/parity/substitute_language.py#\"all\":",
+      "tests/parity/substitute_language.py#\"confirm\":",
+      "tests/parity/substitute_language.py#\"cancel\":"
     ]
   },
   "tests-src/src/editor/felix.rs:3131/clipboard_provider_failures_leave_the_document_and_registers_intact": {
@@ -15503,6 +16143,23 @@
       "tests/shell.k1#a-filter-needs-current-marks-and-a-direct-user-command"
     ]
   },
+  "tests-src/src/headless/mod.rs:1007/paste_chunks_apply_once_when_the_final_chunk_arrives": {
+    "k1": "b409895e4f01a9ec5327b2544e4f8400ca1ef8b5",
+    "note": "Sent an incomplete paste, interleaved appearance reports and interrupted input. Checked visible rows, cursor states, revisions, explicit repeat events and keys with no kind. Compared exact file bytes after paste and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_updates.py#\"partial\":",
+      "tests/parity/session_updates.py#\"appearance\":",
+      "tests/parity/session_updates.py#\"interrupted\":",
+      "tests/parity/session_updates.py#\"heartbeat\":",
+      "tests/parity/session_updates.py#\"repeat\":",
+      "tools/wire-check.rs#first.revision, insert.revision"
+    ]
+  },
   "tests-src/src/headless/mod.rs:1042/a_second_owner_cannot_replace_incomplete_rendezvous_files": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Removing the PID file did not allow a second owner to replace an active endpoint. The original token, client attach and clean stop were checked.",
@@ -15513,6 +16170,121 @@
     "status": "partial",
     "tests": [
       "tests/parity/ownership.py#def rendezvous("
+    ]
+  },
+  "tests-src/src/headless/mod.rs:1176/duplex_stream_tracks_edits_background_frames_and_reconnects": {
+    "k1": "b409895e4f01a9ec5327b2544e4f8400ca1ef8b5",
+    "note": "The isolated Rust protocol client requested the latest revision, then an older one. Checked idle and resized frames, reconnects without stale rows, dropped partial input, mouse edits with and without breadcrumbs and a K1 client against a Rust owner.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tools/wire-check.rs#Some(idle.revision)",
+      "tools/wire-check.rs#Some(insert.revision)",
+      "tests/parity/wire.py#--mouse",
+      "tests/parity/wire.py#ref.2",
+      "tests/session_test.py#test_revision_aware_reconnect_drops_partial_input_and_keeps_the_last_screen",
+      "tests/session_test.py#test_idle_client_polls_rust_owner_for_background_changes"
+    ]
+  },
+  "tests-src/src/headless/mod.rs:1234/production_editor_owner_survives_client_drop_and_reattach": {
+    "k1": "237a590814c2e084df19c37c926b5f6d252ec873",
+    "note": "After two abrupt local PTY losses the same owner retained the unsaved text, an inline reply and the result of a local filter. Verified the job finished without its client, then checked undo and saved file bytes after reconnect. No network transport in this run.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ssh_loss.py#interrupt(first)",
+      "tests/parity/ssh_loss.py#interrupt_filter(root, again)",
+      "tests/parity/ssh_loss.py#check_owner()",
+      "tests/parity/ssh_loss.py#filter.done",
+      "tests/session_test.py#test_filter_runs_after_client_disconnects",
+      "tests/session_test.py#test_client_loss_during_inline_request_and_filter"
+    ]
+  },
+  "tests-src/src/headless/mod.rs:1316/idle_editor_owner_accepts_authenticated_stop_control": {
+    "k1": "237a590814c2e084df19c37c926b5f6d252ec873",
+    "note": "The session process tests rejected a mismatched credential and an oversized grid and checked the single-client lease. After disconnect the explicit stop command released the owner files. The client also changed dimensions during startup.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/detach.py#def stopped():",
+      "tests/parity/detach.py#--stop",
+      "tests/session_test.py#test_authentication_size_and_lease",
+      "tests/session_test.py#test_resize_while_waiting_for_the_initial_frame"
+    ]
+  },
+  "tests-src/src/headless/mod.rs:776/keyboard_ipc_defaults_older_clients_to_press_and_preserves_repeat": {
+    "k1": "b409895e4f01a9ec5327b2544e4f8400ca1ef8b5",
+    "note": "Sent an incomplete paste, interleaved appearance reports and interrupted input. Checked visible rows, cursor states, revisions, explicit repeat events and keys with no kind. Compared exact file bytes after paste and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_updates.py#\"partial\":",
+      "tests/parity/session_updates.py#\"appearance\":",
+      "tests/parity/session_updates.py#\"interrupted\":",
+      "tests/parity/session_updates.py#\"heartbeat\":",
+      "tests/parity/session_updates.py#\"repeat\":",
+      "tools/wire-check.rs#first.revision, insert.revision"
+    ]
+  },
+  "tests-src/src/headless/mod.rs:843/validates_terminal_dimensions_and_total_cell_count": {
+    "k1": "237a590814c2e084df19c37c926b5f6d252ec873",
+    "note": "The session process tests rejected a mismatched credential and an oversized grid and checked the single-client lease. After disconnect the explicit stop command released the owner files. The client also changed dimensions during startup.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/detach.py#def stopped():",
+      "tests/parity/detach.py#--stop",
+      "tests/session_test.py#test_authentication_size_and_lease",
+      "tests/session_test.py#test_resize_while_waiting_for_the_initial_frame"
+    ]
+  },
+  "tests-src/src/headless/mod.rs:904/legacy_input_omits_register_clipboard_capabilities": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Compared primary and system register messages with both normal and legacy client offers. Checked refusal and loss of a pending cut. Used private PTYs for terminal packets and in-memory replies for reads.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#\"primary\":",
+      "tests/parity/helix_clipboard.py#\"legacy\":",
+      "tests/parity/helix_clipboard.py#\"refused\":",
+      "tests/parity/helix_clipboard.py#\"unavailable\":",
+      "tests/parity/clipboard_session.py#case != \"legacy\"",
+      "tests/session_test.py#test_lost_client_cannot_finish_a_cut_after_reattach",
+      "tests/session_test.py#test_timed_out_clipboard_write_does_not_edit"
+    ]
+  },
+  "tests-src/src/headless/mod.rs:936/clipboard_ipc_chunks_reassemble_unicode_without_repeating_writes": {
+    "k1": "b409895e4f01a9ec5327b2544e4f8400ca1ef8b5",
+    "note": "Checked exact clipboard chunks including a multibyte character across the 128 KiB boundary, 1 MiB and one byte over. The oversized case checked the K1 notice separately, verified no clipboard packet and used the retained register for paste, save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_updates.py#\"copy-boundary\":",
+      "tests/parity/session_updates.py#\"copy-three\":",
+      "tests/parity/session_updates.py#\"copy-limit\":",
+      "tests/parity/session_updates.py#\"copy-refused\":",
+      "tests/parity/session_updates.py#assert packets == sent"
     ]
   },
   "tests-src/src/highlighter.rs:5916/blood_highlights_sources_manifests_and_markdown_fences": {
@@ -16863,6 +17635,74 @@
       "tests/parity/links.py#\"reorder\":"
     ]
   },
+  "tests-tests/tests/agent_check.rs:100/claude_check_gates_only_the_selected_provider": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared offline readiness with local version fixtures, including the threshold, prereleases, failed processes, directories and both providers installed. Only the configured command received --version. Local header tests distinguish launchers from native packages. No live provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"working\":",
+      "tests/parity/agent_check.py#\"directory-link\":",
+      "tests/parity/agent_check.py#\"claude-both\":",
+      "tests/parity/agent_check.py#\"claude-old\":",
+      "tests/parity/agent_check.py#\"0.144.0\"",
+      "tests/parity/agent_check.py#\"0.144.1\"",
+      "services/diagnostics.k1#native-packages-and-launcher-scripts-have-different-companion-checks"
+    ]
+  },
+  "tests-tests/tests/agent_check.rs:19/direct_codex_check_reports_a_compatible_cli_as_ready": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared offline readiness with local version fixtures, including the threshold, prereleases, failed processes, directories and both providers installed. Only the configured command received --version. Local header tests distinguish launchers from native packages. No live provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"working\":",
+      "tests/parity/agent_check.py#\"directory-link\":",
+      "tests/parity/agent_check.py#\"claude-both\":",
+      "tests/parity/agent_check.py#\"claude-old\":",
+      "tests/parity/agent_check.py#\"0.144.0\"",
+      "tests/parity/agent_check.py#\"0.144.1\"",
+      "services/diagnostics.k1#native-packages-and-launcher-scripts-have-different-companion-checks"
+    ]
+  },
+  "tests-tests/tests/agent_check.rs:40/direct_codex_check_rejects_an_old_cli": {
+    "k1": "ddfd09ab2b7e5a5a77de6d51fa202835e867724f",
+    "note": "Compared offline readiness with local version fixtures, including the threshold, prereleases, failed processes, directories and both providers installed. Only the configured command received --version. Local header tests distinguish launchers from native packages. No live provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"working\":",
+      "tests/parity/agent_check.py#\"directory-link\":",
+      "tests/parity/agent_check.py#\"claude-both\":",
+      "tests/parity/agent_check.py#\"claude-old\":",
+      "tests/parity/agent_check.py#\"0.144.0\"",
+      "tests/parity/agent_check.py#\"0.144.1\"",
+      "services/diagnostics.k1#native-packages-and-launcher-scripts-have-different-companion-checks"
+    ]
+  },
+  "tests-tests/tests/agent_check.rs:63/agent_check_does_not_initialize_unrelated_runtime_resources": {
+    "k1": "944eb0abd85fceae8cb6f1597b9fa17880baad28",
+    "note": "Repeated the check on the frozen f2ef510 editor in strict and ordinary mode with stdout and stderr independently redirected. With no log directory and a missing theme the only new file was the fixture's invocation log.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_check.py#\"no-runtime\":",
+      "tests/parity/agent_check.py#missing-agent-check-theme.json",
+      "tests/parity/agent_check.py#before | {log}"
+    ]
+  },
   "tests-tests/tests/completion.rs:114/request_completion_sends_trigger_character_context": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
@@ -16952,6 +17792,41 @@
     "tests": [
       "tests/parity/helix_completion.py#def compare(",
       "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/detach.rs:166/helix_primary_clipboard_uses_the_attached_client_and_requires_delivery": {
+    "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
+    "note": "Compared primary and system register messages with both normal and legacy client offers. Checked refusal and loss of a pending cut. Used private PTYs for terminal packets and in-memory replies for reads.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#\"primary\":",
+      "tests/parity/helix_clipboard.py#\"legacy\":",
+      "tests/parity/helix_clipboard.py#\"refused\":",
+      "tests/parity/helix_clipboard.py#\"unavailable\":",
+      "tests/parity/clipboard_session.py#case != \"legacy\"",
+      "tests/session_test.py#test_lost_client_cannot_finish_a_cut_after_reattach",
+      "tests/session_test.py#test_timed_out_clipboard_write_does_not_edit"
+    ]
+  },
+  "tests-tests/tests/detach.rs:517/shell_command_survives_disconnect_without_blocking_detach_ipc": {
+    "k1": "237a590814c2e084df19c37c926b5f6d252ec873",
+    "note": "After two abrupt local PTY losses the same owner retained the unsaved text, an inline reply and the result of a local filter. Verified the job finished without its client, then checked undo and saved file bytes after reconnect. No network transport in this run.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ssh_loss.py#interrupt(first)",
+      "tests/parity/ssh_loss.py#interrupt_filter(root, again)",
+      "tests/parity/ssh_loss.py#check_owner()",
+      "tests/parity/ssh_loss.py#filter.done",
+      "tests/session_test.py#test_filter_runs_after_client_disconnects",
+      "tests/session_test.py#test_client_loss_during_inline_request_and_filter"
     ]
   },
   "tests-tests/tests/detach.rs:544/shell_filter_applies_to_its_buffer_after_client_disconnects": {
@@ -18242,6 +19117,184 @@
       "tests/parity/editor.py#for step, checks in case.get(\"checks\", ())"
     ]
   },
+  "tests-tests/tests/editing.rs:2856/substitute_supports_current_whole_numeric_and_visual_ranges": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Compared current, numeric and whole-buffer replacements and character, line and block selections. Reversed selections, recalled marks, exact saves and undo are included.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"current\":",
+      "tests/parity/substitute.py#\"numeric\":",
+      "tests/parity/substitute.py#\"global\":",
+      "tests/parity/substitute.py#\"visual\":",
+      "tests/parity/substitute.py#\"reverse\":",
+      "tests/parity/substitute.py#\"block\":",
+      "tests/parity/substitute.py#\"marks\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2922/visual_colon_substitute_is_line_scoped_for_every_visual_mode": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Compared current, numeric and whole-buffer replacements and character, line and block selections. Reversed selections, recalled marks, exact saves and undo are included.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"current\":",
+      "tests/parity/substitute.py#\"numeric\":",
+      "tests/parity/substitute.py#\"global\":",
+      "tests/parity/substitute.py#\"visual\":",
+      "tests/parity/substitute.py#\"reverse\":",
+      "tests/parity/substitute.py#\"block\":",
+      "tests/parity/substitute.py#\"marks\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2946/confirmed_substitute_tracks_each_match_and_is_one_undo_transaction": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Checked the active match, another page, skipped and accepted matches, quit, last, cancellation and one-step undo. Fresh answers after dot are checked against an independently repeated command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"confirm\":",
+      "tests/parity/substitute.py#\"quit\":",
+      "tests/parity/substitute.py#\"escape\":",
+      "tests/parity/substitute.py#\"last\":",
+      "tests/parity/substitute.py#\"far\":",
+      "tests/parity/substitute_repeat.py#\"yes\":",
+      "tests/parity/substitute_repeat.py#\"quit\":",
+      "tests/substitute.k1#a-pending-answer-only-applies-to-the-original-revision"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2977/confirmed_substitute_scrolls_to_an_offscreen_match": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Checked the active match, another page, skipped and accepted matches, quit, last, cancellation and one-step undo. Fresh answers after dot are checked against an independently repeated command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"confirm\":",
+      "tests/parity/substitute.py#\"quit\":",
+      "tests/parity/substitute.py#\"escape\":",
+      "tests/parity/substitute.py#\"last\":",
+      "tests/parity/substitute.py#\"far\":",
+      "tests/parity/substitute_repeat.py#\"yes\":",
+      "tests/parity/substitute_repeat.py#\"quit\":",
+      "tests/substitute.k1#a-pending-answer-only-applies-to-the-original-revision"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3012/substitute_uses_rust_regex_captures_and_escaped_delimiters": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Compared numbered, named and optional groups, literal dollars, escaped separators, escaped backslashes and empty matches. The regex examples cover the exercised patterns only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"word\":",
+      "tests/parity/substitute.py#\"named\":",
+      "tests/parity/substitute.py#\"optional\":",
+      "tests/parity/substitute.py#\"slash\":",
+      "tests/parity/substitute.py#\"cash\":",
+      "tests/parity/substitute.py#\"escapes\":",
+      "tests/parity/substitute.py#\"star\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3025/visual_substitute_replacement_supports_vim_line_breaks": {
+    "k1": "f3d2485f78e9b1cd6fde2b3dcfd39076297a2187",
+    "note": "Compared Visual line breaks including CRLF and named mark jumps after Unicode replacements, deletion, undo and redo. The added driver ran on the optimized 818738a editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"utf-mark\":",
+      "tests/parity/substitute.py#\"mark-accent\":",
+      "tests/parity/substitute.py#\"mark-newline\":",
+      "tests/parity/substitute.py#\"visual-breaks\":",
+      "tests/parity/substitute.py#\"visual-crlf\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3047/substitute_line_break_replacement_preserves_crlf": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Checked saved CRLF bytes, mixed line endings and literal CR searches. The local language server recorded Unicode document updates for a full substitution, confirmation, cancellation, save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"literal-cr\":",
+      "tests/parity/substitute.py#\"crlf\":",
+      "tests/parity/substitute.py#\"mixed\":",
+      "tests/parity/substitute_language.py#\"lines\":",
+      "tests/parity/substitute_language.py#\"all\":",
+      "tests/parity/substitute_language.py#\"confirm\":",
+      "tests/parity/substitute_language.py#\"cancel\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3060/substitute_replacement_preserves_non_newline_escapes": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Compared numbered, named and optional groups, literal dollars, escaped separators, escaped backslashes and empty matches. The regex examples cover the exercised patterns only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"word\":",
+      "tests/parity/substitute.py#\"named\":",
+      "tests/parity/substitute.py#\"optional\":",
+      "tests/parity/substitute.py#\"slash\":",
+      "tests/parity/substitute.py#\"cash\":",
+      "tests/parity/substitute.py#\"escapes\":",
+      "tests/parity/substitute.py#\"star\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3077/substitute_does_not_match_the_carriage_return_in_crlf_buffers": {
+    "k1": "d98e1c4370aea4fd3d52f106926087f59e2f41b2",
+    "note": "Checked saved CRLF bytes, mixed line endings and literal CR searches. The local language server recorded Unicode document updates for a full substitution, confirmation, cancellation, save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"literal-cr\":",
+      "tests/parity/substitute.py#\"crlf\":",
+      "tests/parity/substitute.py#\"mixed\":",
+      "tests/parity/substitute_language.py#\"lines\":",
+      "tests/parity/substitute_language.py#\"all\":",
+      "tests/parity/substitute_language.py#\"confirm\":",
+      "tests/parity/substitute_language.py#\"cancel\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3092/substitute_preserves_unicode_marks_across_undo_and_redo": {
+    "k1": "f3d2485f78e9b1cd6fde2b3dcfd39076297a2187",
+    "note": "Compared Visual line breaks including CRLF and named mark jumps after Unicode replacements, deletion, undo and redo. The added driver ran on the optimized 818738a editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/substitute.py#\"utf-mark\":",
+      "tests/parity/substitute.py#\"mark-accent\":",
+      "tests/parity/substitute.py#\"mark-newline\":",
+      "tests/parity/substitute.py#\"visual-breaks\":",
+      "tests/parity/substitute.py#\"visual-crlf\":"
+    ]
+  },
   "tests-tests/tests/editing.rs:3537/shell_command_streams_pipeline_output_into_message_history": {
     "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
     "note": "Compared Ex commands with closed stdin, the working directory and gated output. Checked live Jobs details as well as completion, separate diagnostic output and the nonzero status. Commands ran in isolated local workspaces under a Unix shell.",
@@ -18694,6 +19747,106 @@
       "tests/parity/shell_filters.py#\"no-marks\":",
       "tests/parity/shell_filters.py#\"bufdo\":",
       "tests/shell.k1#a-filter-needs-current-marks-and-a-direct-user-command"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4635/bufdo_substitutes_all_buffers_and_finishes_on_the_last": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared buffer IDs across gaps, alternate buffers, ordering, dirty and forced deletion, nested command refusal and stop or continue on a failed substitution. Compared three files after each step and undo per buffer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"all\":",
+      "tests/parity/buffer_do.py#\"stop\":",
+      "tests/parity/buffer_do.py#\"clean\":",
+      "tests/parity/buffer_do.py#\"dirty\":",
+      "tests/parity/buffer_do.py#\"hole\":",
+      "tests/parity/buffer_do.py#\"alternate\":",
+      "tests/parity/buffer_do.py#\"confirm\":",
+      "tests/parity/buffer_do.py#\"undo\":",
+      "tests/project.k1#buffer-batches-address-ids-in-order-and-stop-at-the-first-error"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4677/bufdo_stops_on_substitute_error_unless_e_suppresses_it": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared buffer IDs across gaps, alternate buffers, ordering, dirty and forced deletion, nested command refusal and stop or continue on a failed substitution. Compared three files after each step and undo per buffer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"all\":",
+      "tests/parity/buffer_do.py#\"stop\":",
+      "tests/parity/buffer_do.py#\"clean\":",
+      "tests/parity/buffer_do.py#\"dirty\":",
+      "tests/parity/buffer_do.py#\"hole\":",
+      "tests/parity/buffer_do.py#\"alternate\":",
+      "tests/parity/buffer_do.py#\"confirm\":",
+      "tests/parity/buffer_do.py#\"undo\":",
+      "tests/project.k1#buffer-batches-address-ids-in-order-and-stop-at-the-first-error"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4741/bufdo_deletes_each_snapshotted_buffer_and_leaves_a_blank_buffer": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared buffer IDs across gaps, alternate buffers, ordering, dirty and forced deletion, nested command refusal and stop or continue on a failed substitution. Compared three files after each step and undo per buffer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"all\":",
+      "tests/parity/buffer_do.py#\"stop\":",
+      "tests/parity/buffer_do.py#\"clean\":",
+      "tests/parity/buffer_do.py#\"dirty\":",
+      "tests/parity/buffer_do.py#\"hole\":",
+      "tests/parity/buffer_do.py#\"alternate\":",
+      "tests/parity/buffer_do.py#\"confirm\":",
+      "tests/parity/buffer_do.py#\"undo\":",
+      "tests/project.k1#buffer-batches-address-ids-in-order-and-stop-at-the-first-error"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4771/bufdo_delete_stops_at_a_dirty_buffer_unless_forced": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared buffer IDs across gaps, alternate buffers, ordering, dirty and forced deletion, nested command refusal and stop or continue on a failed substitution. Compared three files after each step and undo per buffer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"all\":",
+      "tests/parity/buffer_do.py#\"stop\":",
+      "tests/parity/buffer_do.py#\"clean\":",
+      "tests/parity/buffer_do.py#\"dirty\":",
+      "tests/parity/buffer_do.py#\"hole\":",
+      "tests/parity/buffer_do.py#\"alternate\":",
+      "tests/parity/buffer_do.py#\"confirm\":",
+      "tests/parity/buffer_do.py#\"undo\":",
+      "tests/project.k1#buffer-batches-address-ids-in-order-and-stop-at-the-first-error"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4820/bufdo_uses_stable_buffer_id_ranges_and_rejects_interactive_commands": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared buffer IDs across gaps, alternate buffers, ordering, dirty and forced deletion, nested command refusal and stop or continue on a failed substitution. Compared three files after each step and undo per buffer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/buffer_do.py#\"all\":",
+      "tests/parity/buffer_do.py#\"stop\":",
+      "tests/parity/buffer_do.py#\"clean\":",
+      "tests/parity/buffer_do.py#\"dirty\":",
+      "tests/parity/buffer_do.py#\"hole\":",
+      "tests/parity/buffer_do.py#\"alternate\":",
+      "tests/parity/buffer_do.py#\"confirm\":",
+      "tests/parity/buffer_do.py#\"undo\":",
+      "tests/project.k1#buffer-batches-address-ids-in-order-and-stop-at-the-first-error"
     ]
   },
   "tests-tests/tests/editing.rs:526/agent_editor_tools_reject_workspace_escape_and_stale_edits": {
@@ -19551,6 +20704,40 @@
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target(",
       "tests/parity/editor.py#for step, checks in case.get(\"checks\", ())"
+    ]
+  },
+  "tests-tests/tests/editing.rs:8119/join_ex_command_supports_count_and_bang": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared normal and bang joins, counted joins, numeric and reversed selections, rejected addresses and undo. Also saved before and after undo on visual line joins.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#\":join!\"",
+      "tests/parity/ex_commands.py#\":2j 2\"",
+      "tests/parity/ex_commands.py#\":1,3join\"",
+      "tests/parity/buffer_do.py#\"join-marked\":",
+      "tests/parity/buffer_do.py#\"join-reversed\":",
+      "tests/parity/buffer_do.py#\"join-raw\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:8141/join_ex_command_supports_numeric_and_visual_ranges": {
+    "k1": "150546016464c2b5bed3c9b9e8be1101c6916e25",
+    "note": "Compared normal and bang joins, counted joins, numeric and reversed selections, rejected addresses and undo. Also saved before and after undo on visual line joins.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ex_commands.py#\":join!\"",
+      "tests/parity/ex_commands.py#\":2j 2\"",
+      "tests/parity/ex_commands.py#\":1,3join\"",
+      "tests/parity/buffer_do.py#\"join-marked\":",
+      "tests/parity/buffer_do.py#\"join-reversed\":",
+      "tests/parity/buffer_do.py#\"join-raw\":"
     ]
   },
   "tests-tests/tests/editing.rs:8190/test_undo_redo": {
@@ -22064,6 +23251,20 @@
       "tests/parity/roundtrip.py#def run(",
       "tests/parity/directory_restore.py#def compare(",
       "tests/parity/large_session.py#def compare("
+    ]
+  },
+  "workflow/terminal-replay": {
+    "k1": "b409895e4f01a9ec5327b2544e4f8400ca1ef8b5",
+    "note": "The development K1 terminal and both the isolated current Rust terminal and the published 0.17.0 release passed all 63 replay scenarios in private PTYs. Each executable was checked against the expected file bytes and terminal modes. This run did not compare the full byte stream between builds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/replay.py#def drive(",
+      "tests/replay.py#def check_file(",
+      "tests/replay.py#termios.tcgetattr(slave) != before"
     ]
   }
 }
