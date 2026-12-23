@@ -36,6 +36,18 @@
 
 ## 22 December 2026
 
+### Reviewing inline edits and undoing the right change
+
+At `4071461`, Space followed by `v` opens a review of an inline change. The review shows the literal filename and offers undo for that transaction. A newer edit removes the undo action from the review.
+
+The [recovery comparison](../tests/parity/inline_recovery.py) checked 156 restored screens across 13 workflows, including 45 styled history dialogs. Two screens used a separate filename of equal width to check the layout. The [fresh review test](../tests/parity/inline_review.py) verified four saves across two isolated runs and confirmed that the neighboring files stayed unchanged.
+
+Other checks matched 25 offline history screens, 96 annotation screens and 145 inline prompt screens with 12 style checks. The focused run passed 33 sanitizer checks and 31 process tests.
+
+**Apple Silicon retry.** The first Mac run passed 616 ordinary and 616 optimized tests. One draft reuse test failed. It passed 16 isolated repeats, then failed on all three forced resizes. At `db84b62`, the [test](../tests/conversation_test.py) waits for the cursor to return to the last letter after Escape before sending undo. All 18 forced and 12 ordinary repeats passed.
+
+The same binary (digest prefix `136b4060e985`) passed 467 process tests with two skips in 147.047 seconds. All 616 sanitizer checks, package signature verification and benchmarks passed.
+
 ### Repeating typed text after automatic wrapping
 
 At `bf587e6`, repeating an insertion after a comment wraps inserts only the text the user typed. A mapped linewise yank keeps all selected characters and line separators, including text on a final line without a newline.
@@ -310,7 +322,7 @@ At `2e60977`, pressing `p` or `s` in inline history restores a change summary or
 
 All 58 restored screens matched, including 33 history dialogs. The driver compared each row through its last visible character and ignored foreground color on spaces without underlining. Other checks matched 96 annotation screens, 25 offline history screens and 157 inline prompt checkpoints.
 
-The focused run passed 27 process tests and 16 sanitizer checks. The [lifetime tests](../tests/inline-history.k1) repeated show, dismiss and clear 32 times and checked that editor annotations stayed out of Agent tool state. These checks did not establish Space v change review or follow-up actions.
+The focused run passed 27 process tests and 16 sanitizer checks. The [lifetime tests](../tests/inline-history.k1) repeated show, dismiss and clear 32 times and checked that editor annotations stayed out of Agent tool state. [Change review](#reviewing-inline-edits-and-undoing-the-right-change) was checked later. Follow-up actions were outside this run.
 
 The Debian x86-64 guest under QEMU at `2e60977` (digest prefix `25f9851390b9`) passed 548 tests per runtime configuration and 22 keyboard cases. The process suite took 335.695 seconds, with 442 passes and one skip. The package checksum and 63 replays before and after installation passed.
 
