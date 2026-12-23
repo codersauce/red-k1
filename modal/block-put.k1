@@ -127,10 +127,12 @@ ns for app {
     plan.finish(t.len())
     if t.check-patches(plan.edits.as-span(), limit) is :err reason { self.warn(reason); return }
     let began = not self.active().data.recording
-    self.begin(:user)
+    if put.kind is :direct {
+      self.begin-labeled(:user, if replacing or character "visual paste" else "paste")
+    } else self.begin(:user)
     self.edit-backwards(plan.edits.as-span())
     if replacing or character {
-      if put.after self.remember(removed.build(), false, replacing, :remove)
+      if put.after self.remember(removed.build(), false, replacing, if (put.kind is :direct) :direct else :remove)
       if (put.kind is :vim) self.normal()
     }
     self.moved(at)

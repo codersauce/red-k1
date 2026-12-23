@@ -92,7 +92,7 @@ ns for app {
       :delete -> {
         if at < t.end(t.row(at)) {
           let end = next-byte(t, at)
-          self.remember(t.slice(at, end), false, false, :remove)
+          self.default-register(t.slice(at, end), false)
           let _ = self.edit(at, end, "")
         }
       }
@@ -213,8 +213,8 @@ ns for app {
       "DeleteToLineEnd" -> self.edit-to-end(:delete, count),
       "ChangeToLineEnd" -> self.edit-to-end(:change, count),
       "YankToLineEnd" -> self.edit-to-end(:yank, count),
-      "DeletePreviousChars" -> self.mapped-range(:delete, self.sideways(false, count), self.view().cursor, false),
-      "ChangeCharsAtCursor" -> self.mapped-range(:change, self.view().cursor, self.sideways(true, count), false),
+      "DeletePreviousChars" -> self.mapped-range(:delete, self.sideways(false, count), self.view().cursor, false, "delete previous chars"),
+      "ChangeCharsAtCursor" -> self.mapped-range(:change, self.view().cursor, self.sideways(true, count), false, "substitute chars"),
       _ -> { return false }
     }
     self.reset-keys()
@@ -243,7 +243,9 @@ ns for app {
       let _ = self.commit()
       return
     }
-    self.mapped-range(action, from, to, lines)
+    let label = if lines (if (action is :change) "change lines" else "delete lines")
+                else (if (action is :change) "change text object" else "delete text object")
+    self.mapped-range(action, from, to, lines, label)
   }
 
   fn edit-lines(*self, action: range-action, count: size) {
@@ -251,22 +253,30 @@ ns for app {
     let row = t.row(self.view().cursor)
     let last = (row + count - 1).min(t.rows() - 1)
     let change = action is :change or action is :change-line
-    self.mapped-range(action, t.start(row), if change t.end(last) else t.after(last), true)
+    let label = if action is {
+      :delete-line -> "delete line", :delete-lines -> "delete lines",
+      :change-line -> "change line", :change -> "change lines", _ -> ""
+    }
+    self.mapped-range(action, t.start(row), if change t.end(last) else t.after(last), true, label)
   }
 
   fn edit-to-end(*self, action: range-action, count: size) {
     let t = self.text()
     let start = self.view().cursor
     let last = (t.row(start) + count - 1).min(t.rows() - 1)
-    self.mapped-range(action, start, t.end(last), false)
+    let label = if (action is :change) "change to line end" else "delete to line end"
+    self.mapped-range(action, start, t.end(last), false, label)
   }
 
-  fn mapped-range(*self, action: range-action, from: size, to: size, lines: bool) {
+  fn mapped-range(*self, action: range-action, from: size, to: size, lines: bool, label: string) {
     let t = self.text()
     let text = t.slice(from, to)
     // Keep the exact bytes. put-lines supplies the separator according
     // to the destination, even for an unterminated final source line.
-    if action is :yank { self.remember(text, lines, false, :yank); return }
+    if action is :yank {
+      if text.non-empty() self.default-register(text, lines)
+      return
+    }
     if self.block-edit(self.active(), "Buffer is read-only") return
     let change = action is :change or action is :change-line
     let indent = ""
@@ -281,11 +291,9 @@ ns for app {
     let whole = from == t.start(row) and (text.ends-with("\n") or text.ends-with("\r"))
     let tail = to == t.end(t.rows() - 1) and from > t.start(row) and
       (text.starts-with("\n") or text.starts-with("\r\n"))
-    self.remember(text, lines, false, :remove)
+    self.default-register(text, lines)
     if not action is :delete-line { self.moved(from) }
     if text.is-empty() and not change return
-    let label = if change (if lines "change lines" else "change text object")
-                else (if lines "delete lines" else "delete text object")
     self.begin-labeled(:user, label)
     // Resolve the start in the old layout before the edit shrinks the
     // buffer. The transaction already owns the original viewport for undo.

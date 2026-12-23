@@ -25,8 +25,12 @@ fn inserted-part(old: string, new: string): string {
 
 ns for app {
   fn start-insert(*self, at: size) {
+    self.enter-insert(at, direct = false)
+  }
+
+  fn enter-insert(*self, at: size, direct: bool) {
     if self.block-edit(self.active(), "Buffer is read-only") return
-    self.begin(:user)
+    if direct self.begin-labeled(:user, "insert") else self.begin(:user)
     self.vim.block = :none
     self.mode = :insert
     self.moved(at)

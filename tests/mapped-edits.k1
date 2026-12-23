@@ -5,6 +5,32 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) direct-edits-keep-the-vim-registers-and-own-their-undo-label() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("demo.txt", "abc def\nsecond line\nthird word\nlast\n", :none)
+    bind(a, "'DeleteCurrentLine'")
+    test-editor/keys(a, ["G", "x", "d", "d", "u", "u", "g", "g", "y", "i", "w", "j", "0"])
+    for 0.until(16) {
+      a.mapped-action(:str "DeleteCharAtCursorPos", 0)
+      assert-equals(a.vim.registers.[0].value, "s")
+      assert-equals(b.data.nodes.[b.data.current].label, "delete char")
+      a.key("u")
+      a.key("Q")
+      assert-equals(a.vim.registers.[0].value, "second line\n")
+      assert-equals(b.data.nodes.[b.data.current].label, "delete line")
+      a.key("u")
+      a.mapped-action(:str "YankCurrentLine", 0)
+      assert(a.vim.registers.[0].lines)
+      assert-equals(a.vim.registers.[editor/register-id("0")].value, "abc")
+      assert-equals(a.vim.registers.[editor/register-id("-")].value, "l")
+      assert-equals(a.vim.registers.[editor/register-id("1")].value, "ast\n")
+    }
+    test-editor/keys(a, ["x", "d", "d"])
+    assert-equals(a.vim.registers.[editor/register-id("-")].value, "s")
+    assert-equals(a.vim.registers.[editor/register-id("1")].value, "econd line\n")
+  }
+
   fn(test-runtime) mapped-history-during-insert-preserves-both-lines-and-the-earlier-branch() {
     let a = editor/new()
     defer editor/destroy(a)

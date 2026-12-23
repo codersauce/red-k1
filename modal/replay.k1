@@ -4,7 +4,7 @@ let REGISTERS: string = "\"abcdefghijklmnopqrstuvwxyz0123456789-+"
 
 type stroke = { value: string, paste: bool }
 type tape = { memory: lifetime/region, strokes: list[stroke], bytes: size, truncated: bool }
-type register-write = either(u8) { yank, remove, numbered }
+type register-write = either(u8) { yank, remove, numbered, direct }
 type register-data = either { plain, multi(span[string]), recording(span[stroke]) }
 type register = {
   storage: lifetime/bytes,
@@ -170,8 +170,7 @@ ns for app {
   // UI copy actions set the default register without rotating the
   // numbered registers or inheriting a pending Vim register prefix.
   fn default-register(*self, text: string, lines: bool) {
-    self.set-register(0, text, lines, false)
-    self.sync-yank(text)
+    self.remember(text, lines, false, :direct)
   }
 
   fn sync-yank(*self, text: string) {
@@ -180,12 +179,18 @@ ns for app {
   }
 
   fn remember(*self, text: string, lines: bool, block: bool, action: register-write) {
-    let yank = action is :yank
     let v = self.vim.&
+    // Named editor actions replace only the default register. The Vim
+    // operators also maintain the yank, small-delete and numbered slots.
+    if action is :direct {
+      self.set-register(0, text, lines, block)
+      self.sync-yank(v.registers.[0].value)
+      return
+    }
     if v.target == 39 or text.is-empty() return
     let value = if v.append and v.target > 0 v.registers.[v.target].value.concat(text) else text
     if v.target > 0 self.set-register(v.target, value, lines, block)
-    else if yank self.set-register(27, value, lines, block)
+    else if (action is :yank) self.set-register(27, value, lines, block)
     else if (action is :numbered) or lines or text.contains-string("\n") {
       // Rotation transfers ownership of each slot with its bytes.
       v.registers.[36].release()

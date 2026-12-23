@@ -164,6 +164,10 @@ ns for app {
       let arg = value/str(item.value, "")
       if item.key == "EnterMode" {
         if arg == "Normal" { self.apply-key("<Esc>"); return }
+        if arg == "Insert" and self.mode is :normal and not self.hx.enabled {
+          self.enter-insert(self.view().cursor, direct = true)
+          return
+        }
         let k = if arg is {
           "Insert" -> "i", "Visual" -> "v", "VisualLine" -> "V", "VisualBlock" -> "<C-v>",
           "Command" -> ":", _ -> ""

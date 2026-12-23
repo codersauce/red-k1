@@ -120,7 +120,8 @@ ns for app {
     if r.lines and op == "c" { end = t.end(last) }
     let old = t.slice(start, end)
     let payload = if r.lines and not old.ends-with("\n") old.concat("\n") else old
-    let write: register-write = if op == "y" :yank else if r.numbered :numbered else :remove
+    let write: register-write = if direct.is-some() :direct else if op == "y" :yank
+                                else if r.numbered :numbered else :remove
     self.remember(payload, r.lines, false, write)
     if op == "y" {
       self.reveal-after-page()
@@ -135,7 +136,9 @@ ns for app {
       self.moved(at)
       return
     }
-    self.begin(:user)
+    if direct.is-some() {
+      self.begin-labeled(:user, if (op == "c") "change selection" else "delete selection")
+    } else self.begin(:user)
     if r.lines and op == "c" {
       let indent = if direct.is-none() and self.indent-options().autoindent t.slice(start, first-text(t, first)) else ""
       let size = indent.len()
@@ -205,7 +208,7 @@ ns for app {
     self.place-put(put, first, cursor, if direct reg.value else text, reg.lines or area.lines)
     if after {
       let removed = if area.lines and not old.ends-with("\n") old.concat("\n") else old
-      self.remember(removed, area.lines, false, :remove)
+      self.remember(removed, area.lines, false, if direct :direct else :remove)
     }
     self.commit-vim-edit()
   }
