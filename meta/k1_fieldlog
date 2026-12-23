@@ -243,6 +243,7 @@ results in the [port log](../docs/port-log.md).
 | 4dfcd92 | 100,761 | 4,260 |
 | 73bcdb0 | 105,669 | 4,260 |
 | 895bc61 | 107,400 | 4,260 |
+| a9ae439 | 108,385 | 4,260 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -296,6 +297,8 @@ Count physical lines, including comments, blanks and tests. Use
 | 73bcdb0 | Desktop | 225 ms | 272 ms |
 | 895bc61 | Terminal | 376 ms | 394 ms |
 | 895bc61 | Desktop | 396 ms | 413 ms |
+| a9ae439 | Terminal | 220 ms | 240 ms |
+| a9ae439 | Desktop | 233 ms | 250 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -380,6 +383,15 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | 895bc61 | `./tools/k1 check .` | 12.46 s | 0.40 s | 0.40 s |
 | 895bc61 | `./tools/k1 build .` | 13.91 s | 1.13 s | 1.16 s |
 | 895bc61 | `./tools/k1 build . --optimize` | 21.72 s | 5.48 s | 10.69 s |
+| a9ae439 | `./tools/k1 check .` | 6.80 s | 0.20 s | 0.20 s |
+| a9ae439 | `./tools/k1 build .` | 6.77 s | 0.63 s | 0.65 s |
+| a9ae439 | `./tools/k1 build . --optimize` | 11.82 s | 2.29 s | 4.03 s |
+
+At `a9ae439` the optimized edits took 5.92, 4.02 and 4.03 s. Each rebuilt
+executable printed the changed version. The guest was off and no other
+project build ran during this series. Native setup before the uncached
+checks took 6.210 s for the terminal and another 1.549 s for the desktop
+in the same export. The desktop checks took 233, 220, 229, 293 and 240 ms.
 
 At `895bc61`, optimized edits took 15.35, 10.69 and 9.97 s. The guest
 was off. Host load rose during the run and inventory checks overlapped
