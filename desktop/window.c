@@ -5,7 +5,6 @@
 #include <string.h>
 
 enum { KEY = 1, TEXT, PASTE, MOUSE, MENU, OPEN, CLOSE, REFRESH };
-enum { INSET = 6 };
 
 static struct {
     GtkWidget *window, *canvas;
@@ -19,7 +18,8 @@ static struct {
     GQueue pending;
     RKInput *last;
     char *destination, *marked;
-    int point, pitch, line, width, height, scale;
+    float point;
+    int pitch, line, width, height, scale, inset, weight, box_drawing;
     int cx, cy, bar, visible;
     uint32_t paper, accent;
     double scroll;
@@ -54,10 +54,10 @@ static void color(cairo_t *cr, uint32_t rgb, double opacity) {
                           (rgb & 255) / 255., opacity);
 }
 
-static void resize_font(int point) {
-    view.point = CLAMP(point, 9, 44);
+static void resize_font(float point) {
+    view.point = CLAMP(point, 8, 64);
     pango_font_description_set_absolute_size(view.font, view.point * PANGO_SCALE);
-    pango_font_description_set_weight(view.font, PANGO_WEIGHT_NORMAL);
+    pango_font_description_set_weight(view.font, view.weight);
     pango_font_description_set_style(view.font, PANGO_STYLE_NORMAL);
     pango_layout_set_font_description(view.layout, view.font);
     pango_layout_set_text(view.layout, "M", 1);
@@ -92,7 +92,7 @@ static void ensure_surface(void) {
 }
 
 static GdkRectangle caret(void) {
-    return (GdkRectangle){INSET + view.cx * view.pitch, INSET + view.cy * view.line,
+    return (GdkRectangle){view.inset + view.cx * view.pitch, view.inset + view.cy * view.line,
                           view.bar ? 2 : view.pitch, view.line};
 }
 
@@ -134,8 +134,8 @@ int rk_gui_icons(void) {
 
 void rk_gui_size(int64_t *cols, int64_t *rows) {
     ensure_surface();
-    *cols = MAX(1, (view.width - 2 * INSET) / view.pitch);
-    *rows = MAX(1, (view.height - 2 * INSET) / view.line);
+    *cols = MAX(1, (view.width - 2 * view.inset) / view.pitch);
+    *rows = MAX(1, (view.height - 2 * view.inset) / view.line);
 }
 
 void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, const char *title) {
@@ -154,13 +154,13 @@ void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, cons
 void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
                 int face, const void *data, size_t n) {
     if (!view.cr || n > G_MAXINT) return;
-    double left = INSET + x * view.pitch, top = INSET + y * view.line;
+    double left = view.inset + x * view.pitch, top = view.inset + y * view.line;
     cairo_save(view.cr);
     cairo_rectangle(view.cr, left, top, width * view.pitch, view.line);
     cairo_clip(view.cr);
     color(view.cr, bg, 1);
     cairo_paint(view.cr);
-    int separator = rk_powerline(data, n);
+    int separator = view.box_drawing ? rk_powerline(data, n) : 0;
     if (separator) {
         double right = left + view.pitch;
         double start = separator < 3 ? left : right;
@@ -175,7 +175,7 @@ void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
             cairo_stroke(view.cr);
         }
     } else if (n > 0) {
-        pango_font_description_set_weight(view.font, (face & RK_BOLD) ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL);
+        pango_font_description_set_weight(view.font, (face & RK_BOLD) ? PANGO_WEIGHT_BOLD : view.weight);
         pango_font_description_set_style(view.font, (face & RK_ITALIC) ? PANGO_STYLE_ITALIC : PANGO_STYLE_NORMAL);
         pango_layout_set_font_description(view.layout, view.font);
         pango_layout_set_text(view.layout, data, (int)n);
@@ -295,8 +295,8 @@ static gboolean keyboard(GtkWidget *widget, GdkEventKey *e, gpointer user) {
 
 static void mouse(double x, double y, int button, int released, guint state) {
     button |= rk_mouse_modifiers(state & GDK_SHIFT_MASK, state & GDK_MOD1_MASK, state & GDK_CONTROL_MASK);
-    int col = MAX(0, ((int)x - INSET) / view.pitch);
-    int row = MAX(0, ((int)y - INSET) / view.line);
+    int col = MAX(0, ((int)x - view.inset) / view.pitch);
+    int row = MAX(0, ((int)y - view.inset) / view.line);
     enqueue((RKInput){.type = MOUSE, .x = col, .y = row, .button = button, .release = released});
 }
 
@@ -506,7 +506,15 @@ static void dropped(GtkWidget *widget, GdkDragContext *ctx, gint x, gint y,
     gtk_drag_finish(ctx, accepted, FALSE, time);
 }
 
-int rk_gui_start(int hidden, int font) {
+void rk_gui_appearance(const RKAppearance *settings) {
+    view.inset = (int)(settings->padding + 0.5f);
+    view.weight = settings->weight;
+    view.box_drawing = settings->box_drawing;
+    pango_font_description_set_family(view.font, *settings->family ? settings->family : "Monospace");
+    resize_font(settings->size);
+}
+
+int rk_gui_start(int hidden, const RKAppearance *settings) {
     g_set_prgname("red-k1-desktop");
     g_set_application_name("Red K1");
     if (!gtk_init_check(NULL, NULL)) return 0;
@@ -543,12 +551,12 @@ int rk_gui_start(int hidden, int font) {
     g_signal_connect(view.canvas, "drag-data-received", G_CALLBACK(dropped), NULL);
     atk_object_set_name(gtk_widget_get_accessible(view.canvas), "Editor");
     view.layout = gtk_widget_create_pango_layout(view.canvas, NULL);
-    view.font = pango_font_description_from_string("Monospace");
+    view.font = pango_font_description_new();
     PangoAttrList *attributes = pango_attr_list_new();
     pango_attr_list_insert(attributes, pango_attr_font_features_new("liga=0,clig=0,calt=0"));
     pango_layout_set_attributes(view.layout, attributes);
     pango_attr_list_unref(attributes);
-    resize_font(font);
+    rk_gui_appearance(settings);
     gtk_widget_show_all(view.window);
     gtk_widget_grab_focus(view.canvas);
     gtk_im_context_set_client_window(view.ime, gtk_widget_get_window(view.canvas));
@@ -592,8 +600,8 @@ int rk_gui_test_commit(const char *text) {
 void rk_gui_test_alt_click(int column, int row) {
     GdkEvent event = {0};
     event.button.button = 1;
-    event.button.x = INSET + (column + 0.5) * view.pitch;
-    event.button.y = INSET + (row + 0.5) * view.line;
+    event.button.x = view.inset + (column + 0.5) * view.pitch;
+    event.button.y = view.inset + (row + 0.5) * view.line;
     event.button.state = GDK_MOD1_MASK;
     event.type = GDK_BUTTON_PRESS;
     pointer(view.canvas, &event, NULL);

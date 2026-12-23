@@ -4,8 +4,26 @@
   type input = { kind: size, x: size, y: size, button: size, release: size, data: ptr, len: size }
   #static types/assert-layout[input](56, 8, [0, 8, 16, 24, 32, 40, 48])
 
+  type appearance = {
+    family: *u8, point: f32, padding: f32, weight: i32, box: i32, option-as-alt: i32
+  }
+  #static types/assert-layout[appearance](32, 8, [0, 8, 12, 16, 20, 24])
+
+  fn native-settings(s: revide/settings): appearance {
+    let name = s.font ? ""
+    .{
+      family        = (if name.contains('\0') "" else name).to-c(),
+      point         = s.font_size,
+      padding       = s.padding,
+      weight        = s.font_weight.low[i32],
+      box           = if s.box_drawing 1 else 0,
+      option-as-alt = if s.option_as_alt 1 else 0
+    }
+  }
+
   ns(lib("rk")) os {
-    fn(extern("rk_gui_start")) start(hidden: i32, font: i32): i32
+    fn(extern("rk_gui_start")) start(hidden: i32, style: *appearance): i32
+    fn(extern("rk_gui_appearance")) configure(style: *appearance)
     fn(extern("rk_gui_end")) end()
     fn(extern("rk_gui_icons")) icons(): i32
     fn(extern("rk_gui_event")) event(input: *input, ms: i32): i32
@@ -43,6 +61,7 @@
       label: *u8, x: size, y: size, end-x: size, end-y: size
     )
     #if k1/platform-macos fn(extern("rk_gui_test_access")) test-access(): i32
+    #if k1/platform-macos fn(extern("rk_gui_test_option")) test-option()
   }
 
   fn color(f: *screen/frame, role: screen/role): u32 {
@@ -458,6 +477,11 @@
     probe.active().data.current == prior and probe.text().matches("abc\n") and probe.hx-set().ranges.len == 2
   }
 
+  fn configure(s: revide/settings) {
+    let style = native-settings(s)
+    os/configure(style.&)
+  }
+
   fn smoke(a: *editor/app, path: string, cache: *screen/cache): i32 {
     let e = input.0
     let initial = a.text().contents().copied()
@@ -500,9 +524,32 @@
     0
   }
 
-  fn run(a: *editor/app, capture: string, appearance: revide/settings): i32 {
-    let size = appearance.font_size.round-even().trunc[size]
-    if os/start(if capture.non-empty() 1 else 0, size.low[i32]) == 0 {
+  fn report-settings(a: *editor/app, message: string) {
+    a.messages.publish-keyed("desktop-settings", "Revide", message, message, :error)
+  }
+
+  fn update-appearance(a: *editor/app, profile: *revide/source): bool {
+    if profile.poll() is :some result {
+      if result is {
+        :err why -> report-settings(a, why),
+        :ok grid -> {
+          a.messages.resolve-key("desktop-settings")
+          if grid {
+            configure(profile.current)
+            a.plain-icons = os/icons() == 0
+            a.refresh = true
+          }
+        }
+      }
+      return true
+    }
+    false
+  }
+
+  fn run(a: *editor/app, capture: string, profile: *revide/source): i32 {
+    defer profile.memory.release()
+    let style = native-settings(profile.current)
+    if os/start(if capture.non-empty() 1 else 0, style.&) == 0 {
       eprintln("Cannot initialize the desktop display")
       return 1
     }
@@ -512,7 +559,15 @@
     terminal/os/setup-signals()
     let cache = screen/cache.0
     defer cache.clear()
-    if capture.non-empty() return smoke(a, capture, cache.&)
+    if capture.non-empty() {
+      // Process startup events before attributing input to a single key.
+      let pending = input.0
+      while os/event(pending.&, 0) != 0 { handle(a, pending) }
+      if not check-appearance(profile.current) { eprintln("Native appearance check failed"); return 1 }
+      println("Live font, padding, native input and settings recovery passed")
+      return smoke(a, capture, cache.&)
+    }
+    if profile.problem.non-empty() report-settings(a, profile.problem)
     let scratch = arena/init(2 * arena/mb)
     defer scratch.release()
     mem/push-arena(scratch)
@@ -524,6 +579,7 @@
       scratch.reset()
       mem/tmp().pop-to-mark(temp)
       if terminal/os/take-signal() == 1 { a.checkpoint-all(); return 1 }
+      if update-appearance(a, profile) { redraw = true }
       if a.tick() { redraw = true }
       if redraw { draw(a, cache.&); redraw = false }
       if os/event(event.&, a.wait-ms()) != 0 { handle(a, event); redraw = true }

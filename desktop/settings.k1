@@ -178,17 +178,3 @@ fn resolve(local: json, shared: json, flags: overrides): result[settings, string
   let _ = result.validate().try
   :ok result
 }
-
-fn load(shared: json, flags: overrides): result[settings, string] {
-  let root = config/directory()
-  let path = "$root/revide.toml"
-  let local = json:object []
-  if root.non-empty() and disk/os/kind(path.to-c()) != -2 {
-    require disk/read(path, 1024 * 1024) is :ok file else { return :err "Cannot read $path" }
-    if config/parse(file.content) is {
-      :ok doc -> { local = doc },
-      :err why -> { return :err "Invalid TOML in $path: $why" }
-    }
-  }
-  resolve(local, shared, flags)
-}

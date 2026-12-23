@@ -32,7 +32,17 @@ enum { RK_BOLD = 1, RK_ITALIC = 2, RK_UNDERLINE = 4, RK_FACE_COUNT = 8 };
 // distinct from a direct key even in that case.
 enum { RK_IME_COMMIT = 9 };
 
-int rk_gui_start(int hidden, int font);
+// K1 owns the settings. Copy the family during the call, before the
+// settings arena can be replaced by a later configuration reload.
+typedef struct {
+    const char *family;
+    float size, padding;
+    int32_t weight, box_drawing, option_as_alt;
+} RKAppearance;
+
+_Static_assert(sizeof(RKAppearance) == 32 && offsetof(RKAppearance, weight) == 16, "K1 appearance layout");
+int rk_gui_start(int hidden, const RKAppearance *settings);
+void rk_gui_appearance(const RKAppearance *settings);
 int rk_gui_icons(void);
 void rk_gui_end(void);
 int rk_gui_event(RKInput *input, int timeout);
@@ -46,6 +56,7 @@ void rk_gui_cursor(int64_t x, int64_t y, int bar, int visible);
 void rk_gui_access_row(int64_t y, const void *data, size_t n, const uint32_t *offsets, size_t count);
 void rk_gui_access_focus(const char *label, int64_t x, int64_t y, int64_t end_x, int64_t end_y);
 int rk_gui_test_access(void);
+void rk_gui_test_option(void);
 #endif
 int rk_gui_copy(const void *data, size_t n, int primary);
 void rk_gui_paste(int64_t request, int primary);

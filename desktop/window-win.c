@@ -13,7 +13,7 @@
 #include <wincodec.h>
 
 enum { KEY = 1, TEXT, PASTE, MOUSE, MENU, OPEN, CLOSE, REFRESH };
-enum { INSET = 6, MAX_EVENTS = 1024 };
+enum { MAX_EVENTS = 1024 };
 enum { NEW = 101, CHOOSE, FIND, SAVE, SAVE_AS, SAVE_ALL, QUIT, UNDO, REDO, CUT, COPY, PASTE_CMD,
        SELECT_ALL, SEARCH, TREE, COMMANDS, INCREASE, DECREASE, HELP, VERSION };
 
@@ -24,7 +24,9 @@ static struct {
     HBITMAP image;
     HGDIOBJ previous;
     void *pixels;
-    int width, height, line, pitch, size, dpi;
+    int width, height, line, pitch, dpi, weight, inset, box_drawing;
+    float size, padding;
+    wchar_t family[LF_FACESIZE];
     int cx, cy, bar, visible;
     uint32_t paper, accent;
     RKInput queue[MAX_EVENTS], last;
@@ -90,18 +92,19 @@ static void release_fonts(void) {
     }
 }
 
-static void resize_font(int size, int dpi) {
+static void resize_font(float size, int dpi) {
     release_fonts();
-    gui.size = size < 9 ? 9 : size > 44 ? 44 : size;
+    gui.size = size < 8 ? 8 : size > 64 ? 64 : size;
+    gui.inset = (int)(gui.padding * dpi / 96 + 0.5f);
     gui.dpi = dpi;
     LOGFONTW spec = {0};
-    spec.lfHeight = -MulDiv(gui.size, dpi, 96);
+    spec.lfHeight = -(int)(gui.size * dpi / 96 + 0.5f);
     spec.lfCharSet = DEFAULT_CHARSET;
     spec.lfQuality = CLEARTYPE_QUALITY;
     spec.lfPitchAndFamily = FIXED_PITCH | FF_MODERN;
-    wcscpy(spec.lfFaceName, L"Consolas");
+    wcscpy(spec.lfFaceName, gui.family);
     for (int face = 0; face < RK_FACE_COUNT; ++face) {
-        spec.lfWeight = (face & RK_BOLD) ? FW_BOLD : FW_DONTCARE;
+        spec.lfWeight = (face & RK_BOLD) ? FW_BOLD : gui.weight;
         spec.lfItalic = (face & RK_ITALIC) != 0;
         spec.lfUnderline = (face & RK_UNDERLINE) != 0;
         gui.fonts[face] = CreateFontIndirectW(&spec);
@@ -152,8 +155,8 @@ void rk_gui_size(int64_t *cols, int64_t *rows) {
             fill(gui.surface, &rect, gui.paper);
         }
     }
-    *cols = w > 2 * INSET + gui.pitch ? (w - 2 * INSET) / gui.pitch : 1;
-    *rows = h > 2 * INSET + gui.line ? (h - 2 * INSET) / gui.line : 1;
+    *cols = w > 2 * gui.inset + gui.pitch ? (w - 2 * gui.inset) / gui.pitch : 1;
+    *rows = h > 2 * gui.inset + gui.line ? (h - 2 * gui.inset) / gui.line : 1;
 }
 
 void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, const char *title) {
@@ -173,11 +176,11 @@ void rk_gui_frame(int64_t rows, uint32_t paper, uint32_t accent, int light, cons
 void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
                 int face, const void *data, size_t n) {
     if (!gui.image || n > INT_MAX || (unsigned)face >= RK_FACE_COUNT) return;
-    int left = INSET + (int)x * gui.pitch, top = INSET + (int)y * gui.line;
+    int left = gui.inset + (int)x * gui.pitch, top = gui.inset + (int)y * gui.line;
     RECT area = {left, top, left + (int)width * gui.pitch, top + gui.line};
     HDC dc = gui.surface;
     fill(dc, &area, bg);
-    int separator = rk_powerline(data, n);
+    int separator = gui.box_drawing ? rk_powerline(data, n) : 0;
     if (separator) {
         int start = separator < 3 ? left : area.right - 1;
         int tip = separator < 3 ? area.right - 1 : left;
@@ -209,8 +212,8 @@ static void paint(HDC dc) {
     if (!gui.image) return;
     BitBlt(dc, 0, 0, gui.width, gui.height, gui.surface, 0, 0, SRCCOPY);
     if (gui.visible) {
-        int x = INSET + gui.cx * gui.pitch;
-        int y = INSET + gui.cy * gui.line;
+        int x = gui.inset + gui.cx * gui.pitch;
+        int y = gui.inset + gui.cy * gui.line;
         RECT rect = {x, y, x + (gui.bar ? 2 : gui.pitch), y + gui.line};
         if (gui.bar) fill(dc, &rect, gui.accent);
         else {
@@ -229,7 +232,7 @@ void rk_gui_cursor(int64_t x, int64_t y, int bar, int visible) {
     HIMC im = ImmGetContext(gui.hwnd);
     if (im) {
         COMPOSITIONFORM form = {.dwStyle = CFS_POINT,
-            .ptCurrentPos = {INSET + gui.cx * gui.pitch, INSET + gui.cy * gui.line}};
+            .ptCurrentPos = {gui.inset + gui.cx * gui.pitch, gui.inset + gui.cy * gui.line}};
         ImmSetCompositionWindow(im, &form);
         ImmReleaseContext(gui.hwnd, im);
     }
@@ -395,8 +398,8 @@ static void mouse(int x, int y, int button, int release) {
     if (gui.pitch <= 0 || gui.line <= 0) return;
     enqueue((RKInput){
         .type = MOUSE,
-        .x = x > INSET ? (x - INSET) / gui.pitch : 0,
-        .y = y > INSET ? (y - INSET) / gui.line : 0,
+        .x = x > gui.inset ? (x - gui.inset) / gui.pitch : 0,
+        .y = y > gui.inset ? (y - gui.inset) / gui.line : 0,
         .button = button, .release = release
     });
 }
@@ -479,7 +482,17 @@ static LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp)
     return DefWindowProcW(window, msg, wp, lp);
 }
 
-int rk_gui_start(int hidden, int font) {
+void rk_gui_appearance(const RKAppearance *settings) {
+    gui.weight = settings->weight;
+    gui.padding = settings->padding;
+    gui.box_drawing = settings->box_drawing;
+    if (!*settings->family ||
+        !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, settings->family, -1, gui.family, LF_FACESIZE))
+        wcscpy(gui.family, L"Consolas");
+    resize_font(settings->size, gui.dpi);
+}
+
+int rk_gui_start(int hidden, const RKAppearance *settings) {
     HINSTANCE instance = GetModuleHandleW(NULL);
     WNDCLASSEXW cls = {0};
     cls.cbSize = sizeof cls;
@@ -497,7 +510,8 @@ int rk_gui_start(int hidden, int font) {
     HDC dc = GetDC(gui.hwnd);
     int dpi = GetDeviceCaps(dc, LOGPIXELSY);
     ReleaseDC(gui.hwnd, dc);
-    resize_font(font, dpi ? dpi : 96);
+    gui.dpi = dpi ? dpi : 96;
+    rk_gui_appearance(settings);
     if (!hidden) ShowWindow(gui.hwnd, SW_SHOWNORMAL);
     return 1;
 }
@@ -531,7 +545,7 @@ int rk_gui_test_commit(const char *text) {
 }
 
 void rk_gui_test_alt_click(int column, int row) {
-    int x = INSET + column * gui.pitch, y = INSET + row * gui.line;
+    int x = gui.inset + column * gui.pitch, y = gui.inset + row * gui.line;
     for (int up = 0; up <= 1; up++)
         mouse(x, y, rk_mouse_modifiers(0, 1, 0), up);
 }

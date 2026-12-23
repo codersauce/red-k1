@@ -42,4 +42,55 @@
     assert-equals(revide/resolve(shared, legacy, .0).!.font_size, 13.0)
     assert-equals(revide/resolve(config/parse("font_size=18").!, legacy, .0).!.font_size, 18.0)
   }
+
+  fn replace(file: string, text: string) {
+    assert-equals(disk/os/checkpoint(file.to-c(), text.data-ptr(), text.len()), 0)
+  }
+
+  fn(test-runtime) a-live-window-retains-one-valid-replacement-through-scratch-resets() {
+    let baseline = lifetime/census/live
+    let dir = disk/temporary-directory("revide-test").!
+    defer { let _ = packages/clear(dir, 0) }
+    let shared = "$dir/config.toml"
+    let local = "$dir/revide.toml"
+    let flags = revide/overrides.0
+    assert(flags.accept("--font-weight", "550").!)
+    let watch = revide/source/new(shared, local, true, ["revide.cursor.smooth_blink=true"], flags)
+    assert(not watch.changed())
+    replace(shared, "[revide]\nfont_weight=700\n")
+    assert(watch.changed())
+    let peak: size = 0
+    for i in 0.until(48) {
+      let scratch = mem/current-arena().mark()
+      replace(local, "font='Face $i'\ndefault_directory='/tmp/item-$i'\nupdates='notify'\n[cursor]\nvfx_mode=['ripple','torpedo']")
+      assert(watch.changed())
+      assert(watch.refresh().!)
+      assert(not watch.changed())
+      mem/current-arena().pop-to-mark(scratch)
+      if i == 0 { peak = watch.memory.reserved() }
+      assert-equals(watch.memory.reserved(), peak)
+      assert-equals(lifetime/census/live, baseline + 1)
+      assert-equals(watch.current.font.!, "Face $i")
+      assert-equals(watch.current.font_weight, 550)
+      assert-equals(watch.current.default_directory, "/tmp/item-$i")
+      assert-equals(watch.current.updates, "notify")
+      assert(watch.current.cursor.smooth_blink)
+      assert-equals(watch.current.cursor.vfx_mode.[1], "torpedo")
+    }
+    replace(local, "padding=75")
+    assert(watch.changed() and watch.refresh() is :err _)
+    assert-equals(watch.current.font.!, "Face 47")
+    replace(local, "padding=3.5")
+    replace(shared, "[revide\n")
+    assert(watch.changed() and watch.refresh() is :err _)
+    assert-equals(watch.current.font.!, "Face 47")
+    replace(shared, "theme='red-light.json'\n[revide]\nfont='Restored'")
+    assert(watch.changed() and watch.refresh().!)
+    assert-equals(watch.current.font.!, "Restored")
+    assert-equals(watch.current.padding, 3.5)
+    replace(shared, "theme='red.json'\n[revide]\nfont='Restored'")
+    assert(watch.changed() and not watch.refresh().!)
+    watch.memory.release()
+    assert-equals(lifetime/census/live, baseline)
+  }
 }

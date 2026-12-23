@@ -24,7 +24,7 @@ static NSMutableArray<RKEvent *> *events;
 static RKEvent *delivered;
 static NSWindow *window;
 static BOOL smoke;
-static const CGFloat inset = 6;
+static CGFloat inset;
 
 static void queue(RKInput input, NSString *text) {
     RKEvent *event = [RKEvent new];
@@ -75,6 +75,9 @@ static NSColor *color(uint32_t rgb) {
 @property(copy) NSAttributedString *marked;
 @property NSRange markSelection;
 @property CGFloat pitch, line, fontSize;
+@property(copy) NSString *family;
+@property NSInteger weight;
+@property BOOL drawBoxes, optionAsAlt;
 @property NSInteger cx, cy;
 @property BOOL cursorVisible, cursorBar, interpretingMarkedText;
 - (void)resizeFont:(CGFloat)size;
@@ -100,10 +103,22 @@ static NSFont *iconFont(CGFloat size) {
 - (BOOL)isFlipped { return YES; }
 - (BOOL)isOpaque { return YES; }
 - (BOOL)acceptsFirstResponder { return YES; }
+- (NSFont *)face:(NSInteger)weight {
+    // NSFontManager uses a 0–15 scale. Regular is 5 and bold is 9.
+    static const NSInteger ranks[] = {1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 14};
+    NSFontManager *manager = NSFontManager.sharedFontManager;
+    NSInteger rank = ranks[MIN(10, MAX(0, (weight + 50) / 100))];
+    NSFont *font = nil;
+    if (_family.length) font = [manager fontWithFamily:_family traits:0 weight:rank size:_fontSize];
+    if (!font) font = [manager fontWithFamily:@"Menlo" traits:0 weight:rank size:_fontSize];
+    return font ?: [NSFont monospacedSystemFontOfSize:_fontSize
+        weight:weight >= 700 ? NSFontWeightBold : NSFontWeightRegular];
+}
+
 - (void)resizeFont:(CGFloat)size {
-    _fontSize = fmax(9, fmin(44, size));
-    _regular = [NSFont monospacedSystemFontOfSize:_fontSize weight:NSFontWeightRegular];
-    _bold = [NSFont monospacedSystemFontOfSize:_fontSize weight:NSFontWeightSemibold];
+    _fontSize = fmax(8, fmin(64, size));
+    _regular = [self face:_weight];
+    _bold = [self face:700];
     _icons = iconFont(_fontSize);
     _pitch = [@"M" sizeWithAttributes:@{NSFontAttributeName: _regular}].width;
     _line = ceil(_regular.ascender - _regular.descender + _regular.leading) + 3;
@@ -253,12 +268,21 @@ static NSFont *iconFont(CGFloat size) {
     }
     NSEventModifierFlags flags = event.modifierFlags;
     BOOL ctrl = flags & NSEventModifierFlagControl;
-    if (special || ctrl) {
-        NSString *name = special ?: event.charactersIgnoringModifiers.lowercaseString;
+    NSString *base = event.charactersIgnoringModifiers;
+    if (!special && base.length == 1) {
+        unichar code = [base characterAtIndex:0];
+        if (code >= NSF1FunctionKey && code <= NSF35FunctionKey)
+            special = [NSString stringWithFormat:@"F%d", code - NSF1FunctionKey + 1];
+    }
+    // Keep marked text in the input method and Command chords in the menu.
+    BOOL alt = _optionAsAlt && (flags & NSEventModifierFlagOption)
+        && !(flags & NSEventModifierFlagCommand) && base.length == 1 && [base characterAtIndex:0] < 128;
+    if (special || ctrl || alt) {
+        NSString *name = special ?: base.lowercaseString;
         if ([name isEqualToString:@" "]) name = @"Space";
         NSString *code = [NSString stringWithFormat:@"<%@%@%@%@>", ctrl ? @"C-" : @"",
             flags & NSEventModifierFlagOption ? @"A-" : @"",
-            (flags & NSEventModifierFlagShift) && special ? @"S-" : @"", name];
+            (flags & NSEventModifierFlagShift) && (special || alt) ? @"S-" : @"", name];
         if (![event isARepeat] || !([code isEqualToString:@"<C-s>"] || [code isEqualToString:@"<Enter>"]))
             push(1, code);
         return;
@@ -359,7 +383,20 @@ static void menu(NSMenu *root, NSString *title, NSArray<NSArray *> *items) {
     }
 }
 
-int rk_gui_start(int hidden, int font) {
+void rk_gui_appearance(const RKAppearance *settings) {
+    @autoreleasepool {
+        inset = settings->padding;
+        canvas.family = [NSString stringWithUTF8String:settings->family];
+        canvas.weight = settings->weight;
+        canvas.drawBoxes = settings->box_drawing;
+        canvas.optionAsAlt = settings->option_as_alt;
+        [canvas resizeFont:settings->size];
+        [canvas setNeedsDisplay:YES];
+        [canvas.inputContext invalidateCharacterCoordinates];
+    }
+}
+
+int rk_gui_start(int hidden, const RKAppearance *settings) {
     @autoreleasepool {
         smoke = hidden;
         events = [NSMutableArray array];
@@ -393,7 +430,7 @@ int rk_gui_start(int hidden, int font) {
         canvas.accessibilityRole = NSAccessibilityTextAreaRole;
         canvas.paper = color(0x101014);
         canvas.accent = color(0xE5484D);
-        [canvas resizeFont:font];
+        rk_gui_appearance(settings);
         window.contentView = canvas;
         [window makeFirstResponder:canvas];
         [window center];
@@ -457,7 +494,7 @@ void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
         run.x = x; run.width = width;
         run.background = color(bg);
         run.foreground = color(fg);
-        run.separator = rk_powerline(data, n);
+        run.separator = canvas.drawBoxes ? rk_powerline(data, n) : 0;
         if (!run.separator) {
             NSString *text = string(data, n);
             NSFont *font = (face & RK_BOLD) ? canvas.bold : canvas.regular;
@@ -602,6 +639,15 @@ void rk_gui_test_alt_click(int column, int row) {
             if (up) [canvas mouseUp:e];
             else [canvas mouseDown:e];
         }
+    }
+}
+
+void rk_gui_test_option(void) {
+    @autoreleasepool {
+        NSEvent *event = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint
+            modifierFlags:NSEventModifierFlagOption timestamp:0 windowNumber:window.windowNumber
+            context:nil characters:@"å" charactersIgnoringModifiers:@"a" isARepeat:NO keyCode:0];
+        [canvas keyDown:event];
     }
 }
 

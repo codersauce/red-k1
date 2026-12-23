@@ -142,6 +142,8 @@ From an interactive macOS login session, run `make desktop`. Select a new output
 "./bin/Red K1.app/Contents/MacOS/red-k1-desktop" --desktop-test /tmp/red-k1-view.png document/history.k1
 ```
 
+The [window test](../desktop/window-check.k1) replaces both settings files in a separate temporary directory. It checks that increasing font size or padding reduces the grid, an invalid size preserves it, and a valid edit clears the diagnostic. An insertion remains undoable and changes to editor key bindings stay inactive. On macOS it sends native Option+A events and checks for a single Alt shortcut or a single `å`, then checks F6. This uses synthetic events in a real window.
+
 The [desktop check](../desktop/bridge.k1) also commits an ASCII `i`, Japanese text and a combined emoji on a separate buffer. It verifies one literal insertion and undo per commit. AppKit exercises the marked text callbacks, cancellation and candidate rectangle. GTK emits composition signals. Windows tests the UTF-16 conversion and queue directly. These checks do not switch the user's keyboard input source or test a live candidate menu.
 
 On macOS the hidden test also queries AppKit's text area for a selection containing a combining mark and a wide glyph. It checks the visible text, selected range, screen rectangle, hit test and focus label. For a live check, use VoiceOver to read a file in Normal mode, select a line, open a split and run a search. Verify the spoken selection and focus follow the visible editor, then compose and cancel text with your usual input method.

@@ -56,6 +56,8 @@ for mode in ("auto", "download", "notify", "off", "never"):
 add("escaped", local=r'font="A\\B"')
 add("quoted", args=("--font", 'Code "Book"'))
 add("fraction", args=("--font-size", "14.3"))
+if os.name != "nt":
+    add("linked", local='font="linked"\nfont_size=18.5')
 add("empty-mode", local='cursor.vfx_mode=""')
 add("effect-under-reset", local='cursor.vfx_mode=["railgun"]', shared='[revide.cursor]\nvfx_mode=[]')
 add("override-malformed", local='font_size="large"', args=("--font-size=18",))
@@ -130,7 +132,11 @@ def invoke(binary, ref, root, name, flag):
     directory.mkdir(parents=True)
     for filename, text in (("config.toml", shared), ("revide.toml", local)):
         if text:
-            (directory / filename).write_text(text + "\n")
+            if name == "linked" and filename == "revide.toml":
+                (root / "source.toml").write_text(text + "\n")
+                (directory / filename).symlink_to(root / "source.toml")
+            else:
+                (directory / filename).write_text(text + "\n")
     originals = {p: p.read_bytes() for p in directory.iterdir()}
     env = dict(HOME=str(root), XDG_CONFIG_HOME=str(root / "config"), XDG_STATE_HOME=str(root / "state"),
                XDG_DATA_HOME=str(root / "data"), XDG_CACHE_HOME=str(root / "cache"), PATH="/usr/bin:/bin")

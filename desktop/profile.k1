@@ -1,0 +1,117 @@
+// Only the native presentation may change on disk while an editor is
+// running. Plugin activation, trust and editor settings keep their owners.
+ns revide
+use std/json/json
+
+type version = { code: i32, info: disk/stamp }
+type snapshot = { shared: version, local: version }
+
+fn version-of(path: string): version {
+  let stamp = disk/stamp.0
+  if path.is-empty() return .0
+  let code = disk/os/stat(path.to-c(), stamp.&)
+  // Normally one stat is enough. A symlink needs the target's stamp so
+  // that replacing the target without touching the link also wakes us.
+  if code != 0 and code != -2 and disk/os/kind(path.to-c()) == 2 and disk/resolve(path) is :ok target {
+    code = disk/os/stat(target.to-c(), stamp.&)
+  }
+  .{ code, info = stamp }
+}
+
+fn same(a: version, b: version): bool { a.code == b.code and disk/unchanged(a.info, b.info) }
+
+type source = {
+  shared: string, local: string, custom: bool,
+  arguments: span[string], flags: overrides,
+  last: snapshot, checked: u64, memory: lifetime/region,
+  current: settings, problem: string
+}
+
+ns for settings {
+  // A candidate can borrow from both files and the original command line.
+  // Retain the few nested values the window uses after this event.
+  fn copied-in(self, alloc: *arena): settings {
+    let effects: list[string] = []
+    for name in self.cursor.vfx_mode { effects.append-in(alloc, name.copied-in(alloc)) }
+    self | .{
+      default_directory = self.default_directory.copied-in(alloc),
+      updates           = self.updates.copied-in(alloc),
+      font              = if self.font is :some name :some name.copied-in(alloc) else :none,
+      cursor            = self.cursor | .{ vfx_mode = effects.as-span() }
+    }
+  }
+
+  fn changes-grid(self, next: settings): bool {
+    (self.font ? "") != (next.font ? "") or self.font_weight != next.font_weight or
+      self.font_size != next.font_size or self.padding != next.padding or
+      self.box_drawing != next.box_drawing or self.option_as_alt != next.option_as_alt
+  }
+}
+
+ns for source {
+  // The paths, arguments and first settings snapshot live as long as main.
+  fn new(shared: string, local: string, custom: bool, arguments: span[string], flags: overrides): source {
+    let watch = source.0 | .{ shared, local, custom, arguments, flags, current = DEFAULTS }
+    watch.last = watch.snapshot()
+    watch
+  }
+
+  fn open(opts: *cli/options): source {
+    let root = config/directory()
+    let custom = opts.config-file.non-empty()
+    let shared = if custom {
+      let cwd = disk/resolve(".").as-ok() ? "."
+      disk/lexical(cwd, opts.config-file) ? opts.config-file
+    } else if root.non-empty() "$root/config.toml" else ""
+    let local = if root.non-empty() "$root/revide.toml" else ""
+    new(shared, local, custom, opts.overrides.as-span(), opts.presentation)
+  }
+
+  fn snapshot(*self): snapshot {
+    .{ shared = version-of(self.shared), local = version-of(self.local) }
+  }
+
+  fn changed(*self): bool {
+    let next = self.snapshot()
+    if same(self.last.shared, next.shared) and same(self.last.local, next.local) return false
+    self.last = next
+    true
+  }
+
+  fn read(*self, shared: json): result[settings, string] {
+    let path = self.local
+    let local = json:object []
+    if path.non-empty() and disk/os/kind(path.to-c()) != -2 {
+      require disk/canonical(path) is :ok resolved and disk/read(resolved, 1024 * 1024) is :ok file else {
+        return :err "Cannot read $path"
+      }
+      if not std/utf8/is-valid(file.content.span-bytes()) return :err "Cannot read $path"
+      if config/parse(file.content) is {
+        :ok doc -> { local = doc },
+        :err why -> { return :err "Invalid TOML in $path: $why" }
+      }
+    }
+    resolve(local, shared, self.flags)
+  }
+
+  fn refresh(*self): result[bool, string] {
+    let loaded = config/load(if self.custom self.shared else "", self.arguments).try
+    if loaded.restricted return :err "Invalid Revide settings in ${self.shared}"
+    for issue in loaded.issues {
+      if issue.key == "revide" or issue.key.starts-with("revide.") {
+        return :err "Invalid Revide settings in ${self.shared}"
+      }
+    }
+    let next = self.read(loaded.effective).try
+    let grid = self.current.changes-grid(next)
+    self.memory.reset()
+    self.current = next.copied-in(self.memory.space())
+    :ok grid
+  }
+
+  fn poll(*self): ?result[bool, string] {
+    if self.checked != 0 and std/time/elapsed-ms(self.checked) < 250 return :none
+    self.checked = std/time/read-cpu-counter()
+    if self.changed() :some self.refresh() else :none
+  }
+}

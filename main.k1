@@ -137,6 +137,10 @@ fn main(argc: u32, argv: ptr): i32 {
   // The editor borrows configuration values for the whole session.
   let settings = arena/init(64 * arena/kb)
   defer settings.release()
+  // Take both timestamps before loading. A replacement during startup
+  // must still be visible on the first desktop update.
+  let profile = revide/source.0
+  if params.desktop and sub.is-empty() { profile = revide/source/open(opts.&) }
   let result = mem/with-arena(settings, config/load(opts.config-file, opts.overrides.as-span()))
   let loaded = if result is {
     :ok data -> data,
@@ -148,18 +152,16 @@ fn main(argc: u32, argv: ptr): i32 {
     }
   }
   let cfg = loaded.effective
-  let presentation = revide/DEFAULTS
-  if params.desktop {
-    if opts.gui and sub.is-empty() {
-      if mem/with-arena(settings, revide/load(cfg, opts.presentation)) is {
-        :ok resolved -> { presentation = resolved },
-        :err why -> { eprintln(why); return 2 }
+  if params.desktop and sub.is-empty() {
+    if mem/with-arena(settings, profile.read(cfg)) is {
+      :ok resolved -> { profile.current = resolved },
+      :err why -> {
+        if opts.config-check or opts.config-print { eprintln(why); return 2 }
+        profile.problem = why
       }
-      if opts.config-print and not opts.config-check return revide/print-settings(presentation)
     }
-  } else {
-    if opts.config-print return config/print-settings(cfg, opts.overrides.as-span())
-  }
+    if opts.config-print and not opts.config-check return revide/print-settings(profile.current)
+  } else if opts.config-print return config/print-settings(cfg, opts.overrides.as-span())
   if sub == "clipboard" {
     if loaded.issues.len > 0 { eprintln("Error: invalid configuration; run red-k1 --check-config"); return 1 }
     return diagnostics/clipboard-check(cfg, command.len() == 2)
@@ -372,7 +374,7 @@ fn main(argc: u32, argv: ptr): i32 {
   }
   if owner is :some endpoint return session/serve(a, endpoint)
   if opts.gui {
-    #if params.desktop { return desktop/run(a, opts.capture, presentation) }
+    #if params.desktop { return desktop/run(a, opts.capture, profile.&) }
     else { eprintln("Use make desktop to build the desktop frontend"); return 2 }
   }
   interactive/run(a)
