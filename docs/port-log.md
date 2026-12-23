@@ -50,6 +50,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Waiting for search results before selecting a row
+
+Under load, 16 of 20 development comparison groups passed. Two Find in Files groups, one Git group and one NeoTree group sampled unfinished work. Both editors can show `No matches` while a search is still running. In the vertical split case the test selected row 1 instead of row 2.
+
+In one timing probe, the old wait ended after 2 ms in K1 and 4 ms in Rust. All rows were visible after 261 ms and 166 ms respectively. At `654e05a`, only the tests changed. They still log pending states and now wait for the [completed query](../tests/parity/project_search.py), the [first child of an expanded folder](../tests/parity/neotree.py) or the [selected Git diff](../tests/parity/git_dashboard.py).
+
+All seven rerun groups passed on the frozen `ebb7f8c` binary against the isolated Rust `ec516f8d` terminal. The 19 search, four NeoTree and two Git cases matched 157 styled screens and eight saves.
+
 ### Verifying the Learn fix on Apple Silicon
 
 After the [Learn practice fix](#moving-to-the-right-character-in-learn-practice), the frozen `ebb7f8c` build (digest prefix `f78322abcc92`) passed its self-check, 628 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 162.766 seconds, with 485 passes and two skips.
@@ -83,6 +91,8 @@ At `a41be45`, the [terminal comparison](../tests/parity/package_terminal.py) on 
 The grammar check used plain text and no live catalog. Rust asked for approval on new and changed bytes. Enter declined both prompts. K1 reported that the grammar was inactive and showed how to approve it explicitly. The comparison matched eight stored approval records separately from the prompts. The checks also verified the trusted digest and removal of trust.
 
 The [setup checks](../tests/parity/language_tool_setup.py) matched 27 command-line responses, including the order of JSON fields, and 52 styled screens. The run passed 85 process tests and 16 focused sanitizer checks. Of 86 editor launches, 82 matched directly and four shell scripts had separate checks for the intended differences.
+
+The Debian run at `a41be45` passed 623 ordinary and 623 optimized tests, 22 keyboard cases and 63 terminal replays. The process suite took 628.359 seconds. Of 487 tests, 473 passed, two were skipped and 12 timed out, including a self-check. All 12 passed in isolation on the identical binary (digest prefix `5a3423a6fb58`) in 30.222 seconds.
 
 ### Recognizing destructive actions before confirming
 
