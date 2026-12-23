@@ -29,6 +29,32 @@
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
     ]
   },
+  "action/ApplyCompletion": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "action/ApplyLspWorkspaceEdit": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Used local action fixtures for filtering, cancellation, text changes, explicit saves and undo. Checked command messages without executing server commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def requests("
+    ]
+  },
   "action/CancelStatuslineLayout": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -129,6 +155,19 @@
       "tests/parity/mapped_edits.py#ChangeToLineEnd"
     ]
   },
+  "action/CodeAction": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Used local action fixtures for filtering, cancellation, text changes, explicit saves and undo. Checked command messages without executing server commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def requests("
+    ]
+  },
   "action/CommandPalette": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 162 styled command and search grids, 17 selected titles, wrap toggles, shortcut search and saved query history.",
@@ -143,6 +182,20 @@
       "tests/parity/command_views.py#def compare(",
       "tests/parity/discovery.py#def selected(",
       "tests/parity/discovery.py#def run("
+    ]
+  },
+  "action/CompleteLspFormatSave": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
     ]
   },
   "action/DeleteCharAt": {
@@ -294,6 +347,19 @@
       "tests/parity/comment_reflow.py#EnterMode"
     ]
   },
+  "action/ExecuteLspCommand": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Used local action fixtures for filtering, cancellation, text changes, explicit saves and undo. Checked command messages without executing server commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def requests("
+    ]
+  },
   "action/FelixBlockComments": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
@@ -308,6 +374,44 @@
       "tests/parity/comments.py#hx-direct"
     ]
   },
+  "action/FelixCompletionKey": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "action/FelixDocumentDiagnostics": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "action/FelixFormatRange": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared whole-file and selected formatting with a local server, including undo and the bytes written on request.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
+    ]
+  },
   "action/FelixLineComments": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
@@ -320,6 +424,32 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "action/FelixPreviewCompletion": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "action/FelixSymbolHighlights": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def check_hover_cursor("
     ]
   },
   "action/FelixToggleComments": {
@@ -377,6 +507,60 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "action/ForceSave": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Apple Silicon. Compared five mapped Vim modes with the isolated pinned editor. Checked the destination and two other files at each step, including refusals and already open targets. The separate 0.17.0 release run agreed. Dot never reissues a file write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/parity/mapped_saves.py#def compare(",
+      "tests/terminal_test.py#test_dot_cannot_retry_a_refused_overwrite_after_the_other_buffer_closes"
+    ]
+  },
+  "action/ForceSaveAll": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Apple Silicon. Compared five mapped Vim modes with the isolated pinned editor. Checked the destination and two other files at each step, including refusals and already open targets. The separate 0.17.0 release run agreed. Dot never reissues a file write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/parity/mapped_saves.py#def compare(",
+      "tests/terminal_test.py#test_dot_cannot_retry_a_refused_overwrite_after_the_other_buffer_closes"
+    ]
+  },
+  "action/ForceSaveAs": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Apple Silicon. Compared five mapped Vim modes with the isolated pinned editor. Checked the destination and two other files at each step, including refusals and already open targets. The separate 0.17.0 release run agreed. Dot never reissues a file write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/parity/mapped_saves.py#def compare(",
+      "tests/terminal_test.py#test_dot_cannot_retry_a_refused_overwrite_after_the_other_buffer_closes"
+    ]
+  },
+  "action/FormatDocument": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared whole-file and selected formatting with a local server, including undo and the bytes written on request.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
+    ]
+  },
   "action/FormatSelection": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 3 mapped histories in comment_reflow exercised FormatSelection with screen, save and undo checks. Motion and range cases run through a real key binding.",
@@ -401,6 +585,19 @@
       "tests/parity/comment_reflow.py#FormatTextRange"
     ]
   },
+  "action/GoToDefinition": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def check_hover_cursor("
+    ]
+  },
   "action/GoToLine": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 9 mapped histories in mapped_positions exercised GoToLine with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
@@ -411,6 +608,19 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_positions.py#GoToLine"
+    ]
+  },
+  "action/Hover": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def check_hover_cursor("
     ]
   },
   "action/IndentLine": {
@@ -1045,6 +1255,58 @@
       "tests/parity/mapped_navigation.py#def correction("
     ]
   },
+  "action/NextDiagnostic": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "action/NextSnippetPlaceholder": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "action/OpenDiagnosticsPicker": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "action/OpenErrorDiagnosticsPicker": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
   "action/OpenFile": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. The final file comparison subset checked 55 mappings, 468 shared screens, three corrected block highlights and 116 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
@@ -1255,6 +1517,19 @@
       "tests/parity/settings_ui.py#def compare("
     ]
   },
+  "action/PreviousDiagnostic": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
   "action/RefineInlineAssist": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
@@ -1283,6 +1558,18 @@
       "tests/parity/file_events.py#guard-undo",
       "tests/parity/file_events.py#RELOAD",
       "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "action/RenameSymbol": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked growing and pasted names, cancellation, file bytes, undo and redo in Vim and Helix using the local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
     ]
   },
   "action/RepeatCharSearch": {
@@ -1361,6 +1648,32 @@
       "tests/parity/mapped_edits.py#ReplaceSelection"
     ]
   },
+  "action/RequestCompletion": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "action/RequestCompletionWithTrigger": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#def run(",
+      "tests/parity/completion_server.py#CASES ="
+    ]
+  },
   "action/RestoreInlineAssistAnnotations": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
@@ -1388,6 +1701,62 @@
     "tests": [
       "tests/parity/mapped_navigation.py#RestoreLastVisualSelection",
       "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/RestoreLspFormatSave": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "action/Save": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Apple Silicon. Compared five mapped Vim modes with the isolated pinned editor. Checked the destination and two other files at each step, including refusals and already open targets. The separate 0.17.0 release run agreed. Dot never reissues a file write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/parity/mapped_saves.py#def compare(",
+      "tests/terminal_test.py#test_dot_cannot_retry_a_refused_overwrite_after_the_other_buffer_closes"
+    ]
+  },
+  "action/SaveAll": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Apple Silicon. Compared five mapped Vim modes with the isolated pinned editor. Checked the destination and two other files at each step, including refusals and already open targets. The separate 0.17.0 release run agreed. Dot never reissues a file write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/parity/mapped_saves.py#def compare(",
+      "tests/terminal_test.py#test_dot_cannot_retry_a_refused_overwrite_after_the_other_buffer_closes"
+    ]
+  },
+  "action/SaveAs": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Apple Silicon. Compared five mapped Vim modes with the isolated pinned editor. Checked the destination and two other files at each step, including refusals and already open targets. The separate 0.17.0 release run agreed. Dot never reissues a file write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/parity/mapped_saves.py#def compare(",
+      "tests/terminal_test.py#test_dot_cannot_retry_a_refused_overwrite_after_the_other_buffer_closes"
     ]
   },
   "action/SaveStatuslineLayout": {
@@ -1444,6 +1813,32 @@
     "tests": [
       "tests/parity/mapped_navigation.py#SetMark",
       "tests/parity/mapped_navigation.py#def correction("
+    ]
+  },
+  "action/ShowLineDiagnostics": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "action/SignatureHelp": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def check_hover_cursor("
     ]
   },
   "action/SplitHorizontalWithFile": {
@@ -1531,6 +1926,18 @@
     "status": "partial",
     "tests": [
       "tests/parity/comment_reflow.py#StartLowercaseOperator"
+    ]
+  },
+  "action/StartRename": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked growing and pasted names, cancellation, file bytes, undo and redo in Vim and Helix using the local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
     ]
   },
   "action/StartToggleCaseOperator": {
@@ -2439,6 +2846,19 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "colon/saveas": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared Save As source, target, undo and LSP identity on the isolated editor with local servers.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"saveas\": \"out.py\"",
+      "tests/parity/format_save.py#def events("
+    ]
+  },
   "colon/statusline": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -2466,6 +2886,32 @@
       "tests/parity/welcome.py#Take the guided tour",
       "tests/parity/welcome.py#finish guided",
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
+    ]
+  },
+  "colon/wall": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared alias writes to two files while a formatter reply waited. Checked the saved bytes, notifications and quit order on the isolated terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_all.py#def run(",
+      "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "colon/wqall": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared alias writes to two files while a formatter reply waited. Checked the saved bytes, notifications and quit order on the isolated terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_all.py#def run(",
+      "tests/parity/write_all.py#def compare("
     ]
   },
   "flag/--attach": {
@@ -2683,6 +3129,44 @@
       "tools/cli_help.py#def verify("
     ]
   },
+  "keys-helix-insert/[\"Ctrl-Space\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "keys-helix-insert/[\"Ctrl-x\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "keys-helix-normal/[\" \", \"=\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared whole-file and selected formatting with a local server, including undo and the bytes written on request.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
+    ]
+  },
   "keys-helix-normal/[\" \", \"Alt-c\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
@@ -2711,6 +3195,32 @@
       "tests/parity/comments.py#hx-direct"
     ]
   },
+  "keys-helix-normal/[\" \", \"D\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "keys-helix-normal/[\" \", \"a\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Used local action fixtures for filtering, cancellation, text changes, explicit saves and undo. Checked command messages without executing server commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def requests("
+    ]
+  },
   "keys-helix-normal/[\" \", \"c\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Vim and Helix comment histories compared 627 screens and 212 saves including undo. No claim about the entire Rust test suite.",
@@ -2723,6 +3233,43 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-helix-normal/[\" \", \"d\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "keys-helix-normal/[\" \", \"r\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked growing and pasted names, cancellation, file bytes, undo and redo in Vim and Helix using the local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
+    ]
+  },
+  "keys-helix-normal/[\"=\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared whole-file and selected formatting with a local server, including undo and the bytes written on request.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
     ]
   },
   "keys-helix-normal/[\"Ctrl-c\"]": {
@@ -2739,6 +3286,45 @@
       "tests/parity/comments.py#hx-direct"
     ]
   },
+  "keys-vim-insert/[\"Ctrl-e\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "keys-vim-insert/[\"Enter\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "keys-vim-insert/[\"Tab\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
   "keys-vim-normal/[\" \", \"?\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 162 styled command and search grids, 17 selected titles, wrap toggles, shortcut search and saved query history.",
@@ -2753,6 +3339,19 @@
       "tests/parity/command_views.py#def compare(",
       "tests/parity/discovery.py#def selected(",
       "tests/parity/discovery.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"D\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
     ]
   },
   "keys-vim-normal/[\" \", \"H\"]": {
@@ -2821,6 +3420,44 @@
     "status": "partial",
     "tests": [
       "tests/parity/editor.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"d\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"k\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared the bundled references picker, late replies, cancellation, retries and navigation in 29 cases. Compared 171 styled screens and 75 protocol messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/references.py#def compare(",
+      "tests/parity/references.py#def capture("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"r\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked growing and pasted names, cancellation, file bytes, undo and redo in Vim and Helix using the local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare("
     ]
   },
   "keys-vim-normal/[\"$\"]": {
@@ -2987,6 +3624,19 @@
       "tests/parity/editor.py#def compare("
     ]
   },
+  "keys-vim-normal/[\"Ctrl-t\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Document Symbols protects queued input. Twelve histories checked filter keys, cancellation, paste, backspace and undo, with 13 K1 file checks and four reference saves reproducing #546.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbol_input.py#def compare(",
+      "tests/parity/symbol_input.py#def save("
+    ]
+  },
   "keys-vim-normal/[\"Ctrl-v\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'combining-block' in editor. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -3098,6 +3748,19 @@
     "status": "partial",
     "tests": [
       "tests/parity/editor.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\"K\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def check_hover_cursor("
     ]
   },
   "keys-vim-normal/[\"L\"]": {
@@ -3217,6 +3880,19 @@
       "tests/parity/editor.py#def compare_cases("
     ]
   },
+  "keys-vim-normal/[\"[\", \"d\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
+    ]
+  },
   "keys-vim-normal/[\"[\", \"f\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'syntax-jump-start' in structure_state. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -3241,6 +3917,19 @@
     "tests": [
       "tests/parity/structure_state.py#def cases(",
       "tests/parity/editor.py#def compare_cases("
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"d\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/diagnostics.py#def run("
     ]
   },
   "keys-vim-normal/[\"]\", \"f\"]": {
@@ -3406,6 +4095,19 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"d\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "A local K1 process test drove Vim gd and checked both the cursor and status. Paired navigation in Helix used the isolated terminal. Full Vim reference coverage remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_diagnostics_hover_and_definition",
+      "tests/parity/helix_language.py#def trial("
     ]
   },
   "keys-vim-normal/[\"g\", \"g\"]": {
@@ -3716,6 +4418,19 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "plugin-calls/DocumentSymbols": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#def compare(",
+      "tests/parity/symbols.py#def protocol("
+    ]
+  },
   "plugin-calls/GetConfig": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared public settings, restricted reads and restored preferences across 14 local histories with isolated plugins. Offline and restart trials are separate.",
@@ -3728,6 +4443,20 @@
       "tests/parity/plugin_config.py#def compare(",
       "tests/parity/plugin_config.py#def live(",
       "tests/parity/plugin_config.py#def restart("
+    ]
+  },
+  "plugin-calls/InlayHints": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared labels, range encoding, invalid replies, stale versions and display through local servers and plugins. Matched 55 styled grids, 31 callbacks and 40 requests.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inlay_hints.py#def compare(",
+      "tests/parity/inlay_hints.py#def direct(",
+      "tests/parity/inlay_hints.py#def bundled("
     ]
   },
   "plugin-calls/OpenConfirm": {
@@ -3777,6 +4506,32 @@
       "tests/parity/file_events.py#JumpToTwo",
       "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
       "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
+  "plugin-calls/References": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared the bundled references picker, late replies, cancellation, retries and navigation in 29 cases. Compared 171 styled screens and 75 protocol messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/references.py#def compare(",
+      "tests/parity/references.py#def capture("
+    ]
+  },
+  "plugin-calls/WorkspaceSymbols": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#def compare(",
+      "tests/parity/symbols.py#def protocol("
     ]
   },
   "plugin-events/buffer:changed": {
@@ -4279,6 +5034,34 @@
       "tools/windows.py#def verify("
     ]
   },
+  "red/x86_64-unknown-linux-gnu": {
+    "k1": "a9ae43999e96d7e43edd49241880c3be85487b9c",
+    "note": "Debian under QEMU. K1's regular, optimized and sanitized tests each passed 643 checks. The initial and installed builds passed 63 replays each. The complete Rust build on Linux remains open.",
+    "platforms": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/replay.py#def replay(",
+      "tests/session_test.py#test_chunked_paste_and_control_stop",
+      "tests/terminal_test.py#test_mapped_save_keeps_insert_and_separates_undo_without_repeating_the_write"
+    ]
+  },
+  "revide/aarch64-apple-darwin": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Apple Silicon. Direct comparison against Revide's pinned geometry, plus native K1 input, accessibility, save, undo and app captures. Checked the 0.17.0 release settings separately. Full native side-by-side use remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/box_drawing.py#def build_reference(",
+      "desktop/bridge.k1#fn smoke(",
+      "tests/desktop_pixels.py#def run("
+    ]
+  },
   "revide/x86_64-apple-darwin": {
     "k1": "0eee965089f5d3272d09fbb8e24613212d111cd3",
     "note": "Native Intel Mac launch, input and recovery checks require Intel hardware.",
@@ -4303,6 +5086,18 @@
       "tools/windows.py#def verify("
     ]
   },
+  "revide/x86_64-unknown-linux-gnu": {
+    "k1": "823e7d638deb536fd6e8395b3df3dfc7698f8528",
+    "note": "Built K1 and tested the extracted GTK package on Debian under QEMU and Xvfb. Compared input, private clipboard, resize, save, undo and redo with expected bytes. The Linux Revide window comparison remains open.",
+    "platforms": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/linux_desktop.py#def drive("
+    ]
+  },
   "setting/*": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Exercised 157 shipped values from settings files and command-line overrides, comparing both CLI reports in 628 trials. Runtime effects are separate.",
@@ -4314,6 +5109,216 @@
     "tests": [
       "tests/parity/settings.py#def shipped_settings(",
       "tests/parity/settings.py#def compare("
+    ]
+  },
+  "tests-crates/crates/revide/src/accessibility.rs:214/wide_cells_and_combining_marks_use_the_same_cursor_stops": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "Hidden AppKit window. Tested marked text, committed input and UTF-16 bounds with wide and combined characters. Native VoiceOver and input method switching remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "desktop/bridge.k1#fn check-composition(",
+      "desktop/bridge.k1#fn check-accessibility(",
+      "desktop/accessibility.k1#accessible-row-keeps-graphemes-and-trims-trailing-cells"
+    ]
+  },
+  "tests-crates/crates/revide/src/grid/tests.rs:199/all_supported_symbols_stay_inside_their_cells": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared Revide's pinned drawing source and locked egui with the K1 implementation. Checked 164 symbols at 16 pixel alignments, eight text controls, composited colors, 13,846 triangles and bounded reuse across 32 passes. Reversed winding is allowed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/box_drawing.py#def build_reference(",
+      "tests/parity/box_drawing.py#def compare(",
+      "tests/desktop-drawing.k1#complementary-blocks-share-the-middle-pixel-edge",
+      "tests/desktop-drawing.k1#a-frame-reuses-vertex-storage-across-all-symbols"
+    ]
+  },
+  "tests-crates/crates/revide/src/grid/tests.rs:223/complementary_blocks_share_the_same_odd_pixel_edge": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared Revide's pinned drawing source and locked egui with the K1 implementation. Checked 164 symbols at 16 pixel alignments, eight text controls, composited colors, 13,846 triangles and bounded reuse across 32 passes. Reversed winding is allowed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/box_drawing.py#def build_reference(",
+      "tests/parity/box_drawing.py#def compare(",
+      "tests/desktop-drawing.k1#complementary-blocks-share-the-middle-pixel-edge",
+      "tests/desktop-drawing.k1#a-frame-reuses-vertex-storage-across-all-symbols"
+    ]
+  },
+  "tests-crates/crates/revide/src/grid/tests.rs:383/half_pixel_origins_keep_the_same_line_weight_across_a_long_row": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Shared edge and thickness checks at fractional scale against Revide's drawing module. AppKit captured 23 by five full blocks without visible seams at two alignments. The pixel trial covers fills, not every line style.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/box_drawing.py#def compare(",
+      "tests/desktop_pixels.py#def verify(",
+      "tests/desktop-drawing.k1#touching-glyphs-round-the-same-edge-at-fractional-scale"
+    ]
+  },
+  "tests-crates/crates/revide/src/input.rs:290/option_shortcut_and_native_text_are_mutually_exclusive": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "K1 replay of the pinned Option+A example with synthetic AppKit events. One shortcut or one accented character depending on the live preference. Other keyboard layouts remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "desktop/window-check.k1#fn check-key(",
+      "desktop/window-check.k1#fn check-appearance("
+    ]
+  },
+  "tests-crates/crates/revide/src/input.rs:353/composition_stays_local_until_commit": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "Hidden AppKit window. Tested marked text, committed input and UTF-16 bounds with wide and combined characters. Native VoiceOver and input method switching remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "desktop/bridge.k1#fn check-composition(",
+      "desktop/bridge.k1#fn check-accessibility(",
+      "desktop/accessibility.k1#accessible-row-keeps-graphemes-and-trims-trailing-cells"
+    ]
+  },
+  "tests-crates/crates/revide/src/input/option.rs:66/option_shortcuts_keep_the_base_character_and_modifiers": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "K1 replay of the pinned Option+A example with synthetic AppKit events. One shortcut or one accented character depending on the live preference. Other keyboard layouts remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "desktop/window-check.k1#fn check-key(",
+      "desktop/window-check.k1#fn check-appearance("
+    ]
+  },
+  "tests-crates/crates/revide/src/settings.rs:222/weight_defaults_to_regular_and_follows_the_font_config_layers": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "Read the pinned settings source and checked K1 merging, override precedence and 48 replacements. The separate Revide 0.17.0 release matched 258 diagnostics and output checks. This does not exercise particle rendering.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/desktop_settings.py#def compare(",
+      "tests/desktop-settings.k1#a-command-line-font-overrides-both-settings-files",
+      "tests/desktop-settings.k1#cursor-effects-replace-the-prior-list-in-first-seen-order",
+      "tests/desktop-settings.k1#a-live-window-retains-one-valid-replacement-through-scratch-resets"
+    ]
+  },
+  "tests-crates/crates/revide/src/settings.rs:263/desktop_layers_merge_without_changing_terminal_cursor_settings": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "Read the pinned settings source and checked K1 merging, override precedence and 48 replacements. The separate Revide 0.17.0 release matched 258 diagnostics and output checks. This does not exercise particle rendering.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/desktop_settings.py#def compare(",
+      "tests/desktop-settings.k1#a-command-line-font-overrides-both-settings-files",
+      "tests/desktop-settings.k1#cursor-effects-replace-the-prior-list-in-first-seen-order",
+      "tests/desktop-settings.k1#a-live-window-retains-one-valid-replacement-through-scratch-resets"
+    ]
+  },
+  "tests-crates/crates/revide/src/settings.rs:316/reload_recovers_from_invalid_files_and_atomic_replacements": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "Read the pinned settings source and checked K1 merging, override precedence and 48 replacements. The separate Revide 0.17.0 release matched 258 diagnostics and output checks. This does not exercise particle rendering.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/desktop_settings.py#def compare(",
+      "tests/desktop-settings.k1#a-command-line-font-overrides-both-settings-files",
+      "tests/desktop-settings.k1#cursor-effects-replace-the-prior-list-in-first-seen-order",
+      "tests/desktop-settings.k1#a-live-window-retains-one-valid-replacement-through-scratch-resets"
+    ]
+  },
+  "tests-crates/crates/revide/src/settings.rs:347/explicit_effects_replace_config_and_motion_opt_out_wins": {
+    "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
+    "note": "Read the pinned settings source and checked K1 merging, override precedence and 48 replacements. The separate Revide 0.17.0 release matched 258 diagnostics and output checks. This does not exercise particle rendering.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/desktop_settings.py#def compare(",
+      "tests/desktop-settings.k1#a-command-line-font-overrides-both-settings-files",
+      "tests/desktop-settings.k1#cursor-effects-replace-the-prior-list-in-first-seen-order",
+      "tests/desktop-settings.k1#a-live-window-retains-one-valid-replacement-through-scratch-resets"
+    ]
+  },
+  "tests-src/src/buffer.rs:1836/dirty_baseline_moves_only_after_a_successful_save": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared refusal, force, open destination, explicit save points and undo against the isolated terminal in temporary workspaces. The comparison did not change the source externally during Save As.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/terminal_test.py#test_mapped_save_keeps_insert_and_separates_undo_without_repeating_the_write"
+    ]
+  },
+  "tests-src/src/buffer.rs:1993/forced_save_as_overwrites_only_the_explicit_destination": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared refusal, force, open destination, explicit save points and undo against the isolated terminal in temporary workspaces. The comparison did not change the source externally during Save As.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/terminal_test.py#test_mapped_save_keeps_insert_and_separates_undo_without_repeating_the_write"
+    ]
+  },
+  "tests-src/src/buffer.rs:2070/successful_saves_advance_the_disk_baseline": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared refusal, force, open destination, explicit save points and undo against the isolated terminal in temporary workspaces. The comparison did not change the source externally during Save As.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/terminal_test.py#test_mapped_save_keeps_insert_and_separates_undo_without_repeating_the_write"
+    ]
+  },
+  "tests-src/src/buffer.rs:2096/save_as_preserves_existing_destinations_and_external_source_changes": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared refusal, force, open destination, explicit save points and undo against the isolated terminal in temporary workspaces. The comparison did not change the source externally during Save As.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_saves.py#def run(",
+      "tests/terminal_test.py#test_mapped_save_keeps_insert_and_separates_undo_without_repeating_the_write"
     ]
   },
   "tests-src/src/command_palette.rs:2022/palette_lists_builtin_shortcuts_and_colon_aliases": {
@@ -4412,6 +5417,488 @@
       "tests/palette.k1#help-topics-select-the-catalog-and-keep-the-document-untouched"
     ]
   },
+  "tests-src/src/editor.rs:42222/buffer_completion_items_replace_the_typed_prefix": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:42249/buffer_completion_preserves_unicode_casefolding_and_ascii_case": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:42305/buffer_completion_edit_uses_lsp_utf16_columns": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#def run(",
+      "tests/parity/completion_server.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:42369/buffer_completion_merging_prefers_lsp_items": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#def run(",
+      "tests/parity/completion_server.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:42439/completion_dialog_allows_typing_to_continue": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:42874/completion_merges_lsp_results_into_the_visible_menu_after_typing": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#def run(",
+      "tests/parity/completion_server.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:43102/completion_rebases_server_text_edit_after_typing": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#def run(",
+      "tests/parity/completion_server.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:43142/completion_accepts_after_backspacing_with_popup_open": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:43175/completion_commit_character_survives_typing_after_popup_opened": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#def run(",
+      "tests/parity/completion_server.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:43326/completion_dialog_redraws_typed_text_in_active_window": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:43524/completion_dialog_keeps_synthetic_cursor_painted": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#def run(",
+      "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:43554/document_symbols_follow_stable_identity_and_reject_stale_responses": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#def compare(",
+      "tests/parity/symbols.py#def protocol("
+    ]
+  },
+  "tests-src/src/editor.rs:43702/document_symbols_payload_flattens_hierarchical_symbols": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#def compare(",
+      "tests/parity/symbols.py#def protocol("
+    ]
+  },
+  "tests-src/src/editor.rs:43782/document_symbols_payload_accepts_flat_symbol_information": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#def compare(",
+      "tests/parity/symbols.py#def protocol("
+    ]
+  },
+  "tests-src/src/editor.rs:43843/workspace_symbols_payload_accepts_symbol_information": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#def compare(",
+      "tests/parity/symbols.py#def protocol("
+    ]
+  },
+  "tests-src/src/editor.rs:43881/references_payload_normalizes_locations_and_request_origin": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared the bundled references picker, late replies, cancellation, retries and navigation in 29 cases. Compared 171 styled screens and 75 protocol messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/references.py#def compare(",
+      "tests/parity/references.py#def capture("
+    ]
+  },
+  "tests-src/src/editor.rs:44116/hover_focus_navigates_to_unsaved_utf16_target_and_jumps_back": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def check_hover_cursor("
+    ]
+  },
+  "tests-src/src/editor.rs:44194/markdown_hover_response_opens_a_rendered_dialog": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def check_hover_cursor("
+    ]
+  },
+  "tests-src/src/editor.rs:44325/save_trims_trailing_whitespace_before_external_formatting": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared both local formatter inputs, call order and both files in eight write groups. Included formatter failure and forced writes. Separate process checks covered undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_external.py#def run(",
+      "tests/formatter_test.py#test_manual_format_is_unsaved_and_undoable",
+      "tests/formatter_test.py#test_failed_formatter_reports_the_unformatted_save"
+    ]
+  },
+  "tests-src/src/editor.rs:44376/external_formatter_is_undoable_and_runs_before_save_by_default": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared both local formatter inputs, call order and both files in eight write groups. Included formatter failure and forced writes. Separate process checks covered undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_external.py#def run(",
+      "tests/formatter_test.py#test_manual_format_is_unsaved_and_undoable",
+      "tests/formatter_test.py#test_failed_formatter_reports_the_unformatted_save"
+    ]
+  },
+  "tests-src/src/editor.rs:44464/failing_external_formatter_saves_unformatted_without_lsp_fallback": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared both local formatter inputs, call order and both files in eight write groups. Included formatter failure and forced writes. Separate process checks covered undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_external.py#def run(",
+      "tests/formatter_test.py#test_manual_format_is_unsaved_and_undoable",
+      "tests/formatter_test.py#test_failed_formatter_reports_the_unformatted_save"
+    ]
+  },
+  "tests-src/src/editor.rs:45488/code_action_response_opens_picker_with_safe_embedded_edit": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Used local action fixtures for filtering, cancellation, text changes, explicit saves and undo. Checked command messages without executing server commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#def compare(",
+      "tests/parity/helix_language.py#def requests("
+    ]
+  },
+  "tests-src/src/editor.rs:46868/format_on_save_response_applies_the_edit_before_writing_and_does_not_recurse": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:46914/format_on_save_preserves_external_changes_while_formatting_is_pending": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Both files stayed untouched before releasing the first format reply. Compared competing writes, stale saves, command aliases and exit behavior against the isolated terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_all.py#def run(",
+      "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:47017/format_on_save_can_create_a_named_unsaved_file_after_applying_edits": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:47290/format_on_save_waits_for_delayed_lsp_initialize_and_saves_once": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:47329/wq_stays_open_when_a_synchronous_write_fails": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared the failed save status and refusal text. Local tests exercised repeated reports and a locked file, recovery, discard and independent document ownership.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/messages.k1#save-failures-follow-the-document-until-write-or-discard",
+      "tests/terminal_test.py#test_locked_and_existing_files",
+      "tests/parity/mapped_saves.py#def run("
+    ]
+  },
+  "tests-src/src/editor.rs:47444/wq_quits_after_delayed_format_save_completes": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:47529/write_all_and_quit_waits_for_every_delayed_format_save": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Both files stayed untouched before releasing the first format reply. Compared competing writes, stale saves, command aliases and exit behavior against the isolated terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_all.py#def run(",
+      "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:47556/write_all_and_quit_stays_open_when_one_delayed_save_fails": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Both files stayed untouched before releasing the first format reply. Compared competing writes, stale saves, command aliases and exit behavior against the isolated terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_all.py#def run(",
+      "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:47682/named_save_as_uses_the_destination_language_formatter": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:48037/a_newer_write_supersedes_pending_format_and_rollback": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:48109/stale_and_malformed_save_as_format_responses_restore_the_source_identity": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:48242/formatted_save_as_write_failure_restores_the_original_file_identity": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:48326/stale_format_on_save_response_cancels_the_pending_save": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-src/src/editor.rs:48489/inlay_hints_payload_preserves_hint_labels": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Compared labels, range encoding, invalid replies, stale versions and display through local servers and plugins. Matched 55 styled grids, 31 callbacks and 40 requests.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inlay_hints.py#def compare(",
+      "tests/parity/inlay_hints.py#def direct(",
+      "tests/parity/inlay_hints.py#def bundled("
+    ]
+  },
   "tests-src/src/editor.rs:49268/open_location_converts_utf8_bytes_and_reuses_buffers_for_splits": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. The final file comparison subset checked 55 mappings, 468 shared screens, three corrected block highlights and 116 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
@@ -4428,6 +5915,20 @@
       "tests/parity/file_events.py#JumpToTwo",
       "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
       "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:1170/failed_save_remains_one_issue_until_the_buffer_is_saved": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Compared the failed save status and refusal text. Local tests exercised repeated reports and a locked file, recovery, discard and independent document ownership.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/messages.k1#save-failures-follow-the-document-until-write-or-discard",
+      "tests/terminal_test.py#test_locked_and_existing_files",
+      "tests/parity/mapped_saves.py#def run("
     ]
   },
   "tests-src/src/headless/mod.rs:1042/a_second_owner_cannot_replace_incomplete_rendezvous_files": {
@@ -4601,6 +6102,32 @@
       "tests/parity/ownership.py#def resume(",
       "tests/parity/ownership.py#def cross_import(",
       "tests/parity/ownership.py#def rejected("
+    ]
+  },
+  "tests-src/src/startup.rs:501/runtime_config_falls_back_for_missing_theme_and_invalid_log_path": {
+    "k1": "784a48453847198370c4ba33a15fbb743fa34adc",
+    "note": "Compared configuration diagnostics with the isolated terminal and checked an explicit missing parent. Before first use K1 prepares only its own log directory and preserves existing bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/settings.py#def compare(",
+      "tests/first_run_test.py#test_check_before_first_launch_prepares_only_the_default_log"
+    ]
+  },
+  "tests-src/src/startup.rs:526/relative_log_paths_resolve_from_the_config_directory": {
+    "k1": "784a48453847198370c4ba33a15fbb743fa34adc",
+    "note": "Compared configuration diagnostics with the isolated terminal and checked an explicit missing parent. Before first use K1 prepares only its own log directory and preserves existing bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/settings.py#def compare(",
+      "tests/first_run_test.py#test_check_before_first_launch_prepares_only_the_default_log"
     ]
   },
   "tests-src/src/textobjects.rs:1193/blood_selects_functions_tests_parameters_and_calls": {
@@ -4785,6 +6312,97 @@
       "tests/parity/settings_ui.py#def layout(",
       "tests/parity/settings_ui.py#footer-scroll",
       "tests/parity/settings_ui.py#def compare("
+    ]
+  },
+  "tests-tests/tests/completion.rs:114/request_completion_sends_trigger_character_context": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Local server compared with the isolated terminal. Matched 33 screens, six requests and eight saves through merging, rebasing after an emoji, dismissal and commit characters.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#def run(",
+      "tests/parity/completion_server.py#CASES ="
+    ]
+  },
+  "tests-tests/tests/completion.rs:307/request_completion_uses_utf16_position_after_an_emoji": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/completion.rs:336/apply_completion_uses_text_edit_additional_edits_and_one_undo_step": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/completion.rs:426/invalid_and_overlapping_completion_edits_leave_the_buffer_unchanged": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/completion.rs:460/apply_completion_selects_the_first_snippet_placeholder": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/completion.rs:765/undoing_snippet_completion_clears_placeholder_navigation": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/completion.rs:77/request_completion_sends_invoked_context_from_insert_mode": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#def compare(",
+      "tests/parity/helix_completion.py#def trial("
     ]
   },
   "tests-tests/tests/editing.rs:1724/comment_gcc_toggles_the_current_line": {
@@ -5159,6 +6777,103 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:371/default_format_on_save_requests_once_before_writing_and_ignores_a_duplicate_save": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:402/disabled_format_on_save_skips_lsp_for_save_and_save_as_but_allows_manual_format": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:451/formatter_receives_shift_width_instead_of_display_tab_width": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:515/save_as_closes_the_old_lsp_document_and_opens_the_new_identity": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-tests/tests/lsp_save.rs:37/did_save_follows_successful_save_and_save_as_but_not_failed_writes": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "tests-tests/tests/lsp_save.rs:63/externally_modified_file_is_preserved_and_not_reported_to_lsp": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Both files stayed untouched before releasing the first format reply. Compared competing writes, stale saves, command aliases and exit behavior against the isolated terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_all.py#def run(",
+      "tests/parity/write_all.py#def compare("
+    ]
+  },
+  "tests-tests/tests/lsp_save.rs:96/did_save_contains_the_final_formatted_text": {
+    "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
+    "note": "Isolated pinned editor with local Rust and Python server fixtures. Compared 35 workflows and 251 document messages, including delayed initialization, undo, changes of identity and recovery. The first write to a new language and delayed initialization were separate trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#def run(",
+      "tests/parity/format_save.py#def events(",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
     ]
   },
   "theme/*": {
