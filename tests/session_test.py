@@ -4,6 +4,7 @@ import fcntl
 import hashlib
 import json
 import os
+import pty
 import shutil
 import socket
 import subprocess
@@ -163,6 +164,27 @@ class DetachTest(unittest.TestCase):
             sock.listen()
             sock.settimeout(2)
             yield sock, token
+
+    def test_resize_while_waiting_for_the_initial_frame(self):
+        with self.reference_listener(os.getpid()) as (listener, _):
+            editor = Editor(self.root, ["--attach", "ref.2"])
+            self.addCleanup(editor.close)
+            with listener.accept()[0] as peer, peer.makefile("rwb") as stream:
+                peer.settimeout(3)
+                request = json.loads(stream.readline())
+                self.assertEqual((request["columns"], request["rows"]), (96, 26))
+                editor.check_modes()
+                editor.resize(72, 18)
+                stream.write(b'{"type":"connected","protocol_version":5,"render":{"lines":[]}}\n')
+                stream.flush()
+                self.assertEqual(json.loads(stream.readline()), {"type": "resize", "columns": 72, "rows": 18})
+                stream.write(b'{"type":"detached"}\n')
+                stream.flush()
+                editor.wait(lambda: editor.proc.poll() is not None)
+                editor.pump(0)
+                self.assertEqual(editor.proc.returncode, 0)
+                self.assertIn(b"\x1b[?1049l", editor.raw)
+                editor.check_modes()
 
     def test_idle_client_rejects_clipboard_requests_outside_input(self):
         with self.reference_listener(os.getpid()) as (listener, _):
@@ -896,6 +918,26 @@ end}
         home = self.root / "drop"
         home.mkdir()
         run(home)
+
+    def test_interactive_detach_needs_both_streams_before_starting_an_owner(self):
+        existing_user(self.root)
+        master, slave = pty.openpty()
+        self.addCleanup(os.close, master)
+        self.addCleanup(os.close, slave)
+        command = [BINARY, "--detach=refactor", self.file]
+        for stdin, stdout in ((subprocess.DEVNULL, slave), (slave, subprocess.PIPE),
+                              (subprocess.DEVNULL, subprocess.PIPE)):
+            try:
+                result = subprocess.run(command, env=self.env, cwd=self.root, stdin=stdin, stdout=stdout,
+                                        stderr=subprocess.PIPE, start_new_session=True, timeout=8)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stderr, b"--detach requires a terminal\n")
+                self.assertFalse(list(self.run.glob("refactor.*")))
+                self.assertEqual(self.file.read_bytes(), b"abc\n")
+            finally:
+                if (self.run / "refactor.token").exists():
+                    subprocess.run([BINARY, "--stop", "refactor"], env=self.env, cwd=self.root,
+                                   stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
 
     def test_actual_detach_and_reattach(self):
         def stop():

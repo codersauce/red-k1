@@ -6,8 +6,9 @@
   // Win32 has no fork. Start a fresh core before changing the working
   // directory, so relative file arguments are resolved exactly once.
   fn launch-client(args: span[string], detach-at: size, name: string): i32 {
-    if std/posix/isatty(0) == 0 { eprintln("--detach requires a terminal"); return 2 }
-    require paths(name) is :ok address else { eprintln("Cannot prepare session directory"); return 1 }
+    let address = if paths(name, create = true) is {
+      :ok dir -> dir, :err why -> { return cli/failure(why) }
+    }
     let argv: list[ptr] = [std/sys/exe-path().to-c().as[ptr]]
     for i in 1.until(args.len()) {
       if i == detach-at {

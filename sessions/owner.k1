@@ -129,7 +129,7 @@ ns for owner {
       return
     }
     if self.peer.fd > 0 {
-      s.end(error-message("Another terminal is attached"))
+      s.end(error-message("detach session already has an attached client"))
       return
     }
     if not self.resize(msg) { s.end(error-message("Unsupported screen size")); return }
@@ -208,12 +208,9 @@ ns for owner {
       }
     }
     if self.editor.quit { s.end("{\"type\":\"stopped\"}"); return }
-    if self.editor.suspend {
-      self.editor.suspend = false
-      s.end("{\"type\":\"detached\"}")
-      self.disconnect()
-      return
-    }
+    // Suspension belongs to a standalone terminal. Only the attached
+    // client can request a disconnect.
+    self.editor.suspend = false
     self.draw(sequence, false)
   }
 

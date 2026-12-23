@@ -6,12 +6,18 @@ fn send-event(s: *stream, seq: *size, event: string, offer: string) {
   s.send("{\"type\":\"input\",\"sequence\":${seq.*},\"event\":$event$offer}")
 }
 
+// Legacy terminals send the same byte for Ctrl-4 and Ctrl-backslash.
+// Enhanced protocols also identify the key and distinguish repeats.
+fn detach-key(event: terminal/event): bool {
+  let key = if event is { :key k -> k, :repeat k -> k, _ -> return false }
+  key == "<C-\\>" or key == "<C-4>" or key == "<C-A-\\>" or key == "<C-A-4>"
+}
+
 fn send-input(s: *stream, seq: *size, event: terminal/event, c: *client-clipboard) {
   let previous = seq.*
   if event is {
     :key key -> {
-      if key == "<C-\\>" or key == "<C-z>" s.send("{\"type\":\"detach\"}")
-      else if encode-key(key) is :some data send-event(s, seq, data, c.offer)
+      if encode-key(key) is :some data send-event(s, seq, data, c.offer)
     },
     :repeat key -> {
       if encode-key(key) is :some data send-event(s, seq, "${data.drop-right(1)},\"key_kind\":\"repeat\"}", c.offer)
@@ -55,7 +61,7 @@ fn attached(s: *stream, token: string, reference: bool): result[empty, string] {
   let d = terminal/device.0
   if not terminal/init(d.&) return :err "Attach requires an interactive terminal"
   defer terminal/close(d.&)
-  if not terminal/enter(d.&) return :err "Cannot enter raw mode"
+  let _ = terminal/measure(d.&)
   let size = dimensions(d.&)
   s.send("{\"type\":\"connect\",\"protocol_version\":$VERSION,\"reconnect_token\":${value/quote(token)},\"columns\":${size.columns},\"rows\":${size.rows},\"focused\":true,\"push_updates\":true,\"last_revision\":null}")
   let decoder = terminal/decoder.0
@@ -65,6 +71,7 @@ fn attached(s: *stream, token: string, reference: bool): result[empty, string] {
   let escape: u64 = 0
   let seq: size = 0
   let connected = false
+  let detaching = false
   let c = client-clipboard.0
   defer c.close()
   let paste = child/queue.0
@@ -97,6 +104,13 @@ fn attached(s: *stream, token: string, reference: bool): result[empty, string] {
       let delta = if kind == "connected" {
         if value/number(value/field(msg, "protocol_version"), 0) != VERSION return :err "Unexpected protocol version"
         if connected return :err "Repeated session handshake"
+        // A refused connection must not switch screens or change keyboard
+        // modes. Measure again on entry in case the terminal was resized.
+        if not terminal/enter(d.&) return :err "Cannot enter raw mode"
+        let now = dimensions(d.&)
+        if now.columns != size.columns or now.rows != size.rows {
+          s.send("{\"type\":\"resize\",\"columns\":${now.columns},\"rows\":${now.rows}}")
+        }
         c.configure(value/field(msg, "clipboard"))
         connected = true
         value/field(msg, "render")
@@ -111,7 +125,7 @@ fn attached(s: *stream, token: string, reference: bool): result[empty, string] {
     }
     if s.failed return :err "Session connection closed"
     if time/elapsed-ms(s.activity) >= 15000 return :err "Session stopped responding"
-    if not connected { os/idle(s.fd, -1, -1, 20); continue }
+    if (not connected) or detaching { os/idle(s.fd, -1, -1, 20); continue }
     // Keep buffered keys in the terminal decoder until this input's
     // clipboard operations and render have completed in order.
     if c.waiting > 0 {
@@ -139,6 +153,11 @@ fn attached(s: *stream, token: string, reference: bool): result[empty, string] {
     }
     terminal/update-protocol(d.&, "")
     while decoder.take(time/elapsed-ms(escape) >= 25) is :some event {
+      if detach-key(event) {
+        s.send("{\"type\":\"detach\"}")
+        detaching = true
+        break
+      }
       if event is :protocol answer terminal/update-protocol(d.&, answer)
       else send-input(s, seq.&, event, c.&)
       if c.waiting > 0 break
@@ -167,12 +186,15 @@ fn control(s: *stream, token: string): result[empty, string] {
 
 fn client(name: string, stop: bool): result[empty, string] {
   terminal/os/setup-signals()
-  let address = paths(name).try
+  let address = paths(name, create = false).try
   let reference = disk/os/kind(file(address, "token").to-c()) == -2
   if reference {
     let dir = config/red-directory()
     if dir.is-empty() return :err "Session directory unavailable"
     address = .{ name, root = "$dir/run" }
+    if disk/os/kind(file(address, "token").to-c()) == -2 {
+      return :err "${disk/message(-2)} (os error 2)"
+    }
     if os/private-file(file(address, "pid").to-c(), 0) == 0 return :err "Missing or unsafe session owner"
   }
   if os/private-file(file(address, "token").to-c(), 0) == 0 or
@@ -192,6 +214,6 @@ fn client(name: string, stop: bool): result[empty, string] {
 }
 
 fn attach(name: string, stop: bool): i32 {
-  if client(name, stop) is :err why { eprintln("red-k1 session: $why"); return 1 }
+  if client(name, stop) is :err why return cli/failure(why)
   0
 }

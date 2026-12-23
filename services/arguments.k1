@@ -73,7 +73,7 @@ fn syntax(message: string, usage: string): problem {
   .{ code = 2, message = "error: $message$hint\n\nFor more information, try '--help'." }
 }
 
-fn invalid(reason: string): problem { .{ code = 1, message = "Error: $reason" } }
+fn invalid(reason: string): problem { .{ code = 1, message = reason } }
 
 fn conflict(first: string, second: string): problem {
   syntax("the argument '${label(first)}' cannot be used with '${label(second)}'", "${label(first)} [FILES]...")
@@ -195,7 +195,7 @@ fn parse(args: span[string]): result[options, problem] {
         opts.session = if flag == "--detach" part.attached ? "default" else text
         opts.session-at = at
         if opts.session.is-empty() {
-          return :err invalid("detach session names may contain only letters, numbers, dash, underscore, and dot")
+          return :err invalid(session/NAME_RULE)
         }
       },
       "--version" or "-V" -> { opts.utility = :version; break },

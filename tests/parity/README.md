@@ -382,7 +382,7 @@ Run `python3 tests/parity/file_workspace.py .cache/reference/target/release/red`
 
 Run `python3 tests/parity/neotree.py .cache/editor-update/target/release/red` to compare the bundled tree in workspace and document roots. Tests compare the full grid, cursor and styles after navigation, double-clicks, marking, resizing, watching and opening paths. Search cases cover `/` jumps, `D` directory searches, kept `f` filters, reveal, quick input and returning to the saved selection. They verify the Git index and both source files. The `help-repeat` case selects a help entry, reopens and cancels the picker, moves in the tree and opens help a third time. If activation and input race, Rust can act on the root or the revealed row. [The local test](../workspace_test.py) sends **Ctrl-E** with **x** or a complete search query and verifies the saved file bytes.
 
-Run `python3 tests/parity/tree_panel.py .cache/reference/target/release/red` for custom Lua trees. It compares each complete panel event, including row identity, selected index, styles and loading notices, alongside the styled terminal grid. The prompt undo case compares event payloads in the standalone editors because the session client reserves Ctrl-Z for detach. [The lifetime checks](../tree-panel.k1) cover the 192-row selection boundary, a reordered double-click, a rejected cycle, duplicate IDs, late pastes and queued input on focus loss.
+Run `python3 tests/parity/tree_panel.py .cache/reference/target/release/red` for custom Lua trees. It compares each complete panel event, including row identity, selected index, styles and loading notices, alongside the styled terminal grid. The prompt undo case checks Ctrl-Z through the attached client and compares the event payloads with each standalone editor. [The lifetime checks](../tree-panel.k1) cover the 192-row selection boundary, a reordered double-click, a rejected cycle, duplicate IDs, late pastes and queued input on focus loss.
 
 Run `python3 tests/parity/file_operations.py .cache/reference/target/release/red` to drive the live Lua `workspace.file_operation` API. Each run uses a temporary project with a sibling directory outside the workspace. Compare complete callbacks, synchronous error results, styled screens, file modes and bytes, link targets and a save and undo after moving an edited file. Verify file timestamps against each fixture's own metadata. The removal cases include selecting a parent and its children together, two hard links and deleting an edited file before saving it under another name. The [race tests](../file-operations.k1) create a competing destination after preflight and check that no partial copy remains.
 
@@ -716,6 +716,17 @@ python3 tests/parity/buffer_picker.py .cache/editor-update/target/release/red
 ```
 
 [The comparison](buffer_picker.py) checks Vim and Helix, recent visits and file order, alternate selection, unvisited files, live split cursors, dirty drafts, previews, shortcuts, plugin errors, startup with 502 files and the 500-result cap. It compares styled terminal cells, cursors, search history and exact saves around undo. The rapid-input cases deliver the shortcut and follow-up keys in one write. The [runtime checks](../buffer-picker.k1) also cover buffer identity when filtering Agent metadata and rejecting a late error from a retired picker.
+
+## Detach and reconnect
+
+Run `python3 tests/parity/detach.py .cache/editor-update/target/release/red`
+to compare each editor with its own client. Start a default or named session,
+reject a second client, edit without saving, disconnect and reconnect to the
+same owner. Check the styled rows, cursor positions, undo, redo, saved bytes
+and final endpoint removal. The error checks include pipes, separate terminals
+and empty names. Only the executable in the reconnect hint is normalized.
+The [session process tests](../session_test.py) check a resize during startup
+and ensure an interactive launch requires both terminal streams.
 
 ## Exchange large sessions
 

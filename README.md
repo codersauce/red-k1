@@ -80,7 +80,7 @@ Use `red-k1 --help`, `red-k1 help plugin api` or `red-k1 husk help run` to disco
 | Recover the latest interrupted session | `red-k1 --resume` |
 | Restore a snapshot | `red-k1 --session work` from the same project |
 | List and recover interrupted drafts | `red-k1 --list-recovery`, `red-k1 --recover NAME`, or `:recover` |
-| Start and leave a live session | `red-k1 --detach=work main.k1`, **Ctrl-\\** to detach |
+| Start and leave a live session | `red-k1 --detach=work main.k1`, **Ctrl-\\** or **Ctrl-4** to detach |
 | Reconnect or stop | `red-k1 --attach work`, `red-k1 --stop work` |
 
 ## Configuration

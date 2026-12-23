@@ -17,26 +17,39 @@ type address = { root: string, name: string }
 type listener = { dir: address, secret: string, fd: i32, lock: i32 }
 type stream = { fd: i32, input: child/queue, output: child/queue, failed: bool, activity: u64 }
 
-fn paths(name: string): result[address, string] {
-  if name.is-empty() or name.len() > 98 return :err "Invalid session name length"
+let NAME_RULE: string = "detach session names may contain only letters, numbers, dash, underscore, and dot"
+
+fn valid-name(name: string): bool {
   for c in name {
-    if not (c.is-ascii-letter() or (c >= '0' and c <= '9') or c == '-' or c == '_' or c == '.') {
-      return :err "Use letters, digits, underscores, dashes or dots in a session name"
-    }
+    if not (c.is-ascii-letter() or (c >= '0' and c <= '9') or c == '-' or c == '_' or c == '.') return false
   }
+  name.non-empty()
+}
+
+fn paths(name: string, create: bool): result[address, string] {
+  if not valid-name(name) return :err NAME_RULE
+  // Leave room for ".sock" and the final NUL in a macOS socket address.
+  if create and name.len() > 98 return :err "Invalid session name length"
   let root = recovery/directory()
-  let _ = recovery/prepare(root).try
   let run = "$root/run"
+  if (not create) and root.non-empty() and disk/os/kind(run.to-c()) == -2 return :ok .{ root = run, name }
+  let _ = recovery/prepare(root).try
   if disk/os/private-dir(run.to-c()) < 0 return :err "Cannot create a private session directory"
   :ok .{ root = run, name }
 }
 
 fn file(dir: address, suffix: string): string { "${dir.root}/${dir.name}.$suffix" }
 
-fn bind(name: string): result[listener, string] {
-  let dir = paths(name).try
+fn bind(name: string, attach: bool): result[listener, string] {
+  let dir = paths(name, create = true).try
   let lock = os/lock(file(dir, "lock").to-c())
-  if lock < 0 return :err "detach session `$name` is already running"
+  if lock < 0 {
+    let why = "detach session `$name` is already running"
+    if attach and os/private-file(file(dir, "pid").to-c(), 0) != 0 {
+      return :err "$why; use `red-k1 --attach $name`"
+    }
+    return :err why
+  }
   let fd = os/endpoint(dir.root.to-c(), "$name.sock".to-c(), 1)
   if fd < 0 { let _ = disk/os/close(lock); return :err disk/message(fd) }
   let bytes = buffer/allocate[u8](32)

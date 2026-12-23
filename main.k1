@@ -56,7 +56,11 @@ fn main(argc: u32, argv: ptr): i32 {
   if args.len() > 1 and args.[1] == "husk" return husk/run(args.drop(2))
   let opts = if cli/parse(args) is {
     :ok parsed -> parsed,
-    :err problem -> { eprintln(problem.message); return problem.code }
+    :err problem -> {
+      if problem.code == 1 return cli/failure(problem.message)
+      eprintln(problem.message)
+      return problem.code
+    }
   }
   if opts.utility is {
     :version -> { println("red-k1 ${release/VERSION}"); return 0 },
@@ -128,6 +132,15 @@ fn main(argc: u32, argv: ptr): i32 {
   // Utility arguments describe the launch environment. Only an editor
   // session changes directory or opens positional file names.
   if not opts.utility-requested() {
+    // The first client needs both streams. Do not start a background
+    // owner if we already know we cannot attach this terminal.
+    if opts.mode is :detach {
+      if not session/valid-name(detach) return cli/failure(session/NAME_RULE)
+      if std/posix/isatty(0) == 0 or std/posix/isatty(1) == 0 {
+        eprintln("--detach requires a terminal")
+        return 2
+      }
+    }
     #if params.windows {
       if opts.mode is :detach return session/launch-client(args, opts.session-at, detach)
     }
@@ -263,8 +276,7 @@ fn main(argc: u32, argv: ptr): i32 {
   defer { if lock >= 0 { let _ = disk/os/close(lock) } }
   let owner: ?session/listener = :none
   if detach.non-empty() {
-    if (not serve) and std/posix/isatty(0) == 0 { eprintln("--detach requires a terminal"); return 2 }
-    let endpoint = if session/bind(detach) is {
+    let endpoint = if session/bind(detach, attach = not serve) is {
       :ok l -> l,
       :err reason -> { return cli/failure(reason) }
     }

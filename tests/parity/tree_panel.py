@@ -105,8 +105,8 @@ def saved_events(cfg, reference):
 
 
 def undo_events(binary, reference, setup):
-    # The attached client reserves Ctrl-Z for detaching. Send it to
-    # the standalone editor to check the actual prompt undo sequence.
+    # Keep the standalone path as an independent check on the prompt's
+    # undo history when the client also forwards Ctrl-Z.
     with tempfile.TemporaryDirectory(prefix="rk-undo-", dir="/tmp") as tmp:
         home = Path(tmp).resolve()
         cfg = setup(home, None)
@@ -140,8 +140,6 @@ def run(binary, reference, case):
         (folder / "config.toml").write_text(f"[plugins]\nobjects={json.dumps(str(script))}\n")
         return folder
 
-    if case == "search-undo":
-        return [], undo_events(binary, reference, setup)
     frames = []
     with first_launch(binary, reference, prepare=setup, expect_welcome=False) as (ed, cfg):
         ed.sees("untouched")
@@ -153,6 +151,8 @@ def run(binary, reference, case):
             settle(ed, 0.25)
             frames.append((*grid(ed), styled_cells(ed)))
         events = saved_events(cfg, reference)
+    if case == "search-undo":
+        assert events == undo_events(binary, reference, setup)
     return frames, events
 
 
