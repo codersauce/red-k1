@@ -82,6 +82,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Decoding local image data in memory
+
+At `afe469f`, the [standalone decoder](../services/picture.k1) uses a pinned version of Wuffs and stores decoded pixels in K1-owned memory. Three [focused tests](../tests/pictures.k1) passed in optimized and sanitized builds. They checked a 16 × 16 PNG, a one-pixel GIF and rejection of invalid or oversized data.
+
+A separate sanitizer test decoded the 1,600 × 903 JPEG from Rust Red’s Markdown documentation into exactly 5,779,200 RGBA bytes. The Windows x64 and Intel Mac builds passed static checks.
+
 ### Previewing a match on a line over 2 MiB
 
 At `e28183a`, a search preview on an oversized line can find the next hit before building a full match index. The [terminal test](../tests/parity/search_large.py) uses the default status line, deletes the second character, checks the saved file and verifies undo.
@@ -89,6 +95,8 @@ At `e28183a`, a search preview on an oversized line can find the next hit before
 In a separate timing trial, a file contained 2,097,153 copies of `x` followed by a newline. The timer started with `/.` and stopped when the terminal reported line 1, column 2. Across three fresh sessions, median time fell from 53.88 ms at `c374626` to 0.30 ms at `e28183a`. The isolated Rust reference measured 1.18 ms in both comparisons.
 
 The Mac development build passed 718 sanitizer checks. It matched 54 screens and 12 saves against both isolated Rust `a9af0d1f` and the published 0.17.0 release. The release checks combined 45 earlier screens with nine preview screens. Another 21 groups included 90 highlight screens, 517 edit screens, 134 saves and 144 events.
+
+The frozen Apple Silicon build at `e28183a` (binary digest prefix `3d3c9df35bb5`) passed its self-check, 718 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 137.572 seconds, with 497 passes and two skips. The signed desktop build and AppKit hidden-window test passed with a 1080 × 680 capture. Benchmarks ran with a guest active.
 
 ### Reusing recent results while editing a search
 
