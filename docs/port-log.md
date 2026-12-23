@@ -161,6 +161,8 @@ The fresh Apple Silicon archive at `1b68c28` (digest prefix `70f8283a323b`) pass
 
 The same archive matched all 4,991 [filetype reports](../tests/parity/filetype_reports.py) per reference against isolated Rust `a9af0d1f` and the published 0.17.0 terminal. These totals include 1,639 configured reports and 3,352 standard-input reports for each reference.
 
+**Debian x86-64 under QEMU at `1b68c28`.** The frozen terminal build passed its self-check, 22 keyboard cases and all 814 tests in each of the ordinary, optimized and sanitized runs. The process suite took 380.372 seconds, with 523 passes and two skips. Zsh was unavailable and the Trash check applies only to macOS. Both the built and installed executables passed all 63 terminal replays. ELF checks passed, the archive checksum matched (`44c80d6c89a1`) and the packaged executable matched the original byte for byte (`6ecb1c114365`).
+
 ### Checking terminal key reports and help colors
 
 At `1f637d9`, the standalone `keys` diagnostic waits up to two seconds for the terminal’s response. Editor startup keeps its 180 ms negotiation window and continues handling input. The [key tests](../tests/parity/key_reports.py) cover Ctrl-J, Enter, Backspace, Escape, Shift with Unicode text and Enter before the Kitty response, including `--count 0`.
