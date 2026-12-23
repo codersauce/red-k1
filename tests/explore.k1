@@ -1,5 +1,7 @@
 #if k1/test ns tests-explore {
   fn(test-runtime) explore-follows-scoped-names-after-scratch-reset-and-refresh() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     let before = lifetime/census/live
     let a = editor/new()
     a.config = std/json/parse[std/json/json]("{\"lsp\":{\"enabled\":false}}").!

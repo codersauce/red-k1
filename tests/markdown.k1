@@ -3,12 +3,17 @@
   // first pass may leave a paragraph queued for the normal idle parser.
   fn finish-index(b: *editor/item) {
     b.markdown.sync(b)
+    if not b.markdown.loaded { finish-pending-index(b) }
+  }
+
+  // Keep the pending job intact. Finishing the block tree may queue
+  // inline work for a later idle slice.
+  fn finish-pending-index(b: *editor/item) {
     for 0.until(2048) {
-      if b.markdown.loaded return
       assert(b.markdown.retry is :pending)
-      let _ = b.retry-markdown()
+      if b.retry-markdown() break
     }
-    assert(b.markdown.loaded)
+    assert(b.markdown.loaded and b.markdown.retry is :tried)
   }
 
   fn(test-runtime) fence-markers-whitespace-and-open-end() {
@@ -531,7 +536,7 @@
       scratch.pop-to-mark(mark)
       if i == 0 {
         let _ = editor/paint(a)
-        assert(b.resume-markdown(1000000))
+        finish-pending-index(b)
         assert(b.syntax.tree != ptr/null)
         assert(b.markdown.loaded and b.markdown.parsing.is-none())
         assert(not b.retry-markdown())

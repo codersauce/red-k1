@@ -43,6 +43,8 @@
   }
 
   fn(test-runtime) cropped-picture-rows-never-become-source-columns() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     let before = lifetime/census/live
     let a = editor/new()
     let text = "top\n![pic](red-k1-128.png)\nafter\nnext\nlast\n"
