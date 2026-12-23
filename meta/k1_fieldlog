@@ -386,6 +386,16 @@ was off. Host load rose during the run and inventory checks overlapped
 the last samples. All three rebuilt binaries printed their changed
 version. These times alone cannot establish a compiler slowdown.
 
+I repeated the same revision with no overlapping comparator builds,
+project tests, guest or inventory checks. The uncached medians were
+240 ms for terminal and 239 ms for desktop, or 253 and 249 ms with
+runtime tests checked. First, unchanged and single-edit timings were
+6.68/0.20/0.20 s for check and 6.90/0.68/0.68 s for a debug build.
+The optimized first build took 13.16 s and an unchanged one took 2.61 s.
+The three optimized edits took 6.79, 4.67 and 4.56 s. Each rebuilt
+binary printed the expected version. Compare runs on the same host under
+similar load before attributing a difference to K1.
+
 At `73bcdb0`, the three optimized edits took 6.20, 4.12 and 4.34 s.
 The Linux guest and other project builds were idle. A short shell
 completion check ran during the measurement window.
