@@ -169,8 +169,12 @@ def run(exe, reference, case):
             frames.append(shot(ed))
             for step in (":w\r", "u:w\r"):
                 before = ed.frames
+                previous = files[-1] if files else content.encode()
                 ed.send(step, frame=False)
-                ed.wait(lambda: ed.frames > before and ed.lines.get(ed.rows, "").startswith("✓ "))
+                # A redraw can still show the preceding write's notice.
+                # Require a new version on disk before comparing both saves.
+                ed.wait(lambda: ed.frames > before and ed.lines.get(ed.rows, "").startswith("✓ ")
+                        and path.read_bytes() != previous)
                 files.append(path.read_bytes())
                 settle(ed, 0.12)
             assert files[0] != content.encode() and files[1] == content.encode(), files
