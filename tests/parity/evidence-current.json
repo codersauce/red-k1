@@ -29,6 +29,63 @@
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
     ]
   },
+  "action/AgentNativeApproval": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens including 35 styled dialogs and 49 replies using a local provider. Tested cancellation, invalid requests and queue order. No shell command or patch was executed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_native.py#def trial(",
+      "tests/parity/agent_native.py#def compare("
+    ]
+  },
+  "action/AgentUnsavedEditChoice": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "action/AlternateBuffer": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
+  "action/AppendBlock": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared 295 histories of mapped selection actions on the isolated and published terminals. Exercised all five Vim modes and followed through to another edit, save and undo. Independently checked ranges where a reference highlight hid part of the edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#ACTIONS =",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/mapped_input.py#def compare("
+    ]
+  },
   "action/ApplyCompletion": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
@@ -131,6 +188,20 @@
       "tests/parity/vim_clipboard.py#multi-change"
     ]
   },
+  "action/ChangeSelection": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared 295 histories of mapped selection actions on the isolated and published terminals. Exercised all five Vim modes and followed through to another edit, save and undo. Independently checked ranges where a reference highlight hid part of the edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#ACTIONS =",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/mapped_input.py#def compare("
+    ]
+  },
   "action/ChangeTextRange": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 29 mapped histories in mapped_edits exercised ChangeTextRange with screen, save and undo checks.",
@@ -153,6 +224,46 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_edits.py#ChangeToLineEnd"
+    ]
+  },
+  "action/ChooseInlineComment": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "action/ClearInlineComments": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "action/CloseWindow": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
   "action/CodeAction": {
@@ -198,6 +309,33 @@
       "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
     ]
   },
+  "action/ConfirmCodexWorkspace": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared ten local launch policies on the isolated terminal. Checked that no thread started before confirmation and that blocked launches sent no turn. No live account or restore in these cases.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_policy.py#def trial(",
+      "tests/parity/agent_policy.py#def compare("
+    ]
+  },
+  "action/Delete": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared 295 histories of mapped selection actions on the isolated and published terminals. Exercised all five Vim modes and followed through to another edit, save and undo. Independently checked ranges where a reference highlight hid part of the edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#ACTIONS =",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/mapped_input.py#def compare("
+    ]
+  },
   "action/DeleteCharAt": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 10 mapped histories in mapped_positions exercised DeleteCharAt with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
@@ -208,6 +346,22 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_positions.py#DeleteCharAt"
+    ]
+  },
+  "action/DeleteCharAtCursorPos": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
     ]
   },
   "action/DeleteCurrentLine": {
@@ -272,6 +426,22 @@
       "tests/parity/vim_clipboard.py#multi-change"
     ]
   },
+  "action/DeletePreviousChar": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
+    ]
+  },
   "action/DeletePreviousChars": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 4 mapped histories in mapped_edits exercised DeletePreviousChars with screen, save and undo checks.",
@@ -318,6 +488,48 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_edits.py#DeleteToLineEnd"
+    ]
+  },
+  "action/DeleteWord": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
+    ]
+  },
+  "action/DiscardInlineAssistDraft": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 145 prompt screens and caret positions plus 12 style checks. Covered reopening drafts, changing their text and discarding them. The local stub failed the test on an attempted submission.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_prompt.py#def appearance(",
+      "tests/parity/inline_prompt.py#def run("
+    ]
+  },
+  "action/DismissInlineComment": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
     ]
   },
   "action/DismissWelcome": {
@@ -372,6 +584,76 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "action/FelixClipboardAfter": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "action/FelixClipboardBefore": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "action/FelixClipboardReplace": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "action/FelixClipboardYank": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "action/FelixClipboardYankPrimary": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
     ]
   },
   "action/FelixCompletionKey": {
@@ -439,6 +721,20 @@
       "tests/parity/helix_completion.py#def trial("
     ]
   },
+  "action/FelixSwapWindow": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
   "action/FelixSymbolHighlights": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Compared hover links, navigation, highlights and signatures with a local server. Six Vim screens in the combined suite separately verified the edit target, following #535.",
@@ -464,6 +760,20 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "action/FelixTransposeWindow": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
   "action/FindCharBackward": {
@@ -678,6 +988,20 @@
       "tests/parity/inline_recovery.py#\"pin\":"
     ]
   },
+  "action/InsertBlock": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared 295 histories of mapped selection actions on the isolated and published terminals. Exercised all five Vim modes and followed through to another edit, save and undo. Independently checked ranges where a reference highlight hid part of the edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#ACTIONS =",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/mapped_input.py#def compare("
+    ]
+  },
   "action/InsertCharAtCursorPos": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 9 mapped histories in mapped_positions exercised InsertCharAtCursorPos with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
@@ -702,6 +1026,54 @@
       "tests/parity/mapped_positions.py#InsertLineAt"
     ]
   },
+  "action/InsertLineAtCursor": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
+    ]
+  },
+  "action/InsertLineBelowCursor": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
+    ]
+  },
+  "action/InsertNewLine": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
+    ]
+  },
   "action/InsertPastedText": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 18 mapped histories in mapped_positions exercised InsertPastedText with screen, save and undo checks. Format on paste was off. Three CRLF block insertions check both byte sequences separately.",
@@ -724,6 +1096,22 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_positions.py#InsertString"
+    ]
+  },
+  "action/InsertTab": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
     ]
   },
   "action/InsertText": {
@@ -858,6 +1246,19 @@
       "tests/parity/language_tool_setup.py#def reports(",
       "tests/parity/language_tool_setup.py#def options(",
       "tests/language_tools_test.py#test_language_commands_inspect_without_enabling_a_server"
+    ]
+  },
+  "action/ListPlugins": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
     ]
   },
   "action/MoveDown": {
@@ -1255,6 +1656,103 @@
       "tests/parity/mapped_navigation.py#def correction("
     ]
   },
+  "action/MoveWindowLeft": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/MoveWindowRight": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/MoveWindowToLeft": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/MoveWindowToTop": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/MoveWindowUp": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/NavigateInlineCommentCard": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "action/NextBuffer": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
   "action/NextDiagnostic": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
@@ -1268,6 +1766,32 @@
       "tests/parity/diagnostics.py#def run("
     ]
   },
+  "action/NextInlineComment": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "action/NextOverlappingInlineComment": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
   "action/NextSnippetPlaceholder": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
@@ -1279,6 +1803,34 @@
     "tests": [
       "tests/parity/helix_completion.py#def compare(",
       "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "action/NextWindow": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/OnlyWindow": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
   "action/OpenDiagnosticsPicker": {
@@ -1488,6 +2040,19 @@
       "tests/parity/vim_clipboard.py#multi-change"
     ]
   },
+  "action/PluginCommand": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
   "action/PluginManagerSelect": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 27 CLI results and 52 styled frames from local packs, including palette, mapped actions, no-match and cancellation. Checked no server was implicitly activated.",
@@ -1501,6 +2066,20 @@
       "tests/parity/language_tool_setup.py#def reports(",
       "tests/parity/language_tool_setup.py#def options(",
       "tests/language_tools_test.py#test_language_commands_inspect_without_enabling_a_server"
+    ]
+  },
+  "action/PluginStatus": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 133 plugin status screens across sizes, themes, filters and custom sources. Checked disabled and registered commands before and after use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_status.py#def run(",
+      "tests/parity/plugin_status.py#def compare(",
+      "tests/plugin-status.k1#registered-commands-survive-scratch-before-the-first-worker"
     ]
   },
   "action/PreviewStatuslineLayout": {
@@ -1517,6 +2096,20 @@
       "tests/parity/settings_ui.py#def compare("
     ]
   },
+  "action/PreviousBuffer": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
   "action/PreviousDiagnostic": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
@@ -1528,6 +2121,72 @@
     "tests": [
       "tests/parity/helix_language.py#def compare(",
       "tests/parity/diagnostics.py#def run("
+    ]
+  },
+  "action/PreviousInlineComment": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "action/PreviousOverlappingInlineComment": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "action/Print": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
+  "action/PrintWarning": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
+  "action/Redo": {
+    "k1": "7297c2d28e9bef2782ac42c98da2e6f798e33e90",
+    "note": "Compared mapped undo and redo in five modes on both the pinned terminal and the published release. The 18 histories include unfinished insertions and divergent branches. Checked the next edit, saved bytes and the independent undo target where Rust traversed a live edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_history.py#def run(",
+      "tests/parity/mapped_history.py#def compare(",
+      "tests/mapped-edits.k1#mapped-history-during-insert-preserves-both-lines-and-the-earlier-branch"
     ]
   },
   "action/RefineInlineAssist": {
@@ -1544,6 +2203,19 @@
       "tests/parity/inline_applied.py#undo-redo",
       "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
       "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/Refresh": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
     ]
   },
   "action/ReloadFile": {
@@ -1674,6 +2346,19 @@
       "tests/parity/completion_server.py#CASES ="
     ]
   },
+  "action/ResolvePluginRequest": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 16 histories and 54 replies, including multiple listeners, disabled plugins, pending requests on reload, delayed activation and cancellation. The content search used a small local workspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_requests.py#def run(",
+      "tests/parity/plugin_requests.py#def compare("
+    ]
+  },
   "action/RestoreInlineAssistAnnotations": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
@@ -1759,6 +2444,19 @@
       "tests/terminal_test.py#test_dot_cannot_retry_a_refused_overwrite_after_the_other_buffer_closes"
     ]
   },
+  "action/SaveInlineAssistDraft": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 145 prompt screens and caret positions plus 12 style checks. Covered reopening drafts, changing their text and discarding them. The local stub failed the test on an attempted submission.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_prompt.py#def appearance(",
+      "tests/parity/inline_prompt.py#def run("
+    ]
+  },
   "action/SaveStatuslineLayout": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -1815,6 +2513,32 @@
       "tests/parity/mapped_navigation.py#def correction("
     ]
   },
+  "action/ShowDialog": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 51 Lua dialog histories and 205 screens with the isolated editor. Covered explicit cancellation, dangerous actions, key and pointer choices, queued input and narrow layouts.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dialogs.py#def run(",
+      "tests/parity/plugin_dialogs.py#def compare("
+    ]
+  },
+  "action/ShowInlineComment": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
   "action/ShowLineDiagnostics": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Checked navigation, filtering, current-file and workspace diagnostics, narrow views, dismissal and edits. A separate 42-screen check examined diagnostic styles.",
@@ -1841,6 +2565,34 @@
       "tests/parity/helix_language.py#def check_hover_cursor("
     ]
   },
+  "action/SplitHorizontal": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/SplitHorizontalNewBuffer": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
   "action/SplitHorizontalWithFile": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. The final file comparison subset checked 55 mappings, 468 shared screens, three corrected block highlights and 116 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
@@ -1857,6 +2609,34 @@
       "tests/parity/file_events.py#JumpToTwo",
       "tests/terminal_test.py#test_insert_switch_has_independent_undo_in_each_file",
       "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
+    ]
+  },
+  "action/SplitVertical": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "action/SplitVerticalNewBuffer": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
     ]
   },
   "action/SplitVerticalWithFile": {
@@ -2109,6 +2889,20 @@
       "tests/parity/mapped_edits.py#TransformTextRange"
     ]
   },
+  "action/Undo": {
+    "k1": "7297c2d28e9bef2782ac42c98da2e6f798e33e90",
+    "note": "Compared mapped undo and redo in five modes on both the pinned terminal and the published release. The 18 histories include unfinished insertions and divergent branches. Checked the next edit, saved bytes and the independent undo target where Rust traversed a live edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_history.py#def run(",
+      "tests/parity/mapped_history.py#def compare(",
+      "tests/mapped-edits.k1#mapped-history-during-insert-preserves-both-lines-and-the-earlier-branch"
+    ]
+  },
   "action/UndoInlineAssist": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 22 local fixture histories compared 54 styled applied-edit screens with one turn each and no writes. K1 also checks wider targets and stale replies before editing.",
@@ -2123,6 +2917,20 @@
       "tests/parity/inline_applied.py#undo-redo",
       "tests/assist_test.py#test_auto_apply_selected_bytes_then_explicit_save_and_undo",
       "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review"
+    ]
+  },
+  "action/UndoInlineChange": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 54 styled screens in 22 local turns, including keyboard, pointer, undo and redo with no implicit save. A separate review trial verified four explicit saves and an untouched sibling with a similar name. K1 shows the actual file path.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def run(",
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_review.py#def review("
     ]
   },
   "action/UnindentLine": {
@@ -2147,6 +2955,48 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_edits.py#def add("
+    ]
+  },
+  "action/ViewInlineAssistAnswer": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 156 restored history screens across 13 local workflows, including earlier answers, newer edits, pins and explicit undo. The stored state was synthetic.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_recovery.py#def snapshot(",
+      "tests/parity/inline_recovery.py#def run(",
+      "tests/parity/inline_recovery.py#def compare("
+    ]
+  },
+  "action/ViewInlineChanges": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 54 styled screens in 22 local turns, including keyboard, pointer, undo and redo with no implicit save. A separate review trial verified four explicit saves and an untouched sibling with a similar name. K1 shows the actual file path.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def run(",
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_review.py#def review("
+    ]
+  },
+  "action/Yank": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared 295 histories of mapped selection actions on the isolated and published terminals. Exercised all five Vim modes and followed through to another edit, save and undo. Independently checked ranges where a reference highlight hid part of the edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#ACTIONS =",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/mapped_input.py#def compare("
     ]
   },
   "action/YankCurrentLine": {
@@ -2658,6 +3508,48 @@
       "tests/language_tools_test.py#test_language_commands_inspect_without_enabling_a_server"
     ]
   },
+  "colon/bnext": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
+  "colon/bprevious": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
+  "colon/buffer": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
   "colon/command-palette": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 162 styled command and search grids, 17 selected titles, wrap toggles, shortcut search and saved query history.",
@@ -2846,6 +3738,33 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "colon/plugin-status": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 133 plugin status screens across sizes, themes, filters and custom sources. Checked disabled and registered commands before and after use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_status.py#def run(",
+      "tests/parity/plugin_status.py#def compare(",
+      "tests/plugin-status.k1#registered-commands-survive-scratch-before-the-first-worker"
+    ]
+  },
+  "colon/plugins": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
   "colon/saveas": {
     "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
     "note": "Compared Save As source, target, undo and LSP identity on the isolated editor with local servers.",
@@ -2857,6 +3776,20 @@
     "tests": [
       "tests/parity/format_save.py#\"saveas\": \"out.py\"",
       "tests/parity/format_save.py#def events("
+    ]
+  },
+  "colon/split": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
     ]
   },
   "colon/statusline": {
@@ -2886,6 +3819,20 @@
       "tests/parity/welcome.py#Take the guided tour",
       "tests/parity/welcome.py#finish guided",
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
+    ]
+  },
+  "colon/vsplit": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
     ]
   },
   "colon/wall": {
@@ -3129,6 +4076,20 @@
       "tools/cli_help.py#def verify("
     ]
   },
+  "keys-helix-insert/[\"Alt-k\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared signature help on a local language server with the Helix insert binding. The terminal checks include request order, navigation and dismissal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#ALT_K =",
+      "tests/parity/helix_language.py#SIGNATURE =",
+      "tests/parity/helix_language.py#def requests("
+    ]
+  },
   "keys-helix-insert/[\"Ctrl-Space\"]": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Helix manual and automatic completion, typed filters, preview cancellation, extra edits, linked snippets and repeat. Compared 442 screens, 79 requests and 65 saves across 43 cases with local fixtures.",
@@ -3208,6 +4169,48 @@
       "tests/parity/diagnostics.py#def run("
     ]
   },
+  "keys-helix-normal/[\" \", \"P\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "keys-helix-normal/[\" \", \"R\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "keys-helix-normal/[\" \", \"Y\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
   "keys-helix-normal/[\" \", \"a\"]": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Used local action fixtures for filtering, cancellation, text changes, explicit saves and undo. Checked command messages without executing server commands.",
@@ -3248,6 +4251,20 @@
       "tests/parity/diagnostics.py#def run("
     ]
   },
+  "keys-helix-normal/[\" \", \"p\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
   "keys-helix-normal/[\" \", \"r\"]": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Checked growing and pasted names, cancellation, file bytes, undo and redo in Vim and Helix using the local server.",
@@ -3258,6 +4275,20 @@
     "status": "partial",
     "tests": [
       "tests/parity/helix_language.py#def compare("
+    ]
+  },
+  "keys-helix-normal/[\" \", \"y\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
     ]
   },
   "keys-helix-normal/[\"=\"]": {
@@ -3286,6 +4317,232 @@
       "tests/parity/comments.py#hx-direct"
     ]
   },
+  "keys-helix-normal/[\"Ctrl-w\", \"H\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"K\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"e\", \"h\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"e\", \"k\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"h\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"k\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"l\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"n\", \"s\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"n\", \"v\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"o\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"q\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"s\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"t\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"v\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-helix-normal/[\"Ctrl-w\", \"w\"]": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
+  "keys-vim-insert/[\"Backspace\"]": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
+    ]
+  },
   "keys-vim-insert/[\"Ctrl-e\"]": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Compared 117 Vim buffer completion screens including Unicode prefixes, editing the filter, acceptance and menu placement. No live service involved.",
@@ -3310,6 +4567,20 @@
     "tests": [
       "tests/parity/completion.py#def run(",
       "tests/parity/completion.py#CASES ="
+    ]
+  },
+  "keys-vim-insert/[\"Esc\"]": {
+    "k1": "7297c2d28e9bef2782ac42c98da2e6f798e33e90",
+    "note": "Compared mapped undo and redo in five modes on both the pinned terminal and the published release. The 18 histories include unfinished insertions and divergent branches. Checked the next edit, saved bytes and the independent undo target where Rust traversed a live edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_history.py#def run(",
+      "tests/parity/mapped_history.py#def compare(",
+      "tests/mapped-edits.k1#mapped-history-during-insert-preserves-both-lines-and-the-earlier-branch"
     ]
   },
   "keys-vim-insert/[\"Tab\"]": {
@@ -3384,6 +4655,32 @@
       "tests/parity/inline_recovery.py#\"pin\":"
     ]
   },
+  "keys-vim-normal/[\" \", \"X\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"[\", \"c\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
   "keys-vim-normal/[\" \", \"[\", \"m\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'syntax-swap-fn-not-found' in structure_state. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -3395,6 +4692,19 @@
     "tests": [
       "tests/parity/structure_state.py#def cases(",
       "tests/parity/editor.py#def compare_cases("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"]\", \"c\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
     ]
   },
   "keys-vim-normal/[\" \", \"]\", \"m\"]": {
@@ -3435,6 +4745,19 @@
       "tests/parity/diagnostics.py#def run("
     ]
   },
+  "keys-vim-normal/[\" \", \"i\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 145 prompt screens and caret positions plus 12 style checks. Covered reopening drafts, changing their text and discarding them. The local stub failed the test on an attempted submission.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_prompt.py#def appearance(",
+      "tests/parity/inline_prompt.py#def run("
+    ]
+  },
   "keys-vim-normal/[\" \", \"k\"]": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Compared the bundled references picker, late replies, cancellation, retries and navigation in 29 cases. Compared 171 styled screens and 75 protocol messages.",
@@ -3458,6 +4781,32 @@
     "status": "partial",
     "tests": [
       "tests/parity/helix_language.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"v\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"x\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
     ]
   },
   "keys-vim-normal/[\"$\"]": {
@@ -3622,6 +4971,20 @@
     "status": "partial",
     "tests": [
       "tests/parity/editor.py#def compare("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-r\"]": {
+    "k1": "7297c2d28e9bef2782ac42c98da2e6f798e33e90",
+    "note": "Compared mapped undo and redo in five modes on both the pinned terminal and the published release. The 18 histories include unfinished insertions and divergent branches. Checked the next edit, saved bytes and the independent undo target where Rust traversed a live edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_history.py#def run(",
+      "tests/parity/mapped_history.py#def compare(",
+      "tests/mapped-edits.k1#mapped-history-during-insert-preserves-both-lines-and-the-earlier-branch"
     ]
   },
   "keys-vim-normal/[\"Ctrl-t\"]": {
@@ -3906,6 +5269,19 @@
       "tests/parity/editor.py#def compare_cases("
     ]
   },
+  "keys-vim-normal/[\"[\", \"i\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
+    ]
+  },
   "keys-vim-normal/[\"]\", \"c\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'syntax-jump-class' in structure_state. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -3943,6 +5319,19 @@
     "tests": [
       "tests/parity/structure_state.py#def cases(",
       "tests/parity/editor.py#def compare_cases("
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"i\"]": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 96 screens of notes, chooser, overlapping ranges, dismissal, edit, undo and redo using a local provider. Verified the returned note identity and cursor before navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#def trial(",
+      "tests/parity/annotations.py#def compare("
     ]
   },
   "keys-vim-normal/[\"]\", \"m\"]": {
@@ -4058,6 +5447,21 @@
       "tests/parity/editor.py#def compare("
     ]
   },
+  "keys-vim-normal/[\"g\", \"E\"]": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared operators through ge and gE on punctuation, adjacent glyphs, empty boundaries and multiple rows. The per-key comparison includes case changes, registers and undo. Checked saved bytes separately on both terminal builds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#WORDS =",
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose_writes.py#\"dge\"",
+      "tests/prose.k1#prior-word-end-includes-both-ends-of-an-operator"
+    ]
+  },
   "keys-vim-normal/[\"g\", \"U\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'upper' in editor. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -4110,6 +5514,21 @@
       "tests/parity/helix_language.py#def trial("
     ]
   },
+  "keys-vim-normal/[\"g\", \"e\"]": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared operators through ge and gE on punctuation, adjacent glyphs, empty boundaries and multiple rows. The per-key comparison includes case changes, registers and undo. Checked saved bytes separately on both terminal builds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#WORDS =",
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose_writes.py#\"dge\"",
+      "tests/prose.k1#prior-word-end-includes-both-ends-of-an-operator"
+    ]
+  },
   "keys-vim-normal/[\"g\", \"g\"]": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. First keys of 'state-stationary-back-forward' in editor. Checked each transition, including the editor, cursor and recovered session. Known mode and cursor corrections are recorded separately.",
@@ -4135,6 +5554,21 @@
       "tests/parity/comment_reflow.py#add(\"object-delete\"",
       "tests/parity/comment_reflow.py#add(\"insert\"",
       "tests/parity/comment_reflow.py#add(\"opt-out\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"u\"]": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared operators through ge and gE on punctuation, adjacent glyphs, empty boundaries and multiple rows. The per-key comparison includes case changes, registers and undo. Checked saved bytes separately on both terminal builds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#WORDS =",
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose_writes.py#\"dge\"",
+      "tests/prose.k1#prior-word-end-includes-both-ends-of-an-operator"
     ]
   },
   "keys-vim-normal/[\"h\"]": {
@@ -4222,6 +5656,20 @@
     "tests": [
       "tests/parity/vim_repeat.py#def cases(",
       "tests/parity/editor.py#def compare_cases("
+    ]
+  },
+  "keys-vim-normal/[\"u\"]": {
+    "k1": "7297c2d28e9bef2782ac42c98da2e6f798e33e90",
+    "note": "Compared mapped undo and redo in five modes on both the pinned terminal and the published release. The 18 histories include unfinished insertions and divergent branches. Checked the next edit, saved bytes and the independent undo target where Rust traversed a live edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_history.py#def run(",
+      "tests/parity/mapped_history.py#def compare(",
+      "tests/mapped-edits.k1#mapped-history-during-insert-preserves-both-lines-and-the-earlier-branch"
     ]
   },
   "keys-vim-normal/[\"v\"]": {
@@ -4356,6 +5804,21 @@
       "tests/parity/vim_clipboard.py#multi-change"
     ]
   },
+  "keys-vim-visual/[\"x\"]": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
   "palette/editor.keyboard_shortcuts": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 162 styled command and search grids, 17 selected titles, wrap toggles, shortcut search and saved query history.",
@@ -4418,6 +5881,137 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "plugin-calls/AgentListModels": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared model and effort choices in 30 screens with a local provider, including the settings requests before and during the first turn.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_models.py#def trial(",
+      "tests/parity/agent_models.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentListSessions": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 54 session browser screens and provider requests, including search, resizing, preview, dismissal and transfer. Verified the target thread and preserved the unsent prompt.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_sessions.py#def trial(",
+      "tests/parity/agent_sessions.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentReadDefaultModel": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared model and effort choices in 30 screens with a local provider, including the settings requests before and during the first turn.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_models.py#def trial(",
+      "tests/parity/agent_models.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentReadSessionPreview": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 54 session browser screens and provider requests, including search, resizing, preview, dismissal and transfer. Verified the target thread and preserved the unsent prompt.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_sessions.py#def trial(",
+      "tests/parity/agent_sessions.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentReset": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentSetModel": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared model and effort choices in 30 screens with a local provider, including the settings requests before and during the first turn.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_models.py#def trial(",
+      "tests/parity/agent_models.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentStop": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentSubmit": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 55 conversation frames and both submissions per local run. Checked prompt and context text for a Visual selection and unsaved Unicode edits. This subset does not establish how all diagnostics are collected.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/conversation.py#def run(",
+      "tests/parity/conversation.py#def context(",
+      "tests/parity/conversation.py#def compare("
+    ]
+  },
+  "plugin-calls/AgentSwitchSession": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 54 session browser screens and provider requests, including search, resizing, preview, dismissal and transfer. Verified the target thread and preserved the unsent prompt.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_sessions.py#def trial(",
+      "tests/parity/agent_sessions.py#def compare("
+    ]
+  },
+  "plugin-calls/CancelWorkspaceSearch": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 16 histories and 54 replies, including multiple listeners, disabled plugins, pending requests on reload, delayed activation and cancellation. The content search used a small local workspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_requests.py#def run(",
+      "tests/parity/plugin_requests.py#def compare("
+    ]
+  },
   "plugin-calls/DocumentSymbols": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
@@ -4445,6 +6039,58 @@
       "tests/parity/plugin_config.py#def restart("
     ]
   },
+  "plugin-calls/GetCursorPosition": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Checked 12 terminal histories including fast motions, clicks and scrolling in both editing models. Compared live calls with snapshots, including grapheme, byte and UTF-16 positions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_events.py#def exercise(",
+      "tests/parity/plugin_events.py#def compare("
+    ]
+  },
+  "plugin-calls/GetEditorInfo": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Checked 12 terminal histories including fast motions, clicks and scrolling in both editing models. Compared live calls with snapshots, including grapheme, byte and UTF-16 positions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_events.py#def exercise(",
+      "tests/parity/plugin_events.py#def compare("
+    ]
+  },
+  "plugin-calls/GetViewportLayout": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Checked 12 terminal histories including fast motions, clicks and scrolling in both editing models. Compared live calls with snapshots, including grapheme, byte and UTF-16 positions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_events.py#def exercise(",
+      "tests/parity/plugin_events.py#def compare("
+    ]
+  },
+  "plugin-calls/GetWindows": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Checked 12 terminal histories including fast motions, clicks and scrolling in both editing models. Compared live calls with snapshots, including grapheme, byte and UTF-16 positions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_events.py#def exercise(",
+      "tests/parity/plugin_events.py#def compare("
+    ]
+  },
   "plugin-calls/InlayHints": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Compared labels, range encoding, invalid replies, stale versions and display through local servers and plugins. Matched 55 styled grids, 31 callbacks and 40 requests.",
@@ -4457,6 +6103,33 @@
       "tests/parity/inlay_hints.py#def compare(",
       "tests/parity/inlay_hints.py#def direct(",
       "tests/parity/inlay_hints.py#def bundled("
+    ]
+  },
+  "plugin-calls/KillProcess": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared eight stream histories with fixed local children and an offline case. Checked literal arguments, standard input, Unicode, separate output streams, cancellation, exit and 300 ordered lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_streams.py#def run(",
+      "tests/parity/plugin_streams.py#def compare(",
+      "tests/plugin-process.k1#process-events-outlive-both-pipes-and-keep-their-owner"
+    ]
+  },
+  "plugin-calls/ListDirectory": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 25 local listing histories with the isolated editor. Checked path spellings, hidden and special entries, aliases, Git status, nested folders, watcher refreshes and stored results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_directory.py#def run(",
+      "tests/parity/plugin_directory.py#def compare("
     ]
   },
   "plugin-calls/OpenConfirm": {
@@ -4508,6 +6181,46 @@
       "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
     ]
   },
+  "plugin-calls/PreviewTheme": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 14 public configuration histories, six offline cases and six restart cases. Included persistent and previewed themes, a private setting read and stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_config.py#def live(",
+      "tests/parity/plugin_config.py#def offline(",
+      "tests/parity/plugin_config.py#def restart("
+    ]
+  },
+  "plugin-calls/Print": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
+  "plugin-calls/PrintWarning": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
   "plugin-calls/References": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Compared the bundled references picker, late replies, cancellation, retries and navigation in 29 cases. Compared 171 styled screens and 75 protocol messages.",
@@ -4521,6 +6234,115 @@
       "tests/parity/references.py#def capture("
     ]
   },
+  "plugin-calls/Refresh": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
+  "plugin-calls/SearchWorkspaceContent": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 16 histories and 54 replies, including multiple listeners, disabled plugins, pending requests on reload, delayed activation and cancellation. The content search used a small local workspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_requests.py#def run(",
+      "tests/parity/plugin_requests.py#def compare("
+    ]
+  },
+  "plugin-calls/SetStorage": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 14 public configuration histories, six offline cases and six restart cases. Included persistent and previewed themes, a private setting read and stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_config.py#def live(",
+      "tests/parity/plugin_config.py#def offline(",
+      "tests/parity/plugin_config.py#def restart("
+    ]
+  },
+  "plugin-calls/SetTheme": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 14 public configuration histories, six offline cases and six restart cases. Included persistent and previewed themes, a private setting read and stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_config.py#def live(",
+      "tests/parity/plugin_config.py#def offline(",
+      "tests/parity/plugin_config.py#def restart("
+    ]
+  },
+  "plugin-calls/ShowDialog": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 51 Lua dialog histories and 205 screens with the isolated editor. Covered explicit cancellation, dangerous actions, key and pointer choices, queued input and narrow layouts.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dialogs.py#def run(",
+      "tests/parity/plugin_dialogs.py#def compare("
+    ]
+  },
+  "plugin-calls/SpawnProcess": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared eight stream histories with fixed local children and an offline case. Checked literal arguments, standard input, Unicode, separate output streams, cancellation, exit and 300 ordered lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_streams.py#def run(",
+      "tests/parity/plugin_streams.py#def compare(",
+      "tests/plugin-process.k1#process-events-outlive-both-pipes-and-keep-their-owner"
+    ]
+  },
+  "plugin-calls/UnwatchDirectory": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared flat and recursive watches, changed bytes, handle reuse, closure, missing paths and offline identities. Replaced watch snapshots in a separate lifetime test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_watches.py#def run(",
+      "tests/parity/plugin_watches.py#def compare(",
+      "tests/plugin-process.k1#replacing-watch-ids-releases-their-old-snapshots"
+    ]
+  },
+  "plugin-calls/WatchDirectory": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared flat and recursive watches, changed bytes, handle reuse, closure, missing paths and offline identities. Replaced watch snapshots in a separate lifetime test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_watches.py#def run(",
+      "tests/parity/plugin_watches.py#def compare(",
+      "tests/plugin-process.k1#replacing-watch-ids-releases-their-old-snapshots"
+    ]
+  },
   "plugin-calls/WorkspaceSymbols": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Compared hierarchical, flat and empty responses, editing while pending, reordered replies and both pickers. Matched 235 screens, 147 protocol messages and two saves.",
@@ -4532,6 +6354,59 @@
     "tests": [
       "tests/parity/symbols.py#def compare(",
       "tests/parity/symbols.py#def protocol("
+    ]
+  },
+  "plugin-events/agent:activity": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 63 activity frames with a local provider, including 50 pane style checks. A separate set of 176 tool event frames checked rendering without running those tools.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_activity.py#def trial(",
+      "tests/parity/agent_activity.py#def compare(",
+      "tests/parity/agent_tool_activity.py#def trial("
+    ]
+  },
+  "plugin-events/agent:completed": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
+    ]
+  },
+  "plugin-events/agent:session_created": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
+    ]
+  },
+  "plugin-events/agent:turn_started": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
     ]
   },
   "plugin-events/buffer:changed": {
@@ -4565,6 +6440,19 @@
       "tests/parity/file_events.py#def compare(",
       "tests/parity/cursor_switch.py#def run(",
       "tests/parity/cursor_switch.py#ShowTrace"
+    ]
+  },
+  "plugin-events/editor:ready": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 16 histories and 54 replies, including multiple listeners, disabled plugins, pending requests on reload, delayed activation and cancellation. The content search used a small local workspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_requests.py#def run(",
+      "tests/parity/plugin_requests.py#def compare("
     ]
   },
   "plugin-events/editor:resize": {
@@ -4646,6 +6534,20 @@
       "tests/plugin-changes.k1#one-typing-burst-preserves-all-revisions-and-the-position-at-each-edit"
     ]
   },
+  "plugin-events/filesystem:changed:<id>": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared flat and recursive watches, changed bytes, handle reuse, closure, missing paths and offline identities. Replaced watch snapshots in a separate lifetime test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_watches.py#def run(",
+      "tests/parity/plugin_watches.py#def compare(",
+      "tests/plugin-process.k1#replacing-watch-ids-releases-their-old-snapshots"
+    ]
+  },
   "plugin-events/mode:changed": {
     "k1": "88e480ab7e05b4ca401f34d1b0b46eb118a60fd5",
     "note": "Isolated Rust terminal. Compared the three snapshots on 65 events in 18 pane and file changes, plus 1,306 file, view, mode and edit callbacks. Verified an inactive handler could read its source but could not move the destination cursor.",
@@ -4660,6 +6562,20 @@
       "tests/parity/file_events.py#trace-edit",
       "tests/parity/file_events.py#trace-close",
       "tests/plugin_test.py#test_cursor_switch_keeps_origin_reads_and_blocks_late_actions"
+    ]
+  },
+  "plugin-events/process:<id>": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared eight stream histories with fixed local children and an offline case. Checked literal arguments, standard input, Unicode, separate output streams, cancellation, exit and 300 ordered lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_streams.py#def run(",
+      "tests/parity/plugin_streams.py#def compare(",
+      "tests/plugin-process.k1#process-events-outlive-both-pipes-and-keep-their-owner"
     ]
   },
   "plugin-events/viewport:changed": {
@@ -4746,6 +6662,33 @@
       "tests/parity/cursor_switch.py#ShowTrace"
     ]
   },
+  "plugin-lua_helpers/array": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 18 valid, 43 invalid and 14 Lua value fixtures. The local CLI and runtime exercises include encoding, decoding and empty array shape.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_json.py#VALID =",
+      "tests/parity/plugin_json.py#INVALID =",
+      "tests/parity/plugin_json.py#def run("
+    ]
+  },
+  "plugin-lua_helpers/command": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
+    ]
+  },
   "plugin-lua_helpers/config.get": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared public settings, restricted reads and restored preferences across 14 local histories with isolated plugins. Offline and restart trials are separate.",
@@ -4772,6 +6715,89 @@
       "tests/parity/plugin_config.py#def compare(",
       "tests/parity/plugin_config.py#def live(",
       "tests/parity/plugin_config.py#def restart("
+    ]
+  },
+  "plugin-lua_helpers/json.decode": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 18 valid, 43 invalid and 14 Lua value fixtures. The local CLI and runtime exercises include encoding, decoding and empty array shape.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_json.py#VALID =",
+      "tests/parity/plugin_json.py#INVALID =",
+      "tests/parity/plugin_json.py#def run("
+    ]
+  },
+  "plugin-lua_helpers/json.encode": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 18 valid, 43 invalid and 14 Lua value fixtures. The local CLI and runtime exercises include encoding, decoding and empty array shape.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_json.py#VALID =",
+      "tests/parity/plugin_json.py#INVALID =",
+      "tests/parity/plugin_json.py#def run("
+    ]
+  },
+  "plugin-lua_helpers/lifecycle": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared stored state in 27 Lua exit histories. Covered final hooks, unsaved buffers, active requests and attached writes. The reference attached client can still report failure after writing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_exit.py#def results(",
+      "tests/parity/plugin_exit.py#def attached_write(",
+      "tests/parity/plugin_exit.py#def compare("
+    ]
+  },
+  "plugin-lua_helpers/log": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 14 public configuration histories, six offline cases and six restart cases. Included persistent and previewed themes, a private setting read and stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_config.py#def live(",
+      "tests/parity/plugin_config.py#def offline(",
+      "tests/parity/plugin_config.py#def restart("
+    ]
+  },
+  "plugin-lua_helpers/on": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Checked 12 terminal histories including fast motions, clicks and scrolling in both editing models. Compared live calls with snapshots, including grapheme, byte and UTF-16 positions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_events.py#def exercise(",
+      "tests/parity/plugin_events.py#def compare("
+    ]
+  },
+  "plugin-lua_helpers/process.stream": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared eight stream histories with fixed local children and an offline case. Checked literal arguments, standard input, Unicode, separate output streams, cancellation, exit and 300 ordered lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_streams.py#def run(",
+      "tests/parity/plugin_streams.py#def compare(",
+      "tests/plugin-process.k1#process-events-outlive-both-pipes-and-keep-their-owner"
     ]
   },
   "plugin-lua_helpers/snapshot.info": {
@@ -4822,6 +6848,32 @@
       "tests/plugin_test.py#test_cursor_switch_keeps_origin_reads_and_blocks_late_actions"
     ]
   },
+  "plugin-lua_helpers/test": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 59 offline plugin-author workflows and 406 command or API results. Checked test phases, typed arguments, fixture errors and command replay. The API catalog describes availability only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_author.py#def run(",
+      "tests/parity/plugin_author.py#def compare("
+    ]
+  },
+  "plugin-lua_helpers/time.debounce": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared live source and module replacements, import and export errors, callbacks, stored markers and picker lifetime across 35 reload histories. Includes pending and rejected timer work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_reload.py#def run(",
+      "tests/parity/plugin_reload.py#def compare("
+    ]
+  },
   "plugin-lua_helpers/ui.confirm": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Checked callback and awaited prompts, Cancel, keyboard and pointer choices, long labels, styled rows and the selected action. Replaced the owner's options across 32 scratch resets.",
@@ -4851,6 +6903,127 @@
       "tests/parity/plugin_dialogs.py#input-unicode",
       "tests/parity/plugin_dialogs.py#input-paste",
       "tests/parity/plugin_dialogs.py#series"
+    ]
+  },
+  "plugin-lua_helpers/workspace.watch_directory": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared flat and recursive watches, changed bytes, handle reuse, closure, missing paths and offline identities. Replaced watch snapshots in a separate lifetime test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_watches.py#def run(",
+      "tests/parity/plugin_watches.py#def compare(",
+      "tests/plugin-process.k1#replacing-watch-ids-releases-their-old-snapshots"
+    ]
+  },
+  "plugin/plugins/agent.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 55 conversation frames and both submissions per local run. Checked prompt and context text for a Visual selection and unsaved Unicode edits. This subset does not establish how all diagnostics are collected.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/conversation.py#def run(",
+      "tests/parity/conversation.py#def context(",
+      "tests/parity/conversation.py#def compare("
+    ]
+  },
+  "plugin/plugins/agent/activity.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 63 activity frames with a local provider, including 50 pane style checks. A separate set of 176 tool event frames checked rendering without running those tools.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_activity.py#def trial(",
+      "tests/parity/agent_activity.py#def compare(",
+      "tests/parity/agent_tool_activity.py#def trial("
+    ]
+  },
+  "plugin/plugins/agent/changes.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 30 screens and 28 local tool replies in the change viewer. Checked actions in the terminal using temporary files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_changes.py#def trial(",
+      "tests/parity/agent_changes.py#def compare("
+    ]
+  },
+  "plugin/plugins/agent/history.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 122 history frames and 57 replies, with two separately checked corrected previews, including narrow layouts and pointer navigation. Session data was synthetic.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_history.py#def trial(",
+      "tests/parity/agent_history.py#def compare("
+    ]
+  },
+  "plugin/plugins/agent/models.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared model and effort choices in 30 screens with a local provider, including the settings requests before and during the first turn.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_models.py#def trial(",
+      "tests/parity/agent_models.py#def compare("
+    ]
+  },
+  "plugin/plugins/agent/pane.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 55 conversation frames and both submissions per local run. Checked prompt and context text for a Visual selection and unsaved Unicode edits. This subset does not establish how all diagnostics are collected.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/conversation.py#def run(",
+      "tests/parity/conversation.py#def context(",
+      "tests/parity/conversation.py#def compare("
+    ]
+  },
+  "plugin/plugins/agent/sessions.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 54 session browser screens and provider requests, including search, resizing, preview, dismissal and transfer. Verified the target thread and preserved the unsent prompt.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_sessions.py#def trial(",
+      "tests/parity/agent_sessions.py#def compare("
+    ]
+  },
+  "plugin/plugins/agent/turns.lua": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
     ]
   },
   "plugin/plugins/git.lua": {
@@ -5269,6 +7442,70 @@
       "tests/desktop-settings.k1#a-live-window-retains-one-valid-replacement-through-scratch-resets"
     ]
   },
+  "tests-src/src/agent_tools.rs:1060/utf16_edits_replace_unicode_and_preserve_crlf": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/agent_tools.rs:1083/old_text_rejects_a_miscounted_range_and_applies_nothing": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/agent_tools.rs:1113/apply_edits_schema_requires_old_text": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/agent_tools.rs:1130/invalid_utf16_and_overlapping_edits_fail_closed": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
   "tests-src/src/buffer.rs:1836/dirty_baseline_moves_only_after_a_successful_save": {
     "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
     "note": "Compared refusal, force, open destination, explicit save points and undo against the isolated terminal in temporary workspaces. The comparison did not change the source externally during Save As.",
@@ -5353,6 +7590,97 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "tests-src/src/config.rs:5153/formatting_on_paste_can_be_disabled_and_overridden": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-src/src/editing/motion.rs:535/sentence_objects_distinguish_inner_text_around_whitespace_and_counts": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-src/src/editing/motion.rs:591/final_sentence_ranges_preserve_unicode_whitespace_and_punctuation_boundaries": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-src/src/editing/motion.rs:612/indexed_line_lengths_preserve_unicode_crlf_and_linewise_paragraph_ranges": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-src/src/editing/motion.rs:791/indexed_paragraph_objects_preserve_whitespace_unicode_and_selection_scopes": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-src/src/editing/motion.rs:837/indexed_final_sentence_objects_preserve_punctuation_unicode_and_counts": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
   "tests-src/src/editor.rs:31554/learn_red_restores_the_original_workspace_and_protects_files": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Completed four Essentials lessons, checked 31 checkpoints and two practice saves. K1 also restored a dirty split after practice.",
@@ -5368,6 +7696,20 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "tests-src/src/editor.rs:31887/inline_replacement_is_unsaved_attributed_and_undoable": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 54 styled screens in 22 local turns, including keyboard, pointer, undo and redo with no implicit save. A separate review trial verified four explicit saves and an untouched sibling with a similar name. K1 shows the actual file path.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_applied.py#def run(",
+      "tests/parity/inline_applied.py#def compare(",
+      "tests/parity/inline_review.py#def review("
+    ]
+  },
   "tests-src/src/editor.rs:32000/fresh_install_welcome_waits_for_an_explicit_user_decision": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared starter configuration and saved progress at 9 quick and 22 guided states. The K1 process tests also checked resume and unsaved work.",
@@ -5381,6 +7723,143 @@
       "tests/parity/welcome.py#Take the guided tour",
       "tests/parity/welcome.py#finish guided",
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings"
+    ]
+  },
+  "tests-src/src/editor.rs:32674/agent_context_includes_visual_selection_and_intersecting_diagnostics": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 55 conversation frames and both submissions per local run. Checked prompt and context text for a Visual selection and unsaved Unicode edits. This subset does not establish how all diagnostics are collected.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/conversation.py#def run(",
+      "tests/parity/conversation.py#def context(",
+      "tests/parity/conversation.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:32843/agent_writes_to_protected_paths_fail_before_touching_a_buffer": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/editor.rs:32927/agent_file_writes_create_parents_only_after_revision_validation": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/editor.rs:33067/agent_reads_of_unopened_files_leave_buffers_alone_and_guard_later_writes": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 273 replies and 18 final grids for local editor tools. Checked read pages, navigation, annotation IDs and bounds. The subsequent guarded write checks used a separate fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_tools.py#def trial(",
+      "tests/parity/agent_tools.py#def compare(",
+      "tests/agent_tools_test.py#def pages(",
+      "tests/agent_tools_test.py#def notes(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/editor.rs:33284/agent_edits_to_unsaved_buffers_ask_once_per_save_and_honour_each_choice": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/editor.rs:33985/agent_file_writes_never_replace_unsaved_human_edits": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/editor.rs:34040/agent_file_reads_return_explicit_pages_from_unsaved_buffers": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 273 replies and 18 final grids for local editor tools. Checked read pages, navigation, annotation IDs and bounds. The subsequent guarded write checks used a separate fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_tools.py#def trial(",
+      "tests/parity/agent_tools.py#def compare(",
+      "tests/agent_tools_test.py#def pages(",
+      "tests/agent_tools_test.py#def notes(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/editor.rs:34195/agent_follow_preserves_the_active_file_while_previewing_an_edit": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 77 Follow frames, including 56 styled previews, 60 replies and 16 prompts. Checked the active file after preview and used a private workspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_follow.py#def trial(",
+      "tests/parity/agent_follow.py#def compare(",
+      "tests/parity/agent_follow.py#def preview_colors("
+    ]
+  },
+  "tests-src/src/editor.rs:34680/colon_commands_dispatch_registered_plugins_and_preserve_builtin_precedence": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_commands.py#def run(",
+      "tests/parity/plugin_commands.py#def compare("
     ]
   },
   "tests-src/src/editor.rs:35488/help_colon_aliases_open_and_close_the_shortcut_explorer": {
@@ -5415,6 +7894,34 @@
       "tests/parity/plugin_commands.py#override-",
       "tests/parity/plugin_commands.py#expected = []",
       "tests/palette.k1#help-topics-select-the-catalog-and-keep-the-document-untouched"
+    ]
+  },
+  "tests-src/src/editor.rs:40043/yaml_highlighting_keeps_document_context_after_an_edit": {
+    "k1": "f03265db7b368609e62c0be46f7025f5401216d3",
+    "note": "Compared YAML document markers, anchors, literals and collections across three themes. Checked cells through edit, undo and redo. The broader terminal run covered 973 styled grids.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#\"config.yaml\"",
+      "tests/parity/syntax_views.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:41386/indexed_word_end_operators_preserve_unicode_groups_and_document_edges": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared operators through ge and gE on punctuation, adjacent glyphs, empty boundaries and multiple rows. The per-key comparison includes case changes, registers and undo. Checked saved bytes separately on both terminal builds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#WORDS =",
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose_writes.py#\"dge\"",
+      "tests/prose.k1#prior-word-end-includes-both-ends-of-an-operator"
     ]
   },
   "tests-src/src/editor.rs:42222/buffer_completion_items_replace_the_typed_prefix": {
@@ -5693,6 +8200,51 @@
       "tests/formatter_test.py#test_failed_formatter_reports_the_unformatted_save"
     ]
   },
+  "tests-src/src/editor.rs:45301/paste_formatting_response_creates_revision_checked_workspace_edit": {
+    "k1": "eec573c421131a093fb02d93dbc266fa1c5a159b",
+    "note": "Compared 47 paste histories per terminal with a local formatter, including 43 requests, 307 screens and 141 saves. Independently checked two cases where the reference asked for formatting before publishing the new bytes. Verified the server mirror, stale replies and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_format.py#def requests(",
+      "tests/parity/paste_format.py#def compare(",
+      "tests/format-paste.k1#the-response-belongs-to-the-server-and-the-post-paste-revision",
+      "tests/format-paste.k1#reject-stale-malformed-and-detached-paste-replies"
+    ]
+  },
+  "tests-src/src/editor.rs:45341/stale_paste_formatting_response_is_silently_rejected": {
+    "k1": "eec573c421131a093fb02d93dbc266fa1c5a159b",
+    "note": "Compared 47 paste histories per terminal with a local formatter, including 43 requests, 307 screens and 141 saves. Independently checked two cases where the reference asked for formatting before publishing the new bytes. Verified the server mirror, stale replies and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_format.py#def requests(",
+      "tests/parity/paste_format.py#def compare(",
+      "tests/format-paste.k1#the-response-belongs-to-the-server-and-the-post-paste-revision",
+      "tests/format-paste.k1#reject-stale-malformed-and-detached-paste-replies"
+    ]
+  },
+  "tests-src/src/editor.rs:45375/pasted_text_is_formatted_by_a_range_capable_language_server": {
+    "k1": "eec573c421131a093fb02d93dbc266fa1c5a159b",
+    "note": "Compared 47 paste histories per terminal with a local formatter, including 43 requests, 307 screens and 141 saves. Independently checked two cases where the reference asked for formatting before publishing the new bytes. Verified the server mirror, stale replies and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_format.py#def requests(",
+      "tests/parity/paste_format.py#def compare(",
+      "tests/format-paste.k1#the-response-belongs-to-the-server-and-the-post-paste-revision",
+      "tests/format-paste.k1#reject-stale-malformed-and-detached-paste-replies"
+    ]
+  },
   "tests-src/src/editor.rs:45488/code_action_response_opens_picker_with_safe_embedded_edit": {
     "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
     "note": "Isolated pinned terminal on Apple Silicon. Used local action fixtures for filtering, cancellation, text changes, explicit saves and undo. Checked command messages without executing server commands.",
@@ -5899,6 +8451,19 @@
       "tests/parity/inlay_hints.py#def bundled("
     ]
   },
+  "tests-src/src/editor.rs:48582/repeated_motion_coalesces_plugin_cursor_events": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Checked 12 terminal histories including fast motions, clicks and scrolling in both editing models. Compared live calls with snapshots, including grapheme, byte and UTF-16 positions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_events.py#def exercise(",
+      "tests/parity/plugin_events.py#def compare("
+    ]
+  },
   "tests-src/src/editor.rs:49268/open_location_converts_utf8_bytes_and_reuses_buffers_for_splits": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. The final file comparison subset checked 55 mappings, 468 shared screens, three corrected block highlights and 116 saves. Replayed split and cursor callbacks, with independent K1 checks for undo across files and invalid byte boundaries.",
@@ -5917,6 +8482,159 @@
       "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
     ]
   },
+  "tests-src/src/editor/agent_annotations/tests.rs:224/agent_annotation_guards_revisions_ranges_messages_and_duplicate_dismissals": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 273 replies and 18 final grids for local editor tools. Checked read pages, navigation, annotation IDs and bounds. The subsequent guarded write checks used a separate fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_tools.py#def trial(",
+      "tests/parity/agent_tools.py#def compare(",
+      "tests/agent_tools_test.py#def pages(",
+      "tests/agent_tools_test.py#def notes(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-src/src/editor/agent_manager.rs:499/owns_session_and_turn_lifecycle": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/agent_manager.rs:577/only_a_turn_the_editor_minted_can_be_stopped": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 53 screens with a local provider. Checked start counts, thread routing, the interrupted turn ID, a new thread after clearing and focus changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_lifecycle.py#def trial(",
+      "tests/parity/agent_lifecycle.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/agent_pane.rs:952/first_prompt_starts_a_session_and_is_sent_once_it_exists": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 55 conversation frames and both submissions per local run. Checked prompt and context text for a Visual selection and unsaved Unicode edits. This subset does not establish how all diagnostics are collected.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/conversation.py#def run(",
+      "tests/parity/conversation.py#def context(",
+      "tests/parity/conversation.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/agent_trust.rs:200/native_thread_starts_and_restores_require_workspace_confirmation": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared ten local launch policies on the isolated terminal. Checked that no thread started before confirmation and that blocked launches sent no turn. No live account or restore in these cases.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_policy.py#def trial(",
+      "tests/parity/agent_policy.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3131/clipboard_provider_failures_leave_the_document_and_registers_intact": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3213/clipboard_search_history_preserves_external_changes_and_the_last_search_slot": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3327/attached_clipboard_keeps_matching_fragments_and_reads_external_changes": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3370/clipboard_replace_repeats_external_text_with_document_line_endings": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised primary and system registers, multiple ranges, refused reads and writes, repeated search and external changes. Compared 38 Helix histories on a private client and captured terminal writes. No live system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard.py#def trial(",
+      "tests/parity/helix_clipboard.py#def terminal(",
+      "tests/parity/helix_clipboard.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4196/navigation_modified_history_and_alternate_are_view_local": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#OTHER_TARGETS",
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4219/navigation_split_files_and_transpose_preserve_focused_window": {
+    "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
+    "note": "Exercised Helix window prefixes with conflicting Vim mappings and active selections. Compared the next move, deletion and undo. The 93 binding histories include 769 grids and 136 saved files per reference. Coverage here is limited to the tested directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_bindings.py#def run(",
+      "tests/parity/helix_bindings.py#def compare(",
+      "tests/parity/helix_bindings.py#\"column\", \"v\""
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1170/failed_save_remains_one_issue_until_the_buffer_is_saved": {
     "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
     "note": "Compared the failed save status and refusal text. Local tests exercised repeated reports and a locked file, recovery, discard and independent document ownership.",
@@ -5929,6 +8647,48 @@
       "tests/messages.k1#save-failures-follow-the-document-until-write-or-discard",
       "tests/terminal_test.py#test_locked_and_existing_files",
       "tests/parity/mapped_saves.py#def run("
+    ]
+  },
+  "tests-src/src/editor/plugin_status.rs:202/quarantined_plugin_shows_its_stage_and_full_reason": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "All 11 source jumps worked. Compared 42 of 46 exact grids. Four traceback screens differ in the host frames and still fail strict comparison.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_failures.py#def host_trace(",
+      "tests/parity/plugin_failures.py#def compare(",
+      "tests/plugin-status.k1#diagnostics-stay-within-the-failing-source-tree"
+    ]
+  },
+  "tests-src/src/editor/plugin_status.rs:233/healthy_plugins_show_their_source": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 133 plugin status screens across sizes, themes, filters and custom sources. Checked disabled and registered commands before and after use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_status.py#def run(",
+      "tests/parity/plugin_status.py#def compare(",
+      "tests/plugin-status.k1#registered-commands-survive-scratch-before-the-first-worker"
+    ]
+  },
+  "tests-src/src/editor/plugin_status.rs:247/wrapped_preview_lines_keep_their_indentation": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 133 plugin status screens across sizes, themes, filters and custom sources. Checked disabled and registered commands before and after use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_status.py#def run(",
+      "tests/parity/plugin_status.py#def compare(",
+      "tests/plugin-status.k1#registered-commands-survive-scratch-before-the-first-worker"
     ]
   },
   "tests-src/src/headless/mod.rs:1042/a_second_owner_cannot_replace_incomplete_rendezvous_files": {
@@ -6047,6 +8807,34 @@
       "tests/plugin-dialog.k1#redraw-and-replace-a-confirmation-without-retaining-the-last-answer"
     ]
   },
+  "tests-src/src/plugin/metadata.rs:238/test_minimal_metadata": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 23 Lua activation histories and 187 screens using manifest commands, event triggers, adjacent metadata, malformed and future versions, discovery and first use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_manifests.py#def run(",
+      "tests/parity/plugin_manifests.py#def compare(",
+      "tests/plugin-metadata.k1#replacing-the-plugin-plan-releases-commands-and-event-names"
+    ]
+  },
+  "tests-src/src/plugin/metadata.rs:246/test_deserialize_metadata": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 23 Lua activation histories and 187 screens using manifest commands, event triggers, adjacent metadata, malformed and future versions, discovery and first use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_manifests.py#def run(",
+      "tests/parity/plugin_manifests.py#def compare(",
+      "tests/plugin-metadata.k1#replacing-the-plugin-plan-releases-commands-and-event-names"
+    ]
+  },
   "tests-src/src/plugin/package.rs:3352/only_new_native_code_from_outside_the_official_catalog_needs_an_answer": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Text-only native grammar fixture. Eight records matched when the two Rust prompts were declined. K1 requires an explicit command for every source, including the official catalog. No new code loaded.",
@@ -6059,6 +8847,296 @@
       "tests/parity/package_terminal.py#def grammars(",
       "tests/language_tools_test.py#test_interactive_install_reports_the_inactive_grammar_and_how_to_approve_it",
       "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "tests-src/src/plugin/process.rs:726/streams_stdout_stderr_and_exit": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared eight stream histories with fixed local children and an offline case. Checked literal arguments, standard input, Unicode, separate output streams, cancellation, exit and 300 ordered lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_streams.py#def run(",
+      "tests/parity/plugin_streams.py#def compare(",
+      "tests/plugin-process.k1#process-events-outlive-both-pipes-and-keep-their-owner"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:3140/saved_modules_reload_and_missing_imports_are_watched": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared live source and module replacements, import and export errors, callbacks, stored markers and picker lifetime across 35 reload histories. Includes pending and rejected timer work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_reload.py#def run(",
+      "tests/parity/plugin_reload.py#def compare("
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:3207/pending_plugin_count_tracks_activation_quarantine_and_lazy_events": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 23 Lua activation histories and 187 screens using manifest commands, event triggers, adjacent metadata, malformed and future versions, discovery and first use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_manifests.py#def run(",
+      "tests/parity/plugin_manifests.py#def compare(",
+      "tests/plugin-metadata.k1#replacing-the-plugin-plan-releases-commands-and-event-names"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:3266/status_rows_describe_each_plugin_in_configuration_order": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 133 plugin status screens across sizes, themes, filters and custom sources. Checked disabled and registered commands before and after use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_status.py#def run(",
+      "tests/parity/plugin_status.py#def compare(",
+      "tests/plugin-status.k1#registered-commands-survive-scratch-before-the-first-worker"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:3502/plugin_command_errors_do_not_escape_registry": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "All 11 source jumps worked. Compared 42 of 46 exact grids. Four traceback screens differ in the host frames and still fail strict comparison.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_failures.py#def host_trace(",
+      "tests/parity/plugin_failures.py#def compare(",
+      "tests/plugin-status.k1#diagnostics-stay-within-the-failing-source-tree"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:3536/runtime_failure_quarantines_active_transitive_dependents": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:3847/metadata_quarantine_from_registration_is_reported_once_at_startup": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 23 Lua activation histories and 187 screens using manifest commands, event triggers, adjacent metadata, malformed and future versions, discovery and first use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_manifests.py#def run(",
+      "tests/parity/plugin_manifests.py#def compare(",
+      "tests/plugin-metadata.k1#replacing-the-plugin-plan-releases-commands-and-event-names"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:3944/bad_plugin_is_quarantined_while_unrelated_plugin_starts": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4017/incompatible_api_version_is_quarantined_before_activation": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 23 Lua activation histories and 187 screens using manifest commands, event triggers, adjacent metadata, malformed and future versions, discovery and first use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_manifests.py#def run(",
+      "tests/parity/plugin_manifests.py#def compare(",
+      "tests/plugin-metadata.k1#replacing-the-plugin-plan-releases-commands-and-event-names"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4086/malformed_metadata_is_quarantined_before_activation": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 23 Lua activation histories and 187 screens using manifest commands, event triggers, adjacent metadata, malformed and future versions, discovery and first use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_manifests.py#def run(",
+      "tests/parity/plugin_manifests.py#def compare(",
+      "tests/plugin-metadata.k1#replacing-the-plugin-plan-releases-commands-and-event-names"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4105/invalid_dependency_requirement_is_quarantined": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4257/packaged_module_changes_activate_on_reload": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared live source and module replacements, import and export errors, callbacks, stored markers and picker lifetime across 35 reload histories. Includes pending and rejected timer work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_reload.py#def run(",
+      "tests/parity/plugin_reload.py#def compare("
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4339/broken_hot_reload_keeps_the_previous_plugin_active": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared live source and module replacements, import and export errors, callbacks, stored markers and picker lifetime across 35 reload histories. Includes pending and rejected timer work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_reload.py#def run(",
+      "tests/parity/plugin_reload.py#def compare("
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4370/reload_revalidates_api_metadata_and_recovers_a_fixed_quarantined_plugin": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4420/reload_revalidates_dependency_versions_in_dependency_order_and_recovers": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4493/metadata_is_rolled_back_when_an_active_plugins_source_reload_fails": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4558/hot_reload_revalidates_and_recovers_transitive_dependents": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4638/metadata_only_hot_reload_quarantines_incompatible_active_plugin": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/registry.rs:4680/quarantined_plugin_with_a_missing_dependency_cannot_reactivate_on_reload": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 24 local dependency graphs and 256 grids. Cases cover missing, incompatible and cyclic edges, failed runtime callbacks, independent commands, rollback and subsequent repairs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_dependencies.py#def run(",
+      "tests/parity/plugin_dependencies.py#def compare(",
+      "tests/plugin-versions.k1#match-the-pinned-semver-library"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:21115/a_retained_picker_closure_survives_only_a_failed_reload": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared live source and module replacements, import and export errors, callbacks, stored markers and picker lifetime across 35 reload histories. Includes pending and rejected timer work.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_reload.py#def run(",
+      "tests/parity/plugin_reload.py#def compare("
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:6640/annotated_commands_and_events_register_before_activation": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared 23 Lua activation histories and 187 screens using manifest commands, event triggers, adjacent metadata, malformed and future versions, discovery and first use.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/plugin_manifests.py#def run(",
+      "tests/parity/plugin_manifests.py#def compare(",
+      "tests/plugin-metadata.k1#replacing-the-plugin-plan-releases-commands-and-event-names"
     ]
   },
   "tests-src/src/preferences.rs:864/welcome_decision_and_tutorial_progress_survive_reload": {
@@ -6403,6 +9481,112 @@
     "tests": [
       "tests/parity/helix_completion.py#def compare(",
       "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/editing.rs:12666/test_direct_open_line_below_groups_insert_undo": {
+    "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
+    "note": "Compared printable and function-key bindings, forward and reversed ranges, CRLF, counts, grapheme boundaries and undo across 188 Vim histories on both terminals. Checked unbound Delete separately. Visible line-break targets use independent saved-byte checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_input.py#ACTIONS =",
+      "tests/parity/mapped_input.py#def visible_break(",
+      "tests/parity/mapped_input.py#def compare(",
+      "tests/mapped-input.k1#backspace-joins-at-the-same-column-through-every-line-ending",
+      "tests/mapped-input.k1#physical-delete-does-not-erase-a-vim-selection-or-an-unbound-character"
+    ]
+  },
+  "tests-tests/tests/editing.rs:12943/vim_parity_operators_accept_previous_word_end_g_motions": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared operators through ge and gE on punctuation, adjacent glyphs, empty boundaries and multiple rows. The per-key comparison includes case changes, registers and undo. Checked saved bytes separately on both terminal builds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#WORDS =",
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose_writes.py#\"dge\"",
+      "tests/prose.k1#prior-word-end-includes-both-ends-of-an-operator"
+    ]
+  },
+  "tests-tests/tests/editing.rs:12995/vim_parity_paragraph_operators_preserve_exclusive_and_linewise_ranges": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13022/vim_parity_sentence_operators_and_objects_preserve_sentence_whitespace": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13069/sentence_changes_remain_one_undoable_transaction": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13086/vim_parity_paragraph_text_objects_preserve_inner_blank_line_semantics": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13130/vim_parity_visual_big_word_and_paragraph_objects_match_operator_objects": {
+    "k1": "447ddafec8ddbf6c20aa81b89a8ba5c9f09c75a0",
+    "note": "Compared inner and around sentence and paragraph objects with delete, Visual, change, yank and counts. The prose suite includes 7,780 exact key states and 44 explicit CRLF position checks for Red #549. The two live runs checked 148 saves each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/prose.py#def cases(",
+      "tests/parity/prose.py#def visible_target(",
+      "tests/parity/prose_writes.py#def visible_column(",
+      "tests/prose.k1#empty-rows-are-objects-and-visual-paragraphs-are-linewise"
     ]
   },
   "tests-tests/tests/editing.rs:1724/comment_gcc_toggles_the_current_line": {
@@ -6777,6 +9961,336 @@
       "tests/parity/comments.py#def add(",
       "tests/parity/comments.py#vim-crlf",
       "tests/parity/comments.py#hx-direct"
+    ]
+  },
+  "tests-tests/tests/editing.rs:526/agent_editor_tools_reject_workspace_escape_and_stale_edits": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 135 tool replies, 69 grids and 18 file checks on local workspaces. Included Unicode positions, old text checks across multiple hunks, stale writes, refusals and unsaved buffer choices. Schema validation remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_writes.py#def trial(",
+      "tests/parity/agent_writes.py#def compare(",
+      "tests/agent_writes_test.py#def wrong_page(",
+      "tests/agent_writes_test.py#def guarded_text(",
+      "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-tests/tests/editing.rs:7338/paste_reads_external_system_clipboard_text": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:8963/visual_paste_replaces_whole_document_from_system_clipboard": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9080/visual_paste_replaces_and_captures_a_unicode_grapheme": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared mapped puts, selection kinds, follow-up register contents and undo. The companion 89 Vim clipboard histories used a private attached client with 91 recorded effects. Empty text must leave the selection intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#def add(",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/vim_clipboard.py#def trial(",
+      "tests/parity/vim_clipboard.py#def empty_selection("
+    ]
+  },
+  "tests-tests/tests/editing.rs:9104/visual_paste_matches_selection_and_register_kinds": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared mapped puts, selection kinds, follow-up register contents and undo. The companion 89 Vim clipboard histories used a private attached client with 91 recorded effects. Empty text must leave the selection intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#def add(",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/vim_clipboard.py#def trial(",
+      "tests/parity/vim_clipboard.py#def empty_selection("
+    ]
+  },
+  "tests-tests/tests/editing.rs:9235/bracketed_paste_inserts_multiline_text_once": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared bracketed Insert pastes with and without a final newline and across wrapped and scrolled viewports. Checked local indentation and undo on both references, with independent expected bytes for literal content.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def incoming(",
+      "tests/parity/paste_indent.py#def literal_cases(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#dedent-a-whole-file-without-rewriting-a-raw-string",
+      "tests/paste-indent.k1#normalize-only-the-incoming-line-endings"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9282/rust_linewise_paste_reindents_multiline_clipboard_without_range_formatting": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9335/rust_bracketed_paste_dedents_a_whole_file_with_a_leading_doc_comment": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared bracketed Insert pastes with and without a final newline and across wrapped and scrolled viewports. Checked local indentation and undo on both references, with independent expected bytes for literal content.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def incoming(",
+      "tests/parity/paste_indent.py#def literal_cases(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#dedent-a-whole-file-without-rewriting-a-raw-string",
+      "tests/paste-indent.k1#normalize-only-the-incoming-line-endings"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9381/rust_whole_file_paste_dedents_code_without_changing_raw_string_contents": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared bracketed Insert pastes with and without a final newline and across wrapped and scrolled viewports. Checked local indentation and undo on both references, with independent expected bytes for literal content.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def incoming(",
+      "tests/parity/paste_indent.py#def literal_cases(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#dedent-a-whole-file-without-rewriting-a-raw-string",
+      "tests/paste-indent.k1#normalize-only-the-incoming-line-endings"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9404/rust_bracketed_paste_reindents_following_lines_without_range_formatting": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared bracketed Insert pastes with and without a final newline and across wrapped and scrolled viewports. Checked local indentation and undo on both references, with independent expected bytes for literal content.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def incoming(",
+      "tests/parity/paste_indent.py#def literal_cases(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#dedent-a-whole-file-without-rewriting-a-raw-string",
+      "tests/paste-indent.k1#normalize-only-the-incoming-line-endings"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9456/rust_system_clipboard_paste_reindents_multiline_code": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9485/rust_visual_line_paste_reindents_multiline_code": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9518/rust_paste_rebases_existing_clipboard_indentation": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9545/rust_paste_preserves_multiline_raw_string_contents": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9570/rust_paste_preserves_raw_indentation_when_format_on_paste_is_disabled": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9594/rust_paste_reindents_when_lsp_is_disabled": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared mapped and ordinary puts with a private clipboard, disabled formatting, unavailable servers, Visual replacements, whole documents and indented blocks. In the 361 local paste workflows, 12 saves specifically check preserved literal bytes even when indentation looks identical.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def bindings(",
+      "tests/parity/paste_indent.py#def check_literal(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
+      "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9623/bracketed_paste_reveals_a_distant_endpoint_without_pin_to_top": {
+    "k1": "85d3395b323c53938f1f82094c7c8071ab6dd95e",
+    "note": "Compared bracketed Insert pastes with and without a final newline and across wrapped and scrolled viewports. Checked local indentation and undo on both references, with independent expected bytes for literal content.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/paste_indent.py#def incoming(",
+      "tests/parity/paste_indent.py#def literal_cases(",
+      "tests/parity/paste_indent.py#def compare(",
+      "tests/paste-indent.k1#dedent-a-whole-file-without-rewriting-a-raw-string",
+      "tests/paste-indent.k1#normalize-only-the-incoming-line-endings"
+    ]
+  },
+  "tests-tests/tests/editing.rs:9756/test_undo_paste_and_paste_before": {
+    "k1": "19146addd331bf7a4e84509cb410ae0b479f635d",
+    "note": "Compared mapped puts, selection kinds, follow-up register contents and undo. The companion 89 Vim clipboard histories used a private attached client with 91 recorded effects. Empty text must leave the selection intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#def add(",
+      "tests/parity/mapped_selection.py#def control(",
+      "tests/parity/vim_clipboard.py#def trial(",
+      "tests/parity/vim_clipboard.py#def empty_selection("
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1135/agent_lsp_rename_previews_and_applies_across_files_without_saving": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 192 replies and 20 screens with two local fixtures. Checked 43 ordered protocol messages for rename, including repeated previews and changed disk or open targets. Restart and cross-session cases remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def trial(",
+      "tests/parity/agent_language.py#def compare(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/parity/agent_language.py#def rename_events("
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1199/agent_lsp_preview_rejects_changed_buffers_and_restarted_servers": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 192 replies and 20 screens with two local fixtures. Checked 43 ordered protocol messages for rename, including repeated previews and changed disk or open targets. Restart and cross-session cases remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def trial(",
+      "tests/parity/agent_language.py#def compare(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/parity/agent_language.py#def rename_events("
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1239/agent_lsp_preview_rechecks_unopened_disk_targets_and_session_ownership": {
+    "k1": "a598764a62d05b46286c25f37ddcc7ecc78a38d0",
+    "note": "Compared 192 replies and 20 screens with two local fixtures. Checked 43 ordered protocol messages for rename, including repeated previews and changed disk or open targets. Restart and cross-session cases remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def trial(",
+      "tests/parity/agent_language.py#def compare(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/parity/agent_language.py#def rename_events("
     ]
   },
   "tests-tests/tests/lsp_lazy.rs:371/default_format_on_save_requests_once_before_writing_and_ignores_a_duplicate_save": {
