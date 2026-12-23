@@ -1,0 +1,45 @@
+#if k1/test ns test-desktop-settings {
+  fn(test-runtime) a-command-line-font-overrides-both-settings-files() {
+    let local = config/parse("font='local'\nfont_weight=300\ncursor.trail_size=0.4").!
+    let shared = config/parse("[revide]\nfont='shared'\nfont_weight=500\ncursor.smooth_blink=true").!
+    let flags = revide/overrides.0
+    assert(flags.accept("--font", "override").!)
+    assert(flags.accept("--no-motion", "").!)
+    let s = revide/resolve(local, shared, flags).!
+    assert-equals(s.font.!, "override")
+    assert-equals(s.font_weight, 500)
+    assert-equals(s.cursor.trail_size, 0.4)
+    assert(s.cursor.smooth_blink and not s.motion)
+    assert-equals(value/prop(local, "font"), "local")
+    assert-equals(value/prop(value/field(shared, "revide"), "font"), "shared")
+  }
+
+  fn(test-runtime) cursor-effects-replace-the-prior-list-in-first-seen-order() {
+    let local = config/parse("cursor.vfx_mode=['railgun', 'ripple']").!
+    let shared = config/parse("[revide.cursor]\nvfx_mode='pixiedust'").!
+    let flags = revide/overrides.0
+    assert-equals(revide/resolve(local, shared, flags).!.cursor.vfx_mode.len(), 1)
+    assert(flags.accept("--cursor-effect", "none").!)
+    assert(revide/resolve(local, shared, flags).!.cursor.vfx_mode.is-empty())
+    assert(flags.accept("--cursor-effect", "torpedo,ripple,torpedo").!)
+    let effects = revide/resolve(local, shared, flags).!.cursor.vfx_mode
+    assert-equals(effects.len(), 2)
+    assert-equals(effects.[0], "torpedo")
+    assert-equals(effects.[1], "ripple")
+    assert(flags.accept("--cursor-effect", "missing") is :err _)
+  }
+
+  fn(test-runtime) desktop-validates-the-merged-table-before-checking-the-final-ranges() {
+    let flags = revide/overrides.0
+    assert(flags.accept("--font-size", "20").!)
+    let shared = config/parse("").!
+    for bad in ["font_size='bad'", "font_weight=-1", "cursor.blink=true", "cursor.trail_size=nan"]: span[string] {
+      assert(revide/resolve(config/parse(bad).!, shared, flags) is :err _)
+    }
+    let restored = revide/resolve(config/parse("font_size=2").!, shared, flags).!
+    assert-equals(restored.font_size, 20.0)
+    let legacy = config/parse("desktop.font_size=13").!
+    assert-equals(revide/resolve(shared, legacy, .0).!.font_size, 13.0)
+    assert-equals(revide/resolve(config/parse("font_size=18").!, legacy, .0).!.font_size, 18.0)
+  }
+}

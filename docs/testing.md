@@ -122,6 +122,20 @@ The first command runs 100,000 movement and redraw events and samples scratch an
 
 ## Check the desktop app
 
+### Compare desktop settings
+
+Run `make desktop`, then pass the Revide executable to [the settings comparison](../tests/parity/desktop_settings.py). On macOS use the executable inside the app bundle.
+
+```fish
+python3 tests/parity/desktop_settings.py "/Applications/Revide.app/Contents/MacOS/revide"
+```
+
+The driver creates a separate home for each invocation. It compares exit codes, printed TOML and diagnostics, including the source position of malformed headers. It replaces the two temporary configuration paths and the program name in usage messages. It checks the files after each run. Printing must leave no log, and validation must preserve the settings files.
+
+K1 reads `revide.toml` alongside its own `config.toml`. Desktop settings in `[revide]` override matching fields in `revide.toml`. Command-line `-c revide.…` overrides apply in order. Dedicated font and cursor arguments take precedence. The older K1 `[desktop]` font size remains a fallback. Use the native checks below for keyboard, pointer and rendering behavior.
+
+### Exercise the native window
+
 From an interactive macOS login session, run `make desktop`. Select a new output path for each capture. The test uses a hidden window.
 
 ```fish

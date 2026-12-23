@@ -27,6 +27,7 @@ type options = {
   workspace: string,
   legacy: bool,
   gui: bool,
+  presentation: revide/overrides,
   capture: string,
   mode: session-mode,
   session: string,
@@ -59,14 +60,16 @@ fn label(name: string): string {
     "--eject" or "--eject-force" -> "$name <ASSET>",
     "--recover" or "--session" -> "$name <NAME>",
     "--import-red" or "--desktop-test" -> "$name <PATH>",
-    _ -> name
+    _ -> if params.desktop revide/argument(name) else name
   }
 }
 
 fn requires-value(name: string): bool { name != "--detach" and label(name) != name }
 
 fn syntax(message: string, usage: string): problem {
-  let hint = if usage.is-empty() "" else "\n\nUsage: red-k1 $usage"
+  let hint = if usage.is-empty() ""
+             else if params.desktop "\n\nUsage: red-k1-desktop [OPTIONS] [FILES]..."
+             else "\n\nUsage: red-k1 $usage"
   .{ code = 2, message = "error: $message$hint\n\nFor more information, try '--help'." }
 }
 
@@ -109,7 +112,8 @@ ns for options {
     }
     if self.replace {
       if self.files.len != 1 return :err invalid("process editor requires exactly one target file")
-    } else if self.files.non-empty() and self.utility-requested() {
+    } else if self.files.non-empty() and self.utility-requested() and
+              not (params.desktop and (self.config-print or self.config-check) and self.command.is-empty()) {
       return :err invalid("runtime utility flags cannot be used with files to edit")
     }
     if self.config-print and self.command.non-empty() {
@@ -145,7 +149,7 @@ fn parse(args: span[string]): result[options, problem] {
       }
       if incompatible(prior, flag) return :err conflict(prior, flag)
     }
-    if flag != "--config" seen.append(flag)
+    if flag != "--config" and not (params.desktop and flag == "--cursor-effect") seen.append(flag)
     let text = part.attached ? ""
     if requires-value(flag) {
       if part.attached.is-none() {
@@ -153,6 +157,7 @@ fn parse(args: span[string]): result[options, problem] {
           return :err unknown(args.[i])
         }
         if i >= args.len() or (args.[i].starts-with("-") and args.[i] != "-") {
+          if params.desktop and flag == "--cursor-effect" return :err revide/bad-effect("")
           return :err syntax("a value is required for '${label(flag)}' but none was supplied", "")
         }
         text = args.[i]
@@ -161,6 +166,7 @@ fn parse(args: span[string]): result[options, problem] {
     } else if flag != "--detach" and part.attached.is-some() {
       return :err syntax("unexpected value '$text' for '$flag' found", "[OPTIONS] [FILES]... [COMMAND]")
     }
+    if params.desktop and opts.presentation.accept(flag, text).try continue
     if flag is {
       "--root" -> { opts.root = text; opts.has-root = true },
       "--config" -> opts.overrides.append(text),

@@ -500,8 +500,8 @@
     0
   }
 
-  fn run(a: *editor/app, capture: string): i32 {
-    let size = value/number(value/nested(a.config, "desktop", "font_size"), 15).max(9).min(44)
+  fn run(a: *editor/app, capture: string, appearance: revide/settings): i32 {
+    let size = appearance.font_size.round-even().trunc[size]
     if os/start(if capture.non-empty() 1 else 0, size.low[i32]) == 0 {
       eprintln("Cannot initialize the desktop display")
       return 1

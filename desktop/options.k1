@@ -1,0 +1,107 @@
+// Desktop flags override the merged Revide table. Leave terminal flags
+// and the editor's own -c overrides to the common parser.
+ns revide
+use std/json/json
+
+fn argument(flag: string): string {
+  if flag is {
+    "--font" -> "--font <FONT>",
+    "--font-weight" -> "--font-weight <FONT_WEIGHT>",
+    "--font-size" -> "--font-size <FONT_SIZE>",
+    "--cursor-effect" -> "--cursor-effect <CURSOR_EFFECT>",
+    _ -> flag
+  }
+}
+
+fn bad-argument(flag: string, text: string, why: string): cli/problem {
+  cli/syntax("invalid value '$text' for '${argument(flag)}': $why", "")
+}
+
+fn bad-effect(text: string): cli/problem {
+  let label = argument("--cursor-effect")
+  let message = if text.is-empty() "a value is required for '$label' but none was supplied"
+                else "invalid value '$text' for '$label'"
+  message = "$message\n  [possible values: ${string/join(EFFECTS, ", ")}]"
+  let hints = cli/suggestions(text, EFFECTS)
+  if hints.last() is :some name { message = "$message\n\n  tip: a similar value exists: '$name'" }
+  cli/syntax(message, "")
+}
+
+ns for overrides {
+  fn accept(*self, flag: string, text: string): result[bool, cli/problem] {
+    if flag is {
+      "--font" -> { self.font = :some text },
+      "--font-weight" -> {
+        require i64/from-string(text) is :ok weight else {
+          return :err bad-argument(flag, text, "invalid digit found in string")
+        }
+        if weight < 0 or weight > 65535 return :err bad-argument(flag, text, "$weight is not in 0..=65535")
+        self.weight = :some weight
+      },
+      "--font-size" -> {
+        let number = if text.starts-with("+") text.drop(1) else text
+        if f64/from-string(number) is :ok point { self.font-size = :some point.to-f32() }
+        else {
+          // Even a syntactically valid exponent can exceed the parser's
+          // floating-point range. Diagnose it like any other size limit.
+          let reader = std/json/text-decoder/new(number)
+          if reader.scan-number() is :ok token and token.end == number.len() {
+            return :err .{ code = 2, message = "font_size must be between 8 and 64" }
+          }
+          let why = if text.is-empty() "cannot parse float from empty string" else "invalid float literal"
+          return :err bad-argument(flag, text, why)
+        }
+      },
+      "--no-motion" -> { self.no-motion = true },
+      "--cursor-effect" -> {
+        if text.is-empty() return :err bad-effect("")
+        for name in text.split(",") {
+          if not EFFECTS.contains(name) return :err bad-effect(name)
+          self.effects.append(name)
+        }
+      },
+      _ -> { return :ok false }
+    }
+    :ok true
+  }
+}
+
+fn literal-string(text: string): bool {
+  if not (text.contains('"') or text.contains('\\')) return false
+  for c in text {
+    if c == '\'' or c.as-u8() < 32 or c.as-u8() == 127 return false
+  }
+  true
+}
+
+fn emit(fields: json, out: *string-builder) {
+  require fields is :object entries else { return }
+  for entry in entries {
+    let v = entry.value
+    if v is :null continue
+    if v is :object _ {
+      out.write("\n[${entry.key}]\n")
+      emit(v, out)
+      continue
+    }
+    out.write("${entry.key} = ")
+    if v is :array items and items.len() > 1 {
+      out.write("[\n")
+      for item in items {
+        out.write("    ")
+        config/toml-value(item, out)
+        out.write(",\n")
+      }
+      out.write("]")
+    } else if v is :str text and literal-string(text) { out.write("'$text'") }
+    else config/toml-value(v, out)
+    out.write("\n")
+  }
+}
+
+fn print-settings(s: settings): i32 {
+  let text = string-builder/new()
+  emit(std/json/to-value(s), text.&)
+  let stdout: core/platform/io/file-handle = .{ raw = 1 }
+  if std/fd/write-all(stdout, text.build().span-bytes()).is-ok() 0 else 1
+}

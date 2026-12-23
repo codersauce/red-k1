@@ -141,13 +141,25 @@ fn main(argc: u32, argv: ptr): i32 {
   let loaded = if result is {
     :ok data -> data,
     :err reason -> {
+      if params.desktop { eprintln(reason); return 2 }
       if reason.starts-with("invalid config override") { eprintln("Error: $reason"); return 1 }
       eprintln("Invalid red-k1 configuration: $reason")
       return 2
     }
   }
   let cfg = loaded.effective
-  if opts.config-print return config/print-settings(cfg, opts.overrides.as-span())
+  let presentation = revide/DEFAULTS
+  if params.desktop {
+    if opts.gui and sub.is-empty() {
+      if mem/with-arena(settings, revide/load(cfg, opts.presentation)) is {
+        :ok resolved -> { presentation = resolved },
+        :err why -> { eprintln(why); return 2 }
+      }
+      if opts.config-print and not opts.config-check return revide/print-settings(presentation)
+    }
+  } else {
+    if opts.config-print return config/print-settings(cfg, opts.overrides.as-span())
+  }
   if sub == "clipboard" {
     if loaded.issues.len > 0 { eprintln("Error: invalid configuration; run red-k1 --check-config"); return 1 }
     return diagnostics/clipboard-check(cfg, command.len() == 2)
@@ -219,7 +231,14 @@ fn main(argc: u32, argv: ptr): i32 {
     if command.[1] == "detect" return language/detect(command.drop(2), cfg)
     return manual/show("language", "missing")
   }
-  if opts.config-check return loaded.check-report()
+  if opts.config-check {
+    if params.desktop and loaded.issues.non-empty() {
+      for issue in loaded.ordered() { eprintln(issue.render(loaded.file)) }
+      eprintln("configuration validation failed")
+      return 2
+    }
+    return loaded.check-report()
+  }
 
   // Revide treats a lone folder as its workspace. In the terminal a
   // positional directory is a buffer, unless the user chose the old tree.
@@ -353,7 +372,7 @@ fn main(argc: u32, argv: ptr): i32 {
   }
   if owner is :some endpoint return session/serve(a, endpoint)
   if opts.gui {
-    #if params.desktop { return desktop/run(a, opts.capture) }
+    #if params.desktop { return desktop/run(a, opts.capture, presentation) }
     else { eprintln("Use make desktop to build the desktop frontend"); return 2 }
   }
   interactive/run(a)

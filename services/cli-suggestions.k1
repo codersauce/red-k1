@@ -102,6 +102,7 @@ fn unknown(raw: string): problem {
 fn known(flag: string): bool {
   if flag == "-" or flag == "--" or flag == "-V" or flag == "-h" return true
   let name = split(flag).name
+  if params.desktop and (name == "--no-motion" or name != revide/argument(name)) return true
   for key in FLAGS { if name == "--$key" return true }
   if name is {
     "--help" or "--version" or "--help-k1" or "--bench" or "--config-file" or

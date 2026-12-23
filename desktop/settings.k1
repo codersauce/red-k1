@@ -1,0 +1,194 @@
+// Revide options share the editor's TOML parser and command-line layers.
+// Keep the serialized field names here. Native windows consume typed values.
+ns revide
+use std/json/json
+
+type cursor = {
+  antialiasing: bool,
+  animation_length: f64,
+  short_animation_length: f64,
+  animate_in_insert_mode: bool,
+  animate_command_line: bool,
+  trail_size: f64,
+  unfocused_outline_width: f64,
+  smooth_blink: bool,
+  cell_color_fallback: bool,
+  vfx_mode: span[string],
+  vfx_opacity: f64,
+  vfx_particle_lifetime: f64,
+  vfx_particle_highlight_lifetime: f64,
+  vfx_particle_density: f64,
+  vfx_particle_speed: f64,
+  vfx_particle_phase: f64,
+  vfx_particle_curl: f64
+}
+
+type settings = {
+  default_directory: string,
+  remember_workspaces: bool,
+  updates: string,
+  font: ?string,
+  font_weight: size,
+  font_size: f32,
+  padding: f32,
+  motion: bool,
+  box_drawing: bool,
+  option_as_alt: bool,
+  cursor
+}
+
+let DEFAULTS: settings = .{
+  default_directory   = "~",
+  remember_workspaces = true,
+  updates             = "auto",
+  font                = :none,
+  font_weight         = 400,
+  font_size           = 16.0,
+  padding             = 6.0,
+  motion              = true,
+  box_drawing         = true,
+  option_as_alt       = true,
+  cursor              = .{
+    antialiasing                    = true,
+    animation_length               = 0.15,
+    short_animation_length         = 0.04,
+    animate_in_insert_mode         = true,
+    animate_command_line           = true,
+    trail_size                     = 1.0,
+    unfocused_outline_width        = 0.125,
+    smooth_blink                   = false,
+    cell_color_fallback            = false,
+    vfx_mode                       = [],
+    vfx_opacity                    = 200.0,
+    vfx_particle_lifetime          = 0.5,
+    vfx_particle_highlight_lifetime = 0.2,
+    vfx_particle_density           = 0.7,
+    vfx_particle_speed             = 10.0,
+    vfx_particle_phase             = 1.5,
+    vfx_particle_curl              = 1.0
+  }
+}
+
+let EFFECTS: span[string] = ["none", "sonicboom", "ripple", "wireframe", "railgun", "torpedo", "pixiedust"]
+let UPDATES: span[string] = ["auto", "download", "notify", "off"]
+let SHAPE: json = std/json/to-value(DEFAULTS | .{ font = :some "" })
+
+type overrides = {
+  font: ?string, weight: ?size, font-size: ?f32, no-motion: bool, effects: list[string]
+}
+
+fn setting-error(name: string, reason: string): string {
+  let location = if name.is-empty() "" else "\nin `$name`"
+  "Invalid Revide setting: $reason$location\n"
+}
+
+// The file accepts a single name or a list. An explicit "none" replaces
+// the previous list even though it contributes no effect of its own.
+fn modes(data: json): result[span[string], string] {
+  let items = if data is :array values values else ([data]: span[json])
+  let unique: list[string] = []
+  for item in items {
+    if item is :str s { if s.is-empty() or s == "none" continue }
+    require item is :str effect and EFFECTS.contains(effect) else {
+      return :err setting-error("cursor.vfx_mode", "data did not match any variant of untagged enum Modes")
+    }
+    if not unique.as-span().contains(effect) unique.append(effect)
+  }
+  :ok unique.as-span()
+}
+
+fn check-fields(doc: json, shape: json, parent: string): result[empty, string] {
+  require doc is :object entries and shape is :object known else {
+    return :err setting-error(parent, value/mismatch(doc, "struct CursorSettings"))
+  }
+  for entry in entries {
+    let k = entry.key
+    let v = entry.value
+    let path = if parent.is-empty() k else "$parent.$k"
+    require shape.get(k) is :some field else {
+      let names: list[string] = []
+      for member in known { names.append(member.key) }
+      return :err setting-error(parent, "unknown field `$k`, expected ${value/expected(names.as-span())}")
+    }
+    if field is :object _ { let _ = check-fields(v, field, path).try; continue }
+    if k == "vfx_mode" continue
+    if k == "updates" {
+      require v is :str update else {
+        return :err setting-error(path, "invalid type: unit variant, expected string only")
+      }
+      if value/variant(update, UPDATES) is :err why return :err setting-error(path, why)
+    } else if k == "font_weight" {
+      require v is :int weight else { return :err setting-error(path, value/mismatch(v, "u16")) }
+      if weight < 0 or weight > 65535 {
+        return :err setting-error(path, "invalid value: integer `$weight`, expected u16")
+      }
+    } else if field is :bool _ and not v is :bool _ {
+      return :err setting-error(path, value/mismatch(v, "a boolean"))
+    } else if field is :str _ and not v is :str _ {
+      return :err setting-error(path, value/mismatch(v, "a string"))
+    } else if field is :float _ and not (v is :float _ or v is :int _) {
+      return :err setting-error(path, value/mismatch(v, if parent.is-empty() "f32" else "f64"))
+    }
+  }
+  :ok
+}
+
+fn range(key: string, n: f64, lo: size, hi: size): result[empty, string] {
+  if n >= lo.to-f64() and n <= hi.to-f64() :ok else :err "$key must be between $lo and $hi"
+}
+
+ns for settings {
+  fn validate(*self): result[empty, string] {
+    let _ = range("font_weight", self.font_weight.to-f64(), 1, 1000).try
+    let _ = range("font_size", self.font_size.to-f64(), 8, 64).try
+    let _ = range("padding", self.padding.to-f64(), 0, 48).try
+    let c = self.cursor.&
+    let _ = range("cursor.animation_length", c.animation_length, 0, 5).try
+    let _ = range("cursor.short_animation_length", c.short_animation_length, 0, 5).try
+    let _ = range("cursor.trail_size", c.trail_size, 0, 1).try
+    let _ = range("cursor.unfocused_outline_width", c.unfocused_outline_width, 0, 1).try
+    let _ = range("cursor.vfx_opacity", c.vfx_opacity, 0, 255).try
+    let _ = range("cursor.vfx_particle_lifetime", c.vfx_particle_lifetime, 0, 10).try
+    let _ = range("cursor.vfx_particle_highlight_lifetime", c.vfx_particle_highlight_lifetime, 0, 10).try
+    let _ = range("cursor.vfx_particle_density", c.vfx_particle_density, 0, 100).try
+    let _ = range("cursor.vfx_particle_speed", c.vfx_particle_speed, 0, 1000).try
+    let _ = range("cursor.vfx_particle_phase", c.vfx_particle_phase, -100, 100).try
+    range("cursor.vfx_particle_curl", c.vfx_particle_curl, -100, 100)
+  }
+}
+
+fn resolve(local: json, shared: json, flags: overrides): result[settings, string] {
+  let layer = local
+  // Preserve existing K1 profiles as a fallback for this single legacy field.
+  if local.get("font_size").is-none() and value/nested(shared, "desktop", "font_size") is :int n {
+    layer = value/with-field(layer, "font_size", :int n.max(9).min(44))
+  }
+  if shared.get("revide") is :some table { layer = layer.merge(table) }
+  let _ = check-fields(layer, SHAPE, "").try
+  let data = std/json/to-value(DEFAULTS).merge(layer)
+  let effects = modes(value/nested(data, "cursor", "vfx_mode")).try
+  if flags.effects.non-empty() { effects = modes(std/json/to-value(flags.effects.as-span())).try }
+  data = config/replace(data, ["cursor", "vfx_mode"], :some std/json/to-value(effects))
+  require std/json/from-value[settings](data) is :ok parsed else { return :err "Invalid Revide setting" }
+  let result = parsed
+  if flags.font.is-some() { result.font = flags.font }
+  if flags.weight is :some n { result.font_weight = n }
+  if flags.font-size is :some n { result.font_size = n }
+  if flags.no-motion { result.motion = false }
+  let _ = result.validate().try
+  :ok result
+}
+
+fn load(shared: json, flags: overrides): result[settings, string] {
+  let root = config/directory()
+  let path = "$root/revide.toml"
+  let local = json:object []
+  if root.non-empty() and disk/os/kind(path.to-c()) != -2 {
+    require disk/read(path, 1024 * 1024) is :ok file else { return :err "Cannot read $path" }
+    if config/parse(file.content) is {
+      :ok doc -> { local = doc },
+      :err why -> { return :err "Invalid TOML in $path: $why" }
+    }
+  }
+  resolve(local, shared, flags)
+}
