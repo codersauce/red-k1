@@ -91,6 +91,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reflowing Helix selections in one undo step
+
+At `599c68d`, `:reflow` wraps each selection independently. Use `:reflow 80` to override the configured comment width. Helix infers indentation from the selection, splits long words and uses LF between output lines. The limit is 1,048,576 possible breaks per selection. If a selection exceeds the limit, the entire edit stays unapplied.
+
+The [36 live histories](../tests/parity/helix_reflow.py) matched 170 of 180 screens directly and all 72 saves against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. Ten screens checked [visible markers](#seeing-which-control-byte-an-edit-will-change) separately. In a strict sample, all ten raw screens differed while all four saves matched.
+
+A direct comparison with the isolated build’s `textwrap` 0.16.1 dependency initially matched 36,137 of 36,160 cases. Sharing escape handling with messages brought both the optimized and sanitized comparisons to 36,160 matches. The build also passed `make check`, 779 sanitizer checks and 38 process tests.
+
+**Formatting time only.** The optimized helper wrapped 1,050,000 bytes of repeated prose at width 80. After one warmup, seven alternating pairs produced identical output bytes. Median time fell from 15.213 ms with a wider search to 4.025 ms with the final implementation. The median saving per pair was 11.188 ms. Each version reserved 6,027,306 bytes in a fresh scratch arena. A guest was running. This measured the helper alone and excluded total process memory.
+
 ### Sorting Helix selections and moving through edit history
 
 At `1424113`, `:sort` reorders selected fragments and preserves the separators between them. Use `-i` to ignore case and `-r` for descending order. Equal keys retain their relative order. The [focused tests](../tests/helix-commands.k1) include 64 case-insensitive ties and edits on sibling undo branches.
@@ -120,6 +130,8 @@ The draft had become `-- hiA` while the editor was still in Insert mode. Eightee
 With only the test file replaced, the verified original binary (digest prefix `60d56865f16e`) passed 513 process tests with two skips in 189.017 seconds. The archive passed its self-check, 772 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The signed hidden AppKit HTTP test passed with four captures. Benchmarks ran with a guest active.
 
 The unchanged frozen Mac binary at `76562d3` passed all 21 enabled HTTP image histories against the published Rust 0.17.0 terminal. All 130 styled screens and 21 saved sources matched. Kitty, iTerm2 and Sixel each matched six standalone stages, including the transmitted data and two resizes.
+
+The Windows x64 and Intel Mac builds at `76562d3` passed static checks, including Intel Mac signature verification. These checks did not run either application.
 
 ### Running shell filters and draining active pipes
 
