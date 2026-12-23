@@ -42,13 +42,16 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `347e84f` | 6,259 | 1,651 | 4,604 | 4 |
 | `3e9670c` | 6,259 | 1,485 | 4,770 | 4 |
 | `1726563` | 6,259 | 1,389 | 4,866 | 4 |
 | `b390ede` | 6,259 | 1,046 | 5,209 | 4 |
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
 
-At `3e9670c`, the inventory added 96 records and preserved all 1,101 earlier records. The 1,197 records cite 751 distinct test references in 210 file revisions across 32 K1 commits. Four scope tests and both catalog checks passed. The acceptance check still rejects incomplete coverage.
+At `347e84f`, the inventory added 166 partial records and preserved all 1,197 earlier records. The 1,363 records cite 900 distinct test references in 240 file revisions across 39 K1 commits. Acceptance remains open.
+
+At `3e9670c`, the inventory added 96 records and preserved all 1,101 earlier records. The 1,197 records cited 751 distinct test references in 210 file revisions across 32 K1 commits. Four scope tests and both catalog checks passed. The acceptance check rejected incomplete coverage.
 
 At `1726563`, the inventory added 343 partial records and preserved all 758 earlier records. Of 210 [Rust test functions](#checking-mixed-editor-actions-against-rust-test-assertions) with portable checks, 185 gained new records and 25 were already represented. The 1,101 records cited 670 distinct test references in 186 file revisions across 23 K1 commits.
 
@@ -85,6 +88,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Stopping a macro when a pane move fails
+
+At `03fdcd0`, a failed pane move reports the missing direction and stops the remaining keys in a macro or mapping. The [terminal test](../tests/terminal_test.py) checks that a delete meant for the pane below leaves the original file alone. Once the pane exists, the macro edits the intended file.
+
+The initial [pane comparison](../tests/parity/windows.py) found four differences in a single window and 18 with navigation wrapping disabled. All 410 screens in 38 workflows matched the isolated Rust `a9af0d1f` terminal after the fix. The 16 added workflows also matched all 171 screens on the published 0.17.0 release. Two [macro and mapping safeguards](../tests/parity/sequence_failures.py) were checked separately against each reference. The development build passed 33 process tests and 756 sanitizer checks.
+
 ### Styling inline Markdown and nested HTML
 
 At `63fc607`, K1 resolves inline styles at their original source positions. The [rich Markdown comparison](../tests/parity/markdown_rich.py) checked keyboard labels, escaped tags, accents, nested emphasis and links, code fences, search and undo. Against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release, all 20 histories matched 171 styled screens and two saves. The other Markdown checks matched 42 inline screens and 105 source screens directly, with three restored styles checked separately.
@@ -92,6 +101,8 @@ At `63fc607`, K1 resolves inline styles at their original source positions. The 
 The Mac development build from tree `8adc2e8c` passed all 58 groups against the isolated terminal, including 973 syntax screens. It also passed `make check` and 756 sanitizer checks. Before the final change to a single pass over the text, successive theme runs matched 244, then 440, then all 536 screens across 134 themes.
 
 **Nested underlines.** One optimized test ran the helper 20 times over 1,400 nested pairs of underline tags. Across three trials, median time for the 20 calls fell from 73.4 ms to 0.3 ms. The test excluded parsing and painting. QEMU and other tests were running.
+
+The frozen Apple Silicon build at `63fc607` (digest prefix `1290d3548b21`) passed its self-check, 756 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 150.081 seconds, with 503 passes and two skips. The signed hidden AppKit test passed. Benchmarks ran with a guest active. This frozen binary matched all 536 theme screens against the published 0.17.0 release. Intel Mac and Windows x64 checks covered static builds only.
 
 ### Closing a pane and keeping unsaved edits
 
@@ -105,7 +116,7 @@ After the change, checks against both references passed for 50 link screens, 87 
 
 Another 11 selected groups passed on the development build after the refusal change. The frozen Apple Silicon build at `e12c4bc` (digest prefix `ca08ca56bc86`) passed the self-check, 753 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 142.042 seconds, with 503 passes and two skips. The desktop build and signed AppKit hidden-window checks passed. Benchmarks ran with a guest active.
 
-The same frozen binary passed all 13 groups against the published Rust 0.17.0 release, covering quit, failed command sequences, links, Ex commands and plugin macros.
+The same frozen binary passed all 13 groups against the published Rust 0.17.0 release, covering quit, failed command sequences, links, Ex commands and plugin macros. It also passed a full rerun of the earlier 54 groups against isolated Rust `a9af0d1f`.
 
 ### Editing wrapped Markdown tables
 
@@ -127,7 +138,7 @@ The frozen Apple Silicon build at `c40e3a2` (terminal digest prefix `502e879e60a
 
 The frozen `c40e3a2` binary matched all 536 table theme screens in a separate rerun against the published Rust 0.17.0 release.
 
-The Debian x86-64 terminal run under QEMU at `c40e3a2` verified 1,608 source files and passed 751 tests per runtime configuration and 22 keyboard cases. The process suite took 327.512 seconds, with 497 passes and two skips. The archive checksum matched (prefix `8ff6e13b28e5`). The original and packaged executables had the same digest prefix `f2f281585fbb` and passed all 63 terminal replays.
+The Debian x86-64 terminal run under QEMU at `c40e3a2` verified 1,608 source files and passed the self-check, 751 tests per runtime configuration and 22 keyboard cases. The process suite took 327.512 seconds, with 497 passes and two skips. The archive checksum matched (prefix `8ff6e13b28e5`). The original and packaged executables had the same digest prefix `f2f281585fbb` and passed all 63 terminal replays.
 
 ### Leaving a mapped Insert command without typing
 
