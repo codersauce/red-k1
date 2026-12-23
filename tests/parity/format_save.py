@@ -26,6 +26,17 @@ CASES = {
     "saveas": "out.py", "enew": "out.py", "slow-shutdown": "out.py",
     "force-later": "out.py", "switch": "out.py", "settings": "out.py",
 }
+MAPPINGS = {
+    "map-save": ("normal", "Save", ""),
+    "map-insert": ("insert", "Save", ""),
+    "map-new": ("normal", '{SaveAs="out.py"}', "out.py"),
+    "map-new-insert": ("insert", '{SaveAs="out.py"}', "out.py"),
+    "map-force": ("insert", "ForceSave", ""),
+    "map-force-new": ("insert", '{ForceSaveAs="out.py"}', "out.py"),
+}
+CASES.update({key: path for key, (_, _, path) in MAPPINGS.items()})
+UNFORMATTED = {"forced", "disabled", "unsupported", "plain", "error", "empty", "null",
+               "map-force", "map-force-new"}
 SERVERS = ("rust", "python")
 REJECT = {"malformed", "invalid", "overlap", "stale", "race"}
 HELD = {"initialize", "hold", "stale", "cursor", "race", "repeat", "switch", "force-later"}
@@ -65,6 +76,9 @@ def events(root):
 def options(root, case):
     flags = [*OFFLINE, "lsp.enabled=true", "formatting.provider=lsp",
              "formatting.on_save=" + ("false" if case == "disabled" else "true")]
+    if case in MAPPINGS:
+        mode, binding, _ = MAPPINGS[case]
+        flags.append(f"keys.{mode}.F6={binding}")
     if case == "settings":
         flags += ["languages.python.shiftwidth=7", "languages.python.expandtab=false"]
     for lang in SERVERS:
@@ -89,6 +103,15 @@ def run(exe, reference, root, case):
     old.write_bytes(ORIGINAL)
     ed = Editor(root, [*options(root, case), old], fresh=True, binary=exe)
 
+    modes = []
+
+    def mode_after_redraw(mode):
+        # The direct terminal can update just the changed columns. A new
+        # status row lets this driver compare complete lines in both editors.
+        ed.resize(ed.cols + 1, ed.rows + 1)
+        ed.wait(lambda: mode in ed.lines.get(ed.rows - 1, ""))
+        modes.append((ed.lines[1], ed.lines[ed.rows - 1], ed.cursor))
+
     def wait_for(method, path, count=1):
         ed.wait(lambda: sum(e[1:3] == (method, path.name) for e in events(root)) >= count)
 
@@ -104,10 +127,15 @@ def run(exe, reference, root, case):
             wait_for("didChange", old)
         else:
             settle(ed, 0.12)
-        ed.send("\x1b", frame=False)
-        settle(ed, 0.10)
-        command = {"write-quit": "wq", "forced": "w!", "saveas": "saveas"}.get(case, "w")
-        ed.send(":" + (command + " " + CASES[case]).rstrip() + "\r", frame=False)
+        inserting = case in MAPPINGS and MAPPINGS[case][0] == "insert"
+        if not inserting:
+            ed.send("\x1b", frame=False)
+            settle(ed, 0.10)
+        if case in MAPPINGS:
+            ed.send("\x1b[17~", frame=False)
+        else:
+            command = {"write-quit": "wq", "forced": "w!", "saveas": "saveas"}.get(case, "w")
+            ed.send(":" + (command + " " + CASES[case]).rstrip() + "\r", frame=False)
         waited = None
         if case in HELD:
             ed.wait(lambda: any(root.glob("waiting-*")) or new.exists())
@@ -149,6 +177,12 @@ def run(exe, reference, root, case):
             # Do not undo or quit until it has seen the first save.
             wait_for("didSave", new)
         saved = (read(old), read(new))
+        if inserting:
+            mode_after_redraw("INSERT")
+            assert ed.native_cursor is not None, (case, ed.screen)
+            ed.send("\x1b", frame=False)
+            ed.wait(lambda: ed.native_cursor is None)
+            mode_after_redraw("NORMAL")
         if case == "switch":
             assert (root / "other.txt").read_text() == "not a target\n"
             ed.send("0i?", frame=False)
@@ -164,7 +198,7 @@ def run(exe, reference, root, case):
             # any file outside the private workspace.
             ed.send(":w!\r", frame=False)
             wait_for("didSave", old)
-        elif case not in ("write-quit", "forced", "disabled", "unsupported", "plain", "error", "empty", "null"):
+        elif case != "write-quit" and case not in UNFORMATTED:
             ed.send("u", frame=False)
             settle(ed, 0.08)
             ed.send(":w!\r", frame=False)
@@ -190,12 +224,12 @@ def run(exe, reference, root, case):
     else:
         draft = TYPED.replace(b"\r\n", b"\n") if case == "enew" else TYPED
         replacement = b"python" if new.suffix == ".py" else b"rust"
-        if case in ("forced", "disabled", "unsupported", "plain", "error", "empty", "null"):
+        if case in UNFORMATTED:
             replacement = b"xyz"
         assert saved[1] == draft.replace(b"xyz", replacement), (case, saved)
         if case not in ("write-quit", "switch"):
             assert final[1] == draft, (case, final)
-    return waited, saved, final, list(events(root))
+    return waited, saved, final, list(events(root)), modes
 
 
 def compare(red, cases, show):

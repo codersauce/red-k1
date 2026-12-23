@@ -54,7 +54,6 @@ fn action-command(name: string): string {
   if name is {
     "CommandPalette" -> "commands", "KeyboardShortcuts" -> "help",
     "NextBuffer" -> "bn", "PreviousBuffer" -> "bp", "AlternateBuffer" -> "b#",
-    "Save" or "SaveBuffer" -> "w", "Quit" -> "q",
     "SplitVertical" -> "vsplit", "SplitHorizontal" -> "split",
     "CloseWindow" -> "close",
     "InlineAssist" -> "Inline",
@@ -87,6 +86,17 @@ fn default-cause(m: mode, s: stroke): string {
 }
 
 ns for app {
+  // Keep typed text on both sides of a save, but never replay the write.
+  // A refused Save As can become an overwrite after another buffer closes.
+  fn allow-file-command(*self): bool {
+    if self.vim.repeating return false
+    if self.mapping.running and self.mode is :insert and not self.hx.enabled {
+      let keys = self.vim.capture.keys.&
+      keys.strokes.len = self.mapping.capture-start.min(keys.strokes.len)
+    }
+    true
+  }
+
   fn mapped-list(*self, actions: span[json], level: size, start: size, count: size) {
     // A binding to one command is direct input. A replayable sequence
     // cannot delegate its key press to one of the commands inside it.

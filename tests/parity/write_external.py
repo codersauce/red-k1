@@ -13,6 +13,7 @@ from git_dashboard import settle
 CASES = {
     "all": "wa", "bang": "wa!", "quit": "wqa", "force": "wqa!",
     "reject-first": "wa", "reject-last": "wqa",
+    "mapped": "SaveAll", "mapped-force": "ForceSaveAll",
 }
 FORMAT = r'''
 from pathlib import Path
@@ -41,6 +42,9 @@ def run(exe, reference, root, case):
         f'args={json.dumps(args)}\n'
     )
     flags = [arg for flag in OFFLINE for arg in ("-c", flag)]
+    mapped = case.startswith("mapped")
+    if mapped:
+        flags += ["-c", f"keys.normal.F6={CASES[case]}"]
     files = [root / "a.rs", root / "b.rs"]
     for file in files:
         file.write_bytes(ORIGINAL)
@@ -55,7 +59,7 @@ def run(exe, reference, root, case):
             settle(ed, 0.12)
             ed.send("\x1b", frame=False)
             settle(ed, 0.12)
-        cmd = ":" + CASES[case] + "\r"
+        cmd = "\x1b[17~" if mapped else ":" + CASES[case] + "\r"
         if "q" in cmd:
             ed.quit(cmd)
         else:

@@ -124,12 +124,7 @@
   fn save(a: *editor/app, b: *editor/item, save-as: bool): bool {
     if b.directory.is-some() { a.notice(editor/DIRECTORY_READONLY); return false }
     require destination(b, save-as) is :some path else { return false }
-    let typing = b.data.recording and a.mode is :insert
-    if typing { let _ = a.commit() }
-    defer { if typing a.begin(:user) }
-    if a.schedule-save(b, path, false, false) return true
-    if a.save(b, path, false) is :err err { a.warn(err); return false }
-    true
+    a.save-focused(path, false, false)
   }
 
   fn finish-mode(a: *editor/app) {

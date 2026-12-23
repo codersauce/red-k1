@@ -165,7 +165,7 @@ ns for app {
     if self.shell.batch.owner.document == id close-shell(self.shell.&)
     self.notes.clear(id)
     self.reports.forget(b)
-    self.resolve-file-notice(b)
+    self.resolve-file-issues(b)
     self.forget-buffer(id)
     recovery/clear(b.record.&)
     destroy-item(b)

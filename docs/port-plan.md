@@ -60,6 +60,8 @@ Keep the package versions and checksums of the full upstream build for acceptanc
 | [#562](https://github.com/codersauce/red/pull/562) | Compare the release version in the editor and plugin API. Retain K1's own binary name, CLI version and configuration directory. |
 | [#563](https://github.com/codersauce/red/pull/563) | Exercise the editor's file URIs, UTF-16 positions, batch edits and generated-file publication. These helpers moved out of the legacy crates. Keep standalone Husk outside the port. |
 
+Use the [published 0.17.0 terminal](https://github.com/codersauce/red/releases/tag/v0.17.0) as a second reference. Its [tag](https://github.com/codersauce/red/tree/4da31e705ffa49919166cee24d485f17c1e9b531) predates the [16-file change](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) that moves publication, file URI and text position helpers. Keep release results separate from the current catalog.
+
 The comparison-only terminal omits Revide, standalone Husk commands, the Husk language server and Wasm extensions. The complete locked build still needs Wasmtime 48.0.12, which the configured registry did not supply. Verify a full reference build and native clients before sign-off.
 
 ## K1 review at each milestone
@@ -138,6 +140,7 @@ Start with [editor.k1](../editor.k1) and [build.k1](../build.k1). Give the long 
 - Match `agent.auto_apply_inline_edits` for a foreground inline request. Recheck its request ID, source and revision before changing the active buffer. A hidden request or a wider proposal needs review. A replacement cannot choose another file or expand a selection. Keep saving explicit.
 - Preserve the selection and document when the client returns an empty clipboard string. Keep all affected rows highlighted after a multiline multi-cursor paste. With `clipboard.sync_on_yank` enabled, synchronize the default register after deletions, changes, lowercase Visual paste and direct repeats. Recorded macros cannot grant clipboard access.
 - Repeat the user's typed insertion after automatic wrapping. A mapped linewise yank must preserve all characters and separators, including at an unterminated final line. Compare with retyping or an ordinary `yy` as a separate control.
+- Keep Insert active across mapped saves. Split undo at the save point and at a successful reload. Dot repeats typed text only. A write, even one that failed, must never run again as a side effect of dot.
 - Keep dot-repeat in Normal mode when a Backspace cannot remove anything. When repeating a single-row Visual edit, include a line break only if the original selection included it. Repeat the entire paste with the active register. Check undo at the cursor where the repeat began.
 - Return success on confirmed session shutdown, purge only the removed plugin’s data, and shrink docks before they obscure the active edit target. See [#551](https://github.com/codersauce/red/issues/551), [#552](https://github.com/codersauce/red/issues/552) and [#553](https://github.com/codersauce/red/issues/553).
 - Limit composer read and restore to the owning plugin and preserve newer work. Allow RPC clipboard writes only after a user invokes a command or panel action. With AI enabled, match Rust’s commit-message requests for every enabled plugin, including at startup.

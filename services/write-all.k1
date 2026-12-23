@@ -41,11 +41,14 @@ ns for app {
   }
 
   fn write-all(*self, force: bool, close: bool) {
+    if not self.allow-file-command() return
     let group = self.writes.&
     if not group.phase is :idle {
       self.notice("A write is already pending")
       return
     }
+    let paused = self.active().data.dirty and self.pause-file-edit(reload = false)
+    defer self.resume-file-edit(paused)
     for b in self.buffers {
       if b.scratch.is-none() and b.data.dirty group.add(b, "")
     }

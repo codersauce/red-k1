@@ -171,8 +171,16 @@ ns for app {
       "OpenTasks" -> self.command("jobs"),
       "NewBuffer" -> self.command("enew"),
       "ListBuffers" -> self.list-buffers(),
-      "SaveAll" -> self.command("wa"),
-      "SaveAs" -> self.write-command("saveas", value/str(argument, ""), false),
+      "Save" or "ForceSave" -> {
+        if not self.scratch-command("w") { let _ = self.save-focused("", false, name == "ForceSave") }
+      },
+      "SaveAs" or "ForceSaveAs" -> {
+        let path = value/str(argument, "")
+        if path.is-empty() self.warn("Expected a file name")
+        else { let _ = self.save-focused(path, false, name == "ForceSaveAs") }
+      },
+      "SaveAll" or "ForceSaveAll" -> self.write-all(name == "ForceSaveAll", false),
+      "ReloadFile" -> self.reload-file(value/yes(argument, false)),
       "Quit" -> self.close-view(value/yes(argument, false)),
       "FelixSymbolHighlights" -> self.request-language(:highlights, ""),
       "FelixFormatRange" -> self.request-language(:range-format, ""),

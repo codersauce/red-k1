@@ -154,6 +154,32 @@ ns for app {
     if (not self.vim.repeating) and self.vim.capture.take-last-key(key) self.split-insert()
   }
 
+  // A switch or reload replaces the text under the caret. Keep only
+  // the typed part of the old document for dot-repeat.
+  fn commit-mapped-insert(*self, source: *item, cursor: size) {
+    let changed = source.data.commit(cursor)
+    if self.vim.repeating return
+    let keys = self.vim.capture.keys.&
+    keys.strokes.len = if changed self.mapping.capture-start.min(keys.strokes.len) else 0
+    self.split-insert()
+  }
+
+  fn pause-file-edit(*self, reload: bool): bool {
+    let b = self.active()
+    if (not self.mode is :insert) or not b.data.recording return false
+    if self.hx.enabled { let _ = self.commit() }
+    else if reload self.commit-mapped-insert(b, self.view().cursor)
+    // Split undo at the save point without ending the continuous insertion.
+    else { let _ = b.data.commit(self.view().cursor) }
+    true
+  }
+
+  fn resume-file-edit(*self, paused: bool) {
+    if (not paused) or self.quit or not self.mode is :insert return
+    if self.hx.enabled self.begin(:user)
+    else self.resume-insert(self.vim.insertion.entry, true)
+  }
+
   fn end-insert-motion(*self) {
     self.resume-insert(self.text().caret-at(self.view().cursor), false)
   }

@@ -37,13 +37,8 @@ ns for app {
   // repeats the typed text without the shortcut that opened the file.
   fn leave-file-insert(*self, source: *item, cursor: size) {
     source.generated-indent = :none
-    let changed = source.data.commit(cursor)
+    self.commit-mapped-insert(source, cursor)
     self.vim.block = :none
-    if not self.vim.repeating {
-      let keys = self.vim.capture.keys.&
-      keys.strokes.len = if changed self.mapping.capture-start.min(keys.strokes.len) else 0
-      self.split-insert()
-    }
     if not self.block-edit(self.active(), "Buffer is read-only") { self.mode = :insert }
   }
 

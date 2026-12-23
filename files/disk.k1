@@ -157,7 +157,7 @@ fn write-with(
     creating = known
     fd = os/open(target.to-c(), if creating 2 else 1)
   }
-  if fd == -17 return :err "File already exists. Choose another path or use :w!"
+  if fd == -17 return :err "Refusing to overwrite existing file ${value/quote(target)}; it was not opened or saved by Red"
   if fd == -2 and known return :err CONFLICT
   if fd < 0 return :err message(fd)
   let closed = false

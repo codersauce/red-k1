@@ -210,7 +210,8 @@ fn draw-issue(
   // belongs to the unresolved issue until its owner clears it.
   if message.non-empty() and style is :ordinary and issue.issue != "config" and not message.starts-with("! ") return false
   let label = if message.non-empty() message
-              else if (issue.severity is :warning) "! ${issue.summary}" else "× ${issue.source}: ${issue.summary}"
+              else if (issue.severity is :warning) "! ${issue.summary}"
+              else if (issue.source == "Red") "× ${issue.summary}" else "× ${issue.source}: ${issue.summary}"
   let ink: role = if style is {
     :success -> :added, :warning -> :diagnostic-warning,
     _ -> if error :diagnostic-error else if message.is-empty() severity-ink(issue.severity) else :text

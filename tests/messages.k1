@@ -1,4 +1,31 @@
 #if k1/test ns test-messages {
+  fn(test-runtime) save-failures-follow-the-document-until-write-or-discard() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let first = a.install("first.txt", "first", :none)
+    let second = a.install("second.txt", "second", :none)
+    for pass in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.failed-save(first, "refused $pass")
+      mem/current-arena().pop-to-mark(mark)
+    }
+    a.failed-save(second, "locked")
+    let log = a.messages.&
+    assert-equals(log.entries.len, 2)
+    assert-equals(log.entries.[0].count, 32)
+    assert(log.entries.[0].details.contains-string("refused 31"))
+    assert(log.entries.[1].details.contains-string("locked"))
+    a.resolve-file-notice(first)
+    assert(log.entries.[0].&.attention())
+    a.delete-buffer(true)
+    assert-equals(a.active().data.id, first.data.id)
+    assert(log.entries.[0].&.attention() and log.entries.[1].dismissed)
+    a.resolve-file-issues(first)
+    assert(log.entries.[0].dismissed)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
   fn(test-runtime) a-resolved-key-can-return-without-reusing-a-dismissed-id() {
     let live = lifetime/census/live
     let log = messages/store.0

@@ -48,15 +48,72 @@ ns for app {
       self.write-all(force and close, close)
       return
     }
+    if cmd != "x" or self.active().data.dirty {
+      let _ = self.save-focused(path, cmd == "wq" or cmd == "x", force)
+    } else self.close-view(false)
+  }
+
+  fn save-focused(*self, path: string, close: bool, force: bool): bool {
+    if not self.allow-file-command() return false
     let b = self.active()
-    if cmd != "x" or b.data.dirty {
-      if b.scratch.is-some() { self.notice(SCRATCH_WRITE); return }
-      if b.preview.is-some() { self.notice(PREVIEW_READONLY); return }
-      if b.directory.is-some() { self.notice(DIRECTORY_READONLY); return }
-      if self.schedule-save(b, path, cmd == "wq" or cmd == "x", force) return
-      if self.save(b, path, force) is :err reason { self.warn(reason); return }
+    if b.scratch.is-some() { self.notice(SCRATCH_WRITE); return false }
+    if b.preview.is-some() { self.notice(PREVIEW_READONLY); return false }
+    if b.directory.is-some() { self.notice(DIRECTORY_READONLY); return false }
+    // A force write may replace an existing file. It must never take
+    // ownership of the backing file of a second open buffer.
+    if path.non-empty() and disk/canonical(path) is :ok target and
+       self.existing(target) is :some other and other.data.id != b.data.id {
+      self.notice("Save As cancelled; destination is already open in another buffer: ${other.file.path}")
+      return false
     }
-    if cmd == "wq" or cmd == "x" self.close-view(false)
+    let paused = self.pause-file-edit(reload = false)
+    defer self.resume-file-edit(paused)
+    if self.schedule-save(b, path, close, force) return true
+    if self.save(b, path, force) is :err reason {
+      self.failed-save(b, reason)
+      return false
+    }
+    if close self.close-view(false)
+    true
+  }
+
+  fn failed-save(*self, b: *item, reason: string) {
+    let details = "${buffer-name(b)} was not saved: $reason. Retry :w, use :saveas <file>, or discard the buffer deliberately."
+    self.messages.publish-keyed("save:${b.data.id}", "Red", details, details, :error)
+    self.command-error("× $reason")
+  }
+
+  fn reload-file(*self, force: bool) {
+    if not self.allow-file-command() return
+    if self.active().directory is :some folder { self.refresh-directory(folder); return }
+    if self.active().file.path.is-empty() return
+    let b = self.active()
+    if b.data.dirty and not force {
+      self.notice("E37: No write since last change (add ! to override)")
+      self.error = true
+      return
+    }
+    if disk/read(b.file.path, disk/LIMIT) is {
+      :err reason -> self.warn(reason),
+      :ok image -> {
+        if not std/utf8/is-valid(image.content.span-bytes()) {
+          self.warn("Invalid UTF-8")
+          return
+        }
+        let paused = self.pause-file-edit(reload = true)
+        defer self.resume-file-edit(paused)
+        self.reconcile(b, image.content, :disk)
+        b.data.mark-saved(image.content)
+        b.save-generation = b.save-generation + 1
+        self.resolve-file-issues(b)
+        b.file.info = image.info
+        b.file.present = true
+        b.conflict = false
+        b.missing = false
+        self.notify-buffer-change(b, true)
+        self.notice(b.file-message("read"))
+      }
+    }
   }
 
   fn extra-language-commands(*self): bool {
@@ -200,34 +257,7 @@ ns for app {
       "commands" or "command-palette" -> self.begin-picker(:commands, arg),
       "e" or "edit" -> {
         if arg.non-empty() { action = "OpenFile"; self.open-path(arg) }
-        else if self.active().directory is :some folder self.refresh-directory(folder)
-        else if self.active().file.path.non-empty() {
-          let b = self.active()
-          if b.data.dirty and not force {
-            self.notice("E37: No write since last change (add ! to override)")
-            self.error = true
-            return
-          }
-          if disk/read(b.file.path, disk/LIMIT) is {
-            :err reason -> self.warn(reason),
-            :ok image -> {
-              if not std/utf8/is-valid(image.content.span-bytes()) {
-                self.warn("Invalid UTF-8")
-                return
-              }
-              self.reconcile(b, image.content, :disk)
-              b.data.mark-saved(image.content)
-              b.save-generation = b.save-generation + 1
-              self.resolve-file-notice(b)
-              b.file.info = image.info
-              b.file.present = true
-              b.conflict = false
-              b.missing = false
-              self.notify-buffer-change(b, true)
-              self.notice(b.file-message("read"))
-            }
-          }
-        }
+        else self.reload-file(force)
       },
       "buffer-next" or "bn" or "bnext" -> { action = "NextBuffer"; self.switch-relative(1) },
       "buffer-prev" or "bp" or "bprev" or "bprevious" -> { action = "PreviousBuffer"; self.switch-relative(-1) },

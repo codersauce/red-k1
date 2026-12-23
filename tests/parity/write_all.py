@@ -12,6 +12,7 @@ CASES = {
     "separate": "w", "all": "wa", "all-alias": "wall", "quit": "wqa", "quit-alias": "wqall",
     "exit": "xa", "force": "wa!", "force-quit": "wqa!", "conflict": "wqa",
     "stale": "wqa", "quit-pending": "qa",
+    "mapped": "SaveAll", "mapped-force": "ForceSaveAll", "mapped-stale": "SaveAll",
 }
 
 
@@ -38,10 +39,15 @@ def run(exe, reference, root, case):
 
     command = CASES[case]
     # Rust dispatches :wa! as SaveAll, while :wqa! uses ForceSaveAll.
-    force = case == "force-quit"
+    mapped = case.startswith("mapped")
+    stale = case in ("stale", "mapped-stale")
+    force = case in ("force-quit", "mapped-force")
     quitting = case in ("quit", "quit-alias", "exit", "force-quit", "quit-pending")
     gate = root / "waiting-rust-format"
-    ed = Editor(root, [*options(root, "hold"), first], fresh=True, binary=exe)
+    flags = options(root, "hold")
+    if mapped:
+        flags += ["-c", f"keys.normal.F6={command}"]
+    ed = Editor(root, [*flags, first], fresh=True, binary=exe)
     try:
         ed.wait(lambda: count("didOpen") == 1)
         append(ed, "!")
@@ -59,7 +65,7 @@ def run(exe, reference, root, case):
         if case == "quit-pending":
             ed.send(":wa\r", frame=False)
             ed.wait(lambda: gate.exists() or disk() != (ORIGINAL, ORIGINAL))
-        ed.send(":" + command + "\r", frame=False)
+        ed.send("\x1b[17~" if mapped else ":" + command + "\r", frame=False)
         ed.wait(lambda: gate.exists() or disk() != (ORIGINAL, ORIGINAL) or ed.proc.poll() is not None)
         # Forced writes have no barrier. An arbitrary intermediate read
         # can catch one of the two writes. Compare their final bytes below.
@@ -68,14 +74,14 @@ def run(exe, reference, root, case):
             settle(ed, 0.16)
             if case == "conflict":
                 first.write_bytes(EXTERNAL)
-            elif case == "stale":
+            elif stale:
                 append(ed, "X")
         (root / "release").touch()
         if quitting:
             ed.wait(lambda: ed.proc.poll() is not None)
             assert ed.proc.returncode == 0
         else:
-            ed.wait(lambda: count("didSave") >= (1 if case in ("conflict", "stale") else 2))
+            ed.wait(lambda: count("didSave") >= (1 if stale or case == "conflict" else 2))
             settle(ed, 0.12)
             ed.quit()
         final = disk()
@@ -87,7 +93,7 @@ def run(exe, reference, root, case):
         assert early == (True, (ORIGINAL, ORIGINAL)), early
     text = ORIGINAL.replace(b"xyz", b"xyz" if force else b"rust")
     left = EXTERNAL if case == "conflict" else text.replace(b"\r", b"!\r")
-    right = ORIGINAL if case == "stale" else text.replace(b"\r", b"?\r")
+    right = ORIGINAL if stale else text.replace(b"\r", b"?\r")
     assert final == (left, right), (case, final)
     return early, final, list(events(root))
 
