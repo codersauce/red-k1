@@ -41,7 +41,8 @@ def command(exe, root, env, args, code):
     )
     assert p.returncode == code, (args, p.stdout, p.stderr)
     payload = p.stdout if code or '--json' not in args else json.loads(p.stdout)
-    return p.returncode, payload, p.stderr
+    # The parsed value drives subsequent choices. Also check the serialized CLI output.
+    return p.returncode, payload, p.stderr, p.stdout
 
 
 def reports(exe, root, profiles):

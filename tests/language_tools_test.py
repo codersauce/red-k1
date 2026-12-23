@@ -11,6 +11,7 @@ import time
 import unittest
 
 from language_tool_fixture import demo_pack, enable_profiles
+from parity.package_terminal import terminal
 from terminal_test import BINARY, Editor
 
 
@@ -167,6 +168,42 @@ class LanguageToolsTest(unittest.TestCase):
         confirm_setup(ed)
         ed.wait(lambda: (self.root / "ran").exists())
         self.assertEqual(self.status()["installed"], "v2.2.0")
+
+    def test_terminal_tool_selection_accepts_only_an_explicit_yes(self):
+        args = ["language", "tools", "demo", "--locate", self.binary, "--json"]
+        for reply in (b"\r", b"\x04", b"no\r", b"yep\r", b"yEs\r"):
+            with self.subTest(reply=reply):
+                code, output, asked = terminal(self.root, BINARY, args, reply)
+                self.assertTrue(asked)
+                accepted = reply == b"yEs\r"
+                self.assertEqual(code, 0 if accepted else 1)
+                self.assertEqual(self.status()["can_forget"], accepted)
+                if not accepted:
+                    self.assertIn(b"\x1b[1;31mError:\x1b[0m Cancelled", output)
+        self.assertFalse((self.root / "ran").exists())
+
+    def test_interactive_install_reports_the_inactive_grammar_and_how_to_approve_it(self):
+        self.exec_red("plugin", "remove", "demo")
+        self.manifest.write_text(self.manifest.read_text() + '[languages.demo.grammar]\npath="native.bin"\n')
+        native = self.pack / "native.bin"
+        native.write_bytes(b"plain text fixture")
+        trust = self.root / "config/red-k1/trusted-grammars.json"
+        code, output, _ = terminal(self.root, BINARY, ["plugin", "install", "--path", self.pack])
+        self.assertEqual(code, 0)
+        self.assertIn(b"Native code left inactive.", output)
+        self.assertIn(b"red-k1 language trust demo", output)
+        self.assertIn(b"Installed \x1b[1mdemo\x1b[0m", output)
+        self.assertFalse(trust.exists())
+        self.exec_red("language", "trust", "demo")
+        self.assertEqual(json.loads(trust.read_bytes())["grammars"], {
+            str(native): hashlib.sha256(native.read_bytes()).hexdigest(),
+        })
+        code, output, _ = terminal(self.root, BINARY, ["plugin", "update", "demo"])
+        self.assertEqual(code, 0)
+        self.assertNotIn(b"Native code left inactive.", output)
+        self.exec_red("language", "untrust", "demo")
+        self.assertEqual(json.loads(trust.read_bytes())["grammars"], {})
+        self.assertFalse((self.root / "ran").exists())
 
     def test_each_new_or_changed_native_grammar_needs_explicit_approval(self):
         self.exec_red("plugin", "remove", "demo")

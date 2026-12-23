@@ -2,12 +2,14 @@
 ns pack-tools
 use std/json/json
 
+// The CLI serializes these fields in declaration order.
 type status = {
-  package: string, language: string, role: string, command: string, status: string, source: string,
-  active_profile: ?string, profiles: span[profile],
-  origin: string, project: ?string, has_upstream: bool, upstream_checked_at: ?size,
-  path: ?string, installed: ?string, recommended: ?string, compatible: ?string, latest: ?string,
-  instructions: ?string, candidates: span[string], can_locate: bool, can_forget: bool, can_rollback: bool
+  package: string, active_profile: ?string, profiles: span[profile],
+  language: string, role: string, command: string, status: string, source: string,
+  origin: string, project: ?string, path: ?string, installed: ?string,
+  recommended: ?string, compatible: ?string, latest: ?string, upstream_checked_at: ?size,
+  instructions: ?string, candidates: span[string], has_upstream: bool,
+  can_locate: bool, can_forget: bool, can_rollback: bool
 }
 
 type tool = {

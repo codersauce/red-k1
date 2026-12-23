@@ -111,10 +111,11 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
     eprintln(prompt)
     if not yes {
       if not packages/interactive() return :err "Review the change and pass --yes for non-interactive use"
-      eprintln("Apply this change? [y/N]")
+      eprint("Apply this change? [y/N] ")
       let input = std/fd/reader/new(.{ raw = 0 })
-      require input.read-line() is :ok :some line and line.trim-ascii-space().to-ascii-lower() == "y"
-        else { return :err "Cancelled" }
+      require input.read-line() is :ok :some line else { return :err "Cancelled" }
+      let answer = unicode/trim-text(line).to-ascii-lower()
+      if answer != "y" and answer != "yes" return :err "Cancelled"
     }
     let _ = change(item, task, path, "").try
   }
@@ -140,6 +141,6 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
 fn run(args: span[string], cfg: json, explicit: json): i32 {
   if cli(args, cfg, explicit) is {
     :ok report -> { println(report); 0 },
-    :err why -> { eprintln("Error: ${printable(why)}"); 1 }
+    :err why -> cli/failure(printable(why))
   }
 }

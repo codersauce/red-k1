@@ -99,7 +99,7 @@ fn show-catalog(url: string): result[string, string] {
       if (artifact is :null) "unavailable" else target()
     ])
   }
-  :ok table(rows)
+  :ok table(rows, true)
 }
 
 // Catalog language packs may describe grammars, formatters and LSP servers.

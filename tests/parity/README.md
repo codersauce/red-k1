@@ -325,6 +325,12 @@ cmp tests/parity/language_tools/versions.json "$RED_SOURCE/tests/fixtures/langua
 
 With Cargo installed, run `python3 tests/parity/crates.py .cache/reference/target/release/red`. The comparison uses disposable local crates, an empty Cargo home and offline resolution. It checks exact reports, generated WebAssembly Interface Types (WIT) declarations, rejection of invalid selections and that inspection leaves no build or lockfile in the crate.
 
+## Check interactive approval
+
+Run `python3 tests/parity/package_terminal.py .cache/editor-update/target/release/red` to replay a local plugin lifecycle and tool selection from a private terminal. The comparison checks the raw output, exit codes, file paths and stored approval hashes. It uses plain text as the grammar fixture. The local setup command must never run the candidate program.
+
+For the two Rust prompts about new or changed native code, the test declines with Enter. K1 reports the inactive grammar and requires an explicit trust command. The script compares the resulting records separately from the prompt text.
+
 ## Compare command-line startup
 
 ```fish

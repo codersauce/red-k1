@@ -3,17 +3,30 @@ use std/json/json
 
 type(alias) row = array[string, 5]
 
-fn table(rows: list[row]): string {
+fn column-tone(col: size, cell: string, catalog: bool): cli/tone {
+  if col == 0 return :bold
+  if col == 1 return :plain
+  if col == 4 return if (catalog and cell == "unavailable") :yellow else :dim
+  if catalog and col == 2 return if (cell == "Official") :cyan else :dim
+  if cell is {
+    "compatible" or "enabled" -> :green, "incompatible" -> :red, "disabled" -> :dim, _ -> :plain
+  }
+}
+
+fn table(rows: list[row], catalog: bool): string {
+  let output = cli/output/stream(1)
   let widths: array[size, 5] = .0
   for row in rows {
-    for i in 0.until(5) { widths.[i] = widths.[i].max(row.[i].len()) }
+    for i in 0.until(5) { widths.[i] = widths.[i].max(editor/display-cells(row.[i])) }
   }
   let text = string-builder/new()
   for row in rows {
     if it-index != 0 text.write("\n")
+    let header = it-index == 0
     for i in 0.until(5) {
-      text.write(row.[i])
-      if i < 4 text.write(editor/spaces(widths.[i] - row.[i].len() + 2))
+      let tone: cli/tone = if header :dim else column-tone(i, row.[i], catalog)
+      text.write(output.paint(tone, row.[i]))
+      if i < 4 text.write(editor/spaces(widths.[i] - editor/display-cells(row.[i]) + 2))
     }
   }
   text.build()
@@ -30,7 +43,7 @@ fn listing(): result[string, string] {
       item.label()
     ])
   }
-  :ok(if rows.len == 1 "No external plugins installed." else table(rows))
+  :ok(if rows.len == 1 "No external plugins installed." else table(rows, false))
 }
 
 fn interactive(): bool {
@@ -59,6 +72,7 @@ fn manage(args: span[string]): result[string, string] {
     return :err "Usage: red-k1 plugin catalog [--catalog-url URL]"
   }
   let interactive = interactive()
+  let output = cli/output/stream(1)
   // Having a terminal is useful for hints, never proof of trust.
   let trust = consent.0 | .{ approve = flag ? false }
   if operation == "install" {
@@ -71,7 +85,9 @@ fn manage(args: span[string]): result[string, string] {
     } else if rest.len == 1 github(rest.[0], :null, trust).try
     else { return :err "Expected --path DIR, --catalog ID or owner/repository[@tag]" }
     if interactive print-tools(plugin)
-    return :ok "Installed ${plugin.id} ${plugin.version} (${plugin.root})"
+    let id = output.paint(:bold, plugin.id)
+    let dir = output.paint(:dim, "(${plugin.root})")
+    return :ok output.success("Installed $id ${plugin.version} $dir")
   }
   if operation == "update" and rest.len == 1 {
     let ids: list[string] = []
@@ -82,12 +98,13 @@ fn manage(args: span[string]): result[string, string] {
     for id in ids {
       if update(id, trust) is {
         :ok plugin -> {
-          if interactive print-tools(plugin)
-          messages.append("Updated $id to ${plugin.version}")
+          if interactive and rest.[0] != "--all" print-tools(plugin)
+          messages.append(output.success("Updated ${output.paint(:bold, id)} to ${plugin.version}"))
         },
         :err reason -> {
           if rest.[0] != "--all" return :err reason
-          eprintln("Failed to update $id: $reason")
+          let err = cli/output/stream(2)
+          eprintln("${err.paint(:error, "Failed to update")} ${err.paint(:bold, id)}: $reason")
         }
       }
     }
@@ -95,13 +112,15 @@ fn manage(args: span[string]): result[string, string] {
   }
   if rest.len != 1 return :err "Invalid arguments for plugin $operation"
   let id = rest.[0]
+  let label = output.paint(:bold, id)
   if operation == "enable" or operation == "disable" {
     let _ = enable(id, operation == "enable").try
-    return :ok(if (operation == "enable") "Enabled $id" else "Disabled $id")
+    return :ok output.success(if (operation == "enable") "Enabled $label" else "Disabled $label")
   }
   if operation == "remove" {
     let _ = remove(id, purge).try
-    return :ok(if purge "Removed $id and purged its saved data" else "Removed $id; saved data was preserved")
+    let detail = if purge " and purged its saved data" else "; saved data was preserved"
+    return :ok output.success("Removed $label${output.paint(:dim, detail)}")
   }
   :err "Invalid arguments for plugin $operation"
 }
@@ -109,11 +128,31 @@ fn manage(args: span[string]): result[string, string] {
 fn run(args: span[string]): i32 {
   if manage(args) is {
     :ok result -> { if result.non-empty() println(result); 0 },
-    :err reason -> { eprintln("Error: $reason"); 1 }
+    :err reason -> cli/failure(reason)
+  }
+}
+
+// A successful install does not imply approval. Report only grammars
+// whose current bytes still need the user's explicit trust.
+fn print-inactive(pkg: entry) {
+  require native-grammars(pkg) is :ok items and grammar/store() is :ok saved else {
+    eprintln("Could not verify native grammar approvals.")
+    return
+  }
+  let shown = false
+  for item in items {
+    if value/prop(saved, item.file.path) == item.file.digest continue
+    if not shown {
+      eprintln("Native code left inactive. To approve it later, run:")
+      shown = true
+    }
+    eprintln("  red-k1 language trust ${item.language}")
   }
 }
 
 fn print-tools(pkg: entry) {
+  if not pkg.enabled return
+  if pkg.native() print-inactive(pkg)
   require config/load("", []) is :ok loaded else { return }
   if pack-tools/list-tools(loaded.effective, loaded.explicit, pkg.id, "", "", false) is :ok items {
     for item in items {

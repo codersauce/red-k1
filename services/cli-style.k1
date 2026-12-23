@@ -1,0 +1,31 @@
+// Color belongs to the stream that will actually receive the message.
+// Redirecting one stream must not change the other or the returned bytes.
+ns cli
+
+type tone = either(u8) { plain, bold, dim, red, green, yellow, cyan, error }
+type output = { colored: bool }
+
+ns for output {
+  fn stream(fd: i32): output {
+    .{ colored = std/posix/isatty(fd) != 0 and std/sys/env("NO_COLOR").is-none() }
+  }
+
+  fn paint(self, tone, text: string): string {
+    if (not self.colored) or text.is-empty() return text
+    let code = if tone is {
+      :plain -> return text, :bold -> "1", :dim -> "2", :red -> "31",
+      :green -> "32", :yellow -> "33", :cyan -> "36", :error -> "1;31"
+    }
+    "${terminal/ESC}[${code}m$text${terminal/ESC}[0m"
+  }
+
+  fn success(self, message: string): string {
+    if self.colored "${self.paint(:green, "✓")} $message" else message
+  }
+}
+
+fn failure(reason: string): i32 {
+  let prefix = output/stream(2).paint(:error, "Error:")
+  eprintln("$prefix $reason")
+  1
+}
