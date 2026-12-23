@@ -78,6 +78,10 @@ At `7297c2d`, K1 finishes the pending insertion before applying a mapped history
 
 The wider run passed 54 groups and 651 sanitizer checks. Per-key checks matched 11,083 states directly and verified 43 corrections separately.
 
+The frozen Apple Silicon build at `7297c2d` (binary digest prefix `220e01d0220d`) passed the self-check, 651 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 138.809 seconds, with 496 passes and two skips. The desktop build and signed hidden-window AppKit checks passed, including live settings changes. Benchmarks ran with a guest active.
+
+The Debian x86-64 guest under QEMU at the same revision passed 650 tests per runtime configuration and 22 keyboard cases. The process suite took 325.880 seconds, with 496 passes and two skips. Package and ELF checks passed. All 63 terminal replays passed on both the built and installed executables. The binary and package digest prefixes were `9b710454f4e5` and `39a2f11a28ca` respectively.
+
 ### Drawing box and block characters without seams
 
 At `a598764`, the [native drawing code](../desktop/box-drawing.k1) aligns box, block and Powerline edges to physical pixels. Accessibility keeps the original text.
