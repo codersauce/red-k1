@@ -68,6 +68,10 @@ ns for app {
   }
 
   fn inline-prompt-key(*self, s: stroke) {
+    if self.assist.stage is :applied {
+      if not s.paste self.applied-inline-key(s.value)
+      return
+    }
     let form = self.inline-form.&
     let key = s.value
     if form.choice is :some current {
@@ -131,8 +135,16 @@ ns for app {
   fn inline-prompt-click(*self, m: terminal/mouse) {
     if m.release or m.button != 0 return
     let l = inline-prompt-layout(self)
+    if dialog-help(m, l.box, inline-actions(self).as-span()) {
+      self.open-shortcuts()
+      return
+    }
     let y = m.y - l.top
     let x = m.x - l.box.x - 1
+    if self.assist.stage is :applied {
+      if not contains(l.box, m.x, m.y) self.applied-inline-key("<Esc>")
+      return
+    }
     if self.inline-form.choice.is-some() {
       if x >= 0 and x < l.box.width - 2 and y >= 0 and y < l.count {
         self.finish-inline-draft(y + l.scroll)

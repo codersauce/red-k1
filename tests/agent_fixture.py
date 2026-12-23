@@ -100,7 +100,31 @@ def main():
                         raise TimeoutError("disconnected session did not release the proposal")
                     time.sleep(0.05)
             reply = {"message": "Test proposal", "replacement": "Edited"}
-            if info["instruction"] == "replace the color line":
+            command = info["instruction"]
+            if command == "automatic":
+                reply["replacement"] = "Edited\n"
+            if command == "same text":
+                reply["replacement"] = info["source"]
+            if command == "wrong destination":
+                reply["file"] = "other.txt"
+            if command.startswith("wider"):
+                revision = info.get("target", {}).get("revision", 0)
+                scope = dict(start_line=1, end_line=2, expected_revision=revision,
+                             before="first\nsecond\n", reason="Keep both lines together")
+                if command == "wider mismatch":
+                    scope["before"] = "first\nother\n"
+                elif command == "wider stale":
+                    scope["expected_revision"] += 1
+                elif command == "wider disjoint":
+                    scope.update(start_line=2, before="second\n")
+                elif command == "wider same":
+                    scope.update(end_line=1, before="first\n")
+                elif command == "wider other":
+                    scope["file"] = "other.txt"
+                elif command == "wider outside":
+                    scope["end_line"] = 99
+                reply.update(expanded_scope=scope, replacement="red\nblue\n")
+            if command == "replace the color line":
                 reply["replacement"] = "Edited\n"
             if info["instruction"] == "change two lines":
                 reply["replacement"] = "Blue\nλ\ngreen\n"

@@ -1,14 +1,14 @@
-// An inline question enters history when explicitly sent. A proposal
-// becomes an edit only after the editor commits an approved transaction.
+// A sent question enters history before the provider starts. Only the
+// editor can associate a reply with a committed source transaction.
 ns inline-log
 use std/json/json
 use editor/app
 
 let RESERVE: size = 6 * 1024 * 1024
 
-fn initial(id: string, instruction: string, before: string, target: json): json {
+fn initial(id: string, instruction: string, before: string, target: json, expand: bool): json {
   std/json/to-value(.{
-    allow_expansion      = false,
+    allow_expansion      = expand,
     request_id           = id,
     created_at_ms        = (std/time/unix-nanos() / 1000000).i(),
     prompt               = instruction,
@@ -60,7 +60,7 @@ ns for store {
     let b = a.active()
     let id = doc/transaction-id()
     let area = location(b, r.from, r.to)
-    let record = initial(id, prompt, r.original, area)
+    let record = initial(id, prompt, r.original, area, r.allow-expansion)
     let all = list/from-span(groups(base))
     let discussion = r.discussion
     if discussion.is-empty() {
@@ -121,6 +121,9 @@ ns for store {
     if not failed {
       let replacement: json = if r.stage is :proposal { :str r.replacement } else :null
       result = std/json/to-value(.{ replacement, comments = json:array [] })
+      if r.expansion is :some wider {
+        result = value/with-field(result, "expanded_scope", std/json/to-value(wider))
+      }
     }
     let values = std/json/to-value(.{
       state, result,
@@ -129,6 +132,9 @@ ns for store {
       error            = if failed json:str answer else json:null,
       session_id       = if r.thread.is-empty() json:null else json:str r.thread
     })
+    if (not failed) and r.expansion.is-some() and a.lookup(r.id) is :some b and r.wider-target(b) is :some area {
+      values = value/with-field(values, "expanded_location", location(b, area.from, area.to))
+    }
     if self.patch(a, r.history-id, values) and background {
       self.notify(r.history-id)
     }
@@ -146,6 +152,7 @@ ns for store {
     let target = location(b, r.from, r.from + r.replacement.len())
     let values = std/json/to-value(.{
       state          = "completed",
+      before         = r.original,
       transaction_id = b.data.nodes.[b.data.current].id,
       location       = target,
       change_summary = change-set(r.original, r.replacement)

@@ -1,0 +1,92 @@
+#if k1/test ns test-inline-apply {
+  fn pending(): *editor/app {
+    let a = editor/new()
+    a.config = config/BUILTIN.merge(std/json/to-value(.{ inline_context_preview = true }))
+    a.surface-size(96, 26)
+    let _ = a.install("sample.txt", "red\nsecond\n", :none)
+    a.prepare-agent(true, "")
+    let _ = a.inline-history.begin-turn(a, "rewrite").!
+    a.inline-form = .0
+    a.mode = :agent
+    a
+  }
+
+  fn submit(a: *editor/app) {
+    a.assist.complete(std/json/to-value(.{ message = "Done", replacement = "blue" }))
+    a.finish-agent-reply()
+  }
+
+  fn(test-runtime) foreground-auto-apply-needs-the-original-window-and-buffer-generation() {
+    for kind in ["hidden", "different pane", "renamed back", "readonly", "opt out"]: span[string] {
+      let a = pending()
+      defer editor/destroy(a)
+      let b = a.active()
+      let before = b.data.revision
+      if kind is {
+        "hidden" -> a.normal(),
+        "different pane" -> assert(a.split(true)),
+        "renamed back" -> {
+          a.rebind(b, "different.txt")
+          a.rebind(b, "sample.txt")
+        },
+        "readonly" -> { b.readonly = true },
+        _ -> { a.config = a.config.merge(config/parse("agent.auto_apply_inline_edits=false").!) }
+      }
+      submit(a)
+      assert(a.assist.stage is :proposal)
+      assert(b.data.text.matches("red\nsecond\n"))
+      assert-equals(b.data.revision, before)
+      assert(not b.data.dirty)
+      if kind == "hidden" or kind == "opt out" continue
+      a.apply-proposal(false)
+      assert(b.data.text.matches("red\nsecond\n"))
+      assert-equals(b.data.revision, before)
+    }
+  }
+
+  fn(test-runtime) popup-undo-never-reverts-a-newer-edit() {
+    let a = pending()
+    defer editor/destroy(a)
+    let mark = mem/current-arena().mark()
+    submit(a)
+    mem/current-arena().pop-to-mark(mark)
+    assert(a.assist.stage is :applied and a.inline-form.open)
+    let t = a.text()
+    assert(t.matches("blue\nsecond\n"))
+    a.begin(:plugin)
+    assert(a.edit(0, 0, "newer "))
+    assert(a.commit())
+    a.key("u")
+    assert(t.matches("newer blue\nsecond\n"))
+    assert(a.msg.contains-string("no longer the latest"))
+    a.key("u")
+    assert(t.matches("blue\nsecond\n"))
+    a.key("u")
+    assert(t.matches("red\nsecond\n"))
+  }
+
+  fn(test-runtime) the-wider-proposal-owns-both-sides-after-the-reply-expires() {
+    let a = pending()
+    defer editor/destroy(a)
+    let b = a.active()
+    let r = a.assist.&
+    let mark = mem/current-arena().mark()
+    let scope = std/json/to-value(.{
+      start_line = 1, end_line = 2, before = "red\nsecond\n".copied(),
+      reason = "Update both labels".copied(), expected_revision = b.data.revision
+    })
+    r.complete(std/json/to-value(.{
+      expanded_scope = scope, replacement = "navy\nlast\n".copied(), message = "Proposal"
+    }))
+    mem/current-arena().pop-to-mark(mark)
+    a.finish-agent-reply()
+    assert(r.stage is :proposal)
+    assert-equals(r.expansion.!.reason, "Update both labels")
+    assert(b.data.text.matches("red\nsecond\n"))
+    a.key("a")
+    assert(b.data.text.matches("navy\nlast\n"))
+    a.key("u")
+    assert(b.data.text.matches("red\nsecond\n"))
+    assert(not b.data.dirty)
+  }
+}

@@ -191,6 +191,16 @@ fn concealed(turn: json, slot: size): json {
 ns for store {
   fn find-turn(*self, id: string): ?json { turn-in(self.snapshot(), id) }
 
+  fn select-change(*self, a: *app, id: string) {
+    for marker in self.markers {
+      let mark = self.anchors.[marker.index]
+      if mark.slot == -2 and mark.buffer == a.view().buffer-id and request(marker.turn) == id {
+        a.view().annotation = marker.serial
+        return
+      }
+    }
+  }
+
   fn show(*self, a: *app, turn: json): bool {
     if not can-pin(turn) return false
     let id = request(turn)

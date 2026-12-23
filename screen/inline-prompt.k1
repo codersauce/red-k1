@@ -84,7 +84,7 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   for line in rows { if line.start <= a.prompt-at { caret = it-index } }
   let column = unicode/column(rows.[caret].text, a.prompt-at - rows.[caret].start, 1)
   let choice = a.inline-form.choice
-  let desired = if choice.is-some() 5 else rows.len().min(6) + 1
+  let desired = if (r.stage is :applied) 2 else if choice.is-some() 5 else rows.len().min(6) + 1
   let first = l.cursor-line
   let last = first
   let x = l.gutter + l.cursor-column
@@ -125,7 +125,16 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   .{ box, rows, inset, caret, column, top, count, scroll = (selected + 1 - count).max(0) }
 }
 
-fn inline-actions(form: inline-form): list[dialog-action] {
+fn inline-actions(a: *app): list[dialog-action] {
+  let form = a.inline-form
+  if a.assist.stage is :applied return [
+    .{ key = "Esc", label = "close", token = "<Esc>", priority = 0 },
+    .{ key = "v", label = "view changes", token = "v", priority = 1 },
+    .{ key = "p", label = "pin annotations", token = "p", priority = 1 },
+    .{ key = "u", label = "undo", token = "u", priority = 1 },
+    .{ key = "r", label = "refine", token = "r", priority = 1 },
+    .{ key = "A", label = "Agent", token = "A", priority = 1 }
+  ]
   if form.choice.is-some() return [
     .{ key = "Enter", label = "choose", token = "<Enter>", priority = 0 },
     .{ key = "d", label = "delete", token = "d", priority = 1 },
@@ -158,7 +167,9 @@ fn draw-inline-prompt(a: *app, f: *frame) {
   let title = if choice.is-some() "Unsent inline prompt" else "Inline assist · ${a.assist.scope}"
   bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
   box-title(f, box, title, :dialog-text, :dialog)
-  if choice is :some selected {
+  if a.assist.stage is :applied {
+    let _ = f.label(x, box.y + 1, width, "Applied to buffer (unsaved)", :dialog-text, :dialog, false)
+  } else if choice is :some selected {
     if height >= 4 {
       let _ = f.label(x, box.y + 1, width, "What should happen to this draft?", :dialog-text, :dialog, false)
     }
@@ -184,6 +195,6 @@ fn draw-inline-prompt(a: *app, f: *frame) {
     f.cursor-y = l.top + l.caret - l.scroll
   }
   if height >= (if choice.is-some() 5 else 2) {
-    draw-dialog-bar(f, x, box.y + height, width, inline-actions(a.inline-form).as-span())
+    draw-dialog-bar(f, x, box.y + height, width, inline-actions(a).as-span())
   }
 }

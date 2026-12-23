@@ -1,0 +1,68 @@
+// A provider may propose more lines in the same document. Only the
+// editor resolves them to bytes and only an explicit review can apply them.
+ns agent
+use std/json/json
+
+type expansion = {
+  start_line: size, end_line: size, expected_revision: size, before: string, reason: string
+}
+
+fn wider-schema(): string {
+  let base = std/json/parse[json](SCHEMA).!
+  let scope = std/json/parse[json]("{\"type\":[\"object\",\"null\"],\"properties\":{\"start_line\":{\"type\":\"integer\"},\"end_line\":{\"type\":\"integer\"},\"expected_revision\":{\"type\":\"integer\"},\"before\":{\"type\":\"string\"},\"reason\":{\"type\":\"string\"}},\"required\":[\"start_line\",\"end_line\",\"expected_revision\",\"before\",\"reason\"],\"additionalProperties\":false}").!
+  let properties = value/with-field(value/field(base, "properties"), "expanded_scope", scope)
+  let required: span[string] = ["message", "replacement", "expanded_scope"]
+  std/json/to-string(value/with-field(value/with-field(base, "properties", properties), "required", std/json/to-value(required)))
+}
+
+let WIDER_SCHEMA: string = wider-schema()
+let WIDER: string = " Set expanded_scope to null for the original target. A wider edit requires review. Only propose one when you know the exact original text of all lines. Use inclusive one-based line numbers, the editor's revision, the exact before text including line endings and a reason. Never select another file."
+
+ns for request {
+  fn response-schema(*self): string { if self.allow-expansion WIDER_SCHEMA else SCHEMA }
+  fn instructions(*self): string { if self.allow-expansion DESC.concat(WIDER) else DESC }
+
+  fn parse-expansion(*self, item: json, replacement: string): result[expansion, string] {
+    if not self.allow-expansion return :err "Cannot expand an explicit selection"
+    require item is :object fields else { return :err "Invalid wider edit" }
+    for field in fields {
+      if field.key is {
+        "start_line" or "end_line" or "expected_revision" or "before" or "reason" -> {},
+        _ -> return :err "Unexpected field in wider edit"
+      }
+    }
+    let first = value/number(value/field(item, "start_line"), -1)
+    let last = value/number(value/field(item, "end_line"), -1)
+    let revision = value/number(value/field(item, "expected_revision"), -1)
+    if first < 1 or last < first return :err "Invalid wider edit range"
+    if revision != self.revision return :err "Wider edit refers to a different revision"
+    let before = value/prop(item, "before")
+    if before.is-empty() or before.len() > 65536 or before.contains-string("\0") or before == replacement {
+      return :err "Invalid wider edit source"
+    }
+    let reason = unicode/trim-text(value/prop(item, "reason"))
+    if reason.is-empty() or reason.len() > 4096 return :err "Invalid wider edit reason"
+    for ch in std/utf8/code-points(reason) {
+      if (unicode/is-control(ch.i()) and ch != 10) or (ch >= 0x202a and ch <= 0x202e) or
+         (ch >= 0x2066 and ch <= 0x2069) return :err "Invalid wider edit reason"
+    }
+    // The decoded response belongs to one input event. Review can
+    // remain open after the provider process has been released.
+    let alloc = self.memory.space()
+    :ok .{ start_line = first, end_line = last, expected_revision = revision,
+           before = before.copied-in(alloc), reason = reason.copied-in(alloc) }
+  }
+
+  fn wider-target(*self, b: *editor/item): ?editor/target {
+    let scope = self.expansion.try
+    if (not self.allow-expansion) or self.id != b.data.id or self.generation != b.generation or
+       scope.expected_revision != b.data.revision return :none
+    let t = b.data.text.&
+    if scope.start_line < 1 or scope.end_line < scope.start_line or scope.end_line > t.rows() return :none
+    let from = t.start(scope.start_line - 1)
+    let to = t.after(scope.end_line - 1)
+    if from > self.from or to < self.to or (from == self.from and to == self.to) return :none
+    if to - from != scope.before.len() or t.slice(from, to) != scope.before return :none
+    :some editor/between(from, to)
+  }
+}

@@ -105,6 +105,7 @@ def recorded(root, multiple=False, filename="sample.txt"):
     (root / filename).write_text(MULTILINE if multiple else "red\n")
     editor = Editor(root, [
         "-c", "disable_ai=false", "-c", "agent.backend=codex", "-c", "inline_context_preview=true",
+        "-c", "agent.auto_apply_inline_edits=false",
         "-c", "clipboard.enabled=false", "-c", "lsp.enabled=false",
         "-c", f"agent.command={json.dumps(str(provider))}", filename,
     ])
@@ -212,7 +213,17 @@ def run(exe, reference, name, *, directory="_src_"):
                 flags = [] if key in ("Escape", "Enter") else ["-l", "--"]
                 tmux("send-keys", "-t", "history:0", *flags, key)
                 time.sleep(0.15)
-                captured = visible_cells(tmux("capture-pane", "-t", "history:0", "-p", "-e"), root)
+                capture = ("capture-pane", "-t", "history:0", "-p", "-e")
+                raw = tmux(*capture)
+                if name == "answers" and key == "/color":
+                    # The filter may have painted only a prefix of the query.
+                    until = time.monotonic() + 4
+                    while "It is a color." not in raw:
+                        if time.monotonic() >= until:
+                            raise AssertionError(pane())
+                        time.sleep(0.02)
+                        raw = tmux(*capture)
+                captured = visible_cells(raw, root)
                 captures.append(captured)
                 screens.append("\n".join(row for row, _ in captured))
                 if name == "literal":

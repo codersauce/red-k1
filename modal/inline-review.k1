@@ -71,4 +71,54 @@ ns for app {
     }
     true
   }
+
+  fn applied-inline-key(*self, key: string) {
+    let r = self.assist.&
+    if key is {
+      "<Enter>" or "<Esc>" or "<C-c>" or "k" or "u" or "v" or "p" or "s" or "r" or "A" -> {},
+      _ -> { return }
+    }
+    let id = r.history-id.copied()
+    if key == "p" or key == "s" {
+      if self.inline-history.find-turn(id) is :some turn and self.inline-history.show(self, turn) {
+        self.inline-history.select-change(self, id)
+      }
+      return
+    }
+    if key == "A" {
+      if not self.begin-agent-prompt("Agent") {
+        self.notice("Agent is unavailable; the inline discussion remains in history")
+        return
+      }
+    }
+    let scope = r.scope.copied()
+    let group = r.discussion.copied()
+    let b = self.active()
+    let current = self.view().identity == r.window and b.data.id == r.id and
+      b.generation == r.generation and b.data.revision == r.revision
+    self.inline-form = .0
+    r.destroy()
+    if key == "v" { self.review-change(id, 0); return }
+    require self.inline-history.find-turn(id) is :some turn else { return }
+    if key == "u" {
+      if (not current) or not inline-log/can-undo(self.active(), turn) {
+        self.notice("inline edit is no longer the latest change. Use transaction history to revert it")
+        return
+      }
+      self.undo(false)
+      self.inline-history.notify(id)
+      self.say("")
+    } else if key == "r" {
+      require inline-log/locate(self, turn) is :some target else {
+        self.notice("Source is detached. Select the intended code and start a new inline request")
+        return
+      }
+      self.switch-to(target.buffer)
+      self.moved(target.start)
+      self.prepare-agent-at(true, "", :some between(target.start, target.end), group)
+      if self.inline-form.open {
+        self.assist.scope = scope.copied-in(self.assist.memory.space())
+      }
+    }
+  }
 }

@@ -6,10 +6,12 @@ ns for app {
       self.warn("AI is disabled")
       return
     }
-    if not self.invoke-plugin(command, "") {
-      self.warn("Agent plugin is unavailable")
-      return
-    }
+    if not self.begin-agent-prompt(command) self.warn("Agent plugin is unavailable")
+  }
+
+  fn begin-agent-prompt(*self, command: string): bool {
+    if value/yes(value/field(self.config, "disable_ai"), false) return false
+    if not self.invoke-plugin(command, "") return false
     // The plugin reads prompt history asynchronously. Protect keystrokes
     // arriving in the same terminal read as Space A from reaching the file.
     for w in self.workers {
@@ -18,6 +20,7 @@ ns for app {
         break
       }
     }
+    true
   }
 
   fn prepare-agent(*self, inline: bool, initial: string) {
@@ -90,10 +93,14 @@ ns for app {
       prior      = inline-log/discussion(self.inline-history.snapshot(), discussion).copied-in(a),
       stage      = :compose,
       inline,
+      allow-expansion = inline and (not self.visual()) and area.is-none() and discussion.is-empty(),
+      first-line = t.row(range.from) + 1,
+      last-line = t.row((range.to - 1).max(range.from)) + 1,
       scope    = scope.copied-in(a),
-      window   = self.window-identity(),
-      id       = b.data.id,
-      revision = b.data.revision,
+      window     = self.window-identity(),
+      id         = b.data.id,
+      generation = b.generation,
+      revision   = b.data.revision,
       provider = if (backend == "claude") "claude" else "codex",
       from     = range.from,
       to       = range.to,
@@ -117,7 +124,7 @@ ns for app {
     let b = self.active()
     let same-path = r.path.is-empty() or r.path == display-name(self.root, b.file.path)
     same-path and self.view().identity == r.window and
-      b.data.id == r.id and b.data.revision == r.revision and
+      b.data.id == r.id and b.generation == r.generation and b.data.revision == r.revision and
       b.data.text.is-boundary(r.from) and b.data.text.is-boundary(r.to) and
       b.data.text.slice(r.from, r.to) == r.original
   }
@@ -132,7 +139,9 @@ ns for app {
     let details = if r.stage is {
       :compose -> "CONTEXT TO SEND\n$scope\nUses the provider's local settings and workspace.\n\n${r.original}$prior",
       :waiting -> "Waiting for $provider…\n$scope\n\nCtrl-C stops the request. Escape returns to your file.",
-      :proposal -> "${r.response}\n\nORIGINAL\n${r.original}\n\nPROPOSED\n${r.replacement}",
+      :proposal -> if r.expansion is :some wider {
+        "Wider edit · lines ${wider.start_line}–${wider.end_line}\n${wider.reason}\n\nORIGINAL\n${wider.before}\n\nPROPOSED\n${r.replacement}"
+      } else "${r.response}\n\nORIGINAL\n${r.original}\n\nPROPOSED\n${r.replacement}",
       :answer -> r.response,
       :failed -> "Request failed\n\n${r.response}",
       _ -> ""
@@ -140,20 +149,44 @@ ns for app {
     self.info.replace(title, details)
   }
 
+  fn ready-to-apply(*self): bool {
+    let r = self.assist.&
+    let b = self.active()
+    if (not r.inline) or (not self.fresh-target()) or b.readonly or b.data.recording or
+       b.preview.is-some() or b.directory.is-some() return false
+    require self.inline-history.find-turn(r.history-id) is :some turn else { return false }
+    if r.expansion.is-some() and r.wider-target(b).is-none() return false
+    value/prop(turn, "state") == "ready" and value/prop(turn, "session_id") == r.thread and
+      value/prop(turn, "before") == r.original and
+      value/nested(turn, "result", "replacement") is :str text and text == r.replacement
+  }
+
   fn apply-proposal(*self, save: bool) {
+    self.commit-proposal(save, false)
+  }
+
+  fn commit-proposal(*self, save: bool, automatic: bool) {
     let r = self.assist.&
     if not r.stage is :proposal return
     let b = self.active()
-    if (not self.fresh-target()) or b.readonly or b.data.recording {
+    if not self.ready-to-apply() {
       self.warn("Target changed or is read-only. Nothing applied")
       return
+    }
+    if r.expansion is :some wider {
+      if automatic return
+      require r.wider-target(b) is :some range else { return }
+      r.from = range.from
+      r.to = range.to
+      r.original = wider.before
     }
     let t = self.text()
     let cursor = self.view().cursor
     let pos = t.position(cursor)
     self.begin-agent-edit(b, "inline assist", r.thread, r.history-id)
     let changed = self.edit(r.from, r.to, r.replacement)
-    if changed and cursor >= r.from and cursor <= r.to {
+    if changed and automatic self.moved(r.from)
+    else if changed and cursor >= r.from and cursor <= r.to {
       let row = pos.row.min(t.rows() - 1)
       self.moved(t.byte-offset(.{ row, scalar = pos.scalar }) ? t.end(row))
     }
@@ -166,6 +199,15 @@ ns for app {
       return
     }
     self.inline-history.applied(self, b)
+    if automatic {
+      r.stage = :applied
+      r.revision = b.data.revision
+      r.to = r.from + r.replacement.len()
+      self.inline-history.select-change(self, r.history-id)
+      self.inline-history.notify(r.history-id)
+      self.inline-form = .0 | .{ open = true, identity = r.history-id }
+      return
+    }
     r.destroy()
     if save {
       if self.save(b, "", false) is :err why self.warn("Applied and still unsaved. $why")
@@ -226,10 +268,26 @@ ns for app {
 
   fn poll-agent(*self): bool {
     if not self.assist.poll() return false
-    self.inline-history.received(self, not self.mode is :agent)
-    if (self.mode is :agent) self.agent-panel()
-    else self.say("Agent result ready. Use :AgentResult to review")
+    self.finish-agent-reply()
     true
+  }
+
+  fn finish-agent-reply(*self) {
+    let r = self.assist.&
+    let foreground = self.mode is :agent
+    if r.expansion.is-some() and r.stage is :proposal {
+      let valid = if self.lookup(r.id) is :some b r.wider-target(b).is-some() else false
+      if not valid r.fail("Wider edit must contain and extend the current target with matching source")
+    }
+    self.inline-history.received(self, not foreground)
+    // Hiding a request leaves its result for review. A new generation,
+    // even with identical text after a reload, invalidates the snapshot.
+    if foreground and r.stage is :proposal and r.expansion.is-none() and
+       value/yes(value/nested(self.config, "agent", "auto_apply_inline_edits"), true) and
+       (not value/yes(value/field(self.config, "disable_ai"), false)) and self.ready-to-apply() {
+      self.commit-proposal(false, true)
+    } else if foreground self.agent-panel()
+    else self.say("Agent result ready. Use :AgentResult to review")
   }
 }
 

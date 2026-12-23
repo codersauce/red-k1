@@ -137,7 +137,7 @@ ns for app {
     } else if self.inline-form.open {
       index = -1
       help.surface = "Dialog"
-      let actions = inline-actions(self.inline-form)
+      let actions = inline-actions(self)
       actions.sort-by(fn item. "${item.label} ${item.key}")
       for item in actions { help.local(item.key, item.label, item.token) }
     } else if self.mode is :picker and pack-confirming(self.chooser.&) {

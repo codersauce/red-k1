@@ -32,13 +32,10 @@ def review(exe, reference):
         ed.send("q")
         ed.sees("NORMAL")
         ed.send(" ireplace the color line\r", frame=False)
-        if reference:
-            ed.sees("Applied to buffer")
-            ed.send("\x1b")
-        else:
-            ed.sees("PROPOSED")
-            ed.send("a")
-            ed.sees("Applied without saving")
+        ed.sees("Applied to buffer (unsaved)")
+        assert "PROPOSED" not in ed.screen
+        ed.send("\x1b")
+        ed.wait(lambda: "Applied to buffer (unsaved)" not in ed.screen)
         assert source.read_bytes() == b"red\n"
         assert other.read_bytes() == b"untouched\n"
 
@@ -60,6 +57,7 @@ def review(exe, reference):
         assert f"/{shown}:1" in ed.screen, ed.screen
         assert source.read_bytes() == b"Edited\n"
         ed.send("\x1b")
+        ed.wait(lambda: "Inline changes" not in ed.screen)
         save(b"red\n")
         messages = [json.loads(row) for row in (root / "provider.events").read_text().splitlines()]
         assert sum(m.get("method") == "turn/start" for m in messages) == 1

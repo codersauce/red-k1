@@ -65,7 +65,7 @@ fn draw-source(
   let active = focus and part.row == cursor-row and (a.hx.enabled or not a.visual()) and (not a.completion.filtering(a)) and
     (not a.hover.open()) and (not a.comment-view.open) and (not a.inline-browser.open) and
     (not a.rename.open) and (not a.status.open) and (not a.browser.open) and
-    (not picker-open) and a.dialog-worker().is-none()
+    (not picker-open) and (not a.inline-form.open) and a.dialog-worker().is-none()
   let paper: role = if active :active else :paper
   f.fill(area.x, y, area.width, paper)
   let numbers = l.gutter - l.lane

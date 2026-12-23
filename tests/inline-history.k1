@@ -209,7 +209,7 @@
     let hash = grammar/sha256("red")
     let comment = std/json/to-value(.{ start_line = 1, end_line = 1, message = "Consider blue" })
     let result = std/json/to-value(.{ comments = json:array [comment] })
-    let turn = inline-log/initial("one", "Review this", "red", place).merge(std/json/to-value(.{
+    let turn = inline-log/initial("one", "Review this", "red", place, false).merge(std/json/to-value(.{
       state = "completed", result, comment_locations = json:array [place], comment_source_ids = json:array [:str hash]
     }))
     let group = std/json/to-value(.{ id = "thread", turns = json:array [turn], resolved = true })

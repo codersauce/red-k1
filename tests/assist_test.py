@@ -23,7 +23,7 @@ class AssistTest(unittest.TestCase):
         self.provider.chmod(0o755)
         self.log = self.root / "provider.events"
 
-    def start(self, backend="codex", path="file.txt", options=(), *, preview=True):
+    def start(self, backend="codex", path="file.txt", options=(), *, preview=True, review=False):
         option = "command" if backend == "codex" else "claude_command"
         e = Editor(
             self.root,
@@ -33,6 +33,7 @@ class AssistTest(unittest.TestCase):
                 "-c",
                 f"agent.backend={backend}",
                 *(("-c", "inline_context_preview=true") if preview else ()),
+                *(("-c", "agent.auto_apply_inline_edits=false") if review else ()),
                 *options,
                 path,
             ],
@@ -137,8 +138,134 @@ class AssistTest(unittest.TestCase):
         e.quit(":wq\r")
         self.assertEqual(self.file.read_text(), "fXirst\nsecond\n")
 
+    def test_auto_apply_is_a_single_unsaved_edit_and_keeps_its_review(self):
+        e = self.start(preview=False)
+        e.send(" iautomatic\r")
+        e.sees("Applied to buffer (unsaved)")
+        self.assertNotIn("PROPOSED", e.screen)
+        self.assertIn("Edited", e.screen)
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+        e.send("v")
+        e.sees("Inline changes")
+        self.assertIn("undo edit", e.screen)
+        e.send("u")
+        e.sees("Historical diff")
+        e.send("\x1b")
+        e.sees("Inline edit undone")
+        turn = self.history(e, "automatic")[0]["turns"][0]
+        self.assertEqual(turn["state"], "completed")
+        self.assertEqual(turn["disposition"], "undone")
+        self.assertTrue(turn["transaction_id"])
+        self.assertEqual(turn["before"], "first\n")
+        self.assertEqual(turn["result"]["replacement"], "Edited\n")
+        e.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+
+    def test_auto_apply_selected_bytes_then_explicit_save_and_undo(self):
+        e = self.start(preview=False)
+        e.send("jvll ishorter\r")
+        e.sees("Applied to buffer (unsaved)")
+        self.assertIn("Editedond", e.screen)
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+        e.send("\x1b")
+        e.wait(lambda: "Applied to buffer" not in e.screen)
+        e.send(":w\r")
+        e.saved(self.file)
+        self.assertEqual(self.file.read_bytes(), b"first\nEditedond\n")
+        e.send("u")
+        e.sees("second")
+        e.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+
+    def test_auto_apply_undo_shortcut_leaves_no_pending_proposal(self):
+        e = self.start(preview=False)
+        e.send(" iautomatic\r")
+        e.sees("Applied to buffer (unsaved)")
+        e.send("u")
+        e.sees("Inline edit undone")
+        self.assertNotIn("Edited", e.screen)
+        self.assertIn("first", e.screen)
+        e.quit(":q\r")
+
+    def test_auto_apply_rejects_provider_chosen_files_and_identical_text(self):
+        e = self.start(preview=False)
+        e.send(" iwrong destination\r")
+        e.sees("Unexpected inline result field")
+        e.send("\x1b")
+        e.sees("NORMAL")
+        e.send(" isame text\r")
+        e.sees("Test proposal")
+        self.assertNotIn("PROPOSED", e.screen)
+        e.send("\x1b")
+        e.sees("NORMAL")
+        e.quit(":q\r")
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+        self.assertFalse((self.root / "other.txt").exists())
+
+    def test_wider_edit_requires_review_then_one_unsaved_transaction(self):
+        e = self.start(preview=False)
+        e.send(" iwider\r")
+        e.sees("Wider edit")
+        self.assertIn("lines 1–2", e.screen)
+        self.assertIn("Keep both lines together", e.screen)
+        self.assertIn("PROPOSED", e.screen)
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+        e.send("a")
+        e.sees("Applied without saving")
+        self.assertIn("red", e.screen)
+        self.assertIn("blue", e.screen)
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+        t = self.history(e, "wider")[0]["turns"][0]
+        self.assertEqual(t["before"], "first\nsecond\n")
+        self.assertEqual(t["result"]["expanded_scope"]["before"], t["before"])
+        self.assertEqual(t["location"]["end_char"], 9)
+        self.assertTrue(t["allow_expansion"])
+        self.assertTrue(t["transaction_id"])
+        e.send("u")
+        e.sees("second")
+        e.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+
+    def test_wider_edit_rechecks_the_revision_after_review(self):
+        e = self.start(preview=False)
+        e.send(" iwider\r")
+        e.sees("Wider edit")
+        e.send("\x1b")
+        e.sees("NORMAL")
+        e.send("jA!\x1b")
+        e.sees("second!")
+        e.send(":AgentResult\r")
+        e.sees("PROPOSED")
+        e.send("a")
+        e.sees("Target changed")
+        e.send("d")
+        e.sees("declined")
+        e.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), b"first\nsecond!\n")
+
+    def test_expansion_cannot_change_files_or_widen_an_explicit_selection(self):
+        for prompt, failure in (
+            ("viw iwider", "Cannot expand an explicit selection"),
+            (" iwider other", "Unexpected field in wider edit"),
+            (" iwider stale", "different revision"),
+            (" iwider disjoint", "must contain and extend"),
+            (" iwider mismatch", "must contain and extend"),
+            (" iwider same", "must contain and extend"),
+            (" iwider outside", "must contain and extend"),
+        ):
+            with self.subTest(prompt=prompt):
+                e = self.start(preview=False)
+                e.send(prompt + "\r", frame=False)
+                e.sees(failure)
+                self.assertNotIn("PROPOSED", e.screen)
+                e.send("\x1b")
+                e.sees("NORMAL")
+                e.quit(":q\r")
+                self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+                self.assertFalse((self.root / "other.txt").exists())
+
     def test_history_tracks_approval_undo_and_scalar_offsets(self):
-        e = self.start()
+        e = self.start(review=True)
         e.send("j irewrite this\x13")
         e.sees("PROPOSED")
         e.send("\x1b")
@@ -217,7 +344,7 @@ class AssistTest(unittest.TestCase):
         self.assertEqual(self.file.read_text(), "first\nsecond\n")
 
     def test_opt_out_preserves_live_history_only(self):
-        e = self.start(options=("-c", "persist_inline_history=false"))
+        e = self.start(options=("-c", "persist_inline_history=false"), review=True)
         e.send(" iremember in memory\x13")
         e.sees("PROPOSED")
         e.send("d")
@@ -233,7 +360,7 @@ class AssistTest(unittest.TestCase):
         self.assertNotIn("Test proposal", data)
 
     def test_continue_previews_previous_turns_before_explicit_send(self):
-        e = self.start()
+        e = self.start(review=True)
         e.send("jvll ireword\x13")
         e.sees("PROPOSED")
         e.send("d")
@@ -263,7 +390,7 @@ class AssistTest(unittest.TestCase):
         e.quit()
 
     def test_context_apply_and_undo(self):
-        e = self.start()
+        e = self.start(review=True)
         e.send("jvll i")
         e.sees("CONTEXT TO SEND")
         e.sees("3 bytes")
@@ -284,7 +411,7 @@ class AssistTest(unittest.TestCase):
         e.quit(":q\r")
 
     def test_decline_and_save(self):
-        e = self.start("claude")
+        e = self.start("claude", review=True)
         e.send(" ireplace\x13")
         e.sees("PROPOSED")
         e.send("d")
@@ -297,7 +424,7 @@ class AssistTest(unittest.TestCase):
         e.quit(":q\r")
 
     def test_only_the_acknowledged_provider_turn_can_supply_a_replacement(self):
-        e = self.start()
+        e = self.start(review=True)
         for prompt in ("late", "reordered"):
             e.send(f" i{prompt}\x13")
             e.sees("PROPOSED")
@@ -314,7 +441,7 @@ class AssistTest(unittest.TestCase):
         self.assertEqual(self.file.read_text(), "first\nsecond\n")
 
     def test_same_buffer_in_another_split_cannot_accept_the_proposal(self):
-        e = self.start()
+        e = self.start(review=True)
         e.send(" irewrite\x13")
         e.sees("PROPOSED")
         e.send("\x1b")

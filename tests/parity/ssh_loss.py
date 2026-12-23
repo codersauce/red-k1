@@ -81,7 +81,7 @@ def run(root, command=local_command):
     settings.write_text(
         "fetch_release_notes=false\nshow_whats_new=false\ninline_context_preview=true\n"
         "[lsp]\nenabled=false\n[updates]\nmode='off'\n[clipboard]\nenabled=false\n"
-        f"[agent]\nbackend='codex'\ncommand={json.dumps(str(provider))}\n"
+        f"[agent]\nbackend='codex'\nauto_apply_inline_edits=false\ncommand={json.dumps(str(provider))}\n"
     )
     env = dict(
         HOME=str(root), XDG_CONFIG_HOME=str(root / "config"),
