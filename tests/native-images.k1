@@ -1,0 +1,136 @@
+#if k1/test ns test-native-pictures {
+  use std/json/json
+
+  fn frame(a: *editor/app) {
+    let f = editor/paint(a)
+    let images: list[json] = []
+    for part in f.native-pieces(a.display.cell()) {
+      let view = part.view
+      let raw = view.raster(a.pictures.&, view.source.width, view.source.height).!
+      let box = part.area
+      let px = part.pixels
+      images.append(:object [
+        .{ key = "area", value = :array [:int box.x, :int box.y, :int box.width, :int box.height] },
+        .{ key = "pixels", value = :array [:int px.x, :int px.y, :int px.width, :int px.height] },
+        .{ key = "raster", value = :array [:int part.raster.cols, :int part.raster.rows] },
+        .{ key = "size", value = :array [:int raw.width, :int raw.height] },
+        .{ key = "digest", value = :str grammar/sha256(string/wrap-bytes(raw.rgba)) }
+      ])
+    }
+    let scene: json = :array images.as-span()
+    println("PICTURES ${std/json/to-string(scene)}")
+  }
+
+  fn replay(test: json) {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.display.native = true
+    let base = value/with-field(config/BUILTIN, "plugins", :object [])
+    a.config = value/with-field(base, "markdown_images", value/field(test, "mode"))
+    a.options = config/settings(a.config)
+    let _ = a.install(value/prop(test, "file"), value/prop(test, "initial"), :none)
+    a.surface-size(60, 18)
+    frame(a)
+    for step in value/elements(value/field(test, "steps")) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      if step is :str key a.key(key)
+      else {
+        let size = value/elements(step)
+        a.surface-size(value/number(size.[0], 0), value/number(size.[1], 0))
+      }
+      frame(a)
+    }
+  }
+
+  // The optional driver compares every frame to the embedded Rust core.
+  fn(test-runtime) native-scene-replay() {
+    require std/sys/env("RED_K1_IMAGE_CASES") is :some path else { return }
+    let cases = std/json/parse[span[json]](disk/read(path, 4194304).!.content).!
+    for test in cases {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      replay(test)
+    }
+  }
+}
+
+#if k1/test ns test-native-pictures {
+  fn(test-runtime) native-pixels-blend-transparent-edges-before-interpolation() {
+    let bytes: span[u8] = [
+      255, 0, 0, 255, 0, 255, 0, 0,
+      0, 0, 255, 255, 0, 0, 0, 128
+    ]
+    let image = picture/image.{ width = 2, height = 2, rgba = bytes }
+    let paper = screen/channel-color.{ r = 16, g = 16, b = 20 }
+    let view = editor/picture-view.0
+    let tile = screen/native-piece.{
+      view = view.&, area = .0, pixels = .{ x = 0, y = 0, width = 2, height = 2 },
+      raster = .{ cols = 2, rows = 2 }
+    }
+    let top = image.strip(tile, 3, 2, 0, 1, paper)
+    assert-equals(top.[0], 0xffff0000u32)
+    assert-equals(top.[1], 0xff88080au32)
+    assert-equals(top.[2], 0xff101014u32)
+    let bottom = image.strip(tile, 3, 2, 1, 1, paper)
+    assert-equals(bottom.[0], 0xff0000ffu32)
+    assert-equals(bottom.[2], 0xff08080au32)
+    let second = tile | .{ pixels = .{ x = 1, y = 0, width = 1, height = 2 } }
+    let crop = image.strip(second, 1, 2, 0, 2, paper)
+    assert-equals(crop.[0], top.[2])
+    assert-equals(crop.[1], bottom.[2])
+  }
+
+  fn(test-runtime) adjacent-picture-strips-agree-at-fractional-boundaries() {
+    let bytes = disk/read("${k1/module-dir()}/packaging/icons/red-k1-16.png", picture/MAX_BYTES).!.content
+    let image = picture/decode(bytes, mem/current-arena()).!
+    let view = editor/picture-view.0
+    let tile = screen/native-piece.{
+      view = view.&, area = .0, pixels = .{ x = 3, y = 2, width = 12, height = 10 },
+      raster = .{ cols = 16, rows = 16 }
+    }
+    let paper = screen/channel-color.{ r = 16, g = 16, b = 20 }
+    let whole = image.strip(tile, 201, 95, 0, 95, paper)
+    let memory = lifetime/create(4096)
+    defer lifetime/release(memory)
+    mem/push-arena(memory)
+    defer { let _ = mem/pop-arena() }
+    let top: size = 0
+    for height in [23, 24, 24, 24]: span[size] {
+      let strip = image.strip(tile, 201, 95, top, height, paper)
+      for pixel in strip { assert-equals(pixel, whole.[201 * top + it-index]) }
+      assert(lifetime/census/reserved(memory) < 128 * 1024)
+      memory.reset()
+      top = top + height
+    }
+  }
+}
+
+#if k1/test ns test-native-pictures {
+  fn(test-runtime) the-row-cache-detects-crops-and-replacements-on-blank-cells() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.display.native = true
+    a.config = config/BUILTIN
+    let text = "intro\n![demo](red-k1-128.png)\nend\n"
+    let _ = a.install("${k1/module-dir()}/packaging/icons/photo.md", text, :none)
+    a.surface-size(60, 18)
+    let f = editor/paint(a)
+    let parts = f.native-pieces(a.display.cell())
+    assert-equals(parts.len(), 1)
+    let part = parts.[0]
+    let y = part.area.y
+    assert(y > 0)
+    let line = f.encode(y)
+    let key = desktop/row-key(line, parts, y)
+    assert(key != line)
+    assert-equals(desktop/row-key(line, parts, y - 1), line)
+    assert-equals(desktop/row-key(line, [], y), line)
+    let old = part.pixels
+    let crop = part | .{ pixels = old | .{ y = old.y + 1, height = old.height - 1 } }
+    assert(desktop/row-key(line, [crop], y) != key)
+    assert-equals(desktop/row-key(line, parts, y), key)
+    part.view.source.id = part.view.source.id + 1
+    assert(desktop/row-key(line, parts, y) != key)
+  }
+}

@@ -188,6 +188,19 @@ void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
     cairo_restore(view.cr);
 }
 
+void rk_gui_pixels(int64_t row, int64_t x, int64_t y, int64_t width, int64_t height, const uint32_t *data) {
+    (void)row;
+    if (!view.surface || x < 0 || y < 0 || x + width > cairo_image_surface_get_width(view.surface) ||
+        y + height > cairo_image_surface_get_height(view.surface)) return;
+    cairo_surface_flush(view.surface);
+    unsigned char *dest = cairo_image_surface_get_data(view.surface);
+    int stride = cairo_image_surface_get_stride(view.surface);
+    if (!dest) return;
+    for (int64_t i = 0; i < height; ++i)
+        memcpy(dest + (y + i) * stride + x * 4, data + i * width, width * 4);
+    cairo_surface_mark_dirty_rectangle(view.surface, x, y, width, height);
+}
+
 void rk_gui_cursor(int64_t x, int64_t y, int bar, int visible) {
     view.cx = (int)x;
     view.cy = (int)y;

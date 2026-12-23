@@ -1,0 +1,24 @@
+// Native windows sample the source resolution. The texture coordinates
+// use the same raster as the terminal, even when only one row is visible.
+ns screen
+use editor/rect
+
+type native-piece = {
+  view: *editor/picture-view, area: rect,
+  pixels: rect, raster: picture/extent
+}
+
+ns for frame {
+  fn native-pieces(*self, cell: picture/cell-size): span[native-piece] {
+    let result: list[native-piece] = []
+    for image in self.graphics {
+      let view = image.view
+      if not view.mode is :native continue
+      let raster = picture/raster(view.source, view.area, cell)
+      for area in image.uncovered(self) {
+        result.append(.{ view, area, pixels = image.pixels(raster, area), raster })
+      }
+    }
+    result.as-span()
+  }
+}

@@ -62,6 +62,9 @@
       points: ?*boxes/point,
       count: size
     )
+    fn(extern("rk_gui_pixels")) pixels(
+      row: size, x: size, y: size, width: size, height: size, data: ptr
+    )
     fn(extern("rk_gui_cursor")) cursor(x: size, y: size, bar: i32, visible: i32)
     fn(extern("rk_gui_destination")) destination(suggested: *u8): ?*u8
     fn(extern("rk_gui_copy")) copy(bytes: ptr, n: size, primary: i32): i32
@@ -144,9 +147,12 @@
     let grid = metrics.0
     let shapes = boxes/mesh.0
     os/frame(f.rows, color(f.&, :paper), color(f.&, :accent), if f.light 1 else 0, title.to-c(), grid.&)
+    let images = f.native-pieces(a.display.cell())
     for y in 0.until(f.rows) {
-      let fresh = f.encode(y)
-      if cache.changed(y, fresh) draw-row(f.&, y, grid, shapes.&, draw-boxes)
+      let key = row-key(f.encode(y), images, y)
+      if not cache.changed(y, key) continue
+      draw-row(f.&, y, grid, shapes.&, draw-boxes)
+      draw-images(a, f.&, images, y, grid)
     }
     os/cursor(f.cursor-x, f.cursor-y, if f.bar 1 else 0, if f.hide 0 else 1)
     a.chat.presented(f.agent-offer)
@@ -577,6 +583,7 @@
     }
     defer os/end()
     a.clip.desktop = true
+    a.display.native = true
     a.plain-icons = os/icons() == 0
     terminal/os/setup-signals()
     let cache = screen/cache.0

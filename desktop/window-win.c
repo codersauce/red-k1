@@ -227,6 +227,16 @@ static void paint(HDC dc) {
     }
 }
 
+void rk_gui_pixels(int64_t row, int64_t x, int64_t y, int64_t width, int64_t height, const uint32_t *data) {
+    (void)row;
+    if (!gui.pixels || x < 0 || y < 0 || x + width > gui.width || y + height > gui.height) return;
+    // Finish pending text draws before accessing the top-down DIB directly.
+    GdiFlush();
+    uint32_t *dest = gui.pixels;
+    for (int64_t i = 0; i < height; ++i)
+        memcpy(dest + (y + i) * gui.width + x, data + i * width, width * 4);
+}
+
 void rk_gui_cursor(int64_t x, int64_t y, int bar, int visible) {
     gui.cx = (int)x;
     gui.cy = (int)y;

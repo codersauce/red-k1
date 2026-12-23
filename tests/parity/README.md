@@ -39,6 +39,8 @@ Blood and topic help need the Red 0.17.0 executable. Keep earlier results dated 
 
 Use [the desktop settings comparison](../../docs/testing.md#compare-desktop-settings) with a Revide binary. It runs separately from the terminal `settings.py` suite and uses the configuration and diagnostics of the native application.
 
+For local Markdown pictures, [compare the native scene](../../docs/testing.md#compare-desktop-markdown-images) at each input and verify the K1 window pixels separately.
+
 The [desktop drawing checks](../../docs/testing.md#compare-desktop-drawing) compare geometry directly with Revide and check for gaps in K1 window captures. The two tests cover different stages of drawing.
 
 ## Compare every key with recovery state

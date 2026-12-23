@@ -1,0 +1,51 @@
+ns desktop {
+  use screen/native-piece
+
+  fn covers(part: native-piece, row: size): bool {
+    row >= part.area.y and row < part.area.y + part.area.height
+  }
+
+  // A replacement or crop can leave all the text and colors unchanged.
+  // Include just the visible pieces in each desktop row's cache key.
+  fn row-key(text: string, parts: span[native-piece], row: size): string {
+    let key = string-builder/new()
+    for part in parts {
+      if not covers(part, row) continue
+      if key.peek().is-empty() key.write(text)
+      let a = part.area
+      let p = part.pixels
+      key.write("\0${part.view.source.id}:${a.x},${a.y},${a.width},${a.height}")
+      key.write("/${p.x},${p.y},${p.width},${p.height}/${part.raster.cols},${part.raster.rows}")
+    }
+    if key.peek().is-empty() text else key.build()
+  }
+
+  // Adjacent strips share a rounded physical edge, even at fractional
+  // font sizes. Use the whole piece for the vertical sample position.
+  #if params.desktop fn edge(grid: metrics, count: size, pitch: f32): size {
+    ((grid.inset + count.to-f32() * pitch) * grid.scale + 0.5).trunc[size]
+  }
+
+  #if params.desktop fn draw-images(
+    a: *editor/app, f: *screen/frame, parts: span[native-piece], y: size, grid: metrics
+  ) {
+    for part in parts {
+      if not covers(part, y) continue
+      let box = part.area
+      let left = edge(grid, box.x, grid.pitch)
+      let width = edge(grid, box.x + box.width, grid.pitch) - left
+      let first = edge(grid, box.y, grid.line)
+      let height = edge(grid, box.y + box.height, grid.line) - first
+      let top = edge(grid, y, grid.line)
+      let rows = edge(grid, y + 1, grid.line) - top
+      if width <= 0 or rows <= 0 continue
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let view = part.view
+      require view.raster(a.pictures.&, view.source.width, view.source.height) is :some image else { continue }
+      let paper = screen/channels(f.background(f.cells.[y * f.cols + box.x]))
+      let pixels = image.strip(part, width, height, top - first, rows, paper)
+      os/pixels(y, left, top, width, rows, pixels.data-ptr())
+    }
+  }
+}

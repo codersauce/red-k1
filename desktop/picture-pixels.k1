@@ -1,0 +1,60 @@
+// Sample one physical strip at a time. All desktop backends accept the
+// same opaque 0xffRRGGBB pixels. Only the window's backing store retains them.
+ns picture
+
+type tap = { first: size, next: size, weight: f32 }
+
+fn tap-at(index: size, length: size, from: size, count: size, raster: size, source: size): tap {
+  // A pixel center halfway between two texels blends both. Clamp at the
+  // original image boundary, so adjacent pieces agree at a clipped edge.
+  let t = (index.to-f32() + 0.5) / length.to-f32()
+  let u = (from.to-f32() + t * count.to-f32()) * source.to-f32() / raster.to-f32()
+  let at = (u - 0.5).max(0.0).min((source - 1).to-f32())
+  let first = at.trunc[size]
+  .{ first, next = (first + 1).min(source - 1), weight = at - first.to-f32() }
+}
+
+fn mix(a: f32, b: f32, weight: f32): f32 { a + (b - a) * weight }
+
+ns for image {
+  // Blend against the paper before interpolation. A transparent texel's
+  // hidden RGB must not bleed into the colored edge next to it.
+  fn over(self, at: size, channel: size, paper: f32): f32 {
+    let alpha = self.rgba.[at + 3].to-f32() / 255.0
+    mix(paper, self.rgba.[at + channel].to-f32(), alpha)
+  }
+
+  fn pixel(self, col: tap, row: tap, channels: span[size]): u32 {
+    let top = row.first * self.width
+    let bottom = row.next * self.width
+    let rgb: u32 = 255u32 << 24
+    for bg in channels {
+      let c = it-index
+      let a = self.over((top + col.first) * 4, c, bg.to-f32())
+      let b = self.over((top + col.next) * 4, c, bg.to-f32())
+      let d = self.over((bottom + col.first) * 4, c, bg.to-f32())
+      let e = self.over((bottom + col.next) * 4, c, bg.to-f32())
+      let value = mix(mix(a, b, col.weight), mix(d, e, col.weight), row.weight)
+      rgb = rgb | ((value + 0.5).trunc[u32] << (16 - 8 * c))
+    }
+    rgb
+  }
+
+  fn strip(
+    self, part: screen/native-piece, width: size, height: size, top: size, rows: size,
+    paper: screen/channel-color
+  ): span[u32] {
+    let channels: span[size] = [paper.r, paper.g, paper.b]
+    let px = part.pixels
+    let cols = buffer/allocate[tap](width)
+    for x in 0.until(width) {
+      cols.[x] = tap-at(x, width, px.x, px.width, part.raster.cols, self.width)
+    }
+    let data = buffer/allocate[u32](width * rows)
+    for y in 0.until(rows) {
+      let v = tap-at(top + y, height, px.y, px.height, part.raster.rows, self.height)
+      for x in 0.until(width) { data.[y * width + x] = self.pixel(cols.[x], v, channels) }
+    }
+    data.as-span()
+  }
+}

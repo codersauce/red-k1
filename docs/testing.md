@@ -144,6 +144,25 @@ With Pillow installed, run the [native pixel test](../tests/desktop_pixels.py) o
 python3 tests/desktop_pixels.py "./bin/Red K1.app/Contents/MacOS/red-k1-desktop"
 ```
 
+### Compare desktop Markdown images
+
+Use the pinned editor source in a disposable checkout. The [Rust driver](../tools/native_images.rs) runs the embedded editor used by Revide with local PNGs and no plugins, clipboard provider, language servers or AI. Build it as an example in that checkout.
+
+```fish
+mkdir -p .cache/editor-update/examples
+cp tools/native_images.rs .cache/editor-update/examples/red_k1_images.rs
+cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --example red_k1_images
+python3 tests/parity/desktop_images.py .cache/editor-update/target/release/examples/red_k1_images
+```
+
+The [scene comparison](../tests/parity/desktop_images.py) checks each image’s source dimensions, RGBA digest, cell rectangle and normalized texture coordinates after each key and resize. It checks split panes separately when the reference combines both placements. Use `--strict` to require identical placements there as well.
+
+With Pillow and its color management module installed, run the [pixel test](../tests/desktop_picture_pixels.py) against a local K1 desktop build. Use a disposable Xvfb display on Linux. The hidden-window captures check corner colors, orientation, row seams, transparent pixels, fractional sizing, a forced terminal protocol and disabled images. The source file must remain unchanged.
+
+```fish
+python3 tests/desktop_picture_pixels.py "./bin/Red K1.app/Contents/MacOS/red-k1-desktop"
+```
+
 ### Exercise the native window
 
 From an interactive macOS login session, run `make desktop`. Select a new output path for each capture. The test uses a hidden window.

@@ -15,6 +15,8 @@
 @property NSInteger x, width;
 @property(strong) NSColor *background, *foreground;
 @property(strong) NSBezierPath *shape;
+@property(strong) NSBitmapImageRep *pixels;
+@property NSRect destination;
 @property(copy) NSAttributedString *string;
 @end
 @implementation RKRun
@@ -145,6 +147,11 @@ static NSFont *iconFont(CGFloat size) {
     for (NSUInteger y = 0; y < _rows.count; ++y) {
         if (inset + (y + 1) * _line < NSMinY(rect) || inset + y * _line > NSMaxY(rect)) continue;
         for (RKRun *run in _rows[y]) {
+            if (run.pixels) {
+                [run.pixels drawInRect:run.destination fromRect:NSZeroRect operation:NSCompositingOperationCopy
+                              fraction:1 respectFlipped:YES hints:nil];
+                continue;
+            }
             NSRect area = [self cell:run.x row:y count:run.width];
             // A fractional background can shade the preceding glyph's last
             // pixel. Meet the same physical edges as the two adjacent cells.
@@ -528,6 +535,26 @@ void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
         }
         [canvas.rows[y] addObject:run];
         [canvas setNeedsDisplayInRect:[canvas cell:x row:y count:width]];
+    }
+}
+
+void rk_gui_pixels(int64_t row, int64_t x, int64_t y, int64_t width, int64_t height, const uint32_t *data) {
+    @autoreleasepool {
+        NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc]
+            initWithBitmapDataPlanes:NULL pixelsWide:width pixelsHigh:height
+            bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
+            bitmapFormat:NSBitmapFormatAlphaFirst
+            bytesPerRow:width * 4 bitsPerPixel:32];
+        if (!bitmap.bitmapData) return;
+        // NSBitmapImageRep expects the alpha byte first in memory.
+        uint32_t *argb = (uint32_t *)bitmap.bitmapData;
+        for (int64_t i = 0; i < width * height; i++) argb[i] = CFSwapInt32HostToBig(data[i]);
+        CGFloat scale = window.backingScaleFactor;
+        RKRun *run = [RKRun new];
+        run.pixels = bitmap;
+        run.destination = NSMakeRect(x / scale, y / scale, width / scale, height / scale);
+        [canvas.rows[row] addObject:run];
+        [canvas setNeedsDisplayInRect:run.destination];
     }
 }
 

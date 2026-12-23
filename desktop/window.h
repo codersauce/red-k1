@@ -48,6 +48,9 @@ void rk_gui_frame(int64_t rows, uint32_t background, uint32_t accent, int light,
                   RKGrid *grid);
 void rk_gui_run(int64_t x, int64_t y, int64_t width, uint32_t fg, uint32_t bg,
                 int face, const void *data, size_t n, const RKPoint *points, size_t count);
+// A piece of one text row in physical pixels. Copy the opaque 0xffRRGGBB
+// strip during this call. The editor releases its scratch storage on return.
+void rk_gui_pixels(int64_t row, int64_t x, int64_t y, int64_t width, int64_t height, const uint32_t *data);
 void rk_gui_cursor(int64_t x, int64_t y, int bar, int visible);
 #ifdef __APPLE__
 // The text and column boundaries borrow a single K1 frame.
