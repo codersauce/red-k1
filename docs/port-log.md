@@ -72,6 +72,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Indenting pasted Vim code in one undo step
+
+At `85d3395`, `formatting.on_paste` aligns multiline code with the surrounding block while preserving relative indentation. Set it to `false` to keep the pasted indentation. Undo reverses the paste and its indentation together. Tabs and spaces inside multiline strings keep their original bytes, even when they occupy the same display width.
+
+The [local formatting pass](../tests/paste-indent.k1) skips input over 512 lines or 256 KiB and files larger than 2 MiB. These limits do not truncate the paste. Only incoming bracketed terminal paste converts CR and CRLF to LF. Existing line breaks stay intact.
+
+The Apple Silicon [paste comparison](../tests/parity/paste_indent.py) against isolated Rust `a9af0d1f` covered 361 scenarios, 4,069 screens including four selection controls, 184 in-memory clipboard events and 722 saves including 12 literal-byte checks. The frozen K1 terminal also passed this suite and all 89 clipboard histories against the published 0.17.0 release.
+
+The development run passed 681 sanitizer checks. Per-key comparisons matched 18,863 states directly and checked 87 corrections separately.
+
 ### Highlighting JavaScript, TypeScript, JSX, TSX, YAML and Fish
 
 At `f03265d`, K1 uses Rust Red’s highlighting queries for these six languages. The [importer](../tools/highlights.py) checks the query sources and license notices against the pinned grammar revisions. The [replacement test](../tests/source-render.k1) switched grammars 24 times, checked the parameter and built-in name colors and verified that the live arena count returned to its starting value.
