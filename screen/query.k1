@@ -4,6 +4,16 @@ use screen/role
 
 type run = { first: size, last: size, color: role }
 
+// The four ECMA grammars share the base query. Only JavaScript and
+// JSX use Red's parameter refinement. TypeScript supplies its own.
+let ECMA: string = catalog/read("queries/highlights/javascript.scm")
+let ELEMENTS: string = catalog/read("queries/highlights/jsx.scm")
+let JAVASCRIPT: string = ECMA.concat("\n").concat(catalog/read("queries/highlights/parameters.scm"))
+let TYPESCRIPT: string = ECMA.concat("\n").concat(catalog/read("queries/highlights/typescript.scm"))
+let JSX: string = JAVASCRIPT.concat("\n").concat(ELEMENTS)
+let TSX: string = TYPESCRIPT.concat("\n").concat(ELEMENTS)
+let FISH: string = catalog/read("queries/highlights/fish.scm")
+let YAML: string = catalog/read("queries/highlights/yaml.scm")
 let RUST: string = catalog/read("queries/highlights/rust.scm")
 let TOML: string = catalog/read("queries/highlights/toml.scm")
 let LUA: string = catalog/read("queries/highlights/lua.scm")
@@ -23,6 +33,12 @@ let MARKDOWN: string = "[(fenced_code_block) (indented_code_block)] @markup.raw.
 fn prepare(s: *syntax/state) {
   if s.highlights != ptr/null or s.library != ptr/null or s.language == ptr/null return
   let query = if s.lang == "rust" and s.language == ts/rust() RUST
+              else if s.lang == "javascript" and s.language == ts/javascript() JAVASCRIPT
+              else if s.lang == "jsx" and s.language == ts/javascript() JSX
+              else if s.lang == "typescript" and s.language == ts/typescript() TYPESCRIPT
+              else if s.lang == "tsx" and s.language == ts/tsx() TSX
+              else if s.lang == "yaml" and s.language == ts/yaml() YAML
+              else if s.lang == "fish" and s.language == ts/fish() FISH
               else if s.lang == "bash" and s.language == ts/bash() BASH
               else if s.lang == "blood" and s.language == ts/blood() BLOOD
               else if s.lang == "python" and s.language == ts/python() PYTHON

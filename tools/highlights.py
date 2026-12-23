@@ -15,6 +15,16 @@ sys.path.insert(0, str(ROOT / "tools"))
 from sources import archive_name
 
 
+def inline_query(red, name):
+    # Keep Red's local captures after the grammar's base query.
+    source = (red / "src/highlighter.rs").read_text()
+    marker = f'const {name}: &str = r#"'
+    assert source.count(marker) == 1
+    query, end, _ = source.split(marker, 1)[1].partition('"#;')
+    assert end and query.strip()
+    return query.encode()
+
+
 def assets(red):
     theme = (red / "src/theme/vscode.rs").read_text()
     mapping = theme.split("static SYNTAX_HIGHLIGHTING_MAP", 1)[1].split("\n});", 1)[0]
@@ -29,7 +39,9 @@ def assets(red):
     for lang, name in (("rust", "tree-sitter-rust"), ("toml", "tree-sitter-toml-ng"),
                        ("lua", "tree-sitter-lua"), ("json", "tree-sitter-json"),
                        ("bash", "tree-sitter-bash"), ("blood", "tree-sitter-blood"),
-                       ("python", "tree-sitter-python"),
+                       ("python", "tree-sitter-python"), ("yaml", "tree-sitter-yaml"),
+                       ("javascript", "tree-sitter-javascript"), ("typescript", "tree-sitter-typescript"),
+                       ("fish", "tree-sitter-fish"),
                        ("html", "tree-sitter-html"), ("powershell", "tree-sitter-powershell")):
         dep = next(d for d in sources if d["name"] == name)
         if lang != "blood":
@@ -41,7 +53,18 @@ def assets(red):
             raise SystemExit(f"Checksum mismatch for {package}")
         with tarfile.open(archive, "r:gz") as data:
             notice = (ROOT / "licenses" / (name + ".txt")).read_bytes()
-            if name in ("tree-sitter-toml-ng", "tree-sitter-lua", "tree-sitter-json", "tree-sitter-html"):
+            if lang in ("fish", "typescript"):
+                # These crates omit LICENSE. Match the notices at the
+                # exact upstream commits recorded in .cargo_vcs_info.json.
+                revision, checksum = {
+                    "fish": ("aa074a0bacde8b5823c592574d7138f156a95776",
+                             "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e"),
+                    "typescript": ("f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+                                   "49bf33cf78ef5897e4e161ce1517df7de1ae5042a65b6bcfd44401e0fc606559"),
+                }[lang]
+                info = json.load(data.extractfile(package + "/.cargo_vcs_info.json"))
+                assert info["git"]["sha1"] == revision and hashlib.sha256(notice).hexdigest() == checksum
+            elif name in ("tree-sitter-toml-ng", "tree-sitter-lua", "tree-sitter-json", "tree-sitter-html"):
                 # These archives declare MIT and omit the license file.
                 # Red K1 ships the upstream notices with the parsers.
                 manifest = tomllib.loads(data.extractfile(package + "/Cargo.toml").read().decode())
@@ -61,6 +84,11 @@ def assets(red):
             if lang == "python":
                 # Red applies its pack refinements after the base captures.
                 query += b"\n" + (red / "src/queries/highlights/python.scm").read_bytes()
+            if lang == "yaml":
+                query += b"\n" + inline_query(red, "YAML_ADDITIONAL_HIGHLIGHTS_QUERY")
+            if lang == "javascript":
+                yield "queries/highlights/parameters.scm", inline_query(red, "JAVASCRIPT_PARAMETER_HIGHLIGHT_QUERY")
+                yield "queries/highlights/jsx.scm", data.extractfile(package + "/queries/highlights-jsx.scm").read()
             yield f"queries/highlights/{lang}.scm", query
 
 

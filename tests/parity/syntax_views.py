@@ -271,6 +271,75 @@ CASES = {
 }
 
 
+FRONTEND = {
+    "js": ("source.js", """\
+function go(name, [n], {count: total, label}) {
+  const FLAG = true, message = `Hi ${name} 👋`;
+  let value = new Widget(label);
+  console.log(message, n, total);
+  return value?.id ?? 0;
+}
+go("sample", [1], {count: 7});
+"""),
+    "mjs": ("service.mjs", """\
+import x from './api.js';
+const read = async (input) => await x.read(input);
+const pattern = /red\\w+/gi;
+export { read, pattern };
+// end
+"""),
+    "cjs": ("module.cjs", """\
+const lib = require("pkg");
+module.exports = (arg) => lib.call(arg, arguments);
+document.body.title = window.location.href;
+if (OK) run();
+"""),
+    "jsx": ("list.jsx", """\
+function List({items}) {
+  return <section id="entries">
+    {items.map(x => <Row key={x.id} label={x.name} />)}
+  </section>;
+}
+"""),
+    "ts": ("account.ts", """\
+interface Account<T> { value: T; active?: boolean }
+export type Key = string | number;
+const lookup = (key: Key): Account<Key> => ({value: key});
+class User { private readonly id = 22; }
+"""),
+    "tsx": ("item.tsx", """\
+type Item = { id: number; name: string };
+export function View({item}: {item: Item}) {
+  return <article key={item.id}>{item.name}</article>;
+}
+"""),
+    "yaml": ("config.yaml", '''\
+%YAML 1.2
+---
+defaults: &default
+  text: "alpha\\nβeta"
+  retry: 42
+valid: true
+nodes: [*default, null, {}]
+multiline: |
+  first
+  second
+'''),
+    "fish": ("demo.fish", """\
+function greet --argument-names who
+    set -l number 42
+    if test -n "$who"
+        echo hello $who | string upper
+    end
+end
+greet red # command
+"""),
+}
+for label, (name, sample) in FRONTEND.items():
+    for variant in ("", "-light", "-nord"):
+        CASES[label + variant] = (name, sample, ["j", "w", "$", "k", "0", "x", "u", "\x12", "u", "G"])
+
+
 def trial(exe, reference, case):
     name, content, steps = CASES[case]
     options = ["theme=red-light.json"] if case == "light" or case.endswith("-light") else []

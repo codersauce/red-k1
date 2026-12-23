@@ -123,3 +123,32 @@
     assert-equals(lifetime/census/live, live)
   }
 }
+
+#if k1/test ns test-source-render {
+  fn(test-runtime) ecma-parameters-and-builtins-survive-grammar-changes() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("input.js", "function log(value) { console.log(value); }\n", :none)
+    let t = b.data.text.&
+    let s = b.syntax.&
+    for 0.until(6) {
+      for lang in ["javascript", "typescript", "tsx", "jsx"]: span[string] {
+        let mark = mem/current-arena().mark()
+        let _ = a.apply-syntax(b, .{ lang, label = lang }, true).!
+        s.sync(b.data.&)
+        let view = highlight/visible(s, b.data.&, 0, t.len())
+        let global-name = false
+        let parameter = false
+        for run in highlight/runs(s, view, t, 0, t.len()) {
+          if run.first == 22 and run.last == 29 and run.color is :syntax-variable-builtin { global-name = true }
+          if run.first == 13 and run.last == 18 and run.color is :syntax-variable-parameter { parameter = true }
+        }
+        view.release()
+        assert(global-name and parameter)
+        mem/current-arena().pop-to-mark(mark)
+      }
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+}

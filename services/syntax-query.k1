@@ -140,7 +140,9 @@ fn accepts(s: *state, query: ptr, t: *doc/text, hit: query-match, base: size): b
     let name = constant(query, op.id)
     let first = i + 2
     i = stop + 1
-    if name == "set!" continue
+    // Tree-sitter exposes property tests to the host. Like Red's
+    // highlighter, evaluate the text predicates without a locals pass.
+    if name == "set!" or name == "is?" or name == "is-not?" continue
     if first >= stop return false
     let field = steps.ref-at[predicate-step](first - 1).*
     if field.kind != 1 return false
