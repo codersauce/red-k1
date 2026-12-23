@@ -79,7 +79,14 @@ def smoke(binaries, wine=None, capture=None):
         run("console.exe")
         if (root / "console.txt").read_bytes() != "λ💡seed\r\n".encode():
             raise AssertionError("Console changed Unicode input or CRLF")
-        print("Private console input, write and exit passed", flush=True)
+        if (root / "job & mark.txt").read_bytes() != b"vim\r\n":
+            raise AssertionError("Ex command changed a quoted output path")
+        print("Private console input, Ex shell command, write and exit passed", flush=True)
+        (root / "console.txt").rename(root / "unicode.txt")
+        run("console.exe", "--shell")
+        if (root / "console.txt").read_bytes() != b"filtered\r\n":
+            raise AssertionError("Helix changed the quoted path or applied a failed filter")
+        print("Private Helix pipe, quoted path and failure handling passed", flush=True)
         draft = root / "draft.txt"
         contents = "seed\r\nλ + 💡 + ☆ = 💡\r\n".encode()
         draft.write_bytes(contents)

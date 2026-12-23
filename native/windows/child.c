@@ -122,11 +122,10 @@ done:
     return block;
 }
 
-int rk_spawn(char *const *argv, int *fds, const char *dir, char *const *env) {
+static int spawn(wchar_t *line, int *fds, const char *dir, char *const *env) {
     int result = -ENOMEM;
     HANDLE streams[3] = {INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE};
     for (int i = 0; i < 3; i++) fds[i] = -1;
-    wchar_t *line = rk_command(argv);
     wchar_t *cwd = dir ? rk_path(dir) : NULL;
     wchar_t *vars = env ? environment(env) : NULL;
     struct tracked *child = calloc(1, sizeof *child);
@@ -189,6 +188,29 @@ done:
         free(child);
     }
     return result;
+}
+
+int rk_spawn(char *const *argv, int *fds, const char *dir, char *const *env) {
+    return spawn(rk_command(argv), fds, dir, env);
+}
+
+/* cmd reads one program after /C. CRT argv quoting would turn shell quotes
+ * into backslashes and could split a filename at '&'. Use the system copy
+ * even when the document directory contains a program named cmd.exe. */
+int rk_spawn_cmd(const char *command, int *fds, const char *dir) {
+    wchar_t system[MAX_PATH];
+    UINT n = GetSystemDirectoryW(system, MAX_PATH);
+    if (!n || n >= MAX_PATH) return -ENOENT;
+    wchar_t *text = rk_utf16(command);
+    if (!text) return -EINVAL;
+    size_t capacity = n + wcslen(text) + 48;
+    if (capacity > 32767) { free(text); return -ENAMETOOLONG; }
+    wchar_t *line = calloc(capacity, sizeof *line);
+    if (!line) { free(text); return -ENOMEM; }
+    int len = swprintf(line, capacity, L"\"%ls\\cmd.exe\" /D /V:OFF /S /C \"%ls\"", system, text);
+    free(text);
+    if (len < 0 || (size_t)len >= capacity) { free(line); return -ENAMETOOLONG; }
+    return spawn(line, fds, dir, NULL);
 }
 
 int rk_wait(int pid, int block) {

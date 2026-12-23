@@ -4,6 +4,7 @@ ns child
 
 ns(lib("rk")) os {
   fn(extern("rk_spawn")) spawn(argv: ptr, fds: ptr, cwd: ptr, env: ptr): i32
+  #if params.windows fn(extern("rk_spawn_cmd")) spawn-cmd(command: *u8, fds: ptr, cwd: ptr): i32
   fn(extern("rk_pipe_read")) read(fd: i32, dst: ptr, n: i32): i32
   fn(extern("rk_pipe_write")) write(fd: i32, src: ptr, n: i32): i32
   fn(extern("rk_wait")) wait(pid: i32, block: i32): i32
@@ -113,6 +114,18 @@ fn environment(overrides: std/json/json, transform: some fn string -> string): r
 }
 
 fn start(args: span[string]): result[process, string] { spawn(args, "", :none) }
+
+// A Windows command line and an argv vector have different quoting rules.
+// Only explicit shell actions use this entry point.
+fn shell(command: string, dir: string, _posix: string): result[process, string] {
+  #if params.windows {
+    if command.contains('\0') return :err "Invalid command argument"
+    let p = process.0
+    let cwd = if dir.is-empty() ptr/null else dir.to-c().as[ptr]
+    p.pid = os/spawn-cmd(command.to-c(), p.fds.data-ptr(), cwd)
+    if p.pid < 0 :err "cmd.exe: ${disk/message(p.pid)}" else :ok p
+  } else spawn([_posix, "-c", command], dir, :none)
+}
 
 fn spawn(args: span[string], dir: string, env: ?span[string]): result[process, string] {
   if args.len() == 0 or args.[0].is-empty() return :err "Empty command"

@@ -48,7 +48,7 @@ ns for app {
       return true
     }
     let sh = std/sys/env("SHELL") ? "/bin/sh"
-    let proc = if child/start([sh, "-c", command]) is {
+    let proc = if child/shell(command, self.root, sh) is {
       :ok child -> child,
       :err reason -> { self.warn(reason); return true }
     }

@@ -20,7 +20,34 @@ static int type(HANDLE in, const wchar_t *text) {
     return 1;
 }
 
-int main(void) {
+static int marked(const char *path) {
+    for (int i = 0; i < 160; ++i) {
+        if (GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES) {
+            Sleep(500);
+            return 1;
+        }
+        Sleep(50);
+    }
+    return 0;
+}
+
+static int shell_filter(HANDLE in, FILE *log) {
+    FILE *input = fopen("in & out.txt", "wb");
+    if (!input) return 0;
+    const char expected[] = "filtered\r\n";
+    int ok = fwrite(expected, 1, sizeof expected - 1, input) == sizeof expected - 1;
+    if (fclose(input) || !ok) return 0;
+    if (!type(in, L":pipe-to echo ready>first.txt\r") || !marked("first.txt")) return 0;
+    fprintf(log, "pipe-to ran\n");
+    if (!type(in, L"%:pipe type \"in & out.txt\" && echo ready>second.txt\r") || !marked("second.txt")) return 0;
+    fprintf(log, "filter ran\n");
+    if (!type(in, L"%:pipe echo failed 1>&2 & echo ready>third.txt & exit /b 2\r") || !marked("third.txt")) return 0;
+    fprintf(log, "failed filter ran\n");
+    return 1;
+}
+
+int main(int argc, char **argv) {
+    int shell = argc == 2 && !strcmp(argv[1], "--shell");
     FILE *log = fopen("console.log", "w");
     if (!log) return 1;
     setbuf(log, NULL);
@@ -31,7 +58,10 @@ int main(void) {
     STARTUPINFOW si = {0};
     PROCESS_INFORMATION pi = {0};
     si.cb = sizeof si;
-    wchar_t line[] = L"red-k1.exe console.txt";
+    wchar_t plain[] = L"red-k1.exe console.txt";
+    wchar_t helix[] = L"red-k1.exe -c editing_model=helix -c disable_ai=true -c clipboard.enabled=false "
+                      L"-c updates.mode=off -c formatting.on_save=false console.txt";
+    wchar_t *line = shell ? helix : plain;
     if (!CreateProcessW(L"red-k1.exe", line, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
                         NULL, NULL, &si, &pi)) return 1;
     CloseHandle(pi.hThread);
@@ -52,7 +82,17 @@ int main(void) {
     fprintf(log, "console mode %lu\n", mode);
     if (mode & ENABLE_LINE_INPUT) goto done;
     Sleep(500);
-    if (!type(in, L"i\u03bb\U0001F4A1\x1b")) goto done;
+    if (shell) {
+        if (!shell_filter(in, log)) goto done;
+    } else {
+        if (!type(in, L"i\u03bb\U0001F4A1\x1b")) goto done;
+        // Let the input decoder finish Escape before the colon can
+        // combine with it into an Alt chord.
+        Sleep(250);
+        if (!type(in, L":!echo vim>\"job & mark.txt\"\r") || !marked("job & mark.txt")) goto done;
+        fprintf(log, "Ex command ran\n");
+        if (!type(in, L"\x1b")) goto done;
+    }
     Sleep(700);
     if (!type(in, L":wq\r")) goto done;
     if (WaitForSingleObject(pi.hProcess, 12000) != WAIT_OBJECT_0) goto done;
@@ -66,9 +106,9 @@ int main(void) {
     size_t n = fread(buf, 1, sizeof buf, file);
     fclose(file);
     fprintf(log, "bytes %zu\n", n);
-    const char *expected = "\xce\xbb\xf0\x9f\x92\xa1seed\r\n";
+    const char *expected = shell ? "filtered\r\n" : "\xce\xbb\xf0\x9f\x92\xa1seed\r\n";
     if (n == strlen(expected) && !memcmp(buf, expected, n)) {
-        fprintf(log, "Windows console Unicode insert and write passed\n");
+        fputs("Console write passed\n", log);
         rc = 0;
     }
 done:

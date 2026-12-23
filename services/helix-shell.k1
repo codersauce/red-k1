@@ -130,8 +130,7 @@ ns for app {
     let s = self.shell.&
     let batch = s.batch.&
     let r = batch.original.ranges.ranges.[batch.outputs.len]
-    let args: span[string] = #if params.windows ["cmd.exe", "/C", s.command] else ["/bin/sh", "-c", s.command]
-    s.proc = child/spawn(args, self.root, :none).try
+    s.proc = child/shell(s.command, self.root, "/bin/sh").try
     s.proc.error-limit = 8388608
     s.proc.allow-closed-input = true
     if (not batch.kind.shared()) and not s.proc.send(hx-fragment(self.text(), r)) {
