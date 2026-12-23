@@ -28,7 +28,9 @@ fn paint-selection(f: *frame, x: size, y: size, width: size, colors: row-style, 
   f.fill-styled(x, y, width, colors.fg, colors.bg)
   if marker {
     f.put(x, y, ROW_MARKER, 1, :picker-prompt, colors.bg, false)
-    contrast-text(f, x, y, 1, :picker-prompt, colors.bg)
+    // Result rows already composite translucent ink over the selection
+    // in frame.foreground. A tint here would hide that resolved color.
+    if not colors.bg is :result-selection { contrast-text(f, x, y, 1, :picker-prompt, colors.bg) }
   }
 }
 
@@ -58,4 +60,27 @@ fn result-row(f: *frame, area: rect, row: size, selected: bool): row-style {
   let colors: row-style = .{ fg = :result-text, bg = :result-selection }
   paint-selection(f, area.x, row, area.width, colors, true)
   colors
+}
+
+#if k1/test fn(test-runtime) row-markers-use-the-selected-surface-for-translucent-ink() {
+  let p = screen/palette.0
+  defer p.clear()
+  let cases: span[{ name: string, marker: string }] = [
+    .{ name = "night-owl", marker = "222;223;227" },
+    .{ name = "winter-is-coming-dark-black", marker = "244;244;245" }
+  ]
+  for sample in cases {
+    for suffix in ["", "-no-italics"]: span[string] {
+      let name = "${sample.name}$suffix.json"
+      let mark = mem/current-arena().mark()
+      let light = p.load(name, assets/bundled("themes/$name").!).!
+      mem/current-arena().pop-to-mark(mark)
+      let f = frame/new(48, 2, light)
+      f.palette = :some p.&
+      let _ = result-row(f.&, .{ x = 0, y = 0, width = 48, height = 1 }, 0, true)
+      let cell = f.cells.[0]
+      assert-equals(cell.text, ROW_MARKER)
+      assert-equals(f.foreground(cell), sample.marker)
+    }
+  }
 }
