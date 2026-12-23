@@ -88,6 +88,8 @@ The 50 groups against the isolated terminal included 116 split screens, three se
 
 At `3151614`, the [Save As comparison](../tests/parity/format_save.py) replaced a fixed 450 ms delay with a wait for the server’s document notifications. Six formatting groups had failed under load while Rust’s `didOpen` or `didSave` messages were still pending. The revised driver matched all 29 workflows and 211 reference document messages on the frozen `064ced4` binary against the isolated Rust `a9af0d1f` terminal.
 
+The frozen Apple Silicon archive at `b8be538` (digest prefix `91bf17bd05fb`) passed its self-check, 640 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 134.884 seconds, with 493 passes and two skips. The desktop build and signed hidden-window AppKit checks passed, including saving in Insert mode, independent undo and Save All. The benchmark ran with a guest active.
+
 ### Wrapping submitted Agent messages
 
 The first safety comparison at `064ced4` passed 12 of 13 groups. Two of ten [launch policy screens](../tests/parity/agent_policy.py) wrapped the separator before `:AgentHistory` differently. The launch arguments and thread requests matched. At `148d667`, submitted messages wrap at whitespace. The [layout test](../tests/agent-activity.k1) checks that copying a wrapped message preserves the original text.
@@ -119,6 +121,8 @@ The Intel Mac and Windows x64 builds at `aec19a4` passed static checks. The same
 The first broad terminal comparison on the frozen `064ced4` build passed 269 groups, including 55 file mapping histories and 733 syntax screens. Separate approval and command comparisons passed across all 134 bundled themes.
 
 On Debian x86-64 under QEMU, the `823e7d6` run used 1,524 files. It passed 635 ordinary and 635 optimized tests, 22 keyboard cases and 63 terminal replays. The first process run took 498.646 seconds, with 486 passes, two platform skips and two inline history timeouts. Both timed-out tests passed in isolation on the unchanged binary (digest prefix `b22fc89b5f06`).
+
+The full Debian retry at `823e7d6` used the same source and binary. The process suite took 377.546 seconds, with 488 passes and two skips. Zsh was unavailable and the Finder check applies only to macOS. The self-check, 635 sanitizer checks, package checksum (prefix `4bce0eabbbb2`) and 63 terminal replays before and after installation passed. The two initial timeouts remain unexplained.
 
 ### Searching keyboard shortcuts by topic
 
