@@ -277,6 +277,14 @@ ns for app {
       if part.start <= w.cursor { cursor = it-index }
       if part.start <= w.top + w.skip { top = it-index }
     }
+    if has-picture(rows.as-span()) and self.image-motion(delta, by-screen = true) {
+      top = first-row(w, rows.as-span())
+      let origin = rows.[(top + delta).min((rows.len - height).max(top)).max(0)]
+      if t.row(w.cursor) < origin.row { self.place-caret(self.at-row(origin.row)) }
+      w.set-first-row(t, origin)
+      w.keep-page(height, :half)
+      return
+    }
     let target = rows.[(cursor + delta).max(0).min(rows.len - 1)]
     // A numbered jump may center the target with blank rows below EOF.
     // A further page down must not scroll that origin backward.

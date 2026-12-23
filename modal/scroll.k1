@@ -71,7 +71,8 @@ ns for app {
   // end of the file where ordinary scrolling stops at the last page.
   fn center-destination(*self) {
     self.layout()
-    let height = measure(self, self.focus).height.max(1)
+    let view = measure(self, self.focus)
+    let height = view.height.max(1)
     let t = self.text()
     let w = self.view()
     let row = t.row(w.cursor)
@@ -83,13 +84,15 @@ ns for app {
     if not (w.wrap ? self.options.wrap) { first = first.min((t.rows() - height).max(0)) }
     w.top = t.start(first)
     w.skip = 0
-    w.page = :free
+    w.crop = .0
+    if has-picture(view.lines) { w.keep-page(height, :numbered) } else { w.page = :free }
   }
 
   fn full-page(*self, down: bool, count: size) {
     self.layout()
     let w = self.view()
-    let height = measure(self, self.focus).height
+    let view = measure(self, self.focus)
+    let height = view.height
     if height < 1 return
     let t = self.text()
     let distance = height * count.min(100000)
@@ -101,8 +104,16 @@ ns for app {
       self.place-page(target, first, height)
       return
     }
+    if self.active().markdown.images.non-empty() {
+      // A page of source lines may span several pages of pictures.
+      // Red scrolls one physical page to find the target before it
+      // falls back to anchoring the destination at the top.
+      let rows = content-lines(self, w, self.active(), view.width, true, first, target + 1, w.cursor)
+      if has-picture(rows.as-span()) and rows.len > height * 2 { first = target }
+    }
     w.top = t.start(first)
     w.skip = 0
+    w.crop = .0
     w.page = :free
   }
 
@@ -133,9 +144,13 @@ ns for app {
     if view.height <= 0 or view.lines.is-empty() return
     let w = self.view()
     let distance = count.min(65535)
+    if self.scroll-pictures(view, down, distance) {
+      w.page = :free
+      return
+    }
     if (w.wrap ? self.options.wrap) or view.cards.non-empty() or self.active().prepare-markdown() {
       self.shift-rows(view, down, distance)
-      self.clamp-to-view(view)
+      let _ = self.clamp-to-view(view)
     } else self.shift-lines(view, down, distance)
     w.keep-page(view.height, :placed)
   }
@@ -148,6 +163,10 @@ ns for app {
     self.layout()
     let view = measure(self, self.focus)
     if view.height <= 0 or view.lines.is-empty() return
+    if self.scroll-pictures(view, down, distance) {
+      self.view().page = :free
+      return
+    }
     self.shift-lines(view, down, distance.min(self.text().starts.len))
     if not self.hx.enabled { self.view().keep-page(view.height, :placed) }
   }
@@ -175,7 +194,7 @@ ns for app {
     if row != line {
       self.place-caret(if self.hx.enabled and row >= t.rows() t.len() else self.at-row(row))
     }
-    if wrapped self.clamp-to-view(view)
+    if wrapped { let _ = self.clamp-to-view(view) }
   }
 
   fn shift-rows(*self, view: layout, down: bool, distance: size) {
@@ -216,7 +235,46 @@ ns for app {
     byte
   }
 
-  fn clamp-to-view(*self, view: layout) {
+  // Count picture rows while scrolling. A declaration occupies one or
+  // more text rows but the pixels below it never become cursor targets.
+  fn scroll-pictures(*self, view: layout, down: bool, distance: size): bool {
+    let b = self.active()
+    if b.markdown.images.is-empty() or self.hx.enabled return false
+    let w = self.view()
+    let t = b.data.text.&
+    let left = distance
+    while left > 0 {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let step = left.min(64)
+      let here = t.row(w.top)
+      let first = (here - view.height - step).max(0)
+      let end = (here + step + view.height + 2).min(t.rows())
+      let rows = content-lines(self, w, b, view.width, true, first, end, w.top + w.skip)
+      if left == distance and not has-picture(rows.as-span()) return false
+      if rows.is-empty() break
+      let at = first-row(w, rows.as-span())
+      let index = (if down at + step else at - step).min(rows.len - 1).max(0)
+      w.set-first-row(t, rows.[index])
+      left = left - step
+      if left > 0 and at != index continue
+      let old = t.row(w.cursor).max(rows.[index].row)
+      if t.row(w.cursor) < old { self.place-caret(self.at-row(old)) }
+      if self.clamp-to-view(view) return true
+      // When the crop contains only pixels, bring the next editable
+      // line into view. Keep its horizontal goal on the new line.
+      let row = (if down old + 1 else old - 1).max(0).min(t.rows() - 1)
+      let cursor = match-index(rows.as-span(), row, fn part. part.row).min(rows.len - 1)
+      let margin = self.options.scrolloff.min((view.height - 1) / 2)
+      let origin = fit-margin(rows.as-span(), cursor, index, view.height, margin, t.rows() - 1, true)
+      w.set-first-row(t, rows.[origin])
+      self.place-caret(self.at-row(row))
+      break
+    }
+    true
+  }
+
+  fn clamp-to-view(*self, view: layout): bool {
     let b = self.active()
     let t = b.data.text.&
     let w = self.view()
@@ -224,9 +282,8 @@ ns for app {
     let count = if self.hx.enabled t.starts.len else t.rows()
     let stop = (first + view.height + 1).min(count)
     let rows = content-lines(self, w, b, view.width, true, first, stop, w.top + w.skip)
-    if rows.is-empty() return
-    let start: size = 0
-    for part in rows { if part.start <= w.top + w.skip { start = it-index } }
+    if rows.is-empty() return false
+    let start = first-row(w, rows.as-span())
     let last = (start + view.height - 1).min(rows.len - 1)
     let margin = self.options.scrolloff.min((view.height - 1) / 2)
     let low = start + margin.min(rows.[start].row)
@@ -237,14 +294,25 @@ ns for app {
     let col = unicode/column(t.line(line), w.cursor - t.start(line), tabs)
     // First choose the nearest visible source line. Of its wrapped
     // segments prefer the one containing the original display column.
-    let index = low
-    for i in (low + 1).until(high + 1) {
+    let index: size = -1
+    for i in low.until(high + 1) {
+      if rows.[i].picture.is-some() continue
+      if index < 0 { index = i; continue }
       let best = rows.[index]
       let next = rows.[i]
       if (next.row - line).abs() < (best.row - line).abs() or
          (next.row == best.row and next.column <= col) {
         index = i
       }
+    }
+    if index < 0 {
+      // With no editable row inside the preferred margins, leave a
+      // visible caret in place, even on the first or last screen row.
+      for i in start.until(last + 1) {
+        let part = rows.[i]
+        if part.picture.is-none() and part.row == line and w.cursor >= part.start and w.cursor <= part.end return true
+      }
+      return false
     }
     let target = rows.[index]
     let pos = screen-byte(t, target, col, tabs, self.hx.enabled)
@@ -253,6 +321,7 @@ ns for app {
     }
     pos = pos.max(target.start).min(target.end)
     if w.cursor != pos self.place-caret(pos)
+    true
   }
 }
 

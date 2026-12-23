@@ -67,7 +67,7 @@ type column-goal = either { unset, cells(size), line-end }
 
 // A placed page lasts until the next command. Half-page scrolling also
 // keeps the cursor on its screen row through pending key sequences.
-type page-lock = either(u8) { free, placed, half }
+type page-lock = either(u8) { free, placed, half, numbered }
 
 type window = {
   jumps,
@@ -87,6 +87,7 @@ type window = {
   anchor: size,
   preferred: column-goal,
   screen-goal: ?size,
+  crop: picture-crop,
   top: size,
   skip: size,
   left: size,

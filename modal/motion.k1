@@ -108,7 +108,7 @@ ns for app {
     // Keep a scrolled continuation while the destination is on a later
     // line. Crossing back into that line restores the usual top margin.
     let crossing = w.skip == 0 or t.start(t.row(w.cursor)) <= w.top
-    if delta < 0 and w.top > 0 and crossing and not self.hx.enabled {
+    if delta < 0 and w.top > 0 and crossing and self.active().markdown.images.is-empty() and not self.hx.enabled {
       let margin = self.options.scrolloff.min(((w.area.height - 1) / 2).max(0))
       let top = t.start((t.row(w.cursor) - margin).max(0))
       if w.top > top { w.top = top; w.skip = 0 }

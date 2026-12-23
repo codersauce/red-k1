@@ -310,7 +310,6 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   let anchor = if independent w.top + w.skip else w.cursor
   let lines = content-lines(a, w, b, width, id == a.focus, start, (origin + height + 1).min(rows), anchor)
   let cursor: size = 0
-  let top: size = 0
   // Store the line start separately so edits above the viewport can remap it.
   let view-start = w.top + w.skip
   if cards.non-empty() and height > 1 {
@@ -318,10 +317,9 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   }
   for line in lines {
     if line.start <= w.cursor and (line.picture.is-none() or not line.continuation) { cursor = it-index }
-    // An inline card and its source can begin at the same byte. A
-    // stored document offset names the first screen row at that byte.
-    if line.start <= view-start and line.start != lines.[top].start { top = it-index }
   }
+  if (not independent) and w.picture-offset() > 0 and b.markdown.image-at(row).is-some() { w.crop = .0 }
+  let top = first-row(w, lines.as-span())
   if lines.[cursor].table and table-caret(lines.as-span(), row, w.cursor) is :some found {
     cursor = found.line
     column = found.col
@@ -333,7 +331,9 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   if w.reflow is :resized and height <= a.options.scrolloff * 2 {
     w.keep-page(height, :placed)
   } else if w.page-height != height { w.page = :free }
-  let margin = if id != a.focus or cards.non-empty() or (not w.page is :free) or ((not a.hx.enabled) and rows <= height) {
+  let pictures = has-picture(lines.as-span())
+  let margin = if id != a.focus or cards.non-empty() or (not w.page is :free) or
+      ((not a.hx.enabled) and rows <= height and not pictures) {
     0
   } else a.options.scrolloff.min(((height - 1) / 2).max(0))
   // A preview initially puts the requested line at the top. When it gets
@@ -345,7 +345,13 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   let wrapping = w.wrap ? a.options.wrap
   // A jump can deliberately center a line near EOF. Keep that origin
   // while bounding ordinary downward scrolling by the last full page.
-  if a.hx.enabled and (not independent) and id == a.focus and height > 0 and cards.is-empty() {
+  if (not independent) and height > 0 and pictures {
+    if (not wrapping) and w.reflow is :vertical previous and b.markdown.image-at(previous.row).is-some() {
+      top = fit-margin(lines.as-span(), cursor, top, height, margin, rows - 1, true)
+    } else {
+      top = fit-pictures(lines.as-span(), cursor, top, height, margin, rows - 1, w.page is :numbered)
+    }
+  } else if a.hx.enabled and (not independent) and id == a.focus and height > 0 and cards.is-empty() {
     top = fit-margin(lines.as-span(), cursor, top, height, margin, rows - 1, wrapping)
   } else if not independent {
     let requested = top
@@ -402,13 +408,13 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   // Keep deliberate scrolling on a short document. Only move to the
   // first row if an edit removed the viewport's anchor and all rows fit.
   if w.reflow is :origin-removed and start == 0 and lines.len <= height { top = 0 }
+  if w.page is :numbered { w.page = :free }
   w.reflow = :steady
   // A collapsed pane can still supply an SDK snapshot. With no rows
   // to show, retain the caret's line as the visible origin.
   if height <= 0 { top = cursor }
   let first = lines.[top]
-  w.top = t.start(first.row)
-  w.skip = first.start - w.top
+  w.set-first-row(t, first)
   let current = lines.[cursor]
   if (not current.table) and current.projection is :some cells {
     column = current.column

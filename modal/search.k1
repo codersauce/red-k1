@@ -52,6 +52,7 @@ type search-state = {
   previous: array[search-results, 6],
   serial: size,
   top: size,
+  crop: picture-crop,
   skip: size,
   left: size,
   memory: lifetime/region,
@@ -136,6 +137,7 @@ ns for app {
     let s = self.search.&
     s.before = w.cursor
     s.top = w.top
+    s.crop = w.crop
     s.skip = w.skip
     s.left = w.left
     s.old-direction = self.backward
@@ -226,6 +228,7 @@ ns for app {
     self.moved(self.search.before)
     let w = self.view()
     w.top = self.search.top
+    w.crop = self.search.crop
     w.skip = self.search.skip
     w.left = self.search.left
   }

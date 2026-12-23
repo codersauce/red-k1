@@ -42,6 +42,49 @@
     assert-equals(t.line(49), "line 50")
   }
 
+  fn(test-runtime) cropped-picture-rows-never-become-source-columns() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let text = "top\n![pic](red-k1-128.png)\nafter\nnext\nlast\n"
+    let b = a.install("${k1/module-dir()}/packaging/icons/notes.md", text, :none)
+    a.config = config/BUILTIN.merge(config/parse("markdown_images='halfblocks'\nmarkdown_image_max_height=40").!)
+    a.options.scrolloff = 3
+    a.view().wrap = :some true
+    a.surface-size(48, 13)
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["j", "j"])
+    let _ = editor/paint(a)
+    let w = a.view()
+    let t = b.data.text.&
+    let crop = w.picture-offset()
+    assert(crop > 0)
+    assert-equals(w.top, t.start(1))
+    assert-equals(w.skip, 0)
+    assert-equals(w.cursor, t.start(2))
+    let state = workspace/window-entry(a, w, b, 0)
+    assert-equals(workspace/num(state, "skipcol"), crop)
+    let reserved: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      test-editor/keys(a, ["/", "n", "e", "x", "t"])
+      let _ = editor/paint(a)
+      a.key("<Esc>")
+      let frame = editor/paint(a)
+      assert-equals(w.picture-offset(), crop)
+      assert-equals(w.cursor, t.start(2))
+      assert(frame.row-text(frame.cursor-y).contains-string("after"))
+      mem/current-arena().pop-to-mark(mark)
+      if i == 1 { reserved = lifetime/census/live }
+      if i >= 1 assert-equals(lifetime/census/live, reserved)
+    }
+    a.key("x")
+    assert-equals(t.line(2), "fter")
+    a.key("u")
+    assert(b.data.text.matches(text))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) a-half-page-keeps-its-origin-until-the-action-is-complete() {
     let a = editor/new()
     defer editor/destroy(a)

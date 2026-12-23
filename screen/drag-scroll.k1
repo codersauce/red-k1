@@ -37,6 +37,7 @@ ns for app {
     if drag.scrolling and (held.scrolled == 0 or std/time/elapsed-ms(held.scrolled) >= DRAG_MS) {
       let top = w.top
       let skip = w.skip
+      let crop = w.picture-offset()
       let column = w.left
       if wrap {
         self.shift-rows(view, vertical > 0, 1)
@@ -51,7 +52,7 @@ ns for app {
         }
       }
       drag.scrolled = std/time/read-cpu-counter()
-      drag.scrolling = w.top != top or w.skip != skip or w.left != column
+      drag.scrolling = w.top != top or w.skip != skip or w.picture-offset() != crop or w.left != column
       if drag.scrolling { view = measure-view(self, self.focus, w, true, fixed = true) }
     }
     // Clamp to the captured pane. An annotation card does not contribute
