@@ -278,6 +278,12 @@ fn defaults(): settings {
   }
 }
 
+ns for app {
+  fn refresh-root(*self) {
+    self.root = self.project-root.store(if disk/resolve(".") is :ok dir dir else ".")
+  }
+}
+
 fn new(): *app {
   let owner = lifetime/region.0
   let a = owner.pin(app.0)
@@ -288,7 +294,7 @@ fn new(): *app {
   a.rows = 24
   a.options = defaults()
   a.state-dir = recovery/directory().copied-in(registry)
-  a.root = a.project-root.store(if disk/resolve(".") is :ok dir dir else ".")
+  a.refresh-root()
   // A full binary tree of 32 windows needs 31 extra nodes for splits.
   a.panes.reserve-in(registry, 63)
   a.panes.append-in(registry, pane.0 | .{ used = true, parent = -1 })

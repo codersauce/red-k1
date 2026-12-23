@@ -74,6 +74,22 @@ class FirstRunTest(unittest.TestCase):
         e.quit()
         self.assertEqual(self.source.read_text(), "untouched\n")
 
+    def test_config_created_while_the_welcome_window_is_open_wins(self):
+        e = self.start()
+        e.sees("WELCOME TO RED")
+        path = self.home / "config.toml"
+        original = b"# Written by the other editor\r\nscrolloff=7\r\n"
+        with path.open("xb") as config:
+            config.write(original)
+        before = path.stat()
+        e.send("c")
+        e.sees("starter config")
+        e.send("q")
+        e.quit()
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(path.stat().st_ino, before.st_ino)
+        self.assertEqual(path.stat().st_mtime_ns, before.st_mtime_ns)
+
     def test_preferences_keep_unrelated_content_and_a_bad_file_is_not_rewritten(self):
         self.home.mkdir(parents=True)
         old = {"last_seen_version": "0.1.0", "plugin_storage": {"draft": "kept"}}

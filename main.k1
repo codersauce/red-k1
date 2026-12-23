@@ -245,7 +245,7 @@ fn main(argc: u32, argv: ptr): i32 {
     if (not serve) and std/posix/isatty(0) == 0 { eprintln("--detach requires a terminal"); return 2 }
     let endpoint = if session/bind(detach) is {
       :ok l -> l,
-      :err reason -> { eprintln(reason); return 1 }
+      :err reason -> { return cli/failure(reason) }
     }
     #if (not params.windows) {
       if not serve {
@@ -261,20 +261,20 @@ fn main(argc: u32, argv: ptr): i32 {
     owner = :some endpoint
   }
   defer { if owner is :some l { session/release(l, true) } }
+  let a = editor/new()
+  defer editor/destroy(a)
   if resume {
-    let candidate = if workspace/latest() is {
+    let candidate = if workspace/resume(a) is {
       :ok found -> found,
-      :err reason -> { eprintln("Error: $reason"); return 1 }
+      :err reason -> { return cli/failure(reason) }
     }
-    if candidate.cwd.non-empty() and chdir(candidate.cwd.to-c()) != 0 {
-      eprintln("Cannot enter recovered project directory")
-      return 1
+    if candidate.cwd.non-empty() {
+      if chdir(candidate.cwd.to-c()) != 0 { eprintln("Cannot enter recovered project directory"); return 1 }
+      a.refresh-root()
     }
     restore-workspace = candidate.file
     legacy = true
   }
-  let a = editor/new()
-  defer editor/destroy(a)
   a.config = cfg
   a.startup = .{
     file       = loaded.file,
@@ -330,7 +330,7 @@ fn main(argc: u32, argv: ptr): i32 {
     }
   } else { a.activate-first-buffer() }
   mem/tmp().pop-to-mark(tmp)
-  workspace/enable(a, if resume restore-workspace else "")
+  workspace/enable(a)
   if loaded.issues.len == 0 and opts.restore.is-empty() and opts.capture.is-empty() {
     a.initialize-guides(first, prefs)
   }

@@ -543,9 +543,13 @@ python3 tests/parity/buffer_picker.py .cache/editor-update/target/release/red
 
 ## Exchange large sessions
 
+Run `python3 tests/parity/ownership.py .cache/editor-update/target/release/red` against Red `ec516f8d` or later. A second editor can recover an older unsaved draft while the newest one is open. It must refuse an unrelated clean session. Check that the original editor can save, that each claim ends at shutdown and that a second detached owner cannot replace the token before PID publication.
+
+When K1 imports from Rust, it holds an existing `editor.lock` without changing the Rust store. For snapshots without this file, K1 coordinates its own readers in the K1 state directory. Older Rust builds that do not take a lock cannot participate.
+
 ```fish
-python3 tests/parity/large_session.py .cache/reference/target/release/red --buffers 502
-python3 tests/parity/large_session.py .cache/reference/target/release/red --buffers 1024
+python3 tests/parity/large_session.py .cache/editor-update/target/release/red --buffers 502
+python3 tests/parity/large_session.py .cache/editor-update/target/release/red --buffers 1024
 ```
 
 [The session comparison](large_session.py) starts with a different editor in each direction. It edits the last of many files in a vertical split, resumes the other editor from the generated snapshot and tries undo, redo and undo again. It checks every buffer index, path, dirty flag, text and original file, the active split and cursor, and the standalone terminal text. The [K1 process test](../session_test.py) also covers named workspaces and removing a middle file before an ordinary reopen.

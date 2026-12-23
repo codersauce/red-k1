@@ -62,35 +62,82 @@ fn newer(a: candidate, b: candidate): bool {
   a.generation > b.generation
 }
 
-fn latest(): result[candidate, string] {
-  let best = candidate.0
+fn read-store(dir: string, scratch: *arena): ?candidate {
+  for slot in ["latest", "previous"]: span[string] {
+    scratch.reset()
+    let file = "$dir/$slot.json"
+    if mem/with-arena(scratch, inspect(file)) is :some found {
+      return :some(found | .{ cwd = found.cwd.copied() })
+    }
+  }
+  :none
+}
+
+// Keep imported stores read-only. Red now holds editor.lock while it
+// owns a snapshot. Older snapshots have no lock, so coordinate K1 readers
+// in our own state directory without creating files in Red's config.
+fn lock-import(a: *editor/app, dir: string): result[i32, string] {
+  let path = "$dir/editor.lock"
+  if disk/os/kind(path.to-c()) == -2 {
+    let root = session-root(a).try
+    return :ok session/os/lock("$root/import-${project-key(dir)}.lock".to-c())
+  }
+  let fd = disk/os/open(path.to-c(), 0)
+  if fd < 0 return :err "Cannot open session lock: ${disk/message(fd)}"
+  if disk/os/lock(fd) >= 0 return :ok fd
+  let _ = disk/os/close(fd)
+  :ok -1
+}
+
+let RESUME_BUSY: string = "this session is already open in another Red window; close that window before resuming it"
+
+fn resume(a: *editor/app): result[candidate, string] {
+  let candidates: list[candidate] = []
   let scratch = arena/init(64 * arena/kb)
   defer scratch.release()
-  for base in [recovery/directory(), config/red-directory()]: span[string] {
+  for base in [a.state-dir, config/red-directory()]: span[string] {
     if base.is-empty() continue
     let root = "$base/sessions"
     if disk/os/kind(root.to-c()) != 1 continue
-    let stores: list[string] = [root]
+    if read-store(root, scratch) is :some found candidates.append(found)
     if std/files/list-dir(root) is :ok entries {
       for name in entries {
         if not assets/valid(name) continue
         let dir = "$root/$name"
-        if disk/os/kind(dir.to-c()) == 1 stores.append(dir)
-      }
-    }
-    for dir in stores {
-      for slot in ["latest", "previous"]: span[string] {
-        scratch.reset()
-        let file = "$dir/$slot.json"
-        if mem/with-arena(scratch, inspect(file)) is :some found {
-          if newer(found, best) { best = found | .{ cwd = found.cwd.copied() } }
-          break
-        }
+        if disk/os/kind(dir.to-c()) != 1 continue
+        if read-store(dir, scratch) is :some found candidates.append(found)
       }
     }
   }
-  if best.file.is-empty() return :err "no recoverable session snapshots found"
-  :ok best
+  if candidates.is-empty() return :err "no session snapshots found"
+
+  // Never substitute an unrelated clean session for one open elsewhere.
+  let skipped = false
+  while candidates.non-empty() {
+    let best: size = 0
+    for item in candidates {
+      if newer(item, candidates.[best]) { best = it-index }
+    }
+    let found = candidates.[best]
+    if skipped and not found.dirty break
+    candidates.remove(best)
+    let dir = std/files/dir-of(found.file)
+    let writable = dir.starts-with("${a.state-dir}/sessions/editor-")
+    let fd = if writable session/os/lock("$dir/owner.lock".to-c()) else lock-import(a, dir).try
+    if fd < 0 { skipped = true; continue }
+    // The last owner may have rotated the store between ranking and locking.
+    let state = a.session.&
+    if writable {
+      state.lock = :some fd
+      state.directory = dir.copied-in(state.paths.space())
+    } else { state.import-lock = :some fd }
+    require read-store(dir, scratch) is :some current else {
+      return :err "no recoverable session snapshots found"
+    }
+    if skipped and not current.dirty return :err RESUME_BUSY
+    return :ok current
+  }
+  :err RESUME_BUSY
 }
 
 fn session-root(a: *editor/app): result[string, string] {
@@ -144,7 +191,7 @@ fn persist(a: *editor/app, force: bool): result[empty, string] {
     if disk/os/private-dir(dir.to-c()) < 0 return :err "Cannot secure session checkpoint"
     let lock = session/os/lock("$dir/owner.lock".to-c())
     if lock < 0 return :err "Cannot claim session checkpoint"
-    state.lock = lock
+    state.lock = :some lock
     state.directory = dir.copied-in(state.paths.space())
   }
   let data = snapshot(a).try
@@ -154,19 +201,7 @@ fn persist(a: *editor/app, force: bool): result[empty, string] {
   :ok
 }
 
-// K1 can resume a still-running owner's snapshot, but it must then create
-// its own store. Never claim or rotate the user's Rust Red snapshots.
-fn enable(a: *editor/app, resumed: string) {
-  let state = a.session.&
-  state.enabled = true
-  state.last-write = std/time/read-cpu-counter()
-  let root = "${a.state-dir}/sessions"
-  if not resumed.starts-with("$root/editor-") return
-  let dir = std/files/dir-of(resumed)
-  if std/files/dir-of(dir) != root or disk/os/kind(dir.to-c()) != 1 return
-  let lock = session/os/lock("$dir/owner.lock".to-c())
-  if lock >= 0 {
-    state.lock = lock
-    state.directory = dir.copied-in(state.paths.space())
-  }
+fn enable(a: *editor/app) {
+  a.session.enabled = true
+  a.session.last-write = std/time/read-cpu-counter()
 }

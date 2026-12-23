@@ -2,6 +2,15 @@
 // --print-config must never run a plugin installer or modify a file.
 ns cli
 
+// The redirected form is plain text, including errors before the editor starts.
+fn failure(reason: string): i32 {
+  let prefix = if std/posix/isatty(2) != 0 and std/sys/env("NO_COLOR").is-none() {
+    "${terminal/ESC}[1;31mError:${terminal/ESC}[0m"
+  } else "Error:"
+  eprintln("$prefix $reason")
+  1
+}
+
 type session-mode = either(u8) { none, detach, serve, attach, stop }
 type utility = either(u8) { none, version, preview-help, recovery, benchmark }
 

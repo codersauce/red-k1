@@ -1,5 +1,6 @@
 """Protocol 5, live reconnect, dirty owner shutdown and a real attached TUI."""
 
+import fcntl
 import hashlib
 import json
 import os
@@ -10,9 +11,10 @@ import sys
 import tempfile
 import time
 import unittest
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 
+from parity import ownership
 from terminal_test import BINARY, Editor, existing_user
 
 
@@ -423,6 +425,44 @@ class DetachTest(unittest.TestCase):
         e.quit(":wqa\r")
         self.assertEqual(target.read_text(), "draft\n")
         self.assertEqual(expected, {p: p.read_bytes() for p in root.rglob("*.json")})
+
+    def test_resume_claim_outlives_the_first_write(self):
+        ownership.resume(self.root, BINARY, False)
+
+    def test_unpublished_pid_cannot_be_used_to_replace_a_session(self):
+        ownership.rendezvous(self.root, BINARY, False)
+
+    def test_rust_import_observes_the_owner_and_never_changes_the_store(self):
+        base = ownership.configure(self.root, True)
+        ownership.configure(self.root, False)
+        path = ownership.checkpoint(self.root, base, "external", 20)
+        lock = path.with_name("editor.lock")
+        lock.touch(mode=0o600)
+        original = path.read_bytes()
+        with lock.open("rb") as writer:
+            fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            ownership.rejected(self.root, BINARY)
+            fcntl.flock(writer, fcntl.LOCK_UN)
+            with closing(Editor(self.root, ["--resume"], fresh=True)) as reader:
+                reader.sees("external draft")
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                reader.quit()
+            fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(set(path.parent.iterdir()), {path, lock})
+
+    def test_import_without_a_rust_lock_coordinates_locally(self):
+        base = ownership.configure(self.root, True)
+        ownership.configure(self.root, False)
+        path = ownership.checkpoint(self.root, base, "legacy", 20)
+        original = path.read_bytes()
+        with closing(Editor(self.root, ["--resume"], fresh=True)) as first:
+            first.sees("legacy draft")
+            ownership.rejected(self.root, BINARY)
+            first.quit()
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_resume_requires_a_valid_snapshot_and_no_other_target(self):
         for args, status in [

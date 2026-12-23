@@ -11,7 +11,9 @@ type state = {
   sidebar: tree-session,
   pending-panels: panel-restore,
   enabled: bool,
-  lock: i32,
+  // A read-only import can coexist with our own writable checkpoint.
+  lock: ?i32,
+  import-lock: ?i32,
   project-lock: i32,
   project: string,
   preserved: string,
@@ -24,7 +26,8 @@ type state = {
 
 ns for state {
   fn destroy(*self) {
-    if self.lock > 0 { let _ = disk/os/close(self.lock) }
+    if self.lock is :some fd { let _ = disk/os/close(fd) }
+    if self.import-lock is :some fd { let _ = disk/os/close(fd) }
     if self.project-lock > 0 { let _ = disk/os/close(self.project-lock) }
     self.paths.release()
     self.metadata.release()
