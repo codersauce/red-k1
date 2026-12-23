@@ -48,6 +48,18 @@ The 137 records include 130 individual partial checks, four blocked checks and t
 
 Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The current `--accept` check still fails. The [historical results](#what-the-comparison-inventory-counts) remain unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
 
+### Repeating a Visual edit at the end of a line
+
+At `1c842b3`, a repeated single-line Visual edit stays within the current line unless the original selection included a line break. A repeated paste uses the current register. Two of three new [repeat tests](../tests/vim-repeat.k1) failed on the previous build. All ten repeat tests now pass.
+
+The Apple Silicon [repeat comparison](../tests/parity/vim_repeat_writes.py) against the isolated Rust `9aeaae7e` terminal covered 55 histories, 467 matching screens, one separately checked cursor correction and 220 saves. The histories included four wrapped-text controls and 12 Visual controls.
+
+The first run passed four of six groups. Making a fresh selection by hand changed the undo cursor. The revised comparison uses manual input to check only the replacement and its save. It checks both undo positions against the actual `.` command. All six groups passed.
+
+The wider run passed 55 groups on the same editor code before the Zsh update. Visual paste matched 1,204 screens and 344 saves across 172 histories. Block editing covered 109 histories, 791 matching screens, 106 separately checked highlights and 218 saves. Mouse selection matched 187 screens and 82 saves across 41 histories.
+
+Eight per-key suites matched 11,041 states directly and verified 43 separately, including one mode check for a blocked Backspace. After the Zsh update, 90 focused sanitizer checks passed.
+
 ### Completing nested commands and filenames in Zsh
 
 At `cccc560`, the first argument to `red-k1` in Zsh can complete either a command or a filename. For example, `language tools --profi` completes to `language tools --profile=`. After `--`, the script continues to suggest filenames even if a name matches a command.
@@ -284,7 +296,7 @@ K1 reached the initial selection sooner but took longer to wrap between the firs
 
 ### Pasting over a Vim character or line selection
 
-At `d2231c9`, Vim can paste characters, whole lines or a rectangular block over selected characters or lines. Use `P` to keep the original register contents. With `p`, the replaced text goes into the register. These results cover the initial paste. Repeating that paste with `.` remained a separate check.
+At `d2231c9`, Vim can paste characters, whole lines or a rectangular block over selected characters or lines. Use `P` to keep the original register contents. With `p`, the replaced text goes into the register. These results cover the initial paste. [Repeating the paste](#repeating-a-visual-edit-at-the-end-of-a-line) was checked later.
 
 The first comparison matched 1,141 of 1,504 key states. Differences affected 121 of 136 histories. The expanded [Visual paste suite](../tests/parity/vim_visual_put.py) matched all 1,864 states in 172 histories against Rust `705bf1bd`. The same reference matched 1,202 of 1,204 terminal screens. Two warning colors differed when replacing spaces with identical spaces. All 344 saves matched.
 
@@ -300,7 +312,7 @@ After verification against all 1,453 input files and the init entry, the same bo
 
 At `6d1b377`, Vim’s `.` repeats the size of a Visual edit. For example, uppercasing two characters selected backward and pressing `.` on a new line uppercases two characters forward. Pressing `gv` still reselects the original range.
 
-The [per-key comparison](../tests/parity/vim_repeat.py) covered 195 histories. It matched 1,612 of 1,638 states directly and checked 26 [Rust #535](https://github.com/codersauce/red/issues/535) cursor positions separately. Pasted-text repeat and Backspace behavior remained open at this revision.
+The [per-key comparison](../tests/parity/vim_repeat.py) covered 195 histories. It matched 1,612 of 1,638 states directly and checked 26 [Rust #535](https://github.com/codersauce/red/issues/535) cursor positions separately. The [later repeat checks](#repeating-a-visual-edit-at-the-end-of-a-line) covered paste and Backspace.
 
 The initial [live comparison](../tests/parity/vim_repeat_writes.py) passed 28 of 32 histories. The investigation found a previous save notice still visible after a count, a column reset after `:w` and two incorrect expectations involving erasure counts and Unicode.
 
