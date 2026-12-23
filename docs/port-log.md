@@ -94,6 +94,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Running an Ex command across open buffers
+
+At `1505460`, `:1,3bufdo %s/old/new/ge` runs the substitution in order on open buffers with IDs 1 through 3. Without `e`, a missing match stops the command on that buffer. Earlier edits remain unsaved and each buffer keeps its own undo history. Rejecting a shell command leaves shell history unchanged.
+
+The first 106 [batch workflows](../tests/parity/buffer_do.py) matched 434 of 483 screens and all checked file bytes. Another 59 covered abbreviated ranges, numeric limits, Visual joins and invalid nested commands. The final Mac development tree `1cef7943` matched 722 screens across all 165 workflows and 2,166 file checks per editor against both isolated Rust `a9af0d1f` and the published 0.17.0 release. All 28 isolated batch groups and the 38-group published comparison passed. The build passed 47 focused checks, 800 sanitizer checks and 111 process tests.
+
+**Separate Ex prompt check.** The [earlier Ex driver](../tests/parity/ex_commands.py) matched all 87 screens on one run, then 85 after capturing two old notices. Four isolated repeats matched. Two revised waits still matched only 85 and 86 screens at different steps, including a still-open `:vnew` prompt.
+
+That driver now waits for the echoed command before sending Enter and for Normal mode afterward. All 87 screens matched on the same binaries. The batch driver continues to send each whole command at once.
+
 ### Keeping the final page full after a Markdown jump
 
 In seven of eight early `G` or `qG` trials on the optimized `951578f` Mac build, the first jump placed the cursor differently from a second jump. All four trials after Markdown was ready agreed. A [forced raw-source test](../tests/scroll.k1) exposed the change from row 24 to 14 and back to 24.
