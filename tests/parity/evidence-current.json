@@ -220,6 +220,21 @@
       "tests/parity/search_status.py#def expressions("
     ]
   },
+  "action/CancelShellCommand": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Ran two concurrent commands, cancelled the selected job, then checked the other job's output. Interrupted whole and partial filters after output appeared and verified unchanged file bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cancel\":",
+      "tests/parity/shell_io.py#\"cancel-range\":",
+      "tests/parity/jobs.py#def run(",
+      "tests/jobs_test.py#test_separate_commands_stream_and_cancel_independently"
+    ]
+  },
   "action/CancelStatuslineLayout": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -1846,6 +1861,30 @@
       "tests/parity/file_events.py#\"resize-keys\":"
     ]
   },
+  "action/MessageHistory": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
+    ]
+  },
   "action/MoveDown": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. 3 mapped histories include MoveDown. Checked the resulting edit and undo on disk. The suite reports stale status and end-of-line cursor corrections separately.",
@@ -2679,6 +2718,30 @@
       "tests/mapped-navigation.k1#a-failed-location-keeps-the-original-pane-and-edit"
     ]
   },
+  "action/OpenMessages": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
+    ]
+  },
   "action/OpenStatuslineManager": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 185 layout frames and eight saved TOML files across 27 histories, including scrolling, resize, click and Escape.",
@@ -2691,6 +2754,30 @@
       "tests/parity/settings_ui.py#def layout(",
       "tests/parity/settings_ui.py#footer-scroll",
       "tests/parity/settings_ui.py#def compare("
+    ]
+  },
+  "action/OpenTasks": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
     ]
   },
   "action/OpenWhatsNew": {
@@ -3345,6 +3432,45 @@
       "tests/parity/format_save.py#def run(",
       "tests/parity/format_save.py#def events(",
       "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
+  "action/RunShell": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared Ex commands with closed stdin, the working directory and gated output. Checked live Jobs details as well as completion, separate diagnostic output and the nonzero status. Commands ran in isolated local workspaces under a Unix shell.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cwd\":",
+      "tests/parity/shell_io.py#\"stdin\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "tests/parity/shell_io.py#\"stream\":",
+      "tests/child_test.py#test_shell_uses_just_its_own_pipes"
+    ]
+  },
+  "action/RunShellFilter": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared whole, numbered and three Visual ranges, final lines with and without a separator, empty output, CRLF, exact saves and undo. Unchanged filters preserve mixed separators. Tests check those results against a read-only control and separately verify the visible edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"whole\":",
+      "tests/parity/shell_filters.py#\"range\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"block\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"crlf\":",
+      "tests/parity/shell_filters.py#\"missing-lf\":",
+      "tests/parity/shell_filters.py#\"remove-target\":",
+      "tests/parity/shell_filters.py#def check_target(",
+      "tests/parity/shell_io.py#\"echo-lf\":",
+      "tests/parity/shell_io.py#\"echo-crlf\":"
     ]
   },
   "action/Save": {
@@ -12793,6 +12919,56 @@
       "tests/parity/helix_clipboard.py#def compare("
     ]
   },
+  "tests-src/src/editor/felix.rs:3828/helix_typed_commands_edit_the_selections": {
+    "k1": "599c68db9bdc45d1edc950053f1dfb637b7e080a",
+    "note": "Compared typed sort, reverse and case folding, numeric and goto destinations, earlier and later changes and selection reflow. The tests include UTF-8, CRLF, selection order, saved bytes and undo. Counted history commands use single-step controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_typed.py#\"reverse\":",
+      "tests/parity/helix_typed.py#\"fold\":",
+      "tests/parity/helix_typed.py#\"goto\":",
+      "tests/parity/helix_typed.py#\"numeric\":",
+      "tests/parity/helix_history_steps.py#def compare(",
+      "tests/parity/helix_reflow.py#example(\"one\",",
+      "tests/parity/helix_reflow.py#example(\"mixed-indent\",",
+      "tests/helix-commands.k1#counted-history-tracks-the-current-branch",
+      "tests/helix-commands.k1#reflow-selection-results-survive-scratch-reset-and-one-undo"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3964/shell_jobs_reject_stale_selections_and_resume_only_their_own_macro": {
+    "k1": "9ca91ff3eb34fcbd4760c53dae4c19b0d48a5ed4",
+    "note": "Closed the Helix pane that launched a gated filter and kept only its sibling. Checked the child was gone before submitting another command, and discarded late output after moving away and back. K1 deliberately blocks shell submission by replay. Automatic resumption is not covered.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_filters.py#def trial(",
+      "tests/parity/helix_filters.py#def stale(",
+      "tests/workspace_test.py#test_helix_rejects_late_output_after_moving_back_to_the_same_range",
+      "services/helix-completions.k1#replay-cannot-submit-a-filter"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4036/closing_the_originating_split_stops_the_shell_process_and_frees_the_job": {
+    "k1": "9ca91ff3eb34fcbd4760c53dae4c19b0d48a5ed4",
+    "note": "Closed the Helix pane that launched a gated filter and kept only its sibling. Checked the child was gone before submitting another command, and discarded late output after moving away and back. K1 deliberately blocks shell submission by replay. Automatic resumption is not covered.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_filters.py#def trial(",
+      "tests/parity/helix_filters.py#def stale(",
+      "tests/workspace_test.py#test_helix_rejects_late_output_after_moving_back_to_the_same_range",
+      "services/helix-completions.k1#replay-cannot-submit-a-filter"
+    ]
+  },
   "tests-src/src/editor/felix.rs:4196/navigation_modified_history_and_alternate_are_view_local": {
     "k1": "59331ce07356b81c9088267803cff0bcb8d94b7e",
     "note": "Compared Helix Select across buffer switches, the alternate and modified positions, jumps and split commands. Checked the edited file and undo on the pinned editor and on 0.17.0.",
@@ -14024,6 +14200,42 @@
       "tests/graphics.k1#sixel-runs-stop-at-255-and-next-band-starts-fresh"
     ]
   },
+  "tests-src/src/editor/markdown_images.rs:4575/bounded_append_stops_before_the_cap": {
+    "k1": "76562d3d89ee68312e23ffddad980671aa2eb80b",
+    "note": "Loopback HTTP responses with a declared length and streamed chunks exercised the image limit. The terminal comparisons covered rendered errors, redirects, loading and reuse. A private certificate fixture exercised HTTPS. Off stays offline, including after a repaint.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_remote.py#\"chunked\":",
+      "tests/parity/markdown_remote.py#\"large\":",
+      "tests/parity/markdown_remote.py#\"loading\":",
+      "tests/parity/markdown_remote.py#\"redirect\":",
+      "tests/parity/markdown_remote.py#\"certificate\":",
+      "tests/picture_network_test.py#test_disabled_does_not_request_even_on_edit_and_repaint",
+      "tests/picture_network_test.py#test_https_uses_the_editors_own_certificate_bundle"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4584/remote_body_stops_when_it_exceeds_the_image_cap": {
+    "k1": "76562d3d89ee68312e23ffddad980671aa2eb80b",
+    "note": "Loopback HTTP responses with a declared length and streamed chunks exercised the image limit. The terminal comparisons covered rendered errors, redirects, loading and reuse. A private certificate fixture exercised HTTPS. Off stays offline, including after a repaint.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_remote.py#\"chunked\":",
+      "tests/parity/markdown_remote.py#\"large\":",
+      "tests/parity/markdown_remote.py#\"loading\":",
+      "tests/parity/markdown_remote.py#\"redirect\":",
+      "tests/parity/markdown_remote.py#\"certificate\":",
+      "tests/picture_network_test.py#test_disabled_does_not_request_even_on_edit_and_repaint",
+      "tests/picture_network_test.py#test_https_uses_the_editors_own_certificate_bundle"
+    ]
+  },
   "tests-src/src/editor/markdown_links.rs:1047/follows_document_relative_encoded_file_and_heading": {
     "k1": "baee2f690e534efcdd3e49bb268f436310b24fef",
     "note": "Compared local file and reference links from the same working directory, including an encoded space and hash, duplicate headings and unsaved target text. Checked both jump directions and an exact source column in K1.",
@@ -14896,6 +15108,30 @@
       "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
     ]
   },
+  "tests-src/src/editor/notifications.rs:1058/word_backspace_updates_the_editor_owned_message_query": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1170/failed_save_remains_one_issue_until_the_buffer_is_saved": {
     "k1": "b8be538e84c8bcb198b32fd99db64c423547cda0",
     "note": "Compared the failed save status and refusal text. Local tests exercised repeated reports and a locked file, recovery, discard and independent document ownership.",
@@ -14908,6 +15144,119 @@
       "tests/messages.k1#save-failures-follow-the-document-until-write-or-discard",
       "tests/terminal_test.py#test_locked_and_existing_files",
       "tests/parity/mapped_saves.py#def run("
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:1291/issues_coalesce_and_resolve_without_losing_job_output": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Replaced, dismissed and resolved synthetic keyed issues through Lua. Checked the history after a key was reused, including a full store. The K1 fixture checks that the new issue gets its own ID.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"replace\":",
+      "tests/parity/messages.py#\"coalesce-full\":",
+      "tests/parity/messages.py#\"dismiss\":",
+      "tests/parity/messages.py#\"resolve\":",
+      "tests/parity/messages.py#\"restart\":",
+      "tests/messages.k1#a-resolved-key-can-return-without-reusing-a-dismissed-id"
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:1767/ordinary_command_errors_are_transient_and_messages_is_discoverable": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:1804/browser_searches_details_and_keeps_selection_when_messages_arrive": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:1844/list_navigation_preserves_detail_scroll_until_selection_changes": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:1871/mouse_selects_message_details_without_acknowledging_or_editing": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"ordinary\":",
+      "tests/parity/messages.py#\"filters\":",
+      "tests/parity/messages.py#\"query\":",
+      "tests/parity/messages.py#\"word\":",
+      "tests/parity/messages.py#\"job-word\":",
+      "tests/parity/messages.py#\"mouse\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/parity/messages.py#\"wheel\":",
+      "tests/parity/messages.py#\"list\":",
+      "tests/parity/messages.py#\"resize\":",
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
     ]
   },
   "tests-src/src/editor/plugin_status.rs:202/quarantined_plugin_shows_its_stage_and_full_reason": {
@@ -15020,6 +15369,138 @@
       "tests/parity/windows.py#\"cancel\":",
       "tests/parity/file_events.py#\"resize-corner\":",
       "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "tests-src/src/editor/shell_command.rs:709/shell_expansion_preserves_quoting_and_expands_vim_placeholders": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the current and alternate paths, literal placeholders and expanded commands reused in both directions. Verified a filename with spaces as one argument against a separately quoted control, with the original unquoted form available in strict mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"alternate\":",
+      "tests/parity/shell_filters.py#\"literal\":",
+      "tests/parity/shell_filters.py#\"no-history\":",
+      "tests/parity/shell_filters.py#\"no-alternate\":",
+      "tests/parity/shell_filters.py#\"unnamed\":",
+      "tests/parity/shell_filters.py#\"repeat\":",
+      "tests/parity/shell_filters.py#\"reuse-filter\":",
+      "tests/parity/shell_filters.py#\"reuse-for-filter\":",
+      "tests/parity/shell_io.py#\"unquoted\":",
+      "tests/parity/shell_io.py#\"quoted\":"
+    ]
+  },
+  "tests-src/src/editor/shell_command.rs:723/shell_expansion_reports_missing_required_context": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the current and alternate paths, literal placeholders and expanded commands reused in both directions. Verified a filename with spaces as one argument against a separately quoted control, with the original unquoted form available in strict mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"alternate\":",
+      "tests/parity/shell_filters.py#\"literal\":",
+      "tests/parity/shell_filters.py#\"no-history\":",
+      "tests/parity/shell_filters.py#\"no-alternate\":",
+      "tests/parity/shell_filters.py#\"unnamed\":",
+      "tests/parity/shell_filters.py#\"repeat\":",
+      "tests/parity/shell_filters.py#\"reuse-filter\":",
+      "tests/parity/shell_filters.py#\"reuse-for-filter\":",
+      "tests/parity/shell_io.py#\"unquoted\":",
+      "tests/parity/shell_io.py#\"quoted\":"
+    ]
+  },
+  "tests-src/src/editor/shell_command.rs:736/output_sanitizer_removes_split_ansi_and_operating_system_sequences": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "The paired Jobs view retained a bounded transcript, repaired invalid bytes for display and normalized CRLF. Checked a filter's raw output including terminal escapes against the saved bytes and undo. Split control sequences were fed directly to the K1 transcript.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"large\":",
+      "tests/parity/shell_io.py#\"large-message\":",
+      "tests/parity/shell_io.py#\"binary-message\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "services/messages.k1#split-controls-and-utf8",
+      "tests/jobs_test.py#test_terminal_controls_stripped_and_errors_remain_searchable"
+    ]
+  },
+  "tests-src/src/editor/shell_command.rs:746/output_sanitizer_normalizes_split_windows_line_endings": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "The paired Jobs view retained a bounded transcript, repaired invalid bytes for display and normalized CRLF. Checked a filter's raw output including terminal escapes against the saved bytes and undo. Split control sequences were fed directly to the K1 transcript.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"large\":",
+      "tests/parity/shell_io.py#\"large-message\":",
+      "tests/parity/shell_io.py#\"binary-message\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "services/messages.k1#split-controls-and-utf8",
+      "tests/jobs_test.py#test_terminal_controls_stripped_and_errors_remain_searchable"
+    ]
+  },
+  "tests-src/src/editor/shell_command.rs:755/filter_output_preserves_document_line_endings_and_line_boundaries": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared whole, numbered and three Visual ranges, final lines with and without a separator, empty output, CRLF, exact saves and undo. Unchanged filters preserve mixed separators. Tests check those results against a read-only control and separately verify the visible edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"whole\":",
+      "tests/parity/shell_filters.py#\"range\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"block\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"crlf\":",
+      "tests/parity/shell_filters.py#\"missing-lf\":",
+      "tests/parity/shell_filters.py#\"remove-target\":",
+      "tests/parity/shell_filters.py#def check_target(",
+      "tests/parity/shell_io.py#\"echo-lf\":",
+      "tests/parity/shell_io.py#\"echo-crlf\":"
+    ]
+  },
+  "tests-src/src/editor/shell_command.rs:768/filter_output_rejects_invalid_utf8_without_lossy_document_changes": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared invalid UTF-8, nonzero exit with output and errors on stderr. Checked the visible failure, saved source and following undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"invalid\":",
+      "tests/parity/shell_filters.py#\"nonzero\":",
+      "tests/parity/shell_filters.py#\"stderr\":",
+      "tests/parity/shell_language.py#\"nonzero\":"
+    ]
+  },
+  "tests-src/src/editor/shell_command.rs:774/shell_command_detection_includes_explicit_ex_filter_ranges": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared explicit ranges, missing context, reversed and oversized addresses, missing Visual marks and a rejected batch command. K1 also rejected a replayed shell command. This does not cover every external action source.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"spaces\":",
+      "tests/parity/shell_filters.py#\"zero\":",
+      "tests/parity/shell_filters.py#\"backwards\":",
+      "tests/parity/shell_filters.py#\"overflow\":",
+      "tests/parity/shell_filters.py#\"no-marks\":",
+      "tests/parity/shell_filters.py#\"bufdo\":",
+      "tests/shell.k1#a-filter-needs-current-marks-and-a-direct-user-command"
     ]
   },
   "tests-src/src/headless/mod.rs:1042/a_second_owner_cannot_replace_incomplete_rendezvous_files": {
@@ -15252,6 +15733,123 @@
       "tests/markdown.k1#headings-preserve-structure-duplicates-and-unicode",
       "tests/markdown_test.py#def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(",
       "tests/markdown_test.py#def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles("
+    ]
+  },
+  "tests-src/src/notification/tests.rs:108/acknowledgement_hides_an_error_without_deleting_it": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Replaced, dismissed and resolved synthetic keyed issues through Lua. Checked the history after a key was reused, including a full store. The K1 fixture checks that the new issue gets its own ID.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"replace\":",
+      "tests/parity/messages.py#\"coalesce-full\":",
+      "tests/parity/messages.py#\"dismiss\":",
+      "tests/parity/messages.py#\"resolve\":",
+      "tests/parity/messages.py#\"restart\":",
+      "tests/messages.k1#a-resolved-key-can-return-without-reusing-a-dismissed-id"
+    ]
+  },
+  "tests-src/src/notification/tests.rs:145/progress_updates_and_completion_retain_one_identity": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Tracked a streaming job alongside another job, cancelled one, searched the surviving output and reopened Jobs after completion. Checked the retained count and status on screen. The numeric identity checks are local.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"cancel\":",
+      "tests/parity/messages.py#\"mark-running\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/parity/jobs.py#def run(",
+      "services/messages.k1#active-job-survives-history-pressure"
+    ]
+  },
+  "tests-src/src/notification/tests.rs:208/keyed_notices_coalesce_only_while_active": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Replaced, dismissed and resolved synthetic keyed issues through Lua. Checked the history after a key was reused, including a full store. The K1 fixture checks that the new issue gets its own ID.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"replace\":",
+      "tests/parity/messages.py#\"coalesce-full\":",
+      "tests/parity/messages.py#\"dismiss\":",
+      "tests/parity/messages.py#\"resolve\":",
+      "tests/parity/messages.py#\"restart\":",
+      "tests/messages.k1#a-resolved-key-can-return-without-reusing-a-dismissed-id"
+    ]
+  },
+  "tests-src/src/notification/tests.rs:378/capacity_evicts_oldest_inactive_entry_and_never_active_work": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Filled the history with active notices, exercised overflow and a replacement in both editors and checked live work remains reachable. K1 also checked eviction and expiry with controlled timestamps.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"capacity\":",
+      "tests/parity/messages.py#\"coalesce-full\":",
+      "tests/messages.k1#active-issues-and-jobs-survive-overflow",
+      "services/messages.k1#active-job-survives-history-pressure"
+    ]
+  },
+  "tests-src/src/notification/tests.rs:439/retained_text_is_utf8_safe_bounded_and_keeps_multiline_details": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared history display, multi-line details, UTF-8 and the exact text saved after a register copy. Separate tests check control display and the limit on retained shell output.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"unicode\":",
+      "tests/parity/messages.py#\"copy-unicode\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/messages.k1#the-detail-pane-keeps-controls-out-of-rendered-text",
+      "tests/parity/shell_io.py#\"binary-message\":",
+      "tests/parity/shell_io.py#\"large\":"
+    ]
+  },
+  "tests-src/src/notification/tests.rs:492/notification_text_is_safe_to_paint_without_losing_copyable_details": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared history display, multi-line details, UTF-8 and the exact text saved after a register copy. Separate tests check control display and the limit on retained shell output.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"unicode\":",
+      "tests/parity/messages.py#\"copy-unicode\":",
+      "tests/parity/messages.py#\"details\":",
+      "tests/messages.k1#the-detail-pane-keeps-controls-out-of-rendered-text",
+      "tests/parity/shell_io.py#\"binary-message\":",
+      "tests/parity/shell_io.py#\"large\":"
+    ]
+  },
+  "tests-src/src/notification/tests.rs:57/successful_progress_is_retained_as_task_output_without_attention": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Tracked a streaming job alongside another job, cancelled one, searched the surviving output and reopened Jobs after completion. Checked the retained count and status on screen. The numeric identity checks are local.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/messages.py#\"jobs\":",
+      "tests/parity/messages.py#\"cancel\":",
+      "tests/parity/messages.py#\"mark-running\":",
+      "tests/parity/messages.py#\"job-search\":",
+      "tests/parity/jobs.py#def run(",
+      "services/messages.k1#active-job-survives-history-pressure"
     ]
   },
   "tests-src/src/onboarding.rs:177/write_default_assets_creates_config_only": {
@@ -16354,6 +16952,20 @@
     "tests": [
       "tests/parity/helix_completion.py#def compare(",
       "tests/parity/helix_completion.py#def trial("
+    ]
+  },
+  "tests-tests/tests/detach.rs:544/shell_filter_applies_to_its_buffer_after_client_disconnects": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Disconnected a terminal while a local range filter was running and reattached to the original session. Checked the unsaved change and undo against both owners. No network transport claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/jobs.py#interrupt_filter(root, editor)",
+      "tests/parity/ssh_loss.py#def interrupt_filter(",
+      "tests/session_test.py#test_filter_runs_after_client_disconnects"
     ]
   },
   "tests-tests/tests/editing.rs:10027/test_dirty_clears_when_undo_returns_to_clean_revision": {
@@ -17628,6 +18240,460 @@
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target(",
       "tests/parity/editor.py#for step, checks in case.get(\"checks\", ())"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3537/shell_command_streams_pipeline_output_into_message_history": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared Ex commands with closed stdin, the working directory and gated output. Checked live Jobs details as well as completion, separate diagnostic output and the nonzero status. Commands ran in isolated local workspaces under a Unix shell.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cwd\":",
+      "tests/parity/shell_io.py#\"stdin\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "tests/parity/shell_io.py#\"stream\":",
+      "tests/child_test.py#test_shell_uses_just_its_own_pipes"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3564/shell_command_reports_stdout_stderr_and_exit_status": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared Ex commands with closed stdin, the working directory and gated output. Checked live Jobs details as well as completion, separate diagnostic output and the nonzero status. Commands ran in isolated local workspaces under a Unix shell.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cwd\":",
+      "tests/parity/shell_io.py#\"stdin\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "tests/parity/shell_io.py#\"stream\":",
+      "tests/child_test.py#test_shell_uses_just_its_own_pipes"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3588/shell_command_repeats_previous_command_with_double_bang": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the current and alternate paths, literal placeholders and expanded commands reused in both directions. Verified a filename with spaces as one argument against a separately quoted control, with the original unquoted form available in strict mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"alternate\":",
+      "tests/parity/shell_filters.py#\"literal\":",
+      "tests/parity/shell_filters.py#\"no-history\":",
+      "tests/parity/shell_filters.py#\"no-alternate\":",
+      "tests/parity/shell_filters.py#\"unnamed\":",
+      "tests/parity/shell_filters.py#\"repeat\":",
+      "tests/parity/shell_filters.py#\"reuse-filter\":",
+      "tests/parity/shell_filters.py#\"reuse-for-filter\":",
+      "tests/parity/shell_io.py#\"unquoted\":",
+      "tests/parity/shell_io.py#\"quoted\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3618/shell_command_expands_current_and_alternate_file_names": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the current and alternate paths, literal placeholders and expanded commands reused in both directions. Verified a filename with spaces as one argument against a separately quoted control, with the original unquoted form available in strict mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"alternate\":",
+      "tests/parity/shell_filters.py#\"literal\":",
+      "tests/parity/shell_filters.py#\"no-history\":",
+      "tests/parity/shell_filters.py#\"no-alternate\":",
+      "tests/parity/shell_filters.py#\"unnamed\":",
+      "tests/parity/shell_filters.py#\"repeat\":",
+      "tests/parity/shell_filters.py#\"reuse-filter\":",
+      "tests/parity/shell_filters.py#\"reuse-for-filter\":",
+      "tests/parity/shell_io.py#\"unquoted\":",
+      "tests/parity/shell_io.py#\"quoted\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3652/shell_command_uses_the_editor_working_directory": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared Ex commands with closed stdin, the working directory and gated output. Checked live Jobs details as well as completion, separate diagnostic output and the nonzero status. Commands ran in isolated local workspaces under a Unix shell.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cwd\":",
+      "tests/parity/shell_io.py#\"stdin\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "tests/parity/shell_io.py#\"stream\":",
+      "tests/child_test.py#test_shell_uses_just_its_own_pipes"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3678/shell_command_bounds_output_and_repairs_invalid_utf8": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "The paired Jobs view retained a bounded transcript, repaired invalid bytes for display and normalized CRLF. Checked a filter's raw output including terminal escapes against the saved bytes and undo. Split control sequences were fed directly to the K1 transcript.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"large\":",
+      "tests/parity/shell_io.py#\"large-message\":",
+      "tests/parity/shell_io.py#\"binary-message\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "services/messages.k1#split-controls-and-utf8",
+      "tests/jobs_test.py#test_terminal_controls_stripped_and_errors_remain_searchable"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3699/shell_command_does_not_inherit_interactive_stdin": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared Ex commands with closed stdin, the working directory and gated output. Checked live Jobs details as well as completion, separate diagnostic output and the nonzero status. Commands ran in isolated local workspaces under a Unix shell.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cwd\":",
+      "tests/parity/shell_io.py#\"stdin\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "tests/parity/shell_io.py#\"stream\":",
+      "tests/child_test.py#test_shell_uses_just_its_own_pipes"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3722/shell_command_reconciles_external_edits_without_overwriting_dirty_buffers": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Ran the same command against clean and dirty buffers. Checked the disk text and either reload or conflict on screen. Independently forced a disk change before consuming a completed filter to check that stale output could not replace either version.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"external\":",
+      "tests/parity/shell_io.py#\"conflict\":",
+      "tests/shell.k1#filter-completion-checks-disk-before-applying-output"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3784/shell_command_ctrl_c_cancels_the_selected_running_process": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Ran two concurrent commands, cancelled the selected job, then checked the other job's output. Interrupted whole and partial filters after output appeared and verified unchanged file bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cancel\":",
+      "tests/parity/shell_io.py#\"cancel-range\":",
+      "tests/parity/jobs.py#def run(",
+      "tests/jobs_test.py#test_separate_commands_stream_and_cancel_independently"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3809/shell_command_rejects_missing_context_and_unsafe_bufdo_execution": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared explicit ranges, missing context, reversed and oversized addresses, missing Visual marks and a rejected batch command. K1 also rejected a replayed shell command. This does not cover every external action source.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"spaces\":",
+      "tests/parity/shell_filters.py#\"zero\":",
+      "tests/parity/shell_filters.py#\"backwards\":",
+      "tests/parity/shell_filters.py#\"overflow\":",
+      "tests/parity/shell_filters.py#\"no-marks\":",
+      "tests/parity/shell_filters.py#\"bufdo\":",
+      "tests/shell.k1#a-filter-needs-current-marks-and-a-direct-user-command"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3855/shell_filter_replaces_the_whole_buffer_as_one_undoable_transaction": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared whole, numbered and three Visual ranges, final lines with and without a separator, empty output, CRLF, exact saves and undo. Unchanged filters preserve mixed separators. Tests check those results against a read-only control and separately verify the visible edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"whole\":",
+      "tests/parity/shell_filters.py#\"range\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"block\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"crlf\":",
+      "tests/parity/shell_filters.py#\"missing-lf\":",
+      "tests/parity/shell_filters.py#\"remove-target\":",
+      "tests/parity/shell_filters.py#def check_target(",
+      "tests/parity/shell_io.py#\"echo-lf\":",
+      "tests/parity/shell_io.py#\"echo-crlf\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3879/shell_filter_limits_numeric_ranges_and_adds_required_line_boundaries": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared whole, numbered and three Visual ranges, final lines with and without a separator, empty output, CRLF, exact saves and undo. Unchanged filters preserve mixed separators. Tests check those results against a read-only control and separately verify the visible edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"whole\":",
+      "tests/parity/shell_filters.py#\"range\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"block\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"crlf\":",
+      "tests/parity/shell_filters.py#\"missing-lf\":",
+      "tests/parity/shell_filters.py#\"remove-target\":",
+      "tests/parity/shell_filters.py#def check_target(",
+      "tests/parity/shell_io.py#\"echo-lf\":",
+      "tests/parity/shell_io.py#\"echo-crlf\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3900/shell_filters_share_previous_command_history_with_ordinary_shell_commands": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared the current and alternate paths, literal placeholders and expanded commands reused in both directions. Verified a filename with spaces as one argument against a separately quoted control, with the original unquoted form available in strict mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"alternate\":",
+      "tests/parity/shell_filters.py#\"literal\":",
+      "tests/parity/shell_filters.py#\"no-history\":",
+      "tests/parity/shell_filters.py#\"no-alternate\":",
+      "tests/parity/shell_filters.py#\"unnamed\":",
+      "tests/parity/shell_filters.py#\"repeat\":",
+      "tests/parity/shell_filters.py#\"reuse-filter\":",
+      "tests/parity/shell_filters.py#\"reuse-for-filter\":",
+      "tests/parity/shell_io.py#\"unquoted\":",
+      "tests/parity/shell_io.py#\"quoted\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3925/shell_filter_uses_visual_ranges_from_every_selection_mode": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared whole, numbered and three Visual ranges, final lines with and without a separator, empty output, CRLF, exact saves and undo. Unchanged filters preserve mixed separators. Tests check those results against a read-only control and separately verify the visible edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"whole\":",
+      "tests/parity/shell_filters.py#\"range\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"block\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"crlf\":",
+      "tests/parity/shell_filters.py#\"missing-lf\":",
+      "tests/parity/shell_filters.py#\"remove-target\":",
+      "tests/parity/shell_filters.py#def check_target(",
+      "tests/parity/shell_io.py#\"echo-lf\":",
+      "tests/parity/shell_io.py#\"echo-crlf\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3952/shell_filter_preserves_exact_stdin_and_document_line_endings": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared whole, numbered and three Visual ranges, final lines with and without a separator, empty output, CRLF, exact saves and undo. Unchanged filters preserve mixed separators. Tests check those results against a read-only control and separately verify the visible edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"whole\":",
+      "tests/parity/shell_filters.py#\"range\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"block\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"crlf\":",
+      "tests/parity/shell_filters.py#\"missing-lf\":",
+      "tests/parity/shell_filters.py#\"remove-target\":",
+      "tests/parity/shell_filters.py#def check_target(",
+      "tests/parity/shell_io.py#\"echo-lf\":",
+      "tests/parity/shell_io.py#\"echo-crlf\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:3986/shell_filter_publishes_one_lsp_document_change": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Gated a local filter and recorded language notifications for applied, unchanged, failed, stale, background and closed targets. Checked saves and undo. A K1 mixed-ending echo generated no extra edit or notification.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_language.py#\"apply\":",
+      "tests/parity/shell_language.py#\"unchanged\":",
+      "tests/parity/shell_language.py#\"background\":",
+      "tests/parity/shell_language.py#\"stale\":",
+      "tests/parity/shell_language.py#\"closed\":",
+      "tests/language_test.py#test_echo_filter_keeps_mixed_separators_and_only_publishes_real_edits"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4024/shell_filter_empty_output_removes_only_selected_lines": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared whole, numbered and three Visual ranges, final lines with and without a separator, empty output, CRLF, exact saves and undo. Unchanged filters preserve mixed separators. Tests check those results against a read-only control and separately verify the visible edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"whole\":",
+      "tests/parity/shell_filters.py#\"range\":",
+      "tests/parity/shell_filters.py#\"partial\":",
+      "tests/parity/shell_filters.py#\"block\":",
+      "tests/parity/shell_filters.py#\"linewise\":",
+      "tests/parity/shell_filters.py#\"visual\":",
+      "tests/parity/shell_filters.py#\"crlf\":",
+      "tests/parity/shell_filters.py#\"missing-lf\":",
+      "tests/parity/shell_filters.py#\"remove-target\":",
+      "tests/parity/shell_filters.py#def check_target(",
+      "tests/parity/shell_io.py#\"echo-lf\":",
+      "tests/parity/shell_io.py#\"echo-crlf\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4048/shell_filter_retains_complete_raw_output_while_bounding_message_history": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "The paired Jobs view retained a bounded transcript, repaired invalid bytes for display and normalized CRLF. Checked a filter's raw output including terminal escapes against the saved bytes and undo. Split control sequences were fed directly to the K1 transcript.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"large\":",
+      "tests/parity/shell_io.py#\"large-message\":",
+      "tests/parity/shell_io.py#\"binary-message\":",
+      "tests/parity/shell_io.py#\"stderr\":",
+      "services/messages.k1#split-controls-and-utf8",
+      "tests/jobs_test.py#test_terminal_controls_stripped_and_errors_remain_searchable"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4073/shell_filter_rejects_invalid_utf8_without_changing_the_buffer": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared invalid UTF-8, nonzero exit with output and errors on stderr. Checked the visible failure, saved source and following undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"invalid\":",
+      "tests/parity/shell_filters.py#\"nonzero\":",
+      "tests/parity/shell_filters.py#\"stderr\":",
+      "tests/parity/shell_language.py#\"nonzero\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4095/shell_filter_failed_process_preserves_input_and_reports_stderr": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared invalid UTF-8, nonzero exit with output and errors on stderr. Checked the visible failure, saved source and following undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"invalid\":",
+      "tests/parity/shell_filters.py#\"nonzero\":",
+      "tests/parity/shell_filters.py#\"stderr\":",
+      "tests/parity/shell_language.py#\"nonzero\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4123/shell_filter_cancellation_preserves_the_original_buffer": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Ran two concurrent commands, cancelled the selected job, then checked the other job's output. Interrupted whole and partial filters after output appeared and verified unchanged file bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_io.py#\"cancel\":",
+      "tests/parity/shell_io.py#\"cancel-range\":",
+      "tests/parity/jobs.py#def run(",
+      "tests/jobs_test.py#test_separate_commands_stream_and_cancel_independently"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4149/shell_filter_rejects_results_when_the_target_buffer_changes": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Gated a local filter and recorded language notifications for applied, unchanged, failed, stale, background and closed targets. Checked saves and undo. A K1 mixed-ending echo generated no extra edit or notification.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_language.py#\"apply\":",
+      "tests/parity/shell_language.py#\"unchanged\":",
+      "tests/parity/shell_language.py#\"background\":",
+      "tests/parity/shell_language.py#\"stale\":",
+      "tests/parity/shell_language.py#\"closed\":",
+      "tests/language_test.py#test_echo_filter_keeps_mixed_separators_and_only_publishes_real_edits"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4188/shell_filter_updates_its_original_buffer_without_switching_the_active_buffer": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Gated a local filter and recorded language notifications for applied, unchanged, failed, stale, background and closed targets. Checked saves and undo. A K1 mixed-ending echo generated no extra edit or notification.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_language.py#\"apply\":",
+      "tests/parity/shell_language.py#\"unchanged\":",
+      "tests/parity/shell_language.py#\"background\":",
+      "tests/parity/shell_language.py#\"stale\":",
+      "tests/parity/shell_language.py#\"closed\":",
+      "tests/language_test.py#test_echo_filter_keeps_mixed_separators_and_only_publishes_real_edits"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4240/shell_filter_rejects_results_after_its_target_buffer_is_closed": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Gated a local filter and recorded language notifications for applied, unchanged, failed, stale, background and closed targets. Checked saves and undo. A K1 mixed-ending echo generated no extra edit or notification.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_language.py#\"apply\":",
+      "tests/parity/shell_language.py#\"unchanged\":",
+      "tests/parity/shell_language.py#\"background\":",
+      "tests/parity/shell_language.py#\"stale\":",
+      "tests/parity/shell_language.py#\"closed\":",
+      "tests/language_test.py#test_echo_filter_keeps_mixed_separators_and_only_publishes_real_edits"
+    ]
+  },
+  "tests-tests/tests/editing.rs:4270/shell_filter_rejects_invalid_ranges_and_untrusted_action_paths": {
+    "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
+    "note": "Compared explicit ranges, missing context, reversed and oversized addresses, missing Visual marks and a rejected batch command. K1 also rejected a replayed shell command. This does not cover every external action source.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shell_filters.py#\"spaces\":",
+      "tests/parity/shell_filters.py#\"zero\":",
+      "tests/parity/shell_filters.py#\"backwards\":",
+      "tests/parity/shell_filters.py#\"overflow\":",
+      "tests/parity/shell_filters.py#\"no-marks\":",
+      "tests/parity/shell_filters.py#\"bufdo\":",
+      "tests/shell.k1#a-filter-needs-current-marks-and-a-direct-user-command"
     ]
   },
   "tests-tests/tests/editing.rs:526/agent_editor_tools_reject_workspace_escape_and_stale_edits": {
