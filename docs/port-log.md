@@ -88,6 +88,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Keeping formulas and link commands out of code examples
+
+At `7e3e362`, rendering, formula detection and link navigation share the same Markdown code ranges. Dollar signs in a multiline code example stay literal, and pressing `gx` on a link example leaves the editor in place.
+
+The first 15 histories matched 91 of 134 screens. The development build from tree `be3f1637` then matched 451 styled screens and 14 saves across [70 histories](../tests/parity/markdown_math.py) against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. The histories included 12 `gx` cases. All 536 bracket checks matched across the bundled themes against the isolated reference.
+
+All 764 sanitizer checks passed. Separate scanner tests rejected 12,000 nested square roots and checked 10,000 replacements in mixed code and math. These tested scanning only.
+
+The related comparison run passed 79 of 80 groups. During a drag and undo case, the Rust test read the same 853 bytes twice. An isolated rerun without changes matched all 17 screens and ten saves. The cause remains unknown.
+
 ### Reusing Mermaid diagram rows
 
 At `2c924df`, K1 [retains rows](../services/markdown-blocks.k1) for the first width and border style used to draw each diagram. A document revision can retain up to 256 KiB of rows, glyphs and text, excluding allocator overhead. Other sizes and rows beyond the budget use temporary frame storage. The [tests](../tests/markdown.k1) check that the limit does not hide rows and that edits and undo refresh the text.
@@ -107,6 +117,10 @@ The median saving within each pair was 20.773 ms per 1,000 calls. A guest was ac
 **Platform checks at `2c924df`.** The frozen Apple Silicon binary (digest prefix `83544ceb64b6`) passed its self-check, 761 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 141.573 seconds, with 504 passes and two skips. The desktop build passed. The benchmark took 2,222 ms with a Linux guest running. Intel Mac and Windows x64 verification covered static builds only.
 
 The first Debian run used 1,615 files and stopped at 759 of 760 ordinary tests. The [inline HTML edit and undo check](../tests/markdown.k1) failed at line 181. At `a6bcea3`, only that test switched to the longer parsing deadline used for replay fixtures. A Mac rerun with that change passed all 761 sanitizer checks.
+
+Five instrumented Mac runs at `2c924df` forced a one-microsecond inline parse deadline. All 80 iterations lost their inline tags while the outer tree stayed valid. All 80 recovered on one explicit retry with the full fixture budget. Each refused a second retry. The original Debian assertion had no instrumentation, so this demonstrates a possible cause only.
+
+The Debian retry used the same terminal binary and the test-only change from `a6bcea3`. Fifteen focused test executions and all 760 ordinary tests passed.
 
 ### Showing the lines below a collapsed Markdown block
 
