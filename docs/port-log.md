@@ -110,6 +110,10 @@ The same development executable passed all 47 groups against isolated Rust. Thes
 
 Both Windows x64 builds passed static DLL and resource checks. The Intel Mac build passed architecture and signature checks.
 
+**Windows x64 under Wine 8 at `6f5b040`.** All six input hashes matched on three checks with Symbola in the guest. The smoke run covered files, private state, self-check, workers, console and Ex commands, Helix pipes, Lua file operations and session shutdown. Desktop settings, input, save, undo and tree checks passed. Verification covered the 1072 × 634 capture and a 160 × 168 picture’s orientation, colors, seams and transparency.
+
+Ten additional CLI calls included an integrity check on a 131,333-byte tool and seven filetype reports with exact inputs. The last file used CRLF endings and a Lua hint on line 2,201. Native Windows execution remains unverified.
+
 Upstream main still pointed to `a9af0d1f` at 22:45:58 UTC. At 22:46 UTC the locked build still could not resolve Wasmtime 48.0.12.
 
 ### Showing the new language on the first redraw
