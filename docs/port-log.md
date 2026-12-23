@@ -97,6 +97,28 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking saved language tool choices
+
+At `2c55ce3`, K1 checks the executable digest for individual tools and profiles. Use `--locate` to select a tool again if an older K1 record stored only its path. The [selection tests](../tests/parity/tool_choices.py) used inert local files. They checked a missing digest, a change to the last byte with the file size unchanged, restoring the original bytes and a path-only record.
+
+An optional helper selection required an explicit profile. In the fixture, `--optional helper --yes` left the profile unchanged until the command also specified `--profile other`. An unmarked subdirectory shared the working directory’s language server. A project marker isolated the nested workspace. Two older test expectations were updated.
+
+The final Mac candidate (tree `45c256f8`, executable digest prefix `d85a1dd10151`) ran separately against isolated Rust `a9af0d1f` and the published 0.17.0 release. Each comparison used temporary settings and local fixtures.
+
+| Check | Coverage per reference |
+| --- | --- |
+| [Language commands](../tests/parity/language_commands.py) | 144 argument lists and 277 reports |
+| Language tool commands | 212 argument lists and 424 reports |
+| Configuration and standard input | 59 reports |
+| [Indentation](../tests/parity/indent_commands.py) | 114 inputs with unchanged bytes |
+| Tool choices | 62 reports |
+| [Setup](../tests/parity/language_tool_setup.py) | 29 reports and 52 screens |
+| Help and diagnostics | 125 terminal help routes, 101 argument lists with both pipes and terminals, 108 stream and environment checks |
+
+For a filename containing `e` followed by U+0301, K1 and isolated Rust printed the combining accent literally. The published release escaped it in plain text. The structured JSON matched both references.
+
+An earlier exploratory run matched 40 of 219 tool argument cases directly and found 160 status differences. Before cleanup, all 219 matched in pipes and terminals. This run predates the 212-list comparison above. The final candidate passed `make check`, its self-check, 30 focused sanitizer checks and 86 process tests, with one platform skip.
+
 ### Choosing a language server or formatter independently of highlighting
 
 At `1b68c28`, language servers use registered filenames or extensions. A modeline or content rule can change highlighting without starting a server. Python and Blood retain default file associations when only the server command is configured. The repository’s `tools/edit` helper explicitly enables the K1 server.
