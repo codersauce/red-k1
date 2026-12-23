@@ -209,6 +209,10 @@ All 795 sanitizer checks passed. The original binary digest and package checksum
 
 The two failing Agent checks from the second run each passed three unchanged retries on the same `951578f` binary. A separate diagnostic allowed ten seconds to observe the prompt. In all ten trials it appeared within the normal four-second deadline, taking 0.737 to 0.924 seconds, with a median of 0.818 seconds. These isolated results did not establish the cause of the timeouts.
 
+**Independent process rerun.** A fresh Debian guest without a network interface ran the full process suite on the same `951578f` executable and the same two Markdown test files from `3e11f9d`. The digest matched before and after the run. With unchanged test deadlines, 519 tests passed in 357.997 seconds. Two checks were skipped because Zsh was unavailable and Trash restore required macOS.
+
+This rerun covered process tests only. The sanitizer and package results came from the preceding run. The cause of the earlier timeouts remains unconfirmed.
+
 ### Reviewing and repeating Vim substitutions
 
 At `d98e1c4`, use `:%s/pattern/replacement/gc` to review each match across a file. The command leaves the current search unchanged. Pressing `.` after a confirmed change asks for confirmation again. One undo restores the accepted changes together. Set `k1_substitute_options = true` for additional options such as `n` to count matches.
