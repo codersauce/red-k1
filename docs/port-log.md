@@ -59,6 +59,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Keeping Lua cursor reads on the original document
+
+Typing a character and switching files in one burst could drop the `InsertCharAtCursorPos` event. At `88e480a`, K1 saves read-only replies for pending callbacks when a file or pane switch occurs, within the queue’s memory limit. It preserves command order, discards reads if the original document changes and prevents a delayed action from moving the new pane’s cursor.
+
+The [switch comparison](../tests/parity/cursor_switch.py) covered 18 histories against the isolated Rust `a9af0d1f` terminal. All 65 cursor events matched, with three matching reads per event. The [lifetime checks](../tests/plugin-changes.k1) repeated 32 transitions. A [process check](../tests/plugin_test.py) switched buffers with `:bn` and verified that a stale action could not move the destination cursor.
+
+All 46 comparison groups passed. The 78 file event histories matched 680 screens, 1,306 callbacks and ten saves. The run also covered 12 movement sequences, 126 Lua navigation screens, 22 event recorder screens and 274 buffer screens with one earlier safeguard checked separately. All 638 sanitizer checks and 137 process tests passed.
+
 ### Checking the Red 0.17.0 integration
 
 On Apple Silicon, the frozen `064ced4` build passed 636 ordinary and 636 optimized tests, 22 keyboard protocol cases and 63 terminal replays. The first process run took 141.705 seconds. Among 490 tests, one catalog test failed in five subcases and two tests were skipped.
@@ -70,6 +78,8 @@ With only the fixture file replaced, the same Mac binary (digest prefix `643b2bc
 Eight per-key suites against Rust `a9af0d1f` matched 11,083 states directly and verified 43 deliberate corrections separately. The run included 582 structural editing states.
 
 The Intel Mac and Windows x64 builds at `aec19a4` passed static checks. The same Windows binaries passed two Wine 8 runs. The first capture (`f83101d4585b`) showed missing glyph boxes for the lightbulb emoji. After adding the existing Symbola font only to the guest, the second capture (`668731b97183`) showed the emoji in both the file text and name. Native Windows remains untested.
+
+The first broad terminal comparison on the frozen `064ced4` build passed 269 groups, including 55 file mapping histories and 733 syntax screens. Separate approval and command comparisons passed across all 134 bundled themes.
 
 ### Searching keyboard shortcuts by topic
 
@@ -103,7 +113,7 @@ The initial six cases failed to open the destination. Before the final fixes, 54
 
 After fixing that warning and dot repeat following an empty Insert, all 14 focused groups passed. The 37 mapping histories matched 306 screens and 80 saves. Three additional checks verified that the highlighted block included the `g` that deletion removed. The 14 [file event cases](../tests/parity/file_events.py) matched 108 screens and 120 callbacks.
 
-The run passed 632 sanitizer checks and 92 process tests. The cases covered Insert and Visual mode, UTF-16 and byte positions, per-file undo, Escape and repeat. A queued cursor callback can still be stale after typing and immediately switching files.
+The run passed 632 sanitizer checks and 92 process tests. The cases covered Insert and Visual mode, UTF-16 and byte positions, per-file undo, Escape and repeat. At `895bc61`, a queued cursor callback could still be stale after typing and immediately switching files. The [later file switch comparison](#keeping-lua-cursor-reads-on-the-original-document) verified the fix.
 
 The frozen Apple Silicon archive at `895bc61` (binary digest prefix `116eddcd7b35`) passed its self-check, 632 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 158.456 seconds, with 488 passes and two skips. The desktop build, signed AppKit hidden-window checks and benchmarks passed.
 
