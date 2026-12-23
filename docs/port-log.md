@@ -82,6 +82,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Preserving typed input during terminal startup
+
+At `5748ca5`, K1 keeps typed input available while checking terminal capabilities. Each [startup comparison](../tests/parity/terminal_graphics.py) covered three input timings, two separately verified corrections, six saves, six exact undos and four cell-size cases. The checks ran against both the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release.
+
+Before the timing helper was added, the Mac development build passed 734 sanitizer checks and 40 terminal, theme and first-run tests. The final focused run passed 12 sanitizer checks and 22 keyboard protocol cases.
+
 ### Resuming partway through a tall Markdown image
 
 At `db948ce`, each pane keeps its own offset into a tall image. The first scrolling trial improved from 41 of 84 matching screens to 67, then 74 and finally all 84. In the [expanded comparison](../tests/parity/markdown_images.py), 14 histories matched 177 of 178 screens directly and both saves against each of isolated Rust `a9af0d1f` and the published 0.17.0 release.
@@ -93,6 +99,8 @@ Before K1 saved the image offset, the 39-group isolated run covered 51 image his
 The [session comparison](../tests/parity/markdown_restore.py) found that a 40-row image had a saved `skipcol` of zero in K1 and 18 in Rust. K1 now stores this offset in image rows. Nine screens matched, with two cross-editor restores and four layout checks against each reference. The source and original snapshot bytes stayed unchanged.
 
 After cleanup, all 11 focused groups passed against the isolated terminal, including 239 matching screens and one separate check across 20 histories. All 731 sanitizer checks passed, including 32 search and cancel cycles.
+
+The frozen Apple Silicon build at `db948ce` (digest prefix `f288a1df238f`) passed 731 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 137.472 seconds, with 497 passes and two skips. The signed AppKit hidden-window test passed, including a 1080 × 680 capture. Benchmarks ran with a guest active.
 
 ### Drawing local Markdown images in terminal cells
 
@@ -107,6 +115,8 @@ A separate scrolling trial with 16 image rows and 11 visible rows matched only 4
 The frozen Apple Silicon archive at `614324f` (digest prefix `85a54eae45a0`) passed its self-check, 730 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 143.172 seconds, with 497 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. The benchmark overlapped a cross-build and a guest run.
 
 The Intel Mac and Windows x64 builds passed static checks. The Windows smoke test under Wine 8 used a guest with Symbola and verified all five payload hashes. It checked the console, private files, workers, Lua operations, authenticated sessions and the desktop at 1072 × 634. It did not exercise image rendering on Windows.
+
+The Debian run at `614324f` verified 1,587 files and passed its self-check, 729 tests per runtime configuration and 22 keyboard cases. The process suite took 329.155 seconds, with 497 passes and two skips. The package and binary digest prefixes were `540c48151837` and `a623e9c5ab98`. All 63 replays passed before and after installation.
 
 ### Navigating local image labels in Markdown
 
