@@ -100,6 +100,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Keeping working language rules after a failed reload
+
+At `2d46c8a` (tree `4246a1c8`), startup skips a bad language definition and keeps valid ones. An invalid replacement during `:languages reload` leaves the previous rules in place. The [reload test](../tests/languages_reload_test.py) checked that a draft kept its comment rules and undo history until a corrected definition took effect. Across 30 rejected reloads, K1 kept one warning and cleared it after repair.
+
+The Mac development build matched all 84 [grammar configuration checks](../tests/parity/grammar_definitions.py), 336 filetype reports and 48 new [diagnostic screens](../tests/parity/config_diagnostics.py) against each of isolated Rust `a9af0d1f` and the published 0.17.0 terminal. The driver compared exit status and both output streams for `--check-config`. It normalized only the configuration root and the executable name in the approval hint. The checks left the files intact and created no grammar approval or cache entry.
+
+The development run passed 16 comparison groups, eight focused grammar tests and 832 sanitizer tests. The process suite had 88 passes and one Linux-only skip.
+
 ### Preserving Markdown line breaks on save
 
 At `6f5b040`, K1 checks `formatting.trim_trailing_whitespace_exclude` against the destination filename. An ordinary save uses the name opened, including a symbolic link’s name. Save As uses the new name. If the name has no registered language, K1 falls back to the buffer’s editing language. With Markdown excluded, saving `sample.md` preserves the two trailing spaces that create a hard line break, even after `:syntax off`.
