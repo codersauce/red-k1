@@ -92,6 +92,10 @@ The Mac development run against isolated Rust `a9af0d1f` matched 291 screens and
 
 A separate scrolling trial with 16 image rows and 11 visible rows matched only 41 of 84 screens.
 
+The frozen Apple Silicon archive at `614324f` (digest prefix `85a54eae45a0`) passed its self-check, 730 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 143.172 seconds, with 497 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. The benchmark overlapped a cross-build and a guest run.
+
+The Intel Mac and Windows x64 builds passed static checks. The Windows smoke test under Wine 8 used a guest with Symbola and verified all five payload hashes. It checked the console, private files, workers, Lua operations, authenticated sessions and the desktop at 1072 × 634. It did not exercise image rendering on Windows.
+
 ### Navigating local image labels in Markdown
 
 At `2258950`, the Markdown index recognizes a standalone image, an HTML `<img>` tag or a single image inside a `<p>` element. Literal text and code regions keep their source. Fifteen sanitizer checks passed, including [16 rounds of rebuilding and releasing the index](../tests/markdown-images.k1).
@@ -109,6 +113,8 @@ The frozen Apple Silicon archive at `f964cb0` (terminal digest prefix `ef2cdcc77
 At `afe469f`, the [standalone decoder](../services/picture.k1) uses a pinned version of Wuffs and stores decoded pixels in K1-owned memory. Three [focused tests](../tests/pictures.k1) passed in optimized and sanitized builds. They checked a 16 × 16 PNG, a one-pixel GIF and rejection of invalid or oversized data.
 
 A separate sanitizer test decoded the 1,600 × 903 JPEG from Rust Red’s Markdown documentation into exactly 5,779,200 RGBA bytes. The Windows x64 and Intel Mac builds passed static checks.
+
+The Debian run at `afe469f` verified 1,579 files and passed its self-check, 720 tests per runtime configuration and 22 keyboard cases. The process suite took 330.519 seconds, with 497 passes and two skips. The archive checksum matched (prefix `af7243f64893`). The original and packaged executables were identical (digest prefix `d7fa5a57e834`), and both passed 63 terminal replays.
 
 ### Previewing a match on a line over 2 MiB
 
