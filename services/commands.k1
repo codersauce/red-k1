@@ -216,6 +216,7 @@ fn action-label(v: json): string {
   if v is :object fields and fields.len() == 1 {
     let item = fields.[0]
     if item.key == "PluginCommand" return action-name(value/str(item.value, ""))
+    if item.key == "SearchKeyboardShortcuts" return "Keyboard shortcuts for ${value/str(item.value, "")}"
     return action-name(item.key)
   }
   action-name(value/str(v, ""))

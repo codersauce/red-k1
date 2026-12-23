@@ -152,7 +152,55 @@ function Show-Label($name) {
 Show-Label 'name'
 '''
 COMMENT_STEPS = ["j", "w", "2j", "0x", "u", "\x12", "u", "G", "gg"]
+BLOOD = '''// colors
+pub fn color(name: str) -> str {
+    "red"
+}
+
+test "blood is red" {
+    let blood = color("π🌊")
+    assert blood == "red"
+}
+'''
+BLOOD_PACKAGE = '''Package {
+    name: "hello"
+    version: "1.0"
+}
+'''
+BLOOD_FENCE = """# Blood
+
+~~~blood
+fn one() -> u64 { 1 }
+~~~
+
+After.
+"""
+MIXED_FENCES = """# Blood
+
+~~~blood
+fn one() -> u64 { 1 }
+~~~
+
+```rust
+fn main() { foo(); }
+```
+
+~~~unknown
+what?
+~~~
+
+After.
+"""
 CASES = {
+    **{"mixed-fences" + variant: ("readme.md", MIXED_FENCES, ["G", "gg", "3j", "x", "u", "4j", "x", "u"])
+       for variant in ("", "-light", "-nord")},
+    **{"blood" + variant: ("main.blood", BLOOD, COMMENT_STEPS)
+       for variant in ("", "-light", "-nord")},
+    "blood-package": ("package.blood", BLOOD_PACKAGE, ["j", "w", "j", "x", "u"]),
+    "blood-workspace": ("workspace.blood", BLOOD_PACKAGE, ["j", "2w", "x", "u"]),
+    "blood-markdown": ("readme.md", BLOOD_FENCE, ["j", "2j", "w", "$", "0", "x", "u"]),
+    "blood-incomplete": ("draft.blood", 'fn tag() {\n    let x = "open\n}\n',
+                         ["j", "$", 'a"', ESC, "u"]),
     **{label + variant: (filename, text, COMMENT_STEPS)
        for label, filename, text in (("python", "sample.py", PYTHON), ("html", "page.html", HTML),
                                      ("powershell", "task.ps1", POWERSHELL))

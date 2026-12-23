@@ -37,5 +37,5 @@ fn run(path: string, cfg: json): i32 {
 
 fn(test-runtime) bundled-indentation() {
   let cases = std/files/read-to-string("${k1/module-dir()}/tests/indent.json").!
-  assert-equals(verify(cases, :null).!, 20)
+  assert-equals(verify(cases, :null).!, 25)
 }

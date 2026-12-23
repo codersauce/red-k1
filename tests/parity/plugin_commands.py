@@ -70,7 +70,9 @@ def run(exe, reference, root, name):
                 calls.append(stored("fired"))
         assert (root / "work/sample.txt").read_bytes() == b"untouched\n"
         if reference and override:
-            assert calls == [override], (name, ed.screen)
+            # Red 0.17 reserves both help aliases for the shortcut browser.
+            expected = [] if override in ("help", "h") else [override]
+            assert calls == expected, (name, ed.screen)
     return grids, calls
 
 

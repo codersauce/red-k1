@@ -100,7 +100,6 @@ ns for app {
     if (cmd.starts-with("Git") and not self.extra-git-commands()) or
        (k1-language-command(cmd) and not self.extra-language-commands()) or
        (k1-undo-command(cmd) and not value/yes(value/field(self.config, "k1_undo_commands"), false)) or
-       ((cmd == "help" or cmd == "h") and not value/yes(value/field(self.config, "k1_help_commands"), false)) or
        (k1-plugin-command(cmd) and not value/yes(value/field(self.config, "k1_plugin_commands"), false)) {
       if not self.invoke-plugin(cmd, arg) self.unknown-command(input)
       return
@@ -186,7 +185,16 @@ ns for app {
       "file" -> self.name-buffer(arg),
       "wrap" or "nowrap" -> self.set-wrap(cmd == "wrap"),
       "syntax" or "syn" or "ft" -> self.set-syntax(arg),
-      "keys" or "keyboard-shortcuts" -> self.open-shortcuts(),
+      "keys" or "keyboard-shortcuts" -> {
+        if force or arg.non-empty() self.unknown-command(input) else self.open-shortcuts()
+      },
+      "help" or "h" -> {
+        let topic = unicode/trim-text(arg)
+        if value/yes(value/field(self.config, "k1_help_commands"), false) self.show-info("Keys", SHORTCUTS)
+        else if force or (input != cmd and not input.starts-with("$cmd ")) self.unknown-command(input)
+        else if topic.is-empty() self.open-shortcuts()
+        else self.search-shortcuts(topic)
+      },
       "grep" -> self.begin-picker(:grep, arg),
       "commands" or "command-palette" -> self.begin-picker(:commands, arg),
       "e" or "edit" -> {
@@ -244,7 +252,6 @@ ns for app {
       "noh" or "nohlsearch" -> { self.clear-search() },
       "version" -> self.say("red-k1 ${release/VERSION}"),
       "update" -> self.start-update(),
-      "help" or "h" -> self.show-info("Keys", SHORTCUTS),
       "jobs" -> self.open-messages(true, 0),
       "messages" -> self.open-messages(false, 0),
       "Copilot" -> self.copilot-command(arg),

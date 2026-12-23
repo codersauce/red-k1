@@ -23,7 +23,7 @@ fn object-text(key: string): string { catalog/read("queries/textobjects/$key.scm
 fn object-sources(): span[object-source] {
   let entries: list[object-source] = []
   for key in [
-    "rust", "bash", "fish", "lua", "markdown", "toml", "yaml", "javascript", "jsx", "typescript", "tsx",
+    "rust", "bash", "blood", "fish", "lua", "markdown", "toml", "yaml", "javascript", "jsx", "typescript", "tsx",
     "c", "c-sharp", "cpp", "css", "go", "html", "java", "json", "kotlin", "php", "powershell", "python",
     "svelte", "swift", "vue"
   ]: span[string] {

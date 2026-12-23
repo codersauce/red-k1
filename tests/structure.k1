@@ -6,7 +6,7 @@
   fn(test-runtime) bundled-queries-compile-by-language-and-object-kind() {
     let kinds: span[object-kind] = [:call, :function, :class, :comment, :parameter]
     for name in [
-      "rust", "fish", "bash", "lua", "python", "toml", "yaml", "powershell", "html", "markdown",
+      "rust", "fish", "bash", "blood", "lua", "python", "toml", "yaml", "powershell", "html", "markdown",
       "javascript", "typescript", "jsx", "tsx", "json", "jsonc"
     ]: span[string] {
       let s = syntax/state/create(name)

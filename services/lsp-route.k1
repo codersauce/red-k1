@@ -12,12 +12,12 @@ fn documents(server: json): span[json] {
   [server]
 }
 
-fn other-python(servers: json): bool {
+fn other-server(servers: json, id: string): bool {
   require servers is :object entries else { return false }
   for entry in entries {
-    if entry.key == "python" continue
+    if entry.key == id continue
     for doc in documents(entry.value) {
-      if value/prop(doc, "language_id") == "python" return true
+      if value/prop(doc, "language_id") == id return true
     }
   }
   false

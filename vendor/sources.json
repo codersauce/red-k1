@@ -15,6 +15,12 @@
     "checksum": "9e5ec769279cc91b561d3df0d8a5deb26b0ad40d183127f409494d6d8fc53062"
   },
   {
+    "name": "tree-sitter-blood",
+    "repository": "anomalyco/tree-sitter-blood",
+    "version": "53868306130cb4039580b2d12bf9d57684f93ab8",
+    "checksum": "6b87f10fb14913ffa7ce0edc35b77444bf665a8f2635b11a9b4f91e182f51faa"
+  },
+  {
     "name": "tree-sitter-fish",
     "version": "3.6.0",
     "checksum": "014e3b299f251e9c2e372e3b5e1b0323ef21196e9aa2e90a5bc1f6130cbe8b18"

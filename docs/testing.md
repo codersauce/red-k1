@@ -6,11 +6,11 @@ Run `make verify` to build the optimized terminal binary and run both K1 test co
 
 | Check | Evidence |
 |---|---|
-| [Settings and startup](../tests/parity/README.md#check-settings-and-recovery) | 89 startup comparisons, 125 editor help invocations, 272 settings and recovery cases, 624 checks across the 156 shipped settings and 134 resolved themes |
-| [Offline self-check](../services/self-check.k1) | Editing, text, regex, TOML, 14 grammars, 134 embedded themes and the activation hooks of all 13 bundled plugins. Tests place broken overrides in both user and runtime paths. |
+| [Settings and startup](../tests/parity/README.md#check-settings-and-recovery) | 89 startup comparisons, 125 editor help invocations, 356 settings and recovery cases, 628 checks across the 157 shipped settings and 134 resolved themes |
+| [Offline self-check](../services/self-check.k1) | Editing, text, regex, TOML, 15 grammars, 134 embedded themes and the activation hooks of all 13 bundled plugins. Tests place broken overrides in both user and runtime paths. |
 | [Keyboard protocols](../tests/key_protocol.py) | 22 Red cases for legacy input, Kitty and xterm negotiation, fragmented CSI and OSC, repeats and releases |
 | [18 editor replays](../tests/red-k1-pty.json), [21 indentation replays](../tests/indent-pty.json), [12 tab replays](../tests/tabs-pty.json) and [12 command replays](../tests/ex-pty.json) | Real key bytes, process exit, exact saved content and restored terminal modes for Red 0.16.3 and red-k1 |
-| [Indentation queries](../tests/indent.json) | 20 fixture decisions using the same Tree-sitter and Python rules as interactive editing |
+| [Indentation queries](../tests/indent.json) | 25 fixture decisions using the same Tree-sitter and Python rules as interactive editing |
 | [Per-key reference states](../tests/reference.json) | 138 sequences and 734 checkpoints for text, dirty flag, mode, grapheme cursor, windows and selection. Each result must match the Rust trace directly. |
 | [Helix conformance](../tests/felix.k1) | 240 Red scenarios and 5,556 keys across eight [unchanged fixture suites](../tests/felix/). Checks directed selections, content, registers, prompts, shell results and undo after each event. |
 | [Helix reference](../tests/select-change.json) | Red's 17-step change of two matches, buffer switch, undo and redo, including directed selection ranges |

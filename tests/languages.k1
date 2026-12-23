@@ -54,6 +54,27 @@
 }
 
 #if k1/test ns test-languages {
+  fn(test-runtime) blood-uses-the-bundled-parser-even-without-a-server() {
+    let command: span[string] = ["lsp", "servers", "blood", "command"]
+    let cfg = config/replace(config/BUILTIN, command, :some :str "${std/sys/exe-path()}/missing")
+    let data = config/loaded.0 | .{ effective = cfg }
+    data.finalize-languages(false)
+    for name in ["main.blood", "package.blood", "workspace.blood"]: span[string] {
+      let choice = language/choice/automatic(name, "", data.effective, :null)
+      let state = choice.load(data.effective).!
+      defer state.destroy()
+      assert-equals(state.lang, "blood")
+      assert(state.language == syntax/ts/blood() and state.parser != ptr/null)
+      assert(lsp/route-for(data.effective, data.explicit, ".", name, "blood").spec is :null)
+    }
+    let tools = config/parse("[lsp.servers.blood]\ncommand='missing'").!
+    data = config/loaded.0 | .{ effective = cfg.merge(tools), explicit = tools }
+    data.finalize-languages(false)
+    let route = lsp/route-for(data.effective, tools, ".", "main.blood", "blood")
+    assert(route.configured and route.language == "blood")
+    assert-equals(value/prop(route.spec, "command"), "missing")
+  }
+
   fn(test-runtime) bundled-pyright-requires-an-executable-and-no-other-python-route() {
     // Use this binary only for executable lookup. No process is launched.
     let command: span[string] = ["lsp", "servers", "python", "command"]

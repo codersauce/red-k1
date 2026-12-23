@@ -29,6 +29,7 @@ fn bundled-extension(ext: string): string {
     "fish" -> "fish",
     "ps1" or "psm1" or "psd1" -> "powershell",
     "py" or "pyw" or "pyi" -> "python",
+    "blood" -> "blood",
     "lua" -> "lua",
     "html" or "htm" -> "html",
     "gitcommit" -> "gitcommit",

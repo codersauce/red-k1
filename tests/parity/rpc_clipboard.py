@@ -106,7 +106,7 @@ def run(exe, reference, root, name):
     cfg = root / ("config/red" if reference else "config/red-k1")
     endpoint = cfg / "run" if reference else root / "state/red-k1/run"
     cfg.mkdir(parents=True)
-    (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.16.3"}\n')
+    (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.17.0"}\n')
     doc = root / "demo.txt"
     doc.write_text("unchanged\n")
     events = [] if name == "lazy" else ["editor:ready"]

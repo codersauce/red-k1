@@ -9,7 +9,7 @@ type analysis = { events: span[event], ignored: span[event] }
 
 fn sources(): span[{ id: string, body: string }] {
   let sources: list[{ id: string, body: string }] = []
-  for id in ["bash", "ecma", "fish", "json", "lua", "powershell", "python", "rust", "toml", "yaml"]: span[string] {
+  for id in ["bash", "blood", "ecma", "fish", "json", "lua", "powershell", "python", "rust", "toml", "yaml"]: span[string] {
     sources.append(.{ id, body = catalog/read("queries/indents/$id.scm") })
   }
   sources.as-span()

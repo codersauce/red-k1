@@ -31,6 +31,7 @@ ns(lib("trees")) ts {
   fn(extern("tree_sitter_python")) python(): ptr
   fn(extern("tree_sitter_fish")) fish(): ptr
   fn(extern("tree_sitter_bash")) bash(): ptr
+  fn(extern("tree_sitter_blood")) blood(): ptr
   fn(extern("tree_sitter_html")) html(): ptr
   fn(extern("tree_sitter_javascript")) javascript(): ptr
   fn(extern("tree_sitter_typescript")) typescript(): ptr
@@ -54,7 +55,8 @@ fn parse-budget-us(): u64 {
 fn grammar(lang: string): ptr {
   if lang is {
     "rust" -> ts/rust(), "json" or "jsonc" -> ts/json(), "toml" -> ts/toml(), "yaml" -> ts/yaml(),
-    "python" -> ts/python(), "fish" -> ts/fish(), "bash" -> ts/bash(), "html" -> ts/html(),
+    "python" -> ts/python(), "fish" -> ts/fish(), "bash" -> ts/bash(), "blood" -> ts/blood(),
+    "html" -> ts/html(),
     "javascript" or "jsx" -> ts/javascript(), "typescript" -> ts/typescript(), "tsx" -> ts/tsx(),
     "markdown" -> ts/markdown(), "lua" -> ts/lua(), "powershell" -> ts/powershell(),
     _ -> ptr/null
@@ -88,6 +90,7 @@ type state = {
   library: ptr,
   highlights: ptr,
   builtin-highlights: bool,
+  embedded: list[*state],
   predicates: list[query-regex],
   injections: ptr,
   tree: ptr,
@@ -118,6 +121,19 @@ ns for state {
     s
   }
 
+  // Reuse one parser and query per bundled fence language. Never look up
+  // a shared library from document text. Only the outer buffer owns these.
+  fn fence-parser(*self, id: string): ?*state {
+    if self.lang != "markdown" or id == "markdown" return :none
+    for child in self.embedded { if child.lang == id return :some child }
+    let language = grammar(id)
+    if language == ptr/null return :none
+    let memory = self.memory.space()
+    let child = memory.new(create-for(id, language))
+    self.embedded.append-in(memory, child)
+    :some child
+  }
+
   fn set-label(*self, label: string) {
     self.label = if label == self.lang self.lang else label.copied-in(self.memory.space())
   }
@@ -132,6 +148,7 @@ ns for state {
 
   fn destroy(*self) {
     self.invalidate()
+    for child in self.embedded { child.destroy() }
     for i in 0.until(self.predicates.len) { self.predicates.[i].matcher.destroy() }
     self.objects.release()
     if self.query != ptr/null ts/free-query(self.query)
@@ -235,6 +252,7 @@ let LANGUAGES: span[string] = [
   "toml",
   "yaml",
   "python",
+  "blood",
   "fish",
   "bash",
   "html",

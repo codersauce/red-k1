@@ -70,6 +70,54 @@ fn(test-runtime) registry-and-filter-scores() {
   assert-equals(scores, 0)
 }
 
+fn(test-runtime) help-topics-select-the-catalog-and-keep-the-document-untouched() {
+  let a = editor/new()
+  defer editor/destroy(a)
+  a.config = config/BUILTIN
+  let file = a.install("", "one\n", :none)
+  assert(a.split(true))
+  for name in ["help", "h"]: span[string] {
+    let mark = mem/current-arena().mark()
+    a.command("$name   close window")
+    mem/current-arena().pop-to-mark(mark)
+    let menu = a.shortcuts.&
+    assert(menu.open and menu.all and not menu.searching)
+    assert-equals(menu.query, "close window")
+    assert-equals(menu.rows.[menu.hits.[0]].label, "Close window")
+    a.key("<Enter>")
+    assert(menu.open and a.windows().len == 2)
+    a.key("<Esc>")
+    assert(menu.open and menu.query.is-empty())
+    a.key("<Esc>")
+    assert(not menu.open)
+  }
+  a.command("h zzzz")
+  assert(a.shortcuts.searching and a.shortcuts.hits.is-empty())
+  a.key("q")
+  assert-equals(a.shortcuts.query, "zzzzq")
+  a.key("<Esc>")
+  a.key("<Esc>")
+  a.command("helpful")
+  assert(a.error and not a.shortcuts.open)
+  a.command("h close window")
+  a.key("<Tab>")
+  a.key("<Enter>")
+  assert(not a.shortcuts.open)
+  assert-equals(a.windows().len, 1)
+  assert(file.data.text.matches("one\n") and not file.data.dirty)
+}
+
+fn(test-runtime) help-query-drops-controls-and-stops-between-scalars() {
+  let browser = editor/shortcut-browser.0
+  defer browser.close()
+  browser.insert-query("abc\n\t\rdef")
+  assert-equals(browser.query, "abcdef")
+  browser.edit(editor/repeated("a", 4095))
+  browser.insert-query("🌊tail")
+  assert-equals(browser.query.len(), 4099)
+  assert-equals(browser.query.drop(4095), "🌊")
+}
+
 fn(test-runtime) default-shortcut-catalog() {
   let a = editor/new()
   defer editor/destroy(a)

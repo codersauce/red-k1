@@ -29,6 +29,7 @@
     "continue_on_open_line": true,
     "languages": {
       "bash": "# %s",
+      "blood": "// %s",
       "c": "// %s",
       "cc": "// %s",
       "conf": "# %s",
@@ -742,6 +743,29 @@
     "enabled": true,
     "format_on_save": false,
     "servers": {
+      "blood": {
+        "args": [
+          "lsp"
+        ],
+        "command": "blood",
+        "documents": [
+          {
+            "file_extensions": [
+              "blood"
+            ],
+            "filenames": [],
+            "language_id": "blood"
+          }
+        ],
+        "env": {},
+        "file_extensions": [],
+        "filenames": [],
+        "language_id": "",
+        "root_markers": [
+          "workspace.blood",
+          "package.blood"
+        ]
+      },
       "fish": {
         "args": [
           "start"

@@ -23,6 +23,22 @@ fn containing(root: node, lo: size, hi: size): node {
   }
 }
 
+// Viewport trees use fragment-relative offsets. Keep the node in its
+// original coordinate space and adjust only the text read from the document.
+fn fence(t: *doc/text, n: node, base: size): ?{ lang: string, content: node } {
+  let lang = ""
+  let content = node.0
+  for i in 0.until(ts/count(n).as-size()) {
+    let child = ts/child(n, i.low[u32])
+    if kind(child) == "info_string" {
+      let info = t.slice(base + start(child), base + end(child)).trim-ascii-space()
+      lang = info.take-while(fn c. not c.is-ascii-space()).to-ascii-lower()
+    } else if kind(child) == "code_fence_content" { content = child }
+  }
+  if content.id == ptr/null or lang.is-empty() return :none
+  :some .{ lang = language/highlighter(lang), content }
+}
+
 // Included ranges keep every child tree in absolute document coordinates.
 // The root tree is owned by the buffer. Temporary embedded trees are released
 // when the selection command finishes, including on error.
@@ -41,17 +57,10 @@ ns for layers {
       let n = containing(self.root(), r.lo(), r.hi())
       while n.id != ptr/null and kind(n) != "fenced_code_block" { n = ts/parent(n) }
       if n.id == ptr/null return
-      let language = ""
-      let content = node.0
-      for i in 0.until(ts/count(n).as-size()) {
-        let child = ts/child(n, i.low[u32])
-        if kind(child) == "info_string" {
-          let info = node-text(t, child).trim-ascii-space()
-          language = info.take-while(fn c. not c.is-ascii-space()).to-ascii-lower()
-        } else if kind(child) == "code_fence_content" { content = child }
-      }
-      if content.id == ptr/null or r.lo() < start(content) or r.hi() >= end(content) return
-      id = language/highlighter(language)
+      require fence(t, n, 0) is :some code else { return }
+      let content = code.content
+      if r.lo() < start(content) or r.hi() >= end(content) return
+      id = code.lang
       let grammar = grammar(id)
       if grammar == ptr/null return
       let part: region = .{

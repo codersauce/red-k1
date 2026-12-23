@@ -364,7 +364,7 @@ fn intro(a: *app, f: *frame) {
   let base = x + (width - 21) / 2
   for line in logo { let _ = f.label(base, y + it-index, 18, line, :bright, :paper, true) }
   f.put(base + 20, y + 3, "●", 1, :accent, :paper, true)
-  let version = "red v0.16.3"
+  let version = "red v0.17.0"
   let _ = f.label(x + (width - version.len()) / 2, y + 5, width, version, :dim, :paper, false)
   if not full {
     let _ = f.label(x, y + 6, width, "press Space ? for commands", :dim, :paper, false)

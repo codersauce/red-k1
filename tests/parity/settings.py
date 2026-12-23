@@ -98,6 +98,11 @@ OVERRIDES = [
     "commenting.languages.rust=// %s",
     "clipboard.max_bytes=262145",
     "languages.rust.grammar.builtin=rust",
+    "languages.blood.grammar.builtin=blood",
+    "languages.blood.lsp.command=missing-blood-server",
+    "lsp.servers.blood.command=missing-blood-server",
+    "commenting.languages.blood=// %s",
+    "keys.normal.F6={SearchKeyboardShortcuts='close window'}",
     "languages.rust.tabstop=3",
     "languages.rust.lsp.command=nonexistent",
     'keys.normal." ".x={PluginCommand="Mock"}',
@@ -212,7 +217,7 @@ def shipped_settings():
             yield f"{key}={literal}"
 
     fragments = list(walk(document))
-    assert len(fragments) == 156
+    assert len(fragments) == 157
     for item in fragments:
         yield item, []
         yield None, [item]

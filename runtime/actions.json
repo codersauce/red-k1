@@ -321,6 +321,7 @@
     "ScrollViewHalfPageRight": "unit",
     "ScrollViewLeft": "unit",
     "ScrollViewRight": "unit",
+    "SearchKeyboardShortcuts": "String",
     "SearchWordUnderCursor": "unit",
     "SelectNextOccurrence": "unit",
     "SelectNextUndoBranch": "unit",

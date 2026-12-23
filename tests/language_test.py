@@ -150,7 +150,8 @@ class LanguageTest(unittest.TestCase):
         (folder / "second.tsx").write_text("const x = <Test/>\n")
         cfg = self.root / "config/red-k1/config.toml"
         cfg.parent.mkdir(parents=True)
-        log = project / "events.jsonl"
+        # A relative server argument uses the editor working directory.
+        log = self.root / "events.jsonl"
         argv = [str(SERVER.with_name("service_fixture.py")), "events.jsonl"]
         cfg.write_text(
             "[lsp.servers.shared]\n"
@@ -174,6 +175,7 @@ class LanguageTest(unittest.TestCase):
         rows = [json.loads(line) for line in log.read_text().splitlines()]
         init = [m["params"] for m in rows if m.get("method") == "initialize"]
         self.assertEqual(len(init), 1)
+        self.assertFalse((project / "events.jsonl").exists())
         self.assertEqual(init[0]["rootUri"], project.as_uri())
         self.assertEqual(init[0]["workspaceFolders"][0]["name"], "Example")
         self.assertEqual(init[0]["initializationOptions"], {"mode": "demo"})

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build native C sources from checksum-pinned crates. Cargo is not needed."""
+"""Build native C sources from checksum-pinned archives. Cargo is not needed."""
 
 import hashlib
 import io
@@ -15,6 +15,11 @@ CACHE = Path(".cache/sources")
 LIBS = Path("libs")
 
 
+def archive_name(dep):
+    ext = ".tar.gz" if "repository" in dep else ".crate"
+    return dep["name"] + "-" + dep["version"] + ext
+
+
 def source(dep):
     name = dep["name"]
     prefix = name + "-" + dep["version"]
@@ -22,15 +27,20 @@ def source(dep):
     out = CACHE / digest[:16] / prefix
     if (out / ".extracted").exists():
         return out
-    archive = prefix + ".crate"
-    local = Path(os.getenv("CARGO_HOME", Path.home() / ".cargo")) / "registry/cache"
-    candidates = [CACHE / archive, *local.glob("*/" + archive)]
+    archive = archive_name(dep)
+    candidates = [CACHE / archive]
+    if "repository" in dep:
+        # The Blood crate on crates.io is a different grammar.
+        url = f"https://codeload.github.com/{dep['repository']}/tar.gz/{dep['version']}"
+    else:
+        url = f"https://static.crates.io/crates/{name}/{archive}"
+        local = Path(os.getenv("CARGO_HOME", Path.home() / ".cargo")) / "registry/cache"
+        candidates.extend(local.glob("*/" + archive))
     for path in candidates:
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
             data = path.read_bytes()
             break
     else:
-        url = f"https://static.crates.io/crates/{name}/{archive}"
         data = subprocess.check_output(["curl", "-fsSL", "--retry", "3", url])
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError("Checksum mismatch for " + prefix)

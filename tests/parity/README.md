@@ -22,20 +22,20 @@ Use `python3 tests/parity/plugins.py path/to/red` to verify the plugin scenarios
 
 ## Compare the updated editor
 
-Keep the historical catalog and evidence at `705bf1bd`. Compare new editor and language pack work against [`ec516f8d`](https://github.com/codersauce/red/tree/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#december-23-update) too.
+Keep the historical catalog and evidence at `705bf1bd`. Compare new editor and language pack work against [`a9af0d1f`](https://github.com/codersauce/red/tree/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) in a second checkout. The comparison counts repeated test names, ignores line-number changes and leaves the original evidence in place. It does not detect changes inside a test body, so review the [source changes](../../docs/port-plan.md#red-0170) too.
 
 ```fish
 git clone https://github.com/codersauce/red.git .cache/editor-update
-git -C .cache/editor-update checkout --detach ec516f8d5b57db916f0bbb2ecfc8f4183009ff87
+git -C .cache/editor-update checkout --detach a9af0d1feee8557da3e30a3a2dbe9032c2eae77c
 python3 tools/runtime.py --check .cache/editor-update
 python3 tests/parity/inventory.py .cache/reference --compare .cache/editor-update
 python3 tests/parity/inventory.py .cache/editor-update --current --report .cache/parity-current.csv
 cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --bin red
 ```
 
-Use `--current` to read the [editor target catalog](catalog-current.json) and [its evidence](evidence-current.json). The same flag selects the target for `--write-lock` and `--accept`. Each record must name the exact Rust revision, even for partial checks. Re-run the workflows before recording evidence for a new target. The reports keep both baselines separate. For the previous target, use `git show cd7c525:tests/parity/evidence-current.json` and the `catalog-current.json` file from the same commit.
+Use `--current` to read the [editor target catalog](catalog-current.json) and [its evidence](evidence-current.json). The same flag selects the target for `--write-lock` and `--accept`. Each record must name the exact Rust revision, even for partial checks. Re-run the workflows before recording evidence for a new target. The reports keep both baselines separate. For the previous target, use `git show 7b88437:tests/parity/evidence-current.json` and the `catalog-current.json` file from the same commit.
 
-The new tool schema and dialog checks need the updated executable. Keep earlier results dated to their own revision. The final check still requires the full locked build and native workflows.
+Blood and topic help need the Red 0.17.0 executable. Keep earlier results dated to their own revision. The final check still requires the full locked build and native workflows.
 
 ## Compare every key with recovery state
 
@@ -245,6 +245,8 @@ Run `python3 tests/parity/content_requests.py .cache/reference/target/release/re
 
 Run `python3 tests/parity/project_search.py .cache/reference/target/release/red` for **Space g** in Vim and **:ProjectSearch** in both modes. The first query can arrive in the same terminal read as the command. Tests use disposable sibling folders to check the default link filter, explicit following, display spelling and unchanged target bytes. Compare the complete grid, cursor and styles, including a layout change between 99 and 100 columns. Exercise preview paging, keyboard and pointer controls, search history, filters, export, opening a split, saving and undoing. An additional cancellation case verifies the original file bytes.
 
+Run `python3 tests/parity/blood.py .cache/editor-update/target/release/red` to check the bundled Blood language server with a local stand-in. Compare the launch arguments and working directory separately from the protocol workspace URI, document language and exact text. [Syntax views](syntax_views.py) cover fences and manifest files. [Structural edits](vim_structure.py) check functions, tests, calls and parameter swaps. Use `python3 tools/latency.py --markdown` for a typing test above Rust and Blood code blocks.
+
 Run `python3 tests/parity/shortcut_help.py .cache/editor-update/target/release/red` for keyboard help in Normal, Insert, Visual and Find in Files. Switch between active shortcuts and the read-only catalog, page through the list, filter by context and return to the same draft. The [lifetime test](../content-search.k1) replaces a picker while shortcut help is open.
 
 Run `python3 tests/parity/workspace_paths.py .cache/reference/target/release/red` to compare the path search results a live Lua plugin saves and reads back. Check every ranked match, parent, Unicode highlight and styled screen. Separate cases cover the 48-match limit, hidden paths, symlinks, replacing a failed index, saving files and invalidating the cache. The [lifetime tests](../path-search.k1) also reload a plugin with an outstanding request.
@@ -356,9 +358,9 @@ python3 tests/parity/settings.py .cache/editor-update/target/release/red --group
 python3 tests/parity/settings.py .cache/editor-update/target/release/red --group themes
 ```
 
-- The parser accepts 237 unit actions and one alias from the 395 public actions in the pinned enum. The other 51 enum variants are internal. This checks spelling and deserialization. Dispatch needs separate coverage.
-- The main comparison exercises 272 launches with strict overrides, user-file recovery, disabled plugins, missing tools, invalid themes and language definitions. It checks both output streams and exit status.
-- The catalog compares all 156 shipped settings from a user file and from `-c`, with both `--check-config` and `--print-config`. The theme comparison reads the resolved JSON of all 134 bundled themes.
+- The parser accepts 237 unit actions and one alias from the 396 public actions in the pinned enum. The other 51 enum variants are internal. This checks spelling and deserialization. Dispatch needs separate coverage.
+- The main comparison exercises 356 launches with strict overrides, user-file recovery, disabled plugins, missing tools, invalid themes and language definitions. It checks both output streams and exit status.
+- The catalog compares all 157 shipped settings from a user file and from `-c`, with both `--check-config` and `--print-config`. The theme comparison reads the resolved JSON of all 134 bundled themes.
 - Red serializes hash-map keys in a different order between invocations. Compare the actual TOML and JSON values and the stable precedence comments. A theme error still leaves the effective TOML on stdout.
 
 ## Compare Agent prompts and conversations
@@ -498,7 +500,7 @@ env RED_K1_SEMVER_CASES=$PWD/.cache/semver.tsv ./tools/k1 test . --sanitize -- t
 
 Run `python3 tests/parity/plugin_failures.py .cache/reference/target/release/red` to follow diagnostics from the status picker to the source. The wide preview exposes the host's Lua stack frames. The comparison reports these differences separately and checks the source frames and surrounding styled cells. Add `--strict` to fail on any difference, including host frames.
 
-Run `python3 tests/parity/plugin_commands.py .cache/reference/target/release/red` to check default command names, Lua overrides, warnings, redraw and Escape. The K1 guide at `:help` and `:h` requires `k1_help_commands = true`. The K1-only plugin loader and summary commands are enabled in their own tests with `k1_plugin_commands = true`. The lowercase `:plugins` catalog and `:plugin-status` remain available by default.
+Run `python3 tests/parity/plugin_commands.py .cache/editor-update/target/release/red` to check default command names, Lua overrides, warnings, redraw and Escape. Red 0.17.0 reserves `:help` and `:h` for shortcut search. The optional short guide still uses `k1_help_commands = true`. The K1-only plugin loader and summary commands are enabled in their own tests with `k1_plugin_commands = true`. The lowercase `:plugins` catalog and `:plugin-status` remain available by default.
 
 ```fish
 python3 tests/parity/lua_navigation.py .cache/editor-update/target/release/red

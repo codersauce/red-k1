@@ -50,7 +50,7 @@ def generate(red, home):
 
     report = json.loads(run("plugin", "api", "list", "--json"))
     assert report["ok"] and report["host_api"] == "0.24.0"
-    assert report["red_version"] == "0.16.3"
+    assert report["red_version"] == "0.17.0"
     symbols = report["data"]
     yield "api.json", json.dumps(
         symbols, indent=2, sort_keys=True, ensure_ascii=False

@@ -12,7 +12,7 @@ editing_model = "vim"
 # k1_file_picker_commands = true
 # Also accept :themes, :theme and :colorscheme.
 # k1_theme_commands = true
-# Keep :keys and :keyboard-shortcuts and add K1's short guide at :help and :h.
+# Use K1's short guide for :help and :h. Leave this off for Red's topic search.
 # k1_help_commands = true
 # Enable :u, :undo, :redo, :undoprev and :undonext in addition to Vim keys.
 # k1_undo_commands = true

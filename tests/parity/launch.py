@@ -160,7 +160,7 @@ def invoke(exe, args, reference, config=None):
             out = compare_config(out, exe)
         if reference:
             if args in (["--version"], ["-V"]):
-                assert out == "red 0.16.3\n"
+                assert out == "red 0.17.0\n"
                 out = "red-k1 0.1.0\n"
             if args[0] == "completions" and result.returncode == 0:
                 out = out.replace("__fish_red_", "__fish_red_k1_")

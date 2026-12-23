@@ -119,6 +119,38 @@
     }
   }
 
+  fn(test-runtime) embedded-parsers-follow-the-document-and-release-all-their-queries() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let text = "Notes\n\n~~~blood\nfn one() -> u64 { 1 }\n~~~\n\n~~~rust\nfn two() {}\n~~~\n\n~~~unknown\nplain\n~~~\n"
+    let b = a.install("notes.md", text, :none)
+    let s = b.syntax.&
+    let t = b.data.text.&
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      if i % 2 == 0 { test-editor/keys(a, ["i", "π", "<Esc>"]) } else a.key("u")
+      s.sync(b.data.&)
+      let view = highlight/window-source(s, b.data.&, 0, t.len())
+      defer view.release()
+      assert-equals(s.embedded.len, 2)
+      for child in s.embedded {
+        assert(child.parser != ptr/null and child.highlights != ptr/null)
+        assert(child.tree == ptr/null and child.library == ptr/null)
+      }
+      for row in [3, 7]: span[size] {
+        let pos = t.start(row)
+        let tokens = highlight/runs(s, view, t, pos, t.end(row))
+        assert(tokens.find-index(fn[pos] token. token.first == pos and token.color is :syntax-keyword).is-some())
+      }
+      let last = highlight/runs(s, view, t, t.start(12), t.end(12))
+      assert(last.find-index(fn token. token.color is :syntax-code-fence).is-some())
+    }
+    assert(t.matches(text))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
   fn(test-runtime) highlighting-a-prefix-does-not-truncate-the-document-tree() {
     let a = editor/new()
     defer editor/destroy(a)

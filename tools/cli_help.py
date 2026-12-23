@@ -52,8 +52,8 @@ def standalone(page):
 
 
 def collect(red, root):
-    if invoke(red, ["--version"], root).strip() != "red 0.16.3":
-        raise ValueError("Use the pinned Red 0.16.3 binary")
+    if invoke(red, ["--version"], root).strip() != "red 0.17.0":
+        raise ValueError("Use the pinned Red 0.17.0 binary")
     # Preserve the historical Husk pages. The current comparison is scoped
     # to the editor, so red does not have to include a second CLI parser.
     old = json.loads(TARGET.read_bytes())

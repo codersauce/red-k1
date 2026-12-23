@@ -14,7 +14,7 @@ At each milestone, record user-visible changes, differences from Rust Red, test 
 | Language conventions | [K1 v2026.12.02, Style](https://github.com/kolemannix/k1/blob/v2026.12.02/docs/ai_docs/k1.md#style) | Check ambiguous cases against the bundled tests and libraries. |
 | Existing replay fixtures | Rust Red [`9887f406`](https://github.com/codersauce/red/tree/9887f406e619eaad4c4599b5841a01e524690364) | Preserve these expectations through milestone 1. |
 | Frozen catalog | [Upstream Red `main` on 2026-12-20](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd) | Build `705bf1bd203f49d99aeedd9468bad19a1ffa54bd` in an isolated checkout with its lockfile. |
-| Current editor target | [Upstream Red `main` checked on 2026-12-23 UTC](https://github.com/codersauce/red/tree/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) | Compare new work against `ec516f8d5b57db916f0bbb2ecfc8f4183009ff87`. Keep historical evidence tied to its measured revision. |
+| Current editor target | [Upstream Red `main` checked on 2026-12-23 UTC](https://github.com/codersauce/red/tree/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) | Compare new work against `a9af0d1feee8557da3e30a3a2dbe9032c2eae77c`. Keep historical evidence tied to its measured revision. |
 
 [Two commits separate the Rust revisions](https://github.com/codersauce/red/compare/9887f406e619eaad4c4599b5841a01e524690364...705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Include restored NeoTree folders and both Revide Mac DMGs. Record new upstream commits at each milestone boundary. Before final acceptance, pin the latest upstream commit again, list all changes since the target, and verify the affected features and full regression suite. State the exact accepted revision.
 
@@ -40,7 +40,7 @@ Keep the package versions and checksums of the full upstream build for acceptanc
 
 ### December 23 update
 
-[Four more commits](https://github.com/codersauce/red/compare/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95...ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) add seven reference tests. Check each workflow using the editor target `ec516f8d`. The [earlier inventory](https://github.com/fcoury/red-k1/tree/cd7c5257ba8f78fe316b2b9959102e49c051babb/tests/parity) stays at `9aeaae7e`. Run the comparisons again before giving the new target any credit.
+[Four more commits](https://github.com/codersauce/red/compare/9aeaae7ec56f4afdb9bc85aa72d62e83cf48cf95...ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) add seven reference tests. The checks below first targeted `ec516f8d`. The [earlier inventory](https://github.com/fcoury/red-k1/tree/cd7c5257ba8f78fe316b2b9959102e49c051babb/tests/parity) stays at `9aeaae7e`. Run the comparisons again before giving the new target any credit.
 
 | Upstream change | Checks |
 |---|---|
@@ -48,6 +48,19 @@ Keep the package versions and checksums of the full upstream build for acceptanc
 | [#556](https://github.com/codersauce/red/pull/556) | Create a config while the welcome page is open. Check that pressing `c` preserves the existing file, including its identity and modification time. |
 | [#559](https://github.com/codersauce/red/pull/559) | Support host API 0.24 and older compatible manifests. Use the theme's error color on an unselected destructive action. Check the callback and waiting forms, Cancel, pointer input and the bundled Git and NeoTree actions. |
 | [#558](https://github.com/codersauce/red/pull/558) | Red now asks before trusting new native code from outside the official catalog. It can still grant trust implicitly for official packages. Keep K1's explicit approval requirement for all sources. |
+
+### Red 0.17.0
+
+[Six commits](https://github.com/codersauce/red/compare/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) add 17 editor entries. The current catalog has 6,259. The [previous catalog and evidence](https://github.com/fcoury/red-k1/tree/7b884376dd1bab6e32e94cd79f3a0908da285147/tests/parity) cover `ec516f8d`. Preserve those results at that revision. Check the new target independently.
+
+| Upstream change | Checks |
+|---|---|
+| [#560](https://github.com/codersauce/red/pull/560) | Exercise `:help`, `:h`, topic filters and `SearchKeyboardShortcuts`. A match selects the first row. A miss lets the user correct the query. A shortcut can run only in its active context. |
+| [#561](https://github.com/codersauce/red/pull/561) | Detect Blood source and manifest files. Compare embedded syntax, Markdown fences, indentation, comments and text objects. Run `blood lsp` only if installed, and honor explicit overrides and language packs. |
+| [#562](https://github.com/codersauce/red/pull/562) | Compare the release version in the editor and plugin API. Retain K1's own binary name, CLI version and configuration directory. |
+| [#563](https://github.com/codersauce/red/pull/563) | Exercise the editor's file URIs, UTF-16 positions, batch edits and generated-file publication. These helpers moved out of the legacy crates. Keep standalone Husk outside the port. |
+
+The comparison-only terminal omits Revide, standalone Husk commands, the Husk language server and Wasm extensions. The complete locked build still needs Wasmtime 48.0.12, which the configured registry did not supply. Verify a full reference build and native clients before sign-off.
 
 ## K1 review at each milestone
 

@@ -166,7 +166,9 @@ fn spawn(lang: string, config: json, root: string): result[*server, string] {
   } else args.append-span(defaults(lang))
   if args.len == 0 return :err "No language server configured for $lang"
   let env = formatter/environment(value/field(config, "env"), "", root).try
-  let process = child/spawn(args.as-span(), root, env).try
+  // The server inherits the editor's working directory. The workspace
+  // marker determines rootUri and the server instance, not its cwd.
+  let process = child/spawn(args.as-span(), "", env).try
   let language = value/str(value/field(config, "language_id"), lang)
   let owner = lifetime/region.0
   let srv = owner.pin(server.0)

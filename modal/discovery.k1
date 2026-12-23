@@ -160,6 +160,7 @@ ns for app {
       "FelixDocumentDiagnostics" -> self.diagnostic-picker(:document),
       "ClearSearchHighlight" -> { self.clear-search() },
       "KeyboardShortcuts" -> self.open-shortcuts(),
+      "SearchKeyboardShortcuts" -> self.search-shortcuts(value/str(argument, "")),
       "OpenWelcome" -> { let _ = self.open-guide(:welcome) },
       "OpenWhatsNew" -> { let _ = self.open-guide(:notes) },
       "OpenLearn" -> self.learn-hub(),

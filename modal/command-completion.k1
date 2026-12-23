@@ -7,13 +7,13 @@ use std/json/json
 let SPECIAL: span[string] = [
   "Copilot", "InlineHistory", "inline-history", "InlineActivity", "inline-activity",
   "InlineLast", "inline-last", "InlineHistoryExport", "commands", "command-palette",
-  "keys", "keyboard-shortcuts", "whats-new", "changelog", "learn", "tutorial",
+  "keys", "keyboard-shortcuts", "help", "h", "whats-new", "changelog", "learn", "tutorial",
   "welcome", "db", "dh", "di", "dc", "dt", "registers", "undotree", "register", "j", "join"
 ]
 let COPILOT: span[string] = ["enable", "disable", "signin", "signout", "status", "restart", "complete"]
 let SET_OPTIONS: span[string] = ["relativenumber", "rnu", "norelativenumber", "nornu"]
 let SYNTAX: span[string] = [
-  "bash", "cfg", "conf", "confini", "diff", "dosini", "fish", "gitcommit", "gitconfig", "html",
+  "bash", "blood", "cfg", "conf", "confini", "diff", "dosini", "fish", "gitcommit", "gitconfig", "html",
   "husk", "javascript", "json", "jsonc", "jsx", "lua", "markdown", "powershell", "python",
   "rust", "toml", "tsx", "typescript", "yaml"
 ]

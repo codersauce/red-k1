@@ -31,7 +31,7 @@ def attached(exe, reference, text, options):
         directory = root / ("cfg/red" if reference else "cfg/red-k1")
         endpoint = directory / "run" if reference else root / "state/red-k1/run"
         directory.mkdir(parents=True)
-        (directory / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.16.3"}\n')
+        (directory / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.17.0"}\n')
         path = root / "demo.txt"
         path.write_bytes(text.encode())
         flags = [*OFFLINE, "key_hints.enabled=false", *options]

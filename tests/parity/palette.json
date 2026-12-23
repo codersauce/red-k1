@@ -789,8 +789,9 @@
     {
       "aliases": [
         ":keyboard-shortcuts",
-        "keybindings",
-        "help"
+        ":help",
+        ":h",
+        "keybindings"
       ],
       "category": "Editor",
       "colon": ":keys",

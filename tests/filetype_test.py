@@ -44,9 +44,10 @@ class FiletypeTest(unittest.TestCase):
             )
 
         fixture = Path(__file__).with_name("indent.json")
-        self.assertEqual(check(fixture).stdout, "Passed 20 indentation fixtures\n")
+        self.assertEqual(check(fixture).stdout, "Passed 25 indentation fixtures\n")
         data = json.loads(fixture.read_text())
-        data[1]["expected"] = 1
+        nested = next(row for row in data if row["name"] == "python nested suite")
+        nested["expected"] = 1
         bad = self.root / "invalid.json"
         bad.write_text(json.dumps(data))
         result = check(bad)

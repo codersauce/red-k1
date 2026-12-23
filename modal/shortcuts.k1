@@ -82,8 +82,20 @@ ns for shortcut-browser {
   }
 
   fn edit(*self, text: string) {
-    self.query = self.draft.store(text.take(unicode/floor(text, text.len().min(4096))))
+    self.query = self.draft.store(text)
     self.filter()
+  }
+
+  // Topics, typed characters and paste share the same input limit.
+  // Finish the current scalar before checking the byte count again.
+  fn insert-query(*self, text: string) {
+    let query = string-builder/new()
+    query.write(self.query)
+    for cp in std/utf8/code-points(text) {
+      if query.peek().len() >= 4096 break
+      if not unicode/is-control(cp.i()) std/utf8/write-codepoint(query.&, cp)
+    }
+    self.edit(query.build())
   }
 
   fn move(*self, delta: size) {
@@ -102,6 +114,14 @@ type shortcut-source = either { current, explore, picker-bar, reading-bar }
 
 ns for app {
   fn open-shortcuts(*self) { self.open-shortcuts-for(:current) }
+
+  fn search-shortcuts(*self, topic: string) {
+    self.open-shortcuts()
+    let help = self.shortcuts.&
+    help.all = true
+    help.insert-query(topic)
+    help.searching = help.hits.is-empty()
+  }
 
   fn open-shortcuts-for(*self, source: shortcut-source) {
     let exploring = source is :explore
@@ -315,13 +335,8 @@ ns for app {
     }
     if help.surface == "Explore" and self.msg == "Keyboard shortcuts." self.say("")
     if s.paste {
-      let cleaned = string-builder/new()
-      for cp in std/utf8/code-points(key) {
-        if not unicode/is-control(cp.i()) std/utf8/write-codepoint(cleaned.&, cp)
-        if cleaned.peek().len() >= 4096 break
-      }
       help.searching = true
-      help.edit(help.query.concat(cleaned.build()))
+      help.insert-query(key)
       return true
     }
     if help-key(key) { help.close(); return true }
@@ -351,7 +366,7 @@ ns for app {
         else if key == "/" and not help.searching { help.searching = true }
         else if literal(key) {
           help.searching = true
-          help.edit(help.query.concat(key))
+          help.insert-query(key)
         }
       }
     }

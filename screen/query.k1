@@ -9,13 +9,14 @@ let TOML: string = catalog/read("queries/highlights/toml.scm")
 let LUA: string = catalog/read("queries/highlights/lua.scm")
 let JSON: string = catalog/read("queries/highlights/json.scm")
 let BASH: string = catalog/read("queries/highlights/bash.scm")
+let BLOOD: string = catalog/read("queries/highlights/blood.scm")
 let PYTHON: string = catalog/read("queries/highlights/python.scm")
 let HTML: string = catalog/read("queries/highlights/html.scm")
 let POWERSHELL: string = catalog/read("queries/highlights/powershell.scm")
 
 // Raw Markdown keeps its source markers. Only the document projection
 // may conceal them. Diff and location previews use this same query.
-let MARKDOWN: string = "(atx_heading (_) @punctuation.bracket (inline) @markup.heading) (setext_heading (paragraph) @markup.heading) [(setext_h1_underline) (setext_h2_underline)] @punctuation.bracket ((html_block) @comment (#match? @comment \"^[[:blank:]]*<!--\"))"
+let MARKDOWN: string = "[(fenced_code_block) (indented_code_block)] @markup.raw.block.markdown (fenced_code_block_delimiter) @punctuation.definition.raw.markdown (atx_heading (_) @punctuation.bracket (inline) @markup.heading) (setext_heading (paragraph) @markup.heading) [(setext_h1_underline) (setext_h2_underline)] @punctuation.bracket ((html_block) @comment (#match? @comment \"^[[:blank:]]*<!--\"))"
 
 // Compile only on first use in a visible buffer. User-provided queries
 // own their capture names, and a shared library may use a different ABI.
@@ -23,6 +24,7 @@ fn prepare(s: *syntax/state) {
   if s.highlights != ptr/null or s.library != ptr/null or s.language == ptr/null return
   let query = if s.lang == "rust" and s.language == ts/rust() RUST
               else if s.lang == "bash" and s.language == ts/bash() BASH
+              else if s.lang == "blood" and s.language == ts/blood() BLOOD
               else if s.lang == "python" and s.language == ts/python() PYTHON
               else if s.lang == "html" and s.language == ts/html() HTML
               else if s.lang == "powershell" and s.language == ts/powershell() POWERSHELL
@@ -51,9 +53,18 @@ fn capture-color(name: string): role {
 
 // Query a visible byte range once. Keep unclipped lengths so the most
 // specific capture still wins when two ranges cross the viewport edge.
-type source = { tree: ptr, base: size, owned: bool }
+type source = { tree: ptr, base: size, owned: bool, markup: ?span[run] }
 
 ns for source {
+  // A wrapped fence can span many rows. Gather it once per visible
+  // excerpt. Only offsets and theme roles survive the nested parser.
+  fn prepare-markup(self, s: *syntax/state, t: *doc/text, start: size, stop: size): source {
+    if s.builtin-highlights and s.lang == "markdown" {
+      return self | .{ markup = :some collect(s, self, t, start, stop) }
+    }
+    self
+  }
+
   fn release(self) {
     if self.owned and self.tree != ptr/null ts/destroy-tree(self.tree)
   }
@@ -74,7 +85,10 @@ fn window-source(s: *syntax/state, d: *doc/document, start: size, stop: size): s
 fn visible(s: *syntax/state, d: *doc/document, start: size, stop: size): source {
   if s.parser == ptr/null or stop <= start return .0
   prepare(s)
-  if s.tree != ptr/null and s.current-view(d.revision) return .{ tree = s.tree, base = 0, owned = false }
+  if s.tree != ptr/null and s.current-view(d.revision) {
+    let src = source.0 | .{ tree = s.tree }
+    return src.prepare-markup(s, d.text.&, start, stop)
+  }
   if not s.builtin-highlights return .0
   viewport-fragment(s, d.text.&, start, stop)
 }
@@ -98,13 +112,26 @@ fn fragment(s: *syntax/state, t: *doc/text, from: size, stop: size): source {
   let tree = ts/parse(s.parser, ptr/null, text.data-ptr(), text.len().low[u32])
   if tree == ptr/null ts/reset(s.parser)
   ts/timeout(s.parser, syntax/parse-budget-us())
-  .{ tree, base = from, owned = true }
+  let src = source.0 | .{ tree, base = from, owned = true }
+  src.prepare-markup(s, t, from, end)
 }
 
 fn runs(s: *syntax/state, src: source, t: *doc/text, start: size, end: size): span[run] {
+  if src.markup is :some spans {
+    let first: size = 0
+    while first < spans.len() and spans.[first].last <= start { first = first + 1 }
+    let last = first
+    while last < spans.len() and spans.[last].first < end { last = last + 1 }
+    return spans.slice(first, last)
+  }
+  collect(s, src, t, start, end)
+}
+
+fn collect(s: *syntax/state, src: source, t: *doc/text, start: size, end: size): span[run] {
   if src.tree == ptr/null or end <= start or start < src.base return []
   if s.highlights == ptr/null return []
   let found: list[run] = []
+  let blocks: list[syntax/node] = []
   let cursor = ts/cursor()
   defer ts/free-cursor(cursor)
   ts/limit(cursor, 15000)
@@ -126,11 +153,38 @@ fn runs(s: *syntax/state, src: source, t: *doc/text, start: size, end: size): sp
       // An unstyled capture must not mask its enclosing capture.
       if s.builtin-highlights and color is :text continue
       found.append(.{ first, last, color })
+      if color is :syntax-code-block and blocks.len < 16 and syntax/kind(part.node) == "fenced_code_block" {
+        blocks.append(part.node)
+      }
       if found.len > 100000 return []
     }
   }
+  if blocks.non-empty() include-fences(s, blocks.as-span(), src, t, start, end, found.&)
   found.sort-by(fn r. r.first)
   found.as-span()
+}
+
+// Finish the Markdown query first. Compiling a nested language while
+// the cursor is running can consume its time budget and lose later rows.
+fn include-fences(s: *syntax/state, blocks: span[syntax/node], src: source,
+                  t: *doc/text, start: size, end: size, found: *list[run]) {
+  let remaining: size = 65536
+  for n in blocks {
+    require syntax/fence(t, n, src.base) is :some code else { continue }
+    let from = src.base + syntax/start(code.content)
+    let to = src.base + syntax/end(code.content)
+    if from >= end or to <= start or to - from > remaining continue
+    require s.fence-parser(code.lang) is :some parser else { continue }
+    remaining = remaining - (to - from)
+    let body = doc/text/new(t.slice(from, to))
+    defer body.destroy()
+    let layer = fragment(parser, body.&, 0, body.len())
+    defer layer.release()
+    for token in runs(parser, layer, body.&, 0, body.len()) {
+      if found.len >= 100000 return
+      found.append(.{ first = from + token.first, last = from + token.last, color = token.color })
+    }
+  }
 }
 
 fn override(f: *screen/frame, ranges: span[run], base: size, at: size, fallback: token): token {

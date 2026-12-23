@@ -26,7 +26,7 @@ Run `:learn` for four hands-on Essentials lessons. `:learn essentials 2` starts 
 
 Press **i** to insert, **Esc** to leave Insert mode, **u** to undo and **Ctrl-R** to redo. Type **:wq** and press Enter to save and close. **Space ?** opens the command palette. Filter it by title, alias, category, shortcut or a `:` command. **Ctrl-H** and **Ctrl-L** recall confirmed queries in supported pickers.
 
-**F1** or **Alt-/** shows keyboard shortcuts for the current context. Press **Tab** for all bindings, **/** to search and **Enter** to finish searching. Press **Enter** again to run an action from the current context. **Esc** clears the filter or closes help.
+**F1** or **Alt-/** shows keyboard shortcuts for the current context. Press **Tab** for all bindings, **/** to search and **Enter** to finish searching. Press **Enter** again to run an action from the current context. **Esc** clears the filter or closes help. Use `:help` or `:h` to open the same viewer. Try `:h close window` to search all shortcuts. Press **Tab** to return to the current context before running a command.
 
 ## Build from source
 
@@ -139,6 +139,8 @@ With Cargo on the path, `bin/red-k1 husk crate inspect NAME --path DIR --offline
 With `k1_plugin_commands = true`, use `:PluginLoad path/to/plugin.hk` or `:PluginLoad path/to/Husk.toml` for a trusted legacy extension. The editor also loads configured local scripts from `[plugins]` at startup. Husk commands share the Lua plugin worker’s limits and host permissions. The `plugin check`, `test` and `try` author tools accept Lua entries.
 
 Use `:statusline` to preview the layout. Move between columns with **h/l**, select a field with **j/k**, and move it left or right with **H/L**. **K/J** reorders it, **x** removes it, **s** saves, and **Esc** cancels.
+
+Blood source and manifest files use the bundled grammar. The editor can highlight, indent and navigate `.blood` files without an external tool. When `blood` is on `PATH`, the default language server runs `blood lsp` and looks for `workspace.blood` or `package.blood`.
 
 Use `:config-diagnostics` to inspect ignored settings and jump to a reported line. `:plugin-status` shows current plugin activity and rejected reloads. Pick a syntax with `:ft` or restore automatic detection with `:syntax auto`.
 

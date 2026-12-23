@@ -19,7 +19,17 @@ PARAMS = "fn call(alpha: i32, beta: i32, gamma: i32) {}\n"
 SWAP = "fn first() {\n    one();\n}\nfn second() { two(); }\nfn third() {}\n"
 IMPL = "impl Box {\n    fn one() { inner(); }\n    fn two() {}\n}\nfn outside() {}\n"
 COM = "fn f() { // comentário 🌊\n    /* second */ let x = 2;\n}\n"
+BLOOD = 'fn greet(name: str, age: u64) -> str {\n    name\n}\ntest "greets" {\n    greet("Red", 3)\n}\n'
 CASES = {
+    "blood-function": (BLOOD, ["j", "dif"]),
+    "blood-test": (BLOOD, ["4j", "daf"]),
+    "blood-call": (BLOOD, ["4j", "5l", "dam"]),
+    "blood-swap": (BLOOD, ["10l", " ]a"]),
+    "blood-jump": (BLOOD, ["]f", "x"]),
+    "blood-back": (BLOOD, ["G", "[f", "x"]),
+    "blood-comment": ("// hello\n" + BLOOD, ["dak"]),
+    "blood-comment-line": (BLOOD, ["j", "gcc"]),
+    "blood-indent": (BLOOD, ["o", "next", ESC]),
     "jump-forward": (HEADER, ["]f", "]f", "[f", "x"]),
     "jump-count": (HEADER, ["2]f", BACK, BACK, FORWARD, "x"]),
     "jump-count-back": (HEADER, ["G", "2[f", BACK, "x"]),
@@ -129,6 +139,8 @@ def prepare_objects(root, _env):
 
 def launch(name):
     path = "file.txt" if name in ("jump-forced", "jump-untyped", "untyped") else "sample.rs"
+    if name.startswith("blood-"):
+        path = "main.blood"
     if name.startswith("language-"):
         kind = name.removeprefix("language-")
         path = "sample." + ("sh" if kind == "bash" else kind)

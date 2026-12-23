@@ -6,10 +6,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 import tarfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from sources import archive_name
 
 
 def assets(red):
@@ -25,13 +28,15 @@ def assets(red):
     locked = tomllib.loads((red / "Cargo.lock").read_text())["package"]
     for lang, name in (("rust", "tree-sitter-rust"), ("toml", "tree-sitter-toml-ng"),
                        ("lua", "tree-sitter-lua"), ("json", "tree-sitter-json"),
-                       ("bash", "tree-sitter-bash"), ("python", "tree-sitter-python"),
+                       ("bash", "tree-sitter-bash"), ("blood", "tree-sitter-blood"),
+                       ("python", "tree-sitter-python"),
                        ("html", "tree-sitter-html"), ("powershell", "tree-sitter-powershell")):
         dep = next(d for d in sources if d["name"] == name)
-        assert any(p["name"] == name and p["version"] == dep["version"]
-                   and p["checksum"] == dep["checksum"] for p in locked), name
+        if lang != "blood":
+            assert any(p["name"] == name and p["version"] == dep["version"]
+                       and p["checksum"] == dep["checksum"] for p in locked), name
         package = name + "-" + dep["version"]
-        archive = ROOT / ".cache/sources" / (package + ".crate")
+        archive = ROOT / ".cache/sources" / archive_name(dep)
         if hashlib.sha256(archive.read_bytes()).hexdigest() != dep["checksum"]:
             raise SystemExit(f"Checksum mismatch for {package}")
         with tarfile.open(archive, "r:gz") as data:
@@ -43,7 +48,16 @@ def assets(red):
                 assert manifest["package"]["license"] == "MIT" and b"The MIT License" in notice
             else:
                 assert data.extractfile(package + "/LICENSE").read() == notice
-            query = data.extractfile(package + "/queries/highlights.scm").read()
+            if lang == "blood":
+                # Red vendors this revision and ships its own capture names.
+                grammar = red / "vendor" / name
+                for path in (grammar / "src").rglob("*"):
+                    if path.is_file():
+                        member = package + "/" + path.relative_to(grammar).as_posix()
+                        assert data.extractfile(member).read() == path.read_bytes(), path
+                query = (red / "src/queries/highlights/blood.scm").read_bytes()
+            else:
+                query = data.extractfile(package + "/queries/highlights.scm").read()
             if lang == "python":
                 # Red applies its pack refinements after the base captures.
                 query += b"\n" + (red / "src/queries/highlights/python.scm").read_bytes()

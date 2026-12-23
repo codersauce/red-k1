@@ -12,7 +12,7 @@ fn helix-comment-tokens(lang: string): comment-tokens {
   if lang is {
     "rust" -> .{ line = "//", blocks = [C_BLOCK, DOC_BLOCK, .{ open = "/*!", close = "*/" }] },
     "php" -> .{ line = "//", blocks = [DOC_BLOCK, C_BLOCK] },
-    "zig" -> .{ line = "//", blocks = [] },
+    "zig" or "blood" -> .{ line = "//", blocks = [] },
     "c" or "cpp" or "c-sharp" or "go" or "javascript" or "jsx" or "typescript" or "tsx" or
     "svelte" or "kotlin" or "swift" or "java" or "husk" -> .{ line = "//", blocks = [C_BLOCK] },
     "css" -> .{ line = "", blocks = [C_BLOCK] },

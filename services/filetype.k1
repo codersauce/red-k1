@@ -6,7 +6,7 @@ fn comment(lang: string): string {
     "cfg" or "dosini" or "confini" or "gitconfig" -> ";",
     "lua" -> "--",
     "k1" or "rust" or "husk" or "javascript" or "jsx" or "typescript" or "tsx" or "swift" or
-    "go" or "zig" or "java" or "c" or "cpp" -> "//",
+    "go" or "zig" or "blood" or "java" or "c" or "cpp" -> "//",
     _ -> ""
   }
 }
