@@ -42,8 +42,13 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `b390ede` | 6,259 | 1,046 | 5,209 | 4 |
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
+
+At `b390ede`, the inventory added 249 partial records and preserved all 509 previous records. The 430 distinct test references in the 758 records resolved across 17 K1 revisions. Both inventory reports, four scope tests and `make check` passed. The `--accept` check still fails.
+
+The evidence includes 67 offline plugin groups at `ebbae10` and 32 local Agent and inline groups at `a598764` against isolated Rust `a9af0d1f`. The plugin failure cases matched 42 of 46 screens exactly and all 11 jumps to source. Four screens differed in host stack frames.
 
 At `4eafef8`, 129 new partial records brought the total to 509. The earlier 380 records stayed unchanged. The 59 distinct test references in the additions resolved at six K1 revisions.
 
@@ -83,6 +88,12 @@ The [Mac development comparison](../tests/parity/paste_format.py) checked the te
 The isolated Rust `a9af0d1f` terminal and the published 0.17.0 release were tested separately. Each run covered 47 histories, 43 requests, 307 screens and 141 saves. The totals include two independent checks of request order. Exact `--strict` agreement remains unverified.
 
 The focused run passed 83 process tests and 686 sanitizer checks. For one [document snapshot](../tests/format-paste.k1) spanning the editing gap in a 1,048,577-byte document, temporary storage fell from 2,097,168 to 1,048,584 bytes.
+
+The frozen Apple Silicon build at `eec573c` (digest prefix `a433a591f0fc`) passed its self-check, 686 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 137.919 seconds, with 496 passes and two skips. The desktop build, benchmarks and signed AppKit hidden-window test passed, including a 1080 × 680 capture.
+
+The same archive repeated all 47 workflows against the published Rust 0.17.0 release. It confirmed the 43 requests, 307 screens and 141 saves, including both ordering controls.
+
+The Windows x64 and Intel Mac builds at `eec573c` passed static checks only.
 
 ### Indenting pasted Vim code in one undo step
 
