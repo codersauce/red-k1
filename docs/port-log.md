@@ -82,6 +82,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Previewing a match on a line over 2 MiB
+
+At `e28183a`, a search preview on an oversized line can find the next hit before building a full match index. The [terminal test](../tests/parity/search_large.py) uses the default status line, deletes the second character, checks the saved file and verifies undo.
+
+In a separate timing trial, a file contained 2,097,153 copies of `x` followed by a newline. The timer started with `/.` and stopped when the terminal reported line 1, column 2. Across three fresh sessions, median time fell from 53.88 ms at `c374626` to 0.30 ms at `e28183a`. The isolated Rust reference measured 1.18 ms in both comparisons.
+
+The Mac development build passed 718 sanitizer checks. It matched 54 screens and 12 saves against both isolated Rust `a9af0d1f` and the published 0.17.0 release. The release checks combined 45 earlier screens with nine preview screens. Another 21 groups included 90 highlight screens, 517 edit screens, 134 saves and 144 events.
+
 ### Reusing recent results while editing a search
 
 At `c374626`, K1 can restore one of six recent search results when the query changes. Before reuse it checks the document, revision and case settings. It discards a result with more than 16,384 matches when another query replaces it.
@@ -173,6 +181,8 @@ An earlier run against the isolated reference passed 48 of 51 groups before thos
 The frozen Apple Silicon build (digest prefix `a759129ac5ca`) passed its self-check, 702 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 139.096 seconds, with 496 passes and two skips. The signed AppKit hidden-window checks passed, including a 1080 × 680 capture. Benchmarks ran with a guest active.
 
 The frozen `8bc62ec` binary then passed 133 groups against isolated Rust `a9af0d1f`. The 140 Insert arrow histories matched 972 screens and 280 saves, with eight [Rust #549](https://github.com/codersauce/red/issues/549) columns checked separately. The 160 mapped navigation histories used the same controls as the published release. The 74 prose cases matched 538 screens and 148 saves with 33 additional line-end checks. The run included 361 local paste cases with the earlier controls and 188 mapped input cases.
+
+The Debian x86-64 run under QEMU at `8bc62ec` verified 1,567 exported files. It passed the self-check, 701 tests per runtime configuration and 22 keyboard cases. The process suite took 321.124 seconds, with 496 passes and two skips for Zsh and macOS. The ELF and package checks passed. The archive checksum began with `6cc8852724b1`. The original and installed executables were identical (digest prefix `a61ae59e0aa1`) and both passed all 63 terminal replays.
 
 ### Editing to a Vim search result
 
