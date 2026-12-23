@@ -48,6 +48,14 @@ The 137 records include 130 individual partial checks, four blocked checks and t
 
 Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The current `--accept` check still fails. The [historical results](#what-the-comparison-inventory-counts) remain unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
 
+### Keeping status line shortcuts visible while scrolling
+
+At `2c99b3b`, `:statusline` reserves a full row below the columns for actions. The [footer test](../tests/settings_ui_test.py) scrolls the list, clicks F1 in the unchanged footer and cancels without writing settings.
+
+On Apple Silicon, the [layout comparison](../tests/parity/settings_ui.py) against the isolated Rust `9aeaae7e` terminal matched the original 166 styled screens and eight saved layouts. Three new footer histories brought the total to 185 screens. The first run matched 184 because a burst of keystrokes produced a frame before scrolling finished. Both editors reached the same row.
+
+Only the driver changed to wait for that row in both editors. The same K1 binary matched all 185 screens and eight saved TOML files. Both previews and cancellation passed, along with six process tests, nine focused sanitizer checks and `make check`.
+
 ### Highlighting the selected picker row
 
 At `4667a46`, the picker blends a translucent row marker with the actual selection background. The theme comparison matched 268 screens and their settings states across all 134 bundled themes.
