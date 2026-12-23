@@ -50,6 +50,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Opening files and locations from Vim mappings
+
+At `895bc61`, file mappings can open the current window or a horizontal or vertical split. The editor resolves positions against the live destination, including unsaved text. `MoveToFilePos` takes a one-based line and a grapheme column. `OpenLocation` takes a zero-based line and a specified column encoding. An invalid byte boundary produces a warning.
+
+The initial six cases failed to open the destination. Before the final fixes, 54 of 55 groups passed against the isolated Rust `ec516f8d` terminal. The 55 [mapping histories](../tests/parity/mapped_files.py) matched 468 screens and 116 saves, with three [Rust #550](https://github.com/codersauce/red/issues/550) highlights checked separately. The remaining group differed in the color of the E37 warning for unsaved changes. All 202 settings checks passed on this build.
+
+After fixing that warning and dot repeat following an empty Insert, all 14 focused groups passed. The 37 mapping histories matched 306 screens and 80 saves. Three additional checks verified that the highlighted block included the `g` that deletion removed. The 14 [file event cases](../tests/parity/file_events.py) matched 108 screens and 120 callbacks.
+
+The run passed 632 sanitizer checks and 92 process tests. The cases covered Insert and Visual mode, UTF-16 and byte positions, per-file undo, Escape and repeat. A queued cursor callback can still be stale after typing and immediately switching files.
+
 ### Waiting for search results before selecting a row
 
 Under load, 16 of 20 development comparison groups passed. Two Find in Files groups, one Git group and one NeoTree group sampled unfinished work. Both editors can show `No matches` while a search is still running. In the vertical split case the test selected row 1 instead of row 2.
