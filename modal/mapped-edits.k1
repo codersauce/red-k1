@@ -4,6 +4,8 @@
 ns editor
 use std/json/json
 
+type cursor-edit = either(u8) { delete, backspace, word, newline, tab }
+
 // Single-line actions preserve the caller's original undo position
 // or clear indentation. The plural actions select a counted range.
 type range-action = either { delete, delete-line, delete-lines, change, change-line, yank, transform(casing/change) }
@@ -53,10 +55,71 @@ ns for app {
     b.data.start-at(workspace/byte-for(t, before.y, before.x), before.vtop)
   }
 
+  // A bound edit acts at the caret even in Visual mode. Feeding the
+  // default key back into the mode handler could operate on the whole
+  // selection or insert the key's spelling into the document.
+  fn edit-at-cursor(*self, action: cursor-edit) {
+    let b = self.active()
+    if self.block-edit(b, "Buffer is read-only") return
+    if action is :backspace and self.owns-multi() { self.multi-input("", true); return }
+    let t = b.data.text.&
+    let at = self.view().cursor
+    let anchor: ?doc/caret = if self.visual() :some t.caret-at(self.view().anchor) else :none
+    let began = not b.data.recording
+    if began self.begin-labeled(:user, if action is {
+      :newline -> "insert newline",
+      :tab -> "insert tab",
+      :backspace -> "delete previous char",
+      :word -> "delete word",
+      :delete -> "delete char"
+    })
+    if action is {
+      :newline or :tab -> self.insert-whitespace(action is :tab),
+      :backspace -> if at > 0 self.edit-tab(true),
+      :word -> {
+        // A word motion resolves from a character, including when the
+        // Insert caret sits just beyond the last grapheme.
+        let row = t.row(at)
+        if at == t.end(row) and at > t.start(row) self.moved(prev-byte(t, at))
+        if self.motion-target("w", 1) is :some r and r.from < r.to {
+          let _ = self.edit(r.from, r.to, "")
+          if not began {
+            let _ = b.data.commit(self.view().cursor)
+            self.vim.insertion.mapped-motion = true
+          }
+        }
+      },
+      :delete -> {
+        if at < t.end(t.row(at)) {
+          let end = next-byte(t, at)
+          self.remember(t.slice(at, end), false, false, :remove)
+          let _ = self.edit(at, end, "")
+        }
+      }
+    }
+    // A direct operation leaves Visual active with its original
+    // grapheme anchor, even when the edit replaced an entire line.
+    if anchor is :some p { self.view().anchor = workspace/byte-for(t, p.y, p.x) }
+    if began { let _ = self.commit() }
+  }
+
   fn mapped-edit(*self, name: string, argument: json): bool {
     let count = if self.count > 0 self.count else value/number(argument, 1).max(1).min(65535)
     if name is {
       "Undo" or "Redo" -> self.mapped-history(name == "Redo"),
+      "DeleteCharAtCursorPos" -> {
+        if self.mapping.vim-command and not self.mode is :insert {
+          self.operate("d", between(self.view().cursor, self.sideways(true, count)))
+        } else self.edit-at-cursor(:delete)
+      },
+      "DeletePreviousChar" -> self.edit-at-cursor(:backspace),
+      "DeleteWord" -> self.edit-at-cursor(:word),
+      "InsertNewLine" -> self.edit-at-cursor(:newline),
+      "InsertTab" -> self.edit-at-cursor(:tab),
+      "InsertLineAtCursor" or "InsertLineBelowCursor" -> {
+        self.open-line(name == "InsertLineBelowCursor")
+        if self.mapping.vim-command and self.mode is :insert { self.count-insertion(count, true) }
+      },
       "DeleteTextRange" -> self.bound-range(:delete, argument, false),
       "ChangeTextRange" -> self.bound-range(:change, argument, false),
       "YankTextRange" -> self.bound-range(:yank, argument, false),

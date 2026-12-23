@@ -84,6 +84,12 @@ ns for app {
     if (not changed) and not empty-tail self.keep-change()
   }
 
+  fn count-insertion(*self, count: size, open: bool) {
+    self.vim.insertion.count = count
+    self.vim.insertion.open = open
+    if not self.vim.repeating { self.vim.capture.input-start = self.vim.capture.keys.strokes.len }
+  }
+
   fn open-line(*self, below: bool) {
     let t = self.text()
     let row = t.row(self.view().cursor)
@@ -105,23 +111,31 @@ ns for app {
     self.vim.insertion.entry = self.text().caret-at(self.view().cursor)
   }
 
-  fn insert-whitespace(*self, key: string) {
+  fn insert-whitespace(*self, tab: bool) {
     let t = self.text()
     let row = t.row(self.view().cursor)
     let first = t.start(row)
     let length = t.len()
     let capture = self.vim.capture.&
-    let record = (not self.vim.repeating) and capture.take-last-key(key)
+    let mapped = self.mapping.running
+    let record = self.mode is :insert and (not self.vim.repeating) and (mapped or capture.take-last-key(if tab "<Tab>" else "<Enter>"))
+    if record and mapped {
+      // A binding can span several physical keys. Dot repeats the bytes
+      // inserted here even if the next tab stop has a different width.
+      let tape = capture.keys.&
+      tape.strokes.len = self.mapping.capture-start.min(tape.strokes.len)
+    }
     // A tab can only rewrite the whitespace before the cursor. Enter
     // can also trim or reindent the rest of the current line.
-    let end = if key == "<Tab>" self.view().cursor else t.end(row)
+    let end = if tab self.view().cursor else t.end(row)
     let old = if record t.slice(first, end).copied() else ""
-    if key == "<Tab>" self.edit-tab(false) else self.insert-line()
+    if tab self.edit-tab(false) else self.insert-line()
     if not record return
     let last = end + (t.len() - length)
     if last < first or (not t.is-boundary(first)) or not t.is-boundary(last) return
     let inserted = inserted-part(old, t.slice(first, last))
     if inserted.non-empty() capture.keys.push(.{ value = inserted, paste = true })
+    if mapped { self.mapping.capture-start = capture.keys.strokes.len }
   }
 
   fn erase-input(*self, backspace: bool) {
@@ -203,6 +217,18 @@ ns for app {
       "<Up>" or "<Down>" or "<Left>" or "<Right>" or "<Home>" or "<End>" or "<C-Left>" or "<C-Right>" -> true,
       _ -> false
     }
+    // A command such as DeleteWord can finish the transaction without
+    // leaving Insert. Further input then has one undo record per stroke.
+    let independent = not self.active().data.recording
+    if independent and key == "<Delete>" {
+      // Forward Delete, like an arrow, continues the interactive Insert
+      // session even after a mapped operation closed its transaction.
+      let start = self.insert-history-cursor()
+      self.resume-insert(t.caret-at(w.cursor), false)
+      self.active().data.start-at(start, t.row(w.top))
+      independent = false
+    }
+    if independent self.begin-labeled(:user, "insert char")
     if motion self.begin-insert-motion(key)
     if key is {
       "<Esc>" or "<C-c>" or "<C-[>" -> self.finish-insert(),
@@ -213,7 +239,7 @@ ns for app {
       "<C-k>" -> self.invoke-signature(),
       "<C-Space>" -> self.request-language(:completion, ""),
       "<Delete>" -> self.erase-input(false),
-      "<Enter>" or "<Tab>" -> self.insert-whitespace(key),
+      "<Enter>" or "<Tab>" -> self.insert-whitespace(key == "<Tab>"),
       "<Up>" -> self.vertical(-1),
       "<Down>" -> self.vertical(1),
       "<Left>" -> self.moved(prev-byte(t, w.cursor)),
@@ -236,5 +262,6 @@ ns for app {
       }
     }
     if motion self.end-insert-motion()
+    else if independent and self.mode is :insert { let _ = self.active().data.commit(self.view().cursor) }
   }
 }

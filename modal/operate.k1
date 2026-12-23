@@ -228,7 +228,7 @@ ns for app {
       return true
     }
     let op = if key is {
-      "x" or "d" or "<Delete>" -> "d", "y" -> "y", "s" or "c" -> "c",
+      "x" or "d" -> "d", "y" -> "y", "s" or "c" -> "c",
       ">" -> ">", "<" -> "<", "I" -> "I", "A" -> "A", _ -> ""
     }
     if op.non-empty() {

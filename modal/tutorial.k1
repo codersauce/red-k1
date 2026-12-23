@@ -17,18 +17,6 @@ type observation = either(u8) {
   moved, deleted, redo, wrap, shortcuts, saved
 }
 
-// Red routes ordinary keys through Vim's file history. A binding on a
-// function key or Alt chord instead reaches the tutorial as an Undo action.
-fn file-key(key: string): bool {
-  if literal(key) return true
-  if key.starts-with("<C-") and key.len() == 5 return true
-  if key is {
-    "<Enter>" or "<Esc>" or "<BS>" or "<Delete>" or "<Tab>" or
-    "<Left>" or "<Right>" or "<Up>" or "<Down>" or "<Home>" or "<End>" -> true,
-    _ -> false
-  }
-}
-
 ns for progress {
   fn advance(*self) {
     if self.completed return
@@ -319,9 +307,12 @@ ns for app {
         self.observe-tour(:completion)
       },
       "MoveUp" or "MoveDown" or "MoveLeft" or "MoveRight" or "MoveToNextWord" or
-      "MoveToPreviousWord" or "MoveToNextWordEnd" or "MoveToLineStart" or "MoveToLineEnd" or
-      "DeletePreviousChar" or "DeleteCharAtCursorPos" or "InsertTab" or "InsertNewLine" -> {
+      "MoveToPreviousWord" or "MoveToNextWordEnd" or "MoveToLineStart" or "MoveToLineEnd" -> {
         if not p.navigation-action(name, :null) p.apply-key(action-key(name))
+        self.observe-tour(:moved)
+      },
+      "DeletePreviousChar" or "DeleteCharAtCursorPos" or "InsertTab" or "InsertNewLine" -> {
+        let _ = p.mapped-edit(name, :null)
         if name == "DeleteCharAtCursorPos" self.observe-tour(:deleted) else self.observe-tour(:moved)
       },
       _ -> {}

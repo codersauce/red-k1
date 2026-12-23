@@ -198,7 +198,7 @@ ns for app {
       "<C-v>" -> self.toggle-visual(:block),
       "r" -> { self.pending = "r"; return },
       "p" or "P" -> self.request-put(.{ after = key == "p", count, multiple = false }),
-      "x" or "X" or "s" or "<Delete>" -> {
+      "x" or "X" or "s" -> {
         let r = between(w.cursor, self.sideways(key != "X", count))
         self.operate(if (key == "s") "c" else "d", r)
       },
@@ -273,9 +273,7 @@ ns for app {
     }
     let open = key == "o" or key == "O"
     if (self.mode is :insert) and (open or key == "i" or key == "a" or key == "I" or key == "A") {
-      self.vim.insertion.count = count
-      self.vim.insertion.open = open
-      if not self.vim.repeating { self.vim.capture.input-start = self.vim.capture.keys.strokes.len }
+      self.count-insertion(count, open)
     }
     self.reset-keys()
   }
@@ -432,7 +430,8 @@ ns for app {
       :insert -> {
         if self.hx.enabled self.hx-put([text], "cursor", 1)
         else if self.owns-multi() self.multi-input(text, false)
-        else self.type-text(text)
+        else if self.active().data.recording self.type-text(text)
+        else self.insert-bound-text("InsertPastedText", text)
       },
       :select-query -> {
         self.prompt-edit(self.prompt-at, self.prompt-at, text)
