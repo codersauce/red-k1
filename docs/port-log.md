@@ -116,6 +116,8 @@ The optimized Mac candidate (tree `06144a95`, executable digest prefix `0973dfc8
 
 The first isolated run passed 58 of 60 groups. One capture lacked row 27 and two comparisons caught incomplete Insert input. The driver now waits for the requested screen dimensions and the full text sent. On the same binary, 26 workflows matched 276 screens and 40 saves per reference. The language reload checks also passed. A separate delay in updating the language after an edit on line 2,201 remains open.
 
+The frozen Apple Silicon archive at `cdfdc5c` (terminal digest prefix `86714b68956b`) passed `make check verify sanitize desktop bench`, its self-check, 825 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 213.035 seconds, with 526 passes and three skips. The signature check and hidden AppKit checks passed, including saving, menus, editing, undo, directory input, two carets, late paste, focus and a 1080 × 680 capture. High host load and an active guest limit the usefulness of the benchmark for speed comparisons.
+
 ### Choosing which files reach a language server
 
 At `d56c896`, Python and Blood keep their default extensions when only the server command changes. If the language specifies filenames or extensions, those rules replace the defaults. For example, a server configured for the exact filename `Program` no longer opens `doc.py` just because it was registered for Python. Formatters select files independently.
