@@ -48,7 +48,20 @@ CASES = {
 def compare(exe, reference, steps, options, *, plain=False):
     name, content = ("items.txt", "first\nsecond\nlast\n") if plain else ("main.rs", TEXT)
     with first_launch(exe, reference, name=name, content=content, options=options) as (ed, _):
-        frames = capture(ed, steps, lambda editor: (*grid(editor), styled_cells(editor)))
+        def inspect(editor):
+            nonlocal opened
+            if plain:
+                # The two-letter prefix already contains the expected title.
+                # Wait for the full query before comparing rank and styles.
+                if not opened:
+                    editor.sees("│/ wrap ")
+                    opened = True
+                else:
+                    editor.wait(lambda: "│/ wrap " not in editor.screen)
+            return (*grid(editor), styled_cells(editor))
+
+        opened = False
+        frames = capture(ed, steps, inspect)
         if plain:
             assert "Toggle line wrapping" in "\n".join(frames[0][0])
             assert "Toggle line wrapping" not in "\n".join(frames[1][0])
