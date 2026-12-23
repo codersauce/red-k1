@@ -514,7 +514,7 @@ class WorkspaceTest(unittest.TestCase):
         e.send("/val.e\r")
         e.sees("2:9")
         e.send(":%s/([0-9]+)/n$1/gc\r")
-        e.sees("y / n / a / q / l")
+        e.sees('replace with "n42"? (y/n/a/q/l)')
         e.send("y")
         e.sees("value = n42")
         e.send("u")

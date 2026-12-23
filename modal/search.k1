@@ -179,7 +179,7 @@ ns for app {
       // Dot must resolve the accepted text again. Saving the prompt keys
       // would make an empty query or a history recall depend on a later /.
       let change = self.vim.capture.&
-      change.search = :some .{
+      change.action = :search .{
         op, backwards, pattern = query.copied-in(change.keys.memory.space()), tail = change.keys.strokes.len
       }
     }

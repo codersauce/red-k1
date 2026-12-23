@@ -131,6 +131,10 @@ ns for app {
     if local and cause == "SearchInput" and self.mode is :search return
     let after = self.input-state()
     if local and before.mode is :normal and self.notify-after-resize(before, after, cause) return
+    // A Vim history edit restores a recorded caret with the buffer.
+    // A separate motion here would also clear a live search highlight.
+    if local and before.mode is :normal and after.mode is :normal and before.id == after.id and
+       before.revision != after.revision and (cause == "Undo" or cause == "Redo") return
     // Felix owns its local selection movements. Rust publishes host
     // viewport and edit changes separately from that selection stream.
     if local and self.hx.enabled and before.id == after.id and

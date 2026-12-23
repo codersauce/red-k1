@@ -17,7 +17,7 @@
     let pos = 5 + body.len()
     assert(a.edit(pos, pos, "🌊"))
     assert(a.commit())
-    let lines = a.filter-range("2", "3").!
+    let lines = a.filter-range("2,3").!
     let target: editor/filter-target = .{ id = b.data.id, revision = b.data.revision, generation = b.generation, lines }
     let echo = "${body}🌊\r\nshort\n"
     assert(a.apply-filter(target, echo) is :ok)
@@ -76,10 +76,10 @@
     let a = editor/new()
     defer editor/destroy(a)
     let b = a.install("a.txt", "one\ntwo\nthree\n", :none)
-    assert(a.filter-range("'<", "'>") is :err)
-    assert(a.filter-range("0", "1") is :err)
-    assert(a.filter-range("3", "2") is :err)
-    let rows = a.filter-range("2", "99").!
+    assert(a.filter-range("'<,'>") is :err)
+    assert(a.filter-range("0,1") is :err)
+    assert(a.filter-range("3,2") is :err)
+    let rows = a.filter-range("2,99").!
     assert-equals(rows.start, 4)
     assert-equals(rows.stop, b.data.text.len())
     a.vim.depth = 1

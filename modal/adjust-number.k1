@@ -63,7 +63,7 @@ ns for app {
     self.edit-backwards(edits.as-span())
     self.moved(cursor)
     if self.commit() and (not self.vim.repeating) and not self.vim.suppress {
-      self.vim.last.number = :some change
+      self.vim.last.action = :number change
       self.vim.last.extent = extent
     }
   }

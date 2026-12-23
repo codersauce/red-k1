@@ -32,6 +32,20 @@ red.on("editor:ready", function(ctx)
 end)
 """
 CASES = {
+    "history": ["x", "G$", "u", "l"],
+    "history-redo": ["x", "G$", "u", "G$", "\x12", "l"],
+    "search-undo": ["x", "/one\r", "u", "l"],
+    "substitute": ["j", ":%s/one/X/g\r", "u"],
+    "substitute-cursor": ["G$", ":%s/one/Q/g\r", "u"],
+    "substitute-visual": ["v", "j", ":s/one/W/g\r", "u", "l"],
+    "substitute-lines": ["V", "j", ":", "s/one/X/gc", "\r", "a", "u"],
+    "substitute-block": ["\x16", "j", ":s/one/W/g\r", "u", "l"],
+    "substitute-confirm": [":%s/one/XYZ/gc\r", "n", "y", "a", "u"],
+    "substitute-last": ["G$", ":%s/one/X/gc\r", "l", "u"],
+    "substitute-quit": ["G$", ":%s/one/X/gc\r", "q", "x"],
+    "substitute-cancel": ["G$", ":%s/one/X/gc\r", "n", "\x1b", "x"],
+    "substitute-final": ["G$", ":%s/one/W/gc\r", "n", "y", "a", "u", "l"],
+    "substitute-shrink": [":%s/one/t/gc\r", "n", "n", "n", "n", "l", "u"],
     "loading": ["/", "on", "\x1b", "x"],
     "first": ["*", "x"],
     "renew": ["*", "x", "n", "x"],

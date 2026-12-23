@@ -3,15 +3,17 @@ ns editor
 // Dot applies the selected extent at the new cursor. A single-line
 // width is relative. A multiline character range ends at a fixed column.
 type visual-extent = { shape: mode, rows: size, columns: size, includes-break: bool }
-type vim-change = { keys: tape, extent: visual-extent, number: ?number-change, search: ?search-change, input-start: size }
+// Some operations need a resolved value in addition to the keystrokes.
+// All retained strings share the tape's lifetime.
+type repeat-action = either { keys, number(number-change), search(search-change), substitute(substitute-command) }
+type vim-change = { keys: tape, extent: visual-extent, action: repeat-action, input-start: size }
 
 ns for vim-change {
   fn clear(*self) {
     self.keys.clear()
     self.input-start = 0
     self.extent = .0
-    self.number = :none
-    self.search = :none
+    self.action = :keys
   }
 
   // Only replace a physical keystroke from this change. An action may
@@ -119,14 +121,20 @@ ns for app {
       if selected and self.visual() self.normal()
       v.repeating = false
     }
-    if v.last.number is :some plan {
-      let amount = if selected plan.amount else number-step(plan.amount, count)
-      self.apply-number(plan | .{ amount })
-      return
-    }
-    if v.last.search is :some search {
-      self.repeat-operator-search(search, count)
-      return
+    if v.last.action is {
+      :number plan -> {
+        let amount = if selected plan.amount else number-step(plan.amount, count)
+        self.apply-number(plan | .{ amount })
+        return
+      },
+      :search search -> { self.repeat-operator-search(search, count); return },
+      :substitute command -> {
+        // Rebuild the matches and ask again. A previous answer must
+        // never become a Normal command or approve a new match.
+        self.run-substitution(command, false)
+        return
+      },
+      :keys -> {}
     }
     let seq = v.last.keys.snapshot()
     if seq.len() == 0 { self.notice("no change to repeat"); return }

@@ -102,7 +102,7 @@ fn bracket-marked(a: *app, pair: ?brackets/hit, at: size): bool {
   require pair is :some found else { return false }
   if at != found.first and at != found.last return false
   if a.view().cursor != at return true
-  let covered = (a.mode is :normal or a.visual()) and commands/key-prefix(a).is-empty() and a.pending.is-empty()
+  let covered = screen/block-caret(a) and commands/key-prefix(a).is-empty() and a.pending.is-empty()
   not covered
 }
 

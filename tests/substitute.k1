@@ -1,0 +1,141 @@
+#if k1/test ns test-substitute {
+  fn(test-runtime) a-malformed-request-never-begins-an-edit() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "aa\nab\n", :none)
+    let revision = b.data.revision
+    a.pattern = a.pattern-storage.store("a")
+    for command in [
+      "s", "s/a", "s/a/X", "s//Y/", "s\\a\\X\\", "s/a/x/I", "s/a/x/n",
+      "s/a/x/foo", "s/[/x/", "%s", "0s/a/Y/", "2,1s/a/Y/", "4s/a/Y/", "'<,'>s/a/X/"
+    ] {
+      a.command(command)
+      assert(a.error)
+      assert(a.mode is :normal)
+      assert-equals(b.data.revision, revision)
+      assert(not b.data.recording)
+      assert-equals(a.pattern, "a")
+      assert(b.data.text.matches("aa\nab\n"))
+    }
+  }
+
+  fn(test-runtime) capture-names-stop-at-non-ascii-text() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "月1 月2\r\nx3\nx4", :none)
+    a.command("%s§(\\w)(\\d)§\$2雪\${1}\\r§g")
+    assert(b.data.text.matches("1雪月\r\n 2雪月\r\n\r\n3雪x\n\n4雪x\r\n"))
+    a.undo(false)
+    assert(b.data.text.matches("月1 月2\r\nx3\nx4"))
+  }
+
+  fn(test-runtime) an-empty-match-cannot-replace-the-end-of-a-consuming-match() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "aa  b\ncaa\n", :none)
+    a.command("%s/a*/#/g")
+    assert(b.data.text.matches("# # #b#\n#c#\n"))
+    a.undo(false)
+    a.command("1,99 s/^|\$/./g")
+    assert(b.data.text.matches(".aa  b.\n.caa.\n"))
+  }
+
+  fn(test-runtime) a-pending-answer-only-applies-to-the-original-revision() {
+    for key in ["n", "q", "y", "a", "l", "<Esc>"] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("", "one two three four", :none)
+      a.command("%s/\\w+/word/gc")
+      assert(a.mode is :confirm)
+      a.key("y")
+      assert(b.data.text.matches("one two three four"))
+      a.reconcile(b, "new", :disk)
+      a.key(key)
+      assert(b.data.text.matches("new"))
+      assert(a.mode is :normal)
+      assert(a.confirm.edits.is-empty())
+      assert(a.confirm.memory.memory.is-none())
+    }
+  }
+
+  fn(test-runtime) repeat-rebuilds-the-question-and-retains-no-answers() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("", "foo foo\n", :none)
+    let scratch = mem/current-arena()
+    let room: size = 0
+    for i in 0.until(48) {
+      let mark = scratch.mark()
+      test-editor/keys(a, [":", "%", "s", "/", "f", "o", "o", "/", "x", "/", "g", "c", "<Enter>", "l"])
+      scratch.pop-to-mark(mark)
+      assert(a.vim.last.action is :substitute _)
+      assert(a.vim.last.keys.strokes.is-empty())
+      assert(b.data.text.matches("x foo\n"))
+      a.key(".")
+      assert(a.mode is :confirm)
+      assert-equals(a.view().cursor, 2)
+      assert(b.data.text.matches("x foo\n"))
+      a.key("a")
+      assert(b.data.text.matches("x x\n"))
+      assert(a.mode is :normal)
+      a.key(".")
+      assert(a.mode is :normal)
+      assert(b.data.text.matches("x x\n"))
+      test-editor/keys(a, ["u", "u"])
+      assert(b.data.text.matches("foo foo\n"))
+      let size = a.vim.last.keys.memory.reserved() + a.vim.capture.keys.memory.reserved()
+      if i < 4 { room = room.max(size) } else assert(size <= room)
+      assert(a.confirm.memory.memory.is-none())
+      scratch.pop-to-mark(mark)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) declining-all-matches-keeps-the-last-independent-change() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "foo bar\n", :none)
+    test-editor/keys(a, ["i", "!", "<Esc>"])
+    a.command("s/foo/x/c")
+    a.key("n")
+    a.key(".")
+    assert(b.data.text.matches("!!foo bar\n"))
+    assert(a.mode is :normal)
+  }
+
+  fn(test-runtime) repeating-a-confirmed-empty-pattern-keeps-the-resolved-search() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "foo bar foo", :none)
+    a.config = config/BUILTIN.merge(config/parse("k1_substitute_options=true").!)
+    let mark = mem/current-arena().mark()
+    a.pattern = a.pattern-storage.store("foo")
+    a.command("s//x/gc")
+    a.key("l")
+    mem/current-arena().pop-to-mark(mark)
+    assert(b.data.text.matches("x bar foo"))
+    a.pattern = a.pattern-storage.store("bar")
+    a.key(".")
+    assert(a.mode is :confirm)
+    assert-equals(a.view().cursor, 6)
+    a.key("y")
+    assert(b.data.text.matches("x bar x"))
+    assert(a.vim.last.keys.strokes.is-empty())
+  }
+
+  fn(test-runtime) legacy-options-require-opt-in() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "foo FOO\n", :none)
+    a.config = config/BUILTIN.merge(config/parse("k1_substitute_options=true").!)
+    a.options.ignorecase = true
+    a.command(".s/foo/next/gn")
+    assert-equals(a.msg, "2 matches")
+    assert(not b.data.dirty)
+    a.command("\$s//x/gI")
+    assert(b.data.text.matches("x FOO\n"))
+    a.command("s/FOO/ok")
+    assert(b.data.text.matches("x ok\n"))
+  }
+}

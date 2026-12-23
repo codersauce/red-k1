@@ -1,0 +1,60 @@
+// Ex ranges are one-based and inclusive. Resolve them before converting
+// the selected lines to byte offsets for a shell filter or a substitution.
+ns editor
+
+type addressed-lines = { first: size, last: size }
+
+fn line-address(token: string, extended: bool): bool {
+  if token == "." or token == "\$" or token == "'<" or token == "'>" return extended
+  token.non-empty() and token.take-while(fn c. c.is-ascii-digit()) == token
+}
+
+fn valid-addresses(raw: string, extended: bool): bool {
+  if raw.is-empty() or raw == "%" or raw == "'<,'>" return true
+  let pair = raw.split-once(",")
+  line-address(pair.before, extended) and line-address(pair.after ? pair.before, extended)
+}
+
+ns for app {
+  fn address(*self, s: string): size {
+    if s is {
+      "." -> self.text().row(self.view().cursor),
+      "\$" -> self.text().rows() - 1,
+      "'<" or "'>" -> {
+        let mark = if s == "'<" 1 else 2
+        if self.active().special.[mark] is :some at self.text().row(at) else -1
+      },
+      _ -> terminal/number(s, 0) - 1
+    }
+  }
+
+  fn command-row(*self, token: string, operation: string): result[size, string] {
+    if token == "." or token == "\$" or token.starts-with("'") {
+      let row = self.address(token)
+      if row < 0 return :err "last visual range is not set"
+      return :ok row
+    }
+    require u64/from-string(token) is :ok n else { return :err "number too large to fit in target type" }
+    if n == 0 return :err "$operation line numbers are one-based"
+    :ok ((n - 1).min(i64/max-value.u()).i())
+  }
+
+  fn command-lines(*self, raw: string, operation: string): result[addressed-lines, string] {
+    let t = self.text()
+    let maximum = (if self.hx.enabled t.starts.len else t.rows()) - 1
+    if raw == "%" return :ok .{ first = 0, last = maximum }
+    if raw.is-empty() {
+      let current = t.row(self.view().cursor)
+      return :ok .{ first = current, last = current }
+    }
+    let pair = raw.split-once(",")
+    let first = self.command-row(pair.before, operation).try
+    let last = if pair.after is :some token self.command-row(token, operation).try else first
+    if first > last {
+      if raw == "'<,'>" return :ok .{ first = last, last = first }
+      return :err "$operation range start exceeds its end"
+    }
+    if first > maximum return :err "$operation range starts past the end of the buffer"
+    :ok .{ first, last = last.min(maximum) }
+  }
+}

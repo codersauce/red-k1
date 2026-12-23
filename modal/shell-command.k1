@@ -1,35 +1,13 @@
 // Resolve Ex addresses and history before starting an asynchronous job.
 ns editor
 
-// Ex filters operate on complete lines. The final line can lack a
-// newline, so its end cannot be inferred from a count of separators.
 type filter-lines = { start: size, stop: size }
 
-fn filter-address(value: string): bool {
-  if value == "." or value == "\$" or value == "'<" or value == "'>" return true
-  value.non-empty() and value.take-while(fn c. c.is-ascii-digit()) == value
-}
-
 ns for app {
-  fn filter-row(*self, token: string): result[size, string] {
-    if token == "." or token == "\$" or token.starts-with("'") {
-      let row = self.address(token)
-      if row < 0 return :err "last visual range is not set"
-      return :ok row
-    }
-    require u64/from-string(token) is :ok n else { return :err "number too large to fit in target type" }
-    if n == 0 return :err "shell filter line numbers are one-based"
-    :ok ((n - 1).min(i64/max-value.u()).i())
-  }
-
-  fn filter-range(*self, first: string, last: string): result[filter-lines, string] {
+  fn filter-range(*self, range: string): result[filter-lines, string] {
+    let rows = self.command-lines(range, "shell filter").try
     let t = self.text()
-    let lo = self.filter-row(first).try
-    let hi = self.filter-row(last).try
-    if lo > hi return :err "shell filter range start exceeds its end"
-    let maximum = (if self.hx.enabled t.starts.len else t.rows()) - 1
-    if lo > maximum return :err "shell filter range starts past the end of the buffer"
-    :ok .{ start = t.start(lo), stop = t.after(hi.min(maximum)) }
+    :ok .{ start = t.start(rows.first), stop = t.after(rows.last) }
   }
 
   fn shell-command(*self, input: string): bool {
@@ -37,18 +15,13 @@ ns for app {
     let address = input.take(sep).trim-ascii-space()
     let b = self.active()
     let filter: ?filter-lines = :none
-    if address == "%" { filter = :some .{ start = 0, stop = b.data.text.len() } }
-    else if address.non-empty() {
-      let sides = address.split-once(",")
-      let first = sides.before
-      let last = sides.after ? first
-      if (not filter-address(first)) or not filter-address(last) return false
-      let numbers = first.[0].is-ascii-digit() and last.[0].is-ascii-digit()
-      if (not numbers) and address != "'<,'>" and not value/yes(value/field(self.config, "k1_filter_addresses"), false) {
+    if address.non-empty() {
+      if not valid-addresses(address, true) return false
+      if (not valid-addresses(address, false)) and not value/yes(value/field(self.config, "k1_filter_addresses"), false) {
         self.unknown-command(input)
         return true
       }
-      if self.filter-range(first, last) is {
+      if self.filter-range(address) is {
         :ok rows -> { filter = :some rows },
         :err why -> { self.command-error("× $why"); return true }
       }

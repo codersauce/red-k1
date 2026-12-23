@@ -5,150 +5,207 @@ type confirmation = {
   memory: lifetime/region,
   edits: list[substitution],
   buffer-id: size,
+  generation: size,
   revision: size,
-  cursor: size,
+  command: substitute-command,
   index: size
 }
 
 fn clear-confirm(c: *confirmation) {
   c.memory.release()
-  c.edits = .0
-  c.index = 0
+  c.* = .0
 }
 
-fn read-part(input: string, delim: char, at: *size): string {
+// Only unescape a delimiter here. The regex and the replacement have
+// different rules for other escapes, including two adjacent backslashes.
+fn substitute-part(input: string, delimiter: string, at: *size, optional: bool): ?string {
   let out = string-builder/new()
   while at.* < input.len() {
+    if input.drop(at.*).starts-with(delimiter) {
+      at.* = at.* + delimiter.len()
+      return :some out.build()
+    }
     let c = input.[at.*]
     at.* = at.* + 1
-    if c == delim break
-    if c == '\\' and at.* < input.len() and input.[at.*] == delim {
-      out.write-char(delim)
+    if c == '\\' and at.* < input.len() {
+      if input.drop(at.*).starts-with(delimiter) {
+        out.write(delimiter)
+        at.* = at.* + delimiter.len()
+        continue
+      }
+      out.write-char(c)
+      out.write-char(input.[at.*])
       at.* = at.* + 1
     } else out.write-char(c)
   }
-  out.build()
+  if optional :some out.build() else :none
+}
+
+type substitute-command = { address: string, term: string, template: string, flags: string }
+
+ns for substitute-command {
+  fn copied-in(self, alloc: *arena): substitute-command {
+    .{
+      address = self.address.copied-in(alloc), term = self.term.copied-in(alloc),
+      template = self.template.copied-in(alloc), flags = self.flags.copied-in(alloc)
+    }
+  }
+}
+
+fn read-substitution(address: string, rest: string, end: size, previous: string,
+                     extended: bool): result[substitute-command, string] {
+  let delimiter = rest.slice(1, end)
+  let i = end
+  require substitute-part(rest, delimiter, i.&, false) is :some pattern-text and
+          substitute-part(rest, delimiter, i.&, extended) is :some template else {
+    return :err "substitute is missing a closing $delimiter"
+  }
+  let term = if extended and pattern-text.is-empty() previous else pattern-text
+  if term.is-empty() return :err "substitute pattern cannot be empty"
+  let flags = rest.drop(i)
+  let allowed = if extended "giceIn" else "gice"
+  for flag in flags {
+    if not allowed.contains(flag) return :err "unsupported substitute flags: $flags"
+  }
+  :ok .{ address, term, template, flags }
+}
+
+ns for confirmation {
+  // Plan in original byte offsets. A rejected match cannot offset a later
+  // one. Reserve space for every possible subset before asking the user.
+  fn plan(*self, b: *item, rows: addressed-lines, cmd: substitute-command,
+          m: *pattern/matcher, limit: size): result[empty, string] {
+    self.buffer-id = b.data.id
+    self.generation = b.generation
+    self.revision = b.data.revision
+    let t = b.data.text.&
+    let projected = t.len()
+    let accepted = not cmd.flags.contains('c')
+    let all = cmd.flags.contains('g')
+    let memory = self.memory.space()
+    let literal = not (cmd.template.contains('\\') or cmd.template.contains('$'))
+    let scratch = mem/current-arena()
+    for row in rows.first.until(rows.last + 1) {
+      let mark = scratch.mark()
+      let text = t.line(row)
+      let origin = t.start(row)
+      let newline = t.newline(if row + 1 < t.starts.len row else 0)
+      let pos: size = 0
+      let previous: size = -1
+      while pos <= text.len() {
+        require m.find(text, pos) is :some h else { break }
+        pos = pattern/advance(text, h)
+        // Skip a zero-width match directly after a consuming match.
+        if h.to == previous continue
+        previous = h.to
+        if self.edits.len >= 100000 return :err "Too many replacements"
+        let replacement = if literal cmd.template else {
+          let tmp = scratch.mark()
+          defer scratch.pop-to-mark(tmp)
+          require m.expand(text, cmd.template, newline) is :some result else {
+            return :err "Expanded replacement exceeds the document limit"
+          }
+          result.copied-in(memory)
+        }
+        projected = projected + (replacement.len() - h.to + h.from).max(0)
+        if projected > limit return :err "Substitution exceeds size limit"
+        self.edits.append-in(memory, .{
+          from = origin + h.from, to = origin + h.to, text = replacement, accepted
+        })
+        if not all break
+      }
+      scratch.pop-to-mark(mark)
+      if m.error != 0 return :err pattern/message(m.error)
+    }
+    :ok
+  }
 }
 
 ns for app {
-  fn address(*self, s: string): size {
-    if s is {
-      "." -> self.text().row(self.view().cursor),
-      "\$" -> self.text().rows() - 1,
-      "'<" or "'>" -> {
-        let mark = if s == "'<" 1 else 2
-        if self.active().special.[mark] is :some at self.text().row(at) else -1
-      },
-      _ -> terminal/number(s, 0) - 1
-    }
-  }
-
   fn substitute(*self, input: string, batch: bool): bool {
-    let n = ex/address-prefix(input).len()
-    let rest = input.drop(n)
-    if rest.len() < 2 or rest.[0] != 's' or highlight/word(rest.[1], false) or rest.[1] == ' ' return false
-    let delim = rest.[1]
-    let address = input.take(n)
-    let t = self.text()
-    let start = t.row(self.view().cursor)
-    let end = start
-    if address == "%" { start = 0; end = t.rows() - 1 }
-    else if address.non-empty() {
-      let sides = address.split-once(",")
-      start = self.address(sides.before)
-      end = self.address(sides.after ? sides.before)
+    let address = ex/address-prefix(input)
+    let rest = input.drop(address.len()).trim-ascii-space()
+    if not rest.starts-with("s") return false
+    if rest.len() == 1 { self.refuse-command("substitute is missing a delimiter"); return true }
+    let first = unicode/decode(rest, 1)
+    if rest.[1].is-ascii-letter() or rest.[1].is-ascii-digit() or rest.[1] == '\\' or unicode/whitespace(first.value) {
+      return false
     }
-    if start < 0 or end < start or end >= t.rows() {
-      self.warn("Invalid substitution range")
-      return true
+    let extended = value/yes(value/field(self.config, "k1_substitute_options"), false)
+    if not valid-addresses(address, extended) { self.unknown-command(input); return true }
+    let cmd = if read-substitution(address, rest, first.end, self.pattern, extended) is {
+      :ok found -> found,
+      :err reason -> { self.refuse-command(reason); return true }
     }
-    let i: size = 2
-    let term = read-part(rest, delim, i.&)
-    if term.is-empty() { term = self.pattern }
-    let template = read-part(rest, delim, i.&)
-    let flags = rest.drop(i)
-    if batch and flags.contains('c') {
-      self.warn("bufdo does not support interactive substitute confirmation")
-      return true
-    }
-    for c in flags {
-      if not "giceIn".contains(c) {
-        self.warn("Unknown substitution flag")
-        return true
-      }
-    }
-    let insensitive = flags.contains('i') or ((not flags.contains('I')) and self.options.ignorecase and
-                       ((not self.options.smartcase) or not has-uppercase(term)))
-    let m = if pattern/compile(term, insensitive) is {
-      :ok matcher -> matcher,
-      :err reason -> { self.warn(reason); return true }
-    }
-    defer m.destroy()
-    self.pattern = self.pattern-storage.store(term)
-    let c = self.confirm.&
-    clear-confirm(c)
-    c.buffer-id = self.active().data.id
-    c.revision = self.active().data.revision
-    c.cursor = self.view().cursor
-    let projected = t.len()
-    let confirm = flags.contains('c')
-    for row in start.until(end + 1) {
-      let mark = mem/current-arena().mark()
-      let text = t.line(row)
-      let origin = t.start(row)
-      let pos: size = 0
-      while pos <= text.len() {
-        require m.find(text, pos) is :some h else { break }
-        if c.edits.len >= 100000 {
-          clear-confirm(c)
-          self.warn("Too many replacements")
-          return true
-        }
-        require m.expand(text, template, t.newline(row)) is :some result else {
-          clear-confirm(c)
-          self.warn("Expanded replacement exceeds the document limit")
-          return true
-        }
-        projected = projected + (result.len() - h.to + h.from).max(0)
-        if projected > disk/LIMIT {
-          clear-confirm(c)
-          self.warn("Substitution exceeds size limit")
-          return true
-        }
-        let memory = c.memory.space()
-        c.edits.append-in(memory, .{
-          from     = origin + h.from,
-          to       = origin + h.to,
-          text     = result.copied-in(memory),
-          accepted = not confirm
-        })
-        if not flags.contains('g') break
-        pos = pattern/advance(text, h)
-      }
-      mem/current-arena().pop-to-mark(mark)
-      if m.error != 0 {
-        clear-confirm(c)
-        self.warn(pattern/message(m.error))
-        return true
-      }
-    }
-    if flags.contains('n') {
-      self.say("${c.edits.len} matches")
-      clear-confirm(c)
-    } else if c.edits.len == 0 {
-      if not flags.contains('e') self.warn("No matches")
-    } else if confirm {
-      self.mode = :confirm
-      self.show-confirm()
-    } else self.finish-substitution()
+    self.run-substitution(cmd, batch)
     true
   }
 
+  fn run-substitution(*self, cmd: substitute-command, batch: bool) {
+    let rows = if self.command-lines(cmd.address, "substitute") is {
+      :ok found -> found,
+      :err reason -> { self.refuse-command(reason); return }
+    }
+    let confirm = cmd.flags.contains('c')
+    if batch and confirm {
+      self.refuse-command("bufdo does not support interactive substitute confirmation")
+      return
+    }
+    let extended = value/yes(value/field(self.config, "k1_substitute_options"), false)
+    let ignore = extended and self.options.ignorecase and (not cmd.flags.contains('I')) and
+                 ((not self.options.smartcase) or not has-uppercase(cmd.term))
+    let m = if pattern/editor-pattern(cmd.term, cmd.flags.contains('i') or ignore, "substitute") is {
+      :ok matcher -> matcher,
+      :err reason -> { self.refuse-command(reason); return }
+    }
+    defer m.destroy()
+    if extended { self.pattern = self.pattern-storage.store(cmd.term) }
+    let c = self.confirm.&
+    clear-confirm(c)
+    let limit = if self.prompt-buffer composer/LIMIT else disk/LIMIT
+    // A pending question outlives both the input scratch and prompt.
+    // Literal matches can all borrow the same replacement.
+    c.command = if confirm cmd.copied-in(c.memory.space()) else cmd
+    if c.plan(self.active(), rows, c.command, m.&, limit) is :err reason {
+      clear-confirm(c)
+      self.warn(reason)
+      return
+    }
+    if cmd.flags.contains('n') {
+      self.notice("${c.edits.len} matches")
+      clear-confirm(c)
+    } else if c.edits.len == 0 {
+      if not cmd.flags.contains('e') self.refuse-command("pattern not found")
+      clear-confirm(c)
+    } else {
+      let before = self.observe-input()
+      let revision = c.revision
+      if confirm {
+        self.mode = :confirm
+        self.show-confirm()
+      } else self.finish-substitution()
+      if self.active().data.revision != revision self.notify-buffer-change(self.active(), false)
+      if before is :some state self.notify-input(state, "Command", local = false)
+    }
+  }
+
+  fn current-substitution(*self): bool {
+    let b = self.active()
+    let c = self.confirm.&
+    if b.data.id == c.buffer-id and b.generation == c.generation and b.data.revision == c.revision and
+       not b.readonly return true
+    self.normal()
+    clear-confirm(c)
+    self.warn("Buffer changed or is read-only. Replacements cancelled")
+    false
+  }
+
   fn show-confirm(*self) {
+    if not self.current-substitution() return
     let c = self.confirm.&
     let current = c.edits.[c.index]
     self.moved(current.from)
-    self.say("${c.index + 1}/${c.edits.len}  Replace with “${current.text.take(unicode/floor(current.text, 36))}”?  y / n / a / q / l")
+    self.notice("replace with ${unicode/escaped(current.text, true)}? (y/n/a/q/l)")
   }
 
   fn confirm-key(*self, key: string) {
@@ -156,38 +213,39 @@ ns for app {
     if key == "a" { for i in c.index.until(c.edits.len) { c.edits.[i].accepted = true } }
     if key == "l" or key == "y" { c.edits.[c.index].accepted = true }
     if key == "n" or key == "y" { c.index = c.index + 1 }
-    if key == "a" or key == "l" or key == "q" or key == "<Esc>" or key == "<C-c>" or c.index == c.edits.len {
+    if key == "a" or key == "l" or key == "q" or key == "<Esc>" or c.index == c.edits.len {
       self.finish-substitution()
     } else self.show-confirm()
   }
 
   fn finish-substitution(*self) {
+    if not self.current-substitution() return
     let c = self.confirm.&
-    let b = self.active()
     defer clear-confirm(c)
     let confirmed = self.mode is :confirm
     self.normal()
-    if b.data.id != c.buffer-id or b.data.revision != c.revision or b.readonly {
-      self.warn("Buffer changed or is read-only. Replacements cancelled")
-      return
-    }
-    self.moved(c.cursor)
-    self.begin(:user)
-    let count: size = 0
-    let at: size = c.cursor
+    // Preserve the visible row and grapheme column at the decision.
+    // Recording this position before editing also fixes the undo target.
+    let t = self.text()
+    let before = t.caret-at(self.view().cursor)
+    let accepted = false
     for i in 0.until(c.edits.len) {
       let change = c.edits.[c.edits.len - i - 1]
       if not change.accepted continue
+      if not accepted {
+        self.begin-labeled(:user, "substitute")
+        accepted = true
+      }
       let _ = self.edit(change.from, change.to, change.text)
-      if count == 0 { at = change.from }
-      else { at = at + change.text.len() - (change.to - change.from) }
-      count = count + 1
     }
-    self.moved(at)
-    self.vim.suppress = confirmed
-    let _ = self.commit()
-    self.vim.suppress = false
-    self.say("$count substitutions")
+    if not accepted { self.notice("0 substitutions"); return }
+    self.moved(grapheme-at(t, before.y, before.x))
+    if self.commit() and confirmed and (not self.vim.repeating) and not self.vim.suppress {
+      let last = self.vim.last.&
+      last.clear()
+      last.action = :substitute c.command.copied-in(last.keys.memory.space())
+    }
+    self.say("")
   }
 }
 

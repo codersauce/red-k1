@@ -113,6 +113,10 @@ ns for frame {
   }
 }
 
+// A substitution prompt takes key input while the source still shows
+// the Normal-mode caret on the proposed match.
+fn block-caret(a: *editor/app): bool { a.mode is :normal or a.mode is :confirm or a.visual() }
+
 fn terminal-cursor(a: *editor/app, f: *frame) {
   if a.guide.practice is :some practice and not f.hide {
     terminal-cursor(practice, f)
@@ -160,7 +164,7 @@ fn terminal-cursor(a: *editor/app, f: *frame) {
   f.caret-color = fill.decimal()
   if waiting or a.hx.register-prompt.non-empty() or a.tree.focus or a.browser.open or a.shortcuts.open or a.inline-form.open return
   if a.rename.open { f.shape = "steady_bar"; return }
-  if a.mode is :normal or a.visual() {
+  if block-caret(a) {
     // A vertical motion can land on a wide glyph’s continuation cell.
     // It has no separate terminal glyph to style, and Red keeps the native
     // cursor hidden throughout block-cursor modes.

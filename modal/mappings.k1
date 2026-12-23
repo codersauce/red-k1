@@ -99,12 +99,22 @@ fn default-cause(m: mode, prefix: string, s: stroke): string {
     "<C-t>" -> "FindPrevious",
     _ -> "SearchInput"
   }
+  if m is :confirm return "ConfirmSubstitute"
   if m is :normal and key == "#" return "SearchWordUnderCursor"
   let index = m.enum-value().as-size()
   if index < commands/MODES.len() {
-    let table = value/nested(config/BUILTIN, "keys", commands/MODES.[index])
+    let keys = value/field(config/BUILTIN, "keys")
+    let table = value/field(keys, commands/MODES.[index])
+    let label = setting-key(key)
+    // Visual line and block inherit Visual bindings, then Normal motions.
+    if (m is :lines or m is :block) and table.get(label).is-none() {
+      table = value/field(keys, "visual")
+    }
+    if (m is :lines or m is :block or m is :visual) and table.get(label).is-none() {
+      table = value/field(keys, "normal")
+    }
     let group = if (prefix == "g") value/field(table, prefix) else table
-    let action = value/field(group, setting-key(key))
+    let action = value/field(group, label)
     if action is :array items and items.non-empty() { action = items.[0] }
     if action is :str name return name
     if action is :object fields and fields.len() == 1 return fields.[0].key

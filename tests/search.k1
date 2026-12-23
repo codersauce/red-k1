@@ -194,9 +194,9 @@
     let b = a.install("test.txt", "one two one two", :none)
     for 0.until(48) {
       test-editor/keys(a, ["c", "/", "t", "w", "o", "<Enter>", "x", "<Esc>", "u"])
-      assert(a.vim.last.search.is-some())
+      assert(a.vim.last.action is :search _)
       test-editor/keys(a, ["x", "u"])
-      assert(a.vim.last.search.is-none())
+      assert(a.vim.last.action is :keys)
       assert(not b.data.dirty)
     }
     editor/destroy(a)

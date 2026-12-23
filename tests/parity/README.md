@@ -178,6 +178,16 @@ direction, CRLF input and atomic undo. The ESC and soft hyphen cases
 check visible control markers independently. Use `--strict` to count
 their raw screen differences too.
 
+Use `python3 tests/parity/substitute.py .cache/editor-update/target/release/red`
+to compare Vim substitutions, choices, cursor positions, marks, escaped
+delimiters, exact saves and undo. Run [substitute_language.py](substitute_language.py)
+the same way to compare local server messages, including the edits that
+should stay pending until the final decision. [substitute_repeat.py](substitute_repeat.py)
+checks a fresh confirmation against reissuing the same command and reports
+the direct screen count separately. Pass `--strict` for direct comparisons.
+The [event checks](search_events.py) also cover the motion from the
+command to the first question, later decisions and undo.
+
 Use `python3 tests/parity/shell_filters.py .cache/editor-update/target/release/red`
 for Ex filter boundaries, range errors, shell history and the actual edit
 after closing Jobs. It validates timestamps before masking the clock digits.

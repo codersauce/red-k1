@@ -170,7 +170,13 @@ ns for matcher {
       let braces = template.[i] == '{'
       let start = if braces i + 1 else i
       let end = start
-      while end < template.len() and (if braces template.[end] != '}' else highlight/word(template.[end], false)) {
+      // Unbraced capture names end at the first byte outside [A-Za-z0-9_].
+      // In particular, keep adjacent UTF-8 text in the replacement.
+      while end < template.len() {
+        let byte = template.[end]
+        if braces {
+          if byte == '}' break
+        } else if not (byte.is-ascii-letter() or byte.is-ascii-digit() or byte == '_') break
         end = end + 1
       }
       if end == start or (braces and end == template.len()) {

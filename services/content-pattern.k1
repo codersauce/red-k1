@@ -15,6 +15,7 @@ type expression = {
   groups: list[size],
   has-literal: bool,
   uppercase: bool,
+  operation: string,
   input
 }
 
@@ -25,7 +26,7 @@ ns for expression {
     let marker = editor/repeated("^", width)
     if self.input is :search {
       let space = editor/spaces(4 + col)
-      return "invalid search pattern: regex parse error:\n    $term\n$space$marker\nerror: $reason"
+      return "invalid ${self.operation} pattern: regex parse error:\n    $term\n$space$marker\nerror: $reason"
     }
     // grep-regex wraps the expression before parsing it. Its positions
     // include the opening group and can point to that group itself.
@@ -223,8 +224,12 @@ ns for expression {
 }
 
 fn search(term: string, insensitive: bool): result[matcher, string] {
+  editor-pattern(term, insensitive, "search")
+}
+
+fn editor-pattern(term: string, insensitive: bool, operation: string): result[matcher, string] {
   if term.is-empty() or term.len() > 4096 return :err "Expected a search pattern"
-  let exp = expression.0 | .{ term, input = :search }
+  let exp = expression.0 | .{ term, input = :search, operation }
   exp.compile(insensitive)
 }
 
