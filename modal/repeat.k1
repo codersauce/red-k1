@@ -2,7 +2,7 @@ ns editor
 
 // Dot applies the selected extent at the new cursor. A single-line
 // width is relative. A multiline character range ends at a fixed column.
-type visual-extent = { shape: mode, rows: size, columns: size }
+type visual-extent = { shape: mode, rows: size, columns: size, includes-break: bool }
 type vim-change = { keys: tape, extent: visual-extent, number: ?number-change, input-start: size }
 
 ns for vim-change {
@@ -52,7 +52,8 @@ ns for visual-extent {
       :block -> start.end.max(last.end) - start.col.min(last.col) - 1,
       _ -> last.end - 1 - (if rows == 0 start.col else 0)
     }
-    .{ shape = a.mode, rows, columns }
+    let includes-break = a.mode is :visual and rows == 0 and a.selection().to > t.end(last.row)
+    .{ shape = a.mode, rows, columns, includes-break }
   }
 
   fn endpoint(self, t: *doc/text, at: size, tabs: unicode/stops): size {

@@ -64,13 +64,44 @@ CASES = {
     "break": ("a\n  b\n    c\n", ["jA\rx", ESC], ["j."], "a\n  b\n  x\n    c\n  x\n"),
     "tab": ("word\n  abc\n", ["i\t", ESC], ["j."], "    word\n  a    bc\n"),
     "erase": ("abc\ndef", ["i", BS, "X", ESC], ["j."], "Xabc\nXdef"),
+    "erase-existing": ("abc\ndef\n", ["jli", BS, ESC], ["kl."], "bc\nef\n"),
     "erase-count": ("abc\ndef", ["2a", BS, "hi", ESC], ["j."], "hihibc\ndehihi"),
     "unicode": ("α🌊π éë\n水波β 🏔x\n", ["lrλ"], ["j."], "αλπ éë\nλ波β 🏔x\n"),
 }
 
 
-# These are the observed writes with a dot, not the desired results.
-# The second Rust run retypes exactly the original input at the new site.
+# Run dot in both editors. Where it deletes more than was selected,
+# also replay the bounded replacement in Red as an independent control.
+VISUAL = {}
+
+
+def visual(name, source, keys, unsafe, control, wanted):
+    CASES[name] = source, [keys], ["j."], wanted
+    VISUAL[name] = unsafe, control
+
+
+for key, put in [("p", "second"), ("P", "first")]:
+    original = "first\nsecond\nthird\nfourth\n"
+    visual("line-" + key, original, "yyjV" + key, "first\nfirst\nfourth\n",
+           "jV" + key, f"first\nfirst\n{put}\nfourth\n")
+    for label, ending in [("lf", "\n"), ("crlf", "\r\n")]:
+        visual(f"word-{label}-{key}", original.replace("\n", ending), "yiwjviw" + key,
+               ending.join(["first", "first", "thirfourth", ""]), "jv" + key,
+               ending.join(["first", "first", f"thir{put}", "fourth", ""]))
+    middle = "xxx" if key == "p" else "foo"
+    visual("middle-" + key, "foo bar\nxxx yy\naoo bbb\nlast\n", "yiwjviw" + key,
+           "foo bar\nfoo yy\naobb\nlast\n", "jvll" + key, f"foo bar\nfoo yy\nao{middle}bb\nlast\n")
+
+visual("wide-P", "foob\n雪国\n山\nend\n", "yiwjviwP", "foob\nfoob\nend\n",
+       "jvP", "foob\nfoob\nfoob\nend\n")
+visual("empty-p", "first\nsecond\n\nfourth\n", "yiwjviwp", "first\nfirst\nfourth\n",
+       "jP", "first\nfirst\nsecond\nfourth\n")
+visual("short-delete", "abcdef\na\nzzz\n", "vld", "cdef\nzzz\n", "jvd", "cdef\n\nzzz\n")
+visual("short-change", "abcdef\na\nzzz\n", "vlc!" + ESC, "!cdef\n!zzz\n",
+       "jvc!" + ESC, "!cdef\n!\nzzz\n")
+
+
+# Re-type the insertion to check how the destination wraps it.
 WRAPPED = {
     "comment-bang": "/// a b c d e\n/// f!\nother\n/// f!\n",
     "comment-short": "/// alpha\n/// beta\n/// bravo bet\n/// beta\n",
@@ -86,6 +117,12 @@ def run(exe, reference, home, name, *, retype=False):
             repeat = ["j" + "".join(first)]
         else:
             expected = WRAPPED[name]
+    if reference and name in VISUAL:
+        raw, control = VISUAL[name]
+        if retype:
+            repeat = [control]
+        else:
+            expected = raw
     frames, writes = [], []
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     comments = name.startswith(("format", "comment")) or name == "delete-comments"
@@ -117,10 +154,20 @@ def compare(red, names, strict):
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-repeat-") as tmp:
             home = Path(tmp).resolve() / "work"
             old, wanted = run(red, True, home, name)
-            if name in WRAPPED and not strict:
-                home.rename(home.with_name("wrapped"))
-                old, wanted = run(red, True, home, name, retype=True)
-                print(f"Verified the original repeat and the separate {name} typed control.")
+            if not strict and (name in WRAPPED or name in VISUAL):
+                home.rename(home.with_name("dot"))
+                control, writes = run(red, True, home, name, retype=True)
+                if name in VISUAL:
+                    # A fresh selection moves the undo cursor to its far end.
+                    # Use the manual result only for the replacement and save.
+                    # Compare both undo steps with the actual dot command.
+                    assert len(old) == len(control) == 8
+                    assert wanted[0] == writes[0] and wanted[2:] == writes[2:]
+                    old[2:4] = control[2:4]
+                    wanted[1] = writes[1]
+                else:
+                    old, wanted = control, writes
+                print(f"Verified the original repeat and the separate {name} manual control.")
             home.rename(home.with_name("reference"))
             new, actual = run(BINARY, False, home, name)
             assert wanted == actual, (name, wanted, actual)

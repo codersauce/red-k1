@@ -58,6 +58,7 @@ def cases():
     add("last-line", "one\ntwo\nthree", "G2oZ<Esc>gg.u", "GA<Enter>tail<Esc>gg.u", "G2O雪<Esc>gg.u")
     add("empty", "abc\n\ndef\n", "j2oX<Esc>j.u", "j3iX<Esc>j.u", "jA<Delete><Esc>k.u", "3o<Esc>j.u")
     add("count-input", words, "2iabc<BS>d<Esc>j.u", "2a<BS>hi<Esc>j.u", "3i<BS>z<Esc>j.u")
+    add("erase-edge", "abc\ndef\n", "jli<BS><Esc>k0.", "jli<BS><Esc>kl.uu")
     add("erase", "abc def\nλ👋🪴z\nalpha\n", "li<BS><Esc>j.u", "2li<BS><BS><Esc>j.u",
         "li<Delete><Esc>j.u", "i<Delete><Esc>j.u", "a<BS>X<Esc>j.uu<C-r><C-r>",
         "2li<BS>X<Esc>j.u", "A<BS><Esc>j.u", "A<Delete><Esc>u")
@@ -97,7 +98,10 @@ SHIFT_GOALS = {
 }
 
 
-def check_shift(name, step, key, gaps):
+def check_repeat(name, step, key, gaps):
+    # A blocked Backspace must leave the next undo key in Normal mode.
+    if name == "dot-erase-edge-jli<BS><Esc>k0." and step == 8 and key == ".":
+        return gaps == [{"path": ("state", "mode"), "red": "Insert", "k1": "Normal"}]
     old = SHIFT_GOALS.get(name, {}).get(step)
     return old is not None and gaps == [{"path": ("caret", 0), "red": old, "k1": 4}]
 
@@ -106,6 +110,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("oracle", type=Path)
     parser.add_argument("--report", type=Path)
-    parser.add_argument("--strict", action="store_true", help="Report all raw differences including #535")
+    parser.add_argument("--strict", action="store_true", help="Report raw differences in mode and the painted cursor")
     args = parser.parse_args()
-    compare_cases(args.oracle.resolve(), args.report, cases(), correction=None if args.strict else check_shift)
+    compare_cases(args.oracle.resolve(), args.report, cases(), correction=None if args.strict else check_repeat)

@@ -39,6 +39,12 @@ ns for app {
     if self.mode is :lines return line-target(t, t.row(w.cursor), t.row(w.anchor))
     let last = w.cursor.max(w.anchor)
     let row = t.row(last)
+    // A repeated width can reach the line ending on a shorter row.
+    // Only include it if it was part of the original Visual selection.
+    if self.vim.repeating and self.mode is :visual and last == t.end(row) {
+      let extent = self.vim.last.extent
+      if extent.rows == 0 and not extent.includes-break return between(w.cursor, w.anchor)
+    }
     // A mouse selection can reach one cell beyond the last grapheme.
     // Red's Insert-mode selection keeps a final nonempty line's
     // terminator. A Vim selection from Normal mode includes that cell.

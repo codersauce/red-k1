@@ -61,6 +61,66 @@
     assert(not b.data.dirty)
   }
 
+  fn(test-runtime) a-backspace-that-cannot-repeat-does-not-consume-the-undo-key() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "abc\ndef\n", :none)
+    test-editor/keys(a, ["j", "l", "i", "<BS>", "<Esc>", "k", "0", "."])
+    assert(a.mode is :normal)
+    assert(b.data.text.matches("abc\nef\n"))
+    a.key("u")
+    assert(b.data.text.matches("abc\ndef\n"))
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) visual-put-repeats-with-the-current-register-and-stops-at-the-line-ending() {
+    for ["p", "P"] {
+      let key = it
+      let a = editor/new()
+      defer editor/destroy(a)
+      let old = "first\r\nsecond\r\nthird\r\nfourth\r\n"
+      let b = a.install("", old, :none)
+      test-editor/keys(a, ["y", "i", "w", "j", "v", "i", "w", key, "j", "."])
+      let value = if (key == "p") "second" else "first"
+      assert(b.data.text.matches("first\r\nfirst\r\nthir$value\r\nfourth\r\n"))
+      a.key("u")
+      assert(b.data.text.matches("first\r\nfirst\r\nthird\r\nfourth\r\n"))
+      a.key("u")
+      assert(b.data.text.matches(old))
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) a-single-row-repeat-preserves-short-and-empty-rows() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "abcdef\na\n\nlast\n", :none)
+    test-editor/keys(a, ["v", "l", "d", "j", ".", "j", "."])
+    assert(b.data.text.matches("cdef\n\n\nlast\n"))
+    test-editor/keys(a, ["u", "u"])
+    assert(not b.data.dirty)
+    test-editor/keys(a, ["g", "g", "0", "v", "l", "c", "!", "<Esc>", "j", ".", "j", "."])
+    assert(b.data.text.matches("!cdef\n!\n!\nlast\n"))
+    test-editor/keys(a, ["u", "u", "u"])
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) a-selection-that-includes-the-break-can-repeat-it() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "ab\nc\nlast\n", :none)
+    a.key("v")
+    // A mouse drag can end on the cell just beyond the last letter.
+    a.view().cursor = b.data.text.end(0)
+    assert-equals(a.selection().to, 3)
+    a.key("d")
+    assert(b.data.text.matches("c\nlast\n"))
+    a.key(".")
+    assert(b.data.text.matches("last\n"))
+    test-editor/keys(a, ["u", "u"])
+    assert(not b.data.dirty)
+  }
+
   fn(test-runtime) held-text-survives-growth-while-replacing-the-last-edit() {
     let before = lifetime/census/live
     let a = editor/new()

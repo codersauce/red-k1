@@ -184,7 +184,7 @@ def compare_cases(oracle, report, cases, *, correction=None):
         report.write_text(json.dumps(failures + checked, ensure_ascii=False, indent=2) + "\n")
     print(f"{len(found)-len(failures)-len(checked)}/{len(found)} complete key states matched")
     if checked:
-        print(f"{len(checked)} intentional cursor corrections verified separately.")
+        print(f"{len(checked)} intentional differences verified separately.")
     for field, count in counts.most_common():
         print(f"{count:4} {field}")
     if failures:
