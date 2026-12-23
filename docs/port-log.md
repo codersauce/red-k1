@@ -77,6 +77,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Moving with arrow keys in Insert mode
+
+At `8bc62ec`, Left and Right stop at the current line’s boundaries. Up and Down resolve the destination cell on each line. The [arrow tests](../tests/insert-arrows.k1) cover ordinary keys, mapped keys and cursor placement after undo.
+
+Across 280 [per-key histories](../tests/parity/insert_arrows.py), the first run matched 1,525 of 1,904 states. The final run matched 1,899 directly and checked five CRLF positions separately. Across all 11 suites against isolated Rust `a9af0d1f`, 22,021 states matched directly and 100 had separate checks.
+
+The Mac development build passed 43 groups against the published Rust 0.17.0 release. The 140 physical-key histories matched 972 screens and 280 saves, plus eight separate CRLF status checks. The 160 mapped navigation histories matched 1,106 screens and 320 saves, with 24 positions checked separately.
+
+An earlier run against the isolated reference passed 48 of 51 groups before those eight status checks were added. A separate CRLF prose rerun passed six of seven groups. One capture came before Visual mode was active. Five isolated repeats matched. After the driver waited for Visual mode, all eight groups in the combined rerun passed.
+
+The frozen Apple Silicon build (digest prefix `a759129ac5ca`) passed its self-check, 702 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 139.096 seconds, with 496 passes and two skips. The signed AppKit hidden-window checks passed, including a 1080 × 680 capture. Benchmarks ran with a guest active.
+
 ### Editing to a Vim search result
 
 At `00720c3`, `d/` and `c?` wait for Enter to apply the edit. Escape cancels it. A change to the source or the owning split invalidates the pending edit. The `.` command repeats the accepted query. The `*` key searches for the keyword under the cursor, including inside longer words. Set `vim_backward_word_search = true` to bind `#`.
@@ -89,7 +101,7 @@ Against both isolated Rust `a9af0d1f` and the published 0.17.0 release, the [67 
 
 At `0a7d055`, K1 queues resizes while Lua listeners register. A [startup fixture](../tests/parity/search_events.py) made 48 local storage writes during registration. The first run passed zero of ten attempts in K1 and two of two in Rust. The rerun passed 20 of 20 in K1 and four of four in Rust. The Vim driver also waits for the document cursor before taking its next capture.
 
-**Frozen Apple Silicon run.** At `00720c3`, all 60 groups passed against the isolated reference, including 21 event histories with 144 callbacks. Other checks covered 90 search highlights, 304 Find in Files screens and nine saves, 680 file event screens with 1,306 callbacks and 239 window screens.
+**Frozen Apple Silicon run.** At `00720c3`, all 60 groups passed against the isolated reference, including 21 event histories with 144 callbacks. The archive repeated the 517 search screens and 134 saves, 46 expressions and four two-cell cursor checks with ten saves. Other checks covered 90 search highlights, 304 Find in Files screens and nine saves, 680 file event screens with 1,306 callbacks and 239 window screens.
 
 The frozen build (digest prefix `caa2ac4eea98`) passed the self-check, 696 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 141.055 seconds, with 496 passes and two skips. The signed desktop build, hidden AppKit checks and benchmarks passed.
 
