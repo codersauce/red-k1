@@ -63,6 +63,8 @@ After fixing that warning and dot repeat following an empty Insert, all 14 focus
 
 The run passed 632 sanitizer checks and 92 process tests. The cases covered Insert and Visual mode, UTF-16 and byte positions, per-file undo, Escape and repeat. A queued cursor callback can still be stale after typing and immediately switching files.
 
+The frozen Apple Silicon archive at `895bc61` (binary digest prefix `116eddcd7b35`) passed its self-check, 632 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 158.456 seconds, with 488 passes and two skips. The desktop build, signed AppKit hidden-window checks and benchmarks passed.
+
 ### Waiting for search results before selecting a row
 
 Under load, 16 of 20 development comparison groups passed. Two Find in Files groups, one Git group and one NeoTree group sampled unfinished work. Both editors can show `No matches` while a search is still running. In the vertical split case the test selected row 1 instead of row 2.
