@@ -95,6 +95,10 @@ Before the final change to how a command reports refusal, 54 groups passed. Thes
 
 After the change, checks against both references passed for 50 link screens, 87 Ex cases and the [plugin macro tests](../tests/parity/macro_plugins.py), which check denial separately. The final development run passed 77 process tests and 753 sanitizer checks.
 
+Another 11 selected groups passed on the development build after the refusal change. The frozen Apple Silicon build at `e12c4bc` (digest prefix `ca08ca56bc86`) passed the self-check, 753 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 142.042 seconds, with 503 passes and two skips. The desktop build and signed AppKit hidden-window checks passed. Benchmarks ran with a guest active.
+
+The same frozen binary passed all 13 groups against the published Rust 0.17.0 release, covering quit, failed command sequences, links, Ex commands and plugin macros.
+
 ### Editing wrapped Markdown tables
 
 At `c40e3a2`, the editor maps wrapped table cells back to editable source positions. The [table comparison](../tests/parity/markdown_tables.py) covered Unicode, paragraphs beside tables, wrapped rows, keyboard selection, mouse targeting and drag release.
@@ -112,6 +116,8 @@ The integrated tree passed the local build check, 46 focused checks and 752 sani
 An earlier development sweep against isolated Rust `a9af0d1f` passed all 50 groups, including source styling, inline markup, links, blocks, images and tables. Insert selections matched 87 screens and 39 saves, drag scrolling matched 109 screens and 66 saves, and mouse selection matched 187 screens and 82 saves.
 
 The frozen Apple Silicon build at `c40e3a2` (terminal digest prefix `502e879e60a4`) passed its self-check, 752 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 139.867 seconds, with 497 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran alongside other comparisons.
+
+The frozen `c40e3a2` binary matched all 536 table theme screens in a separate rerun against the published Rust 0.17.0 release.
 
 ### Leaving a mapped Insert command without typing
 
