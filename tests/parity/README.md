@@ -163,7 +163,7 @@ Run `python3 tests/parity/paste_indent.py .cache/editor-update/target/release/re
 
 Run `python3 tests/parity/vim_clipboard.py .cache/editor-update/target/release/red` to compare an attached Vim client with an in-memory clipboard. Check the order and contents of reads and writes, selection colors, saves and undo. An empty reply must preserve a Visual selection. A missing or refused reply can fall back to a local register. The driver separately verifies the two empty-paste controls and the full extent of multiline selections. Use `--strict` to show the raw differences.
 
-Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red` for multi-selection clipboard commands. In-memory clients supply system and primary text, reject writes, simulate external copies and exercise legacy attachments. A private PTY captures OSC 52 output from the K1 client against both owners. The in-memory provider also checks clipboard searches, nested macros, invalid notation and their read and write order. The [Felix harness](../felix.k1) follows Rust’s special register-copy token for F12. A separate session sends an ordinary F12 event. The test checks decoded fragments, ordering, terminal frames, saved bytes and undo without reading or writing a desktop clipboard.
+Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red` for multi-selection clipboard commands. In-memory clients supply system and primary text, reject writes, simulate external copies and exercise legacy attachments. A private PTY compares both editors with their own clients and the K1 client with the Rust owner. Each OSC 52 check includes the destination, Base64 payload and final byte. The in-memory provider also checks clipboard searches, nested macros, invalid notation and their read and write order. The [Felix harness](../felix.k1) follows Rust’s special register-copy token for F12. A separate session sends an ordinary F12 event. The test checks decoded fragments, ordering, terminal frames, saved bytes and undo without reading or writing a desktop clipboard.
 
 Run `python3 tests/parity/helix_typed.py .cache/editor-update/target/release/red`
 for sorting selected fragments, numeric jumps, history navigation, command
@@ -489,6 +489,13 @@ Run `python3 tests/parity/package_terminal.py .cache/editor-update/target/releas
 For the two Rust prompts about new or changed native code, the test declines with Enter. K1 reports the inactive grammar and requires an explicit trust command. The script compares the resulting records separately from the prompt text.
 
 ## Compare command-line startup
+
+Run `python3 tests/parity/clipboard_report.py .cache/editor-update/target/release/red`
+to compare clipboard routing, exact OSC 52 output, byte limits and exit status.
+It captures stdout and stderr in separate private terminals or pipes. Automatic
+routing only prints a report. Copy trials explicitly select OSC 52 or turn
+copying off. Only the executable name in the invalid-file hint is normalized.
+A captured write cannot confirm delivery to a desktop clipboard.
 
 Run `python3 tests/parity/agent_check.py .cache/editor-update/target/release/red`
 for the offline Agent checks. The command compares stdout, stderr, status

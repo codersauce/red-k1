@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -332,6 +333,32 @@ class UtilityTest(unittest.TestCase):
         result = self.cli("-c", "clipboard.enabled=false", "clipboard")
         self.assertIn("Clipboard backend: None", result.stdout)
         self.assertNotIn("\x1b]52;", result.stdout)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "uses a stand-in for wl-copy")
+    def test_native_copy_ignores_terminal_limit_and_waits_for_the_helper(self):
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        self.env.update(PATH=str(bin_dir), WAYLAND_DISPLAY="unused")
+        command = ("-cclipboard.backend=native", "-cclipboard.max_bytes=1",
+                   "-cclipboard.sync_on_paste=false", "clipboard", "--test-copy")
+        unavailable = self.cli(*command, check=False)
+        self.assertEqual(unavailable.returncode, 1)
+        self.assertIn("native clipboard unavailable", unavailable.stderr)
+
+        helper = bin_dir / "wl-copy"
+        helper.write_text('#!/bin/sh\n/bin/cat > "$HOME/result"\nexit "$STATUS"\n')
+        helper.chmod(0o700)
+        self.env["STATUS"] = "0"
+        result = self.cli(*command)
+        self.assertIn("Read support: internal register", result.stdout)
+        self.assertIn("copied to clipboard;", result.stdout)
+        self.assertEqual((self.root / "result").read_text(), "red clipboard test (Native) — café 👻")
+
+        self.env["STATUS"] = "2"
+        failed = self.cli(*command, check=False)
+        self.assertEqual(failed.returncode, 1)
+        self.assertIn("Native clipboard unavailable", failed.stderr)
+        self.assertNotIn("copied to clipboard;", failed.stdout)
 
     def test_process_editor_replaces_exactly_one_target(self):
         target = self.root / "msg"

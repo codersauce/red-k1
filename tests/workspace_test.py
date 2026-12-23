@@ -506,7 +506,7 @@ class WorkspaceTest(unittest.TestCase):
         e.send("yy")
         self.assertNotIn(b"\x1b]52;", e.raw)
         e.send('"+yy')
-        e.wait(lambda: b"\x1b]52;c;aGVsbG8K\x1b\\" in e.raw)
+        e.wait(lambda: b"\x1b]52;c;aGVsbG8K\x07" in e.raw)
         e.quit()
 
     def test_search_and_confirmed_substitute(self):

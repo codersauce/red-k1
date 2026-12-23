@@ -12,7 +12,7 @@ from parity.welcome import OFFLINE
 from terminal_test import BINARY, Editor
 
 COPY = "panel result 🌊\n"
-OSC = re.compile(rb"\x1b\]52;c;([A-Za-z0-9+/=]*)\x1b\\")
+OSC = re.compile(rb"\x1b\]52;c;([A-Za-z0-9+/=]*)\x07")
 
 
 class ClipboardTest(unittest.TestCase):

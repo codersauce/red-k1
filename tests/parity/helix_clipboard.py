@@ -103,11 +103,11 @@ def trial(exe, reference, case):
     return trace
 
 
-def terminal(exe, reference):
+def terminal(exe, reference, client):
     # OSC 52 stays inside the test PTY. No clipboard helper is running.
     options = ["editing_model=helix", "clipboard.enabled=true",
                "clipboard.backend=osc52", "key_hints.enabled=false"]
-    with first_launch(exe, reference, options=options, content=TEXT) as (ed, folder):
+    with first_launch(exe, reference, options=options, content=TEXT, client=client) as (ed, folder):
         path = folder.parents[1] / "demo.txt"
         versions = []
 
@@ -120,10 +120,11 @@ def terminal(exe, reference):
         keys = ["%sa|bb\r", " y", " p", "u", '"*y', '"*p', "u", '"+cZ', ESC, ":w\r",
                 "u", ":w\r", " Y", " R", "u"]
         frames = capture(ed, keys, snapshot)
-        writes = re.findall(rb"\x1b]52;([cp]);([a-zA-Z0-9+/=]+)\x1b\\", ed.raw)
-        assert [(kind, base64.b64decode(value, validate=True)) for kind, value in writes] == [
-            (b"c", b"a\nbb"), (b"p", b"a\nbb"), (b"c", b"a\nbb"), (b"c", b"a")
-        ]
+        writes = re.findall(rb"\x1b]52;([cp]);([a-zA-Z0-9+/=]+)\x07", ed.raw)
+        assert ed.raw.count(b"\x1b]52;") == len(writes) == 4
+        assert writes == [(kind, base64.b64encode(value)) for kind, value in (
+            (b"c", b"a\nbb"), (b"p", b"a\nbb"), (b"c", b"a\nbb"), (b"c", b"a"),
+        )]
         assert versions == [TEXT.encode(), b"Z Z ccc\nsecond line\n", TEXT.encode()], versions
         return frames
 
@@ -140,11 +141,12 @@ def compare(red):
             total += 1
             effects += len(old[1])
     print(f"{total} clipboard screens and {effects} ordered effects matched across {len(CASES)} cases.")
-    rust = terminal(red, True)
-    k1 = terminal(BINARY, False)
-    for i, (old, new) in enumerate(zip(rust, k1, strict=True)):
-        assert old == new, (i, difference(old, new))
-    print(f"{len(rust)} terminal frames, four OSC 52 writes and two saves matched.")
+    rust = terminal(red, True, red)
+    for owner, reference in ((red, True), (BINARY, False)):
+        frames = terminal(owner, reference, BINARY)
+        for i, (old, new) in enumerate(zip(rust, frames, strict=True)):
+            assert old == new, (owner, i, difference(old, new))
+    print(f"{len(rust)} terminal frames, four OSC 52 writes and two saves matched across three client/owner pairs.")
 
 
 if __name__ == "__main__":

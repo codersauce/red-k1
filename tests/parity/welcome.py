@@ -27,7 +27,7 @@ OFFLINE = [
 def first_launch(
     exe, reference, scratch=None, *, options=(), name="demo.txt",
     content="untouched\n", prepare=None, extra_env=None, enable_plugins=(), expect_welcome=True, owner_ready=None, home=None,
-    startup_args=None, workspace=None, defaults=OFFLINE, check_early_prefs=None,
+    startup_args=None, workspace=None, defaults=OFFLINE, check_early_prefs=None, client=BINARY,
 ):
     if home is not None:
         home.mkdir()
@@ -86,7 +86,7 @@ def first_launch(
                 else:
                     assert "disable_ai=false" in options and saved.get("copilot_setup_hint_seen"), saved
                     print("Red recorded Copilot availability before first attach.")
-            editor = Editor(root, ["--attach", "tour"], env, fresh=True)
+            editor = Editor(root, ["--attach", "tour"], env, fresh=True, binary=client)
             if expect_welcome:
                 editor.sees("WELCOME TO RED")
                 editor.sees("Take the guided tour")

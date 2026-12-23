@@ -148,47 +148,53 @@ fn agent-check(cfg: json, strict: bool): i32 {
 
 fn clipboard-check(cfg: json, copy: bool): i32 {
   let settings = value/field(cfg, "clipboard")
-  let backend = clipboard/backend(cfg)
   let limit = value/number(value/field(settings, "max_bytes"), 65536)
+  let requested = clipboard/policy(cfg)
   let tty = std/posix/isatty(1) != 0
-  let ssh = std/sys/env("SSH_TTY").is-some() or std/sys/env("SSH_CONNECTION").is-some()
-  let herdr = std/sys/env("HERDR_SESSION").is-some()
-  let tmux = std/sys/env("TMUX").is-some()
-  let explicit = value/str(value/field(settings, "backend"), "auto")
+  let host = clipboard/environment/read(fn key. std/sys/env(key))
+  let active = host.select(requested, tty)
   let reason = "explicit configuration"
-  let active = backend
-  if not value/yes(value/field(settings, "enabled"), true) { reason = "clipboard.enabled = false" }
-  else if explicit == "auto" {
-    reason = "auto: tty=$tty, ssh=$ssh, herdr=$herdr, tmux=$tmux"
-    if not tty { active = "none" }
-  } else if backend == "osc52" and not tty {
+  if not value/yes(value/field(settings, "enabled"), true) {
+    reason = "clipboard.enabled = false"
+  } else if requested == "auto" {
+    reason = "auto: tty=$tty, ssh=${host.ssh}, herdr=${host.herdr}, tmux=${host.tmux}"
+    if active == "osc52" and not host.remote() {
+      reason = reason.concat("; native clipboard unavailable, attempting terminal delivery")
+    }
+  } else if requested == "osc52" and not tty {
     reason = "OSC 52 requires an attached terminal; stdout is not a tty"
-    active = "none"
-  }
-  if active == "native" and executable(clipboard/args(false).[0]).is-none() {
-    reason = "native clipboard unavailable"
-    active = "none"
-  }
-  let label = if active is { "native" -> "Native", "osc52" -> "OSC 52", _ -> "None" }
+  } else if requested == "native" and active == "none" { reason = "native clipboard unavailable" }
+  let label = if active is { "native" -> "Native", "osc52" -> "Osc52", _ -> "None" }
   println("Clipboard backend: $label")
   println("Selection: $reason")
-  if active == "native" println("Read support: native clipboard")
-  else println("Read support: internal register; use the terminal paste shortcut for external text")
+  if active == "native" and value/yes(value/field(settings, "sync_on_paste"), true) {
+    println("Read support: native clipboard")
+  } else println("Read support: internal register; use the terminal paste shortcut for external text")
   println("OSC 52 copy limit: $limit UTF-8 bytes")
   println("OSC 52 delivery is unconfirmed until pasted on the client.")
   if not copy return 0
-  if active == "none" { eprintln("Clipboard disabled or unavailable"); return 1 }
+  if active == "none" return cli/failure(reason)
+
+  let text = "red clipboard test ($label) — café 👻"
+  if active == "osc52" {
+    if clipboard/send-osc(text, :system, limit) is :err problem {
+      if problem is :limit return cli/failure("copy exceeds clipboard.max_bytes ($limit bytes)")
+      return cli/failure("Clipboard delivery failed")
+    }
+    println("clipboard copy sent (delivery unconfirmed); paste in a client-side application to verify")
+    return 0
+  }
   let state = clipboard/state.0
   defer state.free()
-  if state.deliver(cfg, "Red clipboard test") is :err msg { eprintln(msg); return 1 }
-  let started = std/time/read-cpu-counter()
-  while state.proc.pid > 0 and not state.proc.done() {
-    state.proc.pump()
-    if state.proc.failed or std/time/elapsed-ms(started) > 5000 return 1
+  if state.start(:some text) is :err msg return cli/failure(msg)
+  loop {
+    if state.poll(5000) is :some outcome {
+      if outcome is :err msg return cli/failure(msg)
+      break
+    }
     std/thread/sleep-ms(2)
   }
-  if state.proc.status != 0 return 1
-  println("Sent test text; paste in a client-side application to verify")
+  println("copied to clipboard; paste in a client-side application to verify")
   0
 }
 

@@ -1,5 +1,5 @@
-// An explicit system register or named command is the default clipboard
-// boundary. Attached sessions deliver writes exactly once to their client.
+// The frontend delivers copies. An attached session hands each request
+// to its client, including default-register edits when sync_on_yank is on.
 ns clipboard
 
 type state = {
@@ -27,23 +27,67 @@ type state = {
   started: u64
 }
 
-fn backend(config: std/json/json): string {
-  let cfg = value/field(config, "clipboard")
-  if not value/yes(value/field(cfg, "enabled"), true) return "none"
-  let explicit = value/prop(cfg, "backend")
-  if explicit == "none" or explicit == "osc52" or explicit == "native" return explicit
-  if std/sys/env("SSH_TTY").is-some() or std/sys/env("TMUX").is-some() return "osc52"
-  #if (k1/platform-macos or params.windows) "native"
-  else if std/sys/env("WAYLAND_DISPLAY").is-some() or std/sys/env("DISPLAY").is-some() "native" else "osc52"
+// Only the terminal that owns stdout knows whether the desktop clipboard
+// is reachable. Detached owners use the capabilities sent by their client.
+type environment = { ssh: bool, herdr: bool, tmux: bool, dumb: bool }
+
+ns for environment {
+  fn read(get: some fn string -> ?string): environment {
+    let ssh = (get("SSH_TTY") ? "").non-empty() or
+      (get("SSH_CONNECTION") ? "").non-empty() or (get("SSH_CLIENT") ? "").non-empty()
+    .{
+      ssh,
+      herdr = (get("HERDR_ENV") ? "") == "1" or (get("TERM_PROGRAM") ? "") == "herdr",
+      tmux = (get("TMUX") ? "").non-empty(),
+      dumb = (get("TERM") ? "") == "dumb"
+    }
+  }
+
+  fn remote(self): bool { self.ssh or self.herdr or self.tmux }
+
+  fn select(self, requested: string, tty: bool): string {
+    if requested == "none" return "none"
+    if requested == "native" return if native-available() "native" else "none"
+    if not tty return "none"
+    if requested == "osc52" return "osc52"
+    if self.dumb return "none"
+    if self.remote() or not native-available() "osc52" else "native"
+  }
 }
 
-fn osc(text: string): string { osc-target(text, :system) }
+fn native-available(): bool {
+  #if k1/platform-linux {
+    if std/sys/env("WAYLAND_DISPLAY").is-none() and std/sys/env("DISPLAY").is-none() return false
+    diagnostics/executable(args(false).[0]).is-some()
+  } else true
+}
+
+fn policy(config: std/json/json): string {
+  let cfg = value/field(config, "clipboard")
+  if not value/yes(value/field(cfg, "enabled"), true) return "none"
+  value/str(value/field(cfg, "backend"), "auto")
+}
+
+fn backend(config: std/json/json): string {
+  let requested = policy(config)
+  if requested == "none" return requested
+  environment/read(fn key. std/sys/env(key)).select(requested, std/posix/isatty(1) != 0)
+}
 
 fn osc-target(text: string, target): string {
   let selection = if (target is :primary) "p" else "c"
   let data = core/base64/encode(text.span-bytes(), core/base64/alpha-standard, true)
   let esc = terminal/ESC
-  "${esc}]52;$selection;${data}${esc}\\"
+  let end = string/wrap-bytes([7u8])
+  "${esc}]52;$selection;${data}$end"
+}
+
+type osc-error = either(u8) { limit, output }
+
+fn send-osc(text: string, target: target, limit: size): result[empty, osc-error] {
+  if limit < 1 or limit > 262144 or text.len() > limit return :err :limit
+  if not terminal/emit(osc-target(text, target)) return :err :output
+  :ok
 }
 
 fn args(read: bool): span[string] { target-args(read, :system) }
@@ -106,10 +150,12 @@ ns for state {
     let mode = backend(config)
     if mode == "none" return :err "System clipboard disabled"
     if mode == "native" return self.start-target(:some data, target)
-    let limit = value/number(value/field(cfg, "max_bytes"), 65536).max(0).min(262144)
-    if data.len() > limit return :err "OSC 52 write exceeds clipboard limit"
-    if not terminal/emit(osc-target(data, target)) return :err "Clipboard delivery failed"
-    :ok
+    let limit = value/number(value/field(cfg, "max_bytes"), 65536)
+    if send-osc(data, target, limit) is {
+      :ok -> :ok,
+      :err :limit -> :err "OSC 52 write exceeds clipboard limit",
+      :err :output -> :err "Clipboard delivery failed"
+    }
   }
 }
 
@@ -130,5 +176,34 @@ ns for state {
     if not self.reading return :some :ok :none
     if not std/utf8/is-valid(text.span-bytes()) return :some :err "Clipboard is not UTF-8"
     :some :ok :some(text.copied())
+  }
+}
+
+#if k1/test ns test-transport {
+  fn(test-runtime) automatic-delivery-uses-only-active-terminal-markers() {
+    let ssh = environment/read(fn key. if (key == "SSH_CLIENT") :some "local" else :none)
+    let herdr = environment/read(fn key. if (key == "TERM_PROGRAM") :some "herdr" else :none)
+    let tmux = environment/read(fn key. if (key == "TMUX") :some "session" else :none)
+    for env in [ssh, herdr, tmux]: span[environment] {
+      assert-equals(env.select("auto", true), "osc52")
+      assert-equals(env.select("auto", false), "none")
+      assert-equals(env.select("none", true), "none")
+    }
+    let plain = environment/read(fn key. if key is {
+      "HERDR_ENV" -> :some "0", "HERDR_SESSION" -> :some "stale",
+      "TERM" -> :some "dumb", _ -> :some ""
+    })
+    assert(not plain.remote())
+    assert-equals(plain.select("auto", true), "none")
+    assert-equals(plain.select("osc52", true), "osc52")
+    assert-equals(plain.select("osc52", false), "none")
+  }
+
+  fn(test-runtime) terminal-writes-select-the-register-and-reject-oversized-utf8() {
+    let bell = string/wrap-bytes([7u8])
+    assert-equals(osc-target("a", :system), "${terminal/ESC}]52;c;YQ==$bell")
+    assert-equals(osc-target("a", :primary), "${terminal/ESC}]52;p;YQ==$bell")
+    assert(send-osc("👻", :system, 3) is :err :limit)
+    assert(send-osc("a", :primary, 262145) is :err :limit)
   }
 }

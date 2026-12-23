@@ -81,7 +81,7 @@ ns for app {
 
   fn copy-device-code(*self) {
     let login = self.copilot.login.&
-    if self.detached or login.code.is-empty() or clipboard/backend(self.config) == "none" return
+    if self.detached or login.code.is-empty() or self.clipboard-mode() == "none" return
     self.copy-text(login.code)
     login.copied = true
   }

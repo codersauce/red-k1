@@ -43,7 +43,7 @@ ns for app {
     if text.len() > clipboard/LIMIT {
       return :err .{ code = -32602, message = "red/ClipboardWrite text may not exceed ${clipboard/LIMIT} UTF-8 bytes" }
     }
-    if clipboard/backend(self.config) == "none" {
+    if self.clipboard-mode() == "none" {
       return :err .{ code = -32004, message = "system clipboard is unavailable" }
     }
     if (not allowed) or self.detached or self.unfocused {

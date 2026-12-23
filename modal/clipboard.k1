@@ -1,12 +1,23 @@
 ns editor
 
 ns for app {
+  // An attached client advertises its own clipboard. The owner's stdout
+  // might be a log or /dev/null. Only the terminal inspects that stream.
+  fn clipboard-mode(*self): string {
+    if self.clip.remote return clipboard/policy(self.config)
+    if self.clip.desktop {
+      let policy = clipboard/policy(self.config)
+      return if (policy == "auto") "native" else policy
+    }
+    clipboard/backend(self.config)
+  }
+
   fn copy-text(*self, text: string) {
     // A direct dot repeats one edit. A recorded macro, including one
     // that invokes dot, must not acquire access to the clipboard.
     if self.vim.depth > 0 and not (self.vim.depth == 1 and self.vim.repeating and
                                   self.vim.macro-depth == 0 and self.clip.dispatching) return
-    if clipboard/backend(self.config) == "none" {
+    if self.clipboard-mode() == "none" {
       self.warn("Clipboard disabled")
       return
     }
@@ -64,7 +75,7 @@ ns for app {
   fn read-clipboard(*self) {
     let b = self.active()
     if b.readonly { self.warn("Read-only buffer"); return }
-    if self.vim.depth > 0 or self.clip.remote or clipboard/backend(self.config) != "native" {
+    if self.vim.depth > 0 or self.clip.remote or self.clipboard-mode() != "native" {
       self.say("Use your terminal's paste shortcut here")
       return
     }
@@ -113,7 +124,7 @@ ns for app {
   fn request-put(*self, put: vim-put) {
     let c = self.clip.&
     if c.transfer.active() { self.say("A clipboard operation is already pending"); return }
-    let mode = clipboard/backend(self.config)
+    let mode = self.clipboard-mode()
     let sync = value/yes(value/nested(self.config, "clipboard", "sync_on_paste"), true)
     let direct = c.dispatching and self.vim.target == 0 and self.vim.depth == 0 and not self.vim.repeating
     // An outgoing yank still owns the latest bytes until delivery.
@@ -200,7 +211,7 @@ ns for app {
     let c = self.clip.&
     let t = c.transfer.&
     #if params.desktop {
-      if c.desktop and clipboard/backend(self.config) != "none" {
+      if c.desktop and self.clipboard-mode() != "none" {
         let primary: i32 = if (t.target is :primary) 1 else 0
         if t.writing() {
           let text = t.text()
@@ -215,7 +226,7 @@ ns for app {
       if c.deliver-target(self.config, t.text(), t.target) is :err why {
         self.clipboard-reply(:err why)
       } else if c.proc.pid == 0 self.clipboard-reply(:ok :none)
-    } else if clipboard/backend(self.config) == "native" {
+    } else if self.clipboard-mode() == "native" {
       if self.begin-register-read(t.target) is :err why self.clipboard-reply(:err why)
     } else self.clipboard-reply(:ok :none)
   }
