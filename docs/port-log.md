@@ -48,6 +48,14 @@ The 137 records include 130 individual partial checks, four blocked checks and t
 
 Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The current `--accept` check still fails. The [historical results](#what-the-comparison-inventory-counts) remain unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
 
+### Completing nested commands and filenames in Zsh
+
+At `cccc560`, the first argument to `red-k1` in Zsh can complete either a command or a filename. For example, `language tools --profi` completes to `language tools --profile=`. After `--`, the script continues to suggest filenames even if a name matches a command.
+
+All 17 [catalog tests](../tests/catalog_test.py) passed. Ten Zsh cases checked the actual editing buffer after completion. They first exposed the gap on the older K1 binary. The driver cleared each buffer without executing the suggestion. The run also checked Bash and Fish, generated metadata and Zsh syntax with `zsh -nf`.
+
+Against the isolated Rust `9aeaae7e` terminal, 82 of 86 [editor launches](../tests/parity/launch.py) matched directly. Four separate checks verified the exact K1 grammar approval descriptions, including the Zsh argument layout. The `--strict` comparison still reports all four differences. No live provider was contacted.
+
 ### Opening language tools from the command palette
 
 The offline Vim fixture showed 118 entries in K1 and 120 in Rust Red. At `db99bf3`, K1 added **Language tools** and **Set up language server**. The [setup comparison](../tests/parity/language_tool_setup.py) checked both commands and confirmed that cancelling left the server disabled.
@@ -126,7 +134,7 @@ The frozen Apple Silicon archive passed its self-check, 612 tests per runtime co
 
 At `ff32657`, the [editor command-line comparison](../tests/parity/launch.py) matched 82 invocations directly. Four additional checks verified K1’s wording for explicit native grammar approval. Three standalone commands were outside the editor comparison. The focused run passed 64 process tests and 18 sanitizer checks.
 
-The [completion tests](../tests/catalog_test.py) found all six expected nested suggestions in both Bash and Fish. Examples included `language tools --profile` and `plugin install --trust-native-grammars`. In Zsh 5.9, both editors’ scripts offered only top-level completions unless a filename came before the subcommand. Elvish and PowerShell checks covered script contents only.
+The [completion tests](../tests/catalog_test.py) found all six expected nested suggestions in both Bash and Fish. Examples included `language tools --profile` and `plugin install --trust-native-grammars`. At `ff32657`, both editors’ scripts in Zsh 5.9 offered only top-level completions unless a filename came before the subcommand. The [later Zsh checks](#completing-nested-commands-and-filenames-in-zsh) verified the K1 fix at `cccc560`. Elvish and PowerShell checks covered script contents only.
 
 ### Editing at an explicit position
 
