@@ -82,6 +82,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Navigating local image labels in Markdown
+
+At `2258950`, the Markdown index recognizes a standalone image, an HTML `<img>` tag or a single image inside a `<p>` element. Literal text and code regions keep their source. Fifteen sanitizer checks passed, including [16 rounds of rebuilding and releasing the index](../tests/markdown-images.k1).
+
+At `f964cb0`, the [Mac development comparison](../tests/parity/markdown_images.py) against the isolated Rust `a9af0d1f` terminal covered local file checks, label styling, CSS sizes, revealed source and wrapped movement with `j`, `k`, `gj` and `gk`. At 34 columns, `3j` followed by `x` deleted the `t` in `alt`. The test widened the terminal, checked the saved file, undid the edit and verified the next save.
+
+The first run matched 83 of 86 screens. The expanded 19 histories matched 148 styled screens and six saves. A separate label comparison checked three screens per theme across all 134 bundled themes. Matches rose from 267 to 389 and then all 402. The development build passed 727 sanitizer checks.
+
 ### Decoding local image data in memory
 
 At `afe469f`, the [standalone decoder](../services/picture.k1) uses a pinned version of Wuffs and stores decoded pixels in K1-owned memory. Three [focused tests](../tests/pictures.k1) passed in optimized and sanitized builds. They checked a 16 × 16 PNG, a one-pixel GIF and rejection of invalid or oversized data.
@@ -97,6 +105,8 @@ In a separate timing trial, a file contained 2,097,153 copies of `x` followed by
 The Mac development build passed 718 sanitizer checks. It matched 54 screens and 12 saves against both isolated Rust `a9af0d1f` and the published 0.17.0 release. The release checks combined 45 earlier screens with nine preview screens. Another 21 groups included 90 highlight screens, 517 edit screens, 134 saves and 144 events.
 
 The frozen Apple Silicon build at `e28183a` (binary digest prefix `3d3c9df35bb5`) passed its self-check, 718 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 137.572 seconds, with 497 passes and two skips. The signed desktop build and AppKit hidden-window test passed with a 1080 × 680 capture. Benchmarks ran with a guest active.
+
+The frozen Debian desktop run at `e28183a` verified 1,576 source files. Under QEMU and Xvfb, both the original and installed GTK builds passed checks for resize, input, virtual clipboard, save, undo, redo and quit, including a 1080 × 655 capture. The archive checksum matched (prefix `8ba69ff6fc18`). The original and packaged binaries were byte-identical (digest prefix `79390203405d`).
 
 ### Reusing recent results while editing a search
 
