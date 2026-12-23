@@ -117,6 +117,8 @@ The Mac development build matched all 72 picker and editing workflows against th
 
 Only the detector was timed. A Linux guest was running, and typing samples varied too much to establish a trend. At 21:46 UTC, upstream main still pointed to `a9af0d1f`. The locked build still could not resolve Wasmtime 48.0.12.
 
+The frozen Apple Silicon archive at `03bf849` (terminal digest prefix `d332c5988a08`) passed `make check verify sanitize desktop bench`, including its self-check, 820 tests per configuration, 22 keyboard cases and 63 replays. Of 528 process tests, 525 passed and three skipped in 154.355 seconds. The signed AppKit build passed hidden-window checks for input, menus, two carets, undo, directory and tree navigation, saving, focus and drafts, with a 1080 × 680 capture. A guest and other comparisons ran during part of the validation.
+
 ### Checking saved language tool choices
 
 At `2c55ce3`, K1 checks the executable digest for individual tools and profiles. Use `--locate` to select a tool again if an older K1 record stored only its path. The [selection tests](../tests/parity/tool_choices.py) used inert local files. They checked a missing digest, a change to the last byte with the file size unchanged, restoring the original bytes and a path-only record.
