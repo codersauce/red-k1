@@ -123,6 +123,9 @@ ns for app {
     if self.drag is :some held and held.scrolling return 10
     if self.mapping.timer.started != 0 and not self.mapping.timer.visible return 12
     if self.explore.parsing.queued != 0 return 1
+    if time/elapsed-ms(self.clock.last-input) >= 40 {
+      for b in self.buffers { if b.markdown.parsing.is-some() return 1 }
+    }
     if self.explore.scan.proc.pid > 0 return 5
     if self.manager.proc.pid > 0 or self.guide.notes.source.transfer.pid > 0 return 12
     if self.opener.pid > 0 or self.jobs.len > 0 or self.updater.worker.pid > 0 or self.formatter.child.pid > 0 or

@@ -212,13 +212,18 @@ ns for frame {
   // Resolve a selection against the layer underneath it. Decorations
   // and code spans can both replace the regular line background.
   fn layered-ink(*self, layer: override-color, bg: role): size {
-    if not (bg is :hx-selection or bg is :hx-active-selection) return self.ink-index(layer.fg, layer.bg)
+    let point = bg is :hx-point or bg is :hx-active-point
+    if not (point or bg is :hx-selection or bg is :hx-active-selection) return self.ink-index(layer.fg, layer.bg)
     let selected = channels(self.rgb(bg))
     if layer.bg.non-empty() {
       let surface = channels(layer.bg)
       let fill = if self.swatch("editor.selectionBackground") is :some tint tint.raw.over(surface)
                  else channels(self.rgb(:text))
       selected = fill.contrast(surface, 3.0)
+    }
+    if point {
+      let caret = channels(self.named("editorCursor.foreground") ? self.rgb(:text))
+      return self.ink-index("", caret.contrast(selected, 3.0).decimal())
     }
     let requested = self.named("editor.selectionForeground") ? (if layer.fg.non-empty() layer.fg else self.rgb(:text))
     self.ink-index(channels(requested).contrast(selected, 4.5).decimal(), selected.decimal())

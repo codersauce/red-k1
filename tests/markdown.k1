@@ -452,6 +452,100 @@
     assert(data.diagram-bytes <= markdown/DIAGRAM_CACHE_BYTES)
   }
 
+  fn(test-runtime) long-formulas-only-build-glyphs-for-retained-pages() {
+    let text = editor/repeated("`\$a^2\$` \$x^2\$ ", 10000)
+    let t = doc/text/new(text.concat("\n"))
+    defer t.destroy()
+    let data = markdown/index.0
+    defer data.clear()
+    let plan = markdown/inline-plan(data.&, text, 0, unicode/stops/fixed(4), true, :none, true, true).!
+    assert-equals(plan.swaps.len(), 10000)
+    let scratch = mem/current-arena()
+    for anchor in [0, text.len() / 2, text.len()]: span[size] {
+      let mark = scratch.mark()
+      defer scratch.pop-to-mark(mark)
+      let limit = editor/row-limit.{ anchor, radius = 65 }
+      let used = scratch.used-bytes()
+      let reserved = lifetime/census/reserved(scratch)
+      let rows: list[editor/segment] = []
+      let done = editor/project-line(t.&, 0, plan, 92, 0, true, limit, rows.&)
+      // used-bytes measures the current arena chunk. Compare it only
+      // if the allocator stayed in that chunk during layout.
+      if lifetime/census/reserved(scratch) == reserved {
+        assert(scratch.used-bytes() - used < 2 * 1024 * 1024)
+      }
+      assert(rows.len > 0 and rows.len <= 3 * limit.radius)
+      assert(rows.[0].start <= anchor and rows.[rows.len - 1].end >= anchor)
+      assert-equals(done, anchor == text.len())
+      for row in rows {
+        let cells = row.projection.!
+        assert(cells.non-empty() and cells.len() <= 92)
+        for glyph in cells {
+          if glyph.text == "x" {
+            assert(it-index + 1 < cells.len())
+            let power = cells.[it-index + 1]
+            assert(power.text == "²" and power.at == glyph.at)
+          }
+        }
+      }
+    }
+  }
+
+  fn pending-paragraph(a: *editor/app): *editor/item {
+    let source = "intro\n\n".concat(editor/repeated("`code` and **bold** ", 2400)).concat("\n\nlast\n")
+    let b = a.install("pending.md", source, :none)
+    let t = b.data.text.&
+    b.syntax.invalidate()
+    b.syntax.revision = b.data.revision
+    b.syntax.tracked = b.data.revision
+    b.markdown.missed-parse(b.data.revision)
+    // Force the first slice to yield while retaining the exact input.
+    assert(not b.resume-markdown(1))
+    assert(b.markdown.parsing.is-some())
+    assert-equals(b.markdown.parsing.!.input, t.contents())
+    b
+  }
+
+  fn(test-runtime) a-late-markdown-tree-belongs-only-to-its-source-revision() {
+    let before = lifetime/census/live
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    for i in 0.until(5) {
+      let a = editor/new()
+      a.config = config/BUILTIN
+      let scratch = mem/current-arena()
+      let mark = scratch.mark()
+      let b = pending-paragraph(a)
+      scratch.pop-to-mark(mark)
+      if i == 0 {
+        let _ = editor/paint(a)
+        assert(b.resume-markdown(1000000))
+        assert(b.syntax.tree != ptr/null)
+        assert(b.markdown.loaded and b.markdown.parsing.is-none())
+        assert(not b.retry-markdown())
+      } else if i == 1 {
+        a.begin(:user)
+        assert(a.edit(0, 5, "changed"))
+        assert(a.commit())
+        assert(not b.retry-markdown())
+        assert(b.markdown.parsing.is-none())
+        assert-equals(b.data.text.line(0), "changed")
+      } else if i == 2 {
+        b.syntax.lang = "text"
+        assert(not b.retry-markdown())
+        assert(b.markdown.parsing.is-none())
+      } else if i == 3 {
+        b.markdown.parsing.!.started = 0
+        assert(not b.retry-markdown())
+        assert(b.markdown.retry is :tried)
+        assert(b.markdown.parsing.is-none())
+      }
+      // The final iteration tears down a buffer with work in flight.
+      editor/destroy(a)
+      assert-equals(lifetime/census/live, before)
+    }
+  }
+
   fn(test-runtime) projected-formulas-respect-the-pane-and-the-selection() {
     let before = lifetime/census/live
     let a = editor/new()

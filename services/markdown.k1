@@ -8,8 +8,11 @@ use syntax/ts
 let LIMIT: size = 2 * 1024 * 1024
 type heading = { row: size, offset: size, level: size, title: string, slug: string }
 type block = { first: size, last: size }
+type parse-job = { parser: syntax/state, input: string, started: u64 }
+
 type index = {
   memory: lifetime/region,
+  parsing: ?*parse-job,
   loaded: bool,
   retry: either(u8) { fresh, pending, tried },
   revision: size,
@@ -159,6 +162,7 @@ fn title-of(t: *doc/text, n: node): { title: string, level: size } {
 
 ns for index {
   fn clear(*self) {
+    if self.parsing is :some job job.parser.destroy()
     self.memory.release()
     self.* = .0
   }

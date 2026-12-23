@@ -142,7 +142,7 @@ fn inline-body(body: string): ?string {
 
 fn ascii-word(c: char): bool { c.is-ascii-letter() or (c >= '0' and c <= '9') }
 
-type swap = { start: size, end: size, display: string }
+type swap = { start: size, end: size, display: string, width: size }
 
 fn formulas(text: string, styles: buffer[markdown/ink]): span[swap] {
   let result: list[swap] = []
@@ -166,7 +166,7 @@ fn formulas(text: string, styles: buffer[markdown/ink]): span[swap] {
     if markdown/protected(styles.[stop]) continue
     require inline-body(text.slice(i, stop)) is :some display else { continue }
     if after >= text.len() or not ascii-word(text.[after]) {
-      result.append(.{ start, end = after, display })
+      result.append(.{ start, end = after, display, width = unicode/column(display, display.len(), 1) })
     }
     i = after
   }

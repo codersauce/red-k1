@@ -205,6 +205,24 @@ ns for state {
     ts/timeout(self.parser, parse-budget-us())
   }
 
+  // A timed-out Tree-sitter parse resumes only with the original input.
+  // The caller owns an immutable snapshot and a separate parser. Painting
+  // a fragment on the main parser cannot interrupt this job.
+  fn parse-slice(*self, input: string, micros: u64): bool {
+    ts/timeout(self.parser, micros)
+    self.tree = ts/parse(self.parser, ptr/null, input.data-ptr(), input.len().low[u32])
+    self.tree != ptr/null
+  }
+
+  // The owner checks for a stale document before handing over the tree.
+  fn accept-tree(*self, worker: *state, revision: size) {
+    if self.tree != ptr/null or self.language != worker.language or worker.tree == ptr/null return
+    self.tree = worker.tree
+    self.revision = revision
+    self.tracked = revision
+    worker.tree = ptr/null
+  }
+
   fn sync(*self, d: *doc/document) {
     if self.parser == ptr/null or self.revision == d.revision return
     if self.tracked != d.revision self.invalidate()

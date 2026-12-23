@@ -69,7 +69,6 @@ ns for state {
         self.active.note = "no parser for this buffer"
         return true
       }
-      ts/timeout(job.parser.parser, 2000)
       if b.syntax.tree != ptr/null and b.syntax.revision == b.data.revision {
         job.parser.tree = ts/copy-tree(b.syntax.tree)
         job.descend(ts/root(job.parser.tree))
@@ -77,8 +76,7 @@ ns for state {
       job.output.init(b)
     }
     if job.parser.tree == ptr/null {
-      job.parser.tree = ts/parse(job.parser.parser, ptr/null, job.input.data-ptr(), job.input.len().low[u32])
-      if job.parser.tree == ptr/null return false
+      if not job.parser.parse-slice(job.input, 2000) return false
       job.descend(ts/root(job.parser.tree))
     }
     let start = time/read-cpu-counter()
@@ -89,12 +87,7 @@ ns for state {
       }
       if time/elapsed-ms(start) >= 2 return false
     }
-    if b.syntax.tree == ptr/null and b.syntax.language == job.parser.language {
-      b.syntax.tree = job.parser.tree
-      b.syntax.revision = b.data.revision
-      b.syntax.tracked = b.data.revision
-      job.parser.tree = ptr/null
-    }
+    b.syntax.accept-tree(job.parser.&, b.data.revision)
     job.output.names = job.names.as-span()
     self.active.clear()
     self.active = job.output

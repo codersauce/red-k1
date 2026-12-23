@@ -118,7 +118,7 @@ fn draw-content(
     let runs: span[highlight/run] = if part.inline and part.row < t.starts.len - 1 {
       highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
     } else []
-    draw-markup(a, f, part, cells, runs, area.x + l.gutter, y, l.width, paper, highlights, w.left, l.brackets)
+    draw-markup(a, f, w, l, part, cells, runs, y, paper, highlights, ranges)
     let width = if cells.last() is :some last (last.column + last.width - left).max(0) else 0
     return .{ width, at-end = part.end == t.end(part.row) and width <= l.width }
   }
@@ -195,6 +195,11 @@ fn draw-content(
         if cells > g.cells and not selection is :none {
           f.fill-styled(x + g.cells, y, cells - g.cells, colors.fg, bg)
         }
+      }
+      // Helix draws its point over the selected syntax background.
+      // Keep that surface under the primary caret's contrast check.
+      if selection is :point and b.syntax.lang == "markdown" and x >= 0 and y >= 0 and x < f.cols and y < f.rows {
+        f.cells.[y * f.cols + x].ink = f.markdown-source-ink(token.color, bg)
       }
       if (styled or marked) and (not selection is :point) and (not selection is :empty) and
          x >= 0 and y >= 0 and x < f.cols and y < f.rows {

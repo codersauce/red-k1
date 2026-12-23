@@ -91,7 +91,8 @@ ns for frame {
   }
 
   fn markdown-source-ink(*self, color: role, bg: role): size {
-    if not (bg is :paper or bg is :active or bg is :hx-selection or bg is :hx-active-selection) return 0
+    if not (bg is :paper or bg is :active or bg is :hx-selection or bg is :hx-active-selection or
+            bg is :hx-point or bg is :hx-active-point) return 0
     let paper = self.syntax-paper(color)
     if color is :syntax-inline-code {
       let slot = self.inline-styles().code.slot

@@ -229,7 +229,7 @@ fn compose-lines(
     }
     if markdown and image.is-none() and a.display-line(b, w, i, active, width) is :some projected {
       let inset = if a.options.breakindent continuation-inset(t.line(i), width, tabs) else 0
-      project-line(t, i, projected, width, inset, lines.&)
+      if not project-line(t, i, projected, width, inset, w.wrap ? a.options.wrap, limit, lines.&) return lines
     } else {
       let source = source-rows/new(a, w, b, i, width)
       while not source.done {

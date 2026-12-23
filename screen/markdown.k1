@@ -55,14 +55,14 @@ ns for app {
     if self.current-multi() or b.hx-ranges(self.view().identity).len() > 1 return true
     let t = b.data.text.&
     let current = t.row(w.cursor)
-    if self.visual() {
+    if self.visual() and ((not self.hx.enabled) or self.conceal-markdown(w)) {
       let anchor = t.row(w.anchor)
       return row >= current.min(anchor) and row <= current.max(anchor)
     }
     row == current and (self.mode is :insert or self.mode is :search or self.op.non-empty() or self.pending.non-empty())
   }
 
-  fn display-line(*self, b: *item, w: *window, row: size, active: bool, width: size): ?markdown/line {
+  fn display-line(*self, b: *item, w: *window, row: size, active: bool, width: size): ?markdown/inline-line {
     if width < 2 or b.syntax.lang != "markdown" or b.data.text.len() > markdown/LIMIT return :none
     if active and self.reveal-source(b, w, row) return :none
     let data = b.markdown.&
@@ -75,7 +75,18 @@ ns for app {
     data.collect-links(t)
     let marks = w.markup.marks ? value/yes(value/field(self.config, "markdown_extended_marks"), true)
     let cursor: ?size = if active and t.row(w.cursor) == row :some w.cursor else :none
-    markdown/present-line(data, t.line(row), t.start(row), b.indentation.tabs(), marks, cursor, hide, math)
+    if not (w.wrap ? self.options.wrap) {
+      // Horizontal scroll positions are measured on the unmodified source.
+      if w.left > 0 return :none
+      if cursor is :some at and unicode/column(t.line(row), at - t.start(row), b.indentation.tabs()) >= width return :none
+    }
+    let line = markdown/inline-plan(data, t.line(row), t.start(row), b.indentation.tabs(), marks, cursor, hide, math).try
+    if self.hx.enabled and line.swaps.non-empty() {
+      for range in b.hx-ranges(w.identity) {
+        if line.inside-formula(range.lo()) or line.inside-formula(range.hi()) return :none
+      }
+    }
+    :some (line | .{ source-tabs = (not self.hx.enabled) and line.text.contains('\t') })
   }
 
   fn conceal-markdown(*self, w: *window): bool {
@@ -114,25 +125,53 @@ fn draw-alerts(a: *app, f: *frame, w: *window, b: *item, l: layout, part: segmen
 }
 
 fn project-line(
-  t: *doc/text, row: size, line: markdown/line, width: size, indent: size, result: *list[segment]
-) {
-  let inset: size = 0
-  let glyphs = line.glyphs.as-span()
-  let first: size = 0
-  let base: size = 0
-  let start = t.start(row)
-  for glyph in glyphs {
-    if (not glyph.style is :note) and glyph.column > base and glyph.column + glyph.width + inset > base + width {
-      result.append(.0 | .{
-        row, start, end = glyph.at, column = base, inset, inline = true, projection = :some glyphs.slice(first, it-index)
-      })
-      start = glyph.at
-      first = it-index
-      base = glyph.column
-      inset = indent
+  t: *doc/text, row: size, plan: markdown/inline-line, width: size, indent: size, wrap: bool,
+  limit: row-limit, result: *list[segment]
+): bool {
+  let first = t.start(row)
+  let part = segment.0 | .{ row, start = first, inline = true }
+  let pos = markdown/inline-position.0
+  if not wrap {
+    let visible = plan.emit(pos.&, plan.text.len(), 0, width, 0, clip = true)
+    return limit.add(result, part | .{ end = t.end(row), clipped = true, projection = :some visible.glyphs.as-span() })
+  }
+  let column: size = 0
+  let complete = true
+  while pos.byte < plan.text.len() {
+    let at = pos.byte
+    let occupied = column - part.column + part.inset
+    let unit = plan.next(pos.&, occupied, (width - occupied).max(width - indent))
+    let cells = unit.cells
+    if cells > 0 and column > part.column and occupied + cells > width {
+      part.end = first + at
+      if not limit.add(result, part) { complete = false; break }
+      part.start = part.end
+      part.column = column
+      part.inset = indent
+      if (not plan.source-tabs) and plan.text.[at] == '\t' {
+        cells = plan.tabs.next(indent) - indent
+      }
+    }
+    column = column + cells
+  }
+  if complete {
+    part.end = t.end(row)
+    complete = limit.add(result, part)
+  }
+  // The row limit can drop older pages during measurement. Start
+  // materializing at the first retained segment and walk forward once.
+  let i = result.len
+  while i > 0 and result.[i - 1].row == row { i = i - 1 }
+  if i < result.len {
+    pos = plan.start-at(result.[i].start - first)
+    while i < result.len {
+      let kept = result.[i].&
+      let visible = plan.emit(pos.&, kept.end - first, kept.column, width, kept.inset, clip = false)
+      kept.projection = :some visible.glyphs.as-span()
+      i = i + 1
     }
   }
-  result.append(.0 | .{ row, start, end = t.end(row), column = base, inset, inline = true, projection = :some glyphs.drop(first) })
+  complete
 }
 
 fn screen-byte(t: *doc/text, part: segment, col: size, tabs: unicode/stops, helix: bool): size {
@@ -147,10 +186,14 @@ fn screen-byte(t: *doc/text, part: segment, col: size, tabs: unicode/stops, heli
 }
 
 fn draw-markup(
-  a: *app, f: *frame, part: segment, cells: span[markdown/glyph], runs: span[highlight/run],
-  left: size, y: size, width: size, paper: role, highlights: *search-highlights, scroll: size, pair: ?brackets/hit
+  a: *app, f: *frame, w: *window, l: layout, part: segment, cells: span[markdown/glyph],
+  runs: span[highlight/run], y: size, paper: role, highlights: *search-highlights, ranges: span[doc/directed]
 ) {
   if y < 0 or y >= f.rows return
+  let left = w.area.x + l.gutter
+  let width = l.width
+  let scroll = w.left
+  let missed = part.inline and l.source.missing-inline(part.start, part.end)
   let token = highlight/token.0
   let inherited = screen/face.0
   for cell in cells {
@@ -163,7 +206,6 @@ fn draw-markup(
       :edge -> :dim, :note -> :cyan, _ -> :text
     }
     let bg = highlights.background(cell.at, cell.at + 1, paper)
-    if cell.text.is-empty() { f.fill(left + col, y, cell.width, bg); continue }
 
     // A table link can itself contain emphasized code. Retain the
     // independent flags and let the innermost scope supply the colors.
@@ -182,12 +224,23 @@ fn draw-markup(
         token = highlight/detail(f, runs, part.start, at, fallback, false, :some inherited.&)
       }
       fg = token.color
+      // A long paragraph can exhaust the viewport capture budget.
+      // The document still identifies code and emphasized text.
+      if missed and fg is :text {
+        fg = if style is {
+          :code -> :syntax-inline-code,
+          :strong -> :syntax-strong,
+          :emphasis -> :syntax-emphasis,
+          _ -> fg
+        }
+      }
       ink = if style is {
         :keyboard -> f.inline-styles().keyboard,
         :html-code -> f.inline-styles().html-code,
         _ -> .{ slot = f.markdown-source-ink(fg, bg), face = .0 }
       }
       ink.face = ink.face.combined(inherited)
+      if fg != token.color { ink.face = ink.face.combined(f.syntax-face(fg)) }
     }
     if (cell.marked or style is :mark) and bg == paper {
       let color = f.inline-styles().mark-paper
@@ -197,12 +250,23 @@ fn draw-markup(
       }
     }
     let face = cell.face.combined(ink.face)
-    if part.inline and bracket-marked(a, pair, cell.at) {
+    if part.inline and bracket-marked(a, l.brackets, cell.at) {
       ink.slot = f.bracket-ink(fg, bg)
       fg = :pair-ink
       bg = :pair-paper
       face.underline = true
     }
+    if part.inline and a.hx.enabled and ranges.non-empty() {
+      let at = hx-cell(ranges, cell.at, cell.at + cell.text.len().max(1))
+      if not at is :none {
+        let colors = helix-colors(at, .{ fg, bg }, paper is :active)
+        ink.slot = f.markdown-source-ink(fg, colors.bg)
+        if at is :point or at is :empty { face = .0 }
+        fg = colors.fg
+        bg = colors.bg
+      }
+    }
+    if cell.text.is-empty() { f.fill-styled(left + col, y, cell.width, fg, bg); continue }
     if style is :note { face.bold = true }
     f.put(left + col, y, cell.text, cell.width, fg, bg, face.bold)
     if ink.slot != 0 or face.italic or face.underline or (face.bold and cell.width > 1) {
@@ -339,18 +403,51 @@ fn table-byte(cells: span[markdown/glyph], col: size, fallback: size): size {
 // A block consumes its source lines only in the view that displays it.
 // Entering those lines directly reveals source without changing the index.
 ns for item {
-  // A missed highlighting deadline must not suppress the whole revision.
-  // Retry once outside paint with the usual budget. A newer edit or a
-  // language change invalidates the request before touching the parser.
+  // A timed-out full parse gets a single resumable job. Give each
+  // idle step a small budget. Never hold the foreground parser across
+  // ticks. It can also be used for viewport fragments and navigation.
   fn retry-markdown(*self): bool {
+    self.resume-markdown(2000)
+  }
+
+  fn resume-markdown(*self, micros: u64): bool {
     let data = self.markdown.&
     if not data.retry is :pending return false
-    data.retry = :tried
-    if self.syntax.lang != "markdown" or self.data.revision != data.revision return false
-    if self.syntax.tree == ptr/null {
+    if self.syntax.lang != "markdown" or self.data.revision != data.revision {
+      data.clear()
+      return false
+    }
+    if self.syntax.tree == ptr/null and self.syntax.language == syntax/ts/markdown() {
+      if data.parsing.is-none() {
+        let worker = syntax/state/create("markdown")
+        if worker.parser == ptr/null {
+          worker.destroy()
+          data.retry = :tried
+          return false
+        }
+        let a = data.memory.space()
+        data.parsing = :some a.new(markdown/parse-job.{
+          parser = worker,
+          input = self.data.text.contents().copied-in(a),
+          started = std/time/read-cpu-counter()
+        })
+      }
+      let job = data.parsing.!
+      if std/time/elapsed-ms(job.started) > 30000 {
+        data.clear()
+        data.revision = self.data.revision
+        data.retry = :tried
+        return false
+      }
+      if not job.parser.parse-slice(job.input, micros) return false
+      self.syntax.accept-tree(job.parser.&, self.data.revision)
+    } else if self.syntax.tree == ptr/null {
+      // A plugin can unload its grammar between events. Retry it only
+      // on the parser that holds the library open.
       self.syntax.invalidate()
       self.syntax.sync(self.data.&)
     }
+    data.retry = :tried
     if self.syntax.tree == ptr/null or self.syntax.revision != self.data.revision return false
     data.loaded = false
     data.sync(self)

@@ -34,19 +34,11 @@ ns for index {
     i < self.spans.len and self.spans.[i].ticks > 0 and self.spans.[i].start <= at
   }
 
-  fn span-ink(*self, base: size, styles: buffer[ink]) {
-    for item in self.spans.as-span().drop(self.span-index(base)) {
-      if item.start >= base + styles.len break
-      let start = item.start - base
-      let end = item.end - base
-      if item.ticks == 0 {
-        apply(styles, start, end, :hidden)
-      } else {
-        apply(styles, start, start + item.ticks, :hidden)
-        apply(styles, start + item.ticks, end - item.ticks, :code)
-        apply(styles, end - item.ticks, end, :hidden)
-      }
-    }
+  fn line-spans(*self, base: size, len: size): span[inline-span] {
+    let start = self.span-index(base)
+    let end = start
+    while end < self.spans.len and self.spans.[end].start < base + len { end = end + 1 }
+    self.spans.as-span().slice(start, end)
   }
 }
 
@@ -142,23 +134,6 @@ ns for line {
     while i < text.len() {
       let g = unicode/next(text, i, self.width, 1)
       self.add(at, text.slice(i, g.end), g.cells, style)
-      i = g.end
-    }
-  }
-
-  fn source(*self, start: size, text: string, ink: span[ink], effects: span[effect], tabs: unicode/stops) {
-    let i: size = 0
-    while i < text.len() {
-      let g = unicode/next(text, i, self.width, tabs)
-      let style = if i < ink.len() ink.[i] else markdown/ink:plain
-      if not style is :hidden {
-        let label = if text.[i] == '\t' "" else if g.printable text.slice(i, g.end) else "·"
-        let effect = if i < effects.len() effects.[i] else markdown/effect.0
-        self.add(start + i, effect.display(label), g.cells, style)
-        let glyph = self.glyphs.[self.glyphs.len - 1].&
-        glyph.face = effect.face
-        glyph.marked = effect.marked
-      }
       i = g.end
     }
   }
@@ -287,28 +262,148 @@ fn interesting(text: string): bool {
   false
 }
 
+// An inline plan borrows the current line and its syntax masks for one
+// frame. Wrapped layout measures the source first. Only rows that survive
+// the viewport's bounds need a list of styled glyphs.
+type inline-line = {
+  text: string,
+  first: size,
+  tabs: unicode/stops,
+  styles: span[ink],
+  effects: span[effect],
+  swaps: span[formula/swap],
+  source-tabs: bool,
+  alert: ?alert-mark
+}
+
+// A source offset and a display column advance independently. Vim
+// counts even hidden punctuation toward a tab stop. Helix measures a
+// tab from the start of its wrapped screen row instead.
+type inline-position = { byte: size, logical: size, replacement: size }
+type inline-unit = { text: string, cells: size, style: ink, replacement: bool }
+
+ns for inline-line {
+  // A partial formula has no faithful cell range. Reveal its source
+  // even when the head has moved past the formula or Extend has ended.
+  fn inside-formula(self, at: size): bool {
+    let byte = at - self.first
+    if byte <= 0 or byte >= self.text.len() return false
+    let i = editor/match-index(self.swaps, byte + 1, fn item. item.end)
+    i < self.swaps.len() and byte > self.swaps.[i].start
+  }
+
+  fn start-at(self, byte: size): inline-position {
+    if byte == 0 return .0
+    let logical = if self.source-tabs unicode/column(self.text, byte, self.tabs) else 0
+    let replacement = editor/match-index(self.swaps, byte, fn item. item.start)
+    .{ byte, logical, replacement }
+  }
+
+  // Measure and paint through the same cursor. A formula that will not
+  // fit even on a fresh continuation falls back to its original bytes.
+  fn next(self, pos: *inline-position, column: size, capacity: size): inline-unit {
+    let at = pos.byte
+    let source = if self.source-tabs pos.logical else column
+    let g = unicode/next(self.text, at, source, self.tabs)
+    pos.byte = g.end
+    pos.logical = pos.logical + g.cells
+    if pos.replacement < self.swaps.len() and self.swaps.[pos.replacement].start == at {
+      let swap = self.swaps.[pos.replacement]
+      pos.replacement = pos.replacement + 1
+      if swap.width <= capacity {
+        if self.source-tabs {
+          while pos.byte < swap.end {
+            let raw = unicode/next(self.text, pos.byte, pos.logical, self.tabs)
+            pos.byte = raw.end
+            pos.logical = pos.logical + raw.cells
+          }
+        } else { pos.byte = swap.end }
+        return .{ text = swap.display, cells = swap.width, style = :plain, replacement = true }
+      }
+    }
+    let style = if self.styles.is-empty() ink:plain else self.styles.[at]
+    if style is :hidden return .0 | .{ style }
+    let text = if self.text.[at] == '\t' "" else if g.printable self.text.slice(at, g.end) else "·"
+    .{ text, cells = g.cells, style, replacement = false }
+  }
+
+  fn emit(self, pos: *inline-position, end: size, column: size, width: size, inset: size, clip: bool): line {
+    let result = line.0 | .{ width = column }
+    let stop = end.min(self.text.len())
+    while pos.byte < stop {
+      let at = pos.byte
+      let x = inset + result.width - column
+      if clip and x >= width break
+      let part = self.next(pos, x, if clip LIMIT else width - x)
+      if part.style is :hidden continue
+      if part.replacement {
+        result.fixed(self.first + at, part.text, :plain)
+      } else {
+        let effect = if at < self.effects.len() self.effects.[at] else effect.0
+        result.add(self.first + at, effect.display(part.text), part.cells, part.style)
+        let glyph = result.glyphs.[result.glyphs.len - 1].&
+        glyph.face = effect.face
+        glyph.marked = effect.marked
+      }
+    }
+    if stop == self.text.len() and self.alert is :some marker {
+      result.fixed(marker.at, marker.kind.label(), :note)
+    }
+    result
+  }
+
+  fn whole(self): line {
+    let pos = inline-position.0
+    self.emit(pos.&, self.text.len(), 0, LIMIT, 0, clip = false)
+  }
+}
+
+// A plugin panel asks for the entire row, without editor motion or
+// scroll state. Keep its existing input bound for untrusted panel text.
 fn present-line(
   data: *index, text: string, first: size, tabs: unicode/stops, marks: bool, caret: ?size, hide: bool, math: bool
 ): ?line {
-  if text.is-empty() or text.len() > 16384 return :none
+  if text.len() > 16384 return :none
+  let plan = inline-plan(data, text, first, tabs, marks, caret, hide, math).try
+  :some plan.whole()
+}
+
+fn inline-plan(
+  data: *index, text: string, first: size, tabs: unicode/stops, marks: bool, caret: ?size, hide: bool, math: bool
+): ?inline-line {
+  if text.is-empty() return :none
   if not interesting(text) return :none
-  let result = line.0
+  let result = inline-line.0 | .{ text, first, tabs }
   if hide and data.alerts.len > 0 {
     for marker in data.alert-marks(first, first + text.len()) {
       if not marker.header continue
       if caret is :some at and at >= marker.at return :none
-      result.source(first, text.take(marker.at - first), [], [], tabs)
-      result.fixed(marker.at, marker.kind.label(), :note)
-      return :some result
+      return :some (result | .{ text = text.take(marker.at - first), alert = :some marker })
     }
   }
   let styles = buffer/filled(text.len(), ink:plain)
   link-ink(data, first, styles)
   // Even with concealment off, formula substitution must skip
   // inline code and balanced HTML code or keyboard labels.
-  data.span-ink(first, styles)
+  let spans = data.line-spans(first, text.len())
+  for item in spans {
+    if item.ticks == 0 continue
+    let start = item.start - first
+    let end = item.end - first
+    apply(styles, start, start + item.ticks, :hidden)
+    apply(styles, start + item.ticks, end - item.ticks, :code)
+    apply(styles, end - item.ticks, end, :hidden)
+  }
   let effects = data.html-effects(first, styles)
+  // Resolve local faces before hiding the paragraph's delimiters.
+  // This keeps the face even when the viewport query misses a deadline.
   delimiters(text, marks, styles, :none)
+  for item in spans {
+    if item.ticks > 0 continue
+    for i in (item.start - first).max(0).until((item.end - first).min(styles.len)) {
+      if not protected(styles.[i]) { styles.[i] = :hidden }
+    }
+  }
   let replacements: span[formula/swap] = if math formula/formulas(text, styles) else []
   if not hide {
     if replacements.is-empty() return :none
@@ -319,14 +414,9 @@ fn present-line(
   let changed = replacements.non-empty()
   for style in styles.as-span() { if not style is :plain { changed = true; break } }
   if not changed return :none
-  let pos: size = 0
-  for item in replacements {
-    if caret is :some at and at >= first + item.start and at < first + item.end return :none
-    result.source(first + pos, text.slice(pos, item.start), styles.as-span().slice(pos, item.start),
-                  effects.drop(pos.min(effects.len())), tabs)
-    result.fixed(first + item.start, item.display, :plain)
-    pos = item.end
+  if caret is :some at {
+    let i = editor/match-index(replacements, at - first + 1, fn item. item.end)
+    if i < replacements.len() and at >= first + replacements.[i].start return :none
   }
-  result.source(first + pos, text.drop(pos), styles.as-span().drop(pos), effects.drop(pos.min(effects.len())), tabs)
-  :some result
+  :some (result | .{ styles = styles.as-span(), effects, swaps = replacements })
 }

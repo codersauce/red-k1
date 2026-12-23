@@ -55,9 +55,8 @@ fn append(lines: *list[row], links: *list[link], text: string, base: size, width
   let tabs = unicode/stops/fixed(4)
   let rich = if markup markdown/present-line(index.&, body, first, tabs, true, :none, true, false) else :none
   let line = rich ? {
-    let raw = markdown/line.0
-    raw.source(first, body, [], [], tabs)
-    raw
+    let raw = markdown/inline-line.0 | .{ first, text = body, tabs }
+    raw.whole()
   }
   let glyphs = line.glyphs.as-span()
   let indent = display-cells(marker)

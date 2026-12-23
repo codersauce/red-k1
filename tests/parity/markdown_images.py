@@ -155,14 +155,14 @@ def prepare(root, env):
         handle.truncate(8 * 1024 * 1024 + 1)
 
 
-def run(exe, reference, case):
+def run(exe, reference, case, *, wait_for=None):
     frames = []
     options = [*case.options, "formatting.on_save=false", "key_hints.enabled=false"]
     with first_launch(exe, reference, name="example.md", options=options, content=case.text,
                       prepare=prepare, extra_env=dict(case.env)) as (ed, config):
         path = config.parents[1] / "example.md"
         ed.send("q")
-        ed.sees("NORMAL")
+        ed.sees("NOR" if "editing_model=helix" in options else "NORMAL")
         writes = iter(case.writes)
         for step in case.steps:
             if step in (REPLACE, BREAK):
@@ -173,6 +173,8 @@ def run(exe, reference, case):
                 ed.resize(*step)
             elif step:
                 ed.send(step, frame=False)
+            if wait_for is not None:
+                wait_for(ed, case, step)
             if step == SAVE:
                 ed.saved(path)
                 assert path.read_bytes() == next(writes).encode(), (path, step)

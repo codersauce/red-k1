@@ -174,12 +174,43 @@ CASES.update(
 )
 
 
+PAIR = "`$a^2$` $x^2$ "
+
+LONG_LINES = {
+    "100": PAIR * 100,
+    "1000": PAIR * 1000,
+    "1200": PAIR * 1200,
+    "5000": PAIR * 5000,
+    "10000": PAIR * 10000,
+    "late": "y" * 17000 + " $x^2$",
+    "tick": "`ok` " + "a" * 20000,
+    "rare": "$x^2$ " + "x" * 18000,
+    "nested": "$" + "\\sqrt{" * 12000 + "x" + "}" * 12000 + "$",
+    "mixed": "`a` $x^2$ **note** " * 2000,
+    "unicode": "$x^2$ 🪴é𝛀 · " * 1200,
+    "spaces": "   " + "$x^2$  " * 3000,
+}
+for name, body in LONG_LINES.items():
+    CASES[f"long-{name}"] = Case("intro\n\n" + body + "\n\ntail\n", ("", "G", "gg", (55, 15), "G", "gg"), MATH)
+
+
+def long_line_ready(ed, case, step):
+    # A jump over ten thousand formulas can take longer than one
+    # normal refresh. Require the actual destination in both editors.
+    expected = "5:1" if step == "G" else "1:1"
+    ed.wait(lambda: ed.lines.get(ed.rows - 1, "").endswith(expected))
+    if step == "" and case.text.startswith("intro\n\n`$a^2$`"):
+        # K1 can show source while its idle parser completes the tree.
+        ed.wait(lambda: "$a^2$ x²" in ed.lines.get(3, ""))
+
+
 def compare(red, names, themes=False):
     total = failed = saves = 0
     for name in names:
         case = Case(FOCUS, ("", "2j", "2j", "4l"), (*RAW, f"theme={name}.json")) if themes else CASES[name]
-        expected = run(red, True, case)
-        actual = run(BINARY, False, case)
+        ready = long_line_ready if not themes and name.startswith("long-") else None
+        expected = run(red, True, case, wait_for=ready)
+        actual = run(BINARY, False, case, wait_for=ready)
         saves += len(case.writes)
         if name in ACTIVE and not themes:
             for frames in (expected, actual):

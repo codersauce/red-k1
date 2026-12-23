@@ -125,16 +125,30 @@ fn capture-color(name: string): role {
 
 // Query a visible byte range once. Keep unclipped lengths so the most
 // specific capture still wins when two ranges cross the viewport edge.
-type source = { tree: ptr, base: size, owned: bool, markup: ?span[run] }
+type source = {
+  tree: ptr, base: size, owned: bool, markup: ?span[run],
+  missed: span[inline-range]
+}
 
 ns for source {
   // A wrapped fence can span many rows. Gather it once per visible
   // excerpt. Only offsets and theme roles survive the nested parser.
   fn prepare-markup(self, s: *syntax/state, t: *doc/text, start: size, stop: size): source {
     if s.builtin-highlights and s.lang == "markdown" {
-      return self | .{ markup = :some collect(s, self, t, start, stop) }
+      let missed: list[inline-range] = []
+      let captured = collect(s, self, t, start, stop, missed.&)
+      return self | .{ markup = :some captured, missed = missed.as-span() }
     }
     self
+  }
+
+  // A complete query can deliberately leave text unstyled. Apply
+  // local markup only to regions the nested parser could not supply.
+  fn missing-inline(self, first: size, end: size): bool {
+    for part in self.missed {
+      if part.start < end and part.end > first return true
+    }
+    false
   }
 
   fn release(self) {
@@ -196,10 +210,13 @@ fn runs(s: *syntax/state, src: source, t: *doc/text, start: size, end: size): sp
     while last < spans.len() and spans.[last].first < end { last = last + 1 }
     return spans.slice(first, last)
   }
-  collect(s, src, t, start, end)
+  let missed: list[inline-range] = []
+  collect(s, src, t, start, end, missed.&)
 }
 
-fn collect(s: *syntax/state, src: source, t: *doc/text, start: size, end: size): span[run] {
+fn collect(
+  s: *syntax/state, src: source, t: *doc/text, start: size, end: size, missed: *list[inline-range]
+): span[run] {
   if src.tree == ptr/null or end <= start or start < src.base return []
   if s.highlights == ptr/null return []
   let found: list[run] = []
@@ -245,7 +262,7 @@ fn collect(s: *syntax/state, src: source, t: *doc/text, start: size, end: size):
       if found.len > 100000 return []
     }
   }
-  if inline.non-empty() include-inline(s, inline.as-span(), t, start, end, found.&)
+  if inline.non-empty() include-inline(s, inline.as-span(), t, start, end, found.&, missed)
   if blocks.non-empty() include-fences(s, blocks.as-span(), src, t, start, end, found.&)
   found.sort-by(fn r. r.first)
   found.as-span()
@@ -254,22 +271,37 @@ fn collect(s: *syntax/state, src: source, t: *doc/text, start: size, end: size):
 // Inline nodes are disjoint in the block tree. Parse each visible span
 // once, regardless of how many display rows it wraps onto.
 fn include-inline(
-  s: *syntax/state, ranges: span[inline-range], t: *doc/text, start: size, end: size, found: *list[run]
+  s: *syntax/state, ranges: span[inline-range], t: *doc/text, start: size, end: size,
+  found: *list[run], missed: *list[inline-range]
 ) {
   let remaining: size = 65536
   for range in ranges {
-    let n = range.end - range.start
-    if n > remaining continue
-    remaining = remaining - n
+    // A paragraph can be far longer than the page. Keep a little
+    // context at each edge, starting at a complete word when possible.
     let from = range.start
-    let text = t.slice(from, from + n)
+    let stop = range.end
+    if stop - from > 4096 {
+      if start - from > 256 {
+        from = start - 256
+        while from < start and t.byte-at(from - 1) > 32 { from = from + 1 }
+        while from < start and not t.is-boundary(from) { from = from + 1 }
+      }
+      stop = stop.min(end + 256)
+      while stop > end and not t.is-boundary(stop) { stop = stop - 1 }
+    }
+    let n = stop - from
+    if n <= 0 continue
+    if n > remaining { missed.append(range); continue }
+    remaining = remaining - n
+    let text = t.slice(from, stop)
     if not (text.contains('*') or text.contains('_') or text.contains('[') or text.contains('`') or
             text.contains('<') or text.contains('~')) continue
     let language = if range.html "html" else "markdown_inline"
     require s.embedded-parser(language) is :some parser else { continue }
-    let layer = fragment(parser, t, from, from + n)
+    let layer = fragment(parser, t, from, stop)
     defer layer.release()
-    for token in runs(parser, layer, t, from.max(start), (from + n).min(end)) {
+    if layer.tree == ptr/null { missed.append(range); continue }
+    for token in runs(parser, layer, t, from.max(start), stop.min(end)) {
       if found.len >= 100000 return
       found.append(token)
     }
