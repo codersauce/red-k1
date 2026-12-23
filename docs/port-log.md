@@ -96,6 +96,16 @@ The optimized Mac development build ran separately against isolated Rust `a9af0d
 
 Each run also matched 13 protocol choice and shutdown sequences. Three invalid inputs sent no pixels. Four cell-size cases and three startup input trials passed, including two separately checked input corrections, six saves and six undos. The development build passed 739 sanitizer checks and 22 keyboard protocol cases.
 
+**Before the final encoder error check**, an attached tmux 3.8 session in a private terminal matched 24 stages against isolated Rust `a9af0d1f`. The trial covered all three protocols with 16- and 128-pixel PNGs at startup, after `j` and `k`, and at quit. It compared records after tmux without checking screen coordinates or displayed pixels.
+
+**Kitty memory trial.** Five alternating Mac trials displayed four copies of `red-k1-1024.png` at 80 × 80 cells with 64 × 64 pixels per cell. Median peak resident memory for the child process, measured by `wait4`, fell from 163.8 MiB to 19.8 MiB with streaming. Rust used 92.3 MiB in the same trial. All 60 decoded uploads had the same checksum. A guest was active.
+
+Against both Rust references, the development build matched 468 of 469 Markdown screens directly, verified one [top row separately](#resuming-partway-through-a-tall-markdown-image) and matched ten saves. The restore runs matched nine frames and checked four layouts.
+
+The clean Apple Silicon archive at `97a1b91` (binary digest prefix `5a4b60b75433`) passed its self-check, 739 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 142.008 seconds, with 497 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran with a guest active.
+
+The Windows x64 and Intel Mac builds passed static checks. At `b3bc6a2`, compiling the image query only on Unix addressed two unused Windows parameters. The Mac build check and seven sanitizer checks passed after this change.
+
 ### Preserving typed input during terminal startup
 
 At `5748ca5`, K1 keeps typed input available while checking terminal capabilities. Each [startup comparison](../tests/parity/terminal_graphics.py) covered three input timings, two separately verified corrections, six saves, six exact undos and four cell-size cases. The checks ran against both the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release.
