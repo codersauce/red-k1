@@ -82,6 +82,12 @@ The Apple Silicon [paste comparison](../tests/parity/paste_indent.py) against is
 
 The development run passed 681 sanitizer checks. Per-key comparisons matched 18,863 states directly and checked 87 corrections separately.
 
+The frozen Apple Silicon build at `85d3395` (digest prefix `5cfb119028f6`) passed its self-check, 681 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 136.275 seconds, with 496 passes and two skips. The desktop build and benchmarks passed.
+
+**Debian paste test.** The first `85d3395` guest run stopped at 679 of 680 tests. A separate QEMU diagnostic showed that a 512-line paste retained all 2,560 input bytes even when the parser had no tree after 10 ms. With the existing one-second test budget, it produced 1,027 syntax events and the expected 4,637-byte formatted document. Both byte checks passed in the diagnostic.
+
+Only the [tests](../tests/paste-indent.k1) changed at `b805d91`. One checks the size limits with a complete tree. A separate test verifies the entire unformatted paste and undo when no tree is available. Nine focused Mac sanitizer checks passed, including three language server checks.
+
 ### Highlighting JavaScript, TypeScript, JSX, TSX, YAML and Fish
 
 At `f03265d`, K1 uses Rust Red’s highlighting queries for these six languages. The [importer](../tools/highlights.py) checks the query sources and license notices against the pinned grammar revisions. The [replacement test](../tests/source-render.k1) switched grammars 24 times, checked the parameter and built-in name colors and verified that the live arena count returned to its starting value.
@@ -113,6 +119,8 @@ The 26 isolated comparison groups included 61 hint screens and 162 command scree
 Nine of ten [window tests](../tests/helix-views.k1) passed before the fixture initialized its layout. All ten passed with the original assertion after setup was corrected. The frozen Apple Silicon build (digest prefix `f70b4a9d400b`) passed its self-check, 670 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 141.454 seconds, with 496 passes and two skips. The desktop build, benchmarks and static checks for Windows x64 and Intel Mac passed.
 
 The signed AppKit build at `59331ce` passed its hidden-window checks. The Windows x64 build passed under Wine 8 in a QEMU guest with Symbola installed. All five payload hashes matched. Tests covered the console and editor, plugin workers, Lua file operations, authenticated shutdown, desktop input, undo, the project tree and frame capture (digest prefix `de365ad85566`). Native Windows remains untested.
+
+The `59331ce` Debian terminal run verified 1,542 files and passed its self-check, 669 tests per runtime configuration and 22 keyboard cases. The process suite took 329.445 seconds, with 496 passes and two skips. The package checksum (prefix `182a9abcb035`) and ELF executable (digest prefix `d4a6961b5dae`) were verified. All 63 replays passed before and after installation.
 
 ### Keeping mapped Vim actions inside the selection
 
