@@ -88,6 +88,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Showing the lines below a collapsed Markdown block
+
+At `08e225f`, K1 keeps reading source lines until it has filled the space below a collapsed block. Previously the view could go blank below 40 collapsed lines. The [eight new cases](../tests/parity/markdown_blocks.py) check the diagram limits of 8,192 bytes, 128 lines and 64 diagrams. One case verifies that the Rust `fn` keywords above and below a diagram have the same color and differ from plain text.
+
+The new cases went from 60 of 61 matching screens to all 61 against both Rust references. Before the final adjustment, 44 of 45 focused sanitizer checks passed. Preserving explicitly cropped views brought that to 45 of 45. The final build passed `make check` and all 759 sanitizer checks.
+
+On each reference, 27 selected histories matched 259 screens and ten saves directly, with 25 corrected first rows checked separately. The 18-screen cross-editor restore comparison also passed.
+
 ### Keeping Markdown blocks in place during movement and restore
 
 At `1d36324`, K1 tracks the visible part of a tall diagram or image separately from the source byte position. The [restore checks](../tests/parity/markdown_restore.py) exchanged both kinds of sessions between K1 and Rust in both directions. All 18 screens and four exchanges matched, including a view starting 17 rows into a diagram. The source and original snapshot bytes stayed unchanged.
@@ -99,6 +107,10 @@ Before the final viewport refactor, [short-page checks](../tests/parity/scrollin
 An earlier development sweep passed 82 of 85 groups. Three groups failed on long lines. Six focused histories passed after the fix. The final long-line comparison matched 254 screens and 26 saves, with seven viewport and nine wheel corrections checked separately. The build passed `make check` and 759 sanitizer checks. Across 13 per-key suites, 28,382 states matched directly and 116 had independent checks.
 
 **Layout memory.** In an optimized [front matter test](../tests/markdown.k1), temporary storage fell from 5,949,816 bytes to 168,336 bytes. Both runs used 1,201 fields and displayed the last 14 rows starting at offset 2,390. The measurement excluded parsing.
+
+The final development run passed all 115 groups against isolated Rust `a9af0d1f`. Scrolling matched 971 screens and 24 saves, with three first-row checks counted separately. All 18 groups against the published 0.17.0 release passed. They repeated the 837 shared and 28 separately checked block screens and 40 saves, 18 restore screens and four exchanges, and 254 long-line screens with 16 corrections and 26 saves.
+
+The frozen Apple Silicon archive at `1d36324` (digest prefix `c088f176f4b4`) passed its self-check, 759 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 142.472 seconds, with 504 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. With other work running, the benchmark completed 100,000 moves and redraws in 2,340 ms.
 
 ### Recognizing Markdown alerts inside quotes
 
