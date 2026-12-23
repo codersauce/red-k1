@@ -88,6 +88,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reusing Mermaid diagram rows
+
+At `2c924df`, K1 [retains rows](../services/markdown-blocks.k1) for the first width and border style used to draw each diagram. A document revision can retain up to 256 KiB of rows, glyphs and text, excluding allocator overhead. Other sizes and rows beyond the budget use temporary frame storage. The [tests](../tests/markdown.k1) check that the limit does not hide rows and that edits and undo refresh the text.
+
+The development build passed `make check` and 761 sanitizer checks. Across 85 histories against isolated Rust `a9af0d1f`, 898 of 926 screens matched directly. The remaining 28 had separate first-row checks. All 40 saves matched. Four cross-editor exchanges matched 18 screens. All 536 theme screens matched the published Rust 0.17.0 release.
+
+**Layout timing and memory.** Eleven alternating pairs compared optimized builds before the temporary timing helper was replaced by two regression tests. Each trial switched between the first two lines above four left-to-right diagrams at 104 × 30. Both builds visited 564,000 glyphs across 1,000 warm layout calls.
+
+| Measurement | `08e225f` | `2c924df` |
+| --- | ---: | ---: |
+| Median time for 1,000 calls | 21.329 ms | 0.544 ms |
+| Peak scratch space | 54,696 bytes | 2,184 bytes |
+| Reserved index memory | 4,096 bytes | 48,360 bytes |
+
+The median saving within each pair was 20.773 ms per 1,000 calls. A guest was active. This test excluded drawing, terminal output and total process memory.
+
 ### Showing the lines below a collapsed Markdown block
 
 At `08e225f`, K1 keeps reading source lines until it has filled the space below a collapsed block. Previously the view could go blank below 40 collapsed lines. The [eight new cases](../tests/parity/markdown_blocks.py) check the diagram limits of 8,192 bytes, 128 lines and 64 diagrams. One case verifies that the Rust `fn` keywords above and below a diagram have the same color and differ from plain text.
@@ -133,6 +149,8 @@ The frozen Apple Silicon archive at `6e1a2e3` (digest prefix `a22ce8180806`) pas
 The signed hidden AppKit test passed input, Visual selection, menu, paste, bounds, project tree, save and undo checks and captured a 1080 × 680 frame. The benchmark completed 100,000 moves and redraws in 2,276 ms while a Debian guest and other checks ran.
 
 The same frozen build passed 26 comparison groups against the published Rust 0.17.0 release. Rich Markdown matched 265 screens and inline styling matched 42. Source views matched 105 screens with three separate style checks. Image views matched 575 screens with 12 separate checks. All 17 block screens matched.
+
+The Debian run at `6e1a2e3` verified 1,613 files and passed its self-check, 756 tests per runtime configuration and 22 keyboard cases. The process suite took 344.868 seconds, with 504 passes and two skips. The ELF and package checksum checks passed (archive digest prefix `785e65874330`). The built and installed executables were identical (digest prefix `81cd0a40f5c3`) and both passed all 63 terminal replays.
 
 ### Stopping a macro when a pane move fails
 
