@@ -1,0 +1,77 @@
+// A shortcut such as w inserts text in Insert mode. Dispatch the
+// resolved motion directly, even when the usual key was also remapped.
+ns editor
+use std/json/json
+
+ns for app {
+  fn navigation-action(*self, name: string, arg: json): bool {
+    let count = self.count.max(1)
+    let t = self.text()
+    let cursor = self.view().cursor
+    if name is {
+      "MoveToLineStart" -> self.moved(t.start(t.row(cursor))),
+      "MoveToLineEnd" -> {
+        let row = t.row(cursor)
+        let end = t.end(row)
+        self.moved(if end == t.start(row) end else prev-byte(t, end))
+        self.view().preferred = :line-end
+      },
+      "MoveToTop" -> self.jump-top(),
+      "MoveToBottom" -> self.jump-line(self.count),
+      "MoveToFirstLineChar" or "MoveToLastLineChar" -> {
+        let row = t.row(cursor)
+        let line = t.line(row)
+        let at = if name == "MoveToFirstLineChar" {
+          let first = unicode/leading-bytes(line)
+          if (first == line.len()) 0 else first
+        } else {
+          let body = unicode/trim-end(line)
+          unicode/previous(line, if (body.is-empty()) line.len() else body.len())
+        }
+        self.moved(t.start(row) + at)
+      },
+      "MoveToNextWord" -> self.moved(self.word("w", count)),
+      "MoveToNextWordEnd" -> self.moved(self.word("e", count)),
+      "MoveToPreviousWord" -> self.moved(self.word("b", count)),
+      "MoveToNextBigWord" -> self.moved(self.word("W", count)),
+      "MoveToNextBigWordEnd" -> self.moved(self.word("E", count)),
+      "MoveToPreviousBigWord" -> self.moved(self.word("B", count)),
+      "MoveToPreviousBigWordEnd" or "MoveToPreviousWordEnd" -> {
+        self.moved(prior-end(t, cursor, name == "MoveToPreviousBigWordEnd", count))
+      },
+      "MoveToNextSentence" -> self.text-boundary(")", count),
+      "MoveToPreviousSentence" -> self.text-boundary("(", count),
+      "MoveToNextParagraph" -> self.text-boundary("}", count),
+      "MoveToPreviousParagraph" -> self.text-boundary("{", count),
+      "MoveToFilePercent" -> self.jump-percent(value/number(arg, 1)),
+      "MoveToScreenLineStart" -> self.screen-key("0", count),
+      "MoveToScreenLineFirstNonBlank" -> self.screen-key("^", count),
+      "MoveToScreenLineEnd" -> self.screen-key("\$", count),
+      "MoveScreenLineDown" -> self.screen-key("j", count),
+      "MoveScreenLineUp" -> self.screen-key("k", count),
+      "FindCharForward" or "FindCharBackward" or "TillCharForward" or "TillCharBackward" -> {
+        let direction = if name is {
+          "FindCharForward" -> "f", "FindCharBackward" -> "F",
+          "TillCharForward" -> "t", _ -> "T"
+        }
+        let n = value/number(value/field(arg, "count"), 1)
+        self.seek-char(value/prop(arg, "target"), direction, n.max(1) * count, repeat-op = false)
+      },
+      "RepeatCharSearch" or "RepeatCharSearchOpposite" -> {
+        self.repeat-find(name == "RepeatCharSearchOpposite", value/number(arg, 1).max(1) * count)
+      },
+      "JumpBack" or "JumpForward" -> self.traverse(name == "JumpForward", count),
+      "SetMark" -> { self.mark-key(value/str(arg, ""), "mark"); return true },
+      "JumpToMark" -> {
+        let line = value/yes(value/field(arg, "linewise"), false)
+        self.mark-key(value/prop(arg, "mark"), if line "mark-line" else "mark-byte")
+        return true
+      },
+      "RestoreLastVisualSelection" -> self.restore-visual(),
+      _ -> { return false }
+    }
+    if self.mode is :insert and self.view().cursor != cursor { self.vim.insertion.mapped-motion = true }
+    self.reset-keys()
+    true
+  }
+}

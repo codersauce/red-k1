@@ -1,0 +1,56 @@
+#if k1/test ns test-mapped-navigation {
+  fn(test-runtime) insert-movement-uses-the-action-and-never-types-a-default-key() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let initial = "abcd\nlast\n"
+    let b = a.install("sample", initial, :none)
+    let bindings = config/parse("keys.insert.F6=\"MoveToLineEnd\"\nkeys.insert.F7=\"MoveToNextWord\"\n").!
+    a.explicit = bindings
+    a.config = config/BUILTIN.merge(bindings)
+    test-editor/keys(a, ["i", "<F6>"])
+    assert(a.mode is :insert)
+    assert-equals(a.view().cursor, 3)
+    assert(b.data.text.matches(initial))
+    test-editor/keys(a, ["!", "<Esc>", "x"])
+    assert(b.data.text.matches(initial))
+    test-editor/keys(a, ["u"])
+    assert(b.data.text.matches("abc!d\nlast\n"))
+    test-editor/keys(a, ["u", "0", "i", "<F7>"])
+    assert-equals(a.view().cursor, 5)
+    assert(b.data.text.matches(initial))
+    test-editor/keys(a, ["#", "<Esc>"])
+    assert(b.data.text.matches("abcd\n#last\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) mapped-character-search-leaves-the-typed-search-and-direction-alone() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "a1b2a3b4a5b6a\n", :none)
+    test-mapped-edits/bind(a, "{FindCharForward={target=\"b\",count=1}}")
+    test-editor/keys(a, ["f", "a", "Q"])
+    assert-equals(a.view().cursor, 6)
+    a.key(";")
+    assert-equals(a.view().cursor, 8)
+    test-editor/keys(a, ["0", "2", "Q"])
+    assert-equals(a.view().cursor, 6)
+    a.key(",")
+    assert-equals(a.view().cursor, 4)
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) a-position-takes-a-one-based-line-and-zero-based-grapheme() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "start\n🌊é水tail\nlast\n", :none)
+    test-mapped-edits/bind(a, "{MoveTo=[2,2]}")
+    test-editor/keys(a, ["l", "Q"])
+    assert-equals(a.view().cursor, "start\n🌊é".len())
+    a.key("x")
+    assert(b.data.text.matches("start\n🌊étail\nlast\n"))
+    test-editor/keys(a, ["u", "<C-o>"])
+    assert-equals(a.view().cursor, 1)
+    assert(not b.data.dirty)
+  }
+}

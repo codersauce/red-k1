@@ -41,8 +41,6 @@ fn repeats-line-action(action: json): bool {
 fn action-key(name: string): string {
   if name is {
     "MoveUp" -> "<Up>", "MoveDown" -> "<Down>", "MoveLeft" -> "<Left>", "MoveRight" -> "<Right>",
-    "MoveToNextWord" -> "w", "MoveToPreviousWord" -> "b", "MoveToNextWordEnd" -> "e",
-    "MoveToBottom" -> "G", "MoveToLineStart" -> "0", "MoveToLineEnd" -> "\$",
     "Undo" -> "u", "Redo" -> "<C-r>", "DeleteCharAtCursorPos" -> "x",
     "InsertNewLine" -> "<Enter>", "InsertTab" -> "<Tab>", "DeletePreviousChar" -> "<BS>",
     "InsertLineBelowCursor" -> "o", "InsertLineAtCursor" -> "O", "PasteBefore" -> "P",
@@ -155,7 +153,6 @@ ns for app {
       }
     }
     if self.editor-action(name, argument) return
-    if name == "MoveToTop" { self.jump-top(); return }
     if name == "GoToDefinition" { self.request-language(:definition, ""); return }
     if name == "RequestCompletion" { self.request-language(:completion, ""); return }
     let key = action-key(name)
@@ -202,6 +199,11 @@ ns for app {
     m.prefix = ""
     self.pending = ""
     m.running = true
+    // Split the insert transaction at the physical key. A remapped
+    // Home or End still starts a new undo step at its destination.
+    let action = value/str(bound, "")
+    let edge = self.mode is :insert and (action == "MoveToLineStart" or action == "MoveToLineEnd")
+    if edge self.begin-insert-motion(key)
     // Delete and Yank on current lines repeat the whole mapped action.
     // ChangeCurrentLines consumes the prefix as a single range instead.
     if self.count > 0 and repeats-line-action(bound) {
@@ -210,6 +212,7 @@ ns for app {
       self.mapping.budget = 10000
       self.mapped-list([bound], 1, 0, count)
     } else self.mapped-action(bound, 0)
+    if edge self.end-insert-motion()
     m.running = false
     true
   }

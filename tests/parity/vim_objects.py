@@ -75,7 +75,7 @@ CASES = {
 
 
 def run(exe, reference, home, name, case, changed=True, helix=False, *, filename="file.txt",
-        overrides=(), prepare=None, welcome=True):
+        overrides=(), prepare=None, welcome=True, inspect_reference=None):
     source, steps, *expected = case
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     if helix:
@@ -96,6 +96,8 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
                 writes.append(path.read_bytes())
             settle(ed, 0.13)
             views.append(saved_grid(ed, path))
+            if reference and inspect_reference:
+                inspect_reference(ed, name, path, views)
         assert writes[1] == source.encode(), (name, writes)
         if expected:
             assert writes[0] == expected[0].encode(), (name, writes)

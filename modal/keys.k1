@@ -90,7 +90,7 @@ ns for app {
       return
     }
     if pending == "f" or pending == "F" or pending == "t" or pending == "T" {
-      self.find-key(key, pending, count, false); return
+      self.find-key(key, pending, count); return
     }
     if pending.starts-with("mark") { self.mark-key(key, pending); return }
     if pending == "g" and self.op.non-empty() {

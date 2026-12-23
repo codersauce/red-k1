@@ -61,19 +61,29 @@ ns for app {
     self.reset-keys()
   }
 
-  fn find-key(*self, key: string, direction: string, count: size, repeat: bool) {
-    let pos = self.view().cursor
-    // Even a failed search becomes the target of the next ; or ,.
-    if repeat and key.is-empty() {
+  // Only a typed character updates the search repeated by ; and ,.
+  // It does so even on a miss. A configured action carries its own target.
+  fn find-key(*self, key: string, direction: string, count: size) {
+    if literal(key) {
+      self.vim.find = self.vim.find-storage.store(key)
+      self.vim.find-dir = direction
+    }
+    self.seek-char(key, direction, count, repeat-op = false)
+  }
+
+  fn repeat-find(*self, opposite: bool, count: size) {
+    if self.vim.find.is-empty() {
       self.notice("no previous character search")
       self.reset-keys()
       return
     }
-    if (not repeat) and literal(key) {
-      self.vim.find = self.vim.find-storage.store(key)
-      self.vim.find-dir = direction
-    }
-    let repeat-op = repeat and self.op.non-empty()
+    let dir = self.vim.find-dir
+    let way = if not opposite dir else if dir is { "f" -> "F", "t" -> "T", "F" -> "f", _ -> "t" }
+    self.seek-char(self.vim.find, way, count, repeat-op = self.op.non-empty())
+  }
+
+  fn seek-char(*self, key: string, direction: string, count: size, repeat-op: bool) {
+    let pos = self.view().cursor
     if literal(key) and find-char(self.text(), pos, direction, key, count, repeat-op) is :some at {
       self.destination(at, direction == "f" or direction == "t", false, numbered = false)
     } else { self.reset-keys(); self.routine-warning("character not found") }
@@ -132,9 +142,7 @@ ns for app {
     let dir = if key is { "f" -> "f", "F" -> "F", "t" -> "t", "T" -> "T", _ -> "" }
     if dir.non-empty() { self.pending = dir; return true }
     if key == ";" or key == "," {
-      let dir = self.vim.find-dir
-      let way = if key == ";" dir else if dir is { "f" -> "F", "t" -> "T", "F" -> "f", _ -> "t" }
-      self.find-key(self.vim.find, way, count, true)
+      self.repeat-find(key == ",", count)
     } else if key == "%" {
       self.match-motion(:forward)
     } else if key == ")" or key == "(" or key == "}" or key == "{" {
@@ -207,9 +215,7 @@ ns for app {
     }
     if (action is :forward or action is :backward) and (self.count > 0 or self.op-count > 0) {
       let count = self.count.max(1) * self.op-count.max(1)
-      let row = (count.min(100) * t.rows() + 99) / 100 - 1
-      self.destination(first-text(t, row), false, true, numbered = false)
-      if not operating { self.center-destination() }
+      self.jump-percent(count)
       return
     }
     let config = value/field(self.config, "matchit")

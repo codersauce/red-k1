@@ -72,7 +72,7 @@ type vim = {
   budget: size,
   repeating: bool,
   suppress: bool,
-  insertion: { entry: doc/caret, count: size, open: bool, resumed: bool },
+  insertion: { entry: doc/caret, count: size, open: bool, resumed: bool, mapped-motion: bool },
   block: ?block-insert,
   find: string,
   find-storage: lifetime/bytes,

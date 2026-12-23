@@ -67,6 +67,9 @@ ns for app {
     let w = self.view()
     let t = self.text()
     if origin is :some at { w.cursor = at.min(t.len()) }
+    // Direct movement actions can leave the insertion before its entry.
+    // Escape then uses the same cursor as the transaction's redo record.
+    else if insertion.mapped-motion and repeats <= 0 and w.cursor == original { w.cursor = after }
     else if w.cursor > t.start(t.row(w.cursor)) { w.cursor = prev-byte(t, w.cursor) }
     if t.row(w.cursor) >= t.rows() { w.cursor = t.start(t.rows() - 1) }
     self.normal()
@@ -146,6 +149,19 @@ ns for app {
     v.capture.input-start = 1
   }
 
+  fn begin-insert-motion(*self, key: string) {
+    self.active().generated-indent = :none
+    let _ = self.active().data.commit(self.view().cursor)
+    self.split-insert(key)
+  }
+
+  fn end-insert-motion(*self) {
+    self.begin-labeled(:user, "insert")
+    self.vim.insertion = .0
+    self.vim.insertion.entry = self.text().caret-at(self.view().cursor)
+    self.vim.insertion.resumed = true
+  }
+
   fn insert-key(*self, key: string) {
     let t = self.text()
     let w = self.view()
@@ -154,11 +170,7 @@ ns for app {
       "<Up>" or "<Down>" or "<Left>" or "<Right>" or "<Home>" or "<End>" or "<C-Left>" or "<C-Right>" -> true,
       _ -> false
     }
-    if motion {
-      self.active().generated-indent = :none
-      let _ = self.active().data.commit(w.cursor)
-      self.split-insert(key)
-    }
+    if motion self.begin-insert-motion(key)
     if key is {
       "<Esc>" or "<C-c>" or "<C-[>" -> self.finish-insert(),
       "<BS>" -> {
@@ -190,11 +202,6 @@ ns for app {
         }
       }
     }
-    if motion {
-      self.begin-labeled(:user, "insert")
-      self.vim.insertion = .0
-      self.vim.insertion.entry = t.caret-at(w.cursor)
-      self.vim.insertion.resumed = true
-    }
+    if motion self.end-insert-motion()
   }
 }

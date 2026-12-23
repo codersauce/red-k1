@@ -21,6 +21,13 @@ ns for app {
     let fields = value/elements(arg)
     if name is {
       "GoToLine" -> self.jump-line(value/number(arg, 1).max(1)),
+      "MoveTo" -> {
+        if fields.len() != 2 return true
+        // MoveTo takes a zero-based grapheme and a one-based line.
+        let row = (value/number(fields.[1], 1).max(1) - 1).min(t.rows() - 1)
+        self.jump(grapheme-at(t, row, value/number(fields.[0], 0)))
+        self.center-destination()
+      },
       "SetCursor" -> {
         if fields.len() != 2 return true
         let row = value/number(fields.[1], 0).min(t.rows() - 1)
