@@ -85,11 +85,27 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Editing wrapped Markdown tables
+
+At `c40e3a2`, the editor maps wrapped table cells back to editable source positions. The [table comparison](../tests/parity/markdown_tables.py) covered Unicode, paragraphs beside tables, wrapped rows, keyboard selection, mouse targeting and drag release.
+
+The development build from tree `412de9d0` ran 92 histories against each of the isolated Rust `a9af0d1f` terminal and published Mac 0.17.0 release. All 40 saves matched each reference. Of 669 styled screens, 630 matched directly. The other 39 used three checks.
+
+- For 22 screens, the driver compared the edit target against a Rust view with source text visible.
+- For six screens, it checked the alignment colon under the cursor and compared every other character.
+- For 11 screens, it checked the colors of the active Visual endpoint and compared the remaining cells.
+
+In a strict four-history sample against the isolated reference, 19 of 37 screens and all eight saves matched directly. An earlier [markup comparison](../tests/parity/markup.py) matched 22 states and seven of 13 table screens directly, with six alignment checks. Before the final anchor and paragraph changes, all 536 theme screens matched across 134 bundled themes.
+
+The integrated tree passed the local build check, 46 focused checks and 752 sanitizer checks in total. Across 13 per-key suites, 28,382 states matched directly and 116 corrections were verified separately.
+
 ### Leaving a mapped Insert command without typing
 
 At `f887c1a`, Escape preserves the entry character after a direct `EnterMode` mapping to Insert when no text was typed. Ordinary Vim `i` still steps left. For example, starting on `b` in `a🌊bla`, the mapped command followed by Escape and `x` previously deleted the wave. It now deletes `b` and leaves `a🌊la`.
 
 The Mac candidate (digest prefix `2fefba78c910`) passed `make check` and 749 sanitizer checks. The [12 new histories](../tests/parity/mapped_navigation.py) matched 84 screens and 24 saves against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release.
+
+The same `f887c1a` candidate passed 42 comparison groups against the isolated terminal, covering mapped navigation, input, edits, history and selected position cases.
 
 ### Showing the current Markdown link destination
 
