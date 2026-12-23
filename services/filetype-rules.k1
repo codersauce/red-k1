@@ -85,6 +85,7 @@ ns for detector {
       let priority = value/number(value/field(r, "priority"), 0)
       let order: size = if value/yes(value/field(r, "fallback_only"), false) 2 else if priority < 0 1 else 0
       if order != stage or (choice.non-empty() and priority <= best) continue
+      if self.input is :name and (r.get("contents").is-some() or r.get("callback").is-some()) continue
       let pat = value/prop(r, "pattern")
       let matcher = if pattern/configured(rule-pattern(pat)) is { :ok m -> m, :err _ -> { continue } }
       defer matcher.destroy()

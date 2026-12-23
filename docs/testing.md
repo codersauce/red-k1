@@ -120,6 +120,13 @@ External formatting prefers an explicitly registered filename or extension. If n
 
 Run `python3 tests/parity/tool_selection.py .cache/editor-update/target/release/red` to check the process launches, opened documents, saved bytes and undo. The test uses an isolated configuration, a local language server fixture and an echo formatter.
 
+When format-on-save trims trailing whitespace, the destination name determines
+which language exclusions apply. For a symlink the name is the one you opened.
+If no registered language matches the name, Red uses the buffer's editing language.
+Use the [save comparison](../tests/parity/trim_save.py) to check that changing
+highlighting leaves Markdown hard breaks intact and that undo restores spaces
+on a trimmed line.
+
 ## Check live language servers
 
 Run `python3 tests/parity/servers.py` with Taplo and clangd on PATH. The script opens temporary TOML and C documents in a real terminal, checks the visible edits and undo steps, and verifies that only the explicit write changes the file. Use `--taplo PATH` and `--clangd PATH` to select specific installations.

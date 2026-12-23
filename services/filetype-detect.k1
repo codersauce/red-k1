@@ -88,17 +88,19 @@ fn line-content(raw: string): string {
 }
 
 // The CLI borrows flat strings. A live buffer can borrow the document's
-// existing line index, copying only a row that straddles its gap.
-type input = either { flat(string), indexed(*doc/text) }
+// existing line index, copying only a row that straddles its gap. A
+// name-only lookup cannot read the document, even as an empty string.
+type input = either { flat(string), indexed(*doc/text), name }
 type reader = { flat: doc/source-lines, indexed: ?*doc/text, position: size, stop: size }
 
 ns for input {
   fn empty(self): bool {
-    if self is { :flat s -> s.is-empty(), :indexed t -> t.len() == 0 }
+    if self is { :flat s -> s.is-empty(), :indexed t -> t.len() == 0, :name -> true }
   }
 
   fn lines(self, tail: size): reader {
     if self is {
+      :name -> .0,
       :flat text -> {
         let source = if tail == 0 text else doc/last-lines(text, tail)
         .0 | .{ flat = doc/source-lines.0 | .{ source } }
@@ -190,6 +192,7 @@ fn detect(path: string, input, options): detection {
     backup = true
   }
   if backup and ctx.found.name.non-empty() { ctx.found.origin = "backup" }
+  if input is :name return ctx.found
   // Check the underlying rule before a modeline changes its origin.
   let fixed = ctx.found.origin == "extension" or ctx.found.origin == "filename" or ctx.found.origin == "path"
   ctx.modeline()
@@ -360,6 +363,7 @@ ns for detector {
     let base = stem(self.tail)
     if base.len() < self.tail.len() and self.extension(self.tail.drop(base.len() + 1)) return
     if self.custom-rule(1) or self.patterns(TABLES.late, true) return
+    if self.input is :name return
     self.read-sample()
     if self.contents() or self.custom-rule(2) return
     if self.options.preferences.get("ft_ignore_pat") is :some :str term and rule-matches(self.absolute, term) return

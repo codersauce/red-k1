@@ -110,6 +110,15 @@ fn provider(id: string, cfg: json): string {
   if bundled.non-empty() bundled else id
 }
 
+// A save target may not exist yet. Resolve its name without consulting
+// the source document, nearby files, or rules that need document bytes.
+fn for-name(path: string, cfg: json, explicit: json): ?string {
+  if path.is-empty() return :none
+  let id = provider(resolve-input(path, :name, cfg, explicit, false).name, cfg)
+  if bundled-id(id) or value/field(cfg, "languages").get(id).is-some() return :some id
+  :none
+}
+
 fn highlighted(found: filetype/detection, cfg: json): string {
   let name = if found.syntax.non-empty() found.syntax else found.name
   let id = provider(name, cfg)

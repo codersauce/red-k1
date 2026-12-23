@@ -275,6 +275,41 @@
     assert-equals(filetype/resolve("script", "#!bash", filetype/defaults()).dialect, "")
   }
 
+  fn(test-runtime) name-lookup-does-not-invent-an-empty-document() {
+    let rules = "[[filetypes.rules]]\nfiletype='markdown'\npattern='empty[.]sample'\ncontents='^\$'\n"
+    let fallback = "[[filetypes.rules]]\nfiletype='markdown'\npattern='.*'\nfallback_only=true\n"
+    let exact = "[[filetypes.rules]]\nfiletype='markdown'\npattern='special[.]sample'\n"
+    let user = config/parse(rules.concat(fallback).concat(exact)).!
+    let cfg = config/BUILTIN.merge(user)
+    assert-equals(language/resolve("empty.sample", "", cfg, false).name, "markdown")
+    assert(language/for-name("empty.sample", cfg, user).is-none())
+    assert(language/for-name("other.sample", cfg, user).is-none())
+    assert-equals(language/for-name("special.sample", cfg, user).!, "markdown")
+    assert-equals(language/for-name("COMMIT_EDITMSG", cfg, user).!, "gitcommit")
+    assert-equals(language/for-name("main.jsx", cfg, user).!, "jsx")
+  }
+
+  fn(test-runtime) trimming-follows-the-target-even-when-the-highlighter-is-off() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let user = config/parse("[lsp]\nenabled=false\n[formatting]\ntrim_trailing_whitespace=true\n").!
+    a.config = config/BUILTIN.merge(user)
+    a.explicit = user
+    let before = "alpha  \nbeta \t\r\nend  "
+    let b = a.install("draft.md", before, :none)
+    a.set-syntax("off")
+    a.trim-before-save(b, b.file.path)
+    assert(b.data.text.matches(before) and not b.data.dirty)
+    let mark = mem/current-arena().mark()
+    a.trim-before-save(b, "target.rs")
+    mem/current-arena().pop-to-mark(mark)
+    assert(b.data.text.matches("alpha\nbeta\r\nend"))
+    a.undo(false)
+    assert(b.data.text.matches(before))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
   fn(test-runtime) upstream-filetypes() { verify("filetypes.jsonl", 2751) }
   fn(test-runtime) supplemental-filetypes() { verify("filetype-probes.jsonl", 601) }
 }

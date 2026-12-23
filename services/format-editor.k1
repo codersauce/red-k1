@@ -33,9 +33,15 @@ ns for app {
   fn trim-before-save(*self, b: *item, path: string) {
     let cfg = value/field(self.config, "formatting")
     if not value/yes(value/field(cfg, "trim_trailing_whitespace"), false) return
-    let lang = if path == b.file.path b.syntax.lang else language/syntax-for(path, b.data.text.contents(), self.config)
-    for except in value/elements(value/field(cfg, "trim_trailing_whitespace_exclude")) {
-      if value/str(except, "").to-ascii-lower() == lang.to-ascii-lower() return
+    let excluded = value/elements(value/field(cfg, "trim_trailing_whitespace_exclude"))
+    if excluded.non-empty() {
+      // Match the spelling the user opened, even when a symlink's target
+      // has a different suffix. A new destination uses its own filename.
+      let target = if path == b.file.path b.path() else path
+      let lang = language/for-name(target, self.config, self.explicit) ? b.language-id()
+      for except in excluded {
+        if value/str(except, "").equals-ignore-ascii-case(lang) return
+      }
     }
     if formatter/trimmed(b.data.text.contents()) is :some clean {
       let _ = self.format-edit(b, clean, "trailing whitespace")
