@@ -42,11 +42,16 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `1726563` | 6,259 | 1,389 | 4,866 | 4 |
 | `b390ede` | 6,259 | 1,046 | 5,209 | 4 |
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
 
-At `b390ede`, the inventory added 249 partial records and preserved all 509 previous records. The 430 distinct test references in the 758 records resolved across 17 K1 revisions. Both inventory reports, four scope tests and `make check` passed. The `--accept` check still fails.
+At `1726563`, the inventory added 343 partial records and preserved all 758 earlier records. Of 210 [Rust test functions](#checking-mixed-editor-actions-against-rust-test-assertions) with portable checks, 185 gained new records and 25 were already represented. The 1,101 records now cite 670 distinct test references in 186 file revisions across 23 K1 commits.
+
+The current and historical comparisons, four scope tests and `make check` passed. The `--accept` check still fails.
+
+At `b390ede`, the inventory added 249 partial records and preserved all 509 previous records. The 430 distinct test references in the 758 records resolved across 17 K1 revisions. Both inventory reports, four scope tests and `make check` passed.
 
 The evidence includes 67 offline plugin groups at `ebbae10` and 32 local Agent and inline groups at `a598764` against isolated Rust `a9af0d1f`. The plugin failure cases matched 42 of 46 screens exactly and all 11 jumps to source. Four screens differed in host stack frames.
 
