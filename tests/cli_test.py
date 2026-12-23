@@ -191,6 +191,16 @@ class UtilityTest(unittest.TestCase):
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("vim_register_prefix must be true or false", bad.stderr)
 
+    def test_vim_extra_keys_are_opt_in(self):
+        config = self.cli("--print-config").stdout
+        for name in ("vim_extra_keys", "vim_backward_word_search"):
+            with self.subTest(setting=name):
+                self.assertNotIn(name, config)
+                self.assertIn(f"{name} = true", self.cli("--print-config", "-c", f"{name}=true").stdout)
+                bad = self.cli("--check-config", "-c", f"{name}=1", check=False)
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertIn(f"{name} must be true or false", bad.stderr)
+
     def test_plugin_commands_are_opt_in(self):
         self.assertNotIn("k1_plugin_commands", self.cli("--print-config").stdout)
         for on in ("true", "false"):

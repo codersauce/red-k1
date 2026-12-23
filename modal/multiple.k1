@@ -167,7 +167,15 @@ ns for app {
     if self.hx.enabled return false
     if action is {
       "SelectNextOccurrence" -> {
-        if (self.mode is :normal or self.mode is :visual) self.next-occurrence()
+        if self.mode is :normal or self.mode is :visual {
+          let count = self.count.max(1).min(65535)
+          for 0.until(count) {
+            let mark = mem/current-arena().mark()
+            self.next-occurrence()
+            mem/current-arena().pop-to-mark(mark)
+            if not self.owns-multi() break
+          }
+        }
       },
       "AddCursorDown" or "AddCursorUp" -> {
         if (self.mode is :normal) self.vertical-cursor(if (action == "AddCursorDown") 1 else -1)

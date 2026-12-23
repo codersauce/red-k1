@@ -82,7 +82,7 @@ ns for app {
         return true
       },
       "RestoreLastVisualSelection" -> self.restore-visual(),
-      "SearchWordUnderCursor" -> self.search-word(false),
+      "SearchWordUnderCursor" -> self.search-word(false, count),
       "FindNext" or "FindPrevious" -> self.find-match(name == "FindPrevious", count, name),
       "RepeatSearch" -> self.find-match(self.backward, count, name),
       "RepeatSearchOpposite" -> self.find-match(not self.backward, count, name),

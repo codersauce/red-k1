@@ -288,10 +288,9 @@ ns for app {
     }
     if op.non-empty() {
       if (self.mode is :block) self.block-operate(op)
-      else if op == "I" or op == "A" {
-        let r = self.selection()
-        self.start-insert(if op == "I" r.from else r.to)
-      } else self.operate(op, self.selection())
+      else if op == "I" self.mapped-selection(op)
+      else if op == "A" self.start-insert(self.selection().to)
+      else self.operate(op, self.selection())
       self.reset-keys()
       return true
     }

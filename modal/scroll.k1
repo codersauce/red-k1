@@ -258,8 +258,9 @@ ns for app {
 
 ns for window {
   fn keep-page(*self, height: size, lock: page-lock) {
-    if height != self.scroll-height { self.scroll-lines = :none }
-    self.scroll-height = height
+    // One-line scrolling and viewport placement do not set the
+    // half-page distance that belongs in the saved window.
+    self.page-height = height
     self.page = lock
   }
 }

@@ -219,8 +219,13 @@ ns for app {
   fn find-match(*self, backwards: bool, count: size, cause: string) {
     // Repeat and Find record an origin even when the search fails.
     // Accepting a new prompt records one only on a successful match.
-    if not self.mode is :search { self.view().jumps.remember(self.location-here()) }
-    self.seek-pattern(backwards, count, false, cause)
+    for i in 0.until(count.min(65535)) {
+      let mark = mem/current-arena().mark()
+      if i > 0 self.say("")
+      if not self.mode is :search { self.view().jumps.remember(self.location-here()) }
+      self.seek-pattern(backwards, 1, false, cause)
+      mem/current-arena().pop-to-mark(mark)
+    }
   }
 
   fn next-match(*self, query: string, backwards: bool, count: size, preview: bool): ?search-result {
@@ -266,8 +271,10 @@ ns for app {
         source    = cause
       }))
     }
+    if w.area.height <= 1 self.layout()
     let t = self.text()
-    w.top = t.start((t.row(w.cursor) - (w.area.height - 1).max(1) / 2).max(0))
+    let height = window-rows(self, self.active(), self.focus, w.area, true).height.max(1)
+    w.top = t.start((t.row(w.cursor) - height / 2).max(0))
     w.skip = 0
     if found.wrapped and not preview {
       if backwards self.routine-warning("search hit TOP, continuing at BOTTOM")
@@ -275,7 +282,17 @@ ns for app {
     }
   }
 
-  fn search-word(*self, back: bool) {
+  fn search-word(*self, back: bool, count: size) {
+    // A match inside a longer word changes the next search term.
+    for i in 0.until(count.min(65535)) {
+      let mark = mem/current-arena().mark()
+      if i > 0 self.say("")
+      self.search-current-word(back)
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn search-current-word(*self, back: bool) {
     let t = self.text()
     let pos = self.view().cursor
     let start = t.start(t.row(pos))

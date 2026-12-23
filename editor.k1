@@ -78,6 +78,7 @@ type window = {
   wrap: ?bool,
   scroll-lines: ?size,
   scroll-height: size,
+  page-height: size,
   page: page-lock,
   reflow: either(u8) { steady, resized, origin-removed, edited, vertical({ row: size, top: size }) },
   wheel-scrolled: bool,

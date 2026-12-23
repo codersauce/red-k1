@@ -1,0 +1,90 @@
+#if k1/test ns test-visual-keys {
+  use test-editor/keys
+
+  fn config-for(a: *editor/app, text: string) {
+    let map = config/parse("clipboard.enabled=false\n$text").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+  }
+
+  fn(test-runtime) an-unbound-key-retains-the-selection-count-and-message() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test", "abc def\nnext row\n", :none)
+    config-for(a, "")
+    for start in ["v", "V", "<C-v>"]: span[string] {
+      keys(a, ["0", start, "l", "2"])
+      a.notice("retained")
+      let mode = a.mode
+      for key in [
+        "s", "S", "X", "C", "Y", "q", "@", "V", "v", "/", "?", "<C-v>", "<C-w>", "<C-p>", "<BS>"
+      ]: span[string] {
+        a.key(key)
+        assert(a.mode == mode and a.pending.is-empty())
+        assert-equals(a.view().cursor, 1)
+        assert-equals(a.count, 2)
+        assert-equals(a.msg, "retained")
+      }
+      keys(a, ["l", "<Esc>"])
+      assert-equals(a.view().cursor, 3)
+      assert(b.data.text.matches("abc def\nnext row\n"))
+    }
+  }
+
+  fn(test-runtime) visual-binds-inherit-motions-but-never-partial-action-lists() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test", "abc def\nnext row\nlast\n", :none)
+    config-for(a, "keys.normal.Q.a='MoveDown'\nkeys.normal.Q.b=['MoveDown','Delete']\nkeys.normal.Q.c='DeleteCurrentLine'")
+    keys(a, ["V", "Q"])
+    let choices = commands/continuations(a, "Q")
+    assert(choices.get("a").is-some() and choices.get("b").is-none() and choices.get("c").is-none())
+    keys(a, ["a", "Q", "b", "Q", "c"])
+    assert(a.mode is :lines and a.pending.is-empty())
+    assert-equals(a.view().cursor, 8)
+    assert(not b.data.dirty)
+    a.key("<Esc>")
+    config-for(a, "keys.normal.Q='MoveLeft'\nkeys.visual.Q='MoveRight'\nkeys.visual_line.Q='MoveDown'")
+    keys(a, ["0", "v", "Q"])
+    assert-equals(a.view().cursor, 9)
+    keys(a, ["<Esc>", "0", "V", "Q"])
+    assert-equals(a.view().cursor, 17)
+  }
+
+  fn(test-runtime) a-one-line-shift-shows-the-next-delete-position() {
+    for key in ["<", ">"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("test", "one two 11\nAND next\n", :none)
+      config-for(a, "")
+      keys(a, ["l", "v", "l", key])
+      let f = editor/paint(a)
+      assert-equals(a.view().cursor, 0)
+      assert-equals(f.cursor-x, 4)
+      a.key("x")
+      let after = if (key == ">") "   one two 11" else "ne two 11"
+      assert-equals(b.data.text.line(0), after)
+      a.key("u")
+      if key == ">" a.key("u")
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) legacy-file-keys-require-the-switch-or-an-explicit-binding() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test", "abc\nlast\n", :none)
+    config-for(a, "")
+    keys(a, ["l", "<BS>"])
+    assert-equals(a.view().cursor, 1)
+    config-for(a, "vim_extra_keys=true")
+    keys(a, ["<BS>", "v", "l", "s", "!", "<Esc>"])
+    assert(b.data.text.matches("!c\nlast\n"))
+    a.key("u")
+    config-for(a, "keys.visual.s='MoveDown'")
+    keys(a, ["0", "V", "s"])
+    assert(a.mode is :lines)
+    assert-equals(a.view().cursor, 4)
+    assert(not b.data.dirty)
+  }
+}

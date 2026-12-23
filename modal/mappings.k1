@@ -206,6 +206,60 @@ ns for app {
     } else self.warn("Unsupported mapped action: $name")
   }
 
+  // The file operator parser consumes character arguments and counts
+  // before Red looks up a key. Only an idle file key can be unbound.
+  fn unbound-file-key(*self, key: string): bool {
+    if self.hx.enabled or self.mapping.running or self.pending.non-empty() or self.op.non-empty() return false
+    if (not self.mode is :normal) and not self.visual() return false
+    if key.len() == 1 and key.[0].is-ascii-digit() return false
+    if key == "f" or key == "F" or key == "t" or key == "T" or key == "r" return false
+    if self.mode is :normal {
+      if key == "<BS>" return not value/yes(value/field(self.config, "vim_extra_keys"), false)
+      if self.count == 0 return false
+      if key is {
+        "y" or "c" or "d" or "q" or "@" or "m" or "'" or "`" or "<Esc>" -> return false,
+        "\"" -> return not value/yes(value/field(self.config, "vim_register_prefix"), false),
+        "#" -> return not value/yes(value/field(self.config, "vim_backward_word_search"), false),
+        _ -> {}
+      }
+      return value/field(commands/configured-keys(self), "normal").get(setting-key(key)).is-none()
+    }
+    if key == "i" or key == "a" return false
+    if key == "o" return not value/yes(value/field(self.config, "vim_visual_swap"), false)
+    if key == "O" return true
+    if key == "\"" return not value/yes(value/field(self.config, "vim_register_prefix"), false)
+    if value/yes(value/field(self.config, "vim_extra_keys"), false) return false
+    let label = setting-key(key)
+    let keys = commands/configured-keys(self)
+    if self.mode is :block and value/field(keys, "visual_block").get(label).is-some() return false
+    if self.mode is :lines and value/field(keys, "visual_line").get(label).is-some() return false
+    if value/field(keys, "visual").get(label).is-some() return false
+    require value/field(keys, "normal").get(label) is :some binding else { return true }
+    commands/subset(self, binding, :visual) is :null
+  }
+
+  // Resolve a single custom leaf in the same order as the hint menu.
+  // An explicit Visual mapping wins over an inherited Normal motion.
+  fn custom-binding(*self, mode: string, label: string): ?json {
+    let m = self.mapping.&
+    let maps = value/field(self.explicit, "keys")
+    if m.group(value/field(maps, mode)).get(label) is :some bound return :some bound
+    if not self.visual() return :none
+    let defaults = value/field(config/BUILTIN, "keys")
+    if mode != "visual" {
+      if m.group(value/field(defaults, mode)).get(label).is-some() return :none
+      if m.group(value/field(maps, "visual")).get(label) is :some bound return :some bound
+    }
+    require m.group(value/field(maps, "normal")).get(label) is :some base else { return :none }
+    let inherited = commands/subset(self, base, :visual)
+    if inherited is :null return :none
+    if m.group(value/field(defaults, "visual")).get(label) is :some prior {
+      if (not prior is :object _) or bindings/single(prior) return :none
+      if (not inherited is :object _) or bindings/single(inherited) return :none
+    }
+    :some inherited
+  }
+
   fn remap(*self, key: string): bool {
     // The configured Vim maps must not intercept a Helix command.
     // Its file keys and host prefixes both belong to Felix.
@@ -219,9 +273,8 @@ ns for app {
     }
     if self.op.non-empty() or (self.pending.non-empty() and m.prefix.is-empty()) return false
     let nested = m.prefix.non-empty()
-    let scope = m.group(value/nested(self.explicit, "keys", mode))
     let label = setting-key(key)
-    require scope.get(label) is :some bound else {
+    require self.custom-binding(mode, label) is :some bound else {
       if nested {
         let prefix = m.prefix.copied()
         m.prefix = ""

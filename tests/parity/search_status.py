@@ -35,19 +35,23 @@ def expressions(exe, reference):
     return frames
 
 
-def indent(exe, reference, home, op, direction):
-    expected = ["   " + TEXT, "    " + TEXT, TEXT] if op == ">" else [TEXT[1:], TEXT]
+def indent(exe, reference, home, op, motion):
+    search = motion in "/?"
+    text = TEXT if search else "one two 11\nAND next\nlast 🎈 row\n"
+    keys = "$" + op + motion + "END\r" if search else "l" + motion + "l" + op
+    expected = ["   " + text, "    " + text, text] if op == ">" else [text[1:], text]
     path = home / "work.txt"
     frames = []
     with first_launch(exe, reference, home=home, name="sentinel", startup_args=[path.name], options=FLAGS,
-                      prepare=lambda *_: path.write_text(TEXT)) as (ed, _):
+                      prepare=lambda *_: path.write_text(text)) as (ed, _):
         ed.send("q")
         ed.sees("NORMAL")
-        ed.send("$" + op + direction + "END\r", frame=False)
+        ed.send(keys, frame=False)
         settle(ed, 0.2)
         assert ed.lines[ed.rows - 1].endswith("1:1")
-        assert ed.lines[1][4:] == ("    " if op == ">" else "") + TEXT
-        assert ed.cursor == ((25, 1) if reference else (5, 1)), ed.cursor
+        assert ed.lines[1][4:] == ("    " if op == ">" else "") + text.splitlines()[0]
+        old_x = 25 if search else 7
+        assert ed.cursor == ((old_x, 1) if reference else (5, 1)), ed.cursor
         before = (*grid(ed), styled_cells(ed))
         for i, value in enumerate(expected):
             ed.send("x" if i == 0 else "u", frame=False)
@@ -66,36 +70,37 @@ def compare(red, strict):
             print(repr(term), diff)
             failed += 1
     for op in "<>":
-        for direction in "/?":
+        for motion in "/?vV\x16":
             with tempfile.TemporaryDirectory(prefix="rk-indent-", dir="/tmp") as tmp:
                 root = Path(tmp).resolve()
-                old, left = indent(red, True, root / "rust", op, direction)
-                new, right = indent(BINARY, False, root / "port", op, direction)
+                old, left = indent(red, True, root / "rust", op, motion)
+                new, right = indent(BINARY, False, root / "port", op, motion)
                 if strict:
                     if diff := difference(old, new):
-                        print(op, direction, diff)
+                        print(op, repr(motion), diff)
                         failed += 1
                 else:
                     assert old[0] == new[0] and old[2] == new[2]
                     # The only repainted cells are the old cursor and the
-                    # first editable column. Restore the match under the N.
+                    # first editable column. The search can also leave a match.
                     swap = [(a, b) for a, b in zip(old[3], new[3], strict=True) if a != b]
                     normal = (b"", b"216;216;222", b"22;22;27")
                     match = (b"", b"216;216;222", b"51;38;42")
                     caret = (b"", b"16;16;20", b"229;72;77")
-                    start, old_target = (" ", "N") if op == ">" else ("a", "z")
-                    background = match if op == ">" else normal
+                    x = old[1][0] - 1
+                    start, old_target = old[0][0][4], old[0][0][x]
+                    background = match if motion in "/?" and op == ">" else normal
                     assert swap == [
                         ((1, 4, start, *normal), (1, 4, start, *caret)),
-                        ((1, 24, old_target, *caret), (1, 24, old_target, *background)),
+                        ((1, x, old_target, *caret), (1, x, old_target, *background)),
                     ], swap
                     corrections += 1
                 for i, (a, b) in enumerate(zip(left, right, strict=True)):
                     if diff := difference(a, b):
-                        print(op, direction, i, diff)
+                        print(op, repr(motion), i, diff)
                         failed += 1
                     saves += 1
-    assert saves == 10
+    assert saves == 25
     print(f"{len(PATTERNS)} expressions, {corrections} separately checked carets, {saves} saves, {failed} differences.")
     if failed:
         raise SystemExit(1)

@@ -130,6 +130,7 @@ ns for app {
       let row = t.row(first)
       // Red moves to the first row before opening this undo step.
       self.moved(first)
+      self.begin-transaction(:user, "insert block", remember = false)
       self.start-insert(first)
       self.vim.block = :some .{
         document = w.buffer-id, first = row, last, origin = first, at = first,

@@ -70,7 +70,9 @@ python3 tests/parity/search_status.py .cache/editor-update/target/release/red
 python3 tests/parity/search_events.py .cache/editor-update/target/release/red
 ```
 
-The live drivers compare typed and remapped searches, saved bytes, regex diagnostics, and the exact callback sequence through a resize. [Search status](search_status.py) checks the two repainted cells after each of four search-based indents, then deletes a character and verifies each save and undo. Pass `--strict` to compare the original cursor positions directly.
+The live drivers compare typed and remapped searches, saved bytes, regex diagnostics, and the exact callback sequence through a resize. [Search status](search_status.py) checks the two repainted cells after four search-based and six Visual shifts, then deletes a character and verifies each save and undo. Pass `--strict` to compare the original cursor positions directly.
+
+Use `python3 tests/parity/vim_keys.py .cache/editor-update/target/debug/examples/red_k1_oracle` to replay printable and special keys with and without counts in Normal and all three Visual modes. The state harness has no workspace picker. [Find Files](find_files.py) exercises the two Normal Ctrl-P cases on both live editors. [Visual mappings](visual_keys.py) checks the selected text with a follow-up edit, save and undo, including inherited motions, nested maps, mixed action lists and mode overrides.
 
 Run `python3 tests/parity/multi_cursor.py .cache/reference/target/debug/examples/red_k1_oracle` for Vim occurrence selection, vertical cursors, extend mode, edits, and undo after every key. Rebuild the oracle with the current `tools/oracle.rs` so it recognizes modified arrows. Run `python3 tests/parity/multi_cursor_writes.py .cache/reference/target/release/red` for 68 terminal histories including mouse input, configured mappings, overlapping selections, styled cells and exact saved bytes. Add `--time-navigation 7` to measure seven alternating pairs on a 1 MiB file with 131,072 matches. The sample ends when the attached client reports the new active selection.
 

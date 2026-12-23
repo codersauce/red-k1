@@ -318,7 +318,7 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   // the screen. Applying both margins again would displace it twice.
   if w.reflow is :resized and height <= a.options.scrolloff * 2 {
     w.keep-page(height, :placed)
-  } else if w.scroll-height != height { w.page = :free }
+  } else if w.page-height != height { w.page = :free }
   let margin = if id != a.focus or cards.non-empty() or (not w.page is :free) or ((not a.hx.enabled) and rows <= height) {
     0
   } else a.options.scrolloff.min(((height - 1) / 2).max(0))

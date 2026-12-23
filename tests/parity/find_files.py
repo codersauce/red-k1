@@ -23,6 +23,8 @@ CASES = {
     "default": (96, 26, BASE),
     "wide": (137, 34, BASE),
     "close": (86, 22, [OPEN, ESC]),
+    "after-move": (96, 26, ["l", OPEN, ESC]),
+    "after-count": (96, 26, ["l", "2", OPEN, ESC]),
     "narrow": (44, 18, BASE),
     "short": (92, 10, BASE),
     "resize": (104, 26, [OPEN, "main", DOWN, (85, 21), (135, 33), ENTER]),

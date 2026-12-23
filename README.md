@@ -185,6 +185,10 @@ Use `extensions` and `shebangs` inside `[languages.NAME]`. Language-server docum
 
 Helix defaults to no wrapping and five rows of scrolloff. Vim mode leaves `"` unbound by default. Set `vim_register_prefix = true` to enable named-register shortcuts such as `"ap` and `"+y`. Set `vim_visual_swap = true` to let `o` swap the cursor and anchor in Visual mode. Set `vim_backward_word_search = true` to search backward for the whole word under the cursor with `#`. Ordinary yanks sync to the clipboard by default. To keep them local, set `clipboard.sync_on_yank = false`.
 
+In Vim, Visual mode inherits movement keys from Normal mode. It also inherits `:` for commands, and character selections inherit **Ctrl-N**. A binding such as `keys.normal.Q = "DeleteCurrentLine"` stays in Normal mode. Use `keys.visual.Q` to bind the same key explicitly during a selection.
+
+Set `vim_extra_keys = true` for K1’s earlier Backspace motion and extra Visual shortcuts, including `s`, `S`, `C`, `X` and `Y`. Leave it off to retain the selection and count on unbound keys.
+
 ## Coding tools
 
 - **Unavailable pickers.** If the theme or buffer plugin is unavailable, K1 blocks keyboard edits and paste. Press **Esc** to resume editing. The plugin stays disabled.
