@@ -47,7 +47,7 @@
     let b = a.install("notes.md", source, :none)
     for i in 0.until(16) {
       let mark = mem/current-arena().mark()
-      b.markdown.sync(b)
+      finish-index(b)
       mem/current-arena().pop-to-mark(mark)
       assert-equals(b.markdown.images.len, 3)
       assert-equals(b.markdown.image-at(18).!.target, "one.png")

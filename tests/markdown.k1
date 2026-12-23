@@ -1,4 +1,16 @@
 #if k1/test ns tests-markdown {
+  // Layout and navigation assertions need the published index. A quick
+  // first pass may leave a paragraph queued for the normal idle parser.
+  fn finish-index(b: *editor/item) {
+    b.markdown.sync(b)
+    for 0.until(2048) {
+      if b.markdown.loaded return
+      assert(b.markdown.retry is :pending)
+      let _ = b.retry-markdown()
+    }
+    assert(b.markdown.loaded)
+  }
+
   fn(test-runtime) fence-markers-whitespace-and-open-end() {
     let t = doc/text/new("before\r\n ````rs\r\n ```\r\n   ```` extra\r\nfn hello() {}\r\n ```` \t\r\n~~~\n~~~\n~~~\nlast")
     defer t.destroy()
@@ -19,7 +31,7 @@
     let second = "Café é 中文\n---\n\n    # Indented\n\n~~~md\n# Hidden\n~~~\n\n> ### Quoted\n\n- # Listed\n"
     let b = a.install("test.md", first.concat(second), :none)
     let mark = mem/current-arena().mark()
-    b.markdown.sync(b)
+    finish-index(b)
     mem/current-arena().pop-to-mark(mark)
     let items = b.markdown.headings
     assert-equals(items.len(), 7)
@@ -79,7 +91,7 @@
     let real = raw.index-of-string("real").!
     for i in 0.until(12) {
       let mark = mem/current-arena().mark()
-      data.sync(b)
+      finish-index(b)
       data.blocks(t)
       data.collect-links(t)
       mem/current-arena().pop-to-mark(mark)
@@ -89,7 +101,7 @@
       assert-equals(data.link-at(real).!, "path.md")
       a.moved(t.start(2))
       test-editor/keys(a, ["2", "x"])
-      data.sync(b)
+      finish-index(b)
       data.blocks(t)
       data.collect-links(t)
       assert-equals(data.sections.len, 1)
@@ -133,7 +145,7 @@
     let b = a.install("guide.md", source, :none)
     let scratch = mem/current-arena().mark()
     let data = b.markdown.&
-    data.sync(b)
+    finish-index(b)
     data.collect-links(a.text())
     mem/current-arena().pop-to-mark(scratch)
     for word in ["label", "title", "nested"]: span[string] {
@@ -383,7 +395,7 @@
   }
 
   fn diagram-at(b: *editor/item, row: size): *markdown/diagram {
-    b.markdown.sync(b)
+    finish-index(b)
     b.markdown.blocks(b.data.text.&)
     require b.markdown.section-at(row).!.body is :diagram view else { crash("Expected a diagram") }
     view
@@ -558,7 +570,7 @@
     let w = a.view()
     let t = b.data.text.&
     let mark = mem/current-arena().mark()
-    b.markdown.sync(b)
+    finish-index(b)
     b.markdown.blocks(t)
     mem/current-arena().pop-to-mark(mark)
     assert-equals(b.markdown.sections.len, 256)
@@ -593,7 +605,7 @@
     a.view().wrap = :some true
     a.surface-size(72, 16)
     a.layout()
-    b.markdown.sync(b)
+    finish-index(b)
     b.markdown.blocks(b.data.text.&)
     let w = a.view()
     w.cursor = b.data.text.start(1203)
