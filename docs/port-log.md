@@ -80,6 +80,10 @@ The first 35 F6 workflows matched 97 of 213 screens and 46 of 105 saves against 
 
 The first sanitizer run passed 656 of 657 checks. Routing practice actions directly to the lesson buffer fixed the remaining motion check. All 657 then passed, along with 40 process tests, 31 Essentials checkpoints, 22 guided and nine quick-tour states. The per-key suites matched 11,083 states directly and verified 43 corrections separately. The 18 mapped history and 59 clipboard cases also passed.
 
+The frozen Apple Silicon build at `ebbae10` (binary digest prefix `55baf678b762`) passed its self-check, 657 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 141.141 seconds, with 496 passes and two skips. Desktop signature verification and the hidden AppKit smoke test passed. Benchmarks ran while a Debian guest and other terminal tests were active.
+
+That same binary repeated all 188 workflows against the published Rust 0.17.0 release with the same 1,041 direct and 67 separate screen checks, plus 535 direct and 29 separate save checks. A development build passed 75 additional groups against isolated Rust `a9af0d1f`, covering repeat, navigation, text objects, mapped edits, Helix views, Insert mouse input and number edits.
+
 ### Finishing typed input before a mapped undo or redo
 
 At `7297c2d`, K1 finishes the pending insertion before applying a mapped history command. The [18 history cases](../tests/parity/mapped_history.py) ran separately against the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. Each run matched 84 screens and 54 saves directly. Another 46 screens and 30 saves matched a control that finished the edit before moving through history. A strict comparison of two cases reported 22 differences.
