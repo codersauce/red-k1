@@ -88,6 +88,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Recognizing Markdown alerts inside quotes
+
+At `6e1a2e3`, a tag such as `[!NOTE]` starts an alert only at the beginning of a block quote. A nested warning keeps its own label and marker color. The [editing test](../tests/markdown.k1) checks the markers through 12 changes to the header.
+
+The initial [13 alert cases](../tests/parity/markdown_rich.py) matched seven of 94 screens against isolated Rust `a9af0d1f`. After the first fix, all 94 matched. Handling transparency and falling back to the quote color brought the theme comparison from 348 to 536 matches out of 536.
+
+The Mac development build then matched 94 screens and two saves against the published 0.17.0 release. It passed 41 groups against the isolated terminal, including 265 rich Markdown screens and four saves. These comparisons preceded a formatting cleanup and the test timing change below.
+
+### Testing syntax availability in nested Markdown
+
+The first Mac sanitizer run passed 756 of 757 checks. A Helix completion preview expected 27 live arenas and found 26. The same executable (digest prefix `b46d41baf4eb`) then passed all 757 checks six times.
+
+A diagnostic with a one-microsecond limit for parsing a fragment reproduced both a missing link style and fewer live arenas for embedded parsers. It does not establish what caused the original Mac or Debian failures.
+
+At `c428446`, the test deadline also applies to partial parses and nested highlighting queries. Interactive deadlines stayed unchanged. Both focused checks passed, followed by all 756 sanitizer checks on the isolated change and all 757 on the integrated build.
+
 ### Stopping a macro when a pane move fails
 
 At `03fdcd0`, a failed pane move reports the missing direction and stops the remaining keys in a macro or mapping. The [terminal test](../tests/terminal_test.py) checks that a delete meant for the pane below leaves the original file alone. Once the pane exists, the macro edits the intended file.
@@ -120,7 +136,7 @@ Another 11 selected groups passed on the development build after the refusal cha
 
 The same frozen binary passed all 13 groups against the published Rust 0.17.0 release, covering quit, failed command sequences, links, Ex commands and plugin macros. It also passed a full rerun of the earlier 54 groups against isolated Rust `a9af0d1f`.
 
-The first Debian x86-64 run at `e12c4bc` (binary digest prefix `6028427d74a1`) passed all 752 ordinary tests and 751 of 752 optimized tests. The [source rendering check](../tests/source-render.k1) stopped at line 176 when the Markdown token lacked the expected link color.
+The first Debian x86-64 run at `e12c4bc` (binary digest prefix `6028427d74a1`) passed all 752 ordinary tests and 751 of 752 optimized tests. The [source rendering check](../tests/source-render.k1) stopped at line 176 when the Markdown token lacked the expected link color. A [later diagnostic](#testing-syntax-availability-in-nested-markdown) reproduced a similar symptom with a forced timeout.
 
 ### Editing wrapped Markdown tables
 
