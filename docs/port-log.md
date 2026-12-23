@@ -100,6 +100,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking Tree-sitter conditions before selecting an edit
+
+At `ac54375` (tree `e26d8fad`), structural editing, indentation and highlighting share the [Tree-sitter predicate checks](../services/syntax-predicates.k1). K1 validates arguments and regular expressions before adopting a grammar. It compares captured text in pairs. An `any-` condition requires at least one qualifying capture. Custom highlight names use the active theme.
+
+The Mac development build passed `make check`, all 834 sanitizer tests and eight focused grammar tests. Against each of isolated Rust `a9af0d1f` and the published 0.17.0 terminal, it matched 114 configuration checks, 456 filetype reports, 114 indentation reports and 15 additional conditional indentation cases. All 90 [custom highlight screens](../tests/parity/query_highlights.py) matched across three themes. The initial explicit style had differed on all six screens.
+
+The [custom text object tests](../tests/parity/query_predicates.py) covered 108 screens and 54 file comparisons per reference. Eighteen cases matched directly. Nine used a second Rust query to check the intended range. Without those controls, `--strict` against isolated Rust reported 22 differing screens and nine differing first saves. All nine undo results matched.
+
+Both references matched 103 [structural editing histories](../tests/parity/vim_structure.py), 591 screens and 206 saves. All 19 groups covering those histories and the custom predicates passed against the release. The wider isolated run passed 46 groups, including 973 source screens.
+
+**Waiting for a fresh save.** The first release comparison passed 25 of 26 groups. One Rust capture still showed the previous call list. After waiting for the modified marker, 18 of 19 groups passed, with one K1 read of the previous save after undo. Delaying the client reproduced that stale read six times in six attempts per editor, compared with zero of six at normal speed. This did not establish the cause of the original misses.
+
+At `9f9e3db`, the driver checks for a completed edit and waits for a new save notice and changed bytes on disk. All 24 delayed and ordinary checks passed. The [mouse drag checks](../tests/parity/mouse_scroll.py) using the same wait matched 36 screens and 24 saves.
+
 ### Keeping working language rules after a failed reload
 
 At `2d46c8a` (tree `4246a1c8`), startup skips a bad language definition and keeps valid ones. An invalid replacement during `:languages reload` leaves the previous rules in place. The [reload test](../tests/languages_reload_test.py) checked that a draft kept its comment rules and undo history until a corrected definition took effect. Across 30 rejected reloads, K1 kept one warning and cleared it after repair.
