@@ -38,6 +38,17 @@ def reference(oracle, cases, temp):
     for case, record, steps in zip(cases, records, observations, strict=True):
         for expected, fields in zip(record["states"], steps, strict=True):
             fields["state"] = expected
+        # A fresh run can reproduce the same mistake in both editors.
+        # Check independently transcribed results before comparing them.
+        for step, checks in case.get("checks", ()):
+            if not 1 <= step <= len(steps):
+                raise ValueError(f"{case['id']} has no step {step}")
+            state = record["states"][step - 1]
+            for field, value in checks.items():
+                if type(state[field]) is not type(value) or state[field] != value:
+                    raise ValueError(
+                        f"{case['id']} step {step} expected {field}={value!r}, got {state[field]!r}"
+                    )
         if "states" not in case:
             case["states"] = record["states"]
         if case != record:

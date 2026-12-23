@@ -1,0 +1,796 @@
+{
+  "tests/editing.rs:rust_syntax_indentation_open_lines_closer_and_undo": [
+    {"file": "main.rs", "initial": "fn wrap() {\n    if pos.x > 0 {\n}\n", "keys": [{"action": "MoveDown"}, {"action": "InsertLineBelowCursor"}, {"action": {"InsertCharAtCursorPos": "p"}}, {"action": {"InsertCharAtCursorPos": "o"}}, {"action": {"InsertCharAtCursorPos": "s"}}, {"action": {"InsertCharAtCursorPos": "."}}, {"action": {"InsertCharAtCursorPos": "x"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "+"}}, {"action": {"InsertCharAtCursorPos": "="}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "S"}}, {"action": {"InsertCharAtCursorPos": "C"}}, {"action": {"InsertCharAtCursorPos": "R"}}, {"action": {"InsertCharAtCursorPos": "E"}}, {"action": {"InsertCharAtCursorPos": "E"}}, {"action": {"InsertCharAtCursorPos": "N"}}, {"action": {"InsertCharAtCursorPos": "_"}}, {"action": {"InsertCharAtCursorPos": "W"}}, {"action": {"InsertCharAtCursorPos": "I"}}, {"action": {"InsertCharAtCursorPos": "D"}}, {"action": {"InsertCharAtCursorPos": "T"}}, {"action": {"InsertCharAtCursorPos": "H"}}, {"action": {"InsertCharAtCursorPos": ";"}}, {"action": {"EnterMode": "Normal"}}, {"action": "InsertLineBelowCursor"}, {"action": {"InsertCharAtCursorPos": "}"}}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[2, {"x": 8, "y": 2}], [26, {"x": 8, "y": 3}], [27, {"x": 5, "y": 3}], [28, {"text": "fn wrap() {\n    if pos.x > 0 {\n        pos.x += SCREEN_WIDTH;\n    }\n}\n"}], [29, {"text": "fn wrap() {\n    if pos.x > 0 {\n        pos.x += SCREEN_WIDTH;\n}\n"}], [30, {"text": "fn wrap() {\n    if pos.x > 0 {\n        pos.x += SCREEN_WIDTH;\n    }\n}\n"}]]}
+  ],
+  "tests/editing.rs:rust_syntax_indentation_enter_splits_empty_pair": [
+    {"file": "main.rs", "initial": "fn f() {}", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"SetCursor": [8, 0]}}, {"action": "InsertNewLine"}, {"action": {"InsertCharAtCursorPos": "w"}}, {"action": {"InsertCharAtCursorPos": "o"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "k"}}, {"action": {"InsertCharAtCursorPos": "("}}, {"action": {"InsertCharAtCursorPos": ")"}}, {"action": {"InsertCharAtCursorPos": ";"}}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}], "checks": [[3, {"x": 4, "y": 1}], [3, {"text": "fn f() {\n    \n}"}], [12, {"text": "fn f() {}"}]]}
+  ],
+  "tests/editing.rs:rust_syntax_indentation_open_above_closer": [
+    {"file": "main.rs", "initial": "fn f() {\n}", "keys": [{"action": "MoveDown"}, {"action": "InsertLineAtCursor"}, {"action": {"InsertCharAtCursorPos": "w"}}, {"action": {"InsertCharAtCursorPos": "o"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "k"}}, {"action": {"InsertCharAtCursorPos": "("}}, {"action": {"InsertCharAtCursorPos": ")"}}, {"action": {"InsertCharAtCursorPos": ";"}}], "checks": [[2, {"x": 4, "y": 1}], [9, {"text": "fn f() {\n    work();\n}"}]]}
+  ],
+  "tests/editing.rs:rust_syntax_indentation_open_below_compound_closers": [
+    {"file": "main.rs", "initial": "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n            }),\n        };", "keys": [{"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "InsertLineBelowCursor"}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "x"}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": ":"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "u"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": ","}}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}], "checks": [[3, {"x": 12, "y": 3}], [3, {"text": "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n            }),\n            \n        };"}], [16, {"text": "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n            }),\n        };"}]]}
+  ],
+  "tests/editing.rs:rust_syntax_indentation_enter_after_compound_closers": [
+    {"file": "main.rs", "initial": "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n            }),\n        };", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"SetCursor": [15, 2]}}, {"action": "InsertNewLine"}], "checks": [[3, {"x": 12, "y": 3}], [3, {"text": "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n            }),\n            \n        };"}]]}
+  ],
+  "tests/editing.rs:rust_syntax_indentation_open_above_after_compound_closers": [
+    {"file": "main.rs", "initial": "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n            }),\n        };", "keys": [{"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "InsertLineAtCursor"}], "checks": [[4, {"x": 12, "y": 3}], [4, {"text": "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n            }),\n            \n        };"}]]}
+  ],
+  "tests/editing.rs:comment_gcc_toggles_the_current_line": [
+    {"file": "main.rs", "initial": "    let value = 1;", "keys": ["g", "c", "c", "g", "c", "c"], "checks": [[3, {"text": "    // let value = 1;"}], [6, {"text": "    let value = 1;"}]]}
+  ],
+  "tests/editing.rs:comment_gcc_honors_a_line_count": [
+    {"file": "main.rs", "initial": "alpha\nbeta\ngamma\ndelta", "keys": ["3", "g", "c", "c"], "checks": [[4, {"text": "// alpha\n// beta\n// gamma\ndelta"}]]}
+  ],
+  "tests/editing.rs:comment_operator_covers_vertical_motions": [
+    {"file": "main.rs", "initial": "alpha\nbeta\ngamma", "keys": ["g", "c", "j"], "checks": [[3, {"text": "// alpha\n// beta\ngamma"}]]}
+  ],
+  "tests/editing.rs:comment_operator_honors_a_motion_count": [
+    {"file": "main.rs", "initial": "alpha\nbeta\ngamma\ndelta", "keys": ["g", "c", "2", "j"], "checks": [[4, {"text": "// alpha\n// beta\n// gamma\ndelta"}]]}
+  ],
+  "tests/editing.rs:comment_operator_covers_a_word_text_object_linewise": [
+    {"file": "main.rs", "initial": "alpha beta\ngamma", "keys": ["g", "c", "i", "w"], "checks": [[4, {"text": "// alpha beta\ngamma"}]]}
+  ],
+  "tests/editing.rs:comment_range_aligns_at_the_least_indented_nonblank_line": [
+    {"file": "main.rs", "initial": "    alpha\n      beta\n\n    gamma", "keys": ["4", "g", "c", "c"], "checks": [[4, {"text": "    // alpha\n    //   beta\n    //\n    // gamma"}]]}
+  ],
+  "tests/editing.rs:comment_range_uncomments_only_when_every_nonblank_line_is_commented": [
+    {"file": "main.rs", "initial": "    // alpha\n    // beta", "keys": ["2", "g", "c", "c"], "checks": [[4, {"text": "    alpha\n    beta"}]]}
+  ],
+  "tests/editing.rs:comment_range_comments_mixed_comment_states_together": [
+    {"file": "main.rs", "initial": "    // alpha\n    beta", "keys": ["2", "g", "c", "c"], "checks": [[4, {"text": "    // // alpha\n    // beta"}]]}
+  ],
+  "tests/editing.rs:comment_characterwise_visual_selection_toggles_whole_lines": [
+    {"file": "main.rs", "initial": "alpha\n  beta\ngamma", "keys": ["v", "j", "g", "c"], "checks": [[4, {"text": "// alpha\n//   beta\ngamma"}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:comment_linewise_visual_selection_toggles_whole_lines": [
+    {"file": "main.rs", "initial": "alpha\n  beta\ngamma", "keys": ["V", "j", "g", "c"], "checks": [[4, {"text": "// alpha\n//   beta\ngamma"}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:comment_blockwise_visual_selection_toggles_whole_lines": [
+    {"file": "main.rs", "initial": "alpha\n  beta\ngamma", "keys": ["<C-v>", "j", "g", "c"], "checks": [[4, {"text": "// alpha\n//   beta\ngamma"}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:comment_templates_follow_the_active_language": [
+    {"file": "config.fish", "initial": "    set name fish", "keys": ["g", "c", "c", "g", "c", "c"], "checks": [[3, {"text": "    # set name fish"}], [6, {"text": "    set name fish"}]]},
+    {"file": "main.py", "initial": "    value = 1", "keys": ["g", "c", "c", "g", "c", "c"], "checks": [[3, {"text": "    # value = 1"}], [6, {"text": "    value = 1"}]]},
+    {"file": "main.lua", "initial": "    local value = 1", "keys": ["g", "c", "c", "g", "c", "c"], "checks": [[3, {"text": "    -- local value = 1"}], [6, {"text": "    local value = 1"}]]},
+    {"file": "index.html", "initial": "    <div>hello</div>", "keys": ["g", "c", "c", "g", "c", "c"], "checks": [[3, {"text": "    <!-- <div>hello</div> -->"}], [6, {"text": "    <div>hello</div>"}]]},
+    {"file": "site.css", "initial": "    color: red;", "keys": ["g", "c", "c", "g", "c", "c"], "checks": [[3, {"text": "    /* color: red; */"}], [6, {"text": "    color: red;"}]]}
+  ],
+  "tests/editing.rs:comment_operation_is_one_undoable_and_redoable_transaction": [
+    {"file": "main.rs", "initial": "alpha\nbeta\ngamma", "keys": ["3", "g", "c", "c", "u", {"action": "Redo"}], "checks": [[4, {"text": "// alpha\n// beta\n// gamma"}], [5, {"text": "alpha\nbeta\ngamma"}], [6, {"text": "// alpha\n// beta\n// gamma"}]]}
+  ],
+  "tests/editing.rs:comment_gcc_is_repeatable_at_the_current_cursor": [
+    {"file": "main.rs", "initial": "alpha\nbeta\ngamma", "keys": ["g", "c", "c", "j", "."], "checks": [[5, {"text": "// alpha\n// beta\ngamma"}]]}
+  ],
+  "tests/editing.rs:comment_text_object_uncomments_the_contiguous_comment_block": [
+    {"file": "main.rs", "initial": "// alpha\n// beta\ngamma", "keys": ["g", "c", "g", "c"], "checks": [[4, {"text": "alpha\nbeta\ngamma"}]]}
+  ],
+  "tests/editing.rs:comment_text_object_can_be_deleted": [
+    {"file": "main.rs", "initial": "// alpha\n// beta\ngamma", "keys": ["d", "g", "c"], "checks": [[3, {"text": "gamma"}]]}
+  ],
+  "tests/editing.rs:comment_operation_preserves_windows_line_endings": [
+    {"file": "main.rs", "initial": "alpha\r\nbeta\r\n", "keys": ["2", "g", "c", "c"], "checks": [[4, {"text": "// alpha\r\n// beta\r\n"}]]}
+  ],
+  "tests/editing.rs:enter_continues_documentation_comment_leaders": [
+    {"file": "main.rs", "initial": "    /// alpha beta", "keys": ["A", "<Enter>", {"action": {"InsertCharAtCursorPos": "g"}}, {"action": {"InsertCharAtCursorPos": "a"}}, {"action": {"InsertCharAtCursorPos": "m"}}, {"action": {"InsertCharAtCursorPos": "m"}}, {"action": {"InsertCharAtCursorPos": "a"}}, "<Esc>", "u"], "checks": [[7, {"text": "    /// alpha beta\n    /// gamma"}], [7, {"x": 13, "y": 1}], [9, {"text": "    /// alpha beta"}]]}
+  ],
+  "tests/editing.rs:comment_unknown_language_leaves_the_buffer_unchanged": [
+    {"file": "data.json", "initial": "{\"value\": 1}", "keys": ["g", "c", "c"], "checks": [[3, {"text": "{\"value\": 1}"}]]}
+  ],
+  "tests/editing.rs:comment_unnamed_buffer_fails_without_changing_the_buffer": [
+    {"file": null, "initial": "alpha", "keys": ["g", "c", "c"], "checks": [[3, {"text": "alpha"}]]}
+  ],
+  "tests/editing.rs:change_word_and_dot_each_have_a_file_undo_entry": [
+    {"file": null, "initial": "one two", "keys": ["c", "w", "X", "<Esc>", "w", ".", "u", "u"], "checks": [[6, {"text": "X X"}], [7, {"text": "X two"}], [8, {"text": "one two"}]]}
+  ],
+  "tests/editing.rs:counted_dot_overrides_the_word_change_count_in_one_transaction": [
+    {"file": null, "initial": "one two three four five", "keys": ["c", "w", "X", "<Esc>", "w", "2", ".", "u"], "checks": [[7, {"text": "X X four five"}], [8, {"text": "X two three four five"}]]}
+  ],
+  "tests/editing.rs:operator_search_dot_reuses_the_query_from_the_change": [
+    {"file": null, "initial": "abcEND defEND zz", "keys": ["c", "/", "E", "D", "<Left>", "N", "<Enter>", "X", "<Esc>", "/", "d", "e", "f", "<Enter>", ".", "u"], "checks": [[15, {"text": "XEND XEND zz"}], [16, {"text": "XEND defEND zz"}]]}
+  ],
+  "tests/editing.rs:file_block_delete_repeats_the_original_width_at_a_new_column": [
+    {"file": null, "initial": "abcdefg\nABCDEFG\n1234567\nzyxwvut", "keys": ["<C-v>", "j", "l", "d", "j", "j", "l", "l", ".", "u"], "checks": [[9, {"text": "cdefg\nCDEFG\n12567\nzyvut"}], [10, {"text": "cdefg\nCDEFG\n1234567\nzyxwvut"}]]}
+  ],
+  "tests/editing.rs:dot_repeats_a_direct_change_at_the_current_cursor": [
+    {"file": null, "initial": "abc\ndef", "keys": ["x", "j", "."], "checks": [[3, {"text": "bc\nef"}]]}
+  ],
+  "tests/editing.rs:dot_repeats_an_insert_session_as_one_semantic_change": [
+    {"file": null, "initial": "one\ntwo", "keys": ["i", "X", "<Esc>", "j", "."], "checks": [[5, {"text": "Xone\nXtwo"}]]}
+  ],
+  "tests/editing.rs:dot_repeats_inserted_and_replaced_literal_periods": [
+    {"file": null, "initial": "one\ntwo", "keys": ["i", ".", "f", "o", "o", "<Esc>", "j", "."], "checks": [[8, {"text": ".fooone\ntw.fooo"}]]},
+    {"file": null, "initial": "ab\ncd", "keys": ["r", ".", "j", "."], "checks": [[4, {"text": ".b\n.d"}]]},
+    {"file": null, "initial": "a.b\nc.d", "keys": ["d", "f", ".", "j", "."], "checks": [[5, {"text": "b\nd"}]]}
+  ],
+  "tests/editing.rs:dot_recomputes_operator_motion_at_the_new_location": [
+    {"file": null, "initial": "alpha beta\ngamma delta", "keys": ["d", "w", "j", "."], "checks": [[4, {"text": "beta\ndelta"}]]}
+  ],
+  "tests/editing.rs:count_before_dot_replays_the_completed_change_multiple_times": [
+    {"file": null, "initial": "abcdef", "keys": ["x", "2", "."], "checks": [[3, {"text": "def"}]]}
+  ],
+  "tests/editing.rs:failed_change_does_not_replace_the_last_repeatable_change": [
+    {"file": null, "initial": "a\n\nbc", "keys": ["x", "j", "x", "j", "."], "checks": [[5, {"text": "\n\nc"}]]}
+  ],
+  "tests/editing.rs:dot_covers_text_objects_replace_indent_and_open_line_changes": [
+    {"file": null, "initial": "alpha beta\ngamma delta", "keys": ["d", "i", "w", "j", "."], "checks": [[5, {"text": " beta\n delta"}]]},
+    {"file": null, "initial": "ab\ncd", "keys": ["r", "X", "j", "."], "checks": [[4, {"text": "Xb\nXd"}]]},
+    {"file": null, "initial": "one\ntwo", "keys": [">", ">", "j", "."], "checks": [[4, {"text": "    one\n    two"}]]},
+    {"file": null, "initial": "one\ntwo", "keys": ["o", "X", "<Esc>", "j", "."], "checks": [[5, {"text": "one\nX\ntwo\nX"}]]}
+  ],
+  "tests/editing.rs:counted_replace_and_dot_recompute_at_the_new_cursor": [
+    {"file": null, "initial": "abcd\nefgh", "keys": ["3", "r", "X", "j", ".", "0", "."], "checks": [[5, {"text": "XXXd\nefgh"}], [7, {"text": "XXXd\nXXXh"}]]}
+  ],
+  "tests/editing.rs:dot_preserves_the_last_edit_across_counted_keyboard_undo_and_redo": [
+    {"file": null, "initial": "abc\ndef\nghi", "keys": ["r", "X", "j", ".", "2", "u", "<C-r>", "j", ".", "u", "j", "."], "checks": [[6, {"text": "abc\ndef\nghi"}], [9, {"text": "Xbc\nXef\nghi"}], [12, {"text": "Xbc\ndef\nXhi"}]]}
+  ],
+  "tests/editing.rs:macro_records_and_replays_normal_insert_and_motion_events": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["q", "a", "i", "X", "<Esc>", "j", "q", "@", "a", "@", "@"], "checks": [[11, {"text": "Xone\nXtwo\nXthree"}]]}
+  ],
+  "tests/editing.rs:macro_records_literal_q_input_before_the_normal_mode_stop": [
+    {"file": null, "initial": "one\ntwo", "keys": ["q", "a", "i", "q", "<Esc>", "j", "q", "@", "a"], "checks": [[9, {"text": "qone\nqtwo"}]]},
+    {"file": null, "initial": "ab\ncd", "keys": ["q", "a", "r", "q", "j", "q", "@", "a"], "checks": [[8, {"text": "qb\nqd"}]]}
+  ],
+  "tests/editing.rs:counted_macro_playback_runs_the_register_repeatedly": [
+    {"file": null, "initial": "abc\ndef\nghi", "keys": ["q", "a", "x", "j", "q", "2", "@", "a", "u", "<C-r>"], "checks": [[8, {"text": "bc\nef\nhi"}], [9, {"text": "bc\ndef\nghi"}], [10, {"text": "bc\nef\nhi"}]]}
+  ],
+  "tests/editing.rs:named_mark_tracks_insertions_with_right_affinity_and_undo_redo": [
+    {"file": null, "initial": "alpha\nbeta", "keys": ["m", "a", "i", "X", "<Esc>", "`", "a", "u", "`", "a", {"action": "Redo"}, "`", "a"], "checks": [[7, {"x": 1, "y": 0}], [10, {"x": 0, "y": 0}], [13, {"x": 1, "y": 0}]]}
+  ],
+  "tests/editing.rs:mark_jumps_participate_in_the_jumplist_and_support_linewise_motion": [
+    {"file": null, "initial": "  alpha\nbeta\ngamma", "keys": ["m", "a", "G", "'", "a", "'", "'", "'", "'"], "checks": [[5, {"x": 2, "y": 0}], [7, {"x": 0, "y": 2}], [9, {"x": 2, "y": 0}]]}
+  ],
+  "tests/editing.rs:last_change_and_last_visual_marks_are_available": [
+    {"file": null, "initial": "alpha\nbeta", "keys": ["x", "G", "`", ".", "v", "l", "<Esc>", "G", "`", "<", "`", ">"], "checks": [[4, {"x": 0, "y": 0}], [10, {"x": 0, "y": 0}], [12, {"x": 1, "y": 0}]]}
+  ],
+  "tests/editing.rs:gv_restores_the_last_visual_area_mode_and_direction": [
+    {"file": null, "initial": "abcdef\nsecond", "keys": ["l", "l", "v", "h", "<Esc>", "G", "g", "v", {"action": "MoveLeft"}], "checks": [[8, {"mode": "Visual"}], [8, {"selection": [1, 0, 2, 0]}], [8, {"x": 1, "y": 0}], [9, {"selection": [0, 0, 2, 0]}]]}
+  ],
+  "tests/editing.rs:gv_in_visual_mode_exchanges_current_and_previous_areas": [
+    {"file": null, "initial": "abcdef", "keys": ["v", "l", "<Esc>", "l", "l", "v", "l", "g", "v", "g", "v"], "checks": [[7, {"selection": [3, 0, 4, 0]}], [9, {"selection": [0, 0, 1, 0]}], [11, {"selection": [3, 0, 4, 0]}]]}
+  ],
+  "tests/editing.rs:test_insert_mode": [
+    {"file": null, "initial": "Hello World", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "H"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"EnterMode": "Normal"}}], "checks": [[1, {"mode": "Insert"}], [4, {"text": "Hi Hello World"}], [5, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:test_append_mode": [
+    {"file": null, "initial": "Hello World", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": "h"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"EnterMode": "Normal"}}], "checks": [[6, {"mode": "Insert"}], [12, {"text": "Hello there World"}]]}
+  ],
+  "tests/editing.rs:test_open_line_below": [
+    {"file": null, "initial": "Line 1\nLine 2", "keys": [{"action": "InsertLineBelowCursor"}, {"action": {"InsertCharAtCursorPos": "N"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "w"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"EnterMode": "Normal"}}], "checks": [[1, {"mode": "Insert"}], [1, {"x": 0, "y": 1}], [9, {"text": "Line 1\nNew line\nLine 2"}]]}
+  ],
+  "tests/editing.rs:test_enter_on_opened_indented_blank_line_moves_generated_indentation": [
+    {"file": null, "initial": "fn name() {\n    let a = 1;\n}", "keys": [{"action": "MoveDown"}, {"action": "InsertLineBelowCursor"}, {"action": "InsertNewLine"}], "checks": [[2, {"x": 4, "y": 2}], [3, {"x": 4, "y": 3}], [3, {"text": "fn name() {\n    let a = 1;\n\n    \n}"}]]}
+  ],
+  "tests/editing.rs:python_autoindent_works_without_a_pack": [
+    {"file": "sample.py", "initial": "def something(x):", "keys": [{"action": "InsertLineBelowCursor"}], "checks": [[1, {"x": 4, "y": 1}], [1, {"text": "def something(x):\n    "}]]},
+    {"file": "gui.pyw", "initial": "def something(x):", "keys": [{"action": "InsertLineBelowCursor"}], "checks": [[1, {"x": 4, "y": 1}], [1, {"text": "def something(x):\n    "}]]},
+    {"file": "api.pyi", "initial": "def something(x):", "keys": [{"action": "InsertLineBelowCursor"}], "checks": [[1, {"x": 4, "y": 1}], [1, {"text": "def something(x):\n    "}]]}
+  ],
+  "tests/editing.rs:python_enter_indents_a_suite_and_dedents_after_return": [
+    {"file": "a.py", "initial": "", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "d"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "f"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "s"}}, {"action": {"InsertCharAtCursorPos": "o"}}, {"action": {"InsertCharAtCursorPos": "m"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": "h"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "g"}}, {"action": {"InsertCharAtCursorPos": "("}}, {"action": {"InsertCharAtCursorPos": "x"}}, {"action": {"InsertCharAtCursorPos": ")"}}, {"action": {"InsertCharAtCursorPos": ":"}}, {"action": "InsertNewLine"}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": "u"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "x"}}, {"action": "InsertNewLine"}], "checks": [[19, {"x": 4, "y": 1}], [28, {"x": 0, "y": 2}], [28, {"text": "def something(x):\n    return x\n"}]]}
+  ],
+  "tests/editing.rs:python_ignores_colons_in_comments_and_strings": [
+    {"file": "a.py", "initial": "value = 1  # note:", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": "MoveToLineEnd"}, {"action": "MoveRight"}, {"action": "InsertNewLine"}], "checks": [[4, {"x": 0, "y": 1}]]},
+    {"file": "a.py", "initial": "value = \"note:\"", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": "MoveToLineEnd"}, {"action": "MoveRight"}, {"action": "InsertNewLine"}], "checks": [[4, {"x": 0, "y": 1}]]}
+  ],
+  "tests/editing.rs:backspace_uses_soft_tab_stops_inside_leading_indentation": [
+    {"file": "a.py", "initial": "values = [", "keys": [{"action": "InsertLineBelowCursor"}, {"action": "DeletePreviousChar"}, {"action": "DeletePreviousChar"}, {"action": {"InsertCharAtCursorPos": "v"}}, {"action": {"InsertCharAtCursorPos": "a"}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "u"}}, {"action": {"InsertCharAtCursorPos": "e"}}], "checks": [[1, {"x": 8, "y": 1}], [2, {"x": 4, "y": 1}], [3, {"x": 0, "y": 1}], [8, {"text": "values = [\nvalue"}]]}
+  ],
+  "tests/editing.rs:tab_advances_to_the_next_soft_tab_stop": [
+    {"file": "a.py", "initial": "  value", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"SetCursor": [2, 0]}}, {"action": "InsertTab"}], "checks": [[3, {"x": 4, "y": 0}], [3, {"text": "    value"}]]}
+  ],
+  "tests/editing.rs:tab_shifts_preserve_leading_unicode_spaces": [
+    {"file": null, "initial": "　word\n tag", "keys": ["V", "j", ">", "V", "j", "<"], "checks": [[3, {"text": "    　word\n     tag"}], [6, {"text": "　word\n tag"}]]}
+  ],
+  "tests/editing.rs:generated_indent_cleans_up_when_insert_mode_moves_to_another_line": [
+    {"file": "a.py", "initial": "def something(x):\nnext", "keys": [{"action": "InsertLineBelowCursor"}, {"action": "MoveDown"}], "checks": [[1, {"text": "def something(x):\n    \nnext"}], [2, {"text": "def something(x):\n\nnext"}]]}
+  ],
+  "tests/editing.rs:python_autoindent_and_inserted_text_undo_as_one_change": [
+    {"file": "a.py", "initial": "def something(x):\nnext", "keys": [{"action": "InsertLineBelowCursor"}, {"action": {"InsertCharAtCursorPos": "v"}}, {"action": {"InsertCharAtCursorPos": "a"}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "u"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[7, {"text": "def something(x):\n    value\nnext"}], [8, {"text": "def something(x):\nnext"}], [9, {"text": "def something(x):\n    value\nnext"}]]}
+  ],
+  "tests/editing.rs:test_enter_on_existing_whitespace_only_line_preserves_indentation": [
+    {"file": null, "initial": "    \nnext", "keys": [{"action": {"SetCursor": [3, 0]}}, {"action": "InsertNewLine"}], "checks": [[2, {"x": 4, "y": 1}], [2, {"text": "   \n     \nnext"}]]}
+  ],
+  "tests/editing.rs:test_open_line_above": [
+    {"file": null, "initial": "Line 1\nLine 2", "keys": [{"action": "MoveDown"}, {"action": "InsertLineAtCursor"}, {"action": {"InsertCharAtCursorPos": "M"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "d"}}, {"action": {"InsertCharAtCursorPos": "d"}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"EnterMode": "Normal"}}], "checks": [[2, {"mode": "Insert"}], [2, {"x": 0, "y": 1}], [13, {"text": "Line 1\nMiddle line\nLine 2"}]]}
+  ],
+  "tests/editing.rs:test_delete_char": [
+    {"file": null, "initial": "Hello World", "keys": [{"action": "DeleteCharAtCursorPos"}, {"action": "MoveToNextWord"}, {"action": "MoveLeft"}, {"action": "DeleteCharAtCursorPos"}], "checks": [[1, {"text": "ello World"}], [4, {"text": "elloWorld"}]]}
+  ],
+  "tests/editing.rs:test_delete_line": [
+    {"file": null, "initial": "Line 1\nLine 2\nLine 3", "keys": [{"action": "MoveDown"}, {"action": "DeleteCurrentLine"}], "checks": [[2, {"text": "Line 1\nLine 3"}], [2, {"x": 0, "y": 1}]]}
+  ],
+  "tests/editing.rs:test_change_word": [
+    {"file": null, "initial": "Hello World Test", "keys": [{"action": "DeleteWord"}, {"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "H"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"EnterMode": "Normal"}}], "checks": [[2, {"mode": "Insert"}], [5, {"text": "Hi World Test"}]]}
+  ],
+  "tests/editing.rs:visual_change_replaces_selection_and_undoes_as_one_transaction": [
+    {"file": null, "initial": "alpha beta", "keys": ["v", "w", "c", "R", "E", "P", "L", "A", "C", "E", "D", "<Esc>", {"action": "Undo"}, {"action": "Redo"}], "checks": [[3, {"mode": "Insert"}], [3, {"text": "eta"}], [12, {"mode": "Normal"}], [12, {"text": "REPLACEDeta"}], [13, {"text": "alpha beta"}], [14, {"text": "REPLACEDeta"}]]}
+  ],
+  "tests/editing.rs:visual_line_change_leaves_one_replacement_line": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["V", "j", "c", "X", "<Esc>", {"action": "Undo"}], "checks": [[3, {"mode": "Insert"}], [3, {"text": "\nthree"}], [5, {"text": "X\nthree"}], [6, {"text": "one\ntwo\nthree"}]]}
+  ],
+  "tests/editing.rs:visual_block_change_replaces_each_selected_row": [
+    {"file": null, "initial": "abcd\nefgh\nijkl", "keys": ["<C-v>", "j", "j", "l", "c", "X", "<Esc>", {"action": "Undo"}, {"action": "Redo"}], "checks": [[5, {"mode": "Insert"}], [5, {"text": "cd\ngh\nkl"}], [7, {"text": "Xcd\nXgh\nXkl"}], [8, {"text": "abcd\nefgh\nijkl"}], [9, {"text": "Xcd\nXgh\nXkl"}]]}
+  ],
+  "tests/editing.rs:test_delete_inner_word_key_sequence": [
+    {"file": null, "initial": "alpha beta gamma", "keys": [{"action": "MoveToNextWord"}, "d", "i", "w"], "checks": [[4, {"text": "alpha  gamma"}], [4, {"x": 6, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_delete_inner_word_excludes_macro_bang_from_identifier": [
+    {"file": null, "initial": "println!(\"hi\");", "keys": ["d", "i", "w"], "checks": [[3, {"text": "!(\"hi\");"}], [3, {"x": 0, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_delete_around_word_key_sequence": [
+    {"file": null, "initial": "alpha beta gamma", "keys": [{"action": "MoveToNextWord"}, "d", "a", "w"], "checks": [[4, {"text": "alpha gamma"}], [4, {"x": 6, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_change_inner_word_key_sequence": [
+    {"file": null, "initial": "alpha beta gamma", "keys": [{"action": "MoveToNextWord"}, "c", "i", "w", {"action": {"InsertCharAtCursorPos": "B"}}, {"action": {"InsertCharAtCursorPos": "E"}}, {"action": {"InsertCharAtCursorPos": "T"}}, {"action": {"InsertCharAtCursorPos": "A"}}], "checks": [[4, {"mode": "Insert"}], [8, {"text": "alpha BETA gamma"}]]}
+  ],
+  "tests/editing.rs:test_delete_inner_and_around_nested_parens": [
+    {"file": null, "initial": "foo(bar(baz), qux)", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "i", "("], "checks": [[11, {"text": "foo(bar(), qux)"}]]},
+    {"file": null, "initial": "foo(bar(baz), qux)", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "a", "("], "checks": [[11, {"text": "foo(bar, qux)"}]]}
+  ],
+  "tests/editing.rs:test_delete_inner_multiline_braces": [
+    {"file": null, "initial": "fn main() {\n    call(arg);\n}", "keys": [{"action": "MoveDown"}, {"action": "MoveToFirstLineChar"}, "d", "i", "{"], "checks": [[5, {"text": "fn main() {}"}], [5, {"x": 11, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_delete_text_object_aliases": [
+    {"file": null, "initial": "items[alpha]", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "i", "]"], "checks": [[10, {"text": "items[]"}]]},
+    {"file": null, "initial": "block{alpha}", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "i", "B"], "checks": [[10, {"text": "block{}"}]]},
+    {"file": null, "initial": "Option<alpha>", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "i", ">"], "checks": [[11, {"text": "Option<>"}]]},
+    {"file": null, "initial": "let c = 'x';", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "i", "'"], "checks": [[12, {"text": "let c = '';"}]]},
+    {"file": null, "initial": "cmd `alpha`", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "i", "`"], "checks": [[9, {"text": "cmd ``"}]]}
+  ],
+  "tests/editing.rs:test_delete_inner_and_around_quotes": [
+    {"file": null, "initial": "let s = \"hello world\";", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "i", "\""], "checks": [[13, {"text": "let s = \"\";"}]]},
+    {"file": null, "initial": "let s = \"hello world\";", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, "d", "a", "\""], "checks": [[13, {"text": "let s =;"}]]}
+  ],
+  "tests/editing.rs:test_invalid_operator_motion_does_not_edit": [
+    {"file": null, "initial": "alpha beta", "keys": ["d", "i", "z"], "checks": [[3, {"text": "alpha beta"}], [3, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:operator_line_counts_delete_yank_and_change_as_one_edit": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour", "keys": ["2", "d", "d", "u"], "checks": [[3, {"text": "three\nfour"}], [4, {"text": "one\ntwo\nthree\nfour"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour", "keys": ["2", "y", "y", "G", "p"], "checks": [[5, {"text": "one\ntwo\nthree\nfour\none\ntwo"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour", "keys": ["d", "2", "d"], "checks": [[3, {"text": "three\nfour"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["2", "c", "c", "X", "<Esc>", "u"], "checks": [[5, {"text": "X\nthree"}], [6, {"text": "one\ntwo\nthree"}]]}
+  ],
+  "tests/editing.rs:operator_and_motion_counts_multiply_for_words_and_character_motions": [
+    {"file": null, "initial": "one two three four five", "keys": ["2", "d", "w"], "checks": [[3, {"text": "three four five"}]]},
+    {"file": null, "initial": "one two three four five", "keys": ["d", "2", "w"], "checks": [[3, {"text": "three four five"}]]},
+    {"file": null, "initial": "one two three four five six", "keys": ["2", "d", "2", "w"], "checks": [[4, {"text": "five six"}]]},
+    {"file": null, "initial": "a.b.c.d", "keys": ["2", "d", "f", "."], "checks": [[4, {"text": "c.d"}]]},
+    {"file": null, "initial": "a.b.c.d", "keys": ["d", "2", "f", "."], "checks": [[4, {"text": "c.d"}]]},
+    {"file": null, "initial": "a.b.c.d", "keys": ["d", "2", "t", "."], "checks": [[4, {"text": ".c.d"}]]},
+    {"file": null, "initial": "α β γ δ", "keys": ["c", "2", "w", "X", "<Esc>"], "checks": [[5, {"text": "X γ δ"}]]},
+    {"file": null, "initial": "one two", "keys": ["d", "2", "w"], "checks": [[3, {"text": ""}]]},
+    {"file": null, "initial": "α β", "keys": ["d", "2", "w"], "checks": [[3, {"text": ""}]]},
+    {"file": null, "initial": "one x", "keys": ["d", "w"], "checks": [[2, {"text": "x"}]]}
+  ],
+  "tests/editing.rs:counted_operator_survives_dot_and_macro_replay": [
+    {"file": null, "initial": "one two three\nfour five six", "keys": ["d", "2", "w", "j", "."], "checks": [[5, {"text": "three\nsix"}]]},
+    {"file": null, "initial": "one two three\nfour five six", "keys": ["q", "a", "d", "2", "w", "j", "q", "@", "a"], "checks": [[9, {"text": "three\nsix"}]]}
+  ],
+  "tests/editing.rs:test_delete_till_forward_accepts_any_target_character": [
+    {"file": null, "initial": "alpha.beta", "keys": ["d", "t", "."], "checks": [[3, {"text": ".beta"}], [3, {"x": 0, "y": 0}]]},
+    {"file": null, "initial": "alpha beta", "keys": ["d", "t", "b"], "checks": [[3, {"text": "beta"}], [3, {"x": 0, "y": 0}]]},
+    {"file": null, "initial": "alpha¶beta", "keys": ["d", "t", "¶"], "checks": [[3, {"text": "¶beta"}], [3, {"x": 0, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_delete_till_adjacent_target_deletes_current_character": [
+    {"file": null, "initial": "a.alpha", "keys": ["d", "t", "."], "checks": [[3, {"text": ".alpha"}], [3, {"x": 0, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_delete_till_missing_target_does_not_edit": [
+    {"file": null, "initial": "alpha beta", "keys": ["d", "t", "."], "checks": [[3, {"text": "alpha beta"}], [3, {"x": 0, "y": 0}]]}
+  ],
+  "tests/editing.rs:find_and_till_forward_move_to_the_requested_character": [
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["f", "."], "checks": [[2, {"x": 5, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["t", "."], "checks": [[2, {"x": 4, "y": 0}]]}
+  ],
+  "tests/editing.rs:counted_find_and_till_forward_use_the_nth_match": [
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["2", "f", "."], "checks": [[3, {"x": 10, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["2", "t", "."], "checks": [[3, {"x": 9, "y": 0}]]}
+  ],
+  "tests/editing.rs:delete_and_change_accept_find_forward_suffixes": [
+    {"file": null, "initial": "alpha.beta", "keys": ["d", "f", "."], "checks": [[3, {"text": "beta"}]]},
+    {"file": null, "initial": "alpha.beta", "keys": ["c", "f", ".", {"action": {"InsertCharAtCursorPos": "X"}}], "checks": [[3, {"mode": "Insert"}], [4, {"text": "Xbeta"}]]}
+  ],
+  "tests/editing.rs:change_till_forward_keeps_the_target_character": [
+    {"file": null, "initial": "alpha.beta", "keys": ["c", "t", ".", {"action": {"InsertCharAtCursorPos": "X"}}], "checks": [[3, {"mode": "Insert"}], [4, {"text": "X.beta"}]]}
+  ],
+  "tests/editing.rs:yank_accepts_find_and_till_forward_suffixes": [
+    {"file": null, "initial": "alpha.beta", "keys": ["y", "f", "."], "checks": [[3, {"text": "alpha.beta"}]]},
+    {"file": null, "initial": "alpha.beta", "keys": ["y", "t", "."], "checks": [[3, {"text": "alpha.beta"}]]}
+  ],
+  "tests/editing.rs:visual_find_and_till_forward_extend_the_selection": [
+    {"file": null, "initial": "alpha.beta", "keys": ["v", "f", ".", "x"], "checks": [[3, {"mode": "Visual"}], [3, {"x": 5, "y": 0}], [4, {"text": "beta"}]]},
+    {"file": null, "initial": "alpha.beta", "keys": ["v", "t", ".", "x"], "checks": [[3, {"mode": "Visual"}], [3, {"x": 4, "y": 0}], [4, {"text": ".beta"}]]}
+  ],
+  "tests/editing.rs:missing_find_forward_target_does_not_move_or_edit": [
+    {"file": null, "initial": "alpha beta", "keys": ["f", "."], "checks": [[2, {"text": "alpha beta"}], [2, {"x": 0, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_delete_and_change_line_key_sequences": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": [{"action": "MoveDown"}, "d", "d"], "checks": [[3, {"text": "one\nthree"}], [3, {"x": 0, "y": 1}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": [{"action": "MoveDown"}, "c", "c", {"action": {"InsertCharAtCursorPos": "c"}}, {"action": {"InsertCharAtCursorPos": "h"}}, {"action": {"InsertCharAtCursorPos": "a"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "g"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "d"}}], "checks": [[3, {"mode": "Insert"}], [10, {"text": "one\nchanged\nthree"}]]}
+  ],
+  "tests/editing.rs:test_yank_line_key_sequence_pastes_linewise": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": [{"action": "MoveDown"}, "y", "y", {"action": "Paste"}], "checks": [[3, {"text": "one\ntwo\nthree"}], [3, {"x": 0, "y": 1}], [4, {"text": "one\ntwo\ntwo\nthree"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": [{"action": "MoveDown"}, "y", "y", {"action": "MoveDown"}, {"action": "PasteBefore"}], "checks": [[5, {"text": "one\ntwo\ntwo\nthree"}]]}
+  ],
+  "tests/editing.rs:test_replace_char": [
+    {"file": null, "initial": "Hello World", "keys": ["r", "J"], "checks": [[2, {"text": "Jello World"}], [2, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:test_insert_at_line_start": [
+    {"file": null, "initial": "    Hello World", "keys": [{"action": "MoveToNextWord"}, {"action": "MoveToLineStart"}, {"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "S"}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": "a"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": ":"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"EnterMode": "Normal"}}], "checks": [[3, {"mode": "Insert"}], [3, {"x": 0, "y": 0}], [10, {"text": "Start:     Hello World"}]]}
+  ],
+  "tests/editing.rs:test_append_at_line_end": [
+    {"file": null, "initial": "Hello World", "keys": [{"action": "MoveToLineEnd"}, {"action": {"EnterMode": "Insert"}}, {"action": "MoveRight"}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "T"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "s"}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"EnterMode": "Normal"}}], "checks": [[3, {"mode": "Insert"}], [8, {"text": "Hello World Test"}]]}
+  ],
+  "tests/editing.rs:test_escape_from_insert_clamps_to_last_line_character": [
+    {"file": null, "initial": "Hello", "keys": [{"action": "MoveToLineEnd"}, {"action": {"EnterMode": "Insert"}}, {"action": "MoveRight"}, {"action": {"EnterMode": "Normal"}}], "checks": [[3, {"x": 5, "y": 0}], [4, {"x": 4, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_delete_word": [
+    {"file": null, "initial": "Hello World Test", "keys": [{"action": "DeleteWord"}, {"action": "DeleteWord"}], "checks": [[1, {"text": "World Test"}], [2, {"text": "Test"}]]}
+  ],
+  "tests/editing.rs:delete_word_at_line_end_preserves_the_line_break": [
+    {"file": null, "initial": "alpha beta\nnext line", "keys": ["w", "d", "w"], "checks": [[3, {"text": "alpha \nnext line"}]]},
+    {"file": null, "initial": "alpha beta   \n    next line", "keys": ["w", "d", "w"], "checks": [[3, {"text": "alpha \n    next line"}]]},
+    {"file": null, "initial": "alpha !!!\nnext line", "keys": ["w", "d", "w"], "checks": [[3, {"text": "alpha \nnext line"}]]},
+    {"file": null, "initial": "alpha βeta\n    δelta", "keys": ["w", "d", "w"], "checks": [[3, {"text": "alpha \n    δelta"}]]},
+    {"file": null, "initial": "alpha beta\r\nnext line", "keys": ["w", "d", "w"], "checks": [[3, {"text": "alpha \r\nnext line"}]]},
+    {"file": null, "initial": "alpha beta   \nnext line", "keys": ["w", "e", "l", "d", "w"], "checks": [[5, {"text": "alpha beta\nnext line"}]]},
+    {"file": null, "initial": "   \nnext line", "keys": ["d", "w"], "checks": [[2, {"text": "\nnext line"}]]},
+    {"file": null, "initial": "\n    next line", "keys": ["d", "w"], "checks": [[2, {"text": "    next line"}]]},
+    {"file": null, "initial": "\n\nnext line", "keys": ["d", "w"], "checks": [[2, {"text": "\nnext line"}]]}
+  ],
+  "tests/editing.rs:counted_delete_word_can_cross_a_line_break": [
+    {"file": null, "initial": "alpha beta\n    next line", "keys": ["w", "d", "2", "w"], "checks": [[4, {"text": "alpha line"}]]},
+    {"file": null, "initial": "alpha beta\n    next line", "keys": ["w", "2", "d", "w"], "checks": [[4, {"text": "alpha line"}]]}
+  ],
+  "tests/editing.rs:delete_word_action_preserves_line_breaks_and_deletes_through_eof": [
+    {"file": null, "initial": "alpha beta\nnext line", "keys": [{"action": "MoveToNextWord"}, {"action": "DeleteWord"}], "checks": [[2, {"text": "alpha \nnext line"}]]},
+    {"file": null, "initial": "alpha beta   \n    next line", "keys": [{"action": "MoveToNextWord"}, {"action": "DeleteWord"}], "checks": [[2, {"text": "alpha \n    next line"}]]},
+    {"file": null, "initial": "alpha beta\r\nnext line", "keys": [{"action": "MoveToNextWord"}, {"action": "DeleteWord"}], "checks": [[2, {"text": "alpha \r\nnext line"}]]},
+    {"file": null, "initial": "alpha βeta\n    δelta", "keys": [{"action": "MoveToNextWord"}, {"action": "DeleteWord"}], "checks": [[2, {"text": "alpha \n    δelta"}]]},
+    {"file": null, "initial": "alpha beta", "keys": [{"action": "MoveToNextWord"}, {"action": "DeleteWord"}], "checks": [[2, {"text": "alpha "}]]},
+    {"file": null, "initial": "alpha βeta", "keys": [{"action": "MoveToNextWord"}, {"action": "DeleteWord"}], "checks": [[2, {"text": "alpha "}]]}
+  ],
+  "tests/editing.rs:test_join_lines": [
+    {"file": null, "initial": "alpha\n    beta", "keys": ["J"], "checks": [[1, {"text": "alpha beta"}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n    ) tail", "keys": ["J"], "checks": [[1, {"text": "alpha) tail"}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha \n    beta", "keys": ["J"], "checks": [[1, {"text": "alpha beta"}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "ά\r\n    β", "keys": ["J"], "checks": [[1, {"text": "ά β"}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n  two\n    three\nfour", "keys": ["3", "J"], "checks": [[2, {"text": "one two three\nfour"}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha \n    beta", "keys": ["g", "J"], "checks": [[2, {"text": "alpha     beta"}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n  two\n    three\nfour", "keys": ["V", "j", "j", "J"], "checks": [[4, {"text": "one two three\nfour"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one \n  two\n    three\nfour", "keys": ["V", "j", "j", "g", "J"], "checks": [[5, {"text": "one   two    three\nfour"}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one \n  two\n    three\nfour", "keys": ["3", "g", "J"], "checks": [[3, {"text": "one   two    three\nfour"}], [3, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:join_lines_is_one_undoable_repeatable_change": [
+    {"file": null, "initial": "one\n  two\nthree\n  four", "keys": ["J", "j", ".", "u", "u"], "checks": [[3, {"text": "one two\nthree four"}], [4, {"text": "one two\nthree\n  four"}], [5, {"text": "one\n  two\nthree\n  four"}]]}
+  ],
+  "tests/editing.rs:join_lines_survives_macro_replay_and_eof": [
+    {"file": null, "initial": "one\n  two\nthree\n  four", "keys": ["q", "a", "J", "j", "q", "@", "a", "G", "J"], "checks": [[7, {"text": "one two\nthree four"}], [9, {"text": "one two\nthree four"}]]}
+  ],
+  "tests/editing.rs:test_undo_redo": [
+    {"file": null, "initial": "Hello World", "keys": [{"action": "DeleteCharAtCursorPos"}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[1, {"text": "ello World"}], [2, {"text": "Hello World"}], [3, {"text": "ello World"}]]}
+  ],
+  "tests/editing.rs:test_undo_multi_character_insert_session": [
+    {"file": null, "initial": "", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "h"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "o"}}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[7, {"text": "hello\n"}], [8, {"text": "\n"}], [9, {"text": "hello\n"}]]}
+  ],
+  "tests/editing.rs:test_undo_insert_backspace_session": [
+    {"file": null, "initial": "", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "a"}}, {"action": {"InsertCharAtCursorPos": "b"}}, {"action": {"InsertCharAtCursorPos": "c"}}, {"action": "DeletePreviousChar"}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[6, {"text": "ab\n"}], [7, {"text": "\n"}], [8, {"text": "ab\n"}]]}
+  ],
+  "tests/editing.rs:test_backspace_at_line_start_joins_with_previous_line": [
+    {"file": null, "initial": "abc\ndef", "keys": [{"action": "MoveDown"}, {"action": {"EnterMode": "Insert"}}, {"action": "DeletePreviousChar"}], "checks": [[3, {"text": "abcdef"}], [3, {"x": 3, "y": 0}]]}
+  ],
+  "tests/editing.rs:test_undo_delete_range_and_word": [
+    {"file": null, "initial": "hello world", "keys": [{"action": "DeleteWord"}, {"action": "Undo"}, {"action": {"DeleteRange": [0, 0, 5, 0]}}, {"action": "Undo"}], "checks": [[1, {"text": "world"}], [2, {"text": "hello world"}], [3, {"text": " world"}], [4, {"text": "hello world"}]]}
+  ],
+  "tests/editing.rs:test_undo_delete_current_line": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": [{"action": "MoveDown"}, {"action": "DeleteCurrentLine"}, {"action": "Undo"}], "checks": [[2, {"text": "one\nthree"}], [3, {"text": "one\ntwo\nthree"}]]},
+    {"file": null, "initial": "single", "keys": [{"action": "DeleteCurrentLine"}, {"action": "Undo"}], "checks": [[1, {"text": ""}], [2, {"text": "single"}]]}
+  ],
+  "tests/editing.rs:test_delete_current_line_yanks_for_linewise_paste_before": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": [{"action": "MoveDown"}, {"action": "DeleteCurrentLine"}, {"action": "MoveToLineStart"}, {"action": "PasteBefore"}], "checks": [[2, {"text": "one\nthree"}], [4, {"text": "one\ntwo\nthree"}]]}
+  ],
+  "tests/editing.rs:test_undo_multiline_insert_and_unicode": [
+    {"file": null, "initial": "", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "a"}}, {"action": {"InsertCharAtCursorPos": "👋"}}, {"action": "InsertNewLine"}, {"action": {"InsertCharAtCursorPos": "é"}}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[6, {"text": "a👋\né\n"}], [7, {"text": "\n"}], [8, {"text": "a👋\né\n"}]]}
+  ],
+  "tests/editing.rs:test_redo_stack_clears_after_new_edit": [
+    {"file": null, "initial": "abc", "keys": [{"action": "DeleteCharAtCursorPos"}, {"action": "Undo"}, {"action": {"InsertCharAtCursorPos": "z"}}, {"action": "Redo"}], "checks": [[1, {"text": "bc"}], [2, {"text": "abc"}], [3, {"text": "zabc"}], [4, {"text": "zabc"}]]}
+  ],
+  "tests/editing.rs:undo_tree_preserves_and_traverses_sibling_branches": [
+    {"file": null, "initial": "abc", "keys": [{"action": "DeleteCharAtCursorPos"}, {"action": "Undo"}, {"action": {"InsertCharAtCursorPos": "z"}}, {"action": "Undo"}, {"action": "SelectPreviousUndoBranch"}, {"action": "Redo"}, {"action": "Undo"}, {"action": "SelectNextUndoBranch"}, {"action": "Redo"}], "checks": [[6, {"text": "bc"}], [9, {"text": "zabc"}]]}
+  ],
+  "tests/editing.rs:test_undo_does_not_create_new_undo_entries": [
+    {"file": null, "initial": "abc", "keys": [{"action": "DeleteCharAtCursorPos"}, {"action": "Undo"}, {"action": "Undo"}], "checks": [[3, {"text": "abc"}]]}
+  ],
+  "tests/editing.rs:test_undo_indent_and_unindent": [
+    {"file": null, "initial": "line", "keys": [{"action": "IndentLine"}, {"action": "Undo"}, {"action": "IndentLine"}, {"action": "UnindentLine"}, {"action": "Undo"}], "checks": [[1, {"text": "    line"}], [2, {"text": "line"}], [4, {"text": "line"}], [5, {"text": "    line"}]]}
+  ],
+  "tests/editing.rs:visual_indent_shifts_all_selected_lines_as_one_change": [
+    {"file": null, "initial": "one\n\n  two\n   ", "keys": ["V", "j", "j", "j", ">", {"action": "Undo"}], "checks": [[5, {"mode": "Normal"}], [5, {"text": "    one\n\n      two\n       "}], [6, {"text": "one\n\n  two\n   "}]]}
+  ],
+  "tests/editing.rs:visual_indent_supports_character_block_and_counted_selections": [
+    {"file": null, "initial": "one\ntwo", "keys": [{"action": {"EnterMode": "Visual"}}, {"action": "MoveDown"}, ">"], "checks": [[3, {"mode": "Normal"}], [3, {"text": "    one\n    two"}]]},
+    {"file": null, "initial": "one\ntwo", "keys": [{"action": {"EnterMode": "VisualBlock"}}, {"action": "MoveDown"}, ">"], "checks": [[3, {"mode": "Normal"}], [3, {"text": "    one\n    two"}]]},
+    {"file": null, "initial": "one\ntwo", "keys": ["V", "j", "2", ">", {"action": "Undo"}], "checks": [[4, {"text": "        one\n        two"}], [5, {"text": "one\ntwo"}]]}
+  ],
+  "tests/editing.rs:dot_repeats_visual_indent_by_line_count_for_forward_and_reverse_selections": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive\nsix", "keys": ["V", "j", "j", ">", "."], "checks": [[5, {"text": "        one\n        two\n        three\nfour\nfive\nsix"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive\nsix", "keys": ["5", "G", "V", "k", "k", ">", "."], "checks": [[7, {"text": "one\ntwo\n        three\n        four\n        five\nsix"}]]}
+  ],
+  "tests/editing.rs:dot_repeats_visual_indent_span_from_the_current_line_and_preserves_count": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight", "keys": ["V", "j", "j", ">", "5", "G", "."], "checks": [[7, {"text": "    one\n    two\n    three\nfour\n    five\n    six\n    seven\neight"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["V", "j", "2", ">", ".", "G", "."], "checks": [[5, {"text": "                one\n                two\nthree"}], [7, {"text": "                one\n                two\n        three"}]]}
+  ],
+  "tests/editing.rs:visual_unindent_shifts_all_selected_lines_as_one_change": [
+    {"file": null, "initial": "    one\n\n      two\n       ", "keys": ["V", "j", "j", "j", "<", {"action": "Undo"}], "checks": [[5, {"mode": "Normal"}], [5, {"text": "one\n\n  two\n   "}], [6, {"text": "    one\n\n      two\n       "}]]}
+  ],
+  "tests/editing.rs:visual_unindent_supports_character_block_and_counted_selections": [
+    {"file": null, "initial": "    one\n    two", "keys": [{"action": {"EnterMode": "Visual"}}, {"action": "MoveDown"}, "<"], "checks": [[3, {"mode": "Normal"}], [3, {"text": "one\ntwo"}]]},
+    {"file": null, "initial": "    one\n    two", "keys": [{"action": {"EnterMode": "VisualBlock"}}, {"action": "MoveDown"}, "<"], "checks": [[3, {"mode": "Normal"}], [3, {"text": "one\ntwo"}]]},
+    {"file": null, "initial": "        one\n    two", "keys": ["V", "j", "2", "<", {"action": "Undo"}], "checks": [[4, {"text": "one\ntwo"}], [5, {"text": "        one\n    two"}]]}
+  ],
+  "tests/editing.rs:dot_repeats_visual_unindent_by_line_count_and_preserves_prior_change_on_noop": [
+    {"file": null, "initial": "                one\n                two\n                three\nfour\nfive", "keys": ["3", "G", "V", "k", "k", "2", "<", "."], "checks": [[8, {"text": "one\ntwo\nthree\nfour\nfive"}]]},
+    {"file": null, "initial": "ab\ncd\nef", "keys": ["x", "j", "V", "j", "<", "."], "checks": [[6, {"text": "b\nd\nef"}]]}
+  ],
+  "tests/editing.rs:gv_reselects_lines_after_visual_indent": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["V", "j", ">", "g", "v"], "checks": [[5, {"mode": "VisualLine"}], [5, {"text": "    one\n    two\nthree"}]]}
+  ],
+  "tests/editing.rs:gv_reselects_lines_after_visual_unindent": [
+    {"file": null, "initial": "    one\n    two\nthree", "keys": ["V", "j", "<", "g", "v"], "checks": [[5, {"mode": "VisualLine"}], [5, {"text": "one\ntwo\nthree"}]]}
+  ],
+  "tests/editing.rs:test_undo_visual_char_line_and_block_delete": [
+    {"file": null, "initial": "abcde", "keys": [{"action": {"EnterMode": "Visual"}}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "Delete"}, {"action": "Undo"}], "checks": [[4, {"text": "de"}], [5, {"text": "abcde"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": [{"action": {"EnterMode": "VisualLine"}}, {"action": "MoveDown"}, {"action": "Delete"}, {"action": "Undo"}], "checks": [[3, {"text": "three"}], [4, {"text": "one\ntwo\nthree"}]]},
+    {"file": null, "initial": "abc\ndef", "keys": [{"action": {"EnterMode": "VisualBlock"}}, {"action": "MoveRight"}, {"action": "MoveDown"}, {"action": "Delete"}, {"action": "Undo"}], "checks": [[4, {"text": "c\nf"}], [5, {"text": "abc\ndef"}]]}
+  ],
+  "tests/editing.rs:test_undo_paste_and_paste_before": [
+    {"file": null, "initial": "hello world", "keys": [{"action": {"EnterMode": "Visual"}}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "Delete"}, {"action": {"EnterMode": "Normal"}}, {"action": "MoveToLineEnd"}, {"action": "Paste"}, {"action": "Undo"}, {"action": "MoveToLineStart"}, {"action": "PasteBefore"}, {"action": "Undo"}], "checks": [[8, {"text": "world"}], [10, {"text": "worldhello "}], [11, {"text": "world"}], [13, {"text": "hello world"}], [14, {"text": "world"}]]}
+  ],
+  "tests/editing.rs:test_dirty_clears_after_manual_same_length_replacement": [
+    {"file": null, "initial": "abc", "keys": [{"action": {"ReplaceCharsAtCursor": {"character": "z", "count": 1}}}, {"action": {"ReplaceCharsAtCursor": {"character": "a", "count": 1}}}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[1, {"dirty": true}], [2, {"dirty": false}], [2, {"text": "abc"}], [3, {"text": "zbc"}], [4, {"text": "abc"}]]}
+  ],
+  "tests/editing.rs:test_dirty_clears_before_leaving_insert_mode": [
+    {"file": null, "initial": "abc", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "z"}}, "<BS>", {"action": {"EnterMode": "Normal"}}], "checks": [[3, {"text": "abc"}]]}
+  ],
+  "tests/editing.rs:test_dirty_clears_when_undo_returns_to_clean_revision": [
+    {"file": null, "initial": "abc", "keys": [{"action": {"InsertCharAtCursorPos": "z"}}, {"action": "Undo"}, {"action": "Redo"}], "checks": [[2, {"text": "abc"}], [3, {"text": "zabc"}]]}
+  ],
+  "tests/editing.rs:test_paste": [
+    {"file": null, "initial": "Hello World", "keys": [{"action": "DeleteWord"}, {"action": "MoveToLineEnd"}, {"action": "Paste"}], "checks": [[1, {"text": "World"}]]}
+  ],
+  "tests/editing.rs:test_direct_open_line_below_groups_insert_undo": [
+    {"file": null, "initial": "Line 1\nLine 2", "keys": [{"action": "InsertLineBelowCursor"}, {"action": {"InsertCharAtCursorPos": "N"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "w"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"EnterMode": "Normal"}}, {"action": "Undo"}], "checks": [[10, {"text": "Line 1\nNew line\nLine 2"}], [11, {"text": "Line 1\nLine 2"}]]}
+  ],
+  "tests/editing.rs:test_editing_empty_buffer": [
+    {"file": null, "initial": "", "keys": [{"action": {"EnterMode": "Insert"}}, {"action": {"InsertCharAtCursorPos": "F"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "s"}}, {"action": {"InsertCharAtCursorPos": "t"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"EnterMode": "Normal"}}, {"action": "InsertLineBelowCursor"}, {"action": {"InsertCharAtCursorPos": "S"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "c"}}, {"action": {"InsertCharAtCursorPos": "o"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "d"}}, {"action": {"InsertCharAtCursorPos": " "}}, {"action": {"InsertCharAtCursorPos": "l"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "e"}}], "checks": [[11, {"text": "First line\n"}], [24, {"text": "First line\nSecond line\n"}]]}
+  ],
+  "tests/editing.rs:test_delete_at_end_of_file": [
+    {"file": null, "initial": "Line 1\nLine 2", "keys": [{"action": "MoveToBottom"}, {"action": "DeleteCurrentLine"}], "checks": [[2, {"text": "Line 1\n"}]]}
+  ],
+  "tests/editing.rs:test_change_to_end_of_line": [
+    {"file": null, "initial": "Hello World Test", "keys": ["w", "C", {"action": {"InsertCharAtCursorPos": "U"}}, {"action": {"InsertCharAtCursorPos": "n"}}, {"action": {"InsertCharAtCursorPos": "i"}}, {"action": {"InsertCharAtCursorPos": "v"}}, {"action": {"InsertCharAtCursorPos": "e"}}, {"action": {"InsertCharAtCursorPos": "r"}}, {"action": {"InsertCharAtCursorPos": "s"}}, {"action": {"InsertCharAtCursorPos": "e"}}], "checks": [[2, {"mode": "Insert"}], [10, {"text": "Hello Universe"}]]}
+  ],
+  "tests/editing.rs:file_dot_survives_undo_and_a_failed_mark_target": [
+    {"file": null, "initial": "abc def", "keys": ["x", "u", "d", "`", "z", ".", "w", "m", "a", "0", "d", "`", "a"], "checks": [[2, {"text": "abc def"}], [6, {"text": "bc def"}], [13, {"text": "def"}]]}
+  ],
+  "tests/editing.rs:vim_parity_operators_accept_previous_word_end_g_motions": [
+    {"file": null, "initial": "alpha beta gamma", "keys": ["w", "d", "g", "e"], "checks": [[4, {"text": "alpheta gamma"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["w", "d", "g", "E"], "checks": [[4, {"text": "beta gamma"}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_charwise_paste_places_the_cursor_on_the_last_inserted_grapheme": [
+    {"file": null, "initial": "alpha beta", "keys": ["y", "w", "p"], "checks": [[3, {"text": "aalpha lpha beta"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha beta\nnext line", "keys": ["w", "y", "w", "p"], "checks": [[4, {"text": "alpha bbetaeta\nnext line"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["y", "l", "p"], "checks": [[3, {"text": "aalpha"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "αβ γδ", "keys": ["y", "w", "p"], "checks": [[3, {"text": "ααβ β γδ"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "ábc next", "keys": ["y", "w", "p"], "checks": [[3, {"text": "áábc bc next"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha beta", "keys": ["y", "w", "P"], "checks": [[3, {"text": "alpha alpha beta"}], [3, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_paragraph_operators_preserve_exclusive_and_linewise_ranges": [
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["d", "}"], "checks": [[2, {"text": "\nbeta"}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["2", "l", "d", "}"], "checks": [[4, {"text": "al\n\nbeta"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\ngamma", "keys": ["d", "2", "}"], "checks": [[3, {"text": "\ngamma"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\ngamma", "keys": ["2", "d", "}"], "checks": [[3, {"text": "\ngamma"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n   \nbeta\n\ngamma", "keys": ["d", "}"], "checks": [[2, {"text": "\ngamma"}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\nbeta", "keys": ["d", "}"], "checks": [[2, {"text": ""}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["y", "}", "p"], "checks": [[3, {"text": "alpha\nalpha\n\nbeta"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["v", "}", "x"], "checks": [[3, {"text": "beta"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\ntwo\n\nthree", "keys": ["G", "d", "{"], "checks": [[3, {"text": "one\n\ntwo\nthree"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\ntwo\n\nthree", "keys": ["d", "}", "."], "checks": [[3, {"text": "\nthree"}], [3, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_sentence_operators_and_objects_preserve_sentence_whitespace": [
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", ")"], "checks": [[2, {"text": "Two! Three? End"}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", ")"], "checks": [[3, {"text": "Three? End"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["2", "d", ")"], "checks": [[3, {"text": "Three? End"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": [")", "d", "("], "checks": [[3, {"text": "Two! Three? End"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "i", "s"], "checks": [[3, {"text": "  Two! Three? End"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "a", "s"], "checks": [[3, {"text": "Two! Three? End"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", "i", "s"], "checks": [[4, {"text": "Two! Three? End"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "3", "i", "s"], "checks": [[4, {"text": " Three? End"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", "a", "s"], "checks": [[4, {"text": "Three? End"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["4", "l", "d", "i", "s"], "checks": [[5, {"text": "One.Two! Three? End"}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["4", "l", "d", "a", "s"], "checks": [[5, {"text": "One. Three? End"}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "i", "s", "x"], "checks": [[4, {"text": "  Two! Three? End"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "a", "s", "x"], "checks": [[4, {"text": "Two! Three? End"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "2", "i", "s", "x"], "checks": [[5, {"text": "Two! Three? End"}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One. Two! Last", "keys": ["v", ")", "x"], "checks": [[3, {"text": "wo! Last"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.)\"  Two!", "keys": ["d", "i", "s"], "checks": [[3, {"text": "  Two!"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.\nTwo", "keys": ["d", "i", "s"], "checks": [[3, {"text": "Two"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.\n\nTwo", "keys": ["d", "2", "a", "s"], "checks": [[4, {"text": "Two"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "Olá! 👨‍👩‍👧 élan. Fim", "keys": ["d", "a", "s"], "checks": [[3, {"text": "👨‍👩‍👧 élan. Fim"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "a", "s", "."], "checks": [[4, {"text": "Three? End"}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:sentence_changes_remain_one_undoable_transaction": [
+    {"file": null, "initial": "One.  Two!", "keys": ["c", "i", "s", "n", "e", "w", "<Esc>", "u"], "checks": [[7, {"text": "new  Two!"}], [8, {"text": "One.  Two!"}], [8, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_paragraph_text_objects_preserve_inner_blank_line_semantics": [
+    {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["d", "i", "p"], "checks": [[3, {"text": "\nnext paragraph"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["d", "a", "p"], "checks": [[3, {"text": "next paragraph"}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\nsecond line\nsecond end\n\nthird", "keys": ["j", "j", "d", "i", "p"], "checks": [[5, {"text": "one\n\n\nthird"}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\nsecond line\nsecond end\n\nthird", "keys": ["j", "j", "d", "a", "p"], "checks": [[5, {"text": "one\n\nthird"}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\n\nnext", "keys": ["j", "d", "i", "p"], "checks": [[4, {"text": "one\nnext"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\n\nnext", "keys": ["j", "d", "a", "p"], "checks": [[4, {"text": "one"}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\nsecond", "keys": ["d", "i", "p"], "checks": [[3, {"text": ""}], [3, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_visual_big_word_and_paragraph_objects_match_operator_objects": [
+    {"file": null, "initial": "foo.bar baz", "keys": ["v", "i", "W", "x"], "checks": [[4, {"text": " baz"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["v", "i", "p", "x"], "checks": [[4, {"text": "\nnext paragraph"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_default_character_search_repeat_honors_counts": [
+    {"file": null, "initial": "foo.bar.baz", "keys": ["f", ".", ";"], "checks": [[3, {"text": "foo.bar.baz"}], [3, {"x": 7, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar.baz.qux", "keys": ["f", ".", "2", ";"], "checks": [[4, {"text": "foo.bar.baz.qux"}], [4, {"x": 11, "y": 0}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_backward_character_and_end_word_motions_work_in_normal_and_operator_modes": [
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["$", "F", "."], "checks": [[3, {"x": 10, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["$", "T", "."], "checks": [[3, {"x": 11, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["f", ".", "f", ".", ","], "checks": [[5, {"x": 5, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["$", "d", "F", "."], "checks": [[4, {"text": "alpha.betaa"}]]},
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["$", "d", "T", "."], "checks": [[4, {"text": "alpha.beta.a"}]]},
+    {"file": null, "initial": "alpha beta gamma", "keys": ["d", "e"], "checks": [[2, {"text": " beta gamma"}]]},
+    {"file": null, "initial": "alpha beta gamma", "keys": ["w", "d", "b"], "checks": [[3, {"text": "beta gamma"}]]},
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["e"], "checks": [[1, {"x": 4, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["E"], "checks": [[1, {"x": 9, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["$", "g", "e"], "checks": [[3, {"x": 9, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["$", "g", "E"], "checks": [[3, {"x": 9, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["$", "B"], "checks": [[2, {"x": 11, "y": 0}]]}
+  ],
+  "tests/editing.rs:vim_case_changes_and_visual_replace_are_transactional": [
+    {"file": null, "initial": "alpha beta", "keys": ["~", "u"], "checks": [[1, {"text": "Alpha beta"}], [1, {"mode": "Normal"}], [2, {"text": "alpha beta"}]]},
+    {"file": null, "initial": "alpha beta", "keys": ["g", "U", "i", "w", "u"], "checks": [[4, {"text": "ALPHA beta"}], [4, {"mode": "Normal"}], [5, {"text": "alpha beta"}]]},
+    {"file": null, "initial": "ALPHA beta", "keys": ["g", "u", "i", "w", "u"], "checks": [[4, {"text": "alpha beta"}], [4, {"mode": "Normal"}], [5, {"text": "ALPHA beta"}]]},
+    {"file": null, "initial": "aLpHa beta", "keys": ["g", "~", "i", "w", "u"], "checks": [[4, {"text": "AlPhA beta"}], [4, {"mode": "Normal"}], [5, {"text": "aLpHa beta"}]]},
+    {"file": null, "initial": "alpha beta", "keys": ["v", "i", "w", "U", "u"], "checks": [[4, {"text": "ALPHA beta"}], [4, {"mode": "Normal"}], [5, {"text": "alpha beta"}]]},
+    {"file": null, "initial": "ALPHA beta", "keys": ["v", "i", "w", "u", "u"], "checks": [[4, {"text": "alpha beta"}], [4, {"mode": "Normal"}], [5, {"text": "ALPHA beta"}]]},
+    {"file": null, "initial": "aLpHa beta", "keys": ["v", "i", "w", "~", "u"], "checks": [[4, {"text": "AlPhA beta"}], [4, {"mode": "Normal"}], [5, {"text": "aLpHa beta"}]]},
+    {"file": null, "initial": "alpha beta", "keys": ["v", "i", "w", "r", "X", "u"], "checks": [[5, {"text": "XXXXX beta"}], [5, {"mode": "Normal"}], [6, {"text": "alpha beta"}]]}
+  ],
+  "tests/editing.rs:vim_word_and_character_repeat_actions_use_the_default_keymap": [
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["W"], "checks": [[1, {"x": 11, "y": 0}]]},
+    {"file": null, "initial": "alpha.beta.gamma", "keys": ["f", ".", ";"], "checks": [[3, {"x": 10, "y": 0}]]}
+  ],
+  "tests/editing.rs:visual_multiline_and_block_replace_and_case_changes_preserve_line_breaks": [
+    {"file": null, "initial": "alpha\nbeta\ngamma", "keys": ["v", "j", "r", "X"], "checks": [[4, {"text": "XXXXX\nXeta\ngamma"}]]},
+    {"file": null, "initial": "alpha\nbeta\ngamma", "keys": ["V", "j", "r", "X"], "checks": [[4, {"text": "XXXXX\nXXXX\ngamma"}]]},
+    {"file": null, "initial": "alpha\nbeta\ngamma", "keys": ["V", "j", "U"], "checks": [[3, {"text": "ALPHA\nBETA\ngamma"}]]},
+    {"file": null, "initial": "alpha\nbeta\ngamma", "keys": ["<C-v>", "j", "l", "r", "X"], "checks": [[5, {"text": "XXpha\nXXta\ngamma"}]]},
+    {"file": null, "initial": "alpha\nbeta\ngamma", "keys": ["<C-v>", "j", "l", "U"], "checks": [[4, {"text": "ALpha\nBEta\ngamma"}]]}
+  ],
+  "tests/editing.rs:structural_text_objects_support_inner_outer_and_linewise_operators": [
+    {"file": "sample.rs", "initial": "fn first() {\n    alpha();\n    beta();\n}\nfn second() {}\n", "keys": ["d", "i", "f", "u", "d", "a", "f", "u", "y", "a", "f", "]", "f", "P"], "checks": [[3, {"text": "fn first() {\n    \n}\nfn second() {}\n"}], [4, {"text": "fn first() {\n    alpha();\n    beta();\n}\nfn second() {}\n"}], [7, {"text": "fn second() {}\n"}], [8, {"text": "fn first() {\n    alpha();\n    beta();\n}\nfn second() {}\n"}], [14, {"text": "fn first() {\n    alpha();\n    beta();\n}\nfn first() {\n    alpha();\n    beta();\n}\nfn second() {}\n"}]]}
+  ],
+  "tests/editing.rs:structural_comment_objects_synthesize_rust_inner_capture": [
+    {"file": "sample.rs", "initial": "let café = 1; // comentário\n", "keys": [{"action": {"SetCursor": [18, 0]}}, "d", "i", "k"], "checks": [[4, {"text": "let café = 1; // \n"}]]}
+  ],
+  "tests/editing.rs:structural_function_objects_support_change_and_case_operators": [
+    {"file": "sample.rs", "initial": "fn first() {\n    alpha();\n}\n", "keys": ["g", "U", "i", "f", "u", "c", "i", "f", "u", "p", "d", "a", "t", "e", "d", "(", ")", ";", "<Esc>", "u"], "checks": [[4, {"text": "fn first() {\n    ALPHA();\n}\n"}], [5, {"text": "fn first() {\n    alpha();\n}\n"}], [19, {"text": "fn first() {\n    updated();\n}\n"}], [20, {"text": "fn first() {\n    alpha();\n}\n"}]]}
+  ],
+  "tests/editing.rs:structural_operator_motions_accept_prefix_and_motion_counts": [
+    {"file": "sample.rs", "initial": "// header\nfn first() {}\nfn second() {}\nfn third() {}\n", "keys": ["d", "2", "]", "f", "u"], "checks": [[4, {"text": "fn second() {}\nfn third() {}\n"}], [5, {"text": "// header\nfn first() {}\nfn second() {}\nfn third() {}\n"}]]},
+    {"file": "sample.rs", "initial": "// header\nfn first() {}\nfn second() {}\nfn third() {}\n", "keys": ["2", "d", "]", "f", "u"], "checks": [[4, {"text": "fn second() {}\nfn third() {}\n"}], [5, {"text": "// header\nfn first() {}\nfn second() {}\nfn third() {}\n"}]]}
+  ],
+  "tests/editing.rs:structural_visual_function_selection_is_linewise": [
+    {"file": "sample.rs", "initial": "fn first() {\n    alpha();\n}\nfn second() {}\n", "keys": ["v", "a", "f", "y", "]", "f", "P"], "checks": [[3, {"mode": "VisualLine"}], [3, {"selection": [0, 0, 0, 2]}], [4, {"mode": "Normal"}], [7, {"text": "fn first() {\n    alpha();\n}\nfn first() {\n    alpha();\n}\nfn second() {}\n"}]]}
+  ],
+  "tests/editing.rs:parameter_swaps_preserve_separators_undo_and_dot_repeat": [
+    {"file": "sample.rs", "initial": "fn call(alpha: i32, beta: i32, gamma: i32) {}\n", "keys": [{"action": {"SetCursor": [8, 0]}}, " ", "]", "a", ".", "u", "u"], "checks": [[4, {"text": "fn call(beta: i32, alpha: i32, gamma: i32) {}\n"}], [5, {"text": "fn call(beta: i32, gamma: i32, alpha: i32) {}\n"}], [7, {"text": "fn call(alpha: i32, beta: i32, gamma: i32) {}\n"}]]}
+  ],
+  "tests/editing.rs:parameter_swaps_record_and_replay_inside_macros": [
+    {"file": "sample.rs", "initial": "fn call(alpha: i32, beta: i32, gamma: i32) {}\n", "keys": [{"action": {"SetCursor": [8, 0]}}, "q", "a", " ", "]", "a", "q", "@", "a", "u", "u"], "checks": [[9, {"text": "fn call(beta: i32, gamma: i32, alpha: i32) {}\n"}], [11, {"text": "fn call(alpha: i32, beta: i32, gamma: i32) {}\n"}]]}
+  ],
+  "tests/editing.rs:parameter_swaps_do_not_cross_argument_containers": [
+    {"file": "sample.rs", "initial": "fn first(alpha: i32) {}\nfn second(beta: i32) {}\n", "keys": [{"action": {"SetCursor": [9, 0]}}, " ", "]", "a"], "checks": [[4, {"text": "fn first(alpha: i32) {}\nfn second(beta: i32) {}\n"}]]}
+  ],
+  "tests/editing.rs:function_swaps_preserve_scope_multiline_ranges_and_jump_history": [
+    {"file": "sample.rs", "initial": "fn first() {\n    one();\n}\nfn second() { two(); }\n", "keys": [" ", "]", "m", {"action": "JumpBack"}, "u"], "checks": [[3, {"text": "fn second() { two(); }\nfn first() {\n    one();\n}\n"}], [3, {"x": 0, "y": 1}], [4, {"x": 0, "y": 0}], [5, {"text": "fn first() {\n    one();\n}\nfn second() { two(); }\n"}]]}
+  ],
+  "tests/movement.rs:vim_parity_default_big_word_motion_treats_punctuation_as_part_of_a_word": [
+    {"file": null, "initial": "foo.bar baz", "keys": ["W"], "checks": [[1, {"text": "foo.bar baz"}], [1, {"x": 8, "y": 0}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar baz qux", "keys": ["2", "W"], "checks": [[2, {"text": "foo.bar baz qux"}], [2, {"x": 12, "y": 0}], [2, {"mode": "Normal"}]]}
+  ],
+  "tests/movement.rs:vim_parity_paragraph_motions_land_on_empty_lines_and_honor_counts": [
+    {"file": null, "initial": "alpha\n\nbeta\n\n\ngamma", "keys": ["}"], "checks": [[1, {"text": "alpha\n\nbeta\n\n\ngamma"}], [1, {"x": 0, "y": 1}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\n\ngamma", "keys": ["2", "}"], "checks": [[2, {"text": "alpha\n\nbeta\n\n\ngamma"}], [2, {"x": 0, "y": 3}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\n\ngamma", "keys": ["3", "}"], "checks": [[2, {"text": "alpha\n\nbeta\n\n\ngamma"}], [2, {"x": 4, "y": 5}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\n\ngamma", "keys": ["j", "}"], "checks": [[2, {"text": "alpha\n\nbeta\n\n\ngamma"}], [2, {"x": 0, "y": 3}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\n\ngamma", "keys": ["G", "{"], "checks": [[2, {"text": "alpha\n\nbeta\n\n\ngamma"}], [2, {"x": 0, "y": 4}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\n\ngamma", "keys": ["G", "2", "{"], "checks": [[3, {"text": "alpha\n\nbeta\n\n\ngamma"}], [3, {"x": 0, "y": 1}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n   \nbeta\n\ngamma", "keys": ["}"], "checks": [[1, {"text": "alpha\n   \nbeta\n\ngamma"}], [1, {"x": 0, "y": 3}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\nbeta", "keys": ["}"], "checks": [[1, {"text": "alpha\nbeta"}], [1, {"x": 3, "y": 1}], [1, {"mode": "Normal"}]]}
+  ],
+  "tests/movement.rs:vim_parity_sentence_motions_handle_closers_paragraphs_and_unicode": [
+    {"file": null, "initial": "One.  Two! Three? End", "keys": [")"], "checks": [[1, {"text": "One.  Two! Three? End"}], [1, {"x": 6, "y": 0}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["2", ")"], "checks": [[2, {"text": "One.  Two! Three? End"}], [2, {"x": 11, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["3", ")"], "checks": [[2, {"text": "One.  Two! Three? End"}], [2, {"x": 18, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["4", ")"], "checks": [[2, {"text": "One.  Two! Three? End"}], [2, {"x": 20, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["2", ")", "("], "checks": [[3, {"text": "One.  Two! Three? End"}], [3, {"x": 6, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.)\"  Two! [Next]? End", "keys": [")"], "checks": [[1, {"text": "One.)\"  Two! [Next]? End"}], [1, {"x": 8, "y": 0}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.)\"  Two! [Next]? End", "keys": ["2", ")"], "checks": [[2, {"text": "One.)\"  Two! [Next]? End"}], [2, {"x": 13, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.\nTwo\ncontinued!\n\nNext?\nFinal", "keys": ["2", ")"], "checks": [[2, {"text": "One.\nTwo\ncontinued!\n\nNext?\nFinal"}], [2, {"x": 0, "y": 3}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.\nTwo\ncontinued!\n\nNext?\nFinal", "keys": ["3", ")"], "checks": [[2, {"text": "One.\nTwo\ncontinued!\n\nNext?\nFinal"}], [2, {"x": 0, "y": 4}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "Olá! 👨‍👩‍👧 élan. Fim", "keys": [")"], "checks": [[1, {"text": "Olá! 👨‍👩‍👧 élan. Fim"}], [1, {"x": 5, "y": 0}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "Olá! 👨‍👩‍👧 élan. Fim", "keys": ["2", ")"], "checks": [[2, {"text": "Olá! 👨‍👩‍👧 élan. Fim"}], [2, {"x": 13, "y": 0}], [2, {"mode": "Normal"}]]}
+  ],
+  "tests/movement.rs:paragraph_and_sentence_motions_are_visual_and_jump_aware": [
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["v", "}"], "checks": [[2, {"x": 0, "y": 1}], [2, {"mode": "Visual"}]]},
+    {"file": null, "initial": "One. Two! Last", "keys": ["v", ")"], "checks": [[2, {"x": 5, "y": 0}], [2, {"mode": "Visual"}]]},
+    {"file": null, "initial": "One. Two! Last", "keys": ["v", "2", ")"], "checks": [[3, {"x": 10, "y": 0}], [3, {"mode": "Visual"}]]},
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["}", {"action": "JumpBack"}], "checks": [[2, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:vim_parity_screen_motions_target_the_visible_top_middle_and_bottom": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": ["j", "j", "H"], "checks": [[3, {"text": "one\ntwo\nthree\nfour\nfive"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": ["M"], "checks": [[1, {"text": "one\ntwo\nthree\nfour\nfive"}], [1, {"x": 0, "y": 2}], [1, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": ["L"], "checks": [[1, {"text": "one\ntwo\nthree\nfour\nfive"}], [1, {"x": 0, "y": 4}], [1, {"mode": "Normal"}]]}
+  ],
+  "tests/movement.rs:test_basic_cursor_movement": [
+    {"file": null, "initial": "Hello, World!\nThis is a test\nThird line", "keys": [{"action": "MoveRight"}, {"action": "MoveDown"}, {"action": "MoveLeft"}, {"action": "MoveUp"}], "checks": [[1, {"x": 1, "y": 0}], [2, {"x": 1, "y": 1}], [3, {"x": 0, "y": 1}], [4, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:visual_modes_inherit_move_to_bottom": [
+    {"file": null, "initial": "one\ntwo\nthree\n", "keys": [{"action": {"EnterMode": "Visual"}}, "G"], "checks": [[2, {"x": 0, "y": 2}], [2, {"selection": [0, 0, 0, 2]}]]},
+    {"file": null, "initial": "one\ntwo\nthree\n", "keys": [{"action": {"EnterMode": "VisualLine"}}, "G"], "checks": [[2, {"x": 0, "y": 2}], [2, {"selection": [0, 0, 0, 2]}]]},
+    {"file": null, "initial": "one\ntwo\nthree\n", "keys": [{"action": {"EnterMode": "VisualBlock"}}, "G"], "checks": [[2, {"x": 0, "y": 2}], [2, {"selection": [0, 0, 0, 2]}]]}
+  ],
+  "tests/movement.rs:inherited_word_motion_extends_visual_selection": [
+    {"file": null, "initial": "one two three", "keys": [{"action": {"EnterMode": "Visual"}}, "w"], "checks": [[2, {"x": 4, "y": 0}], [2, {"selection": [0, 0, 4, 0]}]]}
+  ],
+  "tests/movement.rs:test_line_movement": [
+    {"file": null, "initial": "Hello, World!", "keys": [{"action": "MoveToLineEnd"}, {"action": "MoveToLineStart"}], "checks": [[1, {"x": 12, "y": 0}], [2, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_word_movement": [
+    {"file": null, "initial": "Hello world this is test", "keys": [{"action": "MoveToNextWord"}, {"action": "MoveToNextWord"}, {"action": "MoveToPreviousWord"}], "checks": [[1, {"x": 6, "y": 0}], [2, {"x": 12, "y": 0}], [3, {"x": 6, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_next_word_matches_nvim_on_delimiters": [
+    {"file": null, "initial": "foo:bar baz", "keys": [{"action": "MoveToNextWord"}, {"action": "MoveToNextWord"}], "checks": [[1, {"x": 3, "y": 0}], [2, {"x": 4, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_next_word_from_prefix_punctuation_moves_to_keyword": [
+    {"file": null, "initial": "&Config::path", "keys": [{"action": "MoveToNextWord"}], "checks": [[1, {"x": 1, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_search_word_under_cursor_moves_to_next_match": [
+    {"file": null, "initial": "alpha beta alpha gamma alpha", "keys": [{"action": "SearchWordUnderCursor"}, {"action": "FindNext"}, {"action": "FindPrevious"}], "checks": [[1, {"x": 11, "y": 0}], [2, {"x": 23, "y": 0}], [3, {"x": 11, "y": 0}]]}
+  ],
+  "tests/movement.rs:wrapped_search_reports_the_boundary_it_crossed": [
+    {"file": null, "initial": "alpha beta alpha", "keys": [{"action": {"MoveTo": [11, 1]}}, {"action": "SearchWordUnderCursor"}, {"action": "FindPrevious"}], "checks": [[2, {"x": 0, "y": 0}], [3, {"x": 11, "y": 0}]]}
+  ],
+  "tests/movement.rs:search_preview_moves_while_typing_and_escape_restores_origin": [
+    {"file": null, "initial": "start\nalpha\nmiddle\nalpha", "keys": [{"action": {"EnterSearch": "Forward"}}, "a", "l", "p", "<Esc>"], "checks": [[4, {"x": 0, "y": 1}], [5, {"mode": "Normal"}], [5, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:search_enter_commits_preview_and_n_repeats_direction": [
+    {"file": null, "initial": "alpha\nbeta\nalpha\nbeta\nalpha", "keys": [{"action": {"EnterSearch": "Forward"}}, "a", "l", "p", "h", "a", "<Enter>", {"action": "RepeatSearch"}, {"action": "RepeatSearchOpposite"}], "checks": [[6, {"x": 0, "y": 2}], [7, {"mode": "Normal"}], [7, {"x": 0, "y": 2}], [8, {"x": 0, "y": 4}], [9, {"x": 0, "y": 2}]]}
+  ],
+  "tests/movement.rs:search_enter_without_match_exits_and_warns": [
+    {"file": null, "initial": "alpha\nbeta", "keys": [{"action": {"SetCursor": [0, 1]}}, {"action": {"EnterSearch": "Forward"}}, "m", "i", "s", "s", "i", "n", "g", "<Enter>"], "checks": [[9, {"mode": "Search"}], [10, {"mode": "Normal"}], [10, {"x": 0, "y": 1}]]}
+  ],
+  "tests/movement.rs:failed_search_becomes_the_most_recent_search": [
+    {"file": null, "initial": "alpha\nbeta\nalpha", "keys": [{"action": {"EnterSearch": "Forward"}}, "a", "l", "p", "h", "a", "<Enter>", {"action": {"EnterSearch": "Forward"}}, "m", "i", "s", "s", "i", "n", "g", "<Enter>", {"action": "RepeatSearch"}], "checks": [[7, {"x": 0, "y": 2}], [17, {"x": 0, "y": 2}]]}
+  ],
+  "tests/movement.rs:invalid_search_pattern_exits_and_reports_error": [
+    {"file": null, "initial": "alpha\nbeta", "keys": [{"action": {"EnterSearch": "Forward"}}, "[", "<Enter>"], "checks": [[3, {"mode": "Normal"}], [3, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:backward_search_previews_previous_match": [
+    {"file": null, "initial": "alpha\nbeta\nalpha\nbeta\nalpha", "keys": [{"action": {"SetCursor": [0, 4]}}, {"action": {"EnterSearch": "Backward"}}, "b", "e", "t", "a"], "checks": [[6, {"x": 0, "y": 3}]]}
+  ],
+  "tests/movement.rs:test_search_word_under_cursor_keeps_underscore_in_keyword": [
+    {"file": null, "initial": "foo_bar foo bar foo_bar", "keys": [{"action": "SearchWordUnderCursor"}], "checks": [[1, {"x": 16, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_search_word_under_cursor_ignores_punctuation": [
+    {"file": null, "initial": "alpha ! alpha", "keys": [{"action": {"MoveTo": [6, 0]}}, {"action": "SearchWordUnderCursor"}], "checks": [[2, {"x": 6, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_file_movement": [
+    {"file": null, "initial": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5", "keys": [{"action": "MoveToBottom"}, {"action": "MoveToTop"}], "checks": [[1, {"x": 0, "y": 4}], [2, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:counted_g_targets_an_absolute_line_and_records_the_jump": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": ["3", "G", {"action": "JumpBack"}], "checks": [[2, {"x": 0, "y": 2}], [3, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:stationary_jump_still_leaves_a_return_destination": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": [{"action": "MoveToBottom"}, {"action": "MoveToBottom"}, {"action": "MoveUp"}, {"action": "JumpBack"}], "checks": [[4, {"x": 0, "y": 4}]]}
+  ],
+  "tests/movement.rs:jump_back_records_current_position_for_jump_forward": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": [{"action": {"MoveTo": [0, 3]}}, {"action": "JumpBack"}, {"action": "JumpForward"}], "checks": [[1, {"x": 0, "y": 2}], [2, {"x": 0, "y": 0}], [3, {"x": 0, "y": 2}]]}
+  ],
+  "tests/movement.rs:repeated_jump_back_and_forward_do_not_skip_entries": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": [{"action": {"MoveTo": [0, 2]}}, {"action": {"MoveTo": [0, 4]}}, {"action": {"MoveTo": [0, 5]}}, {"action": "JumpBack"}, {"action": "JumpBack"}, {"action": "JumpForward"}, {"action": "JumpForward"}], "checks": [[3, {"x": 0, "y": 4}], [4, {"x": 0, "y": 3}], [5, {"x": 0, "y": 1}], [6, {"x": 0, "y": 3}], [7, {"x": 0, "y": 4}]]}
+  ],
+  "tests/movement.rs:new_jump_from_middle_preserves_forward_entries_like_neovim_default": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": [{"action": {"MoveTo": [0, 2]}}, {"action": {"MoveTo": [0, 4]}}, {"action": "JumpBack"}, {"action": {"MoveTo": [0, 5]}}, {"action": "JumpForward"}, {"action": "JumpBack"}, {"action": "JumpBack"}], "checks": [[2, {"x": 0, "y": 3}], [3, {"x": 0, "y": 1}], [4, {"x": 0, "y": 4}], [5, {"x": 0, "y": 4}], [6, {"x": 0, "y": 1}], [7, {"x": 0, "y": 3}]]}
+  ],
+  "tests/movement.rs:jumplist_keeps_only_the_newest_column_for_each_buffer_line": [
+    {"file": null, "initial": "abcdef\nsecond\nthird", "keys": [{"action": {"MoveTo": [3, 1]}}, {"action": {"MoveTo": [0, 3]}}, {"action": "JumpBack"}, {"action": "JumpBack"}], "checks": [[3, {"x": 3, "y": 0}], [4, {"x": 3, "y": 0}]]}
+  ],
+  "tests/movement.rs:split_windows_copy_then_independently_traverse_their_jumplists": [
+    {"file": null, "initial": "one\ntwo\nthree\nfour\nfive", "keys": [{"action": {"MoveTo": [0, 2]}}, {"action": {"MoveTo": [0, 4]}}, {"action": "SplitVertical"}, {"action": {"MoveTo": [0, 5]}}, {"action": "NextWindow"}, {"action": "JumpBack"}, {"action": "NextWindow"}, {"action": "JumpBack"}], "checks": [[5, {"x": 0, "y": 3}], [6, {"x": 0, "y": 1}], [7, {"x": 0, "y": 4}], [8, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_movement_boundaries": [
+    {"file": null, "initial": "abc\ndef", "keys": [{"action": "MoveLeft"}, {"action": "MoveUp"}, {"action": "MoveToBottom"}, {"action": "MoveToLineEnd"}, {"action": "MoveRight"}, {"action": "MoveDown"}], "checks": [[1, {"x": 0, "y": 0}], [2, {"x": 0, "y": 0}], [4, {"x": 2, "y": 1}], [5, {"x": 2, "y": 1}], [6, {"x": 2, "y": 1}]]}
+  ],
+  "tests/movement.rs:test_normal_cursor_clamps_when_moving_to_shorter_line": [
+    {"file": null, "initial": "abcdef\nxy", "keys": [{"action": "MoveToLineEnd"}, {"action": "MoveDown"}], "checks": [[1, {"x": 5, "y": 0}], [2, {"x": 1, "y": 1}]]}
+  ],
+  "tests/movement.rs:test_vertical_movement_restores_cursor_goal_after_empty_line": [
+    {"file": null, "initial": "abcdef\n\nabcdefghijkl", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveDown"}, {"action": "MoveDown"}], "checks": [[5, {"x": 5, "y": 0}], [6, {"x": 0, "y": 1}], [7, {"x": 5, "y": 2}]]}
+  ],
+  "tests/movement.rs:test_vertical_movement_restores_cursor_goal_after_short_line": [
+    {"file": null, "initial": "abcdef\nxy\nabcdefghijkl", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveDown"}, {"action": "MoveDown"}], "checks": [[5, {"x": 5, "y": 0}], [6, {"x": 1, "y": 1}], [7, {"x": 5, "y": 2}]]}
+  ],
+  "tests/movement.rs:test_line_end_goal_tracks_each_target_line_end": [
+    {"file": null, "initial": "x\na much longer line", "keys": [{"action": "MoveToLineEnd"}, {"action": "MoveDown"}], "checks": [[1, {"x": 0, "y": 0}], [2, {"x": 17, "y": 1}]]}
+  ],
+  "tests/movement.rs:test_line_end_goal_survives_shorter_intermediate_line": [
+    {"file": null, "initial": "abcdefghijklmnop\nabcdefghijkl\nabcdefghijklmnop", "keys": [{"action": "MoveToLineEnd"}, {"action": "MoveDown"}, {"action": "MoveDown"}], "checks": [[1, {"x": 15, "y": 0}], [2, {"x": 11, "y": 1}], [3, {"x": 15, "y": 2}]]}
+  ],
+  "tests/movement.rs:test_last_line_char_resets_line_end_goal_to_display_column": [
+    {"file": null, "initial": "abc   \nabcdefghijkl", "keys": [{"action": "MoveToLineEnd"}, {"action": "MoveToLastLineChar"}, {"action": "MoveDown"}], "checks": [[2, {"x": 2, "y": 0}], [3, {"x": 2, "y": 1}]]}
+  ],
+  "tests/movement.rs:test_vertical_goal_can_render_inside_wide_grapheme": [
+    {"file": null, "initial": "abc\n你", "keys": [{"action": "MoveRight"}, {"action": "MoveRight"}, {"action": "MoveDown"}], "checks": [[2, {"x": 2, "y": 0}], [3, {"x": 0, "y": 1}]]}
+  ],
+  "tests/movement.rs:test_line_end_goal_renders_on_final_wide_grapheme_cell": [
+    {"file": null, "initial": "x\na你", "keys": [{"action": "MoveToLineEnd"}, {"action": "MoveDown"}], "checks": [[2, {"x": 1, "y": 1}]]}
+  ],
+  "tests/movement.rs:test_first_last_line_char_movement": [
+    {"file": null, "initial": "    Hello, World!    ", "keys": [{"action": "MoveToFirstLineChar"}, {"action": "MoveToLineEnd"}, {"action": "MoveToLastLineChar"}], "checks": [[1, {"x": 4, "y": 0}], [3, {"x": 16, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_goto_line": [
+    {"file": null, "initial": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5", "keys": [{"action": {"GoToLine": 3}}, {"action": {"GoToLine": 5}}, {"action": {"GoToLine": 1}}], "checks": [[1, {"x": 0, "y": 2}], [2, {"x": 0, "y": 4}], [3, {"x": 0, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_movement_clamps_to_last_real_line_with_trailing_newline": [
+    {"file": null, "initial": "Line 1\nLine 2\nLine 3\n", "keys": [{"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveDown"}, {"action": "MoveToBottom"}, {"action": {"GoToLine": 999}}, {"action": {"MoveTo": [0, 999]}}, {"action": {"SetCursor": [0, 999]}}], "checks": [[10, {"x": 0, "y": 2}], [11, {"x": 0, "y": 2}], [12, {"x": 0, "y": 2}], [13, {"x": 0, "y": 2}], [14, {"x": 0, "y": 2}]]}
+  ],
+  "tests/movement.rs:test_move_to_specific_position": [
+    {"file": null, "initial": "Hello\nWorld\nTest", "keys": [{"action": {"MoveTo": [3, 1]}}, {"action": {"MoveTo": [0, 3]}}], "checks": [[1, {"x": 3, "y": 0}], [2, {"x": 0, "y": 2}]]}
+  ],
+  "tests/movement.rs:test_percent_matches_next_bracket_on_line": [
+    {"file": null, "initial": "if (a == (b * c) / d)", "keys": [{"action": "MatchitForward"}, {"action": "MatchitForward"}], "checks": [[1, {"x": 20, "y": 0}], [2, {"x": 3, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_percent_matches_nested_bracket_under_cursor": [
+    {"file": null, "initial": "if (a == (b * c) / d)", "keys": [{"action": {"MoveTo": [9, 1]}}, {"action": "MatchitForward"}], "checks": [[2, {"x": 15, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_percent_matches_c_comment_delimiters": [
+    {"file": null, "initial": "alpha /* beta */ gamma", "keys": [{"action": {"MoveTo": [6, 1]}}, {"action": "MatchitForward"}, {"action": "MatchitBackward"}], "checks": [[2, {"x": 14, "y": 0}], [3, {"x": 6, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_percent_cycles_preprocessor_groups_linewise": [
+    {"file": null, "initial": "#if FOO\nbody\n#else\nother\n#endif", "keys": [{"action": "MatchitForward"}, {"action": "MatchitForward"}, {"action": "MatchitForward"}], "checks": [[1, {"x": 0, "y": 2}], [2, {"x": 0, "y": 4}], [3, {"x": 0, "y": 2}]]}
+  ],
+  "tests/movement.rs:test_percent_matches_html_like_tags": [
+    {"file": null, "initial": "<section><div>hello</div></section>", "keys": [{"action": {"MoveTo": [9, 1]}}, {"action": "MatchitForward"}], "checks": [[2, {"x": 19, "y": 0}]]}
+  ],
+  "tests/movement.rs:test_operator_delete_percent_deletes_through_match": [
+    {"file": null, "initial": "(alpha) beta", "keys": ["d", "%"], "checks": [[2, {"text": " beta"}]]}
+  ],
+  "tests/movement.rs:percent_without_a_match_warns_for_motion_and_operator_forms": [
+    {"file": null, "initial": "alpha beta", "keys": ["%", "d", "%"], "checks": [[1, {"x": 0, "y": 0}], [3, {"text": "alpha beta"}]]}
+  ],
+  "tests/movement.rs:structural_function_motions_support_counts_and_window_jumps": [
+    {"file": "sample.rs", "initial": "// heading\nfn first() {}\nfn second() {}\nfn third() {}\n", "keys": ["2", "]", "f", {"action": "JumpBack"}, {"action": "JumpBack"}, {"action": "JumpForward"}, "]", "f", "[", "f"], "checks": [[3, {"x": 0, "y": 2}], [4, {"x": 0, "y": 1}], [5, {"x": 0, "y": 0}], [6, {"x": 0, "y": 1}], [10, {"x": 0, "y": 1}]]}
+  ],
+  "tests/movement.rs:structural_call_and_class_motions_resolve_nested_captures": [
+    {"file": "sample.rs", "initial": "struct First {}\nfn ready() { alpha(); beta(); }\nstruct Second {}\n", "keys": ["]", "c", {"action": {"SetCursor": [0, 1]}}, "]", "m", "]", "m", "[", "m"], "checks": [[2, {"x": 0, "y": 2}], [5, {"x": 13, "y": 1}], [7, {"x": 22, "y": 1}], [9, {"x": 13, "y": 1}]]}
+  ],
+  "tests/movement.rs:structural_motions_extend_visual_selection": [
+    {"file": "sample.rs", "initial": "fn first() {}\nfn second() {}\nfn third() {}\n", "keys": ["v", "]", "f"], "checks": [[3, {"mode": "Visual"}], [3, {"x": 0, "y": 1}], [3, {"selection": [0, 0, 0, 1]}]]}
+  ],
+  "tests/movement.rs:closing_bracket_matchit_motion_warns_at_the_boundary": [
+    {"file": null, "initial": "(balanced)", "keys": ["]", "%", "]", "%"], "checks": [[4, {"x": 9, "y": 0}]]}
+  ],
+  "tests/movement.rs:closing_bracket_operator_motion_warns_without_editing": [
+    {"file": "sample.rs", "initial": "fn only() {}", "keys": ["d", "]", "f"], "checks": [[3, {"text": "fn only() {}"}]]}
+  ]
+}
