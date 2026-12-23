@@ -17,6 +17,7 @@ type job = {
   id: string,
   child: child/process,
   raw: bool,
+  moved: bool,
   killed: bool,
   output: stream,
   error: stream,
@@ -203,7 +204,7 @@ ns for job {
   fn poll(*self, a: *app, w: *worker): bool {
     if w.inbox.len >= MAX_EVENTS return false
     let p = self.child.&
-    p.pump-split(:some self.stderr.&)
+    self.moved = p.pump-split(:some self.stderr.&)
     if not self.output.drain(a, w, self.id, "stdout", p.incoming.&, self.raw, p.fds.[1] < 0) return false
     if not self.error.drain(a, w, self.id, "stderr", self.stderr.&, self.raw, p.fds.[2] < 0) return false
     if (not p.done()) or w.inbox.len >= MAX_EVENTS return false

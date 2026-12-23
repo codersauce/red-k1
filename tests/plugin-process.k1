@@ -1,6 +1,27 @@
 #if k1/test ns test-plugin-process {
   use std/json/json
 
+  fn(test-runtime) recent-output-yields-to-input-before-the-next-chunk() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let w = plugins/new-worker("builtin:git", "git")
+    a.workers.append-in(a.registry.space(), w)
+    w.ready = true
+    let idle = a.wait-ms()
+    assert(idle > 1)
+    // A timestamp can be old by the time the editor waits for input.
+    w.processes.append-in(w.memory.space(), .0 | .{ moved = true })
+    assert-equals(a.wait-ms(), 0)
+    w.ready = false
+    assert-equals(a.wait-ms(), idle)
+    w.ready = true
+    for 0.until(plugin-process/MAX_EVENTS) { w.inbox.append-in(w.memory.space(), .0) }
+    assert-equals(a.wait-ms(), idle)
+    w.inbox.len = 0
+    w.processes.[0].moved = false
+    assert-equals(a.wait-ms(), idle)
+  }
+
   fn(test-runtime) process-events-outlive-both-pipes-and-keep-their-owner() {
     let baseline = lifetime/census/live
     let a = editor/new()

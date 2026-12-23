@@ -187,12 +187,12 @@ ns for process {
     self.last-io != 0 and std/time/elapsed-ms(self.last-io) < 1
   }
 
-  fn pump(*self) { self.pump-split(:none) }
+  fn pump(*self) { let _ = self.pump-split(:none) }
 
   // A plugin consumes stderr as events. Other clients keep a bounded
   // message for the command's final result.
-  fn pump-split(*self, stderr: ?*queue) {
-    if self.pid <= 0 return
+  fn pump-split(*self, stderr: ?*queue): bool {
+    if self.pid <= 0 return false
     let moved = false
     let out = self.outgoing.view()
     if self.fds.[0] >= 0 {
@@ -234,6 +234,7 @@ ns for process {
       self.status = os/wait(self.pid, 0)
       self.ended = self.status >= 0
     }
+    moved
   }
 }
 

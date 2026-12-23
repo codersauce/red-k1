@@ -139,11 +139,11 @@ ns for app {
     // of the request before the provider can receive the tool result.
     let provider = self.chat.child.&
     if provider.active-pipe() and provider.outgoing.view().non-empty() return 0
-    let starting-tool = false
+    let short-wait = false
     for i in 0.until(self.chat.tool-jobs.len) {
       let job = self.chat.tool-jobs.[i].&
       if job.child.active-pipe() return 0
-      if time/elapsed-ms(job.started) < 250 { starting-tool = true }
+      if time/elapsed-ms(job.started) < 250 { short-wait = true }
     }
     for w in self.workers {
       if w.child.active-pipe() and (w.child.incoming.view().non-empty() or w.child.outgoing.view().non-empty()) return 0
@@ -155,11 +155,17 @@ ns for app {
         let job = w.git-requests.[i].&
         if job.helper.active-pipe() or job.git.active-pipe() return 0
       }
-      if w.inbox.len < plugin-process/MAX_EVENTS {
-        for i in 0.until(w.processes.len) { if w.processes.[i].child.active-pipe() return 0 }
+      if w.ready and (not w.failed) and w.inbox.len < plugin-process/MAX_EVENTS {
+        for i in 0.until(w.processes.len) {
+          // A descheduled editor can outlive the pipe's 1 ms window.
+          // Check input between chunks, then yield if the producer stalls.
+          let job = w.processes.[i].&
+          if job.moved return 0
+          if job.child.last-io != 0 and time/elapsed-ms(job.child.last-io) < 12 { short-wait = true }
+        }
       }
     }
-    if starting-tool or provider.active-pipe() return 1
+    if short-wait or provider.active-pipe() return 1
     for w in self.workers {
       if (not w.rpc) and w.pending > 0 and time/elapsed-ms(w.started) < 250 return 1
     }
