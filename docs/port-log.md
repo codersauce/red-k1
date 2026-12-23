@@ -85,6 +85,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Wrapping Unicode text in prompts and dialogs
+
+At `d5a7cd3`, prompts, annotations, confirmations and diagnostic details share the [Unicode wrapping code](../document/word-wrap.k1). Each displayed row retains its position in the source text, including spaces at a wrap. The [boundary tests](../tests/word-wrap.k1) check those positions for indentation, tabs, nonbreaking spaces and combined characters.
+
+The development build passed 19 comparison groups against the isolated Rust `a9af0d1f` terminal. These covered 145 prompt screens and 12 style checks, 109 Lua composer screens, 96 annotation screens, 205 dialog screens and 42 diagnostic screens. The focused run passed 31 sanitizer checks.
+
 ### Retrying an incomplete Markdown parse
 
 At `39104e5`, K1 retries a missed Markdown parse once when the editor is idle. In a forced timeout test, the raw declaration previously remained visible for four ticks. The image now appears on the next idle tick. The [regression tests](../tests/markdown-images.k1) also check that a later edit invalidates a pending retry and that a missed inline parse can recover independently.
@@ -112,6 +118,8 @@ On that archive all 75 live comparison groups passed. The movement and Vim searc
 An additional 160 × 168 image check passed on the built application. The installed application initially showed raw Markdown. All 16 alternating repeats passed, eight per application. The cause of the first difference remains unknown.
 
 **Windows x64 under Wine 8.** The smoke test ran with Symbola installed in the guest. All six hashes matched. A second local Markdown capture passed host-side checks for colors, seams and transparency over a 160 × 168 region. Native Windows remains untested.
+
+**Debian terminal at `00613cc`.** The QEMU run verified 1,605 files and passed the self-check, 743 tests per runtime configuration and 22 keyboard cases. The process suite took 320.495 seconds, with 497 passes and two skips. The archive checksum matched (prefix `f6269405ddef`). The packaged executable was byte-identical to the original (digest prefix `5a96dcc58afe`). Both passed all 63 terminal replays.
 
 ### Finding text and undoing edits below a Markdown image
 
