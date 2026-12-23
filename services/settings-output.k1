@@ -1,10 +1,12 @@
 ns config
 use std/json/json
 
+fn bare-key-char(c: char): bool {
+  c.is-ascii-letter() or (c >= '0' and c <= '9') or c == '_' or c == '-'
+}
+
 fn toml-key(name: string): string {
-  for c in name {
-    if not (c.is-ascii-letter() or (c >= '0' and c <= '9') or c == '_' or c == '-') return value/quote(name)
-  }
+  for c in name { if not bare-key-char(c) return value/quote(name) }
   if name.is-empty() "\"\"" else name
 }
 

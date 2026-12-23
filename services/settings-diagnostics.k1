@@ -86,6 +86,46 @@ fn source-index(text: string): span[marker] {
   out.as-span()
 }
 
+// Point at the next expected token rather than the start of the table.
+// The TOML reader treats a lone opening bracket at EOF as an invalid key.
+fn header-error(body: string, newline: bool): size {
+  if body.len() == 1 and not newline return 0
+  let closing = if body.starts-with("[[") "]]" else "]"
+  let at = closing.len()
+  loop {
+    at = at + leading(body.drop(at))
+    if at == body.len() return at
+    let start = at
+    let quote = body.[at]
+    if quote == '"' or quote == '\'' {
+      at = at + 1
+      while at < body.len() {
+        let c = body.[at]
+        at = at + 1
+        if c == quote break
+        if quote == '"' and c == '\\' and at < body.len() { at = at + 1 }
+      }
+    } else {
+      while at < body.len() and bare-key-char(body.[at]) { at = at + 1 }
+    }
+    if at == start return at
+    at = at + leading(body.drop(at))
+    let tail = body.drop(at)
+    if tail.starts-with(".") {
+      let rest = tail.drop(1).trim-ascii-space()
+      if rest.is-empty() or rest.starts-with("#") return at
+      at = at + 1
+      continue
+    }
+    if not tail.starts-with(closing) return at
+    at = at + closing.len()
+    at = at + leading(body.drop(at))
+    // An otherwise complete header can itself be a duplicate.
+    if at == body.len() or body.[at] == '#' return 0
+    return at
+  }
+}
+
 // The C TOML reader reports a line but not a byte range. Locate the key,
 // value or unfinished list on that line without printing its contents.
 fn malformed(text: string, reason: string): location {
@@ -96,7 +136,11 @@ fn malformed(text: string, reason: string): location {
   for raw in text.split("\n") {
     if line == wanted {
       let pos = leading(raw)
-      if separator(raw, '=') is :some eq {
+      let body = raw.drop(pos)
+      if body.starts-with("[") {
+        let header = if body.ends-with("\r") body.drop-right(1) else body
+        pos = pos + header-error(header, offset + raw.len() < text.len())
+      } else if separator(raw, '=') is :some eq {
         let value = raw.drop(eq + 1)
         let start = eq + 1 + leading(value)
         if reason.contains-string("missing value") or value.trim-ascii-space() == "[" {
@@ -164,4 +208,16 @@ fn(test-runtime) config-source-index() {
   assert-equals(cfg.locate("lsp.servers[\"my.server\"]").column, 14)
   assert-equals(cfg.locate("lsp.servers[\"my.server\"][\"command\"]").line, 5)
   assert-equals(cfg.locate("lsp.enabled").line, 0)
+}
+
+fn(test-runtime) an-unclosed-header-points-at-the-bracket-before-a-comment() {
+  for line in ["[revide", "[revide # note", "['a]key'   # missing bracket", "[[plugin]"]: span[string] {
+    let expected = if line.starts-with("['") 12 else if line == "[revide" 8 else 9
+    let source = "x=1\n$line\r\n"
+    require parse(source) is :err why else { crash("Expected malformed header") }
+    let position = malformed(source, why)
+    assert-equals(position.line, 2)
+    assert-equals(position.column, expected)
+    assert-equals(position.offset, position.column + 4)
+  }
 }
