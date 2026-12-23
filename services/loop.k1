@@ -32,6 +32,18 @@ ns for app {
     self.pictures.poll(pending)
   }
 
+  fn check-open-files(*self): bool {
+    let changed = false
+    for b in self.buffers {
+      let mark = mem/current-arena().mark()
+      if self.poll-file(b) { changed = true }
+      mem/current-arena().pop-to-mark(mark)
+    }
+    self.clock.checked = time/read-cpu-counter()
+    self.clock.view-changed = true
+    changed
+  }
+
   fn tick(*self): bool {
     defer self.reconcile-previews()
     let changed = self.browser.open and time/elapsed-ms(self.browser.refreshed) >= 500
@@ -40,13 +52,7 @@ ns for app {
       self.start-tool-check()
     }
     if clock.checked == 0 or time/elapsed-ms(clock.checked) >= 400 {
-      for b in self.buffers {
-        let mark = mem/current-arena().mark()
-        if self.poll-file(b) { changed = true }
-        mem/current-arena().pop-to-mark(mark)
-      }
-      clock.checked = time/read-cpu-counter()
-      clock.view-changed = true
+      if self.check-open-files() { changed = true }
     }
     // A switch needs the new branch and formatter immediately, without
     // checking every open file on disk between two buffer jumps.

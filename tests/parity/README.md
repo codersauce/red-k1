@@ -186,6 +186,10 @@ filter and undo files above both the former 8 MiB cap and the default
 32 MiB child queue. The [language server check](shell_language.py) uses
 the same invocation with a gated local command and compares each change,
 save and close notification, including background and stale targets.
+Use [shell_io.py](shell_io.py) the same way to check streaming, cancellation,
+closed stdin, external changes, raw bytes and undo. For paths with spaces
+and mixed line endings it compares the corrected behavior with separate
+quoted-path and read-only controls. Use `--strict` for the original commands.
 
 Run `python3 tests/parity/helix_shell.py .cache/editor-update/target/release/red` on Unix
 to compare shell completions, register and history input, cancellation and the five

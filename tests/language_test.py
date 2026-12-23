@@ -61,8 +61,8 @@ class LanguageTest(unittest.TestCase):
         e.quit(":wq\r")
         self.assertEqual(self.file.read_bytes(), (text[:-2] + "💡\r\n").encode())
 
-    def fixture(self, *options):
-        self.file.write_bytes("👋xyz\r\n".encode())
+    def fixture(self, *options, text="👋xyz\r\n"):
+        self.file.write_bytes(text.encode())
         log = self.root / "events"
         args = [str(SERVER.with_name("service_fixture.py")), str(log)]
         cfg = self.root / "config/red-k1/config.toml"
@@ -74,6 +74,32 @@ class LanguageTest(unittest.TestCase):
         self.addCleanup(e.close)
         e.wait(lambda: log.exists() and "didOpen" in log.read_text())
         return e, log
+
+    def test_echo_filter_keeps_mixed_separators_and_only_publishes_real_edits(self):
+        source = "head\none\r\ntwo\ntail"
+        ed, log = self.fixture("-c", "formatting.on_save=false", text=source)
+        ed.send("iZ", frame=False)
+        ed.sees("Zhead")
+        ed.send("\x1b", frame=False)
+        ed.wait(lambda: "NORMAL" in ed.screen and "textDocument/didChange" in log.read_text())
+        ed.send(":2,3!tee received\r", frame=False)
+        ed.sees("Shell finished")
+        ed.send("\x1b", frame=False)
+        ed.wait(lambda: "Jobs ·" not in ed.screen)
+        self.assertEqual((self.root / "received").read_bytes(), b"one\r\ntwo\n")
+        ed.send(":w!\r", frame=False)
+        ed.saved(self.file)
+        self.assertEqual(self.file.read_bytes(), ("Z" + source).encode())
+        ed.send("u", frame=False)
+        ed.wait(lambda: "Zhead" not in ed.screen and "head" in ed.screen)
+        ed.quit(":wq!\r")
+        self.assertEqual(self.file.read_bytes(), source.encode())
+        records = [json.loads(line) for line in log.read_text().splitlines()]
+        change, save = "textDocument/didChange", "textDocument/didSave"
+        events = [msg.get("method") for msg in records]
+        self.assertEqual([m for m in events if m in (change, save)], [change, save] * 2)
+        saved = [msg["params"]["text"] for msg in records if msg.get("method") == save]
+        self.assertEqual(saved, ["Z" + source, source])
 
     def test_unmarked_subdirectory_uses_the_existing_workspace_server(self):
         editor, log = self.fixture("-c", 'lsp.servers.rust.root_markers=["project.cfg"]')

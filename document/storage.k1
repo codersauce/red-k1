@@ -84,11 +84,14 @@ ns for text {
     self.slice(0, self.left).concat(self.slice(self.left, self.len()))
   }
 
-  fn matches(*self, expected: string): bool {
-    self.len() == expected.len() and
-      self.slice(0, self.left) == expected.take(self.left) and
-      self.slice(self.left, self.len()) == expected.drop(self.left)
+  fn matches-range(*self, from: size, to: size, expected: string): bool {
+    if to - from != expected.len() return false
+    let split = self.left.max(from).min(to)
+    self.slice(from, split) == expected.take(split - from) and
+      self.slice(split, to) == expected.drop(split - from)
   }
+
+  fn matches(*self, expected: string): bool { self.matches-range(0, self.len(), expected) }
 
   fn line-offset(*self, row: size): offset {
     let at = self.starts.[row]

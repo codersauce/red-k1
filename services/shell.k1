@@ -104,6 +104,13 @@ ns for app {
 
     let t = d.text.&
     let start = s.lines.start
+    let active = s.id == self.view().buffer-id
+    // An exact echo must keep the original separators, even in a range
+    // with mixed line endings. Move the caret without recording an edit.
+    if t.matches-range(start, s.lines.stop, text) {
+      if active self.moved(start) else { b.cursor = start }
+      return :ok
+    }
     let ending = if (t.newline(0) == "\r\n") "\r\n" else "\n"
     let replacement = filter-text(text, ending, s.lines.stop < t.len())
     // Removing the last unterminated line removes its leading separator
@@ -115,7 +122,6 @@ ns for app {
     if t.len() - (s.lines.stop - start) + replacement.len() > disk/LIMIT {
       return :err "Edit exceeds the 64 MiB document limit"
     }
-    let active = s.id == self.view().buffer-id
     if active self.begin-labeled(:formatter, "shell filter")
     else {
       d.begin(b.cursor, :formatter)
@@ -134,15 +140,34 @@ ns for app {
     :ok
   }
 
-  fn poll-shell(*self): bool {
+  fn poll-shell-jobs(*self): bool {
     let changed = false
-    let kept: size = 0
+    let finished = false
     for job in self.jobs {
       if job.poll(self) { changed = true }
-      if job.finished job.close()
-      else { self.jobs.[kept] = job; kept = kept + 1 }
+      if job.finished { finished = true }
+    }
+    if not finished return changed
+
+    // A command can also write to disk. Drain every job first, then
+    // check files once before trusting any completed filter's revision.
+    let _ = self.check-open-files()
+    let kept: size = 0
+    for job in self.jobs {
+      if job.finished {
+        job.finish(self)
+        job.close()
+      } else {
+        self.jobs.[kept] = job
+        kept = kept + 1
+      }
     }
     self.jobs.len = kept
+    true
+  }
+
+  fn poll-shell(*self): bool {
+    let changed = self.poll-shell-jobs()
     // Helix applies a batch across all selections only after the final
     // process succeeds. It owns the captured selections until then.
     let s = self.shell.&
@@ -199,18 +224,22 @@ ns for shell-job {
       if self.target.is-some() { self.reported = raw.len() }
       else p.incoming.consume(raw.len())
     }
+    self.finished = p.failed or p.done()
+    if changed and not self.finished {
+      a.messages.update(self.task, "Shell running: ${self.command}", self.output.details(self.command), :running)
+    }
+    changed
+  }
+
+  fn finish(*self, a: *app) {
+    let p = self.proc.&
     let failure = ""
     if p.failed {
       failure = "Command exceeded output limit"
-    } else if not p.done() {
-      if changed {
-        a.messages.update(self.task, "Shell running: ${self.command}", self.output.details(self.command), :running)
-      }
-      return changed
     } else if p.status != 0 {
       failure = "exit status: ${p.status}"
     } else if self.target is :some target {
-      if a.apply-filter(target, raw) is :err why { failure = why }
+      if a.apply-filter(target, p.incoming.view()) is :err why { failure = why }
     }
     let details = self.output.details(self.command)
     if failure.non-empty() {
@@ -221,7 +250,5 @@ ns for shell-job {
       let summary = "Shell finished: ${self.command}"
       a.messages.update(self.task, summary, details, :succeeded)
     }
-    self.finished = true
-    true
   }
 }

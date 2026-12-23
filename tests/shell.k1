@@ -7,6 +7,60 @@
     assert-equals(editor/filter-text("last", "\n", false), "last")
   }
 
+  fn(test-runtime) echoed-range-keeps-mixed-line-endings-and-the-previous-undo-node() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let body = editor/repeated("ab", 65536)
+    let source = "head\n$body\r\nshort\nlast"
+    let b = a.install("", source, :none)
+    a.begin(:user)
+    let pos = 5 + body.len()
+    assert(a.edit(pos, pos, "🌊"))
+    assert(a.commit())
+    let lines = a.filter-range("2", "3").!
+    let target: editor/filter-target = .{ id = b.data.id, revision = b.data.revision, generation = b.generation, lines }
+    let echo = "${body}🌊\r\nshort\n"
+    assert(a.apply-filter(target, echo) is :ok)
+    assert-equals(b.data.revision, target.revision)
+    assert-equals(a.view().cursor, lines.start)
+    assert(b.data.text.matches("head\n${echo}last"))
+    a.undo(false)
+    assert(b.data.text.matches(source))
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) filter-completion-checks-disk-before-applying-output() {
+    let dir = disk/temporary-directory("filter-target").!
+    defer { let _ = std/files/remove-dir(dir) }
+    for dirty in [false, true] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let path = "$dir/source.txt"
+      let stamp = disk/write(path, .0, "", "before", false).!
+      defer { let _ = std/files/remove(path) }
+      let b = a.install(path, "before", :some stamp)
+      if dirty {
+        a.begin(:user)
+        assert(a.edit(0, 0, "local "))
+        assert(a.commit())
+      }
+      a.command("%!printf changed")
+      assert-equals(a.jobs.len, 1)
+      let _ = disk/write(path, b.file, "before", "outside", false).!
+      // Poll the job alone, without waiting for the periodic file check.
+      let start = std/time/read-cpu-counter()
+      while a.jobs.non-empty() {
+        assert(std/time/elapsed-ms(start) < 8000)
+        let _ = a.poll-shell()
+        if a.jobs.non-empty() std/thread/sleep-ms(1)
+      }
+      assert(a.error)
+      assert-equals(b.conflict, dirty)
+      assert(b.data.text.matches(if dirty "local before" else "outside"))
+      assert-equals(disk/read(path, 1024).!.content, "outside")
+    }
+  }
+
   fn(test-runtime) history-expands-once-and-protects-literal-names() {
     let previous = "printf '%s' 'last file'"
     assert-equals(shell-words/expand("!", "new", "other", previous).!, previous)
