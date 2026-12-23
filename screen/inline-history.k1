@@ -122,7 +122,7 @@ fn draw-inline-notice(a: *app, f: *frame, y: size, room: size): bool {
       let width = (room - x - display-cells(hint)).max(0)
       if display-cells(source) > width - 2 { source = "…".concat(title-tail(source, (width - 3).max(0))) }
       let n = f.label(x, y, width, "[$source]", :text, :paper, true)
-      let link = f.markdown-ink(:link)
+      let link = f.inline-styles().link
       for i in x.until(x + n) {
         let c = f.cells.[f.cols * y + i].&
         c.ink = link.slot

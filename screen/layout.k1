@@ -12,6 +12,7 @@ type segment = {
   // Wrapped rows borrow one logical source line until this frame ends.
   source: string,
   table: bool,
+  inline: bool,
   continuation: bool,
   projection: ?span[markdown/glyph],
   declaration: ?span[highlight/run],

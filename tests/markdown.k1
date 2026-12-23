@@ -133,6 +133,71 @@
 }
 
 #if k1/test ns tests-markdown {
+  fn(test-runtime) inline-html-pairs-preserve-source-and-reset-after-edits() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    a.surface-size(80, 14)
+    let text = "top\n\n<b title='a > b'>one <em><u>two</u></em></b> <sub>x</sub> <s>🌊</s>\n"
+    let b = a.install("tags.md", text, :none)
+    a.view().wrap = :some true
+    for i in 0.until(16) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let frame = editor/paint(a)
+      let row = frame.row-text(2)
+      assert(row.contains-string("one two ₓ 🌊̶"))
+      let x = row.index-of-string("two").!
+      let cell = frame.cells.[frame.cols * 2 + x]
+      assert(cell.bold and cell.italic and cell.underline)
+      assert-equals(b.markdown.tags.len, 10)
+      test-editor/keys(a, ["2", "j", "0"])
+      let raw = editor/paint(a)
+      assert(raw.row-text(2).contains-string("<b title='a > b'>"))
+      a.key("x")
+      let _ = editor/paint(a)
+      assert(b.data.text.line(2).starts-with("b title="))
+      test-editor/keys(a, ["u", "g", "g"])
+      assert(b.data.text.matches(text))
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) nested-html-keeps-the-outer-face-and-protects-code() {
+    let data = markdown/index.0
+    defer data.clear()
+    let n: size = 256
+    for i in 0.until(n) { data.record-tag("<u>", i * 3) }
+    for i in 0.until(n) { data.record-tag("</u>", n * 3 + 1 + i * 4) }
+    let styles = buffer/filled(n * 7 + 1, markdown/ink:plain)
+    let marks = data.html-effects(0, styles)
+    assert(marks.[n * 3].face.underline)
+    assert(styles.[0] is :hidden and styles.[n * 7] is :hidden)
+    assert(styles.[n * 3] is :plain)
+    let after = n * 7 + 2
+    data.record-tag("<kbd>", after)
+    data.record-tag("<u>", after + 5)
+    data.record-tag("</u>", after + 9)
+    data.record-tag("</kbd>", after + 13)
+    let code = buffer/filled(19, markdown/ink:plain)
+    let inside = data.html-effects(after, code)
+    assert(code.[5] is :keyboard and code.[8] is :keyboard)
+    assert(not inside.[8].face.underline)
+    assert(code.[13] is :hidden)
+  }
+
+  fn(test-runtime) a-markdown-example-cannot-add-another-level-of-markdown() {
+    let before = lifetime/census/live
+    let parser = syntax/state/create("markdown")
+    let child = parser.embedded-parser("markdown").!
+    assert(child.embedded-parser("markdown").is-none())
+    assert(child.embedded-parser("markdown_inline").!.embedded-parser("html").is-some())
+    assert-equals(parser.embedded.len, 1)
+    parser.destroy()
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) table-edit-targets-distinguish-a-marker-from-its-letter() {
     let before = lifetime/census/live
     let a = editor/new()

@@ -1,0 +1,148 @@
+// Only the small set of inline tags Red presents has any effect.
+// Keep their source ranges in document order. Unmatched tags, code
+// fences and tags spanning more than one source row stay literal.
+ns markdown
+
+type html-kind = either(u8) { bold, italic, underline, strike, mark, code, key, lower, upper, br }
+type html-tag = { start: size, end: size, kind: html-kind, closing: bool }
+type effect = {
+  face: screen/face, strike: bool, marked: bool, literal: ink,
+  script: either(u8) { none, lower, upper }
+}
+
+fn html-kind-for(text: string): ?html-kind {
+  let name = text.take-while(fn c. c.is-ascii-letter())
+  if name.len() < text.len() {
+    let c = text.[name.len()]
+    if c != '/' and not c.is-ascii-space() return :none
+  }
+  let kind: html-kind = if name.to-ascii-lower() is {
+    "b" or "strong" -> :bold,
+    "i" or "em" -> :italic,
+    "u" or "ins" -> :underline,
+    "s" or "del" or "strike" -> :strike,
+    "mark" -> :mark,
+    "code" -> :code,
+    "kbd" -> :key,
+    "sub" -> :lower,
+    "sup" -> :upper,
+    "br" -> :br,
+    _ -> return :none
+  }
+  if (not kind is :br) and text.ends-with("/") return :none
+  :some kind
+}
+
+// Pair before styling. A mismatched close leaves its source intact.
+// Ignore nested tags while a literal code or keyboard span is open.
+fn matching-tags(tags: span[html-tag]): buffer[bool] {
+  let matched = buffer/filled(tags.len(), false)
+  let stack: list[size] = []
+  for tag in tags {
+    let top = if stack.len > 0 stack.[stack.len - 1] else -1
+    if top >= 0 {
+      let outer = tags.[top].kind
+      if (outer is :code or outer is :key) and ((not tag.closing) or tag.kind != outer) continue
+    }
+    if tag.kind is :br { matched.[it-index] = true }
+    else if not tag.closing stack.append(it-index)
+    else if top >= 0 and tags.[top].kind == tag.kind {
+      stack.len = stack.len - 1
+      matched.[top] = true
+      matched.[it-index] = true
+    }
+  }
+  matched
+}
+
+ns for effect {
+  fn enter(*self, kind: html-kind) {
+    if kind is {
+      :bold -> { self.face.bold = true },
+      :italic -> { self.face.italic = true },
+      :underline -> { self.face.underline = true },
+      :strike -> { self.strike = true },
+      :lower -> { if self.script is :none { self.script = :lower } },
+      :upper -> { if self.script is :none { self.script = :upper } },
+      :mark -> { self.marked = true },
+      :code -> { self.literal = :html-code },
+      :key -> { self.literal = :keyboard },
+      :br -> {}
+    }
+  }
+}
+
+ns for index {
+  fn record-tag(*self, text: string, at: size) {
+    if text.len() < 3 or text.contains('\n') or text.contains('\r') return
+    let closing = text.starts-with("</")
+    let body = text.slice(if closing 2 else 1, text.len() - 1)
+    require html-kind-for(body) is :some kind else { return }
+    self.tags.append-in(self.memory.space(), .{ start = at, end = at + text.len(), kind, closing })
+  }
+
+  // Pair tags on one line. A nested face adds to surrounding faces,
+  // while code and keyboard labels preserve apparent markup inside.
+  fn html-effects(*self, base: size, styles: buffer[ink]): span[effect] {
+    let lo: size = 0
+    let hi = self.tags.len
+    while lo < hi {
+      let mid = lo + (hi - lo) / 2
+      if self.tags.[mid].start < base { lo = mid + 1 } else { hi = mid }
+    }
+    if lo == self.tags.len or self.tags.[lo].end > base + styles.len return []
+    let end = lo + 1
+    while end < self.tags.len and self.tags.[end].end <= base + styles.len { end = end + 1 }
+    let tags = self.tags.as-span().slice(lo, end)
+    let matched = matching-tags(tags)
+    let result = buffer/filled[effect](styles.len, .0)
+    let stack: list[effect] = []
+    let current = effect.0
+    let last: size = 0
+    // Apply each byte once. Repainting the entire interior of every
+    // tag would make deeply nested markup quadratic in line length.
+    for tag in tags {
+      if not matched.[it-index] continue
+      let start = tag.start - base
+      if stack.len > 0 {
+        for i in last.until(start) {
+          result.[i] = current
+          if not current.literal is :plain { styles.[i] = current.literal }
+        }
+      }
+      last = tag.end - base
+      apply(styles, start, last, :hidden)
+      if tag.kind is :br continue
+      if tag.closing {
+        current = stack.[stack.len - 1]
+        stack.len = stack.len - 1
+      } else {
+        stack.append(current)
+        current.enter(tag.kind)
+      }
+    }
+    result.as-span()
+  }
+}
+
+ns for effect {
+  fn display(self, text: string): string {
+    let label = text
+    if not self.script is :none {
+      let upper = self.script is :upper
+      if text == "−" { label = if upper "⁻" else "₋" }
+      else if text.len() == 1 {
+        if formula/script-letter(text.[0], upper) is :some s { label = s }
+        else if not upper {
+          label = if text is {
+            "a" -> "ₐ", "e" -> "ₑ", "j" -> "ⱼ", "k" -> "ₖ", "o" -> "ₒ", "p" -> "ₚ",
+            "r" -> "ᵣ", "s" -> "ₛ", "t" -> "ₜ", "u" -> "ᵤ", "x" -> "ₓ", _ -> text
+          }
+        }
+      }
+    }
+    // A combining stroke belongs to the existing grapheme. Keep the
+    // source offset and display width even for an emoji or accent.
+    if self.strike and text.non-empty() and not text.contains-string("̶") label.concat("̶") else label
+  }
+}

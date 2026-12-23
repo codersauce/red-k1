@@ -124,7 +124,7 @@ fn setup-hint(a: *app, room: size): ?setup-link {
 ns for setup-link {
   fn draw(self, f: *frame, y: size) {
     let _ = f.label(0, y, f.cols, self.text, :text, :paper, false)
-    let ink = f.markdown-ink(:link)
+    let ink = f.inline-styles().link
     for col in self.x.until(self.x + self.button.len()) {
       let cell = f.cells.[y * f.cols + col].&
       cell.ink = ink.slot

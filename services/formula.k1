@@ -31,19 +31,24 @@ fn part(text: string): string {
   text
 }
 
-fn script(text: string, upper: bool): string {
+fn script-letter(c: char, upper: bool): ?string {
   let keys = "0123456789+-=()ni"
   let codes: span[string] = if upper {
     #static ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹", "⁺", "⁻", "⁼", "⁽", "⁾", "ⁿ", "ⁱ"]
   } else {
     #static ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉", "₊", "₋", "₌", "₍", "₎", "ₙ", "ᵢ"]
   }
+  let index = keys.as-span().find-index(fn[c] key. key == c).try
+  :some codes.[index]
+}
+
+fn script(text: string, upper: bool): string {
   let out = string-builder/new()
   for c in text {
-    require keys.as-span().find-index(fn[c] key. key == c) is :some index else {
+    require script-letter(c, upper) is :some glyph else {
       return if upper "^($text)" else "_($text)"
     }
-    out.write(codes.[index])
+    out.write(glyph)
   }
   out.build()
 }
@@ -144,7 +149,7 @@ fn formulas(text: string, styles: buffer[markdown/ink]): span[swap] {
   let i: size = 0
   while i < text.len() {
     if text.[i] == '\\' { i = i + 2; continue }
-    if text.[i].as-u8() != 36 or styles.[i] is :code or styles.[i] is :hidden { i = i + 1; continue }
+    if text.[i].as-u8() != 36 or markdown/protected(styles.[i]) { i = i + 1; continue }
     let begin = i
     i = i + 1
     if begin > 0 and ascii-word(text.[begin - 1]) continue

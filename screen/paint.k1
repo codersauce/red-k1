@@ -103,7 +103,10 @@ fn draw-content(
   let multi = (not a.hx.enabled) and ranges.non-empty()
   let left = part.left(w.left)
   if part.projection is :some cells {
-    draw-markup(a, f, part, cells, area.x + l.gutter, y, l.width, paper, highlights, w.left)
+    let runs: span[highlight/run] = if part.inline and part.row < t.starts.len - 1 {
+      highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
+    } else []
+    draw-markup(a, f, part, cells, runs, area.x + l.gutter, y, l.width, paper, highlights, w.left)
     let width = if cells.last() is :some last (last.column + last.width - left).max(0) else 0
     return .{ width, at-end = part.end == t.end(part.row) and width <= l.width }
   }
@@ -118,7 +121,7 @@ fn draw-content(
   let offset = part.start - base
   let at: size = 0
   let token = highlight/token.0
-  let inherited = screen/face.0
+  let face = screen/face.0
   let styled = b.syntax.builtin-highlights or git
   let tail = part.row == t.starts.len - 1 and not a.options.extra-lexical
   let spans: span[highlight/run] = if tail [] else part.declaration ?
@@ -138,8 +141,7 @@ fn draw-content(
           .{ end = line.len(), color = :text }
         } else highlight/classify(b.syntax.&, line, base, offset + at, a.options.extra-lexical)
         fallback.end = fallback.end - offset
-        inherited = .0
-        token = highlight/detail(f, spans, part.start, at, fallback, false, :some inherited.&)
+        token = highlight/detail(f, spans, part.start, at, fallback, false, :some face.&)
       }
       let first = part.start + at
       let last = part.start + g.end
@@ -192,13 +194,12 @@ fn draw-content(
          x >= 0 and y >= 0 and x < f.cols and y < f.rows {
         // Tab expansion paints one space per cell. Each belongs to the
         // same capture, including a tab that straddles a selection.
-        let face = f.syntax-face(token.color)
         let n = if (text.[at] == '\t') cells.min(f.cols - x) else 1
         for column in x.until(x + n) {
           let cell = f.cells.[y * f.cols + column].&
-          cell.bold = face.bold or inherited.bold
-          cell.italic = face.italic or inherited.italic
-          cell.underline = marked or face.underline or inherited.underline
+          cell.bold = face.bold
+          cell.italic = face.italic
+          cell.underline = marked or face.underline
           if b.syntax.lang == "markdown" {
             cell.ink = f.markdown-source-ink(token.color, bg)
           }

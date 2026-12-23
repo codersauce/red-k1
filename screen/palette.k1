@@ -17,6 +17,7 @@ type palette = {
   faces: array[face, ROLE_COUNT],
   token-paper: array[string, ROLE_COUNT],
   styled: array[bool, ROLE_COUNT],
+  token-color: array[bool, ROLE_COUNT],
   patch: patch-theme,
   badges: array[{ error: string, warning: string }, 3],
   brackets: bracket-colors,

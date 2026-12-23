@@ -91,6 +91,7 @@ type state = {
   library: ptr,
   highlights: ptr,
   builtin-highlights: bool,
+  in-fence: bool,
   embedded: list[*state],
   predicates: list[query-regex],
   injections: ptr,
@@ -128,12 +129,15 @@ ns for state {
     // The inline grammar can delegate literal tags only to HTML.
     if self.lang == "markdown_inline" {
       if id != "html" return :none
-    } else if self.lang != "markdown" or id == "markdown" return :none
+    } else if self.lang != "markdown" or (id == "markdown" and self.in-fence) return :none
     for child in self.embedded { if child.lang == id return :some child }
     let language = if id == "markdown_inline" ts/markdown-inline() else grammar(id)
     if language == ptr/null return :none
     let memory = self.memory.space()
     let child = memory.new(create-for(id, language))
+    // Permit Markdown examples inside Markdown, but never recurse
+    // through arbitrary chains of quoted examples.
+    child.in-fence = id == "markdown"
     self.embedded.append-in(memory, child)
     :some child
   }

@@ -56,7 +56,7 @@ fn append(lines: *list[row], links: *list[link], text: string, base: size, width
   let rich = if markup markdown/present-line(index.&, body, first, tabs, true, :none, true, false) else :none
   let line = rich ? {
     let raw = markdown/line.0
-    raw.source(first, body, [], tabs)
+    raw.source(first, body, [], [], tabs)
     raw
   }
   let glyphs = line.glyphs.as-span()

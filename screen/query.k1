@@ -282,19 +282,12 @@ fn inline-run(n: syntax/node, span: run): run {
   if span.color is :syntax-link-marker or span.color is :syntax-inline-marker or
      span.color is :syntax-emphasis-marker return span
   let r = span
-  // A surrounding link can replace the foreground role. Preserve
-  // emphasis from the innermost capture before walking its parents.
-  if r.color is :syntax-emphasis { r.face.italic = true }
-  if r.color is :syntax-strong { r.face.bold = true }
   let parent = ts/parent(n)
   while parent.id != ptr/null {
     if syntax/kind(parent) is {
       "strong_emphasis" -> { r.face.bold = true },
       "emphasis" -> { r.face.italic = true },
-      "link_text" -> {
-        r.face.underline = true
-        if not r.color is :syntax-inline-code { r.color = :syntax-link }
-      },
+      "link_text" -> { r.face.underline = true },
       _ -> {}
     }
     parent = ts/parent(parent)
@@ -346,18 +339,22 @@ fn detail(
   f: *screen/frame, ranges: span[run], base: size, at: size, fallback: token,
   preview: bool, face: ?*screen/face
 ): token {
-  if ranges.is-empty() return fallback
+  if ranges.is-empty() {
+    if face is :some flags { flags.* = f.syntax-face(fallback.color) }
+    return fallback
+  }
   let width = disk/LIMIT
   let first: size = -1
   let result = fallback
-  let heading = screen/face.0
+  let parent = role:text
+  let nested = screen/face.0
   for r in ranges {
     if r.last <= base + at continue
     if r.first > base + at { result.end = result.end.min(r.first - base); break }
     if not f.styled-capture(r.color) continue
     if r.color is {
       :md-h1 or :md-h2 or :md-h3 or :md-h4 or :md-h5 or :md-h6 or
-      :md-setext-1 or :md-setext-2 -> { heading = f.syntax-face(r.color) },
+      :md-setext-1 or :md-setext-2 -> { parent = r.color },
       _ -> {}
     }
     let length = r.last - r.first
@@ -366,15 +363,21 @@ fn detail(
     if preferred {
       first = r.first
       result.color = r.color
-      if face is :some flags { flags.* = r.face }
+      nested = r.face
       result.end = result.end.min(r.last - base)
       width = length
     }
   }
+  // A link supplies a foreground and underline, not its font style.
+  // A colorless emphasis rule retains the enclosing heading's color.
   if face is :some flags {
-    flags.bold = flags.bold or heading.bold
-    flags.italic = flags.italic or heading.italic
-    flags.underline = flags.underline or heading.underline
+    flags.* = f.syntax-face(result.color).combined(nested)
+    if not parent is :text { flags.* = flags.combined(f.syntax-face(parent)) }
+  }
+  if nested.underline and not result.color is :syntax-inline-code { result.color = :syntax-link }
+  else if (not parent is :text) and (result.color is :syntax-strong or result.color is :syntax-emphasis) and
+          not f.token-color-set(result.color) {
+    result.color = parent
   }
   result
 }

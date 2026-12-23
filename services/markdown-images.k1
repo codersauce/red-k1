@@ -139,38 +139,4 @@ ns for index {
       self.images.append-in(alloc, image.retained(row, alloc))
     }
   }
-
-  fn inline-images(*self, t: *doc/text, n: syntax/node, inline: *syntax/state) {
-    let text = syntax/node-text(t, n)
-    if (not text.contains-string("![")) and not text.contains('<') return
-    // A paragraph can have both live declarations and multiline code
-    // spans. Only inspect full source rows starting with a live inline node.
-    if inline.language == ptr/null {
-      inline.* = syntax/state/create-for("markdown_inline", syntax/ts/markdown-inline())
-    }
-    if inline.parser == ptr/null return
-    let tree = syntax/ts/parse(inline.parser, ptr/null, text.data-ptr(), text.len().low[u32])
-    if tree == ptr/null {
-      syntax/ts/reset(inline.parser)
-      self.missed-parse(self.revision)
-      return
-    }
-    defer syntax/ts/destroy-tree(tree)
-    let root = syntax/ts/root(tree)
-    let checked: size = -1
-    for i in 0.until(syntax/ts/count(root).as-size()) {
-      let child = syntax/ts/child(root, i.low[u32])
-      let kind = syntax/kind(child)
-      if kind != "image" and kind != "html_tag" continue
-      let start = syntax/start(n) + syntax/start(child)
-      let row = t.row(start)
-      if row == checked continue
-      checked = row
-      let line = t.line(row)
-      if t.start(row) + unicode/leading-bytes(line) != start continue
-      require image-line(line) is :some image else { continue }
-      let alloc = self.memory.space()
-      self.images.append-in(alloc, image.retained(row, alloc))
-    }
-  }
 }

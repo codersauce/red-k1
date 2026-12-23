@@ -1,6 +1,7 @@
 // A presentation row borrows its glyphs for one frame. Byte offsets
 // always point into the original buffer, including after a hidden link.
 ns markdown
+use syntax/ts
 
 type overrides = {
   conceal: ?bool,
@@ -10,13 +11,63 @@ type overrides = {
   mermaid: ?bool,
   math: ?bool
 }
-type ink = either(u8) { plain, hidden, code, strong, emphasis, strike, mark, link, note, edge, protected }
-type glyph = { at: size, column: size, width: size, text: string, style: ink, face: screen/face }
+
+ns for index {
+  fn index-inline(*self, t: *doc/text, n: syntax/node, inline: *syntax/state) {
+    let text = syntax/node-text(t, n)
+    if (not text.contains-string("![")) and not text.contains('<') return
+    // A paragraph can have both live declarations and multiline code
+    // spans. Only inspect full source rows starting with a live inline node.
+    if inline.language == ptr/null {
+      inline.* = syntax/state/create-for("markdown_inline", ts/markdown-inline())
+    }
+    if inline.parser == ptr/null return
+    let tree = ts/parse(inline.parser, ptr/null, text.data-ptr(), text.len().low[u32])
+    if tree == ptr/null {
+      ts/reset(inline.parser)
+      self.missed-parse(self.revision)
+      return
+    }
+    defer ts/destroy-tree(tree)
+    // The parser already knows about quoted attributes and escaped
+    // punctuation. Collect tags inside emphasis in the same walk.
+    let pending: list[syntax/node] = [ts/root(tree)]
+    let base = syntax/start(n)
+    let checked: size = -1
+    while pending.len > 0 {
+      let child = pending.[pending.len - 1]
+      pending.len = pending.len - 1
+      let kind = syntax/kind(child)
+      let start = base + syntax/start(child)
+      if kind == "html_tag" {
+        self.record-tag(text.slice(syntax/start(child), syntax/end(child)), start)
+      } else if kind != "image" {
+        let i = ts/count(child).as-size()
+        while i > 0 {
+          i = i - 1
+          pending.append(ts/child(child, i.low[u32]))
+        }
+        continue
+      }
+      let row = t.row(start)
+      if row == checked continue
+      checked = row
+      let line = t.line(row)
+      if t.start(row) + unicode/leading-bytes(line) != start continue
+      require image-line(line) is :some image else { continue }
+      let alloc = self.memory.space()
+      self.images.append-in(alloc, image.retained(row, alloc))
+    }
+  }
+}
+
+type ink = either(u8) { plain, hidden, code, strong, emphasis, strike, mark, link, note, edge, html-code, keyboard }
+type glyph = { at: size, column: size, width: size, text: string, style: ink, face: screen/face, marked: bool }
 type line = { glyphs: list[glyph], width: size }
 
 ns for line {
   fn add(*self, at: size, text: string, width: size, style: ink) {
-    self.glyphs.append(.{ at, column = self.width, width, text, style, face = .0 })
+    self.glyphs.append(.{ at, column = self.width, width, text, style, face = .0, marked = false })
     self.width = self.width + width
   }
 
@@ -29,14 +80,18 @@ ns for line {
     }
   }
 
-  fn source(*self, start: size, text: string, ink: span[ink], tabs: unicode/stops) {
+  fn source(*self, start: size, text: string, ink: span[ink], effects: span[effect], tabs: unicode/stops) {
     let i: size = 0
     while i < text.len() {
       let g = unicode/next(text, i, self.width, tabs)
       let style = if i < ink.len() ink.[i] else markdown/ink:plain
       if not style is :hidden {
         let label = if text.[i] == '\t' "" else if g.printable text.slice(i, g.end) else "·"
-        self.add(start + i, label, g.cells, style)
+        let effect = if i < effects.len() effects.[i] else markdown/effect.0
+        self.add(start + i, effect.display(label), g.cells, style)
+        let glyph = self.glyphs.[self.glyphs.len - 1].&
+        glyph.face = effect.face
+        glyph.marked = effect.marked
       }
       i = g.end
     }
@@ -61,28 +116,13 @@ fn link-ink(index: *index, base: size, styles: buffer[ink]) {
     if entry.start >= base + styles.len break
     if entry.definition or entry.missing.non-empty() continue
     apply(styles, entry.start - base, entry.label-start - base, :hidden)
-    apply(styles, entry.label-start - base, entry.label-end - base, :link)
+    if not entry.image { apply(styles, entry.label-start - base, entry.label-end - base, :link) }
     apply(styles, entry.label-end - base, entry.end - base, :hidden)
   }
 }
 
-fn html-ink(text: string, at: size, styles: buffer[ink]): ?size {
-  let after = text.drop(at + 1)
-  let stop = after.index-of-string(">").try
-  let tag = after.take(stop).take-while(fn c. c.is-ascii-letter()).to-ascii-lower()
-  let style: ink = if tag is {
-    "b" or "strong" -> :strong, "i" or "em" or "u" -> :emphasis, "mark" -> :mark,
-    "del" or "s" or "strike" -> :strike, "kbd" or "code" -> :code,
-    "sub" or "sup" or "span" or "small" -> :plain,
-    _ -> { return :none }
-  }
-  let begin = at + stop + 2
-  let close = "</$tag>"
-  let end = begin + text.drop(begin).index-of-string(close).try
-  apply(styles, at, begin, :hidden)
-  apply(styles, begin, end, style)
-  apply(styles, end, end + close.len(), :hidden)
-  if style is :code { :some(end + close.len()) } else { :some begin }
+fn protected(style: ink): bool {
+  style is :hidden or style is :code or style is :html-code or style is :keyboard
 }
 
 // A table can carry emphasis and a link on the same glyph. Keep its
@@ -94,9 +134,8 @@ fn delimiters(text: string, marks: bool, styles: buffer[ink], table: ?buffer[scr
   let i: size = 0
   while i < text.len() {
     let c = text.[i]
-    if styles.[i] is :hidden or styles.[i] is :code { i = i + 1; continue }
+    if protected(styles.[i]) { i = i + 1; continue }
     if c == '\\' { i = i + 2; continue }
-    if table.is-none() and c == '<' and html-ink(text, i, styles) is :some end { i = end; continue }
     if table.is-some() and c == '~' { i = i + 1; continue }
     if c == '`' {
       let run = text.drop(i).take-while(fn c. c == '`')
@@ -202,6 +241,7 @@ fn present-line(
   }
   let styles = buffer/filled(text.len(), ink:plain)
   link-ink(data, first, styles)
+  let effects: span[effect] = if hide data.html-effects(first, styles) else []
   delimiters(text, marks, styles, :none)
   let replacements: span[formula/swap] = if math formula/formulas(text, styles) else []
   if not hide {
@@ -215,10 +255,11 @@ fn present-line(
   let pos: size = 0
   for item in replacements {
     if caret is :some at and at >= first + item.start and at < first + item.end return :none
-    result.source(first + pos, text.slice(pos, item.start), styles.as-span().slice(pos, item.start), tabs)
-    result.fixed(first + item.start, item.display, :code)
+    result.source(first + pos, text.slice(pos, item.start), styles.as-span().slice(pos, item.start),
+                  effects.drop(pos.min(effects.len())), tabs)
+    result.fixed(first + item.start, item.display, :plain)
     pos = item.end
   }
-  result.source(first + pos, text.drop(pos), styles.as-span().drop(pos), tabs)
+  result.source(first + pos, text.drop(pos), styles.as-span().drop(pos), effects.drop(pos.min(effects.len())), tabs)
   :some result
 }

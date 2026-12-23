@@ -1,0 +1,106 @@
+"""Compare markup, literal text, revealed Markdown and actual edits."""
+
+import argparse
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from markdown_images import BINARY, ESC, SAVE, Case, difference, run
+
+TARGET = "lead\n\nSee <kbd>Alt</kbd> and <sup>123</sup> after <u>[text](#end)</u>\n\n# End\n"
+MATH = "top\n\n$y= \\alpha + \\theta$ and **strong**\n\n$$\n\\frac{a+b}{c} = \\sqrt{x}\n$$\n\nend\n"
+SAMPLES = {
+    "html": (
+        "lead\n\none <b>bold</b>, <em>italic</em>, <i>more</i>, <u>under</u>, <ins>new</ins>\n"
+        "two <code>foo</code>, <kbd>keys</kbd>, <mark>hilite</mark>, <strong>yes</strong>\n"
+        "three <sub>aex012n</sub> <sup>2+n14i</sup>\n\nend\n"
+    ),
+    "nested": (
+        "lead\n\n<u>one <em>two</em> three</u> <b>here <i>and <u>under</u></i></b>\n"
+        "*<em>inline</em>* <strong>**bold**</strong> <b>`code`</b> <u>[link](f)</u>\n"
+        "foo <del>strike</del> <s>🌊é</s> <strike>123</strike>\n"
+        "<strong><s>here</s></strong> <sub>abc−xy</sub> <sup>4+5=e</sup>\n\nend\n"
+    ),
+    "unsupported": (
+        "lead\n\nfoo <small>Hi</small> <span>text</span> <div>raw</div> <br /> end\n"
+        "<code>**Hi** and <b>raw</b></code> <kbd>==test==</kbd> end\n"
+        "<kbd><i>K</i></kbd> and `<mark>Hi</mark>`\n\nend\n"
+    ),
+    "pairs": (
+        "lead\n\nfoo <B>Upper</B> and <b title='a > b'>yes</b> and <strong>late</STRONG>\n"
+        "misnest <b><em>word</b> things</em> *italic*\n"
+        "foo <b>not closed <br> <b /> <u>adjacent</u><u>pairs</u>\n"
+        "<code>x and <i>unclosed</i>\n\nend\n"
+    ),
+    "br": "lead\n\na<br>b<br/>c<br />d<BR>e\n\nline <br> text\n\n<br/>\n\nend\n",
+    "links": (
+        "lead\n\n[**OK**](a) and *see [this](b)* and `abc`\n"
+        "# title **word** and `code`\n\nText `code`trailing and ~~strike~~\n\nend\n"
+    ),
+    "last-line": "start\n\nFinal **line**: [link](x) <kbd>Alt</kbd> *em* `src`",
+    "keyboard": "Start\n\nPress <kbd>Ctrl</kbd> + <kbd>C</kbd> or <code>cmd</code>.\n\nEnd\n",
+    "marks": "top\n\n*<kbd>Ctrl</kbd>* **<kbd>Alt</kbd>** <mark><kbd>Q</kbd></mark>\n\nEnd\n",
+    "heading": (
+        "## Nested [**title**](#x) and **test**\n\n<strong>plain</strong> or <i><ins>combination</ins></i>.\n"
+        "**bold** inside *em* and `code`.\n\n# X\n"
+    ),
+    "example": (
+        "top\n\nEscaped \\<kbd>Alt</kbd>, `<i>literal</i>` and <code>A<B</code>.\n"
+        "\n~~~md\n<b>literal</b>\n~~~\n\nend\n"
+    ),
+    "scripts": (
+        "intro\n\nH<sub>2</sub>O, a<sup>n+1</sup>, x<sub>i−1</sub>, "
+        "<sub>p𝛑s</sub>, <sup>ĩò</sup>.\n\nend\n"
+    ),
+    "reveal": "intro\n\n<u>A</u> goes with <kbd>go</kbd> and <mark>paint</mark>.\n\nend\n",
+    "match": "intro\n\nfoo ==bar== and <mark>bar</mark>, `bar`, <code>bar</code>.\n\nend\n",
+    "images": (
+        "top\n\na ![hi](file.png) and [two](file.txt)\n![nope](nope.png)\n"
+        "![**bold**](absent.png) + example\nFirst ![size =20x30](missing.md) here\n\nend\n"
+    ),
+}
+STEPS = ("", "2j", "3l", "f<", "l", "i", ESC, "gg", "G")
+CASES = {name: Case(text, STEPS) for name, text in SAMPLES.items()}
+CASES.update({
+    "math": Case(MATH, ("", "G", "gg"), ("markdown_math=true",)),
+    "edit": Case(TARGET, ("", "2j", "6l", "rX", SAVE, "u", SAVE, "gg"),
+                 writes=(TARGET.replace("kbd>", "kXd>", 1), TARGET)),
+    "last": Case(TARGET, ("", "2j", "$", "h", "h", "h", "h", "gg")),
+    "search": Case(SAMPLES["match"], ("", "/bar", "\r", "n", "n", "n", ":nohlsearch\r", "gg")),
+    "raw": Case(TARGET, ("", "2j", "4l", "ll", ":markdown-conceal\r", ":markdown-conceal\r",
+                         ":nowrap\r", "gg", ":wrap\r")),
+})
+
+
+def compare(red, names, themes):
+    total = failed = saves = 0
+    for name in names:
+        if themes:
+            text = SAMPLES["html"] + SAMPLES["links"]
+            case = Case(text, ("", "2j", "5l", "gg"), (f"theme={name}.json",))
+        else:
+            case = CASES[name]
+        expected = run(red, True, case)
+        actual = run(BINARY, False, case)
+        saves += len(case.writes)
+        for i, (left, right) in enumerate(zip(expected, actual, strict=True)):
+            total += 1
+            if reason := difference(left, right):
+                print(name, i, repr(case.steps[i]), reason)
+                failed += 1
+    print(f"{total-failed}/{total} styled Markdown screens and {saves} exact saves.")
+    if failed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("red", type=Path)
+    parser.add_argument("names", nargs="*")
+    parser.add_argument("--all-themes", action="store_true")
+    args = parser.parse_args()
+    if args.all_themes:
+        root = Path(__file__).resolve().parents[2] / "runtime/themes"
+        compare(args.red.resolve(), args.names or sorted(p.stem for p in root.glob("*.json")), True)
+    else:
+        compare(args.red.resolve(), args.names or CASES, False)

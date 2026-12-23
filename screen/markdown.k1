@@ -90,7 +90,7 @@ fn project-line(
   for glyph in glyphs {
     if glyph.column > base and glyph.column + glyph.width + inset > base + width {
       result.append(.0 | .{
-        row, start, end = glyph.at, column = base, inset, projection = :some glyphs.slice(first, it-index)
+        row, start, end = glyph.at, column = base, inset, inline = true, projection = :some glyphs.slice(first, it-index)
       })
       start = glyph.at
       first = it-index
@@ -98,7 +98,7 @@ fn project-line(
       inset = indent
     }
   }
-  result.append(.0 | .{ row, start, end = t.end(row), column = base, inset, projection = :some glyphs.drop(first) })
+  result.append(.0 | .{ row, start, end = t.end(row), column = base, inset, inline = true, projection = :some glyphs.drop(first) })
 }
 
 fn screen-byte(t: *doc/text, part: segment, col: size, tabs: unicode/stops, helix: bool): size {
@@ -113,10 +113,12 @@ fn screen-byte(t: *doc/text, part: segment, col: size, tabs: unicode/stops, heli
 }
 
 fn draw-markup(
-  a: *app, f: *frame, part: segment, cells: span[markdown/glyph],
+  a: *app, f: *frame, part: segment, cells: span[markdown/glyph], runs: span[highlight/run],
   left: size, y: size, width: size, paper: role, highlights: *search-highlights, scroll: size
 ) {
   if y < 0 or y >= f.rows return
+  let token = highlight/token.0
+  let inherited = screen/face.0
   for cell in cells {
     let col = cell.column - part.left(scroll)
     if col < 0 or col + cell.width > width or left + col + cell.width > f.cols continue
@@ -124,29 +126,51 @@ fn draw-markup(
     let fg: role = if part.table {
       if style is :edge and cell.text != " " :gutter else :text
     } else if style is {
-      :strike or :edge -> :dim, :mark -> :amber, :note -> :cyan, _ -> :text
+      :edge -> :dim, :note -> :cyan, _ -> :text
     }
-    let base = if (style is :mark) role:other-match else paper
-    let bg = highlights.background(cell.at, cell.at + 1, base)
+    let bg = highlights.background(cell.at, cell.at + 1, paper)
     if cell.text.is-empty() { f.fill(left + col, y, cell.width, bg); continue }
 
     // A table link can itself contain emphasized code. Retain the
     // independent flags and let the innermost scope supply the colors.
-    let ink = if not part.table f.markdown-ink(style)
-              else if style is :code { f.inline-styles().table-code }
-              else if cell.face.underline { f.inline-styles().table-link }
-              else screen/inline-ink.0
-    let bold = cell.face.bold or ink.face.bold or style is :strong or style is :note
-    let italic = cell.face.italic or ink.face.italic or style is :emphasis
-    let underline = cell.face.underline or ink.face.underline or style is :link
-    f.put(left + col, y, cell.text, cell.width, fg, bg, bold)
-    if ink.slot != 0 or italic or underline or (bold and cell.width > 1) {
+    let ink = screen/inline-ink.0
+    if part.table {
+      if style is :code { ink = f.inline-styles().table-code }
+      else if cell.face.underline { ink = f.inline-styles().table-link }
+    }
+    // The syntax ranges are still in source bytes. The visible text
+    // can skip punctuation and link destinations between adjacent cells.
+    if part.inline and not style is :note {
+      let at = cell.at - part.start
+      if at >= token.end {
+        let fallback: highlight/token = .{ color = :text, end = part.end - part.start }
+        token = highlight/detail(f, runs, part.start, at, fallback, false, :some inherited.&)
+      }
+      fg = token.color
+      ink = if style is {
+        :keyboard -> f.inline-styles().keyboard,
+        :html-code -> f.inline-styles().html-code,
+        _ -> .{ slot = f.markdown-source-ink(fg, bg), face = .0 }
+      }
+      ink.face = ink.face.combined(inherited)
+    }
+    if (cell.marked or style is :mark) and bg == paper {
+      let color = f.inline-styles().mark-paper
+      if color.non-empty() {
+        let text = if ink.slot != 0 f.override(ink.slot).fg else ""
+        ink.slot = f.ink-index(text, color)
+      }
+    }
+    let face = cell.face.combined(ink.face)
+    if style is :note { face.bold = true }
+    f.put(left + col, y, cell.text, cell.width, fg, bg, face.bold)
+    if ink.slot != 0 or face.italic or face.underline or (face.bold and cell.width > 1) {
       for x in (left + col).until(left + col + cell.width) {
         let dest = f.cells.[y * f.cols + x].&
         dest.ink = ink.slot
-        dest.bold = bold
-        dest.italic = italic
-        dest.underline = underline
+        dest.bold = face.bold
+        dest.italic = face.italic
+        dest.underline = face.underline
       }
     }
   }
@@ -344,7 +368,7 @@ ns for app {
     for label in text {
       let view = markdown/line.0
       let style: markdown/ink = if it-index % 2 == 0 and part.body is :header { :edge }
-                                else if part.body is :math { :code } else { :plain }
+                                else { :plain }
       view.fixed(start, label.take(unicode/at-column(label, width, 1)), style)
       lines.append(.0 | .{
         row,

@@ -19,6 +19,7 @@ type index = {
   linked: bool,
   links: span[link],
   images: list[image-ref],
+  tags: list[html-tag],
   tables: list[table],
   scanned: bool,
   sections: list[section]
@@ -230,7 +231,7 @@ ns for index {
              t.line(first - 1).trim-ascii-space().non-empty() continue
           if first < last { self.tables.append-in(self.memory.space(), .0 | .{ rows = .{ first, last } }) }
         },
-        "inline" -> { self.inline-images(t, n, inline.&) },
+        "inline" -> { self.index-inline(t, n, inline.&) },
         _ -> {
           let i = ts/count(n).as-size()
           while i > 0 {

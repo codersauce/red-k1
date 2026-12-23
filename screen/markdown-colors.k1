@@ -4,8 +4,9 @@ ns screen
 
 type inline-ink = { slot: size, face }
 type inline-inks = {
-  strong: inline-ink, emphasis: inline-ink, code: inline-ink, link: inline-ink,
-  table-code: inline-ink, table-link: inline-ink
+  code: inline-ink, link: inline-ink, mark-paper: string,
+  table-code: inline-ink, table-link: inline-ink,
+  html-code: inline-ink, keyboard: inline-ink
 }
 
 ns for frame {
@@ -38,12 +39,23 @@ ns for frame {
     .{ slot = self.ink-index(fg, bg), face = .0 }
   }
 
+  fn inline-paper(*self, key: string): string {
+    require self.swatch(key) is :some color else { return "" }
+    color.raw.over(channels(self.rgb(:paper))).decimal()
+  }
+
   fn inline-styles(*self): inline-inks {
     if self.inline-inks.is-none() {
       let link = self.named("textLink.foreground") ? self.rgb(:text)
+      let fg = self.named("badge.foreground") ? ""
+      let bg = self.inline-paper("badge.background")
       self.inline-inks = :some .{
-        strong = self.inline-color(["markup.bold.markdown"], "", ""),
-        emphasis = self.inline-color(["markup.italic.markdown"], "", ""),
+        html-code = self.inline-color(["markup.inline.raw"], "", ""),
+        keyboard = .{
+          slot = self.ink-index(fg, bg),
+          face = .0 | .{ underline = fg.is-empty() and bg.is-empty() }
+        },
+        mark-paper = self.inline-paper("editor.findMatchHighlightBackground"),
         link = self.inline-color(["markup.underline.link.markdown"], link, ""),
         table-link = self.inline-color(["markup.underline.link.markdown"], "", ""),
         table-code = self.inline-color(["markup.raw.block.markdown"], "", ""),
@@ -64,12 +76,5 @@ ns for frame {
     }
     if paper.is-empty() or paper == self.rgb(:paper) return 0
     self.layered-ink(.{ fg = self.rgb(color), bg = paper }, bg)
-  }
-
-  fn markdown-ink(*self, style: markdown/ink): inline-ink {
-    let ink = self.inline-styles()
-    if style is {
-      :strong -> ink.strong, :emphasis -> ink.emphasis, :code -> ink.code, :link -> ink.link, _ -> .0
-    }
   }
 }
