@@ -106,6 +106,10 @@ At `6f5b040`, K1 checks `formatting.trim_trailing_whitespace_exclude` against th
 
 The first [save comparison](../tests/parity/trim_save.py) differed in eight of 13 cases against each Rust reference. The Mac development build (tree `de27c32c`, executable digest prefix `9673955812c2`) then matched all 96 byte checks in 40 workflows per reference against isolated Rust `a9af0d1f` and the published 0.17.0 terminal. The cases covered symbolic links, Save As, mixed LF and CRLF endings, and undo. The build passed 831 sanitizer tests and 71 process tests.
 
+The same development executable passed all 47 groups against isolated Rust. These included 35 format-on-save workflows, 14 two-file workflows and 83 syntax picker workflows with 772 matching screens and 129 saves. A separate check of the modeline on line 2,201 matched ten screens and two saves against each Rust reference.
+
+Both Windows x64 builds passed static DLL and resource checks. The Intel Mac build passed architecture and signature checks.
+
 Upstream main still pointed to `a9af0d1f` at 22:45:58 UTC. At 22:46 UTC the locked build still could not resolve Wasmtime 48.0.12.
 
 ### Showing the new language on the first redraw
@@ -119,6 +123,17 @@ An earlier run against the published 0.17.0 terminal passed four of five groups.
 The optimized Mac candidate (`f768ae916760`) passed 829 sanitizer tests and nine process tests. Before the color fix, 9,768 filetype reports matched each reference. The final candidate passed 13 of 13 groups against isolated Rust, including 443 styled picker screens, 108 saves and 139 source screens. It passed eight of eight groups against the published terminal, including 377 picker screens and 88 saves. Both runs included language reloads.
 
 **Detection cost on 100,001 lines.** After a warm-up, 14 alternating pairs timed 500 lookups in a 1,000,020-byte document. The median fell from 6.871 ms at `cdfdc5c` to 1.736 ms at `6bad55d`. The median saving within pairs was 5.135 ms. Scratch use per lookup fell from 33,328 to 688 bytes. This optimized test timed only the detector, with a guest running.
+
+**Typing with the same two revisions.** The [typing test](../tools/latency.py) measured each keystroke through output at the pseudoterminal, excluding display time. Each row summarizes three alternating pairs of optimized runs. All 24 runs sent 64 keys each and verified the saved bytes. The figures are the medians of the three runs’ 50th and 95th percentiles in milliseconds.
+
+| File | Terminal | `cdfdc5c` p50 | `cdfdc5c` p95 | `6bad55d` p50 | `6bad55d` p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rust, 1 MiB | 80 × 24 | 0.405 | 0.491 | 0.398 | 0.515 |
+| Rust, 1 MiB | 160 × 50 | 0.712 | 0.836 | 0.774 | 0.935 |
+| Plain text, 10 MiB | 80 × 24 | 0.129 | 0.196 | 0.112 | 0.146 |
+| Plain text, 10 MiB | 160 × 50 | 0.178 | 0.377 | 0.188 | 0.243 |
+
+A guest was active and host load fell from 20.06 to 17.19. Typing times varied with file type and terminal size, with no consistent trend.
 
 ### Applying filetype overrides to reports and live edits
 
