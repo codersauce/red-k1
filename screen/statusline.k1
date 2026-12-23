@@ -51,12 +51,11 @@ fn draw-status-editor(a: *app, f: *frame) {
   let x = box.x + 1
   let y = box.y + 1
   let width = box.width - 2
-  let height = box.height - 2
+  let rows = status-list-rows(box)
   bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
   box-title(f, box, "Statusline Layout · live preview below", :dialog-text, :dialog)
-  // In Red the panes share the last body row with their shortcut bar.
-  // A populated row covers the bar only inside its own pane.
-  draw-dialog-bar(f, x, y + height - 1, width, status-actions().as-span())
+  draw-dialog-bar(f, x, box.y + box.height - 2, width, status-actions().as-span())
+  if box.height < 4 return
   let wide = width >= 72
   let pane = if wide (width - 2) / 3 else width / 3
   let gap: size = if wide 1 else 0
@@ -71,10 +70,10 @@ fn draw-status-editor(a: *app, f: *frame) {
     let _ = f.label(left, y, room, " $title", fg, bg, active and wide)
     if wide {
       if i > 0 {
-        for row in y.until(y + height) { f.put(left - 1, row, "│", 1, :dialog-edge, :dialog, false) }
+        for row in y.until(y + 1 + rows) { f.put(left - 1, row, "│", 1, :dialog-edge, :dialog, false) }
       }
-      status-column(a, f, .{ x = left, y = y + 1, width = room, height = height - 1 }, i)
+      status-column(a, f, .{ x = left, y = y + 1, width = room, height = rows }, i)
     }
   }
-  if not wide status-column(a, f, .{ x, y = y + 1, width, height = height - 1 }, a.status.focus)
+  if not wide status-column(a, f, .{ x, y = y + 1, width, height = rows }, a.status.focus)
 }

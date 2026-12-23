@@ -26,6 +26,28 @@ class SettingsEditorTest(unittest.TestCase):
         e.wait(lambda: e.frames > 0)
         return e
 
+    def test_layout_keeps_the_footer_visible_and_clickable_while_scrolling(self):
+        e = self.start()
+        e.send(":statusline\r")
+        e.sees("Statusline Layout")
+        e.wait(lambda: "h/l focus" in e.lines.get(16, ""))
+        footer = e.lines[16]
+        self.assertIn("Esc cancel", footer)
+        self.assertIn("F1 shortcuts", footer)
+        self.assertNotIn("│", footer[1:-1])
+        before = e.lines[15]
+        e.send("j" * 12)
+        e.wait(lambda: e.lines[15] != before)
+        self.assertEqual(e.lines[16], footer)
+        e.send("\x1b[<0;87;16M\x1b[<0;87;16m")
+        e.sees("Keyboard shortcuts")
+        e.send("\x1b")
+        e.sees("Statusline Layout")
+        e.send("\x1b")
+        e.wait(lambda: "Statusline Layout" not in e.screen)
+        self.assertFalse(self.settings.exists())
+        e.quit()
+
     def test_preview_cancel_persist_and_restart(self):
         e = self.start()
         baseline = e.lines[e.rows - 1]

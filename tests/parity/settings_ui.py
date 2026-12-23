@@ -48,6 +48,9 @@ CASES = {
     "no-icons": [OPEN, "l", "jjj", "x", "l", "L", "s"],
     "help": [OPEN, HELP, ESC, ESC],
     "click-help": [OPEN, click(87, 15), ESC, ESC],
+    "footer": [OPEN, click(87, 16), ESC, ESC],
+    "footer-scroll": [OPEN, "j" * 12, (74, 12), "k", click(64, 9), ESC, ESC],
+    "footer-short": [(48, 8), OPEN, "jjjjjj", "l", "h", click(39, 5), ESC, ESC],
     "click-narrow": [(49, 17), OPEN, "l", click(43, 11), ESC, ESC],
     "click-covered": [(49, 17), OPEN, click(43, 11), ESC, ESC],
     "help-select": [OPEN, "l", HELP, "/select", "\r", "\r", ESC],
@@ -83,6 +86,12 @@ def layout(exe, reference, case):
         snapshots = []
 
         def inspect(editor):
+            # A burst can produce several frames before the resize. Wait for
+            # the final scroll position in both editors before comparing it.
+            step = CASES[case][len(snapshots)]
+            if step in ("j" * 9, "j" * 12):
+                top = "Macro recording" if len(step) == 9 else "Encoding"
+                editor.wait(lambda: top in editor.lines.get(10, ""))
             snapshots.append(path.read_bytes() if path.is_file() else None)
             return painted(editor)
 

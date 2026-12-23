@@ -57,9 +57,12 @@ ns for status-fields {
 fn status-box(cols: size, rows: size): rect {
   let width = cols.min(98)
   let room = (rows - 2).max(0)
-  let height = room.min(9)
+  let height = room.min(10)
   .{ x = (cols - width) / 2, y = (room - height) / 2, width, height }
 }
+
+// The two borders, column headings and action bar stay outside the scrolling list.
+fn status-list-rows(box: rect): size { (box.height - 4).max(0) }
 
 fn status-actions(): list[dialog-action] {
   [
@@ -76,7 +79,7 @@ fn status-actions(): list[dialog-action] {
 
 ns for status-layout {
   fn resize(*self, cols: size, rows: size) {
-    let visible = (status-box(cols, rows).height - 3).max(1)
+    let visible = status-list-rows(status-box(cols, rows)).max(1)
     if self.rows == visible return
     self.rows = visible
     self.clamp()
