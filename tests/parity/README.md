@@ -167,7 +167,7 @@ Use `python3 tests/parity/divider_themes.py .cache/reference/target/release/red`
 
 Run `python3 tests/parity/panels.py .cache/editor-update/target/release/red` to compare the saved NeoTree size on each axis, the source position after moves, resize mode, zoom and resetting preferences. [Additional tests](../panel_layout_test.py) cover restart, dragging, an external Lua panel and isolated workspace preferences.
 
-Use `python3 tests/parity/markdown.py .cache/reference/target/release/red` to compare live headings, tasks, code fences, undo and picker history. Run `python3 tests/parity/links.py .cache/reference/target/release/red` to compare reference links, duplicate anchors, percent-encoded filenames and a reused split containing unsaved edits. [Local tests](../markdown_test.py) also check failed links, changing focus and clearing a route.
+Use `python3 tests/parity/markdown.py .cache/reference/target/release/red` to compare live headings, tasks, code fences, undo and picker history. Run `python3 tests/parity/links.py .cache/reference/target/release/red` to compare reference links, duplicate anchors, percent-encoded filenames and a reused split containing unsaved edits. Six additional histories check every styled cell and both cursors as the destination pane moves, closes or loses its route. [Local tests](../markdown_test.py) also check failed links, changing focus and clearing a route.
 
 Run `python3 tests/parity/markup.py .cache/reference/target/release/red --tables` for 22 Markdown states and 13 full table screens. It compares the visible text, caret and feedback for inline markup, source reveal, alignment, Unicode, wrapping and clipping.
 

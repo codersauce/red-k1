@@ -20,6 +20,16 @@ fn status-name(a: *app, b: *item): string {
   single-row(display-name(a.root, b.path()))
 }
 
+// Routes retain a window identity. The number shown in the status
+// line follows the current order after panes move or close.
+fn link-suffix(a: *app, w: *window): string {
+  if w.destination == 0 return ""
+  for id in a.windows() {
+    if a.panes.[id].view.identity == w.destination return " [links → ${it-index + 1}]"
+  }
+  ""
+}
+
 fn section(
   a: *app, w: *window, b: *item, name: string, style: string, badge: screen/file-badge
 ): string {
@@ -53,7 +63,7 @@ fn section(
     "filename" -> {
       let disk = if b.missing " [DELETED]" else if b.conflict " [CONFLICT]" else ""
       let mark = if b.data.dirty and not a.shows-section("modified") " [+]" else ""
-      return " ${status-name(a, b)}$disk$mark "
+      return " ${status-name(a, b)}$disk${link-suffix(a, w)}$mark "
     },
     "position" -> {
       let col = unicode/grapheme-index(t.line(row), w.cursor - t.start(row))

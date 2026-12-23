@@ -3,8 +3,10 @@
 import argparse
 from pathlib import Path
 import sys
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from terminal_views import capture, difference, grid, styled_cells
 from welcome import BINARY, first_launch
 
 
@@ -57,10 +59,54 @@ def run(exe, reference):
         assert target.read_text() == "# Elsewhere\n\n## Next\n\ntext\n"
 
 
+W = "\x17"
+CLEAR = "\x1bOR"
+ROUTES = {
+    "reuse": ("source", (W+"x", W+"w", W+"w", "j", "gx", W+"w", "\x0f", W+"w", CLEAR, W+"o")),
+    "reorder": ("source", (W+"x", W+"H", W+"x", W+"p", "gg", W+"w", W+"L", W+"w")),
+    "close": ("source", (W+"x", W+"w", W+"c", "j", "gx", "\x0f")),
+    "focus": ("target", (W+"x", W+"H", W+"w", "j", "gx", "\x0f", W+"w", CLEAR, "gx", "\x0f")),
+    "dirty": ("source", (W+"x", "A!", "\x1b", "j", "gx", W+"w", W+"w", CLEAR, "u")),
+    "missing": ("source", ("2j", W+"x", "gg", W+"x", "2j", "gx", CLEAR)),
+}
+
+
+def routes(exe, reference, focus, steps, home):
+    source = "[A](more.md#first)\n[B](more.md#second)\n[hidden](absent.md)\n"
+    target = "# First\n\n# Second\n"
+    options = ["key_hints.enabled=false", "keys.normal.F3=ClearLinkDestination",
+               "markdown_link_split_focus=" + focus]
+    with first_launch(exe, reference, name="links.md", content=source, home=home, options=options) as (ed, _):
+        other = home / "more.md"
+        other.write_text(target)
+        frames = capture(ed, steps, lambda view: (*grid(view), styled_cells(view)))
+        assert other.read_text() == target and (home / "links.md").read_text() == source
+        assert not (home / "absent.md").exists()
+        return frames
+
+
+def compare_routes(red):
+    count = 0
+    for name, (focus, steps) in ROUTES.items():
+        # The failure notice includes the absolute path. Give each process a
+        # fresh home at the same address so the whole notice can be compared.
+        with tempfile.TemporaryDirectory(prefix="rk-l-", dir="/tmp") as tmp:
+            home = Path(tmp).resolve() / "home"
+            old = routes(red, True, focus, steps, home)
+            home.rename(home.with_name("first"))
+            new = routes(BINARY, False, focus, steps, home)
+            for i, (a, b) in enumerate(zip(old, new, strict=True)):
+                mismatch = difference(a, b)
+                assert mismatch is None, f"{name} step {i} {steps[i]!r} {mismatch}"
+                count += 1
+    return count
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     args = parser.parse_args()
     run(args.red.resolve(), True)
     run(BINARY, False)
-    print("Markdown anchors, references, reuse of the target split, unsaved edits and failed navigation matched.")
+    count = compare_routes(args.red.resolve())
+    print(f"Markdown anchors, unsaved edits and {count} styled link routing screens matched.")
