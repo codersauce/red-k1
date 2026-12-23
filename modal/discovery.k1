@@ -78,6 +78,7 @@ ns for app {
       "OpenStatuslineManager" -> self.status-editor(),
       "ResetPanelLayout" -> self.reset-panels(value/str(argument, "")),
       "ListPlugins" -> self.list-plugins(),
+      "PluginManagerSelect" -> { return self.select-tool-page(value/str(argument, "")) },
       "SetSyntax" -> self.set-syntax(value/str(argument, "")),
       "Undo" -> self.undo(false),
       "Redo" -> self.undo(true),

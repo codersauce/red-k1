@@ -37,11 +37,12 @@ ns for app {
     let id = language
     if id.is-empty() {
       let b = self.active()
-      id = b.syntax.lang
+      id = b.language-id()
       if self.messages.get(b.setup-notice) is :some row and (not row.dismissed) and row.setup is :some setup {
         id = setup.language
       }
     }
+    if id.is-empty() { self.say("Choose a language with :LspSetup <id>"); return }
     self.scoped-tools(id, "lsp", "setup")
   }
 

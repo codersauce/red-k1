@@ -93,6 +93,18 @@ type window = {
 }
 
 ns for item {
+  fn filename-suffix(*self): string {
+    let suffix = ""
+    for part in disk/basename(self.file.path).split(".") { suffix = part }
+    suffix.to-ascii-lower()
+  }
+
+  // Plain text can be a fallback for an unrecognized file extension.
+  fn language-id(*self): string {
+    if self.syntax.label.is-empty() and self.syntax.lang == "text" return self.filename-suffix()
+    self.syntax.lang
+  }
+
   // Hidden buffers keep the last viewport in document bytes. Resolve
   // its line number only when capturing a session.
   fn remember-view(*self, view: *window) {

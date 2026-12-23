@@ -804,6 +804,20 @@
     },
     {
       "aliases": [
+        "lsp",
+        "server",
+        "formatter"
+      ],
+      "category": "Editor",
+      "colon": null,
+      "description": "Locate, install or update language pack servers and formatters",
+      "id": "editor.language_tools",
+      "label": "Language tools",
+      "primary": "",
+      "shortcuts": []
+    },
+    {
+      "aliases": [
         ":inline-last",
         "inline notification",
         "finished inline"
@@ -860,6 +874,19 @@
       "description": "Reload language packs, trusted grammars, highlighting, and language servers",
       "id": "editor.reload_languages",
       "label": "Reload language definitions",
+      "primary": "",
+      "shortcuts": []
+    },
+    {
+      "aliases": [
+        "lsp",
+        "server"
+      ],
+      "category": "Editor",
+      "colon": ":LspSetup",
+      "description": "Find or install a server for the current language",
+      "id": "editor.lsp_setup",
+      "label": "Set up language server",
       "primary": "",
       "shortcuts": []
     },
@@ -2047,6 +2074,9 @@
     "Learn Red": {
       "editor.learn": 12424
     },
+    "LspSetup": {
+      "editor.lsp_setup": 4914
+    },
     "Space": {
       "buffer.alternate": 6111,
       "buffer.next": 6111,
@@ -2141,6 +2171,10 @@
       "editor.welcome": 9484
     },
     "fmt": {},
+    "formatter": {
+      "editor.language_tools": 6691,
+      "lsp.format": 6691
+    },
     "gi": {
       "debug.plugin_status": 5785,
       "debug.plugins": 4785,
@@ -2176,8 +2210,13 @@
       "editor.inline_history": 6629,
       "editor.inline_last": 5873
     },
+    "language tools": {
+      "editor.language_tools": 12522
+    },
     "lsp": {
       "debug.capabilities": 5807,
+      "editor.language_tools": 6571,
+      "editor.lsp_setup": 6571,
       "lsp.code_action": 7565,
       "lsp.definition": 7565,
       "lsp.diagnostics": 7565,
@@ -2219,6 +2258,7 @@
       "view.enable_relative_line_numbers": 4313
     },
     "save": {
+      "editor.lsp_setup": 5058,
       "file.compare_on_disk": 5091,
       "file.save": 6589,
       "file.save_all": 6589,
@@ -2229,6 +2269,13 @@
       "view.disable_relative_line_numbers": 5058,
       "view.enable_relative_line_numbers": 4060,
       "window.up": 5059
+    },
+    "server": {
+      "editor.language_tools": 6631,
+      "editor.lsp_setup": 6631,
+      "editor.reload_languages": 4373,
+      "view.disable_relative_line_numbers": 5075,
+      "view.enable_relative_line_numbers": 4097
     },
     "settings": {},
     "shortcut": {

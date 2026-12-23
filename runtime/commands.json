@@ -526,6 +526,22 @@
     "title": "Keyboard shortcuts"
   },
   {
+    "action": {
+      "PluginManagerSelect": "tools:"
+    },
+    "aliases": [
+      "lsp",
+      "server",
+      "formatter"
+    ],
+    "category": "Editor",
+    "colon": null,
+    "description": "Locate, install or update language pack servers and formatters",
+    "icon": "CommandEditor",
+    "id": "editor.language_tools",
+    "title": "Language tools"
+  },
+  {
     "action": "OpenLatestInlineCompletion",
     "aliases": [
       ":inline-last",
@@ -581,6 +597,21 @@
     "icon": "CommandEditor",
     "id": "editor.reload_languages",
     "title": "Reload language definitions"
+  },
+  {
+    "action": {
+      "PluginManagerSelect": "setup:"
+    },
+    "aliases": [
+      "lsp",
+      "server"
+    ],
+    "category": "Editor",
+    "colon": ":LspSetup",
+    "description": "Find or install a server for the current language",
+    "icon": "CommandEditor",
+    "id": "editor.lsp_setup",
+    "title": "Set up language server"
   },
   {
     "action": {

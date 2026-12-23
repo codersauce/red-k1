@@ -113,6 +113,29 @@ class LanguageToolsTest(unittest.TestCase):
             self.status("--locate", self.binary, "--yes")["status"], "found"
         )
 
+    def test_language_commands_inspect_without_enabling_a_server(self):
+        ed = Editor(self.root, ["file.demo", "-c", 'keys.normal.F6={PluginManagerSelect="servers:demo"}'], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("example")
+        ed.send(" ?:LspSetup")
+        ed.sees("Set up language server")
+        ed.send("\r")
+        ed.sees("Enable Demo language support?")
+        ed.send("\x1b")
+        ed.wait(lambda: "Enable Demo language support?" not in ed.screen)
+        for keys in (" ?language tools\r", "\x1b[17~"):
+            ed.send(keys)
+            ed.sees("Found outside PATH")
+            ed.sees("demo-lsp")
+            ed.send("\x1b")
+            ed.wait(lambda: "Language tools" not in ed.screen)
+        ed.send(":LspSetup nonexistent\r")
+        ed.sees("No server needs setup.")
+        self.assertFalse(self.status()["can_forget"])
+        self.assertFalse((self.root / "ran").exists())
+        self.assertEqual(self.source.read_bytes(), b"example\n")
+        ed.quit()
+
     def test_tools_picker_cancel_stale_choice_and_retry(self):
         ed = Editor(self.root, ["file.demo"], self.env)
         self.addCleanup(ed.close)

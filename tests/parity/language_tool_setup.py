@@ -257,6 +257,52 @@ def options(exe, root, reference, case):
     return frames
 
 
+def discovery(exe, root, reference, case):
+    def prepare(home, env):
+        setup(exe, home, env)
+        preferences(home, reference)
+
+    mapped = [
+        'keys.normal.F6={PluginManagerSelect="tools:"}',
+        'keys.normal.F7={PluginManagerSelect="servers:demo"}',
+        'keys.normal.F8={PluginManagerSelect="setup:demo"}',
+    ]
+    unknown = case == "unrecognized"
+    frames = {}
+    with first_launch(
+        exe, reference, home=root, name="plain.zzz" if unknown else "file.demo",
+        prepare=prepare, options=mapped, expect_welcome=False,
+        defaults=OFFLINE if unknown else ENABLE_LSP, extra_env={"RED_PLUGIN_CATALOG_URL": "file:///invalid"},
+    ) as (ed, cfg):
+        def check(label, keys, marker):
+            ed.send(keys, frame=False)
+            ed.sees(marker)
+            settle(ed, 0.15)
+            frames[label] = (*grid(ed), styled_cells(ed))
+
+        ed.sees("NORMAL")
+        if unknown:
+            check("empty", ":LspSetup\r", "No server needs setup.")
+        else:
+            ed.sees("[Enable]")
+            check("setup match", " ?:LspSetup", "Set up language server")
+            check("setup", "\r", "More options")
+            check("cancel", "\x1b", "NORMAL")
+            check("tools match", " ?language tools", "Language tools")
+            check("all roles", "\r", "demo-lsp")
+            for label, key, marker in (
+                ("all tools", "\x1b[17~", "demo-lsp"),
+                ("just servers", "\x1b[18~", "demo-lsp"),
+                ("explicit setup", "\x1b[19~", "More options"),
+            ):
+                ed.send("\x1b", frame=False)
+                ed.wait(lambda: "╭ Language tools" not in ed.screen)
+                check(label, key, marker)
+        assert not (root / "ran").exists()
+        assert (cfg / "config.toml").read_text() == "show_whats_new=false\n"
+    return frames
+
+
 def compare(red):
     # Reuse the exact absolute path, since it is visible in both CLI and TUI.
     failures = 0
@@ -284,8 +330,11 @@ def compare(red):
                     print(f"{case}, query {n}: Red {old!r}, K1 {new!r}")
                     failures += 1
                 cli_count += 1
-        for case in ("available", "missing", "several", "unverified", "locate", "review", "listing", "disabled"):
+        for case in ("available", "missing", "several", "unverified", "locate", "review", "listing",
+                     "disabled", "commands", "unrecognized"):
             def views(exe, reference):
+                if case in ("commands", "unrecognized"):
+                    return discovery(exe, root, reference, case)
                 if case in ("available", "missing"):
                     return screens(exe, root, reference, case == "missing")
                 return options(exe, root, reference, case)

@@ -36,6 +36,18 @@ ns for app {
     true
   }
 
+  fn select-tool-page(*self, selection: string): bool {
+    let page = selection.split-once(":")
+    require page.after is :some id else { return false }
+    if page.before is {
+      "tools" -> self.list-tools(id, ""),
+      "servers" -> self.list-tools(id, "lsp"),
+      "setup" -> self.setup-server(id),
+      _ -> { return false }
+    }
+    true
+  }
+
   fn list-tools(*self, filter: string, role: string) {
     self.scoped-tools(filter, role, "")
   }
@@ -64,6 +76,22 @@ ns for app {
     p.busy = true
   }
 
+  // Only servers that need a decision count. Leave the list open if
+  // more than one qualifies or the user already began filtering it.
+  fn offer-server-setup(*self, items: span[tool]): bool {
+    if self.prompt.non-empty() return false
+    let candidate: ?tool = :none
+    for item in items {
+      if not pack-tools/needs-setup(item.info) continue
+      if candidate.is-some() return false
+      candidate = :some item
+    }
+    self.cancel-picker()
+    if candidate is :some item self.server-prompt(item)
+    else self.notice("No server needs setup. Open :LspStatus to manage servers.")
+    true
+  }
+
   fn received-tools(*self, bytes: string, issue: string) {
     let p = self.chooser.&
     if not (self.mode is :picker and p.kind is :packs and p.pack-page is :tools) return
@@ -78,12 +106,7 @@ ns for app {
       p.set-footer("Invalid tool response", "")
       return
     }
-    if p.tag == "setup" and self.prompt.is-empty() and items.len() == 1 {
-      self.cancel-picker()
-      if pack-tools/needs-setup(items.[0].info) self.server-prompt(items.[0])
-      else self.notice("No server needs setup. Open :LspStatus to manage servers.")
-      return
-    }
+    if p.tag == "setup" and self.offer-server-setup(items) return
     for item in items {
       packages/offer(p, pack-tools/label(item.info), pack-tools/tool-state(item.info), item.info.package,
                      .0 | .{ name = "tool", shown = std/json/to-value(item) })

@@ -50,7 +50,7 @@ def export(source, check):
             dest = ROOT / output
             data = json.loads((work / dest.name).read_text())
             if dest.name == "commands.json":
-                assert len({entry["id"] for entry in data}) == 110
+                assert len({entry["id"] for entry in data}) == 112
                 print(f"{len(data)} built-ins")
             elif dest.name == "action-labels.json":
                 print(f"{len(data)} action labels")

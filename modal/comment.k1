@@ -68,12 +68,6 @@ ns for comment-template {
   }
 }
 
-fn comment-extension(path: string): string {
-  let suffix = ""
-  for part in disk/basename(path).split(".") { suffix = part }
-  suffix.to-ascii-lower()
-}
-
 ns for app {
   fn comment-format(*self): ?string {
     let b = self.active()
@@ -81,7 +75,7 @@ ns for app {
     let local = value/field(value/nested(self.config, "languages", lang), "comment")
     if local is :str text return :some text
     let formats = value/nested(self.config, "commenting", "languages")
-    let extension = comment-extension(b.file.path)
+    let extension = b.filename-suffix()
     let name = value/field(formats, lang)
     let ext = value/field(formats, extension)
     if (not b.manual-syntax) and ext is :str text return :some text
@@ -94,7 +88,7 @@ ns for app {
 
   fn required-comment(*self): ?comment-template {
     let b = self.active()
-    let lang = if (b.syntax.label.is-empty() and b.syntax.lang == "text") comment-extension(b.file.path) else b.syntax.lang
+    let lang = b.language-id()
     require self.comment-format() is :some format else {
       let name = if lang.is-empty() "unnamed buffer" else lang
       if self.visual() self.normal() else self.notice("no comment syntax configured for $name")
