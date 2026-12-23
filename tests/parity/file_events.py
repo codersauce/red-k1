@@ -196,14 +196,20 @@ end}
                 ed.pump_for(0.86)
             else:
                 ed.send(key, frame=False)
-            settle(ed, 0.2)
+            burst = len(key) - 2 if case.endswith("burst") and i == 0 else 0
+            if burst:
+                # The owner can publish hundreds of intermediate Insert frames.
+                # Capture the column after Escape, before the event query.
+                ed.wait(lambda: "NORMAL" in ed.screen and ed.lines.get(ed.rows - 1, "").endswith(f"1:{burst}"))
+            else:
+                settle(ed, 0.2)
             frames.append(frame(ed))
             ed.send(f":Events key=v{i}\r", frame=False)
             ed.sees(f"Events v{i} ")
             settle(ed, 0.09)
             history = stored(f"v{i}")
-            if case.endswith("burst") and i == 0:
-                assert [e[1]["revision"] for e in history] == list(range(1, len(key) - 1))
+            if burst:
+                assert [e[1]["revision"] for e in history] == list(range(1, burst + 1))
             if key == WRITE:
                 data = path.read_bytes()
                 if case == "vim-edit":

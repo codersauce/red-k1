@@ -263,6 +263,11 @@ fn(test-runtime) split-controls-and-utf8() {
     let _ = log.push("Red", "job $i", "", :success, :succeeded)
   }
   assert-equals(log.entries.len, CAPACITY)
+  // Filling the store can outlast the four-second grace period. Give
+  // the retained rows a common age before testing recent and expired jobs.
+  let recent = time/read-cpu-counter()
+  for i in 0.until(log.entries.len) { log.entries.[i].changed = recent }
+  assert-equals(log.push("Red", "overflow", "", :success, :succeeded), 0)
   log.clear-finished()
   assert-equals(log.entries.len, CAPACITY)
   for i in 0.until(log.entries.len) { log.entries.[i].changed = 0 }

@@ -1,5 +1,8 @@
 #if k1/test ns test-markdown-images {
   fn(test-runtime) adjacent-remote-images-keep-each-source-row() {
+    // This checks row ownership after parsing a single long paragraph.
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     for count in [12, 42, 65]: span[size] {
       let a = editor/new()
       defer editor/destroy(a)
@@ -31,6 +34,8 @@
 
   fn(test-runtime) visible-url-index-releases-each-generation() {
     let before = lifetime/census/live
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     let a = editor/new()
     let url = "https://example.invalid/test.png"
     let b = a.install("doc.md", "top\n\n![a]($url)\n", :none)
