@@ -88,6 +88,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking Helix window commands under both prefixes
+
+At `eb2f04d`, the [window comparison](../tests/parity/helix_windows.py) ran the same actions under Ctrl-W and Space followed by `w`. It checked focus through pane swaps, transposes, moves to an edge, closing a pane and opening local files. After each edit, it checked the intended file, all sibling files and a second save after undo.
+
+The first version of the test expected the wrong file after a rotation. The driver was corrected after observing `beta.txt` in the active pane. One intermediate screen still differed on each reference, involving focus in a four-sided layout and closing a horizontal split. Neither difference recurred in six isolated repeats per case. The cause remains unknown.
+
+After the driver began waiting for the expected pane count and focus, the same frozen `3dff23c` binary passed 18 groups against isolated Rust `a9af0d1f` and 15 groups against the published 0.17.0 release. Each reference matched 88 histories, 1,024 styled screens and 172 exact saves.
+
+An earlier development build passed all 29 Helix view and binding groups against the isolated terminal. It matched 488 view screens with four shared selection saves, plus 769 binding screens and 136 saves.
+
 ### Showing the source of a partially selected formula
 
 At `3dff23c`, K1 reveals the source when a Helix selection ends inside a Markdown formula. The [selection comparison](../tests/parity/markdown_wrap.py) checks wrapping, tabs, the selected text and undo. Against the published Rust 0.17.0 release, 239 of 251 screens matched directly. The remaining 12 matched a control with math rendering disabled. All eight saves matched.
@@ -109,6 +119,8 @@ The same run matched 517 formula screens and 14 saves, excluding the independent
 | 140,000 | 71 | 467,968 bytes |
 
 These measurements cover row construction only. They exclude parsing, the initial style mask, 10,000 formula replacements, display and overall process memory.
+
+The frozen Apple Silicon build at `3dff23c` (binary digest prefix `1cb326acb128`) passed its self-check, 766 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 139.171 seconds, with 504 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. The benchmark took 2,174 ms while a guest was running.
 
 ### Keeping formulas and link commands out of code examples
 
