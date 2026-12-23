@@ -282,7 +282,7 @@ fn draw-pane(a: *app, f: *frame, id: size, site: *popup-site) {
   let l = measure(a, id)
   if focus and a.mode is :block { l.block = a.rectangle() }
   if l.lines.non-empty() {
-    l.source = highlight/window-source(b.syntax.&, b.data.&, l.lines.[0].start, l.lines.last().!.end)
+    l.source = highlight/pane-source(b, l.lines.[0].start, l.lines.last().!.end)
   }
   defer l.source.release()
   if focus and (not a.hover.open()) and (not a.rename.open) and not (a.hx.enabled and a.completion.filtering(a)) {

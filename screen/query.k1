@@ -4,6 +4,7 @@ use screen/role
 
 type run = { first: size, last: size, color: role, face: screen/face }
 type inline-range = { start: size, end: size, html: bool }
+let QUERY_MICROS: u64 = 15000
 
 // The four ECMA grammars share the base query. Only JavaScript and
 // JSX use Red's parameter refinement. TypeScript supplies its own.
@@ -156,6 +157,45 @@ ns for source {
   }
 }
 
+// Small, complete Markdown pages often repaint for a cursor move alone.
+// Keep the last successful capture with the revision's index. Runs store
+// source offsets and theme roles, never glyphs or borrowed syntax nodes.
+type page-colors = either { fresh, pending, tried, ready({ stop: size, spans: span[run] }) }
+
+fn pane-source(b: *editor/item, start: size, stop: size): source {
+  let d = b.data.&
+  let t = d.text.&
+  let s = b.syntax.&
+  let index = b.markdown.&
+  if s.lang != "markdown" or start != 0 or t.len() > 4096 or stop < t.end(t.rows() - 1) or
+     index.revision != d.revision or (not index.loaded) or index.literal.non-empty() {
+    return window-source(s, d, start, stop)
+  }
+  if index.colors is :ready page {
+    if page.stop == stop return source.0 | .{ markup = :some page.spans }
+    return window-source(s, d, start, stop)
+  }
+
+  let tick = std/time/read-cpu-counter()
+  let view = window-source(s, d, start, stop)
+  index.colors.retain(index.memory.&, stop, view, std/time/elapsed-nanos(tick))
+  view
+}
+
+ns for page-colors {
+  fn retain(*self, memory: *lifetime/region, stop: size, view: source, elapsed: u64) {
+    require view.markup is :some spans else { return }
+    if view.owned return
+    // A nested timeout is a temporary fallback. Allow one idle redraw
+    // without lengthening any interactive parser deadline.
+    if view.missed.non-empty() or elapsed >= syntax/budget-us(QUERY_MICROS) * 1000 {
+      if self.* is :fresh { self.* = :pending }
+    } else if spans.len() * types/stride[run] <= 65536 {
+      self.* = :ready .{ stop, spans = spans.copied-in(memory.space()) }
+    }
+  }
+}
+
 // The editor paints complete source lines. The unterminated tail still
 // belongs to the document tree used for motions, selection and indentation.
 fn window-source(s: *syntax/state, d: *doc/document, start: size, stop: size): source {
@@ -224,7 +264,7 @@ fn collect(
   let inline: list[inline-range] = []
   let cursor = ts/cursor()
   defer ts/free-cursor(cursor)
-  ts/limit(cursor, syntax/budget-us(15000))
+  ts/limit(cursor, syntax/budget-us(QUERY_MICROS))
   ts/bound(cursor, 8192)
   let _ = ts/byte-range(cursor, (start - src.base).low[u32], (end - src.base).low[u32])
   ts/exec(cursor, s.highlights, ts/root(src.tree))
@@ -301,7 +341,8 @@ fn include-inline(
     let layer = fragment(parser, t, from, stop)
     defer layer.release()
     if layer.tree == ptr/null { missed.append(range); continue }
-    for token in runs(parser, layer, t, from.max(start), stop.min(end)) {
+    // Propagate a failed HTML parse through its enclosing inline layer.
+    for token in collect(parser, layer, t, from.max(start), stop.min(end), missed) {
       if found.len >= 100000 return
       found.append(token)
     }

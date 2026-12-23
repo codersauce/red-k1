@@ -190,3 +190,74 @@
     assert-equals(lifetime/census/live, before)
   }
 }
+
+#if k1/test ns test-source-render {
+  fn(test-runtime) short-markdown-pages-reuse-styles-until-the-revision-changes() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let b = a.install("brief.md", "lead\n\nfoo <kbd>type *here*</kbd> [link](somewhere)\n", :none)
+    let t = b.data.text.&
+    let stop = t.end(2)
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    let _ = editor/paint(a)
+    scratch.pop-to-mark(mark)
+    require b.markdown.colors is :ready stored else { crash("missing Markdown colors") }
+    assert-equals(stored.stop, stop)
+    assert(stored.spans.non-empty())
+    let count = stored.spans.len()
+    let room = b.markdown.memory.reserved()
+    for 0.until(60) {
+      let before = scratch.used-bytes()
+      let view = highlight/pane-source(b, 0, stop)
+      assert(view.tree == ptr/null)
+      assert-equals(view.markup.!.len(), stored.spans.len())
+      assert-equals(scratch.used-bytes(), before)
+      assert-equals(b.markdown.memory.reserved(), room)
+    }
+    // A clipped excerpt needs its own source even in the same document.
+    let part = highlight/pane-source(b, 0, t.end(0))
+    assert(part.tree != ptr/null)
+    part.release()
+    a.begin(:user)
+    assert(a.edit(t.start(2), stop, "completely plain"))
+    assert(a.commit())
+    let _ = editor/paint(a)
+    require b.markdown.colors is :ready next else { crash("missing fresh Markdown colors") }
+    assert(next.spans.len() < count)
+    assert-equals(next.stop, t.end(2))
+    a.undo(false)
+    let _ = editor/paint(a)
+    assert(b.markdown.colors is :ready _)
+    assert-equals(b.markdown.revision, b.data.revision)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) a-missed-embedded-query-gets-one-idle-redraw() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("small.md", "foo *bar*\n", :none)
+    b.markdown.sync(b)
+    let data = b.markdown.&
+    let missed: span[highlight/inline-range] = [.{ start = 0, end = 9, html = false }]
+    let broken = highlight/source.0 | .{ markup = :some [], missed }
+    data.colors.retain(data.memory.&, 9, broken, 0)
+    assert(data.colors is :pending)
+    a.clock.checked = std/time/read-cpu-counter()
+    a.clock.checkpoint = a.clock.checked
+    assert(a.tick())
+    assert(data.colors is :tried)
+    data.colors.retain(data.memory.&, 9, broken, 0)
+    assert(data.colors is :tried)
+    let _ = editor/paint(a)
+    require data.colors is :ready page else { crash("expected the successful retry") }
+    assert(page.spans.non-empty())
+  }
+}

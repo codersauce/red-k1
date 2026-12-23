@@ -76,6 +76,9 @@ ns for app {
       if idle and b.markdown.retry is :pending {
         idle = false
         if self.resume-markdown-layout(b) { changed = true }
+      } else if idle and b.markdown.colors is :pending {
+        b.markdown.colors = :tried
+        if b.data.revision == b.markdown.revision { changed = true }
       }
     }
     if self.poll-pictures() { changed = true }
