@@ -79,6 +79,10 @@ The [Mac pixel test](../tests/desktop_pixels.py) caught a separate problem. An e
 
 Eleven sanitizer checks passed, including [32 passes over all 164 symbols](../tests/desktop-drawing.k1). The three platform adapters passed strict syntax checks.
 
+The frozen Apple Silicon archive at `a598764` (binary digest prefix `2dddb1f4ea58`) passed its self-check, 649 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 136.888 seconds, with 496 passes and two skips. The signed desktop build and benchmarks passed with a guest active.
+
+The Windows x64 and Intel Mac builds passed static checks. The Windows builds also ran under Wine 8 in a Debian QEMU guest with Symbola installed. Checks passed for files, private state, plugins, the console, Lua file operations, session ownership, desktop input and undo. All five digests were verified, including the captured frame (prefix `88324efe180a`).
+
 ### Reloading desktop fonts and padding
 
 At `ebfaf00`, the [desktop window](../desktop/profile.k1) watches both settings files for changes to the font family, size, weight and padding. Invalid settings leave the last valid layout in place. At this revision the box drawing option covered only Powerline separators. The [next drawing update](#drawing-box-and-block-characters-without-seams) extended it to box and block characters.
@@ -98,6 +102,8 @@ At `a9ae439`, K1 reads `revide.toml` alongside `config.toml`. Entries in `[revid
 The [desktop comparison](../tests/parity/desktop_settings.py) checked exit codes, printed settings, diagnostics and files against the verified Revide 0.17.0 executable (digest prefix `b7062699985e`). The first run matched 40 of 203 checks. After all 203 matched, expanded coverage exposed nine differences in 246 checks. The final development and optimized AppKit builds each matched all 256 checks across 136 cases.
 
 At `3d7fc9a`, the parser reports where an unfinished TOML header needs its missing token. The terminal suite improved from 355 matches out of 356 to all 370 settings checks. It also matched 82 launches directly, with separate checks for intentional differences. The focused runs passed 117 terminal process tests and 15 sanitizer checks. The signed AppKit hidden-window test with default settings passed before the last parser refinement.
+
+The separate Debian terminal run at `a9ae439` verified 1,530 files and passed its self-check, 643 tests per runtime configuration and 22 keyboard cases. The process suite took 344.669 seconds, with 496 passes and two skips. The package checksum matched, and all 63 terminal replays passed before and after installation (binary digest prefix `cbfdbf83e9ce`).
 
 ### Checking configuration before first launch
 
