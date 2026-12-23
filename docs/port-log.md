@@ -1,6 +1,6 @@
 # Red K1 port log
 
-**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current inventory](#current-editor-inventory) tracks Rust Red `9aeaae7e`. The [historical inventory](#what-the-comparison-inventory-counts) tracks [`705bf1bd`](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Each result covers the named scenarios and revision.
+**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current inventory](#current-editor-inventory) tracks Rust Red `ec516f8d`. Earlier inventories remain separate for [`9aeaae7e`](#editor-inventory-at-9aeaae7e) and [`705bf1bd`](#what-the-comparison-inventory-counts). Each result covers the named scenarios and revision.
 
 [Port plan](port-plan.md) · [Current limits](compatibility.md) · [Comparison inventory](#current-editor-inventory) · [Typing latency](#typing-in-a-10-mib-text-file) · [Build times](#checking-and-rebuilding-after-an-edit) · [How to run the comparisons](../tests/parity/README.md)
 
@@ -34,11 +34,29 @@
 
 </details>
 
+## Current editor inventory
+
+At `08bc618`, K1 pinned [Rust Red `ec516f8d`](https://github.com/codersauce/red/tree/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87) for editor comparisons, CI and imported assets. The [current catalog](../tests/parity/catalog-current.json) has 6,242 editor entries, seven more than the previous revision. Another 482 excluded entries stay outside the count.
+
+The [inventory tool](../tests/parity/inventory.py) selects this catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. The first records for this target covered the [recovery work](#resuming-a-draft-while-another-editor-is-open) at `cbf477a`.
+
 ## 22 December 2026
 
-### Current editor inventory
+### Recognizing destructive actions before confirming
 
-At `cd7c525`, the [current catalog](../tests/parity/catalog-current.json) and [its evidence](../tests/parity/evidence-current.json) track Rust Red `9aeaae7e` independently. The [inventory tool](../tests/parity/inventory.py) selects them with `--current`. It rejects evidence for a different Rust revision, even for partial results that cover a group.
+At `08bc618`, an unselected destructive action uses the theme’s error color against the dialog background. The host API is now 0.24.0. Lua packages can still declare `red_api = "^0.23.0"`. K1 continues to require explicit approval for every new or changed native grammar, including official packages.
+
+The initial Apple Silicon comparison against the isolated Rust `ec516f8d` terminal matched none of seven destructive confirmation cases. An intermediate run passed 24 of 27 groups. Four Git cases ran again after the driver waited for the updated labels.
+
+The [theme comparison](../tests/parity/plugin_dialogs.py) went from 305 of 402 matching screens to all 402 across 134 themes after K1 used the resolved dialog colors. All 134 replies matched. Separate click and default-action checks covered ten screens and four replies.
+
+All 34 groups passed in the final development run. These included 200 Lua dialog screens and 49 replies, 102 Git screens in 19 repositories, 159 NeoTree screens in 33 workspaces, 185 layout screens and eight files, 162 palette screens and 17 discovery checks. Language tool setup matched 27 command-line responses and 52 screens.
+
+The run also passed 93 process tests, 17 focused sanitizer checks, 125 help invocations and 624 configuration checks. Of 86 editor launches, 82 matched directly. Four shell scripts had separate checks for K1’s approval wording and completion behavior.
+
+### Editor inventory at 9aeaae7e
+
+The [catalog and evidence at `cd7c525`](https://github.com/fcoury/red-k1/tree/cd7c5257ba8f78fe316b2b9959102e49c051babb/tests/parity) preserve the results for Rust Red `9aeaae7e`.
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
@@ -46,13 +64,13 @@ At `cd7c525`, the [current catalog](../tests/parity/catalog-current.json) and [i
 
 The 137 records include 130 individual partial checks, four blocked checks and three groups. The groups cover five completion shells, 155 settings and 134 themes. All 80 distinct test references resolved at their eight cited K1 revisions.
 
-Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The current `--accept` check still fails. The [historical results](#what-the-comparison-inventory-counts) remain unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
+Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The `--accept` check failed at this revision. The [historical results](#what-the-comparison-inventory-counts) remained unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
 
 ### Resuming a draft while another editor is open
 
 At `cbf477a`, K1 [claims a recovery store](../sessions/resume.k1) before opening its workspace and reads it again under the lock. If the newest unsaved draft is in use, K1 can open an older unsaved draft. It refuses to substitute an unrelated clean session. Earlier K1 and Rust `9aeaae7e` could both open an occupied store twice.
 
-**Reference under review.** Rust `ec516f8d` was four commits and 25 changed files beyond `9aeaae7e`. The locked build still required the unavailable Wasmtime 48.0.12. The isolated terminal comparison used the same omissions as before and retained 492 packages. All 25 changed files matched upstream byte for byte. The inventory stayed pinned to `9aeaae7e`.
+**Reference at the time of the test.** Rust `ec516f8d` was four commits and 25 changed files beyond `9aeaae7e`. The locked build still required the unavailable Wasmtime 48.0.12. The isolated terminal comparison used the same omissions as before and retained 492 packages. All 25 changed files matched upstream byte for byte. The inventory stayed at `9aeaae7e` until [the next pin](#current-editor-inventory).
 
 The [recovery comparison](../tests/parity/ownership.py) matched Rust `ec516f8d` for active and released claims, including a detached session that had yet to publish its process ID. Both launch orders protected the live session. Importing into K1 left the Rust store unchanged.
 
@@ -2551,7 +2569,7 @@ Apple Silicon and Debian x86-64 under QEMU each passed 161 runtime tests per bui
 
 ### What the comparison inventory counts
 
-The [historical evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor) and [6,235 at `9aeaae7e`](#current-editor-inventory). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
+The [historical evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor), [6,235 at `9aeaae7e`](#editor-inventory-at-9aeaae7e) and [6,242 at `ec516f8d`](#current-editor-inventory). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
 
 | Revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
