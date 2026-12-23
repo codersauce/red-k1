@@ -102,7 +102,9 @@ The Mac development build from tree `8adc2e8c` passed all 58 groups against the 
 
 **Nested underlines.** One optimized test ran the helper 20 times over 1,400 nested pairs of underline tags. Across three trials, median time for the 20 calls fell from 73.4 ms to 0.3 ms. The test excluded parsing and painting. QEMU and other tests were running.
 
-The frozen Apple Silicon build at `63fc607` (digest prefix `1290d3548b21`) passed its self-check, 756 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 150.081 seconds, with 503 passes and two skips. The signed hidden AppKit test passed. Benchmarks ran with a guest active. This frozen binary matched all 536 theme screens against the published 0.17.0 release. Intel Mac and Windows x64 checks covered static builds only.
+The frozen Apple Silicon build at `63fc607` (digest prefix `1290d3548b21`) passed its self-check, 756 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 150.081 seconds, with 503 passes and two skips. The signed hidden AppKit test passed. Benchmarks ran with a guest active. This frozen binary matched all 536 theme screens against the published 0.17.0 release. Intel Mac and Windows x64 builds passed static checks.
+
+The Windows x64 build at `63fc607` also passed the Wine 8 smoke test with Symbola installed in the guest. All six input hashes matched. Verification covered the 1072 × 634 frame (digest prefix `c634f0d3d3f0`) and a separate picture capture (`c61ca0fc90bb`). The 160 × 168 image region passed checks for opaque corners, row seams, orientation and a transparent center.
 
 ### Closing a pane and keeping unsaved edits
 
@@ -117,6 +119,8 @@ After the change, checks against both references passed for 50 link screens, 87 
 Another 11 selected groups passed on the development build after the refusal change. The frozen Apple Silicon build at `e12c4bc` (digest prefix `ca08ca56bc86`) passed the self-check, 753 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 142.042 seconds, with 503 passes and two skips. The desktop build and signed AppKit hidden-window checks passed. Benchmarks ran with a guest active.
 
 The same frozen binary passed all 13 groups against the published Rust 0.17.0 release, covering quit, failed command sequences, links, Ex commands and plugin macros. It also passed a full rerun of the earlier 54 groups against isolated Rust `a9af0d1f`.
+
+The first Debian x86-64 run at `e12c4bc` (binary digest prefix `6028427d74a1`) passed all 752 ordinary tests and 751 of 752 optimized tests. The [source rendering check](../tests/source-render.k1) stopped at line 176 when the Markdown token lacked the expected link color.
 
 ### Editing wrapped Markdown tables
 
