@@ -2809,6 +2809,24 @@
       "tests/parity/settings_ui.py#def compare("
     ]
   },
+  "action/OpenSyntaxPicker": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
+    ]
+  },
   "action/OpenTasks": {
     "k1": "397cffdfe8c01943e2bbd3b546d7b922a80aa495",
     "note": "Compared the status notice, Messages and Jobs, including query input and word deletion, mouse selection, list movement, detail scrolling, resizing and copying. Separate K1 tests verify that an arriving issue cannot steal a selection. No delivery timing claim.",
@@ -3195,6 +3213,22 @@
       "tests/parity/file_events.py#guard-undo",
       "tests/parity/file_events.py#RELOAD",
       "tests/parity/file_events.py#def compare("
+    ]
+  },
+  "action/ReloadLanguages": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Reloaded definitions over a dirty document, changed comments and indentation, and rejected bad settings while preserving the current buffer and undo history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/languages.py#def run",
+      "tests/parity/languages.py#def filetype_reload",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax",
+      "tests/languages.k1#reload-language-layers-own-only-the-current-revision"
     ]
   },
   "action/RemoveActiveMultiSelection": {
@@ -3775,6 +3809,24 @@
       "tests/parity/set_options.py#\":set norelativenumber\"",
       "tests/parity/set_options.py#\"wrap\":",
       "tests/parity/set_options.py#UNSUPPORTED"
+    ]
+  },
+  "action/SetSyntax": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
     ]
   },
   "action/SetWrap": {
@@ -4713,6 +4765,38 @@
       "tests/catalog_test.py#test_zsh_completes_commands_and_files_at_the_same_position"
     ]
   },
+  "cli-LanguageCommand/language check-indent": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared CLI reports for bundled indentation fixtures, changed expectations, malformed inputs and unknown languages, including the first rejected decision.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def documents",
+      "tests/parity/indent_commands.py#def fixtures",
+      "tests/parity/indent_commands.py#def compare",
+      "tests/filetype_test.py#test_indent_fixtures_report_the_first_wrong_decision"
+    ]
+  },
+  "cli-LanguageCommand/language detect": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared language arguments, input streams, special names and errors. Included incompatible tool options, status queries and optional components without an explicit profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#def detect_arguments",
+      "tests/parity/language_commands.py#def tool_arguments",
+      "tests/parity/language_commands.py#def settings",
+      "tests/parity/language_tool_setup.py#def reports",
+      "tests/parity/language_tool_setup.py#--optional",
+      "tests/parity/language_tool_setup.py#--profile"
+    ]
+  },
   "cli-LanguageCommand/language tools": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 27 CLI results and 52 styled frames from local packs, including palette, mapped actions, no-match and cancellation. Checked no server was implicitly activated.",
@@ -4726,6 +4810,40 @@
       "tests/parity/language_tool_setup.py#def reports(",
       "tests/parity/language_tool_setup.py#def options(",
       "tests/language_tools_test.py#test_language_commands_inspect_without_enabling_a_server"
+    ]
+  },
+  "cli-LanguageCommand/language trust": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "cli-LanguageCommand/language untrust": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
     ]
   },
   "cli-PluginCommand/plugin disable": {
@@ -4837,6 +4955,40 @@
       "tests/catalog_test.py#test_shell_completions",
       "tests/catalog_test.py#test_nested_shell_candidates",
       "tests/catalog_test.py#test_zsh_completes_commands_and_files_at_the_same_position"
+    ]
+  },
+  "cli-RootCommand/keys": {
+    "k1": "1f637d968933c7823bc173b6ca7ad7437afaf59b",
+    "note": "Compared synthetic key reports in a private PTY, including redaction, Kitty replies, fallback terminals and cleanup. Checked argument validation over pipes and terminals.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/key_reports.py#\"private\":",
+      "tests/parity/key_reports.py#KITTY =",
+      "tests/parity/key_reports.py#def compare",
+      "tests/parity/key_reports.py#early=True",
+      "tests/parity/cli_reports.py#KEYS =",
+      "tests/parity/cli_reports.py#ENVIRONMENTS ="
+    ]
+  },
+  "cli-RootCommand/language": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared language arguments, input streams, special names and errors. Included incompatible tool options, status queries and optional components without an explicit profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#def detect_arguments",
+      "tests/parity/language_commands.py#def tool_arguments",
+      "tests/parity/language_commands.py#def settings",
+      "tests/parity/language_tool_setup.py#def reports",
+      "tests/parity/language_tool_setup.py#--optional",
+      "tests/parity/language_tool_setup.py#--profile"
     ]
   },
   "cli-RootCommand/plugin": {
@@ -5342,6 +5494,24 @@
       "tests/terminal_test.py#def test_close_keeps_a_dirty_document_and_quit_checks_it("
     ]
   },
+  "colon/ft": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
+    ]
+  },
   "colon/h": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Across 27 shortcut histories the F1 and topic viewer matched in 206 styled frames. Compared misses, focus, nested mappings, help aliases and action selection in a split. The shorter K1 guide is opt-in.",
@@ -5497,6 +5667,22 @@
       "tests/parity/command_views.py#def compare(",
       "tests/parity/discovery.py#def selected(",
       "tests/parity/discovery.py#def run("
+    ]
+  },
+  "colon/languages": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Reloaded definitions over a dirty document, changed comments and indentation, and rejected bad settings while preserving the current buffer and undo history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/languages.py#def run",
+      "tests/parity/languages.py#def filetype_reload",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax",
+      "tests/languages.k1#reload-language-layers-own-only-the-current-revision"
     ]
   },
   "colon/learn": {
@@ -5880,6 +6066,42 @@
       "tests/parity/settings_ui.py#def layout(",
       "tests/parity/settings_ui.py#footer-scroll",
       "tests/parity/settings_ui.py#def compare("
+    ]
+  },
+  "colon/syn": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
+    ]
+  },
+  "colon/syntax": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
     ]
   },
   "colon/tutorial": {
@@ -11709,6 +11931,70 @@
       "tests/parity/settings.py#def compare("
     ]
   },
+  "tests-crates/crates/red-filetype/tests/parity.rs:115/upstream_filenames_scripts_and_buffer_scenarios": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Replayed both fixture sets with flat and indexed input. Compared all 3,352 reports using stdin labels, including the distinction between filetype and available highlighting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/filetypes.k1#upstream-filetypes",
+      "tests/filetypes.k1#supplemental-filetypes",
+      "tests/parity/filetype_reports.py#def corpus",
+      "tests/parity/filetype_reports.py#filetype-probes.jsonl"
+    ]
+  },
+  "tests-crates/crates/red-filetype/tests/parity.rs:120/supplemental_probes": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Replayed both fixture sets with flat and indexed input. Compared all 3,352 reports using stdin labels, including the distinction between filetype and available highlighting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/filetypes.k1#upstream-filetypes",
+      "tests/filetypes.k1#supplemental-filetypes",
+      "tests/parity/filetype_reports.py#def corpus",
+      "tests/parity/filetype_reports.py#filetype-probes.jsonl"
+    ]
+  },
+  "tests-crates/crates/red-filetype/tests/selection.rs:44/user_patterns_can_decline_and_yield_to_more_specific_associations": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Compared JSON reports for early and fallback rules, UTF-8 and line limits, hints at both ends of a file, bad versions and literal options. Callback execution is outside this comparison.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/filetype_reports.py#def configured",
+      "tests/parity/filetype_reports.py#def line_boundaries",
+      "tests/parity/filetype_reports.py#def modelines",
+      "tests/parity/filetype_reports.py#def long_prefixes",
+      "tests/filetypes.k1#configured-content-has-bounded-complete-lines-and-utf8",
+      "tests/filetypes.k1#modelines-ignore-bad-versions-and-stay-within-the-file-edges"
+    ]
+  },
+  "tests-crates/crates/red-filetype/tests/selection.rs:71/only_literal_modeline_hints_affect_the_type_or_syntax": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Compared JSON reports for early and fallback rules, UTF-8 and line limits, hints at both ends of a file, bad versions and literal options. Callback execution is outside this comparison.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/filetype_reports.py#def configured",
+      "tests/parity/filetype_reports.py#def line_boundaries",
+      "tests/parity/filetype_reports.py#def modelines",
+      "tests/parity/filetype_reports.py#def long_prefixes",
+      "tests/filetypes.k1#configured-content-has-bounded-complete-lines-and-utf8",
+      "tests/filetypes.k1#modelines-ignore-bad-versions-and-stay-within-the-file-edges"
+    ]
+  },
   "tests-crates/crates/revide/src/accessibility.rs:214/wide_cells_and_combining_marks_use_the_same_cursor_stops": {
     "k1": "ebfaf001a3caaf68dc4fb999902781d04581e354",
     "note": "Hidden AppKit window. Tested marked text, committed input and UTF-16 bounds with wide and combined characters. Native VoiceOver and input method switching remain open.",
@@ -12019,6 +12305,23 @@
       "tests/parity/agent_check.py#\"relative-root\":"
     ]
   },
+  "tests-src/src/cli.rs:649/tool_changes_require_a_single_explicit_action": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared language arguments, input streams, special names and errors. Included incompatible tool options, status queries and optional components without an explicit profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#def detect_arguments",
+      "tests/parity/language_commands.py#def tool_arguments",
+      "tests/parity/language_commands.py#def settings",
+      "tests/parity/language_tool_setup.py#def reports",
+      "tests/parity/language_tool_setup.py#--optional",
+      "tests/parity/language_tool_setup.py#--profile"
+    ]
+  },
   "tests-src/src/cli.rs:710/utility_flags_reject_files_to_edit": {
     "k1": "f2ef510f8d795f831f3b255e69abc9928ce4a863",
     "note": "Compared utility launches, version spelling, rejected file arguments and --strict with no readiness command. Standalone Husk was excluded.",
@@ -12260,6 +12563,38 @@
       "tests/parity/paste_indent.py#def compare(",
       "tests/paste-indent.k1#indentation-and-the-paste-share-one-undo-step",
       "tests/paste-indent.k1#equal-width-indentation-inside-a-string-is-still-data"
+    ]
+  },
+  "tests-src/src/config.rs:5259/formatting_config_accepts_external_language_formatter": {
+    "k1": "d56c8963802f2e6732f126c810120f95e893ccb3",
+    "note": "Ran local Python and Blood servers and echo formatters with command-only, exact-filename and replacement extension rules. Verified that old suffixes do not reach a server after replacement. Multiple simultaneous servers were not part of these trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#SELECTORS =",
+      "tests/parity/tool_selection.py#\"user-exclusion\":",
+      "tests/parity/tool_selection.py#def configuration",
+      "tests/parity/tool_selection.py#textDocument/didOpen",
+      "tests/languages.k1#replacing-optional-server-selectors-excludes-the-old-files"
+    ]
+  },
+  "tests-src/src/config.rs:5299/test_lsp_config_accepts_document_selectors": {
+    "k1": "d56c8963802f2e6732f126c810120f95e893ccb3",
+    "note": "Ran local Python and Blood servers and echo formatters with command-only, exact-filename and replacement extension rules. Verified that old suffixes do not reach a server after replacement. Multiple simultaneous servers were not part of these trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#SELECTORS =",
+      "tests/parity/tool_selection.py#\"user-exclusion\":",
+      "tests/parity/tool_selection.py#def configuration",
+      "tests/parity/tool_selection.py#textDocument/didOpen",
+      "tests/languages.k1#replacing-optional-server-selectors-excludes-the-old-files"
     ]
   },
   "tests-src/src/editing/motion.rs:535/sentence_objects_distinguish_inner_text_around_whitespace_and_counts": {
@@ -12505,6 +12840,70 @@
       "tests/parity/agent_follow.py#def preview_colors("
     ]
   },
+  "tests-src/src/editor.rs:34449/explicit_language_reload_updates_detection_and_preserves_dirty_buffer": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Reloaded definitions over a dirty document, changed comments and indentation, and rejected bad settings while preserving the current buffer and undo history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/languages.py#def run",
+      "tests/parity/languages.py#def filetype_reload",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax",
+      "tests/languages.k1#reload-language-layers-own-only-the-current-revision"
+    ]
+  },
+  "tests-src/src/editor.rs:34485/shebang_reload_updates_open_unsaved_buffer": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Reloaded definitions over a dirty document, changed comments and indentation, and rejected bad settings while preserving the current buffer and undo history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/languages.py#def run",
+      "tests/parity/languages.py#def filetype_reload",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax",
+      "tests/languages.k1#reload-language-layers-own-only-the-current-revision"
+    ]
+  },
+  "tests-src/src/editor.rs:34513/rejected_language_reload_keeps_previous_registry_and_configuration": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Reloaded definitions over a dirty document, changed comments and indentation, and rejected bad settings while preserving the current buffer and undo history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/languages.py#def run",
+      "tests/parity/languages.py#def filetype_reload",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax",
+      "tests/languages.k1#reload-language-layers-own-only-the-current-revision"
+    ]
+  },
+  "tests-src/src/editor.rs:34546/colon_language_reload_dispatches_the_explicit_reload_action": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Reloaded definitions over a dirty document, changed comments and indentation, and rejected bad settings while preserving the current buffer and undo history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/languages.py#def run",
+      "tests/parity/languages.py#def filetype_reload",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax",
+      "tests/languages.k1#reload-language-layers-own-only-the-current-revision"
+    ]
+  },
   "tests-src/src/editor.rs:34680/colon_commands_dispatch_registered_plugins_and_preserve_builtin_precedence": {
     "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
     "note": "Compared 21 command histories with the isolated terminal. Tested registered names, two reserved help aliases, opt-in K1 names, repaint, input after a warning and four stored replies.",
@@ -12581,6 +12980,24 @@
       "tests/parity/quit.py#\"guard-quit-\"",
       "tests/parity/quit.py#\"discard-all\":",
       "tests/terminal_test.py#def test_write_quit_bang_preserves_the_dirty_sibling("
+    ]
+  },
+  "tests-src/src/editor.rs:35253/syntax_picker_opens_from_colon_command_and_applies_selected_language": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
     ]
   },
   "tests-src/src/editor.rs:35488/help_colon_aliases_open_and_close_the_shortcut_explorer": {
@@ -12748,6 +13165,22 @@
       "tests/parity/search_large.py#def time_search(",
       "tests/search.k1#oversized-line-preview-finds-one-hit-before-building-the-index",
       "tests/search.k1#streaming-search-and-full-index-choose-the-same-hit"
+    ]
+  },
+  "tests-src/src/editor.rs:39879/shebang_follows_edits_offscreen_and_manual_selection": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Changed and undid first and last lines in open buffers, including a modeline outside the viewport, with auto detection, a pinned grammar and highlighting off. Reused the line index after edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"long-tail\",",
+      "tests/parity/syntax_picker.py#\"first\",",
+      "tests/parity/syntax_picker.py#\"override\",",
+      "tests/filetypes.k1#live-modelines-at-both-edges-survive-the-quick-check",
+      "tests/filetypes.k1#live-rules-use-the-edited-lines-and-keep-manual-syntax"
     ]
   },
   "tests-src/src/editor.rs:40043/yaml_highlighting_keeps_document_context_after_an_edit": {
@@ -13683,6 +14116,56 @@
       "tests/parity/helix_shell.py#\"unicode\":",
       "tests/parity/helix_shell.py#\"directory\":",
       "services/helix-completions.k1#preserve-argument-boundaries"
+    ]
+  },
+  "tests-src/src/editor/filetype_tests.rs:23/cached_decision_follows_document_changes_not_visible_rows": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Changed and undid first and last lines in open buffers, including a modeline outside the viewport, with auto detection, a pinned grammar and highlighting off. Reused the line index after edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"long-tail\",",
+      "tests/parity/syntax_picker.py#\"first\",",
+      "tests/parity/syntax_picker.py#\"override\",",
+      "tests/filetypes.k1#live-modelines-at-both-edges-survive-the-quick-check",
+      "tests/filetypes.k1#live-rules-use-the-edited-lines-and-keep-manual-syntax"
+    ]
+  },
+  "tests-src/src/editor/filetype_tests.rs:50/explicit_choices_override_modelines_without_touching_the_document": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Changed and undid first and last lines in open buffers, including a modeline outside the viewport, with auto detection, a pinned grammar and highlighting off. Reused the line index after edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"long-tail\",",
+      "tests/parity/syntax_picker.py#\"first\",",
+      "tests/parity/syntax_picker.py#\"override\",",
+      "tests/filetypes.k1#live-modelines-at-both-edges-survive-the-quick-check",
+      "tests/filetypes.k1#live-rules-use-the-edited-lines-and-keep-manual-syntax"
+    ]
+  },
+  "tests-src/src/editor/filetype_tests.rs:85/rules_reload_atomically_and_content_never_selects_a_formatter": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Checked actual local formatter calls and server opens, including modelines, content rules, manual syntax, registered filenames and the 512-character interpreter limit. Compared edits, saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/languages.py#def filetype_reload",
+      "tests/parity/tool_selection.py#\"modeline\":",
+      "tests/parity/tool_selection.py#\"rule\":",
+      "tests/parity/tool_selection.py#\"manual-reload\":",
+      "tests/parity/tool_selection.py#\"exact\":",
+      "tests/parity/tool_selection.py#(512, 513)",
+      "tests/languages.k1#hints-select-highlighting-but-only-registered-files-select-a-server"
     ]
   },
   "tests-src/src/editor/markdown_blocks.rs:1027/code_below_a_collapsed_block_keeps_its_syntax_color": {
@@ -15899,6 +16382,44 @@
       "tests/messages.k1#selection-follows-an-id-and-paint-cannot-read-a-new-issue"
     ]
   },
+  "tests-src/src/editor/pack_tools/setup.rs:243/quick_setup_does_not_interrupt_working_servers_or_explicit_choices": {
+    "k1": "1cf05b20cee200c7a12150dc0b203fc20cb2a751",
+    "note": "Compared missing and available setup links, wrapped actions and dismissal. Checked the failed language after hiding the hint, explicit reopening, acknowledgement and the no-selection state after cancellation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#def screens",
+      "tests/parity/language_tool_setup.py#def options",
+      "tests/parity/language_tool_setup.py#def destination",
+      "tests/parity/language_tool_setup.py#def discovery",
+      "tests/language_tools_test.py#test_setup_offers_a_choice_and_reviews_downloads",
+      "tests/language_tools_test.py#test_setup_footer_clicks_follow_the_wrapped_actions",
+      "tests/language_tools_test.py#test_messages_can_open_setup_but_disabled_servers_stay_quiet",
+      "tests/messages.k1#hiding-a-setup-link-keeps-the-server-for-an-explicit-retry"
+    ]
+  },
+  "tests-src/src/editor/pack_tools/setup.rs:266/one_candidate_gets_one_action_and_multiple_require_a_choice": {
+    "k1": "1cf05b20cee200c7a12150dc0b203fc20cb2a751",
+    "note": "Compared missing and available setup links, wrapped actions and dismissal. Checked the failed language after hiding the hint, explicit reopening, acknowledgement and the no-selection state after cancellation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#def screens",
+      "tests/parity/language_tool_setup.py#def options",
+      "tests/parity/language_tool_setup.py#def destination",
+      "tests/parity/language_tool_setup.py#def discovery",
+      "tests/language_tools_test.py#test_setup_offers_a_choice_and_reviews_downloads",
+      "tests/language_tools_test.py#test_setup_footer_clicks_follow_the_wrapped_actions",
+      "tests/language_tools_test.py#test_messages_can_open_setup_but_disabled_servers_stay_quiet",
+      "tests/messages.k1#hiding-a-setup-link-keeps-the-server-for-an-explicit-retry"
+    ]
+  },
   "tests-src/src/editor/plugin_status.rs:202/quarantined_plugin_shows_its_stage_and_full_reason": {
     "k1": "ebbae107a6953aa187c36d8275589ac79129b0f4",
     "note": "All 11 source jumps worked. Compared 42 of 46 exact grids. Four traceback screens differ in the host frames and still fail strict comparison.",
@@ -16009,6 +16530,25 @@
       "tests/parity/windows.py#\"cancel\":",
       "tests/parity/file_events.py#\"resize-corner\":",
       "tests/parity/file_events.py#\"resize-one\":"
+    ]
+  },
+  "tests-src/src/editor/server_setup.rs:199/missing_server_hint_is_quiet_clickable_and_document_scoped": {
+    "k1": "1cf05b20cee200c7a12150dc0b203fc20cb2a751",
+    "note": "Compared missing and available setup links, wrapped actions and dismissal. Checked the failed language after hiding the hint, explicit reopening, acknowledgement and the no-selection state after cancellation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#def screens",
+      "tests/parity/language_tool_setup.py#def options",
+      "tests/parity/language_tool_setup.py#def destination",
+      "tests/parity/language_tool_setup.py#def discovery",
+      "tests/language_tools_test.py#test_setup_offers_a_choice_and_reviews_downloads",
+      "tests/language_tools_test.py#test_setup_footer_clicks_follow_the_wrapped_actions",
+      "tests/language_tools_test.py#test_messages_can_open_setup_but_disabled_servers_stay_quiet",
+      "tests/messages.k1#hiding-a-setup-link-keeps-the-server-for-an-explicit-retry"
     ]
   },
   "tests-src/src/editor/shell_command.rs:709/shell_expansion_preserves_quoting_and_expands_vim_placeholders": {
@@ -16141,6 +16681,108 @@
       "tests/parity/shell_filters.py#\"no-marks\":",
       "tests/parity/shell_filters.py#\"bufdo\":",
       "tests/shell.k1#a-filter-needs-current-marks-and-a-direct-user-command"
+    ]
+  },
+  "tests-src/src/grammar.rs:291/concurrent_approvals_preserve_every_grammar": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "tests-src/src/grammar.rs:317/trust_is_bound_to_path_and_current_digest": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "tests-src/src/grammar.rs:333/explicit_configuration_consent_persists_and_can_be_revoked": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "tests-src/src/grammar.rs:346/persistent_configuration_trust_does_not_approve_replaced_grammar": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "tests-src/src/grammar.rs:363/cached_grammar_bytes_must_match_the_approved_digest": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
+    ]
+  },
+  "tests-src/src/grammar.rs:382/trust_store_replaces_existing_approvals_and_revocations": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared approval and revocation arguments using inert bytes. Separate local checks cover changing the source and cached grammar, parallel records and explicit consent for each new or changed grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_commands.py#INERT =",
+      "tests/parity/language_commands.py#trusted-grammars.json",
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths",
+      "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
     ]
   },
   "tests-src/src/headless/mod.rs:1007/paste_chunks_apply_once_when_the_final_chunk_arrives": {
@@ -16287,6 +16929,50 @@
       "tests/parity/session_updates.py#assert packets == sent"
     ]
   },
+  "tests-src/src/highlighter.rs:4950/conf_highlights_only_comments_and_closed_strings_on_each_line": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared INI sections, keys, closed and unmatched strings, comment markers and task words, switching syntax in the same file across the bundled palettes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/config_highlights.py#TEXT =",
+      "tests/parity/config_highlights.py#KEYS =",
+      "tests/parity/config_highlights.py#def compare"
+    ]
+  },
+  "tests-src/src/highlighter.rs:4974/unterminated_config_string_does_not_hide_a_later_comment": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared INI sections, keys, closed and unmatched strings, comment markers and task words, switching syntax in the same file across the bundled palettes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/config_highlights.py#TEXT =",
+      "tests/parity/config_highlights.py#KEYS =",
+      "tests/parity/config_highlights.py#def compare"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5367/configurable_languages_share_bundled_grammars_aliases_and_exact_filenames": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared a user language backed by a built-in grammar with a custom extension and syntax alias. Also exercised an exact filename and a dirty language reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#CUSTOM =",
+      "tests/parity/syntax_picker.py#\"custom-file\":",
+      "tests/parity/syntax_picker.py#\"custom\":",
+      "tests/parity/languages.py#Buildfile",
+      "tests/parity/languages.py#def run"
+    ]
+  },
   "tests-src/src/highlighter.rs:5916/blood_highlights_sources_manifests_and_markdown_fences": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Compared 72 styled source and manifest grids, including mixed Markdown fences in three themes. The host limits each viewport to 16 fenced blocks and 64 KiB of inner content.",
@@ -16412,6 +17098,85 @@
       "tests/parity/markdown_source.py#(\"links\", \"[**bold\""
     ]
   },
+  "tests-src/src/keyboard.rs:283/protocol_commands_are_balanced_and_minimal": {
+    "k1": "1f637d968933c7823bc173b6ca7ad7437afaf59b",
+    "note": "Compared synthetic key reports in a private PTY, including redaction, Kitty replies, fallback terminals and cleanup. Checked argument validation over pipes and terminals.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/key_reports.py#\"private\":",
+      "tests/parity/key_reports.py#KITTY =",
+      "tests/parity/key_reports.py#def compare",
+      "tests/parity/key_reports.py#early=True",
+      "tests/parity/cli_reports.py#KEYS =",
+      "tests/parity/cli_reports.py#ENVIRONMENTS ="
+    ]
+  },
+  "tests-src/src/keyboard.rs:298/legacy_fallback_is_limited_to_xterm_compatible_names": {
+    "k1": "1f637d968933c7823bc173b6ca7ad7437afaf59b",
+    "note": "Compared synthetic key reports in a private PTY, including redaction, Kitty replies, fallback terminals and cleanup. Checked argument validation over pipes and terminals.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/key_reports.py#\"private\":",
+      "tests/parity/key_reports.py#KITTY =",
+      "tests/parity/key_reports.py#def compare",
+      "tests/parity/key_reports.py#early=True",
+      "tests/parity/cli_reports.py#KEYS =",
+      "tests/parity/cli_reports.py#ENVIRONMENTS ="
+    ]
+  },
+  "tests-src/src/keyboard.rs:314/diagnostic_hides_ordinary_text": {
+    "k1": "1f637d968933c7823bc173b6ca7ad7437afaf59b",
+    "note": "Compared synthetic key reports in a private PTY, including redaction, Kitty replies, fallback terminals and cleanup. Checked argument validation over pipes and terminals.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/key_reports.py#\"private\":",
+      "tests/parity/key_reports.py#KITTY =",
+      "tests/parity/key_reports.py#def compare",
+      "tests/parity/key_reports.py#early=True",
+      "tests/parity/cli_reports.py#KEYS =",
+      "tests/parity/cli_reports.py#ENVIRONMENTS ="
+    ]
+  },
+  "tests-src/src/language.rs:250/only_an_available_pyright_is_attached_to_bundled_python_files": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Exercised optional Python routing with executable and missing commands, explicit alternatives and extension boundaries. The paired selection test uses a local recording server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/languages.k1#bundled-pyright-requires-an-executable-and-no-other-python-route",
+      "tests/languages.k1#keep-an-explicit-python-command-even-when-it-is-missing",
+      "tests/parity/tool_selection.py#\"optional-command\":"
+    ]
+  },
+  "tests-src/src/language.rs:278/explicit_python_servers_take_precedence_over_pyright": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Exercised optional Python routing with executable and missing commands, explicit alternatives and extension boundaries. The paired selection test uses a local recording server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/languages.k1#bundled-pyright-requires-an-executable-and-no-other-python-route",
+      "tests/languages.k1#keep-an-explicit-python-command-even-when-it-is-missing",
+      "tests/parity/tool_selection.py#\"optional-command\":"
+    ]
+  },
   "tests-src/src/language.rs:304/blood_works_without_setup_and_attaches_only_an_available_server": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Nine local cases, six launches and three no-launch controls. Checked the executable arguments, process directory, workspace root and exact opened document. The stand-in did not run the real Blood toolchain.",
@@ -16428,6 +17193,60 @@
       "tests/languages.k1#blood-uses-the-bundled-parser-even-without-a-server"
     ]
   },
+  "tests-src/src/language_tools/tests.rs:119/stale_offers_and_invalid_metadata_preserve_the_current_selection": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Used local tools to check user and project choices, stale selections, rollback and a same-size change beyond the first digest block. Included reviewed single tools and profile primaries without a live download.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_choices.py#def run",
+      "tests/parity/tool_choices.py#def compare",
+      "tests/parity/language_tool_setup.py#def reports",
+      "tests/language_tools_test.py#test_selected_tool_is_bound_to_the_complete_file",
+      "tests/language_tools_test.py#test_selected_profile_primary_is_bound_to_the_complete_file",
+      "tests/language_tools_test.py#test_project_and_explicit_override",
+      "tests/language_tools_test.py#test_setup_hint_click_advanced_and_stale_candidate"
+    ]
+  },
+  "tests-src/src/language_tools/tests.rs:151/project_choice_rolls_back_and_never_replaces_user_or_other_project_routes": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Used local tools to check user and project choices, stale selections, rollback and a same-size change beyond the first digest block. Included reviewed single tools and profile primaries without a live download.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_choices.py#def run",
+      "tests/parity/tool_choices.py#def compare",
+      "tests/parity/language_tool_setup.py#def reports",
+      "tests/language_tools_test.py#test_selected_tool_is_bound_to_the_complete_file",
+      "tests/language_tools_test.py#test_selected_profile_primary_is_bound_to_the_complete_file",
+      "tests/language_tools_test.py#test_project_and_explicit_override",
+      "tests/language_tools_test.py#test_setup_hint_click_advanced_and_stale_candidate"
+    ]
+  },
+  "tests-src/src/language_tools/tests.rs:389/quick_enable_rejects_replaced_bytes_and_publishes_only_the_reviewed_candidate": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Used local tools to check user and project choices, stale selections, rollback and a same-size change beyond the first digest block. Included reviewed single tools and profile primaries without a live download.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_choices.py#def run",
+      "tests/parity/tool_choices.py#def compare",
+      "tests/parity/language_tool_setup.py#def reports",
+      "tests/language_tools_test.py#test_selected_tool_is_bound_to_the_complete_file",
+      "tests/language_tools_test.py#test_selected_profile_primary_is_bound_to_the_complete_file",
+      "tests/language_tools_test.py#test_project_and_explicit_override",
+      "tests/language_tools_test.py#test_setup_hint_click_advanced_and_stale_candidate"
+    ]
+  },
   "tests-src/src/language_tools_cli.rs:252/only_an_explicit_yes_confirms": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. Nine tool selection transcripts include affirmative answers, similar words, empty input and EOF. Checked exact serialized CLI output, actual selected tool and an untouched helper marker.",
@@ -16441,6 +17260,22 @@
       "tests/parity/package_terminal.py#def compare(",
       "tests/language_tools_test.py#test_terminal_tool_selection_accepts_only_an_explicit_yes",
       "tests/parity/language_tool_setup.py#def command("
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2058/resolves_document_selector_language_by_extension": {
+    "k1": "d56c8963802f2e6732f126c810120f95e893ccb3",
+    "note": "Ran local Python and Blood servers and echo formatters with command-only, exact-filename and replacement extension rules. Verified that old suffixes do not reach a server after replacement. Multiple simultaneous servers were not part of these trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#SELECTORS =",
+      "tests/parity/tool_selection.py#\"user-exclusion\":",
+      "tests/parity/tool_selection.py#def configuration",
+      "tests/parity/tool_selection.py#textDocument/didOpen",
+      "tests/languages.k1#replacing-optional-server-selectors-excludes-the-old-files"
     ]
   },
   "tests-src/src/markdown_outline.rs:145/nested_setext_quoted_and_listed_headings_keep_levels": {
@@ -17111,6 +17946,21 @@
     "tests": [
       "tests/parity/settings.py#def compare(",
       "tests/first_run_test.py#test_check_before_first_launch_prepares_only_the_default_log"
+    ]
+  },
+  "tests-src/src/syntax_indent.rs:592/bundled_language_behavior_fixtures": {
+    "k1": "2c55ce33be9e4dd42ce2076c7442b7f00d41f030",
+    "note": "Compared CLI reports for bundled indentation fixtures, changed expectations, malformed inputs and unknown languages, including the first rejected decision.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def documents",
+      "tests/parity/indent_commands.py#def fixtures",
+      "tests/parity/indent_commands.py#def compare",
+      "tests/filetype_test.py#test_indent_fixtures_report_the_first_wrong_decision"
     ]
   },
   "tests-src/src/textobjects.rs:1193/blood_selects_functions_tests_parameters_and_calls": {
@@ -18788,6 +19638,24 @@
       "tests/parity/editor.py#for step, checks in case.get(\"checks\", ())"
     ]
   },
+  "tests-tests/tests/editing.rs:2145/forced_syntax_controls_commenting_for_the_current_buffer": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
+    ]
+  },
   "tests-tests/tests/editing.rs:2218/change_word_and_dot_each_have_a_file_undo_entry": {
     "k1": "f7f903ed573113e84a4513f44fe3b7b3270072c7",
     "note": "Replayed 8 steps from tests/editing.rs against the isolated editor. Checked 3 source values before comparing document text, cursor, mode and session after each input. Coverage is limited to the recorded inputs and assertions.",
@@ -19863,6 +20731,42 @@
       "tests/agent_writes_test.py#def wrong_page(",
       "tests/agent_writes_test.py#def guarded_text(",
       "tests/parity/agent_writes.py#def check_files("
+    ]
+  },
+  "tests-tests/tests/editing.rs:5807/syntax_commands_set_reset_and_disable_buffer_local_syntax": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:5853/invalid_syntax_commands_leave_the_existing_selection_unchanged": {
+    "k1": "03bf849d4b5b11d695cc5cc6e2c9db7d070e606c",
+    "note": "Compared picker input, keyboard and mouse choices, help, invalid syntax and F6. Verified commenting, indentation, saved text and undo with automatic, disabled and manual syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#\"select\":",
+      "tests/parity/syntax_picker.py#\"mapped\":",
+      "tests/parity/syntax_picker.py#\"invalid\":",
+      "tests/parity/syntax_picker.py#\"comments\":",
+      "tests/parity/syntax_picker.py#\"two-names\":",
+      "tests/parity/syntax_picker.py#\"click\":",
+      "tests/parity/syntax_picker.py#\"custom-file\":"
     ]
   },
   "tests-tests/tests/editing.rs:5919/test_insert_mode": {
@@ -21351,6 +22255,21 @@
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target(",
       "tests/parity/editor.py#for step, checks in case.get(\"checks\", ())"
+    ]
+  },
+  "tests-tests/tests/filetype_detection.rs:30/cli_shows_the_difference_between_detection_and_available_syntax": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Replayed both fixture sets with flat and indexed input. Compared all 3,352 reports using stdin labels, including the distinction between filetype and available highlighting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/filetypes.k1#upstream-filetypes",
+      "tests/filetypes.k1#supplemental-filetypes",
+      "tests/parity/filetype_reports.py#def corpus",
+      "tests/parity/filetype_reports.py#filetype-probes.jsonl"
     ]
   },
   "tests-tests/tests/lsp_lazy.rs:1135/agent_lsp_rename_previews_and_applies_across_files_without_saving": {
@@ -23150,6 +24069,21 @@
       "tests/search.k1#streaming-search-and-full-index-choose-the-same-hit"
     ]
   },
+  "workflow/filetype-fixtures": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Replayed both fixture sets with flat and indexed input. Compared all 3,352 reports using stdin labels, including the distinction between filetype and available highlighting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/filetypes.k1#upstream-filetypes",
+      "tests/filetypes.k1#supplemental-filetypes",
+      "tests/parity/filetype_reports.py#def corpus",
+      "tests/parity/filetype_reports.py#filetype-probes.jsonl"
+    ]
+  },
   "workflow/first-run": {
     "k1": "064ced42804684d20bf1cd366c4a0a16a9fcfac1",
     "note": "Isolated Rust terminal. The starter config and nine tutorial states matched. K1 also preserved a config created by another writer at the welcome screen, including its original inode and modification time.",
@@ -23237,6 +24171,20 @@
     "status": "partial",
     "tests": [
       "tests/parity/wire.py#def verify("
+    ]
+  },
+  "workflow/real-language-server": {
+    "k1": "1b68c28c9e12a1fc22eca01ad3e673b10760cda2",
+    "note": "Ran formatting against installed Taplo and clangd servers on macOS, with exact edits, undo and restored file bytes. No claim about every tool or platform.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c",
+    "status": "partial",
+    "tests": [
+      "tests/parity/servers.py#def format_document",
+      "tests/parity/servers.py#taplo",
+      "tests/parity/servers.py#clangd"
     ]
   },
   "workflow/schema-2-roundtrip": {
