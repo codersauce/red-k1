@@ -503,6 +503,24 @@ color policy. The [help importer](../../tools/cli_help.py) accounts for the
 executable name and explicit grammar trust. Keep redirected output separate
 from terminal output.
 
+Use the same reference executable for the language commands.
+
+```fish
+set red .cache/editor-update/target/release/red
+python3 tests/parity/language_commands.py $red
+python3 tests/parity/indent_commands.py $red
+python3 tests/parity/tool_choices.py $red
+python3 tests/parity/language_tool_setup.py $red
+```
+
+The [argument comparison](language_commands.py) checks exit status, the two output
+streams, and the grammar approval file in temporary homes. Help and usage keep
+the standalone binary name. The [indentation cases](indent_commands.py) also
+check error locations and input bytes. The [selection tests](tool_choices.py)
+exercise invalid paths, workspace markers and same-size replacements using
+inert data. The [setup workflows](language_tool_setup.py) use local fixtures for
+profile changes, cancellation and persisted choices.
+
 Run `python3 tests/parity/clipboard_report.py .cache/editor-update/target/release/red`
 to compare clipboard routing, exact OSC 52 output, byte limits and exit status.
 It captures stdout and stderr in separate private terminals or pipes. Automatic

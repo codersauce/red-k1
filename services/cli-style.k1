@@ -45,6 +45,12 @@ ns for output {
     .{ code = 2, message = "$prefix $message$hint\n\nFor more information, try '$help'." }
   }
 
+  fn extra-value(self, command: string, name: string, value: string, args: string): problem {
+    let bad = self.paint(:argument, value)
+    let flag = self.paint(:bold, name)
+    self.problem(command, "unexpected value '$bad' for '$flag' found; no more were expected", args)
+  }
+
   fn field(self, label: string, value: string) {
     let name = self.paint(:dim, "$label:")
     println("$name $value")
@@ -54,6 +60,14 @@ ns for output {
 
   fn success(self, message: string): string {
     if self.colored "${self.paint(:green, "✓")} $message" else message
+  }
+}
+
+ns for problem {
+  fn report(self): i32 {
+    if self.code == 1 return failure(self.message)
+    eprintln(self.message)
+    self.code
   }
 }
 

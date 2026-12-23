@@ -37,6 +37,7 @@ fn decode-error(d: *text-decoder, expected: expected, kind: codec/error-kind): s
   if kind is :overflow { return located(text, at - 1, "number out of range") }
   if kind is :bad-escape { return escape-error(text, at) }
   if kind is :control-char {
+    if at < text.len() and text.[at] == '\n' { text = text.take(at + 1); at = at + 1 }
     return located(text, at, "control character (\\u0000-\\u001F) found while parsing a string")
   }
   if expected is :literal {

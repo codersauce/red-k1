@@ -6,11 +6,11 @@ type step = { id: string, text: string, download: json, component: string, manda
 type plan = { change: request, steps: span[step], expected: string, summary: string }
 
 fn prepare-profile(item: tool, change: request, refresh: bool): result[plan, string] {
-  require item.ctx is :some ctx else { return :err "No profiles declared for this language" }
   let name = change.name
   require item.info.profiles.find-index(fn[name] p. p.name == name) is :some idx else {
     return :err "Unknown profile ${value/quote(name)}. List profiles with red language tools ${item.info.language}."
   }
+  require item.ctx is :some ctx else { return :err "No profiles declared for this language" }
   let profile = item.info.profiles.[idx]
   if not profile.selectable return :err "This profile is disabled or overridden by user configuration"
   let approved: list[string] = []
@@ -40,7 +40,9 @@ fn prepare-profile(item: tool, change: request, refresh: bool): result[plan, str
     let found = state.path.is-some() and state.status != "altered"
     if kind == "lsp" and change.locate.non-empty() {
       if not item.info.can_locate return :err "Explicitly configured server"
-      if diagnostics/executable(change.locate).is-none() return :err "Invalid executable"
+      // The proposal can name a missing file. Validate it in the worker
+      // before any dependencies are fetched or any selection is changed.
+      if refresh { let _ = validate-selection(item, change.locate).try }
       entry.text = "Use ${change.locate}"
     } else if value/prop(spec, "method") == "rustup-component" {
       if not found {
@@ -121,9 +123,7 @@ fn apply-steps(item: tool, plan, cancel: string, saved: *json, created: *list[st
       } else changed.append(step.id)
     }
     if plan.change.locate.non-empty() and role(ctx.g, name, step.id) == "lsp" {
-      let file = disk/canonical(plan.change.locate).try
-      let _ = verify-candidate(item, file).try
-      let receipt = std/json/to-value(.{ source = "selected", path = file })
+      let receipt = external(item, plan.change.locate).try
       nodes = value/with-field(nodes, step.id, receipt)
     }
     if step.download is :null continue

@@ -47,8 +47,12 @@ fn node-status(ctx: profile-context, name: string, id: string): requirement {
   if override {
     out.path = diagnostics/on-path(value/prop(ctx.override, "command"), search)
   } else if not action is :null {
+    if not intact(action) {
+      out.status = "altered"
+      out.path = diagnostics/on-path(command, search)
+      return out
+    }
     out.path = optional(value/prop(action, "path"))
-    if not intact(action) { out.status = "altered"; return out }
     out.version = optional(value/prop(action, "version"))
   } else { out.path = diagnostics/on-path(command, search) }
   if out.path is :some file {
@@ -72,7 +76,7 @@ fn inspected-profile(pkg: packages/entry, lang: string, cfg: json, explicit: jso
   let override = value/field(value/nested(explicit, "lsp", "servers"), server)
   if override is :null { override = value/field(overrides, "lsp") }
   let cwd = if disk/resolve(".") is :ok dir dir else "/"
-  let project = if file.is-empty() "" else formatter/root(file, value/field(original, "root_markers"))
+  let project = project-root("lsp", file, value/field(original, "root_markers"))
   let root = if file.is-empty() cwd else std/files/dir-of(file)
   let env = value/field(if (override is :null) original else override, "env")
   let base = profile-key(pkg, lang)
@@ -157,12 +161,16 @@ fn inspected-profile(pkg: packages/entry, lang: string, cfg: json, explicit: jso
     report.info.installed = head.version
     report.info.status = head.status
     if override is :null {
-      if head.path.is-some() {
+      if head.status == "altered" {
+        report.info.source = if head.path.is-some() "PATH" else "package"
+      } else if head.path.is-some() {
         report.info.source = value/str(value/field(value/nested(active, "nodes", current), "source"), "PATH")
       } else if report.info.candidates.non-empty() { report.info.status = "outside_path" }
     }
     for id in requirements(g, name, []).try {
-      if id != current and node-status(ctx, name, id).path.is-none() {
+      if id == current continue
+      let state = node-status(ctx, name, id)
+      if state.path.is-none() or state.status == "altered" {
         report.info.status = "component_missing"
         report.info.instructions = :some "Missing $id for $name. Review the profile prerequisites."
       }

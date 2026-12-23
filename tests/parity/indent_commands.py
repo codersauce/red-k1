@@ -1,0 +1,79 @@
+"""Compare portable indentation fixtures and byte-accurate validation failures."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cli_report import capture
+from terminal_test import BINARY
+
+
+def documents():
+    row = dict(name="nested", language="python", source="if ok:\n\n", line=1, expected=4)
+    yield [row]
+    yield [dict(row, expected=1)]
+    # A missing query must be found before running even the first decision.
+    yield [dict(row, expected=1), dict(row, language="unknown")]
+    yield [dict(row, line=7)]
+    yield []
+    yield [dict(row, width=0)]
+    yield [dict(row, width=1200)]
+    yield [dict(row, extra=4)]
+    yield [row, dict(row, more=0)]
+    yield [dict(row, expected="4")]
+    for value in ([], None, 3, list(row.values())):
+        yield [value]
+    yield {}
+    yield True
+    yield [dict(row, name="🌊", new_column=2)]
+    yield [dict(row, line=0, expected=0)]
+    yield [dict(row, source="if ok:\n\tif ready:\n\n", line=2, expected=8)]
+    yield [dict(row, width="4")]
+    yield [dict(row, source="if ok:\r\n\r\n")]
+    for field in row:
+        yield [{k: value for k, value in row.items() if k != field}]
+        for value in (None, 3.5, True, -1, {}, []):
+            yield [dict(row, **{field: value})]
+    for value in (0, 2**31 - 1, 2**31, 2**32, 2**63 - 1, 2**63, 2**64 - 1):
+        for field in ("line", "expected"):
+            yield [dict(row, **{field: value})]
+
+
+def fixtures():
+    for doc in documents():
+        yield json.dumps(doc, indent=2, ensure_ascii=False)
+    yield from (
+        "", "[]!", "[oops", "[{},]", "[{nope}]", '["xx]', '[{"name":',
+        '[{"name":"x","name":"abc"}]', '[{"source":"unnamed"}]', "[null, false]",
+        "[", "[[", "[{", '[{"na', '[{"name"', '[{"name"]', '[{"name":"hi"', '[{"name":"hi",',
+        '[{"name":"hi",}', '[{"name":o}', r'[{"name":"\x"}]', '[{"name":"hi", "language":true}',
+        '[{"name":"水", "line":1.4}]', "[tru", "[fa", "[nul", "[truee]", "[0-1]", "[1e+]",
+        "[null,]", '["x"', '[["x"', '[["x",]', "[[],]", "[] []", "argh", "     ",
+        r'["x\uD800"]', '[{"name":"\n"}]', r'[{"name":"\u123z"}]', '[{"line":-0}]', '[{"line":01}]',
+        '[{"line":1e50}]', '[{"line":18446744073709551616}]',
+    )
+
+
+def compare(red):
+    with tempfile.TemporaryDirectory(prefix="rk-indent-") as tmp:
+        root = Path(tmp)
+        env = dict(HOME=tmp, PATH="/usr/bin:/bin", TERM="xterm-256color",
+                   XDG_CONFIG_HOME=tmp + "/config", XDG_STATE_HOME=tmp + "/state")
+        path = root / "fixture.json"
+        for count, text in enumerate(fixtures(), 1):
+            path.write_bytes(text.encode())
+            args = ["language", "check-indent", path.name]
+            old = capture([red, *args], root, env)
+            new = capture([BINARY, *args], root, env)
+            assert old[0] in (0, 1) and old == new, (text, old, new)
+            assert path.read_bytes() == text.encode()
+    print(f"{count} indentation reports, error locations and statuses matched.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("red", type=Path)
+    compare(parser.parse_args().red.resolve())

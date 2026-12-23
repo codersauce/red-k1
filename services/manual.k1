@@ -71,6 +71,18 @@ fn has-child(page: json, token: string): bool {
   false
 }
 
+fn unknown-command(path: string, token: string, help: bool): cli/problem {
+  let page = value/field(PAGES, path)
+  let options: list[string] = []
+  for name in value/elements(value/field(page, "commands")) { options.append(value/str(name, "")) }
+  let out = cli/output/parser(2)
+  let tip = if help "" else out.tip("subcommand", token, options.as-span())
+  let command = if path.is-empty() "red-k1" else "red-k1 $path"
+  let usage = value/prop(page, "help").split-once("Usage: ").after ? ""
+  let args = usage.split-once("\n").before.drop(command.len()).trim-ascii-space()
+  out.problem(command, "unrecognized subcommand '${out.paint(:argument, token)}'$tip", args)
+}
+
 fn topic(args: span[string]): ?i32 {
   if args.is-empty() return :none
   let path = ""
@@ -86,7 +98,7 @@ fn topic(args: span[string]): ?i32 {
     if token == "--" return :none
     if not help {
       // Validate preceding options before honoring help for this command.
-      if path == "keys" return :none
+      if path == "keys" or path.starts-with("language ") return :none
       if token == "-h" return :some show(path, "brief")
       if token == "--help" return :some show(path, "help")
       if token == "-V" or token == "--version" return :none
@@ -103,14 +115,7 @@ fn topic(args: span[string]): ?i32 {
       if (not help) and token == "help" { help = true; continue }
       path = if path.is-empty() token else "$path $token"
     } else if help or (path.non-empty() and has-child(page, "help") and not token.starts-with("-")) {
-      let options: list[string] = []
-      for name in value/elements(value/field(page, "commands")) {
-        options.append(value/str(name, ""))
-      }
-      let tip = cli/tip("subcommand", token, options.as-span())
-      let usage = value/prop(page, "help").split-once("Usage: ").after ? ""
-      eprintln("error: unrecognized subcommand '$token'$tip\n\nUsage: ${usage.split-once("\n").before}\n\nFor more information, try '--help'.")
-      return :some 2
+      return :some unknown-command(path, token, help).report()
     } else { leaf = true }
   }
   if help return :some show(path, "help")

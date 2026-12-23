@@ -59,6 +59,61 @@ class LanguageToolsTest(unittest.TestCase):
             self.exec_red("language", "tools", "demo", "--json", *args).stdout
         )[0]
 
+    def check_selected_tool(self, profile):
+        # This fixture only asks for status. Do not run the file under test.
+        target = self.root / "selected tool"
+        store = self.root / "config/red-k1/language-tools.json"
+        data = bytes(range(256)) * 513 + b"\r\nend"
+        target.write_bytes(data)
+        target.chmod(0o700)
+        chosen = self.status("--locate", target, "--yes")
+        self.assertEqual(chosen["path"], str(target))
+        raw = json.loads(store.read_bytes())
+        record, = raw.values()
+        tool = record["active"]
+        if profile:
+            tool = tool["nodes"]["demo"]
+        digest = hashlib.sha256(data).hexdigest()
+        self.assertEqual(tool["sha256"], digest)
+        self.assertFalse((self.root / "demo-lsp").exists())
+
+        # Equal sizes and a matching prefix cannot authorize a replacement.
+        target.write_bytes(data[:-1] + b"!")
+        self.assertEqual(self.status()["status"], "altered")
+        target.write_bytes(data)
+        self.assertEqual(self.status(), chosen)
+        old = store.read_bytes()
+        for invalid in (self.root, self.source, self.root / "missing" / "subdir"):
+            result = self.exec_red("language", "tools", "demo", "--locate", invalid, "--yes", check=False)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(store.read_bytes(), old)
+
+        # Older K1 selections carried a path but no digest. Never bless
+        # whichever file happens to be at that path on the next startup.
+        del tool["sha256"]
+        store.write_text(json.dumps(raw))
+        self.assertEqual(self.status()["status"], "altered")
+        self.assertEqual(self.status("--locate", target, "--yes")["status"], chosen["status"])
+        self.assertIn(digest, store.read_text())
+
+    def test_selected_tool_is_bound_to_the_complete_file(self):
+        self.check_selected_tool(profile=False)
+
+    def test_selected_profile_primary_is_bound_to_the_complete_file(self):
+        self.profiles()
+        self.check_selected_tool(profile=True)
+
+    def test_tool_report_uses_the_project_before_a_file_exists(self):
+        missing = self.root / "new" / "nested" / "source.demo"
+        report = self.status("--file", missing)
+        self.assertEqual(report["project"], str(self.root))
+        self.assertFalse(missing.parent.exists())
+        missing.parent.mkdir(parents=True)
+        (missing.parent.parent / "build.demo").touch()
+        report = self.status("--file", missing)
+        self.assertEqual(report["project"], str(missing.parent.parent))
+        self.assertFalse(missing.exists())
+
     def test_inspection_never_executes_and_selection_needs_confirmation(self):
         report = self.status()
         self.assertEqual(report["status"], "outside_path")
@@ -84,6 +139,9 @@ class LanguageToolsTest(unittest.TestCase):
     def test_project_and_explicit_override(self):
         a = self.root / "a"
         a.mkdir()
+        # Give the nested project a distinct marker. Without it both
+        # files share the server's working-directory selection.
+        (a / "build.demo").touch()
         report = self.status(
             "--file", a / "file.demo", "--locate", self.binary, "--yes"
         )
@@ -452,7 +510,16 @@ print(json.dumps({'executable':'demo-lsp','sha256':hashlib.sha256(dest.read_byte
             self.status("--file", self.source, "--rollback", "--yes")["active_profile"],
             "other",
         )
-        report = self.status("--file", self.source, "--optional", "helper", "--yes")
+        invalid = self.exec_red(
+            "language", "tools", "demo", "--json", "--file", self.source,
+            "--optional", "helper", "--yes", check=False,
+        )
+        self.assertEqual(invalid.returncode, 2)
+        self.assertIn("--profile <PROFILE>", invalid.stderr)
+        unchanged = self.status("--file", self.source)
+        self.assertEqual(unchanged["active_profile"], "other")
+        self.assertEqual(next(p for p in unchanged["profiles"] if p["name"] == "other")["enabled"], [])
+        report = self.status("--file", self.source, "--profile", "other", "--optional", "helper", "--yes")
         self.assertEqual(
             next(p for p in report["profiles"] if p["name"] == "other")["enabled"],
             ["helper"],

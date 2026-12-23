@@ -95,10 +95,6 @@ ns for output {
   }
 }
 
-fn tip(noun: string, text: string, options: span[string]): string {
-  output.0.tip(noun, text, options)
-}
-
 fn bad-choice(spec: string, text: string, choices: span[string]): problem {
   let out = output/parser(2)
   let hint = out.tip("value", text, choices)

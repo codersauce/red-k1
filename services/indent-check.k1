@@ -2,36 +2,48 @@ ns indent
 use std/json/json
 
 fn verify(source: string, cfg: json): result[size, string] {
-  require std/json/parse[json](source) is :ok data and data is :array items else {
-    return :err "invalid indentation fixtures"
+  let items = fixtures(source).try
+  // A missing query anywhere in the list takes precedence over the
+  // result of an individual fixture. Load each grammar once per run.
+  let languages: list[syntax/state] = []
+  defer { for i in 0.until(languages.len) { languages.[i].&.destroy() } }
+  let indices: list[size] = []
+  for item in items {
+    let id = grammar/expand(item.language, cfg)
+    if languages.find-index(fn[id] lang. lang.lang == id) is :some index {
+      indices.append(index)
+      continue
+    }
+    let state = grammar/load(id, cfg).try
+    if not ensure-query(state.&) {
+      state.destroy()
+      return :err "${item.name}: no indentation queries loaded for ${item.language}"
+    }
+    indices.append(languages.len)
+    languages.append(state)
   }
   for item in items {
-    let _ = value/validate-fields(item, ["name", "language", "source", "line", "expected", "width"]).try
-    let name = value/prop(item, "name")
-    let language = value/prop(item, "language")
-    let line = value/number(value/field(item, "line"), -1)
-    let expected = value/number(value/field(item, "expected"), -1)
-    let unit = value/number(value/field(item, "width"), 4)
-    require value/field(item, "source") is :str text else { return :err "Missing fixture source" }
-    if line < 0 or expected < 0 or unit <= 0 or unit > 1024 return :err "invalid indentation fixtures"
-    let state = grammar/load(grammar/expand(language, cfg), cfg).try
-    defer state.destroy()
-    if not ensure-query(state.&) return :err "$name: no indentation queries loaded for $language"
-    let d = doc/document/new(1, text)
+    let state = languages.[indices.[it-index]].&
+    // Independent documents can have the same revision. Reuse only the
+    // parser and query, never the preceding syntax tree.
+    state.invalidate()
+    let d = doc/document/new(it-index + 1, item.source)
     defer d.destroy()
-    if line >= d.text.starts.len return :err "$name: target line is out of range"
-    let stops = unicode/stops/fixed(unit)
-    let actual = columns(state.&, d.&, line, stops, stops, false) ? width(d.text.line(line), stops)
-    if actual != expected return :err "$name: expected $expected columns, got Columns($actual)"
+    if item.line < 0 or item.line >= d.text.starts.len return :err "${item.name}: target line is out of range"
+    let stops = unicode/stops/fixed(item.width)
+    let actual = columns(state, d.&, item.line, stops, stops, false) ? width(d.text.line(item.line), stops)
+    if actual.u() != item.expected return :err "${item.name}: expected ${item.expected} columns, got Columns($actual)"
   }
   :ok items.len()
 }
 
 fn run(path: string, cfg: json): i32 {
-  require disk/read(path, disk/LIMIT) is :ok data else { eprintln("Error: Cannot read $path"); return 1 }
-  if verify(data.content, cfg) is {
-    :ok count -> { println("Passed $count indentation fixtures"); 0 },
-    :err reason -> { eprintln("Error: $reason"); 1 }
+  let data = if language/read-source(path) is {
+    :ok input -> input, :err reason -> { return cli/failure(reason) }
+  }
+  if verify(data, cfg) is {
+    :ok count -> { println(cli/output/stream(1).success("Passed $count indentation fixtures")); 0 },
+    :err reason -> cli/failure(reason)
   }
 }
 

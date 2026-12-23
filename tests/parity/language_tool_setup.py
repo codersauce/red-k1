@@ -70,6 +70,14 @@ def reports(exe, root, profiles):
         assert query("--profile", "other", "--yes")["active_profile"] == "other"
         assert query("--profile", "default", "--yes")["active_profile"] == "default"
         assert query("--file", source, "--profile", "other", "--yes")["active_profile"] == "other"
+        # An optional component alone is not an authorization to change
+        # the current profile. Check the stored result before opting in.
+        invalid = command(exe, root, env, ["demo", "--file", source, "--optional", "helper", "--yes"], 2)
+        assert "--profile <PROFILE>" in invalid[2]
+        unchanged = query("--file", source)
+        assert next(p for p in unchanged["profiles"] if p["name"] == "other")["enabled"] == []
+        changed = query("--file", source, "--profile", "other", "--optional", "helper", "--yes")
+        assert next(p for p in changed["profiles"] if p["name"] == "other")["enabled"] == ["helper"]
         scoped = query("--file", source, "--forget", "--yes")
         assert scoped["active_profile"] == "default" and not scoped["can_rollback"]
         assert query()["can_rollback"]

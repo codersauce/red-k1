@@ -92,7 +92,7 @@ fn keys(args: span[string]): i32 {
   let options = if cli/inspect-arguments(args) is {
     :ok :help page -> return manual/show("keys", page),
     :ok :run parsed -> parsed,
-    :err problem -> { eprintln(problem.message); return problem.code }
+    :err problem -> return problem.report()
   }
   let d = device.0
   if not init(d.&) return cli/failure("key inspection requires a terminal")

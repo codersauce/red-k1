@@ -46,7 +46,7 @@ fn revision(pkg: packages/entry): string {
 fn inspect(pkg: packages/entry, language: string, role: string, spec: json, recipe: json,
            cfg: json, explicit: json, saved: json, file: string, warning: string, scoped: bool): tool {
   let base = key(pkg, language, role, spec)
-  let project = if file.is-empty() "" else formatter/root(file, value/field(spec, "root_markers"))
+  let project = project-root(role, file, value/field(spec, "root_markers"))
   let local-id = "$base|$project"
   let scope = project.non-empty() and (scoped or not value/nested(saved, local-id, "active") is :null)
   let id = if scope local-id else base
@@ -125,15 +125,14 @@ fn inspect(pkg: packages/entry, language: string, role: string, spec: json, reci
       out.info.can_rollback = false
     }
   }
+  let altered = false
   if override is :null and not active is :null {
-    source = value/prop(active, "source")
-    path = optional(value/prop(active, "path"))
-    if not intact(active) {
-      out.info.source = source
-      out.info.path = path
-      out.info.status = "altered"
-      return out
-    }
+    // A changed selection is never a launch target. Keep the independently
+    // discovered PATH entry or candidates visible for a fresh choice.
+    if intact(active) {
+      source = value/prop(active, "source")
+      path = optional(value/prop(active, "path"))
+    } else { altered = true }
   }
   if path is :some file-path {
     out.info.path = path
@@ -156,6 +155,7 @@ fn inspect(pkg: packages/entry, language: string, role: string, spec: json, reci
     if out.info.candidates.non-empty() { out.info.status = "outside_path" }
     else if command.contains('/') and disk/os/kind(command.to-c()) == 0 { out.info.status = "permission_denied" }
   }
+  if altered { out.info.status = "altered" }
   out
 }
 

@@ -188,6 +188,23 @@ fn cancelled(path: string): bool {
   path.non-empty() and disk/os/kind(path.to-c()) != -2
 }
 
+fn validate-selection(item: tool, path: string): result[empty, string] {
+  let _ = verify-candidate(item, path).try
+  if diagnostics/executable(path).is-some() return :ok
+  if disk/resolve(path) is :err code return :err disk/os-error(code)
+  if not diagnostics/regular-file(path) return :err "not a regular tool file"
+  if item.ctx.is-some() return :err "An executable changed during installation"
+  :err "Selected tool is missing or changed"
+}
+
+fn external(item: tool, path: string): result[json, string] {
+  let _ = validate-selection(item, path).try
+  let home = if (item.info.command == "k1lsp") k1-home(path) else :none
+  if item.info.command == "k1lsp" and home.is-none() return :err "Missing K1 modules"
+  let sha256 = digest(path).try
+  :ok std/json/to-value(.{ source = "selected", path, sha256, k1_home = home })
+}
+
 fn change(item: tool, action: string, path: string, cancel: string): result[empty, string] {
   if item.ctx.is-some() and action != "check" {
     let changed: list[string] = []
@@ -229,10 +246,7 @@ fn change(item: tool, action: string, path: string, cancel: string): result[empt
       "rollback" -> { active = value/field(prior, "previous") },
       "forget" -> {},
       "locate" -> {
-        let file = disk/canonical(path).try
-        let _ = verify-candidate(item, file).try
-        let home = if (item.info.command == "k1lsp") k1-home(file) else :none
-        active = std/json/to-value(.{ source = "selected", path = file, k1_home = home })
+        active = external(item, path).try
       },
       "install" or "latest" -> {
         let request = install-request(item, action == "latest").try

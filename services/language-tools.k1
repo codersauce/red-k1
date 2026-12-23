@@ -223,12 +223,49 @@ fn k1-home(path: string): ?string {
   :none
 }
 
-// Discard large executable buffers immediately. Config reload retains its arena
-// until the next successful reload.
-fn hash(path: string): string {
+// Read one opened file in bounded chunks. This runs during setup or
+// configuration reload, never during paint. Keep the same limit as Red.
+fn digest-file(path: string): result[string, string] {
+  let file = if disk/resolve(path) is {
+    :ok name -> name, :err code -> return :err disk/os-error(code)
+  }
+  if disk/os/kind(file.to-c()) != 0 return :err "not a regular tool file"
+  let fd = disk/os/open(file.to-c(), 0)
+  if fd < 0 return :err disk/os-error(fd)
+  defer { let _ = disk/os/close(fd) }
+  let before = disk/stamp.0
+  let rc = disk/os/stat-fd(fd, before.&)
+  if rc < 0 return :err disk/os-error(rc)
+  if before.bytes < 0 or before.bytes > 256 * 1024 * 1024 return :err "not a regular tool file"
+  let block = buffer/allocate[u8](before.bytes.min(65536))
+  let left = before.bytes
+  let hash = std/crypto/sha256/new()
+  while left > 0 {
+    let count = std/fd/read(.{ raw = fd }, block.data, left.min(block.len)).raw
+    if count <= 0 return :err "Tool changed while reading"
+    hash.update(block.as-span().take(count))
+    left = left - count
+  }
+  let after = disk/stamp.0
+  if disk/os/stat-fd(fd, after.&) < 0 or (not disk/unchanged(before, after)) or
+     disk/os/stat(file.to-c(), after.&) < 0 or not disk/unchanged(before, after) {
+    return :err "Tool changed while reading"
+  }
+  let sum = hash.finish()
+  :ok string/wrap-bytes(sum.as-span()).to-hex().to-ascii-lower()
+}
+
+fn digest(path: string): result[string, string] {
   let memory = lifetime/region.0
   defer memory.release()
-  if mem/with-arena(memory.space(), grammar/inspect(path)) is :ok image image.digest.copied() else ""
+  if mem/with-arena(memory.space(), digest-file(path)) is {
+    :ok sum -> :ok sum.copied(),
+    :err why -> :err why.copied()
+  }
+}
+
+fn hash(path: string): string {
+  if digest(path) is :ok sum sum else ""
 }
 
 fn identify(recipe: json, path: string): ?string {
@@ -265,6 +302,8 @@ fn intact(choice: json): bool {
   let file = value/prop(choice, "path")
   if diagnostics/executable(file).is-none() return false
   let expected = value/prop(choice, "sha256")
+  // Older path-only selections do not establish which bytes the user chose.
+  if expected.is-empty() and value/prop(choice, "source") == "selected" return false
   if expected.non-empty() and hash(file) != expected return false
   for item in config/sorted(value/field(choice, "hashes")) {
     if hash(item.key) != value/str(item.value, "") return false
@@ -333,13 +372,22 @@ fn apply(pkg: packages/entry, languages: json, saved: json): json {
   merged
 }
 
+// Match the language server's workspace fallback when no project marker
+// matches. Formatters keep using the parent of the file in that case.
+fn project-root(role: string, file: string, markers: json): string {
+  if file.is-empty() return ""
+  if role == "formatter" return formatter/root(file, markers)
+  if config/marker-root(file, markers) is :some root return root
+  if disk/resolve(".") is :ok dir dir else std/files/dir-of(file)
+}
+
 fn effective(language: json, role: string, file: string): json {
   let spec = value/field(language, role)
   let routes = value/nested(language, "_tool_routes", role)
   let profile = value/field(resolved-profile(language, file), role)
   if routes is :null and profile is :null return spec
   if role == "lsp" and not profile is :null return profile
-  let project = formatter/root(file, value/field(spec, "root_markers"))
+  let project = project-root(role, file, value/field(spec, "root_markers"))
   if role == "formatter" and formatter/local-program(value/prop(spec, "command"), project).is-some() return spec
   routes.get(project) ? (routes.get("") ? (if (profile is :null) spec else profile))
 }

@@ -1,0 +1,208 @@
+// Validate the entire request before resolving paths, inspecting packages
+// or authorizing a change. Keep option order for the command line in errors.
+ns language
+
+let TOOL_COMMAND: string = "red-k1 language tools"
+let TOOL_USAGE: string = "[OPTIONS] [LANGUAGE]"
+let TOOL_FLAGS: span[string] = [
+  "file", "role", "json", "profile", "optional", "no-optional", "check-updates", "install",
+  "update", "latest-compatible", "locate", "forget", "rollback", "yes", "help"
+]
+let ROLES: span[string] = ["lsp", "formatter"]
+let CHANGES: span[string] = ["install", "update", "locate", "forget", "rollback"]
+let MUTATIONS: span[string] = ["install", "update", "locate", "forget", "rollback", "profile"]
+
+type tool-options = {
+  flags: list[string],
+  language: ?string,
+  file: ?string,
+  role: string,
+  profile: ?string,
+  optional: list[string],
+  locate: ?string
+}
+
+fn parameter(flag: string): string {
+  if flag is {
+    "file" -> " <FILE>", "role" -> " <ROLE>", "profile" -> " <PROFILE>",
+    "optional" -> " <ID>", "locate" -> " <PATH>", _ -> ""
+  }
+}
+
+fn tool-label(name: string): string { "--$name${parameter(name)}" }
+
+fn tool-group(flags: span[string], positional: bool): string {
+  let specs: list[string] = []
+  if positional specs.append("LANGUAGE")
+  for flag in flags { if flag != "help" specs.append(tool-label(flag)) }
+  "<${string/join(specs.as-span(), "|")}>"
+}
+
+fn tool-conflict(a: string, b: string): bool {
+  if CHANGES.contains(a) and CHANGES.contains(b) return true
+  if (a == "optional" and b == "no-optional") or (b == "optional" and a == "no-optional") return true
+  let selection: span[string] = ["profile", "latest-compatible"]
+  let incompatible: span[string] = ["locate", "forget", "rollback"]
+  (selection.contains(a) and incompatible.contains(b)) or (selection.contains(b) and incompatible.contains(a))
+}
+
+ns for tool-options {
+  fn has(*self, name: string): bool { self.flags.as-span().contains(name) }
+
+  fn formatted(*self, out: cli/output, omit: string): string {
+    let flags = self.flags.as-span()
+    let mutation = self.has("yes")
+    let changes = self.has("latest-compatible") and omit != "latest-compatible"
+    let parts: list[string] = []
+    let require-language = self.language.is-some()
+    if self.has("optional") or self.has("no-optional") {
+      if (not mutation) and not self.has("profile") { parts.append("${out.paint(:bold, "--profile")} <PROFILE>") }
+      require-language = true
+    }
+    for flag in flags {
+      if flag == omit continue
+      if MUTATIONS.contains(flag) { require-language = true }
+      if mutation and MUTATIONS.contains(flag) continue
+      if changes and CHANGES.contains(flag) continue
+      parts.append(out.paint(:bold, "--$flag").concat(parameter(flag)))
+    }
+    if changes parts.append(tool-group(CHANGES, false))
+    if mutation parts.append(tool-group(MUTATIONS, false))
+    parts.append(if require-language "<LANGUAGE>" else "[LANGUAGE]")
+    string/join(parts.as-span(), " ")
+  }
+
+  fn validate(*self): result[empty, cli/problem] {
+    let out = cli/output/parser(2)
+    let flags = self.flags.as-span()
+    let check = self.has("check-updates")
+    let changes = false
+    let mutation = false
+    for flag in flags {
+      if CHANGES.contains(flag) { changes = true }
+      if MUTATIONS.contains(flag) { mutation = true }
+      for other in flags.drop(it-index + 1) {
+        if not tool-conflict(flag, other) continue
+        let left = out.paint(:argument, tool-label(flag))
+        let right = out.paint(:argument, tool-label(other))
+        return :err out.problem(TOOL_COMMAND, "the argument '$left' cannot be used with '$right'", self.formatted(out, other))
+      }
+    }
+    if check and mutation {
+      let list = string-builder/new()
+      list.write("the argument '${out.paint(:argument, "--check-updates")}' cannot be used with:")
+      for name in MUTATIONS { list.write("\n  ${out.paint(:argument, tool-label(name))}") }
+      return :err out.problem(TOOL_COMMAND, list.build(), self.formatted(out, ""))
+    }
+    let missing: list[string] = []
+    let profile = (self.has("optional") or self.has("no-optional")) and (not check) and
+      (not self.has("locate")) and (not self.has("rollback")) and not self.has("forget")
+    if profile and self.profile.is-none() and not self.has("yes") { missing.append(tool-label("profile")) }
+    if self.has("latest-compatible") and not changes { missing.append(tool-group(CHANGES, false)) }
+    if self.has("yes") and not mutation { missing.append(tool-group(MUTATIONS, false)) }
+    if self.language.is-none() and (mutation or profile) { missing.append("<LANGUAGE>") }
+    if missing.non-empty() {
+      let message = string-builder/new()
+      message.write("the following required arguments were not provided:")
+      for field in missing { message.write("\n  ${out.paint(:green, field)}") }
+      return :err out.problem(TOOL_COMMAND, message.build(), self.formatted(out, ""))
+    }
+    :ok
+  }
+}
+
+fn unknown-tool-flag(raw: string, seen: bool): cli/problem {
+  let out = cli/output/parser(2)
+  let usage = TOOL_USAGE
+  let flag = raw
+  let best = ""
+  if raw.starts-with("--") {
+    flag = raw.split-once("=").before
+    let candidates = cli/suggestions(flag.drop(2), TOOL_FLAGS)
+    best = candidates.last() ? ""
+    if seen or (best.non-empty() and best != "help") { usage = tool-group(TOOL_FLAGS, true) }
+    if CHANGES.contains(best) { usage = "$usage ${tool-group(CHANGES, false)}" }
+    if MUTATIONS.contains(best) { usage = "$usage ${tool-group(MUTATIONS, false)}" }
+    if best == "help" {
+      if not seen { usage = "[LANGUAGE]" }
+      usage = "${out.paint(:bold, "--help")} $usage"
+    }
+  } else { flag = raw.take(unicode/decode(raw, 1).end) }
+  let bad = out.paint(:argument, flag)
+  let tip = if best.non-empty() out.suggestion(best)
+            else "\n\n  ${out.paint(:green, "tip:")} to pass '$bad' as a value, use '${out.paint(:green, "-- $flag")}'"
+  out.problem(TOOL_COMMAND, "unexpected argument '$bad' found$tip", usage)
+}
+
+fn missing-tool-value(flag: string): cli/problem {
+  let out = cli/output/parser(2)
+  let bad = out.paint(:argument, tool-label(flag))
+  let hint = if (flag == "role") "\n  [possible values: ${out.choices(ROLES)}]" else ""
+  out.problem("", "a value is required for '$bad' but none was supplied$hint", "")
+}
+
+fn parse-tools(args: span[string]): result[command, cli/problem] {
+  let out = cli/output/parser(2)
+  let opts = tool-options.0
+  let positional = false
+  let i: size = 0
+  while i < args.len() {
+    let raw = args.[i]
+    i = i + 1
+    if (not positional) and raw == "--" { positional = true; continue }
+    if positional or raw == "-" or not raw.starts-with("-") {
+      if opts.language.is-some() {
+        return :err out.problem(TOOL_COMMAND, "unexpected argument '${out.paint(:argument, raw)}' found", TOOL_USAGE)
+      }
+      opts.language = :some raw
+      continue
+    }
+    if raw == "--help" return :ok :help "help"
+    if raw.starts-with("-h") return :ok :help "brief"
+    let seen = opts.flags.len > 0 or opts.language.is-some()
+    let pair = raw.split-once("=")
+    if (not raw.starts-with("--")) or not TOOL_FLAGS.contains(pair.before.drop(2)) {
+      return :err unknown-tool-flag(raw, seen)
+    }
+    let name = pair.before.drop(2)
+    let v = pair.after ? ""
+    if parameter(name).non-empty() {
+      if pair.after.is-none() {
+        if i == args.len() return :err missing-tool-value(name)
+        v = args.[i]
+        if v.starts-with("-") and v != "-" {
+          let next = v.split-once("=").before
+          if next == "--" or v.starts-with("-h") or (next.starts-with("--") and TOOL_FLAGS.contains(next.drop(2))) {
+            return :err missing-tool-value(name)
+          }
+          return :err unknown-tool-flag(v, seen)
+        }
+        i = i + 1
+      }
+      if v.is-empty() and (name == "file" or name == "locate" or name == "role") {
+        return :err missing-tool-value(name)
+      }
+    } else if pair.after.is-some() {
+      return :err out.extra-value(TOOL_COMMAND, pair.before, v, "${out.paint(:bold, pair.before)} [LANGUAGE]")
+    }
+    if opts.has(name) {
+      if name != "optional" {
+        let bad = out.paint(:argument, tool-label(name))
+        return :err out.problem(TOOL_COMMAND, "the argument '$bad' cannot be used multiple times", TOOL_USAGE)
+      }
+    } else opts.flags.append(name)
+    if name is {
+      "role" -> {
+        if not ROLES.contains(v) return :err cli/bad-choice(tool-label(name), v, ROLES)
+        opts.role = v
+      },
+      "profile" -> { opts.profile = :some v },
+      "file" -> { opts.file = :some v },
+      "locate" -> { opts.locate = :some v },
+      "optional" -> { opts.optional.append(v) },
+      _ -> {}
+    }
+  }
+  let _ = opts.validate().try
+  :ok :tools mem/new(opts)
+}

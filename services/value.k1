@@ -47,7 +47,15 @@ fn mismatch(v: json, kind: string): string {
     :str s -> "string ${quote(s)}",
     :int _ or :uint _ -> "integer `${std/json/to-string(v)}`",
     :bool _ -> "boolean `${std/json/to-string(v)}`",
-    :float _ -> "floating point `${std/json/to-string(v)}`",
+    :float _ -> {
+      let text = std/json/to-string(v)
+      let parts = text.split-once("e")
+      if parts.after is :some exp {
+        let significand = if parts.before.ends-with(".0") parts.before.take(parts.before.len() - 2) else parts.before
+        let sign = if exp.starts-with("-") or exp.starts-with("+") "" else "+"
+        "floating point `${significand}e$sign$exp`"
+      } else "floating point `$text`"
+    },
     :object _ -> "map", :array _ -> "sequence", :null -> "unit"
   }
   "invalid type: $actual, expected $kind"

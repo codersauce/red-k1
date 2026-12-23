@@ -90,7 +90,7 @@ fn profile-config(cfg: json, explicit: json, installed: span[packages/entry]): j
 fn resolved-profile(language: json, file: string): json {
   let profiles = value/field(language, "_profiles")
   if profiles is :null return :null
-  let root = formatter/root(file, value/field(profiles, "markers"))
+  let root = project-root("lsp", file, value/field(profiles, "markers"))
   let scopes = value/field(profiles, "scopes")
   scopes.get(root) ? value/field(scopes, "")
 }

@@ -1,8 +1,6 @@
 ns pack-tools
 use std/json/json
 
-let USAGE: string = "red-k1 language tools [LANGUAGE] [--role lsp|formatter] [--json] [--file PATH]\n  [--check-updates | --install | --update | --locate PATH | --forget | --rollback]\n  [--profile NAME] [--optional ID | --no-optional] [--latest-compatible] [--yes]"
-
 fn show(item: tool): string {
   let lines: list[string] = [item.summary()]
   let info = item.info
@@ -19,68 +17,28 @@ fn show(item: tool): string {
   printable(string/join(lines.as-span(), "\n"))
 }
 
-fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
-  let language = ""
-  let role = ""
-  let file = ""
-  let path = ""
-  let yes = false
-  let print-json = false
-  let latest = false
-  let update = false
-  let profile = ""
-  let optional: list[string] = []
-  let clear = false
-  let task = ""
-  let i: size = 0
-  while i < args.len() {
-    let arg = args.[i]
-    i = i + 1
-    let next = ""
-    if arg == "--file" or arg == "--locate" or arg == "--role" or arg == "--profile" or arg == "--optional" {
-      if i >= args.len() return :err USAGE
-      next = args.[i]
-      i = i + 1
-    }
-    let action = ""
-    if arg is {
-      "--role" -> {
-        if next != "lsp" and next != "formatter" return :err USAGE
-        role = next
-      },
-      "--file" -> { file = disk/canonical(next).try },
-      "--locate" -> { action = "locate"; path = disk/canonical(next).try },
-      "--install" or "--update" -> { action = "install"; update = arg == "--update" },
-      "--profile" -> { profile = next },
-      "--optional" -> { optional.append(next) },
-      "--no-optional" -> { clear = true },
-      "--rollback" or "--forget" -> { action = arg.drop(2) },
-      "--check-updates" -> { action = "check" },
-      "--latest-compatible" -> { latest = true },
-      "--yes" -> { yes = true },
-      "--json" -> { print-json = true },
-      _ -> {
-        if language.non-empty() or arg.starts-with("-") return :err USAGE
-        language = arg
-      }
-    }
-    if action.non-empty() {
-      if task.non-empty() return :err USAGE
-      task = action
-    }
+fn cli(args: *language/tool-options, cfg: json, explicit: json): result[string, string] {
+  if args.profile.is-some() and args.role == "formatter" {
+    return :err "--profile selects the language server. Use --role formatter to change its formatter independently."
   }
-  let profile-mode = profile.non-empty() or optional.len != 0 or clear
-  if profile-mode {
-    if (task.non-empty() and task != "install") or role == "formatter" or
-       (clear and optional.len > 0) return :err USAGE
-    role = "lsp"
-    task = "install"
-  }
-  if latest {
-    if task != "install" return :err "Use --latest-compatible with --install or --update"
-    task = "latest"
-  }
-  let items = list-tools(cfg, explicit, language, role, file, file.non-empty()).try
+  let role = if args.profile.is-some() "lsp" else args.role
+  let cwd = if disk/resolve(".") is { :ok dir -> dir, :err code -> return :err disk/os-error(code) }
+  let file = if args.file is :some path directory/absolute(cwd, path) else ""
+  let path = if args.locate is :some target directory/absolute(cwd, target) else ""
+  let optional = args.optional
+  let update = args.has("update")
+  let latest = args.has("latest-compatible")
+  let task = if args.has("check-updates") "check"
+             else if args.has("rollback") "rollback"
+             else if args.has("forget") "forget"
+             else if args.locate.is-some() "locate"
+             else if latest "latest"
+             else if args.profile.is-some() or args.has("install") or update "install"
+             else ""
+  // Empty input is a supplied language id, distinct from an omitted filter.
+  let language = args.language ? ""
+  let items = if args.language == :some "" { span[tool].0 }
+              else list-tools(cfg, explicit, language, role, file, file.non-empty()).try
   if task == "check" {
     let seen: list[string] = []
     for item in items {
@@ -93,9 +51,9 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
   } else if task.non-empty() {
     if items.len() != 1 return :err "Select one installed tool with LANGUAGE and --role lsp or --role formatter"
     let item = items.[0]
-    if profile-mode or (item.ctx.is-some() and (task == "install" or task == "latest" or task == "locate")) {
-      let name = if profile.non-empty() profile else item.info.active_profile ? ""
-      if optional.len == 0 and not clear {
+    if args.profile.is-some() or (item.ctx.is-some() and (task == "install" or task == "latest" or task == "locate")) {
+      let name = args.profile ? (item.info.active_profile ? "")
+      if optional.len == 0 and not args.has("no-optional") {
         for row in item.info.profiles {
           if row.name == name optional.append-span(row.enabled)
         }
@@ -109,7 +67,7 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
       :err _ -> { return :err "Action unavailable. ${item.summary()}" }
     }
     eprintln(prompt)
-    if not yes {
+    if not args.has("yes") {
       if not packages/interactive() return :err "Review the change and pass --yes for non-interactive use"
       eprint("Apply this change? [y/N] ")
       let input = std/fd/reader/new(.{ raw = 0 })
@@ -119,10 +77,10 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
     }
     let _ = change(item, task, path, "").try
   }
-  if task.non-empty() { items = list-tools(cfg, explicit, language, role, file, file.non-empty()).try }
+  if task.non-empty() and args.language != :some "" { items = list-tools(cfg, explicit, language, role, file, file.non-empty()).try }
   let statuses: list[status] = []
   for item in items { statuses.append(item.info) }
-  if print-json {
+  if args.has("json") {
     // These fields are optional in the public CLI. The worker keeps
     // its full typed record so it can reconstruct a pending choice.
     let reports: list[json] = []
@@ -138,7 +96,7 @@ fn cli(args: span[string], cfg: json, explicit: json): result[string, string] {
   :ok string/join(items.map(fn item. show(item)), "\n")
 }
 
-fn run(args: span[string], cfg: json, explicit: json): i32 {
+fn run(args: *language/tool-options, cfg: json, explicit: json): i32 {
   if cli(args, cfg, explicit) is {
     :ok report -> { println(report); 0 },
     :err why -> cli/failure(printable(why))

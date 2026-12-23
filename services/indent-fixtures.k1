@@ -1,0 +1,118 @@
+// Keep the byte cursor while decoding. The generic object decoder skips
+// unknown keys, but an indentation fixture must reject them and duplicates.
+ns indent
+use std/json/json
+use std/json/text-decoder
+use std/codec
+use std/codec/decoder
+
+type fixture = { name: string, language: string, source: string, line: size, expected: u64, width: size }
+let FIELDS: span[string] = ["name", "language", "source", "line", "expected", "width"]
+
+fn scalar(d: *text-decoder, want: *json-errors/expected, expected: string): result[json, codec/error] {
+  want.* = :value
+  if d.peek() == '{' return d.error(:wrong-type "invalid type: map, expected $expected")
+  if d.peek() == '[' return d.error(:wrong-type "invalid type: sequence, expected $expected")
+  let start = d.pos
+  want.* = if d.peek-kind().try is {
+    :number -> :number, :string -> :string, :bool or :null -> :literal, _ -> :value
+  }
+  let v = codec/decode@(json)/decode[o = codec/opts/default](d).try
+  if v is :int 0 {
+    if d.peek().is-ascii-digit() return d.error(:bad-number)
+    if d.input.[start] == '-' { v = :float -0.0 }
+  }
+  if expected == "a string" and v is :str _ { return :ok v }
+  if expected == "usize" {
+    if v is :int n {
+      if n < 0 return d.error(:wrong-type "invalid value: integer `$n`, expected usize")
+      return :ok v
+    }
+    if v is :uint _ { return :ok v }
+  }
+  let reason = if v is :null { "invalid type: null, expected $expected" } else value/mismatch(v, expected)
+  d.error(:wrong-type reason)
+}
+
+fn read-fixture(d: *text-decoder, want: *json-errors/expected): result[fixture, codec/error] {
+  let named = d.peek() == '{'
+  if named d.begin-map().try
+  else if d.peek() == '[' { let _ = d.begin-seq().try }
+  else {
+    let _ = scalar(d, want, "struct Fixture").try
+    return d.error(:wrong-type "expected struct Fixture")
+  }
+  let values: array[json, 6] = .0
+  let count: size = 0
+  loop {
+    want.* = if named :object else :list
+    if not d.begin-entry(if named '}' else ']', count).try break
+    if count == 0 and d.at-end() return d.error(:unexpected-end)
+    let index = count
+    if named {
+      want.* = if d.at-end() :value else :key
+      if d.peek() != '"' return d.unexpected()
+      want.* = :string
+      let key = d.read-string().try
+      require FIELDS.find-index(fn[key] name. name == key) is :some field else {
+        return d.error(:wrong-type "unknown field `$key`, expected ${value/expected(FIELDS)}")
+      }
+      index = field
+      if not values.[index] is :null return d.error(:wrong-type "duplicate field `$key`")
+      d.skip-ws()
+      want.* = :colon
+      d.expect(':').try
+      d.skip-ws()
+    } else {
+      if d.peek() == ']' return d.unexpected()
+      if index >= values.len() return d.error(:wrong-type "trailing characters")
+    }
+    values.[index] = scalar(d, want, if index < 3 "a string" else "usize").try
+    count = count + 1
+  }
+  for key in FIELDS.take(5) {
+    if not values.[it-index] is :null continue
+    if named return d.error(:wrong-type "missing field `$key`")
+    return d.error(:wrong-type "invalid length $count, expected struct Fixture with 6 elements")
+  }
+  :ok .{
+    name = value/str(values.[0], ""), language = value/str(values.[1], ""), source = value/str(values.[2], ""),
+    line = value/number(values.[3], 0), expected = value/number(values.[4], 0).u(), width = value/number(values.[5], 4)
+  }
+}
+
+fn decode-fixtures(d: *text-decoder, want: *json-errors/expected): result[span[fixture], codec/error] {
+  d.skip-ws()
+  if d.peek() != '[' {
+    let _ = scalar(d, want, "a sequence").try
+    return d.error(:wrong-type "expected a sequence")
+  }
+  let fixtures: list[fixture] = []
+  let _ = d.begin-seq().try
+  loop {
+    want.* = :list
+    if not d.begin-item(fixtures.len).try break
+    if fixtures.len == 0 and d.at-end() return d.error(:unexpected-end)
+    if d.peek() == ']' return d.unexpected()
+    fixtures.append(read-fixture(d, want).try)
+  }
+  want.* = :end
+  d.skip-ws()
+  if not d.at-end() return d.error(:trailing)
+  :ok fixtures.as-span()
+}
+
+fn fixtures(source: string): result[span[fixture], string] {
+  let d = text-decoder/new(source)
+  let want: json-errors/expected = :value
+  if decode-fixtures(d.&, want.&) is {
+    :ok items -> :ok items,
+    :err error -> {
+      let reason = if error.kind is {
+        :wrong-type text -> if d.pos == 0 "$text at line 1 column 0" else json-errors/located(source, d.pos - 1, text),
+        _ -> json-errors/decode-error(d.&, want, error.kind)
+      }
+      :err "invalid indentation fixtures: $reason"
+    }
+  }
+}

@@ -1,0 +1,176 @@
+// Validate utility arguments before reading a file or changing any
+// grammar approval. An explicitly empty --name differs from no name.
+ns language
+
+type sources = { files: span[string], name: ?string, structured: bool }
+type command = either { help(string), detect(sources), check-indent(string), grammar({ path: string, trust: bool }), tools(*tool-options) }
+
+let DETECT_FLAGS: span[string] = ["json", "name", "help"]
+let DETECT_USAGE: string = "[OPTIONS] <FILES>..."
+let DETECT_GROUP: string = "<FILES|--name <NAME>|--json>"
+
+fn unknown-option(raw: string, action: string, slot: string, seen: bool): cli/problem {
+  let out = cli/output/parser(2)
+  let detect = action == "detect"
+  let flag = raw
+  let tip = ""
+  let usage = if detect DETECT_USAGE else slot
+  if raw.starts-with("--") {
+    flag = raw.split-once("=").before
+    let choices: span[string] = if detect DETECT_FLAGS else ["help"]
+    let hits = cli/suggestions(flag.drop(2), choices)
+    let best = if hits.is-empty() "" else hits.[hits.len() - 1]
+    if best.non-empty() { tip = out.suggestion(best) }
+    if detect and (seen or (best.non-empty() and best != "help")) { usage = DETECT_GROUP }
+    if best == "help" {
+      let rest = if (detect and seen) DETECT_GROUP else slot
+      usage = "${out.paint(:bold, "--help")} $rest"
+    }
+  } else {
+    flag = raw.take(unicode/decode(raw, 1).end)
+  }
+  let bad = out.paint(:argument, flag)
+  if tip.is-empty() {
+    let alternate = out.paint(:green, "-- $flag")
+    tip = "\n\n  ${out.paint(:green, "tip:")} to pass '$bad' as a value, use '$alternate'"
+  }
+  out.problem("red-k1 language $action", "unexpected argument '$bad' found$tip", usage)
+}
+
+fn required(action: string, slot: string, prefix: string): cli/problem {
+  let out = cli/output/parser(2)
+  let field = out.paint(:green, slot)
+  out.problem("red-k1 language $action", "the following required arguments were not provided:\n  $field", "$prefix$slot")
+}
+
+fn bad-command(args: span[string]): cli/problem {
+  let out = cli/output/parser(2)
+  let raw = args.[0]
+  let usage = "<COMMAND>"
+  if raw == "--" and args.len() > 1 {
+    let token = args.[1]
+    if not manual/has-child(value/field(manual/PAGES, "language"), token) return manual/unknown-command("language", token, false)
+    let tip = "\n\n  ${out.paint(:green, "tip:")} subcommand '${out.paint(:green, token)}' exists; to use it, remove the '${out.paint(:argument, "--")}' before it"
+    return out.problem("red-k1 language", "unexpected argument '${out.paint(:argument, token)}' found$tip", usage)
+  }
+  if (not raw.starts-with("-")) or raw == "-" return manual/unknown-command("language", raw, false)
+  let flag = if raw.starts-with("--") raw.split-once("=").before else raw.take(unicode/decode(raw, 1).end)
+  let tip = ""
+  if flag.starts-with("--") and cli/similarity(flag.drop(2), "help") > 0.7 {
+    usage = "${out.paint(:bold, "--help")} $usage"
+    if flag == "--help" and raw.split-once("=").after is :some value {
+      return out.extra-value("red-k1 language", flag, value, usage)
+    }
+    tip = out.suggestion("help")
+  }
+  out.problem("red-k1 language", "unexpected argument '${out.paint(:argument, flag)}' found$tip", usage)
+}
+
+fn parse-command(args: span[string]): result[command, cli/problem] {
+  let action = args.[0]
+  if action.starts-with("-h") return :ok :help "brief"
+  if action == "tools" return parse-tools(args.drop(1))
+  if action != "detect" and action != "check-indent" and action != "trust" and action != "untrust" {
+    return :err bad-command(args)
+  }
+  let out = cli/output/parser(2)
+  let slot = if action is {
+    "detect" -> "<FILES>...", "check-indent" -> "<FIXTURES>", _ -> "<LANGUAGE_OR_PATH>"
+  }
+  let files: list[string] = []
+  let name: ?string = :none
+  let structured = false
+  let attached-name = false
+  let paths = false
+  let stdin: size = 0
+  let prefix = ""
+  let i: size = 1
+  while i < args.len() {
+    let raw = args.[i]
+    i = i + 1
+    if (not paths) and raw == "--" { paths = true; continue }
+    if (not paths) and raw.starts-with("-") and raw != "-" {
+      let flag = raw.split-once("=")
+      let seen = files.len > 0 or structured or name.is-some()
+      if raw == "--help" return :ok :help "help"
+      if raw.starts-with("-h") return :ok :help "brief"
+      if flag.before == "--help" and flag.after is :some value {
+        let arguments = if structured or attached-name DETECT_GROUP else slot
+        return :err out.extra-value("red-k1 language $action", "--help", value, "${out.paint(:bold, "--help")} $arguments")
+      }
+      if action != "detect" or (flag.before != "--name" and flag.before != "--json") {
+        return :err unknown-option(raw, action, slot, seen)
+      }
+      let json = flag.before == "--json"
+      let spec = if json "--json" else "--name <NAME>"
+      let rendered = out.paint(:bold, flag.before)
+      if json and flag.after is :some value {
+        let usage = if structured or attached-name DETECT_GROUP else "$rendered $slot"
+        return :err out.extra-value("red-k1 language detect", flag.before, value, usage)
+      }
+      let text = flag.after ? ""
+      if (not json) and flag.after.is-none() {
+        if i >= args.len() or (args.[i].starts-with("-") and args.[i] != "-") {
+          if i < args.len() {
+            let next = args.[i]
+            let option = next.split-once("=")
+            let toggle = option.before == "--help" or option.before == "--json"
+            if toggle and option.after is :some value {
+              let rest = if structured or attached-name DETECT_GROUP else slot
+              let usage = "${out.paint(:bold, option.before)} $rest"
+              return :err out.extra-value("red-k1 language detect", option.before, value, usage)
+            }
+            if next != "--" and (not next.starts-with("-h")) and
+               not (next.starts-with("--") and DETECT_FLAGS.contains(option.before.drop(2))) {
+              return :err unknown-option(next, action, slot, seen)
+            }
+          }
+          let bad = out.paint(:argument, spec)
+          return :err out.problem("", "a value is required for '$bad' but none was supplied", "")
+        }
+        text = args.[i]
+        i = i + 1
+      }
+      if (json and structured) or ((not json) and name.is-some()) {
+        let bad = out.paint(:argument, spec)
+        return :err out.problem("red-k1 language detect", "the argument '$bad' cannot be used multiple times", DETECT_USAGE)
+      }
+      if json {
+        structured = true
+        prefix = "$prefix$rendered "
+      } else {
+        name = :some text
+        attached-name = flag.after.is-some()
+        prefix = "$prefix$rendered <NAME> "
+      }
+      continue
+    }
+    if action != "detect" and files.len > 0 {
+      return :err out.problem("red-k1 language $action", "unexpected argument '${out.paint(:argument, raw)}' found", slot)
+    }
+    if raw.is-empty() and (action == "detect" or action == "check-indent") {
+      return :err out.problem("", "a value is required for '${out.paint(:argument, slot)}' but none was supplied", "")
+    }
+    if raw == "-" { stdin = stdin + 1 }
+    files.append(raw)
+  }
+  if files.len == 0 return :err required(action, slot, prefix)
+  if action == "check-indent" return :ok :check-indent files.[0]
+  if action == "trust" or action == "untrust" return :ok :grammar .{ path = files.[0], trust = action == "trust" }
+  if stdin > 1 return :err cli/invalid("standard input can only be read once")
+  if name.is-some() and stdin == 0 return :err cli/invalid("--name requires '-' for standard input")
+  :ok :detect .{ files = files.as-span(), name, structured }
+}
+
+let INVALID_TEXT: string = "stream did not contain valid UTF-8"
+
+fn read-source(file: string): result[string, string] {
+  let resolved = if disk/resolve(file) is {
+    :ok path -> path,
+    :err code -> { return :err disk/os-error(code) }
+  }
+  if disk/os/kind(resolved.to-c()) == 1 return :err disk/os-error(-21)
+  let text = disk/read(resolved, disk/LIMIT).try.content
+  if not std/utf8/is-valid(text.span-bytes()) return :err INVALID_TEXT
+  :ok text
+}

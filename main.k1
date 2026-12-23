@@ -56,11 +56,7 @@ fn main(argc: u32, argv: ptr): i32 {
   if args.len() > 1 and args.[1] == "husk" return husk/run(args.drop(2))
   let opts = if cli/parse(args) is {
     :ok parsed -> parsed,
-    :err problem -> {
-      if problem.code == 1 return cli/failure(problem.message)
-      eprintln(problem.message)
-      return problem.code
-    }
+    :err problem -> return problem.report()
   }
   if opts.utility is {
     :version -> { println("red-k1 ${release/VERSION}"); return 0 },
@@ -75,6 +71,7 @@ fn main(argc: u32, argv: ptr): i32 {
 
   let command = opts.command
   let sub = if command.is-empty() "" else command.[0]
+  let operation: ?language/command = :none
   if sub is {
     "keys" -> { return terminal/keys(command) },
     "completions" -> { return completions/run(command.drop(1)) },
@@ -93,10 +90,14 @@ fn main(argc: u32, argv: ptr): i32 {
       }
     },
     "language" -> {
-      if command.len() < 2 return manual/show("language", "missing")
-      if command.[1] != "detect" and command.[1] != "tools" and command.len() != 3 {
-        eprintln("Expected one argument for language ${command.[1]}")
-        return 2
+      if command.len() < 2 or (command.len() == 2 and command.[1] == "--") return manual/show("language", "missing")
+      if language/parse-command(command.drop(1)) is {
+        :ok :help kind -> {
+          let page = if command.[1].starts-with("-") "language" else "language ${command.[1]}"
+          return manual/show(page, kind)
+        },
+        :ok parsed -> { operation = :some parsed },
+        :err problem -> return problem.report()
       }
     },
     "update" -> { return update/run(command.drop(1)) },
@@ -225,14 +226,19 @@ fn main(argc: u32, argv: ptr): i32 {
   loaded.effective = if loaded.restricted cfg else pack-tools/profile-config(cfg, loaded.explicit, installed)
   mem/with-arena(settings, loaded.finalize(opts.config-check, opts.config-file.non-empty()))
   cfg = loaded.effective
-  if sub == "language" and command.[1] == "tools" {
+  if operation is :some :tools tools {
     if loaded.restricted { eprintln("Invalid editor configuration"); return 1 }
-    return pack-tools/run(command.drop(2), cfg, loaded.explicit)
+    return pack-tools/run(tools, cfg, loaded.explicit)
   }
-  if sub == "language" and (command.[1] == "trust" or command.[1] == "untrust") {
-    if grammar/command(command.[2], command.[1] == "trust", cfg) is {
+  if operation is :some :grammar change {
+    if grammar/command(change.path, change.trust, cfg) is {
       :ok message -> { println(message); return 0 },
-      :err error -> { eprintln("Error: $error"); return 1 }
+      :err error -> { return cli/failure(error) }
+    }
+  }
+  if operation is :some :detect _ {
+    for issue in loaded.issues {
+      if issue.key == "filetypes" or issue.key.starts-with("filetypes.") return cli/failure(issue.render(loaded.file))
     }
   }
   if opts.config-check or sub == "language" {
@@ -241,11 +247,8 @@ fn main(argc: u32, argv: ptr): i32 {
       return 1
     }
   }
-  if sub == "language" {
-    if command.[1] == "check-indent" return indent/run(command.[2], cfg)
-    if command.[1] == "detect" return language/detect(command.drop(2), cfg)
-    return manual/show("language", "missing")
-  }
+  if operation is :some :check-indent path { return indent/run(path, cfg) }
+  if operation is :some :detect sources { return language/detect(sources, cfg) }
   if opts.config-check {
     if params.desktop and loaded.issues.non-empty() {
       for issue in loaded.ordered() { eprintln(issue.render(loaded.file)) }

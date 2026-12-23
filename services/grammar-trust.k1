@@ -17,13 +17,17 @@ fn sha256(bytes: string): string {
 }
 
 fn resolve(path: string): result[string, string] {
-  if path.is-empty() or path.contains-string("\0") return :err "Invalid native grammar path"
-  require disk/resolve(path) is :ok file else { return :err "failed to resolve native grammar $path" }
-  :ok file
+  if path.contains-string("\0") return :err "Invalid native grammar path"
+  if path.is-empty() return :err "failed to resolve native grammar : ${disk/os-error(-2)}"
+  if disk/resolve(path) is {
+    :ok file -> :ok file,
+    :err code -> :err "failed to resolve native grammar $path: ${disk/os-error(code)}"
+  }
 }
 
 fn inspect(path: string): result[image, string] {
   let full = resolve(path).try
+  if disk/os/kind(full.to-c()) != 0 return :err "native grammar must be a regular file"
   let data = disk/read(full, disk/LIMIT).try.content
   :ok .{ path = full, content = data, digest = sha256(data) }
 }
@@ -94,13 +98,16 @@ fn command(arg: string, trust: bool, cfg: json): result[string, string] {
   let selected = value/prop(value/field(spec, "grammar"), "path")
   let path = if selected.non-empty() configured-path(selected)
              else if arg.starts-with("~/") configured-path(arg) else arg
+  let out = cli/output/stream(1)
+  let label = out.paint(:bold, path)
   if trust {
     let src = inspect(path).try
     let _ = change([.{ path = src.path, digest = src.digest }], true).try
-    return :ok "Trusted native grammar $path (${src.digest})"
+    let hash = out.paint(:dim, "(${src.digest})")
+    return :ok out.success("Trusted native grammar $label $hash")
   }
   let _ = change([.{ path = resolve(path).try, digest = "" }], true).try
-  :ok "Revoked native grammar trust for $path"
+  :ok out.success("Revoked native grammar trust for $label")
 }
 
 fn stage(path: string, consent: bool): result[string, string] {
