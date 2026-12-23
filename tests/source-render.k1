@@ -152,3 +152,39 @@
     assert-equals(lifetime/census/live, baseline)
   }
 }
+
+#if k1/test ns test-source-render {
+  fn(test-runtime) inline-markdown-retains-link-and-heading-styles-across-redraws() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let text = "# [*word* and `code`](some.md)\n\n- [X] done\n\nA <kbd>key</kbd>\n"
+    let b = a.install("sample.md", text, :none)
+    let t = b.data.text.&
+    let s = b.syntax.&
+    s.sync(b.data.&)
+    let reserved: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let view = highlight/visible(s, b.data.&, 0, t.len())
+      defer view.release()
+      let ranges = highlight/runs(s, view, t, 0, t.len())
+      let f = screen/frame/new(60, 12, false)
+      let extra = screen/face.0
+      let pos = text.index-of-string("word").!
+      let token = highlight/detail(f.&, ranges, 0, pos, .0 | .{ end = t.len() }, false, :some extra.&)
+      assert(token.color is :syntax-link)
+      assert(extra.bold and extra.italic and extra.underline)
+      let checked = text.index-of-string("X").!
+      assert(highlight/override(f.&, ranges, 0, checked, .0).color is :md-done)
+      assert(highlight/override(f.&, ranges, 0, checked - 1, .0).color is :md-task)
+      assert-equals(s.embedded.len, 1)
+      assert-equals(s.embedded.[0].embedded.len, 1)
+      assert(s.embedded.[0].embedded.[0].lang == "html")
+      if i == 0 { reserved = lifetime/census/live }
+      assert-equals(lifetime/census/live, reserved)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+}

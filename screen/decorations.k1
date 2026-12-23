@@ -23,23 +23,7 @@ fn paint-decoration(f: *frame, x: size, y: size, text: string, width: size, styl
   let point = cell.bg is :hx-point or cell.bg is :hx-active-point or cell.bg is :hx-empty
   f.put(x, y, text, width, if point cell.fg else :text, cell.bg, (not point) and style.face.bold)
   if point return
-  let fg = style.ink.fg
-  let bg = style.ink.bg
-  if cell.bg is :hx-selection or cell.bg is :hx-active-selection {
-    // Contrast is relative to the underlying decoration. Reusing the
-    // editor's precomputed selection would ignore a plugin background.
-    let selected = screen/channels(f.rgb(cell.bg))
-    if bg.non-empty() {
-      let surface = screen/channels(bg)
-      let fill = if f.swatch("editor.selectionBackground") is :some tint tint.raw.over(surface)
-                 else screen/channels(f.rgb(:text))
-      selected = fill.contrast(surface, 3.0)
-    }
-    let requested = f.named("editor.selectionForeground") ? (if fg.non-empty() fg else f.rgb(:text))
-    fg = screen/channels(requested).contrast(selected, 4.5).decimal()
-    bg = selected.decimal()
-  }
-  let ink = f.ink-index(fg, bg)
+  let ink = f.layered-ink(style.ink, cell.bg)
   for i in x.until(x + width) {
     let dest = f.cells.[y * f.cols + i].&
     dest.ink = ink

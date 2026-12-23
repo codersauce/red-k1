@@ -118,6 +118,7 @@ fn draw-content(
   let offset = part.start - base
   let at: size = 0
   let token = highlight/token.0
+  let inherited = screen/face.0
   let styled = b.syntax.builtin-highlights or git
   let tail = part.row == t.starts.len - 1 and not a.options.extra-lexical
   let spans: span[highlight/run] = if tail [] else part.declaration ?
@@ -137,7 +138,8 @@ fn draw-content(
           .{ end = line.len(), color = :text }
         } else highlight/classify(b.syntax.&, line, base, offset + at, a.options.extra-lexical)
         fallback.end = fallback.end - offset
-        token = highlight/override(f, spans, part.start, at, fallback)
+        inherited = .0
+        token = highlight/detail(f, spans, part.start, at, fallback, false, :some inherited.&)
       }
       let first = part.start + at
       let last = part.start + g.end
@@ -194,9 +196,12 @@ fn draw-content(
         let n = if (text.[at] == '\t') cells.min(f.cols - x) else 1
         for column in x.until(x + n) {
           let cell = f.cells.[y * f.cols + column].&
-          cell.bold = face.bold
-          cell.italic = face.italic
-          cell.underline = marked or face.underline
+          cell.bold = face.bold or inherited.bold
+          cell.italic = face.italic or inherited.italic
+          cell.underline = marked or face.underline or inherited.underline
+          if b.syntax.lang == "markdown" {
+            cell.ink = f.markdown-source-ink(token.color, bg)
+          }
           if bg is :pair-paper { cell.ink = f.bracket-ink(token.color, surface) }
         }
       }

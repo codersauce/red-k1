@@ -6,7 +6,28 @@ use std/json/json
 type face = { bold: bool, italic: bool, underline: bool }
 let SCOPES: json = std/json/parse[json](catalog/read("syntax-scopes.json")).!
 let CAPTURES: span[{ name: string, role }] = [
+  .{ name = "heading.1.markdown", role = :md-h1 },
+  .{ name = "heading.2.markdown", role = :md-h2 },
+  .{ name = "heading.3.markdown", role = :md-h3 },
+  .{ name = "heading.4.markdown", role = :md-h4 },
+  .{ name = "heading.5.markdown", role = :md-h5 },
+  .{ name = "heading.6.markdown", role = :md-h6 },
+  .{ name = "markup.heading.setext.1.markdown", role = :md-setext-1 },
+  .{ name = "markup.heading.setext.2.markdown", role = :md-setext-2 },
+  .{ name = "punctuation.definition.heading.markdown", role = :md-header },
+  .{ name = "punctuation.definition.list.begin.markdown", role = :md-marker },
+  .{ name = "constant.numeric.list.markdown", role = :md-number },
+  .{ name = "punctuation.definition.task.markdown", role = :md-task },
+  .{ name = "markup.list.checked.markdown", role = :md-done },
+  .{ name = "constant.other.reference.link.markdown", role = :md-reference },
+  .{ name = "punctuation.definition.quote.begin.markdown", role = :md-quote },
+  .{ name = "meta.separator.markdown", role = :md-rule },
   .{ name = "markup.heading", role = :syntax-heading },
+  .{ name = "markup.inline.raw.markdown", role = :syntax-inline-code },
+  .{ name = "markup.bold.markdown", role = :syntax-strong },
+  .{ name = "markup.italic.markdown", role = :syntax-emphasis },
+  .{ name = "punctuation.definition.emphasis.markdown", role = :syntax-emphasis-marker },
+  .{ name = "punctuation.definition.inline.markdown", role = :syntax-inline-marker },
   .{ name = "markup.underline.link.markdown", role = :syntax-link },
   .{ name = "punctuation.definition.link.markdown", role = :syntax-link-marker },
   .{ name = "markup.raw.block.markdown", role = :syntax-code-block },
@@ -69,7 +90,7 @@ fn scope-name(name: string): string {
   value/str(value/field(SCOPES, name), name)
 }
 
-type syntax-match = { rank: size, rgb: string, face, raw: ?theme-color }
+type syntax-match = { rank: size, rgb: string, bg: string, face, raw: ?theme-color }
 
 fn font-face(settings: json): face {
   let flags = value/prop(settings, "fontStyle")
@@ -91,9 +112,40 @@ fn consider(matches: *array[syntax-match, ROLE_COUNT], raw: string, settings: js
       if not capture.name.starts-with(name) continue
       if capture.name != name and not capture.name.drop(name.len()).starts-with(".") continue
       let best = matches.[capture.role.enum-value().as-size()].&
-      if best.rank < name.len() { best.* = .{ rank = name.len(), rgb = color, face, raw = fg } }
+      if best.rank < name.len() { best.* = .{ rank = name.len(), rgb = color, bg = "", face, raw = fg } }
     }
   }
+}
+
+// Markdown scopes have TextMate aliases and some carry a font style
+// even when a theme provides no foreground.
+fn markdown-token(
+  r: role, name: string, scopes: span[scope-entry], muted: theme-color, link: theme-color,
+  checked: theme-color, paper: channel-color
+): syntax-match {
+  let key = if (r is :syntax-inline-marker) "punctuation.definition.raw.markdown" else name
+  let found = resolve-scope(scopes, key)
+  if r is :syntax-inline-code and found.is-none() {
+    found = resolve-scope(scopes, "markup.inline.raw.string.markdown")
+    if found.is-none() { found = resolve-scope(scopes, "markup.raw.block.markdown") }
+  }
+  let style = found ? scope-entry.0
+  let fg = style.fg
+  let face = style.face
+  if r is {
+    :syntax-link -> { face.underline = true; fg = :some(fg ? link) },
+    :syntax-strong or :md-number -> { face.bold = true },
+    :syntax-emphasis -> { face.italic = true },
+    :md-done -> { face.bold = true; fg = :some(fg ? checked) },
+    :md-marker or :md-task or :syntax-link-marker or :syntax-inline-marker or :syntax-emphasis-marker -> {
+      if found.is-none() { fg = :some muted }
+    },
+    :syntax-inline-code -> {},
+    _ -> { if found.is-none() return .0 }
+  }
+  let rgb = if fg is :some color color.over(paper).decimal() else ""
+  let bg = if style.bg is :some fill fill.over(paper).decimal() else ""
+  .{ rank = 1, rgb, bg, raw = fg, face }
 }
 
 fn token-styles(theme: json, scopes: span[scope-entry]): array[syntax-match, ROLE_COUNT] {
@@ -106,22 +158,18 @@ fn token-styles(theme: json, scopes: span[scope-entry]): array[syntax-match, ROL
     if scope is :str name consider(matches.&, name, settings, paper)
     for name in value/elements(scope) { consider(matches.&, value/str(name, ""), settings, paper) }
   }
-  // Raw links follow Markdown's TextMate aliases. A link in an image
-  // caption uses the theme style as-is, while the destination in the
-  // declaration supplies a link color and underline when unspecified.
   let popup = theme-swatch(colors, ["quickInput.foreground", "editorWidget.foreground", "editor.foreground"]) ?
     theme-color/solid(.{ r = 255, g = 255, b = 255 })
-  let link = resolve-scope(scopes, "markup.underline.link.markdown") ? scope-entry.0
-  let fg = link.fg ? (theme-swatch(colors, ["textLink.foreground"]) ? popup)
-  matches.[role:syntax-link.enum-value().as-size()] = .{
-    rank = 1, rgb = fg.over(paper).decimal(), raw = :some fg, face = link.face | .{ underline = true }
-  }
+  let link = theme-swatch(colors, ["textLink.foreground"]) ? popup
   let muted = theme-swatch(colors, [
     "input.placeholderForeground", "descriptionForeground", "editorLineNumber.foreground"
   ]) ? popup.adjusted(-76)
-  let marker = resolve-scope(scopes, "punctuation.definition.link.markdown") ? (scope-entry.0 | .{ fg = :some muted })
-  matches.[role:syntax-link-marker.enum-value().as-size()] = .{
-    rank = 1, rgb = if marker.fg is :some color color.over(paper).decimal() else "", raw = marker.fg, face = marker.face
+  let inserted = resolve-scope(scopes, "markup.inserted") ? scope-entry.0
+  let checked = inserted.fg ? (theme-swatch(colors, ["gitDecoration.addedResourceForeground"]) ? popup)
+  for capture in CAPTURES {
+    if not capture.name.ends-with(".markdown") continue
+    let i = capture.role.enum-value().as-size()
+    matches.[i] = markdown-token(capture.role, capture.name, scopes, muted, link, checked, paper)
   }
   for name in [role:syntax-heading, :syntax-diff-changed]: span[role] {
     let entry = matches.[name.enum-value().as-size()].&
@@ -154,6 +202,25 @@ ns for frame {
     if self.palette is :some p p.styled.[i] else default-token(r, self.light).rank > 0
   }
 
+  // Resolve a selection against the layer underneath it. Decorations
+  // and code spans can both replace the regular line background.
+  fn layered-ink(*self, layer: override-color, bg: role): size {
+    if not (bg is :hx-selection or bg is :hx-active-selection) return self.ink-index(layer.fg, layer.bg)
+    let selected = channels(self.rgb(bg))
+    if layer.bg.non-empty() {
+      let surface = channels(layer.bg)
+      let fill = if self.swatch("editor.selectionBackground") is :some tint tint.raw.over(surface)
+                 else channels(self.rgb(:text))
+      selected = fill.contrast(surface, 3.0)
+    }
+    let requested = self.named("editor.selectionForeground") ? (if layer.fg.non-empty() layer.fg else self.rgb(:text))
+    self.ink-index(channels(requested).contrast(selected, 4.5).decimal(), selected.decimal())
+  }
+
+  fn syntax-paper(*self, r: role): string {
+    if self.palette is :some p p.token-paper.[r.enum-value().as-size()] else default-token(r, self.light).bg
+  }
+
   fn syntax-face(*self, r: role): face {
     if self.palette is :some p p.faces.[r.enum-value().as-size()] else default-token(r, self.light).face
   }
@@ -167,6 +234,7 @@ ns for palette {
       let style = matches.[index]
       self.styled.[index] = style.rank > 0
       self.faces.[index] = style.face
+      if style.bg.non-empty() { self.token-paper.[index] = style.bg.copied-in(self.memory.space()) }
       if style.raw is :some tint and tint.opacity < 255 {
         self.translucent.append-in(self.memory.space(), .{ fg = capture.role, tint })
       }

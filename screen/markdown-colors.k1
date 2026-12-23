@@ -3,7 +3,10 @@
 ns screen
 
 type inline-ink = { slot: size, face }
-type inline-inks = { strong: inline-ink, emphasis: inline-ink, code: inline-ink, link: inline-ink }
+type inline-inks = {
+  strong: inline-ink, emphasis: inline-ink, code: inline-ink, link: inline-ink,
+  table-code: inline-ink, table-link: inline-ink
+}
 
 ns for frame {
   fn code-paper(*self): string {
@@ -35,19 +38,36 @@ ns for frame {
     .{ slot = self.ink-index(fg, bg), face = .0 }
   }
 
-  fn markdown-ink(*self, style: markdown/ink): inline-ink {
+  fn inline-styles(*self): inline-inks {
     if self.inline-inks.is-none() {
       let link = self.named("textLink.foreground") ? self.rgb(:text)
       self.inline-inks = :some .{
         strong = self.inline-color(["markup.bold.markdown"], "", ""),
         emphasis = self.inline-color(["markup.italic.markdown"], "", ""),
         link = self.inline-color(["markup.underline.link.markdown"], link, ""),
+        table-link = self.inline-color(["markup.underline.link.markdown"], "", ""),
+        table-code = self.inline-color(["markup.raw.block.markdown"], "", ""),
         code = self.inline-color([
           "markup.inline.raw.markdown", "markup.inline.raw.string.markdown", "markup.raw.block.markdown"
         ], "", self.code-paper())
       }
     }
-    let ink = self.inline-inks.!
+    self.inline-inks.!
+  }
+
+  fn markdown-source-ink(*self, color: role, bg: role): size {
+    if not (bg is :paper or bg is :active or bg is :hx-selection or bg is :hx-active-selection) return 0
+    let paper = self.syntax-paper(color)
+    if color is :syntax-inline-code {
+      let slot = self.inline-styles().code.slot
+      if slot != 0 { paper = self.override(slot).bg }
+    }
+    if paper.is-empty() or paper == self.rgb(:paper) return 0
+    self.layered-ink(.{ fg = self.rgb(color), bg = paper }, bg)
+  }
+
+  fn markdown-ink(*self, style: markdown/ink): inline-ink {
+    let ink = self.inline-styles()
     if style is {
       :strong -> ink.strong, :emphasis -> ink.emphasis, :code -> ink.code, :link -> ink.link, _ -> .0
     }

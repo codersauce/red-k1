@@ -2,7 +2,8 @@ ns highlight
 use syntax/ts
 use screen/role
 
-type run = { first: size, last: size, color: role }
+type run = { first: size, last: size, color: role, face: screen/face }
+type inline-range = { start: size, end: size, html: bool }
 
 // The four ECMA grammars share the base query. Only JavaScript and
 // JSX use Red's parameter refinement. TypeScript supplies its own.
@@ -26,13 +27,48 @@ let POWERSHELL: string = catalog/read("queries/highlights/powershell.scm")
 
 // Raw Markdown keeps its source markers. Only the document projection
 // may conceal them. Diff and location previews use this same query.
-let MARKDOWN: string = "[(fenced_code_block) (indented_code_block)] @markup.raw.block.markdown (fenced_code_block_delimiter) @punctuation.definition.raw.markdown (atx_heading (_) @punctuation.bracket (inline) @markup.heading) (setext_heading (paragraph) @markup.heading) [(setext_h1_underline) (setext_h2_underline)] @punctuation.bracket ((html_block) @comment (#match? @comment \"^[[:blank:]]*<!--\"))"
-
-// Preserve punctuation and link decoration on a revealed Markdown image.
-// HTML declarations use the ordinary tag and attribute query.
-let IMAGE_LINK: string = `
-(image ["!" "[" "]" "(" ")"] @punctuation.definition.link.markdown)
+let MARKDOWN: string = `
+[(inline) (pipe_table_cell)] @inline_region
+(html_block) @html_region
+(atx_heading (atx_h1_marker) @punctuation.definition.heading.markdown (inline) @heading.1.markdown)
+(atx_heading (atx_h2_marker) @punctuation.definition.heading.markdown (inline) @heading.2.markdown)
+(atx_heading (atx_h3_marker) @punctuation.definition.heading.markdown (inline) @heading.3.markdown)
+(atx_heading (atx_h4_marker) @punctuation.definition.heading.markdown (inline) @heading.4.markdown)
+(atx_heading (atx_h5_marker) @punctuation.definition.heading.markdown (inline) @heading.5.markdown)
+(atx_heading (atx_h6_marker) @punctuation.definition.heading.markdown (inline) @heading.6.markdown)
+(setext_heading (paragraph) @markup.heading.setext.1.markdown (setext_h1_underline) @punctuation.definition.heading.markdown)
+(setext_heading (paragraph) @markup.heading.setext.2.markdown (setext_h2_underline) @punctuation.definition.heading.markdown)
+[(list_marker_plus) (list_marker_minus) (list_marker_star)
+ (list_marker_dot) (list_marker_parenthesis)] @punctuation.definition.list.begin.markdown
+[(list_marker_dot) (list_marker_parenthesis)] @constant.numeric.list.markdown
+[(task_list_marker_checked) (task_list_marker_unchecked)] @punctuation.definition.task.markdown
+(task_list_marker_checked) @markup.list.checked.markdown
+[(fenced_code_block) (indented_code_block)] @markup.raw.block.markdown
+(fenced_code_block_delimiter) @punctuation.definition.raw.markdown
 (link_destination) @markup.underline.link.markdown
+(link_label) @constant.other.reference.link.markdown
+(thematic_break) @meta.separator.markdown
+[(block_continuation) (block_quote_marker)] @punctuation.definition.quote.begin.markdown
+(backslash_escape) @escape
+((html_block) @comment (#match? @comment "^[[:blank:]]*<!--"))
+`
+
+// Inline syntax is a separate Tree-sitter grammar. Preserve its original
+// delimiters and link destinations when an edit reveals Markdown source.
+let MARKDOWN_INLINE: string = `
+(html_tag) @html_region
+(strong_emphasis) @markup.bold.markdown
+(emphasis) @markup.italic.markdown
+(code_span) @markup.inline.raw.markdown
+(emphasis_delimiter) @punctuation.definition.emphasis.markdown
+(code_span_delimiter) @punctuation.definition.inline.markdown
+[(link_text) (link_label) (link_destination) (uri_autolink) (email_autolink)] @markup.underline.link.markdown
+(inline_link ["[" "]" "(" ")"] @punctuation.definition.link.markdown)
+(full_reference_link ["[" "]"] @punctuation.definition.link.markdown)
+(collapsed_reference_link ["[" "]"] @punctuation.definition.link.markdown)
+(shortcut_link ["[" "]"] @punctuation.definition.link.markdown)
+(link_label ["[" "]"] @punctuation.definition.link.markdown)
+(image ["!" "[" "]" "(" ")"] @punctuation.definition.link.markdown)
 (link_destination ["<" ">"] @punctuation.definition.link.markdown)
 `
 
@@ -67,7 +103,7 @@ fn prepare(s: *syntax/state) {
               else if s.lang == "lua" and s.language == ts/lua() LUA
               else if (s.lang == "json" or s.lang == "jsonc") and s.language == ts/json() JSON
               else if s.lang == "markdown" and s.language == ts/markdown() MARKDOWN
-              else if s.lang == "markdown_inline" and s.language == ts/markdown-inline() IMAGE_LINK
+              else if s.lang == "markdown_inline" and s.language == ts/markdown-inline() MARKDOWN_INLINE
               else { return }
   require grammar/compile(s.language, query, "highlight") is :ok result else { return }
   s.highlights = result
@@ -168,6 +204,7 @@ fn collect(s: *syntax/state, src: source, t: *doc/text, start: size, end: size):
   if s.highlights == ptr/null return []
   let found: list[run] = []
   let blocks: list[syntax/node] = []
+  let inline: list[inline-range] = []
   let cursor = ts/cursor()
   defer ts/free-cursor(cursor)
   ts/limit(cursor, 15000)
@@ -185,19 +222,84 @@ fn collect(s: *syntax/state, src: source, t: *doc/text, start: size, end: size):
       let size: u32 = 0
       let data = ts/name(s.highlights, part.index, size.&)
       let name = string/wrap-raw(data, size.as-size())
+      if s.builtin-highlights and (name == "inline_region" or name == "html_region") {
+        if inline.len < 256 { inline.append(.{ start = first, end = last, html = name == "html_region" }) }
+        continue
+      }
       let color = if s.builtin-highlights screen/syntax-role(name) else capture-color(name)
       // An unstyled capture must not mask its enclosing capture.
       if s.builtin-highlights and color is :text continue
-      found.append(.{ first, last, color })
+      // Number only the digits and place the checked style on the x.
+      // The punctuation around either marker keeps its own capture.
+      if color is :md-number {
+        last = first + t.slice(first, last).take-while(fn c. c.is-ascii-digit()).len()
+      } else if color is :md-done and last == first + 3 {
+        first = first + 1
+        last = last - 1
+      }
+      let span = run.{ first, last, color, face = .0 }
+      found.append(if s.lang == "markdown_inline" inline-run(part.node, span) else span)
       if color is :syntax-code-block and blocks.len < 16 and syntax/kind(part.node) == "fenced_code_block" {
         blocks.append(part.node)
       }
       if found.len > 100000 return []
     }
   }
+  if inline.non-empty() include-inline(s, inline.as-span(), t, start, end, found.&)
   if blocks.non-empty() include-fences(s, blocks.as-span(), src, t, start, end, found.&)
   found.sort-by(fn r. r.first)
   found.as-span()
+}
+
+// Inline nodes are disjoint in the block tree. Parse each visible span
+// once, regardless of how many display rows it wraps onto.
+fn include-inline(
+  s: *syntax/state, ranges: span[inline-range], t: *doc/text, start: size, end: size, found: *list[run]
+) {
+  let remaining: size = 65536
+  for range in ranges {
+    let n = range.end - range.start
+    if n > remaining continue
+    remaining = remaining - n
+    let from = range.start
+    let text = t.slice(from, from + n)
+    if not (text.contains('*') or text.contains('_') or text.contains('[') or text.contains('`') or
+            text.contains('<') or text.contains('~')) continue
+    let language = if range.html "html" else "markdown_inline"
+    require s.embedded-parser(language) is :some parser else { continue }
+    let layer = fragment(parser, t, from, from + n)
+    defer layer.release()
+    for token in runs(parser, layer, t, from.max(start), (from + n).min(end)) {
+      if found.len >= 100000 return
+      found.append(token)
+    }
+  }
+}
+
+// The narrowest capture still wins. Retain the font attributes from
+// enclosing emphasis and links without keeping the syntax tree.
+fn inline-run(n: syntax/node, span: run): run {
+  if span.color is :syntax-link-marker or span.color is :syntax-inline-marker or
+     span.color is :syntax-emphasis-marker return span
+  let r = span
+  // A surrounding link can replace the foreground role. Preserve
+  // emphasis from the innermost capture before walking its parents.
+  if r.color is :syntax-emphasis { r.face.italic = true }
+  if r.color is :syntax-strong { r.face.bold = true }
+  let parent = ts/parent(n)
+  while parent.id != ptr/null {
+    if syntax/kind(parent) is {
+      "strong_emphasis" -> { r.face.bold = true },
+      "emphasis" -> { r.face.italic = true },
+      "link_text" -> {
+        r.face.underline = true
+        if not r.color is :syntax-inline-code { r.color = :syntax-link }
+      },
+      _ -> {}
+    }
+    parent = ts/parent(parent)
+  }
+  r
 }
 
 // Finish the Markdown query first. Compiling a nested language while
@@ -218,7 +320,7 @@ fn include-fences(s: *syntax/state, blocks: span[syntax/node], src: source,
     defer layer.release()
     for token in runs(parser, layer, body.&, 0, body.len()) {
       if found.len >= 100000 return
-      found.append(.{ first = from + token.first, last = from + token.last, color = token.color })
+      found.append(token | .{ first = from + token.first, last = from + token.last })
     }
   }
 }
@@ -237,23 +339,42 @@ fn refinement(color: role): bool {
 // spans ordered by start and then end. A TOML property can cover its key
 // when the two captures begin together and the property ends later.
 fn resolve(f: *screen/frame, ranges: span[run], base: size, at: size, fallback: token, preview: bool): token {
+  detail(f, ranges, base, at, fallback, preview, :none)
+}
+
+fn detail(
+  f: *screen/frame, ranges: span[run], base: size, at: size, fallback: token,
+  preview: bool, face: ?*screen/face
+): token {
   if ranges.is-empty() return fallback
   let width = disk/LIMIT
   let first: size = -1
   let result = fallback
+  let heading = screen/face.0
   for r in ranges {
     if r.last <= base + at continue
     if r.first > base + at { result.end = result.end.min(r.first - base); break }
     if not f.styled-capture(r.color) continue
+    if r.color is {
+      :md-h1 or :md-h2 or :md-h3 or :md-h4 or :md-h5 or :md-h6 or
+      :md-setext-1 or :md-setext-2 -> { heading = f.syntax-face(r.color) },
+      _ -> {}
+    }
     let length = r.last - r.first
     if r.first == first and length == width and refinement(result.color) and not refinement(r.color) continue
     let preferred = if preview r.first > first or length >= width else length <= width
     if preferred {
       first = r.first
       result.color = r.color
+      if face is :some flags { flags.* = r.face }
       result.end = result.end.min(r.last - base)
       width = length
     }
+  }
+  if face is :some flags {
+    flags.bold = flags.bold or heading.bold
+    flags.italic = flags.italic or heading.italic
+    flags.underline = flags.underline or heading.underline
   }
   result
 }

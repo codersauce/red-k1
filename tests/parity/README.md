@@ -267,6 +267,8 @@ Run `python3 tests/parity/plugin_dialogs.py .cache/editor-update/target/release/
 
 Run `python3 tests/parity/lua_mark_args.py .cache/reference/target/release/red` to compare each fixture’s full response and error status. Run `python3 tests/parity/lua_decorations.py .cache/reference/target/release/red` for [live decorations](lua_decorations.py), including column, end-of-line and right-aligned anchors. The tests cover overlapping layers, buffer changes, selection contrast, wrapping, tabs and horizontal clipping.
 
+Run `python3 tests/parity/markdown_source.py .cache/editor-update/target/release/red` for styled source with concealment off. The [driver](markdown_source.py) checks lists, nested emphasis, code, links, HTML and headings through editing, selection and undo. On the nested code case compare the whole restored row with its original styles. Use `--strict` to include the reference's loss of italics and muted delimiters in the direct comparison.
+
 Run `python3 tests/parity/terminal_graphics.py .cache/editor-update/target/release/red` in a Python environment with Pillow to compare the standalone graphics protocols. The test captures an isolated pseudo-terminal. It never forwards graphics to the user's terminal.
 
 - `--only probe` checks the first layout with default, reported and OS-provided cell sizes. The input tests send Insert alongside a probe reply in both orders and after startup. They check the saved file and undo.

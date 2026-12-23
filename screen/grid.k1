@@ -149,7 +149,28 @@ type role = either(u8) {
   syntax-link,
   syntax-link-marker,
   syntax-code-block,
-  syntax-code-fence
+  syntax-code-fence,
+  syntax-inline-code,
+  syntax-inline-marker,
+  syntax-strong,
+  syntax-emphasis,
+  syntax-emphasis-marker,
+  md-h1,
+  md-h2,
+  md-h3,
+  md-h4,
+  md-h5,
+  md-h6,
+  md-setext-1,
+  md-setext-2,
+  md-header,
+  md-marker,
+  md-number,
+  md-task,
+  md-done,
+  md-reference,
+  md-quote,
+  md-rule
 }
 
 type override-color = { fg: string, bg: string }
