@@ -36,6 +36,22 @@
 
 ## 22 December 2026
 
+### Highlighting the selected picker row
+
+At `4667a46`, the picker blends a translucent row marker with the actual selection background. The theme comparison matched 268 screens and their settings states across all 134 bundled themes.
+
+### Applying an inline edit without saving
+
+At `7ac8c74`, an inline reply can update the buffer immediately if the prompt is still open and the proposed edit stays within the unchanged target. **Saving remains explicit.** Press `v` to review, `u` to undo or `r` to refine. Press Escape while the request is pending to review its reply later. Set `agent.auto_apply_inline_edits = false` to require approval every time.
+
+A wider proposal always requires approval. It must cover the original cursor target in the same file and include the exact original lines. An explicit selection cannot expand. Press `a` to apply without saving, `s` to apply and save or `d` to decline.
+
+The [applied edit comparison](../tests/parity/inline_applied.py) against the isolated Rust `9aeaae7e` terminal matched 54 styled screens across 22 workflows. Each submitted one turn to a local fixture and left the file unchanged on disk.
+
+The first run passed 13 of 15 groups. The history and review tests read the Rust terminal too early. Both passed on the same K1 binary after the tests waited for the expected state. The combined checks covered 156 restored screens, four review saves with neighboring files unchanged, 145 prompt screens with 12 style checks, 25 offline history screens, 96 annotation screens and 53 Agent approval screens with 49 replies.
+
+The frozen Apple Silicon build (digest prefix `4d2b35d26208`) passed its self-check, 619 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 218.849 seconds, with 474 passes and two skips. Benchmarks and the signed AppKit hidden-window test passed.
+
 ### Reviewing inline edits and undoing the right change
 
 At `4071461`, Space followed by `v` opens a review of an inline change. The review shows the literal filename and offers undo for that transaction. A newer edit removes the undo action from the review.
