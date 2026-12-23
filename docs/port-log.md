@@ -82,6 +82,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Sending local Markdown images to a terminal
+
+At `97a1b91`, standalone terminals can display local Markdown images using Kitty, Sixel or iTerm2 graphics. With `markdown_images = "auto"`, K1 checks terminal support. The [protocol comparison](../tests/parity/terminal_graphics.py) inspected what the editor sent. The final appearance still depends on the terminal emulator.
+
+The optimized Mac development build ran separately against isolated Rust `a9af0d1f` and the published Rust 0.17.0 release. Each comparison produced these results.
+
+| Protocol | Checks per reference |
+| --- | --- |
+| Kitty | 59 of 60 stages matched directly. One separate check verified placement in both split panes. |
+| Sixel | 50 positions and complete payloads matched. |
+| iTerm2 | 50 positions and decoded RGBA images matched. |
+
+Each run also matched 13 protocol choice and shutdown sequences. Three invalid inputs sent no pixels. Four cell-size cases and three startup input trials passed, including two separately checked input corrections, six saves and six undos. The development build passed 739 sanitizer checks and 22 keyboard protocol cases.
+
 ### Preserving typed input during terminal startup
 
 At `5748ca5`, K1 keeps typed input available while checking terminal capabilities. Each [startup comparison](../tests/parity/terminal_graphics.py) covered three input timings, two separately verified corrections, six saves, six exact undos and four cell-size cases. The checks ran against both the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release.
