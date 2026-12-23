@@ -85,6 +85,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Closing a pane and keeping unsaved edits
+
+At `e12c4bc`, `:close`, Ctrl-W c and Ctrl-W q close one pane. The last pane stays open and hidden buffers keep their edits. The `:q` command checks the whole editor. Even `:q!` and `:wq!` stop when another buffer has unsaved changes. Use `:wqa` to save all files and quit. A failed link, buffer lookup or quit stops the remaining commands in a mapping or macro.
+
+The Mac development build from tree `cc4c0fde` ran separately against isolated Rust `a9af0d1f` and the published 0.17.0 release. Each [quit comparison](../tests/parity/quit.py) matched 119 session screens and 11 standalone exits. Four additional checks verified that both files could still be saved after a refused quit. Each [sequence comparison](../tests/parity/sequence_failures.py) matched 14 screens directly and verified seven stops and 22 file checks.
+
+Before the final change to how a command reports refusal, 54 groups passed. These included 239 pane screens, 680 file screens with 1,306 events, 35 formatting runs, 14 two-file saves, 64 mapped saves and 56 Lua buffer histories.
+
+After the change, checks against both references passed for 50 link screens, 87 Ex cases and the [plugin macro tests](../tests/parity/macro_plugins.py), which check denial separately. The final development run passed 77 process tests and 753 sanitizer checks.
+
 ### Editing wrapped Markdown tables
 
 At `c40e3a2`, the editor maps wrapped table cells back to editable source positions. The [table comparison](../tests/parity/markdown_tables.py) covered Unicode, paragraphs beside tables, wrapped rows, keyboard selection, mouse targeting and drag release.
@@ -98,6 +108,10 @@ The development build from tree `412de9d0` ran 92 histories against each of the 
 In a strict four-history sample against the isolated reference, 19 of 37 screens and all eight saves matched directly. An earlier [markup comparison](../tests/parity/markup.py) matched 22 states and seven of 13 table screens directly, with six alignment checks. Before the final anchor and paragraph changes, all 536 theme screens matched across 134 bundled themes.
 
 The integrated tree passed the local build check, 46 focused checks and 752 sanitizer checks in total. Across 13 per-key suites, 28,382 states matched directly and 116 corrections were verified separately.
+
+An earlier development sweep against isolated Rust `a9af0d1f` passed all 50 groups, including source styling, inline markup, links, blocks, images and tables. Insert selections matched 87 screens and 39 saves, drag scrolling matched 109 screens and 66 saves, and mouse selection matched 187 screens and 82 saves.
+
+The frozen Apple Silicon build at `c40e3a2` (terminal digest prefix `502e879e60a4`) passed its self-check, 752 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 139.867 seconds, with 497 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran alongside other comparisons.
 
 ### Leaving a mapped Insert command without typing
 
