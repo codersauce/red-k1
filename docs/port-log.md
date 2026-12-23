@@ -100,6 +100,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Applying filetype overrides to reports and live edits
+
+At `cdfdc5c`, K1 distinguishes explicit filename, extension and interpreter rules from language pack defaults. The [live language tests](../tests/parity/languages.py) remove and restore the `.sh` association while an unsaved first line names Lua. They also check comment edits and undo under built-in rules, a local pack, a user override and a manual syntax choice.
+
+The optimized Mac candidate (tree `06144a95`, executable digest prefix `0973dfc8f00a`) matched **9,768 [filetype reports](../tests/parity/filetype_reports.py) per reference** against isolated Rust `a9af0d1f` and the published 0.17.0 terminal. It passed 825 sanitizer tests.
+
+| Inputs | Reports per reference |
+| --- | ---: |
+| Earlier configured cases | 1,639 |
+| Standard input | 3,352 |
+| Overrides, rule priority and shell detection | 4,243 |
+| Language pack | 420 |
+| Rejected definitions and optional servers | 114 |
+
+The first isolated run passed 58 of 60 groups. One capture lacked row 27 and two comparisons caught incomplete Insert input. The driver now waits for the requested screen dimensions and the full text sent. On the same binary, 26 workflows matched 276 screens and 40 saves per reference. The language reload checks also passed. A separate delay in updating the language after an edit on line 2,201 remains open.
+
 ### Choosing which files reach a language server
 
 At `d56c896`, Python and Blood keep their default extensions when only the server command changes. If the language specifies filenames or extensions, those rules replace the defaults. For example, a server configured for the exact filename `Program` no longer opens `doc.py` just because it was registered for Python. Formatters select files independently.
