@@ -94,6 +94,8 @@ The [setup checks](../tests/parity/language_tool_setup.py) matched 27 command-li
 
 The Debian run at `a41be45` passed 623 ordinary and 623 optimized tests, 22 keyboard cases and 63 terminal replays. The process suite took 628.359 seconds. Of 487 tests, 473 passed, two were skipped and 12 timed out, including a self-check. All 12 passed in isolation on the identical binary (digest prefix `5a3423a6fb58`) in 30.222 seconds.
 
+The full Debian retry used the same binary. The process suite took 337.035 seconds, with 485 passes and two skips because Zsh and Finder were unavailable. The self-check, all 623 sanitizer checks and the package checksum (prefix `8fe2c706bbe9`) passed. All 63 replays passed before and after installation. The cause of the original 12 timeouts remains unknown.
+
 ### Recognizing destructive actions before confirming
 
 At `08bc618`, an unselected destructive action uses the theme’s error color against the dialog background. The host API is now 0.24.0. Lua packages can still declare `red_api = "^0.23.0"`. K1 continues to require explicit approval for every new or changed native grammar, including official packages.
