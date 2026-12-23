@@ -100,6 +100,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Preserving Markdown line breaks on save
+
+At `6f5b040`, K1 checks `formatting.trim_trailing_whitespace_exclude` against the destination filename. An ordinary save uses the name opened, including a symbolic link’s name. Save As uses the new name. If the name has no registered language, K1 falls back to the buffer’s editing language. With Markdown excluded, saving `sample.md` preserves the two trailing spaces that create a hard line break, even after `:syntax off`.
+
+The first [save comparison](../tests/parity/trim_save.py) differed in eight of 13 cases against each Rust reference. The Mac development build (tree `de27c32c`, executable digest prefix `9673955812c2`) then matched all 96 byte checks in 40 workflows per reference against isolated Rust `a9af0d1f` and the published 0.17.0 terminal. The cases covered symbolic links, Save As, mixed LF and CRLF endings, and undo. The build passed 831 sanitizer tests and 71 process tests.
+
+Upstream main still pointed to `a9af0d1f` at 22:45:58 UTC. At 22:46 UTC the locked build still could not resolve Wasmtime 48.0.12.
+
 ### Showing the new language on the first redraw
 
 In five trials at `cdfdc5c`, the first frame showing a complete Lua modeline on line 2,201 still showed the previous language. At `6bad55d` (tree `ed3af1fc`), K1 checks the [first and last lines](../services/live-filetype.k1) before painting the edit when the filetype depends only on those lines and they fit within 16 KiB. Larger reads and full scans of large documents wait for idle time.
