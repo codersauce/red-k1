@@ -76,7 +76,7 @@ ns for visual-extent {
 }
 
 ns for app {
-  fn before-user-edit(*self): size {
+  fn before-user-edit(*self, remember: bool): size {
     let w = self.view()
     if self.visual() and not self.hx.enabled {
       // Vim repeats from the original cursor. A direct binding gets
@@ -87,7 +87,9 @@ ns for app {
       }
       self.vim.capture.extent = visual-extent/capture(self)
     }
-    self.keep-visual()
+    // A direct binding may consume or retain the selection without
+    // updating the area restored by gv. Repeat still needs its shape.
+    if remember self.keep-visual()
     w.cursor
   }
 

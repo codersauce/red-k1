@@ -1,0 +1,68 @@
+#if k1/test ns test-visual-restore {
+  use test-editor/keys
+
+  fn(test-runtime) commenting-retains-the-original-grapheme-columns-in-either-direction() {
+    for forward in [true, false]: span[bool] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      let b = a.install("test.rs", "猫abc\n  βeta\ntail", :none)
+      if forward keys(a, ["l", "v", "j", "l"])
+      else keys(a, ["j", "3", "l", "v", "k"])
+      let w = a.view()
+      let start = b.data.text.caret-at(w.anchor)
+      let end = b.data.text.caret-at(w.cursor)
+      keys(a, ["g", "c"])
+      assert(a.mode is :normal)
+      assert(b.data.text.matches("// 猫abc\n//   βeta\ntail"))
+      keys(a, ["g", "v"])
+      assert(a.mode is :visual)
+      assert-equals(w.anchor, workspace/byte-for(b.data.text.&, start.y, start.x))
+      assert-equals(w.cursor, workspace/byte-for(b.data.text.&, end.y, end.x))
+      keys(a, ["<Esc>", "u"])
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) joining-one-selected-row-cannot-eat-the-next-line() {
+    for mode in ["v", "V", "<C-v>"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("test.txt", "one\ntwo\n", :none)
+      keys(a, [mode, "l", "J"])
+      assert(a.visual())
+      assert(b.data.text.matches("one\ntwo\n"))
+      assert(not b.data.dirty)
+      assert-equals(b.data.current, 0)
+    }
+  }
+
+  fn(test-runtime) a-raw-join-tracks-a-previous-area-without-replacing-it() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "abc\ndef\nlast", :none)
+    keys(a, ["G", "v", "l", "<Esc>", "g", "g", "0", "V", "j", "g", "J"])
+    assert(b.data.text.matches("abcdef\nlast"))
+    keys(a, ["g", "v"])
+    assert(a.mode is :visual)
+    assert-equals(a.view().anchor, 7)
+    assert-equals(a.view().cursor, 8)
+  }
+
+  fn(test-runtime) direct-undo-preserves-the-anchor-until-visual-mode-ends() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "abcde", :none)
+    keys(a, ["v", "l", "l"])
+    a.mapped-action(:str "Delete", 0)
+    assert(b.data.text.matches("de"))
+    assert(b.last-area.is-none())
+    a.mapped-action(:str "Undo", 0)
+    assert(a.mode is :visual)
+    assert(b.last-area.is-none())
+    assert-equals(a.view().anchor, 0)
+    assert-equals(a.view().cursor, 2)
+    keys(a, ["<Esc>", "g", "v", "x"])
+    assert(b.data.text.matches("de"))
+  }
+}

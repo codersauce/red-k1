@@ -121,7 +121,7 @@ ns for app {
       }
       result.write(t.slice(next, t.end(row)))
     }
-    self.begin-labeled(:user, if raw "join lines" else "vim edit")
+    self.begin-transaction(:user, if raw "join lines" else "vim edit", remember = not raw)
     if self.edit(start, end, result.build()) self.moved(at)
     self.normal()
     let _ = self.commit()

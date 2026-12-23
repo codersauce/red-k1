@@ -124,8 +124,10 @@ ns for app {
     }
     let limit = if self.prompt-buffer composer/LIMIT else disk/LIMIT
     if t.check-patches(patches.as-span(), limit) is :err why { self.warn(why); return }
-    self.begin-labeled(:user, "toggle comments")
+    let anchor: ?doc/caret = if self.visual() :some t.caret-at(self.view().anchor) else :none
+    self.begin-transaction(:user, "toggle comments", remember = false)
     self.edit-backwards(patches.as-span())
+    if anchor is :some p { self.view().anchor = workspace/byte-for(t, p.y, p.x) }
     self.moved(t.start(first))
     let _ = self.commit()
   }

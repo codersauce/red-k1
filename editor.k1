@@ -432,9 +432,13 @@ ns for app {
   }
 
   fn normal(*self) {
+    self.keep-visual()
+    self.enter-normal()
+  }
+
+  fn enter-normal(*self) {
     let refresh = self.mode is :command or self.mode is :search or self.mode is :insert or self.visual()
     if self.visual() { self.view().preferred = :unset }
-    self.keep-visual()
     self.mode = :normal
     self.reset-keys()
     self.clamp(self.hx.enabled)
@@ -481,10 +485,14 @@ ns for app {
   }
 
   fn begin-labeled(*self, origin: doc/origin, label: string) {
+    self.begin-transaction(origin, label, remember = true)
+  }
+
+  fn begin-transaction(*self, origin: doc/origin, label: string, remember: bool) {
     let d = self.active().data.&
     // Entering Insert after a change continues the original transaction.
     if d.recording return
-    let cursor = if (origin is :user) self.before-user-edit() else self.view().cursor
+    let cursor = if (origin is :user) self.before-user-edit(remember) else self.view().cursor
     d.begin(cursor, origin)
     d.pending.before-location.vtop = d.text.row(self.view().top)
     if origin is :user and not self.hx.enabled self.reveal-after-page()

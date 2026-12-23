@@ -260,6 +260,10 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   let rows = if a.hx.enabled t.starts.len else t.rows().max(row + 1)
   let line = t.line(row)
   let byte = w.cursor - t.start(row)
+  // A restored line or block can end at the boundary just beyond a
+  // joined line. Paint its last selected glyph and retain the boundary.
+  if id == a.focus and (not a.hx.enabled) and (a.mode is :lines or a.mode is :block) and
+     byte == line.len() and byte > 0 { byte = unicode/previous(line, byte) }
   let tabs = b.indentation.tabs()
   let column = unicode/source-column(line, byte, tabs, a.hx.enabled)
   // A vertical motion can land inside a tab or a two-cell glyph. The

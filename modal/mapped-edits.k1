@@ -33,6 +33,13 @@ ns for app {
       self.resume-typing(paused)
       return
     }
+    if self.visual() {
+      let t = b.data.text.&
+      let anchor = t.caret-at(self.view().anchor)
+      self.undo(redo)
+      self.view().anchor = workspace/byte-for(t, anchor.y, anchor.x)
+      return
+    }
     if (not self.mode is :insert) or not b.data.recording { self.undo(redo); return }
     let typed = b.data.pending.changes.non-empty()
     let after = self.insert-history-cursor()

@@ -191,19 +191,19 @@ ns for app {
     let d = self.active().data.&
     // The range was already captured before this edit remapped its ends.
     if d.recording and d.pending.origin is :user return
-    self.active().special.[1] = :some self.view().anchor.min(self.view().cursor)
-    self.active().special.[2] = :some self.view().anchor.max(self.view().cursor)
-    self.active().last-area = :some .{
-      mode   = self.mode,
-      anchor = self.view().anchor,
-      cursor = self.view().cursor,
-      forward = self.view().anchor <= self.view().cursor
-    }
+    self.remember-area(self.view().anchor, self.view().cursor)
+  }
+
+  fn remember-area(*self, anchor: size, cursor: size) {
+    let b = self.active()
+    b.special.[1] = :some anchor.min(cursor)
+    b.special.[2] = :some anchor.max(cursor)
+    b.last-area = :some .{ mode = self.mode, anchor, cursor, forward = anchor <= cursor }
   }
 
   fn restore-visual(*self) {
     require self.active().last-area is :some previous else {
-      self.say("No previous selection")
+      self.notice("last visual selection is not set")
       return
     }
     self.keep-visual()

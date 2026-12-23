@@ -123,11 +123,15 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
             views.append(saved_grid(ed, path))
             if reference and inspect_reference:
                 inspect_reference(ed, name, path, views)
-        assert writes[1] == source.encode(), (name, writes)
-        if expected:
-            assert writes[0] == expected[0].encode(), (name, writes)
+        if expected and isinstance(expected[0], tuple):
+            assert writes == [value.encode() for value in expected[0]], (name, writes)
+        else:
+            assert writes[1] == source.encode(), (name, writes)
+            if expected:
+                assert writes[0] == expected[0].encode(), (name, writes)
+        assert writes[-1] == source.encode(), (name, writes)
         if reference:
-            assert (writes[0] != writes[1]) == changed, (name, writes)
+            assert (writes[0] != writes[-1]) == changed, (name, writes)
     return views, writes
 
 

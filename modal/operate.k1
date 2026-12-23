@@ -96,8 +96,19 @@ ns for app {
         self.indent(first, last, op == ">", if self.visual() self.count.max(1) else 1)
         return
       }
-      if op == "gc" self.comment(first, last) else self.format-range(first, last)
-      if self.visual() self.normal()
+      if op == "gc" {
+        // Comment markers change byte offsets. Red saves the original
+        // grapheme columns on the new lines when leaving Visual.
+        let head = t.caret-at(self.view().cursor)
+        self.comment(first, last)
+        if self.visual() {
+          if not self.vim.repeating self.remember-area(self.view().anchor, workspace/byte-for(t, head.y, head.x))
+          self.enter-normal()
+        }
+      } else {
+        self.format-range(first, last)
+        if self.visual() self.normal()
+      }
       return
     }
     if op == "gu" or op == "gU" or op == "g~" { self.change-case(op, r); return }
@@ -137,7 +148,7 @@ ns for app {
       return
     }
     if direct.is-some() {
-      self.begin-labeled(:user, if (op == "c") "change selection" else "delete selection")
+      self.begin-transaction(:user, if (op == "c") "change selection" else "delete selection", remember = false)
     } else self.begin(:user)
     if r.lines and op == "c" {
       let indent = if direct.is-none() and self.indent-options().autoindent t.slice(start, first-text(t, first)) else ""
@@ -262,6 +273,10 @@ ns for app {
   }
 
   fn visual-key(*self, key: string): bool {
+    if key == "J" and self.text().row(self.view().anchor) == self.text().row(self.view().cursor) {
+      self.reset-keys()
+      return true
+    }
     if key == "u" or key == "U" or key == "~" {
       let how: casing/change = if key is { "u" -> :lower, "U" -> :upper, _ -> :toggle }
       self.transform-selection(:change how)
