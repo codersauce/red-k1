@@ -130,7 +130,7 @@ fn convert(text: string, depth: size): ?string {
 fn render(text: string): ?string { convert(text, MAX_DEPTH) }
 
 fn inline-body(body: string): ?string {
-  if body.is-empty() or body.trim-ascii-space() != body return :none
+  if body.is-empty() or unicode/trim-text(body) != body return :none
   let amount = true
   for c in body {
     if c != ',' and c != '.' and (c < '0' or c > '9') { amount = false; break }
@@ -150,17 +150,25 @@ fn formulas(text: string, styles: buffer[markdown/ink]): span[swap] {
   while i < text.len() {
     if text.[i] == '\\' { i = i + 2; continue }
     if text.[i].as-u8() != 36 or markdown/protected(styles.[i]) { i = i + 1; continue }
-    let begin = i
-    i = i + 1
-    if begin > 0 and ascii-word(text.[begin - 1]) continue
-    if i < text.len() and text.[i].as-u8() == 36 { i = i + 1; continue }
+    // Display delimiters can also occur inside a paragraph. A formula
+    // only occupies block rows when it is the entire source line.
+    let start = i
+    let width: size = if i + 1 < text.len() and text.[i + 1].as-u8() == 36 2 else 1
+    i = i + width
+    if start > 0 and ascii-word(text.[start - 1]) continue
     require text.drop(i).index-of-string("\$") is :some n else { break }
-    let end = i + n
-    if end + 1 < text.len() and ascii-word(text.[end + 1]) continue
-    if inline-body(text.slice(i, end)) is :some display {
-      result.append(.{ start = begin, end = end + 1, display })
-      i = end + 1
+    let stop = i + n
+    let after = stop + width
+    if width == 2 and (after > text.len() or text.[stop + 1].as-u8() != 36) {
+      i = start + 1
+      continue
     }
+    if markdown/protected(styles.[stop]) continue
+    require inline-body(text.slice(i, stop)) is :some display else { continue }
+    if after >= text.len() or not ascii-word(text.[after]) {
+      result.append(.{ start, end = after, display })
+    }
+    i = after
   }
   result.as-span()
 }
@@ -178,4 +186,31 @@ fn(test-runtime) symbols-and-nested-math() {
   input.write("x")
   for 0.until(40) { input.write("}") }
   assert(render(input.build()).is-none())
+}
+
+fn(test-runtime) money-commands-and-unsupported-formulas() {
+  for source in ["20", "5.00", "1,000", " x", "x ", " x", "x ", "\\unknown{n}", "\\left\\unknown x\\right)"] {
+    assert(inline-body(source).is-none())
+  }
+  assert-equals(inline-body("\\left\\|x\\right\\|").!, "‖x‖")
+  assert-equals(inline-body("\\left\\{x\\right\\}").!, "{x}")
+  assert-equals(inline-body("\\left.x^2\\right|_0").!, "x²|₀")
+  let source = editor/repeated("\\sqrt{", 12000).concat("x").concat(editor/repeated("}", 12000))
+  assert(render(source).is-none())
+  let nested = editor/repeated("n^{\\sqrt{", 20).concat("2").concat(editor/repeated("}}", 20))
+  assert(inline-body(nested).is-none())
+}
+
+fn(test-runtime) dense-inline-math-leaves-code-spans-literal() {
+  let pair = "`\$a^2\$` \$x^2\$ "
+  let text = editor/repeated(pair, 10000)
+  let styles = buffer/filled(text.len(), markdown/ink:plain)
+  markdown/delimiters(text, false, styles, :none)
+  let swaps = formulas(text, styles)
+  assert-equals(swaps.len(), 10000)
+  for item in swaps {
+    assert-equals(item.start, it-index * pair.len() + 8)
+    assert-equals(item.end, item.start + 5)
+    assert-equals(item.display, "x²")
+  }
 }

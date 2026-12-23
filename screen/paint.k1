@@ -96,6 +96,16 @@ fn draw-source(
   used
 }
 
+// A block cursor replaces this cell. An unseen bracket fill must not
+// affect contrast when the cursor is layered over a selection.
+fn bracket-marked(a: *app, pair: ?brackets/hit, at: size): bool {
+  require pair is :some found else { return false }
+  if at != found.first and at != found.last return false
+  if a.view().cursor != at return true
+  let covered = (a.mode is :normal or a.visual()) and commands/key-prefix(a).is-empty() and a.pending.is-empty()
+  not covered
+}
+
 fn draw-content(
   a: *app, f: *frame, w: *window, b: *item, l: layout, part: segment, y: size,
   focus: bool, highlights: *search-highlights, ranges: span[doc/directed], active: bool, paper: role
@@ -108,7 +118,7 @@ fn draw-content(
     let runs: span[highlight/run] = if part.inline and part.row < t.starts.len - 1 {
       highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
     } else []
-    draw-markup(a, f, part, cells, runs, area.x + l.gutter, y, l.width, paper, highlights, w.left)
+    draw-markup(a, f, part, cells, runs, area.x + l.gutter, y, l.width, paper, highlights, w.left, l.brackets)
     let width = if cells.last() is :some last (last.column + last.width - left).max(0) else 0
     return .{ width, at-end = part.end == t.end(part.row) and width <= l.width }
   }
@@ -148,15 +158,9 @@ fn draw-content(
       let first = part.start + at
       let last = part.start + g.end
       let colors: source-colors = .{ fg = token.color, bg = highlights.background(first, last, paper) }
-      let marked = if l.brackets is :some pair (first == pair.first or first == pair.last) else false
+      let marked = bracket-marked(a, l.brackets, first)
       let cover = if multi multi-cover/at(ranges, first) else multi-cover.0
       let selection: helix-cell = if multi :none else hx-cell(ranges, first, last)
-      // A block cursor replaces this cell. An unseen bracket fill must
-      // not affect the contrast of the cursor layered over the selection.
-      if marked and w.cursor == first and (a.mode is :normal or a.visual()) and
-         commands/key-prefix(a).is-empty() and a.pending.is-empty() {
-        marked = false
-      }
       let surface = colors.bg
       if marked { colors = .{ fg = :pair-ink, bg = :pair-paper } }
       if focus and a.hx.enabled {

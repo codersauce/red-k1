@@ -65,6 +65,42 @@
 }
 
 #if k1/test ns tests-markdown {
+  fn(test-runtime) multiline-code-protects-formulas-and-link-actions() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let raw = "intro\n\n``literal a\n\$\$x^2\$\$\n[example](fake)\nend`` and [real](path.md)\n\nend\n"
+    let b = a.install("spans.md", raw, :none)
+    let data = b.markdown.&
+    let t = b.data.text.&
+    let example = raw.index-of-string("example").!
+    let real = raw.index-of-string("real").!
+    for i in 0.until(12) {
+      let mark = mem/current-arena().mark()
+      data.sync(b)
+      data.blocks(t)
+      data.collect-links(t)
+      mem/current-arena().pop-to-mark(mark)
+      assert(data.sections.is-empty())
+      assert(data.inline-code(example))
+      assert(data.link-at(example) is :err _)
+      assert-equals(data.link-at(real).!, "path.md")
+      a.moved(t.start(2))
+      test-editor/keys(a, ["2", "x"])
+      data.sync(b)
+      data.blocks(t)
+      data.collect-links(t)
+      assert-equals(data.sections.len, 1)
+      assert-equals(data.link-at(example - 2).!, "fake")
+      a.undo(false)
+      assert(t.matches(raw))
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) link-target-syntax-and-utf8-validation() {
     let p = markdown/parse-target("docs/caf%C3%A9%20%23notes.md#hello%20world").!
     assert-equals(p.path, "docs/café #notes.md")

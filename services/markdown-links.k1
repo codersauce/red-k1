@@ -101,14 +101,23 @@ fn autolink(value: string): ?string {
 }
 
 fn line-links(
-  text: string, base: size, names: *map[string, string], out: *list[link]
+  text: string, base: size, spans: span[inline-span], names: *map[string, string], out: *list[link]
 ) {
-  if definition(text) is :some item {
+  let in-code = spans.non-empty() and spans.[0].ticks > 0 and spans.[0].start <= base
+  if (not in-code) and definition(text) is :some item {
     out.append(.0 | .{ start = base, end = base + text.len(), definition = true, target = item.target })
     return
   }
   let i: size = 0
+  let next: size = 0
   while i < text.len() {
+    // The same code range that protects a formula also prevents gx
+    // from treating example link syntax as a live destination.
+    while next < spans.len() and spans.[next].end <= base + i { next = next + 1 }
+    if next < spans.len() and spans.[next].start <= base + i and spans.[next].ticks > 0 {
+      i = spans.[next].end - base
+      continue
+    }
     let c = text.[i]
     if c == '\\' { i = i + 2; continue }
     if c == '`' {
@@ -151,8 +160,12 @@ fn line-links(
     } else {
       let name = label
       if text.drop(last).starts-with("[") and paired(text, last, '[', ']') is :some end {
-        if end > last + 1 { name = text.slice(last + 1, end) }
-        last = end + 1
+        // A shortcut reference ends at its label. A following empty
+        // pair remains visible and does not open the target.
+        if end > last + 1 {
+          name = text.slice(last + 1, end)
+          last = end + 1
+        }
       }
       if names.get(reference-name(name)) is :some path { entry.target = path }
       else {
@@ -184,6 +197,7 @@ ns for index {
     let names = map/new[string, string]()
     for row in 0.until(t.rows()) {
       if self.in-code(row) continue
+      if self.inline-code(t.start(row)) continue
       if definition(t.line(row)) is :some item and not names.contains(item.label) {
         names.insert(item.label, item.target)
       }
@@ -191,7 +205,8 @@ ns for index {
     let found: list[link] = []
     for row in 0.until(t.rows()) {
       if self.in-code(row) continue
-      line-links(t.line(row), t.start(row), names.&, found.&)
+      let base = t.start(row)
+      line-links(t.line(row), base, self.spans.as-span().drop(self.span-index(base)), names.&, found.&)
     }
     let items: list[link] = list/new-in(self.memory.space(), found.len)
     for entry in found {

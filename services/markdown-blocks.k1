@@ -63,7 +63,9 @@ fn display-math(t: *doc/text, start: size, data: *index): ?section {
     if stop >= t.rows() or rows.len == 0 return :none
   } else {
     if raw.len() <= 4 or not raw.ends-with("\$\$") return :none
-    let text = formula/render(raw.slice(2, raw.len() - 2).trim-ascii-space()).try
+    let body = raw.slice(2, raw.len() - 2)
+    if body.contains-string("\$\$") return :none
+    let text = formula/render(unicode/trim-text(body)).try
     if text.is-empty() return :none
     rows.append(text)
   }
@@ -118,7 +120,8 @@ ns for index {
         continue
       }
       let text = t.line(row).trim-ascii-space()
-      if text.starts-with("\$\$") and display-math(t, row, self) is :some region {
+      if text.starts-with("\$\$") and (not self.inline-code(t.start(row) + unicode/leading-bytes(t.line(row)))) and
+         display-math(t, row, self) is :some region {
         self.add-section(region)
         row = region.source.last + 1
         continue
