@@ -111,6 +111,8 @@ The frozen Apple Silicon build at `85d3395` (digest prefix `5cfb119028f6`) passe
 
 Only the [tests](../tests/paste-indent.k1) changed at `b805d91`. One checks the size limits with a complete tree. A separate test verifies the entire unformatted paste and undo when no tree is available. Nine focused Mac sanitizer checks passed, including three language server checks.
 
+The Debian x86-64 retry under QEMU used the original `85d3395` executable with the revised tests from `b805d91`. It passed 681 tests per runtime configuration, the self-check and 22 keyboard cases. The process suite took 335.581 seconds, with 496 passes and two skips. The archive checksum matched (prefix `e272c1b29298`). The installed executable was byte-identical to the original (digest prefix `991b36867876`), and both passed all 63 terminal replays.
+
 ### Highlighting JavaScript, TypeScript, JSX, TSX, YAML and Fish
 
 At `f03265d`, K1 uses Rust Red’s highlighting queries for these six languages. The [importer](../tools/highlights.py) checks the query sources and license notices against the pinned grammar revisions. The [replacement test](../tests/source-render.k1) switched grammars 24 times, checked the parameter and built-in name colors and verified that the live arena count returned to its starting value.
