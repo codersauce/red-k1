@@ -94,6 +94,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Checking clipboard reports and complete terminal writes
+
+At `f2ef510`, the command line and attached client both end OSC 52 clipboard writes with BEL (`0x07`). The tests compared the destination, Base64 payload and final byte. They used private terminals and in-memory clients without accessing the system clipboard.
+
+The initial [command-line check](../tests/parity/clipboard_report.py) found 74 differences in 102 reports. All 102 matched after correction. The expanded run matched 148 reports across 24 fixtures, including 12 captured writes. The driver normalized the executable name in the invalid configuration hint.
+
+The Mac development build (tree `472b3c66`) passed 14 groups against each of the isolated Rust `a9af0d1f` terminal and published 0.17.0 release. The 89 Vim histories covered 1,020 screens, 91 clipboard operations and 178 saves, including separate checks for empty replies and visible selections. RPC checks matched 15 transfers and verified seven blocked writes.
+
+The [38 Helix histories](../tests/parity/helix_clipboard.py) matched 315 screens and 135 ordered clipboard operations. For each reference, the terminal test ran both editors with their own clients and K1’s client with the Rust owner. Each of the three pairings matched 15 frames, four complete OSC 52 writes and two saves.
+
+One of the first 97 RPC and related tests failed when a new command-line error replaced an editor message. Restoring the editor’s separate message brought the focused run to 97 passes with one Linux-only helper skipped. The build passed `make check` and 807 sanitizer tests.
+
 ### Checking Agent readiness offline
 
 At `ddfd09a`, `--agent-check` uses the shared semantic version parser. The [offline comparison](../tests/parity/agent_check.py) checks command selection, Unicode output, directories, exit status and colors. Standard output and standard error were independently connected to pipes or terminals. The local programs received only `--version`.
