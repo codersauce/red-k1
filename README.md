@@ -146,7 +146,7 @@ Blood source and manifest files use the bundled grammar. The editor can highligh
 
 Use `:config-diagnostics` to inspect ignored settings and jump to a reported line. `:plugin-status` shows current plugin activity and rejected reloads. Pick a syntax with `:ft` or restore automatic detection with `:syntax auto`.
 
-Run `:!command` for a shell job or `:%!command` to filter a document. **Esc** returns to editing while the job continues. Use `:jobs` to review captured output or cancel the selected command with **Ctrl-C**. Open `:messages` for issues that need attention. You can also click the notification line.
+Run `:!command` for a shell job or `:%!command` to filter a document. For example, `:2,5!sort` replaces just lines 2 through 5. Use `:!!` to repeat the last shell command and `:%!!` to use it as a filter. Within a command, `%` names the current file and `#` names the alternate. Escape a literal placeholder with a backslash, as in `:!printf '\%s' hello`. **Esc** returns to editing while the job continues. Use `:jobs` to review captured output or cancel the selected command with **Ctrl-C**. Open `:messages` for issues that need attention. You can also click the notification line.
 
 In either view, **/** searches summaries and details, **f** cycles filters and **j** or **k** selects a row. **Ctrl-D** and **Ctrl-U** scroll details five rows at a time. **y** copies the details to the default register, including the suggested remedy. **Enter** or **d** dismisses the item. On a running job it marks the item read and lets the job continue.
 

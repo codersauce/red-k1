@@ -6,12 +6,6 @@ type shell = {
   memory: lifetime/region,
   batch: filter-batch,
   proc: child/process,
-  filter: bool,
-  id: size,
-  revision: size,
-  generation: size,
-  start: size,
-  stop: size,
   command: string
 }
 
@@ -21,68 +15,52 @@ fn close-shell(s: *shell) {
   s.* = .0
 }
 
+// Normalize LF and CRLF to the document's first line ending. A bare CR
+// in command output is data, not part of a CRLF pair.
+fn filter-text(data: string, ending: string, followed: bool): string {
+  let text = if data.contains('\r') value/replace(data, "\r\n", "\n") else data
+  if ending != "\n" { text = value/replace(text, "\n", ending) }
+  if followed and text.non-empty() and not text.ends-with("\n") text.concat(ending) else text
+}
+
+type filter-target = { id: size, revision: size, generation: size, lines: filter-lines }
+
 ns for app {
-  fn shell-command(*self, input: string): bool {
-    require input.index-of-string("!") is :some sep else { return false }
-    let range = input.take(sep)
-    let filter = range.non-empty()
+  fn start-shell-job(*self, command: string, filter: ?filter-lines) {
+    if self.jobs.len >= messages/CAPACITY { self.warn("Too many running jobs"); return }
     let b = self.active()
-    let t = self.text()
-    let from: size = 0
-    let to = t.len()
-    if filter and range != "%" {
-      let span = range.split-once(",")
-      let lo = self.address(span.before)
-      let hi = self.address(span.after ? span.before)
-      if lo < 0 or hi < 0 return false
-      if hi < lo or hi >= t.rows() { self.warn("Invalid filter range"); return true }
-      from = t.start(lo)
-      to = t.after(hi)
-    }
-    if self.vim.depth > 0 { self.warn("Run shell commands directly"); return true }
-    let command = input.drop(sep + 1).trim-ascii-space()
-    if command.is-empty() { self.warn("Expected a shell command"); return true }
-    if self.jobs.len >= messages/CAPACITY { self.warn("Too many running jobs"); return true }
-    if filter and (b.readonly or to - from > 8388608) {
-      self.warn("Cannot filter this range")
-      return true
-    }
+    if filter.is-some() and self.block-edit(b, "Cannot filter this range") return
     let sh = std/sys/env("SHELL") ? "/bin/sh"
     let proc = if child/shell(command, self.root, sh) is {
       :ok child -> child,
-      :err reason -> { self.warn(reason); return true }
+      :err reason -> { self.warn(reason); return }
     }
-    if filter and not proc.send(t.slice(from, to)) {
-      proc.destroy()
-      self.warn("Cannot send filter input")
-      return true
+    let target: ?filter-target = :none
+    if filter is :some rows {
+      // A filter can finish before reading its whole input. Still drain
+      // both output pipes and use its exit status before committing.
+      proc.allow-closed-input = true
+      proc.queue-limit = disk/LIMIT
+      if not proc.send(b.data.text.slice(rows.start, rows.stop)) {
+        proc.destroy()
+        self.warn("Cannot send filter input")
+        return
+      }
+      target = :some .{ id = b.data.id, revision = b.data.revision, generation = b.generation, lines = rows }
     }
     proc.close-after-write = true
-    // pump() reads at most eight 8 KiB chunks from each pipe. Drain
-    // stderr on every poll so one stream cannot block the other.
+    // pump() reads at most eight 8 KiB chunks per pipe between polls.
     proc.error-limit = 65536
     let id = self.messages.push("Red", "Shell running: $command", "\$ $command\n", :info, :running)
-    if id == 0 { proc.destroy(); self.warn("Too many running jobs"); return true }
-    let memory = lifetime/region.0
+    if id == 0 { proc.destroy(); self.warn("Too many running jobs"); return }
     let owner = lifetime/region.0
-    let job = owner.pin(shell-job.0)
-    job.owner = owner
-    job.task = id
-    job.shell = .0 | .{
-      memory     = memory,
-      proc,
-      filter,
-      start      = from,
-      stop       = to,
-      id         = b.data.id,
-      revision   = b.data.revision,
-      generation = b.generation
-    }
-    job.shell.command = command.copied-in(job.shell.memory.space())
+    // The job and its expanded command die together. A fixed-size pin
+    // holds only the struct, so allocate both from a growable region.
+    let memory = owner.space()
+    let job = memory.new(shell-job.0 | .{ owner, task = id, proc, target, command = command.copied-in(memory) })
     self.jobs.append-in(self.registry.space(), job)
     self.open-messages(true, id)
     self.say("")
-    true
   }
 
   fn can-cancel-shell(*self): bool {
@@ -105,8 +83,8 @@ ns for app {
     for i in 0.until(self.jobs.len) {
       let job = self.jobs.[i]
       if job.task != id continue
-      self.messages.update(id, "Shell cancelled: ${job.shell.command}",
-                           job.output.details(job.shell.command), :cancelled)
+      self.messages.update(id, "Shell cancelled: ${job.command}",
+                           job.output.details(job.command), :cancelled)
       job.close()
       for j in (i + 1).until(self.jobs.len) { self.jobs.[j - 1] = self.jobs.[j] }
       self.jobs.len = self.jobs.len - 1
@@ -115,20 +93,44 @@ ns for app {
     }
   }
 
-  fn apply-filter(*self, s: *shell, text: string): result[empty, string] {
-    if not std/utf8/is-valid(text.span-bytes()) return :err "Non-UTF-8 output. No changes applied"
-    require self.lookup(s.id) is :some target else { return :err "Target closed. See :jobs" }
-    if target.generation != s.generation or target.data.revision != s.revision or
-       target.data.recording or target.readonly or target.conflict {
-      return :err "Filter target changed. See :jobs"
+  fn apply-filter(*self, s: filter-target, text: string): result[empty, string] {
+    require self.lookup(s.id) is :some b else { return :err "shell filter target buffer is no longer open" }
+    let d = b.data.&
+    if b.generation != s.generation or d.revision != s.revision or d.recording or b.conflict {
+      return :err "shell filter result is stale; buffer changed while the command was running"
+    }
+    if b.readonly or b.directory.is-some() or b.preview.is-some() return :err "Cannot filter this range"
+    if not std/utf8/is-valid(text.span-bytes()) return :err "shell filter output is not valid UTF-8"
+
+    let t = d.text.&
+    let start = s.lines.start
+    let ending = if (t.newline(0) == "\r\n") "\r\n" else "\n"
+    let replacement = filter-text(text, ending, s.lines.stop < t.len())
+    // Removing the last unterminated line removes its leading separator
+    // too. The preceding line then remains unterminated.
+    if replacement.is-empty() and s.lines.stop == t.len() and start > 0 and
+       s.lines.stop > start and t.byte-at(s.lines.stop - 1) != 10 {
+      start = t.end(t.row(start) - 1)
+    }
+    if t.len() - (s.lines.stop - start) + replacement.len() > disk/LIMIT {
+      return :err "Edit exceeds the 64 MiB document limit"
     }
     let active = s.id == self.view().buffer-id
-    target.data.begin(if active self.view().cursor else target.cursor, :formatter)
-    let _ = self.change(target, s.revision, s.start, s.stop, text)
-    if active self.clamp(false)
-    let changed = target.data.commit(if active self.view().cursor else target.cursor)
-    if changed self.say("Filter applied. Press u to undo")
-    else if not self.error self.say("Filter returned the same text")
+    if active self.begin-labeled(:formatter, "shell filter")
+    else {
+      d.begin(b.cursor, :formatter)
+      d.pending.label = "shell filter"
+      d.pending.before-location.vtop = t.row(b.top)
+    }
+    let _ = self.change(b, s.revision, start, s.lines.stop, replacement)
+    let at = if t.row(start) >= t.rows() t.start(t.rows() - 1) else start
+    if active {
+      self.moved(at)
+      let _ = self.commit()
+    } else {
+      b.cursor = at
+      let _ = d.commit(at)
+    }
     :ok
   }
 
@@ -167,7 +169,9 @@ ns for app {
 // The shell request and its bounded display transcript die together.
 type shell-job = {
   owner: lifetime/region,
-  shell,
+  command: string,
+  proc: child/process,
+  target: ?filter-target,
   task: size,
   reported: size,
   output: messages/transcript,
@@ -178,13 +182,12 @@ ns for shell-job {
   fn close(*self) {
     let owner = self.owner
     self.output.memory.release()
-    close-shell(self.shell.&)
+    self.proc.destroy()
     owner.release()
   }
 
   fn poll(*self, a: *app): bool {
-    let s = self.shell.&
-    let p = s.proc.&
+    let p = self.proc.&
     p.pump()
     let raw = p.incoming.view()
     let stdout = raw.drop(self.reported)
@@ -193,29 +196,29 @@ ns for shell-job {
     if changed {
       self.output.append(stdout, errors)
       p.errors.clear()
-      if s.filter { self.reported = raw.len() }
+      if self.target.is-some() { self.reported = raw.len() }
       else p.incoming.consume(raw.len())
     }
     let failure = ""
-    if p.failed or (s.filter and raw.len() > 8388608) {
+    if p.failed {
       failure = "Command exceeded output limit"
     } else if not p.done() {
       if changed {
-        a.messages.update(self.task, "Shell running: ${s.command}", self.output.details(s.command), :running)
+        a.messages.update(self.task, "Shell running: ${self.command}", self.output.details(self.command), :running)
       }
       return changed
     } else if p.status != 0 {
       failure = "exit status: ${p.status}"
-    } else if s.filter {
-      if a.apply-filter(s, raw) is :err why { failure = why }
+    } else if self.target is :some target {
+      if a.apply-filter(target, raw) is :err why { failure = why }
     }
-    let details = self.output.details(s.command)
+    let details = self.output.details(self.command)
     if failure.non-empty() {
-      let summary = "Shell failed ($failure): ${s.command}"
+      let summary = "Shell failed ($failure): ${self.command}"
       a.messages.update(self.task, summary, details, :failed)
       a.error = true
     } else {
-      let summary = "Shell finished: ${s.command}"
+      let summary = "Shell finished: ${self.command}"
       a.messages.update(self.task, summary, details, :succeeded)
     }
     self.finished = true

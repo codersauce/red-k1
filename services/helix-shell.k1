@@ -46,7 +46,7 @@ ns for app {
     let word = hx-shell/active-word(self.prompt)
     h.replace-from = word.start
     let start = word.text.len()
-    while start > 0 and word.text.[start - 1] != hx-shell/SEPARATOR.[0] { start = start - 1 }
+    while start > 0 and word.text.[start - 1] != shell-words/SEPARATOR.[0] { start = start - 1 }
     let parent = word.text.take(start)
     let query = word.text.drop(start)
     let names = if word.program and parent.is-empty() {

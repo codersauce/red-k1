@@ -380,7 +380,7 @@ class WorkspaceTest(unittest.TestCase):
         e = self.start("a.txt")
         e.send(":%!tr a-z A-Z\r")
         e.sees("Jobs · all")
-        e.sees("Filter applied")
+        e.sees("Shell finished")
         e.send("\x1b")
         e.wait(lambda: "Jobs · all" not in e.screen)
         e.sees("HELLO")
@@ -391,7 +391,7 @@ class WorkspaceTest(unittest.TestCase):
         e.send("\x1b")
         e.wait(lambda: "Jobs · all" not in e.screen)
         e.send("iQ")
-        e.sees("Filter target changed")
+        e.sees("shell filter result is stale")
         # A late job reply can redraw the previous mode. Wait for each
         # focus transition before sending the next command.
         e.send("\x1b", frame=False)

@@ -1,5 +1,6 @@
 """Shell work remains interactive and cancellable across surface changes."""
 
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -120,13 +121,93 @@ end}
         e.sees("project text")
         e.quit()
 
-    def test_only_display_output_is_stripped_from_filters(self):
+    def test_early_stdin_close_uses_the_process_exit_status(self):
+        path = self.root / "long.txt"
+        original = b"value\n" * 80000
+        path.write_bytes(original)
+        e = self.e
+        e.send(":edit long.txt\r")
+        e.sees("long.txt")
+        # A pipe cannot hold the whole buffer. Neither command reads
+        # any input, so a closed reader is guaranteed before completion.
+        e.send(":%!printf rejected; exit 7\r", frame=False)
+        e.sees("Shell failed (exit status: 7)")
+        e.send("\x1b")
+        e.wait(lambda: "Jobs ·" not in e.screen and "value" in e.screen)
+        e.send(":%!printf replacement\r", frame=False)
+        e.wait(lambda: "✓ Shell finished: printf replac" in e.screen and "$ printf replacement" in e.screen)
+        e.send("\x1b")
+        e.wait(lambda: "Jobs ·" not in e.screen and "1 replacement" in e.screen)
+        self.assertEqual(path.read_bytes(), original)
+        e.send("u", frame=False)
+        e.wait(lambda: "1 value" in e.screen)
+        e.quit(":wq\r")
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_expanded_paths_remain_literal_arguments_and_repeat_the_same_job(self):
+        path = self.root / "a file's $NAME.txt"
+        path.write_bytes(b"names\n")
+        (self.root / "capture.py").write_text(
+            "import json,sys\n"
+            "with open('arguments', 'a') as f: print(json.dumps(sys.argv[1:]),file=f)\n"
+        )
+        ed = Editor(self.root, [path.name], {"SHELL": "/bin/sh", "NAME": "wrong"})
+        self.addCleanup(ed.close)
+        ed.sees("1 names")
+        command = """:!python3 capture.py % '%' "%" """
+        ed.send(command.rstrip() + "\r", frame=False)
+        ed.sees("Shell finished")
+        ed.send("\x1b")
+        ed.wait(lambda: "Jobs ·" not in ed.screen)
+        ed.send(":edit original.txt\r")
+        ed.sees("project text")
+        ed.send(":!!\r", frame=False)
+        ed.wait(lambda: "2 retained" in ed.screen and "Shell finished" in ed.lines.get(ed.rows, ""))
+        ed.send("\x1b")
+        ed.wait(lambda: "Jobs ·" not in ed.screen)
+        ed.send(":!python3 capture.py # %\r", frame=False)
+        ed.wait(lambda: "3 retained" in ed.screen and "Shell finished" in ed.lines.get(ed.rows, ""))
+        records = [json.loads(line) for line in (self.root / "arguments").read_text().splitlines()]
+        expected = [str(path.resolve())] * 3
+        self.assertEqual(records, [expected, expected, [str(path.resolve()), str(self.file.resolve())]])
+        self.assertEqual(path.read_bytes(), b"names\n")
+        self.assertEqual(self.file.read_bytes(), b"project text\n")
+
+    def test_missing_visual_marks_never_filter_another_document(self):
+        ed = self.e
+        ed.send("V")
+        ed.sees("V-LINE")
+        ed.send("\x1b", frame=False)
+        ed.sees("NORMAL")
+        (self.root / "sibling.txt").write_text("other\n")
+        ed.send(":edit sibling.txt\r")
+        ed.sees("1 other")
+        ed.send(":'<,'>!printf changed\r", frame=False)
+        ed.sees("last visual range is not set")
+        ed.quit(":wq\r")
+        self.assertEqual((self.root / "sibling.txt").read_bytes(), b"other\n")
+
+    def test_legacy_dot_and_dollar_ranges_require_the_extension(self):
+        path = self.root / "extension.txt"
+        path.write_text("one\ntwo\n")
+        ed = Editor(self.root, ["-c", "k1_filter_addresses=true", path.name])
+        self.addCleanup(ed.close)
+        ed.sees("1 one")
+        for command, text in ((".!printf start", "1 start"), ("$!printf end", "2 end")):
+            ed.send(":" + command + "\r", frame=False)
+            ed.wait(lambda: "Shell finished: printf" in ed.screen and command[2:] in ed.screen)
+            ed.send("\x1b")
+            ed.wait(lambda: "Jobs ·" not in ed.screen and text in ed.screen)
+        ed.quit(":wq\r")
+        self.assertEqual(path.read_bytes(), b"start\nend")
+
+    def test_filter_uses_the_document_line_ending(self):
         e = self.e
         e.send(":%!printf 'first\\r\\nnext\\r\\n'\r")
-        e.sees("Filter applied")
+        e.sees("Shell finished")
         self.close_filter(e)
         e.quit(":wq\r")
-        self.assertEqual(self.file.read_bytes(), b"first\r\nnext\r\n")
+        self.assertEqual(self.file.read_bytes(), b"first\nnext\n")
 
     def close_filter(self, editor):
         editor.send("\x1b")

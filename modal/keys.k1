@@ -253,12 +253,7 @@ ns for app {
       "<C-w>" -> { self.pending = "window"; return },
       ":" -> {
         let visual = self.visual()
-        if visual {
-          self.keep-visual()
-          let other = t.row(w.anchor)
-          self.confirm.first-visual = row.min(other)
-          self.confirm.last-visual = row.max(other)
-        }
+        if visual self.keep-visual()
         self.start-prompt(:command, if visual and count == 1 "'<,'>" else "")
       },
       "/" or "?" -> self.start-search(key == "?", count),

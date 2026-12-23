@@ -6,8 +6,6 @@ use std/files
 type word = { start: size, text: string, program: bool }
 type ranked = { index: size, score: size }
 
-let SEPARATOR: string = #if params.windows "\\" else "/"
-
 fn active-word(line: string): word {
   let start: size = 0
   let quote = '\0'
@@ -36,32 +34,6 @@ fn active-word(line: string): word {
     i = c.end
   }
   .{ start, text = value.build(), program }
-}
-
-// Keep a directory's final separator outside the quotes. Enter can then
-// distinguish directory traversal from submitting the completed command.
-fn literal(name: string): ?string {
-  let simple = true
-  for cp in std/utf8/code-points(name) {
-    let n = cp.i()
-    if n == 95 or n == 45 or n == 46 or n == 47 or (params.windows and n == 92) continue
-    if unicode/words/lookup(n).alphanumeric continue
-    simple = false
-    break
-  }
-  if simple return :some name
-  let suffix = if name.ends-with(SEPARATOR) SEPARATOR else ""
-  let body = name.drop-right(suffix.len())
-  #if params.windows {
-    // cmd.exe expands these even in double quotes.
-    for c in body {
-      if c == '"' or c == '%' or c == '!' or c == '\r' or c == '\n' return :none
-    }
-    :some "\"$body\"$suffix"
-  } else {
-    let escaped = value/replace(body, "'", "'\\''")
-    :some "'$escaped'$suffix"
-  }
 }
 
 fn directory-choice(text: string): bool {
@@ -99,7 +71,7 @@ fn paths(root: string, parent: string, hidden: bool): span[string] {
     if (not hidden) and name.starts-with(".") continue
     let path = directory/join(folder, name)
     let kind = directory/kind(path, disk/os/kind(path.to-c()), true)
-    let suffix = if (kind ? "") == "directory" SEPARATOR else ""
+    let suffix = if (kind ? "") == "directory" shell-words/SEPARATOR else ""
     entries.append("$name$suffix")
   }
   entries.sort()
@@ -118,7 +90,7 @@ fn complete(alloc: *arena, names: span[string], parent: string, query: string): 
   let order: list[ranked] = []
   for name in names {
     // Match the file name alone. The parent and slash are for display.
-    let bare = if name.ends-with(SEPARATOR) name.drop-right(1) else name
+    let bare = if name.ends-with(shell-words/SEPARATOR) name.drop-right(1) else name
     require rank(bare, query) is :some score else { continue }
     order.append(.{ index = it-index, score })
   }
@@ -126,7 +98,7 @@ fn complete(alloc: *arena, names: span[string], parent: string, query: string): 
   order.sort-by(fn[stride] entry. entry.index - stride * entry.score)
   let result: list[string] = list/new-in(alloc, order.len)
   for hit in order {
-    if literal(parent.concat(names.[hit.index])) is :some item {
+    if shell-words/literal(parent.concat(names.[hit.index])) is :some item {
       result.append-in(alloc, item.copied-in(alloc))
     }
   }
@@ -139,11 +111,11 @@ fn complete(alloc: *arena, names: span[string], parent: string, query: string): 
     assert(command.program)
     assert-equals(command.start, 6)
     assert-equals(command.text, "gr")
-    assert-equals(hx-shell/literal("word-1/日本語.txt").!, "word-1/日本語.txt")
+    assert-equals(shell-words/literal("word-1/日本語.txt").!, "word-1/日本語.txt")
     #if params.windows {
-      assert(hx-shell/literal("a%HOME%").is-none())
-      assert(hx-shell/literal("a!").is-none())
-      assert-equals(hx-shell/literal("two words\\").!, "\"two words\"\\")
+      assert(shell-words/literal("a%HOME%").is-none())
+      assert(shell-words/literal("a!").is-none())
+      assert-equals(shell-words/literal("two words\\").!, "\"two words\"\\")
     } else {
       for start in ["printf 'two w", "printf two\\ w"] {
         let arg = hx-shell/active-word(start)
@@ -152,9 +124,9 @@ fn complete(alloc: *arena, names: span[string], parent: string, query: string): 
         assert-equals(arg.text, "two w")
       }
       let name = "two words'\$(false)"
-      let quoted = hx-shell/literal(name).!
+      let quoted = shell-words/literal(name).!
       assert-equals(hx-shell/active-word("printf $quoted").text, name)
-      assert-equals(hx-shell/literal("two words/").!, "'two words'/")
+      assert-equals(shell-words/literal("two words/").!, "'two words'/")
     }
   }
 

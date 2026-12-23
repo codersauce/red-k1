@@ -143,7 +143,7 @@ ns for app {
     let before = self.observe-input()
     defer { if action.non-empty() self.publish-visit(action, before, command = true) }
     if batch and not ex/safe-in-bufdo(call) {
-      self.warn("bufdo does not support commands outside its supported non-interactive subset: ${value/quote(input)}")
+      self.refuse-command("bufdo does not support commands outside its supported non-interactive subset: ${value/quote(input)}")
       return
     }
     if cmd == "bufdo" { self.buffer-do(call.range, arg); return }

@@ -882,7 +882,7 @@ end}
         e = Editor(self.root, ["--attach", "test"])
         self.addCleanup(e.close)
         e.sees("Jobs · all")
-        e.sees("Filter applied")
+        e.sees("Shell finished")
         e.send("\x1b")
         e.wait(lambda: "Jobs · all" not in e.screen)
         e.sees("ABC")

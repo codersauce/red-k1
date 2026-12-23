@@ -176,7 +176,7 @@ def run(root, command=local_command):
         interrupt_filter(root, again)
         check_owner()
         final = connect("attach")
-        final.wait(lambda: "Filter applied" in final.screen, timeout=20)
+        final.wait(lambda: "Shell finished" in final.screen, timeout=20)
         final.send(ESC)
         final.wait(lambda: "Jobs · all" not in final.screen)
         final.sees("DRAFT FIRST LATER")

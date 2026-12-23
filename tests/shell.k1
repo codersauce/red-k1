@@ -1,0 +1,72 @@
+#if k1/test ns test-shell {
+  fn(test-runtime) range-output-respects-existing-line-boundaries() {
+    assert-equals(editor/filter-text("", "\r\n", true), "")
+    assert-equals(editor/filter-text("a\rb\r\nc\n", "\n", false), "a\rb\nc\n")
+    assert-equals(editor/filter-text("first\nsecond", "\r\n", true), "first\r\nsecond\r\n")
+    assert-equals(editor/filter-text("a\nb\r\n", "\r\n", false), "a\r\nb\r\n")
+    assert-equals(editor/filter-text("last", "\n", false), "last")
+  }
+
+  fn(test-runtime) history-expands-once-and-protects-literal-names() {
+    let previous = "printf '%s' 'last file'"
+    assert-equals(shell-words/expand("!", "new", "other", previous).!, previous)
+    assert-equals(shell-words/expand("echo \\% \\# \\!", "new", "other", previous).!, "echo % # !")
+    assert-equals(shell-words/expand("cat % #", "new", "other", previous).!, "cat new other")
+    assert(shell-words/expand("echo %", "a\nb", "", "") is :err)
+    let large = editor/repeated("x", 32768)
+    assert-equals(shell-words/expand("!!", "", "", large).!.len(), 65536)
+    assert(shell-words/expand("!!!", "", "", large) is :err)
+  }
+
+  fn(test-runtime) a-filter-needs-current-marks-and-a-direct-user-command() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("a.txt", "one\ntwo\nthree\n", :none)
+    assert(a.filter-range("'<", "'>") is :err)
+    assert(a.filter-range("0", "1") is :err)
+    assert(a.filter-range("3", "2") is :err)
+    let rows = a.filter-range("2", "99").!
+    assert-equals(rows.start, 4)
+    assert-equals(rows.stop, b.data.text.len())
+    a.vim.depth = 1
+    a.command("%!cat")
+    assert(a.error)
+    assert(a.last-shell.text.is-empty())
+    assert(a.jobs.is-empty())
+    assert(b.data.text.matches("one\ntwo\nthree\n"))
+  }
+
+  fn(test-runtime) running-jobs-retain-their-own-expanded-command() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("a.txt", "original\n", :none)
+    let large = "true ${editor/repeated("x", 7000)}"
+    for pass in 0.until(8) {
+      let mark = mem/current-arena().mark()
+      a.command("!$large")
+      a.command("!true")
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(a.jobs.len, 2)
+      assert-equals(a.jobs.[0].command, large)
+      assert-equals(a.jobs.[1].command, "true")
+      assert-equals(a.last-shell.text, "true")
+      a.cancel-job(a.jobs.[0].task)
+      a.cancel-job(a.jobs.[0].task)
+      assert(a.jobs.is-empty())
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-bounded-pipe-can-reuse-space-without-changing-the-default() {
+    let queue = child/queue.0
+    defer queue.destroy()
+    assert(queue.append-bounded("abc", 3))
+    assert(not queue.append-bounded("d", 3))
+    queue.consume(2)
+    assert(queue.append-bounded("de", 3))
+    assert-equals(queue.view(), "cde")
+    assert(queue.append("f"))
+    assert-equals(queue.view(), "cdef")
+  }
+}

@@ -178,6 +178,15 @@ direction, CRLF input and atomic undo. The ESC and soft hyphen cases
 check visible control markers independently. Use `--strict` to count
 their raw screen differences too.
 
+Use `python3 tests/parity/shell_filters.py .cache/editor-update/target/release/red`
+for Ex filter boundaries, range errors, shell history and the actual edit
+after closing Jobs. It validates timestamps before masking the clock digits.
+Use `--strict` to report the original caret differences. Use `--large` to
+filter and undo files above both the former 8 MiB cap and the default
+32 MiB child queue. The [language server check](shell_language.py) uses
+the same invocation with a gated local command and compares each change,
+save and close notification, including background and stale targets.
+
 Run `python3 tests/parity/helix_shell.py .cache/editor-update/target/release/red` on Unix
 to compare shell completions, register and history input, cancellation and the five
 typed filter forms. The fixture supplies a private PATH. It checks completed

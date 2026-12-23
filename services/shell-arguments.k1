@@ -1,0 +1,91 @@
+// Ex command history belongs to this editor. A running job always owns
+// its own copy, so a new invocation can replace the previous command.
+ns shell-words
+
+type history = { text: string, storage: lifetime/bytes }
+let SEPARATOR: string = #if params.windows "\\" else "/"
+let MAX_COMMAND: size = 65536
+
+fn token(c: char): bool { c == '%' or c == '#' or c == '!' }
+
+// Keep a directory's final separator outside the quotes. Enter can then
+// distinguish directory traversal from submitting the completed command.
+fn literal(name: string): ?string {
+  let simple = true
+  for cp in std/utf8/code-points(name) {
+    let n = cp.i()
+    if n == 95 or n == 45 or n == 46 or n == 47 or (params.windows and n == 92) continue
+    if unicode/words/lookup(n).alphanumeric continue
+    simple = false
+    break
+  }
+  if simple return :some name
+  let suffix = if name.ends-with(SEPARATOR) SEPARATOR else ""
+  let body = name.drop-right(suffix.len())
+  #if params.windows {
+    // cmd.exe expands these even in double quotes.
+    for c in body {
+      if c == '"' or c == '%' or c == '!' or c == '\r' or c == '\n' return :none
+    }
+    :some "\"$body\"$suffix"
+  } else {
+    let escaped = value/replace(body, "'", "'\\''")
+    :some "'$escaped'$suffix"
+  }
+}
+
+// Insert a filename as one argument. When the user already opened a
+// quote, escape only the characters that would change its meaning.
+fn filename(path: string, quote: char): ?string {
+  if path.contains('\0') or path.contains('\n') or path.contains('\r') return :none
+  if quote == '\0' return literal(path)
+  #if params.windows {
+    if path.contains('"') or path.contains('%') or path.contains('!') return :none
+    :some path
+  } else {
+    if quote == '\'' return :some value/replace(path, "'", "'\\''")
+    let out = string-builder/new()
+    for c in path {
+      if c == '\\' or c == '"' or c.as-u8() == 36 or c == '`' out.write-char('\\')
+      out.write-char(c)
+    }
+    :some out.build()
+  }
+}
+
+fn expand(raw: string, current: string, alternate: string, previous: string): result[string, string] {
+  if raw.trim-ascii-space().is-empty() return :err "usage: !{shell command}"
+  let out = string-builder/new()
+  let quote = '\0'
+  let escaped = false
+  let i: size = 0
+  while i < raw.len() {
+    let c = raw.[i]
+    i = i + 1
+    if c == '\\' and i < raw.len() and token(raw.[i]) {
+      out.write-char(raw.[i])
+      i = i + 1
+      escaped = false
+    } else if c == '!' {
+      if previous.is-empty() return :err "No previous shell command"
+      if previous.len() + out.peek().len() > MAX_COMMAND return :err "Shell command too long"
+      out.write(previous)
+    } else if c == '%' or c == '#' {
+      let path = if c == '%' current else alternate
+      if path.is-empty() {
+        if c == '%' return :err "No current file name for %"
+        return :err "No alternate file name for #"
+      }
+      require filename(path, quote) is :some word else { return :err "Cannot quote this file name safely" }
+      out.write(word)
+    } else {
+      if escaped { escaped = false }
+      else if (not params.windows) and c == '\\' and quote != '\'' { escaped = true }
+      else if quote == c { quote = '\0' }
+      else if quote == '\0' and (c == '"' or ((not params.windows) and c == '\'')) { quote = c }
+      out.write-char(c)
+    }
+    if out.peek().len() > MAX_COMMAND return :err "Shell command too long"
+  }
+  :ok out.build()
+}

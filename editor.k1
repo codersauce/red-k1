@@ -166,6 +166,7 @@ type app = {
   zoomed: bool,
   resize: resizing,
   shell,
+  last-shell: shell-words/history,
   jobs: list[*shell-job],
   messages: messages/store,
   browser: messages/browser,
@@ -343,6 +344,7 @@ fn destroy(a: *app) {
   a.comparison.close()
   a.mapping.storage.release()
   close-shell(a.shell.&)
+  a.last-shell.storage.release()
   for job in a.jobs { job.close() }
   a.browser.close()
   a.updater.worker.destroy()

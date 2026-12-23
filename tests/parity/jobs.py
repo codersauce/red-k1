@@ -10,8 +10,9 @@ from ssh_loss import interrupt_filter
 
 
 def close(editor):
-    editor.send("\x1b")
-    editor.wait(lambda: "Jobs · " not in editor.screen and "Messages · " not in editor.screen)
+    editor.send("\x1b", frame=False)
+    editor.wait(lambda: editor.cursor is not None and "Jobs · " not in editor.screen
+                and "Messages · " not in editor.screen and "Jobs /" not in editor.screen)
 
 
 def run(exe, reference):
@@ -34,9 +35,11 @@ def run(exe, reference):
         editor.send("\x03")
         editor.wait(lambda: "cancel" in editor.screen.lower().replace("cancel command", ""))
         (root / "resume").touch()
-        editor.send("/survived\r")
-        editor.sees("first visible")
-        editor.sees("survived")
+        editor.send("/survived\r", frame=False)
+        # The search field echoes the query before the command finishes.
+        # Require both lines in the selected result after Enter.
+        editor.wait(lambda: "Jobs · all" in editor.screen and "Shell finished: sh slow.sh" in editor.screen
+                    and "first visible" in editor.screen and "survived" in editor.screen)
         assert not (root / "unexpected").exists()
         close(editor)
         editor.send(":messages\r")

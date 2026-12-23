@@ -18,9 +18,11 @@ ns for queue {
   fn view(*self): string { string/wrap-bytes(self.data.as-span()).drop(self.head) }
   fn consume(*self, n: size) { self.head = self.head + n }
 
-  fn append(*self, data: string): bool {
+  fn append(*self, data: string): bool { self.append-bounded(data, LIMIT) }
+
+  fn append-bounded(*self, data: string, limit: size): bool {
     let remain = self.data.len - self.head
-    if remain + data.len() > LIMIT return false
+    if remain + data.len() > limit return false
     if remain == 0 and self.data.cap() > 65536 and data.len() < self.data.cap() / 4 {
       self.destroy()
     } else if self.head > 0 and (remain == 0 or self.head > self.data.len / 2 or
@@ -62,6 +64,7 @@ type process = {
   ended: bool,
   status: i32,
   failed: bool,
+  queue-limit: size,
   error-limit: size,
   allow-closed-input: bool,
   close-after-write: bool
@@ -167,8 +170,10 @@ ns for process {
     self.* = .0
   }
 
+  fn limit(*self): size { if self.queue-limit == 0 LIMIT else self.queue-limit }
+
   fn send(*self, text: string): bool {
-    self.pid > 0 and self.fds.[0] >= 0 and self.outgoing.append(text)
+    self.pid > 0 and self.fds.[0] >= 0 and self.outgoing.append-bounded(text, self.limit())
   }
 
   fn stderr(*self): string {
@@ -210,7 +215,7 @@ ns for process {
         moved = true
         let chunk = string/wrap-raw(buf.data-ptr(), n.as-size())
         if i == 1 {
-          if not self.incoming.append(chunk) { self.failed = true; break }
+          if not self.incoming.append-bounded(chunk, self.limit()) { self.failed = true; break }
         } else if stderr is :some stream {
           if not stream.append(chunk) { self.failed = true; break }
         } else {
