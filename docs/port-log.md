@@ -42,6 +42,7 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `4454a15` | 6,259 | 1,822 | 4,433 | 4 |
 | `40f9d05` | 6,259 | 1,753 | 4,502 | 4 |
 | `19006a7` | 6,259 | 1,696 | 4,559 | 4 |
 | `347e84f` | 6,259 | 1,651 | 4,604 | 4 |
@@ -51,7 +52,9 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 | `4eafef8` | 6,259 | 797 | 5,458 | 4 |
 | `f05445f` | 6,259 | 668 | 5,587 | 4 |
 
-At `40f9d05`, the inventory added 57 partial records and preserved all 1,408 earlier records. The 1,465 records cite 1,081 distinct test references in 277 file revisions across 50 commits. Acceptance remains open.
+At `4454a15`, the inventory added 69 partial records and kept all 1,465 earlier records unchanged. The 1,534 records cite 1,241 distinct test references in 308 file revisions across 58 commits. All four scope tests, both catalog checks and `make check` passed. The `--accept` check still rejects incomplete coverage.
+
+At `40f9d05`, the inventory added 57 partial records and preserved all 1,408 earlier records. The 1,465 records cited 1,081 distinct test references in 277 file revisions across 50 commits.
 
 At `19006a7`, the inventory added 45 partial records and kept the 1,363 records from the preceding revision unchanged. The 1,408 records cited 975 distinct test references in 257 file revisions across 47 K1 commits. Both catalog checks, four scope tests and `make check` passed. The `--accept` check rejected incomplete coverage.
 
@@ -203,6 +206,8 @@ In 1,001.397 seconds, the 521 process tests recorded 472 passes, two skips and 4
 **Two failures remained in the second full process run.** It took 508.635 seconds, with 517 passes and two skips. Two different checks, Agent Follow with a temporary supporting file and mixed-language refresh, failed while waiting for the Agent prompt.
 
 All 795 sanitizer checks passed. The original binary digest and package checksum (prefix `68aa8e84c064`) were verified. Both the built and the installed terminal passed all 63 replays.
+
+The two failing Agent checks from the second run each passed three unchanged retries on the same `951578f` binary. A separate diagnostic allowed ten seconds to observe the prompt. In all ten trials it appeared within the normal four-second deadline, taking 0.737 to 0.924 seconds, with a median of 0.818 seconds. These isolated results did not establish the cause of the timeouts.
 
 ### Reviewing and repeating Vim substitutions
 
@@ -3780,12 +3785,13 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `3dff23c` took **0.27 seconds to check and 0.88 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `b409895` took **0.21 seconds to check and 0.72 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
-At `3dff23c`, no guest or parallel project build ran. The host’s one-minute load average rose from 14.15 to 16.83. This sample alone cannot attribute a change in build time to the code. Each rebuilt executable reported the expected version.
+At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt executable reported the expected version. The host’s one-minute load average rose from 14.08 to 24.57 at `b409895` and from 14.15 to 16.83 at `3dff23c`. These measurements alone cannot attribute a change in build time to the code.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `b409895` | 0.21 s | 0.72 s | 5.08 s |
 | K1 `3dff23c` | 0.27 s | 0.88 s | 7.70 s |
 | K1 `6e1a2e3` | 0.20 s | 0.69 s | 4.71 s |
 | K1 `b3bc6a2` | 0.20 s | 0.70 s | 4.52 s |
@@ -3816,7 +3822,7 @@ At `3dff23c`, no guest or parallel project build ran. The host’s one-minute lo
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `3dff23c`, checking took 0.29 seconds, building took 0.98 seconds and an optimized build took 2.82 seconds. The three optimized version edits took 8.69, 7.70 and 6.76 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `b409895`, checking took 0.21 seconds, building took 0.70 seconds and an optimized build took 2.88 seconds. The three optimized version edits took 7.32, 5.08 and 5.07 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -3827,6 +3833,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
+
+At `b409895`, the uncached checks excluded 8.536 seconds for terminal setup and another 1.588 seconds for desktop setup in the same export. With test code included, the median checks took 245 ms and 242 ms respectively.
 
 At `3dff23c`, the uncached checks excluded 8.436 seconds for terminal setup and another 1.585 seconds for desktop setup in the same export. With test code included, the median checks took 242 ms and 246 ms respectively.
 
@@ -3846,6 +3854,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `b409895` | 118,866 | 4,424 | 233 ms | 228 ms |
 | `3dff23c` | 116,310 | 4,402 | 225 ms | 230 ms |
 | `6e1a2e3` | 115,265 | 4,402 | 229 ms | 230 ms |
 | `b3bc6a2` | 113,669 | 4,352 | 220 ms | 222 ms |
