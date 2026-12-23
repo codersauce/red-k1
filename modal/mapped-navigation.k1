@@ -68,6 +68,13 @@ ns for app {
         return true
       },
       "RestoreLastVisualSelection" -> self.restore-visual(),
+      "SearchWordUnderCursor" -> self.search-word(false),
+      "FindNext" or "FindPrevious" -> self.find-match(name == "FindPrevious", count, name),
+      "RepeatSearch" -> self.find-match(self.backward, count, name),
+      "RepeatSearchOpposite" -> self.find-match(not self.backward, count, name),
+      "CancelSearch" or "CommitSearch" -> if self.mode is :search {
+        self.prompt-key(if (name == "CancelSearch") "<Esc>" else "<Enter>")
+      },
       _ -> { return false }
     }
     if self.mode is :insert and self.view().cursor != cursor { self.vim.insertion.mapped-motion = true }

@@ -69,8 +69,13 @@ async fn main() -> anyhow::Result<()> {
         config.disable_ai = true;
         config.formatting.on_save = false;
         let text = case["initial"].as_str().unwrap().to_owned();
-        let file = case["file"].as_str().unwrap_or("example.txt");
-        let b = Buffer::new(Some(file.into()), text);
+        // A scratch buffer has no path. Red seeds an empty scratch
+        // with a newline, unlike a newly created zero-byte file.
+        let file = match case.get("file") {
+            None => Some("example.txt".to_owned()),
+            Some(value) => serde_json::from_value(value.clone())?,
+        };
+        let b = Buffer::new(file, text);
         let mut h = harness::EditorHarness::with_config(b, config);
         if observe {
             // Draw the initial viewport just as an attached client would.
@@ -80,7 +85,15 @@ async fn main() -> anyhow::Result<()> {
         let mut states = Vec::new();
         let mut observed = Vec::new();
         for step in case["keys"].as_array().unwrap() {
-            h.execute_event(event(step.as_str().unwrap())).await?;
+            if let Some(action) = step.get("action") {
+                h.execute_action(serde_json::from_value(action.clone())?)
+                    .await?;
+            } else {
+                let key = step
+                    .as_str()
+                    .ok_or_else(|| anyhow::anyhow!("expected a key or action"))?;
+                h.execute_event(event(key)).await?;
+            }
             let (x, y) = h.cursor_position();
             if observe {
                 // Capture Red's own recovery model. Flushes to the filesystem

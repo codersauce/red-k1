@@ -89,7 +89,7 @@ fn action-command(name: string): string {
 
 // Built-in commands that run directly from the key handlers still use
 // Red's action names on the plugin wire. Remaps report each resolved action.
-fn default-cause(m: mode, s: stroke): string {
+fn default-cause(m: mode, prefix: string, s: stroke): string {
   if s.paste return "Paste"
   let key = s.value
   if m is :search return if key is {
@@ -103,7 +103,8 @@ fn default-cause(m: mode, s: stroke): string {
   let index = m.enum-value().as-size()
   if index < commands/MODES.len() {
     let table = value/nested(config/BUILTIN, "keys", commands/MODES.[index])
-    let action = value/field(table, setting-key(key))
+    let group = if (prefix == "g") value/field(table, prefix) else table
+    let action = value/field(group, setting-key(key))
     if action is :array items and items.non-empty() { action = items.[0] }
     if action is :str name return name
     if action is :object fields and fields.len() == 1 return fields.[0].key

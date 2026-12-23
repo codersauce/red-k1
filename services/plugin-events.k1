@@ -4,7 +4,7 @@ use std/json/json
 // Capture points before an edit invalidates the old byte offsets. Editor
 // columns count graphemes. LSP positions count UTF-16 units.
 type event-point = { x: size, y: size }
-type event-state = { point: event-point, id: size, top: size, mode, serial: size }
+type event-state = { point: event-point, id: size, top: size, mode, serial: size, revision: size }
 
 ns for event-point {
   fn at(t: *doc/text, byte: size): event-point {
@@ -54,11 +54,14 @@ ns for app {
       id     = v.buffer-id,
       top    = t.row(v.top),
       mode   = self.mode,
-      serial = self.input-events
+      serial = self.input-events,
+      revision = self.active().data.revision
     }
   }
 
   fn observe-input(*self): ?event-state {
+    // A motion can settle the resize before the first lazy listener starts.
+    if self.observed.resize.is-some() return :some self.input-state()
     for source in self.plugin-sources {
       if not source.pending continue
       if plugins/matches(source.info.events, "mode:changed") or plugins/matches(source.info.events, "cursor:moved") {
@@ -88,11 +91,46 @@ ns for app {
     self.notify-input(self.motion-origin(self.input-state()), "NotifyPlugins", local = false)
   }
 
+  // Search can move the cursor between a resize and the next input
+  // batch. Publish from the original position once the batch finishes.
+  fn notify-after-resize(*self, before: event-state, after: event-state, cause: string): bool {
+    // The Vim operator owns its temporary prompt. Only a deferred
+    // resize can report that transition to a cursor listener.
+    let prompt = after.mode is :search and self.search.pending.is-some()
+    require self.observed.resize is :some initial else { return prompt }
+    if before.id != after.id or initial.id != before.id or initial.revision != before.revision {
+      self.observed.resize = :none
+      return prompt
+    }
+    if prompt {
+      self.observed.resize = :none
+      self.publish-input(initial, after, "NotifyPlugins")
+      return true
+    }
+    if after.mode is :insert or after.mode is :visual or after.mode is :lines or
+       after.mode is :block or after.mode is :command {
+      self.observed.resize = :none
+      self.publish-input(initial, before, "NotifyPlugins")
+      return false
+    }
+    if (not after.mode is :normal) or search-motion(cause) return false
+    let editing = after.revision != before.revision
+    let moved = before.point.x != after.point.x or before.point.y != after.point.y or before.top != after.top
+    if not (editing or moved or cause == "MoveToTop" or cause == "MoveToBottom") return false
+    self.observed.resize = :none
+    self.publish-input(initial, after, if editing "NotifyPlugins" else cause)
+    true
+  }
+
   fn notify-input(*self, before: event-state, cause: string, local: bool) {
     // Macros and mappings publish their inner actions. Skip the outer key.
     if local and before.serial != self.input-events return
     if local and (self.mode is :command) and not (before.mode is :command) { self.sync-plugin-cursor() }
+    // Editing a draft renders a preview without publishing a movement.
+    // Explicit Find and Commit still carry the cursor to subscribers.
+    if local and cause == "SearchInput" and self.mode is :search return
     let after = self.input-state()
+    if local and before.mode is :normal and self.notify-after-resize(before, after, cause) return
     // Felix owns its local selection movements. Rust publishes host
     // viewport and edit changes separately from that selection stream.
     if local and self.hx.enabled and before.id == after.id and
@@ -106,6 +144,10 @@ ns for app {
       }
       return
     }
+    self.publish-input(before, after, cause)
+  }
+
+  fn publish-input(*self, before: event-state, after: event-state, cause: string) {
     let from = event-mode(before.mode)
     let to = event-mode(after.mode)
     let changed = before.point.x != after.point.x or before.point.y != after.point.y or
@@ -143,6 +185,7 @@ type view-origin = either(u8) {
   tick, action(string), visit({ name: string, input: ?event-state, command: bool })
 }
 type observed-views = {
+  resize: ?event-state,
   motion: ?{ point: event-point, window: size, document: size, revision: size },
   count: size, windows: array[window-sample, 32],
   columns: size, rows: size,
@@ -240,7 +283,7 @@ ns for app {
     let viewport = dimensions or switched or top != previous.top or
                    v.left != previous.left or v.skip != previous.skip or wrap != previous.wrap
     if not (first or layout or viewport or changed) return
-    if focused or switched or changed { previous.motion = :none }
+    if focused or switched or changed { previous.motion = :none; previous.resize = :none }
     let closed: list[size] = []
     if resized {
       for i in 0.until(previous.count) {
@@ -270,6 +313,11 @@ ns for app {
     // A terminal resize has its own event. It can expose rows before the
     // next editor action publishes a new viewport to plugin subscribers.
     if client-resize {
+      // A resize may be followed by several search actions before the
+      // next input batch. Its origin is the first attached cursor.
+      if self.mode is :normal and (not self.hx.enabled) and previous.resize.is-none() {
+        previous.resize = :some self.input-state()
+      }
       self.plugin-event("editor:resize", std/json/to-string([self.cols, self.rows]: span[size]))
       if not (focused or switched or changed) return
     }

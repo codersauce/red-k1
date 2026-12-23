@@ -425,6 +425,7 @@ ns for app {
     if key is {
       "<Esc>" or "<C-c>" or "<C-[>" -> {
         if self.mode is :search {
+          if self.search.pending is :some op { self.finish-operator-search(op, false); return }
           self.restore-search()
           self.backward = self.search.old-direction
         }
@@ -432,6 +433,10 @@ ns for app {
       },
       "<Enter>" or "<C-j>" or "<C-m>" -> {
         let mode = self.mode
+        if mode is :search and self.search.pending is :some op {
+          self.finish-operator-search(op, true)
+          return
+        }
         let command = text.copied()
         if mode is :command or mode is :search { self.record-prompt(mode is :command, command) }
         let before = self.observe-input()
@@ -445,7 +450,7 @@ ns for app {
           self.restore-search()
           if command.is-empty() { self.backward = self.search.old-direction; return }
           self.pattern = self.pattern-storage.store(command)
-          self.find-match(self.backward, 1, "CommitSearch")
+          self.seek-pattern(self.backward, 1, false, "CommitSearch")
         }
       },
       "<BS>" or "<C-h>" -> {

@@ -726,7 +726,8 @@
     assert-equals(a.view().cursor, 6)
     keys(a, ["n"])
     assert-equals(a.view().cursor, 6)
-    assert-equals(a.msg, "Pattern not found: aa")
+    assert-equals(a.msg, "! Pattern not found: aa")
+    assert(a.message-style is :warning)
     a.config = config/BUILTIN
     keys(a, ["n"])
     assert-equals(a.view().cursor, 0)

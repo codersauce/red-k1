@@ -12,7 +12,7 @@
   fn state(a: *editor/app): json {
     let mode = if a.mode is {
       :normal -> "Normal", :insert -> "Insert", :visual -> "Visual",
-      :lines -> "VisualLine", :block -> "VisualBlock", :command -> "Command",
+      :lines -> "VisualLine", :block -> "VisualBlock", :command -> "Command", :search -> "Search",
       _ -> editor/mode-name(a.mode)
     }
     let w = a.view()
@@ -75,8 +75,10 @@
     cfg = value/with-field(cfg, "formatting", formatting)
     a.config = value/with-field(cfg, "disable_ai", :bool true)
     a.options = config/settings(a.config)
-    let file = value/str(value/field(test, "file"), "example.txt")
-    let _ = a.install(file, value/prop(test, "initial"), :none)
+    let scratch = test.get("file") is :some :null
+    let file = if scratch "" else value/str(value/field(test, "file"), "example.txt")
+    let initial = value/prop(test, "initial")
+    let _ = a.install(file, if scratch and initial.is-empty() "\n" else initial, :none)
     let trace = std/sys/env("RED_K1_TRACE_STATE") ? ""
     let steps = value/elements(value/field(test, "keys"))
     let states = value/elements(value/field(test, "states"))
@@ -84,8 +86,11 @@
     let ok = true
     for i in 0.until(steps.len()) {
       let mark = mem/current-arena().mark()
-      let key = value/str(steps.[i], "")
-      a.key(key)
+      let step = steps.[i]
+      let key = if step is :str name name else std/json/to-string(step)
+      if step is :str input a.key(input)
+      else if step.get("action") is :some action a.mapped-action(action, 0)
+      else { crash("Expected a key or action") }
       if trace.non-empty() observe(a, value/prop(test, "id"), i)
       // The external comparator checks state and snapshot together. Let
       // it report every differing key, including keys after the first gap.

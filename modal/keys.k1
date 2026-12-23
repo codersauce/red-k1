@@ -173,6 +173,7 @@ ns for app {
     if self.extras(key, count) return
     if self.op.non-empty() {
       if key == "g" { self.pending = "g"; return }
+      if key == "/" or key == "?" { self.start-search(key == "?", count); return }
       self.resolve-target(self.motion-target(key, count))
       return
     }
@@ -258,16 +259,9 @@ ns for app {
         }
         self.start-prompt(:command, if visual "'<,'>" else "")
       },
-      "/" or "?" -> {
-        self.search.before = w.cursor
-        self.search.top = w.top
-        self.search.skip = w.skip
-        self.search.left = w.left
-        self.search.old-direction = self.backward
-        self.backward = key == "?"
-        self.start-prompt(:search, "")
-      },
-      "*" or "#" -> self.search-word(key == "#"),
+      "/" or "?" -> self.start-search(key == "?", count),
+      "*" -> self.search-word(false),
+      "#" -> if value/yes(value/field(self.config, "vim_backward_word_search"), false) self.search-word(true),
       "n" -> self.find-match(self.backward, count, "RepeatSearch"),
       "N" -> self.find-match(not self.backward, count, "RepeatSearchOpposite"),
       "<C-l>" -> { self.refresh = true },

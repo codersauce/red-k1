@@ -369,16 +369,26 @@ ns for app {
     let id = self.view().buffer-id
     let revision = self.active().data.revision
     let before = self.observe-input()
+    let operator-search = self.mode is :search and self.search.pending.is-some()
+    let prefix = self.pending
     let origin = if self.servers.non-empty() lsp/anchor/capture(self) else lsp/anchor.0
     if paste is :some put self.apply-put(put)
     else if s.paste self.apply-paste(s.value) else self.apply-key(s.value)
     if self.clip.transfer.operation is :vim _ return
     self.finish-pointer-command()
+    // A search motion returns to its operator before the edit is published.
+    if operator-search and before.is-some() and not self.mode is :search {
+      before = :none
+      if self.mode is :insert {
+        let after = self.input-state()
+        self.publish-input(after | .{ mode = :normal }, after, "EnterMode")
+      }
+    }
     if self.view().buffer-id == id and self.active().data.revision != revision {
       self.notify-buffer-change(self.active(), false)
     }
     if before is :some state {
-      self.notify-input(state, default-cause(state.mode, s), local = true)
+      self.notify-input(state, default-cause(state.mode, prefix, s), local = true)
     }
     if origin.document != 0 {
       self.observe-signature(origin, if s.paste or (not origin.mode is :insert) "" else s.value, false)

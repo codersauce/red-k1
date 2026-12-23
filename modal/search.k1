@@ -12,7 +12,25 @@ type search-results = {
   error: string
 }
 
+// The prompt can outlive a window or the revision on which its
+// operator started. No document or window pointer crosses that wait.
+type search-operator = { name: string, count: size, register: size, append: bool }
+type pending-search = {
+  window: size, document: size, generation: size, revision: size, op: search-operator
+}
+type search-change = { op: search-operator, backwards: bool, pattern: string, tail: size }
+type search-result = { target: size, wrapped: bool }
+
+ns for pending-search {
+  fn current(self, a: *app): bool {
+    let b = a.active()
+    self.window == a.view().identity and self.document == b.data.id and
+    self.generation == b.generation and self.revision == b.data.revision
+  }
+}
+
 type search-state = {
+  pending: ?pending-search,
   serial: size,
   top: size,
   skip: size,
@@ -34,16 +52,89 @@ fn destroy-search(s: *search-state) {
   s.memory.release()
 }
 
+fn search-motion(cause: string): bool {
+  if cause is {
+    "FindNext" or "FindPrevious" or "SearchWordUnderCursor" or "RepeatSearch" or "RepeatSearchOpposite" -> true,
+    _ -> false
+  }
+}
+
 fn has-uppercase(text: string): bool {
   for c in text { if c.is-ascii-upper() return true }
   false
 }
 
 ns for app {
-  fn regex(*self): *pattern/matcher {
+  fn start-search(*self, backwards: bool, count: size) {
+    let w = self.view()
+    let b = self.active()
     let s = self.search.&
-    let term = if self.mode is :search and self.prompt.non-empty() self.prompt else self.pattern
-    let nocase = self.options.ignorecase and ((not self.options.smartcase) or not has-uppercase(term))
+    s.before = w.cursor
+    s.top = w.top
+    s.skip = w.skip
+    s.left = w.left
+    s.old-direction = self.backward
+    s.pending = if self.op.is-empty() :none else :some .{
+      window = w.identity, document = b.data.id, generation = b.generation, revision = b.data.revision,
+      op = .{ name = self.op, count, register = self.vim.target, append = self.vim.append }
+    }
+    self.backward = backwards
+    self.start-prompt(:search, "")
+  }
+
+  fn finish-operator-search(*self, pending: pending-search, accepted: bool) {
+    let input = if self.prompt.is-empty() self.pattern else self.prompt
+    self.search.pending = :none
+    self.leave-prompt()
+    if not pending.current(self) {
+      self.backward = self.search.old-direction
+      self.notice("buffer changed during operator search")
+      return
+    }
+    self.restore-search()
+    if (not accepted) or input.is-empty() {
+      self.backward = self.search.old-direction
+      return
+    }
+    self.record-prompt(false, input)
+    if self.prompt.non-empty() { self.pattern = self.pattern-storage.store(input) }
+    self.search.hidden = false
+    self.apply-search-operator(pending.op, self.pattern, self.backward)
+  }
+
+  fn apply-search-operator(*self, op: search-operator, query: string, backwards: bool) {
+    require self.next-match(query, backwards, op.count, false) is :some found else { return }
+    let origin = self.view().cursor
+    if found.target == origin return
+    let r = exclusive(self.text(), origin, found.target)
+    if r.from == r.to return
+    if not self.vim.repeating {
+      // Dot must resolve the accepted text again. Saving the prompt keys
+      // would make an empty query or a history recall depend on a later /.
+      let change = self.vim.capture.&
+      change.search = :some .{
+        op, backwards, pattern = query.copied-in(change.keys.memory.space()), tail = change.keys.strokes.len
+      }
+    }
+    self.vim.target = op.register
+    self.vim.append = op.append
+    self.operate(op.name, r | .{ numbered = true })
+    self.reset-keys()
+  }
+
+  fn repeat-operator-search(*self, search: search-change, count: size) {
+    let op = if count > 0 (search.op | .{ count }) else search.op
+    self.apply-search-operator(op, search.pattern, search.backwards)
+    // A failed repeat must not feed the insertion to Normal mode.
+    if self.mode is :insert {
+      let seq = self.vim.last.keys.snapshot()
+      self.play(seq.drop(search.tail), 1)
+    }
+  }
+
+  fn regex(*self, term: string): *pattern/matcher {
+    let s = self.search.&
+    let nocase = self.options.ignorecase and ((not self.options.smartcase) or pattern/lowercase-query(term))
     if s.term != term or s.nocase != nocase {
       s.serial = s.serial + 1
       s.memory.reset()
@@ -52,7 +143,7 @@ ns for app {
       s.nocase = nocase
       s.regex.destroy()
       if term.non-empty() {
-        if pattern/compile(term, nocase) is {
+        if pattern/search(term, nocase) is {
           :ok r -> { s.regex = r },
           :err reason -> { s.error = reason.copied-in(s.memory.space()) }
         }
@@ -75,7 +166,12 @@ ns for app {
   }
 
   fn search-hits(*self, b: *item): span[pattern/hit] {
-    let regex = self.regex()
+    let term = if self.mode is :search and self.prompt.non-empty() self.prompt else self.pattern
+    self.matches-for(b, term)
+  }
+
+  fn matches-for(*self, b: *item, term: string): span[pattern/hit] {
+    let regex = self.regex(term)
     if regex.code == ptr/null return []
     let cache = b.matches.&
     if cache.serial == self.search.serial and cache.revision == b.data.revision return cache.ranges
@@ -89,12 +185,13 @@ ns for app {
     let pos: size = 0
     while pos <= source.len() {
       require regex.find(source, pos) is :some h else { break }
+      pos = pattern/advance(source, h)
+      if h.from == h.to continue
       if hits.len >= 250000 {
         cache.error = "Too many matches. Narrow the search"
         return []
       }
       hits.append-in(cache.memory.space(), h)
-      pos = pattern/advance(source, h)
     }
     if regex.error != 0 {
       cache.error = pattern/message(regex.error).copied-in(cache.memory.space())
@@ -120,38 +217,47 @@ ns for app {
   }
 
   fn find-match(*self, backwards: bool, count: size, cause: string) {
+    // Repeat and Find record an origin even when the search fails.
+    // Accepting a new prompt records one only on a successful match.
+    if not self.mode is :search { self.view().jumps.remember(self.location-here()) }
     self.seek-pattern(backwards, count, false, cause)
   }
 
-  fn seek-pattern(*self, backwards: bool, count: size, preview: bool, cause: string) {
+  fn next-match(*self, query: string, backwards: bool, count: size, preview: bool): ?search-result {
+    if query.is-empty() {
+      if (not preview) and not self.mode is :search { self.routine-warning("no previous search") }
+      return :none
+    }
     let b = self.active()
-    let hits = self.search-hits(b)
-    let s = self.search.&
-    if s.term.is-empty() {
-      if not preview self.warn("no previous search")
-      return
-    }
-    let error = if s.error.non-empty() s.error else b.matches.error
+    let hits = self.matches-for(b, query)
+    let error = if self.search.error.non-empty() self.search.error else b.matches.error
     if error.non-empty() {
-      if not preview self.warn(error)
-      return
+      if not preview self.notice(error)
+      return :none
     }
-    let editing = self.mode is :search
-    let w = self.view()
-    let at = w.cursor
+    let at = self.view().cursor
     let before = match-index(hits, if backwards at else at + 1, fn hit. hit.from)
     let wrapped = if backwards count > before else count > hits.len() - before
     if hits.is-empty() or (wrapped and not self.search-setting("wrapscan")) {
-      if not preview self.warn("Pattern not found: ${s.term}")
-      return
+      if not preview self.routine-warning("Pattern not found: $query")
+      return :none
     }
     let delta = if backwards hits.len() - count % hits.len() else count - 1
-    let target = hits.[(before + delta) % hits.len()].from
+    :some .{ target = hits.[(before + delta) % hits.len()].from, wrapped }
+  }
+
+  fn seek-pattern(*self, backwards: bool, count: size, preview: bool, cause: string) {
+    let editing = self.mode is :search
+    let query = if editing self.prompt else self.pattern
+    require self.next-match(query, backwards, count, preview) is :some found else { return }
+    let w = self.view()
+    let s = self.search.&
+    let target = found.target
     if editing {
       s.preview = :some target
       self.moved(target)
     } else {
-      self.jump(target)
+      if cause == "CommitSearch" { self.jump(target) } else self.moved(target)
       s.hidden = false
       s.generation = s.generation + 1
       self.plugin-event("search:highlighted", std/json/to-string(.{
@@ -160,9 +266,10 @@ ns for app {
         source    = cause
       }))
     }
-    w.top = b.data.text.start((b.data.text.row(w.cursor) - (w.area.height - 1).max(1) / 2).max(0))
+    let t = self.text()
+    w.top = t.start((t.row(w.cursor) - (w.area.height - 1).max(1) / 2).max(0))
     w.skip = 0
-    if wrapped and not preview {
+    if found.wrapped and not preview {
       if backwards self.routine-warning("search hit TOP, continuing at BOTTOM")
       else self.routine-warning("search hit BOTTOM, continuing at TOP")
     }
@@ -171,13 +278,38 @@ ns for app {
   fn search-word(*self, back: bool) {
     let t = self.text()
     let pos = self.view().cursor
-    if not class(t, pos, false) is :keyword return
-    let text = t.slice(word-start(t, pos, false), word-stop(t, pos, false))
-    if text.len() > 2000 return
-    self.pattern = self.pattern-storage.store("\\b${text}\\b")
+    let start = t.start(t.row(pos))
+    let word = search-keyword(t.line(t.row(pos)), pos - start)
+    if word.is-empty() or word.len() > (if back 4092 else 4096) {
+      self.view().jumps.remember(self.location-here())
+      return
+    }
+    // Rust uses the keyword as a pattern, so one also finds someone.
+    // The optional backward shortcut retains its whole-word search.
+    self.pattern = self.pattern-storage.store(if back "\\b${word}\\b" else word)
     self.backward = back
     self.find-match(back, 1, "SearchWordUnderCursor")
   }
+}
+
+// Word extraction uses scalar boundaries. For example, a combining
+// mark can end the keyword while still belonging to its last grapheme.
+fn search-keyword(line: string, cursor: size): string {
+  if line.is-empty() return ""
+  let start = if cursor >= line.len() unicode/scalar-start(line, line.len()) else cursor
+  let end = start
+  while end < line.len() {
+    let ch = unicode/decode(line, end)
+    if not keyword-char(ch.value) break
+    end = ch.end
+  }
+  if start == end return ""
+  while start > 0 {
+    let prev = unicode/scalar-start(line, start)
+    if not keyword-char(unicode/decode(line, prev).value) break
+    start = prev
+  }
+  line.slice(start, end)
 }
 
 // Return the first match at or after the given byte offset.

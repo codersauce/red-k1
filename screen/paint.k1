@@ -338,7 +338,9 @@ fn footer(a: *app, f: *frame) {
       :notice -> :text, :failure -> :diagnostic-error,
       :ordinary -> if a.error :accent else :dim
     }
-    let n = f.label(0, y, room, elide-right(msg, room), ink, :paper, false)
+    // Flatten line breaks only for the status row. The diagnostic stays intact.
+    let line = if msg.contains('\n') messages/one-line(msg) else msg
+    let n = f.label(0, y, room, elide-right(line, room), ink, :paper, false)
     if ink is :diagnostic-warning or ink is :diagnostic-error or ink is :added {
       contrast-text(f, 0, y, n, ink, :paper)
     }

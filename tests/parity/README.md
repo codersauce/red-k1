@@ -55,6 +55,17 @@ The reference harness draws the initial viewport before the first key. Without t
 
 Run `python3 tests/parity/movement.py .cache/reference/target/debug/examples/red_k1_oracle --report .cache/movement-gaps.json` to compare 936 more Vim histories. This uses the same per-key state and recovery comparison. Supply group names such as `paragraph`, `sent-jumps`, `combined-find`, `match`, `percentage`, `line-put`, `after-page` or `last-page` before `--report` to narrow a run. Three `crlf-word` checkpoints verify the corrected column in the editor and both session records. The report retains the original values. Use `--strict` to require the exact Rust columns as well.
 
+Rebuild the reference driver from [tools/oracle.rs](../../tools/oracle.rs) before running [Vim search](vim_search.py). Its inputs mix physical keys and named actions. The comparison includes each search preview, the committed target, registers, the jump list, dot and undo. The `--strict` switch includes eight old cursor coordinates that K1 checks separately.
+
+```fish
+python3 tests/parity/vim_search.py .cache/editor-update/target/debug/examples/red_k1_oracle --report .cache/search-states.json
+python3 tests/parity/search_edits.py .cache/editor-update/target/release/red
+python3 tests/parity/search_status.py .cache/editor-update/target/release/red
+python3 tests/parity/search_events.py .cache/editor-update/target/release/red
+```
+
+The live drivers compare typed and remapped searches, saved bytes, regex diagnostics, and the exact callback sequence through a resize. [Search status](search_status.py) checks the two repainted cells after each of four search-based indents, then deletes a character and verifies each save and undo. Pass `--strict` to compare the original cursor positions directly.
+
 Run `python3 tests/parity/multi_cursor.py .cache/reference/target/debug/examples/red_k1_oracle` for Vim occurrence selection, vertical cursors, extend mode, edits, and undo after every key. Rebuild the oracle with the current `tools/oracle.rs` so it recognizes modified arrows. Run `python3 tests/parity/multi_cursor_writes.py .cache/reference/target/release/red` for 68 terminal histories including mouse input, configured mappings, overlapping selections, styled cells and exact saved bytes. Add `--time-navigation 7` to measure seven alternating pairs on a 1 MiB file with 131,072 matches. The sample ends when the attached client reports the new active selection.
 
 Run `python3 tests/parity/undo_branches.py .cache/editor-update/target/release/red` to check 25 terminal workflows. These cover counts on `g-` and `g+`, choosing a branch at either limit, mapping both actions, filtering `:undotree` and saving before and after undo. The earlier `705bf1bd` reference uses different picker borders and command error colors. Add `--oracle` and pass `.cache/reference/target/debug/examples/red_k1_oracle` as the executable to compare the branch paths, redo targets and session snapshots after each of 150 keys. The optional `k1_undo_commands` aliases are covered in [the inspection tests](../inspection_test.py).

@@ -1,0 +1,108 @@
+"""Record the callbacks responsible for clearing search highlights in an attached editor."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_dashboard import settle
+from welcome import BINARY, first_launch
+
+
+PLUGIN = r"""
+local red = require("red")
+local changes = red.array()
+for _, event in ipairs({"cursor:moved", "mode:changed", "buffer:changed", "editor:resize",
+                        "search:highlighted", "search:cleared"}) do
+    red.on(event, function(ctx, data)
+        changes[#changes + 1] = {
+            event = event, cause = data.cause, from = data.from, to = data.to,
+            mode = data.mode, term = data.term, source = data.source, direction = data.direction,
+            size = event == "editor:resize" and data or nil
+        }
+        if event ~= "editor:resize" then ctx.storage.set("changes", changes) end
+    end)
+end
+"""
+# Make the attached client resize while the initial listener is registering.
+STARTUP = """
+red.on("editor:ready", function(ctx)
+    for i = 1, 48 do ctx.storage.set("warm", i) end
+end)
+"""
+CASES = {
+    "loading": ["/", "on", "\x1b", "x"],
+    "first": ["*", "x"],
+    "renew": ["*", "x", "n", "x"],
+    "after-motion": ["l", "*", "x"],
+    "repeat": ["*", "n", "x"],
+    "left": ["*", "h", "l", "x"],
+    "resize": ["l", (86, 19), "*", "x"],
+    "two-sizes": ["*", (82, 22), "x"],
+    "repeat-resize": ["l", "*", (80, 17), "n", "x"],
+    "same-point": ["*", "dd"],
+    "typing": ["/", "o", "n", "e", "\r", "x"],
+    "preview": ["/", "o", "n", "e", "\x07", "\r", "x"],
+    "jump": ["*", "gg", "x"],
+    "abort": ["/", "on", "\x1b", "x"],
+    "new-line": ["j", "*", "x"],
+    "operator": ["d/", "one", "\r"],
+    "change": ["c/", "one", "\r", "X", "\x1b"],
+    "cancel-operator": ["d/", "one", "\x1b", "x"],
+    "word-then-operator": ["*", "d/", "one", "\r"],
+    "typed-repeat": ["/one\r", "gg", "0", "c/", "\r", "X", "\x1b"],
+    "insert": ["*", "i", "X", "\x1b"],
+}
+
+
+def run(exe, reference, name):
+    def setup(root, env):
+        script = root / "observe.lua"
+        script.write_text(PLUGIN + (STARTUP if name == "loading" else ""))
+        config = root / ("config/red" if reference else "config/red-k1")
+        config.mkdir(parents=True, exist_ok=True)
+        (config / "config.toml").write_text(f"[plugins]\nobserve={json.dumps(str(script))}\n")
+
+    def early(saved):
+        assert name == "loading" and 1 <= saved["plugin_storage"]["observe:warm"] <= 48, saved
+
+    flags = ["key_hints.enabled=false", "completion.auto_trigger=false"]
+    with first_launch(exe, reference, content="one only someone one more\none two one\n",
+                      prepare=setup, expect_welcome=False, options=flags, check_early_prefs=early) as (ed, config):
+        ed.sees("NORMAL")
+        settle(ed, 0.2)
+        for step in CASES[name]:
+            if isinstance(step, tuple):
+                ed.resize(*step)
+            else:
+                ed.send(step, frame=False)
+            settle(ed, 0.2)
+        if reference:
+            data = json.loads((config / "preferences.json").read_bytes())
+            return data["plugin_storage"]["observe:changes"]
+        path = config.parents[1] / "state/red-k1/plugin-observe.changes.json"
+        return json.loads(path.read_bytes())
+
+
+def compare(red, names):
+    callbacks = failed = 0
+    for name in names:
+        old = run(red, True, name)
+        new = run(BINARY, False, name)
+        assert old[0]["event"] == "editor:resize" and any(event["event"] == "buffer:changed" for event in old), (name, old)
+        if old != new:
+            print(name, "Red", old, "\nK1", new)
+            failed += 1
+        callbacks += len(old)
+    print(f"{len(names)} searches, {callbacks} reference events, {failed} differences.")
+    if failed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("red", type=Path)
+    parser.add_argument("cases", nargs="*")
+    args = parser.parse_args()
+    compare(args.red.resolve(), args.cases or CASES)

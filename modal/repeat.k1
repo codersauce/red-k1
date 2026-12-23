@@ -3,7 +3,7 @@ ns editor
 // Dot applies the selected extent at the new cursor. A single-line
 // width is relative. A multiline character range ends at a fixed column.
 type visual-extent = { shape: mode, rows: size, columns: size, includes-break: bool }
-type vim-change = { keys: tape, extent: visual-extent, number: ?number-change, input-start: size }
+type vim-change = { keys: tape, extent: visual-extent, number: ?number-change, search: ?search-change, input-start: size }
 
 ns for vim-change {
   fn clear(*self) {
@@ -11,6 +11,7 @@ ns for vim-change {
     self.input-start = 0
     self.extent = .0
     self.number = :none
+    self.search = :none
   }
 
   // Only replace a physical keystroke from this change. An action may
@@ -119,6 +120,10 @@ ns for app {
     if v.last.number is :some plan {
       let amount = if selected plan.amount else number-step(plan.amount, count)
       self.apply-number(plan | .{ amount })
+      return
+    }
+    if v.last.search is :some search {
+      self.repeat-operator-search(search, count)
       return
     }
     let seq = v.last.keys.snapshot()

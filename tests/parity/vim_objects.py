@@ -90,7 +90,12 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
             ed.send("q")
         ed.sees("NOR" if helix else "NORMAL")
         for key in [*steps, ":w!\r", "u", ":w!\r"]:
+            submitting = key == "\r" and ed.lines.get(ed.rows, "").startswith(("/", "?"))
             ed.send(key, frame=False)
+            if submitting:
+                # A queued prompt frame can arrive before the operator
+                # finishes. Inspect the file once it has the cursor again.
+                ed.wait(lambda: ed.cursor is not None and ed.cursor[1] != ed.rows)
             if key.startswith(":w"):
                 ed.saved(path)
                 writes.append(path.read_bytes())
