@@ -4,56 +4,9 @@ use screen/role
 
 // The same wrapped byte ranges drive painting, pointer placement and
 // vertical movement. They borrow the single-line draft for this event.
-type prompt-row = { start: size, text: string }
 type prompt-layout = {
-  box: rect, rows: span[prompt-row], inset: size, caret: size, column: size,
+  box: rect, rows: span[unicode/breaks/row], inset: size, caret: size, column: size,
   top: size, count: size, scroll: size
-}
-
-fn prompt-rows(text: string, width: size): span[prompt-row] {
-  let rows: list[prompt-row] = []
-  let breaks = unicode/breaks/scan(text)
-  let start: size = 0
-  while start < text.len() {
-    let at = start
-    let boundary = start
-    let cells: size = 0
-    let content = false
-    while at < text.len() {
-      let glyph = unicode/next(text, at, cells, 4)
-      let part = text.slice(at, glyph.end)
-      let space = part == " " or part == "\t"
-      // Document cursors reserve a cell even for invisible clusters.
-      // In a prompt a standalone zero-width space takes no columns.
-      let advance = if (part.len() == 1) glyph.cells else unicode/metrics/width(part)
-      if cells == 0 and advance > width { advance = 1 }
-      if at > start and cells + advance > width {
-        // A full word may leave only its separator beyond the edge.
-        // Retain indentation and trailing spaces as editable text.
-        if space and content {
-          let next = at
-          while next < text.len() and (text.[next] == ' ' or text.[next] == '\t') {
-            if unicode/next(text, next, 0, 4).end != next + 1 break
-            next = next + 1
-          }
-          // A rejected lookahead may span a break needed on the next
-          // row, for instance between a space and a tab.
-          let ahead = breaks
-          if next < text.len() and ahead.allows(next) { at = next; break }
-        }
-        if boundary > start { at = boundary }
-        break
-      }
-      cells = cells + advance
-      if not space { content = true }
-      at = glyph.end
-      if content and breaks.allows(at) { boundary = at }
-    }
-    rows.append(.{ start, text = text.slice(start, at) })
-    start = at
-  }
-  if rows.is-empty() rows.append(.{ start = 0, text = "" })
-  rows.as-span()
 }
 
 // Red reveals the target while the saved card still occupies rows. A
@@ -79,7 +32,7 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   let view = w.area | .{ y = l.y, height = l.height }
   let width = (view.width - 2).max(0).min(72)
   let inset: size = if width >= 3 2 else 0
-  let rows = prompt-rows(a.prompt, (width - inset).max(1))
+  let rows = unicode/breaks/wrap(a.prompt, (width - inset).max(1))
   let caret: size = 0
   for line in rows { if line.start <= a.prompt-at { caret = it-index } }
   let column = unicode/column(rows.[caret].text, a.prompt-at - rows.[caret].start, 1)

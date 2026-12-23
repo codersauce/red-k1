@@ -62,7 +62,7 @@ ns for layout {
     view.width = view.width.min(limit)
     view.lines.append(.0 | .{ detail = :some .{ prefix = "", text = "Diagnostics:", code = "", level = -2 } })
     for d in h.details {
-      let parts = editor/prompt-rows(d.text.concat(d.code), (view.width - d.prefix.len()).max(1))
+      let parts = unicode/breaks/wrap(d.text.concat(d.code), (view.width - d.prefix.len()).max(1))
       for part in parts {
         let text = part.text.drop-right-while(fn c. c.is-ascii-space())
         let suffix = if text.ends-with(d.code) d.code else ""

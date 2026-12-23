@@ -44,9 +44,9 @@ fn activity-card(lines: *list[segment], row: segment, card: activity, width: siz
   let padding = ((width - 1) / 2).min(2)
   let edge: size = if height >= 4 1 else 0
   let room = width - 2 * padding
-  let text: list[prompt-row] = []
+  let text: list[unicode/breaks/row] = []
   for line in card.label.split("\n") {
-    for row in prompt-rows(line, room) { text.append(row) }
+    for row in unicode/breaks/wrap(line, room) { text.append(row) }
   }
   let count = (height - 1 - 2 * edge).min(4).min(text.len)
   let rows: list[string] = []

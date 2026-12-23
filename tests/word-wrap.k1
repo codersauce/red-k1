@@ -2,7 +2,7 @@
   // These offsets come from Red's word-wrapped TextLayout. A row borrows its
   // bytes, including elided spaces, so movement can map back to input.
   fn check(width: size, text: string, starts: span[size]) {
-    let rows = editor/prompt-rows(text, width)
+    let rows = unicode/breaks/wrap(text, width)
     assert-equals(rows.len(), starts.len())
     for row in rows {
       assert-equals(row.start, starts.[it-index])

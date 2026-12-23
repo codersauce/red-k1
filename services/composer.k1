@@ -21,12 +21,12 @@ type state = {
   goal: ?size
 }
 
-fn rows(text: string, width: size): span[editor/prompt-row] {
-  let lines: list[editor/prompt-row] = []
+fn rows(text: string, width: size): span[unicode/breaks/row] {
+  let lines: list[unicode/breaks/row] = []
   let at: size = 0
   loop {
     let line = text.drop(at).split-once("\n")
-    for part in editor/prompt-rows(line.before, width.max(1)) {
+    for part in unicode/breaks/wrap(line.before, width.max(1)) {
       lines.append(part | .{ start = at + part.start })
     }
     if line.after.is-none() {
@@ -42,7 +42,7 @@ fn rows(text: string, width: size): span[editor/prompt-row] {
   lines.as-span()
 }
 
-type layout = { lines: span[editor/prompt-row], row: size, col: size }
+type layout = { lines: span[unicode/breaks/row], row: size, col: size }
 
 fn wrap(a: *editor/app, width: size): layout {
   let lines = rows(a.text().contents(), width)

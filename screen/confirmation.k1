@@ -63,7 +63,7 @@ fn confirmation-rows(cols: size, rows: size, title: string, message: string, det
   // for a caret when a word fills the available width exactly.
   let wrapped: list[string] = []
   for line in raw {
-    for row in prompt-rows(line, room.max(1)) {
+    for row in unicode/breaks/wrap(line, room.max(1)) {
       wrapped.append(row.text.drop-right-while(fn c. c == ' ' or c == '\t'))
     }
   }

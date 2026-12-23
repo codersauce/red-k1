@@ -40,7 +40,7 @@ fn draw-comment(a: *app, f: *frame) {
   let width: size = 5
   let room = (f.cols - 2).min(80)
   for line in "$range\n$source\n\n$message".split("\n") {
-    for part in prompt-rows(unicode/single-line(line), room) {
+    for part in unicode/breaks/wrap(unicode/single-line(line), room) {
       let text = part.text.trim-ascii-space()
       width = width.max(display-cells(text))
       rows.append(text)
