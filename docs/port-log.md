@@ -106,11 +106,15 @@ The clean Apple Silicon archive at `97a1b91` (binary digest prefix `5a4b60b75433
 
 The Windows x64 and Intel Mac builds passed static checks. At `b3bc6a2`, compiling the image query only on Unix addressed two unused Windows parameters. The Mac build check and seven sanitizer checks passed after this change.
 
+The frozen Mac terminal at `97a1b91` passed 22 comparison groups against isolated Rust `a9af0d1f`. These covered terminal graphics, Markdown and 466 scrolling frames with 22 saves. The archive also passed the separate [graphics comparison](../tests/parity/terminal_graphics.py) against the published Rust 0.17.0 release.
+
 ### Preserving typed input during terminal startup
 
 At `5748ca5`, K1 keeps typed input available while checking terminal capabilities. Each [startup comparison](../tests/parity/terminal_graphics.py) covered three input timings, two separately verified corrections, six saves, six exact undos and four cell-size cases. The checks ran against both the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release.
 
 Before the timing helper was added, the Mac development build passed 734 sanitizer checks and 40 terminal, theme and first-run tests. The final focused run passed 12 sanitizer checks and 22 keyboard protocol cases.
+
+The frozen `5748ca5` run on Debian x86-64 under QEMU verified 1,592 tracked files. It passed the self-check, 733 tests per runtime configuration and 22 keyboard cases. The process suite took 349.053 seconds, with 497 passes and two skips for unavailable Zsh and macOS Trash. The archive checksum matched (prefix `6ad29487c61b`). The exported and packaged binaries were byte-identical (digest prefix `a217c635af38`), and both passed all 63 replays.
 
 ### Resuming partway through a tall Markdown image
 
