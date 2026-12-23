@@ -114,6 +114,10 @@ Both references matched 103 [structural editing histories](../tests/parity/vim_s
 
 At `9f9e3db`, the driver checks for a completed edit and waits for a new save notice and changed bytes on disk. All 24 delayed and ordinary checks passed. The [mouse drag checks](../tests/parity/mouse_scroll.py) using the same wait matched 36 screens and 24 saves.
 
+**First frozen Mac run at `ac54375`.** The terminal (`016f25d4000c`) passed 834 ordinary and 834 optimized tests. The 533 process tests took 259.969 seconds, with 529 passes, three skips and one failure in [`test_raw_output_overflow`](../tests/plugin_process_test.py). The run stopped before the sanitizer suite.
+
+The same executable failed four of eight isolated repeats under load. With a 20-second observation window instead of the usual four seconds, all 14 diagnostic trials received the expected warning about raw output exceeding 2,097,152 bytes. The cause remains open.
+
 ### Keeping working language rules after a failed reload
 
 At `2d46c8a` (tree `4246a1c8`), startup skips a bad language definition and keeps valid ones. An invalid replacement during `:languages reload` leaves the previous rules in place. The [reload test](../tests/languages_reload_test.py) checked that a draft kept its comment rules and undo history until a corrected definition took effect. Across 30 rejected reloads, K1 kept one warning and cleared it after repair.
