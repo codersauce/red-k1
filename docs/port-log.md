@@ -67,7 +67,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-Rust Red’s main branch still pointed to `a9af0d1f` at 13:54 UTC on December 23. The configured registry lacked Wasmtime 48.0.12 for full locked builds at 04:37, 08:39, 10:11 and 12:19 UTC that day. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+Rust Red’s main branch still pointed to `a9af0d1f` at 14:58 UTC on December 23. The configured registry lacked Wasmtime 48.0.12 for full locked builds at 04:37, 08:39, 10:11, 12:19 and 14:58 UTC that day. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -95,6 +95,20 @@ At `3dff23c`, K1 reveals the source when a Helix selection ends inside a Markdow
 The [long-line test](../tests/parity/markdown_math.py) uses a single 140,000-byte line. K1 can initially show plain text and resume parsing during idle time. An early comparison went from 13 to 71 matches out of 72. Waiting for the actual `G` destination brought the result to 72 of 72. One observed Rust jump took 165 ms.
 
 Two of 108 repeated checks on dense text missed. After distinguishing a parser timeout from plain text, 180 of 180 passed. An intermediate broader run passed 27 of 31 groups. The final tree `f64a1215` passed `make check` and 766 sanitizer checks.
+
+Before the final idle scheduling and test changes, all 73 development groups passed against isolated Rust `a9af0d1f`. The wrapping suite matched 450 of 462 screens directly, with 12 literal-source checks and 32 saves. A strict sample matched 16 of 28 screens directly and all eight saves.
+
+The same run matched 517 formula screens and 14 saves, excluding the independently tested 10,000-formula line. Markdown blocks matched 898 screens with 28 separate checks. Scrolling matched 971 screens with three separate checks.
+
+**Temporary memory for styled rows.** An optimized [layout test](../tests/markdown.k1) measured a 140,000-byte line at a content width of 92 cells and a row radius of 65. The test recorded the following values before the print statement became an assertion. No sample needed an additional block of scratch memory.
+
+| Byte position | Retained rows | Scratch space used |
+| ---: | ---: | ---: |
+| 0 | 66 | 422,912 bytes |
+| 70,000 | 166 | 1,054,720 bytes |
+| 140,000 | 71 | 467,968 bytes |
+
+These measurements cover row construction only. They exclude parsing, the initial style mask, 10,000 formula replacements, display and overall process memory.
 
 ### Keeping formulas and link commands out of code examples
 
