@@ -72,6 +72,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Keeping Vim shortcuts out of Helix editing
+
+An F6 binding for Vim’s `ForceSave` could write a Helix draft in Normal, Select or Insert mode. At `59331ce`, Vim bindings no longer intercept Helix file editing. Splitting a view or cycling windows keeps Select mode and each pane’s own ranges. Moving between buffers with `gn` or `gp` ends Select mode.
+
+The first fix matched all 45 file pairs and 383 of 385 screens. After corrections to warning colors and Select mode during navigation, the [93 input histories](../tests/parity/helix_bindings.py) matched 769 styled screens and 136 explicit saves against each of the isolated Rust `a9af0d1f` terminal and published 0.17.0 release. The driver checked both files after every step, including before any intentional save.
+
+The 26 isolated comparison groups included 61 hint screens and 162 command screens. Another 62 groups included 488 Helix view screens, 442 completion screens and 209 wheel screens with 61 separate cursor checks and 64 saves. Split reloads matched 116 screens and 28 saves, with three cursor corrections checked separately.
+
+Nine of ten [window tests](../tests/helix-views.k1) passed before the fixture initialized its layout. All ten passed with the original assertion after setup was corrected. The frozen Apple Silicon build (digest prefix `f70b4a9d400b`) passed its self-check, 670 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 141.454 seconds, with 496 passes and two skips. The desktop build, benchmarks and static checks for Windows x64 and Intel Mac passed.
+
 ### Keeping mapped Vim actions inside the selection
 
 At `19146ad`, Vim runs a mapped selection action directly. A paste or deletion keeps the full Visual target visible, including a selected newline. Block paste follows display columns at wide characters. Dismissing an automatic suggestion finishes the change on every selected row.
@@ -81,6 +91,10 @@ An earlier run passed 47 of 49 groups across 291 histories. Two controls used in
 The final Mac development run (tree `f1f47e3c`) passed all 77 groups against the isolated Rust `a9af0d1f` terminal. The [295 selection workflows](../tests/parity/mapped_selection.py) matched 2,231 screens and 872 saves directly. Another 56 screens and 13 saves used separate checks for the intended selection and edit.
 
 The [in-memory protocol v5 client](../tests/parity/vim_clipboard.py) covered 89 clipboard histories, 1,020 screens including controls, 91 clipboard operations and 178 saves. The system clipboard stayed untouched. All 666 sanitizer checks passed.
+
+The frozen Apple Silicon build from tree `f1f47e3c` (binary digest prefix `30fd571a7f07`) passed its self-check, 666 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 136.166 seconds, with 496 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran with a guest active.
+
+The same binary passed all 65 comparison groups against the published Rust Red 0.17.0 release. The 295 selection workflows and 89 attached clipboard histories reproduced the development run’s exact matches and separate control checks.
 
 ### Running mapped cursor edits in Vim and Learn
 
@@ -99,6 +113,8 @@ That same binary repeated all 188 workflows against the published Rust 0.17.0 re
 The comparisons included 256 dependency screens, 187 manifest screens, 133 status screens and 27 shutdown records. They also checked 148 reload screens and 86 snapshots, 85 watch screens, 316 stream events and 205 dialog screens with 51 replies.
 
 The [failure comparison](../tests/parity/plugin_failures.py) matched 42 of 46 screens exactly. Four screens retained the known host traceback differences. All 11 source jumps reached the correct location. The offline fixtures cover only these workflows. Native platform acceptance remains open.
+
+The Debian run at `ebbae10` verified all 1,539 source files and the terminal executable (digest prefix `8a423feee445`). It passed its self-check, 656 tests per runtime configuration and 22 keyboard cases. The process suite took 327.814 seconds, with 496 passes and two skips. The package checksum matched (prefix `2de3498a7cfc`), and all 63 terminal replays passed before and after installation.
 
 ### Finishing typed input before a mapped undo or redo
 
