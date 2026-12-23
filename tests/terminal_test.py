@@ -103,7 +103,7 @@ class Editor:
         if hasattr(self, "proc"):
             self.proc.send_signal(signal.SIGWINCH)
 
-    def pump(self, duration=0.015):
+    def pump(self, duration=0.015, *, observe=None):
         if not select.select([self.master], [], [], duration)[0]:
             return
         data = os.read(self.master, 65536)
@@ -137,6 +137,9 @@ class Editor:
                     self.lines[y] = line.decode("utf-8", errors="strict").rstrip()
             cells = [(x, y) for y, x in self.blocks.items() if y <= self.rows]
             self.cursor = self.native_cursor or (cells[-1] if cells else None)
+            # A PTY read can contain multiple complete frames.
+            if observe is not None:
+                observe()
 
     @property
     def screen(self):
@@ -148,14 +151,14 @@ class Editor:
         while (remaining := end - time.monotonic()) > 0:
             self.pump(remaining)
 
-    def wait(self, condition, timeout=4):
+    def wait(self, condition, timeout=4, *, observe=None):
         stop = time.monotonic() + timeout
         while not condition():
             if time.monotonic() > stop:
                 raise AssertionError(
                     f"Timed out (exit {self.proc.poll()})\n{self.screen}\n{self.raw[-200:]!r}"
                 )
-            self.pump()
+            self.pump(observe=observe)
 
     def send(self, data, *, frame=True):
         count = self.frames

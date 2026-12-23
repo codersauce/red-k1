@@ -1,5 +1,5 @@
 // Apply a completed edit once, after the command has finished using its
-// original parser. Background changes and larger inputs wait for a tick.
+// original parser. Defer background edits and unbounded scans to a tick.
 // No edit can opt a document into a new language server or formatter.
 ns editor
 
@@ -16,6 +16,16 @@ fn check-edges(t: *doc/text, count: size): bool {
   rows > first and possible-modeline(t.line-range(first.max(rows - count), rows))
 }
 
+// Bound synchronous reads by bytes as well as rows. Oversized first
+// or last lines and general content matching still wait for an idle tick.
+fn immediate-filetype(t: *doc/text, recheck: filetype/recheck): bool {
+  if t.len() <= IMMEDIATE_FILETYPE_BYTES return true
+  require recheck is :edges window else { return false }
+  let prefix = t.range-start(window.lines)
+  let suffix = t.range-start(t.rows() - window.lines)
+  prefix + (t.len() - suffix.max(prefix)) <= IMMEDIATE_FILETYPE_BYTES
+}
+
 ns for app {
   fn refresh-filetype(*self, b: *item): bool {
     if not b.check-filetype return false
@@ -24,11 +34,13 @@ ns for app {
     if b.manual-syntax and b.syntax.label.non-empty() return false
     let mark = mem/current-arena().mark()
     defer mem/current-arena().pop-to-mark(mark)
-    if b.syntax.edge-lines > 0 and not check-edges(b.data.text.&, b.syntax.edge-lines) return false
+    if b.syntax.recheck is :edges window and (not window.hinted) and not check-edges(b.data.text.&, window.lines) {
+      return false
+    }
     let name = if b.spelling.non-empty() b.spelling else b.file.path
     let choice = language/choice/for-input(name, :indexed b.data.text.&, self.config, self.explicit, b.manual-syntax)
     if choice.lang == b.syntax.lang and choice.label == b.syntax.label and choice.editing == b.syntax.editing {
-      b.syntax.edge-lines = choice.edge-lines
+      b.syntax.recheck = choice.recheck
       return false
     }
     if self.apply-syntax(b, choice, b.manual-syntax) is :err reason self.warn(reason)

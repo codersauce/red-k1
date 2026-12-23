@@ -169,7 +169,7 @@ fn resolve-input(path: string, source: filetype/input, cfg: json, explicit: json
 
 // Highlighting, status text and editing can differ. In an .rs file
 // with a syn=toml modeline, only the highlighter switches to TOML.
-type choice = { lang: string, label: string, editing: string, edge-lines: size }
+type choice = { lang: string, label: string, editing: string, recheck: filetype/recheck }
 
 fn editing-id(path: string, detected: string, cfg: json): string {
   if detected.is-empty() return if path.ends-with(".k1") "k1" else ""
@@ -178,7 +178,7 @@ fn editing-id(path: string, detected: string, cfg: json): string {
 }
 
 ns for choice {
-  fn named(id: string): choice { .{ lang = id, label = id, editing = id, edge-lines = 0 } }
+  fn named(id: string): choice { .{ lang = id, label = id, editing = id, recheck = :full } }
 
   fn off(path: string, text: string, cfg: json, explicit: json): choice {
     for-input(path, :flat text, cfg, explicit, true)
@@ -191,14 +191,14 @@ ns for choice {
   fn for-input(path: string, source: filetype/input, cfg: json, explicit: json, off: bool): choice {
     let found = resolve-input(path, source, cfg, explicit, true)
     let editing = editing-id(path, found.name, cfg)
-    if off return .{ lang = "text", label = "", editing, edge-lines = found.edge-lines }
+    if off return .{ lang = "text", label = "", editing, recheck = found.recheck }
     let label = if found.name.non-empty() found.name else found.syntax
-    .{ lang = grammar-id(path, found, cfg), label, editing, edge-lines = found.edge-lines }
+    .{ lang = grammar-id(path, found, cfg), label, editing, recheck = found.recheck }
   }
 
   fn load(self, cfg: json): result[syntax/state, string] {
     let parser = grammar/load(self.lang, cfg).try
-    parser.set-names(self.label, self.editing, self.edge-lines)
+    parser.set-names(self.label, self.editing, self.recheck)
     :ok parser
   }
 }

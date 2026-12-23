@@ -179,6 +179,19 @@ for label, file, before, added, options in (
     CASES[case] = start + [added, ESC, FT, ESC, SAVE, "u", FT, ESC, SAVE]
 
 
+def check_first_label(ed, text):
+    # Inspect the first complete insertion even if the next redraw arrives
+    # in the very same read. A late change to Lua must not hide a stale label.
+    visible = []
+
+    def observe():
+        if not visible and text in ed.screen:
+            visible.append(ed.lines[ed.rows - 1])
+
+    ed.wait(lambda: bool(visible), observe=observe)
+    assert " lua " in visible[0], (text, visible[0])
+
+
 def run(exe, reference, home, name):
     file, content = FILES.get(name, ("example.rs", DEFAULT))
     source = home / file
@@ -199,7 +212,9 @@ def run(exe, reference, home, name):
                 resize_grid(ed, *step)
             elif step:
                 ed.send(step, frame=False)
-                if name.startswith("change-") and step.startswith(("Go", "O")):
+                if name == "change-long-tail" and step.startswith("Go"):
+                    check_first_label(ed, step[2:])
+                elif name.startswith("change-") and step.startswith(("Go", "O")):
                     # Red may draw several prefixes of this one write. Wait
                     # for the input only, without assuming its filetype.
                     ed.sees(step[2:] if step.startswith("Go") else step[1:])

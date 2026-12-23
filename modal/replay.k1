@@ -386,7 +386,7 @@ ns for app {
     }
     if self.view().buffer-id == id and self.active().data.revision != revision {
       let b = self.active()
-      if b.data.text.len() <= IMMEDIATE_FILETYPE_BYTES { let _ = self.refresh-filetype(b) }
+      if immediate-filetype(b.data.text.&, b.syntax.recheck) { let _ = self.refresh-filetype(b) }
       self.notify-buffer-change(b, false)
     }
     if before is :some state {

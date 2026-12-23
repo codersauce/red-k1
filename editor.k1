@@ -748,7 +748,7 @@ ns for app {
       :err reason -> {
         self.warn(reason)
         let parser = syntax/state/create(choice.lang)
-        parser.set-names(choice.label, choice.editing, choice.edge-lines)
+        parser.set-names(choice.label, choice.editing, choice.recheck)
         parser
       }
     }

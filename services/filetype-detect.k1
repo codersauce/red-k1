@@ -21,8 +21,12 @@ type options = {
   exists: bool
 }
 
+// A fixed path can change languages only through its modelines. Remember
+// that a hint was active so deleting the last marker is also an edit.
+type recheck = either { full, edges({ lines: size, hinted: bool }) }
+
 type detection = {
-  edge-lines: size,
+  recheck,
   name: string,
   origin: string,
   syntax: string,
@@ -124,27 +128,37 @@ ns for reader {
   }
 }
 
-fn inputs(input, options): detector {
-  let source = input.lines(0)
+let SAMPLE_LINES: size = 2000
+
+fn read-lines(source: *reader, limit: size): span[string] {
   let lines: list[string] = []
-  while lines.len < 2000 {
+  while lines.len < limit {
     require source.next() is :some raw else { break }
     lines.append(line-content(raw))
   }
   if lines.len == 0 lines.append("")
+  lines.as-span()
+}
+
+fn inputs(input, options): detector {
+  let source = input.lines(0)
   let limit = options.modelines.max(0).min(100)
-  let tail = lines.as-span()
+  // A document's index makes both ends cheap to read. Keep overlapping
+  // windows in one slice and expand only for a content-dependent rule.
+  let count = if input is :indexed t and options.rules.is-empty() {
+    if t.rows() <= limit * 2 t.rows() else limit.max(1)
+  } else SAMPLE_LINES
+  let lines = read-lines(source.&, count)
+  let tail = lines
   if not source.done() {
     let end = input.lines(limit.max(1))
-    let last: list[string] = []
-    while end.next() is :some raw { last.append(line-content(raw)) }
-    tail = last.as-span()
+    tail = read-lines(end.&, limit.max(1))
   }
   let final = tail.[tail.len() - 1]
   // In a short document the first and last modeline windows can overlap.
   let first = if source.done() limit else 0
   let suffix = tail.drop(first.max(tail.len() - limit).min(tail.len()))
-  .0 | .{ options, lines = lines.as-span(), suffix, last = final, input }
+  .0 | .{ options, lines, suffix, last = final, input }
 }
 
 fn resolve(path: string, text: string, options): detection {
@@ -176,17 +190,27 @@ fn detect(path: string, input, options): detection {
     backup = true
   }
   if backup and ctx.found.name.non-empty() { ctx.found.origin = "backup" }
-  ctx.modeline()
-  // A fixed filename match still allows modelines. Any earlier test
-  // that could have declined based on contents must be evaluated again.
+  // Check the underlying rule before a modeline changes its origin.
   let fixed = ctx.found.origin == "extension" or ctx.found.origin == "filename" or ctx.found.origin == "path"
-  if fixed and (not ctx.checked-contents) and options.rules.is-empty() and ctx.found.syntax.is-empty() {
-    ctx.found.edge-lines = options.modelines.min(100).max(1)
+  ctx.modeline()
+  if fixed and (not ctx.checked-contents) and options.rules.is-empty() {
+    ctx.found.recheck = :edges .{
+      lines  = options.modelines.min(100).max(1),
+      hinted = ctx.found.origin == "modeline" or ctx.found.syntax.non-empty()
+    }
   }
   ctx.found
 }
 
 ns for detector {
+  fn read-sample(*self) {
+    self.checked-contents = true
+    if self.input is :indexed t and self.lines.len() < SAMPLE_LINES and self.lines.len() < t.rows() {
+      let source = self.input.lines(0)
+      self.lines = read-lines(source.&, SAMPLE_LINES)
+    }
+  }
+
   fn line(*self, n: size): string { if n >= 0 and n < self.lines.len() self.lines.[n] else "" }
 
   fn sample(*self, n: size): string {
@@ -217,7 +241,7 @@ ns for detector {
   fn run(*self, action, origin: string): bool {
     // Markdown uses a preference. Txt only checks the final Vim hint.
     let edges = action.kind == "Check" and (action.name == "Markdown" or action.name == "Txt")
-    if action.kind != "Fixed" and not edges { self.checked-contents = true }
+    if action.kind != "Fixed" and not edges self.read-sample()
     let name = if action.kind is {
       "Fixed" -> action.name,
       "Check" -> self.handle(action.name),
@@ -336,6 +360,7 @@ ns for detector {
     let base = stem(self.tail)
     if base.len() < self.tail.len() and self.extension(self.tail.drop(base.len() + 1)) return
     if self.custom-rule(1) or self.patterns(TABLES.late, true) return
+    self.read-sample()
     if self.contents() or self.custom-rule(2) return
     if self.options.preferences.get("ft_ignore_pat") is :some :str term and rule-matches(self.absolute, term) return
     if self.tail.ends-with(".conf") or self.any(5, "^#") {

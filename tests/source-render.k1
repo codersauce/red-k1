@@ -60,6 +60,19 @@
 }
 
 #if k1/test ns test-source-render {
+  fn(test-runtime) missing-bundled-tree-does-not-turn-on-the-optional-lexer() {
+    let parser = syntax/state/create("lua")
+    defer parser.destroy()
+    highlight/prepare(parser.&)
+    assert(parser.builtin-highlights and parser.tree == ptr/null)
+    let line = "fn x() {}"
+    // A timed-out Lua fragment has no captures. "fn" is not a Lua keyword.
+    let plain = highlight/classify(parser.&, line, 0, 0, false)
+    assert(plain.color is :text)
+    let extra = highlight/classify(parser.&, line, 0, 0, true)
+    assert(extra.color is :violet)
+  }
+
   fn(test-runtime) bundled-lua-predicates-and-theme-fallback() {
     let a = editor/new()
     defer editor/destroy(a)

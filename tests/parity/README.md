@@ -144,7 +144,9 @@ python3 tests/parity/config_highlights.py $red
 
 [Syntax selection](syntax_picker.py) checks the automatic label, keyboard help, search,
 clicks, resizing, comment markers, indentation and undo. It compares the saved bytes
-before and after undo. [Helix](helix_indent.py) checks document indentation against
+before and after undo. `change-long-tail` checks the status label in the first complete
+frame containing the new modeline, even when a later frame arrives in the same read.
+[Helix](helix_indent.py) checks document indentation against
 both configured widths and language defaults. [Configuration highlighting](config_highlights.py)
 checks quotes, section names, keys, comments and task markers in each bundled theme.
 Append one or more case names or theme names to narrow a run.

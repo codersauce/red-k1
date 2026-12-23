@@ -98,7 +98,7 @@ type state = {
   lang: string,
   label: string,
   editing: string,
-  edge-lines: size,
+  recheck: filetype/recheck,
   base-grammar: string,
   parser: ptr,
   language: ptr,
@@ -163,8 +163,8 @@ ns for state {
     :some child
   }
 
-  fn set-names(*self, label: string, editing: string, edge-lines: size) {
-    self.edge-lines = edge-lines
+  fn set-names(*self, label: string, editing: string, recheck: filetype/recheck) {
+    self.recheck = recheck
     self.label = if label == self.lang self.lang else label.copied-in(self.memory.space())
     self.editing = if editing == self.lang self.lang else if editing == self.label self.label
                    else editing.copied-in(self.memory.space())

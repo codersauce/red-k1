@@ -142,7 +142,7 @@
     defer editor/destroy(a)
     a.config = config/BUILTIN.merge(config/parse("[lsp]\nenabled=false").!)
     let b = a.install("example.rs", editor/repeated("fn sample() {}\n", 2200), :none)
-    assert(b.syntax.edge-lines > 0)
+    assert(b.syntax.recheck is :edges initial and not initial.hinted)
     let end = b.data.text.len()
     a.begin(:user)
     assert(a.edit(end, end, "// Vim: set syn=toml:\n"))
@@ -151,7 +151,7 @@
     assert-equals(b.syntax.lang, "toml")
     assert-equals(b.language-id(), "rust")
     assert-equals(b.indentation.shiftwidth, 4)
-    assert-equals(b.syntax.edge-lines, 0)
+    assert(b.syntax.recheck is :edges changed and changed.hinted)
     a.undo(false)
     assert(a.refresh-filetype(b))
     assert-equals(b.syntax.lang, "rust")
@@ -162,6 +162,70 @@
     assert(a.refresh-filetype(b))
     assert-equals(b.syntax.lang, "tsx")
     assert-equals(b.syntax.label, "typescriptreact")
+  }
+
+  fn(test-runtime) a-large-indexed-document-applies-and-removes-hints-before-paint() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN.merge(config/parse("[lsp]\nenabled=false").!)
+    let text = editor/repeated("fn x() {}\n", 2200)
+    let b = a.install("file.rs", text, :none)
+    let hint = "// vim: set ft=lua:"
+    for i in 0.until(6) {
+      test-editor/keys(a, ["G", "o"])
+      for j in 0.until(hint.len()) {
+        test-editor/keys(a, [hint.slice(j, j + 1)])
+        assert-equals(b.syntax.label, if j == hint.len() - 1 "lua" else "rust")
+        assert(not b.check-filetype)
+      }
+      assert-equals(b.language-id(), "lua")
+      test-editor/keys(a, ["<Esc>", "u"])
+      assert-equals(b.syntax.label, "rust")
+      assert(not b.check-filetype)
+      assert(b.data.text.matches(text))
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) edge-sampling-agrees-with-flat-input-where-windows-overlap() {
+    for limit in [0, 1, 2, 5, 100]: span[size] {
+      let opts = filetype/defaults() | .{ modelines = limit }
+      for n in 0.until(5) {
+        let body = editor/repeated("body\r\n", (2 * limit - 3 + n).max(0))
+        for last in ["# vim: ft=lua", "# vim: syn=toml\r\n", "plain\n"]: span[string] {
+          let raw = "# vim: ft=python\r\n$body$last"
+          let t = doc/text/new(raw)
+          defer t.destroy()
+          let flat = filetype/resolve("file.rs", raw, opts)
+          let indexed = filetype/detect("file.rs", :indexed t.&, opts)
+          assert-equals(std/json/to-string(indexed), std/json/to-string(flat))
+        }
+      }
+    }
+  }
+
+  fn(test-runtime) only-the-required-bounded-edges-run-during-a-large-edit() {
+    let huge = editor/repeated("x", editor/IMMEDIATE_FILETYPE_BYTES + 1)
+    let ends = editor/repeated("line\n", 5)
+    let short = doc/text/new("${ends}${huge}\n$ends")
+    defer short.destroy()
+    let opts = filetype/defaults()
+    let fixed = filetype/detect("file.rs", :indexed short.&, opts)
+    assert(editor/immediate-filetype(short.&, fixed.recheck))
+    let wide = doc/text/new("${huge}\n$ends")
+    defer wide.destroy()
+    assert(not editor/immediate-filetype(wide.&, fixed.recheck))
+    let tail = doc/text/new("$ends$huge")
+    defer tail.destroy()
+    assert(not editor/immediate-filetype(tail.&, fixed.recheck))
+    assert(not editor/immediate-filetype(short.&, :full))
+    // A general content test still sees lines beyond both modeline windows.
+    let unknown = doc/text/new("${ends}${ends}dnl example\n$ends")
+    defer unknown.destroy()
+    let found = filetype/detect("without-extension", :indexed unknown.&, opts)
+    assert-equals(found.name, "m4")
+    assert(found.recheck is :full)
   }
 
   fn(test-runtime) selector-overrides-filter-the-provider-independently() {
