@@ -1,0 +1,93 @@
+// The document attachment owns the request across window changes.
+// Keep only the changed range and identities while the server works.
+ns editor
+use std/json/json
+
+type paste-format = {
+  origin: lsp/version, range: lsp/extent, producer: u64, request: size, started: u64
+}
+
+ns for paste-format {
+  fn current(self, b: *item): bool {
+    self.origin.id == b.data.id and self.origin.generation == b.generation and
+    self.origin.revision == b.data.revision and not (b.readonly or b.conflict or b.saving-as())
+  }
+}
+
+ns for app {
+  fn paste-snapshot(*self): ?string {
+    if self.prompt-buffer or self.hx.enabled return :none
+    let b = self.active()
+    if b.language.server.is-none() or b.file.path.is-empty() or b.readonly or b.conflict or
+       b.data.text.len() > LSP_DOCUMENT_BYTES return :none
+    let cfg = value/field(self.config, "formatting")
+    if (not value/yes(value/field(cfg, "on_paste"), true)) or value/prop(cfg, "provider") == "external" return :none
+    if not value/yes(value/nested(self.config, "lsp", "enabled"), true) return :none
+    if not b.language.can-format-paste() return :none
+    // Leaving Visual can publish diagnostics before the paste returns.
+    // Neither the server mirror nor a span into the gap survives that.
+    :some b.data.text.copied-contents()
+  }
+
+  fn format-paste(*self, before: string) {
+    let b = self.active()
+    let t = b.data.text.&
+    if t.len() > LSP_DOCUMENT_BYTES or t.matches(before) return
+    let diff = lsp/byte-difference(before, t.contents())
+    let range: lsp/extent = .{ start = lsp/locate(t, diff.start), end = lsp/locate(t, diff.start + diff.text.len()) }
+    b.language.paste = :some .{
+      origin = .{ id = b.data.id, generation = b.generation, revision = b.data.revision },
+      range, producer = 0, request = 0, started = std/time/read-cpu-counter()
+    }
+    let _ = self.publish-language(b)
+  }
+
+  fn format-paste-reply(*self, s: *lsp/server, id: size, msg: json): bool {
+    if id <= 0 return false
+    for b in self.buffers {
+      require b.language.paste is :some job and job.producer == s.started and job.request == id else { continue }
+      b.language.paste = :none
+      if s.failed or (not s.ready) or (not job.current(b)) return true
+      if msg.get("error").is-some() or std/time/elapsed-ms(job.started) > 20000 return true
+      let patches: list[lsp/patch] = []
+      let t = b.data.text.&
+      if lsp/edits(t, value/field(msg, "result"), patches.&) is :err _ return true
+      if patches.len == 0 or lsp/validate(t, patches.&) is :err _ return true
+      let active = self.view().buffer-id == b.data.id
+      let paused = active and self.pause-typing(false)
+      defer self.resume-typing(paused)
+      if b.data.recording return true
+      self.apply-server-edits(b, patches.as-span(), "format pasted text")
+      // A write may have finished while this request was in flight.
+      // Its success notice no longer describes the visible document.
+      if active and b.data.revision != job.origin.revision and self.message-style is :success { self.say("") }
+      return true
+    }
+    false
+  }
+}
+
+ns for item {
+  // publish-language calls this after didOpen or didChange. A server
+  // reading an older mirror could replace the paste with previous text.
+  fn publish-paste-format(*self) {
+    require self.language.paste is :some job else { return }
+    if (not job.current(self)) or std/time/elapsed-ms(job.started) > 20000 {
+      self.language.paste = :none
+      return
+    }
+    if job.request > 0 return
+    require self.language.provider("documentRangeFormattingProvider") is :some s else {
+      if not self.language.can-format-paste() { self.language.paste = :none }
+      return
+    }
+    require s.sync != 0 and self.language.source(s.started) is :some source and source.version > 0 and
+            source.revision == self.data.revision else {
+      self.language.paste = :none
+      return
+    }
+    let params = lsp/range-format-params(source.uri, job.range, self.indentation.shiftwidth, self.indentation.expandtab)
+    let request = s.request("textDocument/rangeFormatting", params)
+    self.language.paste = :some(job | .{ producer = s.started, request })
+  }
+}

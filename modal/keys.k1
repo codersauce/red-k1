@@ -399,7 +399,7 @@ ns for app {
     if (not self.hx.enabled) and self.mode is :normal and
        (self.active().directory.is-some() or self.active().preview.is-some()) return
     let text = if self.mode is :insert and not self.hx.enabled unicode/normalize-newlines(raw, "\n") else raw
-    if self.snippet-input(text, true) return
+    if (self.hx.enabled or not self.mode is :insert) and self.snippet-input(text, true) return
     if self.hx.enabled and (self.mode is :normal or self.mode is :visual or self.mode is :insert) {
       if self.active().preview.is-some() self.say("")
       self.hx-paste([text], self.count.max(1))

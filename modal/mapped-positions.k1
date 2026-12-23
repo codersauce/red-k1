@@ -159,12 +159,14 @@ ns for app {
   fn insert-bound-text(*self, name: string, text: string) {
     let b = self.active()
     if self.block-edit(b, "Buffer is read-only") return
+    let paste = name == "InsertPastedText"
+    let before: ?string = if paste self.paste-snapshot() else :none
+    defer { if before is :some previous self.format-paste(previous) }
     if self.snippet-input(text, true) return
     if self.owns-multi() { self.multi-input(text, false); return }
     let t = b.data.text.&
     let at = self.view().cursor
     let single = name == "InsertCharAtCursorPos"
-    let paste = name == "InsertPastedText"
     let begin = not b.data.recording
     if begin self.begin-labeled(:user, if single "insert char" else if paste "paste" else "insert string")
     let row = t.row(at)

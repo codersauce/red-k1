@@ -78,6 +78,12 @@ ns for text {
 
   fn contents(*self): string { self.slice(0, self.len()) }
 
+  // Keep an event-local snapshot through an edit. Joining the two spans
+  // copies the bytes once even when the gap is in the middle.
+  fn copied-contents(*self): string {
+    self.slice(0, self.left).concat(self.slice(self.left, self.len()))
+  }
+
   fn matches(*self, expected: string): bool {
     self.len() == expected.len() and
       self.slice(0, self.left) == expected.take(self.left) and

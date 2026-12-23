@@ -506,7 +506,7 @@
 
   fn smoke(a: *editor/app, path: string, cache: *screen/cache, draw-boxes: bool): i32 {
     let e = input.0
-    let initial = a.text().contents().copied()
+    let initial = a.text().copied-contents()
     let practice = a.new-practice("lesson")
     a.guide.practice = :some practice
     menu(a, "save")

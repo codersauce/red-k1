@@ -63,13 +63,26 @@ ns for app {
   // One undo item per affected document, even when another pane has
   // focus by the time the server replies. Callers validate all edits first.
   fn apply-language-changes(*self, b: *item, changes: span[lsp/patch]) {
+    self.apply-server-edits(b, changes, "")
+  }
+
+  fn apply-server-edits(*self, b: *item, changes: span[lsp/patch], label: string) {
     let active = b.data.id == self.view().buffer-id
+    // A window follows replacements in byte space. A hidden document
+    // resumes at its stored row and grapheme column instead.
+    let hidden: ?doc/caret = if active :none else :some b.data.text.caret-at(b.cursor)
     b.data.begin(if active self.view().cursor else b.cursor, :lsp)
+    if label.non-empty() { b.data.pending.label = label.copied-in(b.data.editing.space()) }
     for i in 0.until(changes.len()) {
       let patch = changes.[changes.len() - 1 - i]
       self.replace-in-views(b, patch.start, patch.stop, patch.text, :all)
     }
-    if active { self.clamp(self.hx.enabled or self.mode is :insert); self.restore-hx-cursor() }
+    if hidden is :some at {
+      b.cursor = workspace/byte-for(b.data.text.&, at.y, at.x)
+    } else {
+      self.clamp(self.hx.enabled or self.mode is :insert)
+      self.restore-hx-cursor()
+    }
     let _ = b.data.commit(if active self.view().cursor else b.cursor)
   }
 }

@@ -111,7 +111,8 @@ type attachment = {
   warnings: size,
   before-open: bool,
   diagnostics-revision: size,
-  pull: diagnostic-request
+  pull: diagnostic-request,
+  paste: ?editor/paste-format
 }
 
 let CAPABILITIES: json = std/json/to-value(
@@ -322,6 +323,18 @@ ns for attachment {
       if other.server is :some s and s.started == producer return :some other
     }
     :none
+  }
+
+  // While initialization is in flight the host does not yet know the
+  // capabilities. Only hold a range for an already attached server.
+  fn can-format-paste(*self): bool {
+    if self.server is :some s and not s.failed {
+      if (not s.ready) or (s.sync != 0 and capability(s.capabilities, "documentRangeFormattingProvider")) return true
+    }
+    for other in self.companions {
+      if other.can-format-paste() return true
+    }
+    false
   }
 
   fn provider(*self, field: string): ?*server {

@@ -20,6 +20,16 @@ type format-save = {
   writing: bool
 }
 
+fn range-format-params(uri: string, range: extent, width: size, spaces: bool): string {
+  std/json/to-string(.{
+    textDocument = .{ uri }, range,
+    options = .{
+      tabSize = width, insertSpaces = spaces,
+      trimTrailingWhitespace = true, insertFinalNewline = false, trimFinalNewlines = false
+    }
+  })
+}
+
 fn format-params(uri: string, shift: size, spaces: bool): string {
   std/json/to-string(.{
     textDocument = .{ uri },

@@ -138,6 +138,8 @@ ns for app {
   }
 
   fn apply-put(*self, put: vim-put) {
+    let before = self.paste-snapshot()
+    defer { if before is :some text self.format-paste(text) }
     if put.kind is :multiple { self.multi-put(put.after); return }
     // A direct Paste binding leaves Visual active. Preserve its anchor
     // so the highlighted range is the one the next command will use.

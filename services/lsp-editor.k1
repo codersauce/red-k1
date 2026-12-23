@@ -262,7 +262,7 @@ ns for app {
       if self.extra-language-commands() self.say("${s.lang} language server ready")
       return
     }
-    if self.format-save-reply(s, id, msg) return
+    if self.format-save-reply(s, id, msg) or self.format-paste-reply(s, id, msg) return
     if self.diagnostic-reply(s, id, msg) return
     if plugin-lsp/reply(self, s, id, msg) return
     if self.hover-response(s, id, msg) return
@@ -317,6 +317,7 @@ ns for app {
       return true
     }
     b.language.publish(b.data.&, b.file.path)
+    b.publish-paste-format()
     b.language.poll-diagnostics()
     false
   }
@@ -493,15 +494,9 @@ ns for app {
     let method = lsp/method(action)
     if method.is-empty() return
     let params = if action is {
-      :range-format -> std/json/to-string(.{
-        textDocument = base.textDocument,
-        range = self.hx-selection-range(),
-        options = .{
-          tabSize = self.indent-options().tabstop,
-          insertSpaces = self.indent-options().expandtab,
-          trimTrailingWhitespace = true, insertFinalNewline = false, trimFinalNewlines = false
-        }
-      }),
+      :range-format -> lsp/range-format-params(
+        a.uri, self.hx-selection-range(), self.indent-options().tabstop, self.indent-options().expandtab
+      ),
       :format -> lsp/format-params(a.uri, self.indent-options().shiftwidth, self.indent-options().expandtab),
       :rename -> std/json/to-string(.{
         textDocument = base.textDocument,

@@ -1,0 +1,124 @@
+#if k1/test ns test-format-paste {
+  use std/json/json
+
+  fn attach(a: *editor/app, ready: bool): *lsp/server {
+    let spec = std/json/to-value(.{ command = "cat" })
+    let s = lsp/spawn("rust", spec, a.root).!
+    a.servers.append-in(a.registry.space(), s)
+    s.ready = ready
+    s.sync = 2
+    s.capabilities = std/json/to-value(.{ documentRangeFormattingProvider = true })
+    a.active().language.attach(s, "rust")
+    let _ = a.publish-language(a.active())
+    s
+  }
+
+  fn reply(range: lsp/extent): json {
+    let edit = std/json/to-value(.{ range, newText = "XYZ" })
+    std/json/to-value(.{ result = [edit]: span[json] })
+  }
+
+  fn(test-runtime) a-snapshot-across-the-gap-owns-one-stable-copy() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let half = editor/repeated("abcd", 131072)
+    let b = a.install("sample.txt", "$half-$half", :none)
+    let at = half.len()
+    a.begin(:user)
+    let _ = a.edit(at, at + 1, "+")
+    let t = b.data.text.&
+    let first = mem/current-arena().used-bytes()
+    let previous = t.contents().copied()
+    let next = mem/current-arena().used-bytes()
+    let copy = t.copied-contents()
+    let end = mem/current-arena().used-bytes()
+    println("Snapshot ${t.len()} bytes, prior ${next - first} scratch, new ${end - next}")
+    assert(t.matches(copy))
+    assert(copy == previous)
+    assert(end - next < 2 * t.len())
+    let _ = a.edit(0, t.len(), "short")
+    assert(copy == "$half+$half")
+  }
+
+  fn(test-runtime) the-response-belongs-to-the-server-and-the-post-paste-revision() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("test.txt", "a👋b\n", :none)
+    a.config = config/BUILTIN
+    let s = attach(a, true)
+    let other = lsp/server.0 | .{ started = s.started + 1 }
+    a.layout()
+    test-editor/keys(a, ["2", "l", "i"])
+    let mark = mem/current-arena().mark()
+    a.paste("xyz")
+    mem/current-arena().pop-to-mark(mark)
+    let req = b.language.paste.!
+    assert(req.request > 0)
+    assert-equals(req.range.start.character, 3)
+    assert-equals(req.range.end.character, 6)
+    assert-equals(b.language.mirror, "a👋xyzb\n")
+    let formatted = reply(req.range)
+    assert(not a.format-paste-reply(other.&, req.request, formatted))
+    assert(not a.format-paste-reply(s, req.request + 1, formatted))
+    assert(a.format-paste-reply(s, req.request, formatted))
+    assert(not a.format-paste-reply(s, req.request, formatted))
+    assert(a.mode is :insert and b.data.text.matches("a👋XYZb\n"))
+    test-editor/keys(a, ["<Esc>", "u"])
+    assert(b.data.text.matches("a👋xyzb\n"))
+    a.key("u")
+    assert(b.data.text.matches("a👋b\n"))
+    s.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-changed-document-cancels-the-range-during-initialization() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "old\n", :none)
+    a.config = config/BUILTIN
+    let s = attach(a, false)
+    a.key("i")
+    a.paste("xyz")
+    assert-equals(b.language.paste.!.request, 0)
+    a.key("!")
+    s.ready = true
+    let order = s.serial
+    let _ = a.publish-language(b)
+    assert(b.language.paste.is-none())
+    assert-equals(s.serial, order)
+    assert-equals(b.language.mirror, "xyz!old\n")
+    s.failed = true
+  }
+
+  fn(test-runtime) reject-stale-malformed-and-detached-paste-replies() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "old\n", :none)
+    a.config = config/BUILTIN
+    let s = attach(a, true)
+    for i in 0.until(24) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      test-editor/keys(a, ["0", "i"])
+      a.paste("xyz")
+      let req = b.language.paste.!
+      let formatted = reply(req.range)
+      let mode = i % 3
+      if mode == 0 a.key("!")
+      if mode == 1 {
+        let edit = value/elements(value/field(formatted, "result")).[0]
+        formatted = std/json/to-value(.{ result = [edit, edit]: span[json] })
+      }
+      if mode == 2 { b.language.close() }
+      let handled = a.format-paste-reply(s, req.request, formatted)
+      assert-equals(handled, mode != 2)
+      assert(b.language.paste.is-none())
+      assert(b.data.text.matches(if mode == 0 "xyz!old\n" else "xyzold\n"))
+      test-editor/keys(a, ["<Esc>", "u"])
+      assert(b.data.text.matches("old\n"))
+      if mode == 2 { b.language.attach(s, "rust") }
+    }
+    s.failed = true
+  }
+}
