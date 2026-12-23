@@ -70,7 +70,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-Rust Red’s main branch still pointed to `a9af0d1f` at 14:58 UTC on December 23. The configured registry lacked Wasmtime 48.0.12 for full locked builds at 04:37, 08:39, 10:11, 12:19 and 14:58 UTC that day. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+Rust Red’s main branch still pointed to `a9af0d1f` at 15:58 UTC on December 23. The configured registry still lacked Wasmtime 48.0.12 during the latest full locked build retry at 16:08–16:09 UTC. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19 and 14:58 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -90,6 +90,16 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
 ## 23 December 2026
+
+### Loading Markdown images over HTTP and HTTPS
+
+At `76562d3`, opening a Markdown file can start requests for standalone images immediately, even during the welcome screen or when the terminal displays only labels. The default is `markdown_images = "auto"`. **Set `markdown_images = "off"` before opening the file to prevent these requests.** For one launch, use `red-k1 -c markdown_images=off notes.md`.
+
+K1 uses system curl with a five-second timeout, certificate validation for HTTPS, up to four active requests and an 8 MiB limit per image. Views sharing a URL share one request. Removing the last reference cancels it. The adjacent-image check improved from 37 to all 42 declarations, each fetched once and visible after scrolling. The split and edit check went from two requests to one.
+
+The Mac development build (tree `378c6ca6`) matched 130 styled screens and 21 saves against isolated Rust `a9af0d1f` with image loading enabled. The standalone terminal tests checked Kitty uploads and iTerm2 and Sixel output across six stages per protocol, including two resizes. Four signed hidden AppKit captures checked the pixels and HTTP request counts.
+
+All 772 sanitizer checks and 21 process tests passed. The [K1 tests](../tests/picture_network_test.py) included HTTPS with a temporary certificate authority, timeouts and redirect handling.
 
 ### Running shell filters and draining active pipes
 
