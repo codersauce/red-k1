@@ -32,16 +32,14 @@ fn image-query(tmux: bool): string {
 type image-probe = { started: u64, answer: picture/probe, changed: bool, measured: bool }
 
 ns for image-probe {
-  fn start(*self, a: *editor/app) {
-    #if (not params.windows) {
-      if value/prop(a.config, "markdown_images") == "off" return
-      let width: u16 = 0
-      let height: u16 = 0
-      os/cell-size(width.&, height.&)
-      a.display.probe.cell = .{ width = width.as-size(), height = height.as-size() }
-      self.answer = a.display.probe
-      if emit(image-query(a.display.hints.tmux)) { self.started = time/read-cpu-counter() }
-    }
+  #if (not params.windows) fn start(*self, a: *editor/app) {
+    if value/prop(a.config, "markdown_images") == "off" return
+    let width: u16 = 0
+    let height: u16 = 0
+    os/cell-size(width.&, height.&)
+    a.display.probe.cell = .{ width = width.as-size(), height = height.as-size() }
+    self.answer = a.display.probe
+    if emit(image-query(a.display.hints.tmux)) { self.started = time/read-cpu-counter() }
   }
 
   fn remaining-ms(*self): i32 {

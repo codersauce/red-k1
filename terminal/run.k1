@@ -11,7 +11,7 @@ fn run(a: *editor/app): i32 {
   if not terminal/enter(device.&) return 1
   let decoder = terminal/decoder.0
   defer decoder.destroy()
-  decoder.images.start(a)
+  #if (not params.windows) { decoder.images.start(a) }
   // Only Markdown layout needs a measured cell before first paint.
   // Size the editor and arm Welcome before accepting any early input.
   let waiting = a.active().syntax.lang == "markdown" and decoder.images.listening()
