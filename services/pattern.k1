@@ -32,7 +32,12 @@ ns(lib("patterns")) re {
   fn(extern("pcre2_code_free_8")) free(code: ptr)
 }
 
-type input = either(u8) { document, disk, bytes }
+type input = either(u8) { document, search, disk, bytes }
+
+ns for input {
+  fn in-editor(self): bool { self is :document or self is :search }
+}
+
 type matcher = { code: ptr, data: ptr, ctx: ptr, captures: size, error: i32, input }
 type hit = { from: size, to: size }
 
@@ -66,9 +71,10 @@ fn build(text: string, insensitive: bool, input): result[matcher, string] {
   // A quoted literal can be twice as long as its original search field.
   let limit: size = if (input is :document) 4096 else 16384
   if text.is-empty() or text.len() > limit return :err "Expected a search pattern"
-  // All modes use multiline anchors and forbid byte-splitting \C.
-  // Disk patterns also support nested classes and intersections.
-  let flags: u32 = 0x00100400 | (if insensitive 8 else 0)
+  // Forbid byte-splitting \C. A Vim search treats the entire buffer as
+  // one string unless the user enables multiline matching with (?m).
+  let anchors: u32 = if (input is :search) 0x10 else 0x400 // DOLLAR_ENDONLY or MULTILINE
+  let flags: u32 = 0x00100000 | anchors | (if insensitive 8 else 0)
   if not input is :bytes { flags = flags | 0x000A0000 } // UTF and UCP
   if not input is :document { flags = flags | 0x08000000 } // ALT_EXTENDED_CLASS
   // MATCH_INVALID_UTF treats malformed sequences as barriers. Returned
@@ -117,7 +123,7 @@ ns for matcher {
     let from = ptr.ref-at[size](index * 2).*
     let to = ptr.ref-at[size](index * 2 + 1).*
     if from < 0 or from > to or to > text.len() return :none
-    if (self.input is :document) and ((not boundary(text, from)) or not boundary(text, to)) return :none
+    if self.input.in-editor() and ((not boundary(text, from)) or not boundary(text, to)) return :none
     :some .{ from, to }
   }
 
@@ -125,9 +131,9 @@ ns for matcher {
   // search worker can see arbitrary bytes, so it uses PCRE2's UTF checks.
   fn find(*self, text: string, at: size): ?hit {
     if self.code == ptr/null or at < 0 or at > text.len() return :none
-    if (self.input is :document) and not boundary(text, at) return :none
+    if self.input.in-editor() and not boundary(text, at) return :none
     let data = if text.is-empty() " ".data-ptr() else text.data-ptr()
-    let flags: u32 = if (self.input is :document) 0x40000000 else 0
+    let flags: u32 = if self.input.in-editor() 0x40000000 else 0
     let count = re/match(self.code, data, text.len(), at, flags, self.data, self.ctx)
     self.error = if count < -1 count else 0
     self.captures = count.as-size().max(0)

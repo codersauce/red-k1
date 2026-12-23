@@ -32,16 +32,16 @@
 
   fn(test-runtime) disk-and-document-patterns() {
     let raw = string/wrap-bytes([255, 65, 66, 67])
-    let smart = grep/content-pattern("(?P<Word>abc)", true).!
+    let smart = pattern/line-search("(?P<Word>abc)", true).!
     defer smart.destroy()
     assert-equals(smart.find(raw, 0).!.from, 1)
-    let exact = grep/content-pattern("Abc", true).!
+    let exact = pattern/line-search("Abc", true).!
     defer exact.destroy()
     assert(exact.find(raw, 0).is-none())
-    let lit = grep/content-pattern("a.b", false).!
+    let lit = pattern/line-search("a.b", false).!
     defer lit.destroy()
     assert-equals(lit.find("abc A.B", 0).!.from, 4)
-    let bytes = grep/content-pattern("(?-u).", true).!
+    let bytes = pattern/line-search("(?-u).", true).!
     defer bytes.destroy()
     assert-equals(bytes.find("猫", 0).!.to, 1)
     let doc = pattern/compile(".", false).!
@@ -49,7 +49,26 @@
     assert-equals(doc.find("猫", 0).!.to, 3)
     assert(doc.find("猫", 1).is-none())
     for bad in [ "\\n", "\\1", "a{", "a{3,2}", "[z-a]", "(?<=abc)", "(", "[", "\\x00" ]: span[string] {
-      assert(grep/content-pattern(bad, true) is :err _)
+      assert(pattern/line-search(bad, true) is :err _)
+    }
+  }
+
+  fn(test-runtime) editor-search-can-cross-lines-without-matching-raw-bytes() {
+    let subject = "alpha\nbeta\n"
+    let anchored = pattern/search("^beta", false).!
+    defer anchored.destroy()
+    assert(anchored.find(subject, 0).is-none())
+    let lines = pattern/search("(?m)^beta", false).!
+    defer lines.destroy()
+    assert-equals(lines.find(subject, 0).!.from, 6)
+    let crossing = pattern/search("a\\nb", false).!
+    defer crossing.destroy()
+    assert-equals(crossing.find(subject, 0).!.to, 7)
+    let original = pattern/search("\\x00", false).!
+    defer original.destroy()
+    assert-equals(original.find("a\0b", 0).!.from, 1)
+    for bad in ["\\1", "(?=x)", "(?>x)", "\\C", "(?<=abc)", "[", "\\K"]: span[string] {
+      assert(pattern/search(bad, false) is :err _)
     }
   }
 

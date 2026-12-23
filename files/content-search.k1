@@ -205,7 +205,7 @@ fn plugin(options: string): i32 {
   let generation = opts.generation ? 0
   let search = scan.0 | .{ root, preview = opts.preview ? true }
   if term.is-empty() return search.finish(generation)
-  search.matcher = if content-pattern(term, opts.regex) is {
+  search.matcher = if pattern/line-search(term, opts.regex) is {
     :ok compiled -> compiled,
     :err reason -> { eprintln(reason); return 2 }
   }
