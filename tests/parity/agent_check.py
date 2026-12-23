@@ -30,6 +30,7 @@ class Case:
     selected: str = ""
     status: int = 0
     invalid: bool = False
+    skip_runtime: bool = False
 
 
 CASES = {
@@ -37,6 +38,7 @@ CASES = {
     "disabled": Case(False, (("codex", CODEX),), (DISABLE,)),
     "failed": Case(False, (("codex", CODEX),), selected="codex", status=42),
     "working": Case(True, (("codex", CODEX),), selected="codex"),
+    "no-runtime": Case(True, (("codex", CODEX),), selected="codex", skip_runtime=True),
     "directory": Case(False, args=("-c", 'agent.command="./bin"')),
     "directory-link": Case(False, args=("-c", 'agent.command="./folder"')),
     "empty": Case(False, args=("-c", 'agent.command=""')),
@@ -107,10 +109,19 @@ def run(exe, home, case, strict, terminals):
         "PATH": str(tools), "HOME": str(home), "STATUS": str(case.status), "TERM": "xterm-256color",
         **{f"XDG_{k}_HOME": str(home / k.lower()) for k in ("DATA", "STATE", "CONFIG", "CACHE")},
     }
+    if case.skip_runtime:
+        config = home / "config" / ("red-k1" if exe == BINARY else "red")
+        config.mkdir(parents=True)
+        (config / "config.toml").write_text(
+            f'log_file = "{home}/missing/editor.log"\ntheme = "missing-agent-check-theme.json"\n'
+        )
+        before = set(home.rglob("*"))
     args = [exe, "--agent-check", *(["--strict"] if strict else []), *case.args]
     status, out, err = capture(args, home, env, terminals)
     assert status == int(case.invalid or (strict and not case.ready)), (args, status, out, err)
     log = home / "called"
+    if case.skip_runtime:
+        assert set(home.rglob("*")) == before | {log}
     calls = log.read_text().splitlines() if log.exists() else []
     assert len(calls) == int(bool(case.selected)), (args, calls)
     if case.selected:
