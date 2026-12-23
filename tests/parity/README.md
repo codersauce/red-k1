@@ -178,6 +178,13 @@ direction, CRLF input and atomic undo. The ESC and soft hyphen cases
 check visible control markers independently. Use `--strict` to count
 their raw screen differences too.
 
+Use `python3 tests/parity/buffer_do.py .cache/editor-update/target/release/red`
+to exercise batches with three temporary files. Each step compares the
+screen and checks all three files against expected bytes. The suite checks
+which buffer is active after an error, whether deletion skips a missing ID,
+which writes actually run, and whether the two changed files undo independently.
+It also checks that rejected shell and save commands create no output files.
+
 Use `python3 tests/parity/substitute.py .cache/editor-update/target/release/red`
 to compare Vim substitutions, choices, cursor positions, marks, escaped
 delimiters, exact saves and undo. Run [substitute_language.py](substitute_language.py)

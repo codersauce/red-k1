@@ -131,7 +131,7 @@ ns for app {
       :substitute command -> {
         // Rebuild the matches and ask again. A previous answer must
         // never become a Normal command or approve a new match.
-        self.run-substitution(command, false)
+        self.run-substitution(command, :none)
         return
       },
       :keys -> {}

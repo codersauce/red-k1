@@ -10,14 +10,15 @@ ns for app {
     :ok .{ start = t.start(rows.first), stop = t.after(rows.last) }
   }
 
-  fn shell-command(*self, input: string): bool {
+  fn shell-command(*self, input: string, batch: bool): bool {
     require input.index-of-string("!") is :some sep else { return false }
     let address = input.take(sep).trim-ascii-space()
     let b = self.active()
     let filter: ?filter-lines = :none
     if address.non-empty() {
       if not valid-addresses(address, true) return false
-      if (not valid-addresses(address, false)) and not value/yes(value/field(self.config, "k1_filter_addresses"), false) {
+      let extended = value/yes(value/field(self.config, "k1_filter_addresses"), false)
+      if (not extended) and not valid-addresses(address, false) {
         self.unknown-command(input)
         return true
       }
@@ -31,6 +32,9 @@ ns for app {
     let previous = self.last-shell.&
     if shell-words/expand(input.drop(sep + 1), b.file.path, other, previous.text) is {
       :ok command -> {
+        // Validation is shared, but a batch must neither start a job nor
+        // change what a later :!! would run.
+        if batch { self.reject-batch(input); return true }
         previous.text = previous.storage.store(command)
         self.start-shell-job(command, filter)
       },

@@ -5,6 +5,23 @@ fn buffer-name(b: *item): string {
   if b.path().is-empty() "[No Name]" else b.path()
 }
 
+// Buffer IDs are unsigned on the command line. A valid high endpoint
+// can include the whole workspace even when it exceeds a local index.
+type buffer-ids = { first: u64, last: u64 }
+
+fn buffer-range(raw: string): result[buffer-ids, string] {
+  if raw.is-empty() or raw == "%" return :ok .{ first = 1, last = u64/max-value }
+  if raw == "'<,'>" return :err "bufdo does not support the last visual range"
+  let pair = raw.split-once(",")
+  require u64/from-string(pair.before) is :ok first and
+          u64/from-string(pair.after ? pair.before) is :ok last else {
+    return :err "number too large to fit in target type"
+  }
+  if first == 0 or last == 0 return :err "bufdo buffer IDs start at one"
+  if first > last return :err "bufdo range start exceeds its end"
+  :ok .{ first, last }
+}
+
 ns for app {
   // Deletion uses list order. Alternate navigation uses visit order, and
   // a closed buffer must never hide the next most recent live identity.
@@ -98,7 +115,7 @@ ns for app {
     }
     if path == b.file.path { self.notice(value/quote(path)); return }
     if self.existing(path) is :some other and other.data.id != b.data.id {
-      self.warn("A buffer already exists for ${value/quote(path)}")
+      self.refuse-command("A buffer already exists for ${value/quote(path)}")
       return
     }
     // :file changes logical identity without loading or writing the destination.
@@ -140,26 +157,22 @@ ns for app {
 
 ns for app {
   fn buffer-do(*self, range: string, args: string) {
-    if args.is-empty() { self.warn("usage: bufdo {command}"); return }
-    let start: size = 1
-    let stop = self.next-id
-    if range.non-empty() and range != "%" {
-      let pair = range.split-once(",")
-      start = terminal/number(pair.before, -1)
-      stop = terminal/number(pair.after ? pair.before, -1)
-      if range == "'<,'>" { self.warn("bufdo does not support the last visual range"); return }
-      if start < 1 or stop < 1 { self.warn("bufdo buffer IDs start at one"); return }
-      if stop < start { self.warn("bufdo range start exceeds its end"); return }
+    let ids = if buffer-range(range) is {
+      :ok selected -> selected,
+      :err reason -> { self.refuse-command(reason); return }
     }
-    // Capture identities first. :bd can remove an entry or create a new empty buffer.
+    // The range addresses stable IDs. Switching and deleting buffers can
+    // alter list order and create a new unnamed buffer during the loop.
     let targets: list[size] = []
     for b in self.buffers {
-      if b.data.id >= start and b.data.id <= stop targets.append(b.data.id)
+      let id = b.data.id
+      if id.u() >= ids.first and id.u() <= ids.last targets.append(id)
     }
-    if targets.len == 0 { self.warn("No buffers in range"); return }
+    if targets.is-empty() { self.refuse-command("No buffers in range"); return }
+    targets.sort()
     for id in targets {
       require self.lookup(id) is :some b else {
-        self.warn("bufdo stopped because the buffer list changed")
+        self.refuse-command("bufdo stopped because the buffer list changed")
         return
       }
       self.switch-to(b)
@@ -171,27 +184,19 @@ ns for app {
 
   fn join-lines(*self, call: ex/invocation) {
     if call.range.is-empty() {
-      let count = if call.args.is-empty() 2 else terminal/number(call.args, -1)
+      let count = if call.args.is-empty() 2 else ex/number(call.args) ? -1
       if count < 0 or count > 65535 {
-        self.warn("join count must be a positive integer")
+        self.refuse-command("join count must be a positive integer")
         return
       }
       self.join(count.max(2), call.force)
       return
     }
-    if call.args.non-empty() { self.warn("join count cannot be combined with a range"); return }
-    let t = self.text()
-    let first: size = 0
-    let last = t.rows() - 1
-    if call.range != "%" {
-      let pair = call.range.split-once(",")
-      first = self.address(pair.before)
-      last = self.address(pair.after ? pair.before)
+    if call.args.non-empty() { self.refuse-command("join count cannot be combined with a range"); return }
+    if self.command-lines(call.range, "join") is {
+      :ok rows -> self.join-range(rows.first, rows.last, call.force),
+      :err reason -> self.refuse-command(reason)
     }
-    if first < 0 or last < 0 { self.warn("join line numbers are one-based"); return }
-    if last < first { self.warn("join range start exceeds its end"); return }
-    if first >= t.rows() { self.warn("join range starts past the end of the buffer"); return }
-    self.join-range(first, last, call.force)
   }
 
   fn set-syntax(*self, name: string) {
@@ -200,7 +205,7 @@ ns for app {
     if b.preview.is-some() { self.notice(PREVIEW_READONLY); return }
     if name.is-empty() { self.syntax-picker(); return }
     if name.split-by-ascii-space().to-list().len != 1 {
-      self.warn("usage: syntax [language|auto|off]")
+      self.refuse-command("usage: syntax [language|auto|off]")
       return
     }
     let key = name.to-ascii-lower().drop-while(fn c. c == '.')
@@ -211,7 +216,7 @@ ns for app {
         let lang = if (key == "k1") "k1" else language/highlighter(key)
         let custom = grammar/expand(key, self.config)
         if value/field(self.config, "languages").get(custom).is-some() { lang = custom }
-        if lang.is-empty() { self.warn("unknown syntax ${value/quote(name)} (try :syntax)"); return }
+        if lang.is-empty() { self.refuse-command("unknown syntax ${value/quote(name)} (try :syntax)"); return }
         .{ lang, label = lang }
       }
     }

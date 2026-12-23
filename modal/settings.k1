@@ -14,21 +14,21 @@ ns for app {
     } else { self.view().wrap = :some enabled }
   }
 
-  fn set-option(*self, input: string) {
+  fn set-option(*self, input: string, batch: bool) {
     let arg = unicode/trim-text(input)
     let usage = "usage: set {relativenumber|norelativenumber}"
-    if arg.is-empty() { self.notice(usage); return }
+    if arg.is-empty() { self.refuse-command(usage); return }
     if ex/relative-option(arg) is :some enabled {
       let _ = self.editor-action("SetRelativeLineNumbers", :bool enabled)
       return
     }
     // A second word makes the whole stock command invalid. Never apply
     // a valid prefix such as rnu before discovering the extra words.
-    if not value/yes(value/field(self.config, "k1_set_options"), false) {
+    if batch or not value/yes(value/field(self.config, "k1_set_options"), false) {
       for cp in std/utf8/code-points(arg) {
-        if unicode/whitespace(cp.i()) { self.notice(usage); return }
+        if unicode/whitespace(cp.i()) { self.refuse-command(usage); return }
       }
-      self.notice("unknown option ${value/quote(arg)}")
+      self.refuse-command("unknown option ${unicode/escaped(arg, true)}")
       return
     }
     self.extra-options(arg)
@@ -131,7 +131,7 @@ ns for app {
   fn delete-buffer(*self, force: bool) {
     let b = self.active()
     if b.data.dirty and not force {
-      self.warn("No write since last change (add ! to override)")
+      self.refuse-command("No write since last change (add ! to override)")
       return
     }
     let id = b.data.id

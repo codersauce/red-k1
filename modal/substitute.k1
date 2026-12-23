@@ -137,18 +137,18 @@ ns for app {
       :ok found -> found,
       :err reason -> { self.refuse-command(reason); return true }
     }
-    self.run-substitution(cmd, batch)
+    self.run-substitution(cmd, if batch :some input else :none)
     true
   }
 
-  fn run-substitution(*self, cmd: substitute-command, batch: bool) {
+  fn run-substitution(*self, cmd: substitute-command, batch: ?string) {
     let rows = if self.command-lines(cmd.address, "substitute") is {
       :ok found -> found,
       :err reason -> { self.refuse-command(reason); return }
     }
     let confirm = cmd.flags.contains('c')
-    if batch and confirm {
-      self.refuse-command("bufdo does not support interactive substitute confirmation")
+    if confirm and batch is :some raw {
+      self.refuse-command("bufdo does not support interactive substitute confirmation: ${unicode/escaped(raw, true)}")
       return
     }
     let extended = value/yes(value/field(self.config, "k1_substitute_options"), false)

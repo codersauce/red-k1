@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 import sys
-import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from welcome import BINARY, first_launch
@@ -43,10 +42,17 @@ def run(exe, reference, keys):
         frames = []
         root = cfg.parent.parent
         for key in keys:
-            ed.send(key + "\r" if key.startswith(":") else key, frame=False)
-            until = time.monotonic() + 0.10
-            while time.monotonic() < until:
-                ed.pump()
+            if key.startswith(":"):
+                # A full command can produce an intermediate frame for
+                # every letter. Enter must close the same visible prompt.
+                ed.send(key, frame=False)
+                ed.wait(lambda: ed.native_cursor is not None and ed.native_cursor[1] == ed.rows
+                        and ed.lines.get(ed.rows) == key)
+                ed.send("\r", frame=False)
+                ed.wait(lambda: ed.native_cursor is None and "NORMAL" in ed.screen)
+            else:
+                ed.send(key)
+            ed.pump_for(0.10)
             rows = ed.screen.replace(str(root), "$PROJECT").splitlines()
             frames.append((rows, ed.cursor, ed.native_cursor))
         assert (root / "lib.txt").read_text() == "secondary\nthird\n"

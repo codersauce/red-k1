@@ -113,18 +113,27 @@ fn address-prefix(input: string): string {
                      c == ',' or c == '%' or c == '\'' or c == '<' or c == '>')
 }
 
-type invocation = { range: string, name: string, force: bool, args: string }
+type invocation = { range: string, spelling: string, name: string, force: bool, args: string }
+
+// A line number can exceed both the document and the terminal protocol's
+// digit limit. Validate it as an unsigned address before clamping it.
+fn number(text: string): ?size {
+  let value = if text.starts-with("+") text.drop(1) else text
+  if value.is-empty() or value.take-while(fn c. c.is-ascii-digit()) != value return :none
+  require u64/from-string(value) is :ok n else { return :none }
+  :some n.min(i64/max-value.u()).i()
+}
 
 fn parse(input: string): invocation {
   let range = address-prefix(input)
   let body = input.drop(range.len()).trim-ascii-space()
-  if body.is-empty() { body = range; range = "" }
+  if body.is-empty() and (range == "\$" or number(range).is-some()) { body = range; range = "" }
   let token = body.take-while(fn c. not c.is-ascii-space())
   let force = token.ends-with("!")
-  let name = if force token.drop-right(1) else token
+  let spelling = if force token.drop-right(1) else token
   // :j is the join shortcut. It precedes the generic initialism for :jobs.
-  if name != "j" { name = resolve(name) ? name }
-  .{ range, name, force, args = body.drop(token.len()).trim-ascii-space() }
+  let name = if spelling == "j" spelling else resolve(spelling) ? spelling
+  .{ range, spelling, name, force, args = body.drop(token.len()).trim-ascii-space() }
 }
 
 fn relative-option(option: string): ?bool {
@@ -138,9 +147,10 @@ fn relative-option(option: string): ?bool {
 fn safe-in-bufdo(call: invocation): bool {
   if call.name is {
     "write" or "edit" -> call.args.is-empty(),
-    "nohlsearch" or "noh" or "join" or "j" or "wrap" or "nowrap" or
-    "syntax" or "syn" or "ft" or "bdelete" or "buffer-delete" or "bd" or "\$" -> true,
-    "set" -> relative-option(call.args).is-some(),
-    _ -> terminal/number(call.name, -1) >= 0
+    "nohlsearch" or "noh" or "wrap" or "nowrap" or
+    "bdelete" or "buffer-delete" or "bd" or "\$" or "set" -> true,
+    "syntax" or "syn" or "ft" -> call.args.non-empty(),
+    "file" -> call.args.is-empty(),
+    _ -> number(call.name).is-some() and call.args.is-empty()
   }
 }

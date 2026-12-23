@@ -244,6 +244,61 @@
     assert-equals(a.active().syntax.lang, "rust")
   }
 
+  fn(test-runtime) buffer-batches-address-ids-in-order-and-stop-at-the-first-error() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    // The list order and IDs can differ after restoring a workspace.
+    let last = a.install-buffer(8, "eight", "foo\n", :none)
+    let first = a.install-buffer(3, "three", "foo\n", :none)
+    let middle = a.install-buffer(5, "five", "keep\n", :none)
+    a.command("3,8bufdo %s/foo/new/g")
+    assert(first.data.text.matches("new\n"))
+    assert(middle.data.text.matches("keep\n"))
+    assert(last.data.text.matches("foo\n"))
+    assert-equals(a.view().buffer-id, 5)
+    assert-equals(a.msg, "pattern not found")
+    a.command("3,18446744073709551615bufdo %s/foo/new/ge")
+    assert-equals(a.view().buffer-id, 8)
+    assert(last.data.text.matches("new\n"))
+    a.undo(false)
+    assert(last.data.text.matches("foo\n"))
+    assert(first.data.text.matches("new\n"))
+    a.command("18446744073709551615bufdo bd!")
+    assert-equals(a.msg, "No buffers in range")
+    a.command("1,18446744073709551616bufdo bd!")
+    assert-equals(a.msg, "number too large to fit in target type")
+    assert-equals(a.buffers.len, 3)
+    a.command("bufdo bd!")
+    assert-equals(a.buffers.len, 1)
+    assert(a.active().data.id > 8)
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) a-rejected-batch-keeps-shell-history-and-the-current-document() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN.merge(config/parse("k1_set_options=true").!)
+    let b = a.install("", "before\n", :none)
+    let revision = b.data.revision
+    a.last-shell.text = a.last-shell.storage.store("echo original")
+    for command in [
+      "!echo never", "%!cat", "!", "0!cat", "bufdo bd!", "enew", "file other", "syntax",
+      "s/before/after/gc", "set ignorecase", "w other", "saveas other", "q!"
+    ] {
+      a.command("bufdo $command")
+      assert(a.error)
+      assert(a.mode is :normal)
+      assert-equals(a.buffers.len, 1)
+      assert-equals(b.data.revision, revision)
+      assert(b.data.text.matches("before\n"))
+      assert(b.file.path.is-empty())
+      assert(a.jobs.is-empty())
+      assert(a.confirm.edits.is-empty())
+      assert(not a.quit)
+      assert-equals(a.last-shell.text, "echo original")
+    }
+  }
+
   fn(test-runtime) ranged-commands() {
     let a = editor/new()
     defer editor/destroy(a)
