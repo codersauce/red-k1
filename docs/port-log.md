@@ -36,6 +36,12 @@
 
 ## 22 December 2026
 
+### Completing language tool and grammar approval commands
+
+At `ff32657`, the [editor command-line comparison](../tests/parity/launch.py) matched 82 invocations directly. Four additional checks verified K1’s wording for explicit native grammar approval. Three standalone commands were outside the editor comparison. The focused run passed 64 process tests and 18 sanitizer checks.
+
+The [completion tests](../tests/catalog_test.py) found all six expected nested suggestions in both Bash and Fish. Examples included `language tools --profile` and `plugin install --trust-native-grammars`. In Zsh 5.9, both editors’ scripts offered only top-level completions unless a filename came before the subcommand. Elvish and PowerShell checks covered script contents only.
+
 ### Editing at an explicit position
 
 At `73bcdb0`, mapped actions can delete text at a specified position, type a string or insert pasted text. Deletions count Unicode scalars. Cursor and block positions count graphemes, so a letter with a combining accent occupies one position.
@@ -45,6 +51,8 @@ With format-on-paste disabled, the [position comparison](../tests/parity/mapped_
 The expanded suite covered 146 cases. It matched 810 screens and 289 saves directly. In three block cases, K1 kept CRLF pairs intact following the [Rust #549 decision](#editing-the-last-visible-character). Nine screens and three saves were checked separately against the expected results for each editor.
 
 The optimized Mac build passed all 140 groups against the isolated Rust `9aeaae7e` terminal. Across 683 workflows, 4,595 screens and 1,359 saves matched directly, with 129 screens and seven saves checked separately. The run also passed 328 settings cases and 91 focused sanitizer checks.
+
+The frozen Apple Silicon archive used tree `dd50adb9`. It differed from `73bcdb0` only in this log. The archive passed 604 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 129.226 seconds, with 466 passes and two skips. The desktop build, benchmarks and signed AppKit test passed, including a 1080 × 680 capture.
 
 ### Editing a range from a Vim key mapping
 
@@ -75,6 +83,8 @@ The frozen Apple Silicon build (`4eaf5f79`) passed its self-check, 593 tests per
 The Debian x86-64 guest under QEMU verified 1,495 files at `3837662` and passed 592 tests per runtime configuration and 22 keyboard cases. The process suite took 316.016 seconds, with 467 passes and one skip. The package and executable checksums matched (prefixes `1d288b203424` and `e990ee7fd974`). All 63 terminal replays passed before and after installation.
 
 The Windows x64 and Intel Mac builds passed static checks. After verification of the executable hashes, the Wine 8 smoke test passed. The 1072 × 634 capture (digest prefix `b38f161a783f`) still showed missing glyphs for the lightbulb emoji in the file text and project tree. The saved bytes were correct.
+
+The GTK desktop at `3837662` passed two Xvfb runs, including a 1080 × 655 capture. The executable (digest prefix `47e5b72bb2e4`) matched the copy inside the package (archive digest prefix `eb550f60c351`).
 
 ### Comparing Unicode widths for display and paragraph wrapping
 
@@ -2534,10 +2544,11 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `4dfcd92` took **0.20 seconds to check and 0.66 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `73bcdb0` took **0.20 seconds to check and 0.67 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `73bcdb0` | 0.20 s | 0.67 s | 4.34 s |
 | K1 `4dfcd92` | 0.20 s | 0.66 s | 4.04 s |
 | K1 `b875916` | 0.19 s | 0.62 s | 3.54 s |
 | K1 `56996ff` | 0.19 s | 0.62 s | 5.21 s |
@@ -2560,20 +2571,21 @@ After a one-line version change, the K1 terminal at `4dfcd92` took **0.20 second
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `4dfcd92`, checking took 0.19 seconds, building took 0.66 seconds and an optimized build took 2.89 seconds. The three optimized version edits took 6.72, 3.95 and 4.04 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `73bcdb0`, checking took 0.20 seconds, building took 0.66 seconds and an optimized build took 2.42 seconds. The three optimized version edits took 6.20, 4.12 and 4.34 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
-For `b875916`, the Windows guest was idle and no other builds were running. Each edited build reported the expected new version.
+For `73bcdb0`, the Linux guest and other project builds were idle. A short shell completion check ran during the measurements. For `b875916`, the Windows guest was idle and no other builds were running. Each edited build reported the expected new version.
 
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
 
-With test code included at `4dfcd92`, the median terminal check took 233 ms and the desktop check took 227 ms. The corresponding runs without tests took 227 ms and 245 ms.
+With test code included at `73bcdb0`, the median check took 236 ms for the terminal and 272 ms for the desktop. At `4dfcd92`, these checks took 233 ms and 227 ms respectively.
 
 With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and 316 ms. The 322 ms median came from a wide range of times, making a trend hard to establish.
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `73bcdb0` | 105,669 | 4,260 | 225 ms | 225 ms |
 | `4dfcd92` | 100,761 | 4,260 | 227 ms | 245 ms |
 | `b875916` | 98,362 | 4,260 | 212 ms | 213 ms |
 | `56996ff` | 96,698 | 4,260 | 230 ms | 236 ms |
