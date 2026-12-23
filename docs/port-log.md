@@ -94,6 +94,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reconnecting without replaying a partial paste
+
+At `b409895`, the session owner keeps one screen cache. A heartbeat or an unfinished paste can receive a reply without changing the screen revision. Disconnecting clears partial input. A 13-message probe that had ended at revision 14 now ended at 7 in both editors. Across 64 height changes, the [cache test](../sessions/frame.k1) kept one live cache, reused the same space at the smaller size and returned to baseline on teardown.
+
+The [session comparison](../tests/parity/session_updates.py) matched 188 frames directly, 15 in-memory clipboard chunks and 26 saves against each of the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. One copy-refusal notice had a separate check. The `--strict` comparison reports that difference. The tests did not access the system clipboard.
+
+A 1 MiB plain text copy used eight chunks. Placing an emoji across the first chunk boundary required nine to keep each UTF-8 character intact. One byte over the limit, the client received no clipboard packet. Pasting from the local register produced 2,097,154 bytes, and undo restored the original 1,048,577 bytes.
+
+The [Rust protocol client](../tools/wire-check.rs) built against the isolated editor checked incomplete paste, resize, heartbeat and reconnect with current and stale revisions on both Rust binaries and K1. The [two-way comparison](../tests/parity/wire.py) against isolated Rust included both mouse header cases.
+
+The Mac development tree `c086510e` passed all 42 comparison groups against the isolated terminal, `make check`, 809 sanitizer checks and 72 process tests.
+
 ### Undoing prompt text and detaching a session
 
 At `237a590`, interactive `--detach` checks that both input and output are terminals before launching. The client waits for the owner to accept the connection before switching screens. Ctrl-Z reaches the focused prompt. Use Ctrl-4 or Ctrl-\\ to detach.
