@@ -2,8 +2,42 @@
 // height. Never insert projected lines into document storage or undo.
 ns markdown
 
-type contents = either { header(frontmatter/header), math(span[string]), diagram(string) }
+type contents = either { header(frontmatter/header), math(span[string]), diagram(*diagram) }
 type section = { source: block, body: contents }
+
+// A revision owns at most one rendering per diagram. A second pane
+// can borrow those rows while a different width is measured in scratch.
+// Glyphs carry theme roles, so a palette change needs no rebuild.
+type diagram = { source: string, width: size, ascii: bool, rendered: span[line] }
+let DIAGRAM_CACHE_BYTES: size = 256 * 1024
+
+ns for index {
+  fn diagram-rows(*self, view: *diagram, width: size, ascii: bool, at: size): span[line] {
+    if view.rendered.non-empty() and view.width == width and view.ascii == ascii return view.rendered
+    let rows = mermaid/display(view.source, width, ascii, at)
+    if view.rendered.non-empty() or rows.is-empty() return rows
+
+    let bytes = rows.len() * types/stride[line]
+    for row in rows {
+      bytes = bytes + row.glyphs.len * types/stride[glyph]
+      for g in row.glyphs { bytes = bytes + g.text.len() }
+    }
+    if bytes > DIAGRAM_CACHE_BYTES - self.diagram-bytes return rows
+
+    let a = self.memory.space()
+    let kept: list[line] = list/new-in(a, rows.len())
+    for row in rows {
+      let cells: list[glyph] = list/new-in(a, row.glyphs.len)
+      for g in row.glyphs { cells.append-in(a, g | .{ text = g.text.copied-in(a) }) }
+      kept.append-in(a, row | .{ glyphs = cells })
+    }
+    self.diagram-bytes = self.diagram-bytes + bytes
+    view.width = width
+    view.ascii = ascii
+    view.rendered = kept.as-span()
+    view.rendered
+  }
+}
 
 // A projected block points to one source line. Keep its display
 // roles on the glyphs rather than reconstructing them in each client.
@@ -74,10 +108,9 @@ ns for index {
           let kind = opening.drop(markers.len()).trim-ascii-space().take-while(fn c. not c.is-ascii-space())
           if markers.len() >= 3 and kind == "mermaid" {
             let source = t.slice(t.start(row), t.end(literal.last))
-            self.add-section(.{
-              source = literal,
-              body   = :diagram value/replace(source, "\r\n", "\n").copied-in(self.memory.space())
-            })
+            let a = self.memory.space()
+            let text = value/replace(source, "\r\n", "\n").copied-in(a)
+            self.add-section(.{ source = literal, body = :diagram a.new(diagram.0 | .{ source = text }) })
             diagrams = diagrams + 1
           }
         }

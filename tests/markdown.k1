@@ -344,6 +344,76 @@
     text.build()
   }
 
+  fn diagram-at(b: *editor/item, row: size): *markdown/diagram {
+    b.markdown.sync(b)
+    b.markdown.blocks(b.data.text.&)
+    require b.markdown.section-at(row).!.body is :diagram view else { crash("Expected a diagram") }
+    view
+  }
+
+  fn(test-runtime) diagram-rows-survive-frame-replacement-until-an-edit() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let source = "first\n~~~mermaid\nflowchart LR\nA[Start] --> B[Read] --> C[Done]\n~~~\nlast\n"
+    let b = a.install("notes.md", source, :none)
+    let t = b.data.text.&
+    let data = b.markdown.&
+    let start = t.start(1)
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    let diagram = diagram-at(b, 1)
+    let first = data.diagram-rows(diagram, 80, false, start)
+    scratch.pop-to-mark(mark)
+    let reserved = data.memory.reserved()
+    assert-equals(first.len(), 3)
+    for i in 0.until(32) {
+      let frame = scratch.mark()
+      defer scratch.pop-to-mark(frame)
+      a.moved(if i % 2 == 0 t.start(5) else 0)
+      let narrow = data.diagram-rows(diagram, 15, true, start)
+      assert-equals(narrow.len(), 15)
+      assert(block-text(narrow.[0]).contains('+'))
+      let next = data.diagram-rows(diagram, 80, false, start)
+      assert(first.data-ptr() == next.data-ptr())
+      assert(block-text(next.[1]).contains-string("Start"))
+      assert-equals(data.memory.reserved(), reserved)
+    }
+    a.moved(t.start(3) + 2)
+    test-editor/keys(a, ["r", "X"])
+    let changed = diagram-at(b, 1)
+    assert-equals(data.diagram-bytes, 0)
+    let edited = data.diagram-rows(changed, 80, false, start)
+    assert(block-text(edited.[1]).contains-string("Xtart"))
+    a.undo(false)
+    let restored = data.diagram-rows(diagram-at(b, 1), 80, false, start)
+    assert(block-text(restored.[1]).contains-string("Start"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) diagram-budget-does-not-limit-visible-rows() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let source = string-builder/new()
+    for 0.until(mermaid/MAX_DIAGRAMS) {
+      source.write("~~~mermaid\nflowchart LR\nA[Start] --> B[Read] --> C[Write] --> D[Done]\n~~~\n")
+    }
+    let b = a.install("notes.md", source.build(), :none)
+    let data = b.markdown.&
+    let temporary: size = 0
+    for i in 0.until(mermaid/MAX_DIAGRAMS) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let view = diagram-at(b, i * 4)
+      let rows = data.diagram-rows(view, 96, false, b.data.text.start(i * 4))
+      assert(block-text(rows.[1]).contains-string("Write"))
+      if view.rendered.is-empty() { temporary = temporary + 1 }
+    }
+    assert(temporary > 0 and temporary < mermaid/MAX_DIAGRAMS)
+    assert(data.diagram-bytes <= markdown/DIAGRAM_CACHE_BYTES)
+  }
+
   fn(test-runtime) projected-formulas-respect-the-pane-and-the-selection() {
     let before = lifetime/census/live
     let a = editor/new()

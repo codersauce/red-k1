@@ -426,7 +426,7 @@ ns for app {
         first = visible.first
         frontmatter/display(meta, width, ascii, first, visible.end)
       },
-      :diagram source -> mermaid/display(source, width, ascii, start),
+      :diagram view -> b.markdown.diagram-rows(view, width, ascii, start),
       :math formulas -> {
         let result: list[markdown/line] = []
         let visible = limit.projected-rows(w, start, formulas.len())

@@ -25,7 +25,8 @@ type index = {
   scanned: bool,
   sections: list[section],
   // First and last section indices for headers, diagrams and formulas.
-  section-ends: array[?section-ends, 3]
+  section-ends: array[?section-ends, 3],
+  diagram-bytes: size
 }
 
 fn slug(title: string): string {
