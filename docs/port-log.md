@@ -122,6 +122,8 @@ These measurements cover row construction only. They exclude parsing, the initia
 
 The frozen Apple Silicon build at `3dff23c` (binary digest prefix `1cb326acb128`) passed its self-check, 766 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 139.171 seconds, with 504 passes and two skips. The signed hidden AppKit test passed with a 1080 × 680 capture. The benchmark took 2,174 ms while a guest was running.
 
+The Debian x86-64 run under QEMU at `3dff23c` verified all 1,617 tracked files in the export. It passed the self-check, 22 keyboard cases and 765 tests per runtime configuration. The process suite took 393.250 seconds, with 504 passes and two skips. ELF and archive checksum checks passed. The exported executable (digest prefix `27cb1e5246cf`) was byte-identical to the one in the archive (prefix `0cdcbff8a1e8`). All 63 terminal replays passed before and after installation.
+
 ### Keeping formulas and link commands out of code examples
 
 At `7e3e362`, rendering, formula detection and link navigation share the same Markdown code ranges. Dollar signs in a multiline code example stay literal, and pressing `gx` on a link example leaves the editor in place.
