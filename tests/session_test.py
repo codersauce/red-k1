@@ -33,10 +33,15 @@ class DetachTest(unittest.TestCase):
         self.file = self.root / "main.txt"
         self.file.write_bytes(b"abc\n")
 
-    def owner(self):
+    def owner(self, command="--serve"):
         existing_user(self.root)
+        # Only the attaching client has a terminal. Avoid inheriting one
+        # from the test runner, including through the error stream.
+        errors = tempfile.TemporaryFile()
+        self.addCleanup(errors.close)
         proc = subprocess.Popen(
-            [BINARY, "--serve", "test", self.file], cwd=self.root, env=self.env
+            [BINARY, command, "test", self.file], cwd=self.root, env=self.env,
+            start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=errors,
         )
 
         def cleanup():
@@ -46,6 +51,9 @@ class DetachTest(unittest.TestCase):
 
         self.addCleanup(cleanup)
         for _ in range(300):
+            if proc.poll() is not None:
+                errors.seek(0)
+                self.fail(f"Owner exited with {proc.returncode}: {errors.read()!r}")
             if (self.run / "test.pid").is_file():
                 break
             time.sleep(0.01)
@@ -748,7 +756,7 @@ end}
         self.assertEqual(self.file.read_text(), "red\n")
 
     def test_chunked_paste_and_control_stop(self):
-        p = self.owner()
+        p = self.owner("--core-session")
         s, _ = self.connect()
         for i, text in enumerate(["one 🟢", "\nsecond"]):
             self.exchange(
