@@ -45,7 +45,7 @@ for label, source, start, end in (
 ):
     region = bounds(start, end)
     for op, tail in (("Delete", []), ("Yank", ["G", "p"]), ("Change", ["X"])):
-        kinds = ("Text", "Linewise") if start[1] == 0 and op != "Yank" else ("Text",)
+        kinds = ("Text", "Linewise") if start[1] == 0 else ("Text",)
         for kind in kinds:
             key = f"{op}{kind}Range"
             add(f"{key}-{label}", f"{{{key}={region}}}", [F6, *tail], source)
@@ -65,8 +65,7 @@ for op in ("Delete", "Yank", "Change"):
     region = bounds((0, 2), (0, 2))
     add(f"{op}-empty", f"{{{op}TextRange={region}}}", [F6, *(["X"] if op == "Change" else [])],
         same=op != "Change")
-    motions = ("ToLineEnd",) if op == "Yank" else ("CurrentLine", "CurrentLines", "ToLineEnd")
-    for name in motions:
+    for name in ("CurrentLine", "CurrentLines", "ToLineEnd"):
         action = f'"{op}{name}"' if name == "CurrentLine" else f"{{{op}{name}=2}}"
         tail = ["G", "p"] if op == "Yank" else ["X"] if op == "Change" else []
         add(f"{op}-{name}", action, ["jll", F6, *tail])
@@ -76,7 +75,7 @@ for key, at in (("DeletePreviousChars", "4l"), ("ChangeCharsAtCursor", "l")):
         after = ["X"] if key.startswith("Change") else []
         add(f"motion-{key}-{label}", f"{{{key}={n}}}", [at, F6, *after], source)
 
-for key in ("DeleteCurrentLines", "ChangeCurrentLines", "DeleteToLineEnd",
+for key in ("DeleteCurrentLines", "ChangeCurrentLines", "YankCurrentLines", "DeleteToLineEnd",
             "ChangeToLineEnd", "YankToLineEnd", "ChangeCharsAtCursor", "DeletePreviousChars"):
     steps = ["4l", "2", F6]
     # A count repeats DeleteCurrentLines as two transactions. Undo
@@ -136,9 +135,36 @@ for n in (1, 2, 7, 20):
     add(f"direct-replace-{n}", f'{{ReplaceCharsAtCursor={{count={n},character="雪"}}}}',
         [F6], MIXED, same=n > 7)
 
+# These bindings request a complete line ending at EOF. Rust's normal
+# yank preserves its final character and separator even without a final LF.
+BARE = "one\ntwo\nthree"
+YANKS = {}
+
+
+def check_yank(name, action, source, steps, typed, raw, fixed):
+    add(name, action, steps, source)
+    control = [typed if step == F6 else step for step in steps]
+    YANKS[name] = (raw.encode(), (source, [*control, ESC], fixed))
+
+
+line = f"{{YankLinewiseRange={bounds((1, 0), (2, 5))}}}"
+check_yank("YankLinewiseRange-bare", line, BARE, [F6, "G", "p"], "j2yygg",
+           BARE + "\ntwo\nthre", BARE + "\ntwo\nthree")
+check_yank("line-before", line, BARE, [F6, "gg", "P"], "j2yygg",
+           "two\nthree" + BARE, "two\nthree\n" + BARE)
+check_yank("line-middle", line, BARE, [F6, "gg", "p"], "j2yygg",
+           "one\ntwo\nthreetwo\nthree", "one\ntwo\nthree\ntwo\nthree")
+check_yank("line-final-lf", line, BARE + "\n", [F6, "G", "p"], "j2yygg",
+           BARE + "\ntwo\nthree", BARE + "\ntwo\nthree\n")
+check_yank("line-current", '"YankCurrentLine"', BARE, ["G", F6, "p"], "yy",
+           BARE + "\nthre", BARE + "\nthree")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="Compare the mapped yank literally")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES, CASES, UNCHANGED, launch=OPTIONS.__getitem__)
+    compare(args.red.resolve(), args.cases or CASES, CASES, UNCHANGED, launch=OPTIONS.__getitem__,
+            controls=None if args.strict else YANKS)

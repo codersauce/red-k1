@@ -1,4 +1,4 @@
-"""Compare manual reflow and line continuation, comment objects, exact saves and undo."""
+"""Compare manual and Insert-mode reflow, comment objects, exact saves and undo."""
 
 import argparse
 from pathlib import Path
@@ -69,6 +69,12 @@ add("object-yank", THREE, ["j", "ygc", "G", "p"])
 add("object-change", THREE, ["j", "cgc", "new"])
 add("object-one", "start\n// one line\nlast", ["j", "dgc"])
 add("object-miss", "start\nlast", ["dgc"], same=True)
+add("insert", LINE, ["A", " zeta"], 24, expected="// alpha beta gamma\n// delta epsilon zeta")
+add("insert-doc", "/// alpha beta", ["A", " gamma delta"], 17)
+add("middle", LINE, ["w", "i", "baz"], 12)
+add("disabled", LINE, ["A", " zeta"], 12, flags=["commenting.auto_wrap=false"])
+add("auto-zero", LINE, ["A", " zeta"], 0)
+add("override", "// alpha beta gamma", ["A", " delta"], 12, flags=["languages.rust.text_width=40"])
 add("enter", "  /// description", ["A", "\r", "more"], 34)
 add("open", "  //! details\nnext", ["o", "note"], 34)
 add("open-above", "  // first\nlast", ["O", "earlier"], 34)
@@ -94,6 +100,11 @@ add("object-final-yank", "first\n// alpha\n// beta\n", ["G", "ygc", "gg", "p"])
 add("object-only", "// alpha\n// beta\n", ["dgc"])
 add("object-final-crlf", "first\r\n// alpha\r\n// beta\r\n", ["G", "dgc"])
 add("object-unknown", "word\n", ["dgc"], ext="txt", same=True)
+add("insert-spaces", "// one two three", ["A", " "], 9)
+add("insert-long", "// one two three", ["A", " zzzzzzzzzzzzz"], 12)
+add("insert-tab", "\t// alpha beta", ["A", " gamma delta"], 16)
+add("insert-comment-crlf", "// one two\r\n// next\r\n", ["A", " three"], 14)
+add("insert-wrapper", "/* hello */", ["A", " extra text"], 9, "css")
 add("unicode-marker", "※※ heading", ["A", "\r", "word"], flags=['commenting.languages.rs="※ %s"'])
 add("no-continue", "    // alpha beta", ["A", "\r", "plain"], 12,
     flags=["commenting.auto_wrap=false", "commenting.continue_on_enter=false"])
@@ -142,6 +153,7 @@ add("paragraph-object", THREE + "\n\nother\n", ["gqap"])
 add("paragraph-inner", THREE + "\n\nother\n", ["gqip"])
 add("paragraph-next", THREE + "\n\nother\n", ["gq}"])
 add("repeated-down", THREE, ["2gqj"])
+add("unicode-auto", "※※ hello world", ["A", " more"], 13, flags=['commenting.languages.rs="※ %s"'])
 add("continued-open", " /// alpha beta", ["O", "next"], flags=["commenting.continue_on_open_line=false"])
 add("doc-suffix", "  //! comment", ["o", "more"], flags=['commenting.languages.rs="//%s"'])
 add("indent-after", "\t// alpha beta\nnext", ["o", "more"], flags=["expandtab=true"])
@@ -156,6 +168,7 @@ add("wide-leader", "　※※ comment text goes here", ["gqq"], 16, flags=['comm
 add("blank-unchanged", "\n\n", ["gqj"], same=True)
 add("comment-empty", "  /// alpha\nnext", ["o"])
 add("comment-empty-enter", "  /// alpha\nnext", ["A", "\r"])
+add("new-line-short", "// abcdefghijklmnopqrst", ["A", "\r", "x"], 12)
 
 
 def visible_marker(name, step, rust, k1):

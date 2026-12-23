@@ -17,6 +17,14 @@ SAVE = ":w!\r"
 # Each history produces two independently undoable edits. Saving after
 # the initial shift resets the preferred column before the next move.
 CASES = {
+    "comment-bang": ("/// a b c d e f\nother\n", ["A!", ESC], ["j."],
+                     "/// a b c d e\n/// f!\nother!\n"),
+    "comment-short": ("/// alpha\n/// bravo\n", ["A beta", ESC], ["j."],
+                      "/// alpha\n/// beta\n/// bravo\n/// beta\n"),
+    "comment-multiple": ("/// alpha\n/// bravo\n", ["A beta gamma", ESC], ["j."],
+                         "/// alpha\n/// beta\n/// gamma\n/// bravo\n/// beta\n/// gamma\n"),
+    "comment-plain": ("/// alpha\nplain\n", ["A beta gamma", ESC], ["j."],
+                      "/// alpha\n/// beta\n/// gamma\nplain beta gamma\n"),
     "format": ("alpha beta gamma delta\none two three four five\n", ["gqq"], ["j."],
                "alpha beta\ngamma delta\none two three\nfour five\n"),
     "format-lines": ("alpha beta gamma delta\none two three four five\n", ["Vgq"], ["j."],
@@ -61,8 +69,23 @@ CASES = {
 }
 
 
-def run(exe, reference, home, name):
+# These are the observed writes with a dot, not the desired results.
+# The second Rust run retypes exactly the original input at the new site.
+WRAPPED = {
+    "comment-bang": "/// a b c d e\n/// f!\nother\n/// f!\n",
+    "comment-short": "/// alpha\n/// beta\n/// bravo bet\n/// beta\n",
+    "comment-multiple": "/// alpha\n/// beta\n/// gamma\n/// bravo bet\n/// beta gamm\n/// gamma\n",
+    "comment-plain": "/// alpha\n/// beta\n/// gamma\nplain bet\n/// beta gamm\n/// gamma\n",
+}
+
+
+def run(exe, reference, home, name, *, retype=False):
     source, first, repeat, expected = CASES[name]
+    if reference and name in WRAPPED:
+        if retype:
+            repeat = ["j" + "".join(first)]
+        else:
+            expected = WRAPPED[name]
     frames, writes = [], []
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     comments = name.startswith(("format", "comment")) or name == "delete-comments"
@@ -94,6 +117,10 @@ def compare(red, names, strict):
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-repeat-") as tmp:
             home = Path(tmp).resolve() / "work"
             old, wanted = run(red, True, home, name)
+            if name in WRAPPED and not strict:
+                home.rename(home.with_name("wrapped"))
+                old, wanted = run(red, True, home, name, retype=True)
+                print(f"Verified the original repeat and the separate {name} typed control.")
             home.rename(home.with_name("reference"))
             new, actual = run(BINARY, False, home, name)
             assert wanted == actual, (name, wanted, actual)

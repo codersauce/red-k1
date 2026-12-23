@@ -182,6 +182,7 @@ ns for app {
         if literal(key) {
           self.type-text(key)
           self.reindent-key(key)
+          if not unicode/whitespace(unicode/decode(key, 0).value) self.wrap-comment()
           self.update-completion(key)
         }
         else if key.len() == 5 and key.starts-with("<C-") and key.[3].is-ascii-letter() {

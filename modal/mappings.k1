@@ -33,7 +33,7 @@ fn setting-key(k: string): string {
 fn repeats-line-action(action: json): bool {
   let name = if action is :object fields and fields.len() == 1 fields.[0].key else value/str(action, "")
   if name is {
-    "DeleteCurrentLine" or "DeleteCurrentLines" -> true,
+    "DeleteCurrentLine" or "DeleteCurrentLines" or "YankCurrentLine" or "YankCurrentLines" -> true,
     _ -> false
   }
 }
@@ -202,7 +202,7 @@ ns for app {
     m.prefix = ""
     self.pending = ""
     m.running = true
-    // Deleting current lines repeats the whole mapped action.
+    // Delete and Yank on current lines repeat the whole mapped action.
     // ChangeCurrentLines consumes the prefix as a single range instead.
     if self.count > 0 and repeats-line-action(bound) {
       let count = self.count

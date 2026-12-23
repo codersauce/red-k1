@@ -28,6 +28,7 @@ ns for app {
       "YankTextRange" -> self.bound-range(:yank, argument, false),
       "DeleteLinewiseRange" -> self.bound-range(:delete, argument, true),
       "ChangeLinewiseRange" -> self.bound-range(:change, argument, true),
+      "YankLinewiseRange" -> self.bound-range(:yank, argument, true),
       "TransformTextRange" -> {
         require bound-transform(value/field(argument, "transform")) is :some how else { return true }
         self.bound-range(:transform how, value/field(argument, "range"), false)
@@ -72,6 +73,8 @@ ns for app {
       "DeleteCurrentLines" -> self.edit-lines(:delete-lines, count),
       "ChangeCurrentLine" -> self.edit-lines(:change-line, 1),
       "ChangeCurrentLines" -> self.edit-lines(:change, count),
+      "YankCurrentLine" -> self.edit-lines(:yank, 1),
+      "YankCurrentLines" -> self.edit-lines(:yank, count),
       "DeleteToLineEnd" -> self.edit-to-end(:delete, count),
       "ChangeToLineEnd" -> self.edit-to-end(:change, count),
       "YankToLineEnd" -> self.edit-to-end(:yank, count),
@@ -126,6 +129,8 @@ ns for app {
   fn mapped-range(*self, action: range-action, from: size, to: size, lines: bool) {
     let t = self.text()
     let text = t.slice(from, to)
+    // Keep the exact bytes. put-lines supplies the separator according
+    // to the destination, even for an unterminated final source line.
     if action is :yank { self.remember(text, lines, false, :yank); return }
     if self.block-edit(self.active(), "Buffer is read-only") return
     let change = action is :change or action is :change-line

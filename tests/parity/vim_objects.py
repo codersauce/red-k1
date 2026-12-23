@@ -105,7 +105,7 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
 
 
 def compare(red, names, cases=CASES, unchanged=(), helix=(), launch=None, correction=None,
-            correction_label="Vim cursor corrections (#535)", expected_edits=None):
+            correction_label="Vim cursor corrections (#535)", expected_edits=None, controls=None):
     total = saved = mismatches = different = corrected = separate = 0
     for name in names:
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-word-") as tmp:
@@ -114,6 +114,14 @@ def compare(red, names, cases=CASES, unchanged=(), helix=(), launch=None, correc
             original, wanted = run(
                 red, True, home, name, cases[name], name not in unchanged, name in helix, **options,
             )
+            if controls and name in controls:
+                # Pin the original defect, then replay an independent control
+                # in the same path so even the full write notices can match.
+                raw, control = controls[name]
+                assert wanted[0] == raw, (name, wanted)
+                home.rename(home.with_name("original"))
+                original, wanted = run(red, True, home, name, control, **options)
+                print(f"Verified the original bytes and the separate {name} control.")
             home.rename(home.with_name("red"))
             actual, results = run(BINARY, False, home, name, cases[name], helix=name in helix, **options)
             for i, (a, b) in enumerate(zip(original, actual, strict=True)):
