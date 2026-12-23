@@ -48,6 +48,14 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
+## 23 December 2026
+
+### Verifying the Learn fix on Apple Silicon
+
+After the [Learn practice fix](#moving-to-the-right-character-in-learn-practice), the frozen `ebb7f8c` build (digest prefix `f78322abcc92`) passed its self-check, 628 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 162.766 seconds, with 485 passes and two skips.
+
+The signed AppKit build passed a hidden-window test covering saves, splits, directory navigation, multiple carets, drafts, marked text input and frame capture. The benchmark ran with a guest active.
+
 ## 22 December 2026
 
 ### Moving to the right character in Learn practice
