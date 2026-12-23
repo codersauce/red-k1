@@ -56,6 +56,10 @@ The registry exported from the isolated Rust `9aeaae7e` terminal contains 112 bu
 
 The Apple Silicon run passed 15 comparison groups. It matched 162 styled command screens, 17 search and history checks, 27 command-line responses, 52 language setup screens and 185 status line screens with eight exact TOML saves. It also passed 33 process tests and 20 sanitizer checks. A separate run before catalog regeneration matched 627 comment screens and 212 saves.
 
+**Theme rerun.** At `db99bf3`, 267 of 268 palette screens matched. The Rust capture for Gruvbox showed **Disable line wrapping** first. Four isolated pairs matched all eight frames. Replaying the prefixes showed both editors ranked **Disable line wrapping** first for `wr` and **Toggle line wrapping** first for `wrap`.
+
+At `df3fb16`, only the [comparison driver](../tests/parity/command_views.py) changed. It waits for the complete query in both editors before checking order, cell styles, cursor and the view after closing the picker. The same Mac binary matched all 268 screens across 134 themes against the isolated Rust `9aeaae7e` terminal.
+
 ### Keeping status line shortcuts visible while scrolling
 
 At `2c99b3b`, `:statusline` reserves a full row below the columns for actions. The [footer test](../tests/settings_ui_test.py) scrolls the list, clicks F1 in the unchanged footer and cancels without writing settings.
@@ -103,6 +107,8 @@ The optimized Apple Silicon run against the isolated Rust `9aeaae7e` terminal pa
 **Apple Silicon retry at `bf587e6`.** The first process run had 466 passes, two skips and one Learn failure. The test read a stale screen after closing Learn. Thirty isolated retries passed, but a queued resize reproduced the failure in all five attempts. At `a30ea2b`, the [Learn test](../tests/learn_test.py) waits for the restored editor before checking both unsaved panes. All 20 forced retries passed.
 
 Only that test file changed for the full rerun on the same binary (digest prefix `4f07273f324f`). The process suite took 144.853 seconds, with 467 passes and two skips. The build passed 615 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The signed desktop build and benchmarks passed.
+
+The Debian x86-64 guest under QEMU at `a30ea2b` passed 614 tests per runtime configuration and 22 keyboard cases. The process suite took 568.218 seconds, with 468 passes and one skip. The package checksum matched (prefix `0358584dd36d`). All 63 terminal replays passed before and after installation (executable digest prefix `a390ebdf6bce`).
 
 ### Protecting Vim selections during clipboard requests
 
