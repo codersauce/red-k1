@@ -51,7 +51,29 @@
     assert(b.data.text.matches(original))
   }
 
+  fn(test-runtime) missing-syntax-preserves-all-pasted-bytes-and-the-undo-step() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let source = "fn run() {\n    existing();\n}\n"
+    let b = a.install("main.rs", source, :none)
+    let body = editor/repeated("f();\n", 512)
+    a.start-insert(b.data.text.start(1))
+    a.type-text(body)
+    // Model a parser timeout at this revision without racing the clock.
+    b.syntax.invalidate()
+    b.syntax.revision = b.data.revision
+    a.reindent-paste(1, body)
+    a.key("<Esc>")
+    assert(b.data.text.matches("fn run() {\n${body}    existing();\n}\n"))
+    a.key("u")
+    assert(b.data.text.matches(source))
+  }
+
   fn(test-runtime) limit-formatting-without-truncating-a-paste() {
+    // Check the byte and row boundaries with a complete syntax tree,
+    // also on emulated CPUs. The no-tree path has its own test above.
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     for count in [512, 513]: span[size] {
       let body = editor/repeated("f();\n", count)
       block(body, if count == 512 editor/repeated("    f();\n", count) else body)
