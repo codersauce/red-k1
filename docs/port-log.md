@@ -100,6 +100,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Showing the new language on the first redraw
+
+In five trials at `cdfdc5c`, the first frame showing a complete Lua modeline on line 2,201 still showed the previous language. At `6bad55d` (tree `ed3af1fc`), K1 checks the [first and last lines](../services/live-filetype.k1) before painting the edit when the filetype depends only on those lines and they fit within 16 KiB. Larger reads and full scans of large documents wait for idle time.
+
+K1 and isolated Rust `a9af0d1f` both showed Lua immediately in all five trials. Saves and undo matched. The [regression test](../tests/parity/syntax_picker.py) inspects the first complete frame even if the next redraw arrives in the same terminal read. It failed all three times on the earlier build and passed three times against each Rust reference after the fix.
+
+An earlier run against the published 0.17.0 terminal passed four of five groups. One color differed after Escape. The difference recurred once in six retries. Forcing a 1 µs parser deadline colored `fn` purple in Lua in all four diagnostic trials. After the fix, all four default trials showed plain text and all four with `k1_lexical_highlighting = true` showed purple. The original color difference has no confirmed cause.
+
+The optimized Mac candidate (`f768ae916760`) passed 829 sanitizer tests and nine process tests. Before the color fix, 9,768 filetype reports matched each reference. The final candidate passed 13 of 13 groups against isolated Rust, including 443 styled picker screens, 108 saves and 139 source screens. It passed eight of eight groups against the published terminal, including 377 picker screens and 88 saves. Both runs included language reloads.
+
+**Detection cost on 100,001 lines.** After a warm-up, 14 alternating pairs timed 500 lookups in a 1,000,020-byte document. The median fell from 6.871 ms at `cdfdc5c` to 1.736 ms at `6bad55d`. The median saving within pairs was 5.135 ms. Scratch use per lookup fell from 33,328 to 688 bytes. This optimized test timed only the detector, with a guest running.
+
 ### Applying filetype overrides to reports and live edits
 
 At `cdfdc5c`, K1 distinguishes explicit filename, extension and interpreter rules from language pack defaults. The [live language tests](../tests/parity/languages.py) remove and restore the `.sh` association while an unsaved first line names Lua. They also check comment edits and undo under built-in rules, a local pack, a user override and a manual syntax choice.
@@ -114,7 +126,7 @@ The optimized Mac candidate (tree `06144a95`, executable digest prefix `0973dfc8
 | Language pack | 420 |
 | Rejected definitions and optional servers | 114 |
 
-The first isolated run passed 58 of 60 groups. One capture lacked row 27 and two comparisons caught incomplete Insert input. The driver now waits for the requested screen dimensions and the full text sent. On the same binary, 26 workflows matched 276 screens and 40 saves per reference. The language reload checks also passed. A separate delay in updating the language after an edit on line 2,201 remains open.
+The first isolated run passed 58 of 60 groups. One capture lacked row 27 and two comparisons caught incomplete Insert input. The driver now waits for the requested screen dimensions and the full text sent. On the same binary, 26 workflows matched 276 screens and 40 saves per reference. The language reload checks also passed. A separate delay in updating the language after an edit on line 2,201 was [fixed at `6bad55d`](#showing-the-new-language-on-the-first-redraw).
 
 The frozen Apple Silicon archive at `cdfdc5c` (terminal digest prefix `86714b68956b`) passed `make check verify sanitize desktop bench`, its self-check, 825 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 213.035 seconds, with 526 passes and three skips. The signature check and hidden AppKit checks passed, including saving, menus, editing, undo, directory input, two carets, late paste, focus and a 1080 × 680 capture. High host load and an active guest limit the usefulness of the benchmark for speed comparisons.
 
