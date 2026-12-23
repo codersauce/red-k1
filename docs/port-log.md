@@ -113,6 +113,10 @@ The frozen Apple Silicon archive at `1f637d9` (digest prefix `fd330c116760`) pas
 
 The Intel Mac and Windows x64 builds passed static checks. At `08a1d55`, a fresh Windows cross-build verified the cleanup of an unused argument in the key diagnostic.
 
+**Windows x64 at `08a1d55`.** Under Wine 8 with Symbola in the guest, the first console probe exited with status 1 after reporting mode 152. On an unchanged retry the Vim Ex check passed, but the Helix test stopped after the pipe-to action. A helper with extra failure reporting passed. A fresh boot of the original guest image then passed with all six original hashes verified. The causes of the two earlier failures remain unknown.
+
+The passing run covered Unicode and CRLF, Ex commands, filters, Lua file operations, session ownership and the desktop. Verification included the exported frame and a 160 × 168 picture’s corner colors, seams, orientation and transparency. This run used Wine, without native Windows execution.
+
 ### Reconnecting without replaying a partial paste
 
 At `b409895`, the session owner keeps one screen cache. A heartbeat or an unfinished paste can receive a reply without changing the screen revision. Disconnecting clears partial input. A 13-message probe that had ended at revision 14 now ended at 7 in both editors. Across 64 height changes, the [cache test](../sessions/frame.k1) kept one live cache, reused the same space at the smaller size and returned to baseline on teardown.
@@ -130,6 +134,12 @@ The clean Apple Silicon archive at `b409895` (digest prefix `92beee8b3658`) pass
 The same archive passed 17 additional groups against isolated Rust `a9af0d1f`. The full protocol v5 comparison used the published Rust owner and a Rust client compiled against the isolated reference. Both mouse header cases passed.
 
 The first Debian run at `b409895` passed 808 ordinary tests and 805 of 808 optimized tests. The three failures concerned Explore, a late Markdown syntax tree and an image crop. Each of those optimized tests passed six repeats on Mac.
+
+A Mac diagnostic on the same source set a one-microsecond foreground limit. Explore was empty and the image offset stayed at zero without a syntax tree. After a second one-microsecond step, the deferred parse was still pending. In six trials it finished in four to six ordinary idle steps. This does not establish the cause of the Debian failures.
+
+At `d124108`, only the tests changed. They allow the parser to finish pending work before checking the published index. Each optimized test passed six repeats even with a one-microsecond default. At the original limits, `make check` and 51 focused sanitizer checks passed.
+
+The Debian retry with the test changes from `d124108` passed five repetitions of each of the three focused checks.
 
 ### Undoing prompt text and detaching a session
 
