@@ -169,6 +169,11 @@ class Editor:
     def sees(self, s):
         self.wait(lambda: s in self.screen)
 
+    def wait_for_write(self, path, *, after, previous):
+        """Ignore redraws still showing a previous write's notice after undo."""
+        self.wait(lambda: self.frames > after and self.lines.get(self.rows, "").startswith("✓ ")
+                  and path.read_bytes() != previous)
+
     def saved(self, path):
         """Check the whole file notice, including its clipped form on a narrow screen."""
         self.wait(lambda: self.lines.get(self.rows, "").startswith('✓ "'))

@@ -137,6 +137,9 @@ def prepare_objects(root, _env):
         )
 
 
+UNCHANGED = {"language-json"}
+
+
 def launch(name):
     path = "file.txt" if name in ("jump-forced", "jump-untyped", "untyped") else "sample.rs"
     if name.startswith("blood-"):
@@ -147,8 +150,8 @@ def launch(name):
     options = ['keys.normal.F6="MoveToNextFunction"'] if name == "jump-mapped" else []
     if name.startswith("custom-"):
         options = ['languages.rust.grammar.builtin="rust"', 'languages.rust.grammar.textobjects=["objects.scm"]']
-        return dict(filename=path, overrides=options, prepare=prepare_objects)
-    return dict(filename=path, overrides=options)
+    prepare = prepare_objects if name.startswith("custom-") else None
+    return dict(filename=path, overrides=options, prepare=prepare, wait_for_edit=name not in UNCHANGED)
 
 
 if __name__ == "__main__":
@@ -156,4 +159,4 @@ if __name__ == "__main__":
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES, CASES, launch=launch, unchanged={"language-json"})
+    compare(args.red.resolve(), args.cases or CASES, CASES, launch=launch, unchanged=UNCHANGED)

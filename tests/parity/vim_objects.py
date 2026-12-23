@@ -92,7 +92,7 @@ def check_last_column(name, index, source, column, rust, port):
 
 
 def run(exe, reference, home, name, case, changed=True, helix=False, *, filename="file.txt",
-        overrides=(), prepare=None, welcome=True, inspect_reference=None):
+        overrides=(), prepare=None, welcome=True, inspect_reference=None, wait_for_edit=False):
     source, steps, *expected = case
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     if helix:
@@ -106,17 +106,24 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
         if welcome:
             ed.send("q")
         ed.sees("NOR" if helix else "NORMAL")
-        for key in [*steps, ":w!\r", "u", ":w!\r"]:
+        for index, key in enumerate([*steps, ":w!\r", "u", ":w!\r"]):
             key, mode = key if isinstance(key, tuple) else (key, None)
             submitting = key == "\r" and ed.lines.get(ed.rows, "").startswith(("/", "?"))
+            before = ed.frames
             ed.send(key, frame=False)
             if mode:
                 ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith(mode))
+            if wait_for_edit and index == len(steps) - 1:
+                # A pending operator may paint before its last key is handled.
+                ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
             if submitting:
                 # A queued prompt frame can arrive before the operator
                 # finishes. Inspect the file once it has the cursor again.
                 ed.wait(lambda: ed.cursor is not None and ed.cursor[1] != ed.rows)
             if key.startswith(":w"):
+                if wait_for_edit:
+                    previous = writes[-1] if writes else source.encode()
+                    ed.wait_for_write(path, after=before, previous=previous)
                 ed.saved(path)
                 writes.append(path.read_bytes())
             settle(ed, 0.13)
