@@ -97,6 +97,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Choosing which files reach a language server
+
+At `d56c896`, Python and Blood keep their default extensions when only the server command changes. If the language specifies filenames or extensions, those rules replace the defaults. For example, a server configured for the exact filename `Program` no longer opens `doc.py` just because it was registered for Python. Formatters select files independently.
+
+At `1cf05b2`, pressing Escape or choosing **Not now** hides the server setup link. Running `:LspSetup` later still finds the failed server through its notice until the problem is resolved or the notice is dismissed.
+
+The two changes were tested separately on Mac against the same base, `ffdd2ec`. Each candidate ran against isolated Rust `a9af0d1f` and the published 0.17.0 terminal.
+
+| Change and executable digest prefix | Matched per Rust reference | Local checks |
+| --- | --- | --- |
+| [File selection](../tests/parity/tool_selection.py), `f07832c1a115` | 56 workflows including 12 new cases, 37 formatter calls and 17 server opens | Check, build, eight sanitizer tests and 63 process tests |
+| [Server setup](../tests/parity/language_tool_setup.py), `59ca38a76e72` | 29 CLI reports and 52 setup screens | Six sanitizer tests and 27 process tests |
+
 ### Keeping editing rules when highlighting changes
 
 At `03bf849` (tree `b4d715b2`), `:ft` opens the [syntax picker](../tests/parity/syntax_picker.py) with the detected filetype. In a Rust file, a `syn=toml` modeline changes the highlighter while comments and indentation still follow Rust rules. `:syntax off` keeps those editing rules too. Use `:syntax auto` to restore automatic highlighting.
