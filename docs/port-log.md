@@ -114,9 +114,19 @@ Both references matched 103 [structural editing histories](../tests/parity/vim_s
 
 At `9f9e3db`, the driver checks for a completed edit and waits for a new save notice and changed bytes on disk. All 24 delayed and ordinary checks passed. The [mouse drag checks](../tests/parity/mouse_scroll.py) using the same wait matched 36 screens and 24 saves.
 
+### Draining plugin output between input checks
+
 **First frozen Mac run at `ac54375`.** The terminal (`016f25d4000c`) passed 834 ordinary and 834 optimized tests. The 533 process tests took 259.969 seconds, with 529 passes, three skips and one failure in [`test_raw_output_overflow`](../tests/plugin_process_test.py). The run stopped before the sanitizer suite.
 
 The same executable failed four of eight isolated repeats under load. With a 20-second observation window instead of the usual four seconds, all 14 diagnostic trials received the expected warning about raw output exceeding 2,097,152 bytes. The cause remains open.
+
+All 12 instrumented Mac trials received the full 2,400,001 bytes. In one slow trial the writer took 4.26 seconds. The editor received data in 4,030 polls of at most 4,096 bytes each. Fast trials took 37 polls of up to 65,536 bytes each.
+
+At `53199a2`, the [event loop](../services/loop.k1) remembers whether the last read or write moved data. It checks input between chunks and briefly waits if the producer stalls. Paused workers and full queues keep the normal idle wait. Five sanitizer checks, 33 process tests and 20 repeats of the overflow test passed with its original four-second deadline.
+
+In 16 alternating Mac pairs, the median elapsed time from submitting `Probe` after the first command frame to observing both the exit status and overflow notice was 100.0 ms at `ac54375` and 85.6 ms on the `53199a2` candidate (`0fbf02b3c0af`). The median decrease within pairs was 12.8 ms. Host load fell and both builds met the deadline in every pair. These trials leave the original timeout unexplained.
+
+**Reference check at 23:46 UTC.** Upstream main had advanced 25 commits to `80d78e10`, with 72 files changed. The editor comparisons and inventory stayed at `a9af0d1f`. The full locked builds of both revisions still could not resolve Wasmtime 48.0.12.
 
 ### Keeping working language rules after a failed reload
 
