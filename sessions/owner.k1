@@ -2,17 +2,17 @@ ns session
 use std/time
 use std/json/json
 
+type input-result = either(u8) { invalid, buffered, applied }
+
 type owner = {
   editor: *editor/app,
   listener,
   peer: stream,
   candidate: stream,
   push-updates: bool,
-  frame: screen/cache,
+  frame: history,
   agent-offer: u64,
-  revision: size,
   paste: child/queue,
-  chunking: bool,
   clipboard-sequence: ?size
 }
 
@@ -30,14 +30,13 @@ ns for owner {
       frame        = .0,
       agent-offer  = 0,
       push-updates = false,
-      revision     = 0,
       paste        = .0,
-      chunking     = false,
       clipboard-sequence = :none
     }
   }
 
-  // Only transport and frame state belong to the connection. Jobs live with the editor.
+  // Drop input and effects with the connection. The last screen belongs
+  // to this owner so a reconnect can ask whether its copy is current.
   fn disconnect(*self) {
     self.peer.close()
     // An attachment owns its appearance report. The next client may be
@@ -53,8 +52,6 @@ ns for owner {
     self.editor.clip.capabilities = .0
     self.editor.clip.user-input = 0
     self.paste.destroy()
-    self.chunking = false
-    self.frame.clear()
     let _ = self.editor.clip.take()
     self.editor.checkpoint-all()
   }
@@ -72,13 +69,13 @@ ns for owner {
     self.editor.quit = true
   }
 
-  fn draw(*self, sequence: size, initial: bool) {
+  fn draw(*self, sequence: size, request) {
+    let initial = request is :snapshot _
     let a = self.editor
-    if a.refresh { self.frame.clear(); a.refresh = false }
+    a.refresh = false
     let f = editor/paint(a)
     screen/terminal-cursor(a, f.&)
-    self.revision = self.revision + 1
-    let d = delta(f.&, self.frame.&, self.revision)
+    let d = self.frame.delta(f.&, request)
     if (not initial) and a.clip.take() is :some text {
       let pos: size = 0
       // Clearing the clipboard is a write with one empty final chunk.
@@ -132,48 +129,57 @@ ns for owner {
       s.end(error-message("detach session already has an attached client"))
       return
     }
+    let a = self.editor
+    let previous-cols = a.cols
+    let previous-rows = a.rows
     if not self.resize(msg) { s.end(error-message("Unsupported screen size")); return }
     self.push-updates = value/yes(value/field(msg, "push_updates"), false)
     self.peer = self.candidate
     self.editor.detached = false
-    self.editor.unfocused = not value/yes(value/field(msg, "focused"), true)
+    let blurred = not value/yes(value/field(msg, "focused"), true)
+    // The initial owner surface is revision zero. The handshake applies
+    // its size and focus independently before sending the first snapshot.
+    if self.frame.rows.lines.len == 0 {
+      if previous-cols != a.cols or previous-rows != a.rows { self.frame.revision = self.frame.revision + 1 }
+      if blurred != a.unfocused { self.frame.revision = self.frame.revision + 1 }
+    }
+    a.unfocused = blurred
     self.candidate = .0
-    self.draw(0, true)
+    self.draw(0, :snapshot value/number(value/field(msg, "last_revision"), -1))
   }
 
-  fn input(*self, event: json): bool {
+  fn input(*self, event: json): input-result {
     let kind = value/prop(event, "kind")
-    if self.chunking and kind != "paste_chunk" return false
+    // Appearance reports can arrive between chunks. An unrelated edit
+    // cancels the partial paste and starts with the original document.
+    if kind != "paste_chunk" and kind != "terminal_appearance" and self.paste.view().non-empty() self.paste.destroy()
     if kind is {
       "key" -> {
-        require decode-key(event) is :some key else { return false }
+        require decode-key(event) is :some key else { return :invalid }
         let life = value/prop(event, "key_kind")
-        if life == "repeat" and (key == "<C-s>" or key == "<Enter>" or self.editor.mode is :agent) return true
-        if life != "" and life != "press" and life != "repeat" return false
+        if life == "repeat" and (key == "<C-s>" or key == "<Enter>" or self.editor.mode is :agent) return :applied
+        if life != "" and life != "press" and life != "repeat" return :invalid
         self.editor.event(:key key)
       },
       "paste" or "paste_chunk" -> {
-        require value/field(event, "text") is :str text else { return false }
+        require value/field(event, "text") is :str text else { return :invalid }
         if kind == "paste" self.editor.event(:paste text)
         else {
-          self.chunking = true
-          if self.paste.view().len() + text.len() > terminal/MAX_PASTE or not self.paste.append(text) return false
-          if value/yes(value/field(event, "final_chunk"), false) {
-            self.editor.event(:paste self.paste.view())
-            self.paste.destroy()
-            self.chunking = false
-          }
+          if not self.paste.append-bounded(text, terminal/MAX_PASTE) return :invalid
+          if not value/yes(value/field(event, "final_chunk"), false) return :buffered
+          self.editor.event(:paste self.paste.view())
+          self.paste.destroy()
         }
       },
       "mouse" -> self.editor.event(decode-mouse(value/field(event, "event"))),
       "terminal_appearance" -> {
         let name = value/prop(event, "appearance")
-        if name != "Light" and name != "Dark" return false
+        if name != "Light" and name != "Dark" return :invalid
         self.editor.event(:appearance(name == "Light"))
       },
-      _ -> { return false }
+      _ -> { return :invalid }
     }
-    true
+    :applied
   }
 
   fn message(*self, msg: json) {
@@ -184,8 +190,14 @@ ns for owner {
       "input" -> {
         self.editor.clip.capabilities = capabilities(value/field(msg, "clipboard"))
         sequence = value/number(value/field(msg, "sequence"), -1)
-        if sequence < 0 or not self.input(value/field(msg, "event")) {
+        let status: input-result = if sequence < 0 :invalid else self.input(value/field(msg, "event"))
+        if status is :invalid {
           s.end(error-message("Invalid input event")); self.disconnect(); return
+        }
+        if status is :buffered {
+          let d = self.frame.packet([])
+          s.send("{\"type\":\"render\",\"sequence\":$sequence,\"delta\":$d}")
+          return
         }
         if self.editor.clip.transfer.active() { self.ask-clipboard(sequence); return }
       },
@@ -211,7 +223,7 @@ ns for owner {
     // Suspension belongs to a standalone terminal. Only the attached
     // client can request a disconnect.
     self.editor.suspend = false
-    self.draw(sequence, false)
+    self.draw(sequence, :changes)
   }
 
   fn poll(*self) {
@@ -249,7 +261,7 @@ ns for owner {
       if peer.fd > 0 peer.end("{\"type\":\"stopped\"}")
       return
     }
-    if changed and self.push-updates and peer.fd > 0 and self.clipboard-sequence.is-none() self.draw(0, false)
+    if changed and self.push-updates and peer.fd > 0 and self.clipboard-sequence.is-none() self.draw(0, :changes)
     if peer.fd > 0 and peer.output.view().non-empty() peer.pump()
     if self.agent-offer != 0 and peer.fd > 0 and (not peer.failed) and peer.output.view().is-empty() {
       self.editor.chat.presented(self.agent-offer)
@@ -277,7 +289,7 @@ fn serve(a: *editor/app, l: listener): i32 {
   defer {
     s.peer.close()
     s.candidate.close()
-    s.frame.clear()
+    s.frame.rows.clear()
     s.paste.destroy()
   }
   let scratch = arena/init(2 * arena/mb)

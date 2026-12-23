@@ -22,7 +22,8 @@ ns for app {
       return
     }
     if text.len() > clipboard/LIMIT {
-      self.warn("Clipboard limit is 1 MiB. Text retained in register")
+      self.refuse-command("clipboard: clipboard payload exceeds the 1 MiB safety limit; text kept in Red's register")
+      self.messages.notice(:warning, self.msg, "")
       return
     }
     self.clip.copy = self.clip.storage.store(text)

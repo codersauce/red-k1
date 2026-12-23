@@ -728,6 +728,13 @@ and empty names. Only the executable in the reconnect hint is normalized.
 The [session process tests](../session_test.py) check a resize during startup
 and ensure an interactive launch requires both terminal streams.
 
+Run `python3 tests/parity/session_updates.py .cache/editor-update/target/release/red`
+to check session revisions, changed rows, styles, cursor state, paste assembly,
+undo and saved bytes. The in-memory client also reassembles clipboard writes
+at UTF-8 boundaries and verifies the 1 MiB limit. `--strict` shows the raw
+notice difference when a copy is refused. The [wire test](../../docs/testing.md#check-both-session-clients)
+uses a Rust client to check both fresh and stale revisions on reconnect.
+
 ## Exchange large sessions
 
 Run `python3 tests/parity/ownership.py .cache/editor-update/target/release/red` against Red `ec516f8d` or later. A second editor can recover an older unsaved draft while the newest one is open. It must refuse an unrelated clean session. Check that the original editor can save, that each claim ends at shutdown and that a second detached owner cannot replace the token before PID publication.

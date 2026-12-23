@@ -57,7 +57,7 @@ Copy [tools/wire-check.rs](../tools/wire-check.rs) to `examples/red_k1_wire.rs` 
 python3 tests/parity/wire.py .cache/reference/target/release/red .cache/reference/target/debug/examples/red_k1_wire
 ```
 
-The Rust client locates the first source row with and without the breadcrumb bar. Both runs check the two-caret edit after reconnect and verify the file on disk is unchanged.
+The Rust client checks that an incomplete paste and a heartbeat leave the revision unchanged. A current client reconnects without receiving rows. A stale client receives the complete screen. The mouse checks locate the first source row with and without the breadcrumb bar. Both runs check the two-caret edit after reconnect and verify the file on disk is unchanged.
 
 ## Reconnect after losing a terminal
 

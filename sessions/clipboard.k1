@@ -51,7 +51,7 @@ ns for owner {
     // Updating a clipboard search register verifies its contents before
     // writing. The two effects belong to the same input sequence.
     if self.editor.clip.transfer.active() self.ask-clipboard(sequence)
-    else self.draw(sequence, false)
+    else self.draw(sequence, :changes)
   }
 }
 

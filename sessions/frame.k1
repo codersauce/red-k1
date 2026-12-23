@@ -1,10 +1,8 @@
 ns session
 use std/json/json
 
-type rgb = { r: size, g: size, b: size }
-
 // The v5 client expects the exact variant spelling when decoding RGB colors.
-type color = { Rgb: rgb }
+type color = { Rgb: screen/channel-color }
 
 // Protocol v5 includes underline only when set. The other flags are required.
 let FRAME_OPTIONS: std/codec/opts = .0 | .{ skip-none = true }
@@ -14,21 +12,7 @@ type run = { text: string, style }
 
 type line = { row: size, text: string, spans: span[run] }
 
-fn rgb-value(f: *screen/frame, role: screen/role): color {
-  rgb-css(f.rgb(role))
-}
-
-fn rgb-css(css: string): color {
-  let start = css.split-once(";")
-  let tail = start.after.!.split-once(";")
-  .{
-    Rgb = .{
-      r = terminal/number(start.before, 0),
-      g = terminal/number(tail.before, 0),
-      b = terminal/number(tail.after.!, 0)
-    }
-  }
-}
+fn rgb-css(css: string): color { .{ Rgb = screen/channels(css) } }
 
 fn styled(body: string, c: screen/cell, f: *screen/frame): run {
   .{
@@ -60,24 +44,56 @@ fn encode-line(f: *screen/frame, y: size): line {
   .{ row = y, text = f.row-text(y), spans = spans.as-span() }
 }
 
-fn delta(f: *screen/frame, cache: *screen/cache, revision: size): string {
-  cache.prepare(f.cols, f.rows, false)
-  let lines: list[line] = []
-  for y in 0.until(f.rows) {
-    let fresh = f.encode(y)
-    if cache.changed(y, fresh) lines.append(encode-line(f, y))
+// A session owns one screen across attachments. Cursor state is stored by
+// value. The frame's cells and settings strings belong to other arenas.
+type cursor = { x: size, y: size, hidden: bool, shape: size, ink: screen/channel-color }
+type history = { rows: screen/cache, cursor, revision: size }
+type request = either { changes, snapshot(size) }
+
+ns for cursor {
+  fn same(self, other: cursor): bool {
+    self.x == other.x and self.y == other.y and self.hidden == other.hidden and
+      self.shape == other.shape and self.ink.same(other.ink)
   }
-  let x = f.cursor-x.max(0).min(f.cols - 1)
-  let y = f.cursor-y.max(0).min(f.rows - 1)
-  let pos: json = if f.hide :null else :array [:int x, :int y]
-  std/json/to-string-with[o = FRAME_OPTIONS](.{
-    revision, lines = lines.as-span(), cursor = [x, y]: span[size],
-    cursor_state = .{
-      position = pos,
-      shape    = f.shape,
-      color    = std/json/to-value(rgb-value(f, :caret))
+}
+
+ns for history {
+  fn packet(*self, lines: span[line]): string {
+    let c = self.cursor
+    let pos: json = if c.hidden :null else :array [:int c.x, :int c.y]
+    std/json/to-string-with[o = FRAME_OPTIONS](.{
+      revision = self.revision, lines, cursor = [c.x, c.y]: span[size],
+      cursor_state = .{
+        position = pos,
+        shape    = config/CURSORS.[c.shape],
+        color    = std/json/to-value(.{ Rgb = c.ink })
+      }
+    })
+  }
+
+  fn delta(*self, f: *screen/frame, request): string {
+    let cache = self.rows.&
+    let first = cache.lines.len == 0
+    if cache.cols == f.cols and cache.lines.len != f.rows cache.keep-rows(f.rows)
+    else cache.prepare(f.cols, f.rows, false)
+    let point: cursor = .{
+      x = f.cursor-x.max(0).min(f.cols - 1), y = f.cursor-y.max(0).min(f.rows - 1),
+      hidden = f.hide, shape = screen/cursor-shape(f.shape), ink = screen/channels(f.rgb(:caret))
     }
-  })
+    let changed = not point.same(self.cursor)
+    let lines: list[line] = []
+    for y in 0.until(f.rows) {
+      if not cache.changed(y, f.encode(y)) continue
+      changed = true
+      if request is :changes { lines.append(encode-line(f, y)) }
+    }
+    if (not first) and changed { self.revision = self.revision + 1 }
+    self.cursor = point
+    if request is :snapshot last and last != self.revision {
+      for y in 0.until(f.rows) { lines.append(encode-line(f, y)) }
+    }
+    self.packet(lines.as-span())
+  }
 }
 
 fn safe-color(out: *string-builder, j: json, background: bool) {
@@ -148,4 +164,60 @@ fn display(j: json, width: size, height: size): string {
   }
   out.write("${esc}[?2026l")
   out.build()
+}
+
+#if k1/test ns test-frames {
+  fn(test-runtime) idle-replies-keep-the-revision-until-a-row-or-caret-changes() {
+    let state = history.0
+    defer state.rows.clear()
+    let f = screen/frame/new(12, 3, false)
+    let first = state.delta(f.&, :snapshot -1)
+    assert(first.contains-string("\"row\":2"))
+    assert-equals(state.revision, 0)
+    assert-equals(state.delta(f.&, :changes), state.packet([]))
+    assert-equals(state.delta(f.&, :snapshot 0), state.packet([]))
+
+    f.cursor-x = 2
+    assert(state.delta(f.&, :changes).contains-string("\"lines\":[]"))
+    assert-equals(state.revision, 1)
+    f.shape = "blinking_bar"
+    assert(state.delta(f.&, :changes).contains-string("\"shape\":\"blinking_bar\""))
+    assert-equals(state.revision, 2)
+    f.hide = true
+    assert(state.delta(f.&, :changes).contains-string("\"position\":null"))
+    assert-equals(state.revision, 3)
+    assert-equals(state.delta(f.&, :changes), state.packet([]))
+
+    f.put(1, 1, "x", 1, :text, :paper, false)
+    let patch = state.delta(f.&, :changes)
+    assert(patch.contains-string("\"row\":1"))
+    assert(not patch.contains-string("\"row\":0"))
+    assert-equals(state.revision, 4)
+    assert(state.delta(f.&, :snapshot 3).contains-string("\"row\":0"))
+    assert-equals(state.delta(f.&, :snapshot 4), state.packet([]))
+    assert-equals(state.revision, 4)
+  }
+
+  fn(test-runtime) one-screen-survives-scratch-reset-and-repeated-window-resizes() {
+    let live = lifetime/census/live
+    let state = history.0
+    let small: size = 0
+    for pass in 0.until(64) {
+      let mark = mem/current-arena().mark()
+      let height: size = if (pass % 2 == 0) 6 else 28
+      let f = screen/frame/new(96, height, false)
+      let _ = f.label(0, 0, 96, "hello 👋".copied(), :text, :paper, false)
+      f.shape = "steady_bar".copied()
+      let patch = state.delta(f.&, :changes)
+      if pass > 0 assert(not patch.contains-string("\"row\":0"))
+      if pass == 0 { small = state.rows.memory.reserved() }
+      if height == 6 assert-equals(state.rows.memory.reserved(), small)
+      assert-equals(lifetime/census/live, live + 1)
+      mem/current-arena().pop-to-mark(mark)
+      assert(state.rows.lines.[0].text.contains-string("hello"))
+    }
+    assert(state.packet([]).contains-string("\"shape\":\"steady_bar\""))
+    state.rows.clear()
+    assert-equals(lifetime/census/live, live)
+  }
 }

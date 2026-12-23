@@ -777,6 +777,45 @@ end}
         self.assertIn(b"undo offset", failed.stderr)
         self.assertEqual(self.file.read_text(), "red\n")
 
+    def test_revision_aware_reconnect_drops_partial_input_and_keeps_the_last_screen(self):
+        from replay import CONFIG
+
+        existing_user(self.root)
+        (self.root / "config/red-k1/config.toml").write_text(CONFIG)
+        proc = self.owner("--core-session")
+        s, first = self.connect()
+        initial = first["render"]
+        self.assertEqual(len(initial["lines"]), 24)
+        self.assertEqual(initial["revision"], 0)
+        entered = self.key(s, "i", 1)["delta"]
+        self.assertEqual(entered["revision"], 1)
+
+        def chunk(stream, text, final, sequence):
+            event = {"kind": "paste_chunk", "text": text, "final_chunk": final}
+            return self.exchange(stream, {"type": "input", "event": event, "sequence": sequence})["delta"]
+
+        idle = self.exchange(s, {"type": "heartbeat"})["delta"]
+        self.assertEqual(idle, {**entered, "lines": []})
+        self.assertEqual(chunk(s, "discard", False, 2), idle)
+        self.assertEqual(self.exchange(s, {"type": "detach"})["type"], "detached")
+        s, again = self.connect(last_revision=idle["revision"])
+        self.assertEqual(again["render"], idle)
+        active = chunk(s, "👋 ", True, 3)
+        self.assertEqual(active["revision"], 2)
+        self.assertIn("👋 abc", active["lines"][0]["text"])
+        self.assertNotIn("discard", active["lines"][0]["text"])
+        self.assertEqual(self.exchange(s, {"type": "detach"})["type"], "detached")
+
+        s, stale = self.connect(last_revision=idle["revision"])
+        self.assertEqual(len(stale["render"]["lines"]), 24)
+        self.assertEqual(stale["render"]["revision"], active["revision"])
+        reduced = self.exchange(s, {"type": "resize", "columns": 80, "rows": 19})["delta"]
+        self.assertEqual([line["row"] for line in reduced["lines"]], [17, 18])
+        self.assertEqual(reduced["revision"], active["revision"] + 1)
+        self.assertEqual(self.exchange(s, {"type": "stop"})["type"], "stopped")
+        self.assertEqual(proc.wait(timeout=5), 0)
+        self.assertEqual(self.file.read_bytes(), b"abc\n")
+
     def test_chunked_paste_and_control_stop(self):
         p = self.owner("--core-session")
         s, _ = self.connect()

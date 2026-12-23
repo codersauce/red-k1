@@ -70,12 +70,8 @@ ns for channel-color {
 }
 
 fn cursor-shape(name: string): size {
-  if name is {
-    "blinking_block" -> 1, "steady_block" -> 2,
-    "blinking_underscore" -> 3, "steady_underscore" -> 4,
-    "blinking_bar" -> 5, "steady_bar" -> 6,
-    _ -> 0
-  }
+  for shape in config/CURSORS { if shape == name return it-index }
+  0
 }
 
 // Each overlapping range adds the same theme layer. Resolve it against

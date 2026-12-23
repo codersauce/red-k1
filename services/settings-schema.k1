@@ -207,6 +207,7 @@ fn setting(path: span[string]): string {
 }
 
 let ICONS: span[string] = ["unicode", "nerd_font", "ascii", "none"]
+// The indices are the terminal cursor shape codes (DECSCUSR).
 let CURSORS: span[string] = [
   "default", "blinking_block", "steady_block", "blinking_underscore",
   "steady_underscore", "blinking_bar", "steady_bar"

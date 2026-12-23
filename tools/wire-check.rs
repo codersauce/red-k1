@@ -60,22 +60,42 @@ async fn main() -> anyhow::Result<()> {
     }
     let mut c = connect_session(&root, "test", None, (80, 24)).await?;
     assert_eq!(c.initial_render.lines.len(), 24);
-    c.input(key(KeyCode::Character('i'))).await?;
-    c.input(InputEvent::Paste {
-        text: "こんにちは ".into(),
-    })
-    .await?;
+    let insert = c.input(key(KeyCode::Character('i'))).await?;
+    let first = c
+        .input(InputEvent::PasteChunk {
+            text: "こんに".into(),
+            final_chunk: false,
+        })
+        .await?;
+    assert_eq!(first.revision, insert.revision);
+    assert_eq!(first.cursor, insert.cursor);
+    assert!(first.lines.is_empty());
+    let last = c
+        .input(InputEvent::PasteChunk {
+            text: "ちは ".into(),
+            final_chunk: true,
+        })
+        .await?;
+    assert_eq!(last.revision, first.revision + 1);
     c.input(key(KeyCode::Escape)).await?;
-    c.resize(70, 21).await?;
-    c.heartbeat().await?;
+    let resized = c.resize(70, 21).await?;
+    let idle = c.heartbeat().await?;
+    assert_eq!(idle.revision, resized.revision);
+    assert!(idle.lines.is_empty());
     c.detach().await?;
-    let mut c = connect_session(&root, "test", None, (80, 24)).await?;
+    let mut c = connect_session(&root, "test", Some(idle.revision), (70, 21)).await?;
+    assert_eq!(c.initial_render.revision, idle.revision);
+    assert!(c.initial_render.lines.is_empty());
+    c.detach().await?;
+    let mut c = connect_session(&root, "test", Some(insert.revision), (70, 21)).await?;
+    assert_eq!(c.initial_render.revision, idle.revision);
+    assert_eq!(c.initial_render.lines.len(), 21);
     assert!(c
         .initial_render
         .lines
         .iter()
         .any(|line| line.text.contains("こんにちは abc")));
     c.stop().await?;
-    println!("Rust Red v5 client verified input, paste, resize, heartbeat, reconnect and stop");
+    println!("Rust Red v5 client verified chunked paste, resize, heartbeat and two reconnect revisions");
     Ok(())
 }
