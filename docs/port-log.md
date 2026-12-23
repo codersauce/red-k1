@@ -72,6 +72,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Highlighting JavaScript, TypeScript, JSX, TSX, YAML and Fish
+
+At `f03265d`, K1 uses Rust Red’s highlighting queries for these six languages. The [importer](../tools/highlights.py) checks the query sources and license notices against the pinned grammar revisions. The [replacement test](../tests/source-render.k1) switched grammars 24 times, checked the parameter and built-in name colors and verified that the live arena count returned to its starting value.
+
+The [syntax comparison](../tests/parity/syntax_views.py) went from no matching screens out of 240 to 200, then all 240 against both the isolated Rust `a9af0d1f` terminal and the published 0.17.0 release. The full run against the isolated terminal matched all 973 screens. These comparisons used a development build and cover the tested syntax inputs.
+
+The frozen Apple Silicon build at `f03265d` (digest prefix `94fa0718eea2`) passed its self-check, 676 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 137.869 seconds, with 496 passes and two skips. The desktop build and benchmarks passed with a guest active.
+
 ### Selecting sentences and paragraphs with Vim counts
 
 At `447ddaf`, Vim accounts for the spaces between sentences when a count changes the selection. Visual paragraph selections cover whole lines. The [per-key comparison](../tests/parity/prose.py) also checked operators ending at `ge` or `gE`, undo and redo.
