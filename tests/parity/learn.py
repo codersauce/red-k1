@@ -25,13 +25,21 @@ def run(exe, reference):
     with tempfile.TemporaryDirectory(prefix="rk-lessons-") as temporary:
         scratch = Path(temporary).resolve()
         with first_launch(exe, reference, scratch) as (ed, folder):
-            for key in STEPS:
+            def completed():
+                prefs = json.loads((folder / "preferences.json").read_bytes())
+                return prefs.get("learn_completed_lessons", [])
+
+            for step, key in enumerate(STEPS):
                 ed.send(key, frame=False)
                 end = time.monotonic() + 0.13
                 while time.monotonic() < end:
                     ed.pump()
-                prefs = json.loads((folder / "preferences.json").read_text())
-                ids = prefs.get("learn_completed_lessons", [])
+                if key == "\x1bOP":
+                    ed.sees("Keyboard shortcuts")
+                elif key == "\x1b" and STEPS[step - 1] == "\x1bOP":
+                    ed.wait(lambda: "Keyboard shortcuts" not in ed.screen and
+                            "essentials.find-a-command.v1" in completed())
+                ids = completed()
                 notes = list(scratch.glob("red-learn-*/practice.txt"))
                 assert len(notes) <= 1
                 saved = notes[0].read_bytes() if notes else None

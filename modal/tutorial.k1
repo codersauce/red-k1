@@ -321,7 +321,7 @@ ns for app {
       "MoveUp" or "MoveDown" or "MoveLeft" or "MoveRight" or "MoveToNextWord" or
       "MoveToPreviousWord" or "MoveToNextWordEnd" or "MoveToLineStart" or "MoveToLineEnd" or
       "DeletePreviousChar" or "DeleteCharAtCursorPos" or "InsertTab" or "InsertNewLine" -> {
-        p.apply-key(action-key(name))
+        if not p.navigation-action(name, :null) p.apply-key(action-key(name))
         if name == "DeleteCharAtCursorPos" self.observe-tour(:deleted) else self.observe-tour(:moved)
       },
       _ -> {}
@@ -370,6 +370,29 @@ ns for app {
       else if before != p.active().data.revision self.observe-tour(:typed)
     } else if key == "<Esc>" { p.normal() }
   }
+}
+
+fn(test-runtime) practice-motions-operate-only-on-the-lesson-text() {
+  let a = new()
+  defer destroy(a)
+  a.config = config/BUILTIN
+  let b = a.install("", "untouched\n", :none)
+  a.start-lesson(1)
+  defer a.close-practice()
+  let practice = a.guide.practice.!
+  for key in ["w", "e", "b", "0", "\$", "x"]: span[string] {
+    a.practice-input(practice, .{ value = key, paste = false })
+    if key == "w" assert-equals(practice.view().cursor, 4)
+    if key == "e" assert-equals(practice.view().cursor, 8)
+    if key == "b" assert-equals(practice.view().cursor, 4)
+    if key == "0" assert-equals(practice.view().cursor, 0)
+  }
+  assert-equals(a.guide.study.checkpoint, 2)
+  assert(practice.text().matches(EDIT_RESULT))
+  a.practice-action(practice, std/json/to-value(.{ OpenFile = "other.txt" }), false)
+  assert-equals(practice.buffers.len, 1)
+  assert(practice.text().matches(EDIT_RESULT))
+  assert(b.data.text.matches("untouched\n") and not b.data.dirty)
 }
 
 fn(test-runtime) guided-curriculum() {

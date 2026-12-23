@@ -172,6 +172,11 @@ def run(exe, reference, guided):
                 editor.sees("GIT · SAFE PRACTICE DIFF")
             if action == "agent":
                 editor.sees("AGENT · SAFE PRACTICE")
+            if action == "themes":
+                editor.sees("╭ Themes")
+            if action == "close themes":
+                # The lesson title stays visible beneath the picker.
+                editor.wait(lambda: "╭ Themes" not in editor.screen and "Make Red yours" in editor.screen)
             current = state(prefs)
             records.append((action, current))
             if action == "undo":
@@ -179,8 +184,6 @@ def run(exe, reference, guided):
                 assert "undo your practice edit" in editor.screen
             if action == "next after undo":
                 editor.sees("Discover every command")
-            if action == "close themes":
-                editor.sees("Make Red yours")
         editor.sees("untouched")
         return starter, records
 
