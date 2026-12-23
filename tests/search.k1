@@ -163,6 +163,78 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) editing-a-prefix-reuses-the-same-offsets-with-bounded-history() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("", "help hello HELLO", :none)
+    let _ = a.matches-for(b, "hel")
+    let prefix = b.matches.memory.memory.!.as[ptr]
+    let _ = a.matches-for(b, "hello")
+    let complete = b.matches.memory.memory.!.as[ptr]
+    assert(prefix != complete)
+    for 0.until(24) {
+      assert-equals(a.matches-for(b, "hel").count, 2)
+      assert(b.matches.memory.memory.!.as[ptr] == prefix)
+      assert-equals(a.matches-for(b, "hello").count, 1)
+      assert(b.matches.memory.memory.!.as[ptr] == complete)
+    }
+    for i in 0.until(12) {
+      let mark = mem/current-arena().mark()
+      assert-equals(a.matches-for(b, "none$i").count, 0)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    for entry in a.search.previous {
+      assert(entry.term.starts-with("none"))
+      assert(entry.serial >= a.search.serial - 6)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) prior-queries-never-cross-a-buffer-revision-or-case-change() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let first = a.install("", "hello", :none)
+    let second = a.install("", "hello hello HELLO", :none)
+    assert-equals(a.matches-for(first, "hel").count, 1)
+    assert-equals(a.matches-for(first, "hello").count, 1)
+    assert-equals(a.matches-for(second, "hel").count, 2)
+    assert-equals(a.matches-for(second, "hello").count, 2)
+    a.options.ignorecase = true
+    assert-equals(a.matches-for(second, "hel").count, 3)
+    assert-equals(a.matches-for(second, "hello").count, 3)
+    a.options.smartcase = true
+    assert-equals(a.matches-for(second, "HELLO").count, 1)
+    assert-equals(a.matches-for(second, "hello").count, 3)
+    let _ = a.matches-for(second, "other")
+    a.begin-labeled(:user, "drop a match")
+    assert(a.edit(0, 6, ""))
+    let _ = a.commit()
+    assert-equals(a.matches-for(second, "hello").count, 2)
+    for entry in a.search.previous { assert(entry.term.is-empty()) }
+    a.key("u")
+    assert-equals(a.matches-for(second, "hello").count, 3)
+    assert-equals(a.matches-for(first, "hello").count, 1)
+  }
+
+  fn(test-runtime) very-common-queries-leave-the-history-on-replacement() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let text = string-builder/new()
+    for 0.until(4096) { text.writeln("xxxx") }
+    text.write("!")
+    let b = a.install("", text.build(), :none)
+    assert-equals(a.matches-for(b, "x").count, 16384)
+    let exact = b.matches.memory.memory.!.as[ptr]
+    assert-equals(a.matches-for(b, ".").count, 16385)
+    assert-equals(a.matches-for(b, "x").count, 16384)
+    assert(b.matches.memory.memory.!.as[ptr] == exact)
+    for entry in a.search.previous { assert(entry.term.is-empty()) }
+    let _ = a.matches-for(b, ".")
+    assert-equals(a.matches-for(b, "!").count, 1)
+    for entry in a.search.previous { assert(entry.term != ".") }
+  }
+
   fn(test-runtime) backward-word-search-is-opt-in-and-keeps-whole-words() {
     let a = editor/new()
     defer editor/destroy(a)

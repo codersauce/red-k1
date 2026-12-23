@@ -90,34 +90,54 @@ def compare(red, names):
         raise SystemExit(1)
 
 
-def sample(exe, reference, text, count):
+def sample(exe, reference, text, steps):
     times = []
     with first_launch(exe, reference, name="find.txt", options=FLAGS, content=text) as (ed, _):
         ed.send("q")
         ed.sees("NORMAL")
         settle(ed, 0.15)
-        for key, mode, index in (("/x", "SEARCH", 1), ("\r", "NORMAL", 1), ("n", "NORMAL", 2)):
+        for key, mode, count, prompt in steps:
             start = perf_counter()
             ed.send(key, frame=False)
             ed.wait(lambda: mode in ed.lines.get(ed.rows - 1, "")
-                    and f" {index}/{count} " in ed.lines[ed.rows - 1], timeout=20)
+                    and f" {count} " in ed.lines[ed.rows - 1]
+                    and (not prompt or ed.lines.get(ed.rows, "") == prompt), timeout=20)
             times.append((perf_counter() - start) * 1000)
             settle(ed, 0.02)
     return times
 
 
+def measure(red, trials, text, steps):
+    runs = {"Rust": [], "K1": []}
+    for i in range(trials):
+        pair = [("Rust", red), ("K1", BINARY)]
+        for label, exe in reversed(pair) if i % 2 else pair:
+            runs[label].append(sample(exe, label == "Rust", text, steps))
+    for label, entries in runs.items():
+        print(len(text), label, *[f"{median(c):.2f}" for c in zip(*entries, strict=True)])
+
+
 def time_search(red, trials):
-    print("Median ms to the terminal status update for /x, Enter and n")
     for row in ("x sample text and other data".ljust(39), "x" * 79):
         text = "start\n" + (row + "\n") * ((10 * 1024 * 1024) // (len(row) + 1))
         count = text.count("x")
-        runs = {"Rust": [], "K1": []}
-        for i in range(trials):
-            pair = [("Rust", red), ("K1", BINARY)]
-            for label, exe in reversed(pair) if i % 2 else pair:
-                runs[label].append(sample(exe, label == "Rust", text, count))
-        for label, entries in runs.items():
-            print(len(text), count, label, *[f"{median(c):.2f}" for c in zip(*entries, strict=True)])
+        print(f"Median ms to the terminal status for /x, Enter and n with {count} matches")
+        measure(red, trials, text, [
+            ("/x", "SEARCH", f"1/{count}", "/x"), ("\r", "NORMAL", f"1/{count}", ""),
+            ("n", "NORMAL", f"2/{count}", ""),
+        ])
+
+    # The two expressions differ only in the last letter. Verify the draft
+    # as well as its count so earlier prefix frames cannot stop the timer.
+    row = "xyz abc. " * 13 + "\n"
+    text = "go\n" + ("headers " + row + "red xy. " * 15 + "\n"
+                     + ("xyz abc. " * 9 + "\n") * 12 + "header " + row) * 4096
+    pattern = "/[a-z]+der"
+    print(f"Median ms to the terminal status for {pattern}, s, Backspace and s")
+    measure(red, trials, text, [
+        (pattern, "SEARCH", "1/8192", pattern), ("s", "SEARCH", "1/4096", pattern + "s"),
+        ("\x7f", "SEARCH", "1/8192", pattern), ("s", "SEARCH", "1/4096", pattern + "s"),
+    ])
 
 
 if __name__ == "__main__":

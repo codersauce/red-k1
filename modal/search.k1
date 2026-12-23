@@ -1,11 +1,15 @@
 ns editor
 
-// The compiled pattern belongs to the prompt. Match offsets belong to the
-// buffer, so split windows share one scan and edits invalidate only that file.
+// Split windows share the active buffer's match offsets. A previous
+// query can move with its arena into the editor's bounded search history.
 type search-results = {
   memory: lifetime/region,
   serial: size,
+  document: size,
+  generation: size,
   revision: size,
+  nocase: bool,
+  term: string,
   index: search-index,
   error: string
 }
@@ -29,6 +33,7 @@ ns for pending-search {
 
 type search-state = {
   pending: ?pending-search,
+  previous: array[search-results, 6],
   serial: size,
   top: size,
   skip: size,
@@ -45,7 +50,53 @@ type search-state = {
   old-direction: bool
 }
 
+ns for search-results {
+  fn current(*self, b: *item, nocase: bool): bool {
+    self.document == b.data.id and self.generation == b.generation and
+      self.revision == b.data.revision and self.nocase == nocase
+  }
+
+  fn release(*self) {
+    self.memory.release()
+    self.* = .0
+  }
+}
+
+ns for search-state {
+  // Editing and backing up a draft often revisits the same prefix. Keep
+  // six earlier results across the editor, never six per open document.
+  fn recall(*self, b: *item): bool {
+    let active = b.matches.&
+    let current = active.current(b, self.nocase)
+    if current and active.term == self.term {
+      active.serial = self.serial
+      return true
+    }
+    let slot = self.previous.[0].&
+    for i in 0.until(self.previous.len()) {
+      let entry = self.previous.[i].&
+      if not entry.current(b, self.nocase) entry.release()
+      if entry.term == self.term { slot = entry; break }
+      if entry.serial < slot.serial { slot = entry }
+    }
+
+    let found = slot.term == self.term
+    let keep = current and active.error.is-empty() and active.index.count <= 16384
+    if (not found) and not keep return false
+
+    // Move the arena with its offsets. On a miss the least recently
+    // used entry lends its storage to the new scan.
+    if not keep active.release()
+    let prior = slot.*
+    slot.* = active.*
+    active.* = prior
+    if found { active.serial = self.serial }
+    found
+  }
+}
+
 fn destroy-search(s: *search-state) {
+  for i in 0.until(s.previous.len()) { s.previous.[i].&.release() }
   s.regex.destroy()
   s.memory.release()
 }
@@ -172,10 +223,14 @@ ns for app {
     let regex = self.regex(term)
     if regex.code == ptr/null return .0
     let cache = b.matches.&
-    if cache.serial == self.search.serial and cache.revision == b.data.revision return cache.index
+    if self.search.recall(b) return cache.index
     cache.memory.reset()
     cache.serial = self.search.serial
+    cache.document = b.data.id
+    cache.generation = b.generation
     cache.revision = b.data.revision
+    cache.nocase = self.search.nocase
+    cache.term = term.copied-in(cache.memory.space())
     cache.error = ""
     // A split gap and the transient list of sparse matches use scratch.
     let mark = mem/current-arena().mark()

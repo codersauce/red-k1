@@ -310,7 +310,7 @@ fn destroy-item(b: *item) {
   b.indentation.destroy()
   b.syntax.destroy()
   b.indicators.release()
-  b.matches.memory.release()
+  b.matches.release()
   b.markdown.clear()
   b.data.destroy()
   // The recovery file must survive an unclean shutdown.
