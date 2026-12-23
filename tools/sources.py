@@ -30,7 +30,8 @@ def source(dep):
     archive = archive_name(dep)
     candidates = [CACHE / archive]
     if "repository" in dep:
-        # The Blood crate on crates.io is a different grammar.
+        # Source pins include Wuffs and the Blood grammar, whose name on
+        # crates.io belongs to a different parser.
         url = f"https://codeload.github.com/{dep['repository']}/tar.gz/{dep['version']}"
     else:
         url = f"https://static.crates.io/crates/{name}/{archive}"
@@ -120,6 +121,17 @@ def main():
             build(units, "liblua")
             for header in lua.glob("*.h"):
                 shutil.copyfile(header, LIBS / header.name)
+        elif name == "wuffs-mirror-release-c":
+            # Use only Red's three formats and their compression dependencies.
+            modules = "BASE ADLER32 CRC32 DEFLATE GIF JPEG LZW PNG ZLIB"
+            flags = [
+                "-DWUFFS_IMPLEMENTATION",
+                "-DWUFFS_CONFIG__ENABLE_DROP_IN_REPLACEMENT__STB",
+                "-DSTBI_NO_STDIO",
+                "-DWUFFS_CONFIG__MODULES",
+                *["-DWUFFS_CONFIG__MODULE__" + m for m in modules.split()],
+            ]
+            build([(path / "release/c/wuffs-v0.4.c", flags, "wuffs")], "libpixels")
         elif name == "tree-sitter":
             trees.append(
                 (

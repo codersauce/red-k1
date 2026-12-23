@@ -1,0 +1,44 @@
+// Wuffs supplies a memory-only PNG, JPEG and GIF decoder. Use its
+// stb-compatible entry points directly, including the matching release.
+ns picture
+
+let MAX_BYTES: size = 8 * 1024 * 1024
+let MAX_EDGE: size = 8192
+let MAX_PIXELS: size = 32 * 1024 * 1024 / 4
+let UNSUPPORTED: string = "unsupported image"
+
+ns(lib("pixels")) wuffs {
+  fn(extern("stbi_info_from_memory")) dimensions(
+    data: ptr, length: i32, width: *i32, height: *i32, channels: *i32
+  ): i32
+  fn(extern("stbi_load_from_memory")) load(
+    data: ptr, length: i32, width: *i32, height: *i32, channels: *i32, desired: i32
+  ): ptr
+  fn(extern("stbi_image_free")) release(data: ptr): empty
+}
+
+type image = { width: size, height: size, rgba: span[u8] }
+
+fn fits(width: size, height: size): bool {
+  width > 0 and height > 0 and width <= MAX_EDGE and height <= MAX_EDGE and width * height <= MAX_PIXELS
+}
+
+fn decode(data: string, alloc: *arena): result[image, string] {
+  if data.len() > MAX_BYTES return :err "too large"
+  if data.is-empty() return :err UNSUPPORTED
+  let n = data.len().low[i32]
+  let x: i32 = 0
+  let y: i32 = 0
+  let channels: i32 = 0
+  if wuffs/dimensions(data.data-ptr(), n, x.&, y.&, channels.&) == 0 return :err UNSUPPORTED
+  let width = x.as-size()
+  let height = y.as-size()
+  if not fits(width, height) return :err UNSUPPORTED
+  let decoded = wuffs/load(data.data-ptr(), n, x.&, y.&, channels.&, 4)
+  if decoded == ptr/null return :err UNSUPPORTED
+  defer wuffs/release(decoded)
+  if x.as-size() != width or y.as-size() != height return :err UNSUPPORTED
+  let rgba = alloc.alloc-buffer[u8](width * height * 4)
+  mem/copy(rgba.data, decoded, rgba.len)
+  :ok .{ width, height, rgba = rgba.as-span() }
+}

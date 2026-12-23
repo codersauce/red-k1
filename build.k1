@@ -7,7 +7,8 @@ fn module(build: k1/build-config): k1/module {
     .{ name = "rk", link-type = :static },
     .{ name = "trees", link-type = :static },
     .{ name = "lua", link-type = :static },
-    .{ name = "patterns", link-type = :static }
+    .{ name = "patterns", link-type = :static },
+    .{ name = "pixels", link-type = :static }
   ]
   let link-args: list[string] = []
   if params.windows {
@@ -63,7 +64,8 @@ fn module(build: k1/build-config): k1/module {
       "libs/librk.a",
       "libs/libtrees.a",
       "libs/liblua.a",
-      "libs/libpatterns.a"
+      "libs/libpatterns.a",
+      "libs/libpixels.a"
     ]
   }
 }

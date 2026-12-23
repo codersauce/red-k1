@@ -1,0 +1,43 @@
+#if k1/test ns test-pictures {
+  fn(test-runtime) decode-into-the-callers-arena-before-releasing-native-pixels() {
+    let path = "${k1/module-dir()}/packaging/icons/red-k1-16.png"
+    let owner = lifetime/region.0
+    defer owner.release()
+    let mark = mem/current-arena().mark()
+    let source = disk/read(path, picture/MAX_BYTES).!.content
+    let icon = picture/decode(source, owner.space()).!
+    assert(picture/decode(source.take(source.len() / 2), owner.space()) is :err)
+    mem/current-arena().pop-to-mark(mark)
+    assert-equals(icon.width, 16)
+    assert-equals(icon.height, 16)
+    assert-equals(icon.rgba.len(), 16 * 16 * 4)
+    let opaque: size = 0
+    for i in 0.until(256) {
+      if icon.rgba.[i * 4 + 3] == 255 { opaque = opaque + 1 }
+    }
+    assert(opaque > 0 and opaque < 256)
+  }
+
+  fn(test-runtime) first-frame-of-a-single-pixel-gif() {
+    let gif = core/base64/decode("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAkQBADs=", core/base64/alpha-standard, true).!
+    let pixel = picture/decode(string/wrap-bytes(gif), mem/current-arena()).!
+    assert-equals(pixel.width, 1)
+    assert-equals(pixel.height, 1)
+    assert-equals(pixel.rgba.len(), 4)
+    assert-equals(pixel.rgba.[0], 0)
+    assert-equals(pixel.rgba.[3], 255)
+  }
+
+  fn(test-runtime) reject-invalid-input-before-allocating-pixels() {
+    assert(picture/fits(8192, 1024))
+    assert(not picture/fits(8192, 1025))
+    assert(not picture/fits(8193, 1))
+    assert(not picture/fits(0, 42))
+    assert(not picture/fits(8, 0))
+    let memory = mem/current-arena()
+    assert(picture/decode("", memory) is :err)
+    assert(picture/decode("no image", memory) is :err)
+    let too-long = string/wrap-byte-buffer(buffer/filled[u8](picture/MAX_BYTES + 1, 0))
+    assert(picture/decode(too-long, memory) is :err msg and msg == "too large")
+  }
+}

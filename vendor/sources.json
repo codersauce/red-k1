@@ -5,6 +5,12 @@
     "checksum": "fc850974ab58b3b4bb65ac2415a077861a1c16b087629ee01cd04ccb9c82be61"
   },
   {
+    "name": "wuffs-mirror-release-c",
+    "repository": "google/wuffs-mirror-release-c",
+    "version": "04a296e3ba98e00bcf0476f23a996e409eddc5c6",
+    "checksum": "f8322af69253fdb3bc1c5be09435c633b215d3456253ab8e9630e2637cd63147"
+  },
+  {
     "name": "tree-sitter",
     "version": "0.25.10",
     "checksum": "78f873475d258561b06f1c595d93308a7ed124d9977cb26b148c2084a4a3cc87"
