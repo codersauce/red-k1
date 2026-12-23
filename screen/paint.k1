@@ -19,9 +19,9 @@ fn visible-hits(a: *app, b: *item, cursor: size, lines: span[segment]): search-h
   // Red still navigates and counts matches when an oversized visible
   // line disables the highlight layer. Include the line ending in its size.
   let t = b.data.text.&
-  if t.len() > 512 * 1024 {
+  if t.len() > SEARCH_LINE_LIMIT {
     for part in lines {
-      if t.after(part.row) - t.start(part.row) > 512 * 1024 return .0
+      if oversized-search-line(t, part.row) return .0
     }
   }
   let hits = a.search-hits(b)

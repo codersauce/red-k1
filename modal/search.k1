@@ -1,5 +1,21 @@
 ns editor
 
+let SEARCH_LINE_LIMIT: size = 512 * 1024
+
+fn oversized-search-line(t: *doc/text, row: size): bool {
+  t.after(row) - t.start(row) > SEARCH_LINE_LIMIT
+}
+
+fn oversized-search-view(t: *doc/text, w: *window): bool {
+  if t.len() <= SEARCH_LINE_LIMIT return false
+  if oversized-search-line(t, t.row(w.cursor)) return true
+  let first = t.row(w.top)
+  for row in first.until((first + w.area.height).min(t.rows())) {
+    if oversized-search-line(t, row) return true
+  }
+  false
+}
+
 // Split windows share the active buffer's match offsets. A previous
 // query can move with its arena into the editor's bounded search history.
 type search-results = {
@@ -273,6 +289,13 @@ ns for app {
       return :none
     }
     let b = self.active()
+    if preview and oversized-search-view(b.data.text.&, self.view()) {
+      let regex = self.regex(query)
+      if regex.code == ptr/null return :none
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      return preview-hit(b.data.text.contents(), regex, self.view().cursor, backwards, self.search-setting("wrapscan"))
+    }
     let hits = self.matches-for(b, query)
     let error = if self.search.error.non-empty() self.search.error else b.matches.error
     if error.non-empty() {

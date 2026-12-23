@@ -31,15 +31,43 @@ fn mark-byte(blocks: buffer[match-block], text: string, letter: char) {
   }
 }
 
+// Both scans start at the beginning. Jumping straight to the cursor
+// would change non-overlapping matches, anchors and word boundaries.
+fn next-hit(regex: *pattern/matcher, text: string, pos: *size): ?pattern/hit {
+  while pos.* <= text.len() {
+    let h = regex.find(text, pos.*).try
+    pos.* = pattern/advance(text, h)
+    if h.from != h.to return :some h
+  }
+  :none
+}
+
+// A preview over an oversized line needs a destination but no index.
+// Keep the first hit for forward wrapping or the last for backward wrapping.
+fn preview-hit(text: string, regex: *pattern/matcher, at: size, backwards: bool, wrap: bool): ?search-result {
+  let pos: size = 0
+  let previous: ?search-result = :none
+  let fallback: ?search-result = :none
+  while next-hit(regex, text, pos.&) is :some h {
+    if backwards {
+      if h.from < at { previous = :some .{ target = h.from, wrapped = false } }
+      else if previous.is-some() or not wrap { break }
+      else { fallback = :some .{ target = h.from, wrapped = true } }
+    } else {
+      if h.from > at return :some .{ target = h.from, wrapped = false }
+      if wrap and fallback.is-none() { fallback = :some .{ target = h.from, wrapped = true } }
+    }
+  }
+  if regex.error != 0 return :none
+  if previous.is-some() previous else fallback
+}
+
 fn index-matches(text: string, search: *search-state, memory: *lifetime/region): search-index {
   let regex = search.regex.&
   let ranges: list[pattern/hit] = []
   let blocks: buffer[match-block] = .0
   let pos: size = 0
-  while pos <= text.len() {
-    require regex.find(text, pos) is :some h else { break }
-    pos = pattern/advance(text, h)
-    if h.from == h.to continue
+  while next-hit(regex, text, pos.&) is :some h {
     if blocks.len == 0 {
       // Keep short lists cheap even when the document is very large.
       if ranges.len < (text.len() / 128).max(512) {

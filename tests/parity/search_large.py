@@ -13,18 +13,18 @@ from statusline import layout
 from terminal_views import difference, grid, saved_grid, styled_cells
 from welcome import BINARY, first_launch
 
-FLAGS = ("formatting.on_save=false", "key_hints.enabled=false", "wrap=false",
-         *layout("mode search_matches filename", "position"))
+BASE = ("formatting.on_save=false", "key_hints.enabled=false", "wrap=false")
+WITH_COUNT = (*BASE, *layout("mode search_matches filename", "position"))
 
 
 class Case(NamedTuple):
     text: str
     pattern: str
     target: str
-    count: int
+    count: int | None
     first: str
     second: str
-    last: str
+    previous: str
 
 
 def long_line(size):
@@ -43,24 +43,28 @@ CASES = {
                     "[猫雪🌊]", "猫", 255369, "2:1", "2:2", "85124:3"),
     "limit": long_line(512 * 1024),
     "oversized": long_line(512 * 1024 + 1),
+    # With no total in the status, the draft needs only the next hit.
+    "preview": Case("aXc" + "x" * (2 * 1024 * 1024 - 2) + "\n",
+                    ".", "X", None, "1:2", "1:3", "1:1"),
 }
 
 
 def run(exe, reference, case):
     frames = []
-    with first_launch(exe, reference, name="find.txt", options=FLAGS, content=case.text) as (ed, config):
+    options = WITH_COUNT if case.count else BASE
+    with first_launch(exe, reference, name="find.txt", options=options, content=case.text) as (ed, config):
         path = config.parents[1] / "find.txt"
         ed.send("q")
         ed.sees("NORMAL")
         for keys, position, index in (
             ("/" + case.pattern, case.first, 1), ("\x1b", "1:1", None),
             ("/" + case.pattern + "\r", case.first, 1), ("n", case.second, 2),
-            ("N", case.first, 1), ("N", case.last, case.count), ("n", case.first, 1),
+            ("N", case.first, 1), ("N", case.previous, case.count), ("n", case.first, 1),
         ):
             ed.send(keys, frame=False)
             ed.wait(lambda: ed.lines.get(ed.rows - 1, "").endswith(" " + position))
             settle(ed, 0.09)
-            if index:
+            if case.count and index:
                 assert f" {index}/{case.count} " in ed.lines[ed.rows - 1], ed.screen
             frames.append((*grid(ed), styled_cells(ed)))
         start = case.text.index(case.target)
@@ -92,7 +96,7 @@ def compare(red, names):
 
 def sample(exe, reference, text, steps):
     times = []
-    with first_launch(exe, reference, name="find.txt", options=FLAGS, content=text) as (ed, _):
+    with first_launch(exe, reference, name="find.txt", options=WITH_COUNT, content=text) as (ed, _):
         ed.send("q")
         ed.sees("NORMAL")
         settle(ed, 0.15)

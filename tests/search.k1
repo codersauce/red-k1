@@ -137,6 +137,46 @@
     assert-equals(lifetime/census/live, live)
   }
 
+  fn(test-runtime) oversized-line-preview-finds-one-hit-before-building-the-index() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let source = editor/repeated("x", 512 * 1024).concat("\n")
+    let b = a.install("", source, :none)
+    test-editor/keys(a, ["/", "."])
+    assert-equals(a.view().cursor, 1)
+    assert(b.matches.memory.memory.is-none())
+    a.key("<Esc>")
+    assert-equals(a.view().cursor, 0)
+    test-editor/keys(a, ["/", "x", "<Enter>"])
+    assert-equals(a.view().cursor, 1)
+    assert-equals(b.matches.index.count, 512 * 1024)
+  }
+
+  fn(test-runtime) streaming-search-and-full-index-choose-the-same-hit() {
+    let text = "aababab\n雪x\naaaa"
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", text, :none)
+    for term in ["a", "aa", "aba", "^|a", "b\\n雪", "(?m)^a", "x", "\\b", "missing"] {
+      for wrap in [true, false] {
+        a.config = std/json/to-value(.{ search = .{ wrapscan = wrap } })
+        let _ = a.matches-for(b, term)
+        for backwards in [true, false] {
+          for at in 0.until(text.len()) {
+            if not b.data.text.is-boundary(at) continue
+            a.view().cursor = at
+            let indexed = a.next-match(term, backwards, 1, true)
+            let streamed = editor/preview-hit(text, a.search.regex.&, at, backwards, wrap)
+            if indexed is :some hit {
+              assert-equals(streamed.!.target, hit.target)
+              assert-equals(streamed.!.wrapped, hit.wrapped)
+            } else assert(streamed.is-none())
+          }
+        }
+      }
+    }
+  }
+
   fn(test-runtime) search-navigation-skips-empty-boundaries() {
     let subject = "alpha\nbeta\n"
     let a = editor/new()
