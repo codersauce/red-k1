@@ -106,6 +106,10 @@ The [38 Helix histories](../tests/parity/helix_clipboard.py) matched 315 screens
 
 One of the first 97 RPC and related tests failed when a new command-line error replaced an editor message. Restoring the editor’s separate message brought the focused run to 97 passes with one Linux-only helper skipped. The build passed `make check` and 807 sanitizer tests.
 
+The frozen Apple Silicon build at `f2ef510` (terminal digest prefix `c70b6633f49a`) passed its self-check, 807 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 171.146 seconds, with 519 passes and three skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran with a guest active.
+
+The frozen binary passed all 47 groups against isolated Rust `a9af0d1f`, covering clipboard behavior, options, Ex commands, search, messages and shell checks. It also matched 82 launch cases and passed the separate completion script checks.
+
 ### Checking Agent readiness offline
 
 At `ddfd09a`, `--agent-check` uses the shared semantic version parser. The [offline comparison](../tests/parity/agent_check.py) checks command selection, Unicode output, directories, exit status and colors. Standard output and standard error were independently connected to pipes or terminals. The local programs received only `--version`.
@@ -117,6 +121,8 @@ The frozen Apple Silicon archive at `ddfd09a` (digest prefix `9ea0ea2dd948`) pas
 A test copy with a 180 ms linter delay wrote version 3 after editor shutdown in all three trials. At `1cf6662`, only the [companion server test](../tests/companion_servers_test.py) changed. It waits for both servers to receive versions 2 and 3 before quitting gracefully. The original binary passed six delayed and six ordinary repeats.
 
 The full rerun with only that test file replaced took 208.275 seconds, with 519 passes and two skips. The terminal digest stayed unchanged. The archive passed all 805 sanitizer checks, the self-check, 22 keyboard cases and 63 terminal replays. The signed desktop build and hidden AppKit test passed. Benchmarks ran alongside other builds and a guest.
+
+At `944eb0a`, the [readiness driver](../tests/parity/agent_check.py) added a case with a missing theme and a missing log directory. It checked that the probe created no unrelated files. The unchanged `f2ef510` terminal matched 306 reports across 75 fixtures against each of the isolated and published Rust references.
 
 ### Reusing colors on a Markdown page
 
