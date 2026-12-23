@@ -69,6 +69,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reading and checking desktop settings
+
+At `a9ae439`, K1 reads `revide.toml` alongside `config.toml`. Entries in `[revide]` override the separate file, followed by command-line overrides and dedicated font or cursor arguments. **The native window used only the font size, rounded to an integer, at this revision.**
+
+The [desktop comparison](../tests/parity/desktop_settings.py) checked exit codes, printed settings, diagnostics and files against the verified Revide 0.17.0 executable (digest prefix `b7062699985e`). The first run matched 40 of 203 checks. After all 203 matched, expanded coverage exposed nine differences in 246 checks. The final development and optimized AppKit builds each matched all 256 checks across 136 cases.
+
+At `3d7fc9a`, the parser reports where an unfinished TOML header needs its missing token. The terminal suite improved from 355 matches out of 356 to all 370 settings checks. It also matched 82 launches directly, with separate checks for intentional differences. The focused runs passed 117 terminal process tests and 15 sanitizer checks. The signed AppKit hidden-window test with default settings passed before the last parser refinement.
+
 ### Checking configuration before first launch
 
 At `784a484`, checking the configuration before first launch can prepare the editor’s settings directory for its log. Validation does not create missing parent directories for custom paths. A relative log path requires a known settings directory. The [first-run tests](../tests/first_run_test.py) cover default and custom logs.
@@ -82,6 +90,8 @@ On Debian x86-64 under QEMU, the `823e7d6` K1 executable (`b22fc89b5f06`) was co
 The first session tests stopped before registration. With a 96 × 26 controlling terminal, both self-checks passed. The comparison matched 48 styled Blood screens, 22 keyboard help screens, 116 split reload screens and 28 saves. Three [Rust #535](https://github.com/codersauce/red/issues/535) cursor corrections were checked separately. Rust Red still emitted a warning about a weak `GLIBC_2.39` dependency. A separate K1 trial verified session registration and shutdown in both directions.
 
 At `2fedbe0`, the [session tests](../tests/session_test.py) start the owner without a controlling terminal and give the attaching client its own terminal. All 35 Mac session tests passed.
+
+The GTK desktop at `823e7d6` passed under Xvfb in the Debian guest, both as built and after extraction from the package. Each run checked a 1080 × 655 capture, resize, input, private clipboard, save, undo, redo and quit. The executable (digest prefix `382e306d6654`) was identical inside the package (prefix `1a7227299f7b`).
 
 ### Saving from a Vim mapping without leaving Insert mode
 
