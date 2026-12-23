@@ -101,6 +101,8 @@ A direct comparison with the isolated build’s `textwrap` 0.16.1 dependency ini
 
 **Formatting time only.** The optimized helper wrapped 1,050,000 bytes of repeated prose at width 80. After one warmup, seven alternating pairs produced identical output bytes. Median time fell from 15.213 ms with a wider search to 4.025 ms with the final implementation. The median saving per pair was 11.188 ms. Each version reserved 6,027,306 bytes in a fresh scratch arena. A guest was running. This measured the helper alone and excluded total process memory.
 
+The final run passed 49 groups against isolated Rust `a9af0d1f`. The frozen Apple Silicon build at `599c68d` (digest prefix `5343b74a1242`) passed its self-check, 779 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 161.909 seconds, with 513 passes and two skips. Signed hidden AppKit checks passed. Benchmarks ran with a guest active.
+
 ### Sorting Helix selections and moving through edit history
 
 At `1424113`, `:sort` reorders selected fragments and preserves the separators between them. Use `-i` to ignore case and `-r` for descending order. Equal keys retain their relative order. The [focused tests](../tests/helix-commands.k1) include 64 case-insensitive ties and edits on sibling undo branches.
@@ -142,6 +144,12 @@ The checks covered paths containing `&`, a failed filter and CRLF output. All si
 **Oversized filter test.** An earlier run passed 37 of 38 process tests. One filter exceeded 20 seconds. On retry the command was still active at 40 seconds and Ctrl-C cancelled it. The cause of the initial timeout remains unknown.
 
 At `5702b02`, the editor drains active shell pipes between keyboard polls. Ten runs of the oversized filter test took 0.410 to 0.713 seconds each while a guest was running. All 38 process tests, 769 sanitizer checks and `make check` passed. The build with the shared adapter passed 11 comparison groups against isolated Rust.
+
+**Debian run at `0d7ffeb`.** The guest verified 1,621 inputs and passed 768 ordinary and 768 optimized tests, 22 keyboard cases and 63 terminal replays. The process suite took 439.658 seconds, with 506 passes and two skips. The sanitizer run stopped at 767 of 768 checks. The [image scroll test](../tests/scroll.k1) expected a positive row offset at line 115.
+
+In a separate Mac diagnostic on the same revision, forcing a one-microsecond parse limit produced a zero offset in 12 of 12 attempts. One idle retry restored a positive offset each time. All 12 runs at 10 ms and all 12 at one second showed the expected offset immediately. Cursor placement and undo stayed correct throughout. The cause of the Debian failure remains unconfirmed.
+
+At `c8a7108`, only the scroll test changed to use the replay fixture’s parsing deadline. Four focused Mac checks passed.
 
 ### Completing Helix shell prompts
 
