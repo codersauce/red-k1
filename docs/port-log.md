@@ -72,6 +72,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Formatting a paste with an attached language server
+
+At `eec573c`, Vim sends the updated document before requesting formatting of the pasted range. This requires `formatting.on_paste` and an attached, enabled server that supports document synchronization and range formatting. Choosing an external formatter disables this request. K1 ignores superseded or stale replies, replies from detached servers and invalid or overlapping edits.
+
+**Undo runs in two steps when the server changes the text.** The first undo reverses the server’s formatting. The second reverses the paste and its local indentation. A late reply cannot save the file.
+
+The [Mac development comparison](../tests/parity/paste_format.py) checked the text seen by a local formatter. The first 42 histories passed, then three of five additional cases passed. The final run covered positions inside a UTF-16 character and obsolete success replies.
+
+The isolated Rust `a9af0d1f` terminal and the published 0.17.0 release were tested separately. Each run covered 47 histories, 43 requests, 307 screens and 141 saves. The totals include two independent checks of request order. Exact `--strict` agreement remains unverified.
+
+The focused run passed 83 process tests and 686 sanitizer checks. For one [document snapshot](../tests/format-paste.k1) spanning the editing gap in a 1,048,577-byte document, temporary storage fell from 2,097,168 to 1,048,584 bytes.
+
 ### Indenting pasted Vim code in one undo step
 
 At `85d3395`, `formatting.on_paste` aligns multiline code with the surrounding block while preserving relative indentation. Set it to `false` to keep the pasted indentation. Undo reverses the paste and its indentation together. Tabs and spaces inside multiline strings keep their original bytes, even when they occupy the same display width.
