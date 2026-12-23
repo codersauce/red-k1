@@ -21,7 +21,8 @@ def format_document(language, command, args, text, expected):
         config.parent.mkdir(parents=True)
         config.write_text(
             '[formatting]\nprovider="lsp"\non_save=false\n'
-            f"[lsp.servers.{language}]\ncommand={json.dumps(exe)}\n"
+            f"[lsp.servers.{language}]\nlanguage_id='{language}'\nfile_extensions=['{language}']\n"
+            f"command={json.dumps(exe)}\n"
             f"args={json.dumps(args)}\n"
         )
         file = root / f"demo.{language}"

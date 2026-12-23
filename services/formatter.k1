@@ -64,7 +64,7 @@ fn environment(overrides: json, path: string, root: string): result[?span[string
 fn launch(a: *editor/app, b: *editor/item, path: string, saving: bool, close: bool): result[?job, string] {
   let provider = value/str(value/nested(a.config, "formatting", "provider"), "auto")
   if provider == "lsp" return :ok :none
-  let id = if path == b.file.path b.syntax.lang else language/syntax-for(path, b.data.text.contents(), a.config)
+  let id = language/formatter-id(a.config, b, path)
   let spec = pack-tools/effective(value/nested(a.config, "languages", id), "formatter", path)
   let command = value/prop(spec, "command")
   if path.is-empty() or command.is-empty() {

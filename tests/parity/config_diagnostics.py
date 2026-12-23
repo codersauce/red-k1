@@ -16,7 +16,18 @@ DOWN = ESC + "[B"
 SOURCE = "wrap=false\n# A user note\nscrolloff=-1\n[search]\nwrong=true\n"
 FIELD = [OPEN, DOWN, ESC, OPEN, "scrolloff", "\r"]
 CLI = [OPEN, "tabstop", "\r", OPEN, "disabled", ESC]
+FILETYPE_ISSUES = {
+    "ft-depth": "[filetypes]\nmodelines=101\n",
+    "ft-rule": "[[filetypes.rules]]\nfiletype='ruby'\npattern='['\n",
+    "ft-empty": "[[filetypes.rules]]\npattern='.*'\n",
+    "ft-invalid": "[[filetypes.rules]]\npattern='.*'\nfiletype='bad type'\n",
+    "ft-pref": "[filetypes.preferences]\nft_ignore_pat='['\n",
+    "ft-content": "[[filetypes.rules]]\nfiletype='lua'\npattern='[A-Z]'\ncontents='(?=foo)'\n",
+    "ft-key": "[[filetypes.rules]]\nfiletype='lua'\npattern='.*'\nextra=true\n",
+    "ft-priority": "[[filetypes.rules]]\nfiletype='lua'\npattern='.*'\npriority=2147483648\n",
+}
 CASES = {
+    **{key: (source, 128, 32, [], [OPEN, "filetype", "\r", ESC]) for key, source in FILETYPE_ISSUES.items()},
     "bad": ("wrap=[", 96, 26, [], [ESC, OPEN, "cfg002", ESC]),
     "bad-enter": ("wrap=true\n\n[search\n", 141, 30, [], ["cfg002", "\r"]),
     "bad-light": ("wrap=[", 135, 34, ["theme=red-light.json"], [ESC, OPEN, DOWN, ESC]),

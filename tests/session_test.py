@@ -851,7 +851,8 @@ end}
             str(events),
         ]
         cfg.write_text(
-            f"[formatting]\non_save=true\n[lsp.servers.rust]\ncommand={json.dumps(sys.executable)}\nargs={json.dumps(args)}\n"
+            "[formatting]\non_save=true\n[lsp.servers.rust]\nlanguage_id='rust'\nfile_extensions=['rs']\n"
+            f"command={json.dumps(sys.executable)}\nargs={json.dumps(args)}\n"
         )
         p = self.owner()
         e = Editor(self.root, ["--attach", "test"])

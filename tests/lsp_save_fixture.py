@@ -20,6 +20,9 @@ def gate(root, phase, server):
 
 
 def serve(root, case, server):
+    if case == "selection":
+        # Record process startup even if the client never sends didOpen.
+        (root / ("started-" + server)).touch()
     count = 0
     for message in incoming():
         method = message.get("method")
@@ -59,7 +62,7 @@ def serve(root, case, server):
                 reply["result"] = [change(200, 203, "invalid")]
             elif case == "overlap":
                 reply["result"] = [change(2, 4, "a"), change(3, 5, "b")]
-            elif case == "empty":
+            elif case in ("empty", "selection"):
                 reply["result"] = []
             elif case != "null":
                 reply["result"] = [change(2, 5, server)]

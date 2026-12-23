@@ -85,6 +85,10 @@ ns for loaded {
   }
 
   fn finalize-languages(*self, check: bool) {
+    if self.effective.get("filetypes") is :some options and filetype/validate(options) is :err why {
+      self.report("CFG401", ["filetypes"], why, "kept built-in filetype detection")
+      self.effective = replace(self.effective, ["filetypes"], BUILTIN.get("filetypes"))
+    }
     let cfg = self.effective
     let servers = value/nested(cfg, "lsp", "servers")
     let explicit = value/nested(self.explicit, "lsp", "servers")

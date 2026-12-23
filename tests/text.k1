@@ -87,7 +87,16 @@
         starts.append(at)
       }
     }
+    let lines = doc/source-lines.0 | .{ source = text }
+    let rows = if starts.[starts.len - 1] == text.len() starts.len - 1 else starts.len
     starts.append(text.len())
+    for row in 0.until(rows) {
+      assert-equals(lines.next().!, text.slice(starts.[row], starts.[row + 1]))
+      assert-equals(doc/last-lines(text, rows - row), text.drop(starts.[row]))
+    }
+    assert(lines.next().is-none())
+    assert-equals(doc/last-lines(text, 0), "")
+    assert-equals(doc/last-lines(text, rows + 1), text)
     assert-equals(t.line-range(0, text.len() + 1), text)
     for i in 0.until(starts.len - 1) {
       let row = starts.len - 2 - i

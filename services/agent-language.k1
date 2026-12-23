@@ -20,9 +20,7 @@ fn language-status(status: string, message: string): json {
 }
 
 fn status(a: *app, file: file-target): json {
-  let lang = if a.existing(file.absolute) is :some b { b.syntax.lang }
-             else language/syntax-for(file.absolute, "", a.config)
-  let route = lsp/route-for(a.config, a.explicit, a.root, file.absolute, lang)
+  let route = lsp/route-for(a.config, a.explicit, a.root, file.absolute)
   let state = "unsupported"
   let caps = json:null
   if lsp/enabled(route, a.config) and

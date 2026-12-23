@@ -26,7 +26,9 @@ ns for expression {
     let marker = editor/repeated("^", width)
     if self.input is :search {
       let space = editor/spaces(4 + col)
-      return "invalid ${self.operation} pattern: regex parse error:\n    $term\n$space$marker\nerror: $reason"
+      let error = "regex parse error:\n    $term\n$space$marker\nerror: $reason"
+      if self.operation.is-empty() return error
+      return "invalid ${self.operation} pattern: $error"
     }
     // grep-regex wraps the expression before parsing it. Its positions
     // include the opening group and can point to that group itself.
@@ -182,6 +184,7 @@ ns for expression {
         self.input = :bytes
       }
     }
+    let branch: size = 0
     while self.at < term.len() {
       let here = self.at
       let token = unicode/decode(term, here)
@@ -199,7 +202,12 @@ ns for expression {
           }
         }
         self.observe(token.value)
-      } else if ch == '(' { let _ = self.group(here).try; continue }
+      } else if ch == '(' {
+        let _ = self.group(here).try
+        branch = self.at
+        if branch > here + 1 and branch < term.len() and term.[branch] == ':' { branch = branch + 1 }
+        continue
+      } else if ch == '|' { branch = self.at }
       else if ch == ')' {
         if self.groups.is-empty() {
           let at = if (self.input is :search) here else term.len()
@@ -207,7 +215,7 @@ ns for expression {
         }
         self.groups.len = self.groups.len - 1
       } else if "*+?{".contains(ch) {
-        if here == 0 return :err self.syntax-error(0, 1, NO_OPERAND)
+        if here == branch return :err self.syntax-error(here, 1, NO_OPERAND)
         if ch == '{' { self.at = self.repetition(here).try }
       } else if not "^\$|.".contains(ch) self.observe(token.value)
       self.out.write(term.slice(here, self.at))
@@ -221,6 +229,13 @@ ns for expression {
     let nocase = if (self.input is :search) insensitive else self.has-literal and not self.uppercase
     build(self.out.build(), nocase, self.input)
   }
+}
+
+// Configured patterns use the same case-sensitive expression rules as
+// search, without a prompt length limit or a command-specific prefix.
+fn configured(term: string): result[matcher, string] {
+  let exp = expression.0 | .{ term, input = :search }
+  exp.compile(false)
 }
 
 fn search(term: string, insensitive: bool): result[matcher, string] {

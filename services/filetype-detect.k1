@@ -35,6 +35,8 @@ type detector = {
   absolute: string,
   tail: string,
   lines: span[string],
+  suffix: span[string],
+  prefix: ?string,
   last: string,
   text: string,
   found: detection,
@@ -72,19 +74,39 @@ fn validate-name(s: string): bool {
   true
 }
 
+// The filetype rules strip CR and LF only. The other line endings
+// remain part of the matcher input, as in Red's document slices.
+fn line-content(raw: string): string {
+  raw.drop-right-while(fn c. c == '\r' or c == '\n')
+}
+
+fn inputs(text: string, options: options): detector {
+  let source = doc/source-lines.0 | .{ source = text }
+  let lines: list[string] = []
+  while lines.len < 2000 {
+    require source.next() is :some raw else { break }
+    lines.append(line-content(raw))
+  }
+  if lines.len == 0 lines.append("")
+  let limit = options.modelines.max(0).min(100)
+  let tail = lines.as-span()
+  if source.start < text.len() {
+    let end = doc/source-lines.0 | .{ source = doc/last-lines(text, limit.max(1)) }
+    let last: list[string] = []
+    while end.next() is :some raw { last.append(line-content(raw)) }
+    tail = last.as-span()
+  }
+  let final = tail.[tail.len() - 1]
+  // In a short document the first and last modeline windows can overlap.
+  let first = if source.start == text.len() limit else 0
+  let suffix = tail.drop(first.max(tail.len() - limit).min(tail.len()))
+  .0 | .{ options, lines = lines.as-span(), suffix, last = final, text }
+}
+
 fn resolve(path: string, text: string, options): detection {
   let name = if path.contains('\\') path.map(fn c. if (c == '\\') '/' else c) else path
   if name.starts-with("~") and options.home.non-empty() { name = options.home.concat(name.drop(1)) }
-  let lines: list[string] = []
-  let contents = if text.ends-with("\n") text.drop-right(1) else text
-  for line in contents.split("\n") {
-    lines.append(if line.ends-with("\r") line.drop-right(1) else line)
-    if lines.len == 2000 break
-  }
-  let start = contents.len()
-  while start > 0 and contents.[start - 1] != '\n' { start = start - 1 }
-  let last = contents.drop(start).drop-right-while(fn c. c == '\r')
-  let ctx: detector = .0 | .{ options, lines = lines.as-span(), last, text }
+  let ctx = inputs(text, options)
   let backup = false
   loop {
     ctx.found = .0 | .{ origin = "unknown" }
@@ -130,8 +152,7 @@ ns for detector {
   }
 
   fn ignored(*self): bool {
-    let pattern = self.pref("ft_ignore_pat")
-    if pattern.non-empty() return matches(self.absolute, pattern)
+    if self.options.preferences.get("ft_ignore_pat") is :some :str term { return rule-matches(self.absolute, term) }
     matches(self.absolute, "\\.(?:Z|gz|bz2|zip|tgz)\$")
   }
 
@@ -201,40 +222,11 @@ ns for detector {
     false
   }
 
-  fn custom-rule(*self, stage: size): bool {
-    let best: size = -2147483648
-    let choice = ""
-    for r in self.options.rules {
-      let priority = value/number(value/field(r, "priority"), 0)
-      let order: size = if value/yes(value/field(r, "fallback_only"), false) 2 else if priority < 0 1 else 0
-      if order != stage or priority <= best continue
-      let pat = value/prop(r, "pattern")
-      let sample = if pat.contains('/') self.absolute else self.tail
-      if not matches(sample, "\\A(?:$pat)\\z") continue
-      let content-rule = value/prop(r, "contents")
-      if content-rule.non-empty() and not matches(self.text, content-rule) continue
-      choice = value/prop(r, "filetype")
-      best = priority
-    }
-    if choice.is-empty() return false
-    self.found = .0 | .{ name = choice, origin = "configured" }
-    true
-  }
-
   fn configured(*self, selector: string, value: string): bool {
-    require self.options.languages is :object entries else { return false }
-    for e in entries {
-      let keys = value/field(e.value, selector)
-      for key in value/elements(keys) {
-        require key is :str raw else { continue }
-        let pattern = if selector == "extensions" raw.drop-while(fn c. c == '.').to-ascii-lower() else raw
-        if value == pattern {
-          self.found = .0 | .{ name = e.key, origin = "configured" }
-          return true
-        }
-      }
-    }
-    false
+    let id = language/registered(self.options.languages, selector, value)
+    if id.is-empty() return false
+    self.found = .0 | .{ name = id, origin = "configured" }
+    true
   }
 
   fn select(*self) {
@@ -262,8 +254,7 @@ ns for detector {
     }
     if self.custom-rule(1) or self.patterns(TABLES.late, true) return
     if self.contents() or self.custom-rule(2) return
-    let ignored = self.pref("ft_ignore_pat")
-    if ignored.non-empty() and matches(self.absolute, ignored) return
+    if self.options.preferences.get("ft_ignore_pat") is :some :str term and rule-matches(self.absolute, term) return
     if self.tail.ends-with(".conf") or self.any(5, "^#") {
       self.found = .0 | .{ name = "conf", origin = "fallback" }
     }

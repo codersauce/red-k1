@@ -38,7 +38,7 @@ ns for app {
     let spaces = b.indentation.expandtab
     let server = if renaming {
       let lang = language/syntax-for(path, b.data.text.contents(), self.config)
-      let route = lsp/route-for(self.config, self.explicit, self.root, path, lang)
+      let route = lsp/route-for(self.config, self.explicit, self.root, path)
       require self.language-server(route, false) is :some s else { return false }
       let options = indentation-for(self.config, self.options, lang)
       shift = options.shiftwidth

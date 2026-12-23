@@ -115,7 +115,7 @@ ns for detector {
       origin = "shebang"
       let cmd = if self.line(2).starts-with("exec wish") "wish" else interpreter(first)
       if cmd.is-empty() return false
-      if self.configured("shebangs", cmd) return true
+      if self.configured("shebangs", cmd) or self.configured("shebangs", language/versionless(cmd)) return true
       if matches(cmd, "^(bash[0-9]*|dash|ksh[0-9]*|sh|t?csh)\\b") {
         id = self.shell(cmd)
       } else {
@@ -135,27 +135,20 @@ ns for detector {
   // Only read literal settings. A file cannot run Ex commands through a modeline.
   fn modeline(*self) {
     let n = self.options.modelines.max(0).min(100)
-    if n == 0 or not self.text.contains(':') return
-    let candidates: list[string] = []
-    for line in self.lines.take(n) { candidates.append(line) }
-    let start = self.text.len()
-    if start > 0 and self.text.[start - 1] == '\n' { start = start - 1 }
-    let count: size = 0
-    while start > 0 and count < n {
-      start = start - 1
-      if self.text.[start] == '\n' { count = count + 1 }
-    }
-    if start > 0 { start = start + 1 }
-    for line in self.text.drop(start).split("\n") { candidates.append(line) }
+    if n == 0 return
+    let candidates = list/from-span(self.lines.take(n))
+    candidates.append-span(self.suffix)
+    if candidates.find-index(fn line. line.contains(':')).is-none() return
+    let re = pattern/compile("(?:^|[ \\t])(vi|[vV]im|ex)(?:([<=>]?)([0-9]+))?:[ \\t]*", false).!
+    defer re.destroy()
     for line in candidates {
       if not line.contains(':') continue
-      let re = pattern/compile("(?:^|[ \\t])(vi|[vV]im|ex)([<=>]?)([0-9]*):[ \\t]*", false).!
-      defer re.destroy()
       require re.find(line, 0) is :some hit else { continue }
       let name = capture(re.&, line, 1)
       if name == "ex" and line.starts-with("ex:") continue
-      let version = terminal/number(capture(re.&, line, 3), -1)
-      if version >= 0 {
+      let digits = capture(re.&, line, 3)
+      if digits.non-empty() {
+        require from-string@(u32)/from-string(digits) is :ok version else { continue }
         if name != "vim" and name != "Vim" continue
         let valid = if capture(re.&, line, 2) is {
           ">" -> 801 > version, "<" -> 801 < version, "=" -> 801 == version, _ -> 801 >= version
@@ -173,16 +166,16 @@ ns for detector {
         tail = tail.take(end)
       } else if name == "Vim" continue
       let disable = false
-      for part in tail.split(":") {
-        for token in part.split-by-ascii-space() {
-          if token == "noml" or token == "nomodeline" { disable = true }
-          let pair = token.split-once("=")
-          let v = pair.after ? ""
-          if not validate-name(v) continue
-          if pair.before == "ft" or pair.before == "filetype" {
-            self.found = .0 | .{ name = v, origin = "modeline" }
-          } else if pair.before == "syn" or pair.before == "syntax" { self.found.syntax = v }
-        }
+      while tail.non-empty() {
+        let token = tail.take-while(fn c. not " \t:".contains(c))
+        tail = tail.drop(token.len()).drop-while(fn c. " \t:".contains(c))
+        if token == "noml" or token == "nomodeline" { disable = true }
+        let pair = token.split-once("=")
+        let v = pair.after ? ""
+        if not validate-name(v) continue
+        if pair.before == "ft" or pair.before == "filetype" {
+          self.found = .0 | .{ name = v, origin = "modeline" }
+        } else if pair.before == "syn" or pair.before == "syntax" { self.found.syntax = v }
       }
       if disable return
     }

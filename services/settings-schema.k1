@@ -190,7 +190,7 @@ fn setting(path: span[string]): string {
       }
     },
     "filetypes" -> {
-      if path.len() == 3 and path.[1] == "preferences" return "string"
+      if path.len() == 3 and path.[1] == "preferences" return "preference"
       if path.len() == 2 and last == "rules" return "rules"
     },
     "picker" -> { if path.len() == 2 and last == "icons" return "" },
@@ -371,11 +371,14 @@ fn check-setting(path: span[string], v: json, merged: json): result[empty, strin
         if kind == "pairs" and value/elements(group).len() != 2 return :err "expected an array of length 2"
       }
     },
+    "preference" -> {
+      if not (v is :bool _ or v is :str _ or v is :int _ or v is :uint _) {
+        return :err "data did not match any variant of untagged enum Preference"
+      }
+    },
     "rules" -> {
       require v is :array rules else { return :err mismatch(v, "a sequence") }
-      for rule in rules {
-        if not rule is :object _ return :err mismatch(rule, "a filetype rule")
-      }
+      for rule in rules { let _ = filetype/check-rule(rule).try }
     },
     _ -> { return :err bad-field(path) }
   }

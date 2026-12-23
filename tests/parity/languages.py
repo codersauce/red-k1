@@ -59,11 +59,41 @@ def run(exe, reference):
         ed.wait(lambda: "// draft" not in ed.screen)
 
 
+def filetype_reload(exe, reference):
+    with first_launch(exe, reference, name="build.newtype", content="line\n") as (ed, config):
+        ed.send("q")
+        ed.send("A flag")
+        ed.sees("line flag")
+        ed.send("\x1b")
+        ed.sees("NORMAL")
+        settings = config / "config.toml"
+        # Only the unsaved buffer matches. A rejected expression must leave
+        # its active language and the undo chain intact.
+        rule = '[[filetypes.rules]]\nfiletype="lua"\npattern="build[.]newtype"\ncontents="flag"\n'
+        for source, marker, comment in (
+            (rule, "reloaded 0 configured languages", "--"),
+            (rule.replace("build[.]newtype", "["), "Language reload failed", "--"),
+            (rule.replace("lua", "python"), "reloaded 0 configured languages", "#"),
+        ):
+            settings.write_text(source)
+            ed.send(":languages reload\r")
+            ed.sees(marker)
+            ed.send("0gcc")
+            ed.sees(f"{comment} line flag")
+            ed.send("u")
+            ed.wait(lambda: f"{comment} line" not in ed.screen and "line flag" in ed.screen)
+            assert settings.read_text() == source
+        ed.send("u")
+        ed.wait(lambda: "line flag" not in ed.screen)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     args = parser.parse_args()
     run(args.red.resolve(), True)
+    filetype_reload(args.red.resolve(), True)
     print("Reference passed.", flush=True)
     run(BINARY, False)
+    filetype_reload(BINARY, False)
     print("Both sessions matched language reload, rejection, replacement, comment style and undo.")

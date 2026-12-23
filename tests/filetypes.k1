@@ -77,6 +77,31 @@
     assert-equals(passed, total)
   }
 
+  fn(test-runtime) configured-content-has-bounded-complete-lines-and-utf8() {
+    let opts = filetype/defaults()
+    let start = editor/repeated("a", 16380)
+    let full = filetype/inputs("${start}🌊extra", opts)
+    assert-equals(full.rule-prefix(), "${start}🌊")
+    let split = filetype/inputs("${start}a🌊", opts)
+    assert-equals(split.rule-prefix(), "${start}a")
+    let row = filetype/inputs("${start}aaa\r\nmore", opts)
+    assert-equals(row.rule-prefix(), "${start}aaa\n")
+    let hundred = filetype/inputs(editor/repeated("a\r\n", 99).concat("last\rhidden"), opts)
+    assert-equals(hundred.rule-prefix(), editor/repeated("a\n", 99).concat("last"))
+    assert-equals(hundred.last, "hidden")
+  }
+
+  fn(test-runtime) modelines-ignore-bad-versions-and-stay-within-the-file-edges() {
+    let opts = filetype/defaults()
+    for marker in ["vim>:ft=toml", "vim<4294967296:ft=toml", "vim999999999999999999999:ft=toml"]: span[string] {
+      assert-equals(filetype/resolve("a.rs", marker, opts).name, "rust")
+    }
+    let text = editor/repeated("\r", 2050).concat("vim:ft=toml\r")
+    assert-equals(filetype/resolve("a.rs", text, opts).name, "toml")
+    assert-equals(filetype/resolve("a.rs", text.concat(editor/repeated("\r", 5)), opts).name, "rust")
+    assert-equals(filetype/resolve("a.rs", "vim<4294967295:ft=toml\r\n", opts).name, "toml")
+  }
+
   fn(test-runtime) upstream-filetypes() { verify("filetypes.jsonl", 2751) }
   fn(test-runtime) supplemental-filetypes() { verify("filetype-probes.jsonl", 601) }
 }

@@ -1,0 +1,93 @@
+// A syntax label is display state. Choosing an executable requires a
+// registered selector, even if modelines, content rules or backup names
+// happen to suggest an installed language.
+ns language
+use std/json/json
+
+fn registered(languages: json, field: string, token: string): string {
+  if token.is-empty() return ""
+  require languages is :object entries else { return "" }
+  for entry in entries {
+    for item in value/elements(value/field(entry.value, field)) {
+      require item is :str name else { continue }
+      let key = if field == "extensions" name.drop-while(fn c. c == '.').to-ascii-lower() else name
+      if token == key return entry.key
+    }
+  }
+  ""
+}
+
+fn extension(file: string): string {
+  let base = filetype/stem(file)
+  if base.is-empty() or base.len() == file.len() return ""
+  file.drop(base.len() + 1).to-ascii-lower()
+}
+
+// Configuring a nonempty list for one language replaces only that list
+// of bundled associations. The other selectors continue to apply.
+fn inherited(languages: json, field: string, id: string): string {
+  if id.non-empty() and value/elements(value/nested(languages, id, field)).non-empty() return ""
+  id
+}
+
+fn path-language(languages: json, path: string): string {
+  let file = disk/basename(path)
+  if path != file {
+    let full = registered(languages, "filenames", path)
+    if full.non-empty() return full
+  }
+  let name = registered(languages, "filenames", file)
+  if name.non-empty() return name
+  if file is {
+    "COMMIT_EDITMSG" or "MERGE_MSG" or "SQUASH_MSG" or "TAG_EDITMSG" ->
+      { return inherited(languages, "filenames", "gitcommit") },
+    _ -> {}
+  }
+  let ext = extension(file)
+  let id = registered(languages, "extensions", ext)
+  if id.non-empty() return id
+  inherited(languages, "extensions", bundled-extension(ext))
+}
+
+fn interpreter-language(languages: json, command: string): string {
+  let explicit = registered(languages, "shebangs", command)
+  if explicit.non-empty() return explicit
+  let id = if command is {
+    "sh" or "bash" or "dash" or "ash" or "zsh" -> "bash",
+    "fish" -> "fish",
+    "pwsh" or "powershell" -> "powershell",
+    "python" or "python3" or "pypy" or "pypy3" -> "python",
+    "node" or "nodejs" -> "javascript",
+    "lua" or "luajit" -> "lua",
+    _ -> ""
+  }
+  inherited(languages, "shebangs", id)
+}
+
+fn versionless(name: string): string {
+  let stem = name.take-while(fn c. not c.is-ascii-digit())
+  if stem.len() == name.len() return ""
+  for c in name.drop(stem.len()) {
+    if (not c.is-ascii-digit()) and c != '.' return ""
+  }
+  stem
+}
+
+fn formatter-id(config: json, b: *editor/item, path: string): string {
+  let langs = value/field(config, "languages")
+  let id = path-language(langs, path)
+  if id.non-empty() return id
+  if b.manual-syntax and b.syntax.label.non-empty() return b.syntax.lang
+  // Only an explicitly registered interpreter can select a tool. Bound
+  // the read before copying anything across the document gap.
+  let t = b.data.text.&
+  // The limit counts the line ending, including both scalars of CRLF.
+  let end = t.after(0)
+  if end < 2 or end > 512 * 4 or t.byte-at(0) != 35 or t.byte-at(1) != 33 return ""
+  let line = t.slice(0, end)
+  if std/utf8/count-code-points(line) > 512 return ""
+  let name = filetype/interpreter(line)
+  let matched = interpreter-language(langs, name)
+  if matched.non-empty() return matched
+  interpreter-language(langs, versionless(name))
+}

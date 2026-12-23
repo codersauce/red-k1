@@ -43,6 +43,49 @@ fn break-count(text: string, suffix-lf: bool): size {
   n
 }
 
+// A detector needs only the first few lines and a bounded tail. Borrow
+// the source and share the document scanner without building an index.
+// The returned slices include the separator and omit a final empty row.
+type source-lines = { source: string, start: size, scanned: size, breaks: u64 }
+
+ns for source-lines {
+  fn next(*self): ?string {
+    let s = self.source
+    let begin = self.start
+    if begin == s.len() return :none
+    while self.breaks == 0 and self.scanned + k1/simd-bytes <= s.len() {
+      self.breaks = scan-block(s, self.scanned, false).ends
+      self.scanned = self.scanned + k1/simd-bytes
+    }
+    if self.breaks != 0 {
+      self.start = self.scanned - k1/simd-bytes + self.breaks.trailing-zeros() + 1
+      self.breaks = self.breaks & (self.breaks - 1)
+    } else {
+      while self.scanned < s.len() {
+        self.scanned = self.scanned + 1
+        if ends-line(s, self.scanned - 1, false) break
+      }
+      self.start = self.scanned
+    }
+    :some s.slice(begin, self.start)
+  }
+}
+
+fn last-lines(s: string, count: size): string {
+  let n = count
+  // A trailing separator belongs to the last line.
+  if n <= 0 return ""
+  let end = s.len() - 1
+  while end > 0 {
+    end = end - 1
+    if ends-line(s, end, false) {
+      n = n - 1
+      if n == 0 return s.drop(end + 1)
+    }
+  }
+  s
+}
+
 ns for text {
   fn note-break(*self, byte: size, scalar: size, lf: bool) {
     if not lf { self.other-breaks = self.other-breaks + 1 }

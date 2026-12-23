@@ -29,7 +29,8 @@ fn unit(path: span[string]): bool {
   let name = path.[0]
   if name == "agent" or name == "plugin_config" or name == "desktop" or name == "revide" return true
   if path.len() == 2 return name == "plugins" or name == "plugin_permissions" or name == "languages"
-  path.len() == 3 and ((name == "lsp" and path.[1] == "servers") or
+  path.len() == 3 and ((name == "filetypes" and path.[1] == "preferences") or
+                       (name == "lsp" and path.[1] == "servers") or
                        (name == "matchit" and path.[1] == "languages"))
 }
 

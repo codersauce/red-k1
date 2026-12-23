@@ -26,7 +26,8 @@ class LanguageTest(unittest.TestCase):
         cfg = self.root / "config/red-k1/config.toml"
         cfg.parent.mkdir(parents=True)
         cfg.write_text(
-            f"[lsp.servers.rust]\ncommand={json.dumps(sys.executable)}\nargs={json.dumps(argv)}\n"
+            "[lsp.servers.rust]\nlanguage_id='rust'\nfile_extensions=['rs']\n"
+            f"command={json.dumps(sys.executable)}\nargs={json.dumps(argv)}\n"
         )
         editor = Editor(self.root, [self.file.name])
         self.addCleanup(editor.close)
@@ -68,7 +69,8 @@ class LanguageTest(unittest.TestCase):
         cfg = self.root / "config/red-k1/config.toml"
         cfg.parent.mkdir(parents=True)
         cfg.write_text(
-            f"[lsp.servers.rust]\ncommand={json.dumps(sys.executable)}\nargs={json.dumps(args)}\n"
+            "[lsp.servers.rust]\nlanguage_id='rust'\nfile_extensions=['rs']\n"
+            f"command={json.dumps(sys.executable)}\nargs={json.dumps(args)}\n"
         )
         e = Editor(self.root, [*options, self.file.name])
         self.addCleanup(e.close)
@@ -143,7 +145,10 @@ class LanguageTest(unittest.TestCase):
         editor.wait(lambda: first.read_text().count("didChange") >= 2)
         self.assertEqual(first.read_text().count('"method": "initialize"'), 1)
         self.assertNotIn("didClose", first.read_text())
-        config.write_text('[lsp.servers.rust]\ncommand="/nonexistent/test-language-server"\n')
+        config.write_text(
+            "[lsp.servers.rust]\nlanguage_id='rust'\nfile_extensions=['rs']\n"
+            "command='/nonexistent/test-language-server'\n"
+        )
         editor.send(":languages reload\r")
         editor.sees("Language reload failed")
         editor.send(":LspInfo\r")

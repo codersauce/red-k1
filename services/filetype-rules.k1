@@ -1,0 +1,102 @@
+// Validate the shape during configuration recovery. Expressions are
+// checked in priority order after all settings layers have been merged.
+ns filetype
+use std/json/json
+
+fn check-rule(item: json): result[empty, string] {
+  require item is :object fields else { return :err value/mismatch(item, "struct Rule") }
+  for entry in fields {
+    let v = entry.value
+    if entry.key is {
+      "filetype" or "pattern" or "contents" or "callback" -> {
+        if not v is :str _ return :err value/mismatch(v, "a string")
+      },
+      "priority" -> {
+        if not (v is :int _ or v is :uint _) return :err value/mismatch(v, "i32")
+        let n = value/number(v, 0)
+        if n < -2147483648 or n > 2147483647 return :err "invalid value: integer `$n`, expected i32"
+      },
+      "fallback_only" -> {
+        if not v is :bool _ return :err value/mismatch(v, "a boolean")
+      },
+      _ -> return :err "unknown field `${entry.key}`, expected one of `filetype`, `pattern`, `contents`, `callback`, `priority`, `fallback_only`"
+    }
+  }
+  if item.get("filetype").is-none() return :err "missing field `filetype`"
+  if item.get("pattern").is-none() return :err "missing field `pattern`"
+  :ok
+}
+
+fn rule-pattern(text: string): string { "\\A(?:$text)\\z" }
+
+fn check-expression(text: string): result[empty, string] {
+  let matcher = pattern/configured(text).try
+  matcher.destroy()
+  :ok
+}
+
+fn validate(settings: json): result[empty, string] {
+  if value/number(value/field(settings, "modelines"), 5) > 100 {
+    return :err "filetypes.modelines must be between 0 and 100"
+  }
+  let rules = list/from-span(value/elements(value/field(settings, "rules")))
+  rules.sort-by(fn item. value/number(value/field(item, "priority"), 0).negated())
+  for item in rules {
+    let name = value/prop(item, "filetype")
+    if not validate-name(name) return :err "invalid filetype ${unicode/escaped(name, true)}"
+    let _ = check-expression(rule-pattern(value/prop(item, "pattern"))).try
+    if item.get("contents") is :some :str text { let _ = check-expression(text).try }
+  }
+  if value/nested(settings, "preferences", "ft_ignore_pat") is :str text {
+    let _ = check-expression(text).try
+  }
+  :ok
+}
+
+fn rule-matches(text: string, term: string): bool {
+  let matcher = if pattern/configured(term) is { :ok m -> m, :err _ -> { return false } }
+  defer matcher.destroy()
+  matcher.find(text, 0).is-some()
+}
+
+ns for detector {
+  // Normalize CRLF once with the other detector inputs. Stop before
+  // copying an oversized line, even if a match only needs its prefix.
+  fn rule-prefix(*self): string {
+    if self.prefix is :some cached return cached
+    let out = string-builder/new()
+    let limit: size = 16 * 1024
+    for line in self.lines.take(100) {
+      if it-index > 0 out.write("\n")
+      let end = line.len().min(limit - out.peek().len())
+      while not pattern/boundary(line, end) { end = end - 1 }
+      out.write(line.take(end))
+      if end < line.len() or out.peek().len() == limit break
+    }
+    let text = out.build()
+    self.prefix = :some text
+    text
+  }
+
+  fn custom-rule(*self, stage: size): bool {
+    let best: size = 0
+    let choice = ""
+    for r in self.options.rules {
+      let priority = value/number(value/field(r, "priority"), 0)
+      let order: size = if value/yes(value/field(r, "fallback_only"), false) 2 else if priority < 0 1 else 0
+      if order != stage or (choice.non-empty() and priority <= best) continue
+      let pat = value/prop(r, "pattern")
+      let matcher = if pattern/configured(rule-pattern(pat)) is { :ok m -> m, :err _ -> { continue } }
+      defer matcher.destroy()
+      if pat.contains('/') {
+        if matcher.find(self.path, 0).is-none() and matcher.find(self.absolute, 0).is-none() continue
+      } else if matcher.find(self.tail, 0).is-none() continue
+      if r.get("contents") is :some :str contents and not rule-matches(self.rule-prefix(), contents) continue
+      choice = value/prop(r, "filetype")
+      best = priority
+    }
+    if choice.is-empty() return false
+    self.found = .0 | .{ name = choice, origin = "configured" }
+    true
+  }
+}

@@ -5,7 +5,8 @@
     let before = lifetime/census/live
     let a = editor/new()
     let b = a.install("draft.txt", "draft\n", :none)
-    let spec = std/json/to-value(.{ command = "cat" })
+    let spec = config/parse("command='cat'\nlanguage_id='rust'\nfile_extensions=['rs']").!
+    a.config = std/json/to-value(.{ lsp = .{ servers = .{ rust = spec } } })
     let s = lsp/spawn("rust", spec, a.root).!
     a.servers.append-in(a.registry.space(), s)
     s.ready = true

@@ -103,6 +103,23 @@ python3 tests/parity/plugins.py bin/red-k1
 
 Use `--update` only with a reviewed reference build after changing a scenario or the pinned Red revision. Inspect the JSON diff before committing it. The authoring worker uses simulated time, process events and service replies. A passing fixture does not establish that a real process or server works.
 
+## Check language tool selection
+
+A language server receives documents selected by filename or extension. A modeline, a content rule or a syntax change can affect highlighting without starting a server. For example, this configuration routes Rust files to a trusted local server.
+
+```toml
+[lsp.servers.rust]
+language_id = "rust"
+file_extensions = ["rs"]
+command = "rust-analyzer"
+```
+
+When you replace a server table, include its document selectors. A CLI override of a single field, such as `-c lsp.servers.rust.command=rust-analyzer`, preserves the other fields. Python and Blood have bundled defaults for command-only overrides. The repository’s `tools/edit` helper opts into the K1 server for `.k1` files.
+
+External formatting prefers an explicitly registered filename or extension. If neither matches, the editor checks the user's manual syntax choice and then a registered interpreter on the first line. The interpreter check accepts up to 512 Unicode scalars including the line ending. Unrecognized syntax, modelines and guesses based on file contents alone cannot select a formatter.
+
+Run `python3 tests/parity/tool_selection.py .cache/editor-update/target/release/red` to check the process launches, opened documents, saved bytes and undo. The test uses an isolated configuration, a local language server fixture and an echo formatter.
+
 ## Check live language servers
 
 Run `python3 tests/parity/servers.py` with Taplo and clangd on PATH. The script opens temporary TOML and C documents in a real terminal, checks the visible edits and undo steps, and verifies that only the explicit write changes the file. Use `--taplo PATH` and `--clangd PATH` to select specific installations.

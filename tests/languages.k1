@@ -54,6 +54,56 @@
 }
 
 #if k1/test ns test-languages {
+  fn(test-runtime) hints-select-highlighting-but-only-registered-files-select-a-server() {
+    let rules = "[lsp]\nenabled=false\n[[filetypes.rules]]\nfiletype='demo'\npattern='.*'\ncontents='^# marker'\n"
+    let definition = "[languages.demo]\nextensions=['demo']\nfilenames=['Buildfile']\nshebangs=['demo-runtime']\n"
+    let server = "[languages.demo.lsp]\ncommand='local-tool'\n"
+    let user = config/parse("$rules$definition$server").!
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN.merge(user)
+    a.explicit = user
+    let path = "notes.unknown"
+    let b = a.install(path, "# marker\n", :none)
+    assert-equals(b.syntax.label, "demo")
+    assert-equals(language/formatter-id(a.config, b, path), "")
+    assert(lsp/resolve(a, b).spec is :null)
+    for file in ["notes.DEMO", "Buildfile"]: span[string] {
+      assert-equals(language/formatter-id(a.config, b, file), "demo")
+      assert-equals(lsp/route-for(a.config, user, ".", file).server, "demo")
+    }
+    for file in [".demo", "notes.demo~", "notes.demo.old", "notes.demo.bak"]: span[string] {
+      assert-equals(language/formatter-id(a.config, b, file), "")
+      assert(lsp/route-for(a.config, user, ".", file).spec is :null)
+    }
+    a.set-syntax("rust")
+    assert-equals(language/formatter-id(a.config, b, path), "rust")
+    assert-equals(language/formatter-id(a.config, b, "notes.demo"), "demo")
+    assert(lsp/resolve(a, b).spec is :null)
+    a.set-syntax("off")
+    assert-equals(language/formatter-id(a.config, b, path), "")
+    assert-equals(language/formatter-id(a.config, b, "notes.rs"), "rust")
+    assert(b.data.text.matches("# marker\n"))
+  }
+
+  fn(test-runtime) interpreter-selection-counts-line-endings-and-never-routes-a-server() {
+    let user = config/parse("[lsp]\nenabled=false\n[languages.demo]\nshebangs=['demo-runtime']\n").!
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN.merge(user)
+    let prefix = "#!/usr/bin/env demo-runtime3.1 "
+    for newline in ["\n", "\r", "\r\n"]: span[string] {
+      let width = 512 - prefix.len() - newline.len()
+      for extra in 0.until(2) {
+        let path = "script-${newline.len()}-$extra-${a.buffers.len}"
+        let text = prefix.concat(editor/repeated("🌊", width + extra)).concat(newline)
+        let b = a.install(path, text, :none)
+        assert-equals(language/formatter-id(a.config, b, path), if extra == 0 "demo" else "")
+        assert(lsp/resolve(a, b).spec is :null)
+      }
+    }
+  }
+
   fn(test-runtime) blood-uses-the-bundled-parser-even-without-a-server() {
     let command: span[string] = ["lsp", "servers", "blood", "command"]
     let cfg = config/replace(config/BUILTIN, command, :some :str "${std/sys/exe-path()}/missing")
@@ -65,12 +115,12 @@
       defer state.destroy()
       assert-equals(state.lang, "blood")
       assert(state.language == syntax/ts/blood() and state.parser != ptr/null)
-      assert(lsp/route-for(data.effective, data.explicit, ".", name, "blood").spec is :null)
+      assert(lsp/route-for(data.effective, data.explicit, ".", name).spec is :null)
     }
     let tools = config/parse("[lsp.servers.blood]\ncommand='missing'").!
     data = config/loaded.0 | .{ effective = cfg.merge(tools), explicit = tools }
     data.finalize-languages(false)
-    let route = lsp/route-for(data.effective, tools, ".", "main.blood", "blood")
+    let route = lsp/route-for(data.effective, tools, ".", "main.blood")
     assert(route.configured and route.language == "blood")
     assert-equals(value/prop(route.spec, "command"), "missing")
   }
@@ -85,7 +135,7 @@
       let data = config/loaded.0 | .{ effective = cfg }
       data.finalize-languages(false)
       for file in ["main.py", "gui.pyw", "types.pyi"]: span[string] {
-        let route = lsp/route-for(data.effective, data.explicit, ".", file, "python")
+        let route = lsp/route-for(data.effective, data.explicit, ".", file)
         if path == missing assert(route.spec is :null)
         else assert-equals(value/prop(route.spec, "command"), executable)
       }
@@ -99,7 +149,7 @@
       let data = config/loaded.0 | .{ effective = cfg.merge(explicit), explicit }
       data.finalize-languages(false)
       assert(value/nested(data.effective, "lsp", "servers").get("python").is-none())
-      let route = lsp/route-for(data.effective, explicit, ".", "types.pyi", "python")
+      let route = lsp/route-for(data.effective, explicit, ".", "types.pyi")
       assert-equals(route.server, "alt")
       assert-equals(value/prop(route.spec, "command"), "custom")
     }
@@ -110,7 +160,7 @@
       let explicit = config/parse(source).!
       let data = config/loaded.0 | .{ effective = config/BUILTIN.merge(explicit), explicit }
       data.finalize-languages(false)
-      let route = lsp/route-for(data.effective, explicit, ".", "types.pyi", "python")
+      let route = lsp/route-for(data.effective, explicit, ".", "types.pyi")
       assert(route.configured)
       assert-equals(value/prop(route.spec, "command"), "missing")
     }

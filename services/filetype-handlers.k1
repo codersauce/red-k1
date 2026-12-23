@@ -33,7 +33,10 @@ let ROUTINE: string = "(?i)^\\s*routine\\s+[%a-z][%a-z0-9_.]*(?:\\s*[\\[;]|\$)"
 
 ns for detector {
   fn nonblank(*self): string {
-    for line in self.lines { if line.trim-ascii-space().non-empty() return line }
+    let lines = doc/source-lines.0 | .{ source = self.text }
+    while lines.next() is :some line {
+      if unicode/trim-text(line).non-empty() return line-content(line)
+    }
     ""
   }
 
@@ -255,8 +258,9 @@ ns for detector {
       "Tcsh" or "TcshExtension" -> self.shell("tcsh"),
       "Tex" -> self.tex(),
       "Tf" -> {
-        for line in self.text.split("\n") {
-          let s = line.trim-ascii-space()
+        let lines = doc/source-lines.0 | .{ source = self.text }
+        while lines.next() is :some line {
+          let s = unicode/trim-text(line)
           if s.non-empty() and s.[0] != ';' and s.[0] != '/' return "terraform"
         }
         "tf"
