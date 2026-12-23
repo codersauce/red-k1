@@ -88,6 +88,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Showing the source of a partially selected formula
+
+At `3dff23c`, K1 reveals the source when a Helix selection ends inside a Markdown formula. The [selection comparison](../tests/parity/markdown_wrap.py) checks wrapping, tabs, the selected text and undo. Against the published Rust 0.17.0 release, 239 of 251 screens matched directly. The remaining 12 matched a control with math rendering disabled. All eight saves matched.
+
+The [long-line test](../tests/parity/markdown_math.py) uses a single 140,000-byte line. K1 can initially show plain text and resume parsing during idle time. An early comparison went from 13 to 71 matches out of 72. Waiting for the actual `G` destination brought the result to 72 of 72. One observed Rust jump took 165 ms.
+
+Two of 108 repeated checks on dense text missed. After distinguishing a parser timeout from plain text, 180 of 180 passed. An intermediate broader run passed 27 of 31 groups. The final tree `f64a1215` passed `make check` and 766 sanitizer checks.
+
 ### Keeping formulas and link commands out of code examples
 
 At `7e3e362`, rendering, formula detection and link navigation share the same Markdown code ranges. Dollar signs in a multiline code example stay literal, and pressing `gx` on a link example leaves the editor in place.
@@ -101,6 +109,10 @@ The related comparison run passed 79 of 80 groups. During a drag and undo case, 
 At `baacbb9`, the [drag test](../tests/parity/mouse_scroll.py) began waiting for both the save notice and changed bytes on disk. The revised driver matched 109 screens and 66 saves against isolated Rust. The affected group matched 17 screens and ten saves against the published release.
 
 The frozen Apple Silicon build at `7e3e362` (digest prefix `aace53c4a49d`) passed its self-check, 764 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 142.903 seconds, with 504 passes and two skips. The desktop build passed. The benchmark took 2,069 ms with a guest active.
+
+The Linux GTK run at `7e3e362` verified 1,616 inputs, linked the desktop app and checked the ELF executable. Under Xvfb, both the original and installed builds passed resize, input, clipboard, save, undo, redo and quit checks with 1080 × 655 captures. Each build also passed the 160 × 168 image checks for orientation, seams, corner colors and a transparent center.
+
+The package checksum matched (prefix `700e8258e34e`). The original and packaged desktop executables were byte-identical (digest prefix `6bd0e2b81663`).
 
 ### Reusing Mermaid diagram rows
 
@@ -118,7 +130,7 @@ The development build passed `make check`, 761 sanitizer checks and all 48 compa
 
 The median saving within each pair was 20.773 ms per 1,000 calls. A guest was active. This test excluded drawing, terminal output and total process memory.
 
-**Platform checks at `2c924df`.** The frozen Apple Silicon binary (digest prefix `83544ceb64b6`) passed its self-check, 761 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 141.573 seconds, with 504 passes and two skips. The desktop build passed. The benchmark took 2,222 ms with a Linux guest running. Intel Mac and Windows x64 verification covered static builds only.
+**Platform checks at `2c924df`.** The frozen Apple Silicon binary (digest prefix `83544ceb64b6`) passed its self-check, 761 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 141.573 seconds, with 504 passes and two skips. The desktop build passed. The benchmark took 2,222 ms with a Linux guest running. The Intel Mac and Windows x64 builds passed static checks.
 
 The first Debian run used 1,615 files and stopped at 759 of 760 ordinary tests. The [inline HTML edit and undo check](../tests/markdown.k1) failed at line 181. At `a6bcea3`, only that test switched to the longer parsing deadline used for replay fixtures. A Mac rerun with that change passed all 761 sanitizer checks.
 
@@ -127,6 +139,8 @@ Five instrumented Mac runs at `2c924df` forced a one-microsecond inline parse de
 The Debian retry verified the inputs and used the original `2c924df` binary (digest prefix `ea47335e619e`) with only `tests/markdown.k1` from `a6bcea3` replaced. Fifteen focused test executions passed. The full run passed 760 tests per runtime configuration, the self-check and 22 keyboard cases. The process suite took 330.894 seconds, with 504 passes and two skips.
 
 The archive checksum matched (prefix `90f77a7773fc`). The ELF executable in the package was byte-identical to the original. Both passed all 63 replays. The cause of the original failure remains open.
+
+The Windows x64 binaries at `2c924df` passed the Wine 8 smoke test in a guest with Symbola. Six checksums matched. The run covered the console, files, plugins and desktop input, paste and undo. Host verification covered the frame (digest prefix `14b65d70a7ed`) and a 160 × 168 picture (`63ceb90256f3`), including seams, corner colors, orientation and a transparent center. These results cover Wine only.
 
 ### Showing the lines below a collapsed Markdown block
 
