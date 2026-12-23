@@ -82,6 +82,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Drawing local Markdown images in a desktop window
+
+At `00613cc`, a [native layout comparison](../tests/parity/desktop_images.py) used the Rust editor libraries and test helpers from the isolated `a9af0d1f` build. Across 28 histories, the driver checked dimensions, RGBA digests, cell rectangles and normalized texture coordinates for 227 reference image pieces.
+
+An early run matched 231 of 242 frames directly. After resolving a short search difference, 232 matched directly. Five vertical and five stacked split frames had independent placement checks for each pane. The `--strict` comparison reports all ten differences.
+
+The first AppKit build read blue as alpha. Fixing byte order corrected the image. A color profile change then exposed clipping when the test converted captured colors back to the original space. The [pixel test](../tests/desktop_picture_pixels.py) now converts the expected colors into the capture’s color space and allows a difference of two per channel. All four hidden-window Mac fixtures and 744 development sanitizer checks passed. These checks do not establish identical GPU rendering.
+
+### Finding text and undoing edits below a Markdown image
+
+At `176a9fe`, search and undo keep the edit target visible below a tall image. Two of seven initial search cases passed. The [driver](../tests/parity/markdown_images.py) also corrected an expected cursor column from eight to seven after observing Insert undo.
+
+The optimized Mac development build included desktop work in progress. It ran separately against isolated Rust `a9af0d1f` and the published 0.17.0 release. Across 64 histories, 575 of 587 styled screens matched directly and all 16 saves matched. The 12 separate first-row checks covered 11 restores and the earlier `20j` case. Both references also passed the separate restore suite. In a strict undo sample against the isolated build, six of nine screens matched and both saves were exact.
+
 ### Sending local Markdown images to a terminal
 
 At `97a1b91`, standalone terminals can display local Markdown images using Kitty, Sixel or iTerm2 graphics. With `markdown_images = "auto"`, K1 checks terminal support. The [protocol comparison](../tests/parity/terminal_graphics.py) inspected what the editor sent. The final appearance still depends on the terminal emulator.
