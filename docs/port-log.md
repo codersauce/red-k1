@@ -40,6 +40,14 @@ At `08bc618`, K1 pinned [Rust Red `ec516f8d`](https://github.com/codersauce/red/
 
 The [inventory tool](../tests/parity/inventory.py) selects this catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. The first records for this target covered the [recovery work](#resuming-a-draft-while-another-editor-is-open) at `cbf477a`.
 
+| K1 revision | Editor entries | Partial | Unverified | Blocked |
+| --- | ---: | ---: | ---: | ---: |
+| `0f50446` | 6,242 | 578 | 5,660 | 4 |
+
+The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 distinct test references resolved across three K1 revisions. The inventory expands shared checks across groups of settings, themes and shell completions. The `--accept` check still fails.
+
+Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
+
 ## 22 December 2026
 
 ### Approving language tools in a terminal
@@ -121,6 +129,8 @@ The Apple Silicon run passed 15 comparison groups. It matched 162 styled command
 At `df3fb16`, only the [comparison driver](../tests/parity/command_views.py) changed. It waits for the complete query in both editors before checking order, cell styles, cursor and the view after closing the picker. The same Mac binary matched all 268 screens across 134 themes against the isolated Rust `9aeaae7e` terminal.
 
 The initial Debian process suite at `db99bf3` had 471 passes, one skip and seven timeouts across 479 tests. All seven passed in isolation on the unchanged binary (digest prefix `f96d72ed0b0e`).
+
+The full retry used the same source and binary, with the digest checked before and after. The process suite took 390.722 seconds, with 478 passes and one skip. All 619 sanitizer checks passed. The package checksum matched (prefix `cca3a8f5862e`), and all 63 replays passed before and after installation. The cause of the earlier timeouts remains unknown.
 
 ### Keeping status line shortcuts visible while scrolling
 
