@@ -103,6 +103,10 @@ K1 initially refused a 9,009,000-byte filter. The input and output limits are no
 
 During development, fixed storage for command text caused five failures in 105 tests. Letting each job grow its own storage brought the result to 105 of 105. Eight cycles alternating long and short commands, `make check` and 784 sanitizer checks passed. Separately, a Jobs test missed the opening of Messages in Rust. It passed unchanged on retry. The driver now waits for result lines. The original cause remains unknown.
 
+The final development run passed 44 comparison groups against isolated Rust `a9af0d1f`, including Jobs and the language server checks. The frozen Apple Silicon build at `4d153be` (terminal digest prefix `9daf84a4a8e8`) passed its self-check, 784 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 163.084 seconds, with 517 passes and two skips.
+
+The signed hidden AppKit test passed text, accessibility, save and undo checks and captured a 1080 × 680 frame. Benchmarks ran with a Debian guest active.
+
 ### Reflowing Helix selections in one undo step
 
 At `599c68d`, `:reflow` wraps each selection independently. Use `:reflow 80` to override the configured comment width. Helix infers indentation from the selection, splits long words and uses LF between output lines. The limit is 1,048,576 possible breaks per selection. If a selection exceeds the limit, the entire edit stays unapplied.
@@ -162,6 +166,8 @@ At `5702b02`, the editor drains active shell pipes between keyboard polls. Ten r
 In a separate Mac diagnostic on the same revision, forcing a one-microsecond parse limit produced a zero offset in 12 of 12 attempts. One idle retry restored a positive offset each time. All 12 runs at 10 ms and all 12 at one second showed the expected offset immediately. Cursor placement and undo stayed correct throughout. The cause of the Debian failure remains unconfirmed.
 
 At `c8a7108`, only the scroll test changed to use the replay fixture’s parsing deadline. Four focused Mac checks passed.
+
+The full Debian retry used the original `0d7ffeb` terminal (digest prefix `08f836146547` verified before and after) with only `tests/scroll.k1` from `c8a7108`. Four focused sanitizer checks passed five times. The full run passed 768 tests per runtime configuration, the self-check and 22 keyboard cases. The process suite took 395.487 seconds, with 506 passes and two skips. The archive checksum matched (prefix `e88b3ddcbdd4`). The packaged executable was byte-identical to the original. Both passed all 63 replays.
 
 ### Completing Helix shell prompts
 
