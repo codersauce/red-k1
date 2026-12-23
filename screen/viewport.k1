@@ -93,7 +93,7 @@ fn fit-source-margin(
   let end = rows.[(top + height - 1).min(rows.len() - 1)].row
   let line = rows.[cursor].row
   let edge = margin.min((height - 1) / 2)
-  if end == last and top + edge.min(first) >= rows.len() return top.min(cursor)
+  if cursor >= top and end == last and top + edge.min(first) >= rows.len() return top
   if cursor < top + edge.min(first) or cursor + edge.min(last - end) >= top + height {
     let wanted = if line < first + margin line - margin.min(line)
                  else (line + margin.min(last - line) + 1 - height).max(first)

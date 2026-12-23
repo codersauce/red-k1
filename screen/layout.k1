@@ -193,11 +193,27 @@ fn compose-lines(
   let markdown = b.prepare-markdown()
   let raw = if markdown and active a.raw-tables(b, w) else :none
   let i = first
+  let end = stop
+  let origin = if markdown t.row(anchor) else 0
   if markdown and a.block-at(b, w, i, active) is :some block { i = block.source.first }
-  while i < stop {
+  while i < end {
     if markdown and a.block-at(b, w, i, active) is :some part and i == part.source.first {
+      let before = lines.len
       if motion or a.block-segments(part, b, w, width, limit, lines.&) {
-        i = part.source.last + 1
+        // A short projection can replace dozens of source lines. Read
+        // past the original page until the rows below it are accounted for.
+        let after = part.source.last + 1
+        if (not motion) and after > origin {
+          let shown = if origin > i 0 else lines.len - before
+          if origin == i and w.top == t.start(i) {
+            let skipped = (w.projection-offset() - lines.[before].column).max(0)
+            shown = (shown - skipped).max(0)
+          }
+          let hidden = (after - i.max(origin) - shown).max(0)
+          let total = if a.hx.enabled t.starts.len else t.rows().max(stop)
+          end = (end + hidden).min(total)
+        }
+        i = after
         continue
       }
     }
@@ -305,6 +321,15 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   // A revealed declaration starts at its first character. A saved
   // continuation in another shape of the block cannot select a byte.
   if (not independent) and w.skip > 0 and b.markdown.section-at(row).is-some() { w.skip = 0 }
+  let blocks = a.has-blocks(b, w, id == a.focus)
+  // A session records its cursor relative to a logical source line.
+  // After crossing a collapsed block, keep that distance within a page.
+  // An explicit crop is already anchored in display rows.
+  if blocks and (not independent) and height > 0 and w.projection-offset() == 0 and row - t.row(w.top) >= height {
+    w.top = t.start(row + 1 - height)
+    w.skip = 0
+    w.crop = .0
+  }
   let initial = first-row(w, lines.as-span())
   let top = initial
   if lines.[cursor].table and table-caret(lines.as-span(), t, row, w.cursor) is :some found {
@@ -319,7 +344,6 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
     w.keep-page(height, :placed)
   } else if w.page-height != height { w.page = :free }
   let pictures = has-picture(lines.as-span())
-  let blocks = a.has-blocks(b, w, id == a.focus)
   // Editing can reveal all the projected rows without removing the table.
   let tables = b.markdown.tables.non-empty() and a.tables-enabled(w)
   let margin = if id != a.focus or cards.non-empty() or (not w.page is :free) or

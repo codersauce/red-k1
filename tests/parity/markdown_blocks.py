@@ -100,6 +100,47 @@ CASES.update(
 )
 
 
+CODE = "```rust\nfn example() {}\n```\n"
+
+
+def fence(extra="", kind="TD"):
+    return "~~~mermaid\ngraph " + kind + "\nA-->B\n" + extra + "~~~\n"
+
+
+TWIN = "intro\n" + CODE + fence("\n" * 40) + CODE
+FLAT = "intro\n" + fence("\n" * 40) + "after\nlast\n"
+MANY = "top\n" + fence() * 65 + "after\ntail\n"
+LONG = "top\n" + fence("A-->B\n" * 128) + "after\n"
+LABEL = "top\n" + fence("  B[" + "x" * 8200 + "]\n") + "after\n"
+DOUBLE = "intro\n" + fence("\n" * 25, "LR") + "middle\n" + fence("\n" * 30, "LR") + "after\n"
+WALK = ("", (80, 24), "j", "k", "G", "k", "gg", "2j", "gg")
+CASES.update(
+    {
+        "code-below": Case(TWIN, ("", (80, 24), "2j", "2j", "G", "3k", "gg")),
+        "below": Case(FLAT, WALK),
+        "many-below": Case(DOUBLE, WALK),
+        "too-many-lines": Case(LONG, ("", "j", "j", "k", "G", "gg")),
+        "too-many-bytes": Case(LABEL, ("", "j", "2j", "G", "gg")),
+        "diagram-limit": Case(MANY, ("", "j", "G", "k", "k", "k", "k", "k", "j", "gg")),
+        "sibling-fences": Case(TWIN.replace("rust", "js"), ("", "2j", "j", "j", "j", "k", "G", "gg")),
+        "tall-source": Case(
+            META.replace("people:", "people:" + "\n  - Ben" * 30), ("", "G", "k", "k", "k", "G", "gg")
+        ),
+    }
+)
+
+
+def check_fences(frame):
+    rows, _, _, cells = frame
+    colors = []
+    for y, row in enumerate(rows, 1):
+        if row.endswith("fn example() {}"):
+            x = row.index("fn")
+            colors.append(next(fg for line, col, _, _, fg, _ in cells if (line, col) == (y, x)))
+    text = next(fg for line, _, char, _, fg, _ in cells if line == 1 and char == "i")
+    assert len(colors) == 2 and colors[0] == colors[1] != text, colors
+
+
 # A block above or below the visible page still contributes to
 # placement. Isolate that behavior with plain and disabled controls.
 HEADING = "above - the quick brown fox jumps over the lazy dog"
@@ -197,6 +238,12 @@ def compare(red, names, themes, strict):
             case = CASES[name]
         expected = run(red, True, case)
         actual = run(BINARY, False, case)
+        if name == "code-below":
+            check_fences(expected[1])
+            check_fences(actual[1])
+        if name == "diagram-limit":
+            for run_frames in (expected, actual):
+                assert run_frames[1][0][-2].endswith("258:1")
         saves += len(case.writes)
         for i, (a, b) in enumerate(zip(expected, actual, strict=True)):
             total += 1
