@@ -30,9 +30,7 @@ fn query-for(language: string): string {
 }
 
 fn capture-kind(query: ptr, index: u32): ?kind {
-  let length: u32 = 0
-  let addr = ts/name(query, index, length.&)
-  if string/wrap-raw(addr, length.as-size()) is {
+  if syntax/capture-name(query, index) is {
     "indent.begin" -> :some :begin, "indent.end" -> :some :end,
     "indent.branch" -> :some :branch, "indent.ignore" -> :some :ignore,
     "indent.zero" -> :some :zero, "indent.continuation" -> :some :continuation,
@@ -40,18 +38,26 @@ fn capture-kind(query: ptr, index: u32): ?kind {
   }
 }
 
-fn group(query: ptr, pattern: u32): ?string {
-  let count: u32 = 0
-  let steps = ts/predicates(query, pattern, count.&)
-  if count == 0 return :some ""
-  if count != 4 return :none
-  let name = steps.ref-at[syntax/predicate-step](0).*
-  let key = steps.ref-at[syntax/predicate-step](1).*
-  let value = steps.ref-at[syntax/predicate-step](2).*
-  if name.kind != 2 or key.kind != 2 or value.kind != 2 return :none
-  if syntax/constant(query, name.id) != "set!" or syntax/constant(query, key.id) != "indent.match" return :none
-  let tag = syntax/constant(query, value.id)
-  if tag.non-empty() :some tag else :none
+// Text predicates decide if a match applies. Separate property settings
+// pair delimiters without depending on their spelling.
+fn group(query: ptr, pattern: u32): result[string, string] {
+  let tag = ""
+  let conditions = syntax/conditions-for(query, pattern)
+  while conditions.next() is :some clause {
+    if clause.kind() is {
+      :other or :property -> { return :err "unsupported indentation predicate in pattern $pattern" },
+      :setting -> {
+        let property = clause.property-value(query).try
+        let value = property.value ? ""
+        if property.capture.is-some() or property.key != "indent.match" or value.is-empty() {
+          return :err "unsupported indentation property ${property.key}"
+        }
+        if tag.is-empty() { tag = value }
+      },
+      _ -> {}
+    }
+  }
+  :ok tag
 }
 
 fn compile(lang: ptr, source: string): ptr {
@@ -66,24 +72,12 @@ fn compile(lang: ptr, source: string): ptr {
 
 fn query-problem(query: ptr): ?string {
   for i in 0.until(ts/names(query).as-size()) {
-    if capture-kind(query, i.low[u32]).is-some() continue
-    let length: u32 = 0
-    let addr = ts/name(query, i.low[u32], length.&)
-    let name = string/wrap-raw(addr, length.as-size())
-    return :some "unsupported indentation capture @$name"
+    if capture-kind(query, i.low[u32]).is-none() {
+      return :some "unsupported indentation capture @${syntax/capture-name(query, i.low[u32])}"
+    }
   }
   for i in 0.until(ts/pattern-count(query).as-size()) {
-    if group(query, i.low[u32]).is-some() continue
-    let n: u32 = 0
-    let steps = ts/predicates(query, i.low[u32], n.&)
-    if n >= 3 {
-      let op = steps.ref-at[syntax/predicate-step](0).*
-      let key = steps.ref-at[syntax/predicate-step](1).*
-      if op.kind == 2 and key.kind == 2 and syntax/constant(query, op.id) == "set!" {
-        return :some "unsupported indentation property ${syntax/constant(query, key.id)}"
-      }
-    }
-    return :some "unsupported indentation predicate in pattern $i"
+    if group(query, i.low[u32]) is :err reason return :some reason
   }
   :none
 }
@@ -115,10 +109,11 @@ fn analyze(state: *syntax/state, d: *doc/document, end: size): analysis {
   let ignored: list[event] = []
   let matched = syntax/query-match.0
   while ts/next-match(cursor, matched.&) {
-    let tag = group(query, matched.pattern.as[u32]) ? ""
+    if not syntax/accepts(state, query, t, matched, 0) continue
+    let tag = group(query, matched.pattern.as[u32]).!
     for i in 0.until(matched.count.as-size()) {
       let c = matched.captures.ref-at[syntax/capture](i).*
-      if capture-kind(query, c.index) is :some :tag { tag = syntax/node-text(t, c.node) }
+      if capture-kind(query, c.index) is :some :tag { tag = syntax/node-text(t, c.node); break }
     }
     for i in 0.until(matched.count.as-size()) {
       let c = matched.captures.ref-at[syntax/capture](i).*

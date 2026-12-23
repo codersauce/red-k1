@@ -34,6 +34,54 @@
     b.data.text.slice(r.from, r.to)
   }
 
+  fn(test-runtime) a-rejected-predicate-cannot-delete-a-function() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN.merge(config/parse("[lsp]\nenabled=false").!)
+    let source = "fn tag(tag: i32) {}\nfn pass(item: i32) {}\n"
+    let pattern = "((function_item name: (identifier) @x parameters: (parameters (parameter pattern: (identifier) @x))) @function.outer "
+    for rule in ["(#any-eq? @x \"missing\")", "(#any-match? @x \"^missing\$\")", "(#eq? @x \"item\")"]: span[string] {
+      let b = a.install("sample$it-index.rs", source, :none)
+      let s = b.syntax.&
+      s.query = grammar/declared-query("rust", s.language, "$pattern$rule)", "text-object").!
+      s.objects.custom = true
+      let revision = b.data.revision
+      keys(a, ["d", "a", "f"])
+      assert(b.data.text.matches(source))
+      assert-equals(b.data.revision, revision)
+      assert(not b.data.dirty)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) conditional-ranges-retain-only-one-regex-after-scratch-resets() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("example.rs", "fn tag(tag: i32) {}\nfn pass(item: i32) {}\n", :none)
+    let s = b.syntax.&
+    let source = `((function_item name: (identifier) @x parameters: (parameters (parameter pattern: (identifier) @x)))
+      @function.outer (#any-match? @x "^item$"))`
+    s.query = grammar/declared-query("rust", s.language, source, "text-object").!
+    s.objects.custom = true
+    let scratch = mem/current-arena()
+    let retained: size = 0
+    for i in 0.until(32) {
+      let mark = scratch.mark()
+      assert-equals(choose(b, 0, :function, true), "fn pass(item: i32) {}")
+      scratch.pop-to-mark(mark)
+      assert-equals(s.predicates.len, 1)
+      if i == 0 { retained = s.memory.space().used-bytes() }
+      assert-equals(s.memory.space().used-bytes(), retained)
+    }
+    keys(a, ["d", "a", "f"])
+    assert(b.data.text.matches("fn tag(tag: i32) {}"))
+    keys(a, ["u"])
+    assert(b.data.text.matches("fn tag(tag: i32) {}\nfn pass(item: i32) {}\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
   fn(test-runtime) outer-bounds-control-the-inner-object-and-lookahead() {
     let a = editor/new()
     defer editor/destroy(a)

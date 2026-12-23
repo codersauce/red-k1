@@ -1,0 +1,135 @@
+// Predicate steps and argument text borrow their Tree-sitter query. A
+// match and its captures last only until the cursor advances.
+ns syntax
+
+type test-kind = either { equality, regex, choices, setting, property, other }
+type predicate = { name: string, operator: predicate-step, args: span[predicate-step] }
+type conditions = { query: ptr, steps: span[predicate-step] }
+
+fn conditions-for(query: ptr, index: u32): conditions {
+  let count: u32 = 0
+  let data = ts/predicates(query, index, count.&)
+  .{ query, steps = span/wrap-raw[predicate-step](data, count.as-size()) }
+}
+
+ns for conditions {
+  fn next(*self): ?predicate {
+    while self.steps.non-empty() {
+      // A zero step terminates one expression, regardless of arity.
+      let end = self.steps.find-index(fn step. step.kind == 0) ? self.steps.len()
+      let parts = self.steps.take(end)
+      self.steps = self.steps.drop((end + 1).min(self.steps.len()))
+      if parts.is-empty() continue
+      let operator = parts.[0]
+      let name = if operator.kind == 2 constant(self.query, operator.id) else ""
+      return :some .{ name, operator, args = parts.drop(1) }
+    }
+    :none
+  }
+}
+
+type property = { key: string, value: ?string, capture: ?u32 }
+
+fn capture-name(query: ptr, index: u32): string {
+  let length: u32 = 0
+  let name = ts/name(query, index, length.&)
+  string/wrap-raw(name, length.as-size())
+}
+
+ns for predicate {
+  fn kind(self): test-kind {
+    if self.name is {
+      "eq?" or "not-eq?" or "any-eq?" or "any-not-eq?" -> :equality,
+      "match?" or "not-match?" or "any-match?" or "any-not-match?" -> :regex,
+      "any-of?" or "not-any-of?" -> :choices,
+      "set!" -> :setting,
+      "is?" or "is-not?" -> :property,
+      _ -> :other
+    }
+  }
+
+  fn property-value(self, query: ptr): result[property, string] {
+    let name = self.name
+    let n = self.args.len()
+    if n < 1 or n > 3 return :err "Wrong number of arguments to $name predicate. Expected 1 to 3, got $n."
+    let key: ?string = :none
+    let value: ?string = :none
+    let index: ?u32 = :none
+    for arg in self.args {
+      if arg.kind == 1 {
+        if index.is-some() {
+          let field = capture-name(query, arg.id)
+          return :err "Invalid arguments to $name predicate. Unexpected second capture name @$field"
+        }
+        index = :some arg.id
+      } else {
+        let text = constant(query, arg.id)
+        if key.is-none() { key = :some text }
+        else if value.is-none() { value = :some text }
+        else return :err "Invalid arguments to $name predicate. Unexpected third argument @$text"
+      }
+    }
+    require key is :some field else { return :err "Invalid arguments to $name predicate. Missing key argument" }
+    :ok .{ key = field, value, capture = index }
+  }
+}
+
+// Walk each side independently so equalities compare captures in pairs,
+// including when the two lists are interleaved in the match.
+type captured = { remaining: span[capture], index: u32 }
+
+ns for captured {
+  fn next(*self, t: *doc/text, base: size): ?string {
+    while self.remaining.non-empty() {
+      let c = self.remaining.[0]
+      self.remaining = self.remaining.drop(1)
+      if c.index == self.index return :some t.slice(base + start(c.node), base + end(c.node))
+    }
+    :none
+  }
+}
+
+fn satisfies(
+  s: *state, query: ptr, t: *doc/text, base: size, captures: span[capture], condition: predicate
+): bool {
+  let kind = condition.kind()
+  if kind is :setting or kind is :property or kind is :other return true
+  let args = condition.args
+  if args.is-empty() or args.[0].kind != 1 return false
+  if (not kind is :choices) and args.len() != 2 return false
+  let pair = kind is :equality and args.[1].kind == 1
+  let left: captured = .{ remaining = captures, index = args.[0].id }
+  let right: captured = .{ remaining = captures, index = if pair args.[1].id else 0 }
+  let some = (not kind is :choices) and condition.name.starts-with("any-")
+  let negate = condition.name.starts-with("not-") or condition.name.starts-with("any-not-")
+  while left.next(t, base) is :some text {
+    let matched = false
+    if pair {
+      require right.next(t, base) is :some other else { return false }
+      matched = text == other
+    } else {
+      for arg in args.drop(1) {
+        if arg.kind != 2 return false
+        if kind is :regex { matched = test-regex(s, query, arg.id, text) }
+        else if text == constant(query, arg.id) { matched = true; break }
+      }
+    }
+    let passed = matched != negate
+    if some and passed return true
+    if (not some) and not passed return false
+  }
+  // An existential test needs a witness. A universal comparison of
+  // two capture lists also requires the same number of items.
+  if some return false
+  (not pair) or right.next(t, base).is-none()
+}
+
+fn accepts(s: *state, query: ptr, t: *doc/text, hit: query-match, base: size): bool {
+  let conditions = conditions-for(query, hit.pattern.as[u32])
+  if conditions.steps.is-empty() return true
+  let captures = span/wrap-raw[capture](hit.captures, hit.count.as-size())
+  while conditions.next() is :some condition {
+    if not satisfies(s, query, t, base, captures, condition) return false
+  }
+  true
+}

@@ -70,7 +70,8 @@ fn grammar(lang: string): ptr {
     "python" -> ts/python(), "fish" -> ts/fish(), "bash" -> ts/bash(), "blood" -> ts/blood(),
     "html" -> ts/html(),
     "javascript" or "jsx" -> ts/javascript(), "typescript" -> ts/typescript(), "tsx" -> ts/tsx(),
-    "markdown" -> ts/markdown(), "lua" -> ts/lua(), "powershell" -> ts/powershell(),
+    "markdown" -> ts/markdown(), "markdown_inline" -> ts/markdown-inline(),
+    "lua" -> ts/lua(), "powershell" -> ts/powershell(),
     _ -> ptr/null
   }
 }
@@ -152,7 +153,7 @@ ns for state {
       if id != "html" return :none
     } else if self.lang != "markdown" or (id == "markdown" and self.in-fence) return :none
     for child in self.embedded { if child.lang == id return :some child }
-    let language = if id == "markdown_inline" ts/markdown-inline() else grammar(id)
+    let language = grammar(id)
     if language == ptr/null return :none
     let memory = self.memory.space()
     let child = memory.new(create-for(id, language))

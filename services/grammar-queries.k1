@@ -39,12 +39,78 @@ fn query-error(text: string, offset: u32, kind: u32): string {
   "$place$why:\n$line\n${editor/spaces(column)}^"
 }
 
-fn declared-query(id: string, lang: ptr, text: string, kind: string): result[ptr, string] {
-  if lang == ptr/null return :ok ptr/null
-  if compile(lang, text, kind) is {
-    :ok query -> :ok query,
-    :err why -> :err problem("language `$id` has an invalid $kind query", why)
+fn condition-problem(query: ptr, clause: syntax/predicate): ?string {
+  if clause.operator.kind == 1 {
+    let name = syntax/capture-name(query, clause.operator.id)
+    return :some "Expected predicate to start with a function name. Got @$name."
   }
+  let kind = clause.kind()
+  let name = if kind is {
+    :equality -> "#eq?", :regex -> "#match?", :choices -> "#any-of?",
+    :other -> { return :none },
+    :setting or :property -> {
+      if clause.property-value(query) is :err reason return :some reason
+      return :none
+    }
+  }
+  let args = clause.args
+  let n = args.len()
+  if (kind is :choices and n < 1) or ((not kind is :choices) and n != 2) {
+    let expected = if (kind is :choices) "at least 1" else "2"
+    return :some "Wrong number of arguments to $name predicate. Expected $expected, got $n."
+  }
+  if args.[0].kind != 1 {
+    let literal = syntax/constant(query, args.[0].id)
+    return :some "First argument to $name predicate must be a capture name. Got literal \"$literal\"."
+  }
+  if kind is :choices {
+    for item in args.drop(1) {
+      if item.kind == 1 {
+        let field = syntax/capture-name(query, item.id)
+        return :some "Arguments to $name predicate must be literals. Got capture @$field."
+      }
+    }
+  } else if kind is :regex {
+    if args.[1].kind == 1 {
+      let field = syntax/capture-name(query, args.[1].id)
+      return :some "Second argument to $name predicate must be a literal. Got capture @$field."
+    }
+    let term = syntax/constant(query, args.[1].id)
+    let compiled = pattern/configured(term)
+    if compiled is :err _ return :some "Invalid regex '$term'"
+    let matcher = compiled.!
+    matcher.destroy()
+  }
+  :none
+}
+
+fn predicate-problem(query: ptr, source: string): ?string {
+  for index in 0.until(ts/pattern-count(query).as-size()) {
+    let conditions = syntax/conditions-for(query, index.low[u32])
+    while conditions.next() is :some clause {
+      if condition-problem(query, clause) is :some why {
+        let start = ts/pattern-start(query, index.low[u32]).as-size()
+        let line: size = 1
+        for c in source.take(start.min(source.len())) { if c == '\n' { line = line + 1 } }
+        return :some "Query error at $line:1. Invalid predicate: $why"
+      }
+    }
+  }
+  :none
+}
+
+fn declared-query(id: string, lang: ptr, text: string, kind: string): result[ptr, string] {
+  if lang == ptr/null or text.is-empty() return :ok ptr/null
+  let compiled = compile(lang, text, kind)
+  let reason = if compiled is {
+    :ok query -> {
+      require predicate-problem(query, text) is :some why else { return :ok query }
+      ts/free-query(query)
+      why
+    },
+    :err why -> why
+  }
+  :err problem("language `$id` has an invalid $kind query", reason)
 }
 
 // Structural commands must not interpret patterns whose requested
@@ -52,20 +118,9 @@ fn declared-query(id: string, lang: ptr, text: string, kind: string): result[ptr
 fn object-problem(query: ptr): ?string {
   if query == ptr/null return :none
   for pattern in 0.until(ts/pattern-count(query).as-size()) {
-    let count: u32 = 0
-    let steps = ts/predicates(query, pattern.low[u32], count.&)
-    let first = true
-    for i in 0.until(count.as-size()) {
-      let step = steps.ref-at[syntax/predicate-step](i).*
-      if first and step.kind == 2 {
-        let name = syntax/constant(query, step.id)
-        if name is {
-          "set!" or "is?" or "is-not?" or "eq?" or "not-eq?" or "match?" or "not-match?" or
-          "any-of?" or "not-any-of?" or "any-eq?" or "any-not-eq?" or "any-match?" or "any-not-match?" -> {},
-          _ -> { return :some name }
-        }
-      }
-      first = step.kind == 0
+    let conditions = syntax/conditions-for(query, pattern.low[u32])
+    while conditions.next() is :some condition {
+      if condition.kind() is :other return :some condition.name
     }
   }
   :none

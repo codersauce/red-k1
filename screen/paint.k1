@@ -135,7 +135,7 @@ fn draw-content(
   let at: size = 0
   let token = highlight/token.0
   let face = screen/face.0
-  let styled = b.syntax.builtin-highlights or syntax/line-grammar(lang)
+  let styled = b.syntax.highlights != ptr/null or syntax/line-grammar(lang)
   let tail = part.row == t.starts.len - 1 and not a.options.extra-lexical
   let spans: span[highlight/run] = if tail [] else part.declaration ?
     highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
@@ -150,7 +150,7 @@ fn draw-content(
     if end > left {
       let in-block = l.block.covers(part.row, col, end)
       if at >= token.end {
-        let fallback: highlight/token = if tail or (b.syntax.builtin-highlights and l.source.tree != ptr/null) {
+        let fallback: highlight/token = if tail or (b.syntax.highlights != ptr/null and l.source.tree != ptr/null) {
           .{ end = line.len(), color = :text }
         } else highlight/classify(b.syntax.&, line, base, offset + at, a.options.extra-lexical)
         fallback.end = fallback.end - offset

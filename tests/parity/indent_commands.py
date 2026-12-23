@@ -57,6 +57,48 @@ def fixtures():
     )
 
 
+CUSTOM = {
+    "simple": ('"{" @indent.begin', 4),
+    "hit": ('("{" @indent.begin (#eq? @indent.begin "{"))', 4),
+    "miss": ('("{" @indent.begin (#eq? @indent.begin "["))', 0),
+    "inverse": ('("{" @indent.begin (#not-eq? @indent.begin "{"))', 0),
+    "regex": ('("{" @indent.begin (#match? @indent.begin "^.$"))', 4),
+    "regex-false": ('("{" @indent.begin (#match? @indent.begin "a"))', 0),
+    "not-regex": ('("{" @indent.begin (#not-match? @indent.begin "a"))', 4),
+    "one": ('("{" @indent.begin (#any-of? @indent.begin "[" "{"))', 4),
+    "two": ('("{" @indent.begin (#not-any-of? @indent.begin "[" "{"))', 0),
+    "group": ('("{" @indent.begin (#set! indent.match "a") (#eq? @indent.begin "{"))', 4),
+    "groups": ('("{" @indent.begin (#set! indent.match "a") (#set! indent.match "b"))', 4),
+    "join": ('("{" @indent.begin (#set! indent.match "a") (#eq? @indent.begin "["))', 0),
+    "multi": ('("{" @indent.begin (#match? @indent.begin ".") (#not-eq? @indent.begin "{"))', 0),
+    "reg-decl": ('("{" @indent.begin (#eq? @indent.begin @indent.begin))', 4),
+    "inverse-decl": ('("{" @indent.begin (#not-eq? @indent.begin @indent.begin))', 0),
+}
+
+
+def conditional_indents(red):
+    with tempfile.TemporaryDirectory(prefix="rk-query-indent-") as tmp:
+        root = Path(tmp).resolve()
+        env = dict(HOME=str(root), PATH="/usr/bin:/bin", TERM="xterm-256color",
+                   XDG_CONFIG_HOME=str(root / "config"), XDG_STATE_HOME=str(root / "state"))
+        for host in ("red", "red-k1"):
+            path = root / "config" / host
+            path.mkdir(parents=True)
+            (path / "config.toml").write_text(
+                '[languages.demo.grammar]\nbuiltin="json"\nindents=["demo.scm"]\n'
+            )
+        for name, (query, width) in CUSTOM.items():
+            item = dict(name=name, language="demo", source="{\n\n}", line=1, expected=width, width=4)
+            (root / "fixture.json").write_text(json.dumps([item]))
+            for host in ("red", "red-k1"):
+                (root / "config" / host / "demo.scm").write_text(query + "\n")
+            args = ["language", "check-indent", "fixture.json"]
+            old = capture([red, *args], root, env)
+            new = capture([BINARY, *args], root, env)
+            assert old[0] == 0 and old == new, (name, query, old, new)
+    print(f"{len(CUSTOM)} conditional indentation cases matched.")
+
+
 def compare(red):
     with tempfile.TemporaryDirectory(prefix="rk-indent-") as tmp:
         root = Path(tmp)
@@ -76,4 +118,6 @@ def compare(red):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
-    compare(parser.parse_args().red.resolve())
+    reference = parser.parse_args().red.resolve()
+    compare(reference)
+    conditional_indents(reference)

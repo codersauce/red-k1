@@ -48,7 +48,7 @@ fn classify(s: *syntax/state, text: string, base: size, start: size, extra-lexic
   }
   // A parser deadline cannot opt a buffer into the generic lexer.
   // Without captures it could mark unrelated keywords, e.g. "fn" in Lua.
-  if (not extra-lexical) and (s.builtin-highlights or (s.language == ptr/null and lang != "husk")) {
+  if (not extra-lexical) and (s.highlights != ptr/null or (s.language == ptr/null and lang != "husk")) {
     return .{ end, color = :text }
   }
   let ch = text.[start]

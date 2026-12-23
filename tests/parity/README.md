@@ -101,7 +101,14 @@ Use `python3 tests/parity/vim_put.py .cache/reference/target/release/red` to com
 
 Run `python3 tests/parity/vim_visual_put.py .cache/editor-update/target/release/red` for 172 terminal histories replacing character and line selections with text, entire lines and blocks. The checks compare the styled display, both cursors, saved bytes and undo. Run `python3 tests/parity/vim_visual_put.py .cache/reference/target/debug/examples/red_k1_oracle --oracle` to compare registers, undo history and cursor position after each key, including redo.
 
-Run `python3 tests/parity/vim_structure.py .cache/reference/target/release/red` for Vim structural commands. The 94 workflows compare motions, selections, counts, swaps, dot, macros and boundaries, including an explicit query that replaces the defaults. Check history, selections, marks, registers and undo records for the default bindings with `python3 tests/parity/structure_state.py .cache/reference/target/debug/examples/red_k1_oracle`. Rebuild the reference driver after updating it. Both drivers now open the file type named by each case.
+Run `python3 tests/parity/vim_structure.py .cache/reference/target/release/red` for Vim structural commands. The 103 workflows compare motions, selections, counts, swaps, dot, macros and boundaries, including an explicit query that replaces the defaults. Check history, selections, marks, registers and undo records for the default bindings with `python3 tests/parity/structure_state.py .cache/reference/target/debug/examples/red_k1_oracle`. Rebuild the reference driver after updating it. Both drivers now open the file type named by each case.
+
+Use `python3 tests/parity/query_predicates.py $red` to exercise user-defined text
+objects. The driver checks the original saved file and undo on both sides.
+For the nine cases where Rust deletes an unrelated function, it also runs a
+second Rust query with the intended range. Pass `--strict` to see the original
+differences. [Custom highlights](query_highlights.py) compare the same capture
+conditions across three themes, including the screen after an edit and undo.
 
 [Structural K1 tests](../structure.k1) check query compilation for 16 bundled language IDs, repeated captures, UTF-8 edits, nested argument lists, a search beyond the initial 32 KiB window and refusal above 2 MiB. The [importer](../../tools/runtime.py) checks the exact source and notices with `python3 tools/runtime.py .cache/editor-update --check`.
 
@@ -545,7 +552,8 @@ trust hint differ between installations.
 The [argument comparison](language_commands.py) checks exit status, the two output
 streams, and the grammar approval file in temporary homes. Help and usage keep
 the standalone binary name. The [indentation cases](indent_commands.py) also
-check error locations and input bytes. The [selection tests](tool_choices.py)
+check error locations, input bytes and indentation controlled by query predicates.
+The [selection tests](tool_choices.py)
 exercise invalid paths, workspace markers and same-size replacements using
 inert data. The [setup workflows](language_tool_setup.py) use local fixtures for
 profile changes, cancellation and persisted choices.

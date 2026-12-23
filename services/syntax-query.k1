@@ -15,6 +15,7 @@ type region = { first: point, last: point, start: u32, end: u32 }
 ns(lib("trees")) ts {
   fn(extern("ts_query_new")) query(lang: ptr, text: ptr, len: u32, offset: *u32, error: *u32): ptr
   fn(extern("ts_query_delete")) free-query(query: ptr)
+  fn(extern("ts_query_start_byte_for_pattern")) pattern-start(query: ptr, index: u32): u32
   fn(extern("ts_query_pattern_count")) pattern-count(query: ptr): u32
   fn(extern("ts_query_capture_count")) names(query: ptr): u32
   fn(extern("ts_query_capture_name_for_id")) name(query: ptr, index: u32, len: *u32): ptr
@@ -114,7 +115,7 @@ fn test-regex(s: *state, query: ptr, id: u32, text: string): bool {
     let entry = s.predicates.[i].&
     if entry.query == query and entry.id == id return entry.matcher.find(text, 0).is-some()
   }
-  let matcher = if pattern/compile(constant(query, id), false) is {
+  let matcher = if pattern/configured(constant(query, id)) is {
     :ok m -> m, :err _ -> pattern/matcher.0
   }
   if s.predicates.len == 256 {
@@ -123,49 +124,6 @@ fn test-regex(s: *state, query: ptr, id: u32, text: string): bool {
   }
   s.predicates.append-in(s.memory.space(), .{ query, id, matcher })
   s.predicates.[s.predicates.len - 1].matcher.find(text, 0).is-some()
-}
-
-fn accepts(s: *state, query: ptr, t: *doc/text, hit: query-match, base: size): bool {
-  let count: u32 = 0
-  let steps = ts/predicates(query, hit.pattern.as[u32], count.&)
-  let i: size = 0
-  while i < count.as-size() {
-    // A zero step ends one predicate. Lua's list of built-in functions
-    // has many arguments, while an ordinary equality test has just two.
-    let stop = i
-    while stop < count.as-size() and steps.ref-at[predicate-step](stop).kind != 0 { stop = stop + 1 }
-    if stop == count.as-size() or stop == i return false
-    let op = steps.ref-at[predicate-step](i).*
-    if op.kind != 2 return false
-    let name = constant(query, op.id)
-    let first = i + 2
-    i = stop + 1
-    // Tree-sitter exposes property tests to the host. Like Red's
-    // highlighter, evaluate the text predicates without a locals pass.
-    if name == "set!" or name == "is?" or name == "is-not?" continue
-    if first >= stop return false
-    let field = steps.ref-at[predicate-step](first - 1).*
-    if field.kind != 1 return false
-    let choices = name == "any-of?" or name == "not-any-of?"
-    let regex = name == "match?" or name == "not-match?"
-    if not (choices or regex or name == "eq?" or name == "not-eq?") continue
-    if (not choices) and first + 1 != stop return false
-    for n in 0.until(hit.count.as-size()) {
-      let c = hit.captures.ref-at[capture](n).*
-      if c.index != field.id continue
-      let text = t.slice(base + start(c.node), base + end(c.node))
-      let matched = false
-      for k in first.until(stop) {
-        let val = steps.ref-at[predicate-step](k).*
-        if val.kind != 2 return false
-        if regex {
-          matched = test-regex(s, query, val.id, text)
-        } else if text == constant(query, val.id) { matched = true; break }
-      }
-      if matched == name.starts-with("not-") return false
-    }
-  }
-  true
 }
 
 ns for state {

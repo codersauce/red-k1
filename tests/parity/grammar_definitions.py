@@ -29,6 +29,36 @@ QUERIES = {
     "offset": "((object) @function.around (#offset! @function.around 1 0 1 0))",
     "valid": "(object) @function.around\n",
 }
+PREDICATES = {
+    "no-regex": '((number) @a (#match? @a))',
+    "empty-equality": '((number) @a (#eq?))',
+    "first-literal": '((number) @a (#eq? "no" "no"))',
+    "pair": '((number) @a (number) @b (#eq? @a @b))',
+    "invalid-regex": '((number) @a (#match? @a "["))',
+    "regex": '((number) @a (#match? @a "^42$"))',
+    "wrong-count": '((number) @a (#eq? @a "42" @a))',
+    "no-property": '((number) @a (#is?))',
+    "second-capture": '((number) @a (#match? @a @a))',
+    "no-capture": '((number) @a (#any-of? "no"))',
+    "capture-in-set": '((number) @a (#any-of? @a "yes" @a))',
+    "no-items": '((number) @a (#any-of?))',
+    "missing-key": '((number) @a (#set! @a))',
+    "two-captures": '((number) @a (#set! @a "x" @a))',
+    "three-literals": '((number) @a (#set! x y z))',
+    "next-line": '(number) @b\n((number) @a (#eq?))',
+    "unicode": '; hé 🌊\n  (bad_name) @a\n',
+    "anonymous": '("unknown") @a\n',
+    "quote": '("strange\\" x") @a\n',
+    "unfinished": "(object\n",
+    "begin": "(",
+}
+INDENT_RULES = {
+    "missing-value": '((object) @indent.begin (#set! indent.match))',
+    "two-properties": '((object) @indent.begin (#set! indent.match "p") (#set! indent.match "q"))',
+    "text-test": '((object) @indent.begin (#match? @indent.begin "a"))',
+}
+QUERIES.update(PREDICATES)
+QUERIES.update(INDENT_RULES)
 DATA = {"bad.own": "{}", "good.sibling": "key = 1\n", "src.rs": "fn x() {}\n",
         "Cargo.toml": "[package]\n"}
 VALID = language("sibling", extensions=["sibling"]) + '[languages.sibling.grammar]\nbuiltin="toml"\n'
@@ -46,7 +76,8 @@ def cases():
     for i, name in enumerate(("test", "Invalid", "py.abc", "X1", "123", "bad+id", "bad-name",
                               "_id", "bad name", "äöℹ", "x" * 130, "foo.2")):
         yield f"id-{i}", language(json.dumps(name, ensure_ascii=False), extensions=["own"])
-    for provider in ("toml", "not-a-built-in", "python3", "cfg", "jsonc", "javascript", "plain", "gitcommit", ""):
+    for provider in ("toml", "not-a-built-in", "python3", "cfg", "jsonc", "javascript", "plain", "gitcommit",
+                     "markdown_inline", "dosini", "gitconfig", "confini", "diff", "jsx", ""):
         yield "builtin-" + provider, definition(provider=provider)
     for source in ("id_a", "id_z"):
         yield "chain-" + source, definition("id_m", source) + f'[languages.{source}.grammar]\nbuiltin="python"\n'
@@ -66,7 +97,9 @@ def cases():
                       "number", "second", "absent", "indent"):
             name = query + ".scm"
             yield kind + "-" + query, definition(**{kind: name if kind == "injections" else [name]})
-    for key in ("unsupported", "property", "predicate"):
+    for key in PREDICATES:
+        yield "predicate-" + key, definition(highlights=[key + ".scm"])
+    for key in ("unsupported", "property", "predicate", *INDENT_RULES):
         yield "indent-" + key, definition(indents=[key + ".scm"])
     for key in ("valid", "offset", "predicate"):
         yield "textobject-" + key, definition(textobjects=[key + ".scm"])

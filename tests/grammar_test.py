@@ -212,12 +212,14 @@ class GrammarTest(unittest.TestCase):
         self.cli("language", "check-indent", spec)
         (self.config / "themes").mkdir()
         (self.config / "themes/fixture.json").write_text(
-            '{"type":"dark","colors":{"descriptionForeground":"#123456"},"tokenColors":[]}'
+            '{"type":"dark","colors":{"descriptionForeground":"#654321"},'
+            '"tokenColors":[{"scope":"comment","settings":{"foreground":"#123456","fontStyle":"italic"}}]}'
         )
         e = Editor(self.root, ["-c", "theme=fixture.json", "demo.acme"])
         self.addCleanup(e.close)
         e.sees("answer")
-        self.assertRegex(e.raw, rb"18;52;86[^\x1b]*42")
+        self.assertRegex(e.raw, rb"\x1b\[0;3;38;2;18;52;86[^\x1b]*42")
+        self.assertNotRegex(e.raw, rb"101;67;33[^\x1b]*42")
         e.send("0a\r")
         e.send("\x1b")
         e.quit(":wq\r")

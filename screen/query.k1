@@ -112,19 +112,6 @@ fn prepare(s: *syntax/state) {
   s.builtin-highlights = true
 }
 
-fn capture-color(name: string): role {
-  if name.split-once(".").before is {
-    "comment" or "conceal" -> :dim,
-    "keyword" or "operator" or "conditional" or "repeat" or "exception" -> :violet,
-    "string" or "character" or "escape" -> :green,
-    "function" or "method" or "constructor" or "tag" -> :blue,
-    "integer" or "number" or "float" or "boolean" or "type" or "constant" -> :amber,
-    "variable" or "attribute" or "property" or "field" or "parameter" -> :cyan,
-    "error" or "warning" -> :accent,
-    _ -> :text
-  }
-}
-
 // Query a visible byte range once. Keep unclipped lengths so the most
 // specific capture still wins when two ranges cross the viewport edge.
 type source = {
@@ -292,9 +279,9 @@ fn collect(
         if inline.len < 256 { inline.append(.{ start = first, end = last, html = name == "html_region" }) }
         continue
       }
-      let color = if s.builtin-highlights screen/syntax-role(name) else capture-color(name)
+      let color = screen/syntax-role(name)
       // An unstyled capture must not mask its enclosing capture.
-      if s.builtin-highlights and color is :text continue
+      if color is :text continue
       // Number only the digits and place the checked style on the x.
       // The punctuation around either marker keeps its own capture.
       if color is :md-number {
