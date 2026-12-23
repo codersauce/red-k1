@@ -119,6 +119,10 @@ For a filename containing `e` followed by U+0301, K1 and isolated Rust printed t
 
 An earlier exploratory run matched 40 of 219 tool argument cases directly and found 160 status differences. Before cleanup, all 219 matched in pipes and terminals. This run predates the 212-list comparison above. The final candidate passed `make check`, its self-check, 30 focused sanitizer checks and 86 process tests, with one platform skip.
 
+The Intel Mac build passed architecture and local signature checks. The Windows x64 build passed static checks and ran under Wine 8 with Symbola installed in the guest. The smoke test verified six input hashes, Vim and Helix filters in a private console, Lua file operations, session ownership and both desktop captures. Neither platform had a native run.
+
+A separate Wine trial installed a local language pack and checked nine CLI calls, including a valid `language check-indent` and invalid arguments. The selected `tool.exe` contained 131,333 inert bytes. K1 recorded their SHA-256, flagged a last-byte replacement and recognized the restored file. Selecting a missing path left the saved choice unchanged.
+
 ### Choosing a language server or formatter independently of highlighting
 
 At `1b68c28`, language servers use registered filenames or extensions. A modeline or content rule can change highlighting without starting a server. Python and Blood retain default file associations when only the server command is configured. The repository’s `tools/edit` helper explicitly enables the K1 server.
