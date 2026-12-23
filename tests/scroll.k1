@@ -86,6 +86,10 @@
   }
 
   fn(test-runtime) search-and-undo-below-an-image-reveal-the-real-edit-target() {
+    // Assert the projected rows after parsing. The timeout tests exercise
+    // the intervening raw Markdown frame and its idle retry separately.
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
     let a = editor/new()
     defer editor/destroy(a)
     let original = "intro\n\n![two](red-k1-128.png)\nend\nnormal\n${source(35)}"
