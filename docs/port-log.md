@@ -124,7 +124,9 @@ The first Debian run used 1,615 files and stopped at 759 of 760 ordinary tests. 
 
 Five instrumented Mac runs at `2c924df` forced a one-microsecond inline parse deadline. All 80 iterations lost their inline tags while the outer tree stayed valid. All 80 recovered on one explicit retry with the full fixture budget. Each refused a second retry. The original Debian assertion had no instrumentation, so this demonstrates a possible cause only.
 
-The Debian retry used the same terminal binary and the test-only change from `a6bcea3`. Fifteen focused test executions and all 760 ordinary tests passed.
+The Debian retry verified the inputs and used the original `2c924df` binary (digest prefix `ea47335e619e`) with only `tests/markdown.k1` from `a6bcea3` replaced. Fifteen focused test executions passed. The full run passed 760 tests per runtime configuration, the self-check and 22 keyboard cases. The process suite took 330.894 seconds, with 504 passes and two skips.
+
+The archive checksum matched (prefix `90f77a7773fc`). The ELF executable in the package was byte-identical to the original. Both passed all 63 replays. The cause of the original failure remains open.
 
 ### Showing the lines below a collapsed Markdown block
 
