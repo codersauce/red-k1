@@ -96,6 +96,10 @@ ns for app {
     if pending == "g" and self.op.non-empty() {
       if key == "c" { self.comment-object(); return }
       if key == "q" and self.op == "gq" { self.resolve-target(self.motion-target("q", count)); return }
+      if key == "e" or key == "E" {
+        self.destination(prior-end(t, w.cursor, key == "E", count), true, false, numbered = false)
+        return
+      }
       self.resolve-target(if key == "g" self.motion-target("gg", count) else :none)
       return
     }

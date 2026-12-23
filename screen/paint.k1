@@ -319,7 +319,13 @@ fn footer(a: *app, f: *frame) {
         "mark" -> "m", "mark-line" -> "'", "mark-byte" -> "`", "register" -> "\"", _ -> a.pending
       }
       let count = if a.count > 0 "${a.count}" else ""
-      waiting = "${a.op}$count$key"
+      // A counted literal argument goes through both the count and
+      // the waiting command. An operator retains its own prefix.
+      let literal = if key is {
+        "i" or "a" or "r" or "f" or "F" or "t" or "T" -> true,
+        _ -> false
+      }
+      waiting = if a.op.is-empty() and a.count > 0 and literal "$key$key" else "${a.op}$count$key"
     }
     let room = if waiting.is-empty() f.cols else (f.cols - 10).max(0)
     if waiting.non-empty() { let _ = f.label(room, y, f.cols - room, waiting, :text, :paper, false) }

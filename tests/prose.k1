@@ -1,0 +1,66 @@
+#if k1/test ns test-prose {
+  fn(test-runtime) a-counted-inner-sentence-includes-the-gap-before-the-next-sentence() {
+    let t = doc/text/new("One.)\"  Two!  Three?")
+    defer t.destroy()
+    let inner = editor/sentence-object(t.&, 0, false, 2).!
+    let between = editor/sentence-object(t.&, 6, false, 1).!
+    let last = editor/sentence-object(t.&, 15, true, 1).!
+    assert-equals(t.slice(inner.from, inner.to), "One.)\"  ")
+    assert-equals(t.slice(between.from, between.to), "  ")
+    assert-equals(t.slice(last.from, last.to), "  Three?")
+  }
+
+  fn(test-runtime) empty-rows-are-objects-and-visual-paragraphs-are-linewise() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let initial = "one\n \t\n\nnext"
+    let b = a.install("text.txt", initial, :none)
+    test-editor/keys(a, ["j", "v", "i", "p"])
+    assert(a.mode is :lines)
+    let r = a.selection()
+    assert-equals(b.data.text.slice(r.from, r.to), " \t\n\n")
+    a.key("x")
+    assert(b.data.text.matches("one\nnext"))
+    a.key("u")
+    assert(b.data.text.matches(initial))
+    test-editor/keys(a, ["G", "d", "a", "p"])
+    assert(b.data.text.matches("one"))
+  }
+
+  fn(test-runtime) sentence-selection-includes-the-whole-crlf-and-shows-the-visible-letter() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let initial = "a.\r\nb\r\n\r\nc!\r\n"
+    let b = a.install("", initial, :none)
+    test-editor/keys(a, ["v", "i", "s"])
+    assert(a.mode is :lines)
+    assert-equals(a.view().cursor, 1)
+    a.key("x")
+    assert(b.data.text.matches("b\r\n\r\nc!\r\n"))
+    a.key("u")
+    assert-equals(a.view().cursor, 1)
+    assert(b.data.text.matches(initial))
+  }
+
+  fn(test-runtime) prior-word-end-includes-both-ends-of-an-operator() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "alpha beta gamma", :none)
+    test-editor/keys(a, ["w", "d", "g", "e"])
+    assert(b.data.text.matches("alpheta gamma"))
+    a.key("u")
+    assert(b.data.text.matches("alpha beta gamma"))
+  }
+
+  fn(test-runtime) a-long-paragraph-does-not-allocate-a-list-of-sentences() {
+    let body = editor/repeated("One.  ", 65536).concat("Last!")
+    let t = doc/text/new(body)
+    defer t.destroy()
+    let before = mem/current-arena().used-bytes()
+    let r = editor/sentence-object(t.&, body.len() - 1, true, 1).!
+    let used = mem/current-arena().used-bytes() - before
+    assert-equals(t.slice(r.from, r.to), "  Last!")
+    println("65,537 sentences used $used scratch bytes")
+    assert(used >= 0 and used < 32768)
+  }
+}

@@ -155,7 +155,12 @@ ns for app {
     if direct is :some p self.moved(workspace/byte-for(t, p.y, p.x))
     else {
       self.normal()
-      self.moved(if r.lines first-text(t, first.min(t.rows() - 1)) else from)
+      // Removing the entire tail down to a final separator puts the
+      // old start on the empty row after the last navigable line.
+      let last-row = t.rows() - 1
+      let destination = if r.lines first-text(t, first.min(last-row))
+                        else if first > last-row t.start(last-row) else from
+      self.moved(destination)
     }
     self.commit-vim-edit()
   }

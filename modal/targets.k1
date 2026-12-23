@@ -83,15 +83,9 @@ fn line-break(t: *doc/text, at: size): bool {
 
 fn object(t: *doc/text, pos: size, key: string, around: bool, count: size): ?target {
   if key == "w" or key == "W" return word-object(t, pos, key == "W", around, count)
+  if key == "p" return paragraph-object(t, pos, around, count)
+  if key == "s" return sentence-object(t, pos, around, count)
   let row = t.row(pos)
-  if key == "p" {
-    let a = row
-    let b = row
-    while a > 0 and t.line(a - 1).non-empty() { a = a - 1 }
-    while b + 1 < t.rows() and t.line(b + 1).non-empty() { b = b + 1 }
-    if around { while b + 1 < t.rows() and t.line(b + 1).is-empty() { b = b + 1 } }
-    return :some line-target(t, a, b)
-  }
   if key.len() == 1 and (key == "\"" or key == "'" or key.[0].as-u8() == 96) {
     let quote = key.[0].as-u8()
     let begin: size = -1
@@ -172,6 +166,7 @@ ns for app {
     if t is :some r {
       if self.op.non-empty() self.operate(self.op, r)
       else if r.to > r.from {
+        if r.lines { self.mode = :lines }
         self.view().anchor = r.from
         self.moved(prev-byte(self.text(), r.to))
       }

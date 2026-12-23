@@ -1,0 +1,122 @@
+// Text objects resolve byte ranges against the unmodified document.
+// Counts operate on runs. For example, in "One.  Two!" the inner
+// sentences are "One.", the two spaces, and "Two!" in that order.
+ns editor
+
+fn blank-paragraph-row(t: *doc/text, row: size): bool {
+  let at = t.start(row)
+  let end = t.end(row)
+  while at < end {
+    if not unicode/whitespace(code-at(t, at)) return false
+    at = next-scalar(t, at)
+  }
+  true
+}
+
+fn paragraph-object(t: *doc/text, pos: size, around: bool, count: size): ?target {
+  if t.len() == 0 return :none
+  let first = t.row(pos)
+  let blank = blank-paragraph-row(t, first)
+  while first > 0 and blank-paragraph-row(t, first - 1) == blank { first = first - 1 }
+  let after = first
+  let kind = blank
+  let runs = if around count * 2 else count
+  while after < t.rows() and runs > 0 {
+    while after < t.rows() and blank-paragraph-row(t, after) == kind { after = after + 1 }
+    runs = runs - 1
+    kind = not kind
+  }
+  // At EOF there may be no following separator. Around includes
+  // the one before the selected paragraph in that case.
+  if around and after == t.rows() and not blank {
+    while first > 0 and blank-paragraph-row(t, first - 1) { first = first - 1 }
+  }
+  :some line-target(t, first, after - 1)
+}
+
+type sentence-part = {
+  from: size, to: size, kind: either(u8) { text, gap, separator }
+}
+
+fn sentence-separator(t: *doc/text, at: size): bool {
+  at < t.len() and line-break(t, at) and t.start(t.row(at)) == at
+}
+
+// Indentation at a paragraph start belongs to the first sentence.
+// Whitespace between sentences is a distinct object. A line ending
+// directly after the punctuation stays with the text before it.
+fn read-sentence-part(t: *doc/text, from: size, after-text: bool): sentence-part {
+  let at = from
+  if sentence-separator(t, at) {
+    while sentence-separator(t, at) { at = next-byte(t, at) }
+    return .{ from, to = at, kind = :separator }
+  }
+  if after-text and unicode/whitespace(code-at(t, at)) {
+    while at < t.len() and (not sentence-separator(t, at)) and unicode/whitespace(code-at(t, at)) {
+      at = next-byte(t, at)
+    }
+    return .{ from, to = at, kind = :gap }
+  }
+  while at < t.len() and not sentence-separator(t, at) {
+    let c = t.byte-at(at)
+    at = next-scalar(t, at)
+    if c != 46 and c != 33 and c != 63 continue
+    let end = at
+    while end < t.len() {
+      let close = t.byte-at(end)
+      if close != 41 and close != 93 and close != 39 and close != 34 break
+      end = end + 1
+    }
+    if end == t.len() or unicode/whitespace(code-at(t, end)) {
+      at = if end < t.len() and line-break(t, end) next-byte(t, end) else end
+      break
+    }
+  }
+  .{ from, to = at, kind = :text }
+}
+
+ns for sentence-part {
+  fn next(self, t: *doc/text): sentence-part {
+    read-sentence-part(t, self.to, self.kind is :text)
+  }
+}
+
+fn sentence-object(t: *doc/text, pos: size, around: bool, count: size): ?target {
+  if pos >= t.len() return :none
+  // Keep only the current part and the preceding gap. There is no
+  // need to collect a list of all sentences in the document.
+  let row = t.row(pos)
+  let empty = blank-line(t, row)
+  while row > 0 and blank-line(t, row - 1) == empty { row = row - 1 }
+  let part = read-sentence-part(t, t.start(row), false)
+  let gap: ?size = :none
+  while part.to <= pos {
+    gap = if (part.kind is :gap) :some part.from else :none
+    part = part.next(t)
+  }
+  let start = part.from
+  if not around {
+    let separator = part.kind is :separator
+    for 1.until(count) {
+      if part.to == t.len() break
+      let next = part.next(t)
+      if next.kind is :separator and not separator break
+      if next.kind is :gap and t.row(next.from) != t.row(next.to) and sentence-separator(t, next.to) break
+      part = next
+    }
+  } else if part.kind is :gap {
+    for 1.until(count * 2) {
+      if part.to == t.len() break
+      part = part.next(t)
+    }
+  } else {
+    for i in 0.until(count) {
+      if i > 0 and part.to < t.len() { part = part.next(t) }
+      if part.to == t.len() break
+      let next = part.next(t)
+      if next.kind is :gap { part = next }
+    }
+    if part.to == t.len() { start = gap ? start }
+  }
+  :some exclusive(t, start, part.to)
+}
