@@ -48,6 +48,18 @@ The 137 records include 130 individual partial checks, four blocked checks and t
 
 Four [scope tests](../tests/parity_scope_test.py) and `make check` passed. Reports ran against both Rust checkouts. The current `--accept` check still fails. The [historical results](#what-the-comparison-inventory-counts) remain unchanged. Counts for overlapping tests, commands and workflows cannot measure a percentage of the port completed.
 
+### Resuming a draft while another editor is open
+
+At `cbf477a`, K1 [claims a recovery store](../sessions/resume.k1) before opening its workspace and reads it again under the lock. If the newest unsaved draft is in use, K1 can open an older unsaved draft. It refuses to substitute an unrelated clean session. Earlier K1 and Rust `9aeaae7e` could both open an occupied store twice.
+
+**Reference under review.** Rust `ec516f8d` was four commits and 25 changed files beyond `9aeaae7e`. The locked build still required the unavailable Wasmtime 48.0.12. The isolated terminal comparison used the same omissions as before and retained 492 packages. All 25 changed files matched upstream byte for byte. The inventory stayed pinned to `9aeaae7e`.
+
+The [recovery comparison](../tests/parity/ownership.py) matched Rust `ec516f8d` for active and released claims, including a detached session that had yet to publish its process ID. Both launch orders protected the live session. Importing into K1 left the Rust store unchanged.
+
+The protocol v5 checks ran each editor’s client against the other’s session owner. An unsaved edit and its undo survived the round trip. Directory checks matched 67 screens with 16 cross-editor restores. Trials with 502 and 1,024 buffers matched nine screens each.
+
+The run passed 47 process tests, 67 sanitizer tests and nine tutorial checks. The [first-run test](../tests/first_run_test.py) verified that a configuration file created while the welcome screen was open retained its bytes, file identity and modification time.
+
 ### Repeating a Visual edit at the end of a line
 
 At `1c842b3`, a repeated single-line Visual edit stays within the current line unless the original selection included a line break. A repeated paste uses the current register. Two of three new [repeat tests](../tests/vim-repeat.k1) failed on the previous build. All ten repeat tests now pass.
@@ -59,6 +71,8 @@ The first run passed four of six groups. Making a fresh selection by hand change
 The wider run passed 55 groups on the same editor code before the Zsh update. Visual paste matched 1,204 screens and 344 saves across 172 histories. Block editing covered 109 histories, 791 matching screens, 106 separately checked highlights and 218 saves. Mouse selection matched 187 screens and 82 saves across 41 histories.
 
 Eight per-key suites matched 11,041 states directly and verified 43 separately, including one mode check for a blocked Backspace. After the Zsh update, 90 focused sanitizer checks passed.
+
+The frozen Apple Silicon build at `1c842b3` (digest prefix `4ccc219670d8`) passed its self-check, 624 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 174.360 seconds, with 478 passes and two skips. The desktop build passed strict signature verification and a hidden AppKit test with `document/history.k1` open, including a 1080 × 680 capture. Benchmarks passed while a QEMU guest was running.
 
 ### Completing nested commands and filenames in Zsh
 
