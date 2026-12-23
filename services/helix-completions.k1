@@ -1,0 +1,179 @@
+// Shell prompts replace one complete argument, including any unfinished
+// quoting. Listing or cycling a choice never invokes the shell.
+ns hx-shell
+use std/files
+
+type word = { start: size, text: string, program: bool }
+type ranked = { index: size, score: size }
+
+let SEPARATOR: string = #if params.windows "\\" else "/"
+
+fn active-word(line: string): word {
+  let start: size = 0
+  let quote = '\0'
+  let escaped = false
+  let program = true
+  let value = string-builder/new()
+  let i: size = 0
+  while i < line.len() {
+    let c = unicode/decode(line, i)
+    let byte = line.[i]
+    if escaped {
+      value.write(line.slice(i, c.end))
+      escaped = false
+    } else if (not params.windows) and byte == '\\' and quote != '\'' {
+      escaped = true
+    } else if quote != '\0' and byte == quote {
+      quote = '\0'
+    } else if quote == '\0' and (byte == '"' or ((not params.windows) and byte == '\'')) {
+      quote = byte
+    } else if quote == '\0' and (unicode/whitespace(c.value) or byte == '|' or byte == ';' or byte == '&') {
+      if not unicode/whitespace(c.value) { program = true }
+      else if start < i { program = false }
+      start = c.end
+      value.reset()
+    } else value.write(line.slice(i, c.end))
+    i = c.end
+  }
+  .{ start, text = value.build(), program }
+}
+
+// Keep a directory's final separator outside the quotes. Enter can then
+// distinguish directory traversal from submitting the completed command.
+fn literal(name: string): ?string {
+  let simple = true
+  for cp in std/utf8/code-points(name) {
+    let n = cp.i()
+    if n == 95 or n == 45 or n == 46 or n == 47 or (params.windows and n == 92) continue
+    if unicode/words/lookup(n).alphanumeric continue
+    simple = false
+    break
+  }
+  if simple return :some name
+  let suffix = if name.ends-with(SEPARATOR) SEPARATOR else ""
+  let body = name.drop-right(suffix.len())
+  #if params.windows {
+    // cmd.exe expands these even in double quotes.
+    for c in body {
+      if c == '"' or c == '%' or c == '!' or c == '\r' or c == '\n' return :none
+    }
+    :some "\"$body\"$suffix"
+  } else {
+    let escaped = value/replace(body, "'", "'\\''")
+    :some "'$escaped'$suffix"
+  }
+}
+
+fn directory-choice(text: string): bool {
+  text.ends-with("/") or (params.windows and text.ends-with("\\"))
+}
+
+fn programs(alloc: *arena): span[string] {
+  let names: list[string] = []
+  let separator = #if params.windows ";" else ":"
+  let path = std/sys/env("PATH") ? ""
+  for folder in path.split(separator) {
+    if folder.is-empty() continue
+    require files/dir-open(folder) is :ok dir else { continue }
+    defer files/dir-close(dir)
+    while files/dir-next(dir) is :some name {
+      if name == "." or name == ".." or not std/utf8/is-valid(name.span-bytes()) continue
+      let kind = disk/os/kind(directory/join(folder, name).to-c())
+      if kind == 0 or kind == 2 names.append(name.copied())
+    }
+  }
+  let unique = ex/unique(names.&)
+  let kept: list[string] = list/new-in(alloc, unique.len())
+  for name in unique { kept.append-in(alloc, name.copied-in(alloc)) }
+  kept.as-span()
+}
+
+fn paths(root: string, parent: string, hidden: bool): span[string] {
+  let folder = directory/absolute(root, parent)
+  if folder.contains('\0') return []
+  require files/dir-open(folder) is :ok dir else { return [] }
+  defer files/dir-close(dir)
+  let entries: list[string] = []
+  while files/dir-next(dir) is :some name {
+    if name == "." or name == ".." or not std/utf8/is-valid(name.span-bytes()) continue
+    if (not hidden) and name.starts-with(".") continue
+    let path = directory/join(folder, name)
+    let kind = directory/kind(path, disk/os/kind(path.to-c()), true)
+    let suffix = if (kind ? "") == "directory" SEPARATOR else ""
+    entries.append("$name$suffix")
+  }
+  entries.sort()
+  entries.as-span()
+}
+
+// A PATH can contain thousands of programs. Only keep the scalar score.
+fn rank(name: string, query: string): ?size {
+  let scratch = mem/current-arena()
+  let mark = scratch.mark()
+  defer scratch.pop-to-mark(mark)
+  skim/score(name, query)
+}
+
+fn complete(alloc: *arena, names: span[string], parent: string, query: string): span[string] {
+  let order: list[ranked] = []
+  for name in names {
+    // Match the file name alone. The parent and slash are for display.
+    let bare = if name.ends-with(SEPARATOR) name.drop-right(1) else name
+    require rank(bare, query) is :some score else { continue }
+    order.append(.{ index = it-index, score })
+  }
+  let stride = names.len() + 1
+  order.sort-by(fn[stride] entry. entry.index - stride * entry.score)
+  let result: list[string] = list/new-in(alloc, order.len)
+  for hit in order {
+    if literal(parent.concat(names.[hit.index])) is :some item {
+      result.append-in(alloc, item.copied-in(alloc))
+    }
+  }
+  result.as-span()
+}
+
+#if k1/test ns test-helix-shell {
+  fn(test-runtime) preserve-argument-boundaries() {
+    let command = hx-shell/active-word("cat | gr")
+    assert(command.program)
+    assert-equals(command.start, 6)
+    assert-equals(command.text, "gr")
+    assert-equals(hx-shell/literal("word-1/日本語.txt").!, "word-1/日本語.txt")
+    #if params.windows {
+      assert(hx-shell/literal("a%HOME%").is-none())
+      assert(hx-shell/literal("a!").is-none())
+      assert-equals(hx-shell/literal("two words\\").!, "\"two words\"\\")
+    } else {
+      for start in ["printf 'two w", "printf two\\ w"] {
+        let arg = hx-shell/active-word(start)
+        assert-equals(arg.start, 7)
+        assert(not arg.program)
+        assert-equals(arg.text, "two w")
+      }
+      let name = "two words'\$(false)"
+      let quoted = hx-shell/literal(name).!
+      assert-equals(hx-shell/active-word("printf $quoted").text, name)
+      assert-equals(hx-shell/literal("two words/").!, "'two words'/")
+    }
+  }
+
+  fn(test-runtime) replay-cannot-submit-a-filter() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let _ = a.install("", "abc\n", :none)
+    a.vim.depth = 1
+    a.key("|")
+    assert(a.mode is :normal)
+    assert(a.hx-typed-filter("pipe printf abc"))
+    assert(a.error)
+    assert-equals(a.shell.proc.pid, 0)
+    a.vim.depth = 0
+    a.active().readonly = true
+    assert(a.hx-typed-filter("insert-output printf abc"))
+    assert-equals(a.msg, "Read-only buffer")
+    assert-equals(a.shell.proc.pid, 0)
+    assert(a.text().matches("abc\n"))
+  }
+}

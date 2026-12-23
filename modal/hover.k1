@@ -8,7 +8,7 @@ ns for app {
     let h = self.hover.&
     if (not h.phase is :waiting) or (not self.mode is :select-query) or self.prompt.non-empty() return false
     let owner = h.origin | .{ mode = self.mode }
-    owner.current(self) and not shell-query(self.hx.op)
+    owner.current(self) and self.hx.filter.is-none()
   }
 
   fn hover-server(*self): ?*lsp/server {
@@ -71,7 +71,7 @@ ns for app {
     } else if h.phase is :waiting {
       if not h.receive(data) { h.close(); return true }
       if prompt {
-        h.prompt-column = :some display-cells(hx-query-label(self.hx.op))
+        h.prompt-column = :some display-cells(hx-query-label(self.hx.&))
         self.hx-query("<Esc>")
       }
       if h.focus-next self.focus-hover(server)

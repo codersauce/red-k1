@@ -120,6 +120,26 @@
     }
   }
 
+  // Keep the captured Rust events intact. These two submissions put
+  // stderr into the document. Pin their original and corrected fields.
+  fn filter-expected(name: string, step: size, field: string, original: json): json {
+    if step != 3 return original
+    if name == "shell-nonzero-stderr" {
+      if field == "text" {
+        assert-equals(value/str(original, ""), "errat dog\ncat elf\n")
+        return :str "cat dog\ncat elf\n"
+      }
+      if field == "ranges" {
+        assert-equals(std/json/to-string(original), "[[0,3]]")
+        return :array [:array [:int 0, :int 1]]
+      }
+    } else if name == "shell-stderr" and field == "text" {
+      assert-equals(value/str(original, ""), "errcat dog\ncat elf\n")
+      return :str "outcat dog\ncat elf\n"
+    }
+    original
+  }
+
   fn replay(test: json): bool {
     let name = value/prop(test, "name")
     let a = editor/new()
@@ -170,11 +190,16 @@
         }
       }
       a.hx-reveal(a.hx-viewport(), false)
+      if name == "shell-nonzero-stderr" and n == 3 {
+        assert(a.error)
+        assert-equals(a.msg, "Shell command failed: status 1")
+      }
       require step is :object fields else { return false }
       for f in fields {
         if f.key == "key" or f.key == "paste" or f.key == "shift" continue
         let got = std/json/to-string(state(a, f.key, f.value))
-        let want = std/json/to-string(f.value)
+        let expected = if shell filter-expected(name, n, f.key, f.value) else f.value
+        let want = std/json/to-string(expected)
         if got != want {
           println("DIFF $name $n $k ${f.key} $want != $got")
           return false

@@ -40,6 +40,7 @@ ns for app {
     let state = self.hx.&
     state.matches = []
     state.candidate = -1
+    if state.filter.is-some() { self.hx-shell-choices(); return }
     let lo: size = -1
     for item in state.candidates {
       if item.starts-with(self.prompt) {
@@ -60,8 +61,8 @@ ns for app {
       if items.is-empty() return false
       let n = if (key == "<Tab>") state.candidate + 1 else state.candidate.max(0) - 1 + items.len()
       state.candidate = n % items.len()
-      self.prompt-edit(0, line.len(), items.[state.candidate])
-      if key == "<Tab>" and items.len() == 1 and self.prompt.ends-with("/") self.hx-refilter()
+      self.prompt-edit(state.replace-from, line.len(), items.[state.candidate])
+      if key == "<Tab>" and items.len() == 1 and hx-shell/directory-choice(self.prompt) self.hx-refilter()
       return true
     }
     if key == "<Up>" or key == "<C-p>" or key == "<Down>" or key == "<C-n>" {

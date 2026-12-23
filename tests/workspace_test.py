@@ -252,6 +252,29 @@ class WorkspaceTest(unittest.TestCase):
         self.assertFalse(git("diff", "--cached", "--name-only"))
         e.quit()
 
+    def test_helix_filter_failure_leaves_the_previous_edit_on_top_of_undo(self):
+        e = self.start("-c", "editing_model=helix", "a.txt")
+        e.send("i!\x1b")
+        e.sees("!hello")
+        e.send("%:pipe printf trouble >&2; exit 2\r", frame=False)
+        e.sees("Shell command failed: status 2")
+        self.assertIn("!hello", e.screen)
+        e.send("u", frame=False)
+        e.wait(lambda: "!hello" not in e.screen and "1 hello" in e.screen)
+        e.quit(":wq\r")
+        self.assertEqual((self.root / "a.txt").read_bytes(), b"hello\n")
+
+    def test_helix_filter_rejects_oversized_output_on_either_pipe(self):
+        e = self.start("-c", "editing_model=helix", "a.txt")
+        for redirection in ("", " >&2"):
+            e.send(f"%:pipe head -c 8388609 /dev/zero{redirection}\r", frame=False)
+            e.wait(lambda: "Command exceeded output limit" in e.screen, timeout=20)
+            self.assertIn("1 hello", e.screen)
+            e.send(";", frame=False)
+            e.wait(lambda: "Command exceeded" not in e.screen)
+        e.quit(":wq\r")
+        self.assertEqual((self.root / "a.txt").read_bytes(), b"hello\n")
+
     def test_helix_filter_discards_stale_selections_and_stops(self):
         e = self.start("-c", "editing_model=helix", "a.txt")
         e.send("|sleep .2; printf replacement\r")
@@ -260,7 +283,7 @@ class WorkspaceTest(unittest.TestCase):
         self.assertIn("hello", e.screen)
         e.send("|sleep 10; printf replacement\r")
         e.send("\x03")
-        e.sees("Command stopped")
+        e.sees("Shell command cancelled")
         e.quit(":wq\r")
         self.assertEqual((self.root / "a.txt").read_bytes(), b"hello\n")
 

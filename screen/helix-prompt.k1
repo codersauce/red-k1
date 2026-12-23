@@ -43,15 +43,7 @@ fn draw-hx-candidates(f: *frame, items: span[string], selected: size) {
 }
 
 fn draw-registers(a: *app, f: *frame, x: size, y: size) {
-  let entries: list[slot] = []
-  if a.hx.reg.values.non-empty() entries.append(a.hx.reg | .{ name = "\"" })
-  let history: ?slot = :none
-  for entry in a.hx.slots {
-    if entry.name == "/" { history = :some entry }
-    else entries.append(entry)
-  }
-  entries.sort-by(fn item. item.name)
-  if history is :some item entries.append(item)
+  let entries = a.hx.register-previews()
   let col = x
   for entry in entries {
     if col >= f.cols break
@@ -62,7 +54,7 @@ fn draw-registers(a: *app, f: *frame, x: size, y: size) {
 
 fn draw-hx-prompt(a: *app, f: *frame) {
   let register = a.hx.register-prompt.non-empty()
-  let prefix = if register "${a.hx.register-prompt}:" else hx-query-label(a.hx.op)
+  let prefix = if register "${a.hx.register-prompt}:" else hx-query-label(a.hx.&)
   let y = f.rows - 1
   f.fill(0, y, f.cols, :paper)
   let start = f.label(0, y, f.cols, prefix, :text, :paper, false)

@@ -1,9 +1,23 @@
 ns editor
 
+type filter-kind = either(u8) { pipe, pipe-to, insert, append, keep }
+
+ns for filter-kind {
+  fn label(self): string {
+    if self is {
+      :pipe -> "pipe:", :pipe-to -> "pipe-to:", :insert -> "insert-output:",
+      :append -> "append-output:", :keep -> "keep-pipe:"
+    }
+  }
+
+  fn shared(self): bool { self is :insert or self is :append }
+  fn edits(self): bool { self is :pipe or self.shared() }
+}
+
 // Results belong to the exact window, revision and ordered selection set
 // that launched the command. Publish a single edit only after all jobs finish.
 type filter-batch = {
-  kind: string,
+  kind: filter-kind,
   original: visit,
   owner: selection-owner,
   outputs: list[string],
@@ -11,19 +25,85 @@ type filter-batch = {
   bytes: size
 }
 
-ns for filter-batch {
-  fn shared(*self): bool { self.kind == "!" or self.kind == "<A-!>" }
-}
-
-fn shell-query(op: string): bool {
-  op == "|" or op == "<A-|>" or op == "!" or op == "<A-!>" or op == "\$"
-}
-
 ns for app {
+  // Program names live with this editor. Each edit replaces the quoted
+  // candidates. The original query and register history live until close.
+  fn hx-shell-choices(*self) {
+    let h = self.hx.&
+    h.choices.reset()
+    h.replace-from = 0
+    if h.shell-register {
+      let a = h.choices.space()
+      let choices: list[string] = []
+      for entry in h.register-previews() {
+        let text = if entry.values.is-empty() "" else entry.values.[0].split-once("\n").before
+        choices.append-in(a, "${entry.name} $text".copied-in(a))
+      }
+      h.matches = choices.as-span()
+      return
+    }
+    if h.filter.! is :keep return
+    let word = hx-shell/active-word(self.prompt)
+    h.replace-from = word.start
+    let start = word.text.len()
+    while start > 0 and word.text.[start - 1] != hx-shell/SEPARATOR.[0] { start = start - 1 }
+    let parent = word.text.take(start)
+    let query = word.text.drop(start)
+    let names = if word.program and parent.is-empty() {
+      if h.programs.is-none() { h.programs = :some hx-shell/programs(h.memory.space()) }
+      h.programs.!
+    } else hx-shell/paths(self.root, parent, query.starts-with("."))
+    h.matches = hx-shell/complete(h.choices.space(), names, parent, query)
+  }
+
+  fn hx-begin-shell(*self, kind: filter-kind) {
+    if self.vim.depth > 0 { self.warn("Run shell commands directly"); return }
+    self.hx-open-query("", "|", self.hx-values("|"))
+    self.hx.filter = :some kind
+    self.hx-refilter()
+  }
+
+  // Only the command prompt accepts typed filters. Do not treat an
+  // abbreviated Ex command or an argument to :bufdo as permission to run one.
+  fn hx-typed-filter(*self, input: string): bool {
+    let name = input.take-while(fn c. not c.is-ascii-space())
+    let kind: filter-kind = if name is {
+      "pipe" or "|" -> :pipe,
+      "pipe-to" -> :pipe-to,
+      "insert-output" -> :insert,
+      "append-output" -> :append,
+      _ -> { return false }
+    }
+    let command = input.drop(name.len()).trim-ascii-space()
+    if command.is-empty() self.refuse-command("$name requires a shell command")
+    else self.hx-start-filter(kind, command)
+    true
+  }
+
+  fn hx-start-filter(*self, kind: filter-kind, command: string) {
+    if self.vim.depth > 0 { self.warn("Run shell commands directly"); return }
+    let s = self.shell.&
+    if s.proc.pid > 0 { self.refuse-command("A shell command is already running"); return }
+    if self.active().readonly and kind.edits() { self.warn("Read-only buffer"); return }
+    close-shell(s)
+    let owner = self.selection-owner()
+    let memory = s.memory.space()
+    s.command = command.copied-in(memory)
+    s.batch = .0 | .{
+      kind,
+      original = .{ id = owner.document, ranges = self.hx-set().snapshot(memory) },
+      owner
+    }
+    if self.hx-launch-filter() is :err reason { self.warn(reason); close-shell(s) }
+  }
+
   fn hx-shell-input(*self, key: string) {
     let h = self.hx.&
     let pending = h.shell-register
-    h.shell-register = false
+    if key == "<Enter>" and h.candidate >= 0 and hx-shell/directory-choice(self.prompt) {
+      self.hx-refilter()
+      return
+    }
     if key == "<Esc>" or key == "<C-c>" or key == "<Enter>" {
       self.mode = if h.query-select :visual else :normal
       if key != "<Enter>" return
@@ -32,28 +112,15 @@ ns for app {
       let command = if self.prompt.is-empty() last else self.prompt
       if command.is-empty() return
       if command != last h.add-history("|", command)
-      if self.shell.proc.pid > 0 { self.warn("A shell command is already running"); return }
-      if self.active().readonly and h.op != "<A-|>" and h.op != "\$" {
-        self.warn("Read-only buffer")
-        return
-      }
-      let s = self.shell.&
-      close-shell(s)
-      let owner = self.selection-owner()
-      let memory = s.memory.space()
-      s.command = command.copied-in(memory)
-      s.batch = .0 | .{
-        kind     = h.op.copied-in(memory),
-        original = .{ id = owner.document, ranges = self.hx-set().snapshot(memory) },
-        owner
-      }
-      if self.hx-launch-filter() is :err reason { self.warn(reason); close-shell(s) }
+      self.hx-start-filter(h.filter.!, command)
       return
     }
-    if key == "<C-r>" { h.shell-register = true; return }
+    if key == "<C-r>" { h.shell-register = true; self.hx-refilter(); return }
     if pending and hx-argument(key).non-empty() {
+      h.shell-register = false
       let values = self.hx-values(hx-argument(key))
       if values.non-empty() self.prompt-edit(self.prompt-at, self.prompt-at, values.[0])
+      self.hx-refilter()
       return
     }
     let _ = self.hx-prompt-key(key)
@@ -63,10 +130,11 @@ ns for app {
     let s = self.shell.&
     let batch = s.batch.&
     let r = batch.original.ranges.ranges.[batch.outputs.len]
-    s.proc = child/spawn(["/bin/sh", "-c", s.command], self.root, :none).try
+    let args: span[string] = #if params.windows ["cmd.exe", "/C", s.command] else ["/bin/sh", "-c", s.command]
+    s.proc = child/spawn(args, self.root, :none).try
     s.proc.error-limit = 8388608
     s.proc.allow-closed-input = true
-    if (not batch.shared()) and not s.proc.send(hx-fragment(self.text(), r)) {
+    if (not batch.kind.shared()) and not s.proc.send(hx-fragment(self.text(), r)) {
       return :err "Selection exceeds pipe input limit"
     }
     s.proc.close-after-write = true
@@ -81,11 +149,15 @@ ns for app {
       return :err "Discarded shell result because the document or selections changed"
     }
     let selections = batch.original.ranges.&
-    let success = p.status == 0 or p.errors.len > 0
-    if (not success) and batch.kind != "\$" return :err "Shell command failed: status ${p.status}"
-    let text = if p.errors.len > 0 string/wrap-bytes(p.errors.as-span()) else p.incoming.view()
+    // A diagnostic is never a replacement. A nonzero status aborts the
+    // whole edit, even if earlier selections produced useful output.
+    let success = p.status == 0
+    if (not success) and not batch.kind is :keep return :err "Shell command failed: status ${p.status}"
+    let text = if batch.kind.edits() p.incoming.view() else ""
+    if batch.kind.edits() and text.is-empty() and p.errors.len > 0 {
+      return :err "Shell command returned only diagnostics. No changes applied"
+    }
     if not std/utf8/is-valid(text.span-bytes()) return :err "Invalid UTF-8 shell output"
-    if batch.kind == "\$" or batch.kind == "<A-|>" { text = "" }
     let r = selections.ranges.[batch.outputs.len]
     if (not hx-fragment(self.text(), r).ends-with("\n")) and text.ends-with("\n") {
       text = text.drop-right(1)
@@ -97,15 +169,15 @@ ns for app {
       let memory = s.memory.space()
       batch.outputs.append-in(memory, text.copied-in(memory))
       batch.keep.append-in(memory, success)
-      if (not batch.shared()) or batch.outputs.len >= selections.ranges.len break
+      if (not batch.kind.shared()) or batch.outputs.len >= selections.ranges.len break
     }
     p.destroy()
     if batch.outputs.len < selections.ranges.len {
       let _ = self.hx-launch-filter().try
       return :ok false
     }
-    if batch.kind == "<A-|>" return :ok true
-    if batch.kind == "\$" {
+    if batch.kind is :pipe-to return :ok true
+    if batch.kind is :keep {
       let kept: list[doc/directed] = []
       let main: size = -1
       for range in selections.ranges {
@@ -121,8 +193,8 @@ ns for app {
     let plan = hx-plan.0 | .{ primary = selections.primary }
     let offset: size = 0
     for range in selections.ranges {
-      let start = if (batch.kind == "<A-!>") range.hi() else range.lo()
-      let end = if (batch.kind == "!") range.lo() else range.hi()
+      let start = if (batch.kind is :append) range.hi() else range.lo()
+      let end = if (batch.kind is :insert) range.lo() else range.hi()
       let data = batch.outputs.[it-index]
       plan.add(start, end, data)
       let from = start + offset

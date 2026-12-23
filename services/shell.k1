@@ -85,10 +85,19 @@ ns for app {
     true
   }
 
+  fn can-cancel-shell(*self): bool {
+    // Ctrl-C closes the active prompt first. A background selection
+    // filter can only be interrupted from the pane that started it.
+    if self.mode is :select-query return false
+    if self.shell.proc.pid <= 0 return self.jobs.len > 0
+    let owner = self.shell.batch.owner
+    owner.document == self.view().buffer-id and owner.window == self.window-identity()
+  }
+
   fn cancel-shell(*self) {
     if self.shell.proc.pid > 0 {
       close-shell(self.shell.&)
-      self.say("Command stopped. No output applied")
+      self.notice("Shell command cancelled")
     } else if self.jobs.len > 0 self.cancel-job(self.jobs.[self.jobs.len - 1].task)
   }
 
@@ -147,7 +156,7 @@ ns for app {
     if self.hx-finish-filter() is {
       :ok false -> { return changed },
       :ok true -> self.say(""),
-      :err reason -> self.warn(reason)
+      :err reason -> self.refuse-command(reason)
     }
     close-shell(s)
     true

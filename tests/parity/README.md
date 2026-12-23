@@ -165,6 +165,19 @@ Run `python3 tests/parity/vim_clipboard.py .cache/editor-update/target/release/r
 
 Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red` for multi-selection clipboard commands. In-memory clients supply system and primary text, reject writes, simulate external copies and exercise legacy attachments. A private PTY captures OSC 52 output from the K1 client against both owners. The in-memory provider also checks clipboard searches, nested macros, invalid notation and their read and write order. The [Felix harness](../felix.k1) follows Rust’s special register-copy token for F12. A separate session sends an ordinary F12 event. The test checks decoded fragments, ordering, terminal frames, saved bytes and undo without reading or writing a desktop clipboard.
 
+Run `python3 tests/parity/helix_shell.py .cache/editor-update/target/release/red` on Unix
+to compare shell completions, register and history input, cancellation and the five
+typed filter forms. The fixture supplies a private PATH. It checks completed
+arguments before submission, the bytes received by a pipe, styled selections,
+saved bytes and undo. No user commands or shell startup files are needed.
+
+Run `python3 tests/parity/helix_filter_status.py .cache/editor-update/target/release/red`
+for failed commands and mixed output. The driver checks each editor's exact
+save independently. K1 uses the exit status for each range and never inserts
+diagnostics. One failed replacement cancels the entire edit. A successful
+empty result with no diagnostics can still delete the selection. Use
+`--strict` to fail on any saved-text difference.
+
 Run `python3 tests/parity/helix_filters.py .cache/reference/target/release/red` on Unix to test late filter results after the cursor moves away and back. Closing the originating split and keeping only a different split both stop the child process. The driver checks that a new filter can run and that undo restores the file.
 
 Use `python3 tests/parity/windows.py .cache/reference/target/release/red` for keyboard and mouse divider changes, nested splits, zoom and balance. The focus cases exercise all four directions, previous panes and edges with `wrap_window_navigation` on and off. Compare the full styled grid and both cursor positions through focus loss, an interrupted drag and terminal resizing. The [callback comparison](file_events.py) also checks the order of individual divider moves within a single input batch.

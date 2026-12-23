@@ -60,6 +60,19 @@ ns for helix {
     values.[0] = entry
   }
 
+  fn register-previews(*self): span[slot] {
+    let entries: list[slot] = []
+    if self.reg.values.non-empty() entries.append(self.reg | .{ name = "\"" })
+    let history: ?slot = :none
+    for entry in self.slots {
+      if entry.name == "/" { history = :some entry }
+      else entries.append(entry)
+    }
+    entries.sort-by(fn item. item.name)
+    if history is :some item entries.append(item)
+    entries.as-span()
+  }
+
   fn history(*self): span[string] { self.history-copy.as-span() }
 }
 

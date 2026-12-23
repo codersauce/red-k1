@@ -442,6 +442,7 @@ ns for app {
           // A command handler sees Normal mode. Publish the change before
           // it runs, so plugins observe the same order as the editor.
           if before is :some state self.notify-input(state, "EnterMode", local = false)
+          if self.hx.enabled and self.hx-typed-filter(command.trim-ascii-space()) return
           self.command(command)
         } else {
           self.restore-search()

@@ -83,7 +83,7 @@
         if a.text().len() > 32768 break
         // Random keystrokes can spell shell redirection. Exercise editing
         // and cancellation here. The shell fixtures use controlled commands.
-        if key == "<Enter>" and a.mode is :select-query and editor/shell-query(a.hx.op) {
+        if key == "<Enter>" and a.mode is :select-query and a.hx.filter.is-some() {
           a.key("<Esc>")
         } else { a.key(key) }
         if (group + i) % 16 == 0 {

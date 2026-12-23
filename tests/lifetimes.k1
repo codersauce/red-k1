@@ -202,6 +202,41 @@
 }
 
 #if k1/test ns test-lifetimes {
+  fn(test-runtime) helix-shell-candidates-follow-the-prompt() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let _ = a.install("", "abc\n", :none)
+    let h = a.hx.&
+    // Keep the PATH fixture alive across prompt and scratch resets.
+    h.programs = :some ["abc", "alpha", "other"]
+    h.store("a", ["abc"])
+    let live: size = 0
+    for i in 0.until(64) {
+      let mark = mem/current-arena().mark()
+      a.key("|")
+      a.key("a")
+      a.key("<Tab>")
+      assert-equals(a.prompt, "abc")
+      a.key("<C-u>")
+      a.key("<C-r>")
+      assert-equals(h.matches.[0], "a abc")
+      a.key("a")
+      assert-equals(a.prompt, "abc")
+      assert(h.choices.reserved() > 0)
+      a.key("<Esc>")
+      mem/current-arena().pop-to-mark(mark)
+      assert(h.matches.is-empty())
+      assert(h.choices.memory.is-none())
+      assert(h.filter.is-none())
+      assert-equals(a.shell.proc.pid, 0)
+      if i == 0 { live = lifetime/census/live }
+      assert-equals(lifetime/census/live, live)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) helix-registers-and-prompt-ownership() {
     let before = lifetime/census/live
     let a = editor/new()

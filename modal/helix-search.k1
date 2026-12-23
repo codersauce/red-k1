@@ -84,7 +84,7 @@ fn hx-regex(query: string): ?pattern/matcher {
 
 ns for app {
   fn hx-begin-query(*self, op: string) {
-    let name = if shell-query(op) "|" else self.hx.current-slot("/")
+    let name = self.hx.current-slot("/")
     if name == "+" or name == "*" {
       self.hx-transfer(name, :query, 1, [op])
     } else self.hx-open-query(op, name, self.hx-values(name))
@@ -100,7 +100,6 @@ ns for app {
     state.query-top = self.hx-viewport()
     state.history-index = -1
     state.candidate = -1
-    state.shell-register = false
     // Prompt navigation must see the history at the moment the query opened.
     let a = state.query-memory.space()
     state.history-name = name.copied-in(a)
@@ -122,7 +121,7 @@ ns for app {
       self.warn("Document changed. Selection search cancelled")
       return
     }
-    if shell-query(state.op) { self.hx-shell-input(key); return }
+    if state.filter.is-some() { self.hx-shell-input(key); return }
     let cancel = key == "<Esc>" or key == "<C-c>"
     let submit = key == "<Enter>"
     if submit and state.candidate >= 0 and self.prompt.ends-with("/") {
@@ -227,10 +226,12 @@ ns for app {
   }
 }
 
-fn hx-query-label(op: string): string {
+fn hx-query-label(h: *helix): string {
+  if h.filter is :some kind return kind.label()
+  let op = h.op
   if op is {
     "s" -> "select:", "S" -> "split:", "/" or "?" -> "search:",
-    "K" -> "keep:", "<A-K>" -> "remove:", "|" -> "pipe:",
+    "K" -> "keep:", "<A-K>" -> "remove:",
     _ -> "$op:"
   }
 }

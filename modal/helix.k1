@@ -38,7 +38,11 @@ type helix = {
   history-copy: list[string],
   last-search: string,
   history-name: string,
+  filter: ?filter-kind,
   shell-register: bool,
+  programs: ?span[string],
+  choices: lifetime/region,
+  replace-from: size,
   history-index: size,
   candidates: span[string],
   matches: span[string],
@@ -71,8 +75,12 @@ ns for helix {
     self.history-copy = .0
     self.history-name = ""
     self.op = ""
+    self.filter = :none
+    self.shell-register = false
     self.candidates = []
     self.matches = []
+    self.replace-from = 0
+    self.choices.release()
     self.query-memory.release()
   }
 
