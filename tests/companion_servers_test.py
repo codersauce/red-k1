@@ -27,6 +27,8 @@ def serve(name):
         method = msg.get("method")
         with Path(name + ".log").open("a") as log:
             log.write(json.dumps(msg) + "\n")
+        if method == "exit":
+            return
         doc = msg.get("params", {}).get("textDocument", {}) if msg.get("params") else {}
         if method == "textDocument/didOpen":
             reply(method="textDocument/publishDiagnostics", params={
@@ -117,6 +119,14 @@ class CompanionServersTest(unittest.TestCase):
         self.assertEqual(source.read_bytes(), b"lint\nmore\n")
         ed.send("u")
         ed.wait(lambda: any("1 text" in line for line in ed.lines.values()))
+        # The undo frame can precede either server's last didChange. Let both
+        # consume the edit and shut down before the temporary log directory goes.
+        for name in ("compiler", "lint"):
+            ed.wait(lambda: len(requests(name, "didChange")) >= 2)
+            changes = requests(name, "didChange")
+            self.assertEqual([m["params"]["textDocument"]["version"] for m in changes], [2, 3])
+        ed.quit()
+        self.assertEqual(source.read_bytes(), b"lint\nmore\n")
 
 
 if __name__ == "__main__":
