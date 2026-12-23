@@ -94,6 +94,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Finishing a Markdown paragraph after a parsing timeout
+
+At `951578f`, K1 [resumes unfinished paragraphs](../services/markdown-inline.k1) in source order during idle time. The current paragraph keeps a stable copy of its input and one parser until parsing finishes or the document changes.
+
+The Mac development build from tree `931e0c32` passed 34 focused checks, 796 sanitizer checks, seven local server tests and 19 comparison groups against the published Rust 0.17.0 release.
+
+The Debian QEMU trial verified 1,645 input paths and used a loopback server with no external network interface. Across five runs with 42, 12, 42, 65 and 42 images, the development binary (digest prefix `9696aa26f6f8`) requested each URL exactly once while navigating from the beginning to the end and back. All seven network process tests and eight focused sanitizer checks passed.
+
 ### Reviewing and repeating Vim substitutions
 
 At `d98e1c4`, use `:%s/pattern/replacement/gc` to review each match across a file. The command leaves the current search unchanged. Pressing `.` after a confirmed change asks for confirmation again. One undo restores the accepted changes together. Set `k1_substitute_options = true` for additional options such as `n` to count matches.
@@ -152,7 +160,7 @@ The signed hidden AppKit test passed text, accessibility, save and undo checks a
 
 The first Debian run at `4d153be` stopped at 782 of 783 ordinary tests. The image index contained zero rows where the fixture expected 42. With only the image and job fixture changes from `2f3ed40`, the same terminal binary (digest prefix `a4dbf7bf215d`) passed five runs of seven focused checks, 783 ordinary and 783 optimized tests and 63 terminal replays. The original cause remains unconfirmed.
 
-The `4d153be` Debian retry then stopped in the [42-image test](../tests/picture_network_test.py). The process suite took 401.171 seconds, with 516 passes, two skips and one failure. On the same binary, a local test server received all 12 expected requests in a smaller trial. It received none in three 42-image trials and one 65-image trial. Editing the document did not restore the requests.
+The `4d153be` Debian retry then stopped in the [42-image test](../tests/picture_network_test.py). The process suite took 401.171 seconds, with 516 passes, two skips and one failure. On the same binary, a local test server received all 12 expected requests in a smaller trial. It received none in three 42-image trials and one 65-image trial. Editing the document did not restore the requests. The [later development checks](#finishing-a-markdown-paragraph-after-a-parsing-timeout) repeated those input sizes after the parser change.
 
 ### Reflowing Helix selections in one undo step
 
