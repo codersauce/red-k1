@@ -212,15 +212,6 @@ fn delimiters(text: string, marks: bool, styles: buffer[ink], table: ?buffer[scr
   }
 }
 
-fn alert(text: string): ?string {
-  if not text.starts-with(">") return :none
-  if text.drop(1).trim-ascii-space().to-ascii-lower() is {
-    "[!note]" -> :some "ℹ Note", "[!tip]" -> :some "✦ Tip",
-    "[!important]" -> :some "◆ Important", "[!warning]" -> :some "⚠ Warning",
-    "[!caution]" -> :some "× Caution", _ -> :none
-  }
-}
-
 fn present-line(
   data: *index, text: string, first: size, tabs: unicode/stops, marks: bool, caret: ?size, hide: bool, math: bool
 ): ?line {
@@ -234,10 +225,14 @@ fn present-line(
   }
   if not interesting return :none
   let result = line.0
-  if hide and alert(text) is :some message {
-    if caret.is-some() return :none
-    result.fixed(first, message, :note)
-    return :some result
+  if hide and data.alerts.len > 0 {
+    for marker in data.alert-marks(first, first + text.len()) {
+      if not marker.header continue
+      if caret is :some at and at >= marker.at return :none
+      result.source(first, text.take(marker.at - first), [], [], tabs)
+      result.fixed(marker.at, marker.kind.label(), :note)
+      return :some result
+    }
   }
   let styles = buffer/filled(text.len(), ink:plain)
   link-ink(data, first, styles)

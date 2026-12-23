@@ -20,6 +20,7 @@ type index = {
   links: span[link],
   images: list[image-ref],
   tags: list[html-tag],
+  alerts: list[alert-mark],
   tables: list[table],
   scanned: bool,
   sections: list[section]
@@ -197,7 +198,9 @@ ns for index {
     while stack.len > 0 {
       let n = stack.[stack.len - 1]
       stack.len = stack.len - 1
-      if syntax/kind(n) is {
+      let kind = syntax/kind(n)
+      if kind == "block_quote" self.record-alert(t, n)
+      if kind is {
         "atx_heading" or "setext_heading" -> {
           let text = title-of(t, n)
           let mark = unique(used.&, text.title)
@@ -241,6 +244,7 @@ ns for index {
         }
       }
     }
+    if self.alerts.len > 1 self.alerts.sort-by(fn marker. marker.at)
     self.headings = headings.as-span()
     self.tasks = tasks.as-span()
     self.literal = literal.as-span()

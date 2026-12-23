@@ -91,7 +91,9 @@ fn draw-source(
     image.draw(a.pictures.&, f, area.x + l.gutter, y, l.width, part.column)
     return .0
   }
-  draw-content(a, f, w, b, l, part, y, focus, highlights, ranges, active, paper)
+  let used = draw-content(a, f, w, b, l, part, y, focus, highlights, ranges, active, paper)
+  draw-alerts(a, f, w, b, l, part, y)
+  used
 }
 
 fn draw-content(

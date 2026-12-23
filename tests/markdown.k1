@@ -133,6 +133,38 @@
 }
 
 #if k1/test ns tests-markdown {
+  fn(test-runtime) nested-alerts-retain-their-own-markers-until-the-header-changes() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    a.surface-size(60, 18)
+    let text = "top\n\n> [!NOTE]\n> plain\n> > [!warning]\n> > inner\n> end\n\n> regular\n> [!TIP]\n"
+    let b = a.install("alerts.md", text, :none)
+    a.view().wrap = :some true
+    let t = b.data.text.&
+    for i in 0.until(12) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let shown = editor/paint(a)
+      assert(shown.row-text(2).contains-string("ℹ Note"))
+      assert(shown.row-text(4).contains-string("> ⚠ Warning"))
+      assert(shown.row-text(9).contains-string("> [!TIP]"))
+      let markers = b.markdown.alert-marks(t.start(5), t.end(5))
+      assert-equals(markers.len(), 2)
+      assert(markers.[0].kind is :note and markers.[1].kind is :warning)
+      assert-equals(markers.[1].at, t.start(5) + 2)
+      test-editor/keys(a, ["4", "j", "6", "l", "r", "X"])
+      let _ = editor/paint(a)
+      let changed = b.markdown.alert-marks(t.start(5), t.end(5))
+      assert-equals(changed.len(), 1)
+      assert(changed.[0].kind is :note)
+      test-editor/keys(a, ["u", "g", "g", "0"])
+      assert(t.matches(text))
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) inline-html-pairs-preserve-source-and-reset-after-edits() {
     let before = lifetime/census/live
     let a = editor/new()

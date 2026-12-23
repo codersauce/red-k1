@@ -72,12 +72,63 @@ CASES.update({
 })
 
 
+ALERTS = """lead
+
+> [!NOTE]
+> first *line* with [a **link**](doc.txt)
+> second
+>
+> third
+
+> [!tip]
+> hint
+
+>[!IMPORTANT]
+> marked
+
+> [!Warning]
+> careful
+
+> [!CAUTION]
+> error
+
+> [!NOPE]
+> plain
+
+end
+"""
+NESTED = "lead\n\n> [!NOTE]\n> outer\n> > [!warning]\n> > inner\n> continues\n> > nested again\n> text\n\nend\n"
+MESSAGE = "top\n\n> [!CAUTION]\n> edit caution\n> more\n\n# End\n"
+ORDINARY = "top\n\n> plain\n> [!TIP]\n> plain again\n\n> [!NOTE] suffix\n> next\n\nhello\n> [!TIP]\n> tip\n\nend\n"
+INDENT = "top\n\n  > [!NOTE]\n  > indent\n\n>   [!NOTE]   \n> yes\n\n>\t[!TIP]\n> tab\n\n   >[!WARNING]\n   > caution\n\nend\n"
+COMPACT = "top\n\n> [!NOTE]\n> Caution\n> [!WARNING]\n> Danger\n\n> [!TIP]\n>\n> nested\n\nend\n"
+EDGE = "top\n\n> [!IMPORTANT]\n> αβ γδ, 控制 ✨ !\n> hello world long line to wrap.\n\nend\n"
+FENCES = "top\n\n> [!NOTE]\n> lead\n\n```md\n> [!TIP]\n> raw\n```\n\n    > [!TIP]\n\nend\n"
+
+CASES.update({
+    "alert-kinds": Case(ALERTS, ((94, 33), "2j", "l", "l", "j", "j", "2j", "G", "gg")),
+    "alert-nested": Case(NESTED, ("", "2j", "2j", "l", "l", "j", "0", "j", "j", "gg")),
+    "alert-body": Case(ORDINARY, ("", "G", "gg", "3j", "2l", "j", "gg")),
+    "alert-spaces": Case(INDENT, ("", "2j", "l", "l", "2l", "3j", "3j", "3j", "gg")),
+    "alert-compact": Case(COMPACT, ("", "2j", "j", "j", "j", "3j", "gg")),
+    "alert-tiny": Case(EDGE, ((22, 10), (13, 10), "2j", "l", "j", "k", "gg")),
+    "alert-wrap": Case(EDGE, ((28, 13), ":nowrap\r", "2j", ":wrap\r", "gg")),
+    "alert-fences": Case(FENCES, ("", "2j", "j", "5j", "gg")),
+    "alert-off": Case(MESSAGE, ("", "2j", "j", ":markdown-conceal\r", "gg"), ("markdown_conceal=false",)),
+    "alert-edit": Case(MESSAGE, ("", "2j", "4l", "rT", SAVE, "u", SAVE, "gg"),
+                       writes=(MESSAGE.replace("CAUTION", "TAUTION"), MESSAGE)),
+    "alert-select": Case(MESSAGE, ("", "2j", "v", "l", "j", ESC, "V", "k", ESC, "gg")),
+    "alert-search": Case(MESSAGE, ("", "/CAUTION", "\r", "n", "gg", ":nohlsearch\r")),
+    "alert-split": Case(EDGE, ("", ":vsplit\r", "2j", ":markdown-conceal\r", "\x17w", "gg")),
+})
+
+
 def compare(red, names, themes):
     total = failed = saves = 0
     for name in names:
         if themes:
-            text = SAMPLES["html"] + SAMPLES["links"]
-            case = Case(text, ("", "2j", "5l", "gg"), (f"theme={name}.json",))
+            text = SAMPLES["html"] + SAMPLES["links"] + "\n" + ALERTS
+            case = Case(text, ((96, 44), "2j", "5l", "gg"), (f"theme={name}.json",))
         else:
             case = CASES[name]
         expected = run(red, True, case)

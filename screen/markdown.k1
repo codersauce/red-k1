@@ -69,13 +69,47 @@ ns for app {
     if data.in-code(row) return :none
     if data.table-at(row).is-some() and self.tables-enabled(w) return :none
     let t = b.data.text.&
-    let hide = (w.wrap ? self.options.wrap) and (w.markup.conceal ? value/yes(value/field(self.config, "markdown_conceal"), true))
+    let hide = self.conceal-markdown(w)
     let math = w.markup.math ? value/yes(value/field(self.config, "markdown_math"), false)
     if (not hide) and not math return :none
     data.collect-links(t)
     let marks = w.markup.marks ? value/yes(value/field(self.config, "markdown_extended_marks"), true)
     let cursor: ?size = if active and t.row(w.cursor) == row :some w.cursor else :none
     markdown/present-line(data, t.line(row), t.start(row), b.indentation.tabs(), marks, cursor, hide, math)
+  }
+
+  fn conceal-markdown(*self, w: *window): bool {
+    (w.wrap ? self.options.wrap) and (w.markup.conceal ? value/yes(value/field(self.config, "markdown_conceal"), true))
+  }
+}
+
+// Quote prefixes contain only spaces and ASCII markers. They keep their
+// source columns even when inline content later in the line is hidden.
+fn draw-alerts(a: *app, f: *frame, w: *window, b: *item, l: layout, part: segment, y: size) {
+  if b.markdown.alerts.len == 0 or b.markdown.revision != b.data.revision or part.column > 0 return
+  if y < 0 or y >= f.rows or not a.conceal-markdown(w) return
+  let left = w.area.x + l.gutter
+  let t = b.data.text.&
+  let first = t.start(part.row)
+  for mark in b.markdown.alert-marks(first, t.end(part.row)) {
+    let col = mark.at - first
+    if col >= l.width or left + col >= f.cols break
+    let cell = f.cells.[y * f.cols + left + col].&
+    let key = if mark.kind is {
+      :note -> "editorInfo.foreground", :tip -> "terminal.ansiGreen",
+      :important -> "terminal.ansiMagenta", :warning -> "editorWarning.foreground",
+      :caution -> "editorError.foreground"
+    }
+    let surface = screen/channels(f.rgb(:paper))
+    let color = if f.swatch(key) is :some c c.raw.over(surface).decimal()
+                else if f.scope("markup.quote") is :some quote and quote.fg is :some fg fg.over(surface).decimal()
+                else f.rgb(:text)
+    if mark.header and cell.text != ">" {
+      let n = display-cells(mark.kind.label()).min(l.width - col)
+      f.tint(left + col, y, n, color)
+    } else if cell.text == ">" {
+      cell.ink = f.layered-ink(.{ fg = color, bg = "" }, cell.bg)
+    }
   }
 }
 
@@ -88,7 +122,7 @@ fn project-line(
   let base: size = 0
   let start = t.start(row)
   for glyph in glyphs {
-    if glyph.column > base and glyph.column + glyph.width + inset > base + width {
+    if (not glyph.style is :note) and glyph.column > base and glyph.column + glyph.width + inset > base + width {
       result.append(.0 | .{
         row, start, end = glyph.at, column = base, inset, inline = true, projection = :some glyphs.slice(first, it-index)
       })

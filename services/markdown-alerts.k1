@@ -1,0 +1,75 @@
+// Alert labels and colored quote markers share one document index.
+// A marker can start an alert only at the start of a blockquote.
+ns markdown
+
+type alert-kind = either(u8) { note, tip, important, warning, caution }
+type alert-mark = { at: size, kind: alert-kind, header: bool }
+
+ns for alert-kind {
+  fn label(self): string {
+    if self is {
+      :note -> "ℹ Note", :tip -> "✦ Tip", :important -> "◆ Important",
+      :warning -> "⚠ Warning", :caution -> "× Caution"
+    }
+  }
+}
+
+fn alert-type(text: string): ?alert-kind {
+  let tag = text
+  if tag.starts-with(" ") { tag = tag.drop(1) }
+  if not tag.starts-with("[!") return :none
+  if tag.trim-ascii-space().to-ascii-lower() is {
+    "[!note]" -> :some :note,
+    "[!tip]" -> :some :tip,
+    "[!important]" -> :some :important,
+    "[!warning]" -> :some :warning,
+    "[!caution]" -> :some :caution,
+    _ -> :none
+  }
+}
+
+fn quote-at(text: string, depth: size): ?size {
+  let i: size = 0
+  while i < text.len() and text.[i] == ' ' and i < 3 { i = i + 1 }
+  for n in 0.until(depth + 1) {
+    if i >= text.len() or text.[i] != '>' return :none
+    if n == depth return :some i
+    i = i + 1
+    if i < text.len() and text.[i] == ' ' { i = i + 1 }
+  }
+  :none
+}
+
+ns for index {
+  fn record-alert(*self, t: *doc/text, n: syntax/node) {
+    let start = syntax/start(n)
+    let first = t.row(start)
+    let line = t.line(first)
+    if not line.contains-string("[!") return
+    // A nested marker may use a different number of spaces on each
+    // body line. Match its depth instead of copying its byte column.
+    let depth: size = 0
+    let pos = start - t.start(first)
+    while pos < line.len() and line.[pos] == ' ' { pos = pos + 1 }
+    for c in line.take(pos) { if c == '>' { depth = depth + 1 } }
+    if quote-at(line, depth) != :some pos return
+    require alert-type(line.drop(pos + 1)) is :some kind else { return }
+    let last = t.row((syntax/end(n) - 1).max(start))
+    for row in first.until(last + 1) {
+      require quote-at(t.line(row), depth) is :some offset else { continue }
+      self.alerts.append-in(self.memory.space(), .{ at = t.start(row) + offset, kind, header = row == first })
+    }
+  }
+
+  fn alert-marks(*self, start: size, end: size): span[alert-mark] {
+    let lo: size = 0
+    let hi = self.alerts.len
+    while lo < hi {
+      let mid = lo + (hi - lo) / 2
+      if self.alerts.[mid].at < start { lo = mid + 1 } else { hi = mid }
+    }
+    hi = lo
+    while hi < self.alerts.len and self.alerts.[hi].at < end { hi = hi + 1 }
+    self.alerts.as-span().slice(lo, hi)
+  }
+}
