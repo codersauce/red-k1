@@ -73,7 +73,7 @@ At `f05445f`, all 238 distinct test references in 380 evidence records resolved 
 
 Fresh checks covered both protocol v5 client directions, 16 directory restores, transfers with 502 and 1,024 buffers, 406 plugin authoring cases and all 21 recovery groups.
 
-Rust Red’s main branch still pointed to `a9af0d1f` at 15:58 UTC on December 23. The configured registry still lacked Wasmtime 48.0.12 during the latest full locked build retry at 16:08–16:09 UTC. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19 and 14:58 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
+Rust Red’s main branch still pointed to `a9af0d1f` at 17:46 UTC on December 23. The configured registry still lacked Wasmtime 48.0.12 for the full locked build. The same dependency blocked earlier attempts at 04:37, 08:39, 10:11, 12:19, 14:58 and 16:08–16:09 UTC. The isolated terminal executable (digest prefix `76f3ad203e4f`) retained 493 dependency identities with the same exclusions as the [earlier terminal build](#testing-the-updated-rust-editor). Of the 61 files in this update, 59 matched upstream byte for byte, including every changed editor source file.
 
 The [published Apple Silicon release](https://github.com/codersauce/red/releases/tag/v0.17.0) provides a second reference. Its tag, `4da31e70`, differs from `a9af0d1f` in [16 files](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). Verification covered the signed checksum list, release archive (digest prefix `744772e5d536`) and terminal executable (`3f2813b1001f`). Release comparisons stay separate from the current inventory.
 
@@ -94,6 +94,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Reviewing and repeating Vim substitutions
+
+At `d98e1c4`, use `:%s/pattern/replacement/gc` to review each match across a file. The command leaves the current search unchanged. Pressing `.` after a confirmed change asks for confirmation again. One undo restores the accepted changes together. Set `k1_substitute_options = true` for additional options such as `n` to count matches.
+
+The optimized Mac development tree `54ad5e3e` ran against isolated Rust `a9af0d1f` and the published 0.17.0 release separately. Each [72-case comparison](../tests/parity/substitute.py) matched 355 screens and 144 saves. Nine [local server workflows](../tests/parity/substitute_language.py) checked 37 messages and 18 saves. Another 35 callback histories covered 255 events.
+
+Seven [dot-repeat trials](../tests/parity/substitute_repeat.py) matched 31 of 58 screens directly. Reissuing the same command with fresh confirmation supplied the control for all 58 screens and 14 saves per reference. All 32 groups against the published release passed.
+
+The build passed `make check`, 794 sanitizer checks and [48 confirmation cycles](../tests/substitute.k1). After correcting a nonexistent module name in the first invocation, 144 process tests passed. Across 13 per-key suites against the isolated terminal, 28,382 states matched directly and 116 corrections were verified separately.
+
+**Memory for one substitution plan.** A separate helper test replaced 4,096 adjacent bytes on a single line. Sharing the literal replacement reduced the combined reservation for the plan and document edits from 383,280 to 326,944 bytes. History stayed at 336,198 bytes. Scratch space used after planning was 112 bytes. This check did not measure time or total process memory.
+
 ### Checking a file before applying shell output
 
 At `397cffd`, K1 checks for changes on disk before applying a completed filter to the original document revision. When the filter returns its input byte for byte, K1 preserves mixed line endings and adds no undo step or change notification. Both [regression tests](../tests/shell.k1) failed before the fix.
@@ -107,6 +119,8 @@ The final Mac development run passed all 66 groups against isolated Rust `a9af0d
 The frozen Apple Silicon build at `397cffd` (digest prefix `c94b113018cf`) passed its self-check, 786 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 179.075 seconds, with 518 passes and two skips. The desktop build and signed hidden AppKit test passed with a 1080 × 680 capture. Benchmarks ran with a guest active.
 
 Renaming a line-ending test broke three historical evidence links. At `4dc5310`, a separate [filter output test](../tests/jobs_test.py) restored the check. The Jobs view hides terminal escape sequences. Saving the filtered text preserves those bytes and CRLF endings. All 11 Jobs tests passed.
+
+The same frozen `397cffd` binary passed all 18 comparison groups against the published Rust 0.17.0 release.
 
 ### Making job age and input timing explicit in tests
 
@@ -133,6 +147,8 @@ During development, fixed storage for command text caused five failures in 105 t
 The final development run passed 44 comparison groups against isolated Rust `a9af0d1f`, including Jobs and the language server checks. The frozen Apple Silicon build at `4d153be` (terminal digest prefix `9daf84a4a8e8`) passed its self-check, 784 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 163.084 seconds, with 517 passes and two skips.
 
 The signed hidden AppKit test passed text, accessibility, save and undo checks and captured a 1080 × 680 frame. Benchmarks ran with a Debian guest active.
+
+The first Debian run at `4d153be` stopped at 782 of 783 ordinary tests. The image index contained zero rows where the fixture expected 42. With only the image and job fixture changes from `2f3ed40`, the same terminal binary (digest prefix `a4dbf7bf215d`) passed five runs of seven focused checks, 783 ordinary and 783 optimized tests and 63 terminal replays. The original cause remains unconfirmed.
 
 ### Reflowing Helix selections in one undo step
 
