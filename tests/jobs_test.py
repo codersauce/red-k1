@@ -201,6 +201,25 @@ end}
         ed.quit(":wq\r")
         self.assertEqual(path.read_bytes(), b"start\nend")
 
+    def test_only_display_output_is_stripped_from_filters(self):
+        path = self.root / "windows.txt"
+        path.write_bytes(b"original\r\n")
+        payload = b"first \x1b[31mword\x1b[0m\r\nnext \x1b]0;hidden\x07line\r\n"
+        (self.root / "payload").write_bytes(payload)
+        ed = Editor(self.root, [path.name])
+        self.addCleanup(ed.close)
+        ed.sees("original")
+        ed.send(":%!cat payload\r", frame=False)
+        ed.sees("Shell finished")
+        # Only the Jobs view joins words separated by terminal controls.
+        ed.sees("first word")
+        ed.sees("next line")
+        self.assertNotIn(b"\x1b]0;hidden", ed.raw)
+        self.assertEqual(path.read_bytes(), b"original\r\n")
+        self.close_filter(ed)
+        ed.quit(":wq\r")
+        self.assertEqual(path.read_bytes(), payload)
+
     def test_filter_uses_the_document_line_ending(self):
         e = self.e
         e.send(":%!printf 'first\\r\\nnext\\r\\n'\r")
