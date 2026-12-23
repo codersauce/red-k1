@@ -217,6 +217,18 @@ results in the [port log](../docs/port-log.md).
   unchanged. The [arena test](../tests/lifetimes.k1) repeatedly inserts
   and removes 16,384 lines and checks that both regions reuse capacity.
 
+## 2026-12-23 · Temporary spans at 00613cc
+
+- **A short span can allocate inside a loop.** In a local test of the
+  [desktop image sampler](../desktop/picture-pixels.k1), constructing
+  `[paper.r, paper.g, paper.b]: span[size]` inside each pixel calculation
+  reserved 149,028 bytes for one 201 × 24 strip. Hoisting the three
+  channels to the strip reduced that to 32,332 bytes with the same
+  sanitizer build on Apple Silicon. The [strip test](../tests/native-images.k1)
+  starts with a 4 KiB arena, counts every chunk, and checks the pixels
+  against one continuous 201 × 95 surface. These are arena reservations
+  for one scratch operation. They do not measure process memory.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
