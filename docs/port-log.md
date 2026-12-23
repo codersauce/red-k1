@@ -82,6 +82,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Searching large files and frequent matches
+
+At `23da570`, the Vim preview for `/zebra` reached line 123,458 of a 2,222,237-byte file where K1 had stayed on line 1. A search for `/x` that previously failed now found 250,052 matches in 275,076 bytes.
+
+For frequent matches, the [search index](../modal/search-index.k1) stores the first and last byte of each hit in two bitmaps. A case-sensitive search for one ASCII byte can compare multiple bytes in parallel. K1 skips highlighting on individual lines longer than 512 KiB, including the line ending.
+
+On Apple Silicon, all 37 development comparison groups passed against the isolated Rust `a9af0d1f` terminal. The [large-file checks](../tests/parity/search_large.py) matched 45 screens and ten saves. The 67 edit histories matched 517 screens and 134 saves. Other checks covered 21 histories with 144 callbacks, 90 highlight screens, 198 status lines and 46 expressions with ten separate caret checks and 25 saves. All 713 sanitizer checks passed. Across 13 per-key suites, 28,382 states matched directly and 116 were checked separately.
+
+**Search timings.** Seven pairs of fresh launches alternated the two builds on each 10,485,766-byte input. A Debian guest was running. Each median measures time from the keystrokes to the expected mode and match count in the attached terminal. It excludes physical display time.
+
+| Matches | Build | `/x` preview | Enter | `n` next match |
+| ---: | --- | ---: | ---: | ---: |
+| 524,288 | Rust `a9af0d1f` | 13.72 ms | 0.50 ms | 0.36 ms |
+| 524,288 | K1 development | 7.02 ms | 1.05 ms | 0.23 ms |
+| 10,354,688 | Rust `a9af0d1f` | 149.65 ms | 0.59 ms | 0.42 ms |
+| 10,354,688 | K1 development | 6.71 ms | 1.05 ms | 0.22 ms |
+
 ### Which Vim keys carry over to Visual mode
 
 At `ce4e158`, Visual mode inherits Normal-mode movements and `:`. Character selections also inherit Ctrl-N. A binding such as `keys.normal.Q = "DeleteCurrentLine"` stays in Normal mode. Use `keys.visual.Q` to assign the key during a selection.
@@ -95,6 +112,20 @@ The frozen Apple Silicon binary passed 33 comparison groups against the publishe
 The Intel Mac and Windows x64 binaries passed static checks. The Windows build also passed under Wine 8 in a guest with Symbola. All payload hashes and the 1072 × 634 capture were verified.
 
 The frozen Apple Silicon build at `ce4e158` (binary digest prefix `120989c6c8d4`) passed its self-check, 710 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 141.773 seconds, with 497 passes and two skips. The signed AppKit hidden-window test passed, including a 1080 × 680 capture. The benchmark ran with a guest active.
+
+**Frozen rerun against isolated Rust `a9af0d1f`.** All 93 comparison groups passed at `ce4e158`. The Visual key suite repeated its 956 screens and 304 saves. Search covered 46 expressions, ten separate caret checks and 25 saves. Find Files matched 419 screens and 68 preference states. Key hints matched 61 screens, including 44 style checks.
+
+| Editing workflow | Matching screens | Matching saves |
+| --- | ---: | ---: |
+| Multiple cursors | 594 | 136 |
+| Undo branches | 231 | 50 |
+| Number edits | 127 | 46 |
+| Repeat | 467 | 220 |
+| Visual paste | 1,204 | 344 |
+| Linewise paste | 207 | 58 |
+| Transformations | 676 | 196 |
+
+The paste comparison checked four CRLF byte counts separately. A separate [plugin failure rerun](../tests/parity/plugin_failures.py) matched 42 of 46 styled screens exactly. The same four host traceback differences remained, and all 11 source jumps reached the expected lines.
 
 ### Restoring a Vim selection after commenting or joining
 
