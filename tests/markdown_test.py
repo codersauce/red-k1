@@ -111,6 +111,22 @@ class MarkdownTest(unittest.TestCase):
         e.sees("2:1 [2/2]")
         e.quit()
 
+    def test_macro_stops_before_editing_the_source_of_a_missing_link(self):
+        original = b"[first](missing.md)\nsecond\n"
+        self.path.write_bytes(original)
+        e = self.start()
+        e.send(":register a gxdd\r")
+        e.send("@a")
+        e.sees("Cannot open linked file")
+        e.send(":w!\r")
+        e.saved(self.path)
+        self.assertEqual(self.path.read_bytes(), original)
+        # The refusal applies only to that playback.
+        e.send("dd")
+        e.wait(lambda: "[first]" not in e.screen)
+        e.quit(":wq!\r")
+        self.assertEqual(self.path.read_bytes(), b"second\n")
+
     def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(self):
         self.path.write_text("[word](#new)\n\n# Old\n")
         e = self.start()

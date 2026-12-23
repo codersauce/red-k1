@@ -130,7 +130,7 @@
       assert-equals(c.hx-views.len, 1)
       a.switch-to(b)
       assert-equals(a.hx-set().ranges.len, 1)
-      if i % 2 == 0 a.close-view(true)
+      if i % 2 == 0 a.close-view()
       else {
         a.window-command("w")
         a.window-command("o")
@@ -171,7 +171,7 @@
     a.event(:mouse (down | .{ y = a.view().area.y }))
     let old = a.window-identity()
     assert(a.drag.is-some())
-    a.close-view(true)
+    a.close-view()
     assert(a.split(false))
     let _ = editor/paint(a)
     assert(a.window-identity() != old)

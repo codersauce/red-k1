@@ -204,6 +204,15 @@ class LanguageTest(unittest.TestCase):
         saved = [m for m in messages if m.get("method") == "textDocument/didSave"]
         self.assertEqual([m["params"]["text"] for m in saved], ["👋abc\r\n"])
 
+    def test_format_on_save_in_a_split_finishes_before_editor_quit(self):
+        e, log = self.fixture()
+        e.send(":vsplit\r")
+        e.sees("[2/2]")
+        e.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), "👋abc\r\n".encode())
+        rows = [json.loads(s) for s in log.read_text().splitlines()]
+        self.assertEqual(sum(m.get("method") == "textDocument/didSave" for m in rows), 1)
+
     def test_forced_save_bypasses_automatic_formatting(self):
         editor, log = self.fixture()
         editor.quit(":wq!\r")

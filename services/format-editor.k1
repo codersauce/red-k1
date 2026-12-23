@@ -47,7 +47,12 @@ ns for app {
     let target = if path == b.file.path "" else path
     if self.save(b, target, false) is :err reason { self.warn(reason); return }
     if issue.non-empty() self.warn("format-on-save unavailable, saved unformatted: $issue")
-    if close self.close-view(false)
+    // The child is released when polling returns. The completed
+    // write must no longer defer its own quit in the meantime.
+    if close {
+      self.formatter.saving = false
+      self.request-quit(false)
+    }
   }
 
   fn external-format(*self, b: *item, path: string, saving: bool, close: bool): bool {

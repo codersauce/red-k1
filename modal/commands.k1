@@ -50,7 +50,7 @@ ns for app {
     }
     if cmd != "x" or self.active().data.dirty {
       let _ = self.save-focused(path, cmd == "wq" or cmd == "x", force)
-    } else self.close-view(false)
+    } else self.request-quit(false)
   }
 
   fn save-focused(*self, path: string, close: bool, force: bool): bool {
@@ -73,7 +73,7 @@ ns for app {
       self.failed-save(b, reason)
       return false
     }
-    if close self.close-view(false)
+    if close self.request-quit(false)
     true
   }
 
@@ -89,8 +89,7 @@ ns for app {
     if self.active().file.path.is-empty() return
     let b = self.active()
     if b.data.dirty and not force {
-      self.notice("E37: No write since last change (add ! to override)")
-      self.error = true
+      self.refuse-command("E37: No write since last change (add ! to override)")
       return
     }
     if disk/read(b.file.path, disk/LIMIT) is {
@@ -125,9 +124,8 @@ ns for app {
   }
 
   fn command-error(*self, message: string) {
-    self.notice(message)
+    self.refuse-command(message)
     self.message-style = :failure
-    self.error = true
   }
 
   fn unknown-command(*self, input: string) {
@@ -151,7 +149,8 @@ ns for app {
     if cmd == "bufdo" { self.buffer-do(call.range, arg); return }
     if cmd == "j" or cmd == "join" { self.join-lines(call); return }
     if call.range.non-empty() { self.command-error("command ${value/quote(cmd)} does not support a line range"); return }
-    if (not batch) and self.scratch-command(input) return
+    if (not batch) and (cmd == "w" or cmd == "write" or cmd == "wq") and
+       arg.is-empty() and self.scratch-command(submit = true) return
     if self.guide-command(cmd, arg) return
     // K1-only names remain available to user-defined commands unless
     // their built-in handlers have been explicitly enabled.
@@ -198,10 +197,8 @@ ns for app {
       },
       "w" or "write" or "wq" or "wqa" or "wqall" or "wa" or "wall" or "x" or "xa" ->
         self.write-command(cmd, arg, force),
-      "q" or "quit" or "close" -> {
-        action = "CloseWindow"
-        if not self.quit-preview() self.close-view(force)
-      },
+      "q" or "quit" -> { action = "Quit"; self.request-quit(force) },
+      "close" -> { action = "CloseWindow"; self.close-view() },
       "qa" or "qall" or "quitall" -> self.quit-all(force),
       "sp" or "split" or "vs" or "vsp" or "vsplit" or "new" or "vnew" -> {
         let vertical = cmd.starts-with("v")

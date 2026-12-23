@@ -119,6 +119,40 @@ else:
         self.assertIsNone(e.proc.poll())
         e.quit()
 
+    def test_formatted_write_and_quit_finishes_after_saving_a_split(self):
+        e = self.start("hold")
+        e.send(":vsplit\r")
+        e.sees("[2/2]")
+        e.send(":wq\r")
+        e.wait(self.log.exists)
+        self.assertIsNone(e.proc.poll())
+        self.assertEqual(self.file.read_bytes(), b"before   \r\n")
+        (self.root / "release").touch()
+        e.wait(lambda: e.proc.poll() is not None)
+        e.check_modes()
+        self.assertEqual(e.proc.returncode, 0)
+        self.assertEqual(self.file.read_bytes(), "after 雪\r\n".encode())
+
+    def test_formatted_write_and_quit_cannot_discard_a_dirty_sibling(self):
+        other = self.root / "other.rs"
+        other.write_bytes(b"before\n")
+        e = self.start("hold")
+        e.send("iOne ")
+        e.send("\x1b")
+        e.sees("NORMAL")
+        e.send(":vsplit other.rs\r")
+        e.sees("[2/2]")
+        e.send(":wq\r")
+        e.wait(self.log.exists)
+        (self.root / "release").touch()
+        e.sees("The following buffers have unwritten changes")
+        e.sees("[2/2]")
+        e.sees("One before")
+        self.assertEqual(self.file.read_bytes(), b"before   \r\n")
+        self.assertEqual(other.read_bytes(), "after 雪\n".encode())
+        e.quit(":wqa!\r")
+        self.assertEqual(self.file.read_bytes(), b"One before   \r\n")
+
     def test_ctrl_c_and_force_write_do_not_run_another_formatter(self):
         e = self.start("wait")
         e.send(":w\r")

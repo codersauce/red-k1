@@ -150,7 +150,7 @@
     a.prepare-agent(true, "")
     assert(a.fresh-target())
     a.normal()
-    a.close-view(false)
+    a.close-view()
     assert(a.split(true))
     assert-equals(a.focus, slot)
     assert-equals(a.view().buffer-id, b.data.id)

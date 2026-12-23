@@ -1,4 +1,31 @@
 #if k1/test ns test-write-all {
+  fn(test-runtime) close-hides-the-view-but-a-quit-rechecks-every-document() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let left = a.install("left.txt", "left\n", :none)
+    a.close-view()
+    assert(not a.quit)
+    assert(a.split(true))
+    let right = a.install("right.txt", "right\n", :none)
+    test-editor/keys(a, ["i", "!", "<Esc>"])
+    a.close-view()
+    assert-equals(a.active().data.id, left.data.id)
+    assert(right.data.dirty)
+    test-editor/keys(a, ["i", "*", "<Esc>"])
+    a.request-quit(false)
+    assert(not a.quit)
+    assert-equals(a.msg, "The following buffers have unwritten changes: left.txt, right.txt")
+    a.request-quit(true)
+    assert(not a.quit)
+    assert(right.data.text.matches("!right\n"))
+    a.undo(false)
+    a.switch-to(right)
+    a.undo(false)
+    assert(right.data.text.matches("right\n"))
+    a.request-quit(false)
+    assert(a.quit)
+  }
+
   fn(test-runtime) delayed-quit-releases-the-whole-group-after-a-missing-or-cancelled-save() {
     let live = lifetime/census/live
     let a = editor/new()

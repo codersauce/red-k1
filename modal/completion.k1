@@ -154,7 +154,7 @@ fn(test-runtime) replacing-a-split-cannot-revive-the-same-buffer-completion() {
   let origin = a.completion.origin
   let slot = a.focus
   a.finish-insert()
-  a.close-view(false)
+  a.close-view()
   assert(a.split(true))
   a.start-insert(a.text().len())
   assert-equals(a.focus, slot)

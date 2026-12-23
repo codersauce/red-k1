@@ -73,7 +73,7 @@ ns for app {
   }
 
   fn follow-link(*self, split: bool) {
-    if self.try-link(split) is :err why self.notice(why)
+    if self.try-link(split) is :err why self.refuse-command(why)
   }
 
   fn try-link(*self, split: bool): result[empty, string] {

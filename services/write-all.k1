@@ -69,7 +69,7 @@ ns for app {
     if not group.phase is :idle { group.close = true; return true }
     for b in self.buffers {
       if self.writing(b) group.add(b, "")
-      else if b.data.dirty and (b.listed-file() or not self.session.enabled) {
+      else if self.blocks-quit(b) {
         group.clear()
         return false
       }

@@ -118,7 +118,7 @@ ns for app {
       }
       if self.active().preview.is-none() return false
     }
-    if self.focus == 0 self.delete-buffer(true) else self.close-view(true)
+    if self.focus == 0 self.delete-buffer(true) else self.close-view()
     self.reconcile-previews()
     true
   }

@@ -50,13 +50,9 @@ ns for app {
     self.follow-document(w)
   }
 
-  fn scratch-command(*self, input: string): bool {
+  fn scratch-command(*self, submit: bool): bool {
     require self.active().scratch is :some buffer else { return false }
-    let cmd = if input is {
-      "w" or "w!" or "write" or "write!" or "wq" or "wq!" -> buffer.submit,
-      "q" or "q!" or "quit" or "quit!" -> buffer.cancel,
-      _ -> return false
-    }
+    let cmd = if submit buffer.submit else buffer.cancel
     if cmd.is-empty() return false
     for w in self.workers {
       if w.instance != buffer.owner continue

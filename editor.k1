@@ -412,6 +412,13 @@ ns for app {
     self.message-style = :notice
   }
 
+  // A neutral notice can still mean that a command failed. Stop the
+  // rest of a mapping or macro before it edits the wrong document.
+  fn refuse-command(*self, text: string) {
+    self.notice(text)
+    self.error = true
+  }
+
   fn success(*self, text: string) {
     self.say("✓ $text")
     self.message-style = :success

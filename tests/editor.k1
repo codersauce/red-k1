@@ -900,7 +900,7 @@
       mem/current-arena().pop-to-mark(mark)
       a.click-bar(a.focus, 1)
       assert-equals(w.inbox.len, 1)
-      a.close-view(true)
+      a.close-view()
       a.notify-views()
       assert-equals(w.views.len, 1)
       let _ = sdk/host(a, w, "UpdateWindowBar", [:str "test", :int number, :array []], 3).!

@@ -105,7 +105,7 @@
     assert-equals(a.view().public-id(), 1)
     let original = a.windows().[0]
     a.select-window(original)
-    a.close-view(false)
+    a.close-view()
     assert-equals(a.view().public-id(), 1)
     assert(a.split(false))
     assert-equals(a.view().public-id(), 2)

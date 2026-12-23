@@ -158,32 +158,13 @@ ns for app {
     self.enter-window()
   }
 
-  fn close-view(*self, force: bool) {
+  // Closing a pane leaves its document, undo tree and pending writes
+  // in the buffer list. The last pane belongs to the editor until Quit.
+  fn close-view(*self) {
+    if self.focus == 0 return
     self.unzoom()
     self.resize = .0
-    if self.focus == 0 {
-      // :q! discards only the visible document. Only :qa! can discard
-      // unsaved edits hidden in other buffers.
-      if force {
-        let current = self.view().buffer-id
-        for b in self.buffers {
-          if b.data.id != current and b.data.dirty {
-            self.warn("Other buffers have unsaved changes. Use :buffers, :wa or :qa!")
-            return
-          }
-        }
-      }
-      self.quit-all(force)
-      return
-    }
     let b = self.active()
-    if b.data.dirty and not force {
-      let shown = false
-      for i in self.windows() {
-        if i != self.focus and self.panes.[i].view.buffer-id == b.data.id { shown = true }
-      }
-      if not shown { self.warn("Unsaved changes. Use :w or :q!"); return }
-    }
     self.preserve-cursor-events()
     b.remember-view(self.view())
     let index = self.windows().as-span().find-index(fn[self] i. i == self.focus) ? 0

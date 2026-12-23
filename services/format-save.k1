@@ -164,6 +164,6 @@ ns for app {
     }
     b.drop-save()
     if warning.non-empty() self.warn("format-on-save unavailable, saved unformatted: $warning")
-    if close self.close-view(false)
+    if close self.request-quit(false)
   }
 }

@@ -217,14 +217,36 @@ ns for app {
     :none
   }
 
+  // Quit applies to the whole editor. Only an explicit :qa! may
+  // discard changes outside the active document.
+  fn request-quit(*self, force: bool) {
+    if self.quit-preview() or self.scratch-command(submit = false) return
+    if force {
+      let current = self.view().buffer-id
+      for b in self.buffers {
+        if b.data.id != current and b.data.dirty {
+          self.warn("Other buffers have unsaved changes. Use :buffers, :wa or :qa!")
+          return
+        }
+      }
+    }
+    self.quit-all(force)
+  }
+
+  fn blocks-quit(*self, b: *item): bool {
+    b.data.dirty and (b.listed-file() or not self.session.enabled)
+  }
+
   fn quit-all(*self, force: bool) {
     if not force {
       if self.wait-for-writes() return
+      let pending: list[string] = []
       for b in self.buffers {
-        if b.data.dirty and (b.listed-file() or not self.session.enabled) {
-          self.warn("Unsaved changes in ${display-name(self.root, b.file.path)}. Use :w or :qa!")
-          return
-        }
+        if self.blocks-quit(b) pending.append(buffer-name(b))
+      }
+      if pending.non-empty() {
+        self.refuse-command("The following buffers have unwritten changes: ${string/join(pending.as-span(), ", ")}")
+        return
       }
     }
     if self.session.enabled and workspace/save-project(self) is :err reason {
