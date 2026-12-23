@@ -96,6 +96,10 @@ The first Mac comparison matched 35 of 159 prompt screens against isolated Rust 
 
 The first sanitizer run passed 768 of 769 checks. Two checkpoints in one Felix test differed. The test kept the original fixtures, ten cases and 99 keys, with three corrected fields on two Enter events. The final run passed `make check`, all 769 sanitizer checks including 64 prompt cycles, and 31 workspace process tests covering output limits and prior undo history.
 
+The frozen Apple Silicon build at `9ca91ff` (digest prefix `dfdc96e9dc46`) passed its self-check, 769 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 140.700 seconds, with 506 passes and two skips. The signed desktop build and hidden AppKit test passed. Benchmarks ran with a guest active.
+
+The Windows x64 and Intel Mac builds passed static checks. Under Wine 8 with Symbola, the standard smoke test and both exported capture checks passed. **Windows Helix filters remain unverified.** A separate filter test stopped before its first checkpoint. A direct check of the command adapter returned status 9009 even for `echo hello`.
+
 ### Checking Helix window commands under both prefixes
 
 At `eb2f04d`, the [window comparison](../tests/parity/helix_windows.py) ran the same actions under Ctrl-W and Space followed by `w`. It checked focus through pane swaps, transposes, moves to an edge, closing a pane and opening local files. After each edit, it checked the intended file, all sibling files and a second save after undo.
