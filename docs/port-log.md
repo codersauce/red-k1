@@ -138,16 +138,20 @@ The optimized Mac candidate (`f768ae916760`) passed 829 sanitizer tests and nine
 
 **Detection cost on 100,001 lines.** After a warm-up, 14 alternating pairs timed 500 lookups in a 1,000,020-byte document. The median fell from 6.871 ms at `cdfdc5c` to 1.736 ms at `6bad55d`. The median saving within pairs was 5.135 ms. Scratch use per lookup fell from 33,328 to 688 bytes. This optimized test timed only the detector, with a guest running.
 
-**Typing with the same two revisions.** The [typing test](../tools/latency.py) measured each keystroke through output at the pseudoterminal, excluding display time. Each row summarizes three alternating pairs of optimized runs. All 24 runs sent 64 keys each and verified the saved bytes. The figures are the medians of the three runs’ 50th and 95th percentiles in milliseconds.
+**Typing with the same two revisions.** The [typing test](../tools/latency.py) measured time from each keystroke to pseudoterminal output, excluding display time. Each run sent 64 keys and verified the saved bytes. The figures are the medians of the runs’ 50th and 95th percentiles in milliseconds.
 
-| File | Terminal | `cdfdc5c` p50 | `cdfdc5c` p95 | `6bad55d` p50 | `6bad55d` p95 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Rust, 1 MiB | 80 × 24 | 0.405 | 0.491 | 0.398 | 0.515 |
-| Rust, 1 MiB | 160 × 50 | 0.712 | 0.836 | 0.774 | 0.935 |
-| Plain text, 10 MiB | 80 × 24 | 0.129 | 0.196 | 0.112 | 0.146 |
-| Plain text, 10 MiB | 160 × 50 | 0.178 | 0.377 | 0.188 | 0.243 |
+| File | Terminal | Guest | `cdfdc5c` p50 | `cdfdc5c` p95 | `6bad55d` p50 | `6bad55d` p95 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Rust, 1 MiB | 80 × 24 | Active | 0.405 | 0.491 | 0.398 | 0.515 |
+| Rust, 1 MiB | 80 × 24 | Off | 0.317 | 0.352 | 0.328 | 0.364 |
+| Rust, 1 MiB | 160 × 50 | Active | 0.712 | 0.836 | 0.774 | 0.935 |
+| Rust, 1 MiB | 160 × 50 | Off | 0.618 | 0.683 | 0.616 | 0.663 |
+| Plain text, 10 MiB | 80 × 24 | Active | 0.129 | 0.196 | 0.112 | 0.146 |
+| Plain text, 10 MiB | 80 × 24 | Off | 0.080 | 0.105 | 0.079 | 0.097 |
+| Plain text, 10 MiB | 160 × 50 | Active | 0.178 | 0.377 | 0.188 | 0.243 |
+| Plain text, 10 MiB | 160 × 50 | Off | 0.128 | 0.174 | 0.134 | 0.176 |
 
-A guest was active and host load fell from 20.06 to 17.19. Typing times varied with file type and terminal size, with no consistent trend.
+With the guest active, each row covered three alternating pairs of optimized runs, 24 runs in total. Host load fell from 20.06 to 17.19. The repeat without a guest or concurrent build used five alternating pairs per row, 40 runs in total. Load fell from 9.46 to 7.24. Neither sample showed a consistent change in typing time across the two revisions.
 
 ### Applying filetype overrides to reports and live edits
 
@@ -3978,7 +3982,9 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `03bf849` took **0.31 seconds to check and 0.94 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `2d46c8a` took **0.22 seconds to check and 0.73 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+
+The measurements at `731887a` cover `2d46c8a`. No guest or concurrent project build ran. All six rebuilt executables printed their edited versions. The host’s one-minute load average rose from 6.61 to 16.47.
 
 The measurements for `03bf849`, recorded at `7a6de4b`, ran without a guest or another project build. Each rebuilt executable reported its edited version. The host’s one-minute load average rose from 13.34 to 33.27. These samples cannot isolate the effect of the code changes on build time.
 
@@ -3986,6 +3992,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `2d46c8a` | 0.22 s | 0.73 s | 6.94 s |
 | K1 `03bf849` | 0.31 s | 0.94 s | 6.18 s |
 | K1 `b409895` | 0.21 s | 0.72 s | 5.08 s |
 | K1 `3dff23c` | 0.27 s | 0.88 s | 7.70 s |
@@ -4018,7 +4025,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `03bf849`, checking took 0.30 seconds, building took 0.79 seconds and an optimized build took 4.97 seconds. The three optimized version edits took 13.14, 5.86 and 6.18 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `2d46c8a`, checking took 0.22 seconds, building took 0.72 seconds and an optimized build took 3.69 seconds. The three optimized version edits took 10.59, 6.94 and 6.86 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -4029,6 +4036,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
+
+At `2d46c8a`, the uncached checks excluded 11.435 seconds for terminal setup and another 2.182 seconds for desktop setup in the same export. With test code included, the median checks took 365 ms and 359 ms respectively.
 
 At `03bf849`, the uncached checks excluded 11.883 seconds for terminal setup and another 1.719 seconds for desktop setup in the same export. With test code included, the median checks took 292 ms and 278 ms respectively.
 
@@ -4052,6 +4061,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `2d46c8a` | 121,277 | 4,424 | 336 ms | 348 ms |
 | `03bf849` | 120,581 | 4,424 | 309 ms | 266 ms |
 | `b409895` | 118,866 | 4,424 | 233 ms | 228 ms |
 | `3dff23c` | 116,310 | 4,402 | 225 ms | 230 ms |
