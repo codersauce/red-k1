@@ -6,8 +6,9 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_sign_colors import SignChecks
 from git_dashboard import BINARY, ESC, OPEN, first_launch, git, settle
-from terminal_views import difference, grid, styled_cells
+from terminal_views import grid, styled_cells
 
 ENTER, DOWN, LEFT = "\r", "\x0e", "\x1b[D"
 ORIGINAL = b"one\ntwo\nthree\n"
@@ -130,7 +131,8 @@ def run(exe, reference, home, case):
         return frames, check_worktrees(home, ed.env, case, head), index, path.read_bytes()
 
 
-def compare(red, cases):
+def compare(red, cases, strict=False):
+    marks = SignChecks(strict)
     total = failed = 0
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="rk-git-ui-", dir="/tmp") as tmp:
@@ -141,9 +143,10 @@ def compare(red, cases):
             assert before == after, case
             for i, (a, b) in enumerate(zip(left, right, strict=True)):
                 total += 1
-                if diff := difference(a, b):
+                if diff := marks.check(a, b):
                     print(case, i, diff)
                     failed += 1
+    marks.report()
     print(f"{total - failed}/{total} styled Git dialog screens, {len(cases)} working trees and indexes checked.")
     if failed:
         raise SystemExit(1)
@@ -153,5 +156,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="fail on all raw differences")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

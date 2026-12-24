@@ -7,7 +7,8 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from terminal_views import difference, grid, styled_cells
+from git_sign_colors import SignChecks
+from terminal_views import grid, styled_cells
 from welcome import BINARY, first_launch
 
 OPEN = " G"
@@ -192,7 +193,8 @@ def run(exe, reference, case):
     return frames, indexes
 
 
-def compare(red, cases):
+def compare(red, cases, strict=False):
+    marks = SignChecks(strict)
     total = passed = checks = 0
     for name in cases:
         before, expected = run(red, True, name)
@@ -201,11 +203,12 @@ def compare(red, cases):
         checks += len(actual)
         for i, (old, new) in enumerate(zip(before, after, strict=True)):
             total += 1
-            diff = difference(old, new)
+            diff = marks.check(old, new, light=name == "light", staged_additions=(3,) if name == "stage-added" else ())
             if diff:
                 print(f"{name} {i} {diff}")
             else:
                 passed += 1
+    marks.report()
     print(f"{passed}/{total} styled Git frames, {checks} index comparisons and {total} working file checks.")
     return passed == total
 
@@ -214,6 +217,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="fail on all raw differences")
     args = parser.parse_args()
-    if not compare(args.red.resolve(), args.cases or CASES):
+    if not compare(args.red.resolve(), args.cases or CASES, args.strict):
         raise SystemExit(1)

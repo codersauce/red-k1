@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_sign_colors import SignChecks
 from git_commit import DRAFT, stage_commit
 from git_dashboard import BASE, SOURCE, git, prepare as prepare_git, settle, working_files
 from helix_language import SERVER, requests
@@ -243,6 +244,7 @@ def check_explore_hint(original, current):
 
 
 def compare(red, names, strict):
+    marks = SignChecks(strict)
     exact = guarded = samples = help_checks = failures = 0
     for name in names:
         with tempfile.TemporaryDirectory(prefix="hx-route-", dir="/tmp") as folder:
@@ -268,6 +270,8 @@ def compare(red, names, strict):
                     _, control = run(red, True, home, *CASES[name], help_keys=True)
                     assert b == control, difference(control, b)
                     help_checks += 1
+                elif a != b and CASES[name][1][:2] == [" ", "z"] and not marks.check(a, b):
+                    continue
                 elif a == b:
                     exact += 1
                     continue
@@ -277,6 +281,7 @@ def compare(red, names, strict):
                 if strict and a != b:
                     print(name, i, difference(a, b), flush=True)
                     failures += 1
+    marks.report()
     print(f"{len(names)} Helix bindings, {exact} direct screens, {guarded} protected warnings, "
           f"{samples} sample cards, {help_checks} help controls, {failures} differences.")
     if failures:

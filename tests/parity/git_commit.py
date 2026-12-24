@@ -6,8 +6,9 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_sign_colors import SignChecks
 from git_dashboard import BINARY, ESC, OPEN, SOURCE, first_launch, git, prepare, settle, working_files
-from terminal_views import difference, grid, styled_cells
+from terminal_views import grid, styled_cells
 
 ENTER, DOWN = "\r", "\x0e"
 MENU = [OPEN, "c"]
@@ -132,7 +133,8 @@ def run(exe, reference, root, name):
         return frames, (log, parent, tree, index)
 
 
-def compare(red, cases):
+def compare(red, cases, strict=False):
+    marks = SignChecks(strict)
     total = failures = commits = 0
     for name in cases:
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-commit-") as tmp:
@@ -144,9 +146,10 @@ def compare(red, cases):
             commits += name in CREATE | REWRITE
             for i, (a, b) in enumerate(zip(original, port, strict=True)):
                 total += 1
-                if reason := difference(a, b):
+                if reason := marks.check(a, b, light=name == "light"):
                     print(name, "frame", i, repr(CASES[name][i]), reason)
                     failures += 1
+    marks.report()
     print(f"{total-failures}/{total} Git commit frames, {total} index and file checks, {commits} commit objects.")
     if failures:
         raise SystemExit(1)
@@ -156,5 +159,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="fail on all raw differences")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

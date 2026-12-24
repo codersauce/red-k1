@@ -2,14 +2,15 @@
 
 import argparse
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from pathlib import Path
 import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_sign_colors import SignChecks
 from git_dashboard import ESC, git, settle
 from lua_host import frame
-from terminal_views import difference
 from welcome import BINARY, first_launch
 
 BASE = "start\none old\ntwo old\nthree old\nend\n"
@@ -49,6 +50,15 @@ class Trial:
     replace: str = ""
     unsaved: bool = False
     cancel: str = ""
+
+    def initial_index(self):
+        return self.staged or (self.work if self.action == "u" else self.base)
+
+    def added_rows(self, index):
+        # Paired rows in a replacement are modifications. Only the excess
+        # new rows are additions, even when both share Git's staged glyph.
+        diff = SequenceMatcher(None, self.base.splitlines(), index.splitlines(), autojunk=False)
+        return {row + 1 for _, a, b, c, d in diff.get_opcodes() for row in range(c + b - a, d)}
 
 
 CASES = {}
@@ -96,7 +106,7 @@ CASES.update({
 def run(exe, reference, home, case):
     cfg = CASES[case]
     path = home / "range.txt"
-    initial = cfg.staged or (cfg.work if cfg.action == "u" else cfg.base)
+    initial = cfg.initial_index()
     expected = cfg.original if reference else cfg.expected
     disk = expected if cfg.action == "r" else cfg.work
     index = initial if cfg.action == "r" else expected
@@ -186,6 +196,7 @@ def run(exe, reference, home, case):
 
 
 def compare(red, cases, strict):
+    marks = SignChecks(strict)
     matched = corrected = decisions = 0
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="rk-lines-", dir="/tmp") as tmp:
@@ -193,10 +204,12 @@ def compare(red, cases, strict):
             before, prompt, after, old = run(red, True, root, case)
             root.rename(root.with_name("reference"))
             start, confirm, finish, new = run(BINARY, False, root, case)
-            assert not (diff := difference(before, start)), (case, diff)
+            cfg = CASES[case]
+            added = cfg.added_rows(cfg.initial_index())
+            assert not (diff := marks.check(before, start, staged_additions=added)), (case, diff)
             matched += 1
             if confirm:
-                assert prompt and not difference(prompt, confirm), case
+                assert prompt and not marks.check(prompt, confirm, staged_additions=added), case
                 decisions += 1
             elif prompt:
                 assert CASES[case].warning, case
@@ -204,9 +217,11 @@ def compare(red, cases, strict):
                 assert not strict, (case, old, new)
                 corrected += 1
             else:
-                assert not (diff := difference(after, finish)), (case, diff)
+                added = cfg.added_rows(new[1].decode())
+                assert not (diff := marks.check(after, finish, staged_additions=added)), (case, diff)
                 matched += 1
-    print(f"{len(cases)} Git selections, {matched} direct screens, {decisions} reset dialogs, "
+    marks.report()
+    print(f"{len(cases)} Git selections, {matched} shared screens, {decisions} reset dialogs, "
           f"{corrected} independently checked results. File, mode, index and HEAD checked in both editors.")
 
 

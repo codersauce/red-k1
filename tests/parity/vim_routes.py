@@ -6,6 +6,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_sign_colors import SignChecks
 from explore import SOURCE
 from git_dashboard import settle
 from helix_routes import ESC, git_route, keys
@@ -93,7 +94,8 @@ def run(exe, reference, root, case):
     return views
 
 
-def compare(red, cases):
+def compare(red, cases, strict=False):
+    marks = SignChecks(strict)
     screens = 0
     for case in cases:
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-vim-route-") as temp:
@@ -102,8 +104,10 @@ def compare(red, cases):
             root.rename(root.with_name("reference"))
             actual = run(BINARY, False, root, case)
             for index, (left, right) in enumerate(zip(expected, actual, strict=True)):
-                assert not (diff := difference(left, right)), (case, index, diff)
+                check = marks.check if CASES[case][2] is None else difference
+                assert not (diff := check(left, right)), (case, index, diff)
                 screens += 1
+    marks.report()
     print(f"{len(cases)} Vim routes, {screens} styled screens, working files preserved.")
 
 
@@ -111,5 +115,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="fail on all raw differences")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

@@ -10,8 +10,9 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_sign_colors import SignChecks
 from git_commit import ENTER, ESC, MENU, OPEN, QUIT, SAVE, SOURCE, git, prepare, working_files
-from lua_host import BINARY, difference, frame, settle, with_plugin
+from lua_host import BINARY, frame, settle, with_plugin
 from welcome import first_launch
 
 FIXTURE = Path(__file__).resolve().parents[1] / "git_generation_fixture.py"
@@ -279,13 +280,17 @@ def run(exe, reference, root, case):
             assert git(root, ed.env, "rev-parse", "HEAD^").strip() == before
         if case in ("review", "reverse"):
             signs = [cell[4] for cell in frames[-1][3] if cell[0] in (2, 4) and cell[1] == 0]
-            assert signs == [b"229;72;77" if case == "reverse" else b"123;44;49"] * 2, signs
+            if reference:
+                assert signs == [b"229;72;77" if case == "reverse" else b"123;44;49"] * 2, signs
+            else:
+                assert signs == [b"115;90;54", b"134;179;134"], signs
         events = records(exe, cfg, root, ed.env)
         validate(events, root, case, context)
         return frames, events, head
 
 
-def compare(red, cases):
+def compare(red, cases, strict=False):
+    marks = SignChecks(strict)
     screens = failures = messages = commits = 0
     for name in cases:
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-git-text-") as tmp:
@@ -299,9 +304,10 @@ def compare(red, cases):
             commits += SAVE in CASES[name]
             for i, (a, b) in enumerate(zip(expected, actual, strict=True)):
                 screens += 1
-                if reason := difference(a, b):
+                if reason := marks.check(a, b):
                     failures += 1
                     print(name, i, reason)
+    marks.report()
     print(f"{screens-failures}/{screens} Git draft screens, {messages} provider records, {commits} local commits.")
     if failures:
         raise SystemExit(1)
@@ -311,7 +317,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="fail on all raw differences")
     args = parser.parse_args()
     if "timeout" in args.cases:
         CASES["timeout"] = [*DRAFT, QUIT]
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

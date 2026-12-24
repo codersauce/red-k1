@@ -130,6 +130,35 @@ end}
         ed.sees("NORMAL")
         ed.quit()
 
+    def test_both_git_sign_orders_keep_their_own_change_and_staging_colors(self):
+        from parity.git_sign_order import trial
+        from terminal_test import BINARY
+
+        for case in ("staged-last", "worktree-last-light"):
+            with self.subTest(case=case):
+                trial(BINARY, False, self.root / case, case)
+
+    def test_a_gutter_color_control_rejects_missing_or_unrelated_edits(self):
+        from parity.git_sign_colors import SignChecks, colors
+
+        rgb = colors(False)
+
+        def shot(char="+", fg=rgb["_"], x=0, bold=b"", bg=b"16;16;20"):
+            return [f"{char} 2 content"], (5, 1), (5, 1), [(1, x, char, bold, fg, bg)]
+
+        marks = SignChecks()
+        correct = shot(fg=rgb["+"])
+        self.assertIsNone(marks.check(shot(), correct))
+        self.assertTrue(SignChecks(strict=True).check(shot(), correct))
+        self.assertTrue(marks.check(shot(), shot(fg=rgb["~"])))
+        self.assertTrue(marks.check(shot(), shot(fg=rgb["+"], bold=b"1;")))
+        self.assertTrue(marks.check(shot(), shot(fg=rgb["+"], bg=b"0;0;0")))
+        self.assertTrue(marks.check(shot(x=2), shot(fg=rgb["+"], x=2)))
+        self.assertTrue(marks.check(shot(), shot("┃", rgb["change"])))
+        self.assertTrue(marks.check(shot(), (*correct[:3], [])))
+        self.assertTrue(marks.check(shot(), (correct[0], (6, 1), *correct[2:])))
+        self.assertEqual((marks.screens, marks.cells), (1, 1))
+
     def test_visual_git_actions_keep_unselected_changes_on_disk_and_in_the_index(self):
         from parity.git_selected_lines import run
         from terminal_test import BINARY

@@ -1,9 +1,18 @@
--- Protect Visual commands in the bundled Git plugin. The pinned upstream
--- sources still own Normal mode, the dashboard and Git process permissions.
+-- Isolate sign styles and protect Visual actions in the bundled Git plugin.
+-- The upstream modules still own the dashboard and Normal commands.
 local red = require("red")
 local git = require("controller")
 local patch = require("patch")
 local commands = require("commands")
+
+-- The bundled script reuses a theme table for every sign. Preserve the
+-- result of this calculation before another kind or Git job recolors it.
+local sign_style = git.sign_style
+function git.sign_style(kind, staged)
+    local style = {}
+    for key, value in pairs(sign_style(kind, staged)) do style[key] = value end
+    return style
+end
 
 local function warn(message)
     red.ui.warn(message)

@@ -6,8 +6,9 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from git_sign_colors import SignChecks
 from git_dashboard import BINARY, first_launch, git, settle, prepare, working_files, SOURCE, BASE
-from terminal_views import difference, grid, styled_cells
+from terminal_views import grid, styled_cells
 
 DIFF, NEXT, BACK = ":GitDiff HEAD\r", "\t", ":q\r"
 IN = [DIFF, NEXT]
@@ -174,7 +175,8 @@ def run(exe, reference, home, case):
     return views
 
 
-def compare(red, names):
+def compare(red, names, strict=False):
+    marks = SignChecks(strict)
     frames = failures = 0
     for name in names:
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-range-") as tmp:
@@ -184,9 +186,10 @@ def compare(red, names):
             port = run(BINARY, False, home, name)
             for i, (a, b) in enumerate(zip(original, port, strict=True)):
                 frames += 1
-                if reason := difference(a, b):
+                if reason := marks.check(a, b, light=name.endswith("light")):
                     print(name, "frame", i, repr(CASES[name][i]), reason)
                     failures += 1
+    marks.report()
     print(f"{frames-failures}/{frames} Git range grids, {frames} index checks, {len(names)} HEAD checks.")
     if failures:
         raise SystemExit(1)
@@ -196,5 +199,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="fail on all raw differences")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)
