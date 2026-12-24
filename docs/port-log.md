@@ -196,6 +196,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Jumping between prompts in a transcript
+
+At `850eb9f` (tree `2c10d432`), `[p` moves to the previous prompt and `]p` to the next, including queued follow-ups. K1 finds the first selectable character when the second key arrives. This lets the jump use the current text even if a streamed response changed the panel between keys.
+
+The initial Mac development run passed one of ten selected groups. From the live end of a transcript, the test copied “Reply 10” instead of “Question 12.” The final [prompt jump tests](../tests/parity/panel_jumps.py) matched 194 styled screens and 40 saves per editor in 20 cases against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. The build passed `make check` and 976 sanitizer tests.
+
+The test-only change at `f10c894` passed six focused sanitizer checks. Two [32-cycle tests](../tests/transcript-selection.k1) included a panel replacement between `[` and `p`. After warm-up, the live arena count and reserved space for the panel owner, panel content and default register stayed stable. These checks measured only those allocations and the arena count.
+
 ### Finding characters and paragraphs in panel text
 
 At `edf5929` (tree `52919681`), panel selections support `f`, `F`, `t`, `T`, repeats with `;` and `,`, counts and paragraph movements. Counts go before the motion. A digit immediately after the motion names the target. For example, starting on the first character of `var 20b`, `vf2y` copies `var 2`.
@@ -213,6 +221,8 @@ Each reference run included 32 in-memory clipboard checks and five explicit writ
 | `e` followed by a combining acute accent | 20,741,250 | 42,583 |
 
 The ASCII case took longer and the two multibyte cases took less time. A guest was active. The measurements cover only the search helper. Separate sanitizer checks compared 13,920 results, including misses, offsets and wrap separators.
+
+Static checks at `edf5929` verified the Intel Mac terminal and desktop Mach-O architecture and signatures. The Windows checks verified the PE subsystem, dependencies and resources.
 
 ### Selecting and copying rendered panel text
 
