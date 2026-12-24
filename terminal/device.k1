@@ -61,8 +61,8 @@ fn init-editor(d: *device): bool {
   init(d)
 }
 
-fn read-editor(d: *device, bytes: ptr, capacity: size, delay: i32): i32 {
-  #if k1/platform-macos { os/read-from(d.input, bytes, capacity, delay) }
+fn read-editor(_device: *device, bytes: ptr, capacity: size, delay: i32): i32 {
+  #if k1/platform-macos { os/read-from(_device.input, bytes, capacity, delay) }
   else { os/read(bytes, capacity, delay) }
 }
 
