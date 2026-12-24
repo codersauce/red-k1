@@ -200,13 +200,15 @@ The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize de
 
 At `b793e3b` (tree `7dfa7f04`), Agent and plugin panels let readers select characters with `v`, whole lines with `V` or text with a mouse drag. Releasing the mouse leaves the selection local. Press `y` to copy it, or Enter to copy and return to the composer when available. Escape clears the selection. Copies preserve actual line breaks and omit breaks introduced by wrapping.
 
-The [selection tests](../tests/parity/panel_selection.py) cover Unicode text, whitespace at a wrap, resizing to 80 × 22, focus changes, header actions, F1 help, pasted bytes and undo. A pre-final Mac development build matched 551 styled screens and 124 saves per editor across 62 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. In an expanded run against the release, 73 histories matched 660 screens and 146 saves per editor.
+The initial selection trial passed 41 of 42 cases and exposed a focus difference. The [selection tests](../tests/parity/panel_selection.py) cover Unicode text, whitespace at a wrap, resizing to 80 × 22, focus changes, header actions, F1 help, pasted bytes and undo. A pre-final Mac development build matched 551 styled screens and 124 saves per editor across 62 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. In an expanded run against the release, 73 histories matched 660 screens and 146 saves per editor.
 
 The [in-memory clipboard checks](../tests/parity/panel_clipboard.py) covered 32 checkpoints and five explicit writes per editor. Clicks, repeated releases and disabled synchronization produced no writes. No system clipboard was involved. After correcting selection and save colors, the isolated theme comparison improved from 32 to all 134 themes, covering 1,072 screens and 268 saves.
 
 An earlier wider run passed 78 of 80 groups. Two Lua snapshots showed stale content, one on each side. At `237d681`, the test driver waited for the panel title and first row where applicable. The same executable then matched 95 records and 224 screens across 37 Lua cases. The initial cause remains unconfirmed.
 
 An intermediate sanitizer run passed 972 of 973 tests. A binding lookup depended on focus in an inactive view. Separating lookup from input handling brought the count to 973 of 973, and `make check` passed. The final development build passed nine focused groups against the isolated reference, including 13 Lua cases with 128 screens and 26 saves, and 12 RPC cases with 39 replies, 103 screens and 23 events.
+
+The frozen Apple Silicon archive at `b793e3b` (terminal digest prefix `b3dd69c9ed57`) passed its self-check, 22 keyboard cases, 63 terminal replays and 973 tests per runtime configuration. The process suite took 189.225 seconds, with 592 passes and three skips. Strict signature verification and hidden AppKit checks passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,286 ms while a guest and other validation work ran.
 
 ### Upstream review of Agent copy on selection
 
