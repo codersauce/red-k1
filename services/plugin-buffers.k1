@@ -4,7 +4,7 @@ ns editor
 use std/json/json
 use plugins/worker
 
-type scratch-buffer = { owner: string, submit: string, cancel: string }
+type scratch-buffer = { owner: string, opened-index: size, submit: string, cancel: string }
 
 let SCRATCH_WRITE: string = "Scratch buffers cannot be written to disk; use :w to submit"
 
@@ -26,9 +26,10 @@ ns for app {
     let b = self.register-file(self.allocate-buffer-id(), "", title, text, :none)
     let alloc = b.metadata.space()
     b.scratch = :some alloc.new(scratch-buffer.{
-      owner  = w.instance.copied-in(alloc),
-      submit = value/prop(commands, "submit").copied-in(alloc),
-      cancel = value/prop(commands, "cancel").copied-in(alloc)
+      owner        = w.instance.copied-in(alloc),
+      opened-index = index,
+      submit       = value/prop(commands, "submit").copied-in(alloc),
+      cancel       = value/prop(commands, "cancel").copied-in(alloc)
     })
     let syntax = language/highlighter(value/prop(commands, "syntax"))
     if syntax.non-empty() {
@@ -41,11 +42,11 @@ ns for app {
   }
 
   fn close-scratch(*self, w: *worker, index: size) {
-    // Lua receives an index, which can be reused after a buffer closes.
-    // It must still name this generation's active scratch document.
+    // Other buffers can close and renumber the list. The callback
+    // still holds the number issued for this particular scratch.
     let b = self.active()
     require b.scratch is :some scratch and scratch.owner == w.instance else { return }
-    if index != sdk/index-of(self, b.data.id) return
+    if index != scratch.opened-index return
     self.delete-buffer(true)
     self.follow-document(w)
   }

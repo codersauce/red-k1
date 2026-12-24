@@ -535,6 +535,16 @@ To verify the checked-in [word properties](../../document/word-data.k1) and run 
 
 Run `python3 tests/parity/git_commit.py .cache/editor-update/target/release/red` to compare the [manual commit editor](git_commit.py). The driver creates private repositories without remotes. It checks the index and working files at each step, then verifies each new commit's message, parent and tree. The cases include cancellation, undo, an unsaved split, and both ways of amending a commit.
 
+For [Git draft ownership](git_message_owner.py), run
+`python3 tests/parity/git_message_owner.py $red --reference-plugins /path/to/red/plugins`
+with a trusted local checkout of [Red at ee5bda74](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff).
+This loads the fixed Git plugin in a temporary Rust profile. It compares
+Submit and Cancel in the active draft, a split, a different buffer and a
+file reusing a closed draft's number. Check the current text, focus, index,
+working files and commit history. All repositories are temporary and have
+no remote. Record this as a plugin override when using the older host.
+Omit the flag to test the Rust executable’s own bundled plugin.
+
 Run `python3 tests/parity/git_generation.py .cache/editor-update/target/release/red` to drive **Generate message** against a [local Codex process](../git_generation_fixture.py). Compare screen cells, prompt bytes, tool refusals and commit IDs. The driver verifies each client version against its own executable and ignores connection-local request IDs. A temporary Git wrapper fixes author and committer timestamps. It also runs the staged and unstaged gutter diffs in both completion orders because the Git plugin shares their color state. Pass `timeout` separately to observe both 45-second deadlines and late replies. The `plugin-ready`, `plugin-command` and `plugin-disabled` cases run a separate Lua script outside a Git repository. They compare callback values, prove that startup works without a keystroke and check that `disable_ai` prevents provider launch. [Ownership tests](../agent-commit.k1) interleave drafts with an active conversation, reuse callback numbers across workers and replace the worker during startup.
 
 Run `python3 tests/parity/git_dashboard.py .cache/editor-update/target/release/red` to compare Git dashboard frames, cursors, exact index entries and working files in temporary repositories. The setup creates only local commits. No remotes are configured. The trials cover navigation, filtering, metadata, line and hunk staging, unstaging and deleted paths. Add case names to run a subset.

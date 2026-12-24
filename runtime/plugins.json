@@ -586,7 +586,7 @@
         "category": "Git",
         "completions": [],
         "description": "Cancel the current Git commit message",
-        "line": 19,
+        "line": 26,
         "name": "GitCancelMessage",
         "result": null,
         "scope": "editor",

@@ -8,6 +8,33 @@
     w
   }
 
+  fn(test-runtime) closing-a-scratch-uses-the-index-issued-at-open() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let original = a.install("first.txt", "remove", :none)
+    let kept = a.install("keep.txt", "ordinary", :none)
+    let owner = worker(a)
+    let other = worker(a)
+    let reply = a.open-scratch(owner, "notes", "draft", :null)
+    let slot = workspace/num(reply, "buffer_index")
+    let id = a.active().data.id
+    assert-equals(slot, 2)
+    a.switch-to(original)
+    a.delete-buffer(true)
+    a.switch-to(a.lookup(id).!)
+    assert-equals(sdk/index-of(a, id), 1)
+    a.close-scratch(other, slot)
+    a.close-scratch(owner, 1)
+    assert-equals(a.active().data.id, id)
+    assert(a.text().matches("draft"))
+    a.close-scratch(owner, slot)
+    assert-equals(a.buffers.len, 1)
+    assert-equals(a.active().data.id, kept.data.id)
+    assert(a.text().matches("ordinary"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) a-scratch-index-does-not-authorize-a-different-worker-or-a-reused-slot() {
     let before = lifetime/census/live
     let a = editor/new()

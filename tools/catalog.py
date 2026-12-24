@@ -62,12 +62,19 @@ def generate(red, home):
         ensure_ascii=False,
     ) + "\n"
     # Keep the palette and command router available before any VM starts.
+    # The local bundle can include a safety fix newer than the reference
+    # executable. Use its checker on the Lua sources that K1 actually ships.
     plugins = {}
-    for entry in sorted((ROOT / "runtime/plugins").glob("*.lua")):
-        info = json.loads(run("plugin", "check", "@" + entry.stem, "--json"))["data"]
-        plugins[entry.stem] = {
-            key: info[key] for key in ("commands", "events", "hooks")
-        }
+    directory = ROOT / "runtime/plugins"
+    for entry in sorted(directory.glob("*.lua")):
+        info = json.loads(run("plugin", "check", entry, "--json"))["data"]
+        declarations = {key: info[key] for key in ("commands", "events", "hooks")}
+        for records in declarations.values():
+            for record in records:
+                if "source" in record:
+                    relative = Path(record["source"]).relative_to(directory)
+                    record["source"] = "red-bundled:///plugins/" + relative.as_posix()
+        plugins[entry.stem] = declarations
     yield "plugins.json", json.dumps(
         plugins, indent=2, sort_keys=True, ensure_ascii=False
     ) + "\n"
