@@ -122,6 +122,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Exercising all 109 bundled Helix shortcuts
+
+At `c139922`, a [test driver](../tests/parity/helix_routes.py) follows every bundled Helix binding in a temporary project. It compares the screens before and after each input and requires a visible response. The first attempt had 37 differences across 218 screens and 13 cases with no visible effect. Five Git cases waited for the Rust gutter. The `Space L` case reached a failing default catalog lookup in both editors. The final fixture uses an invalid local catalog path.
+
+Before the final plain-file fixture adjustment, the Mac development build ran all 109 bindings against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison matched 209 screens directly and checked five protective warnings, two variable sample cards and two Explore help screens separately. A strict sample retained nine differences across 18 screens. After the adjustment, 40 binding histories ran again, covering all nine of those screens.
+
+**Git effects.** The tests use temporary repositories without remotes. They check working files, index contents and commit history. The reset case stops at the confirmation prompt and cancels it.
+
+The wider isolated run passed 38 of 40 groups. Both misses waited for the older amend buttons. The [amend driver](../tests/parity/git_commit.py) now recognizes those buttons or the current keyboard footer. It still compares the complete styled dialog and verifies the commit. Four amend checks passed on each reference. The isolated rerun covered 19 commit cases, 119 screens with file and index checks, and nine commits including two amends. A separate Git dialog run covered 19 cases and 102 screens.
+
 ### Showing Explore highlights across themes
 
 At `c23868c`, Explore uses the active theme for the sidebar, navigation trail and source highlights. Dimming leaves nested functions and calls into the project visible across wrapped rows. For a plain file without a grammar, the index can now report zero files.
