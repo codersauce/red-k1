@@ -213,6 +213,18 @@ With target validation in place, but before the final check for a retired server
 
 **Frozen Apple Silicon run at `f1cb1c8`.** The archive (`3ceac305177b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 984 tests per runtime configuration. The process suite took 220.102 seconds, with 608 passes and three skips. The desktop build passed strict local signature verification and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,203 ms with a guest active.
 
+The frozen Mac terminal passed 15 additional groups against isolated Rust `80d78e10`.
+
+| Area | Checks on `3ceac305177b` |
+| --- | --- |
+| Definitions | Eight playback and eight position cases, including independent controls |
+| Vim and Helix language features | 30 workflows, 196 direct screen matches, three separate #535 checks, 21 requests and 34 saves |
+| Document Symbols | Seven workflows, 53 screens and 35 messages |
+| Project search | Nine workflows, 51 screens and three saves |
+| Annotations and Inline | 96 annotation screens and 157 Inline checkpoints including 145 screens |
+
+All eight [Find References](../tests/parity/references.py) groups passed separately on the same archive, with 29 histories, 171 matching screens and 75 protocol messages.
+
 ### Applying Git changes to selected Vim lines
 
 At `987d3e4` (tree `b14b8c53`), the bundled Git plugin’s Visual commands act on the rows touched by the selection. Use `Space h s` to stage, `Space h u` to unstage and `Space h r` to request a reset. Each row counts as a whole line, including in Visual Block mode. Normal mode still targets the whole hunk. User-installed plugins and the 199 imported runtime assets stayed unchanged.
