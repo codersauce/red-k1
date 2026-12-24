@@ -134,6 +134,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping existing indentation when Helix opens a line
+
+At `b01662c` (tree `bd164d30be52`), leaving Insert mode can remove generated indentation on a newly opened blank line inside the document. K1 first checks that reversing the insertion would recover the original bytes. This protects existing whitespace and earlier edits. The [insertion check](../document/history.k1) was compared with 36,739 randomized snapshots.
+
+Enter, open and join use the longest matching comment prefix for the language, such as `///` before `//` in Rust. A selected CRLF includes both bytes. A final standalone CR stays visible, and appending text keeps it at the end.
+
+The Mac development build ran 52 [open-line histories](../tests/parity/helix_open_lines.py) against isolated Rust `80d78e10`, checking 116 saves per editor. It matched 249 screens directly. Twelve screens used a separate reference session that erased the generated tab, and 20 checked the visible marker for a final CR. A six-case strict sample retained 32 raw differences.
+
+The published 0.17.0 terminal passed the 48 shared cases, with eight of nine groups passing overall. Four independent probes confirmed different file bytes in the remaining four final-CR cases. After adding layout to the unit test setup, all 903 sanitizer checks passed on Mac.
+
 ### Exercising all 109 bundled Helix shortcuts
 
 At `c139922`, a [test driver](../tests/parity/helix_routes.py) follows every bundled Helix binding in a temporary project. It compares the screens before and after each input and requires a visible response. The first attempt had 37 differences across 218 screens and 13 cases with no visible effect. Five Git cases waited for the Rust gutter. The `Space L` case reached a failing default catalog lookup in both editors. The final fixture uses an invalid local catalog path.
