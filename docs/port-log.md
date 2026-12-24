@@ -184,6 +184,12 @@ Under Wine 8 in a four-CPU guest without a network interface, seven input hashes
 
 The host verified the exported 1072 × 634 frame (`bc95137b1841`) and 160 × 168 picture (`152858e624ac`), including the picture’s corner colors, orientation, row seams and transparency.
 
+**Debian 12 x86-64 at `b2d395d`.** All 1,720 inputs matched the frozen Mac archive. The four-CPU QEMU guest used only loopback networking. It passed `make check build`, self-checks with and without a 128 MiB address-space limit, 22 keyboard cases and 893 tests per runtime configuration. Of 553 process tests, 551 passed and two skipped in 363.243 seconds. Zsh was unavailable and the Finder check applies only to macOS.
+
+The package checksum matched (`f2c54d0c6480`). The installed executable matched the original (`ba589d8e2e75`) and passed its self-check. Both executables passed all 63 replays.
+
+Against isolated Rust `80d78e10`, the guest matched 49 keyboard scrolling screens and 16 saves, with seven separate cursor checks. Nine sample comment cases covered five corrected hints and 22 saves across both editors. The control character tests checked 52 screens independently and matched both saves.
+
 ### Showing the active keys for sample annotations
 
 At `8d7bd75`, the replace and clear hints for a sample comment come from the active standalone bindings. An unbound clear action has no hint. After adding a comment from Vim Visual mode, the cursor returns to the start of the range. Helix keeps its selection.
