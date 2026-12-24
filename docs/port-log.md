@@ -204,6 +204,12 @@ The test-only change at `84618b3` waits for the expected [Visual mode and saved 
 
 The frozen Apple Silicon archive at `7f54d2d` (terminal digest prefix `10df11f2129c`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 942 tests per runtime configuration. The process suite took 174.472 seconds, with 571 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks. The benchmark completed 100,000 moves in 2,740 ms while a Debian QEMU guest and other tests were active.
 
+**Frozen comparisons against isolated Rust `80d78e10`.** The first clipboard and Visual run at `7f54d2d` passed 49 of 58 groups. Eight Visual paste groups and one mapped edit group differed. Three undo checks saw the previous saved bytes. A separate Markdown run passed 88 of 96 groups, with differences in four table groups, three rich text groups and one block group. Host load was high. The causes remain unconfirmed.
+
+At `b9ec793`, the [test driver](../tests/parity/terminal_views.py) sends each original input batch intact and reads a minimum number of frames before checking the result. Background redraws can add frames, so the driver still checks the cursor, mode, styles and file bytes. Changed Visual pastes also require fresh bytes after undo.
+
+The same Mac terminal (`10df11f2129c`) passed six pilot groups and then all 58 clipboard and Visual groups with separately staged, byte-identical copies of the revised test scripts.
+
 ### Highlighting and selecting code inside Markdown and HTML
 
 At `73dd1fd` (tree `c2545584`), [injection rules](../services/syntax-injections.k1) can name a language directly or read it from the document. A fixed name takes precedence. A document can select a bundled parser or an alias for one. Text inside a code fence cannot load a native library.
