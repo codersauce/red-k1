@@ -1466,6 +1466,66 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/MoveToNextCall": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "action/MoveToNextClass": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "action/MoveToNextFunction": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
   "action/MoveToNextParagraph": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed motions and edits across blank and wrapped lines, punctuation and multibyte text. The two suites check 47 cursor corrections separately.",
@@ -1510,6 +1570,66 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_delete_char",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/MoveToPreviousCall": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "action/MoveToPreviousClass": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "action/MoveToPreviousFunction": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
     ]
   },
   "action/MoveToPreviousParagraph": {
@@ -2957,6 +3077,82 @@
       "tests/terminal_test.py#def test_suspend_and_resume"
     ]
   },
+  "action/SwapNextFunction": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "action/SwapNextParameter": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "action/SwapPreviousFunction": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "action/SwapPreviousParameter": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
   "action/ThemeBrowser": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised missing or disabled prompts with immediate input, paste, recovery via a direct Escape, and exact file and undo checks. The disabled Agent, theme and buffer workflows keep input out of the file. The tests check protected outcomes independently.",
@@ -4209,6 +4405,22 @@
       "tests/parity/ex_commands.py#def run("
     ]
   },
+  "colon/ft": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The syntax picker comparison included all three command names, a manual override, automatic detection, disable, invalid choices, commenting, save and undo. Mac terminal on the isolated Rust target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#OPEN, SHORT, FT",
+      "tests/parity/syntax_picker.py#invalid",
+      "tests/parity/syntax_picker.py#two-names",
+      "tests/parity/syntax_picker.py#comments",
+      "tests/parity/syntax_picker.py#dirty"
+    ]
+  },
   "colon/h": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Ran 29 shortcut-help workflows. Compared 205 styled grids directly and nine against a separate Rust profile with the Helix bindings. Checked aliases, action search, paging, dismissal and the effect of following a displayed key. Strict comparison retains the inactive bindings shown by Rust.",
@@ -4663,6 +4875,38 @@
       "tests/parity/ex_commands.py#\":vsplit lib.txt\"",
       "tests/parity/ex_commands.py#\":new lib.txt\"",
       "tests/parity/ex_commands.py#def run("
+    ]
+  },
+  "colon/syn": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The syntax picker comparison included all three command names, a manual override, automatic detection, disable, invalid choices, commenting, save and undo. Mac terminal on the isolated Rust target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#OPEN, SHORT, FT",
+      "tests/parity/syntax_picker.py#invalid",
+      "tests/parity/syntax_picker.py#two-names",
+      "tests/parity/syntax_picker.py#comments",
+      "tests/parity/syntax_picker.py#dirty"
+    ]
+  },
+  "colon/syntax": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The syntax picker comparison included all three command names, a manual override, automatic detection, disable, invalid choices, commenting, save and undo. Mac terminal on the isolated Rust target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#OPEN, SHORT, FT",
+      "tests/parity/syntax_picker.py#invalid",
+      "tests/parity/syntax_picker.py#two-names",
+      "tests/parity/syntax_picker.py#comments",
+      "tests/parity/syntax_picker.py#dirty"
     ]
   },
   "colon/undotree": {
@@ -7184,6 +7428,82 @@
       "tests/annotations.k1#sample-comment-hints-use-standalone-actions-in-the-active-keymap"
     ]
   },
+  "keys-vim-normal/[\" \", \"[\", \"a\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"[\", \"m\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"]\", \"a\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"]\", \"m\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#swap-param-back",
+      "tests/parity/vim_structure.py#swap-param-repeat",
+      "tests/parity/vim_structure.py#swap-param-unicode",
+      "tests/parity/vim_structure.py#swap-fn-back",
+      "tests/parity/vim_structure.py#swap-fn-limit",
+      "tests/parity/vim_language_objects.py#toml-swap",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
   "keys-vim-normal/[\" \", \"b\"]": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised missing or disabled prompts with immediate input, paste, recovery via a direct Escape, and exact file and undo checks. The disabled Agent, theme and buffer workflows keep input out of the file. The tests check protected outcomes independently.",
@@ -8823,6 +9143,126 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"[\", \"c\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"[\", \"f\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"[\", \"m\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"c\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"f\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"m\"]": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#jump-forward",
+      "tests/parity/vim_structure.py#jump-count-back",
+      "tests/parity/vim_structure.py#jump-call",
+      "tests/parity/vim_structure.py#jump-nested",
+      "tests/parity/vim_structure.py#jump-class",
+      "tests/parity/vim_structure.py#operator-case",
+      "tests/parity/vim_structure.py#jump-mapped",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
   "keys-vim-normal/[\"^\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -9624,6 +10064,1016 @@
       "tests/catalog_test.py#test_check_every_bundled_plugin",
       "tests/catalog_test.py#test_bundled_scenarios_and_editor_state",
       "tests/parity/plugins.py#def compare("
+    ]
+  },
+  "query/src/queries/felix/_typescript.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/bash.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/c-sharp.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Error path only. Under each ID the Mac fixtures supply the incompatible Rust grammar, repeat the Helix motion and compare the error, unchanged target, following delete and undo. No positive native-language claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#mismatch-",
+      "tests/parity/helix_structure.py#Query error at",
+      "tests/structure.k1#a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced"
+    ]
+  },
+  "query/src/queries/felix/c.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "C function navigation, inner and outer selections and independence from a Vim override matched in the real Mac terminals. Both used a digest-checked C parser in disposable profiles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#native-c-motion",
+      "tests/parity/helix_structure.py#native-c-object",
+      "tests/parity/helix_structure.py#native-c-body",
+      "tests/parity/helix_structure.py#native-c-override",
+      "tests/parity/native_fixture.py#def approve"
+    ]
+  },
+  "query/src/queries/felix/cpp.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Error path only. Under each ID the Mac fixtures supply the incompatible Rust grammar, repeat the Helix motion and compare the error, unchanged target, following delete and undo. No positive native-language claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#mismatch-",
+      "tests/parity/helix_structure.py#Query error at",
+      "tests/structure.k1#a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced"
+    ]
+  },
+  "query/src/queries/felix/ecma.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/fish.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/go.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Error path only. Under each ID the Mac fixtures supply the incompatible Rust grammar, repeat the Helix motion and compare the error, unchanged target, following delete and undo. No positive native-language claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#mismatch-",
+      "tests/parity/helix_structure.py#Query error at",
+      "tests/structure.k1#a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced"
+    ]
+  },
+  "query/src/queries/felix/java.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Error path only. Under each ID the Mac fixtures supply the incompatible Rust grammar, repeat the Helix motion and compare the error, unchanged target, following delete and undo. No positive native-language claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#mismatch-",
+      "tests/parity/helix_structure.py#Query error at",
+      "tests/structure.k1#a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced"
+    ]
+  },
+  "query/src/queries/felix/javascript.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/json.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/kotlin.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Error path only. Under each ID the Mac fixtures supply the incompatible Rust grammar, repeat the Helix motion and compare the error, unchanged target, following delete and undo. No positive native-language claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#mismatch-",
+      "tests/parity/helix_structure.py#Query error at",
+      "tests/structure.k1#a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced"
+    ]
+  },
+  "query/src/queries/felix/lua.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/php.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Error path only. Under each ID the Mac fixtures supply the incompatible Rust grammar, repeat the Helix motion and compare the error, unchanged target, following delete and undo. No positive native-language claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#mismatch-",
+      "tests/parity/helix_structure.py#Query error at",
+      "tests/structure.k1#a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced"
+    ]
+  },
+  "query/src/queries/felix/python.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/rust.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/swift.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Error path only. Under each ID the Mac fixtures supply the incompatible Rust grammar, repeat the Helix motion and compare the error, unchanged target, following delete and undo. No positive native-language claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#mismatch-",
+      "tests/parity/helix_structure.py#Query error at",
+      "tests/structure.k1#a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced"
+    ]
+  },
+  "query/src/queries/felix/toml.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/tsx.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/typescript.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/felix/yaml.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "query/src/queries/highlights/blood.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Mac source views matched the isolated Rust terminal for Blood code, its two manifest names, incomplete input and a fenced example. Includes edits and undo in selected themes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#blood-package",
+      "tests/parity/syntax_views.py#blood-workspace",
+      "tests/parity/syntax_views.py#blood-incomplete",
+      "tests/parity/syntax_views.py#blood-markdown"
+    ]
+  },
+  "query/src/queries/highlights/python.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The imported Python query and local refinements were checked against the target. Mac terminal captures compared Python syntax, edits and undo in the source view.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#sample.py",
+      "tests/parity/syntax_views.py#PYTHON =",
+      "tests/parity/syntax_views.py#COMMENT_STEPS"
+    ]
+  },
+  "query/src/queries/indents/bash.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/blood.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/ecma.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/fish.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/json.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/lua.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/powershell.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/python.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/rust.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/toml.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/indents/yaml.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac command comparisons included the bundled samples and JSONC, with LF, CRLF, bare CR and incorrect column controls. Custom predicate and zero-byte overrides were checked separately. This covers the fixture command and selected row decisions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows",
+      "tests/grammar_test.py#test_a_replacement_parser_must_understand_each_inherited_query"
+    ]
+  },
+  "query/src/queries/textobjects/bash.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/blood.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/c-sharp.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/c.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "A local C grammar verified by digest and approved in disposable profiles recognized comment and function body edits in both editors. The older JSON package case remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#jdif",
+      "tests/parity/native_fixture.py#def read_native_c"
+    ]
+  },
+  "query/src/queries/textobjects/cpp.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/css.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/ecma.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/fish.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/go.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/html.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/java.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/javascript.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/json.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/jsx.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/kotlin.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/lua.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/markdown.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/php.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/powershell.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/python.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/rust.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/svelte.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/swift.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/toml.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/tsx.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/typescript.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "query/src/queries/textobjects/vue.scm": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "query/src/queries/textobjects/yaml.scm": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
     ]
   },
   "red/aarch64-apple-darwin": {
@@ -10872,6 +12322,22 @@
       "tests/plugin-requests.k1#startup-does-not-delay-builtins-or-claim-unknown-commands"
     ]
   },
+  "tests-src/src/editor.rs:35326/syntax_picker_opens_from_colon_command_and_applies_selected_language": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The syntax picker comparison included all three command names, a manual override, automatic detection, disable, invalid choices, commenting, save and undo. Mac terminal on the isolated Rust target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#OPEN, SHORT, FT",
+      "tests/parity/syntax_picker.py#invalid",
+      "tests/parity/syntax_picker.py#two-names",
+      "tests/parity/syntax_picker.py#comments",
+      "tests/parity/syntax_picker.py#dirty"
+    ]
+  },
   "tests-src/src/editor.rs:35374/command_palette_searches_and_runs_a_registered_plugin_command": {
     "k1": "d3c6ddc65b09297773631314ea3fccfd81eb1f27",
     "note": "Compared configured plugin commands in status, palette and completion before and after activation. Replaced a malformed manifest and checked notice styling with a persistent issue. A rejected command still stopped K1 playback.",
@@ -12081,6 +13547,22 @@
       "tests/parity/helix_indent.py#for label, prefix in ("
     ]
   },
+  "tests-src/src/editor/felix.rs:3958/structure_matches_reference_at_every_key": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Mac terminals compared Helix expansion keys around inline text, nested HTML and script bindings including whole-element selection, deletion, save and undo. Other shape sequences remain unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#EXPAND =",
+      "tests/parity/query_injections.py#def expansions",
+      "tests/parity/query_injections.py#paired-divs",
+      "tests/parity/query_injections.py#helix-combined-2",
+      "tests/parity/helix_structure.py#def trial"
+    ]
+  },
   "tests-src/src/editor/felix.rs:4095/navigation_diagnostics_convert_utf16_and_select_in_motion_order": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
@@ -12736,6 +14218,98 @@
       "tests/explore.k1#repeated-explore-redraws-release-temporary-shading-and-preserve-the-source"
     ]
   },
+  "tests-src/src/grammar.rs:291/concurrent_approvals_preserve_every_grammar": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The K1 process test checks concurrent approvals in a disposable store on Apple Silicon. Rust concurrency and other filesystems remain separate checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/grammar_test.py#test_parallel_trust_updates_preserve_all_paths"
+    ]
+  },
+  "tests-src/src/grammar.rs:317/trust_is_bound_to_path_and_current_digest": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 process tests approve the pinned JSON fixture in a temporary profile, reject replaced bytes and a damaged cache, and revoke the approval. The native C comparisons also check the approval store. No trust was granted in a user profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_a_reference_cannot_grant_approval_to_a_native_grammar",
+      "tests/grammar_test.py#test_unapproved_grammar_does_not_claim_an_open_document",
+      "tests/parity/native_queries.py#def checks"
+    ]
+  },
+  "tests-src/src/grammar.rs:333/explicit_configuration_consent_persists_and_can_be_revoked": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 process tests approve the pinned JSON fixture in a temporary profile, reject replaced bytes and a damaged cache, and revoke the approval. The native C comparisons also check the approval store. No trust was granted in a user profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_a_reference_cannot_grant_approval_to_a_native_grammar",
+      "tests/grammar_test.py#test_unapproved_grammar_does_not_claim_an_open_document",
+      "tests/parity/native_queries.py#def checks"
+    ]
+  },
+  "tests-src/src/grammar.rs:346/persistent_configuration_trust_does_not_approve_replaced_grammar": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 process tests approve the pinned JSON fixture in a temporary profile, reject replaced bytes and a damaged cache, and revoke the approval. The native C comparisons also check the approval store. No trust was granted in a user profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_a_reference_cannot_grant_approval_to_a_native_grammar",
+      "tests/grammar_test.py#test_unapproved_grammar_does_not_claim_an_open_document",
+      "tests/parity/native_queries.py#def checks"
+    ]
+  },
+  "tests-src/src/grammar.rs:363/cached_grammar_bytes_must_match_the_approved_digest": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 process tests approve the pinned JSON fixture in a temporary profile, reject replaced bytes and a damaged cache, and revoke the approval. The native C comparisons also check the approval store. No trust was granted in a user profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_a_reference_cannot_grant_approval_to_a_native_grammar",
+      "tests/grammar_test.py#test_unapproved_grammar_does_not_claim_an_open_document",
+      "tests/parity/native_queries.py#def checks"
+    ]
+  },
+  "tests-src/src/grammar.rs:382/trust_store_replaces_existing_approvals_and_revocations": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 process tests approve the pinned JSON fixture in a temporary profile, reject replaced bytes and a damaged cache, and revoke the approval. The native C comparisons also check the approval store. No trust was granted in a user profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_a_reference_cannot_grant_approval_to_a_native_grammar",
+      "tests/grammar_test.py#test_unapproved_grammar_does_not_claim_an_open_document",
+      "tests/parity/native_queries.py#def checks"
+    ]
+  },
   "tests-src/src/headless/mod.rs:1007/paste_chunks_apply_once_when_the_final_chunk_arrives": {
     "k1": "decd8f58668519be700f9fd5ce3c38428acbeae8",
     "note": "Compared chunked paste with intervening input, repeat, empty and partial text, split line endings and multiple clipboard packet sizes. Checked 188 matching updates, a separate over-limit notice, 15 clipboard chunks and 26 saves. The client held clipboard data in memory.",
@@ -12839,6 +14413,130 @@
       "tools/wire-check.rs#first.revision, insert.revision"
     ]
   },
+  "tests-src/src/highlighter.rs:3277/startup_injected_languages_resolve_aliases_deduplicate_and_stay_bounded": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Configured aliases, replacement extensions, leading dots, unknown tags and renamed JavaScript in terminal sessions. K1 checks bounded reuse and ignores native library paths in embedded contexts. Rust startup scheduling remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#alias-case",
+      "tests/parity/query_injections.py#replaced-extension",
+      "tests/parity/query_injections.py#extension-dot",
+      "tests/parity/query_injections.py#renamed",
+      "tests/parity/query_injections.py#static",
+      "tests/injections.k1#nested-aliases-own-their-names",
+      "tests/injections.k1#one-document-shares-its-parser-limit"
+    ]
+  },
+  "tests-src/src/highlighter.rs:3340/repeated_markdown_highlighting_preserves_nested_language_offsets": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Compared nested JavaScript and HTML highlights, a Unicode prefix, deliberate overrides and disabled outer patterns after a source edit, write, undo and second write. Per-frame effects only. Parser cache internals are separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#second-level",
+      "tests/parity/query_injections.py#non-ascii",
+      "tests/parity/query_injections.py#outer-empty",
+      "tests/parity/query_injections.py#inside-empty",
+      "tests/parity/query_injections.py#override",
+      "tests/parity/query_injections.py#html",
+      "tests/injections.k1#a-selection-near-the-end-of-a-long-page"
+    ]
+  },
+  "tests-src/src/highlighter.rs:4269/markdown_fenced_tokens_preserve_fresh_outer_and_injected_captures": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Compared nested JavaScript and HTML highlights, a Unicode prefix, deliberate overrides and disabled outer patterns after a source edit, write, undo and second write. Per-frame effects only. Parser cache internals are separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#second-level",
+      "tests/parity/query_injections.py#non-ascii",
+      "tests/parity/query_injections.py#outer-empty",
+      "tests/parity/query_injections.py#inside-empty",
+      "tests/parity/query_injections.py#override",
+      "tests/parity/query_injections.py#html",
+      "tests/injections.k1#a-selection-near-the-end-of-a-long-page"
+    ]
+  },
+  "tests-src/src/highlighter.rs:4419/markdown_fenced_custom_injected_queries_reparse_before_styling": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Compared nested JavaScript and HTML highlights, a Unicode prefix, deliberate overrides and disabled outer patterns after a source edit, write, undo and second write. Per-frame effects only. Parser cache internals are separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#second-level",
+      "tests/parity/query_injections.py#non-ascii",
+      "tests/parity/query_injections.py#outer-empty",
+      "tests/parity/query_injections.py#inside-empty",
+      "tests/parity/query_injections.py#override",
+      "tests/parity/query_injections.py#html",
+      "tests/injections.k1#a-selection-near-the-end-of-a-long-page"
+    ]
+  },
+  "tests-src/src/highlighter.rs:4482/markdown_html_blocks_and_inline_tags_use_html_scopes": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Compared nested JavaScript and HTML highlights, a Unicode prefix, deliberate overrides and disabled outer patterns after a source edit, write, undo and second write. Per-frame effects only. Parser cache internals are separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#second-level",
+      "tests/parity/query_injections.py#non-ascii",
+      "tests/parity/query_injections.py#outer-empty",
+      "tests/parity/query_injections.py#inside-empty",
+      "tests/parity/query_injections.py#override",
+      "tests/parity/query_injections.py#html",
+      "tests/injections.k1#a-selection-near-the-end-of-a-long-page"
+    ]
+  },
+  "tests-src/src/highlighter.rs:4538/markdown_html_block_edits_keep_the_injection_fresh": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Compared nested JavaScript and HTML highlights, a Unicode prefix, deliberate overrides and disabled outer patterns after a source edit, write, undo and second write. Per-frame effects only. Parser cache internals are separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#second-level",
+      "tests/parity/query_injections.py#non-ascii",
+      "tests/parity/query_injections.py#outer-empty",
+      "tests/parity/query_injections.py#inside-empty",
+      "tests/parity/query_injections.py#override",
+      "tests/parity/query_injections.py#html",
+      "tests/injections.k1#a-selection-near-the-end-of-a-long-page"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5416/configurable_languages_can_replace_bundled_structural_queries": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Mac tests compare explicit Rust object rules and predicates, plus a zero-byte file disabling the built-in query. Nine unsafe reference results have independent controls and remain visible in strict mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_structure.py#custom-inner",
+      "tests/parity/vim_structure.py#def prepare_objects",
+      "tests/parity/query_predicates.py#empty-file",
+      "tests/parity/query_predicates.py#def exercise",
+      "tests/parity/query_predicates.py#if use_control"
+    ]
+  },
   "tests-src/src/highlighter.rs:5440/configurable_indentation_queries_inherit_override_and_validate": {
     "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
     "note": "Compared conditional indentation queries in a temporary profile through the fixture CLI. Separately tested incomplete captures and revision protection. Inheritance is not established by these cases.",
@@ -12853,6 +14551,361 @@
       "tests/parity/indent_commands.py#def fixtures()",
       "tests/indentation.k1#an-incomplete-indent-query-cannot-partially-shift-lines",
       "tests/indentation.k1#a-single-split-can-reuse-only-the-tracked-revision"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5470/older_language_definitions_receive_compatible_structural_fallbacks": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "A local C grammar verified by digest and approved in disposable profiles recognized comment and function body edits in both editors. The older JSON package case remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#jdif",
+      "tests/parity/native_fixture.py#def read_native_c"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5489/incompatible_structural_fallbacks_do_not_quarantine_a_language": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Only fallback compatibility was tested. Mac registrations deliberately used a C parser under other IDs. Compared comment removal or refusal, styling, both saves and undo. An explicit compatible override was checked for cpp. Native support for these other languages is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/native_queries.py#OBJECTS",
+      "tests/parity/native_queries.py#WITHOUT_COMMENT",
+      "tests/parity/native_queries.py#explicit",
+      "tests/parity/native_queries.py#mismatched-function",
+      "tests/grammar_test.py#test_partial_compatibility_does_not_enable_a_package_object_query"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5508/configurable_languages_reject_invalid_structural_queries_and_predicates": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The isolated Rust comparisons checked diagnostics, retained selectors beside a rejected definition and unsupported predicates. The K1 tests also checked a first-use failure and restored the repaired definition on reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/grammar_definitions.py#def cases",
+      "tests/parity/grammar_definitions.py#PREDICATES",
+      "tests/parity/grammar_definitions.py#textobject-",
+      "tests/grammar_test.py#test_late_query_failure_releases_selectors_until_a_successful_reload"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5543/language_without_a_grammar_remains_available_without_highlighting": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Compared the visible picker, navigation, filtering and scans at several widths. Separate filetype controls exercise a known language without a grammar. Full registry order remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#WALK =",
+      "tests/parity/syntax_picker.py#fuzzy",
+      "tests/parity/syntax_picker.py#narrow",
+      "tests/parity/syntax_picker.py#no-grammar",
+      "tests/parity/syntax_picker.py#custom-file"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5567/failed_incremental_language_insertion_preserves_accepted_definitions": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The isolated Rust comparisons checked diagnostics, retained selectors beside a rejected definition and unsupported predicates. The K1 tests also checked a first-use failure and restored the repaired definition on reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/grammar_definitions.py#def cases",
+      "tests/parity/grammar_definitions.py#PREDICATES",
+      "tests/parity/grammar_definitions.py#textobject-",
+      "tests/grammar_test.py#test_late_query_failure_releases_selectors_until_a_successful_reload"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5609/unapproved_native_grammar_is_rejected_before_dynamic_loading": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 process tests approve the pinned JSON fixture in a temporary profile, reject replaced bytes and a damaged cache, and revoke the approval. The native C comparisons also check the approval store. No trust was granted in a user profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/grammar_test.py#test_explicit_trust_cache_and_revoke",
+      "tests/grammar_test.py#test_consent_is_bound_to_the_original_file",
+      "tests/grammar_test.py#test_a_reference_cannot_grant_approval_to_a_native_grammar",
+      "tests/grammar_test.py#test_unapproved_grammar_does_not_claim_an_open_document",
+      "tests/parity/native_queries.py#def checks"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5671/highlights_supported_languages": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac comparison passed 973 styled screens across 113 histories, including a Fish function. Includes representative edits and jumps. This does not establish every capture or optional grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#demo.fish",
+      "tests/parity/syntax_views.py#def compare",
+      "tests/parity/syntax_views.py#BLOOD_PACKAGE"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5715/resolves_fenced_code_language_aliases": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Configured aliases, replacement extensions, leading dots, unknown tags and renamed JavaScript in terminal sessions. K1 checks bounded reuse and ignores native library paths in embedded contexts. Rust startup scheduling remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#alias-case",
+      "tests/parity/query_injections.py#replaced-extension",
+      "tests/parity/query_injections.py#extension-dot",
+      "tests/parity/query_injections.py#renamed",
+      "tests/parity/query_injections.py#static",
+      "tests/injections.k1#nested-aliases-own-their-names",
+      "tests/injections.k1#one-document-shares-its-parser-limit"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5738/static_tree_sitter_injection_properties_select_the_nested_language": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Both Mac references matched the full terminal grids for explicit and captured injection names, including precedence over a different fence label, unknown languages and predicates. Helix expansions include edited bytes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#STATIC =",
+      "tests/parity/query_injections.py#DYNAMIC =",
+      "tests/parity/query_injections.py#precedence",
+      "tests/parity/query_injections.py#unavailable",
+      "tests/parity/query_injections.py#no-match",
+      "tests/parity/query_injections.py#def expansions"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5756/dynamic_tree_sitter_injection_captures_remain_supported": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Both Mac references matched the full terminal grids for explicit and captured injection names, including precedence over a different fence label, unknown languages and predicates. Helix expansions include edited bytes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#STATIC =",
+      "tests/parity/query_injections.py#DYNAMIC =",
+      "tests/parity/query_injections.py#precedence",
+      "tests/parity/query_injections.py#unavailable",
+      "tests/parity/query_injections.py#no-match",
+      "tests/parity/query_injections.py#def expansions"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5765/explicit_static_injection_language_takes_precedence_over_dynamic_capture": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Both Mac references matched the full terminal grids for explicit and captured injection names, including precedence over a different fence label, unknown languages and predicates. Helix expansions include edited bytes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#STATIC =",
+      "tests/parity/query_injections.py#DYNAMIC =",
+      "tests/parity/query_injections.py#precedence",
+      "tests/parity/query_injections.py#unavailable",
+      "tests/parity/query_injections.py#no-match",
+      "tests/parity/query_injections.py#def expansions"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5779/unavailable_static_injection_language_degrades_without_loading_another_grammar": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Both Mac references matched the full terminal grids for explicit and captured injection names, including precedence over a different fence label, unknown languages and predicates. Helix expansions include edited bytes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#STATIC =",
+      "tests/parity/query_injections.py#DYNAMIC =",
+      "tests/parity/query_injections.py#precedence",
+      "tests/parity/query_injections.py#unavailable",
+      "tests/parity/query_injections.py#no-match",
+      "tests/parity/query_injections.py#def expansions"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5809/static_injection_properties_highlight_available_nested_source": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Both Mac references matched the full terminal grids for explicit and captured injection names, including precedence over a different fence label, unknown languages and predicates. Helix expansions include edited bytes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#STATIC =",
+      "tests/parity/query_injections.py#DYNAMIC =",
+      "tests/parity/query_injections.py#precedence",
+      "tests/parity/query_injections.py#unavailable",
+      "tests/parity/query_injections.py#no-match",
+      "tests/parity/query_injections.py#def expansions"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5840/lists_bundled_language_ids_in_display_order": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Compared the visible picker, navigation, filtering and scans at several widths. Separate filetype controls exercise a known language without a grammar. Full registry order remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#WALK =",
+      "tests/parity/syntax_picker.py#fuzzy",
+      "tests/parity/syntax_picker.py#narrow",
+      "tests/parity/syntax_picker.py#no-grammar",
+      "tests/parity/syntax_picker.py#custom-file"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5877/matches_language_ids_by_name_and_extension_prefix": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Compared the visible picker, navigation, filtering and scans at several widths. Separate filetype controls exercise a known language without a grammar. Full registry order remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#WALK =",
+      "tests/parity/syntax_picker.py#fuzzy",
+      "tests/parity/syntax_picker.py#narrow",
+      "tests/parity/syntax_picker.py#no-grammar",
+      "tests/parity/syntax_picker.py#custom-file"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5923/blood_highlights_sources_manifests_and_markdown_fences": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Mac source views matched the isolated Rust terminal for Blood code, its two manifest names, incomplete input and a fenced example. Includes edits and undo in selected themes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#blood-package",
+      "tests/parity/syntax_views.py#blood-workspace",
+      "tests/parity/syntax_views.py#blood-incomplete",
+      "tests/parity/syntax_views.py#blood-markdown"
+    ]
+  },
+  "tests-src/src/highlighter.rs:5955/fish_highlights_keywords_functions_variables_strings_and_comments": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The Mac comparison passed 973 styled screens across 113 histories, including a Fish function. Includes representative edits and jumps. This does not establish every capture or optional grammar.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#demo.fish",
+      "tests/parity/syntax_views.py#def compare",
+      "tests/parity/syntax_views.py#BLOOD_PACKAGE"
+    ]
+  },
+  "tests-src/src/highlighter.rs:6010/typescript_inherits_javascript_highlights": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Mac syntax comparisons include JS, JSX, TS, TSX, parameter names and tag attributes. The shared source-render tests follow a syntax change. Limited to the samples and tested themes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#source.js",
+      "tests/parity/syntax_views.py#list.jsx",
+      "tests/parity/syntax_views.py#account.ts",
+      "tests/parity/syntax_views.py#item.tsx",
+      "tests/source-render.k1#ecma-parameters-and-builtins-survive-grammar-changes"
+    ]
+  },
+  "tests-src/src/highlighter.rs:6039/javascript_family_highlights_parameters": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Mac syntax comparisons include JS, JSX, TS, TSX, parameter names and tag attributes. The shared source-render tests follow a syntax change. Limited to the samples and tested themes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#source.js",
+      "tests/parity/syntax_views.py#list.jsx",
+      "tests/parity/syntax_views.py#account.ts",
+      "tests/parity/syntax_views.py#item.tsx",
+      "tests/source-render.k1#ecma-parameters-and-builtins-survive-grammar-changes"
+    ]
+  },
+  "tests-src/src/highlighter.rs:6051/jsx_languages_highlight_tags_and_attributes": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Mac syntax comparisons include JS, JSX, TS, TSX, parameter names and tag attributes. The shared source-render tests follow a syntax change. Limited to the samples and tested themes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#source.js",
+      "tests/parity/syntax_views.py#list.jsx",
+      "tests/parity/syntax_views.py#account.ts",
+      "tests/parity/syntax_views.py#item.tsx",
+      "tests/source-render.k1#ecma-parameters-and-builtins-survive-grammar-changes"
+    ]
+  },
+  "tests-src/src/highlighter.rs:6223/markdown_resolves_fenced_code_by_registered_extension": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Configured aliases, replacement extensions, leading dots, unknown tags and renamed JavaScript in terminal sessions. K1 checks bounded reuse and ignores native library paths in embedded contexts. Rust startup scheduling remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#alias-case",
+      "tests/parity/query_injections.py#replaced-extension",
+      "tests/parity/query_injections.py#extension-dot",
+      "tests/parity/query_injections.py#renamed",
+      "tests/parity/query_injections.py#static",
+      "tests/injections.k1#nested-aliases-own-their-names",
+      "tests/injections.k1#one-document-shares-its-parser-limit"
+    ]
+  },
+  "tests-src/src/highlighter.rs:6240/markdown_ignores_unknown_fenced_code_language": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Configured aliases, replacement extensions, leading dots, unknown tags and renamed JavaScript in terminal sessions. K1 checks bounded reuse and ignores native library paths in embedded contexts. Rust startup scheduling remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#alias-case",
+      "tests/parity/query_injections.py#replaced-extension",
+      "tests/parity/query_injections.py#extension-dot",
+      "tests/parity/query_injections.py#renamed",
+      "tests/parity/query_injections.py#static",
+      "tests/injections.k1#nested-aliases-own-their-names",
+      "tests/injections.k1#one-document-shares-its-parser-limit"
     ]
   },
   "tests-src/src/highlighter/tmux.rs:344/palette_and_theme_styles": {
@@ -13948,6 +16001,250 @@
       "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
       "tests/cleanup.k1#clock-grace-and-session-names",
       "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1024/synthesized_comment_interiors_preserve_unicode_scalar_positions": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Checked UTF-8 comment interiors and delimiters, including Lua and a no-op HTML inner comment. Nested Rust bodies and lookahead include direct object bounds, edits, exact saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#café",
+      "tests/parity/vim_language_objects.py#lua-inline",
+      "tests/parity/vim_language_objects.py#html-inside",
+      "tests/parity/vim_structure.py#function-lookahead",
+      "tests/parity/vim_structure.py#function-inner",
+      "tests/parity/vim_structure.py#function-nested",
+      "tests/structure.k1#outer-bounds-control-the-inner-object-and-lookahead",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1045/selection_prefers_the_smallest_nested_capture_and_looks_ahead": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Checked UTF-8 comment interiors and delimiters, including Lua and a no-op HTML inner comment. Nested Rust bodies and lookahead include direct object bounds, edits, exact saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#café",
+      "tests/parity/vim_language_objects.py#lua-inline",
+      "tests/parity/vim_language_objects.py#html-inside",
+      "tests/parity/vim_structure.py#function-lookahead",
+      "tests/parity/vim_structure.py#function-inner",
+      "tests/parity/vim_structure.py#function-nested",
+      "tests/structure.k1#outer-bounds-control-the-inner-object-and-lookahead",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1079/cache_refreshes_after_edit_and_registry_replacement": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "K1 checks that invalid replacements leave the active embedded selection intact and a valid query reload changes the next selection. The late-page test changes byte offsets and repeats the lookup after each undo. Registry storage differs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/languages_reload_test.py#test_embedded_language_changes_only_after_successful_reload",
+      "tests/injections.k1#a-selection-near-the-end-of-a-long-page"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1121/typescript_inherits_ecmascript_function_and_class_queries": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The language cases compare class, call or body edits by language. Additional structure tests cover Fish indentation and Python parameters. Blood histories include functions, jumps, calls and swaps. Coverage is limited to the exercised syntax forms.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#interface Example",
+      "tests/parity/vim_language_objects.py#py-method",
+      "tests/parity/vim_language_objects.py#function greet",
+      "tests/parity/vim_structure.py#blood-call",
+      "tests/parity/vim_structure.py#blood-swap",
+      "tests/structure.k1#typed-ecma-python-and-fish-interiors",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1157/python_selects_class_method_parameter_call_and_comment_without_a_pack": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The language cases compare class, call or body edits by language. Additional structure tests cover Fish indentation and Python parameters. Blood histories include functions, jumps, calls and swaps. Coverage is limited to the exercised syntax forms.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#interface Example",
+      "tests/parity/vim_language_objects.py#py-method",
+      "tests/parity/vim_language_objects.py#function greet",
+      "tests/parity/vim_structure.py#blood-call",
+      "tests/parity/vim_structure.py#blood-swap",
+      "tests/structure.k1#typed-ecma-python-and-fish-interiors",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1193/blood_selects_functions_tests_parameters_and_calls": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The language cases compare class, call or body edits by language. Additional structure tests cover Fish indentation and Python parameters. Blood histories include functions, jumps, calls and swaps. Coverage is limited to the exercised syntax forms.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#interface Example",
+      "tests/parity/vim_language_objects.py#py-method",
+      "tests/parity/vim_language_objects.py#function greet",
+      "tests/parity/vim_structure.py#blood-call",
+      "tests/parity/vim_structure.py#blood-swap",
+      "tests/structure.k1#typed-ecma-python-and-fish-interiors",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1246/fish_function_body_is_synthesized_without_neovim_directives": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The language cases compare class, call or body edits by language. Additional structure tests cover Fish indentation and Python parameters. Blood histories include functions, jumps, calls and swaps. Coverage is limited to the exercised syntax forms.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#interface Example",
+      "tests/parity/vim_language_objects.py#py-method",
+      "tests/parity/vim_language_objects.py#function greet",
+      "tests/parity/vim_structure.py#blood-call",
+      "tests/parity/vim_structure.py#blood-swap",
+      "tests/structure.k1#typed-ecma-python-and-fish-interiors",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects.rs:1268/unsupported_languages_and_oversized_documents_fail_safely": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 runtime tests traverse a gap of 150,000 spaces in both directions and check a plain buffer and a Rust document above the 2 MiB limit. These are targeted tree and refusal checks on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/structure.k1#directional-query-expands-without-using-a-viewport-tree",
+      "tests/structure.k1#unsupported-and-oversized-documents-do-not-edit"
+    ]
+  },
+  "tests-src/src/textobjects.rs:896/every_bundled_structural_query_compiles_against_its_grammar": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "The target oracle and K1 agreed after 916 keys across 192 histories. Includes all 94 language cases with independent edit and undo bytes on Mac. Shared ECMAScript patterns cover JS, JSX, TS and TSX. Coverage is limited to the exercised captures and commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#FUNCTIONS =",
+      "tests/parity/vim_language_objects.py#EXAMPLES =",
+      "tests/parity/vim_language_objects.py#md-heading",
+      "tests/parity/vim_language_objects.py#html-inner",
+      "tests/structure.k1#bundled-queries-compile-by-language-and-object-kind",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects.rs:972/large_documents_expand_directional_windows_without_reparsing": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "K1 runtime tests traverse a gap of 150,000 spaces in both directions and check a plain buffer and a Rust document above the 2 MiB limit. These are targeted tree and refusal checks on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/structure.k1#directional-query-expands-without-using-a-viewport-tree",
+      "tests/structure.k1#unsupported-and-oversized-documents-do-not-edit"
+    ]
+  },
+  "tests-src/src/textobjects.rs:999/rust_function_body_combines_repeated_captures": {
+    "k1": "de1bb13d0272751f4d335c66c060579779874358",
+    "note": "Checked UTF-8 comment interiors and delimiters, including Lua and a no-op HTML inner comment. Nested Rust bodies and lookahead include direct object bounds, edits, exact saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_language_objects.py#café",
+      "tests/parity/vim_language_objects.py#lua-inline",
+      "tests/parity/vim_language_objects.py#html-inside",
+      "tests/parity/vim_structure.py#function-lookahead",
+      "tests/parity/vim_structure.py#function-inner",
+      "tests/parity/vim_structure.py#function-nested",
+      "tests/structure.k1#outer-bounds-control-the-inner-object-and-lookahead",
+      "tests/parity/structure_state.py#def cases",
+      "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "tests-src/src/textobjects/felix.rs:520/every_felix_query_compiles_with_its_bundled_grammar": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "Both Mac reference runs included Helix function, type or entry movements for these bundled grammars, including JSX and shared TypeScript patterns. Checked the selected bytes by deletion, save and undo. Only sampled object kinds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_structure.py#custom-motion",
+      "tests/parity/helix_structure.py#function in (",
+      "tests/parity/helix_structure.py#type-",
+      "tests/parity/helix_structure.py#one = 1",
+      "tests/parity/helix_structure.py#sample.json",
+      "tests/structure.k1#helix-function-motions-are-independent-of-vim-overrides"
+    ]
+  },
+  "tests-src/src/textobjects/felix/layers.rs:272/inline_html_tags_in_one_paragraph_share_a_combined_tree": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Selected through repeated expansions in Markdown with inline span and kbd tags, and across combined scripts. Compared highlighted tags, deleted bytes and undo. Verified current offsets after edits and bounded child ownership, without requiring the same cache design.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#Line with <span>",
+      "tests/parity/query_injections.py#check_combined_selection",
+      "tests/parity/query_injections.py#paired-divs",
+      "tests/parity/query_injections.py#kbd",
+      "tests/injections.k1#a-selection-near-the-end",
+      "tests/injections.k1#one-document-shares-its-parser-limit"
+    ]
+  },
+  "tests-src/src/textobjects/felix/layers.rs:301/injected_parses_are_lazy_and_scoped_to_the_document_revision": {
+    "k1": "73dd1fdd7646c569d87052942da554518a56adb6",
+    "note": "Selected through repeated expansions in Markdown with inline span and kbd tags, and across combined scripts. Compared highlighted tags, deleted bytes and undo. Verified current offsets after edits and bounded child ownership, without requiring the same cache design.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/query_injections.py#Line with <span>",
+      "tests/parity/query_injections.py#check_combined_selection",
+      "tests/parity/query_injections.py#paired-divs",
+      "tests/parity/query_injections.py#kbd",
+      "tests/injections.k1#a-selection-near-the-end",
+      "tests/injections.k1#one-document-shares-its-parser-limit"
     ]
   },
   "tests-src/src/ui/completion.rs:1007/completion_width_tracks_filtered_content_and_aligns_the_label_to_the_prefix": {
@@ -15675,6 +17972,22 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:2145/forced_syntax_controls_commenting_for_the_current_buffer": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The syntax picker comparison included all three command names, a manual override, automatic detection, disable, invalid choices, commenting, save and undo. Mac terminal on the isolated Rust target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#OPEN, SHORT, FT",
+      "tests/parity/syntax_picker.py#invalid",
+      "tests/parity/syntax_picker.py#two-names",
+      "tests/parity/syntax_picker.py#comments",
+      "tests/parity/syntax_picker.py#dirty"
+    ]
+  },
   "tests-tests/tests/editing.rs:2218/change_word_and_dot_each_have_a_file_undo_entry": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 8 steps from this function. Compared editor and recovery state after each key or action.",
@@ -17034,6 +19347,38 @@
       "tests/parity/prompts.py#BACKTAB",
       "tests/parity/prompts.py#command_history",
       "tests/parity/prompts.py#\"leaked\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:5807/syntax_commands_set_reset_and_disable_buffer_local_syntax": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The syntax picker comparison included all three command names, a manual override, automatic detection, disable, invalid choices, commenting, save and undo. Mac terminal on the isolated Rust target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#OPEN, SHORT, FT",
+      "tests/parity/syntax_picker.py#invalid",
+      "tests/parity/syntax_picker.py#two-names",
+      "tests/parity/syntax_picker.py#comments",
+      "tests/parity/syntax_picker.py#dirty"
+    ]
+  },
+  "tests-tests/tests/editing.rs:5853/invalid_syntax_commands_leave_the_existing_selection_unchanged": {
+    "k1": "57f1d902fcdc5b4f4499741a13d48eea0d2368f6",
+    "note": "The syntax picker comparison included all three command names, a manual override, automatic detection, disable, invalid choices, commenting, save and undo. Mac terminal on the isolated Rust target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_picker.py#OPEN, SHORT, FT",
+      "tests/parity/syntax_picker.py#invalid",
+      "tests/parity/syntax_picker.py#two-names",
+      "tests/parity/syntax_picker.py#comments",
+      "tests/parity/syntax_picker.py#dirty"
     ]
   },
   "tests-tests/tests/editing.rs:5919/test_insert_mode": {
