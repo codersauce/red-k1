@@ -40,6 +40,8 @@ At `a5f31cd`, K1 moved the editor reference to [Rust Red `80d78e10`](https://git
 
 The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
 
+**The complete Rust terminal at `80d78e10` now builds on Apple Silicon.** The [locked offline build](#building-the-complete-rust-terminal-at-80d78e10) produced executable `7f2a213e0d81`. Earlier results labeled “isolated Rust” used the reduced terminal. The inventory retains those results at their original scope.
+
 The [bundled runtime files](#showing-the-document-symbols-filter-before-results-arrive) have a separate source revision, `ee5bda74`. Four shipped assets changed relative to the editor reference. The tests for those files used updated scripts on existing Rust hosts.
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
@@ -175,6 +177,27 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Building the complete Rust terminal at 80d78e10
+
+At 21:00:01 UTC on December 24, the unmodified Rust terminal built from [`80d78e10`](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0) on an Apple Silicon Mac using Rust 1.99.1. The checkout was clean, with Git tree prefix `b87ec3ae`. The build used the original lockfile and omitted no terminal components.
+
+```fish
+cargo build --locked --release --offline -j 5 -p red --bin red
+```
+
+The build took 246.46 seconds with a guest and other checks running. The executable reported `red 0.17.0`.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Rust terminal | `7f2a213e0d812e9bd82ec2cb29f10732fade8524bb980d6d12b867ac06478e70` |
+| Cargo.lock | `2e84aa31a97ffdd0ea0ac5819f094a91f8513a8fe522b382d978d92c0430bd5e` |
+
+The earlier reduced Mac terminal (`a2a0fabe082a`) also reported 0.17.0. Checks on the reduced terminal remain separate from checks on the complete build. The published 0.17.0 release remains a separate reference. This milestone covers the terminal at the pinned revision. Revide and later Rust revisions require separate builds.
+
+**First checks with the complete terminal.** Against K1 `258a56c` (`80f9bad1f1d7`), the catalog and runtime checks passed. The [runtime comparison](../tests/parity/runtime_source.py) matched 199 exported assets, 13 plugin declarations, 40 tests and 13 fixture results using the `ee5bda74` scripts.
+
+The [Document Symbols tests](../tests/parity/symbol_input.py) covered 12 protected input histories, 13 K1 saves and four Rust saves including deletion and undo. A separate run using the newer Symbols script matched ten pending and completed screens.
+
 ### Checking the redraw that completes a Markdown layout
 
 At `de15636`, the first Debian run passed 918 ordinary tests and 918 sanitizer tests. The optimized suite passed 917 of 918. The assertion at `tests/markdown-images.k1:101` expected a redraw from a single scheduler tick.
@@ -206,6 +229,8 @@ At `258a56c` (tree `4ec97052`), `Space A` in Visual Block mode uses the same scr
 The [Mac development comparison](../tests/parity/agent_selection.py) covered 11 histories per reference against isolated Rust `80d78e10` and the published 0.17.0 terminal. Six cases checked the excerpt and tool reply independently. Each run matched 32 screens directly, checked 12 #550 highlights separately and verified 22 saves per editor. The tests used a local stand-in and left the system clipboard untouched.
 
 The initial `Space X` checks failed all four Visual clear cases. The command now clears inline comments and returns to Normal mode. The expanded [sample comment checks](../tests/parity/sample_comments.py) covered 13 workflows including those four, five separate hint checks and 38 saves across both editors per reference. After correcting the development launcher path, local verification included 986 sanitizer tests, 38 process tests and a signed hidden AppKit check.
+
+The earlier `258a56c` development comparison passed 49 groups covering block selections, paste and transformations against the reduced `80d78e10` terminal. The [complete terminal checks](#building-the-complete-rust-terminal-at-80d78e10) covered a separate set of workflows.
 
 ### Waiting for a Vim definition jump before replaying edits
 
@@ -476,7 +501,7 @@ The locked dependency check at `77c52609` still lacked Wasmtime 48.0.12. The iso
 
 ### Updated Rust dependency check
 
-At 20:54:46–20:55:35 UTC on December 24, the configured registry supplied Wasmtime 48.0.12 and the locked dependency tree resolved at `80d78e10`. The full build and execution remained unverified. The isolated check at `df7fd7f5` and the full dependency check at `77c52609` both required Vimlet 0.2.2. The registry returned 0.2.1.
+At 20:54:46–20:55:35 UTC on December 24, the configured registry supplied Wasmtime 48.0.12 and the locked dependency tree resolved at `80d78e10`. The [full terminal build](#building-the-complete-rust-terminal-at-80d78e10) finished at 21:00:01 UTC. The isolated check at `df7fd7f5` and the full dependency check at `77c52609` both required Vimlet 0.2.2. The registry returned 0.2.1.
 
 Upstream main reached `2b8b2d85` ([#583](https://github.com/codersauce/red/pull/583)). The source review found 11 changed files since `77c52609`, limited to CI policies, tests and documentation. Only #551 and #552 remained open among the 11 tracked issues. The comparison target stayed at `80d78e10`.
 
@@ -1753,7 +1778,7 @@ The test-only change at `bce9c44` makes the [driver](../tests/markdown_test.py) 
 
 **Other platforms at `ddb0b24`.** The Intel Mac terminal and desktop passed static signature checks. Windows x64 passed static checks. Under Wine 8 with Symbola, the first console probe exited with status 1 after reporting mode 152. On the next boot, the same guest image passed the bundled checks, seven language associations and new Lua rule, timeout and `CFG401` checks. Seven input hashes matched on three checks. Both frame hashes and the picture’s pixels passed verification. A separate cleanup check failed. See the [Win64 recovery fix and rerun](#reading-fractional-split-sizes-during-windows-recovery).
 
-At 02:46 UTC on December 24, upstream main still pointed to `7987e073`. The configured registry still lacked Wasmtime 48.0.12 and Vimlet 0.2.2. The full Rust build remains open.
+At 02:46 UTC on December 24, upstream main still pointed to `7987e073`. The configured registry still lacked Wasmtime 48.0.12 and Vimlet 0.2.2. The full Rust build was blocked at the time.
 
 ### Sending edits to every matching language server
 
@@ -1922,7 +1947,7 @@ In 16 alternating Mac pairs, the median elapsed time from submitting `Probe` aft
 
 **Reference check at 23:46 UTC.** Upstream main had advanced 25 commits to `80d78e10`, with 72 files changed. A separate candidate inventory added 61 normalized test names and removed 12, bringing its editor count to 6,308. The active inventory and comparisons stayed at `a9af0d1f` with 6,259 entries. The full locked builds of both revisions still could not resolve Wasmtime 48.0.12 at 23:46–23:47 UTC.
 
-The separate comparison terminal at `80d78e10` built in 18 minutes 13 seconds and reported version 0.17.0 (digest prefix `a2a0fabe082a`). All 503 retained package identities and checksums matched the 817-entry lockfile. The full locked build remains blocked.
+The separate comparison terminal at `80d78e10` built in 18 minutes 13 seconds and reported version 0.17.0 (digest prefix `a2a0fabe082a`). All 503 retained package identities and checksums matched the 817-entry lockfile. The full locked build was blocked until the [December 24 dependency update](#updated-rust-dependency-check).
 
 ### Keeping working language rules after a failed reload
 
