@@ -231,6 +231,17 @@ The wider Mac development comparison passed 66 of 67 Git and Helix groups. In a 
 
 The frozen Apple Silicon archive at `1c2076f` (terminal digest prefix `72800a8389d7`) passed its self-check, 22 keyboard cases, 63 replays and 993 tests per runtime configuration. The process suite took 267.738 seconds, with 622 passes and three skips. The signed desktop build passed strict signature verification and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,393 ms while a guest and other checks ran.
 
+**Frozen comparison at `1c2076f`.** All 68 groups passed against the complete Rust terminal (`7f2a213e0d81`), including the narrow case. In the four startup cases, the first marker appeared after 5.079 seconds in Rust and 0.452 seconds in K1 on direct terminals, measured from visible file text. Attached terminals took 5.109 and 0.439 seconds respectively. Three marker colors were checked separately.
+
+| Area | Checks on `72800a8389d7` |
+| --- | --- |
+| Dashboard and hunks | 32 dashboard cases with 208 screens and 11 hunk cases with 58 screens |
+| Commits and dialogs | 19 commit histories with 119 frames and nine commit objects, plus 19 dialog cases with 102 screens |
+| Local generation fixtures | 26 histories and 105 screens |
+| Visual selections and whole hunks | 73 cases, including 54 independently checked outcomes |
+| Marker placement and navigation | Four job-order cases, seven position cases and 13 Git jumps |
+| Helix bindings | All 109 bindings, including 201 direct screen matches, five warnings, two sample cards, two help checks and separate Git marker checks |
+
 ### Placing staged Git markers on the visible rows
 
 At `e7ec808` (tree `f02a4b82`), K1 maps index positions to the working file separately for each file, including in split panes. Staged markers wait for the working file comparison. An unstaged change on the same row takes priority. A successful empty result clears stale markers after a reset or commit.
