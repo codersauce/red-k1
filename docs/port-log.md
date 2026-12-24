@@ -196,6 +196,16 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Recovering a draft after restarting a detached session
+
+At `fa473f4` (tree `7c222f80`), K1 locks a private recovery folder for the session name. It reuses the folder only when it is empty or the saved state is known to be clean. A busy, damaged or uncertain folder stays untouched. When a previous session has unsaved work, K1 starts the replacement in a separate folder and shows **`red-k1 --resume`** on the first screen.
+
+K1 at `edf5929` already kept detached drafts in separate folders with random IDs. Those drafts remain available for ordinary recovery, but the session name alone cannot identify them. In an early version of the new behavior, the recovery notice appeared only in history.
+
+The [Mac development test](../tests/parity/detached_restart.py) started a replacement session with the same name and let it write two checkpoints. While it was still running, K1 opened the old draft, undid and redid the edit, and saved it under a different name. Both the original file and the replacement session’s latest edit stayed intact.
+
+The isolated Rust `80d78e10` terminal and the published 0.17.0 release both predate [#577](https://github.com/codersauce/red/pull/577). After two new checkpoints, neither retained the earlier draft in its recovery files. The newer upstream change was reviewed in source only.
+
 ### Jumping between prompts in a transcript
 
 At `850eb9f` (tree `2c10d432`), `[p` moves to the previous prompt and `]p` to the next, including queued follow-ups. K1 finds the first selectable character when the second key arrives. This lets the jump use the current text even if a streamed response changed the panel between keys.
