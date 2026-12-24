@@ -112,6 +112,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Evaluating filetype rules in isolated Lua states
+
+At `a63fa3f` (tree `c951b813`), a configured `[[filetypes.rules]]` callback can choose a filetype from the normalized path, the first 16 pattern captures and up to 100 lines or 16 KiB of text, whichever comes first. Returning `true` selects the rule’s filetype. A valid name selects that filetype directly. Other results and runtime errors let detection continue.
+
+K1 compiles rules when validating settings. Each invocation gets a [fresh Lua state](../services/filetype-lua.k1) with a 1 MiB heap and a 50,000-instruction limit. The available utilities exclude file, process, network, module loading and editor APIs. A [worker](../services/filetype-worker.k1) runs off the input thread, with a 2 MiB request limit and a 1.5-second deadline per batch.
+
+In the [editing checks](../tests/parity/filetype_callbacks.py), changing `kind=toml` to `kind=lua` in `build.settings` changed the detected language. Undo restored TOML. An explicit Rust selection stayed active while the syntax picker showed the cached automatic choice. [Lifecycle tests](../tests/filetype-callbacks.k1) covered 32 pairs of fresh states and stale replies after edits, manual selection, reload and closure.
+
+The optimized Mac candidate matched 74 CLI reports, eight expected validation failures, 45 styled screens and ten saves against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. It passed 99 focused sanitizer checks. The process run had 56 passes and two skips. An earlier development build separately checked 6,428 CLI reports and 3,352 standard-input reports.
+
 ### Keeping the newest 20 recovery snapshots
 
 At `a8e4202` (tree `4324b345`), a background worker checks ordinary K1 recovery folders at startup. It always keeps the 20 most recently written snapshots. Outside that set, a folder without an ownership file gets a 30-day grace period. A clean folder with an ownership file can be removed sooner if the editor can acquire its lock.
