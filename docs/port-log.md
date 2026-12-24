@@ -191,6 +191,18 @@ The initial Mac run matched 12 of 84 styled screens and all 28 saves. Screen mat
 
 The final Mac development candidate (`e2fbd9ececc7`) matched all 400 styled screens and 124 saves in 62 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. It passed `make check`, 941 sanitizer tests and 140 process tests.
 
+The development run passed all 20 groups against the published 0.17.0 terminal, including 34 Helix structure cases without a native grammar. At `de1bb13`, the [per-key comparison](../tests/parity/structure_state.py) matched 916 states across 192 histories against isolated Rust `80d78e10`. This included 334 states in 94 new language histories. Five cases with custom bindings or queries used only the live comparison.
+
+**Cost of finding the selected code.** The optimized helper expanded a selection to `value` inside the final JavaScript fence. The document and syntax tree were already available. Each trial made 24 warm calls. Eleven alternating pairs compared scanning the entire document with looking up the selected range. Combined rules still examine sibling regions.
+
+| Preceding paragraphs | Document bytes | Whole scan, median | Selected range, median | Median saving within pairs |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 30 | 0.093708 ms | 0.090458 ms | 0.005708 ms |
+| 512 | 22,960 | 9.996500 ms | 0.075500 ms | 9.923542 ms |
+| 4,096 | 187,336 | 86.375583 ms | 0.071833 ms | 86.304667 ms |
+
+The fixture used extended deadlines while a guest and other checks ran. The measurements exclude drawing, typing and process memory.
+
 ### Checking inherited rules with a replacement grammar
 
 At `57f1d90` (tree `e24f71ea`), K1 checks inherited queries against the replacement parser. Omitting a rule file keeps the inherited patterns. Providing an empty file disables them. The distinction applies to highlighting, indentation and structural edits.
