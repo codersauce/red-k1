@@ -115,6 +115,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping edits moving when a language server stops reading
+
+At `81a0f24`, K1 tracks [recent message sizes](../services/lsp-output.k1) without copying the queued document text. It checks for input between writes. If a full queue makes no progress for a second, K1 stops the stalled server and reports the problem once. A responsive second server continues to receive every version.
+
+The optimized Mac candidate passed 26 comparison groups against isolated Rust `80d78e10`. Four [local server cases](../tests/parity/lsp_output.py) covered immediate, paused and stalled readers. After 1,500 keystrokes, each case saved exactly 5,779 bytes, then 4,279 bytes after undo. Two cases checked the stalled process lifetime separately. The strict subset exited with status 1 on that distinction.
+
+Early captures included the Welcome screen and a partial redraw after closing Messages. In the first sanitizer run, 54 of 55 checks passed. A diagnostic fixture retained one arena with the new queue. Closing the server during teardown brought the result to 55 of 55.
+
+**Timing with a paused reader.** The server paused for 180 ms after `didOpen`. One warm-up and seven alternating Apple Silicon pairs compared an optimized build with the `a94bb8b` save changes before the hidden diagnostic refresh against the `81a0f24` candidate. A Debian guest and other comparisons ran concurrently.
+
+| Time from sending the keys | Earlier median | Candidate median | Median change within pairs |
+| --- | ---: | ---: | ---: |
+| Server observed the save | 1.9583 s | 0.3545 s | −1.6353 s |
+| File bytes observed on disk | 0.0348 s | 0.0432 s | −0.0007 s |
+
+The last column uses the difference within each pair. The disk observations showed no consistent change.
+
 ### Reloading language servers while a save waits for formatting
 
 K1 previously refused a reload if it would replace the formatter during a save or if a Save As was pending. At `a94bb8b`, K1 checks the proposed configuration first. A server that keeps the open document version can finish its request. If the server goes away, K1 checks the document revision and destination before completing the write. A newer edit cancels the pending save.
@@ -229,6 +246,8 @@ The same frozen Mac binary passed all 39 groups against isolated Rust `80d78e10`
 **Debian retry with four virtual CPUs.** A fresh guest used the original `ddb0b24` executable (`b6264705478a`), tests and deadlines. Of the 15 focused methods, 13 passed in 71.471 seconds and two Agent waits timed out again. The full rerun took 722.670 seconds, with 523 passes, two skips and 16 failures. Only one failing method appeared in both full runs.
 
 Thirteen assertions timed out, two cases reported `Stopped agent. Timed out` and one `--self-check --no-typecheck` subprocess exceeded its deadline. The cause remains unknown. Separately, all 858 sanitizer tests, both self-checks and 22 keyboard cases passed. The verified package (`b1b2821dbd9a`) contained the same executable. All 63 replays passed before and after installation.
+
+**Debian process tests with one virtual CPU.** The same executable ran only the process suite in 1,703.539 seconds. It had 439 passes, two skips and 100 failures. Of those, 99 were assertion timeouts and one concerned raw Mermaid source. The cause remains under review.
 
 **Other platforms at `ddb0b24`.** The Intel Mac terminal and desktop passed static signature checks. Windows x64 passed static checks. Under Wine 8 with Symbola, the first console probe exited with status 1 after reporting mode 152. On the next boot, the same guest image passed the bundled checks, seven language associations and new Lua rule, timeout and `CFG401` checks. Seven input hashes matched on three checks. Both frame hashes and the picture’s pixels passed verification. A separate cleanup check failed. See the [Win64 recovery fix and rerun](#reading-fractional-split-sizes-during-windows-recovery).
 
