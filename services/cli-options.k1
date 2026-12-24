@@ -83,6 +83,13 @@ ns for command-spec {
     string/join(parts.as-span(), " ")
   }
 
+  fn conflict(self, first: string, second: string, usage: string): problem {
+    let out = output/parser(2)
+    let left = out.paint(:argument, self.label(first))
+    let right = out.paint(:argument, self.label(second))
+    out.problem(self.command(), "the argument '$left' cannot be used with '$right'", usage)
+  }
+
   fn missing(self, key: string): problem {
     let out = output/parser(2)
     let bad = out.paint(:argument, self.label(key))

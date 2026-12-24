@@ -89,11 +89,9 @@ fn validate-command(spec: cli/command-spec, args: *cli/parsed): result[empty, cl
   for first in options {
     for second in options.drop(it-index + 1) {
       if not conflicts(first.key, second.key) continue
-      let left = out.paint(:argument, spec.label(first.key))
-      let right = out.paint(:argument, spec.label(second.key))
       let slot = if args.has("") and second.key.non-empty() required else spec.slot
       let usage = spec.formatted(options, :some second.key, slot)
-      return :err out.problem(spec.command(), "the argument '$left' cannot be used with '$right'", usage)
+      return :err spec.conflict(first.key, second.key, usage)
     }
   }
   if spec.slot.non-empty() and not (args.has("") or args.has("path") or args.has("catalog") or args.has("all")) {

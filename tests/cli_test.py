@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from cli_report import capture
 from terminal_test import BINARY
 
 
@@ -403,6 +404,30 @@ class UtilityTest(unittest.TestCase):
         result = self.cli("-c", "clipboard.enabled=false", "clipboard")
         self.assertIn("Clipboard backend: None", result.stdout)
         self.assertNotIn("\x1b]52;", result.stdout)
+
+    def test_clipboard_separator_never_requests_a_copy(self):
+        command = [BINARY, "-cclipboard.backend=osc52", "clipboard"]
+        env = dict(self.env, PATH=str(self.root / "empty"))
+        for suffix, expected in (
+            ([], 0), (["--"], 0), (["--", "--test-copy"], 2),
+            (["--test-copy", "--test-copy"], 2), (["--test-copy=false"], 2),
+        ):
+            with self.subTest(suffix=suffix):
+                status, output, error = capture(command + suffix, self.root, env, (1, 2))
+                self.assertEqual(status, expected)
+                self.assertNotIn(b"\x1b]52;", output + error)
+        status, output, _ = capture(command + ["--test-copy", "--"], self.root, env, (1, 2))
+        self.assertEqual(status, 0)
+        self.assertEqual(output.count(b"\x1b]52;"), 1)
+
+    def test_update_rejects_conflicting_modes_before_starting_a_check(self):
+        self.env["PATH"] = str(self.root / "empty")
+        for options in (("--check", "--auto"), ("--auto", "--check"), ("--check", "--check", "--help")):
+            with self.subTest(options=options):
+                result = self.cli("update", *options, check=False)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("Usage: red-k1 update", result.stderr)
+                self.assertEqual(result.stdout, "")
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "uses a stand-in for wl-copy")
     def test_native_copy_ignores_terminal_limit_and_waits_for_the_helper(self):

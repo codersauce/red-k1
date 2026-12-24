@@ -74,6 +74,7 @@ fn main(argc: u32, argv: ptr): i32 {
   let command = opts.command
   let sub = if command.is-empty() "" else command.[0]
   let operation: ?language/command = :none
+  let test-copy = false
   if sub is {
     "keys" -> { return terminal/keys(command) },
     "completions" -> { return completions/run(command.drop(1)) },
@@ -85,10 +86,13 @@ fn main(argc: u32, argv: ptr): i32 {
       return author/run(command.drop(1))
     },
     "clipboard" -> {
-      if command.len() > 2 or (command.len() == 2 and command.[1] != "--test-copy") {
-        eprintln("Usage: red-k1 clipboard [--test-copy]")
-        return 2
+      let spec = cli/command-spec.{ name = sub, slot = "", flags = ["test-copy"] }
+      let input = if spec.parse(command.drop(1)) is {
+        :ok parsed -> parsed,
+        :err problem -> return problem.report()
       }
+      if input.help.non-empty() return manual/show(sub, input.help)
+      test-copy = input.has("test-copy")
     },
     "language" -> {
       if command.len() < 2 or (command.len() == 2 and command.[1] == "--") return manual/show("language", "missing")
@@ -182,7 +186,7 @@ fn main(argc: u32, argv: ptr): i32 {
   } else if opts.config-print return config/print-settings(cfg, opts.overrides.as-span())
   if sub == "clipboard" {
     if loaded.issues.len > 0 return cli/failure("invalid configuration; run red-k1 --check-config")
-    return diagnostics/clipboard-check(cfg, command.len() == 2)
+    return diagnostics/clipboard-check(cfg, test-copy)
   }
   if opts.agent-check and (not opts.config-check) and sub.is-empty() {
     if loaded.issues.len > 0 {

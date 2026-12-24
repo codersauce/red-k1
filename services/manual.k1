@@ -98,7 +98,8 @@ fn topic(args: span[string]): ?i32 {
     if token == "--" return :none
     if not help {
       // Validate preceding options before honoring help for this command.
-      if path == "keys" or path.starts-with("language ") or packages/management(path).is-some() return :none
+      if path == "keys" or path == "update" or path == "clipboard" or
+         path.starts-with("language ") or packages/management(path).is-some() return :none
       if token == "-h" return :some show(path, "brief")
       if token == "--help" return :some show(path, "help")
       if token == "-V" or token == "--version" return :none

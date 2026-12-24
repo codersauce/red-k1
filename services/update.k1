@@ -174,16 +174,24 @@ fn install(auto: bool): result[string, string] {
 }
 
 fn run(args: span[string]): i32 {
-  if args.len() > 1 or (args.len() == 1 and args.[0] != "--check" and args.[0] != "--auto") {
-    eprintln("Usage: red-k1 update [--check]")
-    return 2
+  let spec = cli/command-spec.{ name = "update", slot = "", flags = ["check", "auto"] }
+  let input = if spec.parse(args) is {
+    :ok parsed -> parsed,
+    :err problem -> return problem.report()
+  }
+  if input.help.non-empty() return manual/show(spec.name, input.help)
+  if input.has("auto") and input.has("check") {
+    let first = input.options.[0].key
+    // The internal --auto switch is omitted from the public usage line.
+    let usage = if (first == "auto") spec.usage() else spec.single(first)
+    return spec.conflict(first, input.options.[1].key, usage).report()
   }
   // A desktop bundle includes more than an executable and often shares
   // its directory with the CLI. Only the package installer may replace it.
-  let result = if args.len() == 1 and args.[0] == "--check" check()
+  let result = if input.has("check") check()
     else #if params.desktop {
-      if args.non-empty() check() else :err "Use the Red K1 desktop installer to update this application"
-    } else install(args.non-empty())
+      if input.has("auto") check() else :err "Use the Red K1 desktop installer to update this application"
+    } else install(input.has("auto"))
   if result is {
     :ok message -> { println(message); 0 },
     :err reason -> { eprintln("Error: $reason"); 1 }
