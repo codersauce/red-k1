@@ -258,6 +258,10 @@ The Windows build at `f5fcb65` ran under Wine 8 with Symbola in a guest without 
 
 The host verified the exported 1072 × 634 frame (`84ab461d37eb`) and the 160 × 168 picture (`95bbbd78b745`), including its opaque corners, row seams, orientation and transparent center. Tool checks, seven filename associations and Lua filetype rules passed. Cleanup removed only folders 20, 21 and 24 from a set of 26. Native Windows execution remains unverified.
 
+**Debian 12 at `f5fcb65`.** The four-CPU QEMU guest used only loopback networking and verified 1,729 source files. The build passed both the ordinary self-check and the check with a 128 MiB address-space limit, 22 keyboard cases and 909 tests per runtime configuration. The process suite took 491.049 seconds, with 551 passes and two skips. Zsh was unavailable and the Finder check applies only to macOS. The guest and host verified the terminal archive (`36eccfba6dad`). The built and installed terminals shared the same digest prefix (`207b53571ecf`) and each passed all 63 replays.
+
+Against isolated Rust `80d78e10` on Linux, nine Vim pane workflows matched 57 screens directly and checked two protective notices separately. Nine Agent shortcut workflows with a local provider matched 46 screens directly and checked four warnings separately. Each set verified 18 saves per editor.
+
 ### Checking all 30 Vim Ctrl-W bindings
 
 The test-only change at `28cc405` exercises [30 Vim pane shortcuts](../tests/parity/vim_windows.py) and one case that follows a Markdown link into a focused split. Each workflow verifies the active file, neighboring files, cursor, styles, saved edit and undo.
