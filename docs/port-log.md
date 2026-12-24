@@ -161,6 +161,8 @@ After the timing and cleanup retries, the test matched all six rust-analyzer scr
 
 **Frozen Apple Silicon archive at `decd8f5`.** The terminal (`3eb05c7ebd9d`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 927 tests in each of the ordinary, optimized and sanitized runs. Of 553 process tests, 550 passed and three skipped in 166.308 seconds. The desktop build passed strict signature verification and hidden AppKit checks for input, undo and accessibility with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,091 ms alongside a virtual machine and other tests.
 
+The same frozen Mac executable (`3eb05c7ebd9d`) also repeated the installed-server checks with the drivers from its archive. In disposable offline projects, [rust-analyzer](../tests/parity/rust_import.py) matched all six screens and four saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 release. [Apple clangd](../tests/parity/clang_completion.py) with `--sync` matched all 28 screens and the expected file bytes against each reference.
+
 ### Completing a word inside a Vim snippet
 
 At `466d04c` (tree `76f66636`), Tab accepts a visible completion before moving to the next argument. For example, accepting `alpha` in `call(a, next, last)` leaves the caret in the first argument. The next Tab selects `next`. When the menu has no matches, Tab and Shift-Tab navigate the fields again.
@@ -202,6 +204,17 @@ Word completion matched 112 of 117 screens, with differences in the light, fuzzy
 At `f1b27ac`, the drivers waited for the relevant mode, caret or edited state. The same frozen executable passed all 13 focused groups against the isolated reference, matching 117 word screens, 594 multi-cursor screens and 136 saves. All 68 multi-cursor histories kept their original inputs, source files and expectations. A separate word comparison against the release matched all 117 screens.
 
 Six evidence records now cite the same [completion driver function](../tests/parity/completion.py) present at `5577af6`. The inventory totals stayed unchanged.
+
+**Command-line comparisons at `de15636`.** The frozen Mac terminal (`0912ab8bfc72`) ran these checks against isolated Rust `80d78e10` only.
+
+| Area | Coverage |
+| --- | --- |
+| Launch and completion | 82 direct editor launches and four shell checks, excluding three standalone commands |
+| Terminal help and key reports | 125 help routes, 101 argument lists through pipes and pseudoterminals, and 108 stream and color checks |
+| Clipboard | 148 reports across 24 fixtures, including 12 private OSC 52 writes |
+| [Agent readiness](../tests/parity/agent_check.py) | 306 reports across 75 local fixtures with `--version` stand-ins |
+| [Plugin author tools](../tests/parity/plugin_author.py) | 439 CLI and file checks |
+| Settings | 370 checks |
 
 **Static checks at `de15636`.** The Windows x64 console (`5eb1919900cf`) and desktop (`815e3ef11edc`) passed system DLL and resource checks. The Intel Mac terminal (`2a3c3aa9d056`) and desktop (`b096c2827643`) passed architecture and local signature checks. These checks did not launch the cross-built executables.
 
