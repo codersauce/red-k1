@@ -184,6 +184,16 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Following multiline Markdown links
+
+At `77741e0` (tree `3b7cb7f1`), `gx` and link concealment use the same parsed positions for labels and destinations. K1 validates positive 64-bit line and column numbers and checks range order before limiting a jump to the file. Links that share a definition also share one stored destination per document revision.
+
+An early trial found nine navigation differences in 71 visits. The expanded comparison passed against isolated Rust `80d78e10`. The first published 0.17.0 comparison passed 21 of 22 groups. One frame showed the original position before `20l` finished. Split checks also captured an unfinished Ctrl-W command and a missing pane. The driver now waits for the source position and pane changes.
+
+On the unchanged Mac development binary (`7e63855478b1`), all 22 groups passed against each reference. The [128 link histories](../tests/parity/link_targets.py) included 56 with concealment. They matched 687 screens directly and checked four against the source view. Each editor made 174 saves. In the strict two-table sample, ten of 14 screens and all four saves matched directly.
+
+The [split routing checks](../tests/parity/links.py) matched 50 screens per reference. Separate panel checks covered two Lua records and four screens, plus three RPC replies, one event and six screens. The build passed 945 sanitizer checks and 74 process tests.
+
 ### Preserving a literal carriage return in a linewise copy
 
 At `7f54d2d` (tree `a1e23041`), K1 distinguishes a copied line ending in CRLF from one ending in a literal CR where the register supplies the LF. In the latter case, pasting below an unterminated line keeps the CR. Only those register records include `k1_literal_cr` in [session snapshots](../sessions/navigation.k1). The named-register test passed after enabling `vim_register_prefix` explicitly.
@@ -241,6 +251,10 @@ At `de1bb13`, the [per-key comparison](../tests/parity/structure_state.py) match
 The fixture used extended deadlines while a guest and other checks ran. The measurements exclude drawing, typing and process memory.
 
 The frozen Apple Silicon archive at `73dd1fd` (terminal digest prefix `62530eb2e17b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 941 tests per runtime configuration. The process suite took 167.907 seconds, with 567 passes and three skips. Strict signature verification and hidden AppKit checks passed. The editor benchmark completed 100,000 moves and redraws in 2,017 ms with a Debian guest and other comparisons active.
+
+**First Debian run at `73dd1fd`.** The guest verified 1,759 inputs. The terminal (`79368556091a`) passed its self-check, 22 keyboard cases and 940 tests each in ordinary and optimized builds. The process suite took 693.852 seconds, with 559 passes, two skips and nine timeouts. The sanitizer suite passed 939 of 940 tests. The nested Blood match expected 8 and received 0.
+
+The installed executable from package `6ad8a4e6bff9` matched the original, and both passed 63 replays. Against isolated Rust `80d78e10` on Linux, nine Vim object histories matched all 39 screens and 18 saves. A separate query comparison stopped at `helix-inline-1`. The edit left `**hllo world**` instead of deleting the entire `**hello world**` phrase. Undo restored the original bytes. The causes of the sanitizer and selection failures remain open.
 
 ### Checking inherited rules with a replacement grammar
 
