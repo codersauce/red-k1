@@ -166,7 +166,17 @@ def trial(exe, reference, case):
                 ed.sees("written")
                 saved.append(source.read_bytes())
             else:
+                filling = mode in ("snippet", "mirror") and key in ("z", "\t", "abc", "!")
+                before = len(requests(root)) if filling else 0
                 ed.send(key, frame=False)
+                if server and key in (CTRL_X, CTRL_SPACE):
+                    ed.sees("╭─")
+                elif server and key == "\r" and case not in ("overlap", "implicit", "trigger"):
+                    ed.sees("╭ Signature")
+                elif filling:
+                    # Each field change retriggers signature help after a debounce.
+                    # Keep "abc" together, then allow its request to reach the fixture.
+                    ed.wait(lambda: len(requests(root)) > before)
                 settle(ed, 0.35 if server else 0.2)
             lines, cursor, native, styles = painted(ed)
             lines[-1] = lines[-1].replace(str(source), "<file>")
