@@ -167,9 +167,9 @@ The final Mac development build passed `make check`, 927 sanitizer tests and 124
 | Area | Screens | Requests | Saves per editor |
 | --- | ---: | ---: | ---: |
 | Word completion | 117 | — | — |
-| Multi-cursor completion | 472 | — | 156 |
-| Helix completion | 442 | 79 | 65 |
-| Menus inside snippets | 474 | 25 | 162 |
+| 30 multi-cursor histories | 472 | — | 156 |
+| 43 Helix completion histories | 442 | 79 | 65 |
+| 12 menus inside snippets | 474 | 25 | 162 |
 | 41 snippet histories | 1,014 direct and 116 separate | — | 410 |
 
 **Installed language servers before the final caret check.** The [rust-analyzer test](../tests/parity/rust_import.py) used version 1.99.1 (`58cf8f9c`) and a temporary offline Cargo project. It waited for the missing-name diagnostic, accepted one completion and compared the editor before saving. Earlier trials included six of ten matches with missing label details, five of six with a save notice still visible in one editor, and a timeout after 51 requests and 50 cancellations.
@@ -185,9 +185,15 @@ The same frozen Mac executable (`3eb05c7ebd9d`) also repeated the installed-serv
 - With K1 hosting the session, the Rust client tested a paste sent in chunks, resizing, heartbeat and two reconnect revisions. It Alt-clicked the first source line on screen row 0 without a header and row 1 with a header. The two-caret edit after reconnecting left the file unchanged on disk.
 - With the isolated and published 0.17.0 Rust terminals each hosting a session, the K1 client pasted Japanese text, resized and detached without changing the file. After reconnecting, it saved the exact expected bytes and stopped the session.
 
+The [session update tests](../tests/parity/session_updates.py) matched 188 screens directly, checked one notice separately and verified 15 in-memory clipboard chunks and 26 exact saves against each Rust reference. Separate resume and [ownership checks](../tests/parity/ownership.py) respected active sessions and left the imported Rust store unchanged.
+
+The [cleanup comparison](../tests/parity/session_cleanup.py) passed with 32 temporary folders per editor against isolated Rust `80d78e10`. The published release timed out waiting for removal. Its tag, `4da31e70`, predates the cleanup change at `c8da97b0`.
+
 **Completion reruns at `decd8f5`.** The first frozen comparison against isolated Rust passed 27 of 31 groups. Five Vim snippet screens, one edit after dismissal and one Helix selection differed. The corresponding saves matched. One of four groups failed again on the original snippet retry.
 
 Separate traces showed intermediate frames during a single input batch. The text progressed from `word:t` to `word:tail`, and the selection indicator changed from `1/1` to `1/2`. At `f452450`, only the tests changed to wait for the complete visible edit or confirmed selection. All five focused groups passed on unchanged executables, including an extra case with multiple linked fields. The causes of the original differences remain unconfirmed.
+
+With only the `f452450` test updates, the original Mac executable (`3eb05c7ebd9d`) passed **all 31 groups** against isolated Rust `80d78e10`. The rerun confirmed the five rows in the development comparison table above and the local server’s 71 screens, 19 saves and 11 requests. The 42 deferred completion histories again matched 357 screens directly, checked nine separately and verified 121 saves per editor. Of the requests, 81 matched and K1 made four additional calls to retry imports.
 
 ### Completing a word inside a Vim snippet
 
