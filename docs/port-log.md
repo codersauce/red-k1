@@ -184,6 +184,16 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Reading Mac keyboard input while standard input is redirected
+
+At `db255ed` (tree `dc9bc211`), an interactive Mac editor can read keystrokes from the terminal connected to standard output, even when the output handle is write-only. K1 opens a separate reader and leaves the file or pipe on standard input untouched. It checks that the terminal is the same device and that the editor belongs to its foreground process group, including after resume.
+
+K1 never searches standard error for a keyboard. The `keys` diagnostic and detached launch still require terminal input. Five [local test methods](../tests/terminal_input_test.py) passed three times each, including suspension, mismatched terminals, redirected output and a background process.
+
+The Mac development build matched all five [foreground input cases](../tests/parity/foreground_input.py) against isolated Rust `80d78e10`, including saved bytes. Only one matched the published 0.17.0 terminal. In the other four, the release reported `Failed to initialize input reader`. Rust changed this behavior at `8ac6bdf6`.
+
+The process run had 95 passes and one Linux-only helper skip. All 22 keyboard cases and 63 replays passed. The separate [session size comparison](../tests/parity/headless_size.py) retained the earlier no-size difference and passed both controls that supplied a size.
+
 ### Retrying a missing syntax tree before a Helix selection
 
 At `68dfc52` (tree `76316fcb`), an explicit [structural command](../services/syntax-structure.k1) can retry parsing the current revision if highlighting left no usable tree. For documents up to 2 MiB, this attempt has a 1.5-second budget. If a required selection query remains incomplete, K1 leaves every caret’s range unchanged.
