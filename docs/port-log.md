@@ -115,6 +115,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Starting a session without a terminal size
+
+The test-only change at `c530709` adds a [session startup comparison](../tests/parity/headless_size.py). On Apple Silicon (development build at `93ad916`) and Debian under QEMU (`ddb0b24`), K1 started and stopped `--core-session` with the test file intact in three environments. One had neither a terminal nor `tput`, one supplied a test `tput`, and one attached output to a pseudoterminal.
+
+On both systems, the two controls that supplied a size matched isolated Rust `80d78e10` and the published 0.17.0 terminal. The driver checked one no-size startup outcome separately per reference. Linux ran the first driver version. The later Mac version narrowed the accepted error result. All 38 Mac session process checks passed.
+
 ### Recalling each window’s own prompt history
 
 At `93ad916` (tree `ee158a09`), each open window recalls its own searches, commands and picker queries. A new window reads the saved history. When a window accepts an entry, K1 merges it into the latest preferences on disk under a writer lock. Each prompt retains up to 100 accepted entries.
