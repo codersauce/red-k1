@@ -125,6 +125,10 @@ The wider comparison passed 59 of 60 groups. Its 88 RPC panel histories covered 
 
 The remaining [dock layout test](../tests/parity/panels.py) showed different project contents. Both K1 builds displayed a state folder that the Rust session lacked. The driver now keeps settings and session data outside the project and verifies that only `demo.txt`, `docs` and `src` are present. A separate rerun of that group on the same binary passed 16 dock checks, seven matching screens, five #553 visibility checks and both file comparisons.
 
+The frozen Apple Silicon archive at `29ec3a2` (terminal digest prefix `473ba23012fc`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 887 tests per runtime configuration. The process suite took 185.429 seconds, with 547 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks for keyboard input, the project tree, drafts, menus and undo with a 1080 × 680 capture.
+
+The benchmark completed 100,000 moves and redraws in 2,271 ms. Scratch usage peaked at 87,736 bytes and the retained frame used 3,641 bytes. A guest and other work overlapped validation.
+
 ### Entering a Lua command before registration finishes
 
 At `d3c6ddc`, pressing Enter on an unresolved command during initial Lua registration leaves the prompt visible and editable. Editing the prompt or pressing Escape cancels the pending submission. Known commands still run immediately. This covers the interval before the plugin declares its commands. The [earlier queue](#running-a-declared-lua-command-during-startup) handles commands it has already declared.
