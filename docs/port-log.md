@@ -124,6 +124,8 @@ The typing benchmark ran with a guest active. Each sample covered 64 keystrokes 
 | 10 MiB | 80 × 24 | 0.074 ms | 0.100 ms |
 | 10 MiB | 160 × 50 | 0.157 ms | 0.197 ms |
 
+The Intel Mac and Windows x64 builds at `dbdec44` passed static checks. Under Wine 8 with Symbola, all six file hashes matched. The Windows smoke test passed, including the private console, Helix pipe, Lua file operations and sessions. The exported frame (`f6656ca16073`) and picture (`6cd401f44256`) were verified, including the picture’s colors, orientation, transparency and seams. The tools checks and seven filetype reports passed. Neither Intel Mac nor Windows had a native run.
+
 ### Running a declared Lua command during startup
 
 At `e4aca1f`, K1 gives priority to a plugin that is ready to handle a command. If a configured Lua worker has declared the command during its handshake and is still starting, K1 can queue the command. The [ownership tests](../tests/plugin-requests.k1) check that failed workers and replacement candidates cannot take the command and that a document change cancels it before dispatch.
@@ -181,6 +183,10 @@ The [panel draft test](../tests/panel_draft_test.py) reported `NotesOpen` as an 
 **Second Debian process run.** The unchanged terminal (`b7077fc24aef`) repeated the checks and 63 replays. The original 533 process tests took 436.105 seconds, with 530 passes, two skips and one cleanup error. The panel test passed. The [wrapped setup footer test](../tests/language_tools_test.py) passed its assertions, then cleanup reported `Directory not empty`.
 
 On the frozen Mac build at `2d46c8a`, the test server wrote its launch marker 145.5–190.7 ms after the test returned in all nine ordinary trials. The marker also arrived late in five delayed trials. The test-only change at `17c85be` checks that **Not now** leaves the server stopped, waits for the launch marker after **Use this server**, and quits before cleanup. All ten repeats, six delayed trials and 28 normal checks passed on Mac. The Debian cleanup error has no confirmed cause.
+
+**Debian recovery at `2d46c8a`.** With the original terminal (`b7077fc24aef`), the retry used only `tests/language_tools_test.py` from `17c85be`. Five focused repeats passed. The full process suite then had 531 passes and two skips in 411.787 seconds. The self-check, 22 keyboard cases and all 831 sanitizer tests passed. The 831 ordinary and 831 optimized passes came from the original run.
+
+The archive checksum matched (`b8ef7031ebf3`). The packaged terminal was byte-identical to the original. Both passed all 63 replays.
 
 ### Preserving Markdown line breaks on save
 
