@@ -144,6 +144,10 @@ The Mac development build ran 52 [open-line histories](../tests/parity/helix_ope
 
 The published 0.17.0 terminal passed the 48 shared cases, with eight of nine groups passing overall. Four independent probes confirmed different file bytes in the remaining four final-CR cases. After adding layout to the unit test setup, all 903 sanitizer checks passed on Mac.
 
+A separate Mac development run passed 72 groups against isolated Rust `80d78e10` across Helix line editing, bindings, indentation, reflow, completion, language features and views. This run preceded the final change to the write wait and excluded the four additional standalone-CR cases.
+
+The frozen Apple Silicon archive at `b01662c` (terminal digest prefix `417da7d97cb7`) passed `make check`, its self-check, 22 keyboard cases, 63 replays and 903 tests in each of the ordinary, optimized and sanitized runs. The 553 process tests took 189.529 seconds, with 550 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,297 ms while QEMU, a build and other tests ran.
+
 ### Exercising all 109 bundled Helix shortcuts
 
 At `c139922`, a [test driver](../tests/parity/helix_routes.py) follows every bundled Helix binding in a temporary project. It compares the screens before and after each input and requires a visible response. The first attempt had 37 differences across 218 screens and 13 cases with no visible effect. Five Git cases waited for the Rust gutter. The `Space L` case reached a failing default catalog lookup in both editors. The final fixture uses an invalid local catalog path.
