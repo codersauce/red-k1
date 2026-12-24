@@ -123,6 +123,10 @@ The first run timed out waiting for a diagnostic request. After the first fix, a
 
 The optimized Mac build passed 20 groups against isolated Rust `80d78e10` and eight against the published 0.17.0 terminal. Both runs included the 22 [server attachment cases](../tests/parity/multi_servers.py) and six new [Agent histories](../tests/parity/agent_providers.py). Those six matched 44 Agent replies, 85 document messages and ten undo checks per editor. The build passed 50 focused sanitizer checks. The 78 process tests passed before the last change to key comparison.
 
+**Cost of tracking duplicate reports.** Two optimized intermediate builds before the key-order fix received the same 512 diagnostics from each of two servers. On Apple Silicon, 11 alternating pairs after warm-up timed 64 calls to update reports for a simulated one-character replacement. Median time fell from 35.771 to 3.666 ms. The first call reserved 192,112 bytes of scratch space in the earlier build and 4,096 in the later one.
+
+A Debian guest was busy during this test. The measurements cover only the report update function. The [final regression test](../tests/companions.k1) alternates 32 actual insertions and removals before the diagnostic ranges and checks that scratch storage stays within the initial page.
+
 ### Upstream source review of picker and selection changes
 
 On December 24 at 03:31 UTC, GitHub marked four [previously recorded issues](#rust-red-bugs) closed as completed. They cover Document Symbols input (#546), unavailable pickers (#547), Vim line endings (#549) and Visual Block selection (#550).
