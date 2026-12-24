@@ -34,7 +34,7 @@ fn continues-name(text: string): bool {
 ns for state {
   fn can-shift(*self, d: *doc/document, from: size, to: size, added: string): bool {
     if self.tree == ptr/null or self.tracked != d.revision or (not self.builtin-highlights) or
-       self.lang != "rust" or self.library != ptr/null return false
+       self.lang != "rust" or self.library != ptr/null or self.injections != ptr/null return false
     let t = d.text.&
     if t.len() > 64 * 1024 or t.len() + added.len() - (to - from) > 64 * 1024 return false
     let token = ts/named-at(ts/root(self.tree), from.low[u32], to.low[u32])

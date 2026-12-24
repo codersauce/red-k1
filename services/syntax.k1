@@ -103,11 +103,13 @@ type state = {
   library: ptr,
   highlights: ptr,
   builtin-highlights: bool,
-  in-fence: bool,
+  depth: size,
+  embedded-config: ?*embedded-settings,
   tmux: ?*tmux-config/position,
   embedded: list[*state],
   predicates: list[query-regex],
   injections: ptr,
+  layer-query: ptr,
   tree: ptr,
   felix: ?result[ptr, string],
   indent-query: ptr,
@@ -143,25 +145,6 @@ ns for state {
     s
   }
 
-  // Reuse one parser and query per embedded language. Never look up
-  // a shared library from document text. Only the outer buffer owns these.
-  fn embedded-parser(*self, id: string): ?*state {
-    // The inline grammar can delegate literal tags only to HTML.
-    if self.lang == "markdown_inline" {
-      if id != "html" return :none
-    } else if self.lang != "markdown" or (id == "markdown" and self.in-fence) return :none
-    for child in self.embedded { if child.lang == id return :some child }
-    let language = grammar(id)
-    if language == ptr/null return :none
-    let memory = self.memory.space()
-    let child = memory.new(create-for(id, language))
-    // Permit Markdown examples inside Markdown, but never recurse
-    // through arbitrary chains of quoted examples.
-    child.in-fence = id == "markdown"
-    self.embedded.append-in(memory, child)
-    :some child
-  }
-
   fn set-names(*self, label: string, editing: string, recheck: filetype/recheck) {
     self.recheck = recheck
     self.label = if label == self.lang self.lang else label.copied-in(self.memory.space())
@@ -186,6 +169,7 @@ ns for state {
     if self.indent-query != ptr/null ts/free-query(self.indent-query)
     if self.highlights != ptr/null ts/free-query(self.highlights)
     if self.injections != ptr/null ts/free-query(self.injections)
+    if self.layer-query != ptr/null ts/free-query(self.layer-query)
     if self.parser != ptr/null ts/destroy-parser(self.parser)
     // The language tables are static storage inside the shared library.
     // They must outlive the last parser, tree and compiled query.

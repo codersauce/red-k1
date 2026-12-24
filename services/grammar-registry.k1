@@ -68,11 +68,28 @@ fn available(id: string, cfg: json): bool {
 }
 
 fn load(id: string, cfg: json): result[syntax/state, string] {
-  build(id, spec(id, cfg))
+  let state = build(id, spec(id, cfg)).try
+  state.prepare-children(cfg)
+  :ok state
 }
 
 let MARKDOWN_INJECTIONS: string = catalog/read("queries/injections/markdown.scm")
 let INLINE_INJECTIONS: string = catalog/read("queries/injections/markdown-inline.scm")
+
+// Built-in Markdown paints inline spans directly from its own captures.
+// A replacement highlight file has no such hooks. It still inherits the
+// language's injection query unless the user replaced that file as well.
+fn default-injections(base: string): string {
+  if base is {
+    "markdown" -> MARKDOWN_INJECTIONS,
+    "markdown_inline" -> INLINE_INJECTIONS,
+    _ -> ""
+  }
+}
+
+fn injection-source(g: json, base: string, customized: bool): result[string, string] {
+  queries(g, "injections", if customized default-injections(base) else "")
+}
 
 fn build(id: string, g: json): result[syntax/state, string] {
   if g is :null return :ok syntax/state/create(id)
@@ -102,15 +119,10 @@ fn build(id: string, g: json): result[syntax/state, string] {
   // those sources against the new parser before exposing its selectors.
   let base = if library != ptr/null and bundled != ptr/null alias else ""
   let structural = if syntax/bundled-objects(base) is :some rules rules.text else ""
-  let embedded = if base is {
-    "markdown" -> MARKDOWN_INJECTIONS,
-    "markdown_inline" -> INLINE_INJECTIONS,
-    _ -> ""
-  }
   let highlights = queries(g, "highlights", highlight/bundled-query(base)).try
   let objects = queries(g, "textobjects", structural).try
   let indents = queries(g, "indents", indent/query-for(base)).try
-  let injections = queries(g, "injections", embedded).try
+  let injections = injection-source(g, alias, highlights.non-empty()).try
   if lang == ptr/null and value/elements(value/field(g, "indents")).non-empty() {
     return :err "language `$id` declares indentation queries without a grammar"
   }

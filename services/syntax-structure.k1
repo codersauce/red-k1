@@ -25,60 +25,132 @@ fn containing(root: node, lo: size, hi: size): node {
 
 // Viewport trees use fragment-relative offsets. Keep the node in its
 // original coordinate space and adjust only the text read from the document.
-fn fence(t: *doc/text, n: node, base: size): ?{ lang: string, content: node } {
+fn fence(s: *state, t: *doc/text, n: node, base: size): ?injection {
   let lang = ""
   let content = node.0
   for i in 0.until(ts/count(n).as-size()) {
     let child = ts/child(n, i.low[u32])
     if kind(child) == "info_string" {
-      let info = t.slice(base + start(child), base + end(child)).trim-ascii-space()
-      lang = info.take-while(fn c. not c.is-ascii-space()).to-ascii-lower()
+      lang = t.slice(base + start(child), base + end(child))
     } else if kind(child) == "code_fence_content" { content = child }
   }
   if content.id == ptr/null or lang.is-empty() return :none
-  :some .{ lang = language/highlighter(lang), content }
+  :some .{ lang = s.injection-id(lang), content, combined = :none }
 }
 
-// Included ranges keep every child tree in absolute document coordinates.
-// The root tree is owned by the buffer. Temporary embedded trees are released
-// when the selection command finishes, including on error.
-type layers = { trees: list[ptr], index: size }
+// Tree-sitter receives absolute byte ranges. For an explicit combined
+// query the fragments share one parse, with the gaps left out.
+fn included(t: *doc/text, content: node): region {
+  .{
+    first = location(t, start(content)), last = location(t, end(content)),
+    start = ts/start(content), end = ts/end(content)
+  }
+}
+
+fn smallest(codes: span[injection], lo: size, hi: size): ?injection {
+  let best: ?injection = :none
+  let width: size = -1
+  for code in codes {
+    let from = start(code.content)
+    let to = end(code.content)
+    if from > lo or to < hi continue
+    if width < 0 or to - from < width {
+      width = to - from
+      best = :some code
+    }
+  }
+  best
+}
+
+fn selected-injection(codes: span[injection], r: directed): ?injection {
+  let from = r.lo()
+  let to = r.hi() + 1
+  if smallest(codes, from, to) is :some found return :some found
+  let first = smallest(codes, from, from).try
+  let last = smallest(codes, to, to).try
+  if first.combined is :some a and last.combined is :some b and a == b return :some first
+  :none
+}
+
+fn regions-for(t: *doc/text, codes: span[injection], chosen: injection): span[region] {
+  let parts: list[region] = []
+  if chosen.combined is :some group {
+    for code in codes {
+      if code.combined is :some pattern and pattern == group {
+        parts.append(included(t, code.content))
+      }
+    }
+    parts.as-buffer().sort-with(fn (a, b) {
+      if a.start != b.start a.start.compare(b.start) else a.end.compare(b.end)
+    })
+    let keep: size = 0
+    for part in parts {
+      if keep > 0 and parts.[keep - 1].end > part.start continue
+      parts.[keep] = part
+      keep = keep + 1
+    }
+    parts.len = keep
+  } else parts.append(included(t, chosen.content))
+  parts.as-span()
+}
+
+let TREE_SLOTS: size = EMBEDDED_DEPTH + 1
+
+// The buffer owns the root. Temporary embedded trees use absolute
+// document coordinates and live only for one selection command.
+type layers = { trees: array[ptr, TREE_SLOTS], count: size, index: size, incomplete: bool }
 
 ns for layers {
   fn release(*self) {
-    for i in 1.until(self.trees.len) { ts/destroy-tree(self.trees.[i]) }
+    for i in 1.until(self.count) { ts/destroy-tree(self.trees.[i]) }
   }
 
   fn root(*self): node { ts/root(self.trees.[self.index]) }
 
-  fn descend(*self, t: *doc/text, lang: string, r: directed) {
-    let id = lang
-    while id == "markdown" and self.trees.len < 8 {
-      let n = containing(self.root(), r.lo(), r.hi())
-      while n.id != ptr/null and kind(n) != "fenced_code_block" { n = ts/parent(n) }
-      if n.id == ptr/null return
-      require fence(t, n, 0) is :some code else { return }
-      let content = code.content
-      if r.lo() < start(content) or r.hi() >= end(content) return
-      id = code.lang
-      let grammar = grammar(id)
-      if grammar == ptr/null return
-      let part: region = .{
-        first = location(t, start(content)),
-        last  = location(t, end(content)),
-        start = ts/start(content),
-        end   = ts/end(content)
+  fn descend(*self, s: *state, t: *doc/text, r: directed) {
+    // Reuse the document bytes across nested levels. Drop query results
+    // and any gap-buffer copy once we have the selected trees.
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    defer scratch.pop-to-mark(mark)
+    let owner = s
+    let data: ?string = :none
+    while owner.depth < EMBEDDED_DEPTH {
+      // Ordinary layers need only the range under the selection. Include
+      // touching endpoints, then fetch siblings for a combined rule.
+      let parent = self.trees.[self.index]
+      let lo = (r.lo() - 1).max(0)
+      let hi = (r.hi() + 2).min(t.len())
+      require owner.injected(t, parent, 0, lo, hi, structural = true) is :some nearby else {
+        self.incomplete = true
+        return
       }
+      require selected-injection(nearby, r) is :some code else { return }
+      // An unknown tag is plain markup. Once a known parser is needed,
+      // never expand into the outer document on a timeout or capacity limit.
+      if grammar(owner.child-rules-for(code.lang).base) == ptr/null return
+      self.incomplete = true
+      require owner.embedded-parser(code.lang) is :some child else { return }
+      let ranges = if code.combined.is-some() and (lo > 0 or hi < t.len()) {
+        require owner.injected(t, parent, 0, 0, t.len(), structural = true) is :some all else { return }
+        all
+      } else nearby
+      let parts = regions-for(t, ranges, code)
+      if parts.is-empty() return
       let parser = ts/parser()
       defer ts/destroy-parser(parser)
-      if not ts/select(parser, grammar) return
-      if not ts/regions(parser, part.&, 1) return
+      if not ts/select(parser, child.language) return
+      if not ts/regions(parser, parts.[0].&, parts.len().low[u32]) return
       ts/timeout(parser, parse-budget-us())
-      let text = t.contents()
+      if data.is-none() { data = :some t.contents() }
+      let text = data.!
       let tree = ts/parse(parser, ptr/null, text.data-ptr(), text.len().low[u32])
       if tree == ptr/null return
-      self.trees.append(tree)
-      self.index = self.index + 1
+      self.incomplete = false
+      self.trees.[self.count] = tree
+      self.index = self.count
+      self.count = self.count + 1
+      owner = child
     }
   }
 
@@ -91,8 +163,9 @@ ns for layers {
 }
 
 fn for-range(s: *state, t: *doc/text, r: directed): layers {
-  let result: layers = .{ trees = [s.tree], index = 0 }
-  if s.lang == "markdown" result.descend(t, s.lang, r)
+  let result = layers.0 | .{ count = 1 }
+  result.trees.[0] = s.tree
+  result.descend(s, t, r)
   result
 }
 
@@ -100,6 +173,7 @@ fn select-nodes(s: *state, t: *doc/text, r: directed, op: string, extend: bool, 
   if s.tree == ptr/null return
   let layers = for-range(s, t, r)
   defer layers.release()
+  if layers.incomplete return
   let root = layers.root()
   let lo = r.lo()
   let hi = r.hi()

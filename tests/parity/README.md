@@ -130,6 +130,13 @@ the expected file bytes for each selection, deletion, jump and swap. The same
 keys must restore the original bytes on undo. HTML's comment query only
 selects the whole comment, so deleting its interior leaves the file unchanged.
 
+Run `python3 tests/parity/query_injections.py $red` for syntax embedded in
+Markdown and HTML. The [tests](query_injections.py) cover fixed and captured
+language names, aliases, overrides, predicates and combined regions. Verify
+the selection across both script tags before deleting the binding in Helix.
+The [K1 tests](../injections.k1) cover recursive queries, edits near the end
+of a page and the per-document parser limit.
+
 [Structural K1 tests](../structure.k1) check query compilation for 16 bundled language IDs, repeated captures, UTF-8 edits, nested argument lists, a search beyond the initial 32 KiB window and refusal above 2 MiB. The [importer](../../tools/runtime.py) checks the exact source and notices with `python3 tools/runtime.py .cache/editor-update --check`.
 
 Use `python3 tests/parity/key_hints.py .cache/editor-update/target/release/red` for delayed popups, custom and inherited bindings, pointer movement, cancellation and disabled hints. The driver compares text, both cursor representations and every cell of each keymap popup. Check the host bindings and context lists against the pinned source with `python3 tools/actions.py .cache/reference --check`.

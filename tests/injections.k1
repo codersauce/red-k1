@@ -1,0 +1,159 @@
+#if k1/test ns test-injections {
+  fn(test-runtime) nested-aliases-own-their-names-and-ignore-library-paths() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("demo.md", "~~~widget\nconst value = true;\n~~~\n", :none)
+    let scratch = mem/current-arena()
+    for i in 0.until(16) {
+      let frame = scratch.mark()
+      let alias = if i % 2 == 0 "javascript" else "rust"
+      let cfg = config/parse(`
+[languages.demo]
+aliases = ["widget"]
+extensions = ["wgt"]
+[languages.demo.grammar]
+builtin = "$alias"
+[languages.external.grammar]
+path = "a-library-must-never-be-opened-from-a-code-fence"
+`).!
+      let replacement = grammar/load("markdown", cfg).!
+      b.syntax.destroy()
+      b.syntax = replacement
+      scratch.pop-to-mark(frame)
+      let s = b.syntax.&
+      assert-equals(s.injection-id("  WIDGET extra"), "demo")
+      assert-equals(s.injection-id(".WGT"), "demo")
+      assert-equals(s.injection-id("rs"), "rust")
+      assert(s.embedded-parser("external").is-none())
+      let parser = s.embedded-parser("demo").!
+      assert-equals(parser.grammar-name(), alias)
+      assert(parser.library == ptr/null and parser.language == syntax/grammar(alias))
+      assert-equals(s.embedded.len, 1)
+      let recovered = s.embedded-parser("demo").!
+      assert-equals(parser.as[ptr], recovered.as[ptr])
+      scratch.pop-to-mark(frame)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) a-selection-near-the-end-of-a-long-page-uses-current-byte-offsets() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let before = lifetime/census/live
+    let a = editor/new()
+    let source = string-builder/new()
+    for i in 0.until(512) { source.write("Paragraph $i **bold** and more words here.\n\n") }
+    source.write("~~~js\nconst value = true;\n~~~\n")
+    let original = source.build()
+    let b = a.install("article.md", original, :none)
+    let s = b.syntax.&
+    let t = b.data.text.&
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    for i in 0.until(12) {
+      if i % 2 == 0 { test-editor/keys(a, ["i", "🌊", "<Esc>"]) } else a.key("u")
+      s.sync(b.data.&)
+      let pos = t.start(1025) + 7
+      let ranges: list[doc/directed] = []
+      syntax/select-nodes(s, t, .{ anchor = pos, head = pos + 1 }, "expand", false, ranges.&)
+      assert-equals(ranges.len, 1)
+      assert-equals(t.slice(ranges.[0].lo(), ranges.[0].hi()), "value")
+      assert-equals(s.embedded.len, 1)
+      assert-equals(s.embedded.[0].lang, "javascript")
+      scratch.pop-to-mark(mark)
+    }
+    assert(t.matches(original))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) one-document-shares-its-parser-limit-across-nested-languages() {
+    let baseline = lifetime/census/live
+    let cfg = string-builder/new()
+    cfg.write("[languages.page.grammar]\nbuiltin='markdown'\n")
+    for i in 0.until(syntax/MAX_EMBEDDED_PARSERS) {
+      cfg.write("[languages.code$i.grammar]\nbuiltin='rust'\n")
+    }
+    let root = grammar/load("markdown", config/parse(cfg.build()).!).!
+    let page = root.embedded-parser("page").!
+    for i in 0.until(syntax/MAX_EMBEDDED_PARSERS - 1) {
+      let parent = if i % 2 == 0 root.& else page
+      assert(parent.embedded-parser("code$i").is-some())
+    }
+    assert-equals(root.embedded.len + page.embedded.len, syntax/MAX_EMBEDDED_PARSERS)
+    assert(root.embedded-parser("code1").is-none())
+    assert(page.embedded-parser("code0").is-none())
+    assert(page.embedded-parser("code1").is-some())
+    assert(root.embedded-parser("code0").is-some())
+
+    // code1 was cached only in the child. With no slot available in
+    // the parent, expanding must not select the entire code block.
+    let source = "~~~code1\nfn demo() {}\n~~~\n"
+    let d = doc/document/new(1, source)
+    root.sync(d.&)
+    let from = d.text.start(1) + 4
+    let current = doc/directed.{ anchor = from, head = from + 1 }
+    let held = syntax/for-range(root.&, d.text.&, current)
+    assert(held.incomplete)
+    held.release()
+    let ranges: list[doc/directed] = []
+    syntax/select-nodes(root.&, d.text.&, current, "expand", false, ranges.&)
+    assert(ranges.is-empty())
+    assert(d.text.matches(source))
+    d.destroy()
+    root.destroy()
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) a-recursive-injection-shares-one-parse-budget-and-releases-its-children() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let baseline = lifetime/census/live
+    let dir = disk/temporary-directory("red-code").!
+    defer { let _ = std/files/remove-dir(dir) }
+    let file = "$dir/fence.scm"
+    defer { let _ = std/files/remove(file) }
+    let text = string-builder/new()
+    for 0.until(8) { text.write(`((source_file) @injection.content (#set! injection.language "rust"))`) }
+    let rules = text.build()
+    assert-equals(disk/os/checkpoint(file.to-c(), rules.data-ptr(), rules.len()), 0)
+    let a = editor/new()
+    let b = a.install("demo.rs", "fn demo() {}\n", :none)
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    let cfg = config/parse("[languages.rust.grammar]\ninjections='$file'\n").!
+    let replacement = grammar/load("rust", cfg).!
+    b.syntax.destroy()
+    b.syntax = replacement
+    scratch.pop-to-mark(mark)
+    // No paint or structural command should need the query file again.
+    assert(std/files/remove(file).is-ok())
+    let s = b.syntax.&
+    s.sync(b.data.&)
+    highlight/prepare(s)
+    assert(not s.can-shift(b.data.&, 5, 5, "a"))
+    let retained: size = 0
+    for i in 0.until(16) {
+      let src = highlight/source.0 | .{ tree = s.tree }
+      let missed: list[highlight/inline-range] = []
+      let budget = highlight/nested-budget.{ bytes = 65536, parses = 12 }
+      let runs = highlight/collect-layer(s, src, b.data.text.&, 0, b.data.text.len(), missed.&, budget.&)
+      assert(runs.non-empty() and missed.is-empty())
+      assert-equals(budget.parses, 0)
+      let here = s
+      for j in 0.until(syntax/EMBEDDED_DEPTH) {
+        assert-equals(here.embedded.len, 1)
+        here = here.embedded.[0]
+        assert-equals(here.depth, j + 1)
+        assert(here.tree == ptr/null and here.library == ptr/null)
+      }
+      assert(here.embedded.is-empty())
+      scratch.pop-to-mark(mark)
+      if i == 0 { retained = lifetime/census/live }
+      assert-equals(lifetime/census/live, retained)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+}

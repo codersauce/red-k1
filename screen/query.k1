@@ -89,7 +89,7 @@ ns for source {
   // A wrapped fence can span many rows. Gather it once per visible
   // excerpt. Only offsets and theme roles survive the nested parser.
   fn prepare-markup(self, s: *syntax/state, t: *doc/text, start: size, stop: size): source {
-    if s.builtin-highlights and s.lang == "markdown" {
+    if s.injections != ptr/null or (s.builtin-highlights and s.grammar-name() == "markdown") {
       let missed: list[inline-range] = []
       let captured = collect(s, self, t, start, stop, missed.&)
       return self | .{ markup = :some captured, missed = missed.as-span() }
@@ -191,18 +191,22 @@ fn viewport-fragment(s: *syntax/state, t: *doc/text, start: size, stop: size): s
 // Location previews highlight only the displayed excerpt. Parsing a
 // fragment must not update the full document's revision or syntax tree.
 fn fragment(s: *syntax/state, t: *doc/text, from: size, stop: size): source {
-  if s.parser == ptr/null or stop <= from return .0
   let end = stop
+  while end > from and not t.is-boundary(end) { end = end - 1 }
+  let src = parse-fragment(s, t, from, end)
+  src.prepare-markup(s, t, from, end)
+}
+
+fn parse-fragment(s: *syntax/state, t: *doc/text, from: size, end: size): source {
+  if s.parser == ptr/null or end <= from return .0
   prepare(s)
   if s.highlights == ptr/null return .0
-  while end > from and not t.is-boundary(end) { end = end - 1 }
   let text = t.slice(from, end)
   ts/timeout(s.parser, syntax/budget-us(2000))
   let tree = ts/parse(s.parser, ptr/null, text.data-ptr(), text.len().low[u32])
   if tree == ptr/null ts/reset(s.parser)
   ts/timeout(s.parser, syntax/parse-budget-us())
-  let src = source.0 | .{ tree, base = from, owned = true }
-  src.prepare-markup(s, t, from, end)
+  source.0 | .{ tree, base = from, owned = true }
 }
 
 fn runs(s: *syntax/state, src: source, t: *doc/text, start: size, end: size): span[run] {
@@ -220,10 +224,22 @@ fn runs(s: *syntax/state, src: source, t: *doc/text, start: size, end: size): sp
 fn collect(
   s: *syntax/state, src: source, t: *doc/text, start: size, end: size, missed: *list[inline-range]
 ): span[run] {
+  let budget = nested-budget.{ bytes = 65536, parses = 256 }
+  collect-layer(s, src, t, start, end, missed, budget.&)
+}
+
+// All descendants share this allowance. A rule may target its own
+// language or capture the same range more than once.
+type nested-budget = { bytes: size, parses: size }
+
+fn collect-layer(
+  s: *syntax/state, src: source, t: *doc/text, start: size, end: size,
+  missed: *list[inline-range], budget: *nested-budget
+): span[run] {
   if src.tree == ptr/null or end <= start or start < src.base return []
   if s.highlights == ptr/null return []
   let found: list[run] = []
-  let blocks: list[syntax/node] = []
+  let blocks: list[syntax/injection] = []
   let inline: list[inline-range] = []
   let cursor = ts/cursor()
   defer ts/free-cursor(cursor)
@@ -243,7 +259,9 @@ fn collect(
       let data = ts/name(s.highlights, part.index, size.&)
       let name = string/wrap-raw(data, size.as-size())
       if s.builtin-highlights and (name == "inline_region" or name == "html_region") {
-        if inline.len < 256 { inline.append(.{ start = first, end = last, html = name == "html_region" }) }
+        if s.injections == ptr/null and inline.len < 256 {
+          inline.append(.{ start = first, end = last, html = name == "html_region" })
+        }
         continue
       }
       let color = screen/syntax-role(name)
@@ -259,14 +277,19 @@ fn collect(
       }
       let span = run.{ first, last, color, face = .0, indexed = :none }
       found.append(if s.lang == "markdown_inline" inline-run(part.node, span) else span)
-      if color is :syntax-code-block and blocks.len < 16 and syntax/kind(part.node) == "fenced_code_block" {
-        blocks.append(part.node)
+      if s.injections == ptr/null and color is :syntax-code-block and blocks.len < 16 and
+         syntax/kind(part.node) == "fenced_code_block" {
+        if syntax/fence(s, t, part.node, src.base) is :some code blocks.append(code)
       }
       if found.len > 100000 return []
     }
   }
-  if inline.non-empty() include-inline(s, inline.as-span(), t, start, end, found.&, missed)
-  if blocks.non-empty() include-fences(s, blocks.as-span(), src, t, start, end, found.&)
+  if s.depth < syntax/EMBEDDED_DEPTH {
+    if inline.non-empty() include-inline(s, inline.as-span(), t, start, end, found.&, missed, budget)
+    let nested = if s.injections == ptr/null blocks.as-span()
+                 else s.injected(t, src.tree, src.base, start, end, structural = false) ? []
+    if nested.non-empty() include-code(s, nested, src, t, start, end, found.&, missed, budget)
+  }
   found.sort-by(fn r. r.first)
   found.as-span()
 }
@@ -275,7 +298,7 @@ fn collect(
 // once, regardless of how many display rows it wraps onto.
 fn include-inline(
   s: *syntax/state, ranges: span[inline-range], t: *doc/text, start: size, end: size,
-  found: *list[run], missed: *list[inline-range]
+  found: *list[run], missed: *list[inline-range], budget: *nested-budget
 ) {
   let remaining: size = 65536
   for range in ranges {
@@ -301,11 +324,13 @@ fn include-inline(
             text.contains('<') or text.contains('~')) continue
     let language = if range.html "html" else "markdown_inline"
     require s.embedded-parser(language) is :some parser else { continue }
-    let layer = fragment(parser, t, from, stop)
+    if budget.parses == 0 { missed.append(range); continue }
+    budget.parses = budget.parses - 1
+    let layer = parse-fragment(parser, t, from, stop)
     defer layer.release()
     if layer.tree == ptr/null { missed.append(range); continue }
     // Propagate a failed HTML parse through its enclosing inline layer.
-    for token in collect(parser, layer, t, from.max(start), stop.min(end), missed) {
+    for token in collect-layer(parser, layer, t, from.max(start), stop.min(end), missed, budget) {
       if found.len >= 100000 return
       found.append(token)
     }
@@ -331,25 +356,25 @@ fn inline-run(n: syntax/node, span: run): run {
   r
 }
 
-// Finish the Markdown query first. Compiling a nested language while
+// Finish the parent query first. Compiling a nested language while
 // the cursor is running can consume its time budget and lose later rows.
-fn include-fences(s: *syntax/state, blocks: span[syntax/node], src: source,
-                  t: *doc/text, start: size, end: size, found: *list[run]) {
-  let remaining: size = 65536
-  for n in blocks {
-    require syntax/fence(t, n, src.base) is :some code else { continue }
+fn include-code(
+  s: *syntax/state, blocks: span[syntax/injection], src: source, t: *doc/text, start: size, end: size,
+  found: *list[run], missed: *list[inline-range], budget: *nested-budget
+) {
+  for code in blocks {
+    if budget.parses == 0 break
     let from = src.base + syntax/start(code.content)
     let to = src.base + syntax/end(code.content)
-    if from >= end or to <= start or to - from > remaining continue
+    if from >= end or to <= start or to <= from or to - from > budget.bytes continue
     require s.embedded-parser(code.lang) is :some parser else { continue }
-    remaining = remaining - (to - from)
-    let body = doc/text/new(t.slice(from, to))
-    defer body.destroy()
-    let layer = fragment(parser, body.&, 0, body.len())
+    budget.bytes = budget.bytes - (to - from)
+    budget.parses = budget.parses - 1
+    let layer = parse-fragment(parser, t, from, to)
     defer layer.release()
-    for token in runs(parser, layer, body.&, 0, body.len()) {
+    for token in collect-layer(parser, layer, t, from.max(start), to.min(end), missed, budget) {
       if found.len >= 100000 return
-      found.append(token | .{ first = from + token.first, last = from + token.last })
+      found.append(token)
     }
   }
 }

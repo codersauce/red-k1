@@ -1,0 +1,198 @@
+// An injection names the parser for one captured slice of the parent
+// tree. Borrow the node only until the parent tree is released.
+ns syntax
+use std/json/json
+use std/map
+
+let EMBEDDED_DEPTH: size = 3
+let MAX_EMBEDDED_PARSERS: size = 32
+
+type injection = { lang: string, content: node, combined: ?u16 }
+type injection-options = { language: ?string, combined: ?u16 }
+
+fn injection-properties(query: ptr, pattern: u16): injection-options {
+  let result = injection-options.0
+  let clauses = conditions-for(query, pattern.as[u32])
+  while clauses.next() is :some clause {
+    if not clause.kind() is :setting continue
+    require clause.property-value(query) is :ok setting else { continue }
+    if setting.key == "injection.language" and result.language.is-none() { result.language = setting.value }
+    if setting.key == "injection.combined" { result.combined = :some pattern }
+  }
+  result
+}
+
+// Keep only the names and query sources needed to paint this document.
+// Children borrow their parent's table. Lookups during painting cannot
+// read files or request a native library named by the document.
+type child-rules = { base: string, highlights: string, injections: string, replace-extensions: bool }
+type embedded-settings = {
+  parsers: size,
+  aliases: map[string, string],
+  extensions: map[string, string],
+  rules: map[string, child-rules]
+}
+
+fn child-sources(g: json, name: string, memory: *arena, remaining: *size): child-rules {
+  let base = value/prop(g, "builtin")
+  if base.is-empty() { base = name }
+  if value/prop(g, "path").non-empty() or grammar(base) == ptr/null return .0
+  let temp = mem/current-arena()
+  let mark = temp.mark()
+  defer temp.pop-to-mark(mark)
+  require grammar/queries(g, "highlights", "") is :ok colors else { return .0 }
+  require grammar/injection-source(g, base, colors.non-empty()) is :ok nested else { return .0 }
+  let len = colors.len() + nested.len()
+  if len > remaining.* return .0
+  remaining.* = remaining.* - len
+  .{
+    base = base.copied-in(memory), highlights = colors.copied-in(memory),
+    injections = nested.copied-in(memory), replace-extensions = false
+  }
+}
+
+ns for state {
+  fn prepare-children(*self, cfg: json) {
+    let id = self.grammar-name()
+    if self.injections == ptr/null and id != "markdown" and id != "markdown_inline" return
+    let entries = config/sorted(value/field(cfg, "languages"))
+    if entries.is-empty() return
+    let memory = self.memory.space()
+    let settings = memory.new(embedded-settings.0)
+    self.embedded-config = :some settings
+    let remaining: size = 4 * 1024 * 1024
+    for entry in entries {
+      let name = entry.key.copied-in(memory)
+      settings.aliases.insert-in(memory, name, name)
+      for tag in value/elements(value/field(entry.value, "aliases")) {
+        if tag is :str alias settings.aliases.insert-in(memory, alias.to-ascii-lower().copied-in(memory), name)
+      }
+      let extensions = value/elements(value/field(entry.value, "extensions"))
+      for tag in extensions {
+        if tag is :str suffix {
+          let ext = suffix.drop-while(fn c. c == '.').to-ascii-lower()
+          settings.extensions.insert-in(memory, ext.copied-in(memory), name)
+        }
+      }
+      let rules = child-sources(value/field(entry.value, "grammar"), name, memory, remaining.&)
+      rules.replace-extensions = extensions.non-empty()
+      settings.rules.insert-in(memory, name, rules)
+    }
+  }
+
+  fn injection-id(*self, text: string): string {
+    let name = text.trim-ascii-space().take-while(fn c. not c.is-ascii-space()).to-ascii-lower()
+    if name.is-empty() return ""
+    if self.embedded-config is :some settings and settings.aliases.get(name) is :some key return key
+    if language/bundled-id(name) return name
+    let alias = language/bundled-alias(name)
+    if alias.non-empty() return alias
+    let ext = name.drop-while(fn c. c == '.')
+    let default-id = language/bundled-extension(ext)
+    if self.embedded-config is :some settings {
+      if settings.extensions.get(ext) is :some key return key
+      if settings.rules.get(default-id) is :some rules and rules.replace-extensions return ""
+    }
+    default-id
+  }
+
+  fn child-rules-for(*self, name: string): child-rules {
+    if self.embedded-config is :some settings and settings.rules.get(name) is :some rules return rules
+    child-rules.0 | .{ base = name }
+  }
+
+  // Reuse one parser and query per embedded language. Never look up
+  // a shared library from document text. Only the outer buffer owns these.
+  fn embedded-parser(*self, id: string): ?*state {
+    if self.depth >= EMBEDDED_DEPTH return :none
+    if self.injections == ptr/null {
+      // Only the bundled inline parser is restricted to HTML.
+      if self.grammar-name() == "markdown_inline" {
+        if id != "html" return :none
+      } else if self.grammar-name() != "markdown" or (id == "markdown" and self.depth > 0) return :none
+    }
+    for child in self.embedded { if child.lang == id return :some child }
+    if self.embedded-config is :some table and table.parsers >= MAX_EMBEDDED_PARSERS return :none
+    let rules = self.child-rules-for(id)
+    let language = grammar(rules.base)
+    if language == ptr/null return :none
+    let next = create-for(id, language)
+    let keep = false
+    defer { if not keep next.destroy() }
+    if rules.base != id { next.base-grammar = rules.base.copied-in(next.memory.space()) }
+    next.depth = self.depth + 1
+    next.embedded-config = self.embedded-config
+    require grammar/declared-query(id, language, rules.highlights, "highlight") is :ok colors else { return :none }
+    next.highlights = colors
+    require grammar/declared-query(id, language, rules.injections, "injection") is :ok nested else { return :none }
+    next.injections = nested
+    let memory = self.memory.space()
+    let child = memory.new(next)
+    self.embedded.append-in(memory, child)
+    if self.embedded-config is :some table { table.parsers = table.parsers + 1 }
+    keep = true
+    :some child
+  }
+
+  // A pattern's language property takes precedence over its first
+  // dynamic language capture. Use the same byte base for both the
+  // predicate and the language when painting a viewport fragment.
+  fn injected(
+    *self, t: *doc/text, tree: ptr, base: size, first: size, last: size, structural: bool
+  ): ?span[injection] {
+    if tree == ptr/null or last <= first or first < base return :some []
+    let query = self.injections
+    if query == ptr/null and structural {
+      // Structural selections need the complete region list, including
+      // disjoint HTML tags that the renderer can color independently.
+      if self.layer-query == ptr/null {
+        let source = grammar/default-injections(self.grammar-name())
+        if source.is-empty() return :some []
+        require grammar/compile(self.language, source, "injection") is :ok compiled else { return :none }
+        self.layer-query = compiled
+      }
+      query = self.layer-query
+    }
+    if query == ptr/null return :some []
+    let slices: list[injection] = []
+    let cursor = ts/cursor()
+    defer ts/free-cursor(cursor)
+    let limit = if structural MAX_CAPTURES else 256
+    let budget = budget-us(if structural 150000 else 2000)
+    let started = std/time/read-cpu-counter()
+    ts/limit(cursor, budget)
+    ts/bound(cursor, 8192)
+    let _ = ts/byte-range(cursor, (first - base).low[u32], (last - base).low[u32])
+    ts/exec(cursor, query, ts/root(tree))
+    let hit = query-match.0
+    while ts/next-match(cursor, hit.&) {
+      if slices.len >= limit { if structural return :none; break }
+      if not accepts(self, query, t, hit, base) continue
+      let opts = injection-properties(query, hit.pattern)
+      let name = opts.language
+      let content = node.0
+      for cap in span/wrap-raw[capture](hit.captures, hit.count.as-size()) {
+        if capture-name(query, cap.index) is {
+          "injection.content" -> { content = cap.node },
+          "injection.language" -> {
+            if name.is-none() {
+              let from = base + start(cap.node)
+              let to = base + end(cap.node)
+              if to - from > 256 { name = :some "" } else { name = :some t.slice(from, to) }
+            }
+          },
+          _ -> {}
+        }
+      }
+      if content.id == ptr/null or base + start(content) >= last or base + end(content) <= first continue
+      if name is :some key {
+        let id = self.injection-id(key)
+        if id.non-empty() slices.append(.{ lang = id, content, combined = opts.combined })
+      }
+    }
+    // No matching region means the parent owns this selection. A stopped
+    // query cannot establish that, so leave the selection where it was.
+    if structural and (ts/exceeded(cursor) or std/time/elapsed-nanos(started) >= budget * 1000) return :none
+    :some slices.as-span()
+  }
+}

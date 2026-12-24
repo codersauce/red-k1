@@ -21,6 +21,38 @@ class LanguageReloadTest(unittest.TestCase):
         editor.sees("NORMAL")
         return editor
 
+    def test_embedded_language_changes_only_after_successful_reload(self):
+        path = self.root / "notes.md"
+        original = b"```demo\nconst value = true;\n```\n"
+        path.write_bytes(original)
+        self.settings.write_text(
+            'editing_model="helix"\nmarkdown_conceal=false\ndisable_ai=true\n'
+            '[updates]\nmode="off"\n[clipboard]\nenabled=false\n'
+            '[languages.markdown.grammar]\ninjections="snippet.scm"\n'
+        )
+        query = self.settings.with_name("snippet.scm")
+        query.write_text('((fenced_code_block (code_fence_content) @injection.content) '
+                         '(#set! injection.language "javascript"))\n')
+        ed = Editor(self.root, ["-c", "lsp.enabled=false", path.name])
+        self.addCleanup(ed.close)
+        ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith("NOR "))
+        query.write_text("(no_such_node) @injection.content")
+        ed.send(":languages reload\r", frame=False)
+        ed.sees("Language reload failed")
+        ed.send("2G7l\x1b[111;3ud", frame=False)
+        ed.sees("const  = true;")
+        ed.send("u", frame=False)
+        ed.sees("const value = true;")
+        query.write_bytes(b"")
+        ed.send(":languages reload\r", frame=False)
+        ed.sees("reloaded 1 configured language")
+        ed.send("gg2G7l\x1b[111;3ud", frame=False)
+        ed.wait(lambda: "const" not in ed.screen and "```demo" in ed.screen)
+        ed.send("u", frame=False)
+        ed.sees("const value = true;")
+        ed.quit(":wq!\r")
+        self.assertEqual(path.read_bytes(), original)
+
     def test_filetype_callback_reload_is_atomic_and_keeps_the_draft(self):
         path = self.root / "build.settings"
         path.write_text("source\n")

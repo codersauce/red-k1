@@ -74,6 +74,7 @@ ns for state {
     if self.tree == ptr/null return editor/hx-matching(t, pos)
     let layers = for-range(self, t, .{ anchor = pos, head = pos })
     defer layers.release()
+    if layers.incomplete return :none
     find-pair(layers.root(), t, pos, true)
   }
 
@@ -83,6 +84,7 @@ ns for state {
     if self.tree == ptr/null return editor/hx-plain-closest(t, r, count)
     let layers = for-range(self, t, r)
     defer layers.release()
+    if layers.incomplete return :none
     let root = layers.root()
     let at = r.hi()
     let remaining = count
