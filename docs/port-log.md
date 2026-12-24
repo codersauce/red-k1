@@ -159,6 +159,8 @@ The final Mac development build passed `make check`, 927 sanitizer tests and 124
 
 After the timing and cleanup retries, the test matched all six rust-analyzer screens and four saves per editor against each reference. Apple clangd 21.0.0 with `--sync` matched all 28 screens per reference and the saved bytes.
 
+**Frozen Apple Silicon archive at `decd8f5`.** The terminal (`3eb05c7ebd9d`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 927 tests in each of the ordinary, optimized and sanitized runs. Of 553 process tests, 550 passed and three skipped in 166.308 seconds. The desktop build passed strict signature verification and hidden AppKit checks for input, undo and accessibility with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,091 ms alongside a virtual machine and other tests.
+
 ### Completing a word inside a Vim snippet
 
 At `466d04c` (tree `76f66636`), Tab accepts a visible completion before moving to the next argument. For example, accepting `alpha` in `call(a, next, last)` leaves the caret in the first argument. The next Tab selects `next`. When the menu has no matches, Tab and Shift-Tab navigate the fields again.
