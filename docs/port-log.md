@@ -193,6 +193,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Keeping Helix jump history in the pane that moved
+
+At `6008499` (tree `8f73f0ed`), a link jump uses the history of the pane that moves. A fresh split opens the destination without adding the other pane’s source document to its history. A syntax motion records one jump when a tree is available. Expanding a selection adds none.
+
+The [jump history tests](../tests/parity/helix_jumps.py) use Ctrl-O and Tab to restore selections. Each case deletes the restored selection, checks the file, undoes the edit and checks both files. The initial isolated run passed 28 of 31 cases. The remaining three passed after corrections to the expected deletions for two repeated words and a reversed selection.
+
+The final Mac development run matched all 31 histories, 340 styled screens and 62 saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. The build passed 964 sanitizer tests, including 200 jumps through repeated history compaction, and 53 process tests. A separate Vim link run matched 50 screens against the isolated terminal.
+
 ### Bounding plain Helix bracket jumps
 
 At `cc34524` (tree `9fc7b46c`), `mm` in plain text can jump to a matching bracket up to 10,000 Unicode scalars away in either direction. At 10,001 scalars, K1 previously jumped while both Rust references stayed put. The limit counts Unicode values, so a combining accent counts separately from the letter it follows.
