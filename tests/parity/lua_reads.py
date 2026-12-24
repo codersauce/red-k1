@@ -10,6 +10,8 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lua_host import BINARY, difference, frame, settle, with_plugin
 from vim_block_cells import check_cells
+from line_endings import HIDDEN, visible_grid
+from terminal_views import send_step
 
 TEXT = "a🌊écde\n  second line\n\tlast\n"
 ESC, BLOCK = "\x1b", "\x16"
@@ -122,15 +124,21 @@ def prepare(work, config):
     (work / "other.txt").write_text("different\nfile\n")
 
 
-def run(exe, reference, root, case):
-    text = STEPS.get(case, TEXT)
+def run(exe, reference, root, case, *, source=None):
+    text = STEPS.get(case, TEXT) if source is None else source
     options = ["editing_model=helix"] if case.startswith("helix") else []
     frames, records = [], []
     with with_plugin(exe, reference, root, PLUGIN, content=text, options=options, setup=prepare,
                      settings=KEYS if not options else "") as (ed, stored):
         for step in CASES[case]:
-            ed.send(step, frame=False)
-            if case == "visual-command" and step == SHOW:
+            send_step(ed, step)
+            # The last grid can still describe the previous motion or mode.
+            if not options and step in (ESC, "V", "v"):
+                mode = {ESC: " NORMAL ", "v": " VISUAL ", "V": " V-LINE "}[step]
+                ed.wait(lambda: ed.lines.get(ed.rows - 1, "").startswith(mode))
+            elif case == "line-end" and step == "j":
+                ed.wait(lambda: ed.lines.get(ed.rows - 1, "").endswith(" 2:13"))
+            elif case == "visual-command" and step == SHOW:
                 ed.sees('command "Capture" does not support a line range')
             elif step in (READ, CALLBACK, SELECT, LATER, SHOW):
                 key = len(records) + 1
@@ -162,7 +170,8 @@ def corrected_block(name, index, a, b):
     return False
 
 
-def compare(red, cases):
+def compare(red, cases, strict=False):
+    markers = 0
     frames = values = offline_checks = mismatches = corrected = 0
     for name in cases:
         with tempfile.TemporaryDirectory(prefix="rk-lua-reads-", dir="/tmp") as tmp:
@@ -183,7 +192,17 @@ def compare(red, cases):
                     print(name, i, str(a)[:280], str(b)[:280])
                     mismatches += 1
             for i, (a, b) in enumerate(zip(left, right, strict=True)):
-                if corrected_block(name, i, a, b):
+                if not strict and name in ("carriage", "controls") and a != b:
+                    # The real input, live records and offline fixtures above
+                    # stay unchanged. Replay only the hidden cells visibly.
+                    control = STEPS[name].translate(str.maketrans({c: "·" for c in HIDDEN}))
+                    if a[0][0] == "  1 " + control.partition("\n")[0].replace("·", ""):
+                        dots, _ = run(red, True, root.with_name("dots"), name, source=control)
+                        assert a[1:3] == b[1:3] == dots[i][1:3]
+                        assert b == visible_grid(a, dots[i], "vim", control.count("·"))
+                        markers += 1
+                        continue
+                if not strict and corrected_block(name, i, a, b):
                     corrected += 1
                     continue
                 frames += 1
@@ -191,7 +210,8 @@ def compare(red, cases):
                     print(name, i, diff)
                     mismatches += 1
     print(f"{frames} grids, {values} live replies, {offline_checks} fixtures, "
-          f"{corrected} verified block highlights (#550), {mismatches} unexpected differences.")
+          f"{corrected} verified block highlights (#550), {markers} control screens (#548), "
+          f"{mismatches} unexpected differences.")
     if mismatches:
         raise SystemExit(1)
 
@@ -200,5 +220,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

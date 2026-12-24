@@ -84,11 +84,11 @@ def diagnostics(case):
             note(4, 4, "no severity", None), note(5, 5, "more details", 3)]
 
 
-def run(exe, reference, home, case):
+def run(exe, reference, home, case, *, source=TEXT):
     name = {"nested": "nested/file name #1.txt", "secret": ".env",
             "ignored": "ignored.txt", "ignored-child": "private/notes.txt", "ignore-file": "skip.txt",
             "credential": "user.CREDENTIAL.log", "pem": "identity.PEM", "allowed": "private/keep.txt"}.get(case, "sample.txt")
-    content = TEXT
+    content = source
     if case in OMITTED:
         content = SECRET + "\n"
     if case in NOTES:
@@ -150,15 +150,25 @@ def run(exe, reference, home, case):
         return result, frame(ed)
 
 
-def compare(red, cases):
-    matched = grids = markers = 0
+def compare(red, cases, strict=False):
+    matched = grids = markers = blocks = 0
     for name in cases:
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-context-") as tmp:
             home = Path(tmp).resolve() / "home"
             expected, a = run(red, True, home, name)
             home.rename(home.with_name("rust"))
             actual, b = run(BINARY, False, home, name)
-            if expected == actual and expected.get("value") is not None:
+            if name == "block" and not strict:
+                # The rectangle contains A and just the first cell of 🌊.
+                # Give the same two-column selection to a plain-space control.
+                home.rename(home.with_name("k1"))
+                control, _ = run(red, True, home, name, source=TEXT.replace("🌊", "  "))
+                text = expected["value"]["text"]
+                assert text.endswith("\nA🌊\nse\n")
+                clipped = {**expected, "value": {**expected["value"], "text": text.replace("A🌊", "A ")}}
+                assert actual == clipped == control, (name, expected, actual, control)
+                blocks += 1
+            elif expected == actual and expected.get("value") is not None:
                 matched += 1
             else:
                 left = expected.get("value", expected)
@@ -166,7 +176,7 @@ def compare(red, cases):
                 for key in sorted(left.keys() | right.keys()):
                     if left.get(key) != right.get(key):
                         print(name, key, "Red", repr(left.get(key))[:160], "K1", repr(right.get(key))[:160])
-            if name == "binary":
+            if name == "binary" and not strict:
                 # Rust #548. Both replies omit the data. The marker shifts
                 # the suffix one cell and takes the last blank's place.
                 assert a[0][0] == "  1 " + SECRET + "end"
@@ -183,9 +193,9 @@ def compare(red, cases):
                 print(name, reason)
             else:
                 grids += 1
-    print(f"{matched}/{len(cases)} Lua contexts, {grids}/{len(cases)} identical styled screens, "
-          f"{markers} verified control markers (#548).")
-    if grids + markers != len(cases) or matched != len(cases):
+    print(f"{len(cases)} Lua contexts, {matched} identical replies, {grids} identical styled screens, "
+          f"{markers} verified control markers (#548), {blocks} separate block contexts (#550).")
+    if grids + markers != len(cases) or matched + blocks != len(cases):
         raise SystemExit(1)
 
 
@@ -193,5 +203,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)
