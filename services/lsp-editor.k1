@@ -469,6 +469,13 @@ ns for app {
     self.ask-server(action, arg)
   }
 
+  fn unavailable-jump(*self) {
+    let text = if self.active().file.path.is-empty() "No definition found" else "no language server is available for this file"
+    self.routine-warning(text)
+    // A failed jump must not let the rest of a mapping edit the source.
+    self.error = true
+  }
+
   fn ask-server(*self, action: lsp/action, arg: string) {
     let b = self.active()
     let a = b.language.&
@@ -480,6 +487,7 @@ ns for app {
       :symbols -> "documentSymbolProvider", _ -> hx-provider(action)
     }
     let target = a.provider(capability)
+    if target.is-none() and action is :definition { self.unavailable-jump(); return }
     // Some single-server integrations accept navigation without advertising
     // it. Preserve that behavior only when there is no companion to route to.
     if target.is-none() and a.companions.is-empty() { target = a.server }

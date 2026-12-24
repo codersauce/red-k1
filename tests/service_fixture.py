@@ -46,6 +46,7 @@ def main():
             result = {
                 "capabilities": {
                     "documentFormattingProvider": True,
+                    "definitionProvider": True,
                     "hoverProvider": True,
                     "renameProvider": True,
                     "textDocumentSync": {"change": 2, "save": {"includeText": True}},

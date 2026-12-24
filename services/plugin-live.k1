@@ -237,12 +237,7 @@ ns for app {
         let _ = self.editor-action(method, :null)
         return :ok :null
       },
-      "GoToDefinition" -> {
-        let b = self.active()
-        if b.file.path.is-empty() self.routine-warning("No definition found")
-        else if b.language.server.is-some() self.request-language(:definition, "")
-        return :ok :null
-      },
+      "GoToDefinition" -> { self.request-language(:definition, ""); return :ok :null },
       "RefreshDiagnostics" -> { self.refresh-diagnostics(); return :ok :null },
       "OpenScratchBuffer" or "OpenReadonlySplit" -> {
         if (not self.mode is :normal) or w.input-at-dispatch != self.clock.last-input {

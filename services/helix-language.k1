@@ -32,7 +32,7 @@ ns for app {
       :range-format -> self.say("No configured language server supports range formatting"),
       :highlights -> self.say("No language server provides document highlights for this file"),
       :references -> self.say("References unavailable: no language server is available for this file"),
-      _ -> {}
+      _ -> self.unavailable-jump()
     }
     false
   }

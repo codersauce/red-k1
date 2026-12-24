@@ -5,6 +5,34 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) a-missing-definition-stops-the-binding-but-keeps-jumps-usable() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let text = "zero\none\ntwo\n"
+    let b = a.install("notes.txt", text, :none)
+    bind(a, "['GoToDefinition','DeleteCurrentLine']")
+    a.command("register a gddd")
+    for i in 0.until(8) {
+      if i % 2 == 0 a.key("Q") else test-editor/keys(a, ["@", "a"])
+      assert(b.data.text.matches(text))
+      assert-equals(a.msg, "! no language server is available for this file")
+      assert(a.message-style is :warning)
+      assert(a.servers.is-empty())
+      a.key("G")
+      assert-equals(a.text().row(a.view().cursor), 2)
+      a.key("<C-o>")
+      assert-equals(a.text().row(a.view().cursor), 0)
+      a.key("<C-i>")
+      assert-equals(a.text().row(a.view().cursor), 2)
+      test-editor/keys(a, ["g", "g"])
+    }
+    assert(not b.data.dirty)
+    test-editor/keys(a, ["g", "d", "d", "d"])
+    assert(b.data.text.matches("one\ntwo\n"))
+    a.key("u")
+    assert(b.data.text.matches(text))
+  }
+
   fn(test-runtime) direct-edits-keep-the-vim-registers-and-own-their-undo-label() {
     let a = editor/new()
     defer editor/destroy(a)

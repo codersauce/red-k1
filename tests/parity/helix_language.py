@@ -126,6 +126,10 @@ CASES = {
     "multiple": ("ready", ["%sfoo\r", "="]),
     "empty": ("empty", ["4l", " h", "vll", "="]),
     "refused": ("reject", ["4l", " h", "="]),
+    "unbound-vim": ("disabled", ["gd", "G", "\x0f", "\t", "gg", "gd", "G", "\x0f"]),
+    "unbound": ("disabled", ["gd", "ge", "\x0f", "\t", "gg", "gd", "ge", "\x0f"]),
+    "limited-vim": ("unsupported", ["gd", "G", "\x0f", "\t"]),
+    "limited": ("unsupported", ["gd", "ge", "\x0f", "\t"]),
     "disabled": ("disabled", [" h", "=", "gd", "gr", "gi", "gD", "gy"]),
     "unsupported": ("unsupported", ["4l", " h", "=", "gd", "gr", "gi", "gD", "gy"]),
     "moved": ("hold", ["4l", " h", "l", "h", "reply", "u"]),
@@ -274,6 +278,8 @@ def trial(exe, reference, case):
                 saved.append(written.read_bytes())
             else:
                 ed.send(step, frame=False)
+                if step == " d" and behavior in ("diagnostics", "many-notes"):
+                    ed.sees("╭ Diagnostics ")
                 if behavior in ("hold", "reordered") and step in (" h", "=", "gd", "gi", "gy", ALT_K, " =", " f"):
                     ed.wait(lambda: bool(requests(root)))
                 if case.startswith("hover-") and step in (" k", "K") and behavior in ("hold", "hold-types"):
