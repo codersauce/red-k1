@@ -193,6 +193,10 @@ If validation fails on first use, K1 withdraws the affected filetype rules until
 
 Each reference also matched 114 [indentation reports](../tests/parity/indent_commands.py), 162 decisions and expected errors across 15 language IDs and 17 rules, 114 configuration checks and 456 filetype reports. The Mac build passed `make check`, 937 sanitizer tests and 139 process tests. Import checks covered 199 runtime assets and 20 highlighting queries.
 
+At `a1bc31e`, the [Vim text object tests](../tests/parity/vim_language_objects.py) added 94 selection, jump and swap histories across 17 bundled syntax IDs. One initial expectation changed. The HTML query selects only a whole comment, so `dik` leaves the file unchanged. The `57f1d90` Mac development build matched 422 styled screens and 188 saves per editor, including undo, against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+The Intel Mac and Windows x64 builds at `57f1d90` passed static checks.
+
 ### Selecting Helix functions with the document’s own language rules
 
 Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in a C header comment. A custom Vim text object query could cause the same problem in Rust. Conversely, a user language borrowing the Rust parser and a JSONC file could inherit Rust and JSON movements respectively. All three initial regression tests failed.
