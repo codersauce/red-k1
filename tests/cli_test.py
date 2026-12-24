@@ -263,6 +263,12 @@ class UtilityTest(unittest.TestCase):
             ({"colors": {}, "tokenColors": [{"scope": "comment", "settings": {"foreground": "bad"}}]},
              "Invalid hex string: bad"),
         ]
+        for field in ("foreground", "background"):
+            for color in ("#1éé1", "#€€", "#é", "#12€45", "#1234€8", "#+1+2+3", "#00xx00", "#12345"):
+                message = (f"Invalid hex string: {color}" if color != "#12345"
+                           else "Hex string must be in the format #RGB, #RGBA, #RRGGBB or #RRGGBBAA, got: #12345")
+                token = {"scope": "comment", "settings": {field: color}}
+                cases.append(({"colors": {}, "tokenColors": [token]}, message))
         for value, message in cases:
             with self.subTest(message=message):
                 data = json.dumps(value)

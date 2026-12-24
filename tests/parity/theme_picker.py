@@ -84,6 +84,10 @@ CASES = {
 for palette in ("empty", "light", "alpha", "opaque-alpha", "tinted", "fallback", "gutter",
                 "alpha-token", "unscoped", "token-alpha-both-line"):
     CASES[f"preview-{palette}"] = [OPEN, "zzsky", ESC, OPEN, "zzsky", ENTER, OPEN, ESC]
+INVALID_COLORS = {"unicode": "#1éé1", "currency": "#€€", "short": "#é", "mixed": "#12€45",
+                  "long": "#1234€8", "sign": "#+1+2+3", "ascii": "#00xx00", "length": "#12345"}
+for label in INVALID_COLORS:
+    CASES[f"invalid-color-{label}"] = [OPEN, "faulty", ENTER, ESC]
 SIZES = {"narrow": (58, 18), "wide": (175, 44), "small": (37, 12), "tiny": (23, 8)}
 AUTOMATIC = ("automatic", "light-slot", "dark-slot", "slot-help")
 
@@ -122,6 +126,14 @@ red.command { name = "ThemeBrowser", run = function(ctx) ctx.ui.message("alterna
             directory = cfg / "themes"
             directory.mkdir()
             (directory / "zzsky.json").write_text(json.dumps(THEMES[name.removeprefix("preview-")]))
+        if name.startswith("invalid-color-"):
+            directory = cfg / "themes"
+            directory.mkdir()
+            color = INVALID_COLORS[name.removeprefix("invalid-color-")]
+            token = {"scope": "comment", "settings": {"foreground": color}}
+            (directory / "faulty.json").write_text(json.dumps({
+                "colors": {"editor.background": "#112233"}, "tokenColors": [token],
+            }))
         if name in ("broken", "incomplete", "fix", "user", "layered"):
             directory = cfg / "themes"
             directory.mkdir()
@@ -163,6 +175,8 @@ red.command { name = "ThemeBrowser", run = function(ctx) ctx.ui.message("alterna
             current = (cfg / "config.toml").read_text()
             assert "# Keep this note." in current
             settings.append(tomllib.loads(current))
+            if name.startswith("invalid-color-"):
+                assert current == source, (name, step, current)
             if name.startswith("preview-"):
                 saved = "zzsky.json" if ENTER in steps_for(name)[:len(settings)] else "red.json"
                 assert settings[-1]["theme"] == saved, (name, step, current)

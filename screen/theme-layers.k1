@@ -82,11 +82,10 @@ fn check-theme(theme: json): result[empty, string] {
       require color is :str code else { return :err "theme color must be a string, got ${std/json/to-string(color)}" }
       if theme-color/read(code).is-some() continue
       if not code.starts-with("#") return :err "Invalid hex string: $code"
-      let n = code.drop-while(fn c. c == '#').len()
-      if n != 3 and n != 4 and n != 6 and n != 8 {
-        return :err "Hex string must be in the format #RGB, #RGBA, #RRGGBB or #RRGGBBAA, got: $code"
+      for byte in code.drop-while(fn c. c == '#') {
+        if hex-digit(byte.as-u8()) < 0 return :err "Invalid hex string: $code"
       }
-      return :err "invalid digit found in string"
+      return :err "Hex string must be in the format #RGB, #RGBA, #RRGGBB or #RRGGBBAA, got: $code"
     }
   }
   :ok .0
