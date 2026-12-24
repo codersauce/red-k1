@@ -177,6 +177,16 @@ The first Mac development run matched 21 of 24 histories. After fixes to narrow 
 
 The frozen Apple Silicon archive at `c13a661` (terminal digest prefix `0d0bc4933d84`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases and 63 terminal replays. It passed 890 tests per runtime configuration. The 553 process tests took 156.743 seconds, with 550 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks for menus, drafts and undo, with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,067 ms. No guest was running, though other checks overlapped.
 
+**Debian 12 at `c13a661`.** The four-CPU QEMU guest used only loopback networking. All 1,719 source files matched the Mac archive. The guest passed `make check build`, self-checks with and without a 128 MiB address-space limit, 22 keyboard cases and 889 tests per runtime configuration. Of 553 process tests, 551 passed and two skipped in 363.464 seconds. Zsh was unavailable and the Finder check applies only to macOS.
+
+The package checksum matched (`bf968f785001`). The exported and installed terminals matched byte for byte (`402e8cc8574a`). The installed self-check passed, and both terminals passed 63 replays each.
+
+**Separate terminal comparison.** Against isolated Rust `80d78e10`, all 19 protected workflows passed, with six reference controls. The first disabled Inline run matched 88 of 90 screens and all 48 saves across 24 histories. Both differences involved the long prompt. No provider started.
+
+Four Vim and four Helix trials tracked a single UTF-8 write. At the first check, 140.89–142.07 ms after input, Rust showed 74–86 of 94 characters and K1 showed all 94. Rust showed the complete text by 156.43–180.06 ms. The test-only change at `c7236fb` waits until the wrapped rows contain the full prompt before comparing the styled screen.
+
+With only `tests/parity/inline_disabled.py` updated, the unchanged Debian executables matched 90 of 90 screens and all 48 saves across 24 histories. Both long cases passed three more repeats. No provider started. The same driver also matched all 90 screens on the frozen `c13a661` Mac build.
+
 ### Protecting the file when the Agent prompt is unavailable
 
 At `863e13f`, an unavailable Agent prompt shows **Esc to resume · Agent unavailable**. K1 keeps keyboard input, clicks, pasted text and replayed actions out of the document. Pressing Escape directly restores editing. A pasted or recorded Escape leaves the guard in place. This shares the [picker protection](#protecting-the-file-when-a-picker-is-unavailable) used for themes and buffers.
@@ -363,7 +373,7 @@ On December 24 at 03:31 UTC, GitHub marked four [previously recorded issues](#ru
 
 At 03:45–03:46 UTC, upstream main pointed to [`3d23e0d8`](https://github.com/codersauce/red/commit/3d23e0d852a6859823ead110951f084b4c7bf5bf) from [PR #572](https://github.com/codersauce/red/pull/572). The review covered 17 source files. No executable comparison ran at that revision. On the unmodified source, `cargo tree --locked` still required Wasmtime 48.0.12. The isolated build at `df7fd7f5` still required Vimlet 0.2.2. The [active inventory](#current-editor-inventory) stays at `80d78e10`.
 
-At 04:46 UTC, upstream main still pointed to `3d23e0d8`. The latest isolated check still lacked Vimlet 0.2.2. At 04:47 UTC the full `cargo tree --locked` check remained blocked on Wasmtime 48.0.12.
+Upstream main still pointed to `3d23e0d8` at 04:46 and 06:45:43 UTC. The isolated check still lacked Vimlet 0.2.2, and the full `cargo tree --locked` check remained blocked on Wasmtime 48.0.12 at 04:47 UTC. The configured registry still lacked both versions at 06:45–06:46 UTC.
 
 ### Looking up language server positions in mixed line endings
 
