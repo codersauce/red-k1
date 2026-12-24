@@ -222,6 +222,12 @@ The Mac development build at `167e75c` passed 970 sanitizer tests and 44 focused
 
 **Frozen Apple Silicon archive at `167e75c`.** The terminal (`5a02495c0ce1`) passed its self-check, 22 keyboard cases, 63 replays and 970 tests per runtime configuration. The process suite took 187.308 seconds, with 592 passes and three skips. The desktop build passed strict signature verification and an AppKit check with a 1080 × 680 capture. The benchmark took 2,074 ms while a guest and other checks ran.
 
+**Debian 12 x86-64 at `167e75c`.** The guest had tmux 3.3a and no external network interface. The build, self-checks, 22 keyboard cases and 969 tests per runtime configuration passed. Of 595 process tests, 588 passed and seven skipped in 404.188 seconds. Verification covered the package (`86bbd746a079`) and matching built and installed executables (`d10f603d1a4f`). Each passed all 63 terminal replays.
+
+The Linux comparison against isolated Rust `80d78e10` covered 22 Welcome histories with 116 styled screens and 11 local release views. Ten debug command histories matched 30 screens and 30 log checks. The driver checked each client’s initialization separately. The timer control recorded 0, 0, 0 in Rust and 2, 1, 0 in K1 at creation, expiry and cancellation.
+
+The same guest passed 30 release-note checks, 11 write-all workflows with 94 document messages, and four Lua context cases with four matching screens.
+
 ### Checking full command names and startup preferences
 
 The test-only update at `6a7c5e3` used the frozen `167e75c` Mac terminal (`5a02495c0ce1`) against each of isolated Rust `80d78e10` and the published 0.17.0 release.
