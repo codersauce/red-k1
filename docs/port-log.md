@@ -210,6 +210,17 @@ An intermediate sanitizer run passed 972 of 973 tests. A binding lookup depended
 
 The frozen Apple Silicon archive at `b793e3b` (terminal digest prefix `b3dd69c9ed57`) passed its self-check, 22 keyboard cases, 63 terminal replays and 973 tests per runtime configuration. The process suite took 189.225 seconds, with 592 passes and three skips. Strict signature verification and hidden AppKit checks passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,286 ms while a guest and other validation work ran.
 
+The frozen Mac terminal passed all 84 groups against isolated Rust `80d78e10`. This run followed the earlier 78-of-80 development comparison.
+
+| Area | Frozen comparison |
+| --- | --- |
+| Panel selections | 73 histories, 660 styled screens and 146 saves per editor |
+| In-memory clipboard | 32 checks and five explicit writes per editor |
+| Lua transcripts | 122 reports, 766 screens, 249 events and 52 owner drafts |
+| Lua panels | 37 histories, 95 records and 224 screens |
+| RPC panels | 96 histories, 419 replies, 729 direct screen matches, 19 additional #553 layout checks and 93 events |
+| Messages and RPC clipboard | 50 message history cases and 22 RPC clipboard checks |
+
 ### Upstream review of Agent copy on selection
 
 At 17:54:42–17:54:52 UTC on December 24, upstream main pointed to `b8d11d27` ([PR #578](https://github.com/codersauce/red/pull/578)), one commit after `ee5bda74`. A clean checkout confirmed 17 changed paths. Only #551 and #552 remained open among the 11 [tracked issues](#rust-red-bugs).
