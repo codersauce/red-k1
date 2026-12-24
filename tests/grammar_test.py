@@ -227,6 +227,44 @@ class GrammarTest(unittest.TestCase):
         (self.config / "indent.scm").write_text("(object) @indent.typo")
         self.check_problem("unsupported indentation capture @indent.typo")
 
+    def test_helix_queries_use_the_explicitly_approved_grammar_after_reloading(self):
+        module = self.fixture()
+        (self.config / "config.toml").write_text(
+            'editing_model="helix"\ndisable_ai=true\n[updates]\nmode="off"\n'
+            '[lsp]\nenabled=false\n[clipboard]\nenabled=false\n'
+            '[languages.json.grammar]\n'
+            f'path="{module.name}"\nsymbol="tree_sitter_json"\n'
+            'textobjects=["objects.scm"]\n'
+        )
+        digest = hashlib.sha256(module.read_bytes()).hexdigest()
+        self.assertFalse(self.store.exists())
+        self.assertIn(digest, self.cli("language", "trust", "json").stdout)
+        before = self.store.read_bytes()
+        target = self.root / "sample.json"
+        original = b'{"one":1,"two":2}\n'
+        target.write_bytes(original)
+        ed = Editor(self.root, [target.name], self.env)
+        self.addCleanup(ed.close)
+        ed.sees(" NOR ")
+        for _ in range(2):
+            ed.send("gh", frame=False)
+            ed.wait(lambda: ed.lines.get(ed.rows - 1, "").endswith("1:1"))
+            ed.send("]e", frame=False)
+            ed.wait(lambda: ed.lines.get(ed.rows - 1, "").endswith("1:8"))
+            ed.send("d", frame=False)
+            ed.sees('{,"two":2}')
+            ed.send(":w!\r", frame=False)
+            ed.wait(lambda: target.read_bytes() == b'{,"two":2}\n')
+            ed.send("u", frame=False)
+            ed.sees(original.decode().rstrip())
+            ed.send(":w!\r", frame=False)
+            ed.wait(lambda: target.read_bytes() == original)
+            ed.send(":languages reload\r", frame=False)
+            ed.sees("reloaded 1 configured language")
+        ed.quit()
+        self.assertEqual(self.store.read_bytes(), before)
+        self.assertEqual(target.read_bytes(), original)
+
     def test_bundled_alias_needs_no_native_permission(self):
         (self.config / "config.toml").write_text(
             '[languages.sample]\nfilenames=["SPECIAL"]\n[languages.sample.grammar]\nbuiltin="json"\n'

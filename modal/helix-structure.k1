@@ -73,10 +73,20 @@ ns for app {
       self.hx.structural = true
     }
     b.syntax.sync(b.data.&)
-    if b.syntax.tree == ptr/null return
     let moving = action == "forward" or action == "backward"
-    let captures = if name.non-empty() b.syntax.captures(t, name, moving, action == "around")
-                   else []: span[directed]
+    if b.syntax.tree == ptr/null {
+      if moving and b.syntax.language == ptr/null {
+        self.refuse-command("Syntax-tree is not available in current buffer")
+      }
+      return
+    }
+    let captures: span[directed] = []
+    if name.non-empty() {
+      if b.syntax.captures(t, name, moving, action == "around") is {
+        :ok found -> { captures = found },
+        :err why -> { self.refuse-command(why); return }
+      }
+    }
     for 0.until(times.min(10000)) {
       if action == "shrink" and h.restore(s) continue
       let primary: size = 0

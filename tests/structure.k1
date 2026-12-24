@@ -34,6 +34,74 @@
     b.data.text.slice(r.from, r.to)
   }
 
+  fn(test-runtime) helix-function-motions-are-independent-of-vim-overrides() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let text = "// header\nfn first() { a(); }\nfn next() { b(); }\n"
+    let b = a.install("main.rs", text, :none)
+    let s = b.syntax.&
+    let pattern = "(function_item name: (identifier) @function.outer)"
+    s.objects.custom = grammar/declared-query("rust", s.language, pattern, "text-object").!
+    for 0.until(16) {
+      let mark = mem/current-arena().mark()
+      assert-equals(choose(b, 0, :function, true), "first")
+      keys(a, ["]", "f"])
+      let r = a.hx-set().active()
+      assert-equals(b.data.text.slice(r.lo(), r.hi()), "fn first() { a(); }")
+      a.key("d")
+      assert(b.data.text.matches("// header\n\nfn next() { b(); }\n"))
+      a.key("u")
+      assert(b.data.text.matches(text))
+      keys(a, ["g", "g"])
+      mem/current-arena().pop-to-mark(mark)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) a-mismatched-helix-query-keeps-one-owned-error-until-the-parser-is-replaced() {
+    let live = lifetime/census/live
+    let state = syntax/state/create-for("c", syntax/grammar("rust"))
+    let scratch = mem/current-arena()
+    let retained: size = 0
+    for i in 0.until(32) {
+      let mark = scratch.mark()
+      require state.felix-query() is :err why else { crash("Expected the C query to reject a Rust parser") }
+      scratch.pop-to-mark(mark)
+      assert-equals(why, "Query error at 1:2. Invalid node type function_definition")
+      if i == 0 { retained = state.memory.space().used-bytes() }
+      assert-equals(state.memory.space().used-bytes(), retained)
+    }
+    state.destroy()
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) helix-does-not-borrow-entry-rules-from-a-grammar-alias() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let text = "{\"one\":1,\"two\":2}\n"
+    let b = a.install("demo.jsonc", text, :none)
+    keys(a, ["]", "e", "d"])
+    assert(b.data.text.matches(text.drop(1)))
+    a.key("u")
+    assert(b.data.text.matches(text))
+  }
+
+  fn(test-runtime) helix-reports-missing-structure-for-motions-only() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let b = a.install("demo.txt", "hello\n", :none)
+    keys(a, ["]", "f"])
+    assert-equals(a.msg, "Syntax-tree is not available in current buffer")
+    keys(a, ["m", "a", "f"])
+    assert(a.msg.is-empty())
+    assert-equals(a.hx-set().active().hi(), 1)
+    assert(not b.data.dirty)
+  }
+
   fn(test-runtime) a-rejected-predicate-cannot-delete-a-function() {
     let live = lifetime/census/live
     let a = editor/new()
@@ -43,8 +111,7 @@
     for rule in ["(#any-eq? @x \"missing\")", "(#any-match? @x \"^missing\$\")", "(#eq? @x \"item\")"]: span[string] {
       let b = a.install("sample$it-index.rs", source, :none)
       let s = b.syntax.&
-      s.query = grammar/declared-query("rust", s.language, "$pattern$rule)", "text-object").!
-      s.objects.custom = true
+      s.objects.custom = grammar/declared-query("rust", s.language, "$pattern$rule)", "text-object").!
       let revision = b.data.revision
       keys(a, ["d", "a", "f"])
       assert(b.data.text.matches(source))
@@ -62,8 +129,7 @@
     let s = b.syntax.&
     let source = `((function_item name: (identifier) @x parameters: (parameters (parameter pattern: (identifier) @x)))
       @function.outer (#any-match? @x "^item$"))`
-    s.query = grammar/declared-query("rust", s.language, source, "text-object").!
-    s.objects.custom = true
+    s.objects.custom = grammar/declared-query("rust", s.language, source, "text-object").!
     let scratch = mem/current-arena()
     let retained: size = 0
     for i in 0.until(32) {

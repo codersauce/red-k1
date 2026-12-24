@@ -99,11 +99,10 @@ fn build(id: string, g: json): result[syntax/state, string] {
     return :err "language `$id` declares indentation queries without a grammar"
   }
   state.highlights = declared-query(id, lang, highlights, "highlight").try
-  state.query = declared-query(id, lang, objects, "text-object").try
-  if object-problem(state.query) is :some op {
+  state.objects.custom = declared-query(id, lang, objects, "text-object").try
+  if object-problem(state.objects.custom) is :some op {
     return :err "language `$id` uses unsupported text-object predicate `#$op`"
   }
-  state.objects.custom = state.query != ptr/null
   if indents.non-empty() {
     state.indent-query = declared-query(id, lang, indents, "indentation").try
     if indent/query-problem(state.indent-query) is :some why return :err why
@@ -113,7 +112,6 @@ fn build(id: string, g: json): result[syntax/state, string] {
   state.injections = declared-query(id, lang, injections, "injection").try
   if key.non-empty() and path.is-empty() {
     state.base-grammar = key.copied-in(state.memory.space())
-    if (not state.objects.custom) and lang != ptr/null { state.query = syntax/compile-query(key) }
   }
   keep = true
   :ok state

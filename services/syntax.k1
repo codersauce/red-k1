@@ -109,7 +109,7 @@ type state = {
   predicates: list[query-regex],
   injections: ptr,
   tree: ptr,
-  query: ptr,
+  felix: ?result[ptr, string],
   indent-query: ptr,
   objects: object-queries,
   revision: size,
@@ -118,8 +118,8 @@ type state = {
 }
 
 ns for state {
-  // A user language keeps its own id and borrows the bundled grammar's
-  // queries. A native library never inherits queries from a name alone.
+  // A configured language can borrow the bundled grammar's highlights
+  // and Vim objects. Helix uses the configured language ID directly.
   fn grammar-name(*self): string {
     if self.base-grammar.non-empty() self.base-grammar else self.lang
   }
@@ -182,7 +182,7 @@ ns for state {
     for child in self.embedded { child.destroy() }
     for i in 0.until(self.predicates.len) { self.predicates.[i].matcher.destroy() }
     self.objects.release()
-    if self.query != ptr/null ts/free-query(self.query)
+    if self.felix is :some :ok query and query != ptr/null ts/free-query(query)
     if self.indent-query != ptr/null ts/free-query(self.indent-query)
     if self.highlights != ptr/null ts/free-query(self.highlights)
     if self.injections != ptr/null ts/free-query(self.injections)

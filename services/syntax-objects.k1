@@ -5,7 +5,7 @@ use pattern/hit
 
 type object-kind = either(u8) { call, function, class, comment, parameter }
 type object-query = { code: ptr, inner: ?u32, outer: ?u32, checked: bool }
-type object-queries = { custom: bool, slots: array[object-query, 5] }
+type object-queries = { custom: ptr, slots: array[object-query, 5] }
 
 ns for object-kind {
   fn name(self): string {
@@ -90,10 +90,9 @@ fn scoped-objects(text: string, kind: object-kind): string {
 
 ns for object-queries {
   fn release(*self) {
-    // An explicit user query is shared with state.query and freed there.
-    if not self.custom {
-      for q in self.slots { if q.code != ptr/null ts/free-query(q.code) }
-    }
+    // A declared query is shared by the Vim object slots.
+    if self.custom != ptr/null { ts/free-query(self.custom) }
+    else { for q in self.slots { if q.code != ptr/null ts/free-query(q.code) } }
     self.* = .0
   }
 }
@@ -115,7 +114,7 @@ ns for state {
     let slot = self.objects.slots.[kind.enum-value().as-size()].&
     if not slot.checked {
       slot.checked = true
-      let code = if self.objects.custom self.query else {
+      let code = if self.objects.custom != ptr/null self.objects.custom else {
         let text = scoped-objects(self.object-source().try, kind)
         if text.is-empty() return :none
         require grammar/compile(self.language, text, "text object") is :ok compiled else { return :none }

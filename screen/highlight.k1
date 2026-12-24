@@ -39,6 +39,7 @@ fn classify(s: *syntax/state, text: string, base: size, start: size, extra-lexic
   let lang = s.grammar-name()
   let end = text.len()
   if lang.is-empty() or lang == "text" or lang == "gitignore" return .{ end, color = :text }
+  if s.library != ptr/null and not extra-lexical return .{ end, color = :text }
   if lang == "gitcommit" return git-commit(text, start)
   if syntax/configuration(lang) or lang == "tmux" return .{ end, color = :text }
   if lang == "diff" return .{ end, color = diff-color(text) ? role:text }

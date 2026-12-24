@@ -45,9 +45,12 @@ fn query-text(name: string): string {
 
 fn query-sources(): span[{ id: string, query: string }] {
   let entries: list[{ id: string, query: string }] = []
-  for id in ["rust", "json", "fish", "bash", "lua", "python", "toml", "yaml",
-             "javascript", "typescript", "tsx"]: span[string] {
+  for id in [
+    "bash", "c", "c-sharp", "cpp", "fish", "go", "java", "javascript", "json",
+    "kotlin", "lua", "php", "python", "rust", "swift", "toml", "tsx", "typescript", "yaml"
+  ]: span[string] {
     let source = query-text(id)
+    if id == "cpp" { source = query-text("c").concat("\n").concat(source) }
     if id == "javascript" or id == "typescript" or id == "tsx" {
       source = query-text("ecma").concat("\n").concat(source)
       if id != "javascript" { source = query-text("_typescript").concat("\n").concat(source) }
@@ -58,16 +61,24 @@ fn query-sources(): span[{ id: string, query: string }] {
 }
 let OBJECT_QUERIES: span[{ id: string, query: string }] = query-sources()
 
-fn compile-query(lang: string): ptr {
-  let name = if lang is { "jsx" -> "javascript", "jsonc" -> "json", _ -> lang }
-  for item in OBJECT_QUERIES {
-    if item.id != name continue
-    let source = item.query
-    let at: u32 = 0
-    let error: u32 = 0
-    return ts/query(grammar(lang), source.data-ptr(), source.len().low[u32], at.&, error.&)
+ns for state {
+  // A grammar can serve several language IDs. Compile against the actual
+  // loaded parser only when a Helix action asks for this ID's rules.
+  fn felix-query(*self): result[ptr, string] {
+    if self.felix is :some cached return cached
+    let name = if self.lang is { "jsx" -> "javascript", "c_sharp" -> "c-sharp", _ -> self.lang }
+    let result: result[ptr, string] = :ok ptr/null
+    for item in OBJECT_QUERIES {
+      if item.id != name continue
+      result = if grammar/compile(self.language, item.query, "text object") is {
+        :ok code -> :ok code,
+        :err why -> :err why.copied-in(self.memory.space())
+      }
+      break
+    }
+    self.felix = :some result
+    result
   }
-  ptr/null
 }
 
 fn object-name(key: string): string {
@@ -127,20 +138,20 @@ fn test-regex(s: *state, query: ptr, id: u32, text: string): bool {
 }
 
 ns for state {
-  fn captures(*self, t: *doc/text, name: string, motion: bool, around: bool): span[directed] {
-    if self.tree == ptr/null return []
-    if self.query == ptr/null and self.library == ptr/null { self.query = compile-query(self.grammar-name()) }
-    if self.query == ptr/null return []
-    require capture-index(self.query, name, motion, around) is :some index else { return [] }
+  fn captures(*self, t: *doc/text, name: string, motion: bool, around: bool): result[span[directed], string] {
+    if self.tree == ptr/null return :ok []
+    let query = self.felix-query().try
+    if query == ptr/null return :ok []
+    require capture-index(query, name, motion, around) is :some index else { return :ok [] }
     let cursor = ts/cursor()
     defer ts/free-cursor(cursor)
     ts/limit(cursor, 50000)
     ts/bound(cursor, 8192)
-    ts/exec(cursor, self.query, ts/root(self.tree))
+    ts/exec(cursor, query, ts/root(self.tree))
     let hit = query-match.0
     let found: list[directed] = []
     while ts/next-match(cursor, hit.&) {
-      if not accepts(self, self.query, t, hit, 0) continue
+      if not accepts(self, query, t, hit, 0) continue
       let start: size = -1
       let end: size = 0
       for i in 0.until(hit.count.as-size()) {
@@ -150,16 +161,19 @@ ns for state {
         end = ts/end(c.node).as-size()
       }
       if start >= 0 found.append(.{ anchor = start, head = end })
-      if found.len > 100000 return []
+      if found.len > 100000 return :ok []
     }
-    found.as-span()
+    :ok found.as-span()
   }
 }
 
 fn(test-runtime) compile-text-objects() {
   for item in OBJECT_QUERIES {
-    let query = compile-query(item.id)
-    if query == ptr/null { println("Query failed for ${item.id}"); assert(false) }
-    ts/free-query(query)
+    let state = syntax/state/create(item.id)
+    defer state.destroy()
+    if state.language == ptr/null continue
+    let query = state.felix-query().!
+    assert(query != ptr/null)
+    assert-equals(query, state.felix-query().!)
   }
 }
