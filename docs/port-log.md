@@ -164,6 +164,8 @@ The shared scan matched 5,238 decisions from the earlier helper across 25 repeat
 
 The shared scan was slightly slower at one site and faster at larger counts in these samples. The test did not measure typing latency.
 
+The frozen Apple Silicon archive at `cf1360b` (terminal digest prefix `c78192825398`) passed `make check`, its self-check, 22 keyboard cases, 63 replays and 908 tests per runtime configuration. The process suite took 211.487 seconds, with 550 passes and three skips. The signed desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The separate editor benchmark completed 100,000 moves and redraws in 4,553 ms while a virtual machine and other checks ran.
+
 ### Upstream source review of register, cursor and panel changes
 
 At 07:46 UTC on December 24, upstream main and the clean source checkout pointed to [`0479d2da`](https://github.com/codersauce/red/commit/0479d2da87d19033b1a8225046432ae74315c951) from [PR #573](https://github.com/codersauce/red/pull/573), directly after [`3d23e0d8`](#upstream-source-review-of-picker-and-selection-changes). The source changes cover register prefixes, matching nearby Windows line endings, visible dots for control characters, hover displays and panel sizing.
