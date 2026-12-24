@@ -21,7 +21,11 @@ fn valid-layout(node: json, count: size, depth: size): ?size {
   :some(a + b)
 }
 
-fn inspect(file: string): ?candidate {
+fn inspect(file: string): ?candidate { inspect-slot(file, strict = false) }
+
+// A recoverable file can still lack information needed to prove it is safe
+// to discard. Require explicit clean state and the saved baseline for cleanup.
+fn inspect-slot(file: string, strict: bool): ?candidate {
   if disk/os/kind(file.to-c()) != 0 return :none
   require disk/read(file, MAX_BYTES) is :ok source else { return :none }
   if not std/utf8/is-valid(source.content.span-bytes()) return :none
@@ -32,6 +36,12 @@ fn inspect(file: string): ?candidate {
   if cwd.non-empty() and ((not cwd.starts-with("/")) or cwd.contains-string("\0")) return :none
   let buffers = value/elements(value/field(data, "buffers"))
   if buffers.is-empty() or not fits-buffer-table(buffers.len()) return :none
+  if strict {
+    let selected = value/number(value/field(data, "current_buffer_index"), -1)
+    if selected < 0 or selected >= buffers.len() or cwd.is-empty() return :none
+    if value/number(value/field(data, "generation"), -1) < 0 or
+       value/number(value/field(data, "saved_at_ms"), -1) < 0 return :none
+  }
   let layout = value/field(data, "window_layout")
   let count = valid-layout(value/field(layout, "root"), buffers.len(), 0).try
   let focused = value/number(value/field(layout, "active_window_id"), -1)
@@ -41,7 +51,11 @@ fn inspect(file: string): ?candidate {
     if value/number(value/field(b, "index"), -1) != it-index return :none
     require value/field(b, "contents") is :str text else { return :none }
     if text.len() > disk/LIMIT or value/prop(b, "saved_contents").len() > disk/LIMIT return :none
-    if value/yes(value/field(b, "dirty"), false) { dirty = true }
+    if strict {
+      require value/field(b, "dirty") is :bool changed and
+              value/field(b, "saved_contents") is :str saved else { return :none }
+      if changed or text != saved { dirty = true }
+    } else if value/yes(value/field(b, "dirty"), false) { dirty = true }
     let d = doc/document/new(0, "")
     defer d.destroy()
     if restore-history(d.&, value/field(b, "undo_history"), text) is :err _ return :none
@@ -122,7 +136,8 @@ fn resume(a: *editor/app): result[candidate, string] {
     if skipped and not found.dirty break
     candidates.remove(best)
     let dir = std/files/dir-of(found.file)
-    let writable = dir.starts-with("${a.state-dir}/sessions/editor-")
+    let writable = dir.starts-with("${a.state-dir}/sessions/editor-") or
+                   dir.starts-with("${a.state-dir}/sessions/detached-")
     let fd = if writable session/os/lock("$dir/owner.lock".to-c()) else lock-import(a, dir).try
     if fd < 0 { skipped = true; continue }
     // The last owner may have rotated the store between ranking and locking.
@@ -181,13 +196,18 @@ fn signature(a: *editor/app): string {
 fn persist(a: *editor/app, force: bool): result[empty, string] {
   let state = a.session.&
   if (not state.enabled) or a.buffers.len == 0 return :ok
+  if state.cleanup.pid > 0 {
+    state.cleanup.pump()
+    if state.cleanup.done() state.cleanup.destroy()
+  }
   if (not force) and std/time/elapsed-ms(state.last-write) < 5000 return :ok
   state.last-write = std/time/read-cpu-counter()
   let current = signature(a)
   if (not force) and current == state.signature return :ok
   if state.directory.is-empty() {
     let root = session-root(a).try
-    let dir = "$root/editor-${doc/transaction-id()}"
+    let prefix = if state.detached "detached" else "editor"
+    let dir = "$root/$prefix-${doc/transaction-id()}"
     if disk/os/private-dir(dir.to-c()) < 0 return :err "Cannot secure session checkpoint"
     let lock = session/os/lock("$dir/owner.lock".to-c())
     if lock < 0 return :err "Cannot claim session checkpoint"
@@ -201,7 +221,13 @@ fn persist(a: *editor/app, force: bool): result[empty, string] {
   :ok
 }
 
-fn enable(a: *editor/app) {
+fn enable(a: *editor/app, detached: bool) {
   a.session.enabled = true
+  a.session.detached = detached
   a.session.last-write = std/time/read-cpu-counter()
+  if a.state-dir.non-empty() and disk/os/kind("${a.state-dir}/sessions".to-c()) == 1 {
+    if child/start([std/sys/exe-path(), "--session-cleanup-worker"]) is :ok job {
+      a.session.cleanup = job
+    }
+  }
 }

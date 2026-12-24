@@ -96,14 +96,7 @@ fn annotation-id(raw: string): result[string, failure] {
   if id.len() == 32 {
     id = "${id.take(8)}-${id.slice(8, 12)}-${id.slice(12, 16)}-${id.slice(16, 20)}-${id.drop(20)}"
   }
-  if id.len() != 36 return :err invalid("invalid annotation ID: $raw")
-  for c in id {
-    let i = it-index
-    let dash = i == 8 or i == 13 or i == 18 or i == 23
-    if (if dash c != '-' else c.to-ascii-hex-digit().is-none()) {
-      return :err invalid("invalid annotation ID: $raw")
-    }
-  }
+  if not doc/uuid-spelling(id) return :err invalid("invalid annotation ID: $raw")
   :ok id
 }
 

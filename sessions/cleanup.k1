@@ -1,0 +1,146 @@
+// Only this editor's ordinary recovery folders participate. A detached
+// session, a project store or an imported Rust snapshot has a different owner.
+ns retention
+use std/files
+use file-op/folder
+
+let KEEP: size = 20
+let GRACE: size = 30 * 24 * 60 * 60
+type entry = { name: string, latest: disk/stamp }
+
+fn ordinary(name: string): bool {
+  name.starts-with("editor-") and doc/uuid-spelling(name.drop(7))
+}
+
+fn old-enough(stamp: disk/stamp, now: u64): bool {
+  let threshold = (now / 1000000000).i() - GRACE
+  stamp.mt < threshold or
+    (stamp.mt == threshold and stamp.mn <= (now % 1000000000).i())
+}
+
+fn changed(path: string, expected: disk/stamp): bool {
+  let current = disk/stamp.0
+  disk/os/stat(path.to-c(), current.&) < 0 or not disk/unchanged(expected, current)
+}
+
+// An unexpected file could contain work from an interrupted checkpoint.
+// Do not recurse, even on the path that removes an empty folder.
+type slots = { claimed: bool, previous: ?disk/stamp }
+
+fn contents(dir: folder): ?slots {
+  let slots = slots.0
+  let found = false
+  require disk/directory-beneath(dir.workspace.root, dir.name) is :ok stream else { return :none }
+  defer files/dir-close(stream)
+  while files/dir-next(stream) is :some name {
+    if name == "." or name == ".." continue
+    let file = dir.path(name).to-c()
+    if session/os/private-file(file, 0) == 0 return :none
+    if name is {
+      "latest.json" -> { found = true },
+      "owner.lock" -> { slots.claimed = true },
+      "previous.json" -> {
+        let previous = disk/stamp.0
+        if disk/os/stat(file, previous.&) < 0 return :none
+        slots.previous = :some previous
+      },
+      _ -> return :none
+    }
+  }
+  if found :some slots else :none
+}
+
+fn finished(dir: folder, latest: disk/stamp, prior: ?disk/stamp): bool {
+  // Never use resume's fallback to previous.json as evidence of a clean exit.
+  require workspace/inspect-slot(dir.path("latest.json"), strict = true) is :some current else { return false }
+  if current.dirty or changed(current.file, latest) return false
+  if prior is :some old {
+    require workspace/inspect-slot(dir.path("previous.json"), strict = true) is :some previous else { return false }
+    if previous.generation > current.generation or changed(previous.file, old) return false
+  }
+  true
+}
+
+fn prune(root: folder, item: entry, now: u64): bool {
+  require root.child(item.name) is :some dir else { return false }
+  defer dir.close()
+  let path = root.path(item.name)
+  if (not dir.current()) or disk/os/private-dir(path.to-c()) < 0 return false
+  let lock = dir.path("owner.lock")
+  if disk/os/kind(lock.to-c()) == -2 {
+    // Creating a claim changes how a legacy store will be classified on
+    // the next launch. Leave protected and unfamiliar folders untouched.
+    if not old-enough(item.latest, now) return false
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    require contents(dir) is :some old else { return false }
+    if old.claimed or not finished(dir, item.latest, old.previous) return false
+  } else if session/os/private-file(lock.to-c(), 0) == 0 return false
+
+  // K1 holds owner.lock across every write and rotation. Check both
+  // generations under that claim, even after a successful legacy check.
+  let fd = session/os/lock(lock.to-c())
+  if fd < 0 return false
+  let claim = disk/stamp.0
+  {
+    defer { let _ = disk/os/close(fd) }
+    if disk/os/stat-fd(fd, claim.&) < 0 or claim.bytes != 0 or changed(lock, claim) return false
+    require contents(dir) is :some slots and slots.claimed else { return false }
+    if not finished(dir, item.latest, slots.previous) return false
+    if (not dir.current()) or changed(lock, claim) return false
+    if slots.previous is :some old {
+      if changed(dir.path("previous.json"), old) or not dir.remove("previous.json", false) return false
+    } else if disk/os/kind(dir.path("previous.json").to-c()) != -2 return false
+    // A partial removal must never promote an older, dirty predecessor.
+    if changed(dir.path("latest.json"), item.latest) or not dir.remove("latest.json", false) return false
+  }
+  // Windows needs the lock handle closed before unlinking its file.
+  if (not dir.current()) or changed(lock, claim) or not dir.remove("owner.lock", false) return false
+  dir.current() and root.remove(item.name, true)
+}
+
+fn sweep(state: string, now: u64): size {
+  if state.is-empty() return 0
+  let path = "$state/sessions"
+  for base in [state, path]: span[string] {
+    if disk/os/kind(base.to-c()) != 1 or disk/os/private-dir(base.to-c()) < 0 return 0
+  }
+  require file-op/workspace/open(path) is :ok ws else { return 0 }
+  let imported = config/red-directory()
+  if imported.non-empty() and ws.identity.current("$imported/sessions") return 0
+  require folder/open(ws, "") is :some root else { return 0 }
+  defer root.close()
+  require root.stream() is :some stream else { return 0 }
+  defer files/dir-close(stream)
+
+  let items: list[entry] = []
+  while files/dir-next(stream) is :some name {
+    if not ordinary(name) continue
+    let dir = root.path(name)
+    if disk/os/kind(dir.to-c()) != 1 continue
+    let latest = disk/stamp.0
+    if disk/os/stat("$dir/latest.json".to-c(), latest.&) == 0 {
+      items.append(.{ name = name.copied(), latest })
+    }
+  }
+  if items.len <= KEEP return 0
+  items.as-buffer().sort-with(fn (a, b) {
+    if a.latest.mt != b.latest.mt b.latest.mt.compare(a.latest.mt)
+    else if a.latest.mn != b.latest.mn b.latest.mn.compare(a.latest.mn)
+    else b.name.compare(a.name)
+  })
+  let removed: size = 0
+  for item in items.as-span().drop(KEEP) {
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    if prune(root, item, now) { removed = removed + 1 }
+  }
+  removed
+}
+
+// Run outside the input loop. The worker derives the same private state
+// directory as the editor and takes no directory argument from a caller.
+fn worker(): i32 {
+  let _ = sweep(recovery/directory(), std/time/unix-nanos())
+  0
+}

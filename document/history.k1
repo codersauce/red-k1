@@ -84,6 +84,17 @@ fn map-mark(pos: size, d: delta, right: bool): size {
   else d.at
 }
 
+// Transaction, session and annotation IDs use the same hyphenated form.
+fn uuid-spelling(id: string): bool {
+  if id.len() != 36 return false
+  for c in id {
+    let i = it-index
+    let dash = i == 8 or i == 13 or i == 18 or i == 23
+    if (if dash c != '-' else c.to-ascii-hex-digit().is-none()) return false
+  }
+  true
+}
+
 // A revision changes on every edit and replay. A transaction keeps its
 // identity when the user undoes it, follows another branch, or redoes it.
 fn transaction-id(): string {

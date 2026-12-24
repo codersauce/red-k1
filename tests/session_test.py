@@ -411,7 +411,7 @@ class DetachTest(unittest.TestCase):
         self.exchange(stream, {"type": "stop"})
         self.assertEqual(proc.wait(timeout=5), 0)
         sessions = self.root / "state/red-k1/sessions"
-        (latest,) = list(sessions.glob("editor-*/latest.json"))
+        (latest,) = list(sessions.glob("detached-*/latest.json"))
         self.assertEqual(latest.stat().st_mode & 0o777, 0o600)
         original = latest.read_bytes()
         self.assertEqual(json.loads(original)["buffers"][0]["contents"], "雪abc\n")

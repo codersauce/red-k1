@@ -1,0 +1,55 @@
+#if k1/test ns test-retention {
+  fn(test-runtime) clock-grace-and-session-names() {
+    let id = doc/transaction-id()
+    assert(retention/ordinary("editor-$id"))
+    assert(not retention/ordinary("detached-$id"))
+    assert(not retention/ordinary("editor-$id.extra"))
+    assert(not retention/ordinary("editor-12345678x1234-1234-1234-abcd1234abcd"))
+    let now: u64 = 4000000123456789
+    let edge = disk/stamp.0 | .{ mt = 4000000 - retention/GRACE, mn = 123456789 }
+    assert(retention/old-enough(edge, now))
+    assert(retention/old-enough(edge, now + 1))
+    assert(not retention/old-enough(edge, now - 1))
+    assert(not retention/old-enough(edge, 0))
+  }
+
+  #if (not params.windows)
+  fn(test-runtime) a-new-checkpoint-wins-even-with-identical-bytes() {
+    let outer = disk/temporary-directory("red-retention").!
+    defer { let _ = std/files/remove-dir(outer) }
+    let ws = file-op/workspace/open(outer).!
+    let root = file-op/folder/open(ws, "").!
+    defer root.close()
+    let name = "editor-${doc/transaction-id()}"
+    let dir = root.path(name)
+    assert-equals(disk/os/private-dir(dir.to-c()), 0)
+    defer { let _ = ws.erase(name) }
+    let lock = "$dir/owner.lock"
+    let path = "$dir/latest.json"
+    let text = std/files/read-to-string("${k1/module-dir()}/tests/schema2.json").!
+    let _ = workspace/publish(lock, "").!
+    let _ = workspace/publish(path, text).!
+    let saved = disk/stamp.0
+    assert-equals(disk/os/stat(path.to-c(), saved.&), 0)
+    let row = retention/entry.{ name, latest = saved }
+    let now = std/time/unix-nanos()
+    let _ = workspace/publish(path, text).!
+    assert(not retention/prune(root, row, now))
+    assert-equals(std/files/read-to-string(path).!, text)
+
+    assert-equals(disk/os/stat(path.to-c(), saved.&), 0)
+    let item = row | .{ latest = saved }
+    let live = lifetime/census/live
+    let fd = session/os/lock(lock.to-c())
+    assert(fd >= 0)
+    for 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      assert(not retention/prune(root, item, now))
+    }
+    let _ = disk/os/close(fd)
+    assert(retention/prune(root, item, now))
+    assert-equals(disk/os/kind(dir.to-c()), -2)
+    assert-equals(lifetime/census/live, live)
+  }
+}

@@ -11,6 +11,8 @@ type state = {
   sidebar: tree-session,
   pending-panels: panel-restore,
   enabled: bool,
+  detached: bool,
+  cleanup: child/process,
   // A read-only import can coexist with our own writable checkpoint.
   lock: ?i32,
   import-lock: ?i32,
@@ -26,6 +28,7 @@ type state = {
 
 ns for state {
   fn destroy(*self) {
+    self.cleanup.destroy()
     if self.lock is :some fd { let _ = disk/os/close(fd) }
     if self.import-lock is :some fd { let _ = disk/os/close(fd) }
     if self.project-lock > 0 { let _ = disk/os/close(self.project-lock) }

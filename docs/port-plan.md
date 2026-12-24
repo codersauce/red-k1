@@ -75,7 +75,7 @@ The comparison-only terminal omits Revide, standalone Husk commands, the Husk la
 | Filetypes and syntax | RPM backups, XHTML without an extension, tmux detection, continued strings, palette colors and scrolled previews |
 | Plugins | Lua replacements for earlier host tests, failed persistence, stalled companions, bounded pattern matching, activation and reload |
 | Views and preferences | Shortcuts under panel rows, slow Git status, invalid colors, concurrent settings changes, macOS terminal input and disabled Markdown images |
-| Files and recovery | Restore around damaged Trash records. Preserve dirty, open and unfamiliar sessions. Leave automatic cleanup disabled until authorized. |
+| Files and recovery | Restore around damaged Trash records. Keep the newest 20 ordinary snapshots. Give unclaimed folders a 30-day grace period. Preserve dirty, open, detached, unreadable and unfamiliar stores. Never prune imported Rust data. |
 
 [The following Vimlet update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) requires version 0.2.2. The configured registry supplied 0.2.1 at review time. Keep results for that update separate from `80d78e10`. Recheck paste placement, operators, Visual blocks and repeat when the new dependency becomes available.
 
