@@ -253,6 +253,10 @@ Thirteen assertions timed out, two cases reported `Stopped agent. Timed out` and
 
 **Debian process tests with one virtual CPU.** The same executable ran only the process suite in 1,703.539 seconds. It had 439 passes, two skips and 100 failures. Of those, 99 were assertion timeouts and one concerned raw Mermaid source. The cause remains under review.
 
+**Debian process suite recovery.** A fresh Debian 12 x86-64 QEMU guest with four virtual CPUs ran the original `ddb0b24` tests with unchanged deadlines. The terminal digest (`b6264705478a`) matched before and after the run. Of 541 tests, 539 passed and two skipped in 450.998 seconds. Zsh was unavailable and the Finder check applies only to macOS. The guest reported `PROCESS_SUITE_OK`.
+
+This retry covered only the process suite. The build, sanitizer and package checks came from the earlier runs. The causes of the three unsuccessful process runs remain unconfirmed.
+
 **Checking when Mermaid has rendered.** All 18 unchanged Mac trials at `ddb0b24` showed the diagram. A [simulated missed parse](../tests/markdown-images.k1) showed why checking a node label alone can be misleading. The raw source already contained every label. One idle tick later the editor drew boxes around the labels. Both focused sanitizer checks passed. The original Debian failure remains unexplained.
 
 The test-only change at `bce9c44` makes the [driver](../tests/markdown_test.py) wait for borders around the labels. It keeps the original deadline and checks source visibility, the narrow layout and the saved bytes. All 24 repeats passed on each unchanged Mac executable, `ddb0b24` and `81a0f24`. The frozen `81a0f24` terminal also matched 17 Markdown block screens against isolated Rust `80d78e10`.
