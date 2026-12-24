@@ -821,7 +821,19 @@ The [word cases](completion.py) compare each terminal grid, menu colors, bold ma
 
 [Completion inside a snippet](snippet_menu.py) checks Tab and Shift-Tab while filling a call. A visible choice should win on Tab. Once a filter has no matches, the field owns navigation again. A local server also returns a second completion with an import above the call. The driver checks the shifted arguments and every undo step in the buffer, the server copy and the saved file.
 
-[Deferred completion](completion_resolve.py) holds replies from a [local language server](../resolve_lsp_fixture.py) while Vim or Helix accepts a candidate, filters it or continues typing. The driver compares the editor grids, writes, undo, open document and requests. In the two-server cases it checks that the server without completion support receives document updates and no completion requests. Use `--strict` to include the original empty-label outcomes. The default also checks a separate response with the expected text or import and counts any extra K1 requests.
+Run `python3 tests/parity/completion_commands.py $red` to check the
+[command and edit sequence](completion_commands.py) at acceptance, save
+and undo. The [local recorder](../completion_command_fixture.py) records
+the request, arguments, document and version. It never runs the command.
+Two-server cases check that both receive the edit and only the provider
+of the selected item can receive a command. For an inconsistent reply,
+verify the original result separately and compare K1 with a session
+that retained the selected text. Run with `--strict` for the raw command,
+screen and file differences. The [LSP completion rules](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/completion.md)
+describe which fields a server may supply when resolving an item. K1
+requests deferred imports and commands and keeps the original primary edit.
+
+[Deferred completion](completion_resolve.py) holds replies from a [local language server](../resolve_lsp_fixture.py) while Vim or Helix accepts a candidate, filters it or continues typing. The driver compares the editor grids, writes, undo, open document and requests. In the two-server cases it checks that the server without completion support receives document updates and no completion requests. Use `--strict` to include the original empty-label and mismatched item ID outcomes. The default also checks a separate response with the expected text or import and counts any extra K1 requests. With two equally named candidates, verify that the request keeps the selected ID. Check both the matching reply and an import returned for the other ID.
 
 For an installed Rust toolchain with rust-analyzer and the Rust sources, run the following from the checkout. The [driver](rust_import.py) creates a temporary crate with no dependencies and keeps Cargo offline. It waits for the original missing-name diagnostic, then compares the popup, imported symbol and undo history before saving. Two further redo and undo cycles check exact file contents.
 

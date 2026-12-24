@@ -15,7 +15,8 @@ type lookup = {
   original: json,
   commit: string,
   next-key: string,
-  multi: bool
+  multi: bool,
+  allow-command: bool
 }
 
 ns for resolution {
@@ -79,6 +80,23 @@ fn refreshed(original: json, reply: json): ?json {
   if count == 1 best else :none
 }
 
+// Only the advertised deferred fields can affect the edit. An omitted
+// field keeps the selected text. A different token, insertion or edit
+// range is a different choice even when the labels look the same.
+fn details(original: json, reply: json): json {
+  if value/prop(reply, "label") != value/prop(original, "label") return :null
+  for field in [
+    "kind", "data", "insertText", "insertTextFormat", "insertTextMode", "textEdit", "textEditText",
+    "commitCharacters", "filterText", "sortText"
+  ]: span[string] {
+    let proposed = value/field(reply, field)
+    if proposed is :null continue
+    if not config/same-values(proposed, value/field(original, field)) return :null
+  }
+  let item = value/with-field(original, "additionalTextEdits", value/field(reply, "additionalTextEdits"))
+  value/with-field(item, "command", value/field(reply, "command"))
+}
+
 fn start(a: *app, item: item, commit: string, next-key: string): bool {
   let menu = a.completion.&
   if menu.server == 0 or item.payload is :null or not menu.current(a) return false
@@ -95,7 +113,8 @@ fn start(a: *app, item: item, commit: string, next-key: string): bool {
   let p = m.new(lookup.{
     menu = saved, wire = 0, since = time/read-cpu-counter(), refreshing = refresh, retried = false,
     original = value/retained(item.payload, m), commit = commit.copied-in(m),
-    next-key = next-key.copied-in(m), multi = a.owns-multi()
+    next-key = next-key.copied-in(m), multi = a.owns-multi(),
+    allow-command = command-allowed(a, commit, next-key)
   })
   doc.publish(a.active().data.&, a.active().file.path)
   if refresh p.refresh(a, s, doc.uri) else p.resolve(s)
@@ -137,18 +156,16 @@ fn finish(a: *app, p: *lookup, result: json) {
     }
     return
   }
-  let chosen = server-item(result) ? server-item(p.original).!
+  // A failed lookup can still insert the original choice. Do not
+  // substitute another item or treat fallback text as a resolved command.
+  let resolved = server-item(result)
+  let chosen = resolved ? server-item(p.original).!
   let before = a.observe-input()
   let origin = p.menu.origin
   a.completion = p.menu
-  let accepted = true
-  if p.menu.selection.is-some() {
-    a.completion.preview.prepare(a, chosen)
-    if a.hx-accept-completion() is :err issue { a.warn(issue); accepted = false }
-  } else {
-    accepted = a.insert-completion(chosen, p.commit)
-    a.completion.close()
-  }
+  if p.menu.selection.is-some() a.completion.preview.prepare(a, chosen)
+  let accepted = accept(a, chosen, p.commit, p.allow-command and resolved.is-some())
+  if p.menu.selection.is-none() a.completion.close()
   if not accepted return
   if origin.revision != a.active().data.revision {
     a.notify-buffer-change(a.active(), false)
@@ -166,10 +183,10 @@ fn receive(a: *app, s: *lsp/server, id: size, msg: json): bool {
   require a.resolving.pending is :some p and p.wire == id and p.menu.server == s.started else { return false }
   let result = value/field(msg, "result")
   if msg.get("error").is-some() or not p.current(a) {
-    finish(a, p, p.original)
+    finish(a, p, :null)
   } else if p.refreshing {
     require refreshed(p.original, result) is :some item else {
-      finish(a, p, p.original)
+      finish(a, p, :null)
       return true
     }
     // These edits already use the position after the filter was typed.
@@ -186,8 +203,7 @@ fn receive(a: *app, s: *lsp/server, id: size, msg: json): bool {
     p.retried = true
     p.refresh(a, s, doc.uri)
   } else {
-    // An empty reply must never turn a selected name into a deletion.
-    finish(a, p, result)
+    finish(a, p, details(p.original, result))
   }
   true
 }
@@ -196,7 +212,7 @@ fn receive(a: *app, s: *lsp/server, id: size, msg: json): bool {
 // after accepting a preview. Drop deferred details, never the input.
 fn before-input(a: *app) {
   require a.resolving.pending is :some p else { return }
-  if p.commit.non-empty() or p.next-key.non-empty() finish(a, p, p.original)
+  if p.commit.non-empty() or p.next-key.non-empty() finish(a, p, :null)
   // A second movement back to the old caret cannot revive an offer.
   else if not p.current(a) a.resolving.clear()
 }
@@ -208,6 +224,6 @@ fn expire(a: *app): bool {
     return true
   }
   if time/elapsed-ms(p.since) <= 20000 return false
-  finish(a, p, p.original)
+  finish(a, p, :null)
   true
 }

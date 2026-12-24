@@ -40,6 +40,118 @@
     std/json/to-value(.{ id = wire, result = .{ label = "Widget" } })
   }
 
+  fn command-item(deferred: bool): json {
+    let metadata: json = if deferred std/json/to-value(.{ id = 7 }) else :null
+    std/json/to-value(.{
+      label = "Widget", data = metadata,
+      command = .{ title = "Record", command = "fixture.record", arguments = [42]: span[size] }
+    })
+  }
+
+  fn command-menu(a: *editor/app, s: *lsp/server, deferred: bool) {
+    let m = a.completion.&
+    m.begin(a, 0)
+    m.original = .{ start = .0, end = lsp/locate(a.text(), a.view().cursor) }
+    m.server = s.started
+    m.merge(:array [command-item(deferred)], "Wi")
+    assert(m.visible(a))
+  }
+
+  fn(test-runtime) reject-malformed-completion-commands() {
+    for text in [
+      `{"command":"not-an-object"}`,
+      `{"command":{"command":"missing-title"}}`,
+      `{"command":{"title":"Record","command":""}}`,
+      `{"command":{"title":"Record","command":"   "}}`,
+      `{"command":{"title":"Record","command":"a\u0000b"}}`,
+      `{"command":{"title":"Record","command":"record","arguments":true}}`
+    ]: span[string] {
+      assert(completion/command-params(std/json/parse[json](text).!).is-empty())
+    }
+    let item = command-item(false)
+    let params = std/json/parse[json](completion/command-params(item)).!
+    assert-equals(value/prop(params, "command"), "fixture.record")
+    assert-equals(std/json/to-string(value/field(params, "arguments")), "[42]")
+  }
+
+  fn(test-runtime) resolving-cannot-substitute-another-name-range-or-insertion() {
+    let chosen = std/json/parse[json](`{"label":"Widget","insertText":"Widget()","data":{"key":2}}`).!
+    for text in [
+      `{"label":"Other"}`,
+      `{"label":"Widget","insertText":"Different"}`,
+      `{"label":"Widget","insertTextFormat":2}`,
+      `{"label":"Widget","textEdit":{"newText":"replacement"}}`,
+      `{"label":"Widget","data":{"key":3}}`
+    ]: span[string] {
+      assert(completion/details(chosen, std/json/parse[json](text).!) is :null)
+    }
+    let resolved = completion/details(chosen, std/json/parse[json](`{"label":"Widget"}`).!)
+    assert-equals(value/prop(resolved, "insertText"), "Widget()")
+  }
+
+  fn(test-runtime) only-an-explicit-press-can-send-a-completion-command() {
+    for trial in 0.until(8) {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("example.rs", "Wi", :none)
+      a.start-insert(2)
+      let s = server(a)
+      defer { s.ready = false }
+      command-menu(a, s, false)
+      let start = s.serial
+      if trial is {
+        0 -> a.event(:key "<Tab>"),
+        1 -> a.event(:key "<Enter>"),
+        2 -> a.key("<Tab>"),
+        3 -> a.event(:repeat "<Tab>"),
+        4 -> { a.vim.depth = 1; a.event(:key "<Tab>"); a.vim.depth = 0 },
+        5 -> { a.unfocused = true; a.event(:key "<Tab>") },
+        6 -> { a.detached = true; a.event(:key "<Tab>") },
+        _ -> { b.readonly = true; a.event(:key "<Tab>") }
+      }
+      assert-equals(s.serial - start, if trial < 2 1 else 0)
+      assert(b.data.text.matches(if trial == 7 "Wi" else "Widget"))
+      if trial < 2 {
+        assert-equals(b.language.revision, b.data.revision)
+        assert-equals(b.language.mirror, "Widget")
+      }
+    }
+  }
+
+  fn(test-runtime) authorization-stays-with-one-resolve-request() {
+    let before = lifetime/census/live
+    for trial in 0.until(7) {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("example.rs", "Wi", :none)
+      a.start-insert(2)
+      let s = server(a)
+      defer { s.ready = false }
+      let mark = mem/current-arena().mark()
+      command-menu(a, s, true)
+      if trial == 1 { a.vim.depth = 1 }
+      a.event(:key "<Enter>")
+      a.vim.depth = 0
+      let wire = a.resolving.pending.!.wire
+      mem/current-arena().pop-to-mark(mark)
+      let reply = std/json/to-value(.{ id = wire, result = command-item(true) })
+      if trial is {
+        2 -> { a.resolving.pending.!.since = 0; assert(completion/expire(a)) },
+        3 -> { a.unfocused = true },
+        4 -> { b.generation = b.generation + 1 },
+        5 -> { a.language-message(s, std/json/to-value(.{ id = wire, result = json:null })) },
+        6 -> { a.language-message(s, std/json/to-value(.{ id = wire, result = .{ label = "Different" } })) },
+        _ -> {}
+      }
+      a.language-message(s, reply)
+      a.language-message(s, reply)
+      assert-equals(s.serial - wire, if trial == 0 1 else 0)
+      assert(b.data.text.matches(if trial == 4 "Wi" else "Widget"))
+      assert(a.resolving.memory.memory.is-none())
+    }
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) finishing-a-resolution-does-not-keep-the-list-or-an-old-request-alive() {
     let before = lifetime/census/live
     let a = editor/new()

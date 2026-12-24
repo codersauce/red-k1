@@ -147,6 +147,7 @@ Start with [editor.k1](../editor.k1) and [build.k1](../build.k1). Give the long 
 **Scope agreed on 21 December 2026**
 
 - When standard input is redirected on macOS, the foreground editor may open its standard output terminal for reading, even if the output descriptor is write-only. Check the device and foreground process group. Preserve the input stream. Keep key inspection, scripts, detached owners and attachment clients separate.
+- Only an explicit completion acceptance can request a language-server command. In Vim that means Tab or Enter. In Helix, Tab moves through previews and Enter accepts. A commit character can insert the completion text, but the server chose the character, so typing it cannot authorize a second action. Publish the edit first and send at most once to the original server. Keep stale replies, mismatched items, failed lookups and replays from sending commands.
 - Attach all enabled servers matching the chosen filename or extension group, including defaults from installed language packs. Share unsaved edits with every member. Preserve each member’s language ID, project root and document version. A syntax choice alone cannot grant access.
 - Run user-configured filetype callbacks in fresh, bounded Lua states. Expose only the path, prefix, captures and pure utilities. Keep filesystem, process, module loading, network and editor APIs unavailable.
 - Match Rust defaults. Keep K1-specific behavior opt-in. In Vim mode the double quote is unbound unless `vim_register_prefix = true`.

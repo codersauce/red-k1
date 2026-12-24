@@ -27,15 +27,13 @@ ns for app {
       }
     }
     if menu.selected() is :some choice {
-      if menu.preview.issue.is-empty() and completion/start(self, choice, "", if (key == "<Enter>") "" else key) {
+      let next = if (key == "<Enter>") "" else key
+      if menu.preview.issue.is-empty() and completion/start(self, choice, "", next) {
         menu.close()
         return true
       }
       let before = menu.origin
-      if self.hx-accept-completion() is :err issue {
-        self.warn(issue)
-        return true
-      }
+      if not completion/accept(self, choice, "", completion/command-allowed(self, "", next)) return true
       // Enter accepts. For any other key Felix first accepts the
       // preview, then lets the normal insert action handle the key.
       if key == "<Enter>" {

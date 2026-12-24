@@ -87,7 +87,7 @@ class Server:
                         return []
                     if self.case == "duplicate":
                         return [self.offer(), dict(self.offer(), data={"id": 3})]
-                    if self.case == "exact":
+                    if self.case in ("exact", "exact-preserved", "exact-no-import"):
                         return {"items": [self.offer(), dict(self.offer(), data=dict(
                             context={"length": 7, "name": "β"}, id=1))], "isIncomplete": False}
                 return [self.offer()]
@@ -99,6 +99,14 @@ class Server:
                 return {"label": ""}
             if self.case == "echo":
                 return params
+            if self.case.startswith("exact"):
+                # The original fixture returns the first refreshed candidate
+                # (id 2), even though the request chose the second one (id 1).
+                chosen = self.offer() if self.case == "exact" else params
+                self.state["resolved_data"] = chosen["data"]
+                if self.case == "exact-no-import":
+                    return chosen
+                return dict(chosen, additionalTextEdits=self.import_edits())
             return dict(self.offer(), additionalTextEdits=self.import_edits())
         elif method == "workspace/executeCommand":
             raise AssertionError("unexpected command")

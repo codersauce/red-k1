@@ -131,7 +131,7 @@ let CAPABILITIES: json = std/json/to-value(
         snippetSupport = true,
         commitCharactersSupport = true,
         labelDetailsSupport = true,
-        resolveSupport = .{ properties = ["additionalTextEdits"]: span[string] }
+        resolveSupport = .{ properties = ["additionalTextEdits", "command"]: span[string] }
       } }
     }
   }

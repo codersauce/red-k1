@@ -1,0 +1,49 @@
+// A language server can choose ordinary punctuation as a commit character.
+// Only an explicit acceptance of the visible choice can request a command.
+// Capture this at the keypress because a resolve reply can outlive a macro.
+ns completion
+use std/json/json
+use editor/app
+
+fn command-allowed(a: *app, commit: string, next-key: string): bool {
+  commit.is-empty() and next-key.is-empty() and a.direct-command-input() and not a.vim.repeating
+}
+
+fn command-params(entry: json): string {
+  let command = value/field(entry, "command")
+  if not command is :object _ return ""
+  if not value/field(command, "title") is :str _ return ""
+  let params = lsp/code-command(entry)
+  let id = value/prop(params, "command")
+  if id.trim-ascii-space().is-empty() or id.contains('\0') return ""
+  std/json/to-string(params)
+}
+
+fn accepted-command(a: *app, origin: lsp/anchor, server: u64, params: string) {
+  if a.detached or a.unfocused return
+  let w = a.view()
+  if w.identity != origin.window or w.buffer-id != origin.document return
+  let b = a.active()
+  if b.generation != origin.generation or b.data.revision == origin.revision return
+  if b.data.text.len() > editor/LSP_DOCUMENT_BYTES return
+  // Reacquire the producer. Another attached server may handle the same
+  // language, but it did not supply this command or its arguments.
+  require b.language.source(server) is :some doc and doc.server is :some s else { return }
+  if s.failed or (not s.ready) or s.sync == 0 return
+  doc.publish(b.data.&, b.file.path)
+  if not s.failed { let _ = s.request("workspace/executeCommand", params) }
+}
+
+fn accept(a: *app, chosen: item, commit: string, allow-command: bool): bool {
+  let menu = a.completion.&
+  let origin = menu.origin
+  let server = menu.server
+  // The Helix preview releases the menu with the edit. Serialize its
+  // arguments into this event's scratch before the menu goes away.
+  let params = if allow-command and server != 0 and menu.current(a) command-params(chosen.payload) else ""
+  if menu.selection.is-some() {
+    if a.hx-accept-completion() is :err issue { a.warn(issue); return false }
+  } else if not a.insert-completion(chosen, commit) return false
+  if params.non-empty() accepted-command(a, origin, server, params)
+  true
+}

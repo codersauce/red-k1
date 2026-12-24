@@ -19,7 +19,7 @@ for mode in ("vim", "helix"):
     for name in ("normal", "pair", "pair-refresh", "type", "direct", "imports", "off", "no-data", "decorated",
                  "error", "bad", "echo", "commit", "hold-type", "hold-commit", "hold-escape", "hold-ready"):
         CASES[mode + "-" + name] = mode == "helix", name
-for name in ("blank", "always-empty", "recover", "missing", "different", "duplicate", "exact", "hold-refresh"):
+for name in ("blank", "always-empty", "recover", "missing", "different", "duplicate", "exact", "exact-preserved", "hold-refresh"):
     CASES["vim-" + name] = False, name
 
 
@@ -31,7 +31,8 @@ def run(exe, reference, name, control=False):
     empty = case in EMPTY
     retry = empty and not reference and case != "blank"
     erased = empty and reference and not control
-    variant = ({"blank": "echo", "recover": "normal", "always-empty": "echo"}[case] if control else case)
+    alternatives = {"blank": "echo", "recover": "normal", "always-empty": "echo", "exact": "exact-no-import"}
+    variant = alternatives[case] if control else case
     source = SOURCE.replace("0", "Wi0") if empty else SOURCE
     args = [str(SERVER), variant, "server.json"]
     settings = [
@@ -39,14 +40,16 @@ def run(exe, reference, name, control=False):
         f"lsp.servers.rust.command={json.dumps(sys.executable)}",
         f"lsp.servers.rust.args={json.dumps(args)}",
     ]
-    filtering = case in ("pair-refresh", "type", "missing", "different", "duplicate", "exact", "hold-refresh")
+    filtering = case in ("pair-refresh", "type", "missing", "different", "duplicate", "exact", "exact-preserved", "hold-refresh")
     commit = case in ("commit", "hold-commit", "hold-refresh")
     held = case.startswith("hold-")
     refreshed = filtering and not helix
     resolved = case not in ("off", "no-data", "direct", "missing", "different", "duplicate", "hold-refresh")
-    imported = case in ("pair", "pair-refresh", "normal", "direct", "imports", "exact", "decorated", "type", "commit", "hold-ready")
+    imported = case in ("pair", "pair-refresh", "normal", "direct", "imports", "exact-preserved", "decorated", "type", "commit", "hold-ready")
     if empty:
         imported = case == "recover" and not erased
+    if case == "exact":
+        imported = reference and not control
     value = "" if erased else "Widget;" if commit else "Widget"
     if case in ("hold-escape", "hold-type"):
         value = "W"
@@ -164,7 +167,11 @@ def run(exe, reference, name, control=False):
                 assert params["textDocument"]["uri"] == src.as_uri()
                 params["textDocument"]["uri"] = "<file>"
             else:
-                assert params["data"]["id"] == (2 if (refreshed and case != "exact") or (retry and index == 3) else 1)
+                if case.startswith("exact"):
+                    assert params["data"]["id"] == 1
+                    assert trace["resolved_data"]["id"] == (2 if variant == "exact" else 1)
+                else:
+                    assert params["data"]["id"] == (2 if refreshed or (retry and index == 3) else 1)
             assert text.startswith("// header\nvalue = W")
         if paired:
             ed.wait(lambda: json.loads(observer.read_text())["sha256"] == digest(SOURCE))
@@ -179,8 +186,11 @@ def compare(red, names, strict):
         raw, before, messages = run(red, True, name)
         right, after, sent = run(BINARY, False, name)
         left = raw
-        if CASES[name][1] in EMPTY:
-            # Preserve the original deletion and the independent fallback or import.
+        case = CASES[name][1]
+        if case in EMPTY or case == "exact":
+            # Check the original outcome and the independent fallback or import.
+            if case == "exact":
+                assert messages == sent and before[1:] == after[1:]
             assert messages == sent[:len(messages)] and before[0] != after[0]
             retries += len(sent) - len(messages)
             if strict:
@@ -189,7 +199,7 @@ def compare(red, names, strict):
                 left, before, _ = run(red, True, name, control=True)
         else:
             assert messages == sent, (name, messages, sent)
-        if not strict or CASES[name][1] not in EMPTY:
+        if not strict or (case not in EMPTY and case != "exact"):
             assert before == after, (name, before, after)
         saves += len(before)
         calls += len(messages)

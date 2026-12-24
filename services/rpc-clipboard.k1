@@ -17,8 +17,7 @@ ns for app {
   // callbacks and recorded replays cannot grant the next one access.
   fn copy-input(*self): u64 {
     let c = self.clip.&
-    if (not c.dispatching) or self.detached or self.unfocused return 0
-    if self.vim.depth > 0 or self.hx.repeating return 0
+    if not self.direct-command-input() return 0
     c.dispatching = false
     c.user-input
   }

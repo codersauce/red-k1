@@ -83,7 +83,7 @@ ns for app {
     }
     require menu.selected() is :some item else { return }
     if completion/start(self, item, commit, "") return
-    let _ = self.insert-completion(item, commit)
+    let _ = completion/accept(self, item, commit, completion/command-allowed(self, commit, ""))
   }
 
   fn insert-completion(*self, item: completion/item, commit: string): bool {

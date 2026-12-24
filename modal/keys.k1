@@ -439,6 +439,12 @@ ns for app {
     }
   }
 
+  // Only a live press can authorize a follow-up operation. The input
+  // marker is cleared for repeat events and synthetic mapped actions.
+  fn direct-command-input(*self): bool {
+    self.clip.dispatching and self.vim.depth == 0 and not (self.detached or self.unfocused or self.hx.repeating)
+  }
+
   fn event(*self, e: terminal/event) {
     self.clock.last-input = std/time/read-cpu-counter()
     self.clip.begin-input(e, self.clock.last-input)
