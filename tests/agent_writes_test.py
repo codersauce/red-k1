@@ -190,6 +190,21 @@ def unsaved(repeat=False):
 
 
 class AgentWritesTest(AgentFixture):
+    def test_repeated_lines_keep_the_requested_order_on_disk_and_in_the_buffer(self):
+        path = self.root / NOTES
+        path.write_bytes(b"alpha\nbeta\n")
+        result = self.ask([
+            request("read_file", path=NOTES),
+            {**write(NOTES, "beta\nbeta\nalpha\n"), "from_read": 0},
+            request("read_file", path=NOTES),
+        ])
+        before, change, after = result
+        self.assertEqual(before["content"], "alpha\nbeta\n")
+        self.assertTrue(change["applied"] and change["saved"])
+        self.assertEqual(change["revision"], after["revision"])
+        self.assertEqual(after["content"], "beta\nbeta\nalpha\n")
+        self.assertEqual(path.read_bytes(), b"beta\nbeta\nalpha\n")
+
     def test_agent_cannot_replace_an_unsaved_edit_with_the_saved_image(self):
         path = self.root / NOTES
         path.write_bytes(b"ba")

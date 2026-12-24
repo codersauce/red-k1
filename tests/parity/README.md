@@ -183,6 +183,15 @@ with the state before playback. `--strict` also fails on each different
 edit history. A one-character target that already matches the selection
 must still work.
 
+Run `python3 tests/parity/repeated_changes.py $red` to check line order
+after an Agent write and character order during automatic Helix reload.
+The [six cases](repeated_changes.py) compare the requested contents with
+the on-disk bytes, a second Agent read, the editor screen and undo. The
+older terminal may report success with reordered text. `--strict` counts
+those differences as failures. The
+[corrected range calculation](https://github.com/codersauce/red/blob/ee5bda74f80426cba47ed888e749e0e5b62fd7ff/src/diff_ranges.rs)
+is a separate source reference for the [K1 boundary tests](../../files/line-diff.k1).
+
 Run `python3 tests/parity/helix_limits.py $red` to check the 2 MiB
 structural limit. The [terminal cases](helix_limits.py) check that a refused
 pair lookup leaves the selection intact. They also check explicit delimiters

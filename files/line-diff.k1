@@ -41,48 +41,6 @@ ns for view {
   fn line(self, index: size): string { self.data.slice(self.starts.[index], self.starts.[index + 1]) }
 }
 
-// Row d stores only the d+1 reachable diagonals. Each cell is the longest
-// prefix of the left document reachable after exactly d insertions/deletions.
-fn insertion(row: buffer[size], index: size): bool {
-  index == 0 or (index < row.len and row.[index - 1] < row.[index])
-}
-
-fn trace(rows: span[buffer[size]], offset: size, n: size, m: size): span[change] {
-  let x = n
-  let y = m
-  let edits: list[change] = []
-  let d = rows.len()
-  while d > 0 {
-    let prev = rows.[d - 1]
-    let index = (x - y + d) / 2
-    let add = insertion(prev, index)
-    let base = if add index else index - 1
-    x = prev.[base]
-    y = x - (base * 2 - d + 1)
-    let left = x + offset
-    let right = y + offset
-    edits.append(.{
-      left, right,
-      left-end  = left + (if add 0 else 1),
-      right-end = right + (if add 1 else 0)
-    })
-    d = d - 1
-  }
-  let result: list[change] = []
-  while edits.pop() is :some next {
-    if result.len > 0 {
-      let last = result.[result.len - 1].&
-      if last.left-end == next.left and last.right-end == next.right {
-        last.left-end = next.left-end
-        last.right-end = next.right-end
-        continue
-      }
-    }
-    result.append(next)
-  }
-  result.as-span()
-}
-
 fn edits(a: view, b: view): span[change] {
   if compare(a, b) is {
     :ok changes -> changes,
@@ -107,40 +65,158 @@ impl sequence for span[string] {
   fn unit(self: span[string], index: size): string { self.[index] }
 }
 
-// A preview may show a whole replacement when the search budget is
-// exhausted. A caller that remaps selections must detect that fallback.
+// Find the point where shortest forward and reverse edit paths meet.
+// Each search keeps only the last frontier. Visiting higher diagonals
+// first resolves equal-length paths consistently for repeated lines.
+type split-point = { left: size, right: size }
+type frontiers = { forward: buffer[size], reverse: buffer[size], started: u64 }
+
+fn middle[t: sequence](a: t, b: t, part: change, work: *frontiers): ?split-point {
+  let n = part.left-end - part.left
+  let m = part.right-end - part.right
+  let delta = n - m
+  let odd = delta % 2 != 0
+  let center = work.forward.len / 2
+  work.forward.[center + 1] = 0
+  work.reverse.[center + 1] = 0
+  for depth in 0.until(center.min((n + m + 1) / 2 + 1)) {
+    if time/elapsed-ms(work.started) > 250 return :none
+    for back in [false, true]: span[bool] {
+      let active = if back work.reverse else work.forward
+      let other = if back work.forward else work.reverse
+      let radius = if back depth else depth - 1
+      for i in 0.until(depth + 1) {
+        let k = depth - 2 * i
+        let pos = center + k
+        let take-right = i == depth or (i > 0 and active.[pos - 1] < active.[pos + 1])
+        let from = if take-right active.[pos + 1] else active.[pos - 1] + 1
+        let x = from
+        let y = from - k
+        while x < n and y < m {
+          let left = if back part.left-end - x - 1 else part.left + x
+          let right = if back part.right-end - y - 1 else part.right + y
+          if a.unit(left) != b.unit(right) break
+          x = x + 1
+          y = y + 1
+        }
+        active.[pos] = x
+        let opposite = delta - k
+        if back == odd or opposite.abs() > radius continue
+        if x + other.[center + opposite] < n continue
+        if back return :some .{ left = part.left-end - x, right = part.right-end - y }
+        return :some .{ left = part.left + from, right = part.right + from - k }
+      }
+    }
+  }
+  :none
+}
+
+type run = { start: size, end: size }
+
+// Align added runs with repeated input. Slide left to absorb a preceding
+// insertion, then place the combined run as far right as the text allows.
+// The deletion coordinates belong to the old document and never shift.
+fn align-additions[t: sequence](text: t, additions: span[run], started: u64): ?span[run] {
+  let result: list[run] = []
+  let next: size = 0
+  while next < additions.len() {
+    if time/elapsed-ms(started) > 250 return :none
+    let r = additions.[next]
+    next = next + 1
+    while r.start > 0 {
+      if result.non-empty() and result.[result.len - 1].end == r.start {
+        r.start = result.pop().!.start
+      } else if text.unit(r.start - 1) == text.unit(r.end - 1) {
+        r.start = r.start - 1
+        r.end = r.end - 1
+      } else break
+    }
+    while r.end < text.count-units() {
+      if next < additions.len() and additions.[next].start == r.end {
+        r.end = additions.[next].end
+        next = next + 1
+      } else if text.unit(r.start) == text.unit(r.end) {
+        r.start = r.start + 1
+        r.end = r.end + 1
+      } else break
+    }
+    result.append(r)
+  }
+  :some result.as-span()
+}
+
+// Advance both sides across each unchanged gap. Computing the next
+// position from lengths keeps edits applicable after insertions move.
+fn changes(removed: span[run], added: span[run]): span[change] {
+  let out: list[change] = []
+  let i: size = 0
+  let j: size = 0
+  let x: size = 0
+  let y: size = 0
+  while i < removed.len() or j < added.len() {
+    let gap = if i == removed.len() added.[j].start - y
+              else if j == added.len() removed.[i].start - x
+              else (removed.[i].start - x).min(added.[j].start - y)
+    let left = x + gap
+    let right = y + gap
+    x = left
+    y = right
+    while i < removed.len() and removed.[i].start == x { x = removed.[i].end; i = i + 1 }
+    while j < added.len() and added.[j].start == y { y = added.[j].end; j = j + 1 }
+    out.append(.{ left, left-end = x, right, right-end = y })
+  }
+  out.as-span()
+}
+
+fn trimmed[t: sequence](a: t, b: t, part: change): change {
+  let start = part.left
+  let end = part.left-end
+  let from = part.right
+  let to = part.right-end
+  while start < end and from < to and a.unit(start) == b.unit(from) {
+    start = start + 1
+    from = from + 1
+  }
+  while start < end and from < to and a.unit(end - 1) == b.unit(to - 1) {
+    end = end - 1
+    to = to - 1
+  }
+  .{ left = start, left-end = end, right = from, right-end = to }
+}
+
+// A preview can use the outer replacement when the search exceeds its
+// budget. Callers choosing an edit target need the complete path.
 fn compare[t: sequence](a: t, b: t): result[span[change], change] {
   let started = time/read-cpu-counter()
-  let common: size = 0
-  while common < a.count-units().min(b.count-units()) and a.unit(common) == b.unit(common) { common = common + 1 }
-  if common == a.count-units() and common == b.count-units() return :ok []
-  let n = a.count-units() - common
-  let m = b.count-units() - common
-  while n > 0 and m > 0 and a.unit(common + n - 1) == b.unit(common + m - 1) {
-    n = n - 1
-    m = m - 1
+  let whole = trimmed(a, b, .{ left = 0, right = 0, left-end = a.count-units(), right-end = b.count-units() })
+  let n = whole.left-end - whole.left
+  let m = whole.right-end - whole.right
+  if n == 0 and m == 0 return :ok []
+  if n == 0 or m == 0 return :ok [whole]
+  // A single replacement is final unless the inserted text could
+  // instead align with the following equal run.
+  if n == 1 and m == 1 and (whole.right-end == b.count-units() or b.unit(whole.right) != b.unit(whole.right-end)) {
+    return :ok [whole]
   }
-  let replacement: change = .{ left = common, right = common, left-end = common + n, right-end = common + m }
-  if n == 0 or m == 0 return :ok [replacement]
-  if (n - m).abs() > MAX_DISTANCE return :err replacement
-  let rows: list[buffer[size]] = [buffer/filled(1, 0)]
-  for d in 1.until((n + m).min(MAX_DISTANCE) + 1) {
-    if time/elapsed-ms(started) > 250 return :err replacement
-    let prev = rows.[d - 1]
-    let current = buffer/allocate[size](d + 1)
-    for i in 0.until(d + 1) {
-      let x = if insertion(prev, i) prev.[i] else prev.[i - 1] + 1
-      let y = x - (i * 2 - d)
-      while x < n and y < m and a.unit(common + x) == b.unit(common + y) {
-        x = x + 1
-        y = y + 1
-      }
-      current.[i] = x
-      if x == n and y == m return :ok trace(rows.as-span(), common, n, m)
+  if (n - m).abs() > MAX_DISTANCE return :err whole
+  let width = (n + m).min(MAX_DISTANCE) + 3
+  let work = frontiers.{ forward = buffer/allocate[size](width), reverse = buffer/allocate[size](width), started }
+  let removed: list[run] = []
+  let added: list[run] = []
+  let pending: list[change] = [whole]
+  while pending.pop() is :some part {
+    if part.left == part.left-end {
+      if part.right != part.right-end { added.append(.{ start = part.right, end = part.right-end }) }
+    } else if part.right == part.right-end {
+      removed.append(.{ start = part.left, end = part.left-end })
+    } else {
+      require middle(a, b, part, work.&) is :some cut else { return :err whole }
+      pending.append(trimmed(a, b, part | .{ left = cut.left, right = cut.right }))
+      pending.append(trimmed(a, b, part | .{ left-end = cut.left, right-end = cut.right }))
     }
-    rows.append(current)
   }
-  :err replacement
+  require align-additions(b, added.as-span(), started) is :some aligned else { return :err whole }
+  :ok changes(removed.as-span(), aligned)
 }
 
 fn range(start: size, end: size): string {
@@ -243,6 +319,31 @@ fn(test-runtime) unified-hunks() {
     out.writeln(if seed.* % 4 is { 0 -> "a", 1 -> "b", 2 -> "b ", _ -> "山" })
   }
   out.build()
+}
+
+#if k1/test fn check-positions(old: string, new: string, expected: string) {
+  // One character represents one line. Spell out both half-open ranges
+  // so a different shortest path cannot pass by producing the same bytes.
+  let edits = compare(characters(old), characters(new)).!
+  let report = string-builder/new()
+  for e in edits {
+    if it-index > 0 report.write(" ")
+    report.write("${e.left}..${e.left-end}/${e.right}..${e.right-end}")
+  }
+  assert-equals(report.build(), expected)
+}
+
+#if k1/test fn(test-runtime) repeated-text-keeps-insertions-in-order() {
+  check-positions("ab", "bba", "0..1/0..0 2..2/1..3")
+  check-positions("ab", "bb", "0..1/0..0 2..2/1..2")
+  check-positions("α雪", "雪雪α", "0..1/0..0 2..2/1..3")
+  check-positions("bba", "ab", "0..2/0..0 3..3/1..2")
+  check-positions("abba", "baab", "0..0/0..2 2..4/4..4")
+  check-positions("abcab", "cababc", "0..0/0..1 2..3/3..3 5..5/5..6")
+  check-positions("ca", "acbbc", "0..0/0..1 1..2/2..5")
+  check-positions("cb", "accaa", "0..0/0..2 1..2/3..5")
+  check-positions("x", "z", "0..1/0..1")
+  check-positions("abc", "abbc", "2..2/2..3")
 }
 
 #if k1/test fn(test-runtime) reconcile-random-hunks() {
