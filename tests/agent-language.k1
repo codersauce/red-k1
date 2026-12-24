@@ -70,6 +70,9 @@
     assert-equals(b.language.diagnostics.[0].column, 4)
     let range = value/field(report.items.[0].data(:some b), "range")
     assert-equals(value/number(value/nested(range, "start", "character"), -1), 2)
+    let notes = value/elements(value/field(a.diagnostic-dump(), uri))
+    assert-equals(notes.len(), 2)
+    assert-equals(std/json/to-string(value/field(notes.[0], "range")), std/json/to-string(range))
     a.begin(:user)
     assert(a.edit(8, 9, "new"))
     assert(a.commit())
@@ -80,6 +83,27 @@
     assert(b.language.diagnostics.is-empty())
     a.undo(true)
     assert(b.language.diagnostics.is-empty())
+  }
+
+  fn(test-runtime) diagnostic-log-retains-both-ends-and-omits-server-private-data() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("example.txt", "foo\r\n🦀bar\n", :none)
+    let uri = "file:///example.txt"
+    b.language.uri = uri
+    let range = lsp/extent.{ start = .{ line = 0, character = 1 }, end = .{ line = 1, character = 3 } }
+    let problem = std/json/to-value(.{ range, message = "inspect", data = "opaque" })
+    a.reports.record(1, "editor", uri, :some b, publication(uri, [problem, problem]), :push)
+    let items = value/elements(value/field(a.diagnostic-dump(), uri))
+    assert-equals(items.len(), 1)
+    let note = items.[0]
+    assert(note.get("data").is-none())
+    assert-equals(value/prop(note, "message"), "inspect")
+    assert(value/field(note, "severity") is :null)
+    assert-equals(std/json/to-string(value/field(note, "range")), std/json/to-string(range))
+    a.reports.remove-server(1)
+    a.reports.index(b)
+    assert(a.diagnostic-dump().get(uri).is-none())
   }
 
   fn(test-runtime) cancelling-language-calls-drops-retained-provider-addresses() {

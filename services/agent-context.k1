@@ -188,8 +188,9 @@ fn active-context(a: *app, local-plugin: bool): json {
   out.write("Active file: $file\n")
   out.write("Cursor: line ${line + 1}, column $column\nContext: $kind lines ${first + 1}-${last + 1}$dirty\n")
   let diagnostics: list[json] = []
+  let start-line = t.start(first)
   for note in b.language.diagnostics {
-    if note.end-line < first or note.line > last continue
+    if note.end-byte < start-line or note.line > last continue
     if diagnostics.is-empty() out.write("Diagnostics:\n")
     let severity = if note.severity is {
       1 -> "Error", 2 -> "Warning", 3 -> "Information", 4 -> "Hint", _ -> "Diagnostic"

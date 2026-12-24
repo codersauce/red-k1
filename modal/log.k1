@@ -14,6 +14,22 @@ fn log-line(file: string, line: string): result[empty, string] {
   :ok
 }
 
+fn jump-name(path: string): string {
+  if path.is-empty() return "[No Name]"
+  // Keep ordinary paths intact. A control byte cannot start a second log row.
+  let width: size = 0
+  for cp in std/utf8/code-points(path) {
+    if unicode/is-control(cp.i()) return unicode/escaped(path, true)
+    width = width + 1
+  }
+  path.concat(spaces((25 - width).max(0)))
+}
+
+fn(test-runtime) jump-names-cannot-add-another-log-entry() {
+  assert-equals(jump-name("x\n[INFO] second"), "\"x\\n[INFO] second\"")
+  assert-equals(jump-name("λ.txt"), "λ.txt".concat(spaces(20)))
+}
+
 ns for app {
   fn view-log(*self) {
     require self.config.get("log_file") is :some :str file else { self.notice("No log file configured"); return }
@@ -26,6 +42,31 @@ ns for app {
     }
   }
 
+  fn diagnostic-dump(*self): json {
+    let files: list[{ key: string, value: json }] = []
+    for b in self.buffers {
+      if b.language.uri.is-empty() or b.language.diagnostics-revision != b.data.revision continue
+      // Use the same bounded, deduplicated rows as the editor. Server
+      // payloads such as diagnostic.data must not reach the log.
+      let rows: list[json] = []
+      let t = b.data.text.&
+      for note in b.language.diagnostics {
+        let start = lsp/locate(t, t.start(note.line) + note.column)
+        let end = lsp/locate(t, note.end-byte)
+        let severity = if note.severity == 0 json:null else json:int note.severity
+        rows.append(std/json/to-value(.{ range = lsp/extent.{ start, end }, severity, message = note.message }))
+      }
+      if rows.non-empty() files.append(.{ key = b.language.uri, value = :array rows.as-span() })
+    }
+    :object files.as-span()
+  }
+
+  fn server-dump(*self): json {
+    if self.active().language.server is :some s and s.ready and not s.failed return s.capabilities
+    for s in self.servers { if s.ready and not s.failed return s.capabilities }
+    :null
+  }
+
   fn dump(*self, request: string) {
     require self.config.get("log_file") is :some :str file else { self.warn("No log file configured"); return }
     let out = string-builder/new()
@@ -36,8 +77,7 @@ ns for app {
           out.write("\n")
           for col in 0.until(f.cols) {
             let cell = f.cells.[i * f.cols + col]
-            if cell.tail continue
-            out.write(if (cell.text == " ") "·" else cell.text)
+            out.write(if (cell.tail or cell.text == " ") "·" else cell.text)
           }
         }
       },
@@ -50,40 +90,29 @@ ns for app {
           require self.lookup(target.id) is :some b else { continue }
           let pos = b.data.text.position(target.byte.min(b.data.text.len()))
           let marker = if (i == path.index) ">" else " "
-          let name = display-name(self.root, b.file.path)
-          out.writeln("$marker $name | ${pos.scalar} ${pos.row}")
+          let name = jump-name(b.file.path)
+          let col = if pos.scalar < 10 " ${pos.scalar}" else "${pos.scalar}"
+          let row = if pos.row < 10 " ${pos.row}" else "${pos.row}"
+          out.writeln("$marker $name | $col $row")
         }
         if path.index == path.len out.writeln("> <current>")
         out.writeln("--------------------------------------------")
       },
-      "di" -> {
-        let data: list[json] = []
-        for b in self.buffers {
-          if b.language.diagnostics-revision != b.data.revision continue
-          for problem in b.language.diagnostics {
-            data.append(std/json/to-value(.{ path = b.file.path, diagnostic = problem }))
-          }
-        }
-        out.write(std/json/to-string-pretty(json:array data.as-span(), 2))
-      },
+      "di" -> out.write(std/json/to-string-pretty(self.diagnostic-dump(), 2)),
       "dc" -> {
-        out.writeln("client: ${std/json/to-string-pretty(lsp/CAPABILITIES, 2)}")
-        let servers: list[json] = []
-        for s in self.servers {
-          if s.capabilities is :object _ {
-            servers.append(std/json/to-value(.{ name = s.lang, capabilities = s.capabilities }))
-          }
-        }
-        out.write("server: ${std/json/to-string-pretty(json:array servers.as-span(), 2)}")
+        let params = lsp/client-params("workspace-uri", "red-k1", :null)
+        out.writeln("client: ${std/json/to-string-pretty(params, 2)}")
+        out.write("server: ${std/json/to-string-pretty(self.server-dump(), 2)}")
       },
       "dt" -> {
         let total: size = 0
         out.writeln("=== Timer Usage Statistics ===")
         for worker in self.workers {
-          if worker.next-timer == 0 continue
+          if worker.failed or worker.next-timer == 0 continue
           total = total + worker.timers.len
           let active = worker.timers.len
-          out.writeln("${worker.name}: $active active timeouts (total created: ${worker.next-timer})")
+          let counts = "total created: ${worker.next-timer}, cleared: ${worker.cancelled-timers}"
+          out.writeln("${worker.name}: $active active timeouts, 0 active intervals ($counts)")
         }
         out.write("Total active timers: $total")
       },

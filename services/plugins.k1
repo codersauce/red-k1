@@ -149,6 +149,7 @@ type worker = {
   staged-warning: bool,
   fatal: string,
   next-timer: size,
+  cancelled-timers: size,
   timers: list[timer],
   searches: list[grep/request],
   search-links: grep/links,
@@ -246,6 +247,7 @@ ns for worker {
     for i in 0.until(self.timers.len) {
       if token == self.timers.[i].&.token() {
         self.timers.remove(i)
+        self.cancelled-timers = self.cancelled-timers + 1
         return
       }
     }

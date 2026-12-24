@@ -26,7 +26,11 @@
       a.dispatch-next(w)
       assert(w.inbox.is-empty())
       assert-equals(w.timers.len, 160)
-      let _ = a.live-action(w, "CancelTimeout", [:str ids.[10]], 0).!
+      for 0.until(2) {
+        let _ = a.live-action(w, "CancelTimeout", [:str ids.[10]], 0).!
+      }
+      assert-equals(w.cancelled-timers, pass + 1)
+      assert-equals(w.next-timer, (pass + 1) * 160)
       for i in 0.until(ids.len) {
         if i == 10 continue
         w.pending = 0

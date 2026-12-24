@@ -95,6 +95,18 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 - **Updates.** `red-k1 update --check` looks for the latest stable K1 release. `:update` runs the updater in a child process and retains the outcome in `:jobs`. This preview ships without a trusted release key or a standalone installation receipt. An ordinary source build cannot replace itself. Desktop packages need their own installer. See [update verification](testing.md#verify-an-update-offline).
 - **Distribution.** Local packages ran on Apple Silicon macOS and Debian x86-64 under QEMU. Intel Mac binaries passed architecture and signature checks only. Windows x86-64 builds use MinGW. The terminal ZIP and desktop installer ran in a disposable Wine profile. Native Intel Mac and Windows validation, release signing and notarization remain open. See [builds and checks](testing.md#cross-build-for-intel-macs-and-windows).
 
+### Inspecting editor state
+
+The [inspection commands](../modal/log.k1) append to the configured `log_file`. Use **View logs** in the command palette to inspect the file. Check it before sharing because it may contain document text and paths.
+
+| Command | Output |
+|---|---|
+| `:db` | The visible terminal cells, with a dot for each space or continuation cell. |
+| `:dh` | The focused pane’s jump history, including file paths and zero-based character and line numbers. |
+| `:di` | Current editor diagnostics grouped by file URI. Each JSON entry contains the UTF-16 range, severity and message. The editor keeps up to 4,096 visible entries per document and 8,192 bytes per message. |
+| `:dc` | K1's own client capabilities, using a placeholder workspace and no initialization options. The server section shows the active document’s ready primary server, falling back to the first ready server. |
+| `:dt` | Active Lua timeouts by worker, how many it created and how many were explicitly cancelled. Expired timers no longer count as active. |
+
 ### Helix Git changes
 
 The [change motions](../modal/helix-changes.k1) work on tracked files
