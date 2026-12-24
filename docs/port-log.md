@@ -112,6 +112,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Waiting for the editor to finish a command
+
+In the first Mac comparison of frozen K1 `d75eddc` with isolated Rust `80d78e10`, 111 of 118 core groups and 26 of 27 theme groups passed. Some captures showed earlier syntax, preferences, register contents or pasted text. One Rust `ChangeToLineEnd` case read the previous save a second time.
+
+A separate diagnostic delayed one terminal input by 285 ms in each of six histories. All six produced different screens despite identical saved bytes. Two still differed after the first timing adjustments. Once the driver waited for the editor’s replies, all six matched. This experiment leaves the original causes open, including two color differences during long input.
+
+The test-only changes at `71428b3` wait for picker transitions, register output, formatted text and completed writes. They keep the original input batches, the first-frame modeline check and the file comparisons. Focused repeats on the same executable gave the following results.
+
+- Seven groups covering 52 syntax, edit and theme cases passed.
+- In a wider [theme retry](../tests/parity/theme_picker.py), the driver waited for another picker when Enter toggled a setting. Limiting the wait to the light and dark theme rows gave 78 matching screens and 78 matching configuration states across 11 cases.
+- The [paste formatting checks](../tests/parity/paste_format.py) covered 47 histories, 307 screens, 141 saves and 43 requests, including two independent ordering checks.
+- The [register checks](../tests/parity/mapped_registers.py) caught two more early captures before all 27 histories matched, including 189 screens and 81 saves.
+
 ### Keeping whole lines and the paste cursor together
 
 At `8e277c4`, a linewise register and its clipboard write carry the same text. K1 keeps an existing LF or CRLF and adds one LF when a nonempty line lacks a terminator. Before the change, seven of 15 clipboard writes and three `DeleteCurrentLine` key states differed. At `e6dd997`, blank rows still affected 15 motion states and 65 prose states. At `d75eddc`, changing a blank row keeps the separator, while a direct copy of an empty range stays empty.
