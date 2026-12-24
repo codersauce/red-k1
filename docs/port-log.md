@@ -199,6 +199,16 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Waiting for a Vim definition jump before replaying edits
+
+At `f1cb1c8` (tree `b58c45aa`), Vim follows the first definition in server order. Helix still offers a choice when there are multiple results. A Vim mapping or macro pauses at `gd` and resumes only after a fresh reply places the caret at the exact target in the original document. A jump to a different file opens it and stops playback.
+
+The [delayed definition tests](../tests/parity/definition_replay.py) covered a `Q` mapping, a recorded `@a` macro, nested playback, missing results and server errors. The initial run passed seven of eight cases. The driver now accepts the exact `[1 missed · :messages]` suffix on the rejection notice while still checking the rest of the message.
+
+Against each of isolated Rust `80d78e10` and the published 0.17.0 terminal, eight starting states matched. The tests checked the eight differing outcomes independently, including 16 Rust saves and 12 K1 saves. The strict macro case retained its difference. Nine K1-only cases covered invalid UTF-16 positions, deleted targets, cross-file jumps and new input. The Mac development build passed 984 sanitizer checks and 49 process tests, including coverage of 32 playback interruptions.
+
+**Earlier comparisons.** Before the playback guard, four of seven new Vim language cases matched initially. All seven then passed, including a nested `Space c a` binding. The release comparison matched 40 screens, seven requests and ten saves. The isolated run covered 36 cases, with 228 direct screens, three #535 checks, 27 requests and 34 saves. Before the final document-open validation, the [position tests](../tests/parity/definition_positions.py) matched three cases directly and checked five independently against each reference, with 16 changes and 16 saves per editor.
+
 ### Applying Git changes to selected Vim lines
 
 At `987d3e4` (tree `b14b8c53`), the bundled Git plugin’s Visual commands act on the rows touched by the selection. Use `Space h s` to stage, `Space h u` to unstage and `Space h r` to request a reset. Each row counts as a whole line, including in Visual Block mode. Normal mode still targets the whole hunk. User-installed plugins and the 199 imported runtime assets stayed unchanged.
