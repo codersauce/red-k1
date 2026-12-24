@@ -299,6 +299,54 @@ class MarkdownTest(unittest.TestCase):
         e.quit()
         self.assertEqual(self.path.read_text(), raw)
 
+    def test_incomplete_png_palette_keeps_the_editor_usable(self):
+        from picture_server import CUT_PALETTE
+
+        png = self.root / "broken.png"
+        png.write_bytes(CUT_PALETTE)
+        source = "top\n\n![photo](broken.png)\n\nbelow\n"
+        self.path.write_text(source)
+        ed = self.start("-c", "markdown_images=halfblocks")
+        ed.sees("[image: photo (broken.png) - unsupported image]")
+        ed.send("GA!", frame=False)
+        ed.sees("below!")
+        ed.send("\x1b")
+        ed.sees("NORMAL")
+        ed.send(":w!\r", frame=False)
+        ed.saved(self.path)
+        self.assertEqual(self.path.read_text(), source.replace("below", "below!"))
+        ed.send("u", frame=False)
+        ed.wait(lambda: "[+]" in ed.screen)
+        ed.quit(":wq!\r")
+        self.assertEqual(self.path.read_text(), source)
+        self.assertEqual(png.read_bytes(), CUT_PALETTE)
+
+    def test_flag_letters_split_by_markup_keep_their_source_positions(self):
+        for prefix, row, label, move, expected in (
+            ("top\n\n", "🇦`🇧🇨`|\n-|\n", "│ 🇦🇧🇨 │", "2j2l", "🇦``|\n-|\n"),
+            ("A | B\n--- | ---\n", "🇦**🇧🇨**🇩x | 🇦*🇧🇨*`🇩🇪`\n", "🇦🇧🇨🇩x │ 🇦🇧🇨🇩🇪",
+             "2j3l", "🇦****🇩x | 🇦*🇧🇨*`🇩🇪`\n"),
+        ):
+            with self.subTest(row=row):
+                source = prefix + row + "\nbelow\n"
+                self.path.write_text(source)
+                ed = self.start()
+                ed.sees(label)
+                ed.send(move, frame=False)
+                column = "3:3" if move == "2j2l" else "3:4"
+                ed.wait(lambda: ed.cursor is not None and ed.lines[ed.rows - 1].endswith(column))
+                # Use the painted cursor row even when a header shifts the file down.
+                self.assertEqual(ed.lines[ed.cursor[1]], "  3 " + row.splitlines()[0])
+                ed.send("x", frame=False)
+                ed.wait(lambda: "[+]" in ed.screen)
+                ed.send(":w!\r", frame=False)
+                ed.saved(self.path)
+                self.assertEqual(self.path.read_bytes(), source.replace(row, expected).encode())
+                ed.send("u", frame=False)
+                ed.wait(lambda: "[+]" in ed.screen)
+                ed.quit(":wq!\r")
+                self.assertEqual(self.path.read_bytes(), source.encode())
+
     def test_table_source_reveal_escape_and_raw_byte_preservation(self):
         raw = b"| A | B |\r\n| --- | --- |\r\n| one |\r\n\r\nend\r\n"
         self.path.write_bytes(raw)

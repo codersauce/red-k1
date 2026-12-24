@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from picture_server import pictures
+from picture_server import CUT_PALETTE, pictures
 from terminal_test import Editor
 
 PIXELS = "▗▄▟"
@@ -55,6 +55,20 @@ class PictureNetworkTest(unittest.TestCase):
         ed.quit(":q!\r")
         self.assertEqual(self.source.read_text(), content)
         self.assertEqual(server.requests, [])
+
+    def test_incomplete_downloaded_palette_leaves_a_note(self):
+        server = self.server()
+        server.image = CUT_PALETTE
+        content = f"top\n\n![photo]({server.url}/palette)\n\nbelow\n"
+        ed = self.start(content)
+        ed.sees("unsupported image]")
+        ed.send("GA!", frame=False)
+        ed.sees("below!")
+        ed.send("\x1b")
+        ed.sees("NORMAL")
+        ed.quit(":wq!\r")
+        self.assertEqual(self.source.read_text(), content.replace("below", "below!"))
+        self.assertEqual(server.requests, ["/palette"])
 
     def test_shared_download_survives_unrelated_edit_and_split(self):
         server = self.server()

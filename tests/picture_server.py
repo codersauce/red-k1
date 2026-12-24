@@ -10,6 +10,14 @@ from threading import Event, Thread
 
 PNG = (Path(__file__).resolve().parents[1] / "packaging/icons/red-k1-16.png").read_bytes()
 LIMIT = 8 * 1024 * 1024
+# Red ee5bda74, src/editor/markdown_images.rs. The CRCs are valid,
+# but the palette ends after just two channels of the second color.
+CUT_PALETTE = bytes.fromhex(
+    "89504e470d0a1a0a0000000d49484452000000400000004008030000009db781ec000000"
+    "05504c5445ff000000ff8500fc000000000374524e53000000fa76c4de0000001b494441"
+    "5478daedc18100000000c3a0f953dfe00455010000007c0310400001bd3cb78f00000000"
+    "49454e44ae426082"
+)
 
 
 class Loopback(ThreadingHTTPServer):

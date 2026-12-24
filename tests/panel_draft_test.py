@@ -51,7 +51,53 @@ end)
 """
 
 
+DOCKED = """
+local red = require("red")
+red.command {name="OpenDraft", run=function()
+    red.ui.create_text_panel("draft", {title="Draft", side="SIDE", width=10})
+    red.ui.update_text_panel("draft", {
+        {id="question", kind="user", format="plain", text=string.rep("word ", 40)}
+    })
+end}
+red.command {name="HideDraft", run=function()
+    red.ui.set_panel_visible("draft", false)
+end}
+red.command {name="RestoreDraft", run=function()
+    red.ui.set_panel_visible("draft", true)
+    red.ui.restore_panel_focus("draft")
+    red.ui.focus_panel("draft")
+end}
+"""
+
+
 class PanelDraftTest(unittest.TestCase):
+    def test_docked_conversation_restores_focus_at_the_current_width(self):
+        for side in ("top", "bottom"):
+            with self.subTest(side=side), tempfile.TemporaryDirectory(prefix="rk-dock-") as tmp:
+                root = Path(tmp).resolve() / "profile"
+                with with_plugin(BINARY, False, root, DOCKED.replace("SIDE", side)) as (ed, _):
+                    ed.sees("untouched")
+                    ed.resize(80, 24)
+                    ed.send(":OpenDraft\r", frame=False)
+                    ed.wait(lambda: ed.screen.count("word") == 40)
+                    for width in (80, 55, 96):
+                        ed.send(":HideDraft\r", frame=False)
+                        ed.wait(lambda: "word" not in ed.screen and "untouched" in ed.screen)
+                        if width != ed.cols:
+                            ed.resize(width, 24)
+                        ed.send(":RestoreDraft\r", frame=False)
+                        ed.wait(lambda: ed.cursor and ed.screen.count("word") == 40
+                                and "word" in ed.lines.get(ed.cursor[1], ""))
+                        self.assertLessEqual(ed.cursor[0], width)
+                        ed.send("\x1b", frame=False)
+                        ed.wait(lambda: ed.cursor and "untouched" in ed.lines.get(ed.cursor[1], ""))
+                    ed.send("x", frame=False)
+                    ed.wait(lambda: "[+]" in ed.screen and "untouched" not in ed.screen)
+                    self.assertIn("ntouched", ed.screen)
+                    ed.send("u", frame=False)
+                    ed.sees("untouched")
+                    self.assertEqual((root / "work/sample.txt").read_bytes(), b"untouched\n")
+
     def test_draft_restore_and_shutdown_respect_the_live_owner(self):
         with tempfile.TemporaryDirectory(prefix="red-owner-") as tmp:
             home = Path(tmp).resolve() / "editor"
