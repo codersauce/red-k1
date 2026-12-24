@@ -132,6 +132,10 @@ Early captures included the Welcome screen and a partial redraw after closing Me
 
 The last column uses the difference within each pair. The disk observations showed no consistent change.
 
+The frozen Apple Silicon archive at `81a0f24` (terminal digest prefix `7e5930b93568`) passed its self-check, 22 keyboard cases, 63 terminal replays and 869 tests in each of the ordinary, optimized and sanitized runs. Of 546 process tests, 543 passed and three skipped in 181.877 seconds. The desktop build passed strict signature verification and hidden AppKit input, undo, selection and focus checks with a 1080 × 680 capture.
+
+This full Mac run finished before the next Debian guest started. The benchmark completed 100,000 moves and redraws in 2,490 ms, with 87,736 bytes of peak scratch space and 3,641 bytes retained for the frame. It also completed six pseudoterminal samples.
+
 ### Reloading language servers while a save waits for formatting
 
 K1 previously refused a reload if it would replace the formatter during a save or if a Save As was pending. At `a94bb8b`, K1 checks the proposed configuration first. A server that keeps the open document version can finish its request. If the server goes away, K1 checks the document revision and destination before completing the write. A newer edit cancels the pending save.
