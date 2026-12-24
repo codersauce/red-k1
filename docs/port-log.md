@@ -228,6 +228,8 @@ The separate Git draft ownership comparison with the reviewed plugin override in
 
 The frozen Apple Silicon archive at `e7ec808` (terminal digest prefix `940b20a8c0fb`) passed its self-check, 22 keyboard cases, 63 terminal replays and 993 tests in each of the ordinary, optimized and sanitized runs. The process suite took 258.570 seconds, with 621 passes and three skips. The desktop build passed strict signature verification and signed hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,015 ms. A guest and other validation work overlapped the archive checks.
 
+The frozen Mac terminal (`940b20a8c0fb`) passed all 56 Git groups against the original complete Rust `80d78e10` terminal (`7f2a213e0d81`). The run covered marker positions and job order, hunks, selected lines, the dashboard, commits, dialogs, generation with local fixtures and range edits. The driver retained separate checks for differing marker colors and positions.
+
 ### Waiting for a Vim Git hunk before the next edit
 
 At `e668e6c` (tree `8cb84938`), Vim waits for the bundled Git plugin to return a destination for `]h` or `[h`. K1 checks the starting pane, document revision, caret and file on disk before delivering the next key or continuing a mapping or macro. A failed request, a missing hunk, a changed target or a ten-second timeout stops the pending sequence. Escape and Ctrl-C cancel the jump and discard waiting keys.
@@ -746,6 +748,8 @@ At 20:54:46–20:55:35 UTC on December 24, the configured registry supplied Wasm
 Upstream main reached `2b8b2d85` ([#583](https://github.com/codersauce/red/pull/583)). The source review found 11 changed files since `77c52609`, limited to CI policies, tests and documentation. Only #551 and #552 remained open among the 11 tracked issues. The comparison target stayed at `80d78e10`.
 
 At 21:54:46–21:55:07 UTC, upstream main still pointed to `2b8b2d85`. Nine of the 11 tracked issues were closed. Only #551 and #552 remained open. Both the reduced check at `df7fd7f5` and the locked check at `77c52609` still required the unavailable Vimlet 0.2.2.
+
+At 22:55:04–22:55:17 UTC the source revision and all 11 issue states were unchanged. The configured registry offered Vimlet 0.2.1 and still lacked the 0.2.2 version required by both later checks. The active comparison target remained `80d78e10`.
 
 ### Inspecting the editor and language server log
 
