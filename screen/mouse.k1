@@ -245,20 +245,23 @@ ns for app {
             return true
           }
           let bounds = transcript-layout(layer)
-          let delta: size = if m.button & 1 == 0 3 else -3
-          layer.top = (layer.top + delta).min(bounds.lines.len() - bounds.visible).max(0)
-          layer.transcript-start = (bounds.lines.len() - bounds.visible - layer.top).max(0)
+          let delta: size = if m.button & 1 == 0 -3 else 3
+          let limit = (bounds.lines.len() - bounds.visible.max(1)).max(0)
+          layer.transcript-start = (layer.transcript-start + delta).max(0).min(limit)
+          layer.top = limit - layer.transcript-start
           layer.scrollback-held = layer.top > 0
           return true
         }
         if m.button != 0 return true
         if self.mode is :insert { self.finish-insert() }
+        // Focusing a reader can add a footer. Hit-test the rows and
+        // controls that were visible when the button went down.
+        let bounds = transcript-layout(layer)
         let was-focused = layer.focused
         self.focus-panel-control(layer.id)
         self.reset-keys()
         self.say("")
         let controls = panel-controls(self, layer)
-        let bounds = transcript-layout(layer)
         if m.y == box.y and bounds.heading > 0 {
           let detail = controls.detail
           let button: ?string = if m.x >= detail.start and m.x < detail.end :some detail.action
@@ -296,8 +299,8 @@ ns for app {
           return true
         }
         let pos = bounds.offset + m.y - box.y - bounds.heading
-        let on-row = pos >= bounds.offset and pos < bounds.offset + bounds.visible and pos < bounds.lines.len()
-        if on-row {
+        let in-text = pos >= bounds.offset and pos < bounds.offset + bounds.visible
+        if in-text and pos < bounds.lines.len() {
           let row = bounds.lines.[pos]
           let column = m.x - box.x - 1
           if row.action.non-empty() and column >= 0 and column < display-cells(row.content) {
@@ -308,11 +311,11 @@ ns for app {
           }
         }
         focus-transcript(layer, true)
-        if on-row and bounds.lines.[pos].content.non-empty() {
-          layer.scrollback-held = true
+        if in-text and reading-point/nearest(bounds.lines, pos, m.x - box.x) is :some hit {
+          layer.transcript-initialized = true
           layer.transcript-goal = :none
-          layer.transcript-row = :some pos
-          layer.transcript-column = (m.x - box.x).max(0)
+          layer.transcript-row = :some hit.row
+          layer.transcript-column = hit.column()
         }
         return true
       }

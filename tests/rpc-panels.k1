@@ -6,6 +6,66 @@
 
   use test-rpc-ui/connect
 
+  fn(test-runtime) clicking-the-tail-uses-the-rows-before-focus-adds-shortcuts() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("notes.txt", "untouched", :none)
+    a.surface-size(96, 26)
+    let w = connect(a, "preview")
+    let scratch = mem/current-arena().mark()
+    let text = string-builder/new()
+    for n in 0.until(40) { text.write("line$n\n") }
+    let action = std/json/to-value(.{ id = "run", label = "run", key = "r", show_in_header = false })
+    let create = std/json/to-value(.{
+      id = "check", title = "Preview", side = "right", width = 40, actions = [action]: span[json]
+    })
+    let _ = a.rpc-host(w, CREATE, create).!
+    let block = std/json/to-value(.{ id = "text", text = text.build() })
+    let _ = a.rpc-host(w, CONTENT, std/json/to-value(.{ id = "check", blocks = [block]: span[json] })).!
+    mem/current-arena().pop-to-mark(scratch)
+    let layer = w.views.[0]
+    a.surface-size(80, 12)
+    for i in 0.until(3) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let frame = editor/paint(a)
+      let row: size = if i == 0 8 else 7
+      assert(frame.row-text(row).contains-string("line39"))
+      assert-equals(frame.row-text(9).contains-string("r run"), i > 0)
+      let at = terminal/mouse.0 | .{ x = layer.dock.box.x + 2, y = row }
+      a.click(at)
+      a.click(at | .{ release = true })
+      assert-equals(layer.transcript-row.!, 39)
+      let after = editor/paint(a)
+      assert-equals(after.cursor-y, 7)
+      assert-equals(after.cursor-x, at.x)
+      assert(not after.hide)
+      assert(after.row-text(7).contains-string("line39"))
+    }
+    a.key("k")
+    assert-equals(layer.transcript-row.!, 38)
+    let after = editor/paint(a)
+    assert(after.row-text(after.cursor-y).contains-string("line38"))
+    assert(a.text().matches("untouched"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-panel-click-uses-the-nearest-text-and-clamps-to-a-grapheme() {
+    let lines: span[editor/transcript-line] = [
+      .0 | .{ content = "a雪b" }, .0, .0 | .{ content = "c" }, .0, .0
+    ]
+    let hit = editor/reading-point/nearest(lines, 1, 3).!
+    assert-equals(hit.row, 0)
+    assert-equals(hit.byte, 1)
+    assert-equals(hit.column(), 2)
+    let last = editor/reading-point/nearest(lines, 9, 30).!
+    assert-equals(last.row, 2)
+    assert-equals(last.byte, 0)
+    assert(editor/reading-point/nearest([], 0, 0).is-none())
+    assert(editor/reading-point/nearest([.0, .0], 1, 0).is-none())
+  }
+
   fn(test-runtime) retained-blocks-and-actions-survive-replacement-and-scratch-reset() {
     let live = lifetime/census/live
     let a = editor/new()

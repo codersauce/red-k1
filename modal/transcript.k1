@@ -6,6 +6,22 @@ use plugins/view
 type reading-point = { lines: span[transcript-line], row: size, byte: size }
 
 ns for reading-point {
+  // Blank separators have no selectable cell. Pick the nearest text row,
+  // preferring the one above when the distances are equal.
+  fn nearest(lines: span[transcript-line], row: size, column: size): ?reading-point {
+    if lines.is-empty() return :none
+    let point = reading-point.{ lines, row = 0, byte = 0 }
+    let below = point
+    let found = point.seek(row, -1)
+    if (not found) or point.row < row {
+      if below.seek(row, 1) {
+        if (not found) or below.row - row < row - point.row { point = below }
+      } else if not found return :none
+    }
+    point.at-column(column)
+    :some point
+  }
+
   fn text(self): string { self.lines.[self.row].content }
 
   fn column(self): size {
@@ -141,7 +157,10 @@ fn transcript-motion(layer: *view, key: string): bool {
     layer.transcript-goal = :some (layer.transcript-goal ? goal)
     point.at-column(layer.transcript-goal.!)
   } else { layer.transcript-goal = :none }
-  let first = bounds.offset.min(point.row).max(point.row + 1 - visible)
+  // Following a resized tail changes the displayed offset. A motion
+  // reveals its destination from the last explicit scroll position.
+  let first = if key == "G" (lines.len() - visible).max(0)
+              else layer.transcript-start.min(point.row).max(point.row + 1 - visible)
   layer.top = if key == "G" 0 else (lines.len() - visible - first).max(0)
   layer.scrollback-held = key != "G"
   layer.transcript-row = :some point.row

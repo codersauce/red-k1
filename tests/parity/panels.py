@@ -16,12 +16,22 @@ STEPS = ["\x05", *(f"\x17{op}" for op in (">", "L", "z", "z", "J", "+", "r")),
          ":panel-layout-reset bogus\r", ":panel-layout-reset neotree\r"]
 
 
+def project(exe, reference, **options):
+    # Both sessions write to their own config and state directories. Keep
+    # those outside the tree and give each editor the same visible entries.
+    def prepare(home, env):
+        for name in ("docs", "src"):
+            (home / "project" / name).mkdir()
+    return first_launch(exe, reference, workspace="project", name="project/demo.txt",
+                        prepare=prepare, **options)
+
+
 def run(exe, reference):
-    with first_launch(exe, reference) as (ed, cfg):
+    with project(exe, reference) as (ed, cfg):
         ed.send("q")
         ed.wait(lambda: "WELCOME TO RED" not in ed.screen)
         records = []
-        root = str(cfg.parent.parent)
+        root = str(cfg.parent.parent / "project")
         for key in STEPS:
             ed.send(key, frame=False)
             deadline = time.monotonic() + 0.16
@@ -40,8 +50,8 @@ def edit_after_resize(exe, reference, home, *, dock=True):
     original = "the editor\n"
     opening = ["\x05", *(f"\x17{op}" for op in ">J+Kj")] if dock else []
     frames, files = [], []
-    with first_launch(exe, reference, home=home, content=original) as (ed, cfg):
-        path = home / "demo.txt"
+    with project(exe, reference, home=home, content=original) as (ed, cfg):
+        path = home / "project/demo.txt"
         ed.send("q")
         ed.sees("NORMAL")
         for step in [*opening, (35, 11), "x", ":w\r", "u", ":w\r", (96, 26)]:
@@ -56,9 +66,10 @@ def edit_after_resize(exe, reference, home, *, dock=True):
                     files.append(path.read_bytes())
             settle(ed, 0.18)
             frames.append(frame(ed))
+        assert sorted(p.name for p in path.parent.iterdir()) == ["demo.txt", "docs", "src"]
         if dock:
             data = json.loads((cfg / "preferences.json").read_bytes())
-            saved = data["panel_layouts"][str(home)]["neotree"]
+            saved = data["panel_layouts"][str(path.parent)]["neotree"]
             assert saved["side"] == "top" and saved["horizontal_size"] == 9, saved
     assert files == [b"he editor\n", b"the editor\n"]
     return frames

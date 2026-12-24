@@ -578,6 +578,37 @@ CASES = {
 }
 
 
+def click(x, y):
+    return f"\x1b[<0;{x};{y}M\x1b[<0;{x};{y}m"
+
+
+# The last available row changes when focus adds the action footer.
+# Keep the old viewport for the hit test and inspect the visible cursor
+# again after each click and navigation step.
+NUMBERED = "\n".join(f"line{i:02}" for i in range(40))
+WITH_FOOTER = panel(side="right", width=40, actions=[HIDDEN | {"key": "r", "label": "run"}])
+ROWS = [WITH_FOOTER, content(NUMBERED + "\n"), [80, 12]]
+CASES.update({
+    "hit-tail": [*ROWS, click(43, 9), click(43, 8), click(43, 8), "k", "j"],
+    "hit-focus": [*ROWS, FOCUS_IT, click(43, 8), click(43, 5), click(43, 8)],
+    "hit-before-footer": [*ROWS, click(43, 6), "l", "k", "j"],
+    "hit-top": [*ROWS, click(43, 3), "j", "k", "j"],
+    "hit-blank": [*ROWS, click(43, 10), "k", click(44, 8)],
+    "hit-no-final-break": [WITH_FOOTER, content(NUMBERED), [80, 12], click(43, 10), click(43, 9)],
+    "hit-no-controls": [panel(side="right", width=40), content(NUMBERED), [80, 12], click(43, 10), "k", "j"],
+    "hit-add-action": [panel(side="right", width=40), content(NUMBERED), [80, 12], click(43, 9),
+                       set_actions([HIDDEN]), click(43, 9), set_actions([]), click(43, 10)],
+    "hit-scroll": [*ROWS, "\x1b[<64;43;6M", click(43, 6), "j", "k", "G"],
+    "hit-older": [*ROWS, FOCUS_IT, "gg", click(43, 6), click(45, 8), "j", "k"],
+    "hit-left": [panel(side="left", width=40, actions=[HIDDEN]), content(NUMBERED), [80, 12],
+                 click(4, 10), click(4, 9), click(3, 5), "j"],
+    "hit-wide": [WITH_FOOTER, content("a雪b\nlast line"), [80, 12], click(44, 3), "j", "k", click(69, 4)],
+    "hit-gap": [WITH_FOOTER, content("alpha\n\ngamma"), [80, 12], click(44, 4), "j", "k", click(77, 4)],
+    "hit-resize": [WITH_FOOTER, content(NUMBERED), FOCUS_IT, [80, 12], click(43, 7),
+                   [96, 26], click(59, 17), "j", [81, 14], click(44, 11)],
+})
+
+
 # #553. A single oversized panel can cover the active document in Red.
 # Render the same history with explicit sizes leaving ten columns or
 # five rows for the file. The original RPC replies and events still match.
