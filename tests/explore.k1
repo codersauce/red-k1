@@ -1,4 +1,60 @@
 #if k1/test ns tests-explore {
+  fn(test-runtime) helix-help-shows-the-binding-that-runs-in-the-current-file() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    a.surface-size(96, 26)
+    let b = a.install("main.rs", "fn run() {}\n", :none)
+    test-mapped-input/configure(a, "keys.normal.F6='DeleteCurrentLine'")
+    a.open-shortcuts()
+    let help = a.shortcuts.&
+    help.edit("sample")
+    assert-equals(help.hits.len, 1)
+    assert-equals(help.rows.[help.hits.[0]].key, "Space V")
+    a.choose-shortcut()
+    assert-equals(a.notes.entries.len, 1)
+    assert-equals(b.data.revision, 0)
+    a.open-shortcuts()
+    help.edit("F6")
+    assert(help.hits.is-empty())
+    help.close()
+    test-editor/keys(a, [" ", "o", "e"])
+    assert(a.msg.contains-string("Space o ? opens keyboard shortcuts"))
+    test-editor/keys(a, [" ", "o", "?"])
+    assert(help.open)
+    let found = false
+    for index in help.hits {
+      let row = help.rows.[index]
+      if row.group != "Explore" continue
+      assert(row.key.starts-with("Space o "))
+      if row.key == "Space o q" {
+        help.index = it-index
+        found = true
+      }
+    }
+    assert(found)
+    a.choose-shortcut()
+    assert(not a.explore.enabled)
+    assert(not help.open)
+    assert-equals(b.data.revision, 0)
+  }
+
+  fn(test-runtime) explore-help-never-suggests-a-key-that-would-edit-the-file() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("sample.rs", "fn x() {}\n", :none)
+    let override = "keys.normal.' '.e.'?'='DeleteCurrentLine'"
+    test-mapped-input/configure(a, override)
+    a.explore-command("on")
+    assert(a.msg.contains-string(":explore help opens keyboard shortcuts"))
+    test-mapped-input/configure(a, "$override\nkeys.normal.F6={ ExploreCommand='help' }")
+    a.explore-command("on")
+    assert(a.msg.contains-string("F6 opens keyboard shortcuts"))
+    a.explore-command("off")
+    test-editor/keys(a, [" ", "e", "j"])
+    assert(not a.explore.enabled)
+  }
+
   fn(test-runtime) explore-follows-scoped-names-after-scratch-reset-and-refresh() {
     syntax/replaying-fixtures = true
     defer { syntax/replaying-fixtures = false }

@@ -24,26 +24,28 @@ ns for app {
       }
       view.forget()
       self.end-gesture()
-      self.say("Code explore off.")
+      self.notice("Code explore off.")
       return
     }
     if toggle or arg == "on" {
       view.enabled = true
+      let action = std/json/to-value(.{ ExploreCommand = "help" })
+      let key = commands/normal-key(commands/host-bindings(self), action) ? ":explore help"
       let extra = if toggle " Double-click a name to follow it." else ""
-      self.say("Code explore on. Space e ? opens keyboard shortcuts.$extra")
+      self.notice("Code explore on. $key opens keyboard shortcuts.$extra")
       return
     }
     if arg == "skeleton" or arg == "skel" {
       view.enabled = true
       view.dim = not view.dim
-      self.say(if view.dim "Dim on. Calls into this project, and library calls that touch the system, stay bright."
+      self.notice(if view.dim "Dim on. Calls into this project, and library calls that touch the system, stay bright."
                else "Dim off.")
       return
     }
     if arg == "?" or arg == "help" {
       view.enabled = true
       self.open-shortcuts-for(:explore)
-      self.say("Keyboard shortcuts.")
+      self.notice("Keyboard shortcuts.")
       return
     }
     if arg == "index" or arg == "scan" { self.explore-index(false, ""); return }
@@ -51,7 +53,7 @@ ns for app {
     if arg == "refresh" {
       view.active.clear()
       if view.enabled view.sync(self.active())
-      self.say("Re-read this file.")
+      self.notice("Re-read this file.")
       return
     }
     if arg == "back" or arg == "forward" {
@@ -60,13 +62,15 @@ ns for app {
     }
     if arg == "follow" or arg == "definition" or arg == "def" or arg == "type" or
        arg == "next" or arg == "prev" or arg == "previous" {
-      view.enabled = true
       let b = self.active()
-      view.sync(b)
-      if arg == "follow" { self.say(view.follow-at(self.view().cursor)); return }
+      let step = arg == "next" or arg == "prev" or arg == "previous"
+      if not step { view.enabled = true }
+      if view.enabled view.sync(b)
+      else if not view.active.current(b) { self.notice("no references for this name"); return }
+      if arg == "follow" { self.notice(view.follow-at(self.view().cursor)); return }
       if self.explore-target(arg) is {
         :ok target -> self.explore-go(target, true),
-        :err why -> self.say(why)
+        :err why -> self.notice(why)
       }
       return
     }
@@ -77,7 +81,7 @@ ns for app {
     let state = self.explore.&
     let next = state.index + (if forward 1 else -1)
     if next < 0 or next >= state.trail.len() {
-      self.say(if forward "End of the review trail." else "Start of the review trail.")
+      self.notice(if forward "End of the review trail." else "Start of the review trail.")
       return
     }
     state.index = next
@@ -168,10 +172,10 @@ ns for app {
     if self.lookup(target.buffer) is :some to self.switch-to(to)
     else if target.path.non-empty() and disk/os/kind(target.path.to-c()) == 0 {
       if self.open-text(target.path) is :err why { self.warn(why); return }
-    } else { self.say("buffer ${target.buffer} is no longer open"); return }
+    } else { self.notice("buffer ${target.buffer} is no longer open"); return }
     self.view().jumps.remember(original)
     self.moved(target.at.min(self.text().len()))
     if record state.remember(from, target)
-    self.say(if record "→ $label" else "trail · $label")
+    self.notice(if record "→ $label" else "trail · $label")
   }
 }

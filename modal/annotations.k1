@@ -98,15 +98,9 @@ ns for app {
   // Only suggest a key that runs the action by itself. Space C, for
   // example, edits source comments in Helix and can be remapped in Vim.
   fn sample-notice(*self, first: size, last: size) {
-    let replace = ""
-    let clear = ""
-    for item in commands/host-bindings(self) {
-      if item.mode != 0 break
-      if item.action is :str name {
-        if name == "AddSampleInlineComment" and replace.is-empty() { replace = " · ${item.sequence} replace" }
-        if name == "ClearInlineComments" and clear.is-empty() { clear = " · ${item.sequence} clear" }
-      }
-    }
+    let keys = commands/host-bindings(self)
+    let replace = if commands/normal-key(keys, :str "AddSampleInlineComment") is :some key " · $key replace" else ""
+    let clear = if commands/normal-key(keys, :str "ClearInlineComments") is :some key " · $key clear" else ""
     let scope = if first == last "line ${first + 1}" else "lines ${first + 1}–${last + 1}"
     self.notice("sample comment · $scope$replace$clear")
   }

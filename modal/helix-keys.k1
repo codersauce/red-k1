@@ -314,14 +314,18 @@ ns for app {
     let count = self.count.max(1)
     self.reset-keys()
     if binding is :null return true
-    let action = value/str(binding, "")
+    if not self.hx-host-action(value/str(binding, ""), count) self.mapped-action(binding, 0)
+    true
+  }
+
+  fn hx-host-action(*self, action: string, count: size): bool {
     if self.hx-space-clipboard(action, count) return true
     if action is {
       "FelixBlockComments" -> self.hx-comments("block"),
       "FelixLineComments" -> self.hx-comments("line"),
       "FelixToggleComments" -> self.hx-comments("auto"),
       "InlineAssist" -> self.prepare-agent(true, ""),
-      _ -> self.mapped-action(binding, 0)
+      _ -> return false
     }
     true
   }

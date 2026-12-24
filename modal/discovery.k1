@@ -27,7 +27,7 @@ ns for app {
     if self.multi-action(name) return true
     if self.mapped-edit(name, argument) or self.position-action(name, argument) return true
     if self.viewport-action(name, argument) or self.navigation-action(name, argument) return true
-    if self.hx.enabled and self.hx-space-clipboard(name, self.count.max(1)) return true
+    if self.hx.enabled and self.hx-host-action(name, self.count.max(1)) return true
     if name is {
       "AdjustNumber" -> {
         let delta = value/number(value/field(argument, "delta"), 0)

@@ -1,9 +1,11 @@
 """Compare F1, help topics, focus, navigation and invocation in both editors."""
 
 import argparse
+import json
 from pathlib import Path
 import sys
 import tempfile
+import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
@@ -39,6 +41,8 @@ TOPICS = {
     "spaces": [":help close   window\r", "/", "\x7f", ESC, ESC],
     "paste": [":h no-such-key\r", "\x15", ESC + "[200~close\n window" + ESC + "[201~", ESC, ESC],
     "helix": [":h select\r", "\t", "\t", "q"],
+    "helix-sample": [HELP + "/sample", "\t", "\t", HELP],
+    "helix-explore": [":h dim all\r", "\t", "\t", "q"],
     "narrow": [":help change\r", "j", "j", "q"],
     "blank": [":help    \r", "\t", ESC],
     "run": [":h close window\r", "\r", "\t", "\r"],
@@ -59,17 +63,49 @@ for name, steps in TOPICS.items():
     CASES["topic-" + name] = launch, cols, rows, steps
 
 
-def run(binary, reference, home, case):
+def helix_profile():
+    # For the second Rust run, give the shortcut browser the editor's
+    # native Helix bindings. Empty action lists mask inherited Vim keys.
+    runtime = Path(__file__).resolve().parents[2] / "runtime"
+    native = json.loads((runtime / "key-contexts.json").read_bytes())["felix"]
+    native["normal"][" "]["w"] = native["normal"]["Ctrl-w"]
+    # F1 is reserved by the editor even outside the Helix table.
+    native["normal"]["F1"] = "KeyboardShortcuts"
+    defaults = tomllib.loads((runtime / "default_config.toml").read_text())["keys"]
+    actions = json.loads((runtime / "actions.json").read_bytes())["actions"]
+
+    def group(item):
+        return isinstance(item, dict) and not (len(item) == 1 and next(iter(item)) in actions)
+
+    def value(item):
+        if isinstance(item, dict):
+            return "{" + ",".join(f"{json.dumps(k)}={value(v)}" for k, v in item.items()) + "}"
+        return json.dumps(item)
+
+    def bindings(prefix, old, current):
+        for key in sorted(set(old) | set(current)):
+            path = prefix + "." + json.dumps(key)
+            prior = old.get(key, {})
+            new = current.get(key, {} if prefix == "keys" else [])
+            if group(new):
+                yield from bindings(path, prior if group(prior) else {}, new)
+            else:
+                yield f"{path} = {value(new)}\n"
+
+    return "".join(bindings("keys", defaults, native))
+
+
+def run(binary, reference, home, case, *, host_profile=False):
     launch, cols, rows, steps = CASES[case]
 
     def prepare(root, env):
         cfg = root / ("config/red" if reference else "config/red-k1")
         cfg.mkdir(parents=True)
-        (cfg / "config.toml").touch()
+        (cfg / "config.toml").write_text(helix_profile() if host_profile else "")
 
     frames = []
     topic = case.removeprefix("topic-")
-    options = ["editing_model=helix"] if case == "topic-helix" else []
+    options = ["editing_model=helix"] if case.startswith("topic-helix") else []
     if topic in TOPIC_BINDINGS:
         mode, query = TOPIC_BINDINGS[topic]
         options.append(f"keys.{mode}.F6={{SearchKeyboardShortcuts='{query}'}}")
@@ -103,20 +139,27 @@ def run(binary, reference, home, case):
     return frames
 
 
-def compare(red, cases):
-    total = failed = 0
+def compare(red, cases, strict=False):
+    total = corrected = failed = 0
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="rk-keys-", dir="/tmp") as tmp:
             home = Path(tmp).resolve() / "project"
             before = run(red, True, home, case)
             home.rename(home.with_name("reference"))
             after = run(BINARY, False, home, case)
-            for i, (a, b) in enumerate(zip(before, after, strict=True)):
+            expected = before
+            if case.startswith("topic-helix") and not strict:
+                home.rename(home.with_name("port"))
+                expected = run(red, True, home, case, host_profile=True)
+            for i, (raw, control, actual) in enumerate(zip(before, expected, after, strict=True)):
                 total += 1
-                if why := difference(a, b):
+                if why := difference(control, actual):
                     failed += 1
                     print(f"{case} {i + 1} {why}")
-    print(f"{total - failed}/{total} styled keyboard help screens matched.")
+                elif raw != actual:
+                    corrected += 1
+    print(f"{total-failed-corrected} direct matches, {corrected} Helix keymap controls, "
+          f"{failed} differences in {total} styled help screens.")
     if failed:
         raise SystemExit(1)
 
@@ -125,5 +168,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="compare only the unmodified shortcut list")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

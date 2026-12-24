@@ -226,7 +226,10 @@ ns for app {
       help.surface = mode-name(self.mode)
       help.local("Esc", "Cancel", "<Esc>")
     }
-    let keys = mem/with-arena(a, commands/keymap(self))
+    let document = self.current-panel().is-none()
+    if document and self.hx.enabled and index == 2 { index = 0 }
+    let keys = if document mem/with-arena(a, commands/host-bindings(self))
+               else mem/with-arena(a, commands/keymap(self))
     let rows = mem/with-arena(a, commands/collect(self, keys))
     let entries = mem/with-arena(a, commands/shortcuts(rows, keys))
     for row in entries {
