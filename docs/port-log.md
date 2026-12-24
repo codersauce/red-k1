@@ -250,6 +250,21 @@ Six evidence records now cite the same [completion driver function](../tests/par
 
 The [terminal package tests](../tests/parity/package_terminal.py) matched ten plugin command results including colors, nine tool approval transcripts and eight native grammar approval records. The driver declined two Rust prompts. K1 required explicit trust. A local package manager trial installed, disabled, enabled and removed a package without using a catalog.
 
+**Ex command comparisons at `de15636`.** The frozen Mac terminal (`0912ab8bfc72`) passed all 58 groups in a separate run against isolated Rust `80d78e10`.
+
+| Area | Coverage |
+| --- | --- |
+| Commands | 87 Ex screens, 162 command views and 86 plugin command screens with four replies |
+| Startup | Seven histories and six receipts |
+| [Quitting](../tests/parity/quit.py) | 119 matching screens, 11 matching exits and four independently checked quit safeguards |
+| [Mapped saves](../tests/parity/mapped_saves.py) | 64 mappings, 486 direct screens, one separate check and 487 disk checks |
+| Shell filters | 285 of 298 screens matched directly, 13 cursor positions checked separately and 107 saves |
+| [Shell input and output](../tests/parity/shell_io.py) | 15 cases, 37 direct screens, 12 control screens and 12 writes |
+| Shell and language servers | Six cases, 23 messages and ten saves |
+| Substitution | 82 cases, 431 screens and 164 saves including undo |
+| Substitution and language servers | Nine cases, 37 messages and 18 saves |
+| [Repeated substitution](../tests/parity/substitute_repeat.py) | Seven histories with 31 of 58 screens matching directly. The driver checked all 58 against a separate control and verified 14 file results including undo. |
+
 **Static checks at `de15636`.** The Windows x64 console (`5eb1919900cf`) and desktop (`815e3ef11edc`) passed system DLL and resource checks. The Intel Mac terminal (`2a3c3aa9d056`) and desktop (`b096c2827643`) passed architecture and local signature checks. These checks did not launch the cross-built executables.
 
 **Windows x64 under Wine 8 at `de15636`.** The first guest run passed the file and split checks. The console helper then exited with status 1 after reporting mode 152, before the command marker appeared. The cause remains unknown.
