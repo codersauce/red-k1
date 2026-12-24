@@ -216,6 +216,10 @@ The [Vim shortcut checks](../tests/parity/vim_routes.py) covered 14 cases and 36
 
 The final Mac development checks passed 983 sanitizer tests, 22 keyboard cases and a separate 46-stream comparison with 148 key reports. An initial process command named a nonexistent Python module. The corrected run passed 34 process tests, and the sanitizer run covered `messages.k1`. The signed hidden AppKit test checked `Ctrl-Shift-J`.
 
+The frozen Apple Silicon archive at `8b2ef79` (terminal digest prefix `3a1f3d0212b4`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 983 tests per runtime configuration. The process suite took 191.990 seconds, with 602 passes and three skips. The desktop build passed strict verification of its ad hoc signature and hidden AppKit checks including `Ctrl-Shift-J` and a 1080 × 680 capture.
+
+The benchmark completed 100,000 moves and redraws in 2,220 ms while a Debian guest was active. Other checks overlapped archive validation. The Intel Mac and Windows x64 builds passed static checks.
+
 ### Following links in a panel transcript
 
 At `2a2055d` (tree `c8841ace`), `]l` and `[l` move between links. Enter, Ctrl-click and double-click use the same destination even when a label wraps. A file link must point to an existing file. A relative path can also match the current file or a unique open file by suffix.
