@@ -236,6 +236,19 @@ The frozen Mac terminal passed all 53 groups against the complete Rust `80d78e10
 
 The same Windows binaries passed console and desktop smoke tests under Wine 8 in an offline guest with a local font. All seven hashes matched on three checks. The tool and recovery checks covered cleanup across 26 folders, a prepared 1,010-byte draft and separate `trial` and `Trial` sessions. The host verified both exports, including the 1072 × 634 frame and 160 × 168 picture. This run covered neither transcript search on Windows nor native Windows execution.
 
+### Checking what Lua receives from a partial selection
+
+An earlier development run passed 75 of 77 Lua groups. Two differences reflected existing K1 behavior, also seen on the preceding build. When a block covers only the first cell of `🌊`, the excerpt contains one space for that cell. Hidden control characters appear as dots.
+
+At `dd1ec60`, only the tests changed. The [context driver](../tests/parity/lua_context.py) uses a second Rust session with two spaces in place of the wide character. The [read driver](../tests/parity/lua_reads.py) uses visible dots in a separate session to locate hidden controls. The live and offline checks still use the original buffer bytes. Strict samples retained the partial-block difference and two hidden rows.
+
+The frozen Mac terminal from `2049e9c` (`7d439a5eb50e`) first passed 14 of 15 groups against the complete Rust `80d78e10` terminal. The fifth `line-end` frame still showed Visual mode in Rust after Escape. Five unchanged repeats passed. Waiting for Escape alone gave 13 of 15 groups, with a late mode in `line-callback` and a late row change in `line-end`. The original causes remain unconfirmed.
+
+The driver now checks progress after each step, including the requested mode and destination. Both affected cases passed four repeats each, followed by all 15 groups on the same binary. No provider started.
+
+- The 39 read histories covered 178 direct screen matches, ten separate #550 highlight checks and two #548 marker checks, with 69 live replies and 12 offline fixtures.
+- The 34 context cases matched 33 replies directly and checked the block excerpt independently. They also matched 33 screens directly and checked the NUL marker separately.
+
 ### Showing Git markers after repository discovery
 
 At `1c2076f` (tree `79962fa9`), K1 schedules its first check as soon as it finds the repository, using the bundled Git plugin’s existing delay for grouping refresh requests. An earlier experiment ran an extra status check. The final Mac development build issued five Git calls during the first 6.1 seconds with the plugin enabled. Two identified the repository, one read status and two compared the index and working file. With the plugin disabled it made no Git calls.
