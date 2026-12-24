@@ -68,8 +68,11 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
   let visible = bounds.visible
   let offset = bounds.offset
   let selected = selected-turn(layer, transcript)
+  let marked = bounds.highlight(layer)
   for row in transcript.drop(offset).take(visible) {
-    row.paint(f, x + 1, y + bounds.heading + it-index, width - 2, selected, layer.selected-action)
+    let line = y + bounds.heading + it-index
+    row.paint(f, x + 1, line, width - 2, selected, layer.selected-action)
+    if marked is :some range { range.paint(f, x, line, offset + it-index, row) }
   }
   if layer.status.non-empty() {
     if layer.busy {
@@ -123,8 +126,7 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
       let row = transcript.[current]
       let start = row.start()
       let at = unicode/at-column(row.content, (layer.transcript-column - start).max(0), 1)
-      let end = unicode/previous(row.content, row.content.len())
-      f.cursor-x = x + start + unicode/column(row.content, at.min(end), 1)
+      f.cursor-x = x + (start + unicode/column(row.content, at.min(row.last-byte()), 1)).min(width - 2)
       f.cursor-y = y + bounds.heading + current - offset
       f.hide = false
       f.bar = false
@@ -161,7 +163,7 @@ fn transcript-layout(layer: *view): transcript-geometry {
   let configured = value/number(value/nested(layer.options.data, "composer", "rows"), 1)
   let actions = buttons.find-index(fn item. (not value/yes(value/field(item, "show_in_header"), true)) and
     value/yes(value/field(item, "enabled"), true)).is-some()
-  let footer = layer.focused and layer.region is :transcript and layer.composer.area.is-none() and actions
+  let footer = layer.focused and layer.uses-panel-keys() and layer.composer.area.is-none() and actions
   let reserved = if layer.busy 2 else if layer.status.non-empty() 1 else 0
   let chrome: size = if actions 3 else 2
   // Leave one line for the transcript and include the action row in the cap.

@@ -55,18 +55,18 @@ ns for reading-point {
       self.byte = unicode/previous(text, self.byte)
       return true
     }
-    if step > 0 {
+    if step > 0 and self.byte < text.len() {
       let end = unicode/next(text, self.byte, 0, 1).end
-      if end < text.len() { self.byte = end; return true }
+      if end < text.len() or self.lines.[self.row].soft-space { self.byte = end; return true }
     }
     let row = self.row + step
     if row < 0 or row >= self.lines.len() or not self.seek(row, step) return false
-    if step < 0 { self.byte = unicode/previous(self.text(), self.text().len()) }
+    if step < 0 { self.byte = self.lines.[self.row].last-byte() }
     true
   }
 
   fn class(self): size {
-    if self.text().is-empty() return 0
+    if self.byte >= self.text().len() return 0
     let cp = unicode/decode(self.text(), self.byte).value
     if unicode/whitespace(cp) 0 else if keyword-char(cp) 1 else 2
   }
@@ -104,6 +104,9 @@ fn transcript-motion(layer: *view, key: string): bool {
   let row = (layer.transcript-row ? bounds.offset).min(lines.len() - 1)
   let point = reading-point.{ lines, row, byte = 0 }
   point.at-column(layer.transcript-column)
+  if lines.[row].soft-space and layer.transcript-column >= lines.[row].start() + display-cells(point.text()) {
+    point.byte = point.text().len()
+  }
   let goal = point.column()
   let step: size = 0
   let visible = bounds.visible.max(1)
@@ -166,6 +169,10 @@ fn transcript-motion(layer: *view, key: string): bool {
   layer.transcript-row = :some point.row
   layer.transcript-start = first
   layer.transcript-column = point.column()
+  if layer.transcript-selection is :some mark {
+    let head = bounds.offset-at(point.row, layer.transcript-column)
+    layer.transcript-selection = :some (mark | .{ head })
+  }
   true
 }
 

@@ -58,7 +58,15 @@ ns for app {
         let order: size = if p.dock.position.edge is {
           :top -> 0, :bottom -> 1, _ -> if p.dock.responsive 3 else 2
         }
-        if order == pass p.dock.place(body.&, p.visible.*, self.zoomed, p.focused.*)
+        if order != pass continue
+        let width = p.dock.box.width
+        p.dock.place(body.&, p.visible.*, self.zoomed, p.focused.*)
+        if p.layer is :some layer and layer.transcript-selection is :some mark and width != p.dock.box.width {
+          if transcript-layout(layer).locate(mark.head) is :some hit {
+            layer.transcript-row = :some hit.row
+            layer.transcript-column = hit.column
+          }
+        }
       }
     }
     body | .{ height = body.height + 1 }

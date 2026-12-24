@@ -1,0 +1,101 @@
+#if k1/test ns test-transcript-selection {
+  use std/json/json
+  use test-rpc-ui/connect
+
+  fn open(a: *editor/app, w: *plugins/worker, text: string): *plugins/view {
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    let id = "history"
+    let new = std/json/to-value(.{ id, title = "Output", side = "left", width = 42 })
+    let _ = a.rpc-host(w, rpc-panels/CREATE, new).!
+    update(a, w, text)
+    let _ = a.rpc-host(w, "red/TextPanelFocus", std/json/to-value(.{ id })).!
+    w.views.[0]
+  }
+
+  fn update(a: *editor/app, w: *plugins/worker, text: string) {
+    let block = std/json/to-value(.{ id = "body", text })
+    let data = std/json/to-value(.{ id = "history", blocks = [block]: span[json] })
+    let _ = a.rpc-host(w, rpc-panels/CONTENT, data).!
+  }
+
+  fn key(a: *editor/app, name: string) {
+    let mark = mem/current-arena().mark()
+    a.key(name)
+    mem/current-arena().pop-to-mark(mark)
+  }
+
+  fn(test-runtime) selection-survives-streaming-and-releases-the-replaced-owner() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 32)
+    let w = connect(a, "reader")
+    let reserved: size = 0
+    for n in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      let layer = open(a, w, "a🌊é")
+      key(a, "v")
+      key(a, "l")
+      key(a, "l")
+      assert(layer.transcript-selection.is-some())
+      update(a, w, "a🌊é new output $n")
+      mem/current-arena().pop-to-mark(mark)
+      key(a, "y")
+      assert-equals(a.vim.registers.[0].value, "a🌊é")
+      assert(not a.vim.registers.[0].lines)
+      assert(layer.transcript-selection.is-none())
+      key(a, "V")
+      let next = open(a, w, "second")
+      assert(next.transcript-selection.is-none())
+      key(a, "y")
+      assert-equals(a.vim.registers.[0].value, "a🌊é")
+      assert(a.text().matches("original\n"))
+      if n == 2 { reserved = lifetime/census/live }
+      if n > 2 assert-equals(lifetime/census/live, reserved)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) word-motion-can-cross-a-wrap-space-and-return-without-losing-it() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 32)
+    let w = connect(a, "reader")
+    let word = editor/repeated("a", 37)
+    let text = "$word beta gamma"
+    let layer = open(a, w, text)
+    for k in ["v", "w", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "$word b")
+    for k in ["j", "v", "h", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, " b")
+    for k in ["V", "y"]: span[string] { key(a, k) }
+    assert(a.vim.registers.[0].lines)
+    assert-equals(a.vim.registers.[0].value, "$text\n")
+    assert-equals(layer.transcript-column, 1)
+    assert(a.text().matches("original\n"))
+  }
+
+  fn(test-runtime) pointer-release-cannot-retarget-a-new-panel-with-the-same-name() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 30)
+    let w = connect(a, "output")
+    let layer = open(a, w, "alpha beta\nline two")
+    let pos = terminal/mouse.0 | .{ x = layer.dock.box.x + 1, y = layer.dock.box.y + 2 }
+    a.click(pos)
+    a.click(pos | .{ x = pos.x + 6, button = 32 })
+    let view = editor/transcript-layout(layer)
+    assert-equals(view.highlight(layer).!.text(view.lines), "alpha b")
+    let other = open(a, w, "a different answer")
+    a.click(pos | .{ x = pos.x + 2, button = 32 })
+    a.click(pos | .{ release = true })
+    assert(other.transcript-selection.is-none())
+    assert(other.transcript-press.is-none())
+    assert(a.vim.registers.[0].value.is-empty())
+    assert(a.text().matches("original\n"))
+  }
+}

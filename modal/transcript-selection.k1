@@ -1,0 +1,138 @@
+// Anchors count selectable graphemes across the panel, including spaces
+// consumed by word wrapping. Resolve them against the current layout for
+// both painting and copy. The resolved rows live for this event only.
+ns editor
+use plugins/view
+use screen/frame
+
+type reading-range = {
+  first: size, last: size, start: size, stop: size, linewise: bool
+}
+
+ns for transcript-geometry {
+  fn highlight(self, layer: *view): ?reading-range {
+    if (not layer.focused) or not layer.region is :transcript return :none
+    let mark = layer.transcript-selection.try
+    let from = self.locate(mark.anchor.min(mark.head)).try
+    let to = self.locate(mark.anchor.max(mark.head)).try
+    let first = from.row
+    let last = to.row
+    if mark.linewise {
+      while first > 0 and self.lines.[first - 1].wrapped { first = first - 1 }
+      while last + 1 < self.lines.len() and self.lines.[last].wrapped { last = last + 1 }
+      return :some .{ first, last, start = 0, stop = self.lines.[last].content.len(), linewise = true }
+    }
+    let a = self.lines.[first]
+    let b = self.lines.[last]
+    let start = unicode/at-column(a.content, (from.column - a.start()).max(0), 1)
+    let end = unicode/at-column(b.content, (to.column - b.start()).max(0), 1)
+    let stop = if end >= b.content.len() end + (if b.soft-space 1 else 0)
+               else unicode/next(b.content, end, 0, 1).end
+    :some .{ first, last, start, stop, linewise = false }
+  }
+}
+
+ns for reading-range {
+  fn text(self, lines: span[transcript-line]): string {
+    let out = string-builder/new()
+    for index in self.first.until(self.last + 1) {
+      let row = lines.[index]
+      let start = if index == self.first self.start else 0
+      let stop = if index == self.last self.stop else row.content.len()
+      out.write(row.content.slice(start, stop.min(row.content.len())))
+      if index == self.last {
+        if row.soft-space and self.stop > row.content.len() out.write(" ")
+        break
+      }
+      // Prompt borders and headings carry no selectable characters.
+      if row.style is :top or row.style is :bottom or row.style is :heading continue
+      if row.rich is :some rich and rich.rule continue
+      if row.soft-space out.write(" ")
+      else if not row.wrapped out.write("\n")
+    }
+    if self.linewise and not out.peek().ends-with("\n") out.write("\n")
+    out.build()
+  }
+
+  fn paint(self, f: *frame, x: size, y: size, index: size, row: transcript-line) {
+    if index < self.first or index > self.last or row.content.is-empty() return
+    let from = if index == self.first self.start else 0
+    let stop = if index == self.last self.stop else row.content.len()
+    let left = x + row.start() + unicode/column(row.content, from, 1)
+    let right = x + row.start() + unicode/column(row.content, stop.min(row.content.len()), 1)
+    let prior = screen/override-color.0
+    let ink: size = 0
+    for col in left.until(right.min(f.cols)) {
+      let c = f.cells.[y * f.cols + col].&
+      let base = screen/override-color.{ fg = f.foreground(c.*), bg = f.background(c.*) }
+      if ink == 0 or prior.fg != base.fg or prior.bg != base.bg {
+        let selected = panel-selection(f, base, true)
+        ink = f.ink-index(selected.fg, selected.bg)
+        prior = base
+      }
+      c.ink = ink
+    }
+  }
+}
+
+ns for app {
+  fn transcript-select(*self, layer: *view, key: string): bool {
+    if key == "v" or key == "V" {
+      let linewise = key == "V"
+      if layer.transcript-selection is :some prior and prior.linewise == linewise {
+        layer.transcript-selection = :none
+      } else if layer.transcript-row is :some row {
+        let at = transcript-layout(layer).offset-at(row, layer.transcript-column)
+        layer.transcript-selection = :some .{ anchor = at, head = at, linewise }
+      }
+      layer.motion-count = 0
+      return true
+    }
+    if layer.transcript-selection.is-none() return false
+    if key == "<Esc>" {
+      layer.transcript-selection = :none
+      return true
+    }
+    if key != "y" and key != "<Enter>" return false
+    let bounds = transcript-layout(layer)
+    require bounds.highlight(layer) is :some range else { return true }
+    let text = range.text(bounds.lines)
+    layer.transcript-selection = :none
+    layer.transcript-goal = :none
+    if key == "<Enter>" {
+      let _ = transcript-motion(layer, "G")
+      if (not layer.disabled) and layer.composer.area.is-some() { layer.region = :prompt }
+    } else {
+      layer.transcript-row = :some range.first
+      let row = bounds.lines.[range.first]
+      layer.transcript-column = row.start() + unicode/column(row.content, range.start, 1)
+    }
+    if text.non-empty() self.default-register(text, range.linewise)
+    true
+  }
+}
+
+// Once pressed, a drag stays with its original reader even across a
+// divider. Moving above or below the content scrolls one row per event.
+fn transcript-drag(layer: *view, m: terminal/mouse, anchor: size) {
+  let bounds = transcript-layout(layer)
+  if bounds.visible == 0 return
+  let box = layer.dock.box
+  let top = box.y + bounds.heading
+  let limit = (bounds.lines.len() - bounds.visible).max(0)
+  let row = m.y - top
+  let offset = bounds.offset
+  if row < 0 { offset = (offset - 1).max(0) }
+  else if row >= bounds.visible { offset = (offset + 1).min(limit) }
+  let pos = offset + row.max(0).min(bounds.visible - 1)
+  require reading-point/nearest(bounds.lines, pos, m.x - box.x) is :some hit else { return }
+  let head = bounds.offset-at(hit.row, hit.column())
+  layer.transcript-row = :some hit.row
+  layer.transcript-column = hit.column()
+  if head != anchor or layer.transcript-selection.is-some() {
+    layer.transcript-selection = :some .{ anchor, head, linewise = false }
+    layer.transcript-start = offset
+    layer.top = limit - offset
+    layer.scrollback-held = true
+  }
+}

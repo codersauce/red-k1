@@ -8,13 +8,19 @@ use std/json/json
 type line-style = either(u8) { normal, activity, error, top, heading, prompt, bottom }
 type transcript-line = {
   style: line-style, content: string, label: string, action: string, turn: size,
-  rich: ?text-panel/row, code: ?span[highlight/run], soft-space: bool
+  rich: ?text-panel/row, code: ?span[highlight/run], wrapped: bool, soft-space: bool
 }
 
 ns for transcript-line {
   fn start(self): size {
     if self.rich is :some row { return if row.list-marker() 1 else row.indent + 1 }
     if (self.style is :prompt) 3 else 1
+  }
+
+  // A wrap at whitespace keeps that separator as a zero-cell position.
+  // It can be reached horizontally but has no mouse hit target.
+  fn last-byte(self): size {
+    if self.soft-space self.content.len() else unicode/previous(self.content, self.content.len())
   }
 
   fn paint(self, f: *frame, x: size, y: size, width: size, selected: size, action: string) {
@@ -100,7 +106,7 @@ fn panel-lines(
         let content = string-builder/new()
         if row.list-marker() content.write(row.marker)
         for cell in row.cells { content.write(cell.text) }
-        output.append(.0 | .{ rich = :some row, code, content = content.build(), soft-space = row.soft-space })
+        output.append(.0 | .{ rich = :some row, code, content = content.build(), wrapped = row.wrapped, soft-space = row.soft-space })
       }
       continue
     }
@@ -158,7 +164,7 @@ fn append-plain(lines: *list[transcript-line], text: string, width: size) {
       "…"
     } else rest.take(end)
     let space = end < rest.len() and rest.[end] == ' '
-    lines.append(.0 | .{ content = part, soft-space = space })
+    lines.append(.0 | .{ content = part, wrapped = true, soft-space = space })
     rest = rest.drop(end + (if space 1 else 0))
     if rest.is-empty() return
   }
@@ -196,8 +202,7 @@ ns for transcript-geometry {
     for line in self.lines {
       if it-index == row {
         let col = (column - line.start()).max(0)
-        let end = unicode/previous(line.content, line.content.len())
-        let at = unicode/at-column(line.content, col, 1).min(end)
+        let at = unicode/at-column(line.content, col, 1).min(line.last-byte())
         return offset + unicode/grapheme-index(line.content, at)
       }
       offset = offset + unicode/grapheme-index(line.content, line.content.len()) + (if line.soft-space 1 else 0)

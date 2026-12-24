@@ -237,6 +237,14 @@ ns for app {
   }
 
   fn text-panel-mouse(*self, m: terminal/mouse): bool {
+    if m.button & 3 == 0 and (m.release or m.button & 32 != 0) {
+      if self.input-target() is :some target and target.layer.transcript-press is :some anchor {
+        let layer = target.layer
+        if m.release { layer.transcript-press = :none; return true }
+        transcript-drag(layer, m, anchor)
+        return true
+      }
+    }
     for w in self.workers {
       if w.failed continue
       for layer in w.views {
@@ -321,6 +329,7 @@ ns for app {
           layer.transcript-goal = :none
           layer.transcript-row = :some hit.row
           layer.transcript-column = hit.column()
+          layer.transcript-press = :some bounds.offset-at(hit.row, hit.column())
         }
         return true
       }

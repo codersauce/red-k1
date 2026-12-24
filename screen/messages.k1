@@ -137,6 +137,17 @@ fn task-rank(task: *messages/record): size {
   if task.phase is { :failed -> 2, :running -> 1, _ -> 0 }
 }
 
+fn notification-contrast(f: *frame, y: size, width: size, ink: role) {
+  let background = screen/channels(f.rgb(:paper))
+  for key in screen/notification-keys(ink) {
+    if f.swatch(key) is :some tone {
+      f.tint(0, y, width, tone.raw.readable(background, 4.5).decimal())
+      return
+    }
+  }
+  f.tint(0, y, width, f.rgb(:text))
+}
+
 // A rejected command can stop a macro while its message stays neutral.
 // An unrelated plugin's attention badge must not change that distinction.
 fn message-ink(style: message-style, ordinary: role): role {
@@ -211,7 +222,7 @@ fn draw-issue(
     }
     let ink: role = if task.phase is { :succeeded -> :added, :failed -> :diagnostic-error, _ -> :text }
     let n = f.label(0, y, room, elide-right(prefix.concat(task.summary), room), ink, :paper, false)
-    if not ink is :text { contrast-text(f, 0, y, n, ink, :paper) }
+    if not ink is :text { notification-contrast(f, y, n, ink) }
     return true
   }
   // A foreground command result takes the text slot. The badge still
@@ -241,6 +252,6 @@ fn draw-attention(f: *frame, y: size, room: size, label: string, ink: role, coun
   let width = display-cells(suffix)
   let available = if width > 0 room - width - 1 else room
   let n = f.label(0, y, available, elide-right(label, available), ink, :paper, false)
-  if not ink is :text { contrast-text(f, 0, y, n, ink, :paper) }
+  if not ink is :text { notification-contrast(f, y, n, ink) }
   let _ = f.label(room - width, y, width, suffix, :hint, :paper, false)
 }

@@ -33,7 +33,10 @@ fn hint(key: string, short: string, group: string, label: string, token: string)
 
 fn panel-mode(layer: *view): string {
   if (not layer.focused) or layer.region is :actions return "NAV"
-  if layer.region is :transcript return "SCROLLBACK NORMAL"
+  if layer.region is :transcript {
+    require layer.transcript-selection is :some mark else { return "SCROLLBACK NORMAL" }
+    return if mark.linewise "SCROLLBACK VISUAL LINE" else "SCROLLBACK VISUAL"
+  }
   let draft = layer.composer.area.!
   if draft.visual() return "VISUAL"
   if (draft.mode is :normal) "NORMAL" else "INSERT"
@@ -59,7 +62,7 @@ fn panel-hints(mode: string): span[key-hint] {
       hint("y", "copy", "Selection", "Copy the selection", "y"),
       hint("v/V", "select", "Selection", "Select characters / lines", "v")
     ],
-    "SCROLLBACK VISUAL" -> [
+    "SCROLLBACK VISUAL" or "SCROLLBACK VISUAL LINE" -> [
       hint("Enter", "copy + latest", "Actions", "copy + latest", "<Enter>"),
       hint("motions", "extend", "Selection", "Extend the selection", "l"),
       hint("y", "copy", "Selection", "Copy the selection", "y"),
@@ -104,7 +107,7 @@ fn surface-references(mode: string): span[reference] {
   if mode is {
     "NAV" -> NAV,
     "SCROLLBACK NORMAL" -> TRANSCRIPT,
-    "SCROLLBACK VISUAL" -> TRANSCRIPT.drop-right(1),
+    "SCROLLBACK VISUAL" or "SCROLLBACK VISUAL LINE" -> TRANSCRIPT.drop-right(1),
     "NORMAL" or "VISUAL" -> NORMAL,
     "INSERT" -> INSERT,
     _ -> []

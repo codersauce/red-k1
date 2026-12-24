@@ -87,26 +87,37 @@ fn theme-swatch(colors: json, names: span[string]): ?theme-color {
 // surface can blend it over the actual background, including status bands.
 type feedback = { error: theme-color, warning: theme-color, info: theme-color, hint: theme-color, success: theme-color }
 
+// The status row falls back to the editor text when a theme omits a
+// tone. Popups and diagnostics use the same names with their own defaults.
+fn notification-keys(ink: role): span[string] {
+  if ink is {
+    :diagnostic-error -> #static [
+      "editorError.foreground", "notificationsErrorIcon.foreground", "errorForeground",
+      "list.errorForeground", "terminal.ansiRed"
+    ],
+    :diagnostic-warning -> #static [
+      "editorWarning.foreground", "notificationsWarningIcon.foreground", "list.warningForeground", "terminal.ansiYellow"
+    ],
+    :added -> #static [
+      "gitDecoration.addedResourceForeground", "editorGutter.addedBackground", "testing.iconPassed", "terminal.ansiGreen"
+    ],
+    _ -> []
+  }
+}
+
 ns for feedback {
   fn read(colors: json): feedback {
     let blue = theme-color/solid(.{ r = 90, g = 160, b = 220 })
     .{
-      error = theme-swatch(colors, [
-        "editorError.foreground", "notificationsErrorIcon.foreground", "errorForeground",
-        "list.errorForeground", "terminal.ansiRed"
-      ]) ? theme-color/solid(.{ r = 242, g = 85, b = 90 }),
-      warning = theme-swatch(colors, [
-        "editorWarning.foreground", "notificationsWarningIcon.foreground", "list.warningForeground", "terminal.ansiYellow"
-      ]) ? theme-color/solid(.{ r = 213, g = 164, b = 88 }),
+      error = theme-swatch(colors, notification-keys(:diagnostic-error)) ? theme-color/solid(.{ r = 242, g = 85, b = 90 }),
+      warning = theme-swatch(colors, notification-keys(:diagnostic-warning)) ? theme-color/solid(.{ r = 213, g = 164, b = 88 }),
       info = theme-swatch(colors, [
         "editorInfo.foreground", "notificationsInfoIcon.foreground", "terminal.ansiBlue"
       ]) ? blue,
       hint = theme-swatch(colors, [
         "editorHint.foreground", "editorInlayHint.foreground", "descriptionForeground"
       ]) ? blue,
-      success = theme-swatch(colors, [
-        "gitDecoration.addedResourceForeground", "editorGutter.addedBackground", "testing.iconPassed", "terminal.ansiGreen"
-      ]) ? theme-color/solid(.{ r = 75, g = 170, b = 95 })
+      success = theme-swatch(colors, notification-keys(:added)) ? theme-color/solid(.{ r = 75, g = 170, b = 95 })
     }
   }
 }

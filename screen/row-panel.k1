@@ -12,10 +12,13 @@ fn row-colors(f: *frame, spec: json, fallback: screen/override-color): screen/ov
 
 fn panel-selection(f: *frame, ink: screen/override-color, content: bool): screen/override-color {
   let paper = screen/channels(ink.bg)
-  let requested = f.named("list.activeSelectionBackground") ? f.rgb(:chosen)
-  let bg = screen/channels(requested).contrast(paper, 3.0)
-  let fg = if content ink.fg else f.named("list.activeSelectionForeground") ? f.rgb(:chosen-text)
-  .{ fg = screen/channels(fg).contrast(bg, 4.5).decimal(), bg = bg.decimal() }
+  let bg = if f.swatch("list.activeSelectionBackground") is :some selected {
+    selected.raw.readable(paper, 3.0)
+  } else screen/channels(f.rgb(:chosen)).contrast(paper, 3.0)
+  let fg = if content screen/channels(ink.fg).contrast(bg, 4.5)
+           else if f.swatch("list.activeSelectionForeground") is :some label label.raw.readable(bg, 4.5)
+           else screen/channels(f.rgb(:chosen-text)).contrast(bg, 4.5)
+  .{ fg = fg.decimal(), bg = bg.decimal() }
 }
 
 fn panel-segments(

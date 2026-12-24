@@ -366,7 +366,7 @@ fn footer(a: *app, f: *frame) {
     let line = if msg.contains('\n') messages/one-line(msg) else msg
     let n = f.label(0, y, room, elide-right(line, room), ink, :paper, false)
     if ink is :diagnostic-warning or ink is :diagnostic-error or ink is :added {
-      contrast-text(f, 0, y, n, ink, :paper)
+      notification-contrast(f, y, n, ink)
     }
   }
 }

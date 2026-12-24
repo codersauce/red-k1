@@ -3,7 +3,7 @@ use editor/display-cells
 
 type row = {
   cells: span[markdown/glyph], indent: size, marker: string, heading: bool,
-  quote: bool, rule: bool, soft-space: bool
+  quote: bool, rule: bool, wrapped: bool, soft-space: bool
 }
 type link = { first: size, start: size, end: size, url: string }
 
@@ -20,7 +20,7 @@ fn append-code(lines: *list[row], text: string, base: size, width: size) {
     let label = if tab " " else if glyph.printable text.slice(at, glyph.end) else "·"
     for 0.until(if tab 4 else 1) {
       if line.width > 0 and line.width + glyph.cells > width {
-        lines.append(.0 | .{ cells = line.glyphs.as-span().drop(from) })
+        lines.append(.0 | .{ cells = line.glyphs.as-span().drop(from), wrapped = true })
         from = line.glyphs.len
         line.width = 0
       }
@@ -95,7 +95,7 @@ fn append(lines: *list[row], links: *list[link], text: string, base: size, width
       })
     }
     let soft-space = stop < glyphs.len() and glyphs.[stop].text == " "
-    lines.append(.0 | .{ cells, marker, indent, heading = title, quote, soft-space })
+    lines.append(.0 | .{ cells, marker, indent, heading = title, quote, wrapped = stop < glyphs.len(), soft-space })
     if not quote { marker = "" }
     begin = stop
     while begin < glyphs.len() and glyphs.[begin].text == " " { begin = begin + 1 }

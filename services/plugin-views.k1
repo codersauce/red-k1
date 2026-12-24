@@ -44,6 +44,9 @@ type view = {
   hidden-compact: bool,
   transcript-column: size,
   transcript-goal: ?size,
+  // Store offsets, never rows or strings borrowed from a rendered frame.
+  transcript-selection: ?{ anchor: size, head: size, linewise: bool },
+  transcript-press: ?size,
   motion-count: size,
   status: string,
   visible: bool,
@@ -98,6 +101,12 @@ ns for view {
   }
 
   fn shows-text(*self): bool { self.text-panel or self.composer.area.is-some() }
+
+  // Command lookup can also inspect an unfocused panel. Its caller
+  // decides which view receives input or can present a shortcut bar.
+  fn uses-panel-keys(*self): bool {
+    self.region is :transcript and self.transcript-selection.is-none()
+  }
 
   fn set-busy(*self, active: bool) {
     if active and not self.busy {
