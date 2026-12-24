@@ -134,6 +134,21 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping the Vim completion menu open across multiple edits
+
+At `5577af6` (tree `e7fc2cde`), typing at several carets can leave the original completion menu visible. K1 keeps its prefix and rejects stale edits and replies. Ctrl-Space requests suggestions for the updated range. Accepting a fresh suggestion applies it at the primary caret and retires the other carets.
+
+Before the late-reply notice changed, five of eight groups passed against isolated Rust `80d78e10`, including 117 single-word screens. The server comparison matched 62 of 63 screens, all 17 saves and ten requests. The remaining screen lacked an explanation for the late reply.
+
+One Helix snippet trial recorded seven requests in Rust and six in K1. A separate typing case matched 70 of 71 screens, with the file visible in one editor and a completion menu in the other after Ctrl-X. Three paired repeats recorded all seven requests on both sides. On the final code, eight focused snippet histories matched 83 screens, 23 requests and 16 saves. The initial differences remain unexplained.
+
+The Mac development build ran two local comparisons against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+- The [multi-cursor tests](../tests/parity/vim_multi_completion.py) matched 472 styled screens and 156 saves per editor across 30 histories.
+- The [local completion server](../tests/parity/completion_server.py) matched all 71 screens, including popup styles, 11 requests and 19 saves per editor. One case held the reply until after Backspace.
+
+The build passed `make check`, 915 sanitizer checks and 51 process tests.
+
 ### Resolving modified Vim keys before inserting text
 
 At `6d952ed` (tree `4ecfa5bbee5e`), an active command or custom mapping takes precedence over text entry. In a Vim file, an unbound Ctrl or Alt character in Insert mode types that character at each caret. For example, Ctrl-W types `w`. Ctrl-L inserts nothing when there is no suggestion to accept.
@@ -159,6 +174,10 @@ The same binary passed 20 isolated repeats. Skipping the wait after Escape repro
 **Full Mac retry at `6d952ed`.** Only `tests/child_test.py` from `ad72e5c` replaced a file in the archive. This time `make` rebuilt the executable. Its digest prefix changed from `a04b70e046d7` to `3e0b4cf9360f`.
 
 The rebuilt archive passed `make check verify sanitize desktop bench`, its self-check, 913 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 180.624 seconds, with 550 passes and three skips. The desktop build passed strict signature verification and hidden AppKit input and undo checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,778 ms while a Debian guest and other builds ran.
+
+The rebuilt terminal (`3e0b4cf9360f`) passed 35 groups against isolated Rust `80d78e10`. It repeated all 78 Insert, 110 movement and 12 Unicode histories with the screen and save counts above. The attachment checks again matched 40 screens, 74 diagnostics and five saves.
+
+Four additional invocations supplied case names to [the key report driver](../tests/parity/key_reports.py), which accepts only the reference binary. Argument parsing stopped those invocations before testing. The corrected standalone run matched 46 terminal streams and 148 key reports against each reference and restored all terminal modes. The 22 keyboard protocol checks also passed again.
 
 ### Sending Vim shortcuts and early input to the Agent
 
