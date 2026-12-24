@@ -42,21 +42,24 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `aa46e1e` | 6,308 | 1,734 | 4,570 | 4 |
 | `50240c3` | 6,308 | 1,601 | 4,703 | 4 |
 | `6f60684` | 6,308 | 1,338 | 4,966 | 4 |
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `50240c3`, 263 new partial records brought the total to 887. All 624 earlier records stayed unchanged. The 720 distinct test references resolved in 139 file revisions across 24 commits. All 109 Helix host bindings now have an interactive comparison. Each remains partial.
+At `aa46e1e`, 133 new partial records brought the total to 1,020. All 887 earlier records stayed unchanged. The 873 distinct test references resolved in 159 file revisions across 31 commits. All 30 [Vim Ctrl-W bindings](#checking-all-30-vim-ctrl-w-bindings) and nine Vim Insert bindings have partial coverage. The historical inventory stayed unchanged and the current report still fails `--accept`.
 
-| Selected areas at `50240c3` | Partial | Unverified | Total |
-| --- | ---: | ---: | ---: |
-| Helix bindings | 109 | 0 | 109 |
-| Vim bindings | 121 | 143 | 264 |
-| Editor actions | 141 | 306 | 447 |
-| Rust tests | 427 | 4,074 | 4,501 |
+| Selected areas | Partial at `50240c3` | Partial at `aa46e1e` | Unverified at `aa46e1e` | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Helix bindings | 109 | 109 | 0 | 109 |
+| Vim bindings | 121 | 167 | 97 | 264 |
+| Editor actions | 141 | 161 | 286 | 447 |
+| Rust tests | 427 | 494 | 4,007 | 4,501 |
 
-Five scope tests passed. The current and historical reports both passed their area checks. Both inventories still fail `--accept`.
+At `50240c3`, 263 new partial records brought the total to 887. All 624 earlier records stayed unchanged. The 720 distinct test references resolved in 139 file revisions across 24 commits. All 109 Helix host bindings gained interactive comparisons. Each remains partial.
+
+Five scope tests passed at `50240c3`. The current and historical reports both passed their area checks. Both inventories failed `--accept`.
 
 At `6f60684`, 127 new records brought the total to 624. All 497 previous records stayed unchanged. The 567 distinct test references resolved in 99 file revisions across 17 commits.
 
@@ -143,6 +146,8 @@ The first Mac development run against the published 0.17.0 terminal matched 766 
 After the driver waited for the field cursor, all 30 histories passed against each of isolated Rust `80d78e10` and the release. Each run matched 767 styled screens directly, checked 78 using separate reference sessions and verified 300 saves per editor. The controls used literal linked values, omitted a removed child field or checked the replacement without the indentation from a modified Tab. In a four-case strict sample against the isolated build, 72 of 113 screens matched directly and 11 of 40 saves differed.
 
 The Mac build passed `make check`, 919 sanitizer checks including four new tests, and 82 process tests. Before the final cursor wait, the multi-cursor comparison against the isolated build matched 472 screens and 156 saves. Local server tests against each reference matched 71 screens, 19 saves and 11 requests.
+
+The final Mac development candidate at `de15636` also passed 43 Helix completion histories against isolated Rust `80d78e10`, with 442 matching screens, 79 requests and 65 saves.
 
 ### Keeping the Vim completion menu open across multiple edits
 
