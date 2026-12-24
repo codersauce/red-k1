@@ -81,12 +81,13 @@ ns for app {
 
   fn syntax-picker(*self) {
     let b = self.active()
-    let detected = language/resolve-input(b.file.path, :indexed b.data.text.&, self.config, self.explicit, true)
+    let detected = self.automatic-filetype(b)
     let kind = if detected.name.is-empty() "unknown" else detected.name
     let provider = language/highlighted(detected, self.config)
     if provider.is-empty() { provider = "none" }
     let p = self.inspect(:syntax, "Syntax", "")
-    p.set-footer("Auto $kind (${detected.origin}) · Highlighter $provider", "")
+    let origin = if b.syntax.recheck is { :pending or :waiting -> "checking", _ -> detected.origin }
+    p.set-footer("Auto $kind ($origin) · Highlighter $provider", "")
     p.add(.0 | .{ title = "auto" })
     p.add(.0 | .{ title = "off" })
     for name in ex/syntax-names(self, "") {

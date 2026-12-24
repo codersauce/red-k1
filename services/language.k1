@@ -164,7 +164,14 @@ fn resolve(path: string, text: string, cfg: json, local: bool): filetype/detecti
 }
 
 fn resolve-input(path: string, source: filetype/input, cfg: json, explicit: json, local: bool): filetype/detection {
+  detect-with(path, source, cfg, explicit, local, :foreground)
+}
+
+fn detect-with(
+  path: string, source: filetype/input, cfg: json, explicit: json, local: bool, mode: filetype/rule-mode
+): filetype/detection {
   let opts = options(cfg, explicit)
+  opts.mode = mode
   if local {
     opts.exists = disk/os/kind(path.to-c()) == 0
     if path.ends-with(".m4") {
@@ -198,7 +205,10 @@ ns for choice {
   }
 
   fn for-input(path: string, source: filetype/input, cfg: json, explicit: json, off: bool): choice {
-    let found = resolve-input(path, source, cfg, explicit, true)
+    from-detection(path, resolve-input(path, source, cfg, explicit, true), cfg, off)
+  }
+
+  fn from-detection(path: string, found: filetype/detection, cfg: json, off: bool): choice {
     let editing = editing-id(path, found.name, cfg)
     if off return .{ lang = "text", label = "", editing, recheck = found.recheck }
     let label = if found.name.non-empty() found.name else found.syntax
@@ -240,7 +250,12 @@ fn dialect(result: filetype/detection): string {
 }
 
 fn describe(name: ?string, text: string, cfg: json, explicit: json, local: bool, structured: bool) {
-  let result = resolve-input(name ? "", :flat text, cfg, explicit, local)
+  let work = filetype/batch/new()
+  let path = name ? ""
+  let result = detect-with(path, :flat text, cfg, explicit, local, :collect work.&)
+  if filetype/blocking(work.&) is :some reply {
+    result = detect-with(path, :flat text, cfg, explicit, local, :completed reply)
+  }
   let ft = result.name
   let lang = highlighted(result, cfg)
   if structured {

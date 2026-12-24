@@ -69,6 +69,7 @@ ns for app {
       if self.error and not had-error { changed = true }
       clock.checkpoint = time/read-cpu-counter()
     }
+    if self.filetype-job.poll(self) { changed = true }
     let idle = clock.last-input == 0 or time/elapsed-ms(clock.last-input) >= 40
     for b in self.buffers {
       if b.indicators.job.pid > 0 and b.indicators.poll() { changed = true }
@@ -79,6 +80,7 @@ ns for app {
           if large { idle = false }
         }
       }
+      if idle and b.syntax.recheck is :pending { self.filetype-job.start(self, b) }
       // Allow at most one parse retry per idle tick across all buffers.
       if idle and b.markdown.retry is :pending {
         idle = false
@@ -132,7 +134,7 @@ ns for app {
     // A small pipe can fill between two bounded reads. Check user input
     // between chunks and resume the normal idle wait when progress stops.
     if self.chooser.job.active-pipe() or self.chooser.files.active-pipe() or self.tree-paths.proc.active-pipe() return 0
-    if self.pictures.requests.active-pipe() return 0
+    if self.pictures.requests.active-pipe() or self.filetype-job.task.proc.active-pipe() return 0
     if self.shell.proc.active-pipe() return 0
     for job in self.jobs { if job.proc.active-pipe() return 0 }
     // Agent tools reply over two pipes. A worker may accept only part
@@ -177,6 +179,7 @@ ns for app {
       for b in self.buffers { if b.markdown.retry is :pending return 1 }
     }
     if self.explore.scan.proc.pid > 0 or self.pictures.requests.waiting() return 5
+    if self.filetype-job.task.proc.pid > 0 return 5
     if self.manager.proc.pid > 0 or self.guide.notes.source.transfer.pid > 0 return 12
     if self.opener.pid > 0 or self.jobs.len > 0 or self.updater.worker.pid > 0 or self.formatter.child.pid > 0 or
        self.shell.proc.pid > 0 or self.copilot.scheduled or self.copilot.server.is-some() or self.clip.proc.pid > 0 or

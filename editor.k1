@@ -39,6 +39,7 @@ type item = {
   syntax: syntax/state,
   brackets: brackets/cache,
   manual-syntax: bool,
+  filetype-cache,
   check-filetype: bool,
   indicators: indicators,
   matches: search-results,
@@ -203,6 +204,7 @@ type app = {
   git-listings: git-status/cache,
   tree-paths: tree-paths/service,
   file-indexes: file-picker/cache,
+  filetype-job,
   tree: tree/state,
   workers: list[*plugins/worker],
   retiring: list[retiring-plugin],
@@ -317,6 +319,7 @@ fn destroy-item(b: *item) {
   b.drop-save()
   b.language.close()
   b.indentation.destroy()
+  b.filetype-cache.memory.release()
   b.syntax.destroy()
   b.indicators.release()
   b.matches.release()
@@ -348,6 +351,7 @@ fn destroy(a: *app) {
   for job in a.jobs { job.close() }
   a.browser.close()
   a.updater.worker.destroy()
+  a.filetype-job.task.proc.destroy()
   a.manager.destroy()
   a.formatter.destroy()
   a.writes.clear()
@@ -540,6 +544,7 @@ ns for app {
   // An edit can move marks and jumps even in windows showing another buffer.
   // Helix updates its own ranges while applying a multi-selection edit.
   fn track(*self, b: *item, deltas: span[doc/delta]) {
+    b.filetype-cache.reply = :none
     b.check-filetype = true
     self.notes.track(b, deltas)
     for d in deltas { self.track-delta(b, d, it-index + 1 == deltas.len()) }

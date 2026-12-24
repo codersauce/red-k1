@@ -137,6 +137,7 @@ ns for app {
     self.reports.forget(b)
     b.language.close()
     b.spelling = ""
+    b.filetype-cache.reply = :none
     b.file.path = b.filename.store(path)
     self.inline-history.track(b.data.id, .0)
     b.markdown.clear()
@@ -211,8 +212,7 @@ ns for app {
     }
     let key = name.to-ascii-lower().drop-while(fn c. c == '.')
     let choice: language/choice = if key is {
-      "off" -> language/choice/off(b.file.path, b.data.text.contents(), self.config, self.explicit),
-      "auto" -> language/choice/automatic(b.file.path, b.data.text.contents(), self.config, self.explicit),
+      "off" or "auto" -> language/choice/from-detection(b.file.path, self.automatic-filetype(b), self.config, key == "off"),
       _ -> {
         let lang = if (key == "k1") "k1" else language/highlighter(key)
         let custom = grammar/expand(key, self.config)

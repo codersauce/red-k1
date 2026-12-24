@@ -1,0 +1,73 @@
+// Filetype rules are text chunks. Validation compiles them without running
+// them. Each invocation gets a separate heap in a short-lived worker.
+ns filetype
+use lua/api
+use lua/vm
+
+let CALLBACK_BYTES: size = 16 * 1024
+let HEAP_BYTES: size = 1024 * 1024
+let CAPTURES: size = 16
+let INSTRUCTIONS: i32 = 50000
+
+type rule-call = { code: string, filetype: string, path: string, contents: string, captures: span[string] }
+type answer = { index: size, name: string }
+
+fn compile-callback(p: ptr, code: string): i32 {
+  api/compile(p, code.data-ptr(), code.len(), "filetypes.rules.callback".to-c(), "t".to-c())
+}
+
+fn check-callback(code: string): result[empty, string] {
+  if code.len() > CALLBACK_BYTES return :err "filetype callback exceeds 16 KiB"
+  let p = vm/limited(HEAP_BYTES)
+  if p == ptr/null return :err "cannot allocate filetype callback"
+  defer vm/close(p)
+  if compile-callback(p, code) != 0 return :err "syntax error: ${lua/result-text(p)}"
+  :ok
+}
+
+fn field(p: ptr, name: string, text: string) {
+  let _ = api/push-string(p, text.data-ptr(), text.len())
+  api/set-field(p, -2, name.to-c())
+}
+
+fn evaluate(call: rule-call): ?string {
+  if call.code.len() > CALLBACK_BYTES or call.contents.len() > CALLBACK_BYTES or
+     call.captures.len() > CAPTURES return :none
+  // Arguments are pushed before the protected call. Leave space for
+  // the environment and the compiled chunk, even for synthetic CLI labels.
+  let size = call.path.len() + call.contents.len()
+  for text in call.captures { size = size + text.len() }
+  if size > HEAP_BYTES / 2 return :none
+  let p = vm/limited(HEAP_BYTES)
+  if p == ptr/null return :none
+  defer vm/close(p)
+  vm/libraries(p)
+  if compile-callback(p, call.code) != 0 return :none
+
+  // Replace the chunk's _ENV. There is no metatable fallback, loader,
+  // editor handle, host bridge, coroutine or protected call in this table.
+  api/table(p, 0, 20)
+  for name in [
+    "assert", "error", "ipairs", "pairs", "next", "select", "tonumber", "tostring", "type",
+    "rawequal", "rawget", "math", "table", "string", "utf8", "_VERSION"
+  ]: span[string] {
+    let key = name.to-c()
+    let _ = api/get-global(p, key)
+    api/set-field(p, -2, key)
+  }
+  field(p, "path", call.path)
+  field(p, "contents", call.contents)
+  api/table(p, call.captures.len().low[i32], 0)
+  for text in call.captures {
+    let _ = api/push-string(p, text.data-ptr(), text.len())
+    api/set-index(p, -2, it-index + 1)
+  }
+  api/set-field(p, -2, "captures".to-c())
+  if api/set-upvalue(p, -2, 1) == ptr/null or vm/invoke(p, 0, INSTRUCTIONS) == 0 return :none
+  let id = if api/kind(p, -1) is {
+    :boolean -> if api/boolean(p, -1) != 0 call.filetype else "",
+    :text -> lua/result-text(p),
+    _ -> ""
+  }
+  if validate-name(id) :some id else :none
+}

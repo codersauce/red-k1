@@ -12,6 +12,7 @@ ns(lib("patterns")) re {
     ctx: ptr
   ): ptr
   fn(extern("pcre2_match_data_create_from_pattern_8")) matches(code: ptr, ctx: ptr): ptr
+  fn(extern("pcre2_get_ovector_count_8")) slots(data: ptr): u32
   fn(extern("pcre2_match_context_create_8")) make-context(alloc: ptr): ptr
   fn(extern("pcre2_set_match_limit_8")) limit(ctx: ptr, count: u32): i32
   fn(extern("pcre2_set_depth_limit_8")) depth(ctx: ptr, count: u32): i32
@@ -116,6 +117,9 @@ ns for matcher {
     }
     self.* = .0
   }
+
+  // The match count excludes trailing groups that did not participate.
+  fn group-count(*self): size { re/slots(self.data).as-size() - 1 }
 
   fn group(*self, text: string, index: size): ?hit {
     if index < 0 or index >= self.captures return :none

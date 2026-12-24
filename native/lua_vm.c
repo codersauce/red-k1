@@ -1,5 +1,5 @@
-/* The Lua interpreter lives in a child of the editor. The hook and
- * allocator protect the worker, and the editor also enforces a deadline. */
+/* User code runs in a worker with an instruction hook and a deadline.
+ * Compiling a settings rule in the editor never invokes its chunk. */
 #include <stdint.h>
 #include <stdlib.h>
 #include "lua.h"
@@ -7,20 +7,21 @@
 #include "lualib.h"
 #include "../vendor/utf8proc/utf8proc.h"
 
-static size_t used;
+/* Lua keeps the allocator context until its last free in lua_close. */
+struct heap { size_t used, limit; };
 
 static void *bounded_alloc(void *ud, void *p, size_t old, size_t n) {
-    (void)ud;
+    struct heap *heap = ud;
     if (p == NULL) old = 0;
-    size_t base = used - old;
+    size_t base = heap->used - old;
     if (!n) {
         free(p);
-        used = base;
+        heap->used = base;
         return NULL;
     }
-    if (n > 64 * 1024 * 1024 - base) return NULL;
+    if (n > heap->limit - base) return NULL;
     void *q = realloc(p, n);
-    if (q) used = base + n;
+    if (q) heap->used = base + n;
     return q;
 }
 static void stop_loop(lua_State *s, lua_Debug *ar) {
@@ -70,15 +71,33 @@ static int scalar_case(lua_State *s) {
     return 1;
 }
 
-lua_State *rk_lua_worker(void) {
-    lua_State *s = lua_newstate(bounded_alloc, NULL, luaL_makeseed(NULL));
-    if (!s) return NULL;
+lua_State *rk_lua_new(size_t limit) {
+    struct heap *heap = malloc(sizeof *heap);
+    if (!heap) return NULL;
+    *heap = (struct heap){0, limit};
+    lua_State *s = lua_newstate(bounded_alloc, heap, luaL_makeseed(NULL));
+    if (!s) free(heap);
+    return s;
+}
+void rk_lua_close(lua_State *s) {
+    void *heap;
+    lua_getallocf(s, &heap);
+    lua_close(s);
+    free(heap);
+}
+void rk_lua_libraries(lua_State *s) {
     luaL_requiref(s, "_G", luaopen_base, 1);
-    luaL_requiref(s, LUA_COLIBNAME, luaopen_coroutine, 1);
     luaL_requiref(s, LUA_TABLIBNAME, luaopen_table, 1);
     luaL_requiref(s, LUA_MATHLIBNAME, luaopen_math, 1);
     luaL_requiref(s, LUA_STRLIBNAME, luaopen_string, 1);
     luaL_requiref(s, LUA_UTF8LIBNAME, luaopen_utf8, 1);
+    lua_settop(s, 0);
+}
+lua_State *rk_lua_worker(void) {
+    lua_State *s = rk_lua_new(64 * 1024 * 1024);
+    if (!s) return NULL;
+    rk_lua_libraries(s);
+    luaL_requiref(s, LUA_COLIBNAME, luaopen_coroutine, 1);
     lua_settop(s, 0);
     lua_pushcfunction(s, source_trace);
     lua_setglobal(s, "source_trace");
@@ -93,12 +112,15 @@ int rk_lua_load(lua_State *s, const char *src, size_t n, const char *name) {
     lua_setglobal(s, name);
     return 1;
 }
+int rk_lua_invoke(lua_State *s, int args, int instructions) {
+    lua_sethook(s, stop_loop, LUA_MASKCOUNT, instructions);
+    int rc = lua_pcall(s, args, 1, 0);
+    lua_sethook(s, NULL, 0, 0);
+    return rc == LUA_OK;
+}
 int rk_lua_call(lua_State *s, const char *name, const char *data, size_t len) {
     lua_settop(s, 0);
     lua_getglobal(s, name);
     lua_pushlstring(s, data, len);
-    lua_sethook(s, stop_loop, LUA_MASKCOUNT, 4000000);
-    int rc = lua_pcall(s, 1, 1, 0);
-    lua_sethook(s, NULL, 0, 0);
-    return rc == LUA_OK;
+    return rk_lua_invoke(s, 1, 4000000);
 }

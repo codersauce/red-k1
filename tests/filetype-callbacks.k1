@@ -1,0 +1,83 @@
+#if k1/test ns test-filetype-callbacks {
+  fn evaluate(code: string): ?string {
+    filetype/evaluate(.{
+      code, filetype = "conf", path = "/work/build.config", contents = "A\0🌊", captures = ["build", ""]
+    })
+  }
+
+  fn(test-runtime) compile-and-run-have-separate-limits() {
+    let spin = "while true do end"
+    assert(filetype/check-callback(spin).is-ok())
+    assert(evaluate(spin).is-none())
+    assert(filetype/check-callback("if then") is :err _)
+    assert(filetype/check-callback(editor/repeated(" ", 16385)) is :err _)
+    assert(evaluate("return string.rep('x', 2097152)").is-none())
+    assert(evaluate("return { name='conf' }").is-none())
+    assert(evaluate("return '../elsewhere'").is-none())
+    assert(evaluate("return true").! == "conf")
+  }
+
+  fn(test-runtime) fresh-lua-environments-copy-only-the-result() {
+    let other = lua/vm/create()
+    assert(other != ptr/null)
+    defer lua/vm/close(other)
+    let mark = mem/current-arena().mark()
+    for 0.until(32) {
+      let previous = evaluate("assert(not memo); memo=1; string.tmp=1; return 'lua'").!
+      let isolated = "assert(not string.tmp and not memo and not _G and not require and not red and not io); "
+      let inputs = "assert(#contents==6 and contents:byte(2)==0 and #captures==2 and captures[2]==''); return 'toml'"
+      let result = evaluate(isolated.concat(inputs)).!
+      assert-equals(previous, "lua")
+      assert-equals(result, "toml")
+      mem/current-arena().pop-to-mark(mark)
+    }
+    let code = "return function() return 'ok' end"
+    assert(lua/vm/load(other, code.data-ptr(), code.len(), "verify".to-c()) != 0)
+    assert-equals(lua/call(other, "verify", "").!, "ok")
+  }
+
+  fn(test-runtime) name-only-rules-never-queue-a-callback() {
+    let cfg = config/parse("[[filetypes.rules]]\npattern='.*'\nfiletype='lua'\ncallback='return true'").!
+    let opts = language/options(cfg, cfg)
+    let work = filetype/batch/new()
+    opts.mode = :collect work.&
+    let _ = filetype/detect("build.sample", :name, opts)
+    assert(work.input.peek().is-empty())
+    let _ = filetype/resolve("build.sample", "test", opts)
+    assert(work.input.peek().non-empty())
+    let before = filetype/resolve("build.sample", "test", opts | .{ mode = :foreground })
+    assert(before.recheck is :pending)
+    let after = filetype/resolve("build.sample", "test", opts | .{ mode = :completed .{ index = 0, name = "toml" } })
+    assert-equals(after.name, "toml")
+    assert-equals(after.origin, "configured")
+  }
+
+  fn waiting(b: *editor/item): editor/filetype-job {
+    b.syntax.recheck = :waiting
+    b.check-filetype = false
+    .{ task = .0, document = b.data.id, generation = b.generation, revision = b.data.revision }
+  }
+
+  fn(test-runtime) manual-syntax-reload-edit-and-close-invalidate-late-replies() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN.merge(config/parse("[lsp]\nenabled=false").!)
+    let b = a.install("build.rkx", "abc\n", :none)
+    let job = waiting(b)
+    assert(job.target(a).!.data.id == b.data.id)
+    a.set-syntax("rust")
+    assert(job.target(a).is-none())
+    assert-equals(b.syntax.lang, "rust")
+    job = waiting(b)
+    b.generation = b.generation + 1
+    assert(job.target(a).is-none())
+    job = waiting(b)
+    a.begin(:user)
+    assert(a.edit(1, 1, "🌊"))
+    assert(a.commit())
+    assert(job.target(a).is-none())
+    job = waiting(b)
+    a.delete-buffer(true)
+    assert(job.target(a).is-none())
+  }
+}

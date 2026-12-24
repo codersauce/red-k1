@@ -1,0 +1,75 @@
+// A detector only describes work. A foreground lookup can use its first
+// non-callback match while the worker checks the earlier candidates.
+ns filetype
+
+type rule-mode = either { foreground, collect(*batch), completed(answer) }
+type batch = { input: string-builder, full: bool }
+let REQUEST_LIMIT: size = 2 * 1024 * 1024
+
+ns for batch {
+  fn new(): batch { .{ input = string-builder/new(), full = false } }
+
+  fn enqueue(*self, call: rule-call) {
+    if self.full return
+    let line = std/json/to-string(call)
+    if line.len() + self.input.peek().len() + 1 > REQUEST_LIMIT {
+      self.full = true
+      return
+    }
+    self.input.write(line)
+    self.input.write("\n")
+  }
+}
+
+fn callback-worker(): i32 {
+  require child/read-job(REQUEST_LIMIT) is :ok input else { return 1 }
+  for line in input.split("\n") {
+    if line.is-empty() break
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    require std/json/parse[rule-call](line) is :ok call else { return 1 }
+    if evaluate(call) is :some id {
+      println(std/json/to-string(answer.{ index = it-index, name = id }))
+      break
+    }
+  }
+  0
+}
+
+// The process owns a copy of the queued input. Its lifetime also bounds
+// native library calls for which Lua's instruction hook cannot run.
+type job = { proc: child/process, started: u64 }
+
+ns for job {
+  fn start(request: *batch): ?job {
+    let bytes = request.input.build()
+    if bytes.is-empty() return :none
+    let proc = child/start([std/sys/exe-path(), "--filetype-worker"]).as-ok().try
+    proc.queue-limit = REQUEST_LIMIT
+    proc.close-after-write = true
+    if not proc.send(bytes) { proc.destroy(); return :none }
+    :some .{ proc, started = std/time/read-cpu-counter() }
+  }
+
+  fn ready(*self): bool {
+    self.proc.pump()
+    self.proc.done() or self.proc.failed or std/time/elapsed-ms(self.started) >= 1500
+  }
+
+  fn result(*self): ?answer {
+    if (not self.proc.done()) or self.proc.failed or self.proc.status != 0 return :none
+    let bytes = self.proc.incoming.view().trim-ascii-space()
+    if bytes.is-empty() or bytes.len() > 512 return :none
+    require std/json/parse[answer](bytes) is :ok reply and reply.index >= 0 and
+            validate-name(reply.name) else { return :none }
+    // A string decoded without escapes may borrow the pipe buffer.
+    :some .{ index = reply.index, name = reply.name.copied() }
+  }
+}
+
+fn blocking(request: *batch): ?answer {
+  let worker = job/start(request).try
+  defer worker.proc.destroy()
+  while not worker.ready() { std/thread/sleep-ms(1) }
+  worker.result()
+}

@@ -35,17 +35,33 @@ fn check-expression(text: string): result[empty, string] {
   :ok
 }
 
+// Rules with the same priority keep their order in the user's settings.
+// Validation and the worker must visit callbacks in the same order.
+fn ordered(rules: span[json]): span[json] {
+  if rules.len() < 2 return rules
+  let index: list[{ at: size, priority: size }] = []
+  for rule in rules {
+    index.append(.{ at = it-index, priority = value/number(value/field(rule, "priority"), 0) })
+  }
+  index.as-buffer().sort-with(fn (a, b) {
+    if a.priority == b.priority a.at.compare(b.at) else b.priority.compare(a.priority)
+  })
+  let sorted: list[json] = []
+  for position in index { sorted.append(rules.[position.at]) }
+  sorted.as-span()
+}
+
 fn validate(settings: json): result[empty, string] {
   if value/number(value/field(settings, "modelines"), 5) > 100 {
     return :err "filetypes.modelines must be between 0 and 100"
   }
-  let rules = list/from-span(value/elements(value/field(settings, "rules")))
-  rules.sort-by(fn item. value/number(value/field(item, "priority"), 0).negated())
+  let rules = ordered(value/elements(value/field(settings, "rules")))
   for item in rules {
     let name = value/prop(item, "filetype")
     if not validate-name(name) return :err "invalid filetype ${unicode/escaped(name, true)}"
     let _ = check-expression(rule-pattern(value/prop(item, "pattern"))).try
     if item.get("contents") is :some :str text { let _ = check-expression(text).try }
+    if item.get("callback") is :some :str code { let _ = check-callback(code).try }
   }
   if value/nested(settings, "preferences", "ft_ignore_pat") is :str text {
     let _ = check-expression(text).try
@@ -78,26 +94,49 @@ ns for detector {
     text
   }
 
+  fn callback(*self, code: string, name: string, matcher: *pattern/matcher, subject: string): ?string {
+    let index = self.callbacks
+    self.callbacks = index + 1
+    if self.options.mode is {
+      :foreground -> :none,
+      :collect batch -> {
+        let captures: list[string] = []
+        for n in 0.until(matcher.group-count().min(CAPTURES)) {
+          captures.append(capture(matcher, subject, n + 1))
+        }
+        batch.enqueue(.{
+          code, filetype = name, path = self.absolute,
+          contents = self.rule-prefix(), captures = captures.as-span()
+        })
+        :none
+      },
+      :completed result -> if result.index == index :some result.name else :none
+    }
+  }
+
   fn custom-rule(*self, stage: size): bool {
-    let best: size = 0
-    let choice = ""
     for r in self.options.rules {
       let priority = value/number(value/field(r, "priority"), 0)
       let order: size = if value/yes(value/field(r, "fallback_only"), false) 2 else if priority < 0 1 else 0
-      if order != stage or (choice.non-empty() and priority <= best) continue
+      if order != stage continue
       if self.input is :name and (r.get("contents").is-some() or r.get("callback").is-some()) continue
       let pat = value/prop(r, "pattern")
       let matcher = if pattern/configured(rule-pattern(pat)) is { :ok m -> m, :err _ -> { continue } }
       defer matcher.destroy()
-      if pat.contains('/') {
-        if matcher.find(self.path, 0).is-none() and matcher.find(self.absolute, 0).is-none() continue
-      } else if matcher.find(self.tail, 0).is-none() continue
+      let subject = if pat.contains('/') self.path else self.tail
+      if matcher.find(subject, 0).is-none() {
+        if (not pat.contains('/')) or matcher.find(self.absolute, 0).is-none() continue
+        subject = self.absolute
+      }
       if r.get("contents") is :some :str contents and not rule-matches(self.rule-prefix(), contents) continue
-      choice = value/prop(r, "filetype")
-      best = priority
+      let name = value/prop(r, "filetype")
+      if r.get("callback") is :some :str code {
+        require self.callback(code, name, matcher.&, subject) is :some answer else { continue }
+        name = answer
+      }
+      self.found = .0 | .{ name, origin = "configured" }
+      return true
     }
-    if choice.is-empty() return false
-    self.found = .0 | .{ name = choice, origin = "configured" }
-    true
+    false
   }
 }

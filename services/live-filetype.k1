@@ -31,7 +31,10 @@ ns for app {
     if not b.check-filetype return false
     b.check-filetype = false
     if b.readonly or b.directory.is-some() or b.preview.is-some() or self.prompt-buffer return false
-    if b.manual-syntax and b.syntax.label.non-empty() return false
+    if b.manual-syntax and b.syntax.label.non-empty() {
+      b.syntax.recheck = :full
+      return false
+    }
     let mark = mem/current-arena().mark()
     defer mem/current-arena().pop-to-mark(mark)
     if b.syntax.recheck is :edges window and (not window.hinted) and not check-edges(b.data.text.&, window.lines) {
@@ -44,6 +47,65 @@ ns for app {
       return false
     }
     if self.apply-syntax(b, choice, b.manual-syntax) is :err reason self.warn(reason)
+    true
+  }
+}
+
+// A manual highlighter can differ from the automatic choice shown in
+// the picker. Keep the answer with the buffer until an edit or reload.
+type filetype-cache = { memory: lifetime/bytes, reply: ?filetype/answer }
+
+ns for app {
+  fn automatic-filetype(*self, b: *item): filetype/detection {
+    let mode: filetype/rule-mode = if b.filetype-cache.reply is :some reply :completed reply else :foreground
+    let name = if b.spelling.non-empty() b.spelling else b.file.path
+    let found = language/detect-with(name, :indexed b.data.text.&, self.config, self.explicit, true, mode)
+    if found.recheck is :pending and not b.syntax.recheck is :waiting {
+      b.syntax.recheck = :pending
+    }
+    found
+  }
+}
+
+// One worker per editor. The syntax state carries the pending flag, so
+// reloading settings or choosing a manual syntax discards the old ticket.
+type filetype-job = { task: filetype/job, document: size, generation: size, revision: size }
+
+ns for filetype-job {
+  fn target(*self, a: *app): ?*item {
+    let b = a.lookup(self.document).try
+    if b.generation != self.generation or b.data.revision != self.revision or
+       b.check-filetype or not b.syntax.recheck is :waiting return :none
+    :some b
+  }
+
+  fn start(*self, a: *app, b: *item) {
+    if self.task.proc.pid > 0 or b.check-filetype return
+    if b.preview.is-some() or b.directory.is-some() or b.scratch.is-some() or a.prompt-buffer return
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    b.syntax.recheck = :full
+    let work = filetype/batch/new()
+    let name = if b.spelling.non-empty() b.spelling else b.file.path
+    let _ = language/detect-with(name, :indexed b.data.text.&, a.config, a.explicit, true, :collect work.&)
+    require filetype/job/start(work.&) is :some task else { return }
+    self.* = .{ task, document = b.data.id, generation = b.generation, revision = b.data.revision }
+    b.syntax.recheck = :waiting
+  }
+
+  fn poll(*self, a: *app): bool {
+    if self.task.proc.pid == 0 return false
+    require self.target(a) is :some b else { self.task.proc.destroy(); return false }
+    if not self.task.ready() return false
+    defer self.task.proc.destroy()
+    b.syntax.recheck = :full
+    let reply = self.task.result() ? filetype/answer.{ index = -1, name = "" }
+    let stored = b.filetype-cache.memory.store(reply.name)
+    b.filetype-cache.reply = :some .{ index = reply.index, name = stored }
+    if reply.index < 0 or (b.manual-syntax and b.syntax.label.non-empty()) return false
+    let detected = a.automatic-filetype(b)
+    let choice = language/choice/from-detection(b.file.path, detected, a.config, b.manual-syntax)
+    if a.apply-syntax(b, choice, b.manual-syntax) is :err reason a.warn(reason)
     true
   }
 }

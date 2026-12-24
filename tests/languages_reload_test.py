@@ -21,6 +21,30 @@ class LanguageReloadTest(unittest.TestCase):
         editor.sees("NORMAL")
         return editor
 
+    def test_filetype_callback_reload_is_atomic_and_keeps_the_draft(self):
+        path = self.root / "build.settings"
+        path.write_text("source\n")
+        rule = "[[filetypes.rules]]\nfiletype='toml'\npattern='(build)[.]settings'\ncallback="
+        self.settings.write_text(rule + """'return captures[1]=="build"'""")
+        ed = self.start(path.name)
+        ed.wait(lambda: " toml " in ed.lines[25])
+        ed.send("A!", frame=False)
+        ed.sees("source!")
+        ed.send("\x1b")
+        ed.wait(lambda: "NORMAL" in ed.lines[25] and " toml " in ed.lines[25])
+        self.settings.write_text(rule + "'if then'")
+        ed.send(":languages reload\r")
+        ed.sees("Language reload failed")
+        self.assertIn(" toml ", ed.lines[25])
+        self.settings.write_text(rule + """'return contents=="source!" and "lua" or true'""")
+        ed.send(":languages reload\r")
+        ed.wait(lambda: " lua " in ed.lines[25])
+        ed.sees("source!")
+        ed.send("u")
+        ed.wait(lambda: " toml " in ed.lines[25] and "source!" not in ed.screen)
+        ed.quit()
+        self.assertEqual(path.read_bytes(), b"source\n")
+
     def test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic(self):
         path = self.root / "script"
         path.write_bytes(b"first\n")

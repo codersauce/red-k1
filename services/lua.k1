@@ -16,14 +16,19 @@ ns(lib("rk")) vm {
     api/set-global(p, name.to-c())
   }
 
-  fn close(p: ptr) { api/close(p) }
+  fn(extern("rk_lua_new")) limited(limit: size): ptr
+  fn(extern("rk_lua_close")) close(p: ptr)
+  fn(extern("rk_lua_libraries")) libraries(p: ptr)
+  fn(extern("rk_lua_invoke")) invoke(p: ptr, count: i32, instructions: i32): i32
 }
 
 ns(lib("lua")) api {
   fn(extern("lua_pushlstring")) push-string(p: ptr, data: ptr, len: size): ptr
   fn(extern("lua_setglobal")) set-global(p: ptr, name: *u8)
   fn(extern("lua_tolstring")) to-string(p: ptr, index: i32, len: *size): ptr
-  fn(extern("lua_close")) close(p: ptr)
+  fn(extern("luaL_loadbufferx")) compile(p: ptr, data: ptr, len: size, name: *u8, mode: *u8): i32
+  fn(extern("lua_setupvalue")) set-upvalue(p: ptr, index: i32, upvalue: i32): ptr
+  fn(extern("lua_setfield")) set-field(p: ptr, index: i32, key: *u8)
 }
 
 fn result-text(p: ptr): string {

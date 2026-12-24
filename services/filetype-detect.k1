@@ -15,6 +15,7 @@ type options = {
   overrides: json,
   bundled: bool,
   rules: span[json],
+  mode: rule-mode,
   modelines: size,
   autoconf: bool,
   hare-depth: size,
@@ -23,7 +24,7 @@ type options = {
 
 // A fixed path can change languages only through its modelines. Remember
 // that a hint was active so deleting the last marker is also an edit.
-type recheck = either { full, edges({ lines: size, hinted: bool }) }
+type recheck = either { full, pending, waiting, edges({ lines: size, hinted: bool }) }
 
 type detection = {
   recheck,
@@ -43,6 +44,7 @@ type detector = {
   lines: span[string],
   suffix: span[string],
   prefix: ?string,
+  callbacks: size,
   last: string,
   input,
   found: detection,
@@ -175,6 +177,7 @@ fn normalized(path: string, home: string): string {
 fn detect(path: string, input, options): detection {
   let name = normalized(path, options.home)
   let ctx = inputs(input, options)
+  ctx.options.rules = ordered(options.rules)
   let backup = false
   loop {
     ctx.found = .0 | .{ origin = "unknown" }
@@ -196,6 +199,7 @@ fn detect(path: string, input, options): detection {
   // Check the underlying rule before a modeline changes its origin.
   let fixed = ctx.found.origin == "extension" or ctx.found.origin == "filename" or ctx.found.origin == "path"
   ctx.modeline()
+  if ctx.callbacks != 0 and options.mode is :foreground { ctx.found.recheck = :pending }
   if fixed and (not ctx.checked-contents) and options.rules.is-empty() {
     ctx.found.recheck = :edges .{
       lines  = options.modelines.min(100).max(1),

@@ -114,6 +114,7 @@ ns for reload {
       }
       b.markdown.clear()
       b.syntax.destroy()
+      b.filetype-cache.reply = :none
       b.syntax = update.syntax
       b.check-filetype = false
       b.indentation.destroy()
