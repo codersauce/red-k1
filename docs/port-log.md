@@ -134,6 +134,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Resolving modified Vim keys before inserting text
+
+At `6d952ed` (tree `4ecfa5bbee5e`), an active command or custom mapping takes precedence over text entry. In a Vim file, an unbound Ctrl or Alt character in Insert mode types that character at each caret. For example, Ctrl-W types `w`. Ctrl-L inserts nothing when there is no suggestion to accept.
+
+With an operator pending, Ctrl-Left supplies a one-character left motion. Otherwise Ctrl-Left and Ctrl-Right are unbound by default. Set `vim_extra_keys = true` to move by words in Normal and Insert modes.
+
+The Mac development build ran the following comparisons separately against isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+| Input | Histories | Screen checks per reference | Saves per editor |
+| --- | ---: | --- | ---: |
+| [Modified Insert keys](../tests/parity/vim_insert_keys.py) | 78 | 791 matching screens | 312 |
+| [Modified movements](../tests/parity/vim_modified_moves.py) | 110 | 624 matching screens | 220 |
+| [Unicode input](../tests/parity/vim_grapheme_input.py) | 12 | 72 direct matches and 60 separate paste checks | 48 |
+
+When several typed characters form one displayed character, K1 keeps the next edit at its boundary. The Unicode checks pasted the same components together in a second reference session to verify the next insertion or Backspace. A strict two-case sample matched ten screens directly and showed 12 raw differences.
+
+Each reference also matched 46 terminal streams and 148 key reports. The isolated comparison included 40 attachment screens, 74 diagnostics and five saves. Local checks passed 22 keyboard protocol tests, 913 sanitizer tests and 43 process tests.
+
 ### Sending Vim shortcuts and early input to the Agent
 
 At `f5fcb65` (tree `ab49b2b2ff1e`), `Alt-a` toggles the conversation, `Alt-n` starts a new one, `Alt-m` opens model selection and `Alt-s` opens session search. Leaving search restores panel focus unless the user switched panes. `Ctrl-W a` focuses the conversation.
