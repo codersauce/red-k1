@@ -193,6 +193,24 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Navigating Helix changes against local HEAD
+
+At `988606a` (tree `752e99342ee6`), Helix compares the current buffer with the committed file. The result includes staged and unsaved edits. Use `]g` and `[g` to move between changes, `[G` and `]G` to jump to the first or last change, and `mig` or `mag` to select the change under the caret. These commands leave the Git index and file untouched.
+
+K1 honors built-in LF and CRLF conversion and keeps a bare CR inside its row. It allows three seconds for Git and 32 MiB per version. If a comparison cannot finish or needs an external checkout filter, K1 preserves the selection and reports the refusal. The test filter recorded zero calls for individual commands and replay.
+
+The initial Mac development run passed 32 of 36 cases. The driver mistook `unsaved` for `saved` and expected a deletion and insertion to share an undo step. After correcting the expectations, 52 [Git change histories](../tests/parity/helix_changes.py) matched 340 styled screens and 109 saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+Six additional bare-CR cases checked 12 saves per editor against independent expected bytes. All 33 screens differed in strict mode against each reference. The six deletions differed from the isolated reference and matched the release. The Mac checks included 968 sanitizer tests, four Git plugin tests and five repeats of the macro refusal test.
+
+**Time to show the new position.** The test alternated `]G` and `[G` in a ten-line file, waiting for `9:5` and `2:6` in the decoded terminal status. It verified the Git index bytes. After a warm-up, the test ran all six orders of the three executables and excluded the first two of 22 keystrokes in each run. That left 120 measured keys per executable, with no guest or build running.
+
+| Mac terminal | Median | 95th percentile |
+| --- | ---: | ---: |
+| Isolated Rust `80d78e10` | 8.551 ms | 11.597 ms |
+| Earlier K1 with serial reads | 36.332 ms | 44.334 ms |
+| K1 with concurrent reads | 11.551 ms | 15.284 ms |
+
 ### Preserving the order of repeated text during edits
 
 At `736ddb5` (tree `0122900d`), the [shared comparison code](../files/line-diff.k1) searches for edits from both ends and keeps only the latest set of reachable positions in each direction. When repeated text allows equally short edits, both searches use a consistent order. The tests reconstruct the requested text from the resulting ranges.
@@ -228,6 +246,8 @@ The disjoint case used less time and scratch space. The other three batches took
 | [Git range edits](../tests/parity/git_range.py) | 527 matching screens, 527 index checks and 67 HEAD checks |
 
 **Local Mac packages.** The same clean archive produced a terminal package (`86dec975acc0`), ZIP (`06704e0b994b`) and DMG (`58f597cf2af0`). These are SHA-256 prefixes. The app used an ad hoc signature. Strict signature verification and hidden app checks passed in the staging directory, after unzipping and on the read-only mounted image. The checks compared contents, resources and the Applications link. The disk image tool printed a deprecation warning during attachment and detachment. The volume detached successfully. The packages stayed local and were neither notarized nor published.
+
+The terminal extracted from the `736ddb5` tar archive matched the original (`a4480e9685b6`). Repeating the [repeated-text](../tests/parity/repeated_changes.py) and [Helix reload](../tests/parity/helix_reload.py) comparisons against isolated Rust `80d78e10` gave the same results.
 
 **Paired editor benchmark on December 24.** The same Mac ran the frozen terminals from `cc34524` (`13f2ecce4920`) and `736ddb5` (`a4480e9685b6`) between 16:51:33 and 16:52:17 UTC. After one excluded warm-up pair, nine pairs alternated the order of the executables. Each trial covered 100,000 moves and redraws. Times below are milliseconds in pair order.
 
