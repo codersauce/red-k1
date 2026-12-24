@@ -216,6 +216,10 @@ On the earlier K1 build, pressing `x` as the header appeared deleted the first l
 
 The final [Mac development comparison](../tests/parity/lua_command_input.py) covered 24 histories against each of the complete Rust `80d78e10` terminal and the published 0.17.0 release. Nineteen matched directly, and five protected outcomes used independent checks. Each editor made 48 verified saves including undo. The build passed 1,000 sanitizer tests. The focused process run had 50 passes and two skips.
 
+**Replaying edits after Lua.** An early run passed 11 of 12 cases. Typing `ihello` produced a buffer completion popup only after the Lua command. K1 now publishes each replayed edit through the ordinary typing path. Before the final change to invocation IDs, a [local server](../tests/lua_command_input_test.py) recorded versions 2 through 6 and the same text after each letter in both input paths on all three builds.
+
+An earlier version also rejected a fresh `x` after the new file became visible. The corrected behavior passed focused checks. The 19 focused sanitizer tests included a late success, a late rejection and 32 replacement cycles.
+
 ### Searching sent prompts and answers
 
 At `2049e9c` (tree `391a8ef4`), press Tab in a conversation to read the transcript. Search forward with `/` or backward with `?`. Matching is literal and case-sensitive across soft wraps. Results include sent prompts and answers. Queued prompts, plain logs and tool activity stay outside the search. The composer keeps its unsent draft.
