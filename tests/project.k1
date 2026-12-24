@@ -112,9 +112,10 @@
       defer editor/destroy(fresh)
       let _ = fresh.install("source.rs", t.contents(), :none)
       let reference = editor/paint(fresh)
-      assert-equals(t.other-breaks, i % 2)
+      assert-equals(t.rows(), 2 - i % 2)
       assert-equals(frame.encode(1), reference.encode(1))
-      let function = syntax/enclosing(b.syntax.&, t.start(1) + 4, "f").!
+      let second = first.len() + 1 - i % 2
+      let function = syntax/enclosing(b.syntax.&, second + 4, "f").!
       assert-equals(syntax/name-of(t, function), "second")
     }
   }

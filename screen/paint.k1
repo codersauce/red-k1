@@ -191,7 +191,9 @@ fn draw-content(
       } else if text.[at] == '\t' or cells < g.cells {
         f.fill-styled(x, y, cells, colors.fg, bg)
       } else if not g.printable {
-        f.put(x, y, "·", 1, :dim, bg, false)
+        let cp = unicode/decode(text, at).value
+        let separator = cp == 0x2028 or cp == 0x2029
+        f.put(x, y, "·", 1, if separator colors.fg else :dim, bg, false)
       } else {
         f.put(x, y, text.slice(at, g.end), g.cells, colors.fg, bg, false)
         // Felix measures the components of joined emoji. Continue the
@@ -224,23 +226,12 @@ fn draw-content(
     col = end
     at = g.end
   }
-  // LS and PS have a visible separator in Red. Keep it out of the
-  // editable line so a Vim end-of-line edit cannot join the rows.
-  let separator = t.other-breaks > 0 and part.end == t.end(part.row) and t.after(part.row) - part.end == 3
-  if separator and col >= left and col < left + l.width {
-    f.put(area.x + l.gutter + col - left, y, "·", 1, :text, paper, false)
-  }
   if focus and a.hx.enabled and part.end == t.end(part.row) and col >= left and col < left + l.width {
     let cell = hx-cell(ranges, part.end, t.after(part.row))
     if not cell is :none {
       let colors = helix-colors(cell, .{ fg = :text, bg = paper }, active)
       let x = area.x + l.gutter + col - left
-      f.put(x, y, if separator "·" else " ", 1, colors.fg, colors.bg, false)
-      // A selection continuing past LS or PS covers both its visible
-      // marker and the blank line-end cell, just as in the reference.
-      if separator and cell is :selected and col + 1 < left + l.width {
-        f.put(x + 1, y, " ", 1, colors.fg, colors.bg, false)
-      }
+      f.put(x, y, " ", 1, colors.fg, colors.bg, false)
     }
   }
   if focus and (not a.hx.enabled) and a.mode is :visual and

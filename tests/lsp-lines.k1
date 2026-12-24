@@ -1,0 +1,65 @@
+#if k1/test ns test-lsp-lines {
+  fn expect(t: *doc/text, at: size, row: size, character: size) {
+    let p = lsp/locate(t, at)
+    let flat = lsp/flat-position(t.contents(), at)
+    assert-equals(p.line, row)
+    assert-equals(p.character, character)
+    assert-equals(flat.line, row)
+    assert-equals(flat.character, character)
+    assert-equals(p.byte(t).!, at)
+  }
+
+  fn(test-runtime) protocol-rows-and-editor-rows-roundtrip-through-the-gap() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("sample.rs", "one💡\rtail\nthird🌊\n", :none)
+    let t = b.data.text.&
+    assert-equals(t.rows(), 2)
+    assert(t.has-standalone-cr())
+    expect(t, 7, 0, 5)
+    expect(t, 8, 1, 0)
+    expect(t, 12, 1, 4)
+    expect(t, 22, 2, 7)
+    expect(t, 23, 3, 0)
+    assert(lsp/position.{ line = 0, character = 4 }.byte(t).is-none())
+    assert(lsp/position.{ line = 1, character = 5 }.byte(t).is-none())
+    assert(lsp/position.{ line = 4, character = 0 }.byte(t).is-none())
+    a.land-at(1, 1, true, false)
+    assert-equals(a.view().cursor, 9)
+    assert-equals(t.row(a.view().cursor), 0)
+    a.land-at(2, 2, true, false)
+    assert-equals(a.view().cursor, 15)
+    assert-equals(t.row(a.view().cursor), 1)
+    a.begin(:user)
+    assert(a.edit(8, 8, "\n"))
+    assert(a.commit())
+    for i in 0.until(16) {
+      if i > 0 a.undo(i % 2 == 0)
+      let paired = i % 2 == 0
+      assert-equals(t.has-standalone-cr(), not paired)
+      assert-equals(t.rows(), if paired 3 else 2)
+      if paired {
+        expect(t, 9, 1, 0)
+        expect(t, 13, 1, 4)
+        expect(t, 23, 2, 7)
+      } else {
+        expect(t, 8, 1, 0)
+        expect(t, 12, 1, 4)
+        expect(t, 22, 2, 7)
+      }
+    }
+  }
+
+  fn(test-runtime) server-edits-replace-the-exact-byte-range-after-cr() {
+    let source = "first\rone🌊two\r\nlast\r"
+    let t = doc/text/new(source)
+    defer t.destroy()
+    let range: lsp/extent = .{ start = .{ line = 1, character = 3 }, end = .{ line = 1, character = 5 } }
+    let patch = lsp/parse-edit(t.&, std/json/to-value(.{ range, newText = "Z" })).!
+    assert-equals(t.slice(patch.start, patch.stop), "🌊")
+    assert-equals(lsp/patched(source, [patch]), "first\roneZtwo\r\nlast\r")
+    let inside = range | .{ start = .{ line = 1, character = 4 } }
+    assert(lsp/parse-edit(t.&, std/json/to-value(.{ range = inside, newText = "Z" })) is :err _)
+    expect(t.&, t.len(), 3, 0)
+  }
+}

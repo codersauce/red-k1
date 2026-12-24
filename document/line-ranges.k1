@@ -1,45 +1,23 @@
-// Both editing and plugin ranges use Ropey's line boundaries. A line
-// starts after the final UTF-8 byte of a separator. Only CR depends on
-// the next byte, which may be outside the newly inserted span.
+// Red, Tree-sitter and the filetype detector count LF bytes. A preceding
+// CR belongs to the line ending, but never creates another row.
 ns doc
 
-fn ends-line(text: string, i: size, suffix-lf: bool): bool {
-  let b = text.[i].as-u8()
-  if b < 128 {
-    if b == 13 return if i + 1 < text.len() text.[i + 1] != '\n' else not suffix-lf
-    return b >= 10 and b <= 12
-  }
-  if b == 0x85 return i > 0 and text.[i - 1].as-u8() == 0xc2
-  (b == 0xa8 or b == 0xa9) and i >= 2 and text.[i - 2].as-u8() == 0xe2 and text.[i - 1].as-u8() == 0x80
-}
-
-// A full vector can cover bytes from several lines. Check adjacent bytes
-// only for CR and possible Unicode separators, including at vector edges.
 type line-block = { ends: u64, continuations: u64 }
-fn(inline) scan-block(text: string, at: size, suffix-lf: bool): line-block {
+fn(inline) scan-block(text: string, at: size): line-block {
   let bytes = vector/load-unchecked[u8, k1/simd-bytes](text.data-ptr().add-bytes(at))
-  let ends = bytes.sub(vector/splat[u8, k1/simd-bytes](10)).lt-lanes(vector/splat[u8, k1/simd-bytes](3)).to-mask()
-  let cr = bytes.eq-lanes(vector/splat[u8, k1/simd-bytes](13))
-  let nel = bytes.eq-lanes(vector/splat[u8, k1/simd-bytes](0x85))
-  let ls = bytes.bit-and(vector/splat[u8, k1/simd-bytes](0xfe)).eq-lanes(vector/splat[u8, k1/simd-bytes](0xa8))
-  let candidates = cr.bit-or(nel).bit-or(ls).to-mask()
-  while candidates != 0 {
-    let i = candidates.trailing-zeros()
-    if ends-line(text, at + i, suffix-lf) { ends = ends | (1u64 << i) }
-    candidates = candidates & (candidates - 1)
-  }
+  let ends = bytes.eq-lanes(vector/splat[u8, k1/simd-bytes](10)).to-mask()
   let top = bytes.bit-and(vector/splat[u8, k1/simd-bytes](0xc0))
   .{ ends, continuations = top.eq-lanes(vector/splat[u8, k1/simd-bytes](0x80)).to-mask() }
 }
 
-fn break-count(text: string, suffix-lf: bool): size {
+fn break-count(text: string): size {
   let n: size = 0
   let i: size = 0
   while i + k1/simd-bytes <= text.len() {
-    n = n + scan-block(text, i, suffix-lf).ends.count-ones()
+    n = n + scan-block(text, i).ends.count-ones()
     i = i + k1/simd-bytes
   }
-  for at in i.until(text.len()) { if ends-line(text, at, suffix-lf) { n = n + 1 } }
+  for at in i.until(text.len()) { if text.[at] == '\n' { n = n + 1 } }
   n
 }
 
@@ -54,7 +32,7 @@ ns for source-lines {
     let begin = self.start
     if begin == s.len() return :none
     while self.breaks == 0 and self.scanned + k1/simd-bytes <= s.len() {
-      self.breaks = scan-block(s, self.scanned, false).ends
+      self.breaks = scan-block(s, self.scanned).ends
       self.scanned = self.scanned + k1/simd-bytes
     }
     if self.breaks != 0 {
@@ -63,7 +41,7 @@ ns for source-lines {
     } else {
       while self.scanned < s.len() {
         self.scanned = self.scanned + 1
-        if ends-line(s, self.scanned - 1, false) break
+        if s.[self.scanned - 1] == '\n' break
       }
       self.start = self.scanned
     }
@@ -78,7 +56,7 @@ fn last-lines(s: string, count: size): string {
   let end = s.len() - 1
   while end > 0 {
     end = end - 1
-    if ends-line(s, end, false) {
+    if s.[end] == '\n' {
       n = n - 1
       if n == 0 return s.drop(end + 1)
     }
@@ -86,23 +64,45 @@ fn last-lines(s: string, count: size): string {
   s
 }
 
+fn unpaired-return(data: string, followed-by-lf: bool): bool {
+  let i: size = 0
+  while data.drop(i).index-of-string("\r") is :some at {
+    i = i + at + 1
+    if i == data.len() return not followed-by-lf
+    if data.[i] != '\n' return true
+    i = i + 1
+  }
+  false
+}
+
 ns for text {
-  fn note-break(*self, byte: size, scalar: size, lf: bool) {
-    if not lf { self.other-breaks = self.other-breaks + 1 }
+  // Clients that also count lone CR can use the normal line index for
+  // other documents. Inspect both sides of the gap without joining them.
+  fn has-standalone-cr(*self): bool {
+    if self.standalone-cr is :some value return value
+    let size = self.len()
+    let follows = self.left < size and self.byte-at(self.left) == 10
+    let found = unpaired-return(self.slice(0, self.left), follows) or
+                unpaired-return(self.slice(self.left, size), false)
+    self.standalone-cr = :some found
+    found
+  }
+
+  fn note-break(*self, byte: size, scalar: size) {
     self.starts.[self.pivot] = packed(byte, scalar)
     self.pivot = self.pivot + 1
   }
 
-  fn index-lines(*self, insert: string, byte: size, scalar: size, suffix-lf: bool): size {
+  fn index-lines(*self, insert: string, byte: size, scalar: size): size {
     let scalars: size = 0
     let i: size = 0
     while i + k1/simd-bytes <= insert.len() {
-      let block = scan-block(insert, i, suffix-lf)
+      let block = scan-block(insert, i)
       let mask = block.ends
       while mask != 0 {
         let n = mask.trailing-zeros() + 1
         let prefix = n - (block.continuations & u64/bitmask-low(n)).count-ones()
-        self.note-break(byte + i + n, scalar + scalars + prefix, insert.[i + n - 1] == '\n')
+        self.note-break(byte + i + n, scalar + scalars + prefix)
         mask = mask & (mask - 1)
       }
       scalars = scalars + k1/simd-bytes - block.continuations.count-ones()
@@ -110,8 +110,8 @@ ns for text {
     }
     for at in i.until(insert.len()) {
       if insert.[at].as-u8() & 0xc0 != 0x80 { scalars = scalars + 1 }
-      if ends-line(insert, at, suffix-lf) {
-        self.note-break(byte + at + 1, scalar + scalars, insert.[at] == '\n')
+      if insert.[at] == '\n' {
+        self.note-break(byte + at + 1, scalar + scalars)
       }
     }
     scalars

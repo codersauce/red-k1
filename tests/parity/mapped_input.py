@@ -7,6 +7,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
+from line_endings import visible_grid
 from mapped_files import ESC, F6
 from terminal_views import difference, grid, styled_cells
 from welcome import BINARY, first_launch
@@ -78,7 +79,7 @@ for label, ending in (("lf", "\n"), ("crlf", "\r\n"), ("cr", "\r")):
         case = f"join-{label}-{mode}"
         add(case, "backspace", keys, text=ending.join(["one", "two", "last", ""]),
             mode="normal" if mode == "normal" else "insert")
-        if label != "lf":
+        if label == "crlf":
             JOINS[case] = ending
 
 for kind in ACTIONS:
@@ -185,6 +186,17 @@ def run(binary, reference, home, name, case, *, line_break=None, resume_at=None)
 def input_control(red, home, name, before, old):
     expected, files = before.copy(), old
 
+    if name.startswith("join-cr-"):
+        # Bare carriage returns now stay on one row. Check the raw bytes
+        # through undo and redo, then use visible markers for their cells.
+        original = CASES[name][2].encode()
+        changed = original[1:] if name.endswith("-normal") else b"X" + original
+        assert old == [changed, original, changed]
+        action, mode, text, steps, settings = CASES[name]
+        marked = (action, mode, text.replace("\r", "·"), steps, settings)
+        rows, saved = run(red, True, home, name, marked)
+        assert saved == [s.replace(b"\r", "·".encode()) for s in old]
+        expected = [visible_grid(raw, row, "vim", 3) for raw, row in zip(before, rows, strict=True)]
     if name in JOINS:
         ending = JOINS[name]
         expected, control = run(red, True, home, name, CASES[name], line_break=ending)

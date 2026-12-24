@@ -178,10 +178,9 @@ class Editor:
         """Check the whole file notice, including its clipped form on a narrow screen."""
         self.wait(lambda: self.lines.get(self.rows, "").startswith('✓ "'))
         data = path.read_bytes()
-        # Count CRLF once and retain lone CR rows. A malformed mixed
-        # ending must fail the byte check even if the notice is correct.
-        count = data.count(b"\n") + data.count(b"\r") - data.count(b"\r\n")
-        count += int(bool(data) and not data.endswith((b"\n", b"\r")))
+        # Count one row per LF plus any final unterminated text. A lone
+        # CR is content, including when it is the last byte.
+        count = data.count(b"\n") + int(bool(data) and not data.endswith(b"\n"))
         name = json.dumps(str(path.resolve()), ensure_ascii=False)
         expected = f"✓ {name} {count}L, {len(data)}B written"
         if visible_columns(expected) > self.cols:

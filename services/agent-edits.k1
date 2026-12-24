@@ -3,21 +3,6 @@
 ns agent-tools
 use std/json/json
 
-// read_file counts LF-delimited lines. The ordinary document index
-// agrees unless a standalone CR or another display break split a row.
-fn write-offset(t: *doc/text, lines: ?line-diff/view, pos: lsp/position): result[size, failure] {
-  if lines is :some view {
-    if pos.line > view.len() or (pos.line == view.len() and not view.data.ends-with("\n")) {
-      return :err invalid("editor position line is out of bounds")
-    }
-    let body = if pos.line == view.len() "" else view.line(pos.line)
-    if body.ends-with("\n") { body = body.take(body.len() - 1) }
-    if body.ends-with("\r") { body = body.take(body.len() - 1) }
-    return :ok(view.starts.[pos.line] + edit-column(body, pos.character).try)
-  }
-  edit-offset(t, pos)
-}
-
 fn edit-offset(t: *doc/text, pos: lsp/position): result[size, failure] {
   // Unlike a selection, an edit may insert after the final newline.
   if pos.line == t.rows() and pos.line < t.starts.len {
@@ -58,11 +43,6 @@ fn apply-edits(t: *doc/text, rows: span[json]): result[string, failure] {
   if rows.is-empty() return :err failed("editor edit list cannot be empty")
   if rows.len() > 128 return :err limit("editor edit list exceeds 128 entries")
   let source = t.contents()
-  let lines: ?line-diff/view = :none
-  if t.other-breaks > 0 {
-    lines = line-diff/view/new(source)
-    if lines.is-none() return :err limit("File exceeds line comparison limit")
-  }
   let edits: list[lsp/patch] = []
   for item in rows {
     let _ = keys("apply_edits", item, ["start", "end", "new_text", "old_text"]).try
@@ -79,8 +59,8 @@ fn apply-edits(t: *doc/text, rows: span[json]): result[string, failure] {
       return :err invalid("invalid apply_edits arguments: ${value/mismatch(old, "a string")}")
     }
     if text.contains-string("\0") return :err failed("editor edit text cannot contain NUL bytes")
-    let start = write-offset(t, lines, first).try
-    let stop = write-offset(t, lines, last).try
+    let start = edit-offset(t, first).try
+    let stop = edit-offset(t, last).try
     if start > stop return :err failed("editor edit end precedes its start")
     if old is :str expected {
       let actual = source.slice(start, stop)

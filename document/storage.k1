@@ -23,7 +23,7 @@ type text = {
   pivot: size,
   shift: offset,
   gap-scalar: size,
-  other-breaks: size
+  standalone-cr: ?bool
 }
 
 ns for text {
@@ -114,13 +114,8 @@ ns for text {
   fn end(*self, row: size): size {
     let n = self.after(row)
     if row + 1 == self.starts.len return n
-    // A non-final row always ends at a complete separator. Its last
-    // byte distinguishes NEL, the Unicode separators and single bytes.
-    let last = self.byte-at(n - 1)
-    if last == 10 and n - self.start(row) >= 2 and self.byte-at(n - 2) == 13 return n - 2
-    if last == 0x85 return n - 2
-    if last == 0xa8 or last == 0xa9 return n - 3
-    n - 1
+    // Check both bytes through the gap. An edit can split or rebuild CRLF.
+    if n - self.start(row) >= 2 and self.byte-at(n - 2) == 13 n - 2 else n - 1
   }
 
   fn line(*self, row: size): string { self.slice(self.start(row), self.end(row)) }
@@ -138,9 +133,7 @@ ns for text {
   fn newline(*self, row: size): string {
     let r = if row + 1 < self.starts.len row else (row - 1).max(0)
     if r + 1 == self.starts.len return "\n"
-    let stop = self.after(r)
-    if self.byte-at(stop - 1) == 10 return if stop - self.end(r) == 2 "\r\n" else "\n"
-    self.slice(self.end(r), stop).copied()
+    if self.after(r) - self.end(r) == 2 "\r\n" else "\n"
   }
 
   fn scalar-offset(*self, byte: size): size {
@@ -210,19 +203,16 @@ ns for text {
   // History is the only production caller. The inserted text cannot alias
   // this buffer, because moving the gap invalidates any borrowed slices.
   fn replace-raw(*self, from: size, to: size, insert: string, scalar: size, removed-scalars: size) {
-    // Reconsider the CR immediately before the edit. Inserting between
-    // CR and LF splits a pair, and deleting between them joins one.
-    let prefix-cr = from > 0 and self.byte-at(from - 1) == 13
-    let suffix-lf = to < self.len() and self.byte-at(to) == 10
-    let bare = prefix-cr and (if insert.is-empty() (not suffix-lf) else insert.[0] != '\n')
-    let first = self.row(if prefix-cr from - 1 else from)
-    let last = self.row(to)
-    if self.other-breaks > 0 {
-      for row in (first + 1).until(last + 1) {
-        if self.byte-at(self.start(row) - 1) != 10 { self.other-breaks = self.other-breaks - 1 }
+    // An edit can break a pair at its left edge. Ordinary edits in an
+    // LF or CRLF file do not invalidate a negative result.
+    if self.standalone-cr is :some known {
+      if known or insert.contains('\r') or (from > 0 and self.byte-at(from - 1) == 13) {
+        self.standalone-cr = :none
       }
     }
-    let added = break-count(insert, suffix-lf) + (if bare 1 else 0)
+    let first = self.row(from)
+    let last = self.row(to)
+    let added = break-count(insert)
     self.pivot-to(first + 1)
     let count = self.starts.len + added - (last - first)
     self.index.reserve(self.starts.&, count)
@@ -237,8 +227,7 @@ ns for text {
       )
     }
     self.starts.len = count
-    if bare self.note-break(from, scalar, false)
-    let scalars = self.index-lines(insert, from, scalar, suffix-lf)
+    let scalars = self.index-lines(insert, from, scalar)
     self.shift.byte = self.shift.byte + insert.len() - (to - from)
     self.shift.scalar = self.shift.scalar + scalars - removed-scalars
     self.move-gap(from)

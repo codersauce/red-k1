@@ -92,8 +92,24 @@
     }
   }
 
+  fn(test-runtime) backspace-joins-after-any-embedded-carriage-return() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = "one\rtwo\nthree\nfour\n"
+    let b = a.install("", original, :none)
+    configure(a, "keys.normal.F6='DeletePreviousChar'")
+    test-editor/keys(a, ["j", "0", "i", "<BS>", "X", "<Esc>"])
+    assert(b.data.text.matches("one\rtwoXthree\nfour\n"))
+    a.key("u")
+    assert(b.data.text.matches(original))
+    test-editor/keys(a, ["g", "g", "j", "0", "<F6>", "x"])
+    assert(b.data.text.matches("one\rtwohree\nfour\n"))
+    test-editor/keys(a, ["u", "u"])
+    assert(b.data.text.matches(original))
+  }
+
   fn(test-runtime) backspace-joins-at-the-same-column-through-every-line-ending() {
-    for br in ["\n", "\r\n", "\r"]: span[string] {
+    for br in ["\n", "\r\n"]: span[string] {
       let a = editor/new()
       defer editor/destroy(a)
       let original = "one${br}two${br}last$br"

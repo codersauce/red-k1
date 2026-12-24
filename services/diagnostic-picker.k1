@@ -48,16 +48,24 @@ ns for state {
         require lsp/position/read(value/nested(data, "range", "start")) is :some start else { continue }
         if start.line >= disk/LIMIT continue
         let place = diagnostic.0 | .{ level = rank }
+        let row = start.line
         let column = start.character
-        // Only an open buffer can supply the exact grapheme column and
-        // highlighted byte range. The jump itself always keeps UTF-16.
+        let target = start.character
+        let utf16 = true
+        // A lone CR starts a protocol line inside an editor row. Use the
+        // known byte range for both the preview and its jump in that case.
         if b is :some open and item.start >= 0 {
           place.revision = open.data.revision
           place.generation = open.generation
           let t = open.data.text.&
-          let line = t.line(start.line)
+          if t.has-standalone-cr() {
+            row = t.row(item.start)
+            target = item.start - t.start(row)
+            utf16 = false
+          }
+          let line = t.line(row)
           if line.len() <= 131072 {
-            let base = t.start(start.line)
+            let base = t.start(row)
             place.from = (item.start - base).min(line.len())
             place.to = (item.end - base).min(line.len())
             column = unicode/grapheme-index(line, place.from)
@@ -65,10 +73,10 @@ ns for state {
         }
         let title = value/replace(value/replace(value/prop(data, "message"), "\n", " "), "\r", " ")
         let origin = diagnostic-source(data)
-        let location = "$display:${start.line + 1}:${column + 1}"
+        let location = "$display:${row + 1}:${column + 1}"
         let category = severity(rank)
         self.add(.0 | .{
-          path, id = report.document, row = start.line + 1, column = start.character, utf16 = true,
+          path, id = report.document, row = row + 1, column = target, utf16,
           title, category, diagnostic = place, detail = location,
           annotation = if origin.is-empty() location else "$origin  $location",
           payload = "$title $display $origin $category"

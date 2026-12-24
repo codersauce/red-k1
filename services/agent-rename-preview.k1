@@ -45,8 +45,10 @@ ns for binding {
 fn rename-location(t: *doc/text, raw: json): result[size, failure] {
   require lsp/position/read(raw) is :some p else { return :err protocol("Invalid LSP position") }
   if p.byte(t) is :some value return :ok value
-  if p.line >= t.starts.len return :err protocol("LSP position line ${p.line} is outside the document")
-  if p.character <= unicode/utf16-length(t.line(p.line)) {
+  require lsp/wire-line(t, p.line) is :some row else {
+    return :err protocol("LSP position line ${p.line} is outside the document")
+  }
+  if p.character <= unicode/utf16-length(t.slice(row.start, row.end)) {
     return :err protocol("LSP position ${p.line}:${p.character} splits a UTF-16 character")
   }
   :err protocol("LSP position ${p.line}:${p.character} is outside its line")

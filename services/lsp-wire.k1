@@ -16,7 +16,49 @@ fn path(uri: string): ?string {
   :some name
 }
 
+// LSP counts CR, LF and CRLF. The editor keeps a lone CR inside its
+// display row. Use the LF index when the two coordinate systems agree.
+fn wire-line(t: *doc/text, row: size): ?{ start: size, end: size } {
+  if row < 0 or row > t.len() return :none
+  if not t.has-standalone-cr() {
+    if row >= t.starts.len return :none
+    return :some .{ start = t.start(row), end = t.end(row) }
+  }
+  let line: size = 0
+  let start: size = 0
+  let at: size = 0
+  while at < t.len() {
+    let c = t.byte-at(at)
+    if c != 10 and c != 13 { at = at + 1; continue }
+    if row == line return :some .{ start, end = at }
+    at = at + 1
+    if c == 13 and at < t.len() and t.byte-at(at) == 10 { at = at + 1 }
+    start = at
+    line = line + 1
+  }
+  if row == line :some .{ start, end = at } else :none
+}
+
+fn count-lines(stop: size, byte: some fn size -> u8): { row: size, start: size } {
+  let row: size = 0
+  let start: size = 0
+  for i in 0.until(stop) {
+    let c = byte(i)
+    if c == 10 or (c == 13 and (i + 1 == stop or byte(i + 1) != 10)) {
+      row = row + 1
+      start = i + 1
+    }
+  }
+  .{ row, start }
+}
+
 fn locate(t: *doc/text, at: size): position {
+  if t.has-standalone-cr() {
+    let split = at > 0 and at < t.len() and t.byte-at(at) == 10 and t.byte-at(at - 1) == 13
+    let stop = if split at - 1 else at
+    let pos = count-lines(stop, fn[t] i. t.byte-at(i))
+    return .{ line = pos.row, character = unicode/utf16-length(t.slice(pos.start, stop)) }
+  }
   let line = t.row(at)
   .{ line, character = unicode/utf16-length(t.slice(t.start(line), at.min(t.end(line)))) }
 }
@@ -30,9 +72,9 @@ ns for position {
   }
 
   fn byte(self, t: *doc/text): ?size {
-    if self.line >= t.starts.len return :none
-    let at = unicode/from-utf16(t.line(self.line), self.character).try
-    :some(t.start(self.line) + at)
+    let row = wire-line(t, self.line).try
+    let at = unicode/from-utf16(t.slice(row.start, row.end), self.character).try
+    :some(row.start + at)
   }
 
   fn before(self, other: position): bool {
@@ -43,12 +85,8 @@ ns for position {
 fn offset(t: *doc/text, p: json): ?size { position/read(p).try.byte(t) }
 
 fn flat-position(s: string, at: size): position {
-  let line: size = 0
-  let begin: size = 0
-  for i in 0.until(at) {
-    if s.[i] == '\n' { line = line + 1; begin = i + 1 }
-  }
-  .{ line, character = unicode/utf16-length(s.slice(begin, at)) }
+  let pos = count-lines(at, fn[s] i. s.[i].as-u8())
+  .{ line = pos.row, character = unicode/utf16-length(s.slice(pos.start, at)) }
 }
 
 fn split-boundary(text: string, at: size): bool {

@@ -280,7 +280,7 @@
   }
 
   fn(test-runtime) line-end-delete-keeps-the-original-terminator() {
-    for end in ["\n", "\r", "\r\n"]: span[string] {
+    for end in ["\n", "\r\n"]: span[string] {
       let a = editor/new()
       defer editor/destroy(a)
       let source = "ab${end}cd${end}ef\n"
@@ -295,6 +295,30 @@
       assert(t.matches("ab${end}c${end}ef\n"))
       a.key("u")
       assert(t.matches(source))
+    }
+  }
+
+  fn(test-runtime) only-lf-starts-the-next-editable-row() {
+    for cp in [11, 12, 13, 0x85, 0x2028, 0x2029]: span[size] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let line = "one${terminal/codepoint(cp)}two"
+      let original = "$line\nthree\nfour\n"
+      let t = a.install("example.txt", original, :none).data.text.&
+      a.surface-size(80, 24)
+      a.key("\$")
+      let view = editor/paint(a)
+      assert-equals(view.cursor-y, 0)
+      assert-equals(view.cursor-x, 10)
+      assert-equals(view.cells.[7].text, "·")
+      a.key("x")
+      assert(t.matches("${line.drop-right(1)}\nthree\nfour\n"))
+      keys(a, ["u", "j", "d", "d"])
+      assert(t.matches("$line\nfour\n"))
+      keys(a, ["u", "g", "g", "d", "d"])
+      assert(t.matches("three\nfour\n"))
+      a.key("u")
+      assert(t.matches(original))
     }
   }
 

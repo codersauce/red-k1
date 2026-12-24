@@ -15,6 +15,7 @@ CASES = {
     for mode in ("vim", "helix")
     for name, char in (
         ("nul", "\0"), ("bell", "\a"), ("esc", "\x1b"), ("unit", "\x1f"), ("del", "\x7f"),
+        ("cr", "\r"), ("vt", "\v"), ("ff", "\f"), ("nel", "\x85"),
         ("shy", "\u00ad"), ("zwsp", "\u200b"), ("joiner", "\u2060"), ("bom", "\ufeff"),
     )
 }

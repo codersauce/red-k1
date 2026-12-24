@@ -11,7 +11,7 @@
     let row: size = 0
     let scalar: size = 0
     let at: size = 0
-    let special: size = 0
+    let bare = false
     for cp in std/utf8/code-points(flat) {
       assert-equals(t.row(at), row)
       assert-equals(t.scalar-offset(at), scalar)
@@ -19,20 +19,19 @@
       let start = at
       at = unicode/decode(flat, at).end
       scalar = scalar + 1
-      if cp == 13 and at < flat.len() and flat.[at] == '\n' continue
-      if (cp >= 10 and cp <= 13) or cp == 0x85 or cp == 0x2028 or cp == 0x2029 {
-        let pair = cp == 10 and start > 0 and flat.[start - 1] == '\r'
+      if cp == 13 and (at == flat.len() or flat.[at] != '\n') { bare = true }
+      if cp == 10 {
+        let pair = start > 0 and flat.[start - 1] == '\r'
         assert-equals(t.end(row), if pair start - 1 else start)
-        if cp != 10 { special = special + 1 }
         row = row + 1
         let actual = t.line-offset(row)
         assert-equals(actual.byte, at)
         assert-equals(actual.scalar, scalar)
       }
     }
+    assert-equals(t.has-standalone-cr(), bare)
     assert-equals(t.starts.len, row + 1)
     assert-equals(t.end(row), flat.len())
-    assert-equals(t.other-breaks, special)
     assert-equals(t.scalar-offset(flat.len()), scalar)
   }
 
@@ -82,10 +81,7 @@
     let at: size = 0
     for scalar in std/utf8/code-points(text) {
       at = unicode/decode(text, at).end
-      if scalar == 13 and at < text.len() and text.[at] == '\n' continue
-      if (scalar >= 10 and scalar <= 13) or scalar == 0x85 or scalar == 0x2028 or scalar == 0x2029 {
-        starts.append(at)
-      }
+      if scalar == 10 { starts.append(at) }
     }
     let lines = doc/source-lines.0 | .{ source = text }
     let rows = if starts.[starts.len - 1] == text.len() starts.len - 1 else starts.len
@@ -113,7 +109,9 @@
     let nel = terminal/codepoint(0x85)
     let initial = "a\r\nb\rc\n🌊${ls}d${ps}e${nel}z"
     let d = doc/document/new(1, initial)
-    assert-equals(d.text.line-range(3, 5), "🌊${ls}d$ps")
+    assert-equals(d.text.rows(), 3)
+    assert-equals(d.text.line(1), "b\rc")
+    assert-equals(d.text.line-range(2, 3), "🌊${ls}d${ps}e${nel}z")
     let additions: span[string] = ["x", "\r", "\n", "\r\n", "🌊", terminal/codepoint(11), terminal/codepoint(12), nel, ls, ps]
     for i in 0.until(80) {
       let mark = mem/current-arena().mark()
@@ -153,12 +151,17 @@
 
   fn(test-runtime) short-rows-reuse-the-edit-index-for-read-ranges() {
     let live = lifetime/census/live
-    let text = editor/repeated("\r", 65536).concat("end")
+    let flat = editor/repeated("\r", 65536).concat("end")
+    let single = doc/text/new(flat)
+    assert-equals(single.rows(), 1)
+    assert-equals(single.line(0), flat)
+    single.destroy()
+    let text = editor/repeated("\n", 65536).concat("end")
     let t = doc/text/new(text)
     assert-equals(t.line-range(65536, 65537), "end")
     for i in 0.until(129) {
       let row = (i * 11987) % 65536
-      assert-equals(t.line-range(row, row + 1), "\r")
+      assert-equals(t.line-range(row, row + 1), "\n")
     }
     assert-equals(t.starts.len, 65537)
     assert-equals(lifetime/census/live, live + 2)

@@ -82,11 +82,8 @@ fn location(t: *doc/text, byte: size): point {
 }
 
 // Capture both old points before the document moves its gap.
-fn replacing(t: *doc/text, from: size, to: size, added: size): ?edit {
-  // Tree-sitter counts only LF. Reparse if either version uses more
-  // line boundaries than the parser, including when undo removes one.
-  if t.other-breaks != 0 return :none
-  :some .{
+fn replacing(t: *doc/text, from: size, to: size, added: size): edit {
+  .{
     start = from.low[u32], before = to.low[u32], after = (from + added).low[u32],
     first = location(t, from), old = location(t, to), new = .0
   }
@@ -197,7 +194,7 @@ ns for state {
   }
 
   fn update(*self, t: *doc/text, before: size, change: edit, shift: bool) {
-    if self.tree == ptr/null or before != self.tracked or t.other-breaks != 0 return
+    if self.tree == ptr/null or before != self.tracked return
     let copy = change
     copy.new = location(t, change.after.as-size())
     ts/update(self.tree, copy.&)

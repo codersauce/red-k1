@@ -3,14 +3,14 @@ use doc/directed
 
 fn hx-column(t: *doc/text, at: size, tabs: unicode/stops): size {
   let row = t.row(at)
-  let start = t.start(hx-first-row(t, row))
-  let line = t.slice(start, hx-line-end(t, row))
+  let start = t.start(row)
+  let line = t.slice(start, t.end(row))
   let lo = (at - start).min(line.len())
   unicode/source-column(line, lo, tabs, true)
 }
 
 fn hx-offset(t: *doc/text, row: size, goal: size, tabs: unicode/stops): size {
-  let line = t.slice(t.start(row), hx-line-end(t, row))
+  let line = t.slice(t.start(row), t.end(row))
   t.start(row) + unicode/source-offset(line, goal, tabs, true)
 }
 
@@ -33,9 +33,9 @@ ns for app {
     for r in s.ranges {
       let anchor = if r.reversed() prev-byte(t, r.anchor) else r.anchor
       let head = caret(t, r)
-      let first = hx-first-row(t, t.row(anchor))
-      let last = hx-first-row(t, t.row(head))
-      let height = hx-height-between(t, first, last)
+      let first = t.row(anchor)
+      let last = t.row(head)
+      let height = 1 + (first - last).abs()
       let x = hx-column(t, anchor, tabs)
       let y = hx-column(t, head, tabs)
       let selected = it-index == s.primary
@@ -82,7 +82,7 @@ ns for app {
       } else if op == "<A-s>" {
         let start = r.lo()
         while start < r.hi() {
-          let row = hx-last-row(t, t.row(start))
+          let row = t.row(start)
           let stop = t.end(row).min(r.hi())
           out.append(hx-aligned(t, .{ anchor = start, head = stop }))
           start = t.after(row)

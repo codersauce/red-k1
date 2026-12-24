@@ -151,8 +151,10 @@ ns for app {
   fn land-at(*self, line: size, column: size, utf16: bool, record: bool) {
     let t = self.text()
     let row = line.min(t.rows() - 1)
-    let byte = if utf16 unicode/from-utf16(t.line(row), column) ? 0 else column
-    let at = t.start(row) + byte.max(0).min(t.end(row) - t.start(row))
+    let at = if utf16 {
+      let target = lsp/position.{ line, character = column }
+      target.byte(t) ? t.start(row)
+    } else t.start(row) + column.max(0).min(t.end(row) - t.start(row))
     if record and at != self.view().cursor {
       if self.hx.enabled self.hx-save-jump(self.hx-set())
       else { self.jump(at); return }

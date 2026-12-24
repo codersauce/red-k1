@@ -128,8 +128,8 @@ ns for app {
         }
         plan.ranges.append(.{ anchor = r.lo(), head })
       } else {
-        let row = hx-first-row(t, t.row(caret(t, r)))
-        let end = hx-line-end(t, row)
+        let row = t.row(caret(t, r))
+        let end = t.end(row)
         let pos = if (key == "A") end else hx-nonblank(t, row)
         if key == "I" and pos == end { pos = t.start(row) }
         plan.ranges.append(point(t, pos))
@@ -212,7 +212,7 @@ ns for app {
     let newline = hx-newline(t)
     for r in s.ranges {
       let pos = caret(t, r)
-      let row = hx-first-row(t, t.row(pos))
+      let row = t.row(pos)
       let start = t.start(row)
       let prefix = t.slice(start, pos)
       let trimmed = prefix.drop-right-while(fn c. c.is-ascii-space())
@@ -257,9 +257,9 @@ ns for app {
     let append = false
     for r in s.ranges {
       let pos = caret(t, r)
-      let row = hx-first-row(t, t.row(pos))
+      let row = t.row(pos)
       let start = t.start(row)
-      let end = hx-line-end(t, row)
+      let end = t.end(row)
       let back = key == "<BS>" or key == "<C-h>" or key == "<S-BS>"
       let other = if key is {
         "<C-u>" -> {
@@ -306,7 +306,7 @@ ns for app {
     let indent = true
     for r in s.ranges {
       let at = caret(t, r)
-      let start = t.start(hx-first-row(t, t.row(at)))
+      let start = t.start(t.row(at))
       for cp in std/utf8/code-points(t.slice(start, at)) {
         if not unicode/whitespace(cp.i()) { indent = false; break }
       }
@@ -343,7 +343,7 @@ ns for app {
         let s = self.hx-set()
         let t = self.text()
         let out: list[directed] = []
-        for r in s.ranges { out.append(point(t, hx-line-end(t, t.row(caret(t, r))))) }
+        for r in s.ranges { out.append(point(t, t.end(t.row(caret(t, r))))) }
         s.set(out.as-span(), s.primary)
         self.hx-cursor()
       },

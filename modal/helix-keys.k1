@@ -3,31 +3,31 @@ use doc/directed
 
 fn hx-motion(t: *doc/text, r: directed, key: string, n: size, select: bool): directed {
   let at = caret(t, r)
-  let row = hx-first-row(t, t.row(at))
+  let row = t.row(at)
   let p = at
   if key is {
     "h" or "<Left>" -> { for 0.until(n) { p = prev-byte(t, p); if p == 0 break } },
     "l" or "<Right>" -> { for 0.until(n) { p = next-byte(t, p); if p == t.len() break } },
     "gg" or "ge" -> {
-      let last = hx-first-row(t, t.rows() - 1)
+      let last = t.rows() - 1
       let dest = if key == "ge" last else hx-advance(t, 0, n - 1).row.min(last)
       p = t.start(dest)
     },
     "gh" or "<Home>" -> { p = t.start(row) },
-    "gs" -> { p = hx-nonblank(t, row); if p == hx-line-end(t, row) return r },
-    "gl" or "<End>" -> { p = prev-byte(t, hx-line-end(t, row)).max(t.start(row)) },
+    "gs" -> { p = hx-nonblank(t, row); if p == t.end(row) return r },
+    "gl" or "<End>" -> { p = prev-byte(t, t.end(row)).max(t.start(row)) },
     "x" or "X" or "<A-x>" -> {
-      let base = hx-first-row(t, t.row(r.lo()))
-      let top = hx-first-row(t, t.row((r.hi() - 1).max(r.lo())))
+      let base = t.row(r.lo())
+      let top = t.row((r.hi() - 1).max(r.lo()))
       let first = t.start(base)
-      let stop = hx-after-line(t, top)
+      let stop = t.after(top)
       if key == "x" {
         let extra = if r.hi() == stop and r.lo() == first n else n - 1
-        return .{ anchor = first, head = hx-after-line(t, hx-advance(t, top, extra).row) }
+        return .{ anchor = first, head = t.after(hx-advance(t, top, extra).row) }
       }
       if key == "<A-x>" {
         if base == top return r
-        if r.lo() != first { first = hx-after-line(t, base) }
+        if r.lo() != first { first = t.after(base) }
         if r.hi() != stop { stop = t.start(top) }
       }
       let range: directed = .{ anchor = first, head = stop }
@@ -36,7 +36,7 @@ fn hx-motion(t: *doc/text, r: directed, key: string, n: size, select: bool): dir
     "w" or "W" or "b" or "B" or "e" or "E" -> { return hx-word(t, r, key, n, select) },
     "g|" -> {
       p = t.start(row)
-      let end = hx-line-end(t, row)
+      let end = t.end(row)
       for 1.until(n) { if p >= end break; p = next-byte(t, p) }
     },
     "<A-:>" -> { return .{ anchor = r.lo(), head = r.hi() } },

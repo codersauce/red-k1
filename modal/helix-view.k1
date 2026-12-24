@@ -13,7 +13,7 @@ ns for app {
     let area = self.view().area
     let gutter = self.gutter(area.width, self.active())
     let t = self.text()
-    let end = hx-line-end(t, row)
+    let end = t.end(row)
     source-rows/through(self, self.view(), self.active(), row, (area.width - gutter).max(1), end)
   }
 
@@ -22,7 +22,7 @@ ns for app {
   fn hx-travel(*self, at: size, delta: size, goal-in: ?goal, logical: bool): travel {
     let t = self.text()
     let tabs = self.indent-options().tabs()
-    let row = hx-first-row(t, t.row(at))
+    let row = t.row(at)
     let parts = self.hx-rows(row)
     let index: size = 0
     let current = parts.next()
@@ -43,7 +43,7 @@ ns for app {
     } else {
       index = index + delta
       while index < 0 and row > 0 {
-        row = hx-first-row(t, row - 1)
+        row = row - 1
         parts = self.hx-rows(row)
         while not parts.done { let _ = parts.next(); index = index + 1 }
       }
@@ -54,7 +54,7 @@ ns for app {
     while index > 0 {
       if parts.done {
         if logical return .{ at = parts.end, goal = target | .{ row = goal-row } }
-        row = hx-last-row(t, row) + 1
+        row = row + 1
         if row >= t.starts.len break
         parts = self.hx-rows(row)
       }
@@ -91,10 +91,10 @@ ns for app {
   fn hx-row-start(*self, at: size, delta: size): size {
     let t = self.text()
     if not (self.view().wrap ? self.options.wrap) {
-      let first = hx-first-row(t, t.row(at))
+      let first = t.row(at)
       if delta > 0 {
         let last = hx-advance(t, first, delta - 1).row
-        return hx-after-line(t, last)
+        return t.after(last)
       }
       return t.start(hx-advance(t, first, delta).row)
     }
