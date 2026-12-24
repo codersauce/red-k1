@@ -282,6 +282,7 @@ results in the [port log](../docs/port-log.md).
 | 2d46c8a | 121,277 | 4,424 |
 | 279f8da | 123,119 | 4,446 |
 | c139922 | 125,372 | 4,450 |
+| 6008499 | 129,197 | 4,479 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -355,6 +356,8 @@ Count physical lines, including comments, blanks and tests. Use
 | 279f8da | Desktop | 474 ms | 526 ms |
 | c139922 | Terminal | 244 ms | 255 ms |
 | c139922 | Desktop | 269 ms | 255 ms |
+| 6008499 | Terminal | 249 ms | 265 ms |
+| 6008499 | Desktop | 246 ms | 272 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -469,6 +472,16 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | c139922 | `./tools/k1 check .` | 8.85 s | 0.31 s | 0.25 s |
 | c139922 | `./tools/k1 build .` | 9.21 s | 0.72 s | 0.85 s |
 | c139922 | `./tools/k1 build . --optimize` | 16.68 s | 2.64 s | 4.47 s |
+| 6008499 | `./tools/k1 check .` | 6.80 s | 0.21 s | 0.21 s |
+| 6008499 | `./tools/k1 build .` | 6.46 s | 0.70 s | 0.72 s |
+| 6008499 | `./tools/k1 build . --optimize` | 12.29 s | 2.46 s | 4.14 s |
+
+At `6008499`, the three optimized edits took 7.06, 4.14 and 4.10 s.
+All six edited executables printed the new version. The uncached checks
+exclude 5.969 s of terminal setup and 1.626 s of desktop setup. No guest
+or other K1 build ran during these measurements. Test processes ran
+during part of the sample. The one-minute load average rose from 2.63
+to 16.14.
 
 At `c139922`, the optimized edits took 7.10, 4.47 and 4.18 s. All six
 rebuilt programs printed their new version. The uncached checks exclude
