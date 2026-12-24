@@ -3,23 +3,23 @@
     let a = editor/new()
     defer editor/destroy(a)
     let t = a.install("safe.txt", "first\nsecond\n", :none).data.text.&
-    let disabled: std/json/json = :array [:str "theme_browser", :str "buffer_picker"]
+    let disabled: std/json/json = :array [:str "theme_browser", :str "buffer_picker", :str "agent"]
     a.config = value/with-field(config/BUILTIN, "disabled_plugins", disabled)
-    for key in ["t", "b"]: span[string] {
+    for key in ["t", "b", "A"]: span[string] {
       let history = a.active().data.nodes.len
       test-editor/keys(a, [" ", key, "d", "d"])
-      assert(a.blocked-picker.non-empty())
+      assert(a.blocked-input.non-empty())
       a.paste("<Esc>")
       a.event(:repeat "<Esc>")
       a.vim.depth = 1
       a.key("<Esc>")
       a.vim.depth = 0
       test-editor/keys(a, ["i", "x", "d", "d"])
-      assert(a.blocked-picker.non-empty())
+      assert(a.blocked-input.non-empty())
       assert(t.matches("first\nsecond\n"))
       assert-equals(a.active().data.nodes.len, history)
       test-editor/keys(a, ["<Esc>", "x"])
-      assert(a.blocked-picker.is-empty())
+      assert(a.blocked-input.is-empty())
       assert(t.matches("irst\nsecond\n"))
       a.undo(false)
       assert(t.matches("first\nsecond\n"))

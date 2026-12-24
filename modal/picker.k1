@@ -1,16 +1,18 @@
 ns editor
 
 ns for app {
-  // A missing picker never receives a filter. Keep its input out of
-  // the document until the user explicitly returns to editing.
-  fn unavailable-picker(*self, command: string) {
-    self.blocked-picker = if command is {
+  // A missing prompt never receives its text. Only a direct Escape
+  // can hand input back to the editor. Keep these notices static.
+  fn unavailable-command(*self, command: string) {
+    self.blocked-input = if command is {
       "ThemeBrowser" -> "Esc to resume · Theme picker unavailable",
       "BufferPicker" -> "Esc to resume · Buffer picker unavailable",
+      "Agent" or "AgentPrompt" or "AgentOpen" or "AgentStart" or "AgentNew" or
+        "AgentSessions" or "AgentToggle" or "AgentModel" -> "Esc to resume · Agent unavailable",
       _ -> return
     }
     self.reset-keys()
-    self.notice(self.blocked-picker)
+    self.notice(self.blocked-input)
   }
 
   fn begin-picker(*self, kind: picker/kind, query: string) {

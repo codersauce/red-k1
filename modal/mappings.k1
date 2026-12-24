@@ -141,7 +141,7 @@ ns for app {
     for i in 0.until(count) {
       for j in (if i == 0 start else 0).until(actions.len()) {
         // Stop every level of a nested repeat once the shared budget runs out.
-        if self.blocked-picker.non-empty() return
+        if self.blocked-input.non-empty() return
         if self.mapping.budget <= 0 { self.warn("Replay limit reached"); return }
         self.mapped-action(actions.[j], level)
         if self.pause-playback(:binding .{ actions, level }, j + 1, count - i) return
@@ -150,7 +150,7 @@ ns for app {
   }
 
   fn mapped-action(*self, val: json, depth: size) {
-    if self.blocked-picker.non-empty() return
+    if self.blocked-input.non-empty() return
     // A repeating binding can itself contain another repeat. Share the
     // macro replay limit across the entire expansion.
     if depth == 0 { self.mapping.budget = 10000 }
@@ -197,9 +197,11 @@ ns for app {
                 value/yes(value/field(self.config, "k1_buffer_picker"), false) {
           self.begin-picker(:buffers, "")
         } else if item.key == "PluginCommand" and (arg == "BufferPicker" or arg == "ThemeBrowser") {
-          if not self.invoke-plugin(arg, "") self.unavailable-picker(arg)
+          if not self.invoke-plugin(arg, "") self.unavailable-command(arg)
         } else if item.key == "PluginCommand" and arg == "NeoTree" {
           if not self.open-tree(arg, "") self.routine-warning("unknown plugin command `NeoTree`")
+        } else if item.key == "PluginCommand" and (arg == "AgentClear" or arg == "AgentClose") {
+          if not self.invoke-plugin(arg, "") self.routine-warning("unknown plugin command `$arg`")
         } else self.command(arg)
         return
       }

@@ -11,8 +11,8 @@ from welcome import BINARY, first_launch
 
 ORIGINAL = b"untouched\nsecond\n"
 ESC = "\x1b"
-# The first four cases verify the pinned Rust loss separately, including
-# its exact saved bytes and undo. Exercise the same guard on other inputs.
+# An explicit loss records the pinned Rust outcome before undo. The other
+# cases check the guard alone. Both use a real save after Escape.
 CASES = {
     "theme": (" t", "dd", b"second\n"),
     "buffer": (" b", "dd", b"second\n"),
@@ -26,6 +26,13 @@ CASES = {
     "helix-buffer": (" b", "d", None),
     "remap": ("\x1b[17~", "dd", None),
     "slow": (" b", "", None),
+    "agent": (" A", "dd", b"second\n"),
+    "helix-agent": (" A", "dd", ORIGINAL[2:]),
+    "ex-agent": (":Agent\r", "dd", None),
+    "helix-model": (ESC + "m", "dd", None),
+    "helix-toggle": (" Bt", "dd", None),
+    "helix-new": (" Bn", "dd", None),
+    "helix-sessions": (" Bs", "dd", None),
 }
 
 
@@ -89,6 +96,13 @@ def run(exe, reference, root, name):
             ed.send(":w!\r", frame=False)
             saved()
             assert file.read_bytes() == ORIGINAL[1:], (name, file.read_bytes())
+        # Each Helix d removes one character and creates its own undo step.
+        if reference and helix and loss == ORIGINAL[2:]:
+            ed.send("u", frame=False)
+            settle(ed, 0.12)
+            ed.send(":w!\r", frame=False)
+            saved()
+            assert file.read_bytes() == ORIGINAL[1:]
         ed.send("u", frame=False)
         settle(ed, 0.12)
         ed.send(":w!\r", frame=False)

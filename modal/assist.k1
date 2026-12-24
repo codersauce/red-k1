@@ -2,11 +2,7 @@ ns editor
 
 ns for app {
   fn agent-prompt(*self, command: string) {
-    if value/yes(value/field(self.config, "disable_ai"), false) {
-      self.warn("AI is disabled")
-      return
-    }
-    if not self.begin-agent-prompt(command) self.warn("Agent plugin is unavailable")
+    if not self.begin-agent-prompt(command) self.unavailable-command(command)
   }
 
   fn begin-agent-prompt(*self, command: string): bool {
