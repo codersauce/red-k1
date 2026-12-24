@@ -221,6 +221,29 @@ The frozen Apple Silicon archive at `2a2055d` (terminal digest prefix `497f24c21
 
 On the same frozen terminal, the annotation checks for notes, overlapping ranges and safeguards matched all 43 tool replies and three final screens against isolated Rust `80d78e10`.
 
+All 101 groups in the wider frozen comparison passed against isolated Rust `80d78e10`.
+
+| Area | Results on `497f24c21b0a` |
+| --- | --- |
+| Panel links | 43 histories, 300 direct screens, two separate warnings and 32 saves per editor |
+| URL dispatch | Three actions checked with a private recorder |
+| RPC panels | 100 histories, 430 replies, 758 matching screens, 19 separate #553 layouts and 101 events |
+| Lua transcripts | 122 histories and 766 screens |
+| Docking | 16 checks, seven matching resize screens, five separate visibility checks and two saves |
+
+### Verifying the next edit after a default Vim binding
+
+The test-only change at `3dca012` used the same frozen `2a2055d` Mac terminal. The first driver treated 14 terminal dimensions as keys. The [revised tests](../tests/parity/vim_bindings.py) handle resizing separately, verify the expected file bytes independently and check horizontal movement through both the first visible text and the caret column.
+
+Against each of isolated Rust `80d78e10` and the published 0.17.0 terminal, all 42 binding workflows matched 315 screens and 84 saves per editor, including undo. A separate per-key comparison against the isolated reference checked the following states.
+
+| Suite | Direct matches | Separate checks |
+| --- | ---: | ---: |
+| Vim keys | 4,563 | 12 |
+| Movement | 3,520 | 3 |
+| Number edits | 1,105 | 13 |
+| Repeat | 1,629 | 27 |
+
 ### Preserving the caret when an Agent tool removes a note
 
 At `e8f903a` (tree `ff32ddb5`), removing an annotation by ID leaves the source caret in place even when another note overlaps it. Dismissing a note directly can still move to the next overlapping note. In one test, the tool removed a note on line 2 while the caret stayed at line 3, column 3. Pressing `x` changed `third` to `thrd`, and undo restored the original bytes.
