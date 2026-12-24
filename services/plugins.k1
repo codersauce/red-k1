@@ -49,7 +49,7 @@ ns for timer {
 }
 
 type scope = either(u8) {
-  event, startup-resize, buffer-change, document, conversation(u64), panel, picker, picker-input,
+  event, startup-resize, buffer-change, document, direct-command(size), conversation(u64), panel, picker, picker-input,
   symbol-picker(size), git-navigation(size)
 }
 
@@ -117,7 +117,9 @@ ns for packet {
 // Keystrokes following a lazy plugin command belong to its opening
 // surface. A worker owns exactly one such queue.
 type hunk-jump = { origin: lsp/anchor, sequence: size, ticket: size, started: u64, destination: ?size }
-type opening = either(u8) { idle, composer, tree, picker, document-symbols, hunk(hunk-jump) }
+type opening = either(u8) {
+  idle, composer, tree, picker, document-symbols, hunk(hunk-jump), lua({ sequence: size, start: lsp/anchor, finished: bool })
+}
 
 fn git-motion(command: string): bool { command == "GitHunkNext" or command == "GitHunkPrevious" }
 
@@ -196,6 +198,7 @@ type worker = {
   dialog-title: string,
   composer: composer/state,
   opening,
+  input-sequence: size,
   symbol-sequence: size,
   symbol-origin: sdk/view-state,
   submitted: ?*conversation/prompt,
@@ -510,6 +513,23 @@ fn start(name: string, rpc: bool, launch: string, unchecked: bool): result[*work
 ns for worker {
   fn waiting-for-hunk(*self, sequence: size): bool {
     self.opening is :hunk request and request.sequence == sequence
+  }
+
+  fn direct-call(*self, a: *editor/app): scope {
+    self.input-sequence = self.input-sequence + 1
+    self.opening = :lua .{ sequence = self.input-sequence, start = lsp/anchor/capture(a), finished = false }
+    :direct-command self.input-sequence
+  }
+
+  // Switching files can release the keyboard before the final Lua reply.
+  // That reply must not release or cancel the next command's input.
+  fn settle-input(*self, call: scope, resume: bool) {
+    require call is :direct-command id and self.opening is :lua key and key.sequence == id else { return }
+    if resume { self.opening = :lua (key | .{ finished = true }) }
+    else {
+      self.opening = :idle
+      self.early-input.release()
+    }
   }
 
   fn expect-input(*self, a: *editor/app, command: string) {

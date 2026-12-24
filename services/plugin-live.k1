@@ -60,7 +60,7 @@ ns for app {
     submission: ?*conversation/prompt, snapshot: ?sdk/view-state
   ): bool {
     if w.failed { self.cancel-playback(ticket); return false }
-    let guarded = scope is :document or scope is :git-navigation _ or scope.ui-callback()
+    let guarded = scope is :document or scope is :direct-command _ or scope is :git-navigation _ or scope.ui-callback()
     if w.pending > 0 or (scope is :startup-resize and not w.ready) {
       let bytes = data.len()
       for item in w.inbox { bytes = bytes + item.bytes }
@@ -149,6 +149,7 @@ ns for app {
           self.warn("Document changed. Cancelled queued plugin command")
         }
       }
+      if not accepted w.settle-input(item.scope, false)
       if (not accepted) and item.submission is :some prompt prompt.destroy()
       if accepted and item.snapshot is :some state and state.saved.is-some() {
         // Move the packet arena to the outstanding callback. The next
@@ -520,7 +521,10 @@ ns for app {
       }
       w.clear-snapshot()
       w.retire-prompt()
-      if unchanged and value/yes(value/field(result, "finished"), false) self.complete-playback-step(w.ticket)
+      let finished = unchanged and value/yes(value/field(result, "finished"), false)
+      let picker = self.mode is :picker and self.chooser.owner == w.instance
+      w.settle-input(w.scope, finished or picker or w.dialog.non-empty())
+      if finished self.complete-playback-step(w.ticket)
       else self.cancel-playback(w.ticket)
       w.ticket = 0
       w.pending = 0

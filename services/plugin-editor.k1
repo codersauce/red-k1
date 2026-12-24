@@ -277,6 +277,15 @@ ns for app {
       }
       return
     }
+    // A Lua command can publish a panel before its separate focus call.
+    // Serialize direct input through this invocation, never through a
+    // background event, mapped continuation or another worker's reply.
+    if ticket == 0 and w.configured-lua() and w.opening is :idle and self.mode is :normal and
+       self.input-target().is-none() and self.dialog-worker().is-none() and not self.tree.focus {
+      let call = w.direct-call(self)
+      if not self.enqueue-step(w, params, call, 0, :none) w.settle-input(call, false)
+      return
+    }
     if not w.rpc { self.issue-step(w, params, true, ticket); return }
     // A complete reply can already be waiting in the pipe when the next
     // input batch starts. Read it without blocking before reporting busy.
@@ -923,7 +932,8 @@ ns for app {
       } else { self.workers.[keep] = w; keep = keep + 1 }
     }
     self.workers.len = keep
-    self.activate-scripts() or changed
+    let activated = self.activate-scripts()
+    self.resume-lua-input() or activated or changed
   }
 
   fn plugin-summary(*self) {

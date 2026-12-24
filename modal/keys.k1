@@ -484,8 +484,13 @@ ns for app {
       },
       _ -> {}
     }
-    // An input batch can contain both a prefix and the remaining letters.
-    // Publish this version and start due completions before the next key.
+    self.finish-input-step()
+  }
+
+  // A batch can contain both a prefix and the remaining letters. A Lua
+  // command may defer those letters. Publish each edit in order without
+  // treating the deferred input as a new clipboard or approval gesture.
+  fn finish-input-step(*self) {
     if self.servers.non-empty() and self.buffers.non-empty() { let _ = self.publish-language(self.active()) }
     if self.completion.scheduled.is-some() { let _ = self.poll-completion() }
   }

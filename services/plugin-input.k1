@@ -123,6 +123,65 @@ ns for app {
     true
   }
 
+  // Only input held before a change of owner needs guarding. As soon as
+  // the editor exposes a different buffer or a confirmation, a fresh key
+  // belongs to that view, even if the command has one last reply pending.
+  fn resume-lua-input(*self): bool {
+    for w in self.workers {
+      require w.opening is :lua command else { continue }
+      let start = command.start
+      let changed = (not start.unchanged(self)) or start.caret != self.view().cursor
+      if (not command.finished) and (not changed) and not w.confirm continue
+      w.opening = :idle
+      if (not changed) and self.mode is :picker and self.chooser.owner == w.instance and
+         self.dialog-worker().is-none() and not self.chat.asking() {
+        self.deliver-picker-input(w)
+        return true
+      }
+      let input = w.early-input
+      w.early-input = .0
+      defer input.release()
+      if input.truncated { self.warn("Plugin input exceeded the recording limit"); return true }
+      if input.strokes.is-empty() return false
+      if changed or self.mode != start.mode or self.tree.focus or self.chat.asking() {
+        self.routine-warning("Plugin target changed. Cancelled queued input")
+        return true
+      }
+      self.route-lua-input(w, input.strokes.as-span())
+      return true
+    }
+    false
+  }
+
+  // A key can dismiss a picker, close the panel or start another command.
+  // Never redirect the remainder of its input to an exposed file.
+  fn route-lua-input(*self, w: *worker, keys: span[stroke]) {
+    let owner = w.instance.copied()
+    if self.dialog-worker() is :some dialog {
+      if dialog.instance != owner or dialog.confirm return
+      let id = dialog.dialog.copied()
+      for key in keys {
+        require self.dialog-worker() is :some current and current.instance == owner and current.dialog == id else { break }
+        self.dialog-input(current, key)
+      }
+      return
+    }
+    let sequence: ?size = :none
+    if self.input-target() is :some target {
+      if target.worker.instance != owner return
+      sequence = :some target.layer.layer-sequence
+    }
+    for key in keys {
+      if self.quit or self.chat.asking() or self.dialog-worker().is-some() break
+      if sequence is :some panel {
+        require self.input-target() is :some now and now.worker.instance == owner and
+                now.layer.layer-sequence == panel else { break }
+      }
+      self.deliver(key)
+      self.finish-input-step()
+    }
+  }
+
   // A queued colon opens the editor prompt synchronously. Give that
   // prompt the rest of its command, stopping when it loses ownership.
   fn queued-panel-key(*self, s: stroke, rest: span[stroke]): bool {

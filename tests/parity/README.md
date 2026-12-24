@@ -443,6 +443,8 @@ Run `python3 tests/parity/lua_context.py .cache/reference/target/release/red` wi
 
 Run `python3 tests/parity/control_targets.py .cache/editor-update/target/release/red` to check [#548](https://github.com/codersauce/red/issues/548). K1 draws a dot for each control byte and for invisible edit targets such as a soft hyphen or a zero-width space. The driver edits that character and its neighbor in Vim and Helix, checks both saves and both undos, and compares the highlighted cell against a separate Rust run with a literal dot.
 
+Run `python3 tests/parity/lua_command_input.py path/to/red` to send input with a configured Lua command. The test checks the header and settled cursor separately, reads the real prompt callbacks, and compares saves and undo. It checks five protected outcomes separately, including a failed command, a different document and keys buffered past the end of a prompt. Four fresh-key controls wait until the file is visible again. Use `--strict` for the raw comparison. The [process tests](../lua_command_input_test.py) also replay every document version seen by a local language server.
+
 Run `python3 tests/parity/lua_arguments.py .cache/reference/target/release/red` to compare live command input, typed values, error messages and the next valid command after each rejection.
 
 Run `python3 tests/parity/lua_records.py .cache/reference/target/release/red` to compare the four event recorders. The live tests check the styled message for cursor, mode and search events. Offline tests compare the exit status, exact JSON and standard error when a recorder needs a live editor.

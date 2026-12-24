@@ -1,0 +1,116 @@
+#if k1/test ns test-command-input {
+  fn worker(a: *editor/app): *plugins/worker {
+    let w = plugins/new-worker("reader.lua", "reader")
+    w.ready = true
+    a.workers.append-in(a.registry.space(), w)
+    w
+  }
+
+  fn hold(a: *editor/app, w: *plugins/worker) {
+    w.scope = w.direct-call(a)
+  }
+
+  fn finish(w: *plugins/worker) {
+    w.settle-input(w.scope, true)
+  }
+
+  fn(test-runtime) file-input-resumes-in-order-and-stops-at-a-new-target() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("", "hello\n", :none)
+    let w = worker(a)
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      hold(a, w)
+      a.event(:key "l")
+      a.event(:key "h")
+      assert(not a.resume-lua-input())
+      assert-equals(w.early-input.strokes.len, 2)
+      mem/current-arena().pop-to-mark(mark)
+      finish(w)
+      let id = a.clip.user-input
+      assert(a.resume-lua-input())
+      assert-equals(a.clip.user-input, id)
+      assert-equals(a.copy-input(), 0)
+      assert-equals(a.view().cursor, 0)
+      assert-equals(w.early-input.memory.reserved(), 0)
+      assert(w.opening is :idle)
+    }
+    hold(a, w)
+    a.paste("🌊")
+    a.key("x")
+    a.moved(1)
+    assert(a.resume-lua-input())
+    assert(w.opening is :idle)
+    assert(b.data.text.matches("hello\n") and not b.data.dirty)
+    // A fresh key acts at the new cursor, after the queue was discarded.
+    a.key("x")
+    assert(b.data.text.matches("hllo\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-late-command-result-cannot-release-or-cancel-new-input() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "keep", :none)
+    let w = worker(a)
+    hold(a, w)
+    let first = w.scope
+    a.key("x")
+    a.moved(1)
+    assert(a.resume-lua-input())
+    hold(a, w)
+    a.key("l")
+    w.settle-input(first, true)
+    assert(not a.resume-lua-input())
+    w.settle-input(first, false)
+    assert-equals(w.early-input.strokes.len, 1)
+    assert-equals(a.view().cursor, 1)
+    finish(w)
+    assert(a.resume-lua-input())
+    assert-equals(a.view().cursor, 2)
+    assert(w.opening is :idle and w.early-input.strokes.is-empty())
+    assert(b.data.text.matches("keep") and not b.data.dirty)
+  }
+
+  fn(test-runtime) overflow-and-another-worker-cannot-inherit-an-edit() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "unchanged", :none)
+    a.surface-size(110, 26)
+    let w = worker(a)
+    hold(a, w)
+    a.key("x")
+    w.early-input.truncated = true
+    finish(w)
+    assert(a.resume-lua-input())
+    assert(w.opening is :idle and w.early-input.strokes.is-empty())
+    hold(a, w)
+    a.key("j")
+    let other = test-rpc-ui/connect(a, "another")
+    let panel = test-transcript-selection/open(a, other, "first\nsecond")
+    let row = panel.transcript-row
+    finish(w)
+    assert(a.resume-lua-input())
+    assert-equals(panel.transcript-row, row)
+    assert(b.data.text.matches("unchanged") and not b.data.dirty)
+  }
+
+  fn(test-runtime) releasing-the-queue-never-chooses-a-confirmation() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "intact", :none)
+    let w = worker(a)
+    hold(a, w)
+    a.key("y")
+    a.key("<Enter>")
+    w.confirm = true
+    w.set-text(w.dialog.&, "input-1")
+    assert(a.resume-lua-input())
+    assert(w.opening is :idle and w.confirm)
+    assert(w.dialog.non-empty() and not w.choice.accept)
+    assert(w.early-input.strokes.is-empty())
+    assert(b.data.text.matches("intact") and not b.data.dirty)
+  }
+}
