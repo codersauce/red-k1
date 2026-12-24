@@ -194,6 +194,10 @@ The limit applies to the jump. Commands such as `md「`, `mdm`, `mim` and `mam` 
 
 The frozen Apple Silicon archive at `cc34524` (terminal digest prefix `13f2ecce4920`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 961 tests per runtime configuration. The process suite took 187.755 seconds, with 589 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 redraws in 2,173 ms while a guest and other checks ran.
 
+**Cross-builds at `cc34524`.** The Intel Mac terminal (`7c7f54dc7740`) and desktop (`bb6f1d1a1f87`) passed static checks and local signature verification. The Windows x64 builds passed static checks with one unused receiver warning in `wait-output`.
+
+At `21b6a57`, the Windows branch marked the receiver unused and kept the same wait behavior. Static checks on the rebuilt Windows console (`1ddee564f4fb`) and desktop (`fd49d75f0142`) passed without warnings. Eighteen focused sanitizer tests passed on Mac.
+
 ### Toggling Markdown views in two panes
 
 The test-only update at `48a234e` used the same frozen `cc34524` binary. Six [split-pane cases](../tests/parity/markdown_rich.py) alternate F6 and a colon command for frontmatter, tables, Mermaid, math, concealment and extended marks. Each checks the source fragments visible in both panes and confirms that changing the view leaves the document clean. Four more cases cover literal, nested and highlighted text, a light theme and undo.
@@ -247,6 +251,8 @@ The shipped Git `commit.lua` and `controller.lua` matched the two files at [`ee5
 The [draft tests](../tests/parity/git_message_owner.py) used isolated Rust `80d78e10` as the host and loaded the Git plugin from [PR #575](https://github.com/codersauce/red/pull/575) in a temporary profile. Eight cases matched 48 styled screens and checked the index, working files and commit history. The repositories had no remotes. This comparison covered the updated plugin only. A separate run passed 31 groups against the unmodified isolated terminal. Local checks passed 30 process tests and five sanitizer tests.
 
 At 14:55:41 UTC, upstream main pointed to `ee5bda74`. The source review covered 16 files. The dependency checks through 14:55:56 UTC still could not resolve the required Vimlet and Wasmtime versions. The active [inventory](#current-editor-inventory) remained pinned to `80d78e10`.
+
+The 15:55:46–15:56:15 UTC check found upstream main unchanged at `ee5bda74`. The configured registry still lacked Vimlet 0.2.2 for the follow-up comparison and Wasmtime 48.0.12 for the full locked build.
 
 **Frozen Apple Silicon archive at `0c5fb74`.** The terminal (`23ee85434ff9`) passed its self-check, 22 keyboard cases, 63 replays and 956 tests per runtime configuration. The process suite took 179.744 seconds, with 583 passes and three skips. The signed desktop build passed the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves in 2,302 ms with a guest active.
 
