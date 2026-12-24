@@ -25,13 +25,24 @@
     mem/current-arena().pop-to-mark(mark)
   }
 
+  // Count retained capacity separately from the number of live arenas.
+  type capacity = { live: size, view: size, content: size, register: size }
+
+  fn retained(a: *editor/app, layer: *plugins/view): capacity {
+    .{
+      live = lifetime/census/live, view = layer.owner.reserved(),
+      content = lifetime/census/reserved(layer.content.memory.!),
+      register = a.vim.registers.[0].storage.owner.reserved()
+    }
+  }
+
   fn(test-runtime) selection-survives-streaming-and-releases-the-replaced-owner() {
     let before = lifetime/census/live
     let a = editor/new()
     let _ = a.install("notes.txt", "original\n", :none)
     a.surface-size(120, 32)
     let w = connect(a, "reader")
-    let reserved: size = 0
+    let reserved = capacity.0
     for n in 0.until(32) {
       let mark = mem/current-arena().mark()
       let layer = open(a, w, "a🌊é")
@@ -51,8 +62,8 @@
       key(a, "y")
       assert-equals(a.vim.registers.[0].value, "a🌊é")
       assert(a.text().matches("original\n"))
-      if n == 2 { reserved = lifetime/census/live }
-      if n > 2 assert-equals(lifetime/census/live, reserved)
+      if n == 2 { reserved = retained(a, next) }
+      if n > 2 assert-equals(retained(a, next), reserved)
     }
     editor/destroy(a)
     assert-equals(lifetime/census/live, before)
@@ -137,7 +148,7 @@
     a.surface-size(120, 18)
     let worker = connect(a, "history")
     let layer = open(a, worker, "old")
-    let reserved: size = 0
+    let reserved = capacity.0
     for generation in 0.until(32) {
       let mark = mem/current-arena().mark()
       key(a, "G")
@@ -161,8 +172,8 @@
       for k in ["]", "p", "V", "y"]: span[string] { key(a, k) }
       assert-equals(a.vim.registers.[0].value, "Question 1\n")
       mem/current-arena().pop-to-mark(mark)
-      if generation == 2 { reserved = lifetime/census/live }
-      if generation > 2 assert-equals(lifetime/census/live, reserved)
+      if generation == 2 { reserved = retained(a, layer) }
+      if generation > 2 assert-equals(retained(a, layer), reserved)
     }
     assert(a.text().matches("intact"))
     editor/destroy(a)
