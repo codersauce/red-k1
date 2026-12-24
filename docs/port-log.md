@@ -257,6 +257,29 @@ The earlier `258a56c` development comparison passed 49 groups covering block sel
 | Modified keys | Six profiles, 98 direct and four controlled owner comparisons, 92 direct and ten controlled client comparisons |
 | Annotations and Inline | 96 annotation screens and 157 Inline checkpoints |
 
+**Further checks against the complete terminal.** The same K1 archive (`80f9bad1f1d7`) passed all 21 groups in a separate comparison with `7f2a213e0d81`.
+
+| Area | Checks |
+| --- | --- |
+| Language features | 41 histories, 261 matching screens, six separate #535 controls, 41 requests and 42 saves |
+| Find References | 29 histories, 171 screens and 75 messages |
+| Document Symbols | Six histories, 46 screens and 28 messages |
+| Find in Files | Six histories, 33 screens and three saves |
+| Definition positions | Three direct cases, five independent checks and 16 changes and 16 saves per editor |
+
+**Protocol, scene and per-key checks.** A separate clone of `80d78e10` added only three Rust examples for images, editor state and protocol v5. The Rust client tested chunked paste, resizing, heartbeat and two reconnect revisions against the K1 owner. Alt-click on screen rows 0 and 1 covered the two header layouts. After reconnecting, an edit reached both carets. The K1 client tested paste, resize, detach, reconnect, save and stop against the complete Rust owner.
+
+The scene comparison covered 28 histories and 227 Rust image pieces before GPU rendering. Of 242 checks, 232 matched directly and ten used independent split layouts. These checks cover scene data only.
+
+The per-key comparison checked all 55 differences independently.
+
+| Suite | Direct matches | Separate checks | Total states |
+| --- | ---: | ---: | ---: |
+| Vim keys | 4,563 | 12 | 4,575 |
+| Movement | 3,520 | 3 | 3,523 |
+| Numbers | 1,105 | 13 | 1,118 |
+| Repeat | 1,629 | 27 | 1,656 |
+
 ### Waiting for a Vim definition jump before replaying edits
 
 At `f1cb1c8` (tree `b58c45aa`), Vim follows the first definition in server order. Helix still offers a choice when there are multiple results. A Vim mapping or macro pauses at `gd` and resumes only after a fresh reply places the caret at the exact target in the original document. A jump to a different file opens it and stops playback.
