@@ -152,6 +152,10 @@ When several typed characters form one displayed character, K1 keeps the next ed
 
 Each reference also matched 46 terminal streams and 148 key reports. The isolated comparison included 40 attachment screens, 74 diagnostics and five saves. Local checks passed 22 keyboard protocol tests, 913 sanitizer tests and 43 process tests.
 
+**First frozen Mac run at `6d952ed`.** The terminal (`a04b70e046d7`) passed 913 ordinary and 913 optimized tests, 22 keyboard cases and 63 replays. The 553 process tests took 194.965 seconds, with 549 passes, three skips and one failure. The [child process test](../tests/child_test.py) confirmed that the inherited file descriptor was closed, then timed out while quitting. The editor still showed Insert mode. The run stopped before sanitizer checks.
+
+The same binary passed 20 isolated repeats. Skipping the wait after Escape reproduced the screen in all eight trials, leaving the original cause unconfirmed. The test-only change at `ad72e5c` waits for the file cursor, visible source text and a closed Jobs panel on the same screen. The deadline stayed unchanged. All 24 forced trials and 12 child process and job tests passed on the same executable.
+
 ### Sending Vim shortcuts and early input to the Agent
 
 At `f5fcb65` (tree `ab49b2b2ff1e`), `Alt-a` toggles the conversation, `Alt-n` starts a new one, `Alt-m` opens model selection and `Alt-s` opens session search. Leaving search restores panel focus unless the user switched panes. `Ctrl-W a` focuses the conversation.
