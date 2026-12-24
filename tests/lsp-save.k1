@@ -1,6 +1,62 @@
 #if k1/test ns test-lsp-save {
   use std/json/json
 
+  fn(test-runtime) a-replaced-formatter-cannot-apply-a-late-reply() {
+    let baseline = lifetime/census/live
+    let root = disk/temporary-directory("reload-save").!
+    defer { let _ = std/files/remove-dir(root) }
+    let path = "$root/buffer.rs"
+    defer { let _ = std/files/remove(path) }
+    let a = editor/new()
+    a.root = a.project-root.store(root)
+    a.state-dir = root
+    let b = a.install(path, "first\r\n", :none)
+    let spec = config/parse("command='cat'").!
+    let s = lsp/spawn("format", spec, root).!
+    let other = lsp/spawn("lint", spec, root).!
+    for server in [s, other]: span[*lsp/server] {
+      a.servers.append-in(a.registry.space(), server)
+      server.ready = true
+      server.sync = 1
+    }
+    s.capabilities = std/json/to-value(.{ documentFormattingProvider = true })
+    let owner = lsp/binding.{ server = s, language = "rust" }
+    let peer = lsp/binding.{ server = other, language = "lint" }
+    a.link-language(b, [owner])
+    a.begin(:user)
+    assert(a.edit(5, 5, "!"))
+    assert(a.commit())
+    assert(a.start-format-save(b, "", path, false))
+    let request = b.pending-save.!.request
+    for i in 0.until(24) {
+      let mark = mem/current-arena().mark()
+      if i % 2 == 0 a.link-language(b, [peer, owner]) else a.link-language(b, [owner])
+      a.finish-reloaded-save(b)
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(b.pending-save.!.request, request)
+      assert(disk/os/kind(path.to-c()) == -2)
+    }
+    assert(not s.failed)
+    a.link-language(b, [peer])
+    a.finish-reloaded-save(b)
+    assert(b.pending-save.is-none())
+    assert(s.child.outgoing.view().contains-string("\$/cancelRequest"))
+    assert-equals(disk/read(path, 64).!.content, "first!\r\n")
+    let reply = std/json/to-value(.{ result = [.{
+      range = lsp/extent.0, newText = "late"
+    }]: span[{ range: lsp/extent, newText: string }] })
+    assert(not a.format-save-reply(s, request, reply))
+    assert(not a.format-save-reply(other, request, reply))
+    assert(b.data.text.matches("first!\r\n"))
+    a.undo(false)
+    assert(b.data.text.matches("first\r\n"))
+    assert-equals(disk/read(path, 64).!.content, "first!\r\n")
+    s.failed = true
+    other.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) a-rejected-save-as-releases-only-its-own-destination() {
     let before = lifetime/census/live
     let a = editor/new()

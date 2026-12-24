@@ -50,8 +50,8 @@ def messages(root, lang):
     return [json.loads(line) for line in lines]
 
 
-def events(root):
-    for lang in SERVERS:
+def events(root, servers=SERVERS):
+    for lang in servers:
         for m in messages(root, lang):
             method = m.get("method", "")
             if not method.startswith("textDocument/"):

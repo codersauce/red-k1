@@ -29,7 +29,7 @@ ns for app {
 
   fn replace-links(*self, b: *item, links: span[lsp/binding], running: span[*lsp/server]) {
     b.setup-notice = 0
-    let att = b.language.&
+    let att = if b.pending-save is :some save save.document(b) else b.language.&
     if att.same-links(links) return
     let next = lsp/attachment.0
     next.attach-all(links)
@@ -42,13 +42,14 @@ ns for app {
     }
     // A retained attachment handed over its wire state. An entire process
     // shutting down needs no didClose for each document it used to serve.
-    self.reports.forget-except(b, :some next.&)
+    if not b.saving-as() self.reports.forget-except(b, :some next.&)
     if att.server is :some s and not has-server(running, s) { att.server = :none }
     for old in att.companions {
       if old.server is :some s and not has-server(running, s) { old.server = :none }
     }
     att.close()
     att.* = next
+    if b.saving-as() return
     self.bind-reports(b)
     self.reports.index(b)
   }

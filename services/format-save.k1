@@ -72,6 +72,22 @@ ns for app {
     true
   }
 
+  fn finish-reloaded-save(*self, b: *item) {
+    require b.pending-save is :some job else { return }
+    // A retained server can lose just this document or change its language.
+    // Only an attachment that kept the open version owns an in-flight reply.
+    if job.document(b).source(job.server.started) is :some link {
+      if job.request == 0 or link.version > 0 return
+    }
+    if not has-server(self.servers.as-span(), job.server) { job.request = 0 }
+    if not job.current(b) {
+      self.cancel-format-save(b)
+      self.warn("Save cancelled. Document changed while formatting")
+      return
+    }
+    self.write-formatted(b, job, "language server reloaded")
+  }
+
   fn poll-format-saves(*self): bool {
     let updated = false
     for b in self.buffers {

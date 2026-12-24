@@ -52,6 +52,9 @@ def serve(root, case, server):
             (root / ("replied-" + server)).touch()
         elif method == "textDocument/formatting":
             count += 1
+            # Leave the format call outstanding, but still acknowledge shutdown.
+            if case == "retire":
+                continue
             if count == 1 and case in ("hold", "stale", "cursor", "race", "repeat", "switch", "force-later"):
                 gate(root, "format", server)
             if case == "error":

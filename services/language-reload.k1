@@ -75,20 +75,17 @@ ns for reload {
       } else language/choice/named(b.syntax.lang)
       let syntax = choice.load(cfg).try
       self.updates.append(.{ buffer = b, syntax, links = [], language = "" })
-      if b.file.path.is-empty() or b.readonly or b.data.text.len() > 8 * 1024 * 1024 continue
+      // Save As owns a provisional destination. Keep its servers alive
+      // across a no-op reload without reopening the source document.
+      let path = if b.pending-save is :some save and save.renaming save.path else b.file.path
+      if path.is-empty() or b.readonly or b.data.text.len() > LSP_DOCUMENT_BYTES continue
       let update = self.updates.[it-index].&
-      for route in lsp/routes-for(cfg, data.explicit, a.root, b.file.path) {
+      for route in lsp/routes-for(cfg, data.explicit, a.root, path) {
         if not lsp/enabled(route, cfg) continue
         if update.language.is-empty() { update.language = route.language }
         if self.prepare-server(a, route).try is :some server {
           update.links.append(.{ server, language = route.language })
         }
-      }
-    }
-    for b in a.buffers {
-      require b.pending-save is :some save else { continue }
-      if save.renaming or not has-server(self.servers.as-span(), save.server) {
-        return :err "A language server is formatting a save"
       }
     }
     :ok
@@ -98,7 +95,7 @@ ns for reload {
     for update in self.updates {
       let b = update.buffer
       a.replace-links(b, update.links.as-span(), self.servers.as-span())
-      if update.links.is-empty() {
+      if update.links.is-empty() and not b.saving-as() {
         let id = update.language
         if id.non-empty() and value/nested(a.config, "languages", id).get("lsp").is-some() {
           let route = lsp/route-for(a.config, a.explicit, a.root, b.file.path)
@@ -113,14 +110,19 @@ ns for reload {
       b.indentation.destroy()
       b.indentation = indentation-for(a.config, a.options, b.language-id(), b.filename-suffix())
     }
+    let retired: list[*lsp/server] = []
     for s in a.servers {
       if not has-server(self.servers.as-span(), s) {
         a.reports.remove-server(s.started)
-        s.shutdown()
+        retired.append(s)
       }
     }
     a.servers.clear()
     a.servers.append-span-in(a.registry.space(), self.servers.as-span())
+    // A failed Save As may reopen its source on the new routes. Resolve
+    // each write before releasing the server that owned its request.
+    for b in a.buffers { a.finish-reloaded-save(b) }
+    lsp/shutdown-all(retired.as-span())
     a.explore.parsing.stop()
     a.explore.active.clear()
     a.refresh = true
@@ -156,10 +158,12 @@ ns for app {
   }
 
   fn reload-languages(*self) {
+    // Only a warning from this reload takes precedence over its success.
+    self.error = false
     if self.update-languages() is {
       :ok count -> {
         let label = if count == 1 "language" else "languages"
-        self.say("reloaded $count configured $label")
+        if not self.error self.say("reloaded $count configured $label")
       },
       :err why -> {
         let message = "Language reload failed: $why. Fix configuration and retry :languages reload."

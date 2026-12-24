@@ -17,6 +17,7 @@
       assert-equals(disk/os/checkpoint(path.to-c(), text.data-ptr(), text.len()), 0)
       let mark = scratch.mark()
       a.reload-languages()
+      if accept assert(a.msg.starts-with("reloaded "))
       scratch.pop-to-mark(mark)
       assert-equals(b.syntax.lang, "demo")
       assert-equals(b.syntax.grammar-name(), "lua")
