@@ -200,7 +200,7 @@ The Mac build passed `make check` and nine [focused sanitizer checks](../tests/p
 
 **Signed update retry.** At `bf68ba2`, the original trial passed extraction and rejected the wrong version. It then stopped while compiling a deliberately damaged `red-light.json` because the compiler reads that theme. At `56c2af2`, only the [update test](../tests/parity/update.py) changed. Damaging `andromeda.json` in the disposable source allowed the candidate to compile so its runtime self-check could reject the theme.
 
-The full 0.1.0 to 0.1.1 trial passed with fresh builds in temporary homes, a test key, Minisign 2.0.1 and a local curl fixture. All 12 rejection cases preserved the existing executable. The trial checked deferral during a detached session, both notification and automatic modes, and retention of an unsaved draft until an explicit write. The installed test bytes, version and self-check matched expectations. The trial used no network, public signing key or user installation.
+The full 0.1.0 to 0.1.1 trial passed with fresh builds in temporary homes, a test key, Minisign 2.0.1 and a local curl fixture. All 12 rejection cases preserved the existing executable. The trial checked deferral during a detached session, both notification and automatic modes, and retention of an unsaved draft until an explicit write. The installed test bytes, version and self-check matched expectations. The trial ran offline with test keys only and left the user installation untouched.
 
 ### Listing and exporting runtime files
 
@@ -263,6 +263,12 @@ The [cleanup comparison](../tests/parity/session_cleanup.py) passed with 32 temp
 Separate traces showed intermediate frames during a single input batch. The text progressed from `word:t` to `word:tail`, and the selection indicator changed from `1/1` to `1/2`. At `f452450`, only the tests changed to wait for the complete visible edit or confirmed selection. All five focused groups passed on unchanged executables, including an extra case with multiple linked fields. The causes of the original differences remain unconfirmed.
 
 With only the `f452450` test updates, the original Mac executable (`3eb05c7ebd9d`) passed **all 31 groups** against isolated Rust `80d78e10`. The rerun confirmed the five rows in the development comparison table above and the local server’s 71 screens, 19 saves and 11 requests. The 42 deferred completion histories again matched 357 screens directly, checked nine separately and verified 121 saves per editor. Of the requests, 81 matched and K1 made four additional calls to retry imports.
+
+**Buffer and history comparisons.** A separate run on the frozen `decd8f5` terminal (`3eb05c7ebd9d`) passed 44 of 45 groups against isolated Rust `80d78e10`. Checks covered macros, default diffs, undo, 101 prompt drafts and history. The 27 mapped register cases matched 189 screens and 81 saves. The 55 mapped file histories matched 468 screens directly, checked three #550 highlights separately and matched 116 saves.
+
+The [buffer command comparison](../tests/parity/buffer_do.py) matched 721 of 722 screens and all file checks. The first `:b 3` screen in the `enew` case differed. Six paired traces with matching temporary paths passed. Earlier traces used different paths visible in `:ls`. The cause of the original difference remains open.
+
+The test-only change at `f91258e` watches the command prompt open and close while still sending the command and Enter together. Thirteen focused checks passed on the same executables. The full buffer rerun then passed 28 of 28 groups across 165 histories, 722 screens and 2,166 disk checks per editor.
 
 ### Completing a word inside a Vim snippet
 
