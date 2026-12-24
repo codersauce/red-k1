@@ -196,6 +196,18 @@ The final Mac development run passed 15 groups against the complete terminal.
 - Eleven hunk cases matched 58 screens, 58 index checks and two saves. Four marker-order cases, four Vim routes and three Helix routes also passed.
 - Local verification passed 991 sanitizer tests and 16 process tests.
 
+**Frozen Apple Silicon archive at `81eb750`.** The terminal (`ce0a4b7f2a9b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 991 tests per runtime configuration. Of 622 process tests, 619 passed and three skipped in 246.803 seconds. The AppKit build passed strict verification of its ad hoc signature and a hidden-window capture check. The benchmark completed 100,000 moves and redraws in 2,208 ms with a guest active.
+
+The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10` build. The comparison retained separate checks for Git marker colors.
+
+| Area | Results |
+| --- | --- |
+| 73 Visual and whole-hunk cases | 92 shared screens, 24 dialogs and 54 independent outcomes |
+| 11 hunk histories | 58 screens, 58 index checks and two saves |
+| Four marker-order controls | Eight screens |
+| 19 Git dialog cases | 102 screens and 19 working tree and index checks |
+| 20 Vim routes | 48 screens |
+
 ### Keeping Git marker colors independent of job order
 
 At `fc911dd` (tree `a3781bb5`), K1 copies each Git marker’s style when the plugin supplies it. An earlier approach also changed preview colors and was discarded. In six Mac development trials, the `+` marker kept RGB 134, 179, 134 and a staged modification kept RGB 115, 90, 54.
