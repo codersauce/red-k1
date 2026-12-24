@@ -201,6 +201,16 @@ The [jump history tests](../tests/parity/helix_jumps.py) use Ctrl-O and Tab to r
 
 The final Mac development run matched all 31 histories, 340 styled screens and 62 saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. The build passed 964 sanitizer tests, including 200 jumps through repeated history compaction, and 53 process tests. A separate Vim link run matched 50 screens against the isolated terminal.
 
+The wider development run passed all 56 groups against isolated Rust `80d78e10`. It included the 31 jump histories above and the following comparisons.
+
+| Area | Screens | File checks per editor |
+| --- | --- | --- |
+| 12 link routes | 126 direct | 60 unchanged files |
+| Syntax parent navigation | 409 direct | 110 saves |
+| Structural queries | 217 direct | 68 saves |
+| Helix panes | 1,024 direct | 172 saves |
+| Helix views | 436 direct and 52 separate #548 checks | Two edit-target saves and four saves across two panes |
+
 ### Bounding plain Helix bracket jumps
 
 At `cc34524` (tree `9fc7b46c`), `mm` in plain text can jump to a matching bracket up to 10,000 Unicode scalars away in either direction. At 10,001 scalars, K1 previously jumped while both Rust references stayed put. The limit counts Unicode values, so a combining accent counts separately from the letter it follows.
