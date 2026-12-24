@@ -229,6 +229,17 @@ Language tools, seven filetype cases and Lua checks passed. The 26-folder retent
 
 The frozen Mac terminal at `cc34524` (`13f2ecce4920`) also matched five foreground input cases against isolated Rust `80d78e10` and passed all five K1 terminal input tests on private pseudoterminals.
 
+**Debian 12 at `cc34524`.** The four-CPU guest verified 1,775 input files. ELF checks, the self-check with a 128 MiB address-space limit, 22 keyboard cases and 960 tests per runtime configuration passed. Of 592 process tests, 585 passed and seven skipped in 403.846 seconds. The archive checksum matched (`c7e7b25e6daf`). The installed executable matched the built terminal byte for byte (`428e2f7fc137`), and each passed 63 replays.
+
+Additional Linux checks used isolated Rust `80d78e10`.
+
+| Area | Screen or input checks | Saved files |
+| --- | --- | --- |
+| Helix syntax limits | 42 paired screens | Six saves per editor and four K1-only Tab saves |
+| Bracket jumps | Eight cases and 44 matching screens | 16 saves per editor |
+| Helix macros | Eight macros, 57 direct screens and 19 K1 protection checks | 35 Rust and 29 K1 saves, including six independently checked histories |
+| Document Symbols | 12 protected input histories | 13 K1 and four Rust saves |
+
 ### Checking indentation after Unicode edits
 
 The test-only change at `ad0ce18` added 19 Rust source examples to the [indentation driver](../tests/parity/indent_commands.py). Each example used LF, CRLF and bare CR, with both the expected column and a deliberately wrong column. The frozen Mac terminal from `cc34524` (`13f2ecce4920`) matched 114 CLI reports, 276 decisions and expected errors across 15 language IDs, and 17 conditional cases against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
