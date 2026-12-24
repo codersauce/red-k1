@@ -40,7 +40,7 @@ At `a5f31cd`, K1 moved the editor reference to [Rust Red `80d78e10`](https://git
 
 The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
 
-**The complete Rust terminal at `80d78e10` now builds for Apple Silicon and Linux x86-64.** The locked offline builds produced the [Mac terminal `7f2a213e0d81`](#building-the-complete-rust-terminal-at-80d78e10), [Mac Revide `946a8776be80`](#building-revide-at-80d78e10) and [Linux terminal `3618bfeba7cc`](#building-the-complete-linux-terminal-at-80d78e10). Earlier results labeled “isolated Rust” used reduced terminal builds. The inventory retains those results at their original scope.
+**The complete Rust terminal at `80d78e10` now builds for Apple Silicon and Linux x86-64.** The locked offline builds produced [two Mac terminal executables](#which-complete-mac-terminal-ran-each-comparison), [Mac Revide `946a8776be80`](#building-revide-at-80d78e10) and the [Linux terminal `3618bfeba7cc`](#building-the-complete-linux-terminal-at-80d78e10). Earlier results labeled “isolated Rust” used reduced terminal builds. The inventory retains those results at their original scope.
 
 The [bundled runtime files](#showing-the-document-symbols-filter-before-results-arrive) have a separate source revision, `ee5bda74`. Four shipped assets changed relative to the editor reference. The tests for those files used updated scripts on existing Rust hosts.
 
@@ -323,6 +323,23 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 ### Verifying the Apple Silicon archive at f91258e
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
+
+### Which complete Mac terminal ran each comparison
+
+At 21:54:15 UTC on December 24, preparing the Rust movement test replaced the executable at `target/release/red`. The command built the test without running it.
+
+```fish
+cargo +1.99.1 test --locked --offline --release -j4 -p red --test movement --no-run
+```
+
+The new terminal’s SHA-256 was `ebb6601deaa3070065d8bb727312c791012ffad7f0f00160c94cf3c34869ec99`. Both complete Mac terminals used the same clean `80d78e10` checkout, [original lockfile](#building-the-complete-rust-terminal-at-80d78e10), compiler flags and features (`default` and `helix`). Their dependency artifacts differed. Separate copies of the executables were verified by digest.
+
+| Rust terminal digest prefix | K1 revision and comparison |
+| --- | --- |
+| `7f2a213e0d81` | Frozen `258a56c` and `945e650` comparisons, and the `fc911dd` development runs |
+| `ebb6601deaa3` | Frozen `fc911dd` run of 43 groups, plus the `81eb750` development runs and its 33 frozen groups |
+
+The change to the default Mac executable left Revide, the published release and the Linux terminal unchanged.
 
 ### Building Revide at 80d78e10
 
