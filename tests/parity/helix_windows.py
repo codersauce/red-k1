@@ -145,7 +145,13 @@ def press(ed, step):
         # A focus change and its repaint can arrive in different frames.
         # Require the action to finish before comparing the whole grid.
         key = step[len(WIN) :] if step.startswith(WIN) else step[2:] if step.startswith(" w") else ""
-        if key in ("q", "\x11"):
+        if step in (E, T, F):
+            name = step.removeprefix(":e ").removesuffix("\r")
+            # Enter can arrive in a later frame than the last command
+            # character. Only compare the pane once the file is active.
+            ed.wait(lambda: name in ed.lines.get(ed.rows - 1, "")
+                    and " NOR " in ed.lines[ed.rows - 1])
+        elif key in ("q", "\x11"):
             ed.wait(lambda: pane(ed)[1] == count - 1)
         elif key in ("o", "\x0f"):
             ed.wait(lambda: pane(ed)[1] == 1)
