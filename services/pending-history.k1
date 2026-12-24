@@ -1,0 +1,70 @@
+// A cooperating editor can hold the writer lock for a whole checkpoint.
+// Only history appends may wait. Never replay a permission or trust decision.
+ns preferences
+use std/time
+
+let RETRY_MS: u64 = 40
+let EXIT_MS: u64 = 500
+
+type pending-history = {
+  storage: lifetime/region, entries: list[addition], bytes: size, last: u64
+}
+
+ns for pending-history {
+  fn release(*self) {
+    self.storage.release()
+    self.* = .0
+  }
+
+  fn retain(*self, item: addition): result[empty, string] {
+    let bytes = self.bytes + item.key.len() + item.text.len()
+    if self.entries.len >= 3 * editor/HISTORY_LIMIT or bytes > LIMIT {
+      return :err "Too many unsaved history entries while preferences are busy"
+    }
+    let memory = self.storage.space()
+    self.entries.append-in(memory, .{
+      kind = item.kind, key = item.key.copied-in(memory), text = item.text.copied-in(memory)
+    })
+    self.bytes = bytes
+    :ok
+  }
+
+  fn add(*self, item: addition): result[empty, string] {
+    if item.text.is-empty() return :ok
+    if self.entries.is-empty() {
+      if append-history([item]).try return :ok
+      self.last = time/read-cpu-counter()
+    }
+    self.retain(item)
+  }
+
+  fn forget-picker(*self, key: string) {
+    // Discard the old query even if the composer opens during contention.
+    self.entries.filter-in-place(fn[key] item. not (item.kind is :picker and item.key == key))
+    if self.entries.is-empty() self.release()
+  }
+
+  fn flush(*self): result[bool, string] {
+    if self.entries.is-empty() return :ok true
+    let result = append-history(self.entries.as-span())
+    if result is :ok false { self.last = time/read-cpu-counter() }
+    else self.release()
+    result
+  }
+
+  fn finish(*self) {
+    if self.entries.is-empty() return
+    let start = time/read-cpu-counter()
+    while time/elapsed-ms(start) < EXIT_MS {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      if self.flush() is {
+        :ok true -> return,
+        :err why -> { eprintln("Could not save history: $why"); return },
+        :ok false -> std/thread/sleep-ms(5)
+      }
+    }
+    eprintln("Could not save history: preferences are still busy")
+    self.release()
+  }
+}

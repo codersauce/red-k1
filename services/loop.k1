@@ -47,6 +47,7 @@ ns for app {
   fn tick(*self): bool {
     defer self.reconcile-previews()
     let changed = self.browser.open and time/elapsed-ms(self.browser.refreshed) >= 500
+    if self.poll-history() { changed = true }
     let clock = self.clock.&
     if clock.checked == 0 and value/yes(value/nested(self.config, "updates", "language_tools"), false) {
       self.start-tool-check()

@@ -1,0 +1,104 @@
+#if k1/test ns test-history {
+  use std/json/json
+
+  fn(test-runtime) pending-history-copies-all-inputs-and-releases-at-once() {
+    let before = lifetime/census/live
+    let pending = preferences/pending-history.0
+    let reserved: size = 0
+    for pass in 0.until(32) {
+      let id = pass % 10
+      let scope = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(scope)
+      for i in 0.until(3 * editor/HISTORY_LIMIT) {
+        let mark = mem/current-arena().mark()
+        let _ = pending.retain(.{
+          kind = :picker, key = "files $id", text = "λ$i"
+        }).!
+        mem/current-arena().pop-to-mark(mark)
+      }
+      assert(pending.retain(.{ kind = :search, key = "", text = "extra" }) is :err _)
+      if pass == 0 { reserved = pending.storage.reserved() }
+      assert-equals(pending.storage.reserved(), reserved)
+      let patch = preferences/history-patch(:object [], pending.entries.as-span()).!.!
+      let kept = value/elements(value/nested(patch, "picker_history", "files $id"))
+      assert-equals(kept.len(), editor/HISTORY_LIMIT)
+      assert-equals(value/str(kept.[0], ""), "λ200")
+      assert-equals(value/str(kept.[99], ""), "λ299")
+      pending.release()
+      assert-equals(pending.bytes, 0)
+      assert-equals(lifetime/census/live, before)
+    }
+    pending.bytes = preferences/LIMIT
+    assert(pending.retain(.{ kind = :command, key = "", text = "q" }) is :err _)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) pending-history-batches-distinct-keys-and-only-skips-consecutive-duplicates() {
+    let current = std/json/parse[json]("{\"search_history\":[\"alpha\"],\"picker_history\":{\"files\":[\"x\"],\"recent\":[\"z\"]}}").!
+    let batch: span[preferences/addition] = [
+      .{ kind = :search, key = "", text = "alpha" },
+      .{ kind = :picker, key = "files", text = "x" },
+      .{ kind = :picker, key = "symbols", text = "x" },
+      .{ kind = :search, key = "", text = "  " },
+      .{ kind = :command, key = "", text = "q" },
+      .{ kind = :picker, key = "files", text = "y" },
+      .{ kind = :search, key = "", text = "alpha" }
+    ]
+    assert(preferences/history-patch(current, batch.take(2)).!.is-none())
+    let merged = current.merge(preferences/history-patch(current, batch).!.!)
+    assert-equals(std/json/to-string(value/field(merged, "command_history")), "[\"q\"]")
+    assert-equals(std/json/to-string(value/field(merged, "search_history")), "[\"alpha\",\"  \",\"alpha\"]")
+    assert-equals(std/json/to-string(value/nested(merged, "picker_history", "files")), "[\"x\",\"y\"]")
+    assert-equals(std/json/to-string(value/nested(merged, "picker_history", "symbols")), "[\"x\"]")
+    assert-equals(std/json/to-string(value/nested(merged, "picker_history", "recent")), "[\"z\"]")
+  }
+
+  fn(test-runtime) pending-history-leaves-unfamiliar-preferences-alone() {
+    let entries: span[preferences/addition] = [
+      .{ kind = :command, key = "", text = "q" },
+      .{ kind = :picker, key = "files", text = "y" }
+    ]
+    for text in ["{\"command_history\":{}}", "{\"command_history\":[1]}", "{\"picker_history\":false}",
+        "{\"picker_history\":{\"files\":{\"other\":true}}}"] {
+      let current = std/json/parse[json](text).!
+      assert(preferences/history-patch(current, entries) is :err _)
+    }
+  }
+
+  fn(test-runtime) local-picker-recall-last-one-hundred-and-retains-its-own-strings() {
+    let before = lifetime/census/live
+    let local = editor/picker-histories.0
+    let peak: size = 0
+    for i in 100.until(500) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let name = "find".concat("_files")
+      let item: preferences/addition = .{ kind = :picker, key = name, text = "item-$i" }
+      assert(local.remember(item).!)
+      assert(not local.remember(item).!)
+      if i == 200 { peak = local.memory.reserved() }
+      if i > 200 assert-equals(local.memory.reserved(), peak)
+      assert-equals(lifetime/census/live, before + 1)
+    }
+    let items = value/elements(value/field(local.data, "find_files"))
+    assert-equals(items.len(), 100)
+    assert-equals(value/str(items.[0], ""), "item-400")
+    assert-equals(value/str(items.[99], ""), "item-499")
+    local.replace(:object [])
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) forgetting-the-old-composer-removes-pending-queries-only-for-that-picker() {
+    let before = lifetime/census/live
+    let pending = preferences/pending-history.0
+    for key in ["picker:802", "picker:301", "picker:802", "picker:802"] {
+      let _ = pending.retain(.{ kind = :picker, key, text = "draft" }).!
+    }
+    pending.forget-picker(preferences/LEGACY_PICKER)
+    assert-equals(pending.entries.len, 1)
+    assert-equals(pending.entries.[0].key, "picker:301")
+    pending.forget-picker("picker:301")
+    assert(pending.entries.is-empty())
+    assert-equals(lifetime/census/live, before)
+  }
+}

@@ -37,35 +37,35 @@ fn publish(dir: string, data: json): result[empty, string] {
   :ok
 }
 
-fn writer-lock(dir: string): result[i32, string] {
+// The private lock adapters distinguish contention from a rejected file.
+let BUSY: i32 = -16 // EBUSY on all supported targets
+
+fn try-writer(dir: string): result[?i32, string] {
   let fd = session/os/lock("$dir/.preferences.lock".to-c())
-  if fd < 0 :err "Preferences are busy or unavailable" else :ok fd
+  if fd == BUSY return :ok :none
+  if fd < 0 :err "Preferences are busy or unavailable" else :ok :some fd
+}
+
+fn writer-lock(dir: string): result[i32, string] {
+  if try-writer(dir).try is :some fd :ok fd else :err "Preferences are busy or unavailable"
 }
 
 // Only the old Agent picker used this reserved prompt history. Remove
 // that entry when opening its replacement, preserving other pickers.
+let LEGACY_PICKER: string = "picker:802"
 fn remove-legacy-prompt(): result[empty, string] {
   let dir = config/prepare-directory().try
   let lock = writer-lock(dir).try
   defer { let _ = disk/os/close(lock) }
   let current = read(dir).try
   let history = value/field(current, "picker_history")
-  if history.get("picker:802").is-none() return :ok
-  publish(dir, value/with-field(current, "picker_history", config/without(history, "picker:802")))
+  if history.get(LEGACY_PICKER).is-none() return :ok
+  publish(dir, value/with-field(current, "picker_history", config/without(history, LEGACY_PICKER)))
 }
 
 fn save(patch: json): result[empty, string] { update(patch, "") }
 
 fn update(patch: json, lesson: string): result[empty, string] {
-  store(patch, lesson, "", "", "")
-}
-
-fn append-history(name: string, key: string, line: string): result[empty, string] {
-  if line.is-empty() return :ok
-  store(:object [], "", name, key, line)
-}
-
-fn store(patch: json, lesson: string, history: string, key: string, text: string): result[empty, string] {
   let dir = config/prepare-directory().try
   let lock = writer-lock(dir).try
   defer { let _ = disk/os/close(lock) }
@@ -78,17 +78,75 @@ fn store(patch: json, lesson: string, history: string, key: string, text: string
     }
     next = value/with-field(next, "learn_completed_lessons", :array ids.as-span())
   }
-  if history.non-empty() {
-    let origin = value/field(current, history)
-    let entries = if key.is-empty() origin else value/field(origin, key)
-    let lines = value/elements(entries)
-    if lines.non-empty() and value/str(lines.[lines.len() - 1], "") == text return :ok
-    let kept = list/from-span(lines.drop((lines.len() + 1 - editor/HISTORY_LIMIT).max(0)))
-    kept.append(:str text)
-    let updated = json:array kept.as-span()
-    next = value/with-field(next, history, if key.is-empty() updated else value/with-field(origin, key, updated))
-  }
   publish(dir, next)
+}
+
+type history = either(u8) { command, search, picker }
+type addition = { kind: history, key: string, text: string }
+
+ns for addition {
+  fn same-list(self, other: addition): bool {
+    self.kind == other.kind and self.key == other.key
+  }
+}
+
+// Fold a complete writer batch into each affected history once. Keep the
+// existing file untouched if a future version stores a different shape.
+fn extend-lines(previous: ?json, batch: span[addition]): result[?json, string] {
+  let kept: list[json] = []
+  if previous is :some old {
+    require old is :array lines else { return :err "Invalid history in preferences" }
+    for line in lines {
+      if not (line is :str _) return :err "Invalid entry in history"
+    }
+    kept = list/from-span(lines.drop((lines.len() - editor/HISTORY_LIMIT).max(0)))
+  }
+  let changed = false
+  for item in batch {
+    if not item.same-list(batch.[0]) continue
+    if kept.len > 0 and value/str(kept.[kept.len - 1], "") == item.text continue
+    kept.append(:str item.text)
+    changed = true
+  }
+  if not changed return :ok :none
+  :ok :some :array kept.as-span().drop((kept.len - editor/HISTORY_LIMIT).max(0))
+}
+
+fn history-patch(data: json, batch: span[addition]): result[?json, string] {
+  let fields: list[{ key: string, value: json }] = []
+  let pickers: list[{ key: string, value: json }] = []
+  let queries = data.get("picker_history") ? json:object []
+  for i in 0.until(batch.len()) {
+    let item = batch.[i]
+    if batch.take(i).find-index(fn[item] prior. prior.same-list(item)).is-some() continue
+    if item.kind is :picker {
+      if not (queries is :object _) return :err "Invalid picker history in preferences"
+      if extend-lines(queries.get(item.key), batch.drop(i)).try is :some updated {
+        pickers.append(.{ key = item.key, value = updated })
+      }
+    } else {
+      let key = if (item.kind is :command) "command_history" else "search_history"
+      if extend-lines(data.get(key), batch.drop(i)).try is :some updated {
+        fields.append(.{ key, value = updated })
+      }
+    }
+  }
+  if pickers.non-empty() fields.append(.{ key = "picker_history", value = :object pickers.as-span() })
+  if fields.is-empty() return :ok :none
+  :ok :some :object fields.as-span()
+}
+
+// Each window keeps its own recall list. Merge only newly accepted entries
+// into the latest file, even when a second writer kept us waiting.
+fn append-history(batch: span[addition]): result[bool, string] {
+  let dir = config/prepare-directory().try
+  require try-writer(dir).try is :some lock else { return :ok false }
+  defer { let _ = disk/os/close(lock) }
+  let current = read(dir).try
+  if history-patch(current, batch).try is :some patch {
+    let _ = publish(dir, defaults().merge(current).merge(patch)).try
+  }
+  :ok true
 }
 
 fn starter(): string {

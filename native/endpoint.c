@@ -24,10 +24,14 @@ int rk_install_lock(const char *path, int shared) {
     if (fd < 0) return -errno;
     struct stat st;
     if (fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_uid != geteuid() ||
-        st.st_nlink != 1 || (st.st_mode & 0077) ||
-        flock(fd, (shared ? LOCK_SH : LOCK_EX) | LOCK_NB)) {
+        st.st_nlink != 1 || (st.st_mode & 0077)) {
         close(fd);
         return -EPERM;
+    }
+    if (flock(fd, (shared ? LOCK_SH : LOCK_EX) | LOCK_NB)) {
+        int error = errno == EWOULDBLOCK ? EBUSY : errno;
+        close(fd);
+        return -error;
     }
     return fd;
 }

@@ -20,6 +20,8 @@ type prompts = {
   persist: bool,
   commands: recent,
   searches: recent,
+  pickers: picker-histories,
+  pending: preferences/pending-history,
   cycle: recall,
   resume-select: bool,
   skip: bool
@@ -79,14 +81,42 @@ ns for recall {
   }
 }
 
+// Disk combines all windows. Recall stays local to this editor, including
+// the queries it accepted while the preferences lock was held elsewhere.
+type picker-histories = { memory: lifetime/region, data: json }
+
+ns for picker-histories {
+  fn replace(*self, queries: json) {
+    let next = picker-histories.0
+    if queries is :object entries and entries.non-empty() {
+      next.data = value/retained(queries, next.memory.space())
+    }
+    self.memory.release()
+    self.* = next
+  }
+
+  fn remember(*self, item: preferences/addition): result[bool, string] {
+    require preferences/extend-lines(self.data.get(item.key), [item]).try is :some updated else {
+      return :ok false
+    }
+    let queries = value/with-field(self.data, item.key, updated)
+    if std/json/to-string(queries).len() > preferences/LIMIT return :err "Picker history exceeds 8 MiB"
+    self.replace(queries)
+    :ok true
+  }
+}
+
 ns for prompts {
   fn load(*self, prefs: json) {
     self.commands.load(value/field(prefs, "command_history"))
     self.searches.load(value/field(prefs, "search_history"))
+    self.pickers.replace(value/field(prefs, "picker_history"))
     self.persist = true
   }
 
   fn release(*self) {
+    self.pending.finish()
+    self.pickers.memory.release()
     self.commands.memory.release()
     self.searches.memory.release()
     self.cycle.clear()
@@ -95,12 +125,48 @@ ns for prompts {
 }
 
 ns for app {
+  fn history-failed(*self, reason: string) {
+    self.messages.publish-keyed("prompt-history", "Red", "Could not save history", reason, :warning)
+  }
+
+  fn persist-history(*self, item: preferences/addition) {
+    if item.kind is :picker {
+      if self.prompts.pickers.remember(item) is {
+        :err why -> { self.history-failed(why); return },
+        :ok false -> return,
+        :ok true -> {}
+      }
+    }
+    let pending = self.prompts.pending.&
+    if pending.add(item) is :err reason { self.history-failed(reason) }
+    else if pending.entries.is-empty() self.messages.resolve-key("prompt-history")
+  }
+
+  fn clear-legacy-query(*self) {
+    let old = self.prompts.pickers.data
+    if old.get(preferences/LEGACY_PICKER).is-some() {
+      self.prompts.pickers.replace(config/without(old, preferences/LEGACY_PICKER))
+    }
+    self.prompts.pending.forget-picker(preferences/LEGACY_PICKER)
+    if preferences/remove-legacy-prompt() is :err why self.history-failed(why)
+  }
+
+  fn poll-history(*self): bool {
+    let pending = self.prompts.pending.&
+    if pending.entries.is-empty() or std/time/elapsed-ms(pending.last) < preferences/RETRY_MS return false
+    if pending.flush() is {
+      :ok false -> return false,
+      :ok true -> self.messages.resolve-key("prompt-history"),
+      :err reason -> self.history-failed(reason)
+    }
+    true
+  }
+
   fn record-prompt(*self, command: bool, text: string) {
     if text.is-empty() or (command and text.trim-ascii-space().is-empty()) return
     let lines = if command self.prompts.commands.& else self.prompts.searches.&
     if (not lines.add(text)) or not self.prompts.persist return
-    let name = if command "command_history" else "search_history"
-    let _ = preferences/append-history(name, "", text)
+    self.persist-history(.{ kind = if command :command else :search, key = "", text })
   }
 
   fn preview-prompt(*self) {
@@ -200,8 +266,7 @@ ns for app {
     if not self.prompts.persist return
     if c.matches.is-empty() {
       if not previous return
-      require preferences/read(config/directory()) is :ok data else { return }
-      let queries = value/elements(value/nested(data, "picker_history", p.history-key))
+      let queries = value/elements(value/field(self.prompts.pickers.data, p.history-key))
       let lines: list[string] = []
       for query in queries.drop((queries.len() - HISTORY_LIMIT).max(0)) {
         if query is :str s and s.len() <= 4096 and s.trim-ascii-space().non-empty() {

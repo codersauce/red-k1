@@ -76,7 +76,7 @@ ns for app {
     }
     let line = if p.files.enabled file-picker/parse(self.prompt).line ? 0 else entry.row
     if self.prompts.persist and p.history-key.non-empty() and self.prompt.trim-ascii-space().non-empty() {
-      let _ = preferences/append-history("picker_history", p.history-key, self.prompt)
+      self.persist-history(.{ kind = :picker, key = p.history-key, text = self.prompt })
     }
     if kind is :turns { self.turn-action(entry.payload); return }
     if kind is :annotations {

@@ -689,6 +689,8 @@ Run `python3 tests/parity/learn.py .cache/reference/target/release/red` to compa
 
 ## Check command-line editing
 
+Run `python3 tests/parity/window_preferences.py .cache/editor-update/target/release/red` with the December 24 editor to compare [two windows sharing preferences](window_preferences.py). Each window runs in its own temporary workspace. The checks cover commands, searches, Find Files, window-local recall, the 100-entry limit, a delayed writer, an intervening update and quitting with a pending write. With two simultaneous writers, either new entry can reach disk first. The earlier entries must stay in order. The damaged-file case checks the original truncated bytes in K1. `--strict` also fails for a different write order or a different damaged file outcome. [K1 process tests](../preferences_test.py) also hold the lock across mixed commands, check the picker during contention and reject unsafe locks and symlinks.
+
 `python3 tests/parity/prompts.py .cache/reference/target/release/red` compares 101 live drafts and the saved command and search history through the v5 client. It includes caret movement, prefix recall, forward and reverse Tab, file paths, nested `bufdo` commands and multiline paste. [Prompt tests](../prompt_test.py) also exercise Unicode suffixes, a fresh process and quoted Helix split arguments.
 
 Run `python3 tests/parity/release_notes.py .cache/reference/target/release/red` to compare panel sizing, tabs, scrolling, F1, keyboard and mouse navigation. Each editor uses its own version and release text. The test checks each panel height against the amount of content it has to show. [The local fixtures](../release_notes_test.py) intercept both network and browser commands and check timeout, cancellation and published metadata.

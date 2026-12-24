@@ -136,7 +136,7 @@ fn open-composer(
     if not item is :str _ return :err "Expected a string in composer history"
   }
   let legacy = if event is :some number number == 802 else w.path == "builtin:agent"
-  if legacy { let _ = preferences/remove-legacy-prompt() }
+  if legacy a.clear-legacy-query()
   w.choice.clear()
   w.confirm = false
   w.set-text(w.dialog.&, "input-$id")

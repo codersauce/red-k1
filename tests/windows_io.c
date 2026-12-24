@@ -88,7 +88,7 @@ int main(int argc, char **argv) {
     CHECK(fd >= 0 && rk_read_exact(fd, data, 4) == 0 && !memcmp(data, "next", 4));
     CHECK(rk_close(fd) == 0);
     fd = rk_owner_lock("state/session.lock");
-    CHECK(fd >= 0 && rk_owner_lock("state/session.lock") < 0);
+    CHECK(fd >= 0 && rk_owner_lock("state/session.lock") == -EBUSY);
     CHECK(rk_close(fd) == 0);
     puts("Private state, replacement and owner lock passed");
     return 0;
