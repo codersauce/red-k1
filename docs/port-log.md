@@ -181,6 +181,10 @@ Six evidence records now cite the same [completion driver function](../tests/par
 
 **Static checks at `de15636`.** The Windows x64 console (`5eb1919900cf`) and desktop (`815e3ef11edc`) passed system DLL and resource checks. The Intel Mac terminal (`2a3c3aa9d056`) and desktop (`b096c2827643`) passed architecture and local signature checks. These checks did not launch the cross-built executables.
 
+**Windows x64 under Wine 8 at `de15636`.** The first guest run passed the file and split checks. The console helper then exited with status 1 after reporting mode 152, before the command marker appeared. The cause remains unknown.
+
+A fresh boot with the same seven checksums passed the suite. The guest had Symbola installed and no external network interface. Checks covered console Ex commands, a private Helix pipe, workers, files, profiles, session ownership and desktop input. Additional trials covered seven filetypes, Lua callback execution and validation, and 26 recovery fixtures. Verification included the exported 1072 × 634 frame (`65ab658eb2a0`) and the colors, seams and transparency of the 160 × 168 picture (`8bf32193aae9`).
+
 ### Keeping the Vim completion menu open across multiple edits
 
 At `5577af6` (tree `e7fc2cde`), typing at several carets can leave the original completion menu visible. K1 keeps its prefix and rejects stale edits and replies. Ctrl-Space requests suggestions for the updated range. Accepting a fresh suggestion applies it at the primary caret and retires the other carets.
@@ -308,7 +312,7 @@ GitHub marked #533, #535, #536, #548 and #553 closed at 07:14 UTC. A check of al
 
 This was a source review only. At 07:46:55 UTC the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated build at `df7fd7f5` still needed Vimlet 0.2.2. The [editor inventory](#current-editor-inventory) and K1 comparison evidence remain at `80d78e10`.
 
-At 08:46 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
+At 08:46 and 09:46 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
 
 ### Keeping existing indentation when Helix opens a line
 
