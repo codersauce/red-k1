@@ -81,17 +81,21 @@ ns for app {
     if (self.mode is :select-query) { self.hx-query(key); return true }
     if (self.mode is :insert) { self.hx-insert-key(key); return true }
     if not (self.mode is :normal or self.mode is :visual) return false
-    // A host prefix alone must not manufacture a Felix selection.
+    // A host shortcut or prefix must not create a selection or undo a
+    // wheel scroll. Ctrl-C edits the document and takes the usual path.
     if self.hx.waiting.is-empty() and not self.hx.sticky {
       if self.hx-prefix(key) {
         self.pending = if (key == " ") "Space" else "window"
         return true
       }
       if commands/key-prefix(self).non-empty() return self.hx-host-key(key)
-      if self.pending.is-empty() and key == "=" {
-        self.reset-keys()
-        self.request-language(:range-format, "")
-        return true
+      if self.pending.is-empty() and key != "<C-c>" and (key == "=" or key.starts-with("<")) {
+        let native = value/field(commands/FELIX, "normal")
+        if native.get(setting-key(key)) is :some binding {
+          self.reset-keys()
+          self.mapped-action(binding, 0)
+          return true
+        }
       }
     }
     // Sample once before a command can change the source or syntax.
@@ -279,12 +283,6 @@ ns for app {
       _ -> {
         // Falling through to Vim can turn an unbound key such as Y
         // into a write to the user's system clipboard.
-        let native = value/field(commands/FELIX, "normal")
-        if native.get(setting-key(key)) is :some binding {
-          self.reset-keys()
-          self.mapped-action(binding, 0)
-          return true
-        }
         // The optional register-copy shortcut fills an unbound key
         // only. It never replaces an existing Helix motion or prefix.
         let keys = value/nested(self.explicit, "keys", "normal")

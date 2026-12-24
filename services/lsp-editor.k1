@@ -470,7 +470,7 @@ ns for app {
     }
     if field.non-empty() {
       if b.language.provider(field).is-none() {
-        self.say("no language server is available for this file")
+        self.notice("no language server is available for this file")
         return
       }
     }

@@ -334,6 +334,10 @@
   }
 
   fn(test-runtime) helix-first-scroll-does-not-create-a-selection() {
+    for route in ["wheel", "keyboard", "after-command"]: span[string] { check-first-scroll(route) }
+  }
+
+  fn check-first-scroll(route: string) {
     let a = editor/new()
     defer editor/destroy(a)
     a.hx.enabled = true
@@ -341,7 +345,14 @@
     a.surface-size(80, 12)
     a.options.scrolloff = 3
     let _ = editor/paint(a)
-    for 0.until(2) { a.event(:mouse .{ button = 65, x = 12, y = 4, release = false }) }
+    if route == "after-command" {
+      a.config = value/with-field(config/BUILTIN, "disable_ai", :bool true)
+      test-editor/keys(a, ["<A-w>"])
+      assert(b.hx-views.is-empty())
+    }
+    if route == "wheel" {
+      for 0.until(2) { a.event(:mouse .{ button = 65, x = 12, y = 4, release = false }) }
+    } else test-editor/keys(a, ["<A-y>", "<A-y>"])
     assert(b.hx-views.is-empty())
     assert-equals(a.view().cursor, b.data.text.start(9))
     test-editor/keys(a, ["r", "Z"])

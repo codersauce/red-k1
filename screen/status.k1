@@ -41,8 +41,10 @@ fn section(
     "mode" -> {
       if a.resize.active return " RESIZE "
       let original = status-mode(a)
-      if a.hx.enabled and (original is :normal or original is :visual or a.visual() or original is :insert or original is :select-query) {
-        let selecting = (original is :visual) or a.visual() or (original is :select-query and a.hx.query-select)
+      let visual = original is :visual or a.visual()
+      let file-mode = original is :normal or visual or original is :insert or original is :select-query
+      if a.hx.enabled and file-mode and a.current-panel().is-none() {
+        let selecting = visual or (original is :select-query and a.hx.query-select)
         let mode = if (original is :insert) "INS" else if selecting "SEL" else "NOR"
         let count: size = 1
         let primary: size = 1

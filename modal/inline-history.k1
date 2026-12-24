@@ -47,7 +47,7 @@ ns for app {
   fn last-inline(*self) {
     let id = self.inline-history.completion
     if id.is-empty() {
-      self.say("no background inline completion yet · Space H opens history")
+      self.notice("no background inline completion yet · Space H opens history")
       return
     }
     self.inline-history.notice = .0

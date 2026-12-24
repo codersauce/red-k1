@@ -1,4 +1,4 @@
-"""Compare Helix wheel events, selection targets, edits and undo with Rust Red."""
+"""Compare Helix scrolling, selection targets, edits and undo with Rust Red."""
 
 import argparse
 from pathlib import Path
@@ -13,8 +13,17 @@ from welcome import first_launch, BINARY
 DOWN = pointer(13, 5, 65)
 UP = pointer(13, 5, 64)
 SAVE = ":w!\r"
+CTRL_Y, ALT_Y = "\x19", ESC + "y"
 BASE = ["6j", DOWN, DOWN]
 CASES = {
+    "keys-up": ["24j", CTRL_Y, "rZ"],
+    "keys-down": ["6j", ALT_Y, ALT_Y, "rZ"],
+    "keys-follow": ["6j", ALT_Y, ALT_Y, "iZ", ESC],
+    "keys-both": ["6j", ALT_Y, ALT_Y, CTRL_Y, "rZ"],
+    "fresh-keys": [ALT_Y, ALT_Y, "rZ"],
+    "agent-close-fresh": [ESC + "w", ALT_Y, ALT_Y, "rZ"],
+    "agent-close-edit": ["6j", ESC + "w", "rZ"],
+    "agent-selected": ["6j", ALT_Y, ALT_Y, ESC + "w", "rZ"],
     "eight-lines": ["6j", DOWN, DOWN, UP, "20j", "iZ", ESC],
     "no-newline": ["6j", DOWN, DOWN, UP, "20j", "iZ", ESC],
     "fresh": [DOWN, DOWN, "rZ"],
@@ -136,24 +145,28 @@ def corrected(original, before, split):
     return [*rows[:-2], before[0][-2], rows[-1]], visible, visible, expected
 
 
-def compare(red, names):
+def compare(red, names, strict=False):
     matched = corrections = saved = 0
     for name in names:
         old, expected = run(red, True, name)
         new, actual = run(BINARY, False, name)
         assert actual == expected, (name, "file contents")
-        if name in ("replace", "insert", "fresh", "fresh-insert"):
+        fresh = name.startswith("fresh") or name == "agent-close-fresh"
+        if fresh or name.startswith(("keys-", "agent-")) or name in ("replace", "insert"):
             lines = actual[-1].splitlines(keepends=True)
             # A new document has no Felix selection until the first command.
-            row = 9 if name.startswith("fresh") else 6
-            cut = 0 if name.endswith("insert") else 1
+            row = 9 if fresh else 24 if name == "keys-up" else 6
+            cut = 0 if name.endswith("insert") or name == "keys-follow" else 1
             lines[row] = b"Z" + lines[row][cut:]
             assert actual[0] == b"".join(lines), name
         saved += len(actual)
         before = None
         steps = [*CASES[name], SAVE, "u", SAVE]
         for i, (step, a, b) in enumerate(zip(steps, old, new, strict=True)):
-            scroll = step.startswith((DOWN, UP)) and not name.startswith("fresh")
+            scroll = step.startswith((DOWN, UP, CTRL_Y, ALT_Y)) and not fresh
+            # An unrelated panel shortcut can leave the stale caret in place.
+            if name == "agent-selected" and step == ESC + "w":
+                scroll = True
             if scroll and position(a) != position(before):
                 a = corrected(a, before, name == "split")
                 corrections += 1
@@ -173,11 +186,14 @@ def compare(red, names):
             if diff := difference(a, b):
                 raise AssertionError(f"{name} {i} {step!r} {diff}")
     print(f"{matched} matching screens, {corrections} checked cursor corrections, {saved} saves.")
+    if strict and corrections:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="also fail on verified #536 differences")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)
