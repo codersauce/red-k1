@@ -50,7 +50,10 @@ fn append(lines: *list[row], links: *list[link], text: string, base: size, width
   let first = base + skip
   let names = std/map/new[string, string]()
   let found: list[markdown/link] = []
-  if markup markdown/line-links(body, first, [], names.&, found.&)
+  if markup {
+    let source = markdown/link-source.0 | .{ start = first, end = first + body.len() }
+    markdown/line-links(body, source, [], names.&, found.&, mem/current-arena())
+  }
   let index = markdown/index.0 | .{ links = found.as-span() }
   let tabs = unicode/stops/fixed(4)
   let rich = if markup markdown/present-line(index.&, body, first, tabs, true, :none, true, false) else :none

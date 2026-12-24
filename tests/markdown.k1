@@ -142,6 +142,91 @@
     assert-equals(markdown/offset(t.&, markdown/parse-target("#L99C1").!), 8)
   }
 
+  fn(test-runtime) source-addresses-validate-numbers-before-clamping() {
+    let wide = markdown/parse-target("file.txt:18446744073709551615:4294967296").!
+    assert-equals(wide.line, i64/max-value)
+    assert-equals(wide.column, 4294967296)
+    for raw in [
+      "file.txt:18446744073709551616", "file.txt:2:18446744073709551616",
+      "file.txt:18446744073709551615-9223372036854775808", "file.txt:3:2-3:1"
+    ]: span[string] {
+      assert(markdown/parse-target(raw) is :err _)
+    }
+    let indexed = markdown/parse-target("guide#two#L3C4-L5").!
+    assert-equals(indexed.path, "guide#two")
+    assert-equals(indexed.line, 3)
+    assert-equals(indexed.column, 4)
+    assert-equals(markdown/parse-target("notes#part:2").!.path, "notes#part")
+    assert-equals(markdown/parse-target("0:3").!.path, "0:3")
+    assert-equals(markdown/parse-target("000:42").!.path, "000:42")
+    assert-equals(markdown/parse-target("my-file.md:2–4").!.line, 2)
+    assert-equals(markdown/parse-target("a%3A5.md#%4C3C2").!.column, 2)
+    assert-equals(markdown/parse-target("bad.md#L3C3-L2").!.heading, "L3C3-L2")
+  }
+
+  fn(test-runtime) link-ranges-survive-parse-release-and-track-a-new-destination() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let first = "🌊 [open\nthis](\n one.txt:2\n) [note][id]\n\n[id]:\n  other.txt:1\n\n"
+    let last = "[broken [valid](next.md)\n\n~~~\n[no](code)\n~~~\n"
+    let source = first.concat(last)
+    let b = a.install("demo.md", source, :none)
+    let scratch = mem/current-arena()
+    for i in 0.until(12) {
+      let mark = scratch.mark()
+      finish-index(b)
+      b.markdown.collect-links(a.text())
+      scratch.pop-to-mark(mark)
+      let index = b.markdown.&
+      let target = if i % 2 == 0 "one.txt:2" else "two.txt:2"
+      for part in ["open", "this", "one.txt", ") [note]"]: span[string] {
+        assert-equals(index.link-at(source.index-of-string(part).!).!, target)
+      }
+      assert-equals(index.link-at(source.index-of-string("note").!).!, "other.txt:1")
+      assert-equals(index.link-at(source.index-of-string("other").!).!, "other.txt:1")
+      assert-equals(index.link-at(source.index-of-string("valid").!).!, "next.md")
+      assert(index.link-at(source.index-of-string("code").!) is :err _)
+      if i % 2 == 0 {
+        let at = source.index-of-string("one.txt").!
+        a.begin(:user)
+        assert(a.edit(at, at + 3, "two"))
+        assert(a.commit())
+      } else a.key("u")
+      scratch.pop-to-mark(mark)
+    }
+    assert(b.data.text.matches(source))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) repeated-references-retain-one-destination-for-the-revision() {
+    let baseline = lifetime/census/live
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let a = editor/new()
+    let text = string-builder/new()
+    for i in 0.until(512) { text.write("[guide][id]\n\n") }
+    let target = editor/repeated("a", 16384)
+    text.write("[id]: $target\n")
+    let b = a.install("references.md", text.build(), :none)
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    finish-index(b)
+    b.markdown.collect-links(a.text())
+    scratch.pop-to-mark(mark)
+    let links = b.markdown.links
+    assert-equals(links.len(), 513)
+    let first = links.[0].target
+    assert-equals(first, target)
+    for entry in links { assert(entry.target.data-ptr() == first.data-ptr()) }
+    let last = links.[511]
+    assert-equals(b.markdown.link-at(last.start + 1).!, target)
+    assert(b.markdown.link-at(last.end) is :err _)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) references-ignore-code-and-survive-scratch-reset() {
     let a = editor/new()
     defer editor/destroy(a)

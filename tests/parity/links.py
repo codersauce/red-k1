@@ -71,6 +71,35 @@ ROUTES = {
 }
 
 
+def wait_for_route(ed, step, before, focus):
+    """Require visible progress before comparing the whole screen."""
+    def status():
+        return ed.lines.get(ed.rows - 1, "")
+
+    old = before[0][-2] if before else ""
+    if step in (W+"x", "gx") and " 3:1" in old:
+        ed.sees("Cannot open linked file")
+    elif step == W+"x":
+        ed.wait(lambda: "/2]" in status())
+    elif step in (W+"c", W+"o"):
+        ed.wait(lambda: "/2]" not in status())
+    elif step in (W+"w", W+"p"):
+        ed.wait(lambda: ("links.md" in status()) != ("links.md" in old))
+    elif step == "gx" and (focus == "target" or "[links →" not in old):
+        ed.wait(lambda: "more.md" in status() and " 3:1" in status())
+    elif step == "\x0f":
+        ed.wait(lambda: " 3:1" not in status())
+    elif step == CLEAR:
+        ed.wait(lambda: "[links →" not in status())
+    elif step in ("j", "2j", "gg"):
+        row = {"j": 2, "2j": 3, "gg": 1}[step]
+        ed.wait(lambda: f" {row}:" in status())
+    elif step == "A!":
+        ed.wait(lambda: "INSERT" in status() and "[+]" in status())
+    elif step == "\x1b":
+        ed.wait(lambda: "NORMAL" in status())
+
+
 def routes(exe, reference, focus, steps, home):
     source = "[A](more.md#first)\n[B](more.md#second)\n[hidden](absent.md)\n"
     target = "# First\n\n# Second\n"
@@ -79,7 +108,10 @@ def routes(exe, reference, focus, steps, home):
     with first_launch(exe, reference, name="links.md", content=source, home=home, options=options) as (ed, _):
         other = home / "more.md"
         other.write_text(target)
-        frames = capture(ed, steps, lambda view: (*grid(view), styled_cells(view)))
+        frames = capture(
+            ed, steps, lambda view: (*grid(view), styled_cells(view)),
+            after_key=lambda view, key, previous: wait_for_route(view, key, previous, focus),
+        )
         assert other.read_text() == target and (home / "links.md").read_text() == source
         assert not (home / "absent.md").exists()
         return frames

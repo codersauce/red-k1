@@ -82,6 +82,7 @@ ns for index {
     // HTML blocks are found by the outer parser and can follow a
     // deferred paragraph. Restore source order before the first lookup.
     if self.images.len > 1 self.images.sort-by(fn image. image.row)
+    if self.link-sources.len > 1 self.link-sources.sort-by(fn link. link.start)
     job.destroy()
     self.inlines = :none
     self.loaded = true
@@ -127,6 +128,19 @@ ns for index {
       let kind = syntax/kind(child)
       let start = base + syntax/start(child)
       let end = base + syntax/end(child)
+      if kind is {
+        "inline_link" or "full_reference_link" or "collapsed_reference_link" or "shortcut_link" or "image" -> {
+          let first = if start > base and text.[start - base - 1] == '!' start - 1 else start
+          let label-end: size = 0
+          for i in 0.until(ts/count(child).as-size()) {
+            let part = ts/child(child, i.low[u32])
+            let tag = syntax/kind(part)
+            if tag == "link_text" or tag == "image_description" { label-end = base + syntax/end(part); break }
+          }
+          self.record-link(.{ start = first, end, label-end }, kind == "image")
+        },
+        _ -> {}
+      }
       if kind == "code_span" {
         let opening = ts/child(child, 0)
         self.inline-mark(start, end, syntax/end(opening) - syntax/start(opening))
@@ -207,13 +221,7 @@ fn apply(styles: buffer[ink], start: size, end: size, style: ink) {
 }
 
 fn link-ink(index: *index, base: size, styles: buffer[ink]) {
-  let lo: size = 0
-  let hi = index.links.len()
-  while lo < hi {
-    let mid = lo + (hi - lo) / 2
-    if index.links.[mid].end <= base { lo = mid + 1 } else { hi = mid }
-  }
-  for entry in index.links.drop(lo) {
+  for entry in index.remaining-links(base) {
     if entry.start >= base + styles.len break
     if entry.definition or entry.missing.non-empty() continue
     apply(styles, entry.start - base, entry.label-start - base, :hidden)
@@ -432,7 +440,9 @@ fn inline-plan(
   data: *index, text: string, first: size, tabs: unicode/stops, marks: bool, caret: ?size, hide: bool, math: bool
 ): ?inline-line {
   if text.is-empty() return :none
-  if not interesting(text) return :none
+  // A continuation can be just the end of a label or its destination,
+  // with no opening delimiter on this physical line.
+  if (not interesting(text)) and data.covering-link(first).is-none() return :none
   let result = inline-line.0 | .{ text, first, tabs }
   if hide and data.alerts.len > 0 {
     for marker in data.alert-marks(first, first + text.len()) {

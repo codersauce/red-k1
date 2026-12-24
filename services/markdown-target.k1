@@ -1,7 +1,8 @@
 ns markdown
 
 type target = { path: string, external: bool, heading: string, line: size, column: size }
-type coordinates = { line: size, column: size }
+type coordinates = { line: u64, column: u64 }
+type source-location = { path: string, at: coordinates }
 
 fn component(text: string): result[string, string] {
   let result = string-builder/new()
@@ -25,53 +26,71 @@ fn component(text: string): result[string, string] {
   :ok decoded
 }
 
-fn positive(text: string): ?size {
-  if text.is-empty() return :none
-  let n: size = 0
-  for c in text {
-    if c < '0' or c > '9' return :none
-    n = (n * 10 + c.as-u8().as-size() - 48).min(2147483647)
-  }
-  if n == 0 :none else :some n
+// Validate and compare the original unsigned addresses before clamping
+// either coordinate to the editor's index type.
+fn positive(text: string): ?u64 {
+  if text.is-empty() or text.take-while(fn c. c.is-ascii-digit()) != text return :none
+  require u64/from-string(text) is :ok n and n > 0 else { return :none }
+  :some n
 }
 
-fn coords(raw: string, github: bool): ?coordinates {
-  let text = raw
-  if github and text.starts-with("L") { text = text.drop(1) }
+fn coordinates-of(text: string, github: bool, default-column: u64): ?coordinates {
   let pair = text.split-once(if github "C" else ":")
   let line = positive(pair.before).try
-  let column = positive(pair.after ? "1").try
+  let column = if pair.after is :some value positive(value).try else default-column
   :some .{ line, column }
 }
 
-fn location(raw: string, github: bool): ?coordinates {
-  if github and not raw.starts-with("L") return :none
-  let dashed = raw.split-once(if raw.contains-string("–") "–" else "-")
-  let start = coords(dashed.before, github).try
-  if dashed.after is :some end {
-    let stop = coords(end, github).try
-    if stop.line < start.line return :none
-    if start.line == stop.line and stop.column < start.column and end.contains(if github 'C' else ':') return :none
+fn last-separator(text: string, separator: string): ?size {
+  let at = text.len() - separator.len()
+  while at >= 0 {
+    if text.drop(at).starts-with(separator) return :some at
+    at = at - 1
   }
-  :some start
+  :none
 }
 
-fn colon-location(text: string): ?{ path: string, at: coordinates } {
-  let i = text.len()
-  let candidate: ?{ path: string, at: coordinates } = :none
-  let separators: size = 0
-  while i > 0 {
-    i = i - 1
-    if text.[i] != ':' continue
-    separators = separators + 1
-    if separators > 3 break
-    let path = text.take(i)
-    if path.is-empty() or path.ends-with(":") or positive(path).is-some() continue
-    if location(text.drop(i + 1), false) is :some at {
-      candidate = :some .{ path, at }
+fn single-location(text: string): ?source-location {
+  let path = text
+  let at = coordinates.0
+  if last-separator(text, "#L") is :some hash {
+    path = text.take(hash)
+    at = coordinates-of(text.drop(hash + 2), true, 1).try
+  } else {
+    let colon = last-separator(text, ":").try
+    path = text.take(colon)
+    let last = positive(text.drop(colon + 1)).try
+    at = .{ line = last, column = 1 }
+    if last-separator(path, ":") is :some previous and positive(path.drop(previous + 1)) is :some line {
+      path = path.take(previous)
+      at = .{ line, column = last }
     }
   }
-  candidate
+  if path.ends-with(":") or path.take-while(fn c. c.is-ascii-digit()) == path return :none
+  :some .{ path, at }
+}
+
+fn source-address(text: string): ?source-location {
+  if text.is-empty() or text.contains-string("://") return :none
+  // Hyphens in file names belong to the path. Only a complete address
+  // followed by a dash can begin a range.
+  let dash = (last-separator(text, "-") ? -1).max(last-separator(text, "–") ? -1)
+  if dash < 0 return single-location(text)
+  let prefix = text.take(dash)
+  require single-location(prefix) is :some first else { return single-location(text) }
+  let github = prefix.contains-string("#L")
+  let suffix = text.drop(dash + (if text.[dash] == '-' 1 else "–".len()))
+  if github and suffix.starts-with("L") { suffix = suffix.drop(1) }
+  let last = coordinates-of(suffix, github, u64/max-value).try
+  if last.line < first.at.line or (last.line == first.at.line and last.column < first.at.column) return :none
+  :some first
+}
+
+ns for target {
+  fn move-to(*self, at: coordinates) {
+    self.line = at.line.min(i64/max-value.u()).i()
+    self.column = at.column.min(i64/max-value.u()).i()
+  }
 }
 
 fn web-url(text: string): bool {
@@ -85,18 +104,20 @@ fn parse-target(text: string): result[target, string] {
     return :ok(target.0 | .{ path = text, external = true })
   }
   // Parse before decoding so %23, %3A and + remain valid filename bytes.
-  let parts = text.split-once("#")
-  let path = parts.before
+  let path = text
   let result = target.0
-  if parts.after is :some fragment {
-    let key = component(fragment).try
-    if key.is-empty() { result.line = 1; result.column = 1 }
-    else if location(key, true) is :some point { result.line = point.line; result.column = point.column }
-    else { result.heading = key }
-  } else if colon-location(path) is :some source {
-    path = source.path
-    result.line = source.at.line
-    result.column = source.at.column
+  if source-address(text) is :some address {
+    path = address.path
+    result.move-to(address.at)
+  } else {
+    let parts = text.split-once("#")
+    if parts.after is :some fragment {
+      path = parts.before
+      let key = component(fragment).try
+      if key.is-empty() { result.line = 1; result.column = 1 }
+      else if source-address("_#$key") is :some location result.move-to(location.at)
+      else { result.heading = key }
+    }
   }
   let protocol = path.split-once(":")
   let scheme = protocol.before

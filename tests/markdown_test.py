@@ -93,6 +93,44 @@ class MarkdownTest(unittest.TestCase):
         e.quit(":wq\r")
         self.assertEqual(self.path.read_bytes(), b"first\n~~~~\nx\n\n~~~\ny\n~~~~\nlast\nx\n\n~~~\ny\n")
 
+    def test_links_use_the_parsed_range_across_line_breaks(self):
+        code = self.root / "target.txt"
+        original = "first\nsecond\nthird\n"
+        code.write_text(original)
+        for source, motion in (
+            ("[first\nsecond](target.txt:2)\n", "j"),
+            ("[go](\n  target.txt:2\n)\n", "0"),
+            ("[id]\n\n[id]:\n  target.txt:2\n", "0"),
+            ("[broken [go](target.txt:2)\n", "8l"),
+        ):
+            with self.subTest(source=source):
+                self.path.write_text(source)
+                ed = self.start("-c", "markdown_conceal=false")
+                ed.send(motion + "gx", frame=False)
+                ed.wait(lambda: "target.txt" in ed.lines.get(ed.rows - 1, "") or "link" in ed.lines.get(ed.rows, "")
+                        or "reference" in ed.lines.get(ed.rows, ""))
+                self.assertIn("target.txt", ed.lines[ed.rows - 1])
+                self.assertTrue(ed.lines[ed.rows - 1].endswith(" 2:1"), ed.screen)
+                ed.send("\x0f", frame=False)
+                ed.wait(lambda: "notes.md" in ed.lines.get(ed.rows - 1, ""))
+                ed.quit()
+                self.assertEqual(self.path.read_text(), source)
+                self.assertEqual(code.read_text(), original)
+
+    def test_invalid_source_location_does_not_open_a_different_file(self):
+        target = self.root / "target.txt"
+        target.write_text("first\nsecond\n")
+        contents = "[overflow](target.txt:18446744073709551616)\n"
+        self.path.write_text(contents)
+        ed = self.start()
+        ed.send("gx", frame=False)
+        ed.wait(lambda: "Unsupported link scheme" in ed.screen or "target.txt" in ed.lines.get(ed.rows - 1, ""))
+        self.assertIn("Unsupported link scheme: target.txt", ed.screen)
+        self.assertIn("notes.md", ed.lines[ed.rows - 1])
+        ed.quit()
+        self.assertEqual(self.path.read_text(), contents)
+        self.assertEqual(target.read_text(), "first\nsecond\n")
+
     def test_failed_split_does_not_change_the_layout_buffer_or_jump_history(self):
         self.path.write_text("[broken](missing.md)\n[b](other.md#absent)\n[ok](other.md#real)\n")
         other = self.root / "other.md"

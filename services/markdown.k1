@@ -23,6 +23,7 @@ type index = {
   literal: span[block],
   linked: bool,
   links: span[link],
+  link-sources: list[link-source],
   images: list[image-ref],
   tags: list[html-tag],
   spans: list[inline-span],
@@ -244,6 +245,9 @@ ns for index {
           if first > 0 and syntax/kind(prior) == "paragraph" and
              t.line(first - 1).trim-ascii-space().non-empty() continue
           if first < last { self.tables.append-in(self.memory.space(), .0 | .{ rows = .{ first, last } }) }
+        },
+        "link_reference_definition" -> {
+          self.record-link(.0 | .{ start = syntax/start(n), end = syntax/end(n) }, false)
         },
         "inline" -> { self.index-inline(t, syntax/start(n), syntax/node-text(t, n), inline.&) },
         _ -> {

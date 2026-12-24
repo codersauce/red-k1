@@ -3,6 +3,8 @@
 ns markdown
 use std/map
 
+type link-source = { start: size, end: size, label-end: size }
+
 type link = {
   start: size,
   end: size,
@@ -101,11 +103,15 @@ fn autolink(value: string): ?string {
 }
 
 fn line-links(
-  text: string, base: size, spans: span[inline-span], names: *map[string, string], out: *list[link]
+  text: string, source: link-source, spans: span[inline-span], names: *map[string, string],
+  out: *list[link], memory: *arena
 ) {
+  let base = source.start
   let in-code = spans.non-empty() and spans.[0].ticks > 0 and spans.[0].start <= base
   if (not in-code) and definition(text) is :some item {
-    out.append(.0 | .{ start = base, end = base + text.len(), definition = true, target = item.target })
+    let target = if names.get(item.label) is :some saved and saved == item.target saved
+                 else item.target.copied-in(memory)
+    out.append(.0 | .{ start = base, end = base + text.len(), definition = true, target })
     return
   }
   let i: size = 0
@@ -135,14 +141,18 @@ fn line-links(
           end         = base + end + 1,
           label-start = base + i + 1,
           label-end   = base + end,
-          target      = url
+          target      = url.copied-in(memory)
         })
       }
       i = end + 1
       continue
     }
     if c != '[' { i = i + 1; continue }
-    require paired(text, i, '[', ']') is :some label-end else { break }
+    // A bracket inside a code span is part of the label. The inline
+    // tree knows its closing delimiter, even across a physical newline.
+    let label-end = if source.label-end > base + i source.label-end - base
+                    else paired(text, i, '[', ']') ? -1
+    if label-end < 0 or label-end >= text.len() break
     let label = text.slice(i + 1, label-end)
     let last = label-end + 1
     let image = i > 0 and text.[i - 1] == '!'
@@ -153,9 +163,11 @@ fn line-links(
       image
     }
     if text.drop(last).starts-with("(") {
-      require paired(text, last, '(', ')') is :some end else { i = last + 1; continue }
+      let end = if source.label-end != 0 and text.ends-with(")") text.len() - 1
+                else paired(text, last, '(', ')') ? -1
+      if end <= last { i = last + 1; continue }
       require destination(text.slice(last + 1, end)) is :some path else { i = end + 1; continue }
-      entry.target = path
+      entry.target = path.copied-in(memory)
       last = end + 1
     } else {
       let name = label
@@ -170,7 +182,7 @@ fn line-links(
       if names.get(reference-name(name)) is :some path { entry.target = path }
       else {
         if name.trim-ascii-space().is-empty() { i = last; continue }
-        entry.missing = name
+        entry.missing = name.copied-in(memory)
       }
     }
     entry.end = base + last
@@ -190,39 +202,104 @@ ns for index {
     lo < self.literal.len() and self.literal.[lo].first <= row
   }
 
+  // An inline node may cover several physical rows. Keep its offsets
+  // after the temporary grammar tree has gone away. An image in a link
+  // belongs to its enclosing link for navigation.
+  fn record-link(*self, source: link-source, image: bool) {
+    if self.link-sources.non-empty() {
+      let prior = self.link-sources.[self.link-sources.len - 1]
+      if source.start >= prior.start and source.end <= prior.end {
+        if image and source.label-end >= source.start + 2 {
+          self.inline-mark(source.start, source.start + 2, 0)
+          self.inline-mark(source.label-end, source.end, 0)
+        }
+        return
+      }
+    }
+    self.link-sources.append-in(self.memory.space(), source)
+  }
+
+  // Preserve the line scanner for table cells, autolinks and unresolved
+  // references. Keep a malformed prefix separate from a later valid link.
+  fn link-parts(*self, t: *doc/text): span[link-source] {
+    let parts: list[link-source] = []
+    let next: size = 0
+    let through: size = 0
+    let literal-until: size = 0
+    for row in 0.until(t.rows()) {
+      let start = t.start(row).max(through)
+      let end = t.end(row)
+      if start >= end or self.in-code(row) continue
+      while next < self.link-sources.len {
+        let item = self.link-sources.[next]
+        if item.start >= end break
+        next = next + 1
+        if item.start < start or item.start < literal-until continue
+        // A bare [word] inside a balanced label can be plain text,
+        // even when the inline parser sees a possible shortcut.
+        if item.label-end + 1 == item.end and item.start > start and item.end < end {
+          if t.slice(start, item.start).index-of-string("[") is :some open {
+            let line = t.slice(start, end)
+            if paired(line, open, '[', ']') is :some close and start + close >= item.end and
+               line.drop(close + 1).starts-with("(") {
+              literal-until = start + close + 1
+              continue
+            }
+          }
+        }
+        if item.start > start parts.append(.0 | .{ start, end = item.start })
+        parts.append(item)
+        through = item.end
+        start = through
+      }
+      if start < end {
+        let tail = t.slice(start, end)
+        if tail.contains('[') or tail.contains('<') parts.append(.0 | .{ start, end })
+      }
+    }
+    parts.as-span()
+  }
+
   fn collect-links(*self, t: *doc/text) {
     if self.linked return
     self.linked = true
     if t.len() > LIMIT return
     let names = map/new[string, string]()
-    for row in 0.until(t.rows()) {
-      if self.in-code(row) continue
-      if self.inline-code(t.start(row)) continue
-      if definition(t.line(row)) is :some item and not names.contains(item.label) {
-        names.insert(item.label, item.target)
+    let parts = self.link-parts(t)
+    if parts.is-empty() return
+    let memory = self.memory.space()
+    for part in parts {
+      if self.inline-code(part.start) continue
+      if definition(t.slice(part.start, part.end)) is :some item and not names.contains(item.label) {
+        // Repeated references borrow one destination for this revision.
+        names.insert(item.label, item.target.copied-in(memory))
       }
     }
     let found: list[link] = []
-    for row in 0.until(t.rows()) {
-      if self.in-code(row) continue
-      let base = t.start(row)
-      line-links(t.line(row), base, self.spans.as-span().drop(self.span-index(base)), names.&, found.&)
+    for part in parts {
+      let base = part.start
+      let spans = self.spans.as-span().drop(self.span-index(base))
+      line-links(t.slice(base, part.end), part, spans, names.&, found.&, memory)
     }
-    let items: list[link] = list/new-in(self.memory.space(), found.len)
-    for entry in found {
-      let a = self.memory.space()
-      items.append-in(a, entry | .{ target = entry.target.copied-in(a), missing = entry.missing.copied-in(a) })
-    }
-    self.links = items.as-span()
+    self.links = found.as-span().copied-in(memory)
+  }
+
+  fn remaining-links(*self, at: size): span[link] {
+    let i = editor/match-index(self.links, at + 1, fn item. item.end)
+    self.links.drop(i)
+  }
+
+  fn covering-link(*self, at: size): ?link {
+    let remaining = self.remaining-links(at)
+    if remaining.is-empty() or remaining.[0].start > at return :none
+    :some remaining.[0]
   }
 
   fn link-at(*self, at: size): result[string, string] {
-    for entry in self.links {
-      if entry.start > at break
-      if at >= entry.end or entry.image continue
-      if entry.missing.non-empty() return :err "Undefined Markdown reference: ${entry.missing}"
-      return :ok entry.target
+    require self.covering-link(at) is :some entry and not entry.image else {
+      return :err "No Markdown link under the cursor"
     }
-    :err "No Markdown link under the cursor"
+    if entry.missing.non-empty() return :err "Undefined Markdown reference: ${entry.missing}"
+    :ok entry.target
   }
 }
