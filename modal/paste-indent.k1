@@ -37,7 +37,8 @@ ns for app {
     if not data.complete return
     let anchor = rows.[0]
     let top = indent/previous(t, anchor.row).is-none()
-    let desired = indent/line-columns(data, state.lang, t, anchor.row, tabs, shift, false)
+    let scan = indent/row-scan/new(data, state.lang, t, rows.last().!.row, tabs, shift)
+    let desired = scan.columns(anchor.row, false)
     if desired.is-none() and not top return
     let delta = (desired ? 0) - anchor.width
     let plan: list[{ row: size, prefix: string }] = []
@@ -50,12 +51,9 @@ ns for app {
       let current = t.slice(at, end)
       // A tab and four spaces can occupy the same width but store
       // different string data. Check the capture even at equal widths.
-      if indent/inside(data, end) continue
+      if scan.inside(end) continue
       if (not top) and r.row != anchor.row and indent/width(current, tabs) != width {
-        let mark = mem/current-arena().mark()
-        let keep = indent/line-columns(data, state.lang, t, r.row, tabs, shift, false).is-none()
-        mem/current-arena().pop-to-mark(mark)
-        if keep continue
+        if scan.columns(r.row, false).is-none() continue
       }
       let prefix = options.prefix(current, width, false)
       total = total + prefix.len() - current.len()

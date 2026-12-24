@@ -56,6 +56,24 @@
     }
   }
 
+  fn(test-runtime) helix-breaks-use-one-unit-per-level-and-undo-together() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    for unit in ["\t", "  ", "    "]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.hx.enabled = true
+      let source = "fn foo() {\n${unit}if ok {\n$unit}\n}\n"
+      let b = a.install("example.rs", source, :none)
+      a.layout()
+      test-editor/keys(a, ["C", "o", "x", "<Esc>"])
+      assert-equals(a.hx-set().ranges.len, 2)
+      assert-equals(b.data.text.contents(), "fn foo() {\n${unit}x\n${unit}if ok {\n$unit${unit}x\n$unit}\n}\n")
+      a.key("u")
+      assert-equals(b.data.text.contents(), source)
+    }
+  }
+
   fn(test-runtime) change-two-matches-reference() {
     let a = editor/new()
     defer editor/destroy(a)

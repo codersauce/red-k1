@@ -193,7 +193,7 @@ ns for app {
       if whole {
         let row = t.row(r.hi())
         let leading = t.slice(t.start(row), first-text(t, row))
-        indent = self.hx-indent(leading)
+        indent = self.hx-indent(leading, :none)
       }
       let text = if whole indent.concat(hx-newline(t)) else ""
       let pos = r.lo() + shift + indent.len()

@@ -109,6 +109,8 @@ fn hx-fallback-unit(b: *item): string {
   indent.whitespace(0, indent.shiftwidth)
 }
 
+type hx-break = either { enter, below, above }
+
 ns for app {
   fn hx-unit(*self): string {
     let b = self.active()
@@ -120,11 +122,36 @@ ns for app {
     b.hx-unit
   }
 
-  fn hx-indent(*self, source: string): string {
+  fn hx-break-sites(*self, s: *doc/selections, action: hx-break): buffer[indent/break-site] {
+    let t = self.text()
+    let sites = buffer/allocate[indent/break-site](s.ranges.len)
+    for r in s.ranges {
+      let pos = if action is {
+        :enter -> caret(t, r),
+        :below -> (r.hi() - 1).max(r.lo()),
+        :above -> r.lo()
+      }
+      let row = t.row(pos)
+      let at = if action is {
+        :enter -> pos,
+        :below -> hx-insert-end(t, row),
+        :above -> prev-byte(t, t.start(row))
+      }
+      sites.[it-index] = .{ at, row, columns = :none }
+    }
+    let tabs = self.indent-options().tabs()
+    let unit = self.hx-unit()
+    let width = if unit == "\t" tabs.at(0).width else unit.len()
+    let b = self.active()
+    indent/break-columns(b.syntax.&, b.data.&, sites, tabs, unicode/stops/fixed(width))
+    sites
+  }
+
+  fn hx-indent(*self, source: string, suggested: ?size): string {
     let tabs = self.indent-options().tabs()
     let unit = self.hx-unit()
     let width = if (unit == "\t") tabs.at(0).width else unit.len()
-    let columns = unicode/column(source, source.len(), tabs)
+    let columns = suggested ? unicode/column(source, source.len(), tabs)
     let count = columns / width.max(1)
     if count > 0 repeated(unit, count) else ""
   }
@@ -236,9 +263,11 @@ ns for app {
     let shift: size = 0
     let prior: size = 0
     let newline = hx-newline(t)
+    let sites = self.hx-break-sites(s, :enter)
     for r in s.ranges {
-      let pos = caret(t, r)
-      let row = t.row(pos)
+      let site = sites.[it-index]
+      let pos = site.at
+      let row = site.row
       let start = t.start(row)
       let from = pos
       while from > start {
@@ -256,7 +285,7 @@ ns for app {
         from = from.max(prior)
         let leading = t.slice(start, first)
         if token.non-empty() { insert = "$newline$leading$token " }
-        else { insert = newline.concat(self.hx-indent(leading)) }
+        else { insert = newline.concat(self.hx-indent(leading, site.columns)) }
       }
       let inner = insert.len()
       if token.is-empty() and hx-paired(t, pos) {

@@ -10,10 +10,18 @@ fn dedent(actual: size, expected: size, shift: unicode/stops): ?size {
   if actual == expected or shift.shift(actual, 1) <= expected :none else :some expected
 }
 
-// Python combines physical suite indentation with hanging alignment. Blank
-// opaque captures without changing byte positions for bracket matching.
+// Blank out comments and literals once, preserving offsets for every row.
+fn masked-python(t: *doc/text, line: size, ignored: span[event]): string {
+  let code = t.slice(0, t.end(line)).span-bytes().copied().inner-buffer()
+  for item in ignored {
+    for i in item.start.until(item.end.min(code.len)) { if code.[i] != 10 { code.[i] = 32 } }
+  }
+  string/wrap-byte-buffer(code)
+}
+
+// Python combines physical suite indentation with hanging alignment.
 fn python(
-  t: *doc/text, line: size, tabs: unicode/stops, shift: unicode/stops, ignored: span[event], typed: bool
+  t: *doc/text, line: size, tabs: unicode/stops, shift: unicode/stops, source: string, typed: bool
 ): ?size {
   let current = t.line(line)
   let trimmed = current.trim-ascii-space()
@@ -22,13 +30,8 @@ fn python(
   require previous(t, line) is :some prev else { return :some 0 }
   let actual = width(current, tabs)
   let above = width(t.line(prev), tabs)
-  let code = t.slice(0, t.end(line)).span-bytes().copied().inner-buffer()
-  for item in ignored {
-    for i in item.start.until(item.end.min(code.len)) { if code.[i] != 10 { code.[i] = 32 } }
-  }
-  let source = string/wrap-byte-buffer(code)
   let prior = source.slice(t.start(prev), t.end(prev)).trim-ascii-space()
-  let target = source.drop(t.start(line)).trim-ascii-space()
+  let target = source.slice(t.start(line), t.end(line)).trim-ascii-space()
   if prior.ends-with("\\") {
     if previous(t, prev) is :some n and source.slice(t.start(n), t.end(n)).trim-ascii-space().ends-with("\\") {
       return :some above

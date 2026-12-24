@@ -89,15 +89,15 @@ ns for app {
     let shift: size = 0
     let language = self.active().language-id()
     if count > 10000 / s.ranges.len { self.warn("Too many selections"); return }
-    for r in s.ranges {
-      let edge = if below (r.hi() - 1).max(r.lo()) else r.lo()
-      let row = t.row(edge)
+    let sites = self.hx-break-sites(s, if below :below else :above)
+    for site in sites {
+      let row = site.row
       let top = (not below) and row == 0
-      let pos = if below hx-insert-end(t, row) else prev-byte(t, t.start(row))
+      let pos = site.at
       let first = first-text(t, row)
       let lead = t.slice(t.start(row), first)
       let token = hx-comment-at(t, first, language)
-      let indent = if token.non-empty() "$lead$token " else self.hx-indent(lead)
+      let indent = if token.non-empty() "$lead$token " else self.hx-indent(lead, if top :none else site.columns)
       let value = if top indent.concat(newline) else newline.concat(indent)
       if value.len() > (disk/LIMIT - shift) / count { self.warn("Too many lines"); return }
       if it-index == s.primary { plan.primary = plan.ranges.len }

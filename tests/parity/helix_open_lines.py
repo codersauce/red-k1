@@ -66,6 +66,62 @@ for action in ("d", "rQ"):
         CASES[f"next-{ending}-{action}"] = "txt", lead + eol.join(("first", "second", "third", "")), "o"
 
 
+# Typing locks in the indentation. Without it, Escape can erase the
+# generated prefix and hide an incorrect Insert-mode column.
+for lang, text in {
+    "rs": "fn main() {\n}\n",
+    "blood": "fn main() {\n}\n",
+    "py": "def foo():\n    pass\n",
+    "lua": "if ok then\nend\n",
+    "sh": "if true; then\nfi\n",
+    "fish": "if true\nend\n",
+    "ps1": "if ($true) {\n}\n",
+    "js": "const a = {\n};\n",
+    "jsx": "const a = {\n};\n",
+    "ts": "function run() {\n}\n",
+    "tsx": "function run() {\n}\n",
+    "json": "{\n}\n",
+    "jsonc": "{\n}\n",
+    "toml": "items = [\n]\n",
+    "yaml": "items:\n  name: thing\n",
+    "go": "func main() {\n}\n",
+    "txt": "{\n}\n",
+}.items():
+    for action, keys in (("below", "oX"), ("above", "jOX"), ("return", "A\rX")):
+        CASES[f"break-{lang}-{action}"] = lang, text, keys
+
+CASES.update({
+    "break-nested": ("rs", "fn main() {\n    if true {\n    }\n}\n", "joX"),
+    "break-closer": ("rs", "fn main() {\n    call();\n}\n", "joX"),
+    "break-tab": ("rs", "fn main() {\n\tif ok {\n\t}\n}\n", "joX"),
+    "break-narrow": ("rs", "fn main() {\n  if ok {\n  }\n}\n", "joX"),
+    "break-start": ("rs", "    fn main() {\n}\n", "OX"),
+    "break-unclosed": ("rs", "fn main() {\n", "oX"),
+    "break-eof": ("rs", "fn main() {", "oX"),
+    "break-pair": ("rs", "fn run() {}\n", "10li\rX"),
+    "break-parens": ("rs", "fn run() {}\n", "7li\rX"),
+    "break-ctrl-j": ("rs", "fn run() {\n}\n", "A\nX"),
+    "break-string": ("rs", 'let msg = r#"start {\nend"#;\n', "oX"),
+    "break-comment": ("rs", "fn run() { // start\n}\n", "oX"),
+    "break-doc": ("rs", "/// fn run() {\n/// }\n", "oX"),
+    "break-two-cursors": ("rs", "{\n{\n}\n}\n", "CoX"),
+    "break-three-cursors": ("rs", "{\n{\n{\n}\n}\n}\n", "2CA\rX"),
+    "break-two-sites": ("py", "def f():\n    if v:\n        pass\n", "CoX"),
+    "break-same-row": ("rs", "fn f() {\n    foo foo\n}\n", "%sfoo\roX"),
+    "break-counted": ("rs", "fn main() {\n}\n", "2oX"),
+    "break-crlf": ("rs", "fn main() {\r\n}\r\n", "oX"),
+    "break-nbsp": ("rs", "fn main() {\u00a0\n}\n", "A\rX"),
+    "break-unicode": ("py", "def f(β):\n    pass\n", "A\rX"),
+    "break-hanging": ("py", "call(abc,\n     other)\n", "oX"),
+    "break-ignored": ("py", "# if ok:\npass\n", "A\rX"),
+    "break-blank": ("py", "def f():\n    \n    pass\n", "jA\rX"),
+    "break-mid": ("ts", "const a = {foo: 1};\n", "11li\rX"),
+    "break-array": ("json", "{\n  \"items\": [\n  ]\n}\n", "jA\rX"),
+    "break-empty": ("rs", "fn run() {\n}\n", "o"),
+    "break-above-empty": ("rs", "fn run() {\n}\n", "jO"),
+    "break-erased": ("rs", "fn run() {\n}\n", "oX\x7f"),
+})
+
 # Source, keys and expected bytes before undo. The last CR must survive
 # even when the first row supplies a two-byte newline for a new row.
 FINAL_CR = {
@@ -121,6 +177,10 @@ def run(exe, reference, case, *, manual=False):
                 ed.wait_for_write(path, after=before, previous=previous)
                 ed.saved(path)
                 saved.append(path.read_bytes())
+            elif key == ESC:
+                ed.wait(lambda: ed.frames > before and ed.lines.get(ed.rows - 1, "").startswith(" NOR "))
+            elif key == keys and key not in ("J", ESC + "J"):
+                ed.wait(lambda: ed.frames > before and ed.lines.get(ed.rows - 1, "").startswith(" INS "))
             settle(ed, .12)
             frames.append(saved_grid(ed, path))
 

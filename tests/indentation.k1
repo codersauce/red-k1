@@ -1,0 +1,112 @@
+#if k1/test ns test-indentation {
+  fn(test-runtime) an-incomplete-indent-query-cannot-partially-shift-lines() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let s = syntax/state/create("rust")
+    defer s.destroy()
+    let d = doc/document/new(1, editor/repeated("fn f() {\n    call();\n}\n", 1024))
+    defer d.destroy()
+    let end = d.text.len()
+    let all = indent/analyze(s.&, d.&, end)
+    assert(all.complete and all.events.len() >= 2048)
+    let short = indent/captures(s.&, d.text.&, s.tree, end, 1)
+    assert(not short.complete)
+    assert(short.events.is-empty() and short.ignored.is-empty())
+    let again = indent/analyze(s.&, d.&, end)
+    assert(again.complete)
+    assert-equals(again.events.len(), all.events.len())
+  }
+
+  fn(test-runtime) a-single-split-can-reuse-only-the-tracked-revision() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let s = syntax/state/create("rust")
+    defer s.destroy()
+    let d = doc/document/new(1, "fn foo() {\n}\n")
+    defer d.destroy()
+    let stops = unicode/stops/fixed(4)
+    let sites = buffer/allocate[indent/break-site](1)
+    s.sync(d.&)
+    let tree = s.tree
+    assert(tree != ptr/null)
+    let at = d.text.end(0)
+    sites.[0] = .{ row = 0, at, columns = :none }
+    indent/break-columns(s.&, d.&, sites, stops, stops)
+    assert-equals(sites.[0].columns.!, 4)
+    assert(s.tree == tree and s.revision == d.revision)
+    // Deliberately bypass the highlighter's edit notification.
+    d.begin(0, :user)
+    let _ = d.replace(d.revision, at - 1, at, ";")
+    let _ = d.commit(0)
+    assert(s.tracked != d.revision)
+    sites.[0].columns = :none
+    indent/break-columns(s.&, d.&, sites, stops, stops)
+    assert-equals(sites.[0].columns ? 0, 0)
+    assert(s.tree == tree and s.tracked != d.revision)
+  }
+
+  fn(test-runtime) prospective-line-breaks-never-replace-the-document-tree() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let live = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let text = "fn foo() {\n    if yes {\n    }\n}\n"
+    let b = a.install("open.rs", text, :none)
+    let t = b.data.text.&
+    let state = b.syntax.&
+    state.sync(b.data.&)
+    let tree = state.tree
+    assert(tree != ptr/null)
+    let revision = b.data.revision
+    let initial = lifetime/census/live
+    let tab = unicode/stops/fixed(4)
+    let sites = buffer/allocate[indent/break-site](3)
+    let scratch = mem/current-arena()
+    for 0.until(32) {
+      sites.[0] = .{ at = t.end(0), row = 0, columns = :none }
+      sites.[1] = sites.[0]
+      sites.[2] = .{ at = t.end(1), row = 1, columns = :none }
+      let before = scratch.used-bytes()
+      indent/break-columns(state, b.data.&, sites, tab, tab)
+      assert-equals(scratch.used-bytes(), before)
+      assert-equals(sites.[0].columns.!, 4)
+      assert-equals(sites.[1].columns.!, 4)
+      assert-equals(sites.[2].columns.!, 8)
+      assert-equals(lifetime/census/live, initial)
+      assert(state.tree == tree and state.revision == revision)
+      assert(b.data.revision == revision and (not b.data.recording) and t.matches(text))
+    }
+    let n = syntax/enclosing(state, 4, "f").!
+    assert-equals(syntax/name-of(t, n), "foo")
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) ordered-indentation-queries-match-independent-rows() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let text = std/files/read-to-string("${k1/module-dir()}/tests/indent.json").!
+    for sample in indent/fixtures(text).! {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let state = grammar/load(grammar/expand(sample.language, :null), :null).!
+      defer state.destroy()
+      let d = doc/document/new(1, editor/repeated(sample.source.concat("\n"), 3))
+      defer d.destroy()
+      let t = d.text.&
+      let data = indent/analyze(state.&, d.&, t.len())
+      assert(data.complete)
+      let tabs = unicode/stops/fixed(sample.width)
+      let shift = unicode/stops/fixed(3)
+      let scan = indent/row-scan/new(data, state.lang, t, t.starts.len - 1, tabs, shift)
+      for row in 0.until(t.starts.len) {
+        for typed in [true, false]: span[bool] {
+          let answer = scan.columns(row, typed)
+          let fresh = indent/row-scan/new(data, state.lang, t, row, tabs, shift)
+          assert-equals(answer ? -1, fresh.columns(row, typed) ? -1)
+        }
+      }
+    }
+  }
+}
