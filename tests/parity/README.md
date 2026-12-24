@@ -1015,6 +1015,12 @@ Run `python3 tests/parity/annotation_focus.py .cache/editor-update/target/releas
 
 Run `python3 tests/parity/panel_jumps.py .cache/editor-update/target/release/red` for [prompt navigation](panel_jumps.py). Compare each destination, its heading, the copied text and undo in short and long transcripts. Check queued prompts, counts beyond the available history, an unknown continuation and Escape.
 
+Run `python3 tests/parity/panel_links.py .cache/editor-update/target/release/red` for [link navigation](panel_links.py). Check a wrapped label, source paths, counts, clicks, actual edits and undo. The two unavailable targets have explicit K1 warnings. Use `--strict` to expose that difference and `web --themes` to compare every bundled palette. The suite never activates a web link. [File checks](../panel_links_test.py) cover ambiguous suffixes and invalid UTF-8 byte columns in new and unsaved buffers.
+
+Run `python3 tests/parity/panel_link_dispatch.py .cache/editor-update/target/release/red` on macOS or Linux for the [URL dispatch check](panel_link_dispatch.py). It gives the child a private executable path containing a local recorder and, when available, `tput`. Compare the exact arguments after Enter, Ctrl-click and double-click. This checks dispatch only. No browser starts.
+
+Run `python3 tests/parity/panel_annotations.py .cache/editor-update/target/release/red` to follow [annotation links](panel_annotations.py) from a local provider. Validate the ID, URL and turn against the editor replies. Check the active file, a different file, resizing and expired links. One case independently restores the intended source position after dismissal. Use `expired --strict` to see its raw difference. The `jump` and `jump-light` cases in [Agent activity](agent_activity.py) check the styling and activation of action rows.
+
 Run `python3 tests/parity/panel_clipboard.py .cache/editor-update/target/release/red` for the [in-memory clipboard client](panel_clipboard.py). It checks explicit copies, clicks, repeated releases and both clipboard settings. No desktop clipboard is involved.
 
 All 32 owner snapshots compare the unsent text and grapheme cursor along with the rest of the report. The [restore test](../panel_draft_test.py) checks that reopening an empty panel restores its saved prompt and that a newer edit wins. [Draft lifetime tests](../panel-drafts.k1) cover ownership, stale instances, malformed data and repeated restores. [Panel lifetime checks](../plugin-panels.k1) exercise repeated replacement and a rejected action update.

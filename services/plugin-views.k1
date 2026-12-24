@@ -55,6 +55,7 @@ type view = {
   motion-count: size,
   reader-prefix,
   reader-find: ?panel-find,
+  selected-link: size,
   status: string,
   visible: bool,
   focused: bool,

@@ -179,6 +179,7 @@ ns for app {
     if layer.reader-prefix is :jump jump {
       layer.reader-prefix = :idle
       if key == "p" prompt-jump(layer, jump.backwards, jump.count)
+      else if key == "l" link-jump(layer, jump.backwards, jump.count)
       return key != "<Tab>" and key != "<S-Tab>"
     }
     let count = layer.motion-count.max(1)
@@ -303,6 +304,8 @@ ns for reading-point {
     let first = if tail limit else start.min(self.row).max(self.row + 1 - visible)
     layer.top = (limit - first).max(0)
     layer.scrollback-held = not tail
+    layer.selected-link = 0
+    if layer.selected-action.non-empty() layer.select-action("")
     layer.transcript-row = :some self.row
     layer.transcript-start = first
     layer.transcript-column = self.column()

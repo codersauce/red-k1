@@ -96,6 +96,7 @@ ns for app {
   fn compose-panel(*self, w: *worker, layer: *view, key: string, paste: bool) {
     if self.vim.depth != 0 { self.warn("Edit prompts directly"); return }
     layer.transcript-press = :none
+    layer.clicks.clear()
     if self.message-style is :notice { self.say("") }
     if layer.filter.active() { self.filter-panel(w, layer, key, paste); return }
     if self.pending == "window" {
@@ -179,7 +180,10 @@ ns for app {
         } else if key == "<Enter>" {
           let lines = transcript-layout(layer).lines
           if layer.transcript-row is :some row and row < lines.len() {
-            self.activate-row(w, layer, lines.[row])
+            let line = lines.[row]
+            if line.link-at(layer.transcript-column) is :some part and part.target.non-empty() {
+              self.follow-panel-link(layer, part.target)
+            } else self.activate-row(w, layer, line)
           }
         } else if not w.rpc { self.panel-notice(w, layer, setting-key(key)) }
         return
@@ -230,6 +234,8 @@ ns for app {
 // Updating content sets the scroll origin for the next explicit Tab.
 // Clearing the busy status later only changes how many rows can be seen.
 fn transcript-updated(layer: *view, cursor: ?size) {
+  layer.selected-link = 0
+  layer.clicks.clear()
   let bounds = transcript-layout(layer)
   layer.transcript-start = bounds.offset
   let id = layer.selected-action

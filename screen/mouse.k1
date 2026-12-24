@@ -265,12 +265,27 @@ ns for app {
           layer.scrollback-held = layer.top > 0
           return true
         }
-        if m.button != 0 return true
+        let direct = m.button == 16
+        if m.button != 0 and not direct return true
         if self.mode is :insert { self.finish-insert() }
         // Focusing a reader can add a footer. Hit-test the rows and
         // controls that were visible when the button went down.
         let bounds = transcript-layout(layer)
         let was-focused = layer.focused
+        let pos = bounds.offset + m.y - box.y - bounds.heading
+        let in-text = pos >= bounds.offset and pos < bounds.offset + bounds.visible and pos < bounds.lines.len()
+        let link = if in-text bounds.lines.[pos].link-at(m.x - box.x) else :none
+        if link is :some part and part.target.non-empty() {
+          if direct or layer.clicks.press("${part.id}", was-focused) {
+            layer.clicks.clear()
+            layer.transcript-press = :none
+            layer.selected-link = part.id
+            self.follow-panel-link(layer, part.target)
+            return true
+          }
+        } else layer.clicks.clear()
+        if direct return true
+        layer.selected-link = 0
         self.focus-panel-control(layer.id)
         self.reset-keys()
         self.say("")
@@ -311,9 +326,7 @@ ns for app {
           if draft.mode is :insert { draft.moved(at) } else draft.start-insert(at)
           return true
         }
-        let pos = bounds.offset + m.y - box.y - bounds.heading
-        let in-text = pos >= bounds.offset and pos < bounds.offset + bounds.visible
-        if in-text and pos < bounds.lines.len() {
+        if in-text {
           let row = bounds.lines.[pos]
           let column = m.x - box.x - 1
           if row.action.non-empty() and column >= 0 and column < display-cells(row.content) {

@@ -1,0 +1,112 @@
+#if k1/test ns panel-link-tests {
+  use std/json/json
+  use test-rpc-ui/connect
+  use test-transcript-selection/open
+  use test-transcript-selection/key
+
+  fn(test-runtime) only-source-addresses-and-paths-become-automatic-links() {
+    for name in ["src/main.rs", "./README", "~/docs/a", "../file", "/tmp/a", "C:\\src\\lib", "lib:7:2",
+                "demo.txt#L4C1-L5", "intro.txt:9–12", "file-name.ext:1"] : span[string] {
+      assert(panel-links/source-path(name))
+    }
+    for name in ["README", "sample.txt", "17:30", "a:0", "a:3:0", "a#L0", "a:9–3", "input/output",
+                "Yes/NO", "https://example.invalid/a", "mailto:a@b/c", "x@y/z", "folder/"] : span[string] {
+      assert(not panel-links/source-path(name))
+    }
+    let index = panel-links/index.0
+    let text = "one (src/main.rs:8), `[quoted](src/a.txt:2)` and 東京/一.txt!"
+    index.collect(text, 0, [])
+    assert-equals(index.labels.len, 3)
+    for target in ["src/main.rs:8", "src/a.txt:2", "東京/一.txt"]: span[string] {
+      let source = index.labels.[it-index]
+      assert-equals(source.target, target)
+      assert-equals(text.slice(source.start, source.end), target)
+    }
+  }
+
+  fn(test-runtime) annotation-targets-require-canonical-ids-and-never-authorize-actions() {
+    let id = "abcdef78-1234-5678-9abc-1234567890ab"
+    assert(panel-links/allowed("red://annotation/$id"))
+    assert(panel-links/allowed("https://example.invalid/a"))
+    assert(panel-links/allowed("src/main.rs:9:2"))
+    for text in ["red://annotation/${id.to-ascii-upper()}", "red://annotation/$id?open=1",
+                 "red://action/run", "file:///tmp/sample", "mailto:a@b", "#local", ""]: span[string] {
+      assert(not panel-links/allowed(text))
+    }
+    let blocks: span[json] = [
+      std/json/to-value(.{ id = "x", kind = "text", format = "markdown", text = "[run](red://action/run)" })
+    ]
+    let rows = editor/panel-lines(blocks, 52, false, [])
+    assert-equals(rows.len(), 1)
+    assert(rows.[0].links.is-empty())
+    assert(rows.[0].action.is-empty())
+  }
+
+  fn(test-runtime) wrap-does-not-split-a-link-into-multiple-destinations() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("sample.txt", "unchanged", :none)
+    a.surface-size(120, 30)
+    let worker = connect(a, "panel")
+    let text = "read src/${editor/repeated("a", 66)}.txt and next/file"
+    let layer = open(a, worker, text)
+    key(a, "]")
+    key(a, "l")
+    let first = layer.selected-link
+    assert(first > 0)
+    let layout = editor/transcript-layout(layer)
+    let fragments: size = 0
+    for row in layout.lines {
+      for part in row.links {
+        if part.id == first { fragments = fragments + 1 }
+      }
+    }
+    assert(fragments > 1)
+    key(a, "]")
+    key(a, "l")
+    assert(layer.selected-link > first)
+    key(a, "[")
+    key(a, "l")
+    assert-equals(layer.selected-link, first)
+    key(a, "l")
+    assert-equals(layer.selected-link, 0)
+    assert(a.text().matches("unchanged"))
+  }
+
+  fn(test-runtime) replacing-a-link-clears-a-pending-second-click() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("source.txt", "stable", :none)
+    a.surface-size(120, 30)
+    let worker = connect(a, "panel")
+    let layer = open(a, worker, "src/a.txt")
+    let pos = terminal/mouse.0 | .{ x = layer.dock.box.x + 1, y = layer.dock.box.y + 2 }
+    let peak: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.click(pos)
+      a.click(pos | .{ release = true })
+      assert(layer.clicks.id.non-empty())
+      test-transcript-selection/update(a, worker, "src/replacement-$i.txt")
+      mem/current-arena().pop-to-mark(mark)
+      assert(layer.clicks.id.is-empty())
+      assert(layer.focused)
+      assert(a.msg.is-empty())
+      if i == 2 { peak = lifetime/census/live }
+      if i > 2 assert-equals(lifetime/census/live, peak)
+    }
+    assert-equals(a.buffers.len, 1)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) disappearing-files-and-invalid-offsets-never-become-new-documents() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("sample.txt", "live", :none)
+    let missing = "${a.root}/missing-${doc/transaction-id()}"
+    assert(a.open-resolved(missing, missing, :none, :existing-file, :none) is :err _)
+    assert-equals(a.buffers.len, 1)
+    assert(a.text().matches("live"))
+  }
+}

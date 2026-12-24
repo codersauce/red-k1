@@ -19,7 +19,8 @@ fn draw-comment(a: *app, f: *frame) {
   require a.current-comment() is :some g else { return }
   let entry = g.active()
   let l = measure(a, a.focus)
-  if f.cols < 8 or l.height < 4 return
+  let area = a.view().area
+  if area.width < 8 or l.height < 4 return
   let title = if g.members.len() == 1 "Inline comment" else "Inline ${g.selected + 1} of ${g.members.len()}"
   let stale = if entry.stale " · outdated" else ""
   let range = "Lines ${entry.first.row + 1}–${entry.last.row + 1}$stale"
@@ -38,17 +39,12 @@ fn draw-comment(a: *app, f: *frame) {
   }
   let rows: list[string] = []
   let width: size = 5
-  let room = (f.cols - 2).min(80)
-  for line in "$range\n$source\n\n$message".split("\n") {
-    for part in unicode/breaks/wrap(unicode/single-line(line), room) {
-      let text = part.text.trim-ascii-space()
-      width = width.max(display-cells(text))
-      rows.append(text)
-    }
+  let room = (area.width - 2).min(80)
+  for line in plain-lines("$range\n$source\n\n$message", room) {
+    width = width.max(display-cells(line.content))
+    rows.append(line.content)
   }
   width = width.min(room)
-  let height = (rows.len + 3).min(l.height)
-  let x = (a.view().area.x + l.gutter).min(f.cols - width - 2)
   // The card and its entire annotated range should stay visible when
   // the window has room. Use the same wrapped segments as hit testing.
   let first = l.height
@@ -58,9 +54,15 @@ fn draw-comment(a: *app, f: *frame) {
     first = first.min(it-index)
     after = it-index + 1
   }
-  let below = l.height - after
-  let y = l.y + (if height <= below or below >= first after.min(l.height - height) else (first - height).max(0))
-  let box: rect = .{ x, y, width = width + 2, height }
+  let view = area | .{ y = l.y, height = l.height }
+  let box = fit-popup(view, width, rows.len + 1, l.gutter, first, (after - 1).max(0))
+  if after == 0 or box.height < 4 {
+    box = fit-popup(view, width, rows.len + 1, l.gutter, l.cursor-line, l.cursor-line)
+  }
+  if box.height < 3 return
+  let x = box.x
+  let y = box.y
+  let height = box.height
   bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
   box-title(f, box, title, :dialog-text, :dialog)
   let top = a.comment-view.scroll.min((rows.len + 3 - height).max(0))

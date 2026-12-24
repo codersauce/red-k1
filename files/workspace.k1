@@ -3,6 +3,7 @@ ns editor
 // Resolve the requested line against the actual document, including unsaved
 // edits. Plugin columns carry their units and use a zero-based line.
 type file-position = { row: size, column: size, units: string }
+type open-kind = either(u8) { file-or-directory, text, existing-file }
 
 fn location-split(target: string): result[?bool, string] {
   if target is {
@@ -63,17 +64,21 @@ ns for app {
   // Validate the destination before allocating a split. A failed read
   // leaves the active pane, its selection and the buffer list intact.
   fn open-in(*self, name: string, split: ?bool, allow-directory: bool): result[*item, string] {
-    let visit = self.open-resolved(name, disk/canonical(name).try, split, allow-directory, :none).try
+    let mode: open-kind = if allow-directory :file-or-directory else :text
+    let visit = self.open-resolved(name, disk/canonical(name).try, split, mode, :none).try
     :ok visit.buffer
   }
 
   // Some callers already checked the identity of a link. Keep the
   // original spelling without resolving the alias a second time.
-  fn open-resolved(*self, name: string, path: string, split: ?bool, allow-directory: bool,
+  fn open-resolved(*self, name: string, path: string, split: ?bool, mode: open-kind,
                    target: ?file-position): result[{ buffer: *item, at: size }, string] {
     let kind = disk/os/kind(path.to-c())
+    // A source link may go stale after resolution. Never turn it into
+    // an implicit request for a new document.
+    if mode is :existing-file and kind < 0 return :err disk/message(kind)
     if kind == 1 {
-      if not allow-directory return :err "Expected a file"
+      if not mode is :file-or-directory return :err "Expected a file"
       return :ok .{ buffer = self.open-directory(name, path, split).try, at = 0 }
     }
     let alias = name != path and "${self.root}/$name" != path

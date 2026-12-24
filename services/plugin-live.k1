@@ -410,7 +410,7 @@ ns for app {
         }
         let split = location-split(value/str(value/arg(args, 1), "")).try
         let from = self.location-here()
-        let visit = self.open-resolved(name, path, split, false, :some file-position/read(first)).try
+        let visit = self.open-resolved(name, path, split, :text, :some file-position/read(first)).try
         self.finish-location(from, visit.at)
         self.publish-visit(method, before, command = false)
         w.from-id = self.view().buffer-id

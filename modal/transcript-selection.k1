@@ -129,6 +129,8 @@ fn transcript-drag(layer: *view, m: terminal/mouse, anchor: size) {
   layer.transcript-row = :some hit.row
   layer.transcript-column = hit.column()
   if head != anchor or layer.transcript-selection.is-some() {
+    layer.clicks.clear()
+    layer.selected-link = 0
     layer.transcript-selection = :some .{ anchor, head, linewise = false }
     layer.transcript-start = offset
     layer.top = limit - offset

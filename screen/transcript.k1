@@ -8,7 +8,8 @@ use std/json/json
 type line-style = either(u8) { normal, activity, error, top, heading, prompt, bottom }
 type transcript-line = {
   style: line-style, content: string, label: string, action: string, turn: size,
-  rich: ?text-panel/row, code: ?span[highlight/run], wrapped: bool, soft-space: bool
+  rich: ?text-panel/row, code: ?span[highlight/run], wrapped: bool, soft-space: bool,
+  links: span[panel-links/segment]
 }
 
 ns for transcript-line {
@@ -69,6 +70,7 @@ fn panel-lines(
   let next: size = 0
   let output: list[transcript-line] = []
   let prior-action = false
+  let book = panel-links/index.0
   for block in blocks {
     let text = sdk/text-of(block)
     let kind = value/prop(block, "kind")
@@ -81,8 +83,13 @@ fn panel-lines(
       // All rows of the same action share its ID. An ordinary message
       // containing the same visible text never becomes an action.
       let id = value/prop(block, "id")
+      book.serial = book.serial + 1
       for part in text.split("\n") {
-        output.append(.0 | .{ style = :activity, content = elide-right(part, width - 2), action = id })
+        let content = elide-right(part, width - 2)
+        let links: span[panel-links/segment] = [
+          .{ id = book.serial, left = 0, right = display-cells(content), target = "" }
+        ]
+        output.append(.0 | .{ style = :activity, content, action = id, links })
       }
       continue
     }
@@ -99,14 +106,17 @@ fn panel-lines(
       let base: size = 0
       for part in text.split("\n") {
         if code.is-some() { text-panel/append-code(rows.&, part, base, (width - 2).max(1)) }
-        else text-panel/append(rows.&, links.&, part, base, (width - 2).max(1), true)
+        else text-panel/append-body(rows.&, links.&, part, base, (width - 2).max(1), true, :some book.&)
         base = base + part.len() + 1
       }
       for row in rows {
         let content = string-builder/new()
         if row.list-marker() content.write(row.marker)
         for cell in row.cells { content.write(cell.text) }
-        output.append(.0 | .{ rich = :some row, code, content = content.build(), wrapped = row.wrapped, soft-space = row.soft-space })
+        output.append(.0 | .{
+          rich = :some row, code, content = content.build(), links = row.links,
+          wrapped = row.wrapped, soft-space = row.soft-space
+        })
       }
       continue
     }
@@ -121,7 +131,7 @@ fn panel-lines(
     let style: line-style = if prompt :prompt
       else if kind == "activity" :activity else if kind == "error" :error else :normal
     let room = width - (if prompt 6 else 2)
-    for line in plain-lines(text, room.max(1)) {
+    for line in plain-body(text, room.max(1), :some book.&) {
       output.append(line | .{ style, turn })
     }
     if prompt output.append(.0 | .{ style = :bottom, turn })
@@ -172,6 +182,10 @@ fn append-plain(lines: *list[transcript-line], text: string, width: size) {
 
 // Collapse internal whitespace but keep every hard line, including the last.
 fn plain-lines(text: string, width: size): span[transcript-line] {
+  plain-body(text, width, :none)
+}
+
+fn plain-body(text: string, width: size, reader: ?*panel-links/index): span[transcript-line] {
   let lines: list[transcript-line] = []
   let rest = text
   loop {
@@ -187,7 +201,20 @@ fn plain-lines(text: string, width: size): span[transcript-line] {
         space = false
       }
     }
-    append-plain(lines.&, words.build(), width)
+    let first = lines.len
+    let body = words.build()
+    append-plain(lines.&, body, width)
+    if reader is :some book {
+      book.collect(body, 0, [])
+      if book.labels.non-empty() {
+        let offset: size = 0
+        for i in first.until(lines.len) {
+          let row = lines.[i].&
+          row.links = book.plain(row.content, offset)
+          offset = offset + row.content.len() + (if row.soft-space 1 else 0)
+        }
+      }
+    }
     require line.after is :some tail else { break }
     rest = tail
   }

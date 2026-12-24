@@ -29,7 +29,7 @@ ns for app {
     let path = value/prop(point, "path")
     if path.is-empty() return :err "Expected a file"
     let split = location-split(value/str(value/arg(args, 1), "")).try
-    let visit = self.open-resolved(path, disk/canonical(path).try, split, false, :some file-position/read(point)).try
+    let visit = self.open-resolved(path, disk/canonical(path).try, split, :text, :some file-position/read(point)).try
     :ok visit.at
   }
 

@@ -13,7 +13,8 @@ from agent_activity_test import commands
 from terminal_views import tmux_rows
 
 
-CASES = ("keyboard", "pointer", "pointer-light", "command", "turns", "turns-light", "inspector", "action-focus")
+CASES = ("keyboard", "pointer", "pointer-light", "command", "turns", "turns-light", "inspector",
+         "action-focus", "jump", "jump-light")
 
 
 def prepare(case):
@@ -75,6 +76,9 @@ def trial(exe, reference, case):
         frame()
         if case == "keyboard":
             for key in ("Tab", "j", "Enter", "Enter", "Enter", "j", "Enter", "Tab"):
+                frame(key)
+        elif case.startswith("jump"):
+            for key in ("Tab", "g", "]l", "Enter", "]l", "[l", "Enter", "G", "[l", "Tab"):
                 frame(key)
         elif case.startswith("pointer"):
             for y in (7, 7, 8):

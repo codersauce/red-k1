@@ -72,6 +72,7 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
   for row in transcript.drop(offset).take(visible) {
     let line = y + bounds.heading + it-index
     row.paint(f, x + 1, line, width - 2, selected, layer.selected-action)
+    row.paint-links(f, x, line, width, layer.selected-link)
     if marked is :some range { range.paint(f, x, line, offset + it-index, row) }
   }
   if layer.status.non-empty() {

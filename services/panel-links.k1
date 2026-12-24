@@ -1,0 +1,131 @@
+// File references in plugin output can have a line and a byte column.
+// Detect locations before wrapping. Never interpret text as a panel action.
+ns panel-links
+
+type source = { id: size, start: size, end: size, target: string }
+type segment = { id: size, left: size, right: size, target: string }
+type index = { serial: size, labels: list[source], next: size }
+
+let ANNOTATION: string = "red://annotation/"
+
+fn allowed(text: string): bool {
+  if text.is-empty() or text.starts-with("#") or text.to-ascii-lower().starts-with("mailto:") return false
+  if text.starts-with(ANNOTATION) {
+    let id = text.drop(ANNOTATION.len())
+    return doc/uuid-spelling(id) and id == id.to-ascii-lower()
+  }
+  (not text.contains-string("://")) or markdown/web-url(text)
+}
+
+fn source-path(text: string): bool {
+  if text.is-empty() or text.contains-string("://") return false
+  if (text.contains(':') or text.contains-string("#L")) and markdown/source-address(text).is-some() return true
+  if text.ends-with("/") or text.ends-with("\\") or text.starts-with("mailto:") or text.contains('@') return false
+  if not (text.contains('/') or text.contains('\\')) return false
+  if text.to-ascii-lower() is {
+    "and/or" or "either/or" or "he/she" or "him/her" or "his/her" or
+    "input/output" or "read/write" or "true/false" or "yes/no" -> return false,
+    _ -> {}
+  }
+  text.starts-with("/") or text.starts-with("\\\\") or
+    text.drop(1).contains('/') or text.drop(1).contains('\\')
+}
+
+fn leading(c: char): bool {
+  c == '(' or c == '[' or c == '{' or c == '<' or c == '\'' or c == '"' or c.as-u8() == 96
+}
+
+fn trailing(c: char): bool {
+  c == '.' or c == ',' or c == ';' or c == '!' or c == '?' or c == ')' or c == ']' or
+    c == '}' or c == '>' or c == '\'' or c == '"' or c.as-u8() == 96
+}
+
+ns for index {
+  fn add(*self, start: size, end: size, target: string) {
+    if end <= start return
+    self.serial = self.serial + 1
+    self.labels.append(.{ id = self.serial, start, end, target })
+  }
+
+  fn paths(*self, text: string, base: size) {
+    if not (text.contains('/') or text.contains('\\') or text.contains(':') or text.contains('#')) return
+    let i: size = 0
+    while i < text.len() {
+      let c = unicode/decode(text, i)
+      if unicode/whitespace(c.value) { i = c.end; continue }
+      let start = i
+      while i < text.len() {
+        let part = unicode/decode(text, i)
+        if unicode/whitespace(part.value) break
+        i = part.end
+      }
+      // A literal Markdown example can carry an address inside its
+      // destination. Leave the label and surrounding punctuation alone.
+      let word = text.slice(start, i)
+      if markdown/last-separator(word, "](") is :some split { start = start + split + 2 }
+      while start < i and leading(text.[start]) { start = start + 1 }
+      let end = i
+      while end > start and trailing(text.[end - 1]) { end = end - 1 }
+      let target = text.slice(start, end)
+      if source-path(target) self.add(base + start, base + end, target)
+    }
+  }
+
+  fn collect(*self, text: string, base: size, explicit: span[markdown/link]) {
+    self.labels.clear()
+    self.next = 0
+    let at = base
+    for ref in explicit {
+      if ref.start < at continue
+      self.paths(text.slice(at - base, ref.start - base), at)
+      if (not ref.image) and allowed(ref.target) self.add(ref.label-start, ref.label-end, ref.target)
+      at = ref.end
+    }
+    self.paths(text.drop(at - base), at)
+  }
+
+  // The labels and their targets borrow the current layout. Only their
+  // ordinal is retained across a redraw. One label can span several rows.
+  fn plain(*self, text: string, base: size): span[segment] {
+    let parts: list[segment] = []
+    let from: size = 0
+    let column: size = 0
+    while self.next < self.labels.len {
+      let item = self.labels.[self.next]
+      if item.start >= base + text.len() break
+      if item.end <= base + text.len() { self.next = self.next + 1 }
+      if item.end <= base continue
+      let first = (item.start - base).max(0)
+      let last = (item.end - base).min(text.len())
+      let left = column + unicode/column(text.slice(from, first), first - from, 1)
+      let right = left + unicode/column(text.slice(first, last), last - first, 1)
+      parts.append(.{ id = item.id, left, right, target = item.target })
+      if item.end > base + text.len() break
+      from = last
+      column = right
+    }
+    parts.as-span()
+  }
+
+  fn rich(*self, glyphs: span[markdown/glyph], inset: size): span[segment] {
+    if self.next >= self.labels.len or glyphs.is-empty() return []
+    let parts: list[segment] = []
+    let col = inset
+    for cell in glyphs {
+      while self.next < self.labels.len and self.labels.[self.next].end <= cell.at {
+        self.next = self.next + 1
+      }
+      if self.next >= self.labels.len break
+      let item = self.labels.[self.next]
+      if item.start <= cell.at {
+        if parts.non-empty() and parts.[parts.len - 1].id == item.id {
+          parts.[parts.len - 1].right = col + cell.width
+        } else {
+          parts.append(.{ id = item.id, left = col, right = col + cell.width, target = item.target })
+        }
+      }
+      col = col + cell.width
+    }
+    parts.as-span()
+  }
+}

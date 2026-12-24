@@ -3,7 +3,7 @@ use editor/display-cells
 
 type row = {
   cells: span[markdown/glyph], indent: size, marker: string, heading: bool,
-  quote: bool, rule: bool, wrapped: bool, soft-space: bool
+  quote: bool, rule: bool, wrapped: bool, soft-space: bool, links: span[panel-links/segment]
 }
 type link = { first: size, start: size, end: size, url: string }
 
@@ -34,6 +34,13 @@ fn append-code(lines: *list[row], text: string, base: size, width: size) {
 // Wrap by display cells while keeping source byte offsets for links,
 // syntax spans and hit testing. Plain server text never enters Markdown.
 fn append(lines: *list[row], links: *list[link], text: string, base: size, width: size, markup: bool) {
+  append-body(lines, links, text, base, width, markup, :none)
+}
+
+fn append-body(
+  lines: *list[row], links: *list[link], text: string, base: size, width: size,
+  markup: bool, reader: ?*panel-links/index
+) {
   let title = markup and (text.starts-with("# ") or text.starts-with("## ") or text.starts-with("### "))
   if markup and (text == "---" or text == "***" or text == "___") {
     lines.append(.0 | .{ rule = true })
@@ -54,6 +61,7 @@ fn append(lines: *list[row], links: *list[link], text: string, base: size, width
     let source = markdown/link-source.0 | .{ start = first, end = first + body.len() }
     markdown/line-links(body, source, [], names.&, found.&, mem/current-arena())
   }
+  if reader is :some book book.collect(body, first, found.as-span())
   let index = markdown/index.0 | .{ links = found.as-span() }
   let tabs = unicode/stops/fixed(4)
   let rich = if markup markdown/present-line(index.&, body, first, tabs, true, :none, true, false) else :none
@@ -80,10 +88,11 @@ fn append(lines: *list[row], links: *list[link], text: string, base: size, width
       if glyph.text == " " { split = stop }
       stop = stop + 1
     }
-    if stop < glyphs.len() and split > begin { stop = split }
+    // A separator immediately beyond the last cell fits as a wrap.
+    if stop < glyphs.len() and glyphs.[stop].text != " " and split > begin { stop = split }
     let cells = glyphs.slice(begin, stop)
     let last = cells.[cells.len() - 1].at
-    while next-link < found.len and found.[next-link].label-start <= last {
+    while reader.is-none() and next-link < found.len and found.[next-link].label-start <= last {
       let entry = found.[next-link]
       next-link = next-link + 1
       if entry.image or not markdown/web-url(entry.target) continue
@@ -95,7 +104,9 @@ fn append(lines: *list[row], links: *list[link], text: string, base: size, width
       })
     }
     let soft-space = stop < glyphs.len() and glyphs.[stop].text == " "
-    lines.append(.0 | .{ cells, marker, indent, heading = title, quote, wrapped = stop < glyphs.len(), soft-space })
+    let entry = row.0 | .{ cells, marker, indent, heading = title, quote, wrapped = stop < glyphs.len(), soft-space }
+    if reader is :some book { entry.links = book.rich(cells, if entry.list-marker() indent else 0) }
+    lines.append(entry)
     if not quote { marker = "" }
     begin = stop
     while begin < glyphs.len() and glyphs.[begin].text == " " { begin = begin + 1 }

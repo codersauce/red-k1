@@ -1,0 +1,80 @@
+// A destination can cross several soft wraps. Keep its address in this
+// frame and retain only the highlight ordinal in the panel.
+ns editor
+use plugins/view
+
+ns for transcript-line {
+  fn link-at(self, column: size): ?panel-links/segment {
+    let col = column - self.start()
+    for part in self.links {
+      if col < part.left break
+      if col < part.right return :some part
+    }
+    :none
+  }
+
+  fn paint-links(self, f: *screen/frame, x: size, y: size, width: size, selected: size) {
+    if self.links.is-empty() or self.action.non-empty() return
+    let basic = screen/override-color.{ fg = f.rgb(:surface-accent), bg = f.rgb(:paper) }
+    let ink = text-panel/scoped(f, "markup.underline.link.markdown", basic, false)
+    let italic = if f.scope("markup.underline.link.markdown") is :some rule rule.face.italic else false
+    let id = f.ink-index(ink.fg, ink.bg)
+    let start = x + self.start()
+    for part in self.links {
+      let color = id
+      if selected == part.id {
+        let active = panel-selection(f, ink, true)
+        color = f.ink-index(active.fg, active.bg)
+      }
+      for col in (start + part.left).until((start + part.right).min(x + width - 1).min(f.cols)) {
+        let cell = f.cells.[y * f.cols + col].&
+        cell.bold = true
+        cell.underline = true
+        cell.italic = italic
+        cell.ink = color
+      }
+    }
+  }
+}
+
+type panel-destination = {
+  id: size, row: size, column: size, last: size, end: size
+}
+
+fn link-jump(layer: *view, backwards: bool, count: size) {
+  let bounds = transcript-layout(layer)
+  let links: list[panel-destination] = []
+  for line in bounds.lines {
+    let row = it-index
+    for part in line.links {
+      let start = line.start()
+      if links.non-empty() and links.[links.len - 1].id == part.id {
+        let site = links.[links.len - 1].&
+        site.last = row
+        site.end = start + part.right
+      } else {
+        links.append(.{ id = part.id, row, column = start + part.left, last = row, end = start + part.right })
+      }
+    }
+  }
+  if links.is-empty() { layer.selected-link = 0; return }
+  let row = layer.transcript-row ? bounds.offset
+  let column = layer.transcript-column
+  let next: size = 0
+  for item in links {
+    if backwards {
+      if item.last > row or (item.last == row and item.end > column) break
+    } else if item.row > row or (item.row == row and item.column > column) break
+    next = next + 1
+  }
+  let step = (count - 1) % links.len
+  let target = links.[(next + (if backwards links.len - 1 - step else step)) % links.len]
+  let point = reading-point.{ lines = bounds.lines, row = target.row, byte = 0 }
+  point.at-column(target.column)
+  layer.transcript-goal = :none
+  layer.transcript-initialized = true
+  point.reveal(layer, bounds, layer.transcript-start, false)
+  let action = bounds.lines.[target.row].action
+  if action.non-empty() layer.select-action(action)
+  else { layer.selected-link = target.id }
+}

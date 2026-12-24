@@ -1,0 +1,82 @@
+// Only an explicit action in the reader can follow a destination. A bare
+// relative path may name a document already open from another directory.
+ns editor
+use plugins/view
+
+fn panel-file-matches(b: *item, suffix: string): bool {
+  let path = b.file.path
+  path.ends-with(suffix) and disk/os/kind(path.to-c()) == 0
+}
+
+ns for app {
+  fn panel-file(*self, name: string): result[string, string] {
+    if name.is-empty() or name.contains-string("\0") return :err "Invalid file name"
+    let failure = "Link target is not a file: $name"
+    if disk/canonical(name) is {
+      :ok path -> {
+        let kind = disk/os/kind(path.to-c())
+        if kind == 0 return :ok path
+        if kind < 0 { failure = disk/message(kind) }
+      },
+      :err reason -> { failure = reason }
+    }
+    if name.starts-with("/") or name.starts-with("~") return :err failure
+    #if params.windows { if name.starts-with("\\") or (name.len() > 1 and name.[1] == ':') return :err failure }
+    let relative = name
+    #if params.windows { relative = value/replace(relative, "\\", "/") }
+    while relative.starts-with("./") { relative = relative.drop(2) }
+    let suffix = "/$relative"
+    if panel-file-matches(self.active(), suffix) return :ok self.active().file.path
+    let found: ?string = :none
+    for b in self.buffers {
+      if not panel-file-matches(b, suffix) continue
+      if found.is-some() return :err "Link target matches multiple open files: $name"
+      found = :some b.file.path
+    }
+    if found is :some path :ok path else :err failure
+  }
+
+  fn follow-panel-link(*self, layer: *view, target: string) {
+    if self.vim.depth != 0 or self.mapping.running return
+    if target.starts-with(panel-links/ANNOTATION) {
+      let id = target.drop(panel-links/ANNOTATION.len())
+      if self.notes.find(id) is :some note and note.session.non-empty() and self.lookup(note.buffer) is :some source {
+        layer.focused = false
+        self.layout()
+        self.jump-to-buffer(source)
+        self.focus-comment(note)
+        self.comment-at-cursor(false)
+      } else self.notice("Annotation is no longer available")
+      return
+    }
+    if markdown/web-url(target) {
+      if self.open-url(target) is :err message self.warn(message)
+      return
+    }
+    let location = markdown/source-address(target)
+    let name = if location is :some place place.path else target
+    let path = if self.panel-file(name) is {
+      :err reason -> { self.warn("Unable to open link: $reason"); return },
+      :ok resolved -> resolved
+    }
+    let point: ?file-position = :none
+    if location is :some place {
+      point = :some .{
+        row = place.at.line.min(i64/max-value.u()).i() - 1,
+        column = place.at.column.min(i64/max-value.u()).i() - 1, units = "utf8-byte"
+      }
+    }
+    // Validate the byte column against the live document before giving up
+    // panel focus. A stale location can split a multi-byte character.
+    let from = self.location-here()
+    if self.open-resolved(name, path, :none, :existing-file, point) is {
+      :err message -> self.warn("Unable to open link: $message"),
+      :ok visit -> {
+        layer.focused = false
+        self.layout()
+        if point.is-some() self.finish-location(from, visit.at)
+        else if from.id != visit.buffer.data.id self.view().jumps.remember(from)
+      }
+    }
+  }
+}

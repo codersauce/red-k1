@@ -255,12 +255,16 @@ for line in sys.stdin:
                 })
             send(id="request-1", method="unknown/tool/request",
                  params={"threadId": thread, "turnId": turn})
-        for piece in ("Fixture ", f"answer {counter}."):
+        answer = f"answer {counter}."
+        if prompt == "link annotation" and script.is_file():
+            href = results[0]["annotations"][0]["href"]
+            answer += f" [Open note]({href})"
+        for piece in ("Fixture ", answer):
             send(method="item/agentMessage/delta",
                  params={"threadId": thread, "turnId": turn, "delta": piece})
         send(method="item/completed", params={
             "threadId": thread, "turnId": turn,
-            "item": {"type": "agentMessage", "text": f"Fixture answer {counter}.", "id": f"item-{counter}"},
+            "item": {"type": "agentMessage", "text": f"Fixture {answer}", "id": f"item-{counter}"},
         })
         elapsed = time.monotonic_ns() - turn_started
         send(method="turn/completed", params={
