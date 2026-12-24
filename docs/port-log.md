@@ -122,6 +122,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Comparing bundled plugins and the command catalog
+
+At `cc850ba`, the [plugin author comparison](../tests/parity/plugin_author.py) grew from 406 to 439 checks. The frozen Apple Silicon terminal from `7b84990` (`8644e16f423a`) matched the replies, exit codes and file snapshots against isolated Rust `80d78e10`. The additions covered JSON checks and tests for all 13 bundled entry points plus seven launcher steps in temporary homes. The driver verified each launcher’s executable before comparing the remaining bytes. All 13 bundled scenarios and 39 reported tests matched separately.
+
+The CLI checks compared descriptions and examples for the plugin symbols and events. Help covered 125 routes across 44 editor topics. The [runtime check](../tools/runtime.py) compared 199 assets byte for byte, including all 65 bundled Lua files. Live invocation and event delivery still need their own checks.
+
+For the palette comparison, a temporary Rust source copy retained the five changes used to isolate the terminal. The test appended `tools/palette-probe.rs` to the otherwise unchanged `command_palette.rs`. The locked offline `export_catalog` test produced matching metadata after JSON formatting for 112 built-in commands, 316 action labels, 147 palette rows, 262 shortcuts and 44 queries.
+
+The K1 archive passed its [registry tests](../tests/palette.k1). All 12 comparison groups passed, including 17 live choices, 162 styled command screens and 87 Ex screens. The [inventory](#current-editor-inventory) counts the catalog evidence as partial.
+
 ### Selecting the panel text visible at mouse down
 
 At `29ec3a2` (tree `9f56dc5d`), K1 checks the clicked row before focusing a panel changes its shortcut bar. A click on a blank separator selects the nearest text row, favoring the row above on a tie. Keyboard movement after a resize uses the last explicit scroll position. Previously, clicking line 39 in an 80 × 12 terminal could move the top of the view to line 19.
