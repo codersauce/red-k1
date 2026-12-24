@@ -186,6 +186,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Preserving Helix delimiters when syntax is unavailable
+
+On a 2,145,006-byte Rust file, `mdm` previously removed parentheses by falling back to plain character matching. At `9591d92` (tree `8930297d`), K1 leaves the selection and text intact when a syntax-aware command cannot resolve a pair. This covers `mdm`, `mrm`, `mim`, `mam` and `mm`. Naming a delimiter explicitly with `md(` still works, as does plain-text matching.
+
+The [Mac development checks](../tests/parity/helix_limits.py) matched 32 styled screens for commands above the 2 MiB limit, five for an explicit delimiter and five for plain text against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each editor made six exact saves.
+
+Separate K1-only Insert Tab checks covered a clean document and one with a pending edit. The caret stayed in place, typing continued and all four saves including undo matched the expected bytes. The build passed 30 focused checks and 958 sanitizer tests. The [long Markdown timing cases](#retrying-a-missing-syntax-tree-before-a-helix-selection) remain open.
+
 ### Showing the Document Symbols filter before results arrive
 
 At `8aa9aa9` (tree `7b929a68`), the Document Symbols picker shows typed filter text while the server is still working. With the newer script alone, six queries remained invisible until the reply arrived. K1 now delivers queued input before direct filter edits and checks for cancellation or a change of target.
