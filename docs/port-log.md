@@ -134,6 +134,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Checking all 30 Vim Ctrl-W bindings
+
+The test-only change at `28cc405` exercises [30 Vim pane shortcuts](../tests/parity/vim_windows.py) and one case that follows a Markdown link into a focused split. Each workflow verifies the active file, neighboring files, cursor, styles, saved edit and undo.
+
+The first run passed 30 of 31 cases. The driver assumed the warning would vanish on Escape. The revised test checks the disabled `AgentOpen` notice and its dismissal separately. K1 blocked `dd` until Escape. The strict run of that case showed two raw screen differences.
+
+The Mac development build at `cf1360b` completed all 31 workflows against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison matched 202 screens directly, checked two separately and verified 62 exact saves per editor. The 30 groups against the isolated build also included 410 pane screens, 87 window bar screens and 65 callbacks across 18 switches.
+
 ### Indenting new Helix lines from a single snapshot
 
 At `cf1360b` (tree `fedf31dd7e81`), Helix uses syntax rules for `o`, `O` and Enter. All insertion points share one scan of the original document. For a single split, K1 can reuse the tracked syntax tree without changing it. If the text exceeds 2 MiB or analysis runs out of time, K1 keeps the existing indentation.
