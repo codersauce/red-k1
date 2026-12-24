@@ -1639,6 +1639,32 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/MatchitNextUnmatched": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the next-pair fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"next-pair\""
+    ]
+  },
+  "action/MatchitPreviousUnmatched": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the previous-pair fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"previous-pair\""
+    ]
+  },
   "action/MaximizeWindow": {
     "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
     "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
@@ -1697,6 +1723,19 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/MoveLineToViewportCenter": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the center fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"center\""
+    ]
+  },
   "action/MoveRight": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1709,6 +1748,32 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_append_mode",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/MoveScreenLineDown": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-down fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-down\""
+    ]
+  },
+  "action/MoveScreenLineUp": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-up fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-up\""
     ]
   },
   "action/MoveTo": {
@@ -1918,6 +1983,19 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/MoveToPreviousBigWordEnd": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the last-big-word fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"last-big-word\""
+    ]
+  },
   "action/MoveToPreviousCall": {
     "k1": "de1bb13d0272751f4d335c66c060579779874358",
     "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
@@ -2022,6 +2100,58 @@
       "tests/parity/source_actions.json#tests/movement.rs:test_word_movement",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/MoveToPreviousWordEnd": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the last-word fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"last-word\""
+    ]
+  },
+  "action/MoveToScreenLineEnd": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-end fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-end\""
+    ]
+  },
+  "action/MoveToScreenLineFirstNonBlank": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-indent fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-indent\""
+    ]
+  },
+  "action/MoveToScreenLineStart": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-start fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-start\""
     ]
   },
   "action/MoveToTop": {
@@ -2393,6 +2523,18 @@
       "tests/parity/diagnostics.py#CASES ="
     ]
   },
+  "action/OpenErrorDiagnosticsPicker": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the diag-errors-vim case compared the local diagnostic reports, displayed picker or navigation result, and cursor. Cursor corrections are counted separately where applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-errors-vim\":"
+    ]
+  },
   "action/OpenFile": {
     "k1": "decd8f58668519be700f9fd5ce3c38428acbeae8",
     "note": "Compared ordinary and split openings, paths with spaces, absolute positions and encoded columns in 55 mapped histories. Compared 468 screens directly, checked three Visual Block end cells separately against the actual edits, and checked 116 saves.",
@@ -2613,6 +2755,22 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_yank_line_key_sequence_pastes_linewise",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/PlayMacro": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host played a recorded jump followed by a delete both with and without an older location. The nested and aborted outcomes include exact file checks. This covers only selected Vim macros.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/jump_failures.py#\"macro\":",
+      "tests/parity/jump_failures.py#\"macro-reached\":",
+      "tests/parity/jump_failures.py#\"nested\":",
+      "tests/parity/definition_replay.py#\"macro\":",
+      "tests/parity/definition_replay.py#\"nested\":"
     ]
   },
   "action/PluginCommand": {
@@ -3073,6 +3231,19 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "action/RestoreLastVisualSelection": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the restore fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"restore\""
+    ]
+  },
   "action/ResumeTutorial": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "The Mac drivers compared nine quick-tour and 22 guided progress samples with both references. K1 separately checked progress through a restart, mapped shortcuts, restored project state and refusal to write from the practice view. These are selected lesson paths.",
@@ -3240,6 +3411,34 @@
       "tests/parity/settings_ui.py#\"help-save\""
     ]
   },
+  "action/ScrollCursorToViewEnd": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the at-end fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"at-end\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "action/ScrollCursorToViewStart": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the at-start fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"at-start\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
   "action/ScrollDown": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Checked the scroll from the middle of a document and separately tested fresh and previously selected targets. Compared the subsequent edit and undo on disk. Preserved the visible target for #536.",
@@ -3257,6 +3456,19 @@
       "tests/parity/helix_wheel.py#def corrected("
     ]
   },
+  "action/ScrollLineDown": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the scroll fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"scroll\""
+    ]
+  },
   "action/ScrollUp": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Checked the scroll from the middle of a document and separately tested fresh and previously selected targets. Compared the subsequent edit and undo on disk. Preserved the visible target for #536.",
@@ -3272,6 +3484,62 @@
       "tests/parity/helix_wheel.py#\"keys-down\":",
       "tests/parity/helix_wheel.py#\"fresh-keys\":",
       "tests/parity/helix_wheel.py#def corrected("
+    ]
+  },
+  "action/ScrollViewHalfPageLeft": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the half-left fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"half-left\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "action/ScrollViewHalfPageRight": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the half-right fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"half-right\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "action/ScrollViewLeft": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the left fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"left\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "action/ScrollViewRight": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the right fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"right\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
     ]
   },
   "action/SearchKeyboardShortcuts": {
@@ -3553,6 +3821,32 @@
       "tests/parity/ex_commands.py#assert not (root"
     ]
   },
+  "action/StartCommentOperator": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the comment fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"comment\""
+    ]
+  },
+  "action/StartFormatOperator": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the reflow fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"reflow\""
+    ]
+  },
   "action/StartLearnLesson": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "K1 process tests cover starting Essentials, restarting, returning to the hub and using both learn next and tutorial next during practice. They verify progress and the unsaved project.",
@@ -3581,6 +3875,19 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "action/StartLowercaseOperator": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the lower fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"lower\""
+    ]
+  },
   "action/StartRename": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "In Vim and Helix checked rename prompt navigation, replacement, paste and cancellation. Compared language requests, target bytes, undo and redo with a local server.",
@@ -3594,6 +3901,19 @@
       "tests/parity/helix_language.py#\"rename-empty\":",
       "tests/parity/helix_language.py#\"rename-paste\" + suffix",
       "tests/parity/helix_language.py#\"rename-grow\" + suffix"
+    ]
+  },
+  "action/StartToggleCaseOperator": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the toggle fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"toggle\""
     ]
   },
   "action/StartTutorial": {
@@ -3610,6 +3930,19 @@
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings",
       "tests/first_run_test.py#test_practice_rejects_project_writes_and_provider_launches",
       "tests/first_run_test.py#test_guided_tour_exercises_every_lesson_and_restores_unsaved_work"
+    ]
+  },
+  "action/StartUppercaseOperator": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the upper fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"upper\""
     ]
   },
   "action/SubmitInlineAssist": {
@@ -3757,6 +4090,19 @@
       "tests/parity/unavailable_picker.py#\"agent\":",
       "tests/parity/unavailable_picker.py#\"helix-agent\":",
       "tests/buffer-picker.k1#disabled-picker-needs-a-direct-escape-before-the-next-edit"
+    ]
+  },
+  "action/ToggleCommentSelection": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the selected-comment fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"selected-comment\""
     ]
   },
   "action/ToggleMarkdownConceal": {
@@ -8598,6 +8944,31 @@
       "tests/parity/completion_server.py#(\"multi-commit\","
     ]
   },
+  "keys-vim-normal/[\" \", \" \"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the alternate fixture checked the configured normal sequence and the destination in a three-file project.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"alternate\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \".\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the action-vim case compared the local server response, selected action, resulting edit, save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#CASES[\"action\" + suffix]"
+    ]
+  },
   "keys-vim-normal/[\" \", \"?\"]": {
     "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
     "note": "Space ? opened the Vim palette and selected the wrapping toggle twice. Also checked a normal-mode remap, whitespace, light appearance and a split in the Mac archive against isolated 80d.",
@@ -8644,6 +9015,31 @@
       "tests/parity/sample_comments.py#\"no-clear\":",
       "tests/parity/sample_comments.py#def trial(",
       "tests/annotations.k1#sample-comment-hints-use-standalone-actions-in-the-active-keymap"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"D\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the diag-errors-vim case compared the local diagnostic reports, displayed picker or navigation result, and cursor. Cursor corrections are counted separately where applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-errors-vim\":"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"E\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the toggle fixture checked the configured normal sequence and the resulting styled surface or notice with unchanged project files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"toggle\":",
+      "tests/parity/vim_routes.py#def run("
     ]
   },
   "keys-vim-normal/[\" \", \"G\"]": {
@@ -8696,6 +9092,19 @@
       "tests/parity/inline.py#:inline-last"
     ]
   },
+  "keys-vim-normal/[\" \", \"P\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the packs fixture checked the configured normal sequence and the resulting styled surface or notice with unchanged project files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"packs\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
   "keys-vim-normal/[\" \", \"X\"]": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Checked the sample annotation, replacement, clearing and the cursor after Vim Visual input. In nine workflows with both editing models the same active shortcut was required to replace the sample without editing the source. Compared five incorrect reference hints separately.",
@@ -8730,6 +9139,19 @@
       "tests/parity/vim_language_objects.py#toml-swap",
       "tests/parity/structure_state.py#def cases",
       "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"[\", \"c\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the restored annotation fixture exercised the previous comment destination and compared the terminal view and cursor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#EDIT = [",
+      "tests/parity/annotations.py#\" [c\""
     ]
   },
   "keys-vim-normal/[\" \", \"[\", \"m\"]": {
@@ -8770,6 +9192,19 @@
       "tests/parity/structure_state.py#vim_language_objects.launch"
     ]
   },
+  "keys-vim-normal/[\" \", \"]\", \"c\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the restored annotation fixture exercised the next comment destination and compared the terminal view and cursor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#EDIT = [",
+      "tests/parity/annotations.py#\" ]c\""
+    ]
+  },
   "keys-vim-normal/[\" \", \"]\", \"m\"]": {
     "k1": "de1bb13d0272751f4d335c66c060579779874358",
     "note": "Tested Vim parameter and function swaps in both directions, boundaries, replay and undo. Includes unequal UTF-8 arguments and nested ranges. Compared complete exposed key state with the isolated target.",
@@ -8789,6 +9224,19 @@
       "tests/parity/structure_state.py#vim_language_objects.launch"
     ]
   },
+  "keys-vim-normal/[\" \", \"a\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the everything fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"everything\""
+    ]
+  },
   "keys-vim-normal/[\" \", \"b\"]": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised missing or disabled prompts with immediate input, paste, recovery via a direct Escape, and exact file and undo checks. The disabled Agent, theme and buffer workflows keep input out of the file. The tests check protected outcomes independently.",
@@ -8803,6 +9251,69 @@
       "tests/parity/unavailable_picker.py#\"agent\":",
       "tests/parity/unavailable_picker.py#\"helix-agent\":",
       "tests/buffer-picker.k1#disabled-picker-needs-a-direct-escape-before-the-next-edit"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"c\", \"a\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the action-nested-vim case compared the local server response, selected action, resulting edit, save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"action-nested-vim\":"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"c\", \"c\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the submit fixture checked the configured normal sequence and its Git command in a disposable repository.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"submit\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"c\", \"q\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the cancel fixture checked the configured normal sequence and its Git command in a disposable repository.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"cancel\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"d\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the diag-list-vim case compared the local diagnostic reports, displayed picker or navigation result, and cursor. Cursor corrections are counted separately where applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-list-vim\":"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"e\", \"*\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the follow fixture checked the configured normal sequence and the resulting styled surface or notice with unchanged project files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"follow\":",
+      "tests/parity/vim_routes.py#def run("
     ]
   },
   "keys-vim-normal/[\" \", \"e\", \"?\"]": {
@@ -8992,6 +9503,19 @@
       "tests/parity/helix_help.py#\"explore-vim\":"
     ]
   },
+  "keys-vim-normal/[\" \", \"e\", \"r\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the refresh fixture checked the configured normal sequence and the resulting styled surface or notice with unchanged project files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"refresh\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
   "keys-vim-normal/[\" \", \"e\", \"s\"]": {
     "k1": "c23868c66ce23465a3b1634de5cdd5436b061b13",
     "note": "Compared Vim Explore navigation, follow, dimming, local indexing and review, and the popup shown by the configured help sequence. Used isolated Rust source files and a disposable repository.",
@@ -9024,6 +9548,43 @@
       "tests/parity/explore_project.py#\" ep\"",
       "tests/parity/explore_project.py#\" et\"",
       "tests/parity/helix_help.py#\"explore-vim\":"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"f\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the format-doc-vim case compared the document formatting request, edit, save, undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#CASES[\"format-doc\" + suffix]"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"g\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the Find in Files shortcut opened the local search, filtered orchid, moved and cancelled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/project_search.py#\"shortcut\": ("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"h\", \"r\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the reset fixture checked the configured normal sequence and its Git command in a disposable repository.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"reset\":",
+      "tests/parity/vim_routes.py#def run("
     ]
   },
   "keys-vim-normal/[\" \", \"h\", \"s\"]": {
@@ -9081,6 +9642,83 @@
       "tests/inline-history.k1#disable-before-or-during-a-prompt-keeps-the-entire-turn-local"
     ]
   },
+  "keys-vim-normal/[\" \", \"k\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the references shortcut reached the usages view under a local server and Escape returned to the file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/references.py#\"ref-current\": [",
+      "tests/parity/references.py#FIND = \" k\""
+    ]
+  },
+  "keys-vim-normal/[\" \", \"m\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the messages fixture checked the configured normal sequence and the surface it opened, including a separate binding swap.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"messages\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"n\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the next fixture checked the configured normal sequence and the destination in a three-file project.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"next\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"p\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the previous fixture checked the configured normal sequence and the destination in a three-file project.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"previous\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-normal/[\" \", \"r\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the rename-paste-vim case compared a pasted Unicode rename, the server request, resulting saved bytes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#CASES[\"rename-paste\" + suffix]"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"s\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the statusline fixture checked the configured normal sequence and the surface it opened, including a separate binding swap.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"statusline\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
   "keys-vim-normal/[\" \", \"t\"]": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised missing or disabled prompts with immediate input, paste, recovery via a direct Escape, and exact file and undo checks. The disabled Agent, theme and buffer workflows keep input out of the file. The tests check protected outcomes independently.",
@@ -9111,6 +9749,19 @@
       "tests/parity/annotations.py#CHOOSE =",
       "tests/parity/annotations.py#REBASE =",
       "tests/annotations.k1#comment-anchors-follow-line-edits-and-undo"
+    ]
+  },
+  "keys-vim-normal/[\" \", \"w\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the workspace symbol picker followed the selected server result and checked both jump directions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#\"work\": [",
+      "tests/parity/symbols.py#WORKSPACE = \" w\""
     ]
   },
   "keys-vim-normal/[\" \", \"x\"]": {
@@ -9272,6 +9923,32 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"<\", \"<\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the unindent fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"unindent\""
+    ]
+  },
+  "keys-vim-normal/[\">\", \">\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the indent fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"indent\""
+    ]
+  },
   "keys-vim-normal/[\"?\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -9332,6 +10009,19 @@
       "tests/parity/vim_agent_keys.py#ed.send(CLOSE",
       "tests/parity/vim_agent_keys.py#Conversation view cle",
       "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "keys-vim-normal/[\"Alt-e\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the scroll fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"scroll\""
     ]
   },
   "keys-vim-normal/[\"Alt-m\"]": {
@@ -9406,6 +10096,19 @@
       "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
     ]
   },
+  "keys-vim-normal/[\"Alt-x\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the palette fixture checked the configured normal sequence and the resulting styled surface or notice with unchanged project files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"palette\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
   "keys-vim-normal/[\"B\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -9444,6 +10147,19 @@
       "tests/parity/multi_cursor.py#add(\"vertical\",",
       "tests/parity/multi_cursor.py#add(\"unicode\",",
       "tests/parity/multi_cursor.py#add(\"direction\","
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-Shift-p\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the shifted fixture checked the configured normal sequence and the resulting styled surface or notice with unchanged project files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"shifted\":",
+      "tests/parity/vim_routes.py#def run("
     ]
   },
   "keys-vim-normal/[\"Ctrl-Up\"]": {
@@ -9577,6 +10293,19 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"Ctrl-p\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the files fixture checked the configured normal sequence and the resulting styled surface or notice with unchanged project files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"files\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
   "keys-vim-normal/[\"Ctrl-r\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -9588,6 +10317,19 @@
     "tests": [
       "tests/parity/vim_keys.py#def cases(",
       "tests/parity/vim_keys.py#def visible_target("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-t\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the document symbol picker followed the local server reply into the file, then checked back and forward navigation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#\"doc\": [",
+      "tests/parity/symbols.py#DOCUMENT = "
     ]
   },
   "keys-vim-normal/[\"Ctrl-u\"]": {
@@ -10150,6 +10892,19 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"End\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the end fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"end\""
+    ]
+  },
   "keys-vim-normal/[\"F1\"]": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Ran 29 shortcut-help workflows. Compared 205 styled grids directly and nine against a separate Rust profile with the Helix bindings. Checked aliases, action search, paging, dismissal and the effect of following a displayed key. Strict comparison retains the inactive bindings shown by Rust.",
@@ -10192,6 +10947,19 @@
     "tests": [
       "tests/parity/vim_keys.py#def cases(",
       "tests/parity/vim_keys.py#def visible_target("
+    ]
+  },
+  "keys-vim-normal/[\"Home\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the home fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"home\""
     ]
   },
   "keys-vim-normal/[\"I\"]": {
@@ -10428,6 +11196,19 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"[\", \"%\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the previous-pair fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"previous-pair\""
+    ]
+  },
   "keys-vim-normal/[\"[\", \"c\"]": {
     "k1": "de1bb13d0272751f4d335c66c060579779874358",
     "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
@@ -10446,6 +11227,18 @@
       "tests/parity/vim_structure.py#jump-mapped",
       "tests/parity/structure_state.py#def cases",
       "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"[\", \"d\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the diag-nav-vim case compared the local diagnostic reports, displayed picker or navigation result, and cursor. Cursor corrections are counted separately where applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav-vim\":"
     ]
   },
   "keys-vim-normal/[\"[\", \"f\"]": {
@@ -10468,6 +11261,31 @@
       "tests/parity/structure_state.py#vim_language_objects.launch"
     ]
   },
+  "keys-vim-normal/[\"[\", \"h\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the multiple-hunk case checked the previous change, repeated navigation and return through the jump list, with index comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_hunks.py#\"multiple\": ["
+    ]
+  },
+  "keys-vim-normal/[\"[\", \"i\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the restored annotation fixture exercised the previous overlapping comment destination and compared the terminal view and cursor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#EDIT = [",
+      "tests/parity/annotations.py#\"[i\""
+    ]
+  },
   "keys-vim-normal/[\"[\", \"m\"]": {
     "k1": "de1bb13d0272751f4d335c66c060579779874358",
     "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
@@ -10486,6 +11304,19 @@
       "tests/parity/vim_structure.py#jump-mapped",
       "tests/parity/structure_state.py#def cases",
       "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"%\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the next-pair fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"next-pair\""
     ]
   },
   "keys-vim-normal/[\"]\", \"c\"]": {
@@ -10508,6 +11339,18 @@
       "tests/parity/structure_state.py#vim_language_objects.launch"
     ]
   },
+  "keys-vim-normal/[\"]\", \"d\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the diag-nav-vim case compared the local diagnostic reports, displayed picker or navigation result, and cursor. Cursor corrections are counted separately where applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav-vim\":"
+    ]
+  },
   "keys-vim-normal/[\"]\", \"f\"]": {
     "k1": "de1bb13d0272751f4d335c66c060579779874358",
     "note": "Vim structural movement cases cover directions, counts, the resulting edit, jumps, operators and missing matches. The per-key check uses default bindings. A mapped command is a separate terminal workflow.",
@@ -10526,6 +11369,31 @@
       "tests/parity/vim_structure.py#jump-mapped",
       "tests/parity/structure_state.py#def cases",
       "tests/parity/structure_state.py#vim_language_objects.launch"
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"h\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the multiple-hunk case checked the next change, repeated navigation and return through the jump list, with index comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_hunks.py#\"multiple\": ["
+    ]
+  },
+  "keys-vim-normal/[\"]\", \"i\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the restored annotation fixture exercised the next overlapping comment destination and compared the terminal view and cursor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/annotations.py#EDIT = [",
+      "tests/parity/annotations.py#\"]i\""
     ]
   },
   "keys-vim-normal/[\"]\", \"m\"]": {
@@ -10587,6 +11455,32 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"d\", \"d\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the line fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"line\""
+    ]
+  },
+  "keys-vim-normal/[\"d\", \"w\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the word fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"word\""
+    ]
+  },
   "keys-vim-normal/[\"e\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -10598,6 +11492,97 @@
     "tests": [
       "tests/parity/vim_keys.py#def cases(",
       "tests/parity/vim_keys.py#def visible_target("
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"$\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-end fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-end\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"%\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the match-back fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"match-back\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"+\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the later fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"later\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"-\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the earlier fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"earlier\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"0\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-start fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-start\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"E\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the last-big-word fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"last-big-word\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"J\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the join fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"join\""
     ]
   },
   "keys-vim-normal/[\"g\", \"T\"]": {
@@ -10613,6 +11598,161 @@
       "tests/parity/markdown_actions.py#quoted-tab",
       "tests/parity/markdown_actions.py#updated =",
       "tests/markdown_test.py#test_tab_task_toggle_and_undo_preserve_crlf_and_other_markers"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"U\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the upper fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"upper\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"W\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the wrap fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"wrap\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"^\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-indent fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-indent\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"c\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the comment fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"comment\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"d\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the definition-many-vim case compared the first of multiple definitions, an edit there, a save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"definition-many-vim\":"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"e\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the last-word fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"last-word\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"g\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the top fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"top\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"j\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-down fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-down\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"k\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the screen-up fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"screen-up\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"q\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the reflow fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"reflow\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"u\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the lower fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"lower\""
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"v\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the restore fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"restore\""
     ]
   },
   "keys-vim-normal/[\"g\", \"x\"]": {
@@ -10632,6 +11772,19 @@
       "tests/parity/link_targets.py#def save",
       "tests/parity/link_targets.py#def compare",
       "tests/markdown_test.py#test_invalid_source_location_does_not_open_a_different_file"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"~\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the toggle fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"toggle\""
     ]
   },
   "keys-vim-normal/[\"h\"]": {
@@ -10803,6 +11956,103 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"z\", \"H\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the half-left fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"half-left\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "keys-vim-normal/[\"z\", \"L\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the half-right fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"half-right\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "keys-vim-normal/[\"z\", \"e\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the at-end fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"at-end\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "keys-vim-normal/[\"z\", \"h\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the left fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"left\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "keys-vim-normal/[\"z\", \"l\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the right fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"right\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "keys-vim-normal/[\"z\", \"s\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the at-start fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"at-start\"",
+      "tests/parity/vim_bindings.py#def verify_scroll("
+    ]
+  },
+  "keys-vim-normal/[\"z\", \"z\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the center fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"center\""
+    ]
+  },
   "keys-vim-normal/[\"{\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -10857,6 +12107,20 @@
       "tests/parity/command_views.py#:nohlsearch"
     ]
   },
+  "keys-vim-visual/[\" \", \"A\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the Agent selection fixture checked outgoing context under a local provider. Corrected block ranges are separate from the matching results.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_selection.py#\"block\": Case",
+      "tests/parity/agent_selection.py#\"full-tab\": Case",
+      "tests/parity/agent_selection.py#ed.send(\" A\""
+    ]
+  },
   "keys-vim-visual/[\" \", \"C\"]": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Checked the sample annotation, replacement, clearing and the cursor after Vim Visual input. In nine workflows with both editing models the same active shortcut was required to replace the sample without editing the source. Compared five incorrect reference hints separately.",
@@ -10872,6 +12136,70 @@
       "tests/parity/sample_comments.py#\"no-clear\":",
       "tests/parity/sample_comments.py#def trial(",
       "tests/annotations.k1#sample-comment-hints-use-standalone-actions-in-the-active-keymap"
+    ]
+  },
+  "keys-vim-visual/[\" \", \"X\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the sample comment fixture cleared character, line, reversed and block selections. It checked the next edit and undo independently at the visible target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/sample_comments.py#\"clear-character\":",
+      "tests/parity/sample_comments.py#\"clear-block\":"
+    ]
+  },
+  "keys-vim-visual/[\" \", \"h\", \"r\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the visual-reset fixture checked the configured visual sequence and its Git command in a disposable repository.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"visual-reset\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-visual/[\" \", \"h\", \"s\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the visual-stage fixture checked the configured visual sequence and its Git command in a disposable repository.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"visual-stage\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-visual/[\" \", \"h\", \"u\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the visual-unstage fixture checked the configured visual sequence and its Git command in a disposable repository.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"visual-unstage\":",
+      "tests/parity/vim_routes.py#def run("
+    ]
+  },
+  "keys-vim-visual/[\" \", \"i\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the selection fixture opened the inline prompt for a character range and a line selection, then cancelled each.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_prompt.py#(\"select\", \"demo.txt\""
     ]
   },
   "keys-vim-visual/[\":\"]": {
@@ -11028,6 +12356,86 @@
     "tests": [
       "tests/parity/vim_keys.py#def cases(",
       "tests/parity/vim_keys.py#def visible_target("
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"Ctrl-a\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the series-a fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#bind(\"series-\" + key[-1]",
+      "tests/parity/vim_bindings.py#\"Ctrl-a\""
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"Ctrl-x\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the series-x fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#bind(\"series-\" + key[-1]",
+      "tests/parity/vim_bindings.py#\"Ctrl-x\""
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"J\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the selected-join fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"selected-join\""
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"c\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the selected-comment fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"selected-comment\""
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"q\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the selected-format fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"selected-format\""
+    ]
+  },
+  "keys-vim-visual/[\"g\", \"v\"]": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the selected-restore fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_bindings.py#def bind(",
+      "tests/parity/vim_bindings.py#\"selected-restore\""
     ]
   },
   "keys-vim-visual/[\"p\"]": {
@@ -13719,6 +15127,18 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "tests-src/src/editor.rs:31811/inline_assist_targets_the_current_line_or_exact_visual_selection": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the visual selection case opened inline assistance on character and line selections, then cancelled. This checks visible targeting only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline_prompt.py#(\"select\", \"demo.txt\""
+    ]
+  },
   "tests-src/src/editor.rs:31985/inline_replacement_rejects_a_stale_buffer_without_mutating_it": {
     "k1": "c13a6611d2245c316f92621f2b839bdfef4d1931",
     "note": "Used a local provider to compare unsaved in-scope edits, the applied dialog and its undo. Verified the file and sibling after save, then undo. Checked approval, stale targets and wider proposals independently in K1. The reference displays a different path in the underscore example.",
@@ -14094,6 +15514,22 @@
       "tests/messages.k1#an-unresolved-issue-keeps-the-command-style-and-rejection"
     ]
   },
+  "tests-src/src/editor.rs:35495/command_palette_opens_from_combined_modifier_alt_and_quick_open_entrypoints": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the default Ctrl-Shift-P and Alt-X opened Commands while Ctrl-P opened Find Files. Custom mappings and alternate key encodings had separate controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_routes.py#\"shifted\":",
+      "tests/parity/vim_routes.py#\"palette\":",
+      "tests/parity/vim_routes.py#\"files\":",
+      "tests/parity/shifted_shortcuts.py#def inputs(",
+      "tests/parity/shifted_shortcuts.py#CONTROLS ="
+    ]
+  },
   "tests-src/src/editor.rs:35559/help_colon_aliases_open_and_close_the_shortcut_explorer": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Ran 29 shortcut-help workflows. Compared 205 styled grids directly and nine against a separate Rust profile with the Helix bindings. Checked aliases, action search, paging, dismissal and the effect of following a displayed key. Strict comparison retains the inactive bindings shown by Rust.",
@@ -14144,6 +15580,21 @@
       "tests/parity/panels.py#:panel-layout-reset neotree",
       "tests/panel_layout_test.py#def test_both_axes_survive_resize_restart_and_reset(",
       "tests/panel_layout_test.py#def test_plugin_and_tree_can_be_reset_independently("
+    ]
+  },
+  "tests-src/src/editor.rs:36488/jump_back_waits_for_an_in_flight_definition_destination": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host held a definition, received Ctrl-O, stayed at the original cursor until reply, then checked the location, Ctrl-I, a saved edit and undo. The alternate cases also exercise mapped and repeated jumps.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/definition_history.py#\"back\":",
+      "tests/parity/definition_history.py#\"return\":",
+      "tests/parity/definition_history.py#\"mapped-twice\":",
+      "tests/parity/definition_history.py#\"encoded\":"
     ]
   },
   "tests-src/src/editor.rs:36582/only_a_line_feed_ends_a_line": {
@@ -14857,6 +16308,36 @@
       "tests/plugin-symbols.k1#symbol-replies-stay-with-the-worker-and-the-original-document-version"
     ]
   },
+  "tests-src/src/editor.rs:44093/empty_definition_response_returns_a_warning_action": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host tested empty arrays and null results through Vim. A held empty reply with a queued history key is checked separately from a mapped delete that must stop.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/definition_replay.py#\"empty-binding\":",
+      "tests/parity/definition_replay.py#\"null-result\":",
+      "tests/parity/definition_replay.py#\"No definition found\"",
+      "tests/parity/definition_history.py#\"empty\":"
+    ]
+  },
+  "tests-src/src/editor.rs:44152/definition_failure_keeps_cause_and_coalesces_repeated_requests": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host compared the Cargo workspace remedy, retained request details and three active failures in a single record. Two real requests separated by expiry produced two entries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/definition_messages.py#\"repeat\":",
+      "tests/parity/definition_messages.py#\"cargo\":",
+      "tests/parity/definition_messages.py#\"again\":",
+      "tests/helix_lsp_fixture.py#could not locate Cargo workspace"
+    ]
+  },
   "tests-src/src/editor.rs:44740/diagnostic_navigation_orders_utf16_positions_without_wrapping": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
@@ -15283,6 +16764,21 @@
       "tests/parity/panel_links.py#\"control\": Case",
       "tests/parity/panel_links.py#\"wrapped-control\": Case",
       "tests/parity/panel_links.py#\"single\": Case"
+    ]
+  },
+  "tests-src/src/editor.rs:50820/editor_key_normalization_preserves_combined_modifiers_and_shifted_text": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the six key profiles exercised combinations of Ctrl, Alt and Shift, alternate encodings, actual Insert text, uppercase X and mixed owner/client pairs. Protected edits were checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shifted_shortcuts.py#\"custom\":",
+      "tests/parity/shifted_shortcuts.py#\"vim-insert\":",
+      "tests/parity/shifted_shortcuts.py#\"vim-delete\":",
+      "tests/parity/shifted_shortcuts.py#ALT_X ="
     ]
   },
   "tests-src/src/editor/agent_annotations/tests.rs:116/transcript_annotation_links_switch_buffers_open_cards_and_expire_safely": {
@@ -18005,6 +19501,20 @@
       "tests/parity/messages.py#\"jobs\""
     ]
   },
+  "tests-src/src/editor/notifications.rs:1557/foreground_command_result_leads_while_retained_error_stays_visible_in_badge": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host checked the full write result alongside an unread failure badge after a rejected definition, including independent later edit targets and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/definition_history.py#\"error-waiting\":",
+      "tests/parity/definition_history.py#ed.saved(file, badge=",
+      "tests/terminal_test.py#def saved(self, path, *, badge="
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1767/ordinary_command_errors_are_transient_and_messages_is_discoverable": {
     "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
     "note": "Compared command errors, filtering details and preserving the selected record on Mac. Exercised long outputs, record changes and opening the detail view. A concurrent producer during a user query needs further checks.",
@@ -19626,6 +21136,20 @@
       "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
     ]
   },
+  "tests-src/src/main.rs:1392/detached_key_input_preserves_function_keys_and_combined_modifiers": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, attached clients delivered Ctrl-Shift-P and Ctrl-Alt-Shift-J to default and configured actions across the four editor pairings. This checks the combined-modifier part of the source test.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/shifted_shortcuts.py#\"custom\":",
+      "tests/parity/shifted_shortcuts.py#STANDARD =",
+      "tests/parity/shifted_shortcuts.py#\"Ctrl-Alt-Shift-j\""
+    ]
+  },
   "tests-src/src/markdown_fence.rs:130/content_excludes_fences_and_keeps_a_trailing_newline": {
     "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
     "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
@@ -19729,6 +21253,34 @@
       "tests/parity/messages.py#\"resolve\"",
       "tests/parity/messages.py#\"dismiss\"",
       "tests/parity/messages.py#\"jobs\""
+    ]
+  },
+  "tests-src/src/notification/tests.rs:208/keyed_notices_coalesce_only_while_active": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host compared the active and retained counts of a single server key before and after expiry, plus its visible occurrence count. A K1 test checks identities and owner lifetime.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/definition_messages.py#\"repeat\":",
+      "tests/parity/definition_messages.py#\"again\":",
+      "tests/messages.k1#repeated-server-errors-retain-only-active-report-ids"
+    ]
+  },
+  "tests-src/src/notification/tests.rs:94/expiry_removes_a_notice_from_active_messages_but_not_history": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host exercised expiry for a transient LSP failure. The summary expired, the badge survived, and a new request showed one active and two retained records. This covers the server notice path only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/definition_messages.py#\"again\":",
+      "tests/parity/definition_messages.py#[1 missed · :messages]",
+      "tests/messages.k1#repeated-server-errors-retain-only-active-report-ids"
     ]
   },
   "tests-src/src/plugin/document_symbols.rs:135/uses_half_open_utf16_ranges_and_preserves_ancestry": {
@@ -20306,6 +21858,20 @@
       "tests/parity/vim_agent_keys.py#assert messages(home, \"model/list\")",
       "tests/parity/vim_agent_keys.py#assert not messages(home, \"thread/settings/update\")",
       "tests/parity/vim_agent_keys.py#No matches"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:18417/git_hunk_navigation_targets_changed_lines_and_reports_boundaries": {
+    "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
+    "note": "On the frozen Mac terminal against the complete locked Rust build, the multiple and boundary cases checked repeated forward and backward hunk movements, end warnings, history, working bytes and indexes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/git_hunks.py#\"multiple\":",
+      "tests/parity/git_hunks.py#\"boundary\":",
+      "tests/parity/git_hunks.py#\"No more Git hunks to move to\""
     ]
   },
   "tests-src/src/plugin/runtime.rs:21256/lsp_symbols_requests_document_symbols_and_opens_picker": {
@@ -26712,6 +28278,22 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/movement.rs:1437/jump_list_boundaries_report_no_op": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host checked both failed directions through mapped actions. The interactive control issued a new edit after an unsuccessful Ctrl-O. K1 stopped trailing recorded deletes, with each reference file checked independently.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/jump_failures.py#\"back\":",
+      "tests/parity/jump_failures.py#\"forward\":",
+      "tests/parity/jump_failures.py#\"manual\":",
+      "tests/parity/jump_failures.py#\"nested\":",
+      "tests/deferred.k1#incomplete-jumps-stop-counted-bindings-and-nested-macros"
+    ]
+  },
   "tests-tests/tests/movement.rs:1452/repeated_jump_back_and_forward_do_not_skip_entries": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 7 steps from this function. Compared editor and recovery state after each key or action.",
@@ -26738,6 +28320,21 @@
       "tests/parity/source_actions.json#tests/movement.rs:new_jump_from_middle_preserves_forward_entries_like_neovim_default",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/movement.rs:1498/default_normal_keys_map_ctrl_o_ctrl_i_and_tab_to_jumplist_navigation": {
+    "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
+    "note": "The frozen Mac archive and complete locked Rust host checked actual Ctrl-O, its encoded variant and the Tab byte in Normal mode during and after a definition request. The byte stream does not distinguish raw Tab from Ctrl-I.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/definition_history.py#BACK, FORWARD =",
+      "tests/parity/definition_history.py#\"back\":",
+      "tests/parity/definition_history.py#\"encoded\":",
+      "tests/parity/definition_history.py#\"return\":"
     ]
   },
   "tests-tests/tests/movement.rs:151/vim_parity_screen_motions_target_the_visible_top_middle_and_bottom": {
