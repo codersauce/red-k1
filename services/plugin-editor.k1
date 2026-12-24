@@ -247,17 +247,25 @@ ns for app {
   }
 
   fn plugin-command(*self, w: *worker, cmd: string, arg: string, ticket: size) {
-    if not self.playback-current(ticket) return
+    if not self.playback-current(ticket) {
+      if plugins/git-motion(cmd) self.cancel-hunk(w)
+      return
+    }
     let selected = if (w.launch == cmd) w.launch-selection else self.hunk-selection(w, cmd)
     let params = if app/plugin-input(w, cmd, arg, selected) is {
       :ok data -> data,
       :err reason -> {
         self.cancel-playback(ticket)
+        if plugins/git-motion(cmd) self.cancel-hunk(w)
         self.routine-warning(reason)
         return
       }
     }
     w.expect-input(self, cmd)
+    if w.opening is :hunk jump and plugins/git-motion(cmd) {
+      self.send-hunk(w, jump, cmd)
+      return
+    }
     if w.path == workspace/TREE and cmd.starts-with("NeoTree") {
       self.session.sidebar.scoped = cmd != "NeoTree"
       self.session.sidebar.restoring = false
@@ -846,6 +854,7 @@ ns for app {
       if not w.failed {
         if w.opening is {
           :composer -> self.finish-opening(w),
+          :hunk jump -> { if self.finish-hunk(w, jump) { changed = true } },
           :picker or :document-symbols -> {
             self.finish-picker-opening(w)
             // A local filter may consume the queued query without issuing
@@ -906,6 +915,7 @@ ns for app {
     for w in self.workers {
       if w.failed {
         self.retire-picker(w)
+        self.cancel-hunk(w)
         self.cancel-playback(w.ticket)
         self.cancel-playback(w.launch-ticket)
         for entry in w.inbox { self.cancel-playback(entry.ticket) }

@@ -1,5 +1,5 @@
 -- Isolate sign styles and protect editor hunks in the bundled Git plugin.
--- The upstream modules still own the dashboard and hunk navigation.
+-- The upstream modules still own the dashboard, parsing and Git arguments.
 local red = require("red")
 local git = require("controller")
 local patch = require("patch")
@@ -183,13 +183,14 @@ local function run(args, input, resume)
     end)
 end
 
-local function diff(action, path, text, resume)
+local function diff(action, path, text, resume, failed)
     local args = commands.hunk_diff_args(action, path)
     if text then args = {"diff", "--no-index", "--no-ext-diff", "--unified=3", "--", path, "-"} end
     table.insert(args, 1, "--literal-pathspecs")
     table.insert(args, 3, "--no-textconv")
     run(args, text, function(code, output)
         if code ~= 0 and not (text and code == 1) then
+            if failed then return failed() end
             return warn("Could not read the selected Git changes")
         end
         resume(output)
@@ -280,7 +281,37 @@ local function selected(action, target)
     end)
 end
 
-return function(registry)
+-- The command acknowledgement precedes the Git reply. Do not move the
+-- cursor here. The host checks the request, document and caret first.
+local function navigate(target, forward, finish)
+    local function failed() finish(target.sequence, -2) end
+    diff("next", git.repository_path(target.path), nil, function(text)
+        local file = hunks(text)
+        if not file then return failed() end
+        local row = -1
+        for _, hunk in ipairs(file.hunks) do
+            local line = hunk.new.start - 1
+            if forward and line > target.line then
+                row = line
+                break
+            end
+            if not forward and line < target.line then row = line end
+        end
+        finish(target.sequence, row)
+    end, failed)
+end
+
+return function(registry, finish)
+    for _, name in ipairs({"GitHunkNext", "GitHunkPrevious"}) do
+        local command = registry[name]
+        local original = command.run
+        command.run = function(ctx, target)
+            if type(target) == "table" and target.sequence then
+                return navigate(target, name == "GitHunkNext", finish)
+            end
+            return original(ctx, target)
+        end
+    end
     for name, action in pairs({GitHunkStage = "stage", GitHunkUnstage = "unstage", GitHunkReset = "reset"}) do
         local command = registry[name]
         local normal = command.run

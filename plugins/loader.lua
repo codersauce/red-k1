@@ -237,9 +237,13 @@ local function instance(package, entry)
         info.hooks[#info.hooks + 1] = name
     end
     table.sort(info.hooks)
-    -- Preserve the original command metadata and source locations. Only
-    -- the embedded Git module can receive the editor's selected-line context.
-    if selection then selection(commands) end
+    -- Keep this reply channel private to the embedded Git script.
+    -- Other plugins still see exactly the published SDK.
+    if selection then
+        selection(commands, function(sequence, row)
+            coroutine.yield("execute", "GitHunkDestination", sequence, row)
+        end)
+    end
     return { red = red, decl = decl, commands = commands, info = info, hooks = hooks }
 end
 

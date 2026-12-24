@@ -1,0 +1,83 @@
+#if k1/test ns test-git-motion {
+  use std/json/json
+
+  fn wait(a: *editor/app, w: *plugins/worker): plugins/hunk-jump {
+    w.expect-input(a, "GitHunkNext")
+    require w.opening is :hunk request else { crash("Missing Git request") }
+    request
+  }
+
+  fn reply(a: *editor/app, w: *plugins/worker, id: size, line: size) {
+    let _ = a.live-action(w, "GitHunkDestination", [:int id, :int line], 1).!
+  }
+
+  fn(test-runtime) a-cancelled-hunk-cannot-claim-keys-for-the-next-request() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let b = a.install("", "source\nchange\nlast", :none)
+    let w = plugins/new-worker("builtin:git", "git")
+    let mock = plugins/new-worker("fixture:git", "git")
+    a.workers.append-in(a.registry.space(), w)
+    a.workers.append-in(a.registry.space(), mock)
+    mock.expect-input(a, "GitHunkNext")
+    assert(mock.opening is :idle)
+    let held: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      let old = wait(a, w)
+      a.key("x")
+      a.key("<Esc>")
+      assert(w.opening is :idle and w.early-input.strokes.is-empty())
+      let next = wait(a, w)
+      assert(next.sequence != old.sequence)
+      a.key("x")
+      assert(a.live-action(mock, "GitHunkDestination", [:int next.sequence, :int 2], 1) is :err _)
+      reply(a, w, old.sequence, 2)
+      require w.opening is :hunk pending else { crash("Lost the current request") }
+      assert(pending.destination.is-none())
+      assert(not a.finish-hunk(w, pending))
+      reply(a, w, next.sequence, 1)
+      reply(a, w, next.sequence, 2)
+      require w.opening is :hunk ready else { crash("Missing Git reply") }
+      assert-equals(ready.destination.!, 1)
+      assert(b.data.text.matches("source\nchange\nlast"))
+      // A late caret move invalidates even the matching reply.
+      a.moved(1)
+      assert(a.finish-hunk(w, ready))
+      assert-equals(a.view().cursor, 1)
+      assert(w.opening is :idle and w.early-input.strokes.is-empty())
+      assert(b.data.text.matches("source\nchange\nlast"))
+      a.moved(0)
+      mem/current-arena().pop-to-mark(mark)
+      if i == 0 { held = lifetime/census/live }
+      assert-equals(lifetime/census/live, held)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) failed-git-navigation-never-replays-an-edit-at-the-source() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "one\ntwo\n", :none)
+    let w = plugins/new-worker("builtin:git", "git")
+    a.workers.append-in(a.registry.space(), w)
+    for i in 0.until(5) {
+      let request = wait(a, w)
+      a.key("x")
+      if i == 0 { request.started = 0 }
+      else if i == 1 { request.destination = :some -1 }
+      else if i == 2 { request.destination = :some -2 }
+      else if i == 3 { request.destination = :some 100 }
+      else {
+        request.destination = :some 1
+        w.early-input.truncated = true
+      }
+      assert(a.finish-hunk(w, request))
+      assert(w.opening is :idle and w.early-input.strokes.is-empty())
+      assert-equals(a.view().cursor, 0)
+      assert(b.data.text.matches("one\ntwo\n") and not b.data.dirty)
+    }
+  }
+}

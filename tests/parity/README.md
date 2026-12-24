@@ -609,6 +609,8 @@ edits. Run with `--bare-cr=current` for the pinned source build or
 editor's saved bytes and undo separately. `--strict` reports the raw
 differences as failures.
 
+Run `python3 tests/parity/git_jump.py path/to/red` to delay Git navigation with a wrapper inside each disposable repository. The [driver](git_jump.py) checks the starting position, the buffer while Git is blocked, the destination, saved bytes, undo, the index and HEAD. It exercises direct, mapped, recorded and repeated actions. Pass `--strict` to expose raw screen differences. The [process tests](../plugin_git_test.py) also reject a failed diff and an external file change, then check that an unrelated status job survives cancellation. [Worker tests](../git-navigation.k1) exercise stale, duplicate and misrouted replies, timeout and queue limits.
+
 Run `python3 tests/parity/git_hunks.py .cache/editor-update/target/release/red` to check editor hunk jumps, jump history, background sign refresh, exact saves after a delete and undo, and the index after staging or rejecting a change. Only the generated directory name in write confirmations is normalized.
 
 Run `python3 tests/parity/git_sign_order.py path/to/red` to hold one Git diff until the other has painted. Check both orders under the dark and light Red themes. The [color checks](git_sign_colors.py) require the original deletion color in Rust for a shared-style mismatch and the exact theme color for the K1 mark. They check the same glyph, row, flags, background, text and cursors. Git comparisons report the affected screens separately. Use `--strict` to expose the first raw differences. The [local tests](../plugin_git_test.py) also reject changes outside the gutter and incorrect colors inside it.

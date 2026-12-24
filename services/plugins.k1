@@ -49,7 +49,8 @@ ns for timer {
 }
 
 type scope = either(u8) {
-  event, startup-resize, buffer-change, document, conversation(u64), panel, picker, picker-input, symbol-picker(size)
+  event, startup-resize, buffer-change, document, conversation(u64), panel, picker, picker-input,
+  symbol-picker(size), git-navigation(size)
 }
 
 ns for scope {
@@ -115,7 +116,10 @@ ns for packet {
 
 // Keystrokes following a lazy plugin command belong to its opening
 // surface. A worker owns exactly one such queue.
-type opening = either(u8) { idle, composer, tree, picker, document-symbols }
+type hunk-jump = { origin: lsp/anchor, sequence: size, ticket: size, started: u64, destination: ?size }
+type opening = either(u8) { idle, composer, tree, picker, document-symbols, hunk(hunk-jump) }
+
+fn git-motion(command: string): bool { command == "GitHunkNext" or command == "GitHunkPrevious" }
 
 type hooks = { before-exit: bool, export-state: bool, deactivate: bool }
 type shutdown = either(u8) { running, storage, discard, rejected }
@@ -504,6 +508,10 @@ fn start(name: string, rpc: bool, launch: string, unchecked: bool): result[*work
 }
 
 ns for worker {
+  fn waiting-for-hunk(*self, sequence: size): bool {
+    self.opening is :hunk request and request.sequence == sequence
+  }
+
   fn expect-input(*self, a: *editor/app, command: string) {
     // Reserve input on the worker that actually receives the command.
     // A model search belongs to a picker, while sessions use the pane.
@@ -514,6 +522,15 @@ ns for worker {
           if self.dialog.is-empty() { self.opening = :composer }
         },
         _ -> {}
+      }
+      return
+    }
+    if self.path == "builtin:git" and git-motion(command) and not a.hx.enabled {
+      if not self.opening is :hunk _ {
+        self.opening = :hunk .{
+          origin = lsp/anchor/capture(a), sequence = a.lua-requests.next(),
+          ticket = a.vim.waiting.ticket, started = std/time/read-cpu-counter(), destination = :none
+        }
       }
       return
     }

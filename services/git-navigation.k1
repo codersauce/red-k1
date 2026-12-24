@@ -1,0 +1,95 @@
+// The bundled Git plugin finds the hunk. Only the editor can resume
+// keystrokes, and only at the destination of this exact invocation.
+ns editor
+use plugins/worker
+
+let HUNK_WAIT: string = "Finding Git hunk… Esc cancels"
+let HUNK_TIMEOUT_MS: u64 = 10000
+
+ns for app {
+  fn cancel-hunk(*self, w: *worker) {
+    require w.opening is :hunk jump else { return }
+    self.cancel-playback(jump.ticket)
+    plugin-process/cancel-navigation(w, jump.sequence)
+    w.early-input.release()
+    w.opening = :idle
+    if plugins/git-motion(w.launch) {
+      w.launch-ticket = 0
+      w.announce = false
+      w.set-text(w.launch.&, "")
+    }
+    if self.msg == "Loading ${w.name}…" or self.msg == HUNK_WAIT self.say("")
+  }
+
+  fn send-hunk(*self, w: *worker, jump: plugins/hunk-jump, command: string) {
+    let b = self.active()
+    if b.file.path.is-empty() {
+      self.cancel-hunk(w)
+      self.routine-warning("No more Git hunks to move to")
+      return
+    }
+    let args = .{ sequence = jump.sequence, path = b.file.path, line = b.data.text.row(self.view().cursor) }
+    // The Lua command can finish before Git. Only the eventual location
+    // reply can complete the suspended command sequence.
+    let data = std/json/to-string(.{ command, args })
+    if not self.enqueue-step(w, data, :git-navigation jump.sequence, 0, :none) {
+      self.cancel-hunk(w)
+      self.warn("Could not start Git navigation")
+    }
+  }
+
+  fn finish-hunk(*self, w: *worker, jump: plugins/hunk-jump): bool {
+    if (not jump.origin.current(self)) or self.input-target().is-some() or self.dialog-worker().is-some() {
+      self.cancel-hunk(w)
+      self.routine-warning("Git target changed. Cancelled jump")
+      return true
+    }
+    let elapsed = std/time/elapsed-ms(jump.started)
+    if elapsed >= HUNK_TIMEOUT_MS {
+      self.cancel-hunk(w)
+      self.warn("Git navigation timed out")
+      return true
+    }
+    require jump.destination is :some row else {
+      if elapsed >= 300 and self.msg.is-empty() { self.notice(HUNK_WAIT); return true }
+      return false
+    }
+    if self.msg == HUNK_WAIT self.say("")
+    if self.git-selection(w) is :some target and target.conflict {
+      self.cancel-hunk(w)
+      self.routine-warning("Git target changed. Cancelled jump")
+      return true
+    }
+    let t = self.text()
+    if row < 0 or row >= t.rows() or w.early-input.truncated {
+      let overflow = w.early-input.truncated
+      self.cancel-hunk(w)
+      if overflow self.warn("Git navigation input limit reached")
+      else if row == -1 self.routine-warning("No more Git hunks to move to")
+      else self.warn("Could not read Git changes")
+      return true
+    }
+    w.opening = :idle
+    let input = w.early-input
+    w.early-input = .0
+    defer input.release()
+    let before = self.observe-input()
+    let start = t.start(row)
+    self.land-at(row, 0, false, true)
+    if before is :some state self.notify-input(state, "SetCursorPosition", local = false)
+    if self.view().cursor != start {
+      self.cancel-playback(jump.ticket)
+      self.routine-warning("Check the Git destination before editing")
+      return true
+    }
+    if jump.ticket != 0 and jump.ticket == self.vim.waiting.ticket {
+      self.vim.waiting.landing = :some lsp/anchor/capture(self)
+      self.complete-playback-step(jump.ticket)
+    }
+    for stroke in input.strokes {
+      if self.quit break
+      self.deliver(stroke)
+    }
+    true
+  }
+}

@@ -60,7 +60,7 @@ ns for app {
     submission: ?*conversation/prompt, snapshot: ?sdk/view-state
   ): bool {
     if w.failed { self.cancel-playback(ticket); return false }
-    let guarded = scope is :document or scope.ui-callback()
+    let guarded = scope is :document or scope is :git-navigation _ or scope.ui-callback()
     if w.pending > 0 or (scope is :startup-resize and not w.ready) {
       let bytes = data.len()
       for item in w.inbox { bytes = bytes + item.bytes }
@@ -128,6 +128,10 @@ ns for app {
       let item = w.inbox.[0]
       for i in 1.until(w.inbox.len) { w.inbox.[i - 1] = w.inbox.[i] }
       w.inbox.len = w.inbox.len - 1
+      if item.scope is :git-navigation sequence and not w.waiting-for-hunk(sequence) {
+        item.storage.release()
+        continue
+      }
       if item.scope is :startup-resize and not w.subscribed("editor:resize") {
         item.storage.release()
         continue
@@ -224,6 +228,14 @@ ns for app {
       if method == "SetCursorPosition" and before is :some state self.notify-input(state, method, local = false)
     }
     if method is {
+      "GitHunkDestination" -> {
+        if w.path != "builtin:git" return :err "Unexpected Git navigation reply"
+        if w.opening is :hunk jump and jump.sequence == value/number(first, 0) and jump.destination.is-none() {
+          let row = value/number(value/arg(args, 1), -2)
+          w.opening = :hunk (jump | .{ destination = :some row })
+        }
+        return :ok :null
+      },
       "GetAgentContext" -> { return :ok conversation/active-context(self, local-plugin = true) },
       "OpenDynamicPicker" or "OpenAgentComposer" -> {
         let event = plugins/event-id(value/arg(args, 1))
@@ -495,8 +507,11 @@ ns for app {
     if w.scope is :symbol-picker sequence {
       expired = (not w.opening is :document-symbols) or sequence != w.symbol-sequence or
                 not w.symbol-origin.current(self)
-      if expired { unchanged = false }
+    } else if w.scope is :git-navigation sequence {
+      // Escape can overtake the initial coroutine before SpawnProcess.
+      expired = not w.waiting-for-hunk(sequence)
     }
+    if expired { unchanged = false }
     if method.is-empty() {
       if not self.flush-writes(w, w.serial) return
       if w.reload.running-hook() {

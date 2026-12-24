@@ -15,6 +15,7 @@ type stream = { skipping: bool, scanned: size }
 type job = {
   memory: lifetime/region,
   id: string,
+  navigation: size,
   child: child/process,
   raw: bool,
   moved: bool,
@@ -118,7 +119,8 @@ fn spawn(a: *app, w: *worker, options: json): result[json, string] {
   let token = doc/transaction-id()
   let memory = lifetime/region.0
   let id = token.copied-in(memory.space())
-  w.processes.append-in(w.memory.space(), .0 | .{ memory, id, child = proc, raw = bytes })
+  let navigation = if w.scope is :git-navigation sequence sequence else 0
+  w.processes.append-in(w.memory.space(), .0 | .{ memory, id, navigation, child = proc, raw = bytes })
   :ok :str token
 }
 
@@ -127,15 +129,28 @@ fn kill(a: *app, w: *worker, id: json): result[json, string] {
   require id is :str token else { return :err "KillProcess requires a process id" }
   for i in 0.until(w.processes.len) {
     let j = w.processes.[i].&
-    if j.id != token or j.child.ended or j.killed continue
-    j.killed = true
-    child/os/stop(j.child.pid, 1)
+    if j.id != token continue
+    j.stop()
     break
   }
   :ok :null
 }
 
+fn cancel-navigation(w: *worker, sequence: size) {
+  if sequence == 0 return
+  for i in 0.until(w.processes.len) {
+    let j = w.processes.[i].&
+    if j.navigation == sequence j.stop()
+  }
+}
+
 ns for job {
+  fn stop(*self) {
+    if self.killed or self.child.ended return
+    self.killed = true
+    child/os/stop(self.child.pid, 1)
+  }
+
   fn destroy(*self) {
     self.child.destroy()
     self.stderr.destroy()

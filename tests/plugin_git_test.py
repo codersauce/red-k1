@@ -130,6 +130,14 @@ end}
         ed.sees("NORMAL")
         ed.quit()
 
+    def test_a_git_motion_finishes_before_a_following_edit(self):
+        from parity.git_jump import run
+        from terminal_test import BINARY
+
+        for name in ("burst", "mapped", "nested", "twice", "cancel-edit", "refuse", "external", "other-job"):
+            with self.subTest(case=name):
+                run(BINARY, False, name, self.root / name)
+
     def test_both_git_sign_orders_keep_their_own_change_and_staging_colors(self):
         from parity.git_sign_order import trial
         from terminal_test import BINARY
