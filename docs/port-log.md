@@ -196,6 +196,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Finding characters and paragraphs in panel text
+
+At `edf5929` (tree `52919681`), panel selections support `f`, `F`, `t`, `T`, repeats with `;` and `,`, counts and paragraph movements. Counts go before the motion. A digit immediately after the motion names the target. For example, starting on the first character of `var 20b`, `vf2y` copies `var 2`.
+
+The Mac development build ran 54 [panel motion histories](../tests/parity/panel_motion.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison matched 480 styled screens directly. Six digit cases checked 42 screens against equivalent horizontal movements in a separate Rust session. The tests verified 108 saves per editor and 12 additional reference saves. Those six cases contained 24 raw differences, also checked with `--strict` against the isolated build.
+
+Each reference run included 32 in-memory clipboard checks and five explicit writes. Against isolated Rust, 12 RPC cases covered 35 replies, 97 screens and 21 events. The build passed `make check` and 975 sanitizer tests.
+
 ### Selecting and copying rendered panel text
 
 At `b793e3b` (tree `7dfa7f04`), Agent and plugin panels let readers select characters with `v`, whole lines with `V` or text with a mouse drag. Releasing the mouse leaves the selection local. Press `y` to copy it, or Enter to copy and return to the composer when available. Escape clears the selection. Copies preserve actual line breaks and omit breaks introduced by wrapping.
