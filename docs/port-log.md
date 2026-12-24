@@ -249,6 +249,10 @@ Thirteen assertions timed out, two cases reported `Stopped agent. Timed out` and
 
 **Debian process tests with one virtual CPU.** The same executable ran only the process suite in 1,703.539 seconds. It had 439 passes, two skips and 100 failures. Of those, 99 were assertion timeouts and one concerned raw Mermaid source. The cause remains under review.
 
+**Checking when Mermaid has rendered.** All 18 unchanged Mac trials at `ddb0b24` showed the diagram. A [simulated missed parse](../tests/markdown-images.k1) showed why checking a node label alone can be misleading. The raw source already contained every label. One idle tick later the editor drew boxes around the labels. Both focused sanitizer checks passed. The original Debian failure remains unexplained.
+
+The test-only change at `bce9c44` makes the [driver](../tests/markdown_test.py) wait for borders around the labels. It keeps the original deadline and checks source visibility, the narrow layout and the saved bytes. All 24 repeats passed on each unchanged Mac executable, `ddb0b24` and `81a0f24`. The frozen `81a0f24` terminal also matched 17 Markdown block screens against isolated Rust `80d78e10`.
+
 **Other platforms at `ddb0b24`.** The Intel Mac terminal and desktop passed static signature checks. Windows x64 passed static checks. Under Wine 8 with Symbola, the first console probe exited with status 1 after reporting mode 152. On the next boot, the same guest image passed the bundled checks, seven language associations and new Lua rule, timeout and `CFG401` checks. Seven input hashes matched on three checks. Both frame hashes and the picture’s pixels passed verification. A separate cleanup check failed. See the [Win64 recovery fix and rerun](#reading-fractional-split-sizes-during-windows-recovery).
 
 At 02:46 UTC on December 24, upstream main still pointed to `7987e073`. The configured registry still lacked Wasmtime 48.0.12 and Vimlet 0.2.2. The full Rust build remains open.
