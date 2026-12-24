@@ -115,6 +115,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Recalling each window’s own prompt history
+
+At `93ad916` (tree `ee158a09`), each open window recalls its own searches, commands and picker queries. A new window reads the saved history. When a window accepts an entry, K1 merges it into the latest preferences on disk under a writer lock. Each prompt retains up to 100 accepted entries.
+
+Previously, holding the lock for 140 ms lost two searches in K1. After one window chose `alpha` in Find Files and another chose `beta`, Ctrl-H recalled `beta` in both. With the change, each window recalled its own choice and both searches reached disk.
+
+If the lock is busy, K1 [queues accepted entries](../services/pending-history.k1) in order, up to 300 entries or 8 MiB of keys and text. It retries every 40 ms during editing. At quit it waits up to 500 ms, then reports any unsaved history. Other errors stop the write. K1 never queues permission or trust decisions.
+
+The Mac development build (`5e61e5717e15`) passed 25 groups against isolated Rust `80d78e10`. The [two-window driver](../tests/parity/window_preferences.py) now waits for the selected filename and fresh rows so it cannot mistake a loading screen or the previous picker for the result.
+
+- Of 14 shared-profile trials, three concurrent writes differed only in the order of the last two entries. Earlier entries stayed in order. K1 preserved the original bytes of a damaged preferences file, a separate difference under `--strict`. Seven strict cases covering ordered writes, quit, duplicates, late updates and recall matched.
+- The wider checks included 101 prompt drafts, 162 styled command screens, 109 Lua composer screens and 27 shutdown records, with the existing #551 distinction.
+- The build passed 24 focused sanitizer tests and 124 process tests. After adding restart coverage, all four [preference tests](../tests/preferences_test.py) passed five times each.
+
 ### Keeping edits moving when a language server stops reading
 
 At `81a0f24`, K1 tracks [recent message sizes](../services/lsp-output.k1) without copying the queued document text. It checks for input between writes. If a full queue makes no progress for a second, K1 stops the stalled server and reports the problem once. A responsive second server continues to receive every version.
