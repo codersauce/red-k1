@@ -1,4 +1,4 @@
-"""Exchange saved Markdown views cropped inside an image or diagram."""
+"""Exchange cropped Markdown views and split panes with transient link routes."""
 
 import argparse
 import json
@@ -16,20 +16,28 @@ from terminal_test import BINARY
 
 
 GRAPH = "alpha\nbefore\n```mermaid\ngraph TD\n A-->B-->C-->D-->E-->F-->G\n```\nafter\ntail\n"
+ROUTE = "[one](#one)\n[two](#two)\n# one\n# two\n"
 # Neither offset is a column in the source. Keep it even past the
 # final grapheme in the image declaration or opening fence.
 VIEWS = (
     (TALL, ["3j", "j"], (2, 18, 0, 2)),
     (GRAPH, ["2j", "j"], (2, 17, 0, 5)),
+    (ROUTE, ["C-w", "x"], (0, 0, 0, 0)),
 )
 
 
 def layout(data, source, expected):
     document = json.loads(data)
     assert document["buffers"][0]["contents"] == source
-    pane = document["window_layout"]["root"]
+    pane = root = document["window_layout"]["root"]
+    if source == ROUTE:
+        assert document["window_layout"]["active_window_id"] == 0
+        assert root["kind"] == "vertical" and root["ratio"] == .5
+        pane, other = root["left"], root["right"]
+        assert pane["buffer_index"] == other["buffer_index"] == 0
+        assert (other["cx"], other["cy"]) == (0, 2)
     assert (pane["vtop"], pane["skipcol"], pane["cx"], pane["cy"]) == expected, pane
-    return pane
+    return root
 
 
 def run(red, rust_first, home, source, steps, expected):
@@ -54,8 +62,20 @@ def run(red, rust_first, home, source, steps, expected):
         dest.mkdir(parents=True, mode=0o700)
         (dest / "latest.json").write_bytes(data)
         (dest / "latest.json").chmod(0o600)
-    after = terminal_frames(second, home, root, ["--resume"], ["k", "j", "gg", *steps])
-    assert after[0] == frames[-1] == after[-1]
+    if source == ROUTE:
+        # The layout should survive but the destination is session-local.
+        # gx must now move the source, leaving the other cursor on line 3.
+        assert "[links → 2]" in frames[-1][0][-2]
+        after = terminal_frames(second, home, root, ["--resume"],
+                                ["j", "gx", "C-o", "C-w", "w", "C-w", "w", "gg"])
+        assert all("[links →" not in view[0][-2] for view in after)
+        for i, location in ((0, "1:1 [1/2]"), (2, "4:1 [1/2]"), (3, "2:1 [1/2]"),
+                            (5, "3:1 [2/2]"), (7, "2:1 [1/2]")):
+            assert after[i][0][-2].endswith(location), (i, after[i][0][-2])
+        assert after[0] == after[-1]
+    else:
+        after = terminal_frames(second, home, root, ["--resume"], ["k", "j", "gg", *steps])
+        assert after[0] == frames[-1] == after[-1]
     assert saved.read_bytes() == data and path.read_bytes() == source.encode()
     assert layout(snapshot(home, not rust_first).read_bytes(), source, expected) == original
     return frames + after

@@ -379,6 +379,14 @@ both keymap names.
 
 Use `python3 tests/parity/markdown.py .cache/reference/target/release/red` to compare live headings, tasks, code fences, undo and picker history. Run `python3 tests/parity/links.py .cache/reference/target/release/red` to compare reference links, duplicate anchors, percent-encoded filenames and a reused split containing unsaved edits. Six additional histories check every styled cell and both cursors as the destination pane moves, closes or loses its route. [Local tests](../markdown_test.py) also check failed links, changing focus and clearing a route.
 
+Run `python3 tests/parity/link_routes.py $red` for independent and nested
+destinations, closing and reindexing buffers, wrapping, table links and
+unsaved headings. The [routing checks](link_routes.py) compare file bytes,
+active windows, destinations, cursor positions and styled cells. Run
+`python3 tests/parity/markdown_restore.py $red` to exchange split layouts
+and cropped blocks between editors. The panes and cursor positions survive
+restart. The link route does not.
+
 Run `python3 tests/parity/link_targets.py .cache/reference/target/release/red` for 128 local `gx` histories. They check multiline labels, titles and definitions, bracketed code, Unicode byte columns, source ranges and invalid destinations. Each successful visit deletes the character at the destination, saves, undoes, saves again and jumps back. Each rejection checks the error and original position. For two links inside tables the driver checks the bracket under the cursor with the Rust source view before and after the visit. Use `--strict` to compare the formatted views directly. [Index tests](../markdown.k1) check the lifetime of retained targets and sharing across repeated references.
 
 Run `python3 tests/parity/markup.py .cache/reference/target/release/red --tables` for 22 Markdown states and 13 full table screens. It compares the visible text, caret and feedback for inline markup, source reveal, alignment, Unicode, wrapping and clipping. On six steps the alignment colon remains visible under the caret. The comparison checks the original dash, its exact replacement, the position and all other text.
