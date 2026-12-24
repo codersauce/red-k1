@@ -158,6 +158,12 @@ the selection across both script tags before deleting the binding in Helix.
 The [K1 tests](../injections.k1) cover recursive queries, edits near the end
 of a page and the per-document parser limit.
 
+Run `python3 tests/parity/helix_jumps.py $red` to compare the ranges restored
+by Helix Ctrl-O and Tab. The [jump histories](helix_jumps.py) cover the
+command palette, links, alternate buffers, syntax motions and multiple
+selections. Each case deletes the restored selection, verifies the file,
+undoes the edit and checks both files.
+
 Run `python3 tests/parity/helix_parents.py $red` to compare Insert Tab to
 Alt-e, expansion and shrinking. The [workflows](helix_parents.py) put a
 known edit at the resulting position, save it and undo it. They exercise

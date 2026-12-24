@@ -86,7 +86,7 @@ ns for app {
       }
     }
     let started = std/time/read-cpu-counter()
-    for 0.until(times.min(10000)) {
+    for pass in 0.until(times.min(10000)) {
       if action == "shrink" and h.restore(s) continue
       let primary: size = 0
       let out: list[directed] = []
@@ -111,6 +111,9 @@ ns for app {
       for i in 0.until(out.len) { out.[i] = hx-aligned(t, out.[i]) }
       let next = doc/selections.0
       next.set(out.as-span(), primary)
+      // A syntax motion with a usable tree records one visit, including
+      // a counted repeat or a search that reaches the edge of the tree.
+      if moving and pass == 0 self.hx-save-jump(s)
       let same = next.primary == s.primary and next.ranges.len == s.ranges.len
       if same {
         for r in next.ranges {

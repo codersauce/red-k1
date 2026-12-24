@@ -94,10 +94,15 @@ ns for app {
     if previous is :some target {
       self.select-window(target)
     } else if split {
-      if not self.split(true) return :err "Cannot create a link destination split"
+      // A fresh destination has no visits. In particular, it must not
+      // inherit a Helix origin for a different document.
+      let same = plan.existing is :some current and current.data.id == b.data.id
+      if not self.split-window(true, same) return :err "Cannot create a link destination split"
       self.view().jumps = .0
     }
     let origin = self.location-here()
+    let record = previous.is-some() or not routed
+    if record and self.hx.enabled { let _ = self.hx-set() }
     let to = if plan.existing is :some existing {
       self.switch-to(existing)
       existing
@@ -107,8 +112,15 @@ ns for app {
     if plan.requested.non-empty() and not provider-path/original(self.root, plan.requested, self.config) {
       to.excluded-alias = true
     }
-    if plan.offset is :some offset self.moved(offset)
-    if previous.is-some() or not routed self.view().jumps.remember(origin)
+    if plan.offset is :some offset {
+      // Switching documents already records the departing selection.
+      // A link in the same document must save it before moving.
+      if record and self.hx.enabled and origin.id == to.data.id and offset != origin.byte {
+        self.hx-save-jump(self.hx-set())
+      }
+      self.moved(offset)
+    }
+    if record and not self.hx.enabled self.view().jumps.remember(origin)
     if routed and self.find-window(source) is :some from {
       self.panes.[from].view.destination = self.window-identity()
       if value/str(value/field(self.config, "markdown_link_split_focus"), "source") == "source" {

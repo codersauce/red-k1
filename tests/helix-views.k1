@@ -206,6 +206,67 @@
     assert-equals(a.view().cursor, b.data.text.start(2))
   }
 
+  fn(test-runtime) a-link-reuses-only-its-destinations-jump-list() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let source = "[one](#one)\n[two](#two)\n[missing](#none)\n# One\n# Two\n"
+    let b = a.install("index.md", source, :none)
+    a.layout()
+    let first = a.window-identity()
+    a.follow-link(true)
+    let origin = a.find-window(first).!
+    let target = a.find-window(a.panes.[origin].view.destination).!
+    assert-equals(a.hx.trails.[target].entries.len, 0)
+    a.select-window(origin)
+    a.key("j")
+    a.follow-link(false)
+    assert-equals(a.hx.trails.[target].entries.len, 1)
+    a.key("j")
+    a.follow-link(false)
+    assert(a.error)
+    assert-equals(a.hx.trails.[target].entries.len, 1)
+    assert(a.hx.trails.[origin].entries.is-empty())
+    a.select-window(target)
+    let _ = editor/paint(a)
+    assert-equals(a.view().cursor, b.data.text.start(4))
+    a.key("<C-o>")
+    assert-equals(a.view().cursor, b.data.text.start(3))
+    a.key("<Tab>")
+    assert-equals(a.view().cursor, b.data.text.start(4))
+    assert(b.data.text.matches(source) and not b.data.dirty)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) syntax-jumps-retain-their-selections-after-history-compaction() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let source = "fn one() {}\nfn two() {}\nfn three() {}\n"
+    let b = a.install("example.rs", source, :none)
+    a.layout()
+    let trail = a.hx.trails.[a.focus].&
+    let s = a.hx-set()
+    for i in 0.until(200) {
+      let mark = mem/current-arena().mark()
+      test-editor/keys(a, [if i % 2 == 0 "]" else "[", "f"])
+      mem/current-arena().pop-to-mark(mark)
+      assert(trail.entries.len <= 30)
+    }
+    assert-equals(trail.entries.len, 30)
+    assert-equals(trail.retained, 30)
+    assert(trail.discarded < 128)
+    a.key("<C-o>")
+    let hit = s.active()
+    assert-equals(b.data.text.slice(hit.lo(), hit.hi()), "fn two() {}")
+    a.key("<Tab>")
+    assert(s.active().reversed())
+    assert-equals(a.view().cursor, 0)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) opening-files-preserves-the-origin-and-rejects-an-invalid-split() {
     let dir = disk/temporary-directory("targets").!
     defer { let _ = std/files/remove-dir(dir) }
