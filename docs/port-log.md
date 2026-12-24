@@ -196,6 +196,16 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Following links in a panel transcript
+
+At `2a2055d` (tree `c8841ace`), `]l` and `[l` move between links. Enter, Ctrl-click and double-click use the same destination even when a label wraps. A file link must point to an existing file. A relative path can also match the current file or a unique open file by suffix.
+
+K1 checks the UTF-8 byte column against the live document, including unsaved edits. If the destination is missing, ambiguous, a directory or inside a multibyte character, the panel keeps focus and shows a warning.
+
+The initial [Mac development run](../tests/parity/panel_links.py) passed 40 of 42 cases. Two expectations needed corrections. The final 43 histories matched 300 styled screens directly, checked two explicit warnings separately and verified 32 saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+The theme sweep against isolated Rust initially matched 122 of 134 themes. After correcting italics, all 1,206 screens matched across 134 themes. The first URL dispatch test stopped on the isolated terminal when the test environment lacked `tput`. With `tput` available, a [local recorder](../tests/parity/panel_link_dispatch.py) verified all three actions per reference. No browser opened.
+
 ### Preserving the caret when an Agent tool removes a note
 
 At `e8f903a` (tree `ff32ddb5`), removing an annotation by ID leaves the source caret in place even when another note overlaps it. Dismissing a note directly can still move to the next overlapping note. In one test, the tool removed a note on line 2 while the caret stayed at line 3, column 3. Pressing `x` changed `third` to `thrd`, and undo restored the original bytes.
