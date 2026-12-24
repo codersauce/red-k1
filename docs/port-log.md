@@ -133,6 +133,10 @@ The local K1 `ffi_abi_test` harness checked aggregates, callbacks, vectors, glob
 
 The same executable passed 16 ordinary repeats. Forcing a resize before Escape reproduced the failure ten times in ten attempts. All four raw input probes showed Alt-colon. Waiting for the mode changes passed ten of ten trials. The test-only change at `26c15b5` waits for the expanded tab at column 5, then for Normal mode before sending `:wq`. It compares every saved byte against the original prefixed by four spaces. All 18 forced resizes and 18 ordinary repeats passed on the unchanged binary.
 
+**Mac retry at `b57e41b`.** Only `tests/workspace_test.py` came from `26c15b5`. The terminal digest (`15ec25910dc8`) matched before and after the retry. The full process suite passed with 543 passes and three skips in 255.768 seconds. All 861 sanitizer tests passed. The signed desktop build passed strict signature verification and a hidden AppKit test with a 1080 × 680 capture.
+
+On a busy host, 100,000 redraws took 4,789 ms. The maximum sampled scratch use was 87,736 bytes, and the retained frame used 3,641 bytes. The benchmark also completed six pseudoterminal samples.
+
 ### Finding an invalid shortcut inside a key group
 
 At `1023f1c`, `--check-config` reports the line and byte column of the invalid key inside a nested TOML group. For example, in `Q={a="MoveUp",b="Nope"}`, the diagnostic points to `b` at byte column 15. The scanner skips examples inside multiline strings and follows groups across lines.
