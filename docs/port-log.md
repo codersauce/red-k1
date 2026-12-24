@@ -228,6 +228,10 @@ The build passed 996 sanitizer checks and 40 process tests. Lifetime checks cove
 
 Before the pointer changes, a separate run passed 77 of 77 panel groups. Coverage included 73 selection histories with 660 screens, 54 motion histories with 480 direct matches and 42 separate checks, 43 link histories, 20 prompt jumps, dispatch and annotations. The same run covered 122 Lua transcripts with 766 screens, 100 RPC cases with 430 replies, 758 screens and 101 events, and 17 tree cases. The #553 layouts retained separate checks.
 
+The frozen Apple Silicon archive at `2049e9c` (terminal digest prefix `7d439a5eb50e`) passed its self-check, 22 keyboard cases, 63 replays and 996 tests in each of the ordinary, optimized and sanitized runs. Of 625 process tests, 622 passed and three skipped in 259.737 seconds. The desktop build passed strict signature verification and signed hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,378 ms. A guest ran during earlier stages and other checks overlapped archive validation.
+
+The Intel Mac terminal (`ea6fcf511b5f`) and desktop (`667d31719694`) passed static checks. So did the Windows x64 console (`21f69f361d33`) and desktop (`2db473d00817`).
+
 ### Showing Git markers after repository discovery
 
 At `1c2076f` (tree `79962fa9`), K1 schedules its first check as soon as it finds the repository, using the bundled Git plugin’s existing delay for grouping refresh requests. An earlier experiment ran an extra status check. The final Mac development build issued five Git calls during the first 6.1 seconds with the plugin enabled. Two identified the repository, one read status and two compared the index and working file. With the plugin disabled it made no Git calls.
