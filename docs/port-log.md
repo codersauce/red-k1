@@ -129,6 +129,10 @@ In the [24-folder recovery test](../tests/windows_smoke.py), the original execut
 
 The local K1 `ffi_abi_test` harness checked aggregates, callbacks, vectors, globals and extra double-precision cases in ordinary and optimized builds. Native Windows execution remains unverified.
 
+**First frozen Mac run at `b57e41b`.** The terminal (`15ec25910dc8`) passed 22 keyboard cases, 861 ordinary and 861 optimized tests, and 63 replays. The 546 process tests took 268.329 seconds, with 542 passes, three skips and one failure. The [workspace tab test](../tests/workspace_test.py) typed `wq` into the file while still in Insert mode. The run stopped before sanitizer checks.
+
+The same executable passed 16 ordinary repeats. Forcing a resize before Escape reproduced the failure ten times in ten attempts. All four raw input probes showed Alt-colon. Waiting for the mode changes passed ten of ten trials. The test-only change at `26c15b5` waits for the expanded tab at column 5, then for Normal mode before sending `:wq`. It compares every saved byte against the original prefixed by four spaces. All 18 forced resizes and 18 ordinary repeats passed on the unchanged binary.
+
 ### Finding an invalid shortcut inside a key group
 
 At `1023f1c`, `--check-config` reports the line and byte column of the invalid key inside a nested TOML group. For example, in `Q={a="MoveUp",b="Nope"}`, the diagnostic points to `b` at byte column 15. The scanner skips examples inside multiline strings and follows groups across lines.
