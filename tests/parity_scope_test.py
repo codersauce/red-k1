@@ -2,7 +2,7 @@
 
 import unittest
 
-from parity.inventory import EDITOR_UPDATE, RED, editor_names, rows, scope
+from parity.inventory import EDITOR_UPDATE, RED, breakdown, editor_names, rows, scope
 
 
 class ParityScopeTest(unittest.TestCase):
@@ -32,6 +32,33 @@ class ParityScopeTest(unittest.TestCase):
         self.assertEqual([row["status"] for row in report], ["partial", "unverified", "unverified"])
         self.assertEqual(report[0]["note"], "Historical comparison")
         self.assertEqual({row["target"] for row in report}, {RED})
+
+    def test_breakdown_counts_each_in_scope_item_once(self):
+        groups = {
+            "cli-RootCommand": ["husk", "update"],
+            "keys-vim-normal": ["x", "h"],
+            "keys-helix-normal": ["x"],
+            "tests-src": ["src/ui.rs:9/renders", "src/ui.rs:32/renders"],
+            "revide": ["x86_64-apple-darwin"],
+            "future": ["example"],
+        }
+        catalog = {"red": RED, "groups": {
+            group: dict(source="src/ui.rs", mode="all", owner="tests/", expected="Replay", items=names)
+            for group, names in groups.items()
+        }}
+        evidence = {
+            "keys-vim-normal/*": dict(red=RED, status="partial", note="Checked a subset"),
+            "keys-vim-normal/h": dict(red=RED, status="missing", note="Separate result"),
+            "revide/x86_64-apple-darwin": dict(red=RED, status="blocked", note="Needs hardware"),
+        }
+        areas = breakdown(rows(catalog, evidence))
+        self.assertEqual(areas["Command line"], {"unverified": 1})
+        self.assertEqual(areas["Rust tests"], {"unverified": 2})
+        self.assertEqual(areas["Vim bindings"], {"partial": 1, "missing": 1})
+        self.assertEqual(areas["Helix bindings"], {"unverified": 1})
+        self.assertEqual(areas["Desktop builds"], {"blocked": 1})
+        self.assertEqual(areas["future"], {"unverified": 1})
+        self.assertEqual(sum(group.total() for group in areas.values()), 8)
 
     def test_same_name_is_not_evidence_for_a_different_editor_revision(self):
         catalog = {"red": EDITOR_UPDATE, "groups": {"action": dict(

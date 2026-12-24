@@ -103,6 +103,10 @@ CASES = {
 }
 # Compare every documented example, including its source location. The
 # separate list and events checks establish the catalog against Rust Red.
+BUNDLED = sorted("@" + script.stem for script in (BASE / "runtime/plugins").glob("*.lua"))
+CASES["bundled"] = [[op, name, "--json"] for name in BUNDLED for op in ("check", "test")]
+CASES["launchers"] = [["skill", mode, "--dir", "trial"]
+                      for mode in ("status", "setup", "status", "setup", "remove", "status", "remove")]
 SYMBOLS = json.loads((BASE / "runtime/api.json").read_text())
 EVENTS = json.loads((BASE / "runtime/events.json").read_text())
 CASES["api-symbols"] = [["api", "describe", row["symbol"], "--example", "--json"] for row in SYMBOLS]
@@ -159,10 +163,25 @@ def run(exe, root, reference, steps):
         return data.replace(str(config).encode(), b"<config>").replace(str(root).encode(), b"<home>")
 
     results = []
+    installed = False
     for step in steps:
         proc = subprocess.run([exe, "plugin", *step], cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=20)
         files = snapshot(root, config)
         assert files["exists/keep"] == b"keep me\n"
+        if step[0] == "skill" and "trial" in step:
+            assert proc.returncode == 0, proc.stderr
+            if step[1] in ("setup", "remove"):
+                installed = step[1] == "setup"
+            # Check the installed executable before comparing the rest of
+            # each launcher byte for byte. Leave generated plugin files raw.
+            for guide in ("use", "author", "port"):
+                key = f"trial/red-plugin-{guide}/SKILL.md"
+                assert (key in files) == installed, (step, key)
+                if not installed:
+                    continue
+                cmd = ("red" if reference else "red-k1") + " plugin skill show " + guide
+                assert cmd.encode() in files[key], (key, files[key])
+                files[key] = files[key].replace(cmd.encode(), b"<editor> plugin skill show " + guide.encode())
         stdout = normalize(proc.stdout)
         # Suggested commands must invoke the editor installed by this build.
         if reference and step[0] in ("new", "skill"):

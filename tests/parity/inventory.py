@@ -449,6 +449,57 @@ def rows(catalog, evidence):
         raise ValueError(f"evidence refers to missing items: {sorted(remaining)}")
 
 
+def evidence_area(feature):
+    group = feature.split("/", 1)[0]
+    if group.startswith("tests-"):
+        return "Rust tests"
+    if group.startswith("keys-"):
+        return group.split("-")[1].capitalize() + " bindings"
+    if group.startswith("cli-") or group == "flag":
+        return "Command line"
+    return {
+        "action": "Editor actions",
+        "colon": "Colon commands",
+        "palette": "Command palette",
+        "setting": "Settings",
+        "theme": "Themes",
+        "query": "Syntax queries",
+        "parser": "Parsers",
+        "plugin": "Plugin files",
+        "plugin-calls": "Plugin calls",
+        "plugin-events": "Plugin events",
+        "plugin-lua_helpers": "Lua helpers",
+        "red": "Terminal builds",
+        "revide": "Desktop builds",
+        "workflow": "Workflows",
+    }.get(group, group)
+
+
+def breakdown(results):
+    # Use expanded rows so group evidence, per-item overrides and exclusions
+    # count exactly as they do in the CSV and the acceptance check.
+    totals = collections.defaultdict(collections.Counter)
+    for row in results:
+        if row["scope"] == "editor":
+            totals[evidence_area(row["id"])][row["status"]] += 1
+    return totals
+
+
+def show_breakdown(results):
+    areas = breakdown(results)
+    statuses = ["verified", "partial", "unverified", "blocked", "missing", "internal"]
+    width = max([len(area) for area in areas] + [len("Total")])
+
+    def show(area, counts):
+        print(f"{area:<{width}} {counts.total():>6}" +
+              "".join(f" {counts[name]:>{len(name)}}" for name in statuses))
+
+    print(f"{'Area':<{width}} {'Items':>6} " + " ".join(name.title() for name in statuses))
+    for area in sorted(areas):
+        show(area, areas[area])
+    show("Total", sum(areas.values(), collections.Counter()))
+
+
 def editor_names(catalog):
     # A test can move without being added or removed. Keep multiplicity
     # for repeated module-local names. Never use this to transfer evidence.
@@ -494,6 +545,9 @@ def main():
     p.add_argument(
         "--accept", action="store_true", help="Require complete verification"
     )
+    p.add_argument(
+        "--by-area", action="store_true", help="Break down editor evidence by area, keeping Rust tests separate"
+    )
     args = p.parse_args()
     revision = EDITOR_UPDATE if args.current else RED
     suffix = "-current" if args.current else ""
@@ -518,6 +572,8 @@ def main():
     counts = collections.Counter(row["status"] for row in active)
     print(f"Red {revision[:8]}: {len(active)} editor items", dict(counts))
     print(f"Excluded {len(results) - len(active)} dedicated Husk items from {len(results)} catalog rows.")
+    if args.by_area:
+        show_breakdown(results)
     if args.compare:
         compare_source(catalog, args.compare)
     if args.accept and counts["verified"] + counts["internal"] != len(active):

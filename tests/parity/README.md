@@ -29,9 +29,11 @@ git clone https://github.com/codersauce/red.git .cache/editor-update
 git -C .cache/editor-update checkout --detach 80d78e105c2412f0e28e207764455e62c98f24f0
 python3 tools/runtime.py --check .cache/editor-update
 python3 tests/parity/inventory.py .cache/reference --compare .cache/editor-update
-python3 tests/parity/inventory.py .cache/editor-update --current --report .cache/parity-current.csv
+python3 tests/parity/inventory.py .cache/editor-update --current --by-area --report .cache/parity-current.csv
 cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --bin red
 ```
+
+Use `--by-area` for a summary of the same editor rows used by `--accept`. The table separates Rust test cases from actions, bindings, workflows and platform builds. Each row counts once, even if several comparisons cover it. A partial result may cover only one platform or one part of a workflow. These counts cannot estimate the percentage of the port implemented.
 
 Use `--current` to read the [editor target catalog](catalog-current.json) and [its evidence](evidence-current.json). The same flag selects the target for `--write-lock` and `--accept`. Each record must name the exact Rust revision, even for partial checks. Re-run the workflows before recording evidence for a new target. The reports keep both baselines separate. For the previous target, use `git show 1828ff8:tests/parity/evidence-current.json` and the `catalog-current.json` file from the same commit.
 
@@ -294,7 +296,7 @@ Run `python3 tests/parity/plugin_helpers.py .cache/reference/target/release/red`
 
 Run `python3 tests/parity/lua_values.py .cache/reference/target/release/red` for [Lua helper values](lua_values.py). Each command runs offline and in both live editors. Compare the full report, stored output and styled screen. The cases include return counts, Unicode scalar offsets, nested values, color forms and the 1,000-line diff preview limit.
 
-Run `python3 tests/parity/plugin_author.py .cache/editor-update/target/release/red` to compare plugin author commands, both output streams, exit codes and files in temporary homes. The driver requests examples for every Lua symbol and event. It accounts for the temporary roots and executable name in command suggestions, usage and guides. The generated project files must match byte for byte.
+Run `python3 tests/parity/plugin_author.py .cache/editor-update/target/release/red` to compare plugin author commands, both output streams, exit codes and files in temporary homes. The driver requests examples for every Lua symbol and event. It accounts for the temporary roots and executable name in command suggestions, usage and guides. The generated project files must match byte for byte. The `bundled` case checks and tests each bundled entry point. The `launchers` case checks setup and removal twice in a private directory. It verifies the executable named in each launcher and compares the remaining bytes. The API checks cover published descriptions and examples. Live calls and event delivery require separate comparisons.
 
 Run `python3 tests/parity/lua_context.py .cache/reference/target/release/red` with the local language-server fixture to compare Lua's context reply and the full terminal grid. The plugin stores the reply in its temporary home. No provider starts. The driver checks omissions, selections, Unicode truncation, and diagnostics crossing the excerpt boundaries. It checks the visible NUL marker separately.
 
