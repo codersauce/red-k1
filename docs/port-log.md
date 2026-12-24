@@ -181,6 +181,16 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Selecting Helix functions with the document’s own language rules
+
+Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in a C header comment. A custom Vim text object query could cause the same problem in Rust. Conversely, a user language borrowing the Rust parser and a JSONC file could inherit Rust and JSON movements respectively. All three initial regression tests failed.
+
+K1 now loads the Helix structural query on first use, choosing it by the document’s language ID and compiling it with the active parser. Vim overrides remain separate. If compilation fails, K1 remembers the failure for that parser’s lifetime and leaves the caret in place.
+
+The [Mac development comparison](../tests/parity/helix_structure.py) covered 34 built-in, alias and error cases. Eight optional languages used deliberately incompatible parsers to test rejection. Four additional cases used an explicitly approved local Neovim C grammar (`c.so`, SHA-256 prefix `1f574de9e277`) in fresh temporary profiles. Those four cases provide the native C grammar results.
+
+Each comparison against isolated Rust `80d78e10` and the published 0.17.0 terminal matched 243 styled screens and 76 saves per editor. The isolated build also matched 582 Vim structural key states. The Mac build passed 936 sanitizer tests and 112 process tests, including a locally compiled JSON grammar reload after the test’s expected wording was corrected.
+
 ### Checking startup reports with pipes and terminals
 
 At `5240a5c`, K1 chooses colors separately for standard output and standard error. The [startup tests](../tests/parity/startup_profiles.py) checked 21 cases in four combinations of pipes and terminals. The self-check ran with a 1 MiB stack and reported the status of all 13 bundled plugins.
