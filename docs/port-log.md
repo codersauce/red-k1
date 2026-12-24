@@ -193,6 +193,27 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Preserving the order of repeated text during edits
+
+At `736ddb5` (tree `0122900d`), the [shared comparison code](../files/line-diff.k1) searches for edits from both ends and keeps only the latest set of reachable positions in each direction. When repeated text allows equally short edits, both searches use a consistent order. The tests reconstruct the requested text from the resulting ranges.
+
+A temporary Rust helper used the [range calculation from `ee5bda74`](https://github.com/codersauce/red/blob/ee5bda74f80426cba47ed888e749e0e5b62fd7ff/src/diff_ranges.rs) with the existing `similar` 2.6 library. The optimized K1 helper matched every range in 42,575 small and 2,500 longer cases. Another 1,000 K1 checks used an independent minimum edit distance calculation. This comparison covered the helper alone. The upstream source includes changes `7bb682f0` and `4821cc38`, while the terminal comparisons still use older builds.
+
+The [live comparisons](../tests/parity/repeated_changes.py) ran six local Agent writes and six automatic Helix reloads against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. They matched 20 screens directly and checked ten independently. K1 preserved every requested target. Three Agent files and four reload results differed from the older references.
+
+An early assertion compared a disk fingerprint with a live revision counter. After correcting it, the older K1 build passed five of six cases. The `ab` case also exercised a deletion and undo at the restored cursor. The separate Helix reload suite matched 32 screens and ten saves against the isolated terminal. The development build passed 964 sanitizer checks before the additional boundary and Agent tests. The subsequent run passed 26 focused checks and 12 Agent write tests.
+
+**Time and scratch space per workload.** One optimized helper reused prepared views. After a warm-up pair, 11 alternating pairs ran without a virtual machine. The time columns cover each batch in milliseconds. Scratch columns show peak bytes per comparison within a fixed 16 MiB region that did not grow. The measurements exclude the prepared views, output text, file operations and process memory.
+
+| Input | Comparisons per batch | Earlier time | New time | Earlier scratch | New scratch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two disjoint sets of 512 lines | 3 | 2.9659 | 2.6881 | 4,272,376 | 17,136 |
+| 128 alternating replacements | 16 | 1.5729 | 2.3070 | 285,688 | 22,800 |
+| One replacement in 20,001 lines | 64 | 2.3175 | 2.3597 | 608 | 32 |
+| Characters from `ab` to `bba` | 20,000 | 0.9788 | 2.5645 | 704 | 896 |
+
+The disjoint case used less time and scratch space. The other three batches took longer, and the short character case used more scratch space.
+
 ### Keeping Helix jump history in the pane that moved
 
 At `6008499` (tree `8f73f0ed`), a link jump uses the history of the pane that moves. A fresh split opens the destination without adding the other pane’s source document to its history. A syntax motion records one jump when a tree is available. Expanding a selection adds none.
