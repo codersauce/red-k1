@@ -220,6 +220,10 @@ The frozen Apple Silicon archive at `8b2ef79` (terminal digest prefix `3a1f3d021
 
 The benchmark completed 100,000 moves and redraws in 2,220 ms while a Debian guest was active. Other checks overlapped archive validation. The Intel Mac and Windows x64 builds passed static checks.
 
+The frozen Mac terminal passed 64 of 64 groups against isolated Rust `80d78e10`. All six key profiles repeated the 98 direct and four controlled owner comparisons, the 92 direct and ten controlled client comparisons and the 88 saves. Other checks covered 14 Vim routes, 78 Insert histories with 791 screens and 312 saves, and 110 modified movements with 624 screens and 220 saves.
+
+The comparison also covered all 109 Helix routes, 34 structural histories and 17 [macro cases](../tests/parity/helix_macro_targets.py). An earlier launcher invocation named the missing module `helix_macros` and ran no cases. The completed run used `helix_macro_targets`.
+
 ### Following links in a panel transcript
 
 At `2a2055d` (tree `c8841ace`), `]l` and `[l` move between links. Enter, Ctrl-click and double-click use the same destination even when a label wraps. A file link must point to an existing file. A relative path can also match the current file or a unique open file by suffix.
