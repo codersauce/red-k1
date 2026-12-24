@@ -249,6 +249,10 @@ Against the complete Linux Rust `80d78e10` terminal (`3618bfeba7cc`), six keyboa
 
 The overall guest command reported `PROCESS_FAILED` during the additional Git comparisons. In a Rust reset trial, the path disappeared between the existence check and the read. A separate hunk boundary test expected line 2 while the K1 capture still showed line 1. The check of the saved deletion then failed. The cause of the movement discrepancy remains open.
 
+**Git-only Debian retry.** The same K1 terminal (`377f9c97913e`) ran against the complete Linux Rust build with the driver changes recorded in `81eb750`. The [selection driver](../tests/parity/git_selected_lines.py) retries a missing file read within the original deadline. The [hunk driver](../tests/parity/git_hunks.py) waits for the requested movement or warning. The first retry matched 58 hunk screens, 58 index checks and two saves. A separate `separate-s` capture still showed the staged marker `┃` only in K1.
+
+After waiting for the markers from both Git jobs, the original screen comparisons passed in one guest. The 47 selection histories covered 54 direct screen matches, 14 matching reset dialogs and 40 independently checked outcomes. The hunk comparison again matched all 58 screens and index checks and both saves. This retry covered only the additional Git checks. The original causes remain unconfirmed.
+
 ### Building the complete Rust terminal at 80d78e10
 
 At 21:00:01 UTC on December 24, the unmodified Rust terminal built from [`80d78e10`](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0) on an Apple Silicon Mac using Rust 1.99.1. The checkout was clean, with Git tree prefix `b87ec3ae`. The build used the original lockfile and omitted no terminal components.
