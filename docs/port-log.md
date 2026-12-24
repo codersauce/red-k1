@@ -150,6 +150,8 @@ After an ellipsis correction the separate session run improved from 48 to all 54
 
 An initial process command included a nonexistent test module. All 48 actual tests passed on rerun. The Mac build passed 910 sanitizer checks, with 15 focused checks after the source formatting change.
 
+The frozen Apple Silicon archive at `f5fcb65` (terminal digest prefix `bd165a8befb4`) passed `make check`, its self-check, 22 keyboard cases, 63 replays and 910 tests in each of the ordinary, optimized and sanitized runs. The process suite took 245.751 seconds, with 550 passes and three skips. The desktop build passed strict signature verification and a hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 4,724 ms while an emulated guest and other tests ran.
+
 ### Checking all 30 Vim Ctrl-W bindings
 
 The test-only change at `28cc405` exercises [30 Vim pane shortcuts](../tests/parity/vim_windows.py) and one case that follows a Markdown link into a focused split. Each workflow verifies the active file, neighboring files, cursor, styles, saved edit and undo.
