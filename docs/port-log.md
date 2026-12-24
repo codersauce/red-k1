@@ -195,7 +195,9 @@ Each reference also matched 114 [indentation reports](../tests/parity/indent_com
 
 At `a1bc31e`, the [Vim text object tests](../tests/parity/vim_language_objects.py) added 94 selection, jump and swap histories across 17 bundled syntax IDs. One initial expectation changed. The HTML query selects only a whole comment, so `dik` leaves the file unchanged. The `57f1d90` Mac development build matched 422 styled screens and 188 saves per editor, including undo, against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
 
-The Intel Mac and Windows x64 builds at `57f1d90` passed static checks.
+The wider Mac development run passed all 90 groups against isolated Rust `80d78e10`, including 973 source screens and separate checks for query predicates, Markdown and restored styles.
+
+The Intel Mac and Windows x64 builds at `57f1d90` passed static checks. In an offline Wine 8 guest, seven checksums matched. Input and output, console commands, recovery, seven filetype cases, Lua rules, cleanup across 26 folders and runtime tools passed. The Mac host verified the 1072 × 634 frame and 160 × 168 picture, including corner colors, seams, orientation and transparency. Native Windows execution remains unverified.
 
 The frozen Apple Silicon archive at `57f1d90` (terminal digest prefix `922e58dd98b1`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 937 tests per runtime configuration. The process suite took 166.868 seconds, with 566 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks. The benchmark completed 100,000 moves and redraws in 2,090 ms while other comparisons ran.
 
