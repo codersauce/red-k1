@@ -239,6 +239,58 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/FormatDocument": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared manual formatting in both modes and directed Helix ranges, with local replies held across movement and edits. Checked missing providers, refused formatting, selection behavior and saved bytes around undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"reverse\":",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix",
+      "tests/parity/helix_language.py#\"format-no-server\":",
+      "tests/parity/helix_language.py#\"format-error\":",
+      "tests/parity/helix_language.py#\"edited\":",
+      "tests/parity/helix_language.py#\"rename-no-server\":",
+      "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "action/FormatSelection": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared manual formatting in both modes and directed Helix ranges, with local replies held across movement and edits. Checked missing providers, refused formatting, selection behavior and saved bytes around undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"reverse\":",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix",
+      "tests/parity/helix_language.py#\"format-no-server\":",
+      "tests/parity/helix_language.py#\"format-error\":",
+      "tests/parity/helix_language.py#\"edited\":",
+      "tests/parity/helix_language.py#\"rename-no-server\":",
+      "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "action/GoToDefinition": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared Vim and Helix definition warnings with LSP disabled or the capability absent. Followed jumps in both directions. K1 also stopped a queued line deletion in a mapping or macro and left ordinary keys usable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"unbound-vim\":",
+      "tests/parity/helix_language.py#\"unbound\":",
+      "tests/parity/helix_language.py#\"limited\":",
+      "tests/parity/helix_language.py#\"limited-vim\":",
+      "tests/mapped-edits.k1#a-missing-definition-stops-the-binding-but-keeps-jumps-usable"
+    ]
+  },
   "action/GoToLine": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -251,6 +303,21 @@
       "tests/parity/source_actions.json#tests/movement.rs:test_goto_line",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/Hover": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared destination, cursor, status and requested positions in live Helix definition, declaration, implementation, type, reference and hover histories. The tested Vim hover jumps keep the caret over the actual edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#for command in (\"gd\",",
+      "tests/parity/helix_language.py#\"hover-target\":",
+      "tests/parity/helix_language.py#\"hover-erase-vim\":",
+      "tests/parity/helix_language.py#def check_hover_cursor("
     ]
   },
   "action/IndentLine": {
@@ -639,6 +706,24 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/NextDiagnostic": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav\":",
+      "tests/parity/helix_language.py#\"diag-nav-vim\":",
+      "tests/parity/helix_language.py#\"diag-none\":",
+      "tests/parity/helix_language.py#\"diag-filter\":",
+      "tests/parity/helix_language.py#\"diag-line-vim\":",
+      "tests/parity/diagnostics.py#MESSAGES =",
+      "tests/parity/diagnostics.py#CASES ="
+    ]
+  },
   "action/NextWindow": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -651,6 +736,24 @@
       "tests/parity/source_actions.json#tests/movement.rs:split_windows_copy_then_independently_traverse_their_jumplists",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/OpenDiagnosticsPicker": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav\":",
+      "tests/parity/helix_language.py#\"diag-nav-vim\":",
+      "tests/parity/helix_language.py#\"diag-none\":",
+      "tests/parity/helix_language.py#\"diag-filter\":",
+      "tests/parity/helix_language.py#\"diag-line-vim\":",
+      "tests/parity/diagnostics.py#MESSAGES =",
+      "tests/parity/diagnostics.py#CASES ="
     ]
   },
   "action/OpenSyntaxPicker": {
@@ -695,6 +798,24 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/PreviousDiagnostic": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav\":",
+      "tests/parity/helix_language.py#\"diag-nav-vim\":",
+      "tests/parity/helix_language.py#\"diag-none\":",
+      "tests/parity/helix_language.py#\"diag-filter\":",
+      "tests/parity/helix_language.py#\"diag-line-vim\":",
+      "tests/parity/diagnostics.py#MESSAGES =",
+      "tests/parity/diagnostics.py#CASES ="
+    ]
+  },
   "action/Redo": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -707,6 +828,38 @@
       "tests/parity/source_actions.json#tests/editing.rs:rust_syntax_indentation_open_lines_closer_and_undo",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/ReloadLanguages": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Checked syntax overrides and reloading local language choices across edits, undo and forced saves. K1 process tests covered shebang changes, an unsaved document and retaining the live registry after an invalid reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#\"manual-reload\":",
+      "tests/parity/tool_selection.py#\"interpreter-off\":",
+      "tests/parity/tool_selection.py#def run(",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_invalid_language_keeps_the_entire_live_registry_until_a_successful_retry",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax"
+    ]
+  },
+  "action/RenameSymbol": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "In Vim and Helix checked rename prompt navigation, replacement, paste and cancellation. Compared language requests, target bytes, undo and redo with a local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"rename-nav\":",
+      "tests/parity/helix_language.py#\"rename-empty\":",
+      "tests/parity/helix_language.py#\"rename-paste\" + suffix",
+      "tests/parity/helix_language.py#\"rename-grow\" + suffix"
     ]
   },
   "action/RepeatLastChange": {
@@ -834,6 +987,24 @@
       "tests/parity/tmux_syntax.py#\"query\":"
     ]
   },
+  "action/ShowLineDiagnostics": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav\":",
+      "tests/parity/helix_language.py#\"diag-nav-vim\":",
+      "tests/parity/helix_language.py#\"diag-none\":",
+      "tests/parity/helix_language.py#\"diag-filter\":",
+      "tests/parity/helix_language.py#\"diag-line-vim\":",
+      "tests/parity/diagnostics.py#MESSAGES =",
+      "tests/parity/diagnostics.py#CASES ="
+    ]
+  },
   "action/SplitVertical": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -846,6 +1017,21 @@
       "tests/parity/source_actions.json#tests/movement.rs:split_windows_copy_then_independently_traverse_their_jumplists",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/StartRename": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "In Vim and Helix checked rename prompt navigation, replacement, paste and cancellation. Compared language requests, target bytes, undo and redo with a local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"rename-nav\":",
+      "tests/parity/helix_language.py#\"rename-empty\":",
+      "tests/parity/helix_language.py#\"rename-paste\" + suffix",
+      "tests/parity/helix_language.py#\"rename-grow\" + suffix"
     ]
   },
   "action/Undo": {
@@ -2292,6 +2478,36 @@
       "tests/parity/filetype_reports.py#def backup_and_markup("
     ]
   },
+  "tests-src/src/buffer.rs:2013/agent_edits_can_extend_but_cannot_replace_unsaved_human_changes": {
+    "k1": "8e62d52c7468cea70e7fe3fcea31a96c7dd48d02",
+    "note": "The local Agent fixture tried to replace an unsaved edit with the saved bytes. K1 refused it and retained both the draft and disk contents. Checked overwrite rejection and preservation of disjoint changes separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/agent-writes.k1#user-deletions-and-insertions-have-distinct-boundaries",
+      "tests/agent_writes_test.py#test_agent_cannot_replace_an_unsaved_edit_with_the_saved_image",
+      "tests/agent_writes_test.py#test_overwriting_user_text_is_rejected_without_an_approval_prompt",
+      "tests/agent_writes_test.py#test_approval_ignores_early_keys_and_paste_then_remembers_keep"
+    ]
+  },
+  "tests-src/src/buffer.rs:2023/agent_edits_do_not_reinsert_text_deleted_by_the_user": {
+    "k1": "8e62d52c7468cea70e7fe3fcea31a96c7dd48d02",
+    "note": "The local Agent fixture tried to replace an unsaved edit with the saved bytes. K1 refused it and retained both the draft and disk contents. Checked overwrite rejection and preservation of disjoint changes separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/agent-writes.k1#user-deletions-and-insertions-have-distinct-boundaries",
+      "tests/agent_writes_test.py#test_agent_cannot_replace_an_unsaved_edit_with_the_saved_image",
+      "tests/agent_writes_test.py#test_overwriting_user_text_is_rejected_without_an_approval_prompt",
+      "tests/agent_writes_test.py#test_approval_ignores_early_keys_and_paste_then_remembers_keep"
+    ]
+  },
   "tests-src/src/color.rs:404/a_color_with_other_letters_is_invalid": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared eight invalid theme color values, including non-ASCII and bad-length input. Checked the displayed error, cancellation and absence of a settings write.",
@@ -2303,6 +2519,207 @@
     "tests": [
       "tests/parity/theme_picker.py#INVALID_COLORS =",
       "tests/parity/theme_picker.py#assert current == source"
+    ]
+  },
+  "tests-src/src/config.rs:3190/invalid_action_sequence_is_rejected_as_one_unit": {
+    "k1": "1023f1ccb37f6aac2973057daa0ccebf8bae2022",
+    "note": "K1 verified malformed bindings, arrays rejected together, default preservation, valid sibling dispatch, quoted and dotted keys, and byte columns inside nested inline tables. Multiline examples in strings did not displace the diagnostic.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_invalid_group_members_leave_valid_bindings_and_precise_locations",
+      "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
+      "tests/cli_test.py#test_valid_key_in_a_partial_group_still_moves_the_cursor"
+    ]
+  },
+  "tests-src/src/config.rs:3311/diagnostic_paths_quote_dynamic_keys": {
+    "k1": "1023f1ccb37f6aac2973057daa0ccebf8bae2022",
+    "note": "K1 verified malformed bindings, arrays rejected together, default preservation, valid sibling dispatch, quoted and dotted keys, and byte columns inside nested inline tables. Multiline examples in strings did not displace the diagnostic.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_invalid_group_members_leave_valid_bindings_and_precise_locations",
+      "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
+      "tests/cli_test.py#test_valid_key_in_a_partial_group_still_moves_the_cursor"
+    ]
+  },
+  "tests-src/src/config.rs:3327/diagnostic_spans_use_the_full_table_path": {
+    "k1": "1023f1ccb37f6aac2973057daa0ccebf8bae2022",
+    "note": "K1 verified malformed bindings, arrays rejected together, default preservation, valid sibling dispatch, quoted and dotted keys, and byte columns inside nested inline tables. Multiline examples in strings did not displace the diagnostic.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_invalid_group_members_leave_valid_bindings_and_precise_locations",
+      "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
+      "tests/cli_test.py#test_valid_key_in_a_partial_group_still_moves_the_cursor"
+    ]
+  },
+  "tests-src/src/config.rs:5088/test_lsp_config_accepts_additional_servers": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/config.rs:5166/formatting_on_save_resolves_each_config_layer": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared forced and disabled automatic formatting and unsupported capabilities. Also covered explicit manual formatting. Coverage of combinations of setting layers remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"disabled\":",
+      "tests/parity/format_save.py#\"forced\":",
+      "tests/parity/format_save.py#\"unsupported\":",
+      "tests/parity/format_save.py#def options(",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix"
+    ]
+  },
+  "tests-src/src/config.rs:5299/test_lsp_config_accepts_document_selectors": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/editing/line_hunks.rs:332/hunks_reproduce_the_new_document_for_inserts_deletes_and_unicode": {
+    "k1": "8e62d52c7468cea70e7fe3fcea31a96c7dd48d02",
+    "note": "K1 applied small diffs over repeated characters, Unicode and line breaks, then checked full-file writes and a Helix reload including undo and redo. Checked the resulting bytes. The two implementations may choose different hunk boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/edit-ranges.k1#changes-keep-the-unchanged-gaps-in-order",
+      "tests/edit-ranges.k1#applying-and-reloading-repeated-rows-preserves-final-newlines",
+      "tests/agent_writes_test.py#test_agent_preserves_the_order_of_repeated_newlines"
+    ]
+  },
+  "tests-src/src/editing/line_hunks.rs:441/anchor_diff_uses_the_same_line_boundaries_as_its_offsets": {
+    "k1": "8e62d52c7468cea70e7fe3fcea31a96c7dd48d02",
+    "note": "K1 applied small diffs over repeated characters, Unicode and line breaks, then checked full-file writes and a Helix reload including undo and redo. Checked the resulting bytes. The two implementations may choose different hunk boundaries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/edit-ranges.k1#changes-keep-the-unchanged-gaps-in-order",
+      "tests/edit-ranges.k1#applying-and-reloading-repeated-rows-preserves-final-newlines",
+      "tests/agent_writes_test.py#test_agent_preserves_the_order_of_repeated_newlines"
+    ]
+  },
+  "tests-src/src/editor.rs:34060/agent_file_writes_never_replace_unsaved_human_edits": {
+    "k1": "8e62d52c7468cea70e7fe3fcea31a96c7dd48d02",
+    "note": "The local Agent fixture tried to replace an unsaved edit with the saved bytes. K1 refused it and retained both the draft and disk contents. Checked overwrite rejection and preservation of disjoint changes separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/agent-writes.k1#user-deletions-and-insertions-have-distinct-boundaries",
+      "tests/agent_writes_test.py#test_agent_cannot_replace_an_unsaved_edit_with_the_saved_image",
+      "tests/agent_writes_test.py#test_overwriting_user_text_is_rejected_without_an_approval_prompt",
+      "tests/agent_writes_test.py#test_approval_ignores_early_keys_and_paste_then_remembers_keep"
+    ]
+  },
+  "tests-src/src/editor.rs:34524/explicit_language_reload_updates_detection_and_preserves_dirty_buffer": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Checked syntax overrides and reloading local language choices across edits, undo and forced saves. K1 process tests covered shebang changes, an unsaved document and retaining the live registry after an invalid reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#\"manual-reload\":",
+      "tests/parity/tool_selection.py#\"interpreter-off\":",
+      "tests/parity/tool_selection.py#def run(",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_invalid_language_keeps_the_entire_live_registry_until_a_successful_retry",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax"
+    ]
+  },
+  "tests-src/src/editor.rs:34560/shebang_reload_updates_open_unsaved_buffer": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Checked syntax overrides and reloading local language choices across edits, undo and forced saves. K1 process tests covered shebang changes, an unsaved document and retaining the live registry after an invalid reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#\"manual-reload\":",
+      "tests/parity/tool_selection.py#\"interpreter-off\":",
+      "tests/parity/tool_selection.py#def run(",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_invalid_language_keeps_the_entire_live_registry_until_a_successful_retry",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax"
+    ]
+  },
+  "tests-src/src/editor.rs:34588/rejected_language_reload_keeps_previous_registry_and_configuration": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Checked syntax overrides and reloading local language choices across edits, undo and forced saves. K1 process tests covered shebang changes, an unsaved document and retaining the live registry after an invalid reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#\"manual-reload\":",
+      "tests/parity/tool_selection.py#\"interpreter-off\":",
+      "tests/parity/tool_selection.py#def run(",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_invalid_language_keeps_the_entire_live_registry_until_a_successful_retry",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax"
+    ]
+  },
+  "tests-src/src/editor.rs:34621/colon_language_reload_dispatches_the_explicit_reload_action": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Checked syntax overrides and reloading local language choices across edits, undo and forced saves. K1 process tests covered shebang changes, an unsaved document and retaining the live registry after an invalid reload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/tool_selection.py#\"manual-reload\":",
+      "tests/parity/tool_selection.py#\"interpreter-off\":",
+      "tests/parity/tool_selection.py#def run(",
+      "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
+      "tests/languages_reload_test.py#test_invalid_language_keeps_the_entire_live_registry_until_a_successful_retry",
+      "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax"
     ]
   },
   "tests-src/src/editor.rs:36582/only_a_line_feed_ends_a_line": {
@@ -2334,6 +2751,415 @@
       "tests/mapped-edits.k1#mapped-linewise-yanks-preserve-the-final-scalar"
     ]
   },
+  "tests-src/src/editor.rs:36619/jumps_still_work_after_go_to_definition_without_a_language_server": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared Vim and Helix definition warnings with LSP disabled or the capability absent. Followed jumps in both directions. K1 also stopped a queued line deletion in a mapping or macro and left ordinary keys usable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"unbound-vim\":",
+      "tests/parity/helix_language.py#\"unbound\":",
+      "tests/parity/helix_language.py#\"limited\":",
+      "tests/parity/helix_language.py#\"limited-vim\":",
+      "tests/mapped-edits.k1#a-missing-definition-stops-the-binding-but-keeps-jumps-usable"
+    ]
+  },
+  "tests-src/src/editor.rs:44740/diagnostic_navigation_orders_utf16_positions_without_wrapping": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav\":",
+      "tests/parity/helix_language.py#\"diag-nav-vim\":",
+      "tests/parity/helix_language.py#\"diag-none\":",
+      "tests/parity/helix_language.py#\"diag-filter\":",
+      "tests/parity/helix_language.py#\"diag-line-vim\":",
+      "tests/parity/diagnostics.py#MESSAGES =",
+      "tests/parity/diagnostics.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:44818/diagnostic_navigation_warns_without_diagnostics": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav\":",
+      "tests/parity/helix_language.py#\"diag-nav-vim\":",
+      "tests/parity/helix_language.py#\"diag-none\":",
+      "tests/parity/helix_language.py#\"diag-filter\":",
+      "tests/parity/helix_language.py#\"diag-line-vim\":",
+      "tests/parity/diagnostics.py#MESSAGES =",
+      "tests/parity/diagnostics.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor.rs:45374/stale_formatting_response_is_rejected_without_an_action": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared manual formatting in both modes and directed Helix ranges, with local replies held across movement and edits. Checked missing providers, refused formatting, selection behavior and saved bytes around undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"reverse\":",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix",
+      "tests/parity/helix_language.py#\"format-no-server\":",
+      "tests/parity/helix_language.py#\"format-error\":",
+      "tests/parity/helix_language.py#\"edited\":",
+      "tests/parity/helix_language.py#\"rename-no-server\":",
+      "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "tests-src/src/editor.rs:45596/code_action_response_opens_picker_with_safe_embedded_edit": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared held requests, cancellation, a late reply and an error. Compared an action with an embedded edit and command, including saves before and after undo. The fixture recorded command requests without executing them.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"action-late\":",
+      "tests/parity/helix_language.py#\"action-error\":",
+      "tests/parity/helix_language.py#\"action-both\":",
+      "tests/parity/helix_language.py#\"action-held\":"
+    ]
+  },
+  "tests-src/src/editor.rs:45914/closing_a_loading_code_action_picker_ignores_its_late_response": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared held requests, cancellation, a late reply and an error. Compared an action with an embedded edit and command, including saves before and after undo. The fixture recorded command requests without executing them.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"action-late\":",
+      "tests/parity/helix_language.py#\"action-error\":",
+      "tests/parity/helix_language.py#\"action-both\":",
+      "tests/parity/helix_language.py#\"action-held\":"
+    ]
+  },
+  "tests-src/src/editor.rs:45972/failed_code_action_requests_close_the_loading_picker": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared held requests, cancellation, a late reply and an error. Compared an action with an embedded edit and command, including saves before and after undo. The fixture recorded command requests without executing them.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"action-late\":",
+      "tests/parity/helix_language.py#\"action-error\":",
+      "tests/parity/helix_language.py#\"action-both\":",
+      "tests/parity/helix_language.py#\"action-held\":"
+    ]
+  },
+  "tests-src/src/editor.rs:46525/rename_response_creates_an_atomic_workspace_edit_action": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "In Vim and Helix checked rename prompt navigation, replacement, paste and cancellation. Compared language requests, target bytes, undo and redo with a local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"rename-nav\":",
+      "tests/parity/helix_language.py#\"rename-empty\":",
+      "tests/parity/helix_language.py#\"rename-paste\" + suffix",
+      "tests/parity/helix_language.py#\"rename-grow\" + suffix"
+    ]
+  },
+  "tests-src/src/editor.rs:46976/format_on_save_response_applies_the_edit_before_writing_and_does_not_recurse": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"new-language\":",
+      "tests/parity/format_save.py#\"first-rust\":",
+      "tests/parity/format_save.py#\"repeat\":",
+      "tests/parity/format_save.py#\"initialize\":",
+      "tests/parity/format_save.py#\"enew\":",
+      "tests/parity/format_save.py#def events(",
+      "tests/parity/format_save.py#def run("
+    ]
+  },
+  "tests-src/src/editor.rs:47022/format_on_save_preserves_external_changes_while_formatting_is_pending": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Held formatter replies across a competing file, a later edit and a forced save elsewhere. Checked disk bytes, the retained draft and which language document closes or reopens after rejection.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"stale\":",
+      "tests/parity/format_save.py#\"race\":",
+      "tests/parity/format_save.py#\"force-later\":",
+      "tests/parity/format_save.py#\"malformed\":",
+      "tests/parity/format_save.py#wait_for(\"didOpen\", old, 2)",
+      "tests/parity/format_save.py#assert saved[1] == other"
+    ]
+  },
+  "tests-src/src/editor.rs:47125/format_on_save_can_create_a_named_unsaved_file_after_applying_edits": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"new-language\":",
+      "tests/parity/format_save.py#\"first-rust\":",
+      "tests/parity/format_save.py#\"repeat\":",
+      "tests/parity/format_save.py#\"initialize\":",
+      "tests/parity/format_save.py#\"enew\":",
+      "tests/parity/format_save.py#def events(",
+      "tests/parity/format_save.py#def run("
+    ]
+  },
+  "tests-src/src/editor.rs:47398/format_on_save_waits_for_delayed_lsp_initialize_and_saves_once": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"new-language\":",
+      "tests/parity/format_save.py#\"first-rust\":",
+      "tests/parity/format_save.py#\"repeat\":",
+      "tests/parity/format_save.py#\"initialize\":",
+      "tests/parity/format_save.py#\"enew\":",
+      "tests/parity/format_save.py#def events(",
+      "tests/parity/format_save.py#def run("
+    ]
+  },
+  "tests-src/src/editor.rs:47757/first_save_as_uses_the_target_formatter_after_delayed_initialize": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"new-language\":",
+      "tests/parity/format_save.py#\"first-rust\":",
+      "tests/parity/format_save.py#\"repeat\":",
+      "tests/parity/format_save.py#\"initialize\":",
+      "tests/parity/format_save.py#\"enew\":",
+      "tests/parity/format_save.py#def events(",
+      "tests/parity/format_save.py#def run("
+    ]
+  },
+  "tests-src/src/editor.rs:47790/named_save_as_uses_the_destination_language_formatter": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"new-language\":",
+      "tests/parity/format_save.py#\"first-rust\":",
+      "tests/parity/format_save.py#\"repeat\":",
+      "tests/parity/format_save.py#\"initialize\":",
+      "tests/parity/format_save.py#\"enew\":",
+      "tests/parity/format_save.py#def events(",
+      "tests/parity/format_save.py#def run("
+    ]
+  },
+  "tests-src/src/editor.rs:48145/a_newer_write_supersedes_pending_format_and_rollback": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Held formatter replies across a competing file, a later edit and a forced save elsewhere. Checked disk bytes, the retained draft and which language document closes or reopens after rejection.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"stale\":",
+      "tests/parity/format_save.py#\"race\":",
+      "tests/parity/format_save.py#\"force-later\":",
+      "tests/parity/format_save.py#\"malformed\":",
+      "tests/parity/format_save.py#wait_for(\"didOpen\", old, 2)",
+      "tests/parity/format_save.py#assert saved[1] == other"
+    ]
+  },
+  "tests-src/src/editor.rs:48217/stale_and_malformed_save_as_format_responses_restore_the_source_identity": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Held formatter replies across a competing file, a later edit and a forced save elsewhere. Checked disk bytes, the retained draft and which language document closes or reopens after rejection.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"stale\":",
+      "tests/parity/format_save.py#\"race\":",
+      "tests/parity/format_save.py#\"force-later\":",
+      "tests/parity/format_save.py#\"malformed\":",
+      "tests/parity/format_save.py#wait_for(\"didOpen\", old, 2)",
+      "tests/parity/format_save.py#assert saved[1] == other"
+    ]
+  },
+  "tests-src/src/editor.rs:48409/no_server_does_not_leave_manual_format_code_action_or_rename_pending": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared manual formatting in both modes and directed Helix ranges, with local replies held across movement and edits. Checked missing providers, refused formatting, selection behavior and saved bytes around undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"reverse\":",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix",
+      "tests/parity/helix_language.py#\"format-no-server\":",
+      "tests/parity/helix_language.py#\"format-error\":",
+      "tests/parity/helix_language.py#\"edited\":",
+      "tests/parity/helix_language.py#\"rename-no-server\":",
+      "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "tests-src/src/editor.rs:48434/stale_format_on_save_response_cancels_the_pending_save": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Held formatter replies across a competing file, a later edit and a forced save elsewhere. Checked disk bytes, the retained draft and which language document closes or reopens after rejection.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"stale\":",
+      "tests/parity/format_save.py#\"race\":",
+      "tests/parity/format_save.py#\"force-later\":",
+      "tests/parity/format_save.py#\"malformed\":",
+      "tests/parity/format_save.py#wait_for(\"didOpen\", old, 2)",
+      "tests/parity/format_save.py#assert saved[1] == other"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3769/felix_native_range_format_reports_reference_errors_and_preserves_selections": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared manual formatting in both modes and directed Helix ranges, with local replies held across movement and edits. Checked missing providers, refused formatting, selection behavior and saved bytes around undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"reverse\":",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix",
+      "tests/parity/helix_language.py#\"format-no-server\":",
+      "tests/parity/helix_language.py#\"format-error\":",
+      "tests/parity/helix_language.py#\"edited\":",
+      "tests/parity/helix_language.py#\"rename-no-server\":",
+      "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4095/navigation_diagnostics_convert_utf16_and_select_in_motion_order": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"diag-nav\":",
+      "tests/parity/helix_language.py#\"diag-nav-vim\":",
+      "tests/parity/helix_language.py#\"diag-none\":",
+      "tests/parity/helix_language.py#\"diag-filter\":",
+      "tests/parity/helix_language.py#\"diag-line-vim\":",
+      "tests/parity/diagnostics.py#MESSAGES =",
+      "tests/parity/diagnostics.py#CASES ="
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4283/navigation_routes_lsp_location_links_for_all_destinations": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared destination, cursor, status and requested positions in live Helix definition, declaration, implementation, type, reference and hover histories. The tested Vim hover jumps keep the caret over the actual edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#for command in (\"gd\",",
+      "tests/parity/helix_language.py#\"hover-target\":",
+      "tests/parity/helix_language.py#\"hover-erase-vim\":",
+      "tests/parity/helix_language.py#def check_hover_cursor("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4310/navigation_to_a_definition_without_a_server_leaves_nothing_pending": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared Vim and Helix definition warnings with LSP disabled or the capability absent. Followed jumps in both directions. K1 also stopped a queued line deletion in a mapping or macro and left ordinary keys usable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"unbound-vim\":",
+      "tests/parity/helix_language.py#\"unbound\":",
+      "tests/parity/helix_language.py#\"limited\":",
+      "tests/parity/helix_language.py#\"limited-vim\":",
+      "tests/mapped-edits.k1#a-missing-definition-stops-the-binding-but-keeps-jumps-usable"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4641/helix_jumplist_records_definition_references_and_picker_jumps": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared destination, cursor, status and requested positions in live Helix definition, declaration, implementation, type, reference and hover histories. The tested Vim hover jumps keep the caret over the actual edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#for command in (\"gd\",",
+      "tests/parity/helix_language.py#\"hover-target\":",
+      "tests/parity/helix_language.py#\"hover-erase-vim\":",
+      "tests/parity/helix_language.py#def check_hover_cursor("
+    ]
+  },
+  "tests-src/src/editor/filetype_tests.rs:133/a_late_result_cannot_reclassify_a_renamed_or_edited_buffer": {
+    "k1": "a63fa3f707d58e4bd55d73206b4ee49e1d59353d",
+    "note": "Exercised edits, manual syntax and automatic detection in five paired histories with 45 styled screens and ten saves. K1 separately checked stale replies and rejected settings reloads without losing the draft. Tool selection is checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/filetype_callbacks.py#def trial(",
+      "tests/parity/filetype_callbacks.py#\"manual\":",
+      "tests/parity/filetype_callbacks.py#\"off\":",
+      "tests/languages_reload_test.py#test_filetype_callback_reload_is_atomic_and_keeps_the_draft",
+      "tests/filetype-callbacks.k1#manual-syntax-reload-edit-and-close-invalidate-late-replies",
+      "tests/filetypes.k1#live-rules-use-the-edited-lines-and-keep-manual-syntax",
+      "tests/filetypes.k1#live-modelines-at-both-edges-survive-the-quick-check",
+      "tests/parity/tool_selection.py#\"modeline\":",
+      "tests/parity/tool_selection.py#\"manual-off\":",
+      "tests/parity/tool_selection.py#def run("
+    ]
+  },
   "tests-src/src/editor/filetype_tests.rs:159/tmux_viewport_keeps_continued_strings_and_refreshes_after_edits": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed continued strings, scrolling, edits, undo, splits and a picker preview. Checked styled rows with a separate K1 test across revisions.",
@@ -2347,6 +3173,69 @@
       "tests/parity/tmux_syntax.py#\"preview\":",
       "tests/parity/tmux_syntax.py#\"split\":",
       "tests/tmux.k1#a-scrolled-quote-follows-its-own-revision"
+    ]
+  },
+  "tests-src/src/editor/filetype_tests.rs:23/cached_decision_follows_document_changes_not_visible_rows": {
+    "k1": "a63fa3f707d58e4bd55d73206b4ee49e1d59353d",
+    "note": "Exercised edits, manual syntax and automatic detection in five paired histories with 45 styled screens and ten saves. K1 separately checked stale replies and rejected settings reloads without losing the draft. Tool selection is checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/filetype_callbacks.py#def trial(",
+      "tests/parity/filetype_callbacks.py#\"manual\":",
+      "tests/parity/filetype_callbacks.py#\"off\":",
+      "tests/languages_reload_test.py#test_filetype_callback_reload_is_atomic_and_keeps_the_draft",
+      "tests/filetype-callbacks.k1#manual-syntax-reload-edit-and-close-invalidate-late-replies",
+      "tests/filetypes.k1#live-rules-use-the-edited-lines-and-keep-manual-syntax",
+      "tests/filetypes.k1#live-modelines-at-both-edges-survive-the-quick-check",
+      "tests/parity/tool_selection.py#\"modeline\":",
+      "tests/parity/tool_selection.py#\"manual-off\":",
+      "tests/parity/tool_selection.py#def run("
+    ]
+  },
+  "tests-src/src/editor/filetype_tests.rs:50/explicit_choices_override_modelines_without_touching_the_document": {
+    "k1": "a63fa3f707d58e4bd55d73206b4ee49e1d59353d",
+    "note": "Exercised edits, manual syntax and automatic detection in five paired histories with 45 styled screens and ten saves. K1 separately checked stale replies and rejected settings reloads without losing the draft. Tool selection is checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/filetype_callbacks.py#def trial(",
+      "tests/parity/filetype_callbacks.py#\"manual\":",
+      "tests/parity/filetype_callbacks.py#\"off\":",
+      "tests/languages_reload_test.py#test_filetype_callback_reload_is_atomic_and_keeps_the_draft",
+      "tests/filetype-callbacks.k1#manual-syntax-reload-edit-and-close-invalidate-late-replies",
+      "tests/filetypes.k1#live-rules-use-the-edited-lines-and-keep-manual-syntax",
+      "tests/filetypes.k1#live-modelines-at-both-edges-survive-the-quick-check",
+      "tests/parity/tool_selection.py#\"modeline\":",
+      "tests/parity/tool_selection.py#\"manual-off\":",
+      "tests/parity/tool_selection.py#def run("
+    ]
+  },
+  "tests-src/src/editor/filetype_tests.rs:85/rules_reload_atomically_and_content_never_selects_a_formatter": {
+    "k1": "a63fa3f707d58e4bd55d73206b4ee49e1d59353d",
+    "note": "Exercised edits, manual syntax and automatic detection in five paired histories with 45 styled screens and ten saves. K1 separately checked stale replies and rejected settings reloads without losing the draft. Tool selection is checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/filetype_callbacks.py#def trial(",
+      "tests/parity/filetype_callbacks.py#\"manual\":",
+      "tests/parity/filetype_callbacks.py#\"off\":",
+      "tests/languages_reload_test.py#test_filetype_callback_reload_is_atomic_and_keeps_the_draft",
+      "tests/filetype-callbacks.k1#manual-syntax-reload-edit-and-close-invalidate-late-replies",
+      "tests/filetypes.k1#live-rules-use-the-edited-lines-and-keep-manual-syntax",
+      "tests/filetypes.k1#live-modelines-at-both-edges-survive-the-quick-check",
+      "tests/parity/tool_selection.py#\"modeline\":",
+      "tests/parity/tool_selection.py#\"manual-off\":",
+      "tests/parity/tool_selection.py#def run("
     ]
   },
   "tests-src/src/editor/lsp_coordinator.rs:270/only_a_lone_carriage_return_keeps_the_full_text_fallback": {
@@ -2439,6 +3328,410 @@
       "tests/parity/key_reports.py#def compare(",
       "tests/parity/cli_reports.py#KEYS =",
       "tests/parity/cli_reports.py#ENVIRONMENTS ="
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:1898/a_feature_may_be_described_by_an_object": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "Compared reloads over dirty text and checked 48 changes in server order with preserved mirrors, versions, reports and outstanding pulls. Separate local tests exercised a capability object, two action sources and out-of-order replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#RELOAD =",
+      "tests/parity/multi_servers.py#def record(",
+      "tests/companions.k1#moving-between-primary-and-companion-preserves-live-state",
+      "tests/companions.k1#out-of-order-actions-use-the-producers-document-version",
+      "tests/companions.k1#capabilities-and-diagnostics-have-independent-owners",
+      "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:1937/resolves_configured_language_by_extension": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2095/overlapping_servers_resolve_all_matches_by_name": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2115/resolves_document_selector_language_by_extension": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2137/exact_filenames_take_priority_over_extension_selectors": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2167/exact_filename_tier_keeps_all_exact_matches": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2274/reconfigure_preserves_unmodified_running_clients_and_open_documents": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "Compared reloads over dirty text and checked 48 changes in server order with preserved mirrors, versions, reports and outstanding pulls. Separate local tests exercised a capability object, two action sources and out-of-order replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#RELOAD =",
+      "tests/parity/multi_servers.py#def record(",
+      "tests/companions.k1#moving-between-primary-and-companion-preserves-live-state",
+      "tests/companions.k1#out-of-order-actions-use-the-producers-document-version",
+      "tests/companions.k1#capabilities-and-diagnostics-have-independent-owners",
+      "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2533/disabled_lsp_returns_none": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2545/did_change_opens_a_document_once_and_reuses_its_client": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2579/document_lifecycle_reaches_every_matching_client": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2679/document_features_route_to_the_first_capable_attachment": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "In 22 paired histories checked each receiving process, URI, language ID and version. Included a local pack, duplicate selectors, per-server first match, disabled LSP, exact names and formatting on just the second server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#def settings(",
+      "tests/parity/multi_servers.py#def install(",
+      "tests/parity/multi_servers.py#def trial(",
+      "tests/parity/multi_servers.py#\"secondary-format\"",
+      "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2875/document_versions_are_scoped_to_the_originating_attachment": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "Compared reloads over dirty text and checked 48 changes in server order with preserved mirrors, versions, reports and outstanding pulls. Separate local tests exercised a capability object, two action sources and out-of-order replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#RELOAD =",
+      "tests/parity/multi_servers.py#def record(",
+      "tests/companions.k1#moving-between-primary-and-companion-preserves-live-state",
+      "tests/companions.k1#out-of-order-actions-use-the-producers-document-version",
+      "tests/companions.k1#capabilities-and-diagnostics-have-independent-owners",
+      "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
+    ]
+  },
+  "tests-src/src/lsp/manager.rs:2928/code_actions_reach_every_capable_attachment_with_owned_diagnostics": {
+    "k1": "279f8da7891e56087c60831e08479784ed3040b8",
+    "note": "Compared reloads over dirty text and checked 48 changes in server order with preserved mirrors, versions, reports and outstanding pulls. Separate local tests exercised a capability object, two action sources and out-of-order replies.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_servers.py#RELOAD =",
+      "tests/parity/multi_servers.py#def record(",
+      "tests/companions.k1#moving-between-primary-and-companion-preserves-live-state",
+      "tests/companions.k1#out-of-order-actions-use-the-producers-document-version",
+      "tests/companions.k1#capabilities-and-diagnostics-have-independent-owners",
+      "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
+    ]
+  },
+  "tests-src/src/session.rs:2252/future_snapshot_versions_fail_without_mutation": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "K1 checked private checkpoint mode, damaged data and future versions, links and divergent content. These are resume and cleanup cases, limited to the tested filesystem.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/session_test.py#test_automatic_snapshot_recovers_a_dirty_owner_and_rotates_generations",
+      "tests/session_test.py#test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched"
+    ]
+  },
+  "tests-src/src/session.rs:2602/unsafe_snapshot_files_fail_closed_for_load_write_and_resume": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "K1 checked private checkpoint mode, damaged data and future versions, links and divergent content. These are resume and cleanup cases, limited to the tested filesystem.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/session_test.py#test_automatic_snapshot_recovers_a_dirty_owner_and_rotates_generations",
+      "tests/session_test.py#test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched"
+    ]
+  },
+  "tests-src/src/session.rs:3014/snapshots_are_owner_only": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "K1 checked private checkpoint mode, damaged data and future versions, links and divergent content. These are resume and cleanup cases, limited to the tested filesystem.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/session_test.py#test_automatic_snapshot_recovers_a_dirty_owner_and_rotates_generations",
+      "tests/session_test.py#test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched"
+    ]
+  },
+  "tests-src/src/session.rs:3370/a_running_editor_keeps_others_out_of_its_recovery_session": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "Compared claims, releasing and reopening a store, another dirty draft and refusal of a clean fallback. Verified that a Rust import leaves the original files intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ownership.py#def resume(",
+      "tests/parity/ownership.py#def rejected(",
+      "tests/parity/ownership.py#def cross_import(",
+      "tests/session_test.py#test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores",
+      "tests/session_test.py#test_resume_claim_outlives_the_first_write"
+    ]
+  },
+  "tests-src/src/session.rs:3400/resume_skips_an_open_session_only_for_other_unsaved_work": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "Compared claims, releasing and reopening a store, another dirty draft and refusal of a clean fallback. Verified that a Rust import leaves the original files intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ownership.py#def resume(",
+      "tests/parity/ownership.py#def rejected(",
+      "tests/parity/ownership.py#def cross_import(",
+      "tests/session_test.py#test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores",
+      "tests/session_test.py#test_resume_claim_outlives_the_first_write"
+    ]
+  },
+  "tests-src/src/session.rs:3419/resume_prefers_older_dirty_work_and_reuses_its_owner_until_clean": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "Compared claims, releasing and reopening a store, another dirty draft and refusal of a clean fallback. Verified that a Rust import leaves the original files intact.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ownership.py#def resume(",
+      "tests/parity/ownership.py#def rejected(",
+      "tests/parity/ownership.py#def cross_import(",
+      "tests/session_test.py#test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores",
+      "tests/session_test.py#test_resume_claim_outlives_the_first_write"
+    ]
+  },
+  "tests-src/src/session/cleanup.rs:183/only_the_newest_finished_sessions_stay": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "With private homes, compared 32 recovery folders in each editor. Both removed three older clean stores and then the released owner on restart. K1 also checked the 30-day boundary to a nanosecond and left unreadable or replaced generations alone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_cleanup.py#def retention(",
+      "tests/parity/session_cleanup.py#unclaimed-29",
+      "tests/parity/session_cleanup.py#active.with_name",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
+      "tests/cleanup.k1#clock-grace-and-session-names",
+      "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
+    ]
+  },
+  "tests-src/src/session/cleanup.rs:193/a_session_with_unsaved_work_stays": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "With private homes, compared 32 recovery folders in each editor. Both removed three older clean stores and then the released owner on restart. K1 also checked the 30-day boundary to a nanosecond and left unreadable or replaced generations alone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_cleanup.py#def retention(",
+      "tests/parity/session_cleanup.py#unclaimed-29",
+      "tests/parity/session_cleanup.py#active.with_name",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
+      "tests/cleanup.k1#clock-grace-and-session-names",
+      "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
+    ]
+  },
+  "tests-src/src/session/cleanup.rs:202/a_session_in_use_stays_until_it_ends": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "With private homes, compared 32 recovery folders in each editor. Both removed three older clean stores and then the released owner on restart. K1 also checked the 30-day boundary to a nanosecond and left unreadable or replaced generations alone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_cleanup.py#def retention(",
+      "tests/parity/session_cleanup.py#unclaimed-29",
+      "tests/parity/session_cleanup.py#active.with_name",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
+      "tests/cleanup.k1#clock-grace-and-session-names",
+      "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
+    ]
+  },
+  "tests-src/src/session/cleanup.rs:220/folders_that_are_not_clearly_finished_editors_stay": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "With private homes, compared 32 recovery folders in each editor. Both removed three older clean stores and then the released owner on restart. K1 also checked the 30-day boundary to a nanosecond and left unreadable or replaced generations alone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_cleanup.py#def retention(",
+      "tests/parity/session_cleanup.py#unclaimed-29",
+      "tests/parity/session_cleanup.py#active.with_name",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
+      "tests/cleanup.k1#clock-grace-and-session-names",
+      "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
+    ]
+  },
+  "tests-src/src/session/cleanup.rs:248/a_folder_from_before_claims_stays_for_a_month": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "With private homes, compared 32 recovery folders in each editor. Both removed three older clean stores and then the released owner on restart. K1 also checked the 30-day boundary to a nanosecond and left unreadable or replaced generations alone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_cleanup.py#def retention(",
+      "tests/parity/session_cleanup.py#unclaimed-29",
+      "tests/parity/session_cleanup.py#active.with_name",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
+      "tests/cleanup.k1#clock-grace-and-session-names",
+      "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
+    ]
+  },
+  "tests-src/src/session/cleanup.rs:261/a_link_to_another_folder_is_left_alone": {
+    "k1": "a8e42029bda8eb0584340ff7c8079262a16cebe1",
+    "note": "With private homes, compared 32 recovery folders in each editor. Both removed three older clean stores and then the released owner on restart. K1 also checked the 30-day boundary to a nanosecond and left unreadable or replaced generations alone.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/session_cleanup.py#def retention(",
+      "tests/parity/session_cleanup.py#unclaimed-29",
+      "tests/parity/session_cleanup.py#active.with_name",
+      "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
+      "tests/cleanup.k1#clock-grace-and-session-names",
+      "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
     ]
   },
   "tests-src/src/ui/picker.rs:7218/tmux_location_preview_styles_continued_strings_after_scrolling": {
@@ -4654,6 +5947,327 @@
       "tests/parity/filetype_reports.py#def package_defaults(",
       "tests/filetypes.k1#upstream-filetypes()",
       "tests/filetypes.k1#supplemental-filetypes()"
+    ]
+  },
+  "tests-tests/tests/filetype_detection.rs:50/configured_callbacks_use_captures_and_can_decline_without_access_to_the_host": {
+    "k1": "a63fa3f707d58e4bd55d73206b4ee49e1d59353d",
+    "note": "Compared 74 file and named stdin results and eight rejected configurations. Covered callback order, restricted globals, captures, input and resource limits, return types, state isolation and fallback after failure.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/filetype_callbacks.py#def scenarios(",
+      "tests/parity/filetype_callbacks.py#RESTRICTED =",
+      "tests/parity/filetype_callbacks.py#def reports(",
+      "tests/filetype-callbacks.k1#compile-and-run-have-separate-limits",
+      "tests/filetype-callbacks.k1#fresh-lua-environments-copy-only-the-result",
+      "tests/filetype-callbacks.k1#name-only-rules-never-queue-a-callback"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1022/agent_lsp_status_and_prepare_are_typed_and_do_not_move_the_cursor": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Used a local Agent stand-in and language server for status, hidden targets and rename preparation, preview and apply. Checked ownership, overlapping edits, outside paths, versions, disk changes, focus, and undo per file. Kept real providers disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def rename_events(",
+      "tests/parity/agent_language.py#def trial(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/agent_language_test.py#test_preview_keeps_focus_and_apply_is_undoable_per_file",
+      "tests/agent_language_test.py#test_changed_disk_target_aborts_the_entire_plan",
+      "tests/agent_language_test.py#test_reopening_a_target_requires_another_preview"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1060/agent_lsp_works_on_files_read_from_disk_without_switching_buffers": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Used a local Agent stand-in and language server for status, hidden targets and rename preparation, preview and apply. Checked ownership, overlapping edits, outside paths, versions, disk changes, focus, and undo per file. Kept real providers disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def rename_events(",
+      "tests/parity/agent_language.py#def trial(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/agent_language_test.py#test_preview_keeps_focus_and_apply_is_undoable_per_file",
+      "tests/agent_language_test.py#test_changed_disk_target_aborts_the_entire_plan",
+      "tests/agent_language_test.py#test_reopening_a_target_requires_another_preview"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1095/agent_lsp_rejects_split_surrogates_and_unsupported_operations": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Used a local Agent stand-in and language server for status, hidden targets and rename preparation, preview and apply. Checked ownership, overlapping edits, outside paths, versions, disk changes, focus, and undo per file. Kept real providers disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def rename_events(",
+      "tests/parity/agent_language.py#def trial(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/agent_language_test.py#test_preview_keeps_focus_and_apply_is_undoable_per_file",
+      "tests/agent_language_test.py#test_changed_disk_target_aborts_the_entire_plan",
+      "tests/agent_language_test.py#test_reopening_a_target_requires_another_preview"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1135/agent_lsp_rename_previews_and_applies_across_files_without_saving": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Used a local Agent stand-in and language server for status, hidden targets and rename preparation, preview and apply. Checked ownership, overlapping edits, outside paths, versions, disk changes, focus, and undo per file. Kept real providers disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def rename_events(",
+      "tests/parity/agent_language.py#def trial(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/agent_language_test.py#test_preview_keeps_focus_and_apply_is_undoable_per_file",
+      "tests/agent_language_test.py#test_changed_disk_target_aborts_the_entire_plan",
+      "tests/agent_language_test.py#test_reopening_a_target_requires_another_preview"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1239/agent_lsp_preview_rechecks_unopened_disk_targets_and_session_ownership": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Used a local Agent stand-in and language server for status, hidden targets and rename preparation, preview and apply. Checked ownership, overlapping edits, outside paths, versions, disk changes, focus, and undo per file. Kept real providers disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def rename_events(",
+      "tests/parity/agent_language.py#def trial(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/agent_language_test.py#test_preview_keeps_focus_and_apply_is_undoable_per_file",
+      "tests/agent_language_test.py#test_changed_disk_target_aborts_the_entire_plan",
+      "tests/agent_language_test.py#test_reopening_a_target_requires_another_preview"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1276/agent_lsp_rejects_unsafe_or_invalid_edits_before_mutation": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Used a local Agent stand-in and language server for status, hidden targets and rename preparation, preview and apply. Checked ownership, overlapping edits, outside paths, versions, disk changes, focus, and undo per file. Kept real providers disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#def rename_events(",
+      "tests/parity/agent_language.py#def trial(",
+      "tests/agent_language_test.py#def rename_calls(",
+      "tests/agent_language_test.py#test_preview_keeps_focus_and_apply_is_undoable_per_file",
+      "tests/agent_language_test.py#test_changed_disk_target_aborts_the_entire_plan",
+      "tests/agent_language_test.py#test_reopening_a_target_requires_another_preview"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1304/agent_lsp_receives_diagnostics_with_display_disabled_and_paginates": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared paginated diagnostics, filtering, hidden buffers, workspace queries, push and pull reports, timeouts and version changes. K1 also checked that refreshing one source preserves other reports and that stale diagnostics never count as clean.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#CASES =",
+      "tests/parity/agent_language.py#def compare(",
+      "tests/agent_language_test.py#def queries(",
+      "tests/agent_language_test.py#test_workspace_filters_unopened_sensitive_files_and_related_locations",
+      "tests/agent_language_test.py#test_mixed_refresh_replaces_only_one_channel_and_deduplicates",
+      "tests/agent_language_test.py#test_stale_refresh_is_not_a_clean_report",
+      "tests/agent_language_test.py#test_hidden_refresh_does_not_switch_active_buffer"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1363/agent_lsp_push_only_diagnostics_do_not_claim_refresh_or_cleanliness": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared paginated diagnostics, filtering, hidden buffers, workspace queries, push and pull reports, timeouts and version changes. K1 also checked that refreshing one source preserves other reports and that stale diagnostics never count as clean.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#CASES =",
+      "tests/parity/agent_language.py#def compare(",
+      "tests/agent_language_test.py#def queries(",
+      "tests/agent_language_test.py#test_workspace_filters_unopened_sensitive_files_and_related_locations",
+      "tests/agent_language_test.py#test_mixed_refresh_replaces_only_one_channel_and_deduplicates",
+      "tests/agent_language_test.py#test_stale_refresh_is_not_a_clean_report",
+      "tests/agent_language_test.py#test_hidden_refresh_does_not_switch_active_buffer"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:145/code_action_opens_a_loading_picker_before_the_server_responds": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared held requests, cancellation, a late reply and an error. Compared an action with an embedded edit and command, including saves before and after undo. The fixture recorded command requests without executing them.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"action-late\":",
+      "tests/parity/helix_language.py#\"action-error\":",
+      "tests/parity/helix_language.py#\"action-both\":",
+      "tests/parity/helix_language.py#\"action-held\":"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1485/agent_lsp_filters_diagnostics_and_hides_outside_related_locations": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared paginated diagnostics, filtering, hidden buffers, workspace queries, push and pull reports, timeouts and version changes. K1 also checked that refreshing one source preserves other reports and that stale diagnostics never count as clean.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#CASES =",
+      "tests/parity/agent_language.py#def compare(",
+      "tests/agent_language_test.py#def queries(",
+      "tests/agent_language_test.py#test_workspace_filters_unopened_sensitive_files_and_related_locations",
+      "tests/agent_language_test.py#test_mixed_refresh_replaces_only_one_channel_and_deduplicates",
+      "tests/agent_language_test.py#test_stale_refresh_is_not_a_clean_report",
+      "tests/agent_language_test.py#test_hidden_refresh_does_not_switch_active_buffer"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1551/agent_lsp_push_wait_preserves_push_diagnostics_after_an_empty_pull": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared paginated diagnostics, filtering, hidden buffers, workspace queries, push and pull reports, timeouts and version changes. K1 also checked that refreshing one source preserves other reports and that stale diagnostics never count as clean.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_language.py#CASES =",
+      "tests/parity/agent_language.py#def compare(",
+      "tests/agent_language_test.py#def queries(",
+      "tests/agent_language_test.py#test_workspace_filters_unopened_sensitive_files_and_related_locations",
+      "tests/agent_language_test.py#test_mixed_refresh_replaces_only_one_channel_and_deduplicates",
+      "tests/agent_language_test.py#test_stale_refresh_is_not_a_clean_report",
+      "tests/agent_language_test.py#test_hidden_refresh_does_not_switch_active_buffer"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:1661/range_format_requests_directed_utf16_range_and_rejects_stale_edits": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared manual formatting in both modes and directed Helix ranges, with local replies held across movement and edits. Checked missing providers, refused formatting, selection behavior and saved bytes around undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"reverse\":",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix",
+      "tests/parity/helix_language.py#\"format-no-server\":",
+      "tests/parity/helix_language.py#\"format-error\":",
+      "tests/parity/helix_language.py#\"edited\":",
+      "tests/parity/helix_language.py#\"rename-no-server\":",
+      "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:176/daily_driver_lsp_actions_open_active_buffer_and_use_utf16_cursor": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared destination, cursor, status and requested positions in live Helix definition, declaration, implementation, type, reference and hover histories. The tested Vim hover jumps keep the caret over the actual edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#for command in (\"gd\",",
+      "tests/parity/helix_language.py#\"hover-target\":",
+      "tests/parity/helix_language.py#\"hover-erase-vim\":",
+      "tests/parity/helix_language.py#def check_hover_cursor("
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:240/rename_prompt_replaces_the_symbol_and_submits_one_utf16_aware_request": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "In Vim and Helix checked rename prompt navigation, replacement, paste and cancellation. Compared language requests, target bytes, undo and redo with a local server.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"rename-nav\":",
+      "tests/parity/helix_language.py#\"rename-empty\":",
+      "tests/parity/helix_language.py#\"rename-paste\" + suffix",
+      "tests/parity/helix_language.py#\"rename-grow\" + suffix"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:327/references_open_active_lsp_buffer_before_request": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared destination, cursor, status and requested positions in live Helix definition, declaration, implementation, type, reference and hover histories. The tested Vim hover jumps keep the caret over the actual edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#for command in (\"gd\",",
+      "tests/parity/helix_language.py#\"hover-target\":",
+      "tests/parity/helix_language.py#\"hover-erase-vim\":",
+      "tests/parity/helix_language.py#def check_hover_cursor("
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:371/default_format_on_save_requests_once_before_writing_and_ignores_a_duplicate_save": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"new-language\":",
+      "tests/parity/format_save.py#\"first-rust\":",
+      "tests/parity/format_save.py#\"repeat\":",
+      "tests/parity/format_save.py#\"initialize\":",
+      "tests/parity/format_save.py#\"enew\":",
+      "tests/parity/format_save.py#def events(",
+      "tests/parity/format_save.py#def run("
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:402/disabled_format_on_save_skips_lsp_for_save_and_save_as_but_allows_manual_format": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared forced and disabled automatic formatting and unsupported capabilities. Also covered explicit manual formatting. Coverage of combinations of setting layers remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"disabled\":",
+      "tests/parity/format_save.py#\"forced\":",
+      "tests/parity/format_save.py#\"unsupported\":",
+      "tests/parity/format_save.py#def options(",
+      "tests/parity/helix_language.py#\"format-doc\" + suffix"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:515/save_as_closes_the_old_lsp_document_and_opens_the_new_identity": {
+    "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
+    "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"new-language\":",
+      "tests/parity/format_save.py#\"first-rust\":",
+      "tests/parity/format_save.py#\"repeat\":",
+      "tests/parity/format_save.py#\"initialize\":",
+      "tests/parity/format_save.py#\"enew\":",
+      "tests/parity/format_save.py#def events(",
+      "tests/parity/format_save.py#def run("
     ]
   },
   "tests-tests/tests/movement.rs:1013/test_search_word_under_cursor_moves_to_next_match": {
