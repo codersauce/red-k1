@@ -177,6 +177,10 @@ The full optimized suite passed all 918 tests in 49.6105 seconds. The original 5
 
 The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91098`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 930 tests per runtime configuration. The process suite took 175.366 seconds, with 555 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,151 ms alongside a virtual machine and other checks.
 
+### Verifying the Apple Silicon archive at f91258e
+
+The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
+
 ### Checking startup reports with pipes and terminals
 
 At `5240a5c`, K1 chooses colors separately for standard output and standard error. The [startup tests](../tests/parity/startup_profiles.py) checked 21 cases in four combinations of pipes and terminals. The self-check ran with a 1 MiB stack and reported the status of all 13 bundled plugins.
@@ -203,6 +207,10 @@ The initial Mac development run matched 18 of 120 reports. After the change, all
 The process run had 78 passes and one skip. A separate `--` separator check passed. Additional comparisons against isolated Rust matched 125 help routes, 101 key argument lists, 108 stream and environment checks and 748 plugin management reports.
 
 **Separate signed update trial.** A K1 build from `090ea4b` used Minisign 2.0.1 and local test keys. The trial stopped partway through the version mismatch case when `/usr/bin/bsdtar` timed out.
+
+**Separate syntax comparison at `d519c08`.** The frozen Mac terminal (`b45135b91098`) passed 72 of 73 groups against isolated Rust `80d78e10`. The [syntax views](../tests/parity/syntax_views.py) matched 972 of 973 screens. After `G` in the Blood case with the Nord theme, one capture showed Rust at `4:1` and K1 at `9:1`. Six unchanged retries matched all nine screens each. The original cause remains open.
+
+The structural editing checks matched 591 screens and 206 saves in 103 histories. The 92 Matchit histories matched 563 screens and 184 saves. Text object predicates covered 18 direct cases and nine controls, with 108 screens and 54 file comparisons. The 18 highlight predicate cases matched 90 screens.
 
 ### Validating plugin options before changing an installation
 
