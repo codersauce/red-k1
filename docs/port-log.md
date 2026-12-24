@@ -274,6 +274,10 @@ The frozen Mac terminal passed all 84 groups against isolated Rust `80d78e10`. T
 | RPC panels | 96 histories, 419 replies, 729 direct screen matches, 19 additional #553 layout checks and 93 events |
 | Messages and RPC clipboard | 50 message history cases and 22 RPC clipboard checks |
 
+**Debian 12 x86-64 at `b793e3b`.** The offline QEMU guest had tmux 3.3a and verified 1,788 inputs. It passed the self-checks, 22 keyboard cases and 972 tests per runtime configuration. The process suite finished in 427.295 seconds, with 588 passes and seven skips, and reported `PROCESS_SUITE_OK`. The host extracted the verified package (`89d25aea6134`) and confirmed that the executable (`96b8c5e2ff8e`) matched the built and installed copies. Both passed all 63 replays.
+
+Against isolated Rust `80d78e10` on Linux, 22 panel selection histories matched 204 styled screens and 44 saves per editor. The in-memory clipboard test covered 32 checks and five explicit writes. Eight RPC histories matched 24 replies, 68 screens and 13 events. Five Lua cases matched 13 records and 30 styled screens.
+
 ### Upstream review of Agent copy on selection
 
 At 17:54:42–17:54:52 UTC on December 24, upstream main pointed to `b8d11d27` ([PR #578](https://github.com/codersauce/red/pull/578)), one commit after `ee5bda74`. A clean checkout confirmed 17 changed paths. Only #551 and #552 remained open among the 11 [tracked issues](#rust-red-bugs).
