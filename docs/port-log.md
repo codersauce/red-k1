@@ -123,11 +123,15 @@ Previously, holding the lock for 140 ms lost two searches in K1. After one windo
 
 If the lock is busy, K1 [queues accepted entries](../services/pending-history.k1) in order, up to 300 entries or 8 MiB of keys and text. It retries every 40 ms during editing. At quit it waits up to 500 ms, then reports any unsaved history. Other errors stop the write. K1 never queues permission or trust decisions.
 
-The Mac development build (`5e61e5717e15`) passed 25 groups against isolated Rust `80d78e10`. The [two-window driver](../tests/parity/window_preferences.py) now waits for the selected filename and fresh rows so it cannot mistake a loading screen or the previous picker for the result.
+The Mac development build (`5e61e5717e15`) passed 25 groups against isolated Rust `80d78e10`. After capturing a loading screen and an earlier picker, the [two-window driver](../tests/parity/window_preferences.py) was updated to wait for the selected filename and fresh rows.
 
 - Of 14 shared-profile trials, three concurrent writes differed only in the order of the last two entries. Earlier entries stayed in order. K1 preserved the original bytes of a damaged preferences file, a separate difference under `--strict`. Seven strict cases covering ordered writes, quit, duplicates, late updates and recall matched.
 - The wider checks included 101 prompt drafts, 162 styled command screens, 109 Lua composer screens and 27 shutdown records, with the existing #551 distinction.
 - The build passed 24 focused sanitizer tests and 124 process tests. After adding restart coverage, all four [preference tests](../tests/preferences_test.py) passed five times each.
+
+The frozen Apple Silicon archive at `93ad916` (digest prefix `818fee401b22`) passed `make check verify sanitize desktop bench`, its self-check, 875 tests per runtime configuration, 22 keyboard cases and 63 replays. The 550 process tests took 168.692 seconds, with 547 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks for drafts, save and undo, selection, menus, keyboard input and the project tree, including a 1080 × 680 capture.
+
+The benchmark completed 100,000 moves and redraws in 2,922 ms. No QEMU guest was running. Some local tests overlapped validation.
 
 ### Keeping edits moving when a language server stops reading
 
