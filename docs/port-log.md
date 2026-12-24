@@ -216,6 +216,19 @@ The disjoint case used less time and scratch space. The other three batches took
 
 **Frozen Apple Silicon run at `736ddb5`.** The archive (`a4480e9685b6`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 965 tests per runtime configuration. Of 593 process tests, 590 passed and three skipped in 188.622 seconds. The signed AppKit build passed strict signature verification and produced a 1080 × 680 capture. The editor benchmark completed 100,000 moves and redraws in 4,290 ms while a Debian GTK guest and other local validation ran.
 
+**Frozen comparison at `736ddb5`.** All 31 groups passed against isolated Rust `80d78e10`. The archive repeated the six Agent writes and six Helix reloads with the independent checks above.
+
+| Other checks | Results |
+| --- | --- |
+| Helix reload | 32 matching screens and ten saves per editor |
+| Split reload | 116 direct screens, three separate cursor checks and 28 saves |
+| [Agent changes](../tests/parity/agent_changes.py) | 30 screens and 28 tool replies |
+| [Agent history](../tests/parity/agent_history.py) | 122 frames, 57 replies and two separately checked previews |
+| [Agent writes](../tests/parity/agent_writes.py) | 69 screens, 135 replies and 18 file checks |
+| [Git range edits](../tests/parity/git_range.py) | 527 matching screens, 527 index checks and 67 HEAD checks |
+
+**Local Mac packages.** The same clean archive produced a terminal package (`86dec975acc0`), ZIP (`06704e0b994b`) and DMG (`58f597cf2af0`). These are SHA-256 prefixes. The app used an ad hoc signature. Strict signature verification and hidden app checks passed in the staging directory, after unzipping and on the read-only mounted image. The checks compared contents, resources and the Applications link. The disk image tool printed a deprecation warning during attachment and detachment. The volume detached successfully. The packages stayed local and were neither notarized nor published.
+
 **Paired editor benchmark on December 24.** The same Mac ran the frozen terminals from `cc34524` (`13f2ecce4920`) and `736ddb5` (`a4480e9685b6`) between 16:51:33 and 16:52:17 UTC. After one excluded warm-up pair, nine pairs alternated the order of the executables. Each trial covered 100,000 moves and redraws. Times below are milliseconds in pair order.
 
 | Revision | Nine measured runs | Median |
@@ -347,6 +360,8 @@ The [draft tests](../tests/parity/git_message_owner.py) used isolated Rust `80d7
 At 14:55:41 UTC, upstream main pointed to `ee5bda74`. The source review covered 16 files. The dependency checks through 14:55:56 UTC still could not resolve the required Vimlet and Wasmtime versions. The active [inventory](#current-editor-inventory) remained pinned to `80d78e10`.
 
 The 15:55:46–15:56:15 UTC check found upstream main unchanged at `ee5bda74`. The configured registry still lacked Vimlet 0.2.2 for the follow-up comparison and Wasmtime 48.0.12 for the full locked build.
+
+At 16:55:28 UTC, only #551 and #552 remained open among the 11 [tracked issues](#rust-red-bugs). Upstream main still pointed to `ee5bda74` at 16:55:46 UTC. Both registry limits remained at 16:56:11 UTC, so the comparison target stayed at `80d78e10`.
 
 **Frozen Apple Silicon archive at `0c5fb74`.** The terminal (`23ee85434ff9`) passed its self-check, 22 keyboard cases, 63 replays and 956 tests per runtime configuration. The process suite took 179.744 seconds, with 583 passes and three skips. The signed desktop build passed the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves in 2,302 ms with a guest active.
 
