@@ -3,7 +3,8 @@
 import json
 import unittest
 
-from parity.window_preferences import BINARY, choice, open_editor, prepare, read, rendered, windows, writer
+from parity.terminal_views import rendered
+from parity.window_preferences import BINARY, choice, open_editor, prepare, read, windows, writer
 
 
 def submitted(ed, location):

@@ -72,8 +72,10 @@ ns for app {
     }
     if self.filetype-job.poll(self) { changed = true }
     let idle = clock.last-input == 0 or time/elapsed-ms(clock.last-input) >= 40
+    for i in 0.until(self.git-counts.len) {
+      if self.git-counts.[i].&.poll() { changed = true }
+    }
     for b in self.buffers {
-      if b.indicators.job.pid > 0 and b.indicators.poll() { changed = true }
       if b.check-filetype {
         let large = b.data.text.len() > IMMEDIATE_FILETYPE_BYTES
         if (not large) or idle {
@@ -143,6 +145,12 @@ ns for app {
     let provider = self.chat.child.&
     if provider.active-pipe() and provider.outgoing.view().non-empty() return 0
     let short-wait = false
+    for i in 0.until(self.git-counts.len) {
+      let count = self.git-counts.[i].&
+      if count.received return 0
+      let last = count.job.last-io
+      if last != 0 and time/elapsed-ms(last) < 12 { short-wait = true }
+    }
     for server in self.servers {
       if server.child.outgoing.view().is-empty() continue
       if server.delivery.moved return 0

@@ -60,7 +60,7 @@ fn section(
       return " ${mode-name(original)} "
     },
     "git_branch" -> b.indicators.branch,
-    "git_changes" -> b.indicators.changes,
+    "git_changes" -> a.changes-for(b.indicators.root),
     "filename" -> {
       let disk = if b.missing " [DELETED]" else if b.conflict " [CONFLICT]" else ""
       let mark = if b.data.dirty and not a.shows-section("modified") " [+]" else ""

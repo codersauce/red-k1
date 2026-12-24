@@ -202,6 +202,7 @@ type app = {
   comment-view,
   git-job,
   git-listings: git-status/cache,
+  git-counts: list[change-summary],
   tree-paths: tree-paths/service,
   file-indexes: file-picker/cache,
   filetype-job,
@@ -368,6 +369,7 @@ fn destroy(a: *app) {
   a.assist.stop()
   stop-git(a.git-job.&)
   a.git-listings.destroy()
+  a.retire-counts(0)
   a.tree-paths.destroy()
   a.tree.destroy()
   for i in 0.until(a.retiring.len) { a.retiring.[i].&.destroy() }

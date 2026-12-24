@@ -4,6 +4,23 @@ import re
 import time
 
 
+def rendered(ed, condition):
+    """Wait for a fresh full frame even if an update started mid-row."""
+    refresh = 0
+    start = ed.rows
+
+    def ready():
+        nonlocal refresh
+        if ed.rows > start and ed.rows in ed.lines and condition():
+            return True
+        if time.monotonic() >= refresh:
+            ed.resize(96 if ed.cols == 97 else 97, ed.rows + 1 if not refresh else ed.rows)
+            refresh = time.monotonic() + .12
+        return False
+
+    ed.wait(ready)
+
+
 def grid(editor):
     return editor.screen.split("\n"), editor.cursor, editor.native_cursor
 

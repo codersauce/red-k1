@@ -8,9 +8,9 @@ from pathlib import Path
 import stat
 import sys
 import tempfile
-import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from terminal_views import rendered
 from welcome import BINARY, Editor, OFFLINE
 
 CASES = {
@@ -66,24 +66,6 @@ def writer(prefs):
     with lock.open("r+") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         yield
-
-
-def rendered(ed, condition):
-    # A scan can finish by repainting only the middle of an old row. Request
-    # a full frame until that row includes the actual choice or recalled text.
-    refresh = 0
-    start = ed.rows
-
-    def ready():
-        nonlocal refresh
-        if ed.rows > start and ed.rows in ed.lines and condition():
-            return True
-        if time.monotonic() >= refresh:
-            ed.resize(96 if ed.cols == 97 else 97, ed.rows + 1 if not refresh else ed.rows)
-            refresh = time.monotonic() + .12
-        return False
-
-    ed.wait(ready)
 
 
 def choice(ed, entry):

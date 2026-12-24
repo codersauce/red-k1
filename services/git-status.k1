@@ -37,12 +37,20 @@ fn parse(data: string): span[change] {
   rows.as-span()
 }
 
+let TIMEOUT_MS: u64 = 30000
+
 fn scan(root: string, ignored: bool): result[child/process, string] {
+  let options: span[string] = if ignored ["-z", "--ignored=matching", "--untracked-files=normal"]
+      else ["-z", "--untracked-files=all"]
+  start-status(root, options)
+}
+
+// Background readers must not lock the index or run a repository's fsmonitor.
+fn start-status(root: string, options: span[string]): result[child/process, string] {
   let args: list[string] = [
-    "git", "-C", root, "-c", "core.fsmonitor=false", "status", "--porcelain=v1", "-z"
+    "git", "-C", root, "-c", "core.fsmonitor=false", "status", "--porcelain=v1"
   ]
-  if ignored args.append-span(["--ignored=matching", "--untracked-files=normal"])
-  else args.append("--untracked-files=all")
+  args.append-span(options)
   let env = child/environment(std/json/to-value(.{ GIT_OPTIONAL_LOCKS = "0" }), fn text. text).try
   let task = child/spawn(args.as-span(), root, env).try
   task.close-after-write = true

@@ -42,6 +42,81 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) statusline-counts-across-every-pair-of-flags() {
+    let text = "?? a\nAM two\nM  x\n D d\nR  a -> b\nAA c\nDD d\nU\nUU name"
+    for split in 0.until(text.len() + 1) {
+      let totals = editor/git-totals.0
+      totals.feed(text.take(split))
+      totals.feed(text.drop(split))
+      assert-equals(totals.label(), "+3 ~3 -2")
+    }
+    let totals = editor/git-totals.0
+    for i in 0.until(text.len()) { totals.feed(text.slice(i, i + 1)) }
+    assert-equals(totals.label(), "+3 ~3 -2")
+  }
+
+  fn(test-runtime) statusline-shares-a-reader-until-the-last-view-closes() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let summary = editor/change-summary.0
+    let mark = mem/current-arena().mark()
+    summary.root = "/source".concat("/one").copied-in(summary.owner.space())
+    summary.updated = std/time/read-cpu-counter()
+    summary.job = child/start(["cat"]).!
+    let reader = summary.job.pid
+    a.git-counts.append-in(a.registry.space(), summary)
+    mem/current-arena().pop-to-mark(mark)
+    assert(not a.watch-changes("/source/one", 1))
+    assert(not a.watch-changes("/source/one", 2))
+    a.retire-counts(2)
+    assert-equals(a.git-counts.len, 1)
+    assert-equals(a.git-counts.[0].job.pid, reader)
+    assert-equals(disk/os/alive(reader), 1)
+    a.retire-counts(3)
+    assert-equals(disk/os/alive(reader), 0)
+    assert(a.git-counts.is-empty())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) statusline-keeps-completed-totals-until-the-next-success-or-failure() {
+    let before = lifetime/census/live
+    let summary = editor/change-summary.0
+    summary.label = summary.tally.store("+1 ~1 -0")
+    summary.updated = std/time/read-cpu-counter()
+    summary.job = child/start(["cat"]).!
+    let text = string-builder/new()
+    for _ in 0.until(1024) { text.write("?? a file with a long enough name\n") }
+    let chunk = text.build()
+    let capacity: size = 0
+    // Simulate bounded pipe reads whose total exceeds the child queue limit.
+    for i in 0.until(1024) {
+      assert(summary.job.incoming.append(chunk))
+      assert(not summary.poll())
+      assert(summary.job.incoming.view().is-empty())
+      if i == 0 { capacity = summary.job.incoming.storage.reserved() }
+      assert-equals(summary.job.incoming.storage.reserved(), capacity)
+      assert-equals(summary.label, "+1 ~1 -0")
+    }
+    assert(chunk.len() * 1024 > child/LIMIT)
+    assert(summary.job.send(" M one more\n"))
+    summary.job.close-after-write = true
+    let start = std/time/read-cpu-counter()
+    while summary.job.pid > 0 and std/time/elapsed-ms(start) < 5000 {
+      let _ = summary.poll()
+      if summary.job.pid > 0 std/thread/sleep-ms(1)
+    }
+    assert-equals(summary.label, "+1048576 ~1 -0")
+    assert(not summary.refresh(std/time/read-cpu-counter()))
+    assert-equals(summary.job.pid, 0)
+    summary.job = child/start(["cat"]).!
+    summary.job.failed = true
+    assert(summary.poll())
+    assert(summary.label.is-empty())
+    summary.release()
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn pending(w: *plugins/worker, id: size): { git: i32, helper: i32 } {
     let req = git-status/request.0 | .{ id, git = child/start(["cat"]).!, helper = child/start(["cat"]).! }
     req.key = git-status/probe.{ root = "project", fingerprint = "state" }.retained(req.memory.space())

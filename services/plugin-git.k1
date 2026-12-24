@@ -86,7 +86,7 @@ ns for request {
   // The helper reports a canonical checkout and a bounded filesystem
   // fingerprint first. Only a cache miss needs another Git child.
   fn poll(*self, cache: *cache): ?string {
-    if time/elapsed-ms(self.started) > 30000 return :some failure("Git status timed out")
+    if time/elapsed-ms(self.started) > TIMEOUT_MS return :some failure("Git status timed out")
     let helper = self.helper.&
     helper.pump()
     if helper.failed or (helper.done() and helper.status != 0) return :some failure("Git status worker failed")
