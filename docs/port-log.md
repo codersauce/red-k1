@@ -139,7 +139,13 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ### Checking the redraw that completes a Markdown layout
 
-At `de15636`, the first Debian optimized suite stopped after 917 of 918 tests passed. The assertion at `tests/markdown-images.k1:101` expected a redraw from a single scheduler tick.
+At `de15636`, the first Debian run passed 918 ordinary tests and 918 sanitizer tests. The optimized suite passed 917 of 918. The assertion at `tests/markdown-images.k1:101` expected a redraw from a single scheduler tick.
+
+The 553 process tests took 592.324 seconds, with 547 passes, two skips, three failures and one error. The failures involved an Agent timeout, a missing pair of `didOpen` notifications and a cancellation shown after retrying consent. A separate `--self-check` subprocess exceeded eight seconds. Other work ran concurrently. The causes remain unconfirmed.
+
+The standalone self-checks passed normally and under a 128 MiB address-space limit. All 22 keyboard cases passed. The built, exported and installed executables matched (`34aff241bbec`), the package checksum matched (`c221a4bd0d9e`) and all 63 terminal replays passed before and after installation.
+
+Against isolated Rust `80d78e10` on Linux, eight multi-cursor completion histories matched 131 screens and 44 saves per editor. Eight Vim snippet histories matched 187 screens directly and checked 39 with separate controls, with 80 saves per editor.
 
 In six Mac trials with the normal 2 ms scheduler budget, the short document finished in one tick. Adding 900 sections took two to three ticks. Adding 3,000 took seven to nine, even when the first tick already requested a redraw. This demonstrates that a redraw can occur while parsing continues. The cause of the original Debian failure remains unconfirmed.
 
