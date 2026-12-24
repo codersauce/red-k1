@@ -210,6 +210,10 @@ The final Mac development build passed `make check`, 976 sanitizer tests and 61 
 
 The [startup cleanup test](../tests/parity/session_cleanup.py) used 32 folders per editor. K1 and isolated Rust `80d78e10` removed the same three folders on first launch and the previously locked folder after its owner released it. The published 0.17.0 terminal predates automatic cleanup and timed out waiting for removal.
 
+**Windows x64 at `fa473f4`.** The terminal (`774ac166a7d5`) and desktop (`935e6bf7ebe1`) passed static checks and ran under Wine 8 in an offline guest. Seven input hashes matched on three checks. The smoke tests covered the console, session owner, Lua, desktop, tools, seven filetypes, two Lua rules and retention across 26 folders. The host verified the 1072 × 634 frame (`30875c031ca0`) and the picture’s seams, orientation and transparency (`0d193a59a575`).
+
+Four additional launches used disposable recovery data. Starting `trial` twice reused the clean folder and rotated the latest checkpoint to the previous slot. After the fixture inserted a 1,010-byte snapshot with unsaved text, the third launch preserved every byte and used a fresh folder. Starting `Trial` with an uppercase T used a second named folder. This Wine test used a prepared snapshot without simulating a crash. Native Windows execution remains unverified.
+
 ### Jumping between prompts in a transcript
 
 At `850eb9f` (tree `2c10d432`), `[p` moves to the previous prompt and `]p` to the next, including queued follow-ups. K1 finds the first selectable character when the second key arrives. This lets the jump use the current text even if a streamed response changed the panel between keys.
