@@ -16,14 +16,16 @@ for ext, source in (("rs", "alpha\n  beta\ngamma\nlast words"),
         ("wide", "j2lvjl"), ("line", "jVk"), ("block", "\x162jl"),
     ):
         for seed in ("empty", "previous"):
-            before = ["G0vl", ESC, "gg0"] if seed == "previous" else []
+            before = [("G0vl", "VISUAL"), (ESC, "NORMAL"), "gg0"] if seed == "previous" else []
+            mode = {"line": "V-LINE", "block": "V-BLOCK"}.get(name, "VISUAL")
             for op in ("gc", "gJ", "J"):
-                prefix = [*before, keys, op]
-                if op == "J" and name == "one":
+                single = op == "J" and name == "one"
+                prefix = [*before, (keys, mode), (op, mode if single else "NORMAL")]
+                if single:
                     # A single selected row has nothing to join. The x
                     # must still operate on the original selection.
-                    prefix.append("x")
-                CASES[f"{ext}-{name}-{op}-{seed}"] = (source, [*prefix, "gv", ESC])
+                    prefix.append(("x", "NORMAL"))
+                CASES[f"{ext}-{name}-{op}-{seed}"] = (source, [*prefix, "gv", (ESC, "NORMAL")])
 
 
 # After the comment prefix comes off, the endpoint now lies on a wide
@@ -48,7 +50,7 @@ def visible_block(name, index, old, new):
 
 
 def launch(name):
-    return {"filename": "file." + name.split("-", 1)[0]}
+    return dict(filename="file." + name.split("-", 1)[0], wait_for_edit=True, status_changes=("gg0",))
 
 
 if __name__ == "__main__":

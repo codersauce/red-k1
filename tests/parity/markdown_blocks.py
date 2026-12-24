@@ -231,7 +231,9 @@ FIRST_ROWS = {
 
 def wait_for_layout(ed, case, step):
     status = ed.rows - 1
-    if case is CASES["narrow"] and step == "3j":
+    if step == "gg" and case.steps in MOTIONS.values():
+        ed.wait(lambda: ed.lines.get(status, "").endswith(" 1:1"))
+    elif case is CASES["narrow"] and step == "3j":
         # The diagram occupies several source lines, but one motion.
         ed.wait(lambda: ed.lines.get(status, "").endswith(" 8:1"))
     elif case is CASES["both"] and step == ":markdown-frontmatter\r":
