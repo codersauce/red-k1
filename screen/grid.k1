@@ -206,7 +206,13 @@ type role = either(u8) {
   filter-active-muted,
   filter-active-secondary,
   filter-blank,
-  filter-active-blank
+  filter-active-blank,
+  brand-dot,
+  brand-key,
+  brand-muted,
+  brand-rule,
+  brand-paper,
+  dialog-action-key
 }
 
 type override-color = { fg: string, bg: string }
@@ -276,9 +282,10 @@ fn color(role, light: bool): string {
   if light {
     return if role is {
       :paper or :gutter-paper or :inherited-paper -> "250;248;247", :text or :picker-prompt or :active-divider -> "43;42;48", :active -> "242;239;238",
+      :brand-dot -> "229;72;77", :brand-key -> "217;58;64", :brand-rule -> "229;225;226",
       :explore or :explore-header -> "245;243;242", :explore-text -> "78;77;86",
       :explore-muted -> "143;140;145", :explore-border -> "229;225;226", :explore-header-text -> "112;110;120",
-      :explore-trail -> "134;131;141", :explore-follow -> "248;226;227", :explore-follow-text -> "31;30;36",
+      :explore-trail or :brand-muted -> "134;131;141", :explore-follow -> "248;226;227", :explore-follow-text -> "31;30;36",
       :status-bg -> "240;237;236", :status-text -> "95;93;103",
       :status-outer -> "198;123;129", :status-outer-text -> "42;41;46",
       :status-context -> "230;211;211", :status-context-text -> "168;104;110",
@@ -315,8 +322,8 @@ fn color(role, light: bool): string {
       :prompt-active-bg or :filter-active-bg -> "222;223;227",
       :prompt-active-edge or :filter-active-edge -> "59;95;146",
       :prompt-active-text or :filter-active-text or :filter-active-blank -> "43;42;48",
-      :dialog or :picker-field -> "255;255;255", :dialog-text or :decision-text -> "58;57;64", :dialog-edge -> "227;222;223",
-      :dialog-key or :picker-key -> "120;117;126", :dialog-hint or :picker-muted -> "151;147;153",
+      :dialog or :brand-paper or :picker-field -> "255;255;255", :dialog-text or :decision-text -> "58;57;64", :dialog-edge -> "227;222;223",
+      :dialog-key or :picker-key or :dialog-action-key -> "120;117;126", :dialog-hint or :picker-muted -> "151;147;153",
       :decision-selected-key -> "26;42;65", :decision-selected-divider -> "248;248;248",
       :decision-key -> "59;95;146",
       :added -> "59;117;57", :selected-link -> "26;42;65", :dialog-selection or :list-selection -> "198;123;129", :dialog-selected-text -> "31;30;36",
@@ -330,7 +337,8 @@ fn color(role, light: bool): string {
     :paper or :gutter-paper or :inherited-paper -> "16;16;20", :text or :picker-prompt or :active-divider -> "216;216;222", :active -> "22;22;27",
     :explore or :explore-header -> "18;18;23", :explore-text -> "180;180;190",
     :explore-muted -> "96;96;105", :explore-border -> "42;42;50", :explore-header-text -> "154;154;164",
-    :explore-trail -> "103;103;111", :explore-follow -> "51;38;42", :explore-follow-text -> "232;232;236",
+    :brand-dot -> "242;85;90", :brand-key -> "229;72;77", :brand-rule -> "42;42;50",
+    :explore-trail or :brand-muted -> "103;103;111", :explore-follow -> "51;38;42", :explore-follow-text -> "232;232;236",
     :status-bg -> "26;26;32", :status-text or :status-outer-text -> "154;154;164",
     :status-outer -> "43;43;54", :status-context -> "29;29;37", :status-context-text -> "104;104;111",
     :status-error -> "242;85;90", :status-warning -> "213;164;88",
@@ -366,8 +374,8 @@ fn color(role, light: bool): string {
     :prompt-active-bg or :filter-active-bg -> "45;48;55",
     :prompt-active-edge or :filter-active-edge -> "143;168;200",
     :prompt-active-text or :filter-active-text or :filter-active-blank -> "216;216;222",
-    :dialog or :picker-field -> "23;23;28", :dialog-text or :decision-text -> "200;200;208", :dialog-edge -> "42;42;50",
-    :dialog-key -> "128;128;134", :dialog-hint -> "99;99;107",
+    :dialog or :brand-paper or :picker-field -> "23;23;28", :dialog-text or :decision-text -> "200;200;208", :dialog-edge -> "42;42;50",
+    :dialog-key or :dialog-action-key -> "128;128;134", :dialog-hint -> "99;99;107",
     :picker-key -> "126;126;132", :picker-muted -> "98;98;106",
     :decision-selected-key -> "217;226;237", :decision-selected-divider -> "24;24;29",
     :decision-key -> "143;168;200",

@@ -80,6 +80,11 @@ ns for app {
       self.message-click(m)
       return
     }
+    if self.guide.page.welcoming() and welcome-fits(self.cols, self.rows) and
+       dialog-help(m, welcome-box(self.cols, self.rows), welcome-actions(self.guide.&)) {
+      self.open-shortcuts-for(:welcome-bar)
+      return
+    }
     if self.guide.page is :notes { self.notes-click(m); return }
     if self.guide.page is :learn { self.learn-click(m); return }
     if not self.guide.page is :none {

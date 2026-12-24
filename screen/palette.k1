@@ -88,6 +88,16 @@ ns for palette {
     let bg = canvas.paper
     next.editor-inks(colors, canvas)
     let tones = feedback/read(colors)
+    let muted = theme-swatch(colors, ["descriptionForeground", "editorLineNumber.foreground"]) ? canvas.foreground
+    let rule = theme-swatch(colors, ["editorGroup.border"]) ? muted
+    let red = theme-swatch(colors, ["errorForeground", "editorError.foreground"]) ?
+              theme-color/solid(.{ r = 229, g = 72, b = 77 })
+    let dot = theme-swatch(colors, ["terminal.ansiBrightRed", "terminal.ansiRed"]) ? red
+    let key = theme-swatch(colors, ["terminal.ansiRed", "terminal.ansiBrightRed"]) ? red
+    next.set-color(:brand-muted, muted.over(canvas.base))
+    next.set-color(:brand-rule, rule.over(canvas.base))
+    next.set-color(:brand-dot, dot.over(canvas.base))
+    next.set-color(:brand-key, key.over(canvas.base))
     next.set-color(:diagnostic-error, tones.error.rgb)
     next.set-color(:diagnostic-warning, tones.warning.rgb)
     next.set-color(:diagnostic-info, tones.info.rgb)
@@ -275,10 +285,15 @@ ns for palette {
     let popup = swatch(colors, ["quickInput.background"], surface)
     let preview = card-background(colors, "editor.lineHighlightBackground", popup, pick).contrast(popup, 3.0)
     self.set-color(:preview-focus, preview)
+    // Welcome text and unselected cards use the editor beneath the dialog.
+    self.set-color(:brand-paper, background.over(paper))
     self.set-color(:dialog, surface)
     self.set-color(:dialog-text, foreground.over(paper))
     self.set-color(:dialog-edge, edge.over(paper))
     self.set-color(:dialog-key, keys.contrast(surface, 4.5))
+    // Dialog actions use the muted footer as their fallback foreground.
+    let shortcuts = theme-swatch(colors, ["descriptionForeground"]) ? menu.muted
+    self.set-color(:dialog-action-key, shortcuts.readable(surface, 4.5))
     self.set-color(:dialog-hint, muted.contrast(surface, 3.0))
     self.set-color(:dialog-selection, selected)
     let list-bg = card-background(colors, "list.activeSelectionBackground", surface, pick).contrast(surface, 3.0)
@@ -318,6 +333,7 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
     let light = p.load(name, assets/bundled("themes/$name").!).!
     let roles: span[role] = [
       :surface-text, :surface-muted, :surface-accent, :surface-secondary,
+      :brand-key, :brand-dot, :brand-paper, :brand-muted, :brand-rule, :dialog-action-key,
       :explore, :explore-text, :explore-muted, :explore-border, :explore-header,
       :explore-header-text, :explore-trail, :explore-follow, :explore-follow-text,
       :git-branch-icon, :git-tag-icon, :git-commit-icon,

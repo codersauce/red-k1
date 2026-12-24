@@ -110,7 +110,7 @@ fn explore-binding(action: json): bool {
   value/field(action, "ExploreCommand") is :str _
 }
 
-type shortcut-source = either { current, explore, picker-bar, reading-bar }
+type shortcut-source = either { current, explore, picker-bar, reading-bar, welcome-bar }
 
 ns for app {
   fn open-shortcuts(*self) { self.open-shortcuts-for(:current) }
@@ -135,7 +135,15 @@ ns for app {
       :command -> 5, _ -> -1
     }
     let a = help.memory.space()
-    if self.rename.open {
+    if self.guide.page.welcoming() {
+      index = -1
+      help.surface = "Welcome to Red"
+      // The footer lists the visible dialog's actions for reference.
+      // Looking up "create config" must never create a file.
+      for item in welcome-actions(self.guide.&) {
+        help.add(.0 | .{ group = help.surface, key = item.key, label = item.label, here = source is :welcome-bar })
+      }
+    } else if self.rename.open {
       index = -1
       help.surface = "Rename symbol"
       help.field-actions()
@@ -246,7 +254,7 @@ ns for app {
     if help.composer-id.is-empty() and help.workspace-id.is-empty() and help.dialog-id.is-empty() help.add(.0 | .{
       group = "Help", key = "F1 or Alt+/", label = "Toggle keyboard shortcuts", here = true
     })
-    if help.panel-id.non-empty() or help.picker-owner.non-empty() or (self.mode is :picker and
+    if source is :welcome-bar or help.panel-id.non-empty() or help.picker-owner.non-empty() or (self.mode is :picker and
        (self.chooser.files.enabled or self.chooser.text-list() or self.chooser.kind is :themes or self.chooser.kind is :packs or self.chooser.kind is :turns)) {
       help.rows.sort-by(fn item. "${item.group}\0${item.label}\0${item.key}")
     }

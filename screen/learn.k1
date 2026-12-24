@@ -97,6 +97,24 @@ fn learn-tracks(f: *frame, layout: hub, study: *learning) {
   }
 }
 
+fn wrap-guidance(lines: span[string], width: size): span[string] {
+  let result: list[string] = []
+  for line in lines {
+    let rest = line
+    loop {
+      let end = unicode/at-column(rest, width, 1)
+      if end <= 0 or end >= rest.len() break
+      let last: size = 0
+      for c in rest.take(end) { if c == ' ' { last = it-index } }
+      if last > width / 3 { end = last }
+      result.append(rest.take(end))
+      rest = rest.drop(end).drop-while(fn c. c == ' ')
+    }
+    result.append(rest)
+  }
+  result.as-span()
+}
+
 fn learn-details(f: *frame, area: rect, study: *learning) {
   let track = TRACKS.[study.track]
   let x = area.x

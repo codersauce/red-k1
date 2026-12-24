@@ -863,6 +863,10 @@ Run `python3 tests/parity/copilot.py .cache/reference/target/release/red`. The [
 
 ## Compare a fresh installation
 
+Run `python3 tests/parity/welcome_panel.py .cache/editor-update/target/release/red` against the 0.17.0 editor or the current comparison build. The [Welcome checks](welcome_panel.py) replay key and mouse choices, help, small windows and paging through the installed notes. They verify both version strings and account for the extra digit in the Rust title before comparing styled cells. Add `select --themes` to check both selected cards and the return to editing under every bundled theme.
+
+The [local resize check](../first_run_test.py) keeps Welcome in charge of input when its choices no longer fit. It tests three sizes, restores the selection, and checks the first actual file edit, undo and saved bytes.
+
 Run `python3 tests/parity/welcome.py .cache/reference/target/release/red` to open both session owners with fresh homes. The same v5 client exercises each owner, checks that the starter file is byte-identical, protects an existing config and compares all nine snapshots of quick-tour progress. It also checks that the source file remains unchanged.
 
 Add `--guided` to compare 22 checkpoints in the seven-lesson track. On Red `705bf1bd`, `u` restores the practice text at lesson 1, phase 3. Esc closes the theme browser at lesson 7, phase 1. The script checks the saved state at both points, then issues `:tutorial next` in both editors and checks the resulting state. The [first-run tests](../first_run_test.py) also exercise a direct `Undo` binding and K1’s opt-in `tutorial_auto_advance` setting.
@@ -877,7 +881,7 @@ Run `python3 tests/parity/window_preferences.py .cache/editor-update/target/rele
 
 `python3 tests/parity/prompts.py .cache/reference/target/release/red` compares 101 live drafts and the saved command and search history through the v5 client. It includes caret movement, prefix recall, forward and reverse Tab, file paths, nested `bufdo` commands and multiline paste. [Prompt tests](../prompt_test.py) also exercise Unicode suffixes, a fresh process and quoted Helix split arguments.
 
-Run `python3 tests/parity/release_notes.py .cache/reference/target/release/red` to compare panel sizing, tabs, scrolling, F1, keyboard and mouse navigation. Each editor uses its own version and release text. The test checks each panel height against the amount of content it has to show. [The local fixtures](../release_notes_test.py) intercept both network and browser commands and check timeout, cancellation and published metadata.
+Run `python3 tests/parity/release_notes.py .cache/reference/target/release/red` to compare panel sizing, tabs, scrolling, F1, keyboard and mouse navigation. Each editor uses its own version and release text. The test checks the panel height and every displayed range against the length of that editor’s notes. Page Down and Ctrl-D advance one visible page or stop at the end. [The local fixtures](../release_notes_test.py) intercept both network and browser commands and check timeout, cancellation and published metadata.
 
 Run `python3 tests/parity/positions.py .cache/reference/target/release/red` to compare status positions, physical cursor cells and mouse targets across variable tabs, wide glyphs, combining marks and emoji. It covers wrapped indentation, counted horizontal motions and the Normal-mode `z` commands.
 

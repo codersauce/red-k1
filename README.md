@@ -16,7 +16,9 @@ In the terminal, `red-k1 .` opens a read-only directory listing. Use **Enter** o
 ./bin/red-k1 -c editing_model=helix main.k1
 ```
 
-On a fresh installation, press **Esc** to start editing, **Enter** for a guided tour or **i** for the quick tour. The **c** key creates an optional starter config without replacing an existing file. Use `:welcome` to reopen the panel, `:tutorial resume` to pick up a lesson, `:tutorial next` to skip it or `:tutorial quit` to return to the project. `:whats-new` and `:changelog` show the [release notes](CHANGELOG.md). Use Tab to switch views, `[` and `]` to select links, and Enter to open one. Set `fetch_release_notes = false` to use only the installed copy.
+Press **Esc** on Welcome to start editing. Select the guided tour or release highlights with **j**, **k**, the arrow keys or **Tab**, then press **Enter**. Press **i** for the quick tour or **c** to create a starter config without replacing an existing file. Click **F1** in the footer to see the available keys. Use `:welcome` to reopen the panel.
+
+Use `:tutorial resume` to pick up a lesson, `:tutorial next` to skip it or `:tutorial quit` to return to the project. `:whats-new` and `:changelog` show the [release notes](CHANGELOG.md). Use Tab to switch views, `[` and `]` to select links, and Enter to open one. Set `fetch_release_notes = false` to use only the installed copy.
 
 In the guided tour, use `:tutorial next` after undoing your first practice edit with `u` and after closing the theme browser. To advance automatically at both steps, set `tutorial_auto_advance = true` at the top level of your K1 config.
 

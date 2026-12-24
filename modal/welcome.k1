@@ -3,7 +3,13 @@
 ns editor
 use std/json/json
 
-type guide-page = either(u8) { none, welcome, highlights, notes, shortcuts, git, proposal, learn }
+type guide-page = either(u8) { none, welcome, highlights, notes, git, proposal, learn }
+ns for guide-page {
+  fn welcoming(self): bool { self is :welcome or self is :highlights }
+}
+
+fn welcome-fits(cols: size, rows: size): bool { cols >= 36 and rows >= 14 }
+
 type lesson = either(u8) { editing, discovery, navigation, completion, git, agent, themes }
 type progress = { quick: bool, index: size, phase: size, completed: bool }
 type guidance = {
@@ -126,7 +132,9 @@ ns for app {
     if g.page is :welcome {
       if key is {
         "<Esc>" or "q" -> self.finish-welcome(),
-        "<Left>" or "<Right>" or "<Tab>" or "<S-Tab>" -> { g.selected = not g.selected },
+        "j" or "k" or "<Down>" or "<Up>" or "<Left>" or "<Right>" or "<Tab>" or "<S-Tab>" -> {
+          g.selected = not g.selected
+        },
         "<Enter>" -> {
           if g.selected { g.page = :highlights; g.top = 0 } else self.tour-command("")
         },
@@ -135,35 +143,29 @@ ns for app {
         "r" -> { if g.resumable self.tour-command("resume") },
         "c" -> self.starter-config(),
         "v" -> { g.page = :highlights; g.top = 0 },
-        "<F1>" -> { g.page = :shortcuts },
         _ -> {}
       }
-      return
-    }
-    if g.page is :shortcuts {
-      if key == "<Esc>" or key == "<F1>" or key == "q" { g.page = :welcome }
       return
     }
     if g.page is :git or g.page is :proposal {
       self.demo-key(key)
       return
     }
+    let page = (welcome-box(self.cols, self.rows).height - 8).max(1)
     if key is {
       "q" or "<Esc>" -> {
-        g.page = if (g.page is :highlights) :welcome else :none
+        g.page = :welcome
         g.top = 0
       },
       "o" -> {
-        if g.page is :highlights {
-          self.finish-welcome()
-          let _ = self.open-guide(:notes)
-        }
+        self.finish-welcome()
+        let _ = self.open-guide(:notes)
       },
-      "t" -> { if (g.page is :highlights) self.tour-command("") },
+      "t" -> self.tour-command(""),
       "j" or "<Down>" -> { g.top = (g.top + 1).min(g.limit) },
       "k" or "<Up>" -> { g.top = (g.top - 1).max(0) },
-      "<PageDown>" or "<C-d>" -> { g.top = (g.top + (self.rows - 10).max(1)).min(g.limit) },
-      "<PageUp>" or "<C-u>" -> { g.top = (g.top - (self.rows - 10).max(1)).max(0) },
+      "<PageDown>" or "<C-d>" -> { g.top = (g.top + page).min(g.limit) },
+      "<PageUp>" or "<C-u>" -> { g.top = (g.top - page).max(0) },
       "g" or "<Home>" -> { g.top = 0 },
       "G" or "<End>" -> { g.top = g.limit },
       _ -> {}
@@ -171,8 +173,14 @@ ns for app {
   }
 
   fn guide-input(*self, s: stroke): bool {
-    if self.guide.page is :notes and self.shortcut-input(s) return true
-    if not self.guide.page is :none {
+    let page = self.guide.page
+    // A compact prompt can dismiss Welcome, but cannot choose an invisible action.
+    if page.welcoming() and (not welcome-fits(self.cols, self.rows)) and not self.shortcuts.open {
+      if (not s.paste) and (s.value == "<Esc>" or s.value == "q") self.guide-key(s.value)
+      return true
+    }
+    if (page is :notes or page.welcoming()) and self.shortcut-input(s) return true
+    if not page is :none {
       if not s.paste self.guide-key(s.value)
       return true
     }

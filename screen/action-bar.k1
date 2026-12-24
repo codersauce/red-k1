@@ -172,11 +172,11 @@ fn draw-dialog-bar(f: *frame, x: size, y: size, width: size, choices: span[dialo
   let offset: size = 0
   for item in choices {
     if not layout.shown.[it-index] continue
-    let _ = f.label(x + offset, y, width - offset, item.key, :dialog-key, :dialog, true)
+    let _ = f.label(x + offset, y, width - offset, item.key, :dialog-action-key, :dialog, true)
     offset = offset + display-cells(layout.labels.[it-index]) + 3
   }
   let start = width - layout.suffix.len()
-  let _ = f.label(x + start, y, width - start, layout.suffix, :dialog-key, :dialog, true)
+  let _ = f.label(x + start, y, width - start, layout.suffix, :dialog-action-key, :dialog, true)
 }
 
 // Dialog text wraps at grapheme boundaries, preserving the spaces
