@@ -1,6 +1,6 @@
 # Red K1 port log
 
-**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current inventory](#current-editor-inventory) tracks Rust Red 0.17.0 at `a9af0d1f`. Earlier inventories remain separate for [`ec516f8d`](#editor-inventory-at-ec516f8d), [`9aeaae7e`](#editor-inventory-at-9aeaae7e) and [`705bf1bd`](#what-the-comparison-inventory-counts).
+**Red K1 0.1 is a preview.** The terminal and desktop apps share one K1 editor. The [current inventory](#current-editor-inventory) tracks Rust Red at `80d78e10`. Earlier results remain separate for [`a9af0d1f`](#editor-inventory-at-a9af0d1f), [`ec516f8d`](#editor-inventory-at-ec516f8d), [`9aeaae7e`](#editor-inventory-at-9aeaae7e) and [`705bf1bd`](#what-the-comparison-inventory-counts).
 
 [Port plan](port-plan.md) · [Current limits](compatibility.md) · [Comparison inventory](#current-editor-inventory) · [Typing latency](#typing-in-a-10-mib-text-file) · [Build times](#checking-and-rebuilding-after-an-edit) · [How to run the comparisons](../tests/parity/README.md)
 
@@ -36,9 +36,21 @@
 
 ## Current editor inventory
 
-At `064ced4`, the reference moved to [Rust Red 0.17.0](https://github.com/codersauce/red/tree/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). The [six intervening commits](port-plan.md#red-0170) added 17 editor entries and removed none. The [current catalog](../tests/parity/catalog-current.json) has 6,259 editor entries, with 482 excluded entries outside that count.
+At `a5f31cd`, K1 moved the editor reference to [Rust Red `80d78e10`](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0). The [December 24 update](port-plan.md#december-24-update) spans 25 commits and 72 files. Counting repeated test names separately, 61 names entered the inventory and 12 left. The [current catalog](../tests/parity/catalog-current.json) covers 6,308 editor entries.
 
 The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
+
+| K1 revision | Editor entries | Partial | Unverified | Blocked |
+| --- | ---: | ---: | ---: | ---: |
+| `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
+
+All 400 records came from fresh checks at `d75eddc`. Their 281 distinct test references resolved in 31 files at that commit. Two group records cover 156 settings and 134 themes, so the number of entries exceeds the number of records. The four blocked checks cover terminal and desktop execution on Intel Macs and native Windows. Acceptance remains open.
+
+The isolated terminal (`a2a0fabe082a`) reported version 0.17.0. All 503 retained package identities and checksums matched the 817-entry lockfile. The full build still needs Wasmtime 48.0.12. At 01:16 UTC on December 24, the configured registry also lacked Vimlet 0.2.2 for the [later update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) at `df7fd7f5`. That revision remains outside this inventory.
+
+### Editor inventory at a9af0d1f
+
+At `064ced4`, the reference moved to [Rust Red 0.17.0](https://github.com/codersauce/red/tree/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c). The [six intervening commits](port-plan.md#red-0170) added 17 editor entries and removed none. The catalog and evidence preserved at K1 `1828ff8` cover 6,259 editor entries, with 482 excluded entries outside that count.
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
@@ -3947,7 +3959,7 @@ Apple Silicon and Debian x86-64 under QEMU each passed 161 runtime tests per bui
 
 ### What the comparison inventory counts
 
-The [historical evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor), [6,235 at `9aeaae7e`](#editor-inventory-at-9aeaae7e), [6,242 at `ec516f8d`](#editor-inventory-at-ec516f8d) and [6,259 at `a9af0d1f`](#current-editor-inventory). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
+The [historical evidence](../tests/parity/evidence.json) below belongs to Rust Red `705bf1bd`. Later catalogs contain [6,203 entries at `8d4f5bb0`](#testing-the-updated-rust-editor), [6,235 at `9aeaae7e`](#editor-inventory-at-9aeaae7e), [6,242 at `ec516f8d`](#editor-inventory-at-ec516f8d), [6,259 at `a9af0d1f`](#editor-inventory-at-a9af0d1f) and [6,308 at `80d78e10`](#current-editor-inventory). The entries cover overlapping workflows, commands and tests, so they cannot measure a percentage of the port completed. The four blocked checks cover terminal and desktop builds on Intel Macs and native Windows.
 
 | Revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
