@@ -137,6 +137,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Completing a word inside a Vim snippet
+
+At `466d04c` (tree `76f66636`), Tab accepts a visible completion before moving to the next argument. For example, accepting `alpha` in `call(a, next, last)` leaves the caret in the first argument. The next Tab selects `next`. When the menu has no matches, Tab and Shift-Tab navigate the fields again.
+
+The [nested completion tests](../tests/parity/snippet_menu.py) use local words and a test language server. One reply inserts a line containing `λ` above the call. The driver checks the shifted arguments, the server’s copy of the document and the saved bytes at each undo step.
+
+At `a18415a`, only the Escape case passed among 12 histories. The first fix matched 471 of 474 screens and all 162 saves. After the driver waited for the caret and typed text, the Mac development build matched all 12 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison covered 474 styled screens, 25 requests and 162 saves per editor with matching document digests.
+
+The build passed `make check`, 923 sanitizer checks and 82 process tests. Focused tests covered linked fields and rejection of overlapping edits.
+
 ### Placing punctuation at the final snippet stop
 
 At `a18415a` (tree `5509d71e`), a semicolon that accepts a completion goes at the snippet’s final cursor stop, before any trailing text. K1 adjusts the other field positions by the number of inserted UTF-8 bytes. Editing an adjacent field keeps the separator intact, including when the field starts empty.
