@@ -192,6 +192,14 @@ At `cc34524` (tree `9fc7b46c`), `mm` in plain text can jump to a matching bracke
 
 The limit applies to the jump. Commands such as `md「`, `mdm`, `mim` and `mam` still find the enclosing pair beyond that distance. On Mac, 12 [bracket histories](../tests/parity/helix_parents.py) matched 66 screens directly and verified 24 saves per editor, including undo, against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. All 26 focused sanitizer checks passed, including combining marks at 9,999, 10,000 and 10,001 scalars.
 
+The frozen Apple Silicon archive at `cc34524` (terminal digest prefix `13f2ecce4920`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 961 tests per runtime configuration. The process suite took 187.755 seconds, with 589 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 redraws in 2,173 ms while a guest and other checks ran.
+
+### Toggling Markdown views in two panes
+
+The test-only update at `48a234e` used the same frozen `cc34524` binary. Six [split-pane cases](../tests/parity/markdown_rich.py) alternate F6 and a colon command for frontmatter, tables, Mermaid, math, concealment and extended marks. Each checks the source fragments visible in both panes and confirms that changing the view leaves the document clean. Four more cases cover literal, nested and highlighted text, a light theme and undo.
+
+The first run passed four of five groups. A new split starts on the first line and reveals the frontmatter. The driver now checks that initial view separately and moves to the last line with `G` before comparing the pane settings. All ten workflows matched 95 styled screens and two saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
 ### Stopping a Helix macro when its target is missing
 
 At `77cad82` (tree `e2c6115d`), a failed search or a missing delimiter, character or syntax object stops the macro, its callers and remaining repeats. This keeps a later recorded delete from acting on the previous selection. A successful match under the caret still counts, even if the selection stays put. The next live key is independent.
