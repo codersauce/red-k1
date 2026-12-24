@@ -122,6 +122,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Protecting the file when the Agent prompt is unavailable
+
+At `863e13f`, an unavailable Agent prompt shows **Esc to resume · Agent unavailable**. K1 keeps keyboard input, clicks, pasted text and replayed actions out of the document. Pressing Escape directly restores editing. A pasted or recorded Escape leaves the guard in place. This shares the [picker protection](#protecting-the-file-when-a-picker-is-unavailable) used for themes and buffers.
+
+The Mac development build passed 19 [protected workflows](../tests/parity/unavailable_picker.py), including seven new Agent cases, with six reference controls against isolated Rust `80d78e10`. The seven new cases also passed with two controls against the published 0.17.0 terminal. The checks verified exact file bytes after saving and undo.
+
+All 28 separate comparison groups passed, including 88 Agent draft screens, 30 model screens, 54 session screens and the buffer and theme pickers. The build passed `make check`, seven process tests and five sanitizer checks.
+
 ### Comparing bundled plugins and the command catalog
 
 At `cc850ba`, the [plugin author comparison](../tests/parity/plugin_author.py) grew from 406 to 439 checks. The frozen Apple Silicon terminal from `7b84990` (`8644e16f423a`) matched the replies, exit codes and file snapshots against isolated Rust `80d78e10`. The additions covered JSON checks and tests for all 13 bundled entry points plus seven launcher steps in temporary homes. The driver verified each launcher’s executable before comparing the remaining bytes. All 13 bundled scenarios and 39 reported tests matched separately.
