@@ -282,6 +282,10 @@ Against isolated Rust `80d78e10`, eight embedded syntax cases matched 56 screens
 
 With only `tests/markdown.k1` from `34361fc` changed, the same executable passed six focused checks and all 949 ordinary tests. The 13 short Helix navigation histories matched 105 screens and 26 saves per editor.
 
+**Long Markdown comparison still open at `68dfc52`.** The separate Debian guest command failed. In all three expansion traces on a 480,032-byte document, both editors saved 480,031 bytes. Only the `e` in `hello` was removed. Undo restored the original bytes in both editors.
+
+Both editors allowed 1.5 seconds for structural parsing. All three Rust captures and two K1 captures reported that parsing exceeded its time budget. The remaining K1 capture showed a blank notice. Further traces timed out while collecting K1 selection shrinking and the Rust Tab result. K1 reported a timeout on Tab and inserted `X` at the original caret. The ordinary test recovery above does not resolve these long-document cases.
+
 ### Requiring a complete result from check-indent
 
 At `b07016e`, `language check-indent` allows one second each for parsing and querying on its own parser state. A source can contain up to 2 MiB. An incomplete parse or query produces an error. A completed query with no applicable rule can retain the existing indentation. Interactive editor limits stayed unchanged.
