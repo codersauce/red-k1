@@ -22,6 +22,30 @@ CASES = {
 }
 
 
+def wait_for_reports(root, case, version, files):
+    # Both files changed during the rename. Wait for the actual background
+    # pulls instead of racing the server's idle timer with the next key.
+    names = ["language-log"]
+    if case in ("both", "distinct"):
+        names.append("first-log")
+    until = time.monotonic() + 8
+    for name in names:
+        while True:
+            changed, pulled = set(), set()
+            for method, params in rename_events(root, name):
+                doc = params["textDocument"]
+                path = doc["uri"].rsplit("/", 1)[-1]
+                if method == "textDocument/didChange" and doc["version"] == version:
+                    changed.add(path)
+                if method == "textDocument/diagnostic" and path in changed:
+                    pulled.add(path)
+            if pulled >= files:
+                break
+            if time.monotonic() >= until:
+                raise AssertionError((case, name, version, changed, pulled, files))
+            time.sleep(0.01)
+
+
 def run(exe, reference, case):
     unsupported = case == "unavailable"
 
@@ -83,16 +107,19 @@ args = {json.dumps(args)}
         assert rows[5]["content"] == api.SOURCE.replace("demo", "other")
         assert rows[6]["content"] == "other();\n" and rows[7]["file"] == "main.rs"
 
+        wait_for_reports(root, case, 2, {"main.rs", "extra.rs"})
         send("Tab")
         send("q")
         wait(view, "fn other", absent=("Agent ·",))
         send("u")
         wait(view, "fn demo")
+        wait_for_reports(root, case, 3, {"main.rs"})
         send(":buffer extra.rs")
         send("Enter")
         wait(view, "other();")
         send("u")
         wait(view, "demo();")
+        wait_for_reports(root, case, 3, {"extra.rs"})
         assert (root / "main.rs").read_bytes() == api.SOURCE.encode()
         assert (root / "extra.rs").read_bytes() == api.EXTRA.encode()
         logs = []
@@ -108,25 +135,51 @@ args = {json.dumps(args)}
         return data, logs
 
 
-def compare(red, cases):
-    trials = replies_checked = undos = messages = 0
+def simultaneous_pulls(left, right):
+    # Rust stores due pulls in a HashMap. Only the two adjacent requests
+    # following the initial two-file edit may exchange places.
+    if len(left) != len(right):
+        return False
+    changed = [i for i, pair in enumerate(zip(left, right)) if pair[0] != pair[1]]
+    if len(changed) != 2 or changed[1] != changed[0] + 1 or changed[0] < 2:
+        return False
+    i = changed[0]
+    batch = left[i:i + 2]
+    if batch != right[i:i + 2][::-1] or any(m != "textDocument/diagnostic" for m, _ in batch):
+        return False
+    edits = left[i - 2:i]
+    if any(m != "textDocument/didChange" or p["textDocument"]["version"] != 2 for m, p in edits):
+        return False
+    return {p["textDocument"]["uri"] for _, p in edits} == {p["textDocument"]["uri"] for _, p in batch}
+
+
+def compare(red, cases, strict):
+    trials = replies_checked = undos = messages = reordered = 0
     for case in cases:
         left = run(red, True, case)
         right = run(BINARY, False, case)
         for i, (group, other) in enumerate(zip(left, right, strict=True)):
             for j, (expected, actual) in enumerate(zip(group, other, strict=True)):
-                assert expected == actual, (case, i, j, expected, actual)
+                if expected == actual:
+                    continue
+                assert i == 1 and simultaneous_pulls(expected, actual), (case, i, j, expected, actual)
+                reordered += 1
+                if strict:
+                    print(case, j, expected, actual)
         trials += 1
         replies_checked += len(left[0])
         undos += 0 if case == "unavailable" else 2
         messages += sum(map(len, left[1]))
     print(f"{trials} Agent histories, {replies_checked} replies, {messages} document messages "
-          f"and {undos} undo checks per editor matched.")
+          f"and {undos} undo checks per editor, {reordered} reordered pairs of simultaneous pulls.")
+    if strict and reordered:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="Also require raw order for simultaneous pulls")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

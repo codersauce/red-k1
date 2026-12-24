@@ -75,6 +75,7 @@ fn sync-hidden(link: *lsp/attachment) {
   link.version = link.version + 1
   let document = .{ uri = link.uri, version = link.version }
   s.notify("textDocument/didChange", std/json/to-string(.{ textDocument = document, contentChanges = json:array [] }))
+  link.queue-diagnostics()
 }
 
 fn publish-hidden(b: *item) {
