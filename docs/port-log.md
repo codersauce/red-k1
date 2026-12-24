@@ -112,6 +112,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Reading fractional split sizes during Windows recovery
+
+The first cleanup fixture at `ddb0b24` used parent directories that failed the privacy check. With private directories, the worker reached a separate failure while reading a split ratio of `0.5`. Under Wine 8, only the three decimal cases failed in nine diagnostic trials.
+
+The [compiler field log](../meta/k1_fieldlog) traces the crash to how Win64 returns a C structure. The caller expected the parser’s 16-byte result in registers, but the parser needed a pointer to storage for that result. At `b57e41b`, the Windows compiler patch follows the Win64 calling convention at the C boundary and handles vectors separately. Calls within K1 keep their existing convention.
+
+In the [24-folder recovery test](../tests/windows_smoke.py), the original executable exited with status 1. An intermediate patch returned 0 and passed all nine diagnostic variants. The final build passed static checks and ran under Wine 8 with Symbola.
+
+- Of 24 private split snapshots, cleanup removed only the two eligible clean stores. The other 22 kept their original bytes and ownership markers. A separate 26-folder check removed only folders 20, 21 and 24.
+- Seven input hashes matched on three checks. The console, Helix, Lua, session owner and desktop checks passed. Both PNG digests matched, covering the 1072 × 634 frame and 160 × 168 picture. The picture also passed pixel checks.
+- The CLI checks covered seven file associations, Lua captures, the instruction limit, an invalid callback and a 131,333-byte tool.
+
+The local K1 `ffi_abi_test` harness checked aggregates, callbacks, vectors, globals and extra double-precision cases in ordinary and optimized builds. Native Windows execution remains unverified.
+
 ### Finding an invalid shortcut inside a key group
 
 At `1023f1c`, `--check-config` reports the line and byte column of the invalid key inside a nested TOML group. For example, in `Q={a="MoveUp",b="Nope"}`, the diagnostic points to `b` at byte column 15. The scanner skips examples inside multiline strings and follows groups across lines.
@@ -147,7 +161,7 @@ The same frozen Mac binary passed all 39 groups against isolated Rust `80d78e10`
 | [Agent](../tests/parity/agent_language.py) | 192 replies, 20 screens and 43 rename messages |
 | Diagnostics | 42 of 42 screens |
 
-**Other platforms at `ddb0b24`.** The Intel Mac terminal and desktop passed static signature checks. Windows x64 passed static checks. Under Wine 8 with Symbola, the first console probe exited with status 1 after reporting mode 152. On the next boot, the same guest image passed the bundled checks, seven language associations and new Lua rule, timeout and `CFG401` checks. Seven input hashes matched on three checks. Both frame hashes and the picture’s pixels passed verification. A separate cleanup check failed, so Windows verification remains open.
+**Other platforms at `ddb0b24`.** The Intel Mac terminal and desktop passed static signature checks. Windows x64 passed static checks. Under Wine 8 with Symbola, the first console probe exited with status 1 after reporting mode 152. On the next boot, the same guest image passed the bundled checks, seven language associations and new Lua rule, timeout and `CFG401` checks. Seven input hashes matched on three checks. Both frame hashes and the picture’s pixels passed verification. A separate cleanup check failed. See the [Win64 recovery fix and rerun](#reading-fractional-split-sizes-during-windows-recovery).
 
 At 02:46 UTC on December 24, upstream main still pointed to `7987e073`. The configured registry still lacked Wasmtime 48.0.12 and Vimlet 0.2.2. The full Rust build remains open.
 
