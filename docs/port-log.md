@@ -142,6 +142,12 @@ Before the final adjustment to preserve the picker mode for Visual actions, 36 g
 
 The frozen Apple Silicon archive at `b2d395d` (terminal digest prefix `d973bbf27805`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 894 tests per runtime configuration. Of 553 process tests, 550 passed and three skipped in 155.677 seconds. The desktop build passed strict signature verification and hidden AppKit checks for saving, menus, the project tree and input, with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,203 ms while a Debian guest and other checks ran.
 
+The Intel Mac builds at `b2d395d` passed x86-64 architecture and signature checks. The Windows x64 builds passed static checks for system imports and resources. Neither platform had a native run.
+
+Under Wine 8 in a four-CPU guest without a network interface, seven input hashes matched. Checks passed for console Ex commands, Helix pipes, sessions, recovery, plugin workers, file operations, keyboard input, settings and the desktop. Additional checks covered 13 tool commands in private directories, seven file associations, Lua filetype rules and recovery retention across 26 folders.
+
+The host verified the exported 1072 × 634 frame (`bc95137b1841`) and 160 × 168 picture (`152858e624ac`), including the picture’s corner colors, orientation, row seams and transparency.
+
 ### Showing the active keys for sample annotations
 
 At `8d7bd75`, the replace and clear hints for a sample comment come from the active standalone bindings. An unbound clear action has no hint. After adding a comment from Vim Visual mode, the cursor returns to the start of the range. Helix keeps its selection.
