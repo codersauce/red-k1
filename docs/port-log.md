@@ -344,6 +344,12 @@ The frozen terminal passed all 60 groups against isolated Rust `80d78e10`, inclu
 | Five Helix Git routes | Ten matching screens |
 | 67 range and 11 hunk cases | 527 matching range screens and 58 matching hunk screens |
 
+**First Debian run at `987d3e4`.** The guest verified 1,805 inputs and passed 982 tests per runtime configuration and 22 keyboard cases. The process suite took 536.936 seconds, with 602 passes and seven skips. Both host and guest verified package `34d6848dde76`. The installed executable matched the built terminal (`53e90eff5118`). Each passed 63 replays.
+
+Additional comparisons used the **reduced** Rust `80d78e10` Linux terminal. Six modifier profiles covered 24 attachments, 98 direct and four controlled owner comparisons, 92 direct and ten controlled client comparisons, and 88 saves in total. Thirteen Vim routes matched 33 screens.
+
+The overall guest command reported `PROCESS_FAILED`. The `context-r` case did not see the `~` marker on row 2. In two diagnostic trials per editor, Git markers appeared after 1,512 and 1,317 ms in K1 and 180 and 211 ms in Rust. After only the test changed to wait for the markers, a separate check missed the external change warning. The file still contained `HEADER` and one copy of `NEW`.
+
 ### Preserving Shift across terminal clients and session owners
 
 At `8b2ef79` (tree `bd0aeaa2`), K1 keeps Ctrl, Alt and Shift when resolving shortcuts on letters and Space. Insert mode preserves the case of the actual text. In Vim Normal mode, `Space m` opens Messages and `Space s` opens Statusline Layout. A custom binding takes precedence.
