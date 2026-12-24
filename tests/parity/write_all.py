@@ -10,7 +10,11 @@ from format_save import BINARY, Editor, EXTERNAL, ORIGINAL, events, options, set
 
 CASES = {
     "separate": "w", "all": "wa", "all-alias": "wall", "quit": "wqa", "quit-alias": "wqall",
-    "exit": "xa", "force": "wa!", "force-quit": "wqa!", "conflict": "wqa",
+    "exit": "xa", "exit-alias": "xall", "force": "wa!", "force-alias": "wall!",
+    "force-quit": "wqa!", "force-quit-alias": "wqall!", "force-exit": "xa!", "force-exit-alias": "xall!",
+    "conflict": "wqa", "conflict-quit": "wqall", "conflict-exit": "xall",
+    "overwrite-quit": "wqall!", "overwrite-exit": "xall!",
+    "quit-stale": "wqall", "exit-stale": "xall",
     "stale": "wqa", "quit-pending": "qa",
     "mapped": "SaveAll", "mapped-force": "ForceSaveAll", "mapped-stale": "SaveAll",
 }
@@ -40,9 +44,11 @@ def run(exe, reference, root, case):
     command = CASES[case]
     # Rust dispatches :wa! as SaveAll, while :wqa! uses ForceSaveAll.
     mapped = case.startswith("mapped")
-    stale = case in ("stale", "mapped-stale")
-    force = case in ("force-quit", "mapped-force")
-    quitting = case in ("quit", "quit-alias", "exit", "force-quit", "quit-pending")
+    stale = case.endswith("stale")
+    conflict = case.startswith("conflict")
+    overwrite = case.startswith("overwrite-")
+    force = command in ("ForceSaveAll", "wqa!", "wqall!", "xa!", "xall!")
+    quitting = command.rstrip("!") in ("wqa", "wqall", "xa", "xall", "qa") and not (conflict or stale)
     gate = root / "waiting-rust-format"
     flags = options(root, "hold")
     if mapped:
@@ -62,6 +68,8 @@ def run(exe, reference, root, case):
         append(ed, "?")
         if case != "separate":
             ed.wait(lambda: count("didChange") == 2)
+        if overwrite:
+            first.write_bytes(EXTERNAL)
         if case == "quit-pending":
             ed.send(":wa\r", frame=False)
             ed.wait(lambda: gate.exists() or disk() != (ORIGINAL, ORIGINAL))
@@ -72,7 +80,7 @@ def run(exe, reference, root, case):
         early = (gate.exists(), None if force else disk())
         if not force and gate.exists():
             settle(ed, 0.16)
-            if case == "conflict":
+            if conflict:
                 first.write_bytes(EXTERNAL)
             elif stale:
                 append(ed, "X")
@@ -81,8 +89,32 @@ def run(exe, reference, root, case):
             ed.wait(lambda: ed.proc.poll() is not None)
             assert ed.proc.returncode == 0
         else:
-            ed.wait(lambda: count("didSave") >= (1 if stale or case == "conflict" else 2))
+            ed.wait(lambda: count("didSave") >= (1 if stale or conflict else 2))
             settle(ed, 0.12)
+            if stale or conflict:
+                # A refused quit must leave the newer draft usable. Write
+                # that exact buffer to a third path, preserving both originals.
+                if conflict:
+                    ed.send(":b #\r", frame=False)
+                    ed.wait(lambda: "a.rs" in ed.lines.get(ed.rows - 1, ""))
+                # The first reply formatted the draft before the disk
+                # conflict. The other route rejects a stale format entirely.
+                saved = ORIGINAL.replace(b"\r", b"?\r" if stale else b"!\r")
+                retained = saved.replace(b"?", b"?X") if stale else saved.replace(b"xyz", b"rust")
+                def copy(filename, expected):
+                    snapshot = root / filename
+                    ed.send(f":w! {filename}\r", frame=False)
+                    ed.wait(lambda: snapshot.exists() and snapshot.stat().st_size > 0)
+                    assert snapshot.read_bytes() == expected, (case, snapshot.read_bytes(), expected)
+
+                copy("retained.txt", retained)
+                # The direct terminal can repaint just the changed columns.
+                # Require a complete row after undo, including its filename.
+                ed.send("u", frame=False)
+                ed.resize(ed.cols + 1, ed.rows + 1)
+                ed.wait(lambda: "retained.txt" in ed.lines.get(ed.rows - 1, "")
+                        and "[+]" in ed.lines[ed.rows - 1] and ed.lines[1].endswith(saved.decode().strip()))
+                copy("undo.txt", saved)
             ed.quit()
         final = disk()
     finally:
@@ -92,7 +124,7 @@ def run(exe, reference, root, case):
     else:
         assert early == (True, (ORIGINAL, ORIGINAL)), early
     text = ORIGINAL.replace(b"xyz", b"xyz" if force else b"rust")
-    left = EXTERNAL if case == "conflict" else text.replace(b"\r", b"!\r")
+    left = EXTERNAL if conflict else text.replace(b"\r", b"!\r")
     right = ORIGINAL if stale else text.replace(b"\r", b"?\r")
     assert final == (left, right), (case, final)
     return early, final, list(events(root))
