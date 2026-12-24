@@ -229,6 +229,19 @@ FIRST_ROWS = {
 }
 
 
+def wait_for_layout(ed, case, step):
+    status = ed.rows - 1
+    if case is CASES["narrow"] and step == "3j":
+        # The diagram occupies several source lines, but one motion.
+        ed.wait(lambda: ed.lines.get(status, "").endswith(" 8:1"))
+    elif case is CASES["both"] and step == ":markdown-frontmatter\r":
+        # At the top the first line is already raw. Away from it,
+        # toggling the header changes the first visible row.
+        if ed.lines.get(status, "").endswith(" 20:1"):
+            before = ed.lines.get(1, "")
+            ed.wait(lambda: ed.lines.get(1, "") != before)
+
+
 def compare(red, names, themes, strict):
     total = failed = saves = corrected = 0
     for name in names:
@@ -236,8 +249,8 @@ def compare(red, names, themes, strict):
             case = Case(BASE + FLOW, ("", "G", "4G", "gg"), (f"theme={name}.json",))
         else:
             case = CASES[name]
-        expected = run(red, True, case)
-        actual = run(BINARY, False, case)
+        expected = run(red, True, case, wait_for=wait_for_layout)
+        actual = run(BINARY, False, case, wait_for=wait_for_layout)
         if name == "code-below":
             check_fences(expected[1])
             check_fences(actual[1])

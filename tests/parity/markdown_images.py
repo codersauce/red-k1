@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
-from terminal_views import difference, grid, saved_grid, styled_cells, visible_first_row
+from terminal_views import difference, grid, resize_grid, saved_grid, styled_cells, visible_first_row
 from welcome import BINARY, first_launch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -172,7 +172,7 @@ def run(exe, reference, case, *, wait_for=None):
                 (path.parent / "a.png").write_bytes(data)
                 ed.send("0", frame=False)
             elif isinstance(step, tuple):
-                ed.resize(*step)
+                resize_grid(ed, *step)
             elif step:
                 ed.send(step, frame=False)
             if wait_for is not None:

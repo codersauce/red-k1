@@ -198,6 +198,12 @@ for name, body in LONG_LINES.items():
 CASES["long-early-jump"] = Case(CASES["long-mixed"].text, ("G", "gg", "G"), MATH)
 
 
+def sample_ready(ed, case, step):
+    if step in ("G", "gg"):
+        row = len(case.text.splitlines()) if step == "G" else 1
+        ed.wait(lambda: ed.lines.get(ed.rows - 1, "").endswith(f" {row}:1"))
+
+
 def long_line_ready(ed, case, step):
     # A jump over ten thousand formulas can take longer than one
     # normal refresh. Require the actual destination in both editors.
@@ -214,7 +220,11 @@ def compare(red, names, themes=False):
     total = failed = saves = 0
     for name in names:
         case = Case(FOCUS, ("", "2j", "2j", "4l"), (*RAW, f"theme={name}.json")) if themes else CASES[name]
-        ready = long_line_ready if not themes and name.startswith("long-") else None
+        ready = None
+        if not themes and name.startswith("long-"):
+            ready = long_line_ready
+        elif not themes and name in SAMPLES:
+            ready = sample_ready
         expected = run(red, True, case, wait_for=ready)
         actual = run(BINARY, False, case, wait_for=ready)
         saves += len(case.writes)
