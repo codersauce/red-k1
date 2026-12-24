@@ -194,6 +194,8 @@ The Mac development build matched all five [foreground input cases](../tests/par
 
 The process run had 95 passes and one Linux-only helper skip. All 22 keyboard cases and 63 replays passed. The separate [session size comparison](../tests/parity/headless_size.py) retained the earlier no-size difference and passed both controls that supplied a size.
 
+Both Intel Mac and Windows x64 builds at `db255ed` passed static checks. The Windows build reported two unused parameters. At `4bc21aa`, only the device parameter in `terminal/device.k1` was renamed. The Mac self-check, five local terminal tests, five foreground input comparisons and 22 keyboard cases passed after that change.
+
 ### Retrying a missing syntax tree before a Helix selection
 
 At `68dfc52` (tree `76316fcb`), an explicit [structural command](../services/syntax-structure.k1) can retry parsing the current revision if highlighting left no usable tree. For documents up to 2 MiB, this attempt has a 1.5-second budget. If a required selection query remains incomplete, K1 leaves every caret’s range unchanged.
