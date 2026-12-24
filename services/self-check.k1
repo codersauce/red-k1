@@ -79,22 +79,24 @@ fn plugins(): result[list[string], string] {
 }
 
 fn run(unchecked: bool): i32 {
-  if core() != 0 { eprintln("Error: editor self-check failed"); return 1 }
-  if themes() is :err reason { eprintln("Error: $reason"); return 1 }
+  if core() != 0 return cli/failure("editor self-check failed")
+  if themes() is :err reason return cli/failure(reason)
   let names = if plugins() is {
     :ok found -> found,
-    :err reason -> { eprintln("Error: $reason"); return 1 }
+    :err reason -> return cli/failure(reason)
   }
   let scratch = mem/current-arena()
   let mark = scratch.mark()
   for name in names {
     if activate(name, unchecked) is :err reason {
-      eprintln("Error: bundled plugins failed activation: $name ($reason)")
-      return 1
+      return cli/failure("bundled plugins failed activation: $name ($reason)")
     }
     scratch.pop-to-mark(mark)
   }
-  for name in names { println("plugin $name: active") }
-  println("red-k1 self-check ok")
+  let out = cli/output/stream(1)
+  let plugin = out.paint(:dim, "plugin")
+  let active = out.paint(:green, "active")
+  for name in names { println("$plugin ${name}: $active") }
+  println(out.paint(:bold-green, "red-k1 self-check ok"))
   0
 }

@@ -77,7 +77,7 @@ fn print-settings(cfg: json, overrides: span[string]): i32 {
   let name = value/prop(cfg, "theme")
   let theme = if screen/theme-document(name, false) is {
     :ok parsed -> parsed,
-    :err why -> { eprintln("Error: could not resolve theme $name: $why"); return 1 }
+    :err why -> return cli/failure("could not resolve theme $name: $why")
   }
   let out = string-builder/new()
   out.write("# resolved theme $name\n")

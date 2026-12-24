@@ -1,6 +1,8 @@
 """CLI checks use temporary directories and local stand-ins for providers."""
 
 import json
+import shlex
+import stat
 from pathlib import Path
 import subprocess
 import sys
@@ -405,6 +407,22 @@ class UtilityTest(unittest.TestCase):
         self.assertIn("Clipboard backend: None", result.stdout)
         self.assertNotIn("\x1b]52;", result.stdout)
 
+    def test_config_diagnostics_style_the_terminal_stream_only(self):
+        (self.home / "config.toml").write_text("themee='red.json'\nwrap=0\n")
+        for streams in ((), (1,), (2,), (1, 2)):
+            with self.subTest(streams=streams):
+                status, report, error = capture([BINARY, "--check-config"], self.root, self.env, streams)
+                self.assertEqual(status, 1)
+                self.assertEqual(b"\x1b[" in report, 1 in streams)
+                self.assertEqual(b"\x1b[" in error, 2 in streams)
+                self.assertIn(b"configuration validation failed with 2 problem(s)", error)
+                if 1 in streams:
+                    self.assertIn(b"\x1b[1;33mwarning\x1b[0m at \x1b[1mthemee\x1b[0m", report)
+                    self.assertIn(b"\x1b[1;31merror\x1b[0m at \x1b[1mwrap\x1b[0m", report)
+                else:
+                    self.assertIn(b"CFG101 warning at themee", report)
+                    self.assertIn(b"error at wrap", report)
+
     def test_clipboard_separator_never_requests_a_copy(self):
         command = [BINARY, "-cclipboard.backend=osc52", "clipboard"]
         env = dict(self.env, PATH=str(self.root / "empty"))
@@ -466,6 +484,54 @@ class UtilityTest(unittest.TestCase):
         self.env["RED_PROCESS_EDITOR_CONTENT"] = "α staged\n"
         self.cli("--process-editor-replace", "msg")
         self.assertEqual(target.read_text(), "α staged\n")
+
+    def test_process_editor_targets_one_entry_without_truncating_a_linked_file(self):
+        target = self.root / "git-rebase-todo"
+        other = self.root / "another"
+        self.env["RED_PROCESS_EDITOR_CONTENT"] = "pick aaaaaaa dummy\n"
+        target.symlink_to(other)
+        for present in (False, True):
+            if present:
+                other.write_bytes(b"keep")
+            result = self.cli("--process-editor-replace", target, check=False)
+            self.assertEqual(result.returncode, 1)
+            self.assertTrue(target.is_symlink())
+            self.assertEqual(other.exists(), present)
+            if present:
+                self.assertEqual(other.read_bytes(), b"keep")
+        target.unlink()
+        other.chmod(0o640)
+        target.hardlink_to(other)
+        self.cli("--process-editor-replace", target)
+        self.assertFalse(target.samefile(other))
+        self.assertEqual(target.read_bytes(), b"pick aaaaaaa dummy\n")
+        self.assertEqual(other.read_bytes(), b"keep")
+        self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o640)
+        self.assertEqual(set(self.root.iterdir()), {self.home.parent, target, other})
+
+    def test_git_can_apply_a_local_sequence_edited_by_the_helper(self):
+        env = dict(self.env, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+
+        def git(*args):
+            return subprocess.run(
+                ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", *args],
+                cwd=self.root, env=env, check=True, timeout=15, capture_output=True,
+                text=True, stdin=subprocess.DEVNULL,
+            ).stdout.strip()
+
+        git("init", "-q")
+        for name in ("base", "first", "second"):
+            (self.root / name).write_text(name)
+            git("add", name)
+            git("commit", "-qm", name)
+        second, first = git("rev-list", "-2", "HEAD").splitlines()
+        env["GIT_SEQUENCE_EDITOR"] = shlex.join([str(BINARY), "--process-editor-replace"])
+        env["RED_PROCESS_EDITOR_CONTENT"] = f"pick {second} second\npick {first} first\n"
+        git("rebase", "-i", "HEAD~2")
+        self.assertEqual(git("log", "--format=%s"), "first\nsecond\nbase")
+        for name in ("base", "first", "second"):
+            self.assertEqual((self.root / name).read_text(), name)
+        self.assertFalse(git("status", "--porcelain", "--untracked-files=no"))
 
     def test_self_check_uses_only_the_embedded_themes_and_plugins(self):
         plugins = self.home / "plugins"

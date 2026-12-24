@@ -82,6 +82,31 @@ fn matches-backing(root: string, name: string, prior: backing, baseline: string)
   }
 }
 
+// Replace only the sequence editor's requested directory entry. Check
+// write access without truncating, then verify the contents and parent
+// directory again when publishing the replacement.
+fn replace-editor-target(raw: string, text: string): result[stamp, string] {
+  let path = #if params.windows file-op/display(raw) else raw
+  let name = basename(path)
+  if not valid-relative(name) return :err "Expected an editor target"
+  let root = if resolve(std/files/dir-of(path)) is {
+    :ok dir -> dir,
+    :err rc -> return :err os-error(rc)
+  }
+  let id = identify-root(root).try
+  let target = backing.0 | .{ path = "$root/$name" }
+  let contents = ""
+  let fd = os/open(target.path.to-c(), 1)
+  if fd >= 0 {
+    defer { let _ = os/close(fd) }
+    let before = read-handle(fd, LIMIT).try
+    target.info = before.info
+    target.present = true
+    contents = before.content
+  } else if fd != -2 return :err os-error(fd)
+  publish-beneath(root, id, name, target, contents, text, .{ limit = LIMIT, private = false })
+}
+
 fn write-beneath(
   root: string, id: identity, name: string, prior: backing, baseline: string, contents: string
 ): result[stamp, string] {

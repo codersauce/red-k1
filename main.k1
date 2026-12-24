@@ -116,10 +116,9 @@ fn main(argc: u32, argv: ptr): i32 {
     if opts.mode is :attach or opts.mode is :stop return session/attach(detach, opts.mode is :stop)
     if opts.replace {
       require std/sys/env("RED_PROCESS_EDITOR_CONTENT") is :some text else {
-        eprintln("Error: RED_PROCESS_EDITOR_CONTENT is not set")
-        return 1
+        return cli/failure("RED_PROCESS_EDITOR_CONTENT is not set")
       }
-      if std/files/write-entire-file(names.[0], text) is :err err { eprintln("Error: $err"); return 1 }
+      if disk/replace-editor-target(names.[0], text) is :err reason return cli/failure(reason)
       return 0
     }
     if opts.self-test return self-check/run(opts.unchecked)
