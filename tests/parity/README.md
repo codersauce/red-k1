@@ -186,9 +186,12 @@ must still work.
 Run `python3 tests/parity/repeated_changes.py $red` to check line order
 after an Agent write and character order during automatic Helix reload.
 The [six cases](repeated_changes.py) compare the requested contents with
-the on-disk bytes, a second Agent read, the editor screen and undo. The
-older terminal may report success with reordered text. `--strict` counts
-those differences as failures. The
+the on-disk bytes, a second Agent read, the editor screen and undo.
+A local Lua listener counts reloads. The older terminal can expose an
+intermediate ordering either on the first save or after undo. If undo
+exposes that state, verify its exact bytes, a second undo back to the
+original and two notifications. K1 must reload once and restore the
+original with one undo. `--strict` counts either difference as a failure. The
 [corrected range calculation](https://github.com/codersauce/red/blob/ee5bda74f80426cba47ed888e749e0e5b62fd7ff/src/diff_ranges.rs)
 is a separate source reference for the [K1 boundary tests](../../files/line-diff.k1).
 

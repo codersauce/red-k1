@@ -63,11 +63,28 @@ def agent(exe, rust, case):
         return stored
 
 
+WATCH = """
+local red = require("red")
+local count = 0
+red.on("file:reloaded", function(ctx)
+    count = count + 1
+    ctx.storage.set("reloads", count)
+end)
+"""
+
+
 def reload(exe, rust, case, root):
     options = ["editing_model=helix", "key_hints.enabled=false", "formatting.on_save=false"]
     frames, saved = [], []
+    script = root / "observe.lua"
+    config = "[plugins]\nobserve=" + json.dumps(str(script))
+
+    def prepare_home(home, env):
+        file_options("txt", config)["prepare"](home, env)
+        script.write_text(WATCH)
+
     with first_launch(exe, rust, home=root, options=options, name="example.txt", content=case.initial,
-                      prepare=file_options("txt")["prepare"], expect_welcome=False) as (ed, _):
+                      prepare=prepare_home, expect_welcome=False) as (ed, cfg):
         path = root / "example.txt"
 
         def visible(text):
@@ -84,19 +101,36 @@ def reload(exe, rust, case, root):
         observed = case.target if visible(case.target) else case.old_reload
         assert observed is not None and (rust or observed == case.target) and visible(observed)
         frames.append(saved_grid(ed, path))
-        for expected in (observed, case.initial):
-            if saved:
-                ed.send("u", frame=False)
-                ed.wait(lambda: visible(case.initial) and "[+]" in ed.screen)
-                frames.append(saved_grid(ed, path))
+        def save(text):
+            before, number = path.read_bytes(), ed.frames
             ed.send(":w!\r", frame=False)
+            if before != text.encode():
+                ed.wait_for_write(path, after=number, previous=before)
             ed.saved(path)
-            assert path.read_bytes() == expected.encode()
+            assert path.read_bytes() == text.encode()
             saved.append(path.read_bytes())
-            frames.append(saved_grid(ed, path))
+
+        save(observed)
+        frames.append(saved_grid(ed, path))
+        ed.send("u", frame=False)
+        # The older host sometimes processed the same external change
+        # twice. Only accept the exact misplaced text followed by the
+        # real original, and require both reload notifications below.
+        may_repeat = rust and observed == case.target and case.old_reload is not None
+        ed.wait(lambda: "[+]" in ed.screen and
+                (visible(case.initial) or (may_repeat and visible(case.old_reload))))
+        twice = not visible(case.initial)
+        if twice:
+            assert may_repeat and visible(case.old_reload)
+            save(case.old_reload)
+            ed.send("u", frame=False)
+            ed.wait(lambda: visible(case.initial) and "[+]" in ed.screen)
+        frames.append(saved_grid(ed, path))
+        save(case.initial)
+        frames.append(saved_grid(ed, path))
         if case.initial == "ab\n":
             # The old character-level change also moved the undo target.
-            shifted = observed != case.target
+            shifted = observed != case.target or twice
             for frame in frames[-2:]:
                 assert frame[0][-2].endswith(" 1:2" if shifted else " 1:1")
             for key, wanted in (("d", b"a\n" if shifted else b"b\n"), ("u", b"ab\n")):
@@ -107,11 +141,15 @@ def reload(exe, rust, case, root):
                 ed.wait_for_write(path, after=number, previous=old)
                 ed.saved(path)
                 assert path.read_bytes() == wanted
+        receipt = cfg / "preferences.json" if rust else root / "state/red-k1/plugin-observe.reloads.json"
+        data = json.loads(receipt.read_bytes())
+        count = data["plugin_storage"]["observe:reloads"] if rust else data
+        assert count == 1 + twice, (case, count, saved)
     return frames, saved
 
 
 def compare(red, names, strict):
-    direct = controls = files = reloads = 0
+    direct = controls = files = reloads = extra = 0
     for name in names:
         case = CASES[name]
         files += agent(red, True, case) != agent(BINARY, False, case)
@@ -122,6 +160,7 @@ def compare(red, names, strict):
             new, new_bytes = reload(BINARY, False, case, root)
         if old_bytes != new_bytes:
             reloads += 1
+        extra += len(old_bytes) - len(new_bytes)
         for i, (a, b) in enumerate(zip(old, new, strict=True)):
             if diff := difference(a, b):
                 allowed = (1, 2, 3, 4) if name == "chars" else (1, 2)
@@ -130,7 +169,8 @@ def compare(red, names, strict):
             else:
                 direct += 1
     print(f"{len(names)} Agent writes and Helix reloads each, {direct} direct grids and {controls} "
-          f"separate checks, {files} different Agent files and {reloads} different reloads.")
+          f"separate checks, {files} different Agent files and {reloads} different reloads, "
+          f"{extra} extra reference reloads verified by event and save.")
     if strict and (files or reloads):
         raise SystemExit(1)
 
