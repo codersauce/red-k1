@@ -189,6 +189,10 @@ The [test fixture](../tests/parity/native_fixture.py) verified the same local Ne
 
 The earlier [configuration comparison](../tests/parity/native_queries.py) matched 28 of 64 reports. The Mac development candidate (`43238f345f60`) matched all 65 reports, including 36 expected rejections, against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each reference run covered 20 Vim histories with 100 styled screens and 40 saves per editor, and 38 Helix histories with 243 screens and 76 saves per editor.
 
+If validation fails on first use, K1 withdraws the affected filetype rules until a successful reload. Tests repeated the settings change 32 times. In one case, `dak` previously deleted a comment even with an explicitly empty rule file. The driver now waits for the saved path and the line and byte counts because a warning can clip the word “written.”
+
+Each reference also matched 114 [indentation reports](../tests/parity/indent_commands.py), 162 decisions and expected errors across 15 language IDs and 17 rules, 114 configuration checks and 456 filetype reports. The Mac build passed `make check`, 937 sanitizer tests and 139 process tests. Import checks covered 199 runtime assets and 20 highlighting queries.
+
 ### Selecting Helix functions with the document’s own language rules
 
 Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in a C header comment. A custom Vim text object query could cause the same problem in Rust. Conversely, a user language borrowing the Rust parser and a JSONC file could inherit Rust and JSON movements respectively. All three initial regression tests failed.
