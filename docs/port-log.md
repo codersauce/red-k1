@@ -198,6 +198,10 @@ At `bf68ba2`, the [POSIX reader](../services/child.k1) waits for data on either 
 
 The Mac build passed `make check` and nine [focused sanitizer checks](../tests/package-output.k1), including 1 MiB on each pipe, one byte over the limit and a late error. The process suite had 91 passes and one skip. Against isolated Rust `80d78e10`, the checks covered ten plugin commands, nine tool approvals, eight native grammar records, 62 tool choice reports and the local package manager.
 
+**Signed update retry.** At `bf68ba2`, the original trial passed extraction and rejected the wrong version. It then stopped while compiling a deliberately damaged `red-light.json` because the compiler reads that theme. At `56c2af2`, only the [update test](../tests/parity/update.py) changed. Damaging `andromeda.json` in the disposable source allowed the candidate to compile so its runtime self-check could reject the theme.
+
+The full 0.1.0 to 0.1.1 trial passed with fresh builds in temporary homes, a test key, Minisign 2.0.1 and a local curl fixture. All 12 rejection cases preserved the existing executable. The trial checked deferral during a detached session, both notification and automatic modes, and retention of an unsaved draft until an explicit write. The installed test bytes, version and self-check matched expectations. The trial used no network, public signing key or user installation.
+
 ### Listing and exporting runtime files
 
 At `18d4ea6` (tree `fd091974`), K1 formats output and error messages independently according to which stream goes to a terminal. It checks the planned module exports before writing. Three conflict cases in temporary directories left the original contents unchanged.
@@ -250,7 +254,7 @@ The same frozen Mac executable (`3eb05c7ebd9d`) also repeated the installed-serv
 - With K1 hosting the session, the Rust client tested a paste sent in chunks, resizing, heartbeat and two reconnect revisions. It Alt-clicked the first source line on screen row 0 without a header and row 1 with a header. The two-caret edit after reconnecting left the file unchanged on disk.
 - With the isolated and published 0.17.0 Rust terminals each hosting a session, the K1 client pasted Japanese text, resized and detached without changing the file. After reconnecting, it saved the exact expected bytes and stopped the session.
 
-The [session update tests](../tests/parity/session_updates.py) matched 188 screens directly, checked one notice separately and verified 15 in-memory clipboard chunks and 26 exact saves against each Rust reference. Separate resume and [ownership checks](../tests/parity/ownership.py) respected active sessions and left the imported Rust store unchanged.
+The [detach tests](../tests/parity/detach.py) on the frozen `decd8f5` executable matched 40 styled screens, 74 diagnostics and five saves against each Rust reference. The [session update tests](../tests/parity/session_updates.py) matched 188 screens directly, checked one notice separately and verified 15 in-memory clipboard chunks and 26 exact saves per reference. Separate resume and [ownership checks](../tests/parity/ownership.py) respected active sessions and left the imported Rust store unchanged.
 
 The [cleanup comparison](../tests/parity/session_cleanup.py) passed with 32 temporary folders per editor against isolated Rust `80d78e10`. The published release timed out waiting for removal. Its tag, `4da31e70`, predates the cleanup change at `c8da97b0`.
 
