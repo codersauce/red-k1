@@ -280,7 +280,7 @@ Four additional launches used disposable recovery data. Starting `trial` twice r
 
 Additional checks passed for session ownership and cleanup with 32 folders per editor. Twelve panel motion cases covered 93 direct screens, 21 controls, 24 saves per editor and six extra reference saves. Ten prompt jump cases matched 99 screens and 20 saves per editor.
 
-The overall guest command reported `PROCESS_FAILED` because the separate detached restart driver could not import `replay`. The path fix at `d73df4b` passed the standalone Mac check. The first guest retry of the additional tests used the unchanged executable. The Rust reference exited with status 2 at startup because it had no attached terminal for sizing.
+The overall guest command reported `PROCESS_FAILED` because the separate detached restart driver could not import `replay`. The path fix at `d73df4b` passed the standalone Mac check. The first guest retry of the additional tests used the unchanged executable. In that fixture, the Rust session owner had neither an attached terminal nor `tput` for sizing. It reported OS error 2 (`No such file or directory`) and exited with status 1.
 
 At `c465c0f`, the driver gives each session owner a private 96 × 20 output terminal for sizing. All keystrokes still travel through protocol v5. The standalone Mac check passed with `PYTHONPATH` unset.
 
