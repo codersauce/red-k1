@@ -205,7 +205,7 @@ At `987d3e4` (tree `b14b8c53`), the bundled Git plugin’s Visual commands act o
 
 For example, selecting the middle of three added lines previously reset all three. K1 now keeps both neighbors. Selecting only unchanged lines leaves the file and index untouched. When a replacement has unequal old and new line counts, select the entire replacement. K1 maps unstaged line shifts back to the index, refuses overlapping changes and preserves the file mode. Reset requires confirmation. K1 checks the diff again after Git’s dry run.
 
-The first probes exercised all three actions in four disposable repositories per editor. An intermediate run passed 46 of 47 cases per reference. A reset capture still displayed the old text at 320 ms, while K1 polls for file changes every 400 ms. Four paired traces observed the transition. The driver now checks the displayed rows. A separate pause during `git apply --check` exposed a stale reset, which prompted the final diff check. The delayed selection and reset tests each passed eight repeats.
+The first probes exercised all three actions on four fixtures per editor in disposable repositories. An intermediate run passed 46 of 47 cases per reference. A reset capture still displayed the old text at 320 ms, while K1 polls for file changes every 400 ms. Four paired traces observed the transition. The driver now checks the displayed rows. A separate pause during `git apply --check` exposed a stale reset, which prompted the final diff check. The delayed selection and reset tests each passed eight repeats.
 
 The final Mac development build ran [47 selection workflows](../tests/parity/git_selected_lines.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each run matched 54 screens and 14 reset dialogs directly. For 40 differing outcomes the driver independently verified each editor’s working file, mode, index and HEAD. The strict `character-r` case retained its difference against the isolated build.
 
@@ -239,6 +239,10 @@ The comparison also covered all 109 Helix routes, 34 structural histories and 17
 **Windows x64 at `8b2ef79`.** The console (`a005846f35b2`) and desktop (`3394b1d34da5`) ran under Wine 8 in an offline Debian guest. All seven input checksums matched. The desktop checks covered synthetic Ctrl-Shift-J input, undo, drafts and tree navigation. The host verified the 1072 × 634 frame (`fd2447d4a9e8`) and the 160 × 168 picture (`bf3d09115b19`), including colors, seams, orientation and transparency.
 
 Other checks passed for the private console, Helix shell commands, Lua, filetype detection, tools and exports. Recovery tests covered 26 folders, session name capitalization, reuse of a clean folder and preservation of a prepared 1,010-byte draft. Native Windows execution remains unverified.
+
+**Debian GTK at `8b2ef79`.** Both the built and installed apps passed GTK 3.24.38 checks under Xvfb. The tests covered synthetic Ctrl-Shift-J input, fonts, padding, settings recovery, text entry, save and undo. Package verification (`8b29e32b5db6`) confirmed that both executable copies were byte-identical (`d3041a43a2b8`).
+
+The host verified three 1080 × 655 PNGs (`b16420866126`, `468ba48b9b55` and `6903ca023fb6`). Both picture captures passed seam, orientation and transparency checks on the virtual display.
 
 ### Following links in a panel transcript
 
