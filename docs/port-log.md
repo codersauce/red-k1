@@ -192,6 +192,12 @@ Each reference also matched ten plugin command results, nine tool approval trans
 
 The Mac build passed 930 sanitizer tests. Of 111 focused process tests, 110 passed and one Linux-only test skipped.
 
+**Reading package output on Mac.** A separate diagnostic used the `090ea4b` helper to extract the 27,765,224-byte `d519c08` executable from a gzip-compressed tar archive. A direct Python capture took 593 ms. The K1 helper reached its 30-second deadline after reading 8,851,456 bytes and waiting 8,150 times without checking pipe readiness.
+
+At `bf68ba2`, the [POSIX reader](../services/child.k1) waits for data on either standard output or standard error. The deadline, byte limit and Windows behavior stayed unchanged. Four repeats of the same extraction took 643, 472, 473 and 464 ms. All four extracted executables matched the expected digest (`b45135b91098`).
+
+The Mac build passed `make check` and nine [focused sanitizer checks](../tests/package-output.k1), including 1 MiB on each pipe, one byte over the limit and a late error. The process suite had 91 passes and one skip. Against isolated Rust `80d78e10`, the checks covered ten plugin commands, nine tool approvals, eight native grammar records, 62 tool choice reports and the local package manager.
+
 ### Listing and exporting runtime files
 
 At `18d4ea6` (tree `fd091974`), K1 formats output and error messages independently according to which stream goes to a terminal. It checks the planned module exports before writing. Three conflict cases in temporary directories left the original contents unchanged.
