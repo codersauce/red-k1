@@ -242,6 +242,10 @@ The run stopped during additional comparisons. Ten Helix histories matched 59 of
 
 In a fresh Debian guest, the same executable repeated the four affected Helix cases twice. All eight first motions in Rust files still showed the earlier position at 130 ms. The expected positions appeared after 136.5–191.8 ms and matched once settled. A repeat with the original driver matched 58 of 63 screens. The initial cause remains open.
 
+**Helix comparison retry at `57f1d90`.** A fresh four-CPU guest used the original Linux terminal (`aeaa7f85b2a4`) with only the [test driver](../tests/parity/helix_structure.py) from `c0df3c6`. The driver waits for a changed position on movements and allows stationary controls to stay put. It still compares the complete styled screen.
+
+The four affected cases passed three repeats, each with 26 matching screens and eight saves per editor. The full set of 34 cases without a native parser then matched 217 screens and 68 saves per editor. With the same driver and the approved local C grammar, the unchanged Mac development build matched 243 screens and 76 saves across 38 histories against each Rust reference.
+
 ### Selecting Helix functions with the document’s own language rules
 
 Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in a C header comment. A custom Vim text object query could cause the same problem in Rust. Conversely, a user language borrowing the Rust parser and a JSONC file could inherit Rust and JSON movements respectively. All three initial regression tests failed.
