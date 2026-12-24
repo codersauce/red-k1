@@ -225,6 +225,10 @@ The frozen Mac terminal passed all 15 groups against the complete locked Rust `8
 
 **Static cross-build checks at `945e650`.** The Intel Mac terminal (`c46f413d5403`) and desktop (`52f03dfcd3b2`) passed x86-64 architecture and local signature checks. The Windows x64 terminal (`1de94fd7d97d`) and desktop (`238fbc29f2a8`) passed checks for the console and graphical subsystems, DLL imports and resources.
 
+**Wine 8 at `945e650`.** An offline guest ran the same Windows binaries after verifying seven file hashes. Console, file I/O and desktop checks passed. The host verified the 1072 × 634 frame (`e610b9e0b396`) and the 160 × 168 picture (`ce003b889e0e`), including opaque regions, row seams and transparency.
+
+The guest also passed ten runtime export checks, a digest check on a 131,333-byte tool, seven filetype calls, Lua checks and cleanup across 26 folders. Detached session trials reused a clean folder, preserved a prepared 1,010-byte draft and kept `trial` and `Trial` separate. Native Windows execution remains unverified.
+
 ### Rechecking the selected Git rows before confirming a reset
 
 At `dbf77f6`, K1 checks the document, pane, revision, selected rows and file on disk before accepting a Visual Git reset. A changed target, conflict or unsaved edit stops the reset before Git’s dry run. The plugin still checks the diff again after the dry run.
