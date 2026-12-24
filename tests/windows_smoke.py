@@ -10,6 +10,39 @@ import tempfile
 import time
 
 
+def check_recovery(root, run):
+    # A fractional split ratio exercises a C struct return in K1's JSON parser.
+    clean = Path(__file__).with_name("schema2.json").read_bytes()
+    snapshot = json.loads(clean)
+    if snapshot["window_layout"]["root"]["ratio"] != 0.5:
+        raise AssertionError("Expected a fractional split in the recovery fixture")
+    snapshot["buffers"][0]["dirty"] = True
+    dirty = json.dumps(snapshot).encode()
+    run("io.exe", "--seed-sessions")
+    stores = root / "state/red-k1/sessions"
+    now = int(time.time())
+    expected = {}
+    for i in range(24):
+        name = f"editor-00000000-0000-4000-8000-{i:012d}"
+        path = stores / name / "latest.json"
+        data = dirty if i == 21 else clean
+        path.write_bytes(data)
+        age = 31 * 86400 if i == 23 else (i + 1) * 3600
+        os.utime(path, (now - age, now - age))
+        # Remove one old claimed store and one unclaimed past its grace period.
+        if i not in (20, 23):
+            expected[name] = (data, i < 22)
+    run("red-k1.exe", "--session-cleanup-worker")
+    if {p.name for p in stores.iterdir()} != expected.keys():
+        raise AssertionError("Wrong set of retained split sessions")
+    for name, (data, claimed) in expected.items():
+        if (stores / name / "latest.json").read_bytes() != data:
+            raise AssertionError(f"Changed retained snapshot in {name}")
+        if (stores / name / "owner.lock").exists() != claimed:
+            raise AssertionError(f"Changed ownership marker in {name}")
+    print("Win64 split recovery, dirty protection and grace period passed", flush=True)
+
+
 def smoke(binaries, wine=None, capture=None):
     with tempfile.TemporaryDirectory(prefix="rk-windows-") as tmp:
         root = Path(tmp).resolve()
@@ -59,6 +92,7 @@ def smoke(binaries, wine=None, capture=None):
             return result.stdout
 
         run("io.exe")
+        check_recovery(root, run)
         run("red-k1.exe", "--self-check")
         filetype = run(
             "red-k1.exe", "language", "detect", "--json", "--name", "main.rs", "-"

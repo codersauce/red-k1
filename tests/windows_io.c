@@ -14,7 +14,29 @@ int rk_lstat(const char *, struct rk_stamp *);
 int rk_kind(const char *);
 int rk_resolve(const char *, char *, size_t);
 
-int main(void) {
+// Windows grants access through the handle's security descriptor. Create
+// the files as the editor does, then let the test write through those ACLs.
+static int seed_sessions(void) {
+    CHECK(rk_private_dir("state/red-k1") == 0);
+    CHECK(rk_private_dir("state/red-k1/sessions") == 0);
+    for (int i = 0; i < 24; ++i) {
+        char dir[96], path[128];
+        snprintf(dir, sizeof dir, "state/red-k1/sessions/editor-00000000-0000-4000-8000-%012d", i);
+        CHECK(rk_kind(dir) == -ENOENT && rk_private_dir(dir) == 0);
+        snprintf(path, sizeof path, "%s/latest.json", dir);
+        CHECK(rk_checkpoint(path, "", 0) == 0);
+        if (i < 22) {
+            snprintf(path, sizeof path, "%s/owner.lock", dir);
+            int fd = rk_owner_lock(path);
+            CHECK(fd >= 0 && rk_close(fd) == 0);
+        }
+    }
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "--seed-sessions")) return seed_sessions();
+    CHECK(argc == 1);
     const char *file = "test-λ-💡.txt";
     char absolute[4096], data[128] = {0};
     struct rk_stamp before, current;

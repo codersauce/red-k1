@@ -233,7 +233,7 @@ make windows
 
 ### How Red targets Windows
 
-Red carries a [Windows patch](../packaging/k1-windows.patch) for K1 v2026.12.02. Stock K1 at that revision has no Windows target. The [build driver](../tools/windows.py) applies the patch to a separate compiler checkout and runs the compiler and module setup on macOS.
+Red carries a [Windows patch](../packaging/k1-windows.patch) for K1 v2026.12.02. Stock K1 at that revision has no Windows target. The [build driver](../tools/windows.py) keeps a separate compiler checkout for each patch digest. It runs the compiler and module setup on macOS. Use `--llvm-root .cache/windows/k1` to reuse the verified LLVM archive from a build made before compiler checkouts were versioned.
 
 - **Compiler.** `--target intel64-windows` selects LLVM’s `x86_64-w64-windows-gnu` target. Clang and LLD link the application against MinGW-w64 libraries and a separate `libk1rt-windows.a`. [Win32 runtime hooks](../native/windows/runtime.c) supply arena memory, heap allocation and console I/O.
 - **Editor.** [`-Dwindows`](../build.k1) selects the Win32 adapters and omits libuv. Adding `-Ddesktop` builds the [native window](../desktop/window-win.c) with the same K1 editor. The patch covers only part of the standard library. For example, `std/watch` is unavailable. [Plugin watches](../services/plugin-watch.k1) poll [Win32 file metadata](../native/windows/files.c) directly.
@@ -243,6 +243,8 @@ Red carries a [Windows patch](../packaging/k1-windows.patch) for K1 v2026.12.02.
 The [recorded checks](compatibility.md#decisions-that-matter-when-switching) cover the GNU binaries and installer under Wine. Native Windows execution and the MSVC target remain unverified.
 
 Run `python tests/windows_smoke.py bin/windows` in a Windows desktop login. The [smoke test](../tests/windows_smoke.py) copies all four executables into a fresh temporary directory, checks file operations and worker startup, sends Unicode input to a private console, starts and stops a session, and captures a hidden desktop frame. Use `--capture test.png` to keep the image. With a font covering U+1F4A1, check that each lightbulb occupies one two-cell slot in both the text and the tree. If running the test executables directly, use an empty directory because they create files in their working directory.
+
+The test seeds 24 private recovery folders with the [split layout](../tests/schema2.json). Its decimal ratio exercises the [Windows x64 structure return convention](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170#return-values) in the JSON parser. The cleanup worker must remove two old clean folders, protect an unsaved buffer and a recent unclaimed session, and preserve every retained snapshot byte for byte.
 
 The session owner loads a test Lua plugin to create, copy, rename, inspect and remove entries inside the temporary directory. Check the typed replies, original and copied bytes and the missing directory. This test does not use the system Recycle Bin.
 

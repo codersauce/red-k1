@@ -275,10 +275,41 @@ index 68f74f9..85d760b 100644
 @@ -220,0 +224 @@ ns watch {
 +        :windows -> { let _ = self },
 diff --git a/src/k1/codegen_llvm.rs b/src/k1/codegen_llvm.rs
-index 859225d..de48936 100644
+index 859225d..5452b34 100644
 --- a/src/k1/codegen_llvm.rs
 +++ b/src/k1/codegen_llvm.rs
-@@ -5746,0 +5747,3 @@ impl<'ctx, 'module> Cg<'ctx, 'module> {
+@@ -2838,0 +2839,4 @@ impl<'ctx, 'module> Cg<'ctx, 'module> {
++                    if self.k1.plan.config.target == compiler::Target::Intel64Windows {
++                        let align = cg_ty.rich_repr_layout().align.max(16);
++                        callers_copy.as_instruction().unwrap().set_alignment(align).unwrap();
++                    }
+@@ -4908,0 +4913,25 @@ impl<'ctx, 'module> Cg<'ctx, 'module> {
++        // Win64 C never splits an aggregate across registers. Non-register
++        // sizes need a caller copy for arguments or a hidden return pointer.
++        // Keep the internal K1 calling convention independent of the C ABI.
++        if abi == AbiMode::Native && self.k1.plan.config.target == compiler::Target::Intel64Windows {
++            if let PhysicalTypeEnum::Agg(id) = pt.as_enum() {
++                let record = self.k1.agg_types.get(id);
++                // LLVM handles bare vector arguments and returns. A struct that
++                // contains a vector still follows the ordinary struct rules.
++                if let AggType::Vector { element_pt, len } = record.agg_type {
++                    return AbiParamMapping::InVectorRegisters {
++                        element: element_pt.expect_scalar(),
++                        lanes: len,
++                        count: 1,
++                    };
++                }
++                let size = record.layout.size;
++                return match size {
++                    1 | 2 | 4 | 8 => AbiParamMapping::StructInInteger {
++                        abi_width: size * 8,
++                        active_width: size * 8,
++                    },
++                    _ => AbiParamMapping::BigStructByPtrToCopy { byval_attr: false },
++                };
++            }
++        }
+@@ -5746,0 +5776,3 @@ impl<'ctx, 'module> Cg<'ctx, 'module> {
 +            compiler::Target::Intel64Windows => {
 +                inkwell::targets::TargetTriple::create("x86_64-w64-windows-gnu")
 +            }

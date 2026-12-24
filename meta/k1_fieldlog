@@ -229,6 +229,23 @@ results in the [port log](../docs/port-log.md).
   against one continuous 201 × 95 surface. These are arena reservations
   for one scratch operation. They do not measure process memory.
 
+## 2026-12-24 · Win64 structure returns
+
+- **A decimal exposed a calling convention mismatch.** With the local
+  Windows target at `ddb0b24`, adding a single `0.5` field to a valid
+  session could crash the cleanup worker under Wine 8. The K1 caller
+  expected the 16-byte `ffc_result` in registers. The C parser expected
+  a pointer to storage in `RCX`, ahead of the length, input and output.
+  Inspecting both sides of `ffc_parse_double` in `llvm-objdump` revealed
+  the mismatch even though the exception handler reported stack overflow.
+- **Apply the target ABI at the native boundary.** The
+  [Windows patch](../packaging/k1-windows.patch) passes 1, 2, 4 and 8-byte
+  structs as integers. Other struct arguments use aligned caller copies,
+  and results use a hidden pointer. Bare vectors keep LLVM's vector type.
+  Internal K1 calls retain their existing convention. The
+  [recovery test](../tests/windows_smoke.py) runs the shipped executable
+  against a [split session](../tests/schema2.json) whose ratio is `0.5`.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |

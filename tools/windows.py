@@ -1,6 +1,7 @@
 """Build Win64 terminal and desktop programs from an Apple Silicon Mac."""
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import platform
@@ -129,7 +130,9 @@ def build(work, shared_llvm):
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
         raise ValueError("The cross-compiler requires an Apple Silicon Mac")
     work.mkdir(parents=True, exist_ok=True)
-    source = compiler(work / "k1", PATCH, shared_llvm)
+    # A previous patch leaves a modified compiler checkout. Keep it intact.
+    key = hashlib.sha256(PATCH.read_bytes()).hexdigest()[:16]
+    source = compiler(work / f"k1-{key}", PATCH, shared_llvm)
     llvm = (shared_llvm or source) / "llvm/install-llvm/bin"
     env = runtime(work, source, llvm)
     out = ROOT / "bin/windows"
