@@ -3,11 +3,14 @@
 import argparse
 from contextlib import closing, contextmanager
 import json
+import os
 from pathlib import Path
+import pty
 import signal
 import subprocess
 import sys
 import tempfile
+import termios
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -23,30 +26,35 @@ def session(root, exe, endpoint):
     env = dict(PATH="/usr/bin:/bin", HOME=str(root), TERM="xterm-256color",
                XDG_CONFIG_HOME=str(root / "config"), XDG_STATE_HOME=str(root / "state"),
                XDG_DATA_HOME=str(root / "data"), XDG_CACHE_HOME=str(root / "cache"))
-    proc = subprocess.Popen(
-        [exe, "--core-session", "clip", "demo.txt"], env=env, cwd=root, start_new_session=True,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-    )
-    try:
-        deadline = time.monotonic() + 15
-        pid = endpoint / "clip.pid"
-        # After a crash the old listener can leave a PID file behind.
-        while True:
-            try:
-                if int(pid.read_bytes()) == proc.pid:
-                    break
-            except (OSError, ValueError):
-                pass
-            if proc.poll() is not None or time.monotonic() > deadline:
-                raise RuntimeError(f"Session owner failed to start: {proc.poll()}")
-            time.sleep(.02)
-        client = Client(endpoint)
-        with closing(client.stream):
-            yield proc, client
-    finally:
-        if proc.poll() is None:
-            proc.terminate()
-            proc.wait(timeout=6)
+    # Give both owners a private output terminal for the initial size.
+    # The protocol client supplies all keys. Never read the caller's TTY.
+    master, slave = pty.openpty()
+    with os.fdopen(master, "rb"), os.fdopen(slave, "wb") as output:
+        termios.tcsetwinsize(output, (20, 96))
+        proc = subprocess.Popen(
+            [exe, "--core-session", "clip", "demo.txt"], env=env, cwd=root, start_new_session=True,
+            stdin=subprocess.DEVNULL, stdout=output,
+        )
+        try:
+            deadline = time.monotonic() + 15
+            pid = endpoint / "clip.pid"
+            # After a crash the old listener can leave a PID file behind.
+            while True:
+                try:
+                    if int(pid.read_bytes()) == proc.pid:
+                        break
+                except (OSError, ValueError):
+                    pass
+                if proc.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError(f"Session owner failed to start: {proc.poll()}")
+                time.sleep(.02)
+            client = Client(endpoint)
+            with closing(client.stream):
+                yield proc, client
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=6)
 
 
 def contents(path):
