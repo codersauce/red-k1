@@ -233,6 +233,15 @@ def wait_for_layout(ed, case, step):
     status = ed.rows - 1
     if step == "gg" and case.steps in MOTIONS.values():
         ed.wait(lambda: ed.lines.get(status, "").endswith(" 1:1"))
+    elif step == "gg":
+        # A long horizontal motion can leave a nonzero goal column.
+        # Check the row here and compare the exact column in the grid.
+        ed.wait(lambda: ed.lines.get(status, "").rsplit(" ", 1)[-1].startswith("1:"))
+    elif step == "G" and not case.writes:
+        last = len(case.text.splitlines())
+        ed.wait(lambda: ed.lines.get(status, "").rsplit(" ", 1)[-1].startswith(f"{last}:"))
+    elif step == ESC:
+        ed.wait(lambda: "NORMAL" in ed.lines.get(status, ""))
     elif case is CASES["narrow"] and step == "3j":
         # The diagram occupies several source lines, but one motion.
         ed.wait(lambda: ed.lines.get(status, "").endswith(" 8:1"))
