@@ -208,6 +208,16 @@ The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10
 | 19 Git dialog cases | 102 screens and 19 working tree and index checks |
 | 20 Vim routes | 48 screens |
 
+### Waiting for a Vim Git hunk before the next edit
+
+At `e668e6c` (tree `8cb84938`), Vim waits for the bundled Git plugin to return a destination for `]h` or `[h`. K1 checks the starting pane, document revision, caret and file on disk before delivering the next key or continuing a mapping or macro. A failed request, a missing hunk, a changed target or a ten-second timeout stops the pending sequence. Escape and Ctrl-C cancel the jump and discard waiting keys.
+
+Cancellation stops only the diff for that jump. Both process exit probes failed before this change and passed afterward. An unrelated Git status job survived all five cancellation trials. Three earlier checks with long paths expected a clipped undo notice. They now wait for the restored text and check the exact saved bytes. The Mac development build passed 62 process tests and 993 sanitizer checks.
+
+The development run passed 32 groups against the complete Mac Rust terminal `ebb6601deaa3`. Two separate focused runs passed seven groups each, one against the published 0.17.0 terminal and one against the original complete build `7f2a213e0d81`.
+
+Each focused run covered 13 [delayed Git jump histories](../tests/parity/git_jump.py), 14 shared screens including marker color controls, 12 separately checked targets, 24 Rust saves and 21 K1 saves. The 11 hunk cases matched 58 screens, 58 index checks and two saves.
+
 ### Keeping Git marker colors independent of job order
 
 At `fc911dd` (tree `a3781bb5`), K1 copies each Git marker’s style when the plugin supplies it. An earlier approach also changed preview colors and was discarded. In six Mac development trials, the `+` marker kept RGB 134, 179, 134 and a staged modification kept RGB 115, 90, 54.
@@ -339,7 +349,7 @@ The new terminal’s SHA-256 was `ebb6601deaa3070065d8bb727312c791012ffad7f0f001
 | `7f2a213e0d81` | Frozen `258a56c` and `945e650` comparisons, and the `fc911dd` development runs |
 | `ebb6601deaa3` | Frozen `fc911dd` run of 43 groups, plus the `81eb750` development runs and its 33 frozen groups |
 
-The change to the default Mac executable left Revide, the published release and the Linux terminal unchanged.
+A cached, locked offline release rebuild from the clean source reproduced `7f2a213e0d81` byte for byte. The [Git jump development runs](#waiting-for-a-vim-git-hunk-before-the-next-edit) used both complete Mac terminals and the published release separately. The change to the default Mac executable left Revide, the published release and the Linux terminal unchanged.
 
 ### Building Revide at 80d78e10
 
