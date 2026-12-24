@@ -270,6 +270,10 @@ The test-only change at `1cf426c` waits for the first or last source row on jump
 
 The full Markdown rerun on that terminal (`10df11f2129c`) passed **96 of 96 groups** against the isolated reference. It kept the same 546 histories across nine suites. Only the Markdown block script from `1cf426c` replaced a file in the `b9ec793` test drivers.
 
+**Debian 12 x86-64 at `7f54d2d`.** The QEMU guest verified 1,761 source inputs and passed 22 keyboard cases and 941 tests per runtime configuration. The process suite took 430.923 seconds, with 572 passes and two skips. The verified package (`1f674c852e96`) contained the same executable as the local build (`169d28f459a2`). Both passed their self-checks and all 63 terminal replays.
+
+Against isolated Rust `80d78e10`, nine Markdown cases matched 56 screens and 18 saves. The 21 linewise register cases used in-memory clients and checked 23 clipboard writes and 42 saves per editor, with separate expectations for four payloads and 14 saves. Both editors opened K1 snapshots. The paste bytes differed as expected, and undo restored the original file in each editor.
+
 ### Highlighting and selecting code inside Markdown and HTML
 
 At `73dd1fd` (tree `c2545584`), [injection rules](../services/syntax-injections.k1) can name a language directly or read it from the document. A fixed name takes precedence. A document can select a bundled parser or an alias for one. Text inside a code fence cannot load a native library.
