@@ -115,6 +115,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Selecting the panel text visible at mouse down
+
+At `29ec3a2` (tree `9f56dc5d`), K1 checks the clicked row before focusing a panel changes its shortcut bar. A click on a blank separator selects the nearest text row, favoring the row above on a tie. Keyboard movement after a resize uses the last explicit scroll position. Previously, clicking line 39 in an 80 × 12 terminal could move the top of the view to line 19.
+
+Against isolated Rust `80d78e10`, the Mac development build (`c7f1091bd4f6`) matched 33 replies in 14 [panel click histories](../tests/parity/rpc_panels.py). Matching styled screens rose from 59 to 83 and then all 102. The cases included wide characters, gaps, wheel input, clicks before and after focus, and movement after resizing. Sixteen focused sanitizer checks, including cursor columns after three clicks, and 39 process tests passed.
+
+The wider comparison passed 59 of 60 groups. Its 88 RPC panel histories covered 395 replies, 642 matching screens, 19 separately checked #553 layouts and 80 events.
+
+The remaining [dock layout test](../tests/parity/panels.py) showed different project contents. Both K1 builds displayed a state folder that the Rust session lacked. The driver now keeps settings and session data outside the project and verifies that only `demo.txt`, `docs` and `src` are present. A separate rerun of that group on the same binary passed 16 dock checks, seven matching screens, five #553 visibility checks and both file comparisons.
+
 ### Entering a Lua command before registration finishes
 
 At `d3c6ddc`, pressing Enter on an unresolved command during initial Lua registration leaves the prompt visible and editable. Editing the prompt or pressing Escape cancels the pending submission. Known commands still run immediately. This covers the interval before the plugin declares its commands. The [earlier queue](#running-a-declared-lua-command-during-startup) handles commands it has already declared.
