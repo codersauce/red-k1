@@ -122,6 +122,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Showing Explore highlights across themes
+
+At `c23868c`, Explore uses the active theme for the sidebar, navigation trail and source highlights. Dimming leaves nested functions and calls into the project visible across wrapped rows. For a plain file without a grammar, the index can now report zero files.
+
+The first Mac development run matched 639 of 718 [styled screens](../tests/parity/explore_colors.py) across eight focused cases and five screens per bundled theme. Correcting transparency left 12 brace cells across six themes where a rule set only the font style. After that correction, all 718 screens matched isolated Rust `80d78e10` before the bounds check and the published 0.17.0 terminal after it. An expanded set of 18 focused cases then matched all 102 screens per reference.
+
+The [declaration jump tests](../tests/parity/explore_names.py) ran six histories per reference in Vim and Helix. Two ASCII cases matched directly. Four separately checked K1’s jumps to the declarations of `écho` and `猫乙`. The tests replaced the character under the caret and verified the saved bytes before and after undo, with 12 saves per editor. The build passed 80 focused sanitizer checks, including 32 resize cycles.
+
 ### Following the keys shown in F1 and Explore
 
 At `1cae89f`, shortcut help uses the active editing model for both the labels and the actions it runs. With the default bindings, Explore help opens with `Space o ?` in Helix and `Space e ?` in Vim. Requesting a next or previous reference when none is available leaves Explore closed.
