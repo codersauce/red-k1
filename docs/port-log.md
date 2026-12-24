@@ -243,6 +243,14 @@ At `baa5a00`, only the [release notes test](../tests/parity/release_notes.py) ch
 
 The combined rerun with the `baa5a00` test on the original `988606a` executable passed all 34 groups against isolated Rust `80d78e10`.
 
+### Checking retained drafts after two-file saves
+
+The test-only update at `3e9f69c` expanded the [two-file save tests](../tests/parity/write_all.py) on the frozen Mac terminal at `988606a` (`31ade078d0d2`). It covered `:xall`, `:wqall`, their forced forms, overwriting an external change, conflicting writes and typing during a save. The driver checks both original files and writes the retained draft and the result of one undo to separate temporary paths.
+
+The first isolated run passed 22 of 25 cases. One expectation assumed an unformatted draft after a conflict. The first focused retry passed none of seven while the driver sampled partial redraws of the modified marker. Full rows distinguished the formatted draft after a conflict from newer text typed during a save.
+
+After requiring the fresh row and saved bytes, all seven focused cases passed. The same executable then matched 25 workflows and 222 document messages against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
 ### Preserving the order of repeated text during edits
 
 At `736ddb5` (tree `0122900d`), the [shared comparison code](../files/line-diff.k1) searches for edits from both ends and keeps only the latest set of reachable positions in each direction. When repeated text allows equally short edits, both searches use a consistent order. The tests reconstruct the requested text from the resulting ranges.
