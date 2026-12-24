@@ -194,6 +194,10 @@ The [Mac development checks](../tests/parity/helix_limits.py) matched 32 styled 
 
 Separate K1-only Insert Tab checks covered a clean document and one with a pending edit. The caret stayed in place, typing continued and all four saves including undo matched the expected bytes. The build passed 30 focused checks and 958 sanitizer tests. The [long Markdown timing cases](#retrying-a-missing-syntax-tree-before-a-helix-selection) remain open.
 
+The wider development comparison against isolated Rust `80d78e10` passed 48 groups covering Helix parent navigation (nine), structural edits (seven), embedded syntax (13) and bindings (19).
+
+The launcher also split the [Helix clipboard driver](../tests/parity/helix_clipboard.py) into eight jobs. The driver accepts no case names, so it rejected all eight before testing. A separate intact run on the same candidate matched 315 screens and 135 ordered operations across 38 cases. Three client and owner combinations matched 15 terminal frames, four OSC 52 writes and two saves. These checks used an in-memory clipboard and private pseudoterminals.
+
 ### Showing the Document Symbols filter before results arrive
 
 At `8aa9aa9` (tree `7b929a68`), the Document Symbols picker shows typed filter text while the server is still working. With the newer script alone, six queries remained invisible until the reply arrived. K1 now delivers queued input before direct filter edits and checks for cancellation or a change of target.
