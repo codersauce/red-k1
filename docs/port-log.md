@@ -209,7 +209,9 @@ The Mac development build ran each command directly and through F6. The [ten his
 
 The initial isolated run passed four of five cases. The clients advertised different capabilities. The revised check compares each report with that client’s actual initialization request and also checks the server replies. Three diagnostic snapshots per editor cover the original document, insertion of an emoji and undo. K1 reported two active timers after creation, one after expiry and zero after cancellation. The strict comparison still reports a timer count difference.
 
-The Mac development build at `167e75c` passed 970 sanitizer tests and 44 focused process tests.
+The Mac development build at `167e75c` passed 970 sanitizer tests and 44 focused process tests. All 20 groups against isolated Rust `80d78e10` passed. Lua context checks matched 34 replies and checked one #548 marker separately. The 22 multi-server cases covered 43 attachments, 232 document events, six format requests and 44 saves. The diagnostic comparison matched 42 screens.
+
+**Frozen Apple Silicon archive at `167e75c`.** The terminal (`5a02495c0ce1`) passed its self-check, 22 keyboard cases, 63 replays and 970 tests per runtime configuration. The process suite took 187.308 seconds, with 592 passes and three skips. The desktop build passed strict signature verification and an AppKit check with a 1080 × 680 capture. The benchmark took 2,074 ms while a guest and other checks ran.
 
 ### Choosing a tour or release highlights on the Welcome screen
 
@@ -262,6 +264,8 @@ A separate first run against the isolated terminal passed 33 of 34 groups. The c
 At `baa5a00`, only the [release notes test](../tests/parity/release_notes.py) changed. It verifies the exact first line, last line and total for each changelog after every move and includes Ctrl-D and Ctrl-U. The unchanged Mac terminal passed all 30 checks against each of the isolated and published references.
 
 The combined rerun with the `baa5a00` test on the original `988606a` executable passed all 34 groups against isolated Rust `80d78e10`.
+
+**Windows x64 at `988606a`.** In an offline Wine 8 guest, seven input hashes matched on three checks. The standard smoke tests passed, including the console, exports and tools. Additional checks covered seven file associations, Lua and recovery across 26 folders. Verification included a 1072 × 634 frame and a 160 × 168 picture. Native Windows execution remains unverified.
 
 **Debian at `988606a`.** All 1,782 exported files matched. The terminal (`dd69640c2b7a`) passed 967 tests per runtime configuration, 22 keyboard cases and both self-checks, including the 128 MiB limit. The process suite took 406.605 seconds, with 588 passes and seven skips. The verified archive (`eeef28aaf241`) contained the same executable. Both the built and installed terminals passed all 63 replays.
 
