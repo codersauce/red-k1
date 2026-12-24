@@ -42,9 +42,12 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-All 400 records came from fresh checks at `d75eddc`. Their 281 distinct test references resolved in 31 files at that commit. Two group records cover 156 settings and 134 themes, so the number of entries exceeds the number of records. The four blocked checks cover terminal and desktop execution on Intel Macs and native Windows. Acceptance remains open.
+At `99387d1`, the inventory added 97 partial records for recovery, language and editing checks. The 400 earlier records stayed unchanged. The 497 records cite 397 distinct test references, verified in 56 file revisions across seven commits. The scope checks and both inventory reports passed. Acceptance remains open.
+
+At `a5f31cd`, all 400 initial records came from fresh checks at `d75eddc`. Their 281 distinct test references resolved in 31 files at that commit. Two group records cover 156 settings and 134 themes, so the number of entries exceeds the number of records. The four blocked checks cover terminal and desktop execution on Intel Macs and native Windows. The 474 excluded Husk entries fall outside the editor count.
 
 The isolated terminal (`a2a0fabe082a`) reported version 0.17.0. All 503 retained package identities and checksums matched the 817-entry lockfile. The full build still needs Wasmtime 48.0.12. At 01:16 UTC on December 24, the configured registry also lacked Vimlet 0.2.2 for the [later update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) at `df7fd7f5`. That revision remains outside this inventory.
 
