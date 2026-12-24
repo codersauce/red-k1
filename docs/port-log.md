@@ -290,6 +290,13 @@ The frozen Apple Silicon archive at `c8beb46` (terminal digest prefix `fb8023107
 
 All 38 groups on the frozen Mac build passed against isolated Rust `80d78e10`, including deferred completion and attached commands, Helix completion, Vim multi-cursor input and snippets.
 
+**Debian at `c8beb46`.** The four-CPU QEMU guest verified 1,769 files and used loopback networking. ELF checks, the self-check, 22 keyboard cases and 953 tests per runtime configuration passed. The 584 process tests took 405.686 seconds, with 577 passes and seven skips. The host rechecked the archive hash (`42ce87c82681`) and matching built and installed executable hashes (`944b2107f5ea`). Both terminals passed all 63 replays.
+
+Two additional Linux comparisons ran against isolated Rust `80d78e10`.
+
+- Ten completion command histories covered 83 screens, including 17 controls, and 29 saves per editor. The recorder captured four K1 commands and the driver checked five differences separately.
+- Six deferred completion cases matched 51 screens directly and checked three with controls. They covered 17 saves and 14 matching requests. K1 sent no extra requests in these cases.
+
 ### Reading Mac keyboard input while standard input is redirected
 
 At `db255ed` (tree `dc9bc211`), an interactive Mac editor can read keystrokes from the terminal connected to standard output, even when the output handle is write-only. K1 opens a separate reader and leaves the file or pipe on standard input untouched. It checks that the terminal is the same device and that the editor belongs to its foreground process group, including after resume.
