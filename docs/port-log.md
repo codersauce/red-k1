@@ -42,8 +42,15 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `6f60684` | 6,308 | 1,338 | 4,966 | 4 |
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
+
+At `6f60684`, 127 new records brought the total to 624. All 497 previous records stayed unchanged. The 567 distinct test references resolved in 99 file revisions across 17 commits.
+
+**Why 127 records added 557 partial entries.** Five group records cover 435 items across the command palette (112), plugin host calls (149), Lua helpers (59), events (50) and bundled plugin files (65). The other 122 records cover individual checks, including shared history, language servers, commands and panels. Catalog descriptions, examples and file comparisons give partial coverage. Running each command and testing each event’s delivery require separate evidence.
+
+At `cc850ba`, the [inventory report](../tests/parity/README.md) gained `--by-area`. Its totals matched the CSV for both the current and historical inventories. Of the current 4,966 unverified entries, 4,124 are Rust test cases. Five scope tests passed. Both inventories still fail `--accept`.
 
 At `99387d1`, the inventory added 97 partial records for recovery, language and editing checks. The 400 earlier records stayed unchanged. The 497 records cite 397 distinct test references, verified in 56 file revisions across seven commits. The scope checks and both inventory reports passed. Acceptance remains open.
 
