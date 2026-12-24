@@ -35,6 +35,13 @@ CASES = {
 }
 
 
+def wrapped_prompt(ed):
+    # This fixture wraps inside a word. Only the padding at the right
+    # edge of each dialog row is absent from the actual draft.
+    rows = (line.lstrip() for line in ed.screen.splitlines())
+    return "".join(row[3:-1].rstrip() for row in rows if row.startswith(("│> ", "││ ")))
+
+
 def trial(exe, reference, root, mode, case, steps):
     opts = [f"editing_model={mode}", "agent.backend=codex", 'agent.command="codex"',
             "formatting.on_save=false", "disable_ai=true"]
@@ -57,6 +64,9 @@ def trial(exe, reference, root, mode, case, steps):
                 if step.endswith("\r") and not (case == "cancel-retry" and step == "\r"):
                     ed.sees("Inline assist failed")
             settle(ed, 0.14)
+            if case == "long" and step == steps[0]:
+                # A single terminal write can still generate many frames.
+                ed.wait(lambda: wrapped_prompt(ed) == step.removeprefix(" i"))
             frames.append((*grid(ed), styled_cells(ed)))
             assert source.read_bytes() == TEXT.encode()
             assert not (root / "unexpected").exists()
