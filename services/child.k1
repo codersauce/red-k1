@@ -191,6 +191,7 @@ ns for process {
   // reads. Let the producer wake us as soon as either pipe is ready.
   fn wait-output(*self, millis: u64) {
     #if params.windows {
+      let _ = self
       std/thread/sleep-ms(millis)
     } else {
       let streams: array[std/posix/pollfd, 2] = .0
