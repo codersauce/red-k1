@@ -208,6 +208,10 @@ The process run had 95 passes and one Linux-only helper skip. All 22 keyboard ca
 
 Both Intel Mac and Windows x64 builds at `db255ed` passed static checks. The Windows build reported two unused parameters. At `4bc21aa`, only the device parameter in `terminal/device.k1` was renamed. The Mac self-check, five local terminal tests, five foreground input comparisons and 22 keyboard cases passed after that change.
 
+**Windows x64 at `db255ed`.** The frozen console (`dbd5583441a1`) and desktop (`6d759dd7e3a7`) ran under Wine 8 with Symbola in an offline Debian guest. All seven hashes matched on three checks. The standard smoke tests passed, including Helix shell filters. Additional checks covered ten runtime exports, seven filename associations, Lua choices and cleanup across 26 folders.
+
+The host verified the 1072 × 634 frame (`f9e9662f9e16`) and the 160 × 168 picture (`77e5f167fcae`), including corner colors, seams, orientation and the transparent center. Native Windows execution remains unverified. The foreground terminal fallback applies only to macOS.
+
 ### Retrying a missing syntax tree before a Helix selection
 
 At `68dfc52` (tree `76316fcb`), an explicit [structural command](../services/syntax-structure.k1) can retry parsing the current revision if highlighting left no usable tree. For documents up to 2 MiB, this attempt has a 1.5-second budget. If a required selection query remains incomplete, K1 leaves every caret’s range unchanged.
