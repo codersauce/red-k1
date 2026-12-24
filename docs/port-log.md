@@ -208,6 +208,14 @@ The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10
 | 19 Git dialog cases | 102 screens and 19 working tree and index checks |
 | 20 Vim routes | 48 screens |
 
+### Keeping early keystrokes with the Lua command’s destination
+
+At `e248fa5` (tree `6dd16901`), a configured Lua command started from a file in Normal mode can display a panel before that panel takes focus. K1 holds early keys until it knows whether the command left focus in a panel, picker, prompt or the original file. A failure, a change of file or a dismissed prompt cannot send leftover keys into the document. New keys can edit the newly focused file.
+
+On the earlier K1 build, pressing `x` as the header appeared deleted the first letter in all four trials. Sending the shortcut and `x` together did the same in four of four trials. Waiting for the panel cursor left the file intact in all four. Both Rust references kept the file intact in these probes.
+
+The final [Mac development comparison](../tests/parity/lua_command_input.py) covered 24 histories against each of the complete Rust `80d78e10` terminal and the published 0.17.0 release. Nineteen matched directly, and five protected outcomes used independent checks. Each editor made 48 verified saves including undo. The build passed 1,000 sanitizer tests. The focused process run had 50 passes and two skips.
+
 ### Searching sent prompts and answers
 
 At `2049e9c` (tree `391a8ef4`), press Tab in a conversation to read the transcript. Search forward with `/` or backward with `?`. Matching is literal and case-sensitive across soft wraps. Results include sent prompts and answers. Queued prompts, plain logs and tool activity stay outside the search. The composer keeps its unsent draft.
