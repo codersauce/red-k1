@@ -256,6 +256,10 @@ All 101 groups in the wider frozen comparison passed against isolated Rust `80d7
 | Lua transcripts | 122 histories and 766 screens |
 | Docking | 16 checks, seven matching resize screens, five separate visibility checks and two saves |
 
+**Debian at `2a2055d`.** The guest used only loopback networking and verified the source changes and Rust reference executable. The K1 terminal (`69ecf1631514`) passed its self-check, 22 keyboard cases and 980 tests per runtime configuration. The process suite took 439.770 seconds, with 597 passes and seven skips. The verified package (`eef611c10cfa`) contained the same executable as the export. Both the original and installed terminals passed 63 replays.
+
+Additional Linux comparisons against isolated Rust `80d78e10` covered 20 link histories, 129 matching styled screens, two separate warnings and 22 saves per editor. A local opener recorded three calls per editor, each with one literal URL argument. Four annotation dismissals covered three different edit targets and eight saves per editor. Four annotation link cases matched 21 views directly and checked seven independently, with seven raw differences. Two Agent jumps matched all 22 styled screens.
+
 ### Verifying the next edit after a default Vim binding
 
 The test-only change at `3dca012` used the same frozen `2a2055d` Mac terminal. The first driver treated 14 terminal dimensions as keys. The [revised tests](../tests/parity/vim_bindings.py) handle resizing separately, verify the expected file bytes independently and check horizontal movement through both the first visible text and the caret column.
