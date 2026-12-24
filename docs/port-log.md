@@ -206,6 +206,10 @@ The [Mac development test](../tests/parity/detached_restart.py) started a replac
 
 The isolated Rust `80d78e10` terminal and the published 0.17.0 release both predate [#577](https://github.com/codersauce/red/pull/577). After two new checkpoints, neither retained the earlier draft in its recovery files. The newer upstream change was reviewed in source only.
 
+The final Mac development build passed `make check`, 976 sanitizer tests and 61 focused process tests. Both older references passed separate [ownership](../tests/parity/ownership.py) and resume checks. The imported Rust store stayed unchanged.
+
+The [startup cleanup test](../tests/parity/session_cleanup.py) used 32 folders per editor. K1 and isolated Rust `80d78e10` removed the same three folders on first launch and the previously locked folder after its owner released it. The published 0.17.0 terminal predates automatic cleanup and timed out waiting for removal.
+
 ### Jumping between prompts in a transcript
 
 At `850eb9f` (tree `2c10d432`), `[p` moves to the previous prompt and `]p` to the next, including queued follow-ups. K1 finds the first selectable character when the second key arrives. This lets the jump use the current text even if a streamed response changed the panel between keys.
