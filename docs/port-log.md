@@ -182,6 +182,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Unstaging the hunk under the cursor in Vim and Helix
+
+At `81eb750` (tree `9109556b`), the bundled editor actions for whole Git hunks map the visible row back to the index in Vim Normal mode and Helix. For example, after staging changes to `one NEW` and `three NEW`, insert 11 unstaged lines above both. Unstaging at line 13 now restores `one old` in the index and keeps `three NEW` staged.
+
+The [whole-hunk cases](../tests/parity/git_selected_lines.py) also cover the reverse shift after deleting lines, overlapping local edits, changed reset targets and preservation of executable permissions. These checks concern stage, unstage and reset.
+
+The earlier Mac build passed six of the 13 new Vim Normal cases against the complete Rust `80d78e10` terminal. An intermediate run passed 17 focused checks. Two later runs passed 11 of 12 and then 18 of 19 checks. The first missed a notice about unsaved changes. The second captured an empty Rust status line when a command repeated the same warning. Six unchanged paired traces did not reproduce the latter result. The driver now waits for a fresh warning.
+
+The final Mac development run passed 15 groups against the complete terminal.
+
+- The 33 selection cases included all 26 new whole-hunk cases across Vim and Helix. They covered 46 shared screens, 12 dialogs and 20 independently verified outcomes.
+- Eleven hunk cases matched 58 screens, 58 index checks and two saves. Four marker-order cases, four Vim routes and three Helix routes also passed.
+- Local verification passed 991 sanitizer tests and 16 process tests.
+
 ### Keeping Git marker colors independent of job order
 
 At `fc911dd` (tree `a3781bb5`), K1 copies each Git marker’s style when the plugin supplies it. An earlier approach also changed preview colors and was discarded. In six Mac development trials, the `+` marker kept RGB 134, 179, 134 and a staged modification kept RGB 115, 90, 54.
