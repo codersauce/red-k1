@@ -216,6 +216,15 @@ The disjoint case used less time and scratch space. The other three batches took
 
 **Frozen Apple Silicon run at `736ddb5`.** The archive (`a4480e9685b6`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 965 tests per runtime configuration. Of 593 process tests, 590 passed and three skipped in 188.622 seconds. The signed AppKit build passed strict signature verification and produced a 1080 × 680 capture. The editor benchmark completed 100,000 moves and redraws in 4,290 ms while a Debian GTK guest and other local validation ran.
 
+**Paired editor benchmark on December 24.** The same Mac ran the frozen terminals from `cc34524` (`13f2ecce4920`) and `736ddb5` (`a4480e9685b6`) between 16:51:33 and 16:52:17 UTC. After one excluded warm-up pair, nine pairs alternated the order of the executables. Each trial covered 100,000 moves and redraws. Times below are milliseconds in pair order.
+
+| Revision | Nine measured runs | Median |
+| --- | --- | ---: |
+| `cc34524` | 2035, 2085, 2035, 2023, 2001, 2007, 2935, 2847, 2192 | 2,035 |
+| `736ddb5` | 2028, 2005, 2020, 2021, 2039, 2442, 2882, 2681, 2202 | 2,039 |
+
+Subtracting the earlier time from the newer time within each pair gave a median difference of −7 ms. No guest or build ran during this sample. The one-minute load average rose from 3.92 to 5.38. These results show no consistent speedup and do not explain the earlier 4,290 ms run.
+
 ### Keeping Helix jump history in the pane that moved
 
 At `6008499` (tree `8f73f0ed`), a link jump uses the history of the pane that moves. A fresh split opens the destination without adding the other pane’s source document to its history. A syntax motion records one jump when a tree is available. Expanding a selection adds none.
