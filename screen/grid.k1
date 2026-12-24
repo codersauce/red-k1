@@ -185,7 +185,16 @@ type role = either(u8) {
   tmux-number,
   tmux-variable,
   tmux-control,
-  tmux-error
+  tmux-error,
+  explore,
+  explore-text,
+  explore-muted,
+  explore-border,
+  explore-header,
+  explore-header-text,
+  explore-trail,
+  explore-follow,
+  explore-follow-text
 }
 
 type override-color = { fg: string, bg: string }
@@ -255,6 +264,9 @@ fn color(role, light: bool): string {
   if light {
     return if role is {
       :paper or :gutter-paper or :inherited-paper -> "250;248;247", :text or :picker-prompt or :active-divider -> "43;42;48", :active -> "242;239;238",
+      :explore or :explore-header -> "245;243;242", :explore-text -> "78;77;86",
+      :explore-muted -> "143;140;145", :explore-border -> "229;225;226", :explore-header-text -> "112;110;120",
+      :explore-trail -> "134;131;141", :explore-follow -> "248;226;227", :explore-follow-text -> "31;30;36",
       :status-bg -> "240;237;236", :status-text -> "95;93;103",
       :status-outer -> "198;123;129", :status-outer-text -> "42;41;46",
       :status-context -> "230;211;211", :status-context-text -> "168;104;110",
@@ -298,6 +310,9 @@ fn color(role, light: bool): string {
   }
   if role is {
     :paper or :gutter-paper or :inherited-paper -> "16;16;20", :text or :picker-prompt or :active-divider -> "216;216;222", :active -> "22;22;27",
+    :explore or :explore-header -> "18;18;23", :explore-text -> "180;180;190",
+    :explore-muted -> "96;96;105", :explore-border -> "42;42;50", :explore-header-text -> "154;154;164",
+    :explore-trail -> "103;103;111", :explore-follow -> "51;38;42", :explore-follow-text -> "232;232;236",
     :status-bg -> "26;26;32", :status-text or :status-outer-text -> "154;154;164",
     :status-outer -> "43;43;54", :status-context -> "29;29;37", :status-context-text -> "104;104;111",
     :status-error -> "242;85;90", :status-warning -> "213;164;88",

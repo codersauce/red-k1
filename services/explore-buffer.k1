@@ -66,7 +66,7 @@ ns for state {
       job.parser = syntax/state/create(b.syntax.lang)
       if job.parser.parser == ptr/null {
         job.stop()
-        self.active.note = "no parser for this buffer"
+        self.active.missing-grammar()
         return true
       }
       if b.syntax.tree != ptr/null and b.syntax.revision == b.data.revision {

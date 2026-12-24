@@ -97,6 +97,7 @@ ns for palette {
     next.patch-colors-for(colors, bg, light)
     let menu = next.picker-colors(colors, canvas)
     next.dialog-colors(colors, bg, light, tones, menu)
+    next.explore-colors(value/field(theme, "colors"), canvas, menu)
     next.surface-colors(colors, bg, light)
     next.history-colors(theme, light)
     next.brackets = bracket-colors/read(colors)
@@ -317,6 +318,8 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
     let light = p.load(name, assets/bundled("themes/$name").!).!
     let roles: span[role] = [
       :surface-text, :surface-muted, :surface-accent, :surface-secondary,
+      :explore, :explore-text, :explore-muted, :explore-border, :explore-header,
+      :explore-header-text, :explore-trail, :explore-follow, :explore-follow-text,
       :git-branch-icon, :git-tag-icon, :git-commit-icon,
       :diagnostic-error, :diagnostic-warning, :diagnostic-info, :diagnostic-hint,
       :popup-frame, :picker-prompt, :picker-field, :picker-bar, :picker-key, :picker-muted, :result-text, :result-detail, :popup, :popup-edge, :choice, :hint,
@@ -385,6 +388,34 @@ ns for palette {
 ns for palette {
   // Felix draws a caret on every range. The terminal may then place
   // its own block cursor over the active caret.
+  fn explore-colors(*self, colors: json, canvas: editor-canvas, menu: menu-colors) {
+    let background = theme-swatch(colors, ["sideBar.background", "editor.background"]) ? menu.surface
+    let ink = theme-swatch(colors, ["sideBar.foreground", "editor.foreground"]) ? menu.label
+    let muted = theme-swatch(colors, ["editorLineNumber.foreground", "descriptionForeground"]) ? menu.muted
+    let border = theme-swatch(colors, ["sideBar.border", "panel.border", "editorLineNumber.foreground"]) ? muted
+    let heading = theme-swatch(colors, [
+      "sideBarSectionHeader.foreground", "sideBarTitle.foreground", "sideBar.foreground"
+    ]) ? ink
+    let header = theme-swatch(colors, ["sideBarSectionHeader.background", "sideBar.background"]) ? background
+    let trail = theme-swatch(colors, ["descriptionForeground", "editorLineNumber.foreground"]) ? muted
+    let hit = theme-swatch(colors, ["editor.findMatchHighlightBackground", "editor.findMatchBackground"])
+    // Red chooses the foreground against the raw search color, then
+    // composes the fill over the editor when writing the cell.
+    let contrast = if hit is :some shade shade.over(.0) else menu.focus
+    let focus = if hit is :some shade shade.over(canvas.paper) else menu.focus
+    let panel = background.over(.0)
+    let title = header.over(.0)
+    self.set-color(:explore, panel)
+    self.set-color(:explore-text, ink.readable(panel, 4.5))
+    self.set-color(:explore-muted, muted.readable(panel, 3.0))
+    self.set-color(:explore-border, border.over(canvas.paper))
+    self.set-color(:explore-header, title)
+    self.set-color(:explore-header-text, heading.readable(title, 4.5))
+    self.set-color(:explore-trail, trail.over(canvas.paper))
+    self.set-color(:explore-follow, focus)
+    self.set-color(:explore-follow-text, menu.chosen.contrast(contrast, 4.5))
+  }
+
   fn helix-colors(*self, canvas: editor-canvas, pair: channel-color, pair-ink: channel-color) {
     let paper = canvas.paper
     let selection = canvas.selection(paper)

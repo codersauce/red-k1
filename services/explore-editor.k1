@@ -59,7 +59,8 @@ ns for app {
     }
     if job.proc.status != 0 or not job.pending.complete {
       let problem = job.proc.stderr()
-      self.warn(if problem.non-empty() problem else "Could not finish the Explore index")
+      if problem == "not a git repository" self.notice(problem)
+      else self.warn(if problem.non-empty() problem else "Could not finish the Explore index")
       job.stop()
       return true
     }

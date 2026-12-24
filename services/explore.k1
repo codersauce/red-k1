@@ -178,13 +178,17 @@ ns for outline {
     self.language = b.syntax.lang.copied-in(self.memory.space())
   }
 
+  fn missing-grammar(*self) {
+    self.note = "no tree-sitter grammar for ${self.language}".copied-in(self.memory.space())
+  }
+
   fn sync(*self, b: *editor/item) {
     if self.current(b) return
     self.init(b)
     if b.data.text.len() > LIMIT { self.note = "file is too large for the explore parse"; return }
     b.syntax.sync(b.data.&)
     if b.syntax.tree == ptr/null {
-      self.note = if b.syntax.parser == ptr/null "no parser for this buffer" else "waiting for syntax tree"
+      if b.syntax.parser == ptr/null self.missing-grammar() else { self.note = "waiting for syntax tree" }
       return
     }
     self.index-tree(b.data.text.&, b.syntax.tree)

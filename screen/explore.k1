@@ -3,12 +3,24 @@ use screen/frame
 use screen/role
 use explore/occurrence
 
+type sidebar-tone = either { body, muted, heading, selected, title }
 type sidebar = { screen: *frame, x: size, row: size, end: size, width: size }
 
 ns for sidebar {
-  fn line(*self, text: string, ink: role, bold: bool) {
+  fn line(*self, text: string, tone: sidebar-tone) {
     if self.row < self.end {
-      let _ = self.screen.label(self.x, self.row, self.width, text, ink, :panel, bold)
+      let fg: role = if tone is {
+        :title -> :explore-header-text, :muted -> :explore-muted, :selected -> :chosen-text, _ -> :explore-text
+      }
+      let bg: role = if tone is { :title -> :explore-header, :selected -> :chosen, _ -> :explore }
+      let bold = tone is :heading or tone is :title or tone is :selected
+      // Matching the whole band matters when a jump is selected.
+      let f = self.screen
+      f.put(self.x - 1, self.row, " ", 1, fg, bg, bold)
+      let used = f.label(self.x, self.row, self.width, text, fg, bg, bold)
+      if not tone is :body {
+        for i in used.until(self.width) { f.put(self.x + i, self.row, " ", 1, fg, bg, bold) }
+      }
     }
     self.row = self.row + 1
   }
@@ -18,22 +30,24 @@ ns for sidebar {
     for word in text.split-by-ascii-space() {
       let joined = if row.is-empty() word else "$row $word"
       if row.non-empty() and unicode/column(joined, joined.len(), 1) > self.width {
-        self.line(row, :dim, false)
+        self.line(row, :muted)
         row = word
       } else { row = joined }
       if self.row >= self.end return
     }
-    if row.non-empty() self.line(row, :dim, false)
+    if row.non-empty() self.line(row, :muted)
   }
 
   fn heading(*self, text: string) {
     self.row = self.row + 1
-    self.line(text, :cyan, true)
+    self.line(text, :heading)
   }
 
   fn count(*self, label: string, number: size) {
     let n = "$number"
-    self.heading("$label${spaces((self.width - label.len() - n.len()).max(1))}$n")
+    self.heading(label)
+    if self.row > self.end or n.len() > self.width return
+    let _ = self.screen.label(self.x + self.width - n.len(), self.row - 1, n.len(), n, :explore-muted, :explore, false)
   }
 }
 
@@ -49,52 +63,111 @@ fn location-kind(b: *item, offset: size): string {
   ""
 }
 
+// Cache colors for the visible rows only. Syntax may supply its own RGB
+// pair, so dim its resolved foreground and preserve the original paper.
+type explore-shade = { fg: role, bg: role, ink: size, tint: size }
+
+fn fade-explore(f: *frame, cell: *screen/cell, cache: *list[explore-shade]) {
+  for entry in cache.* {
+    if cell.fg == entry.fg and cell.bg == entry.bg and cell.ink == entry.ink {
+      cell.ink = entry.tint
+      return
+    }
+  }
+  let source = screen/channels(f.foreground(cell.*))
+  // An alpha syntax color is dimmed before the terminal blends it with
+  // the line, so start with its components over black.
+  if f.palette is :some palette {
+    let index = cell.fg.enum-value().as-size()
+    // A style can set only a font face. Explore uses its own foreground
+    // for that token, while ordinary spaces retain the editor foreground.
+    if palette.styled.[index] and not palette.token-color.[index] {
+      source = screen/channels(f.rgb(:explore-text))
+    } else {
+      for color in palette.translucent {
+        if color.fg == cell.fg { source = color.tint.over(.0); break }
+      }
+    }
+  }
+  let paper = screen/channels(f.rgb(:paper))
+  let faded: screen/channel-color = .{
+    r = (source.r + 4 * paper.r + 2) / 5,
+    g = (source.g + 4 * paper.g + 2) / 5,
+    b = (source.b + 4 * paper.b + 2) / 5
+  }
+  let bg = if cell.ink == 0 "" else f.override(cell.ink).bg
+  let tint = f.ink-index(faded.decimal(), bg)
+  cache.append(.{ fg = cell.fg, bg = cell.bg, ink = cell.ink, tint })
+  cell.ink = tint
+}
+
 fn paint-explore-source(a: *app, f: *frame, b: *item, w: *window, l: layout) {
-  let data = a.explore.active.&
-  let current = data.inside(w.cursor)
+  let state = a.explore.&
+  let data = state.active.&
+  if l.width < 1 or l.lines.is-empty() or data.names.is-empty() return
   let t = b.data.text.&
+  let tabs = b.indentation.tabs()
+  let start: size = 0
+  let stop: size = 0
+  let kept: span[explore/keep-range] = []
+  if state.dim and data.inside(w.cursor) is :some scope {
+    start = scope.signature-end
+    stop = scope.last
+    kept = state.keep-ranges(scope, l.lines.[0].start, l.lines.last().!.end, b.file.path.is-empty())
+  }
+  let cache: list[explore-shade] = []
+  let next: size = 0
   for part in l.lines {
-    if part.card.is-some() continue
+    if part.card.is-some() or part.projection.is-some() continue
     let y = l.y + it-index
     let x = w.area.x + l.gutter
+    if x >= f.cols or y < 0 or y >= f.rows continue
     let left = part.left(w.left)
-    if a.explore.dim and current is :some scope and part.start >= scope.signature-end and scope.contains(part.start) {
-      for i in 0.until(l.width) {
-        let at = y * f.cols + x + i
-        if at >= 0 and at < f.cells.len { f.cells.[at].fg = :dim }
+    if part.end == t.end(part.row) {
+      for def in data.names.drop(data.starting-at(t.start(part.row))) {
+        if def.row > part.row break
+        if not def.show-count() continue
+        let text = t.line(part.row)
+        let col = unicode/column(text, text.len(), tabs) - left
+        let badge = " ${state.count(def.name, b.file.path)}"
+        if col >= 0 and col + badge.len() <= l.width {
+          let _ = f.label(x + col, y, badge.len(), badge, :status-text, :paper, false)
+        }
+        break
       }
     }
-    if part.projection.is-some() continue
-    let text = t.line(part.row)
-    let tabs = b.indentation.tabs()
-    let start = t.start(part.row)
-    let first = data.starting-at(start)
-    for def in data.names.drop(first) {
-      if def.row > part.row or part.end != t.end(part.row) break
-      if not def.show-count() continue
-      let col = unicode/column(text, text.len(), tabs) + 1 - left
-      if col >= 0 and col < l.width {
-        let _ = f.label(x + col, y, l.width - col, "${a.explore.count(def.name, b.file.path)}", :dim, :paper, false)
+    let dim = start < part.end and stop > part.start
+    if (not dim) and state.following.name.is-empty() continue
+    let text = t.slice(part.start, part.end)
+    let offset: size = 0
+    let col = part.column
+    let index = data.starting-at(part.start)
+    let tracked = false
+    let limit = left + l.width.min(f.cols - x)
+    while offset < text.len() and col < limit {
+      let at = part.start + offset
+      let glyph = unicode/next(text, offset, col, tabs)
+      let end = col + unicode/source-width(text, offset, glyph, a.hx.enabled)
+      if end > left {
+        while next < kept.len() and kept.[next].end <= at { next = next + 1 }
+        while index < data.names.len() and data.names.[index].end <= at { index = index + 1 }
+        let word = index < data.names.len() and data.names.[index].points-at(at)
+        if word and (at == data.names.[index].at or col <= left or offset == 0) {
+          tracked = state.tracked(data.names.[index])
+        }
+        let c = f.cells.[y * f.cols + x + (col - left).max(0)].&
+        if word and tracked {
+          c.fg = :explore-follow-text
+          c.bg = :explore-follow
+          c.ink = 0
+          c.bold = true
+          c.underline = true
+        } else if at >= start and at < stop and (next >= kept.len() or at < kept.[next].start) {
+          fade-explore(f, c, cache.&)
+        }
       }
-      break
-    }
-    if (not a.explore.dim) and a.explore.following.name.is-empty() continue
-    for word in data.names.drop(data.starting-at(part.start)) {
-      if word.at >= part.end break
-      let tracked = a.explore.tracked(word)
-      let bright = a.explore.dim and word.role is :call and
-                   (word.touches-system() or a.explore.project.bright(word.name) or
-                    (b.file.path.is-empty() and data.definition(word.name).is-some()))
-      if (not tracked) and not bright continue
-      let start = unicode/column(text, word.at - t.start(part.row), tabs) - left
-      let stop = unicode/column(text, word.end - t.start(part.row), tabs) - left
-      for col in start.max(0).until(stop.min(l.width)) {
-        let cell = f.cells.[y * f.cols + x + col].&
-        cell.fg = :bright
-        cell.bold = true
-        // The caret derives its contrast from the source cell underneath it.
-        if tracked and (y != l.y + l.cursor-line or col != l.cursor-column) { cell.bg = :other-match }
-      }
+      offset = glyph.end
+      col = end
     }
   }
 }
@@ -120,33 +193,43 @@ fn draw-explore(a: *app, f: *frame, w: *window, b: *item, l: layout) {
     if context-name.non-empty() path.append(context-name)
     if kind.non-empty() and kind != context-name path.append(kind)
     if name.non-empty() and (path.len == 0 or path.[path.len - 1] != name) path.append(name)
-    let trail = if state.trail.is-empty() "" else "${state.index + 1}/${state.trail.len()}"
+    let trail = if state.trail.is-empty() "" else " ${state.index + 1}/${state.trail.len()} "
     let summary = state.project.summary
-    let diff = if summary.non-empty() "$summary  " else ""
-    let dim = if state.dim "DIM  " else ""
-    let review = if state.project.review "REVIEW  " else ""
-    let status = "$diff$dim$review$trail"
-    let room = (area.width - status.len() - 3).max(0)
+    let diff = if summary.non-empty() " $summary " else ""
+    let dim = if state.dim " DIM " else ""
+    let review = if state.project.review " REVIEW " else ""
+    let badges = "$dim$review"
+    let tail = display-cells(diff) + badges.len() + trail.len()
+    let room = (area.width - tail).max(0)
     let crumbs = string/join(path.as-span(), if ascii " > " else " › ")
-    f.fill(area.x, bottom, area.width, :panel)
-    let _ = f.label(area.x + 1, bottom, room, crumbs, :text, :panel, false)
-    let _ = f.label(area.x + area.width - status.len() - 1, bottom, status.len(), status, :amber, :panel, false)
+    f.fill-styled(area.x, bottom, area.width, :status-text, :status-bg)
+    let _ = f.label(area.x + 1, bottom, (room - 1).max(0), crumbs, :status-text, :status-bg, false)
+    if tail > 0 and room > 0 {
+      let x = area.x + room
+      let start = f.label(x, bottom, tail, diff, :status-text, :status-bg, false)
+      let _ = f.label(x + start, bottom, badges.len(), badges, :status-outer-text, :status-outer, true)
+      let _ = f.label(x + start + badges.len(), bottom, trail.len(), trail, :explore-trail, :status-bg, false)
+    }
   }
   state.first-row = -1
   state.definition-row = -1
   if width == 0 return
   let x = area.x + area.width - width
   for y in area.y.until(bottom) {
-    f.fill(x, y, width, :panel)
-    f.put(x, y, if ascii "|" else "│", 1, :edge, :panel, false)
+    f.fill-styled(x + 1, y, width - 1, :explore-text, :explore)
+    f.put(x, y, if ascii "|" else "│", 1, :explore-border, :paper, false)
   }
   let side: sidebar = .{ screen = f, x = x + 2, row = area.y, end = bottom, width = width - 2 }
-  side.line(if a.plain-icons "> Explore" else " Explore", :accent, true)
+  let icons = value/str(value/field(value/nested(a.config, "picker", "icons"), "style"), "nerd_font")
+  let title-icon = if (a.plain-icons or icons != "nerd_font") ">" else ""
+  side.line("$title-icon Explore", :title)
+  side.row = side.row + 1
+  if data.note.non-empty() side.line(data.note, :muted)
   if data.language == "markdown" {
     b.markdown.sync(b)
-    side.heading("Outline")
+    side.line("Outline", :heading)
     let headings = b.markdown.headings
-    if headings.is-empty() { side.line("No headings", :dim, false); return }
+    if headings.is-empty() { side.line("No headings", :muted); return }
     let cursor = b.data.text.row(w.cursor)
     let active: size = -1
     for item in headings {
@@ -160,37 +243,36 @@ fn draw-explore(a: *app, f: *frame, w: *window, b: *item, l: layout) {
       if side.row >= side.end break
       let selected = it-index + state.first-heading == active
       let indent = spaces((item.level - 1) * 2)
-      side.line("$indent${item.title}", if selected :bright else :text, selected)
+      side.line("$indent${item.title}", if selected :selected else :body)
     }
     state.last-row = side.row
     return
   }
-  side.heading("Inside")
-  side.line(if context-name.is-empty() "top of the file" else context-name, :bright, false)
-  side.line("${data.language} · $title", :dim, false)
-  if data.note.non-empty() { side.line(data.note, :amber, false); return }
+  side.line("Inside", :heading)
+  side.line(if context-name.is-empty() "top of the file" else context-name, :body)
+  side.line("${data.language} · $title", :muted)
   side.heading("Here")
   if current is :some word {
-    side.line("$name  ${word.role.description()}", :bright, false)
-    if kind.non-empty() side.line(kind, :dim, false)
+    side.line("$name  ${word.role.description()}", :body)
+    if kind.non-empty() side.line(kind, :muted)
     let n = data.scoped(name, scope).len()
-    if n > 0 side.line("$n in this function", :dim, false)
+    if n > 0 side.line("$n in this function", :body)
   } else {
-    side.line("No name under the cursor", :dim, false)
-    if kind.non-empty() side.line(kind, :dim, false)
+    side.line("No name under the cursor", :muted)
+    if kind.non-empty() side.line(kind, :muted)
   }
   if state.following.name.non-empty() {
     let count = state.followed().len()
-    side.line("Following ${state.following.name} ($count)", :amber, true)
+    side.line("Following ${state.following.name} ($count)", :body)
   }
   side.heading("Definition")
   if current is :some word and state.resolve(b, word) is :some def {
     state.definition-row = side.row
     let file = if def.target.buffer == b.data.id title else disk/basename(def.target.path)
-    side.line(def.target.name, :bright, true)
-    side.line("$file:${def.row + 1}  ${def.kind}  ${state.count(name, b.file.path)}", :cyan, false)
-    side.line(def.signature, :dim, false)
-  } else { side.line("No definition in this index", :dim, false) }
+    side.line(def.target.name, :body)
+    side.line("$file:${def.row + 1}  ${def.kind}  ${state.count(name, b.file.path)}", :muted)
+    side.line(def.signature, :muted)
+  } else { side.line("No definition in this index", :muted) }
   let refs: span[explore/visit] = if current is :some word a.explore-references(word) else []
   side.count("Matches", refs.len().min(40))
   state.first-row = side.row
@@ -202,11 +284,11 @@ fn draw-explore(a: *app, f: *frame, w: *window, b: *item, l: layout) {
     let bullet = if selected "▸" else " "
     let pad = spaces((4 - number.len()).max(1))
     let text = if item.buffer == b.data.id b.data.text.line(row).trim-ascii-space() else disk/basename(item.path)
-    side.line("$bullet$pad$number $text", if selected :bright else :text, selected)
+    side.line("$bullet$pad$number $text", if selected :selected else :body)
   }
   state.last-row = side.row
-  if refs.len() > 8 side.line("+${refs.len() - 8} more", :dim, false)
-  if refs.is-empty() side.line("No matches for this name", :dim, false)
+  if refs.len() > 8 side.line("+${refs.len() - 8} more", :muted)
+  if refs.is-empty() side.line("No matches for this name", :muted)
   side.row = side.row + 1
   let project = state.project.&
   side.note(project.summary-text())

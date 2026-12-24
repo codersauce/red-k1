@@ -163,7 +163,7 @@ ns for project {
   }
 
   fn summary-text(*self): string {
-    let count = self.files.len.max(1)
+    let count = self.files.len
     let files = if count == 1 "1 file" else "$count files"
     let scope = if self.review "Review · ${self.changed} changed · " else ""
     let cap = if self.capped " · capped" else ""
@@ -174,6 +174,31 @@ ns for project {
     if self.complete and self.scanned == 0 "no source files indexed"
     else if self.skipped > 0 "${self.skipped} paths skipped"
     else ""
+  }
+}
+
+// Dimming preserves entire project calls and nested functions, even when
+// a call starts above the viewport or on an earlier wrapped row.
+type keep-range = { start: size, end: size }
+
+ns for state {
+  fn keep-ranges(*self, scope: occurrence, first: size, last: size, local: bool): span[keep-range] {
+    let kept: list[keep-range] = []
+    let source = self.active.&
+    for item in source.names.drop(source.starting-at(scope.signature-end)) {
+      if item.at >= last or item.at >= scope.last break
+      if item.last <= first continue
+      let nested = item.role is :definition and item.declaration == "fn"
+      if not nested {
+        if not item.role is :call continue
+        if not (item.touches-system() or self.project.bright(item.name) or
+                (local and source.definition(item.name).is-some())) continue
+      }
+      kept.append(.{ start = item.first, end = item.last })
+    }
+    // A qualified call may begin before the name of a nested call.
+    kept.as-buffer().sort-with(fn (x, y) { x.start.compare(y.start) })
+    kept.as-span()
   }
 }
 
@@ -188,7 +213,7 @@ ns for state {
       return
     }
     self.active.sync(b)
-    self.project.update(b, self.active.&)
+    if self.active.note.is-empty() self.project.update(b, self.active.&)
   }
 
   fn count(*self, name: string, path: string): size {

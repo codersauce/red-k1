@@ -1,4 +1,106 @@
 #if k1/test ns tests-explore {
+  fn(test-runtime) grammarless-files-do-not-create-a-project-entry() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("memo.txt", "first\nsecond\n", :none)
+    let mark = mem/current-arena().mark()
+    a.explore-command("on")
+    let _ = editor/paint(a)
+    mem/current-arena().pop-to-mark(mark)
+    assert-equals(a.explore.active.note, "no tree-sitter grammar for text")
+    assert-equals(a.explore.project.summary-text(), "0 files")
+    assert(b.data.text.matches("first\nsecond\n"))
+  }
+
+  fn(test-runtime) explore-jumps-use-the-entire-identifier-and-its-byte-position() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    for label in ["call", "écho", "猫乙"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      let text = "fn main() {\n    ${label}();\n}\nfn ${label}() {}\n"
+      let b = a.install("main.rs", text, :none)
+      a.moved(b.data.text.start(1) + 4)
+      let mark = mem/current-arena().mark()
+      a.explore-command("definition")
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(a.view().cursor, b.data.text.start(3) + 3)
+      a.explore-command("back")
+      assert-equals(a.view().cursor, b.data.text.start(1) + 4)
+      assert-equals(b.data.revision, 0)
+    }
+  }
+
+  fn(test-runtime) repeated-explore-redraws-release-temporary-shading-and-preserve-the-source() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let builder = string-builder/new()
+    builder.writeln("fn work() {")
+    for i in 0.until(300) {
+      builder.writeln("    let n$i = helper($i) + other($i);")
+    }
+    builder.writeln("}")
+    builder.writeln("fn helper(i: u32) -> u32 { i }")
+    let source = builder.build()
+    let b = a.install("work.rs", source, :none)
+    a.surface-size(96, 26)
+    let scratch = mem/current-arena().mark()
+    a.moved(b.data.text.start(280) + 15)
+    a.explore-command("skeleton")
+    a.explore-command("follow")
+    let _ = editor/paint(a)
+    mem/current-arena().pop-to-mark(scratch)
+    assert-equals(a.explore.following.name, "helper")
+    let active = lifetime/census/live
+    for i in 0.until(32) {
+      let wide = i % 2 == 1
+      a.surface-size(if wide 112 else 34, if wide 32 else 9)
+      let f = editor/paint(a)
+      assert(f.inks.len <= 32)
+      assert-equals(a.explore.active.revision, b.data.revision)
+      mem/current-arena().pop-to-mark(scratch)
+      assert-equals(lifetime/census/live, active)
+    }
+    assert(b.data.text.matches(source))
+    assert(not b.data.dirty)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) dim-uses-the-token-layer-and-leaves-the-remaining-row-alone() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    for name in ["red", "night-owl", "palenight-theme", "ayu-dark"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      a.surface-size(96, 26)
+      let b = a.install("sample.rs", "fn main() {\n    foo();\n    foo();\n}\nfn foo() { }\n", :none)
+      a.set-theme(name)
+      a.explore-command("on")
+      let before = editor/paint(a)
+      let call = before.cols + 8
+      let original = before.foreground(before.cells.[call]).copied()
+      let blank = before.foreground(before.cells.[call + 6]).copied()
+      a.explore-command("skeleton")
+      let f = editor/paint(a)
+      let brace = f.cells.[14]
+      assert-equals(brace.text, "{")
+      if name == "night-owl" assert-equals(f.foreground(brace), "28;50;69")
+      if name == "palenight-theme" assert-equals(f.foreground(brace), "61;65;85")
+      if name == "ayu-dark" assert-equals(f.foreground(f.cells.[call + 5]), "37;39;44")
+      assert-equals(f.foreground(f.cells.[call]), original)
+      assert-equals(f.foreground(f.cells.[call + 6]), blank)
+      assert-equals(f.cells.[15].fg, screen/role:status-text)
+      assert-equals(b.data.revision, 0)
+    }
+  }
+
   fn(test-runtime) helix-help-shows-the-binding-that-runs-in-the-current-file() {
     let a = editor/new()
     defer editor/destroy(a)
