@@ -115,6 +115,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Reloading language servers while a save waits for formatting
+
+K1 previously refused a reload if it would replace the formatter during a save or if a Save As was pending. At `a94bb8b`, K1 checks the proposed configuration first. A server that keeps the open document version can finish its request. If the server goes away, K1 checks the document revision and destination before completing the write. A newer edit cancels the pending save.
+
+The [reload comparison](../tests/parity/format_reload.py) matched 18 histories and 124 document messages against isolated Rust `80d78e10`. It covered unchanged and invalid settings, added and removed servers, disabled language services, later edits, competing writes and undo. Before the diagnostic refresh change, 67 sanitizer tests passed, including 24 changes of server roles with two live processes and late replies.
+
+The first wider comparison passed 13 of 14 groups, including 35 ordinary formatting histories, 22 multi-server cases and the 18 reload cases. The Agent provider group failed. Waiting until idle reproduced a missing diagnostic request for the hidden file `extra.rs` twice.
+
+### Refreshing diagnostics for hidden Agent edits
+
+At `b47dd58`, K1 requests fresh diagnostics on each attached server after advancing a hidden document’s version. The development candidate included the pending save changes from `a94bb8b`. The [provider comparison](../tests/parity/agent_providers.py) now waits for diagnostic requests for both files before undo.
+
+Four Rust trials showed both request orders after the same edit. The driver permits only an adjacent swap of the two otherwise identical requests for those files immediately after both version 2 changes. A strict two-history sample failed on two such swaps.
+
+Each comparison checked six histories, 44 Agent replies, 113 document messages and ten undos per editor. There were six swapped pairs against isolated Rust `80d78e10` and four against the published 0.17.0 terminal. The separate [Agent language rerun](../tests/parity/agent_language.py) against the isolated build matched 192 replies, 20 screens and 43 rename messages.
+
 ### Choosing a language server for each Agent operation
 
 At `931f12c` (tree `8c9561ea`), the Agent chooses a server that supports the requested operation. Rename previews retain the server instance, project root and document version across a change in server order. K1 checks for stale work before applying an edit, keeps hidden documents in sync and lets each file undo its own changes.
