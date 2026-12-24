@@ -60,11 +60,11 @@ def normalize(data, root, started):
     return json.loads(json.dumps(data, ensure_ascii=False).replace(str(root), "$PROJECT"))
 
 
-def rename_events(root):
+def rename_events(root, name="language-log"):
     # IDs belong to each server connection. Compare the ordered methods,
     # versions, UTF-16 ranges and content changes the server actually sees.
     result = []
-    for line in (root / "language-log").read_bytes().split(b"\n")[:-1]:
+    for line in (root / name).read_bytes().split(b"\n")[:-1]:
         packet = json.loads(line)
         method = packet.get("method", "")
         if method.startswith("textDocument/"):

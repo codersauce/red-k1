@@ -114,54 +114,66 @@ fn diagnostic-item(a: *app, path: string, row: json, freshness: string): json {
   })
 }
 
+// Keep each server's report for replacements and code actions. The Agent
+// gets one document per URI, with diagnostics in stable server-key order.
+fn report-state(group: span[*lsp/report], buffer: ?*item): {
+  freshness: string, revision: json, observed: json, received: json
+} {
+  let revision = if buffer is :some b json:int b.data.revision else json:null
+  if group.is-empty() return .{ freshness = "not_received", revision, observed = :null, received = :null }
+  let received = group.[0].received
+  let freshness = "unversioned"
+  let observed = revision
+  for report in group {
+    received = received.min(report.received)
+    if buffer is :some b {
+      if not report.current(b) { freshness = "stale" }
+      if (report.revision ? -1) != b.data.revision { observed = :null }
+    } else if report.revision.is-some() or report.version.is-some() { freshness = "stale" }
+  }
+  .{ freshness, revision, observed, received = :int received }
+}
+
 fn diagnostic-page(a: *app, query: filter, status: string): result[json, failure] {
   let items: list[json] = []
   let documents: list[json] = []
   let total: size = 0
   let bytes: size = 0
-  let uri-filter = if query.path.is-empty() "" else lsp/uri(query.path)
-  let selected: list[*lsp/report] = []
+  let groups = std/map/new[string, lsp/combined]()
+  let uris: list[string] = []
   for report in a.reports.entries {
-    if uri-filter.is-empty() or report.uri == uri-filter selected.append(report)
+    let group = groups.get-or-insert(report.uri, fn. lsp/combined.0)
+    if group.entries.is-empty() { uris.append(report.uri) }
+    group.entries.append(report)
   }
-  selected.sort-by(fn r. r.uri)
-  let count = if selected.is-empty() and uri-filter.non-empty() 1 else selected.len
-  for i in 0.until(count) {
-    let report: ?*lsp/report = if selected.is-empty() :none else :some selected.[i]
-    let uri = if report is :some r r.uri else uri-filter
+  if query.path.non-empty() { uris = [lsp/uri(query.path)] } else uris.sort()
+  for uri in uris {
     require eligible-uri(a, uri) is :some file else { continue }
     let buffer = a.existing(file.absolute)
     if query.scope == "open_buffers" and buffer.is-none() continue
     if buffer is :some b and b.excluded-alias continue
-    let revision = if buffer is :some b json:int b.data.revision else json:null
-    let observed = json:null
-    let received = json:null
-    let freshness = "not_received"
-    if report is :some entry {
-      freshness = "unversioned"
-      received = :int entry.received
-      if buffer is :some b {
-        if not entry.current(b) { freshness = "stale" }
-        if entry.revision is :some n and n == b.data.revision { observed = revision }
-      } else if entry.revision.is-some() or entry.version.is-some() { freshness = "stale" }
-    }
+    let view = groups.get(uri) ? lsp/combined.0
+    let ordered = view.ordered()
+    let state = report-state(ordered, buffer)
     if documents.len < 100 {
       documents.append(std/json/to-value(.{
-        path = file.relative, revision, freshness, observed_revision = observed, received_at_ms = received
+        path = file.relative, revision = state.revision, freshness = state.freshness,
+        observed_revision = state.observed, received_at_ms = state.received
       }))
     }
-    require report is :some entry else { continue }
-    for note in entry.items {
-      if note.removed continue
-      let row = entry.visible(note, buffer)
-      if not query.accepts(row) continue
-      total = total + 1
-      if total <= query.offset or items.len >= query.limit or bytes >= MAX_DIAGNOSTIC_BYTES continue
-      let item = diagnostic-item(a, file.relative, row, freshness)
-      let size = std/json/to-string(item).len()
-      if size > MAX_DIAGNOSTIC_BYTES return :err limit("diagnostic exceeds byte budget")
-      bytes = bytes + size
-      if bytes <= MAX_DIAGNOSTIC_BYTES items.append(item)
+    for source in ordered {
+      for note in source.items {
+        if not view.includes(note, buffer) continue
+        let row = note.data(buffer)
+        if not query.accepts(row) continue
+        total = total + 1
+        if total <= query.offset or items.len >= query.limit or bytes >= MAX_DIAGNOSTIC_BYTES continue
+        let item = diagnostic-item(a, file.relative, row, state.freshness)
+        let size = std/json/to-string(item).len()
+        if size > MAX_DIAGNOSTIC_BYTES return :err limit("diagnostic exceeds byte budget")
+        bytes = bytes + size
+        if bytes <= MAX_DIAGNOSTIC_BYTES items.append(item)
+      }
     }
   }
   let next = query.offset + items.len
@@ -170,6 +182,6 @@ fn diagnostic-page(a: *app, query: filter, status: string): result[json, failure
     generation = a.reports.generation, refresh_status = status, total, truncated = next < total,
     next_offset = if next < total json:int next else json:null,
     items = items.as-span(), documents = documents.as-span(),
-    document_metadata_truncated = a.reports.entries.len > 100, freshness_note = FRESHNESS_NOTE
+    document_metadata_truncated = groups.len() > 100, freshness_note = FRESHNESS_NOTE
   })
 }

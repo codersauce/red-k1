@@ -336,16 +336,20 @@ ns for attachment {
     false
   }
 
-  fn provider(*self, field: string): ?*server {
-    if self.server is :some s and s.ready and (not s.failed) and capability(s.capabilities, field) {
+  fn first-ready(*self, accepts: some fn json -> bool): ?*server {
+    if self.server is :some s and s.ready and (not s.failed) and accepts(s.capabilities) {
       return :some s
     }
     for other in self.companions {
-      if other.server is :some s and s.ready and (not s.failed) and capability(s.capabilities, field) {
+      if other.server is :some s and s.ready and (not s.failed) and accepts(s.capabilities) {
         return :some s
       }
     }
     :none
+  }
+
+  fn provider(*self, field: string): ?*server {
+    self.first-ready(fn[field] caps. capability(caps, field))
   }
 
   fn same-links(*self, links: span[binding]): bool {

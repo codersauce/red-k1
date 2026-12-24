@@ -17,10 +17,8 @@ type edit-plan = {
 ns for rename-context {
   fn current(self, a: *app): bool {
     if allow-sensitive(a) != self.sensitive return false
-    require a.lookup(self.source.id) is :some b and self.source.matches(b) and ready(b) is :some s else {
-      return false
-    }
-    s.started == self.server
+    require a.lookup(self.source.id) is :some b and self.source.matches(b) else { return false }
+    producer(b, self.server).is-some()
   }
 }
 
@@ -30,12 +28,12 @@ fn snapshots(a: *app, s: *lsp/server): result[span[open-source], failure] {
   for b in a.buffers {
     if b.file.path.is-empty() or b.excluded-alias continue
     if check-file(a.root, b.file.path, allow-sensitive(a)) is :err _ continue
-    if b.language.server is :some attached and attached.started == s.started {
+    if b.language.source(s.started).is-some() {
       b.language.publish(b.data.&, b.file.path)
     }
     bytes = bytes + b.data.text.len()
     if bytes > RENAME_BUDGET return :err failed("open documents exceed LSP snapshot budget")
-    sources.append(.{ path = b.file.path, binding = binding/capture(b), content = b.data.text.contents() })
+    sources.append(.{ path = b.file.path, binding = binding/capture(b, s.started), content = b.data.text.contents() })
   }
   :ok sources.as-span()
 }
@@ -62,10 +60,12 @@ fn rename(
   if check-revision(b, expected) is :err _ return :err stale("stale editor revision; read the file again")
   if b.data.text.len() > RENAME_BUDGET return :err limit("LSP source exceeds byte budget")
   let _ = edit-offset(b.data.text.&, position).try
-  require ready(b) is :some s else {
+  let provider = if preview b.language.provider("renameProvider") else {
+    b.language.first-ready(fn caps. value/yes(value/nested(caps, "renameProvider", "prepareProvider"), false))
+  }
+  require provider is :some s else {
     return :ok :some language-status(value/prop(status(a, file), "status"), NO_SERVER)
   }
-  let caps = s.capabilities
   let method = "textDocument/prepareRename"
   let request = std/json/to-value(.{ textDocument = .{ uri = b.language.uri }, position })
   let sources: span[open-source] = []
@@ -73,14 +73,9 @@ fn rename(
     let name = value/prop(args, "new_name")
     if name.is-empty() or name.len() > 256 return :err invalid("invalid rename name")
     for cp in std/utf8/code-points(name) { if unicode/is-control(cp.i()) return :err invalid("invalid rename name") }
-    if not lsp/capability(caps, "renameProvider") {
-      return :ok :some language-status("unsupported", "server does not support rename")
-    }
     sources = snapshots(a, s).try
     method = "textDocument/rename"
     request = value/with-field(request, "newName", :str name)
-  } else if not value/yes(value/nested(caps, "renameProvider", "prepareProvider"), false) {
-    return :ok :some language-status("unsupported", "server does not support prepareRename; check rename capability separately")
   }
   let wire = s.request(method, std/json/to-string(request))
   let call = hold-language(connection, id, params, s, b, wire, 0, 20000)
@@ -112,7 +107,7 @@ fn prepare-result(b: *item, result: json): result[json, failure] {
   })
 }
 
-fn rename-result(a: *app, call: *language-call, b: *item, message: json): result[?json, failure] {
+fn rename-result(a: *app, call: *language-call, b: *item, server: *lsp/server, message: json): result[?json, failure] {
   let session = a.chat.&
   let method = value/prop(call.params, "tool")
   if call.sensitive != allow-sensitive(a) return :err failed("agent access policy changed")
@@ -122,7 +117,7 @@ fn rename-result(a: *app, call: *language-call, b: *item, message: json): result
   if edit is :null return :ok :some language-status("no_changes", "server returned no rename edits")
   if session.tool-jobs.len >= LANGUAGE_LIMIT return :err failed("too many pending LSP tools")
   let input: preview-input = .{
-    root = a.root, identity = session.root-id, server-root = b.language.server.!.root,
+    root = a.root, identity = session.root-id, server-root = server.root,
     sensitive = call.sensitive, sources = call.sources, edit = std/json/to-string(edit)
   }
   require child/spawn([std/sys/exe-path(), "--agent-preview"], a.root, :none) is :ok proc else {
@@ -134,7 +129,7 @@ fn rename-result(a: *app, call: *language-call, b: *item, message: json): result
     child.destroy()
     return :err limit("rename exceeds LSP preview byte budget")
   }
-  let access: rename-context = .{ source = binding/capture(b), server = call.server, sensitive = call.sensitive }
+  let access: rename-context = .{ source = binding/capture(b, call.server), server = call.server, sensitive = call.sensitive }
   let path = value/str(value/nested(call.params, "arguments", "path"), "")
   track(session, call.id, method, child, .0 | .{ path, rename = :some access })
   :ok :none

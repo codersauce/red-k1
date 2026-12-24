@@ -23,17 +23,22 @@
       let mark = mem/current-arena().mark()
       let first = diagnostic("first $n", 0, 5)
       let second = diagnostic("second $n", 6, 10)
-      store.record(1, uri, :some b, publication(uri, [first, second]), :push)
-      store.record(1, uri, :some b, publication(uri, [second]), :pull)
+      store.record(1, "test", uri, :some b, publication(uri, [first, second]), :push)
+      let same = std/json/to-value(.{
+        range = .{ end = .{ character = 10, line = 0 }, start = .{ character = 6, line = 0 } },
+        severity = 1, message = "second $n"
+      })
+      assert(std/json/to-string(second) != std/json/to-string(same))
+      store.record(1, "test", uri, :some b, publication(uri, [same]), :pull)
       let report = store.find(uri).!
       assert-equals(report.items.len, 2)
       assert(report.items.[1].source is :both)
-      store.record(1, uri, :some b, publication(uri, []), :push)
+      store.record(1, "test", uri, :some b, publication(uri, []), :push)
       mem/current-arena().pop-to-mark(mark)
       assert-equals(b.language.diagnostics.len, 1)
       assert-equals(b.language.diagnostics.[0].message, "second $n")
       assert-equals(value/prop(store.find(uri).!.items.[0].original, "message"), "second $n")
-      store.record(1, uri, :some b, publication(uri, []), :pull)
+      store.record(1, "test", uri, :some b, publication(uri, []), :pull)
       assert(b.language.diagnostics.is-empty())
       if n == 0 { live = lifetime/census/live }
       assert-equals(lifetime/census/live, live)
@@ -53,7 +58,7 @@
     let uri = "file:///code.txt"
     b.language.uri = uri
     let data = publication(uri, [diagnostic("first", 0, 5), diagnostic("second", 6, 10)])
-    a.reports.record(1, uri, :some b, data, :push)
+    a.reports.record(1, "test", uri, :some b, data, :push)
     a.begin(:user)
     assert(a.edit(0, 0, "λ\n"))
     assert(a.edit(3, 3, "😀"))
@@ -120,14 +125,14 @@
     a.chat.turn = "current"
     a.chat.current = :some conversation/prompt/capture(a, "rename")
     let access: agent-tools/rename-context = .{
-      source = agent-tools/binding/capture(b), server = server.started, sensitive = false
+      source = agent-tools/binding/capture(b, server.started), server = server.started, sensitive = false
     }
     let retained: size = 0
     for n in 0.until(12) {
       let mark = mem/current-arena().mark()
       let target = agent-tools/target-file.0 | .{
         path = b.file.path.copied(), original = "before\n".copied(),
-        binding = agent-tools/binding/capture(b), added = 1, removed = 1,
+        binding = agent-tools/binding/capture(b, server.started), added = 1, removed = 1,
         hunks = [.{ left = 0, left-end = 1, right = 0, right-end = 1 }],
         lines = [0], edits = [.{ start = 0, stop = 6, text = "after $n" }]
       }
@@ -176,7 +181,7 @@
     let path = "$root/demo.txt"
     let uri = lsp/uri(path)
     let payload = publication(uri, [diagnostic("old message", 2, 6)])
-    a.reports.record(42, uri, :none, payload, :push)
+    a.reports.record(42, "test", uri, :none, payload, :push)
     let report = a.reports.find(uri).!
     let when = report.received
     let b = a.install(path, "👋name\n", :none)
@@ -189,12 +194,12 @@
     assert-equals(report.received, when)
     assert(not report.current(b))
     assert(b.language.before-open)
-    a.reports.record(42, uri, :some b, payload, :push)
+    a.reports.record(42, "test", uri, :some b, payload, :push)
     assert(a.reports.find(uri).!.current(b))
     assert(not b.language.before-open)
     a.diagnostic-picker(:document)
     let mark = mem/current-arena().mark()
-    a.reports.record(42, uri, :some b, publication(uri, [diagnostic("new message", 2, 6)]), :push)
+    a.reports.record(42, "test", uri, :some b, publication(uri, [diagnostic("new message", 2, 6)]), :push)
     mem/current-arena().pop-to-mark(mark)
     assert-equals(a.chooser.current().!.title, "old message")
     assert(a.chooser.current().!.detail.ends-with(":1:2"))
@@ -223,9 +228,9 @@
     b.language.uri = uri
     for n in 0.until(24) {
       let mark = mem/current-arena().mark()
-      a.reports.record(1, uri, :some b, publication(uri, [diagnostic("detail $n", 0, 5)]), :push)
+      a.reports.record(1, "test", uri, :some b, publication(uri, [diagnostic("detail $n", 0, 5)]), :push)
       a.line-diagnostics()
-      a.reports.record(1, uri, :some b, publication(uri, []), :push)
+      a.reports.record(1, "test", uri, :some b, publication(uri, []), :push)
       mem/current-arena().pop-to-mark(mark)
       let frame = editor/paint(a)
       assert(frame.row-text(frame.cursor-y + 3).contains-string("detail $n"))

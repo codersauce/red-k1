@@ -227,7 +227,7 @@ ns for app {
       buffer = :some b
       break
     }
-    self.reports.record(s.started, uri, buffer, params, source)
+    self.reports.record(s.started, "${s.lang}:${s.root}", uri, buffer, params, source)
   }
 
   fn language-error(*self, server: *lsp/server, action: lsp/action, error: json) {

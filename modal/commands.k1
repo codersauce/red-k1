@@ -12,6 +12,7 @@ ns for app {
     self.switch-to(b)
     if self.hx.enabled self.hx-cursor()
     self.view().jumps.remember(from)
+    self.refresh-diagnostics()
   }
 
   fn switch-relative(*self, direction: size) {

@@ -93,10 +93,14 @@ def respond(mode, msg):
             codeActionProvider=True, workspaceSymbolProvider=True, referencesProvider=True,
             signatureHelpProvider={"triggerCharacters": ["("], "retriggerCharacters": [","]},
         )
-        if mode in ("pull", "mixed"):
+        if mode == "stop":
+            raise SystemExit(11)
+        if mode in ("hover-only", "rename-only"):
+            caps = dict(textDocumentSync=2, hoverProvider=True, renameProvider=mode == "rename-only")
+        if mode in ("pull", "mixed", "distinct"):
             caps["diagnosticProvider"] = dict(interFileDependencies=False, workspaceDiagnostics=False)
         result = dict(capabilities=caps, serverInfo={"name": "red-local", "version": "1.0"})
-    elif method == "textDocument/didOpen" and mode not in ("pull", "timeout"):
+    elif method == "textDocument/didOpen" and mode not in ("pull", "timeout", "hover-only", "rename-only", "distinct"):
         uri = doc["uri"]
         items = diagnostics(uri) if uri.endswith("main.rs") else []
         if mode == "mixed":
@@ -117,6 +121,11 @@ def respond(mode, msg):
         items = diagnostics(doc["uri"])
         if mode == "mixed":
             items = items[1:]
+        elif mode == "distinct":
+            # A different key order must not duplicate the shared report.
+            shared = dict(reversed(items[0].items()))
+            shared["range"] = dict(reversed(shared["range"].items()))
+            items = [dict(items[1], message="primary result", source="first"), shared]
         result = dict(kind="full", resultId="data-1", items=items)
     if "id" in msg and method:
         send({"id": msg["id"], "result": result})

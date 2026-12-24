@@ -76,6 +76,107 @@
     assert(lsp/routes-for(cfg, cfg, ".", "/src/file.dual.bak").is-empty())
   }
 
+  fn(test-runtime) agent-calls-and-plans-follow-the-producer-across-a-reload() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("rename.txt", "name", :none)
+    let primary = lsp/server.0 | .{ started = 11, ready = true }
+    let other = lsp/server.0 | .{ started = 12, ready = true }
+    let one = lsp/binding.{ server = primary.&, language = "plain" }
+    let two = lsp/binding.{ server = other.&, language = "symbol" }
+    a.link-language(b, [one, two])
+    let link = b.language.source(other.started).!
+    link.uri = lsp/uri(b.file.path).copied-in(link.identity.space())
+    b.language.version = 19
+    link.version = 3
+    let snapshot = agent-tools/binding/capture(b, other.started)
+    assert-equals(snapshot.version, 3)
+    assert-equals(agent-tools/binding/capture(b, 13).version, 0)
+    let call = agent-tools/language-call.0 | .{
+      server = other.started, source = snapshot.id, generation = snapshot.generation, revision = snapshot.revision
+    }
+    let access = agent-tools/rename-context.{ server = other.started, source = snapshot, sensitive = false }
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      if i % 2 == 0 a.link-language(b, [two, one]) else a.link-language(b, [one, two])
+      assert-equals(call.current(a).!.server.started, other.started)
+      assert(access.current(a))
+      assert-equals(agent-tools/binding/capture(b, other.started).version, 3)
+    }
+    other.failed = true
+    assert(call.current(a).is-none())
+    assert(not access.current(a))
+    other.failed = false
+    a.link-language(b, [one])
+    assert(call.current(a).is-none())
+    assert(not access.current(a))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) a-shared-diagnostic-survives-one-producer-clearing-its-report() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("file.txt", "abc\n", :none)
+    let one = lsp/server.0 | .{ lang = "first", ready = true, started = 1 }
+    let two = lsp/server.0 | .{ lang = "second", ready = true, started = 2 }
+    a.link-language(b, [.{ server = one.&, language = "a" }, .{ server = two.&, language = "b" }])
+    let uri = lsp/uri(b.file.path)
+    b.language.uri = uri
+    b.language.version = 12
+    b.language.companions.[0].version = 3
+    let shared = language-tool-tests/diagnostic("shared", 0, 1)
+    let left = language-tool-tests/diagnostic("left", 1, 2)
+    let right = language-tool-tests/diagnostic("right", 2, 3)
+    let pushed = language-tool-tests/publication(uri, [shared, right])
+    a.diagnostics(two.&, value/with-field(pushed, "version", :int 3), :push)
+    a.diagnostics(one.&, language-tool-tests/publication(uri, [left, shared]), :pull)
+    assert-equals(b.language.errors, 3)
+    for name in ["left", "shared", "right"]: span[string] {
+      assert-equals(b.language.diagnostics.[it-index].message, name)
+    }
+    let area: lsp/extent = .{ start = .{ line = 0, character = 0 }, end = .{ line = 0, character = 3 } }
+    assert-equals(a.reports.for-action(b, one.&, area).len(), 2)
+    assert-equals(a.reports.for-action(b, two.&, area).len(), 2)
+    let reports = a.reports.entries.as-span()
+    assert-equals(agent-tools/report-state(reports, :some b).freshness, "unversioned")
+    b.language.companions.[0].version = 4
+    assert-equals(agent-tools/report-state(reports, :some b).freshness, "stale")
+    a.diagnostics(one.&, language-tool-tests/publication(uri, []), :pull)
+    assert-equals(b.language.diagnostics.len, 2)
+    assert-equals(b.language.diagnostics.[0].message, "shared")
+  }
+
+  fn(test-runtime) rebasing-does-not-serialize-the-same-diagnostics-again() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("code.txt", "abc\n", :none)
+    let uri = "file:///code.txt"
+    b.language.uri = uri
+    let notes: list[json] = []
+    for i in 0.until(512) { notes.append(language-tool-tests/diagnostic("report $i", 0, 1)) }
+    let payload = language-tool-tests/publication(uri, notes.as-span())
+    a.reports.record(9, "second", uri, :some b, payload, :push)
+    a.reports.record(7, "first", uri, :some b, payload, :push)
+    let scratch = lifetime/create(4096)
+    defer lifetime/release(scratch)
+    mem/push-arena(scratch)
+    defer { let _ = mem/pop-arena() }
+    let page = lifetime/census/reserved(scratch)
+    for i in 0.until(32) {
+      let insert = i % 2 == 0
+      let removed = if insert 0 else 1
+      let inserted = if insert 1 else 0
+      b.data.text.replace-raw(0, removed, if insert "x" else "", 0, removed)
+      a.reports.track(b, .{ at = 0, removed, inserted })
+      assert-equals(b.language.diagnostics.len, 512)
+      assert-equals(b.language.diagnostics.[0].column, inserted)
+      assert-equals(lifetime/census/reserved(scratch), page)
+      scratch.reset()
+    }
+  }
+
   fn(test-runtime) moving-between-primary-and-companion-preserves-live-state() {
     let baseline = lifetime/census/live
     let a = editor/new()

@@ -30,10 +30,10 @@ type workspace = { input: preview-input, files: list[working-file], bytes: size,
 fn protocol(message: string): failure { failed("LSP protocol error: $message") }
 
 ns for binding {
-  fn capture(b: *item): binding {
+  fn capture(b: *item, producer: u64): binding {
     .{
       id = b.data.id, generation = b.generation, revision = b.data.revision,
-      version = b.language.version
+      version = if b.language.source(producer) is :some link link.version else 0
     }
   }
 

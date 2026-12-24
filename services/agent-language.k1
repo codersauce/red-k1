@@ -20,30 +20,36 @@ fn language-status(status: string, message: string): json {
 }
 
 fn status(a: *app, file: file-target): json {
-  let route = lsp/route-for(a.config, a.explicit, a.root, file.absolute)
+  // Report the first configured name, but consider every matching client
+  // for readiness. Status alone must never launch a server or open a file.
+  let name = ""
+  let root = ""
   let state = "unsupported"
-  let caps = json:null
-  if lsp/enabled(route, a.config) and
-     (value/prop(route.spec, "command").non-empty() or lsp/defaults(route.server).non-empty()) {
-    state = "not_started"
+  let running = false
+  for route in lsp/routes-for(a.config, a.explicit, a.root, file.absolute) {
+    if not lsp/enabled(route, a.config) continue
+    if value/prop(route.spec, "command").is-empty() and lsp/defaults(route.server).is-empty() continue
+    if name.is-empty() { name = route.server; root = route.root; state = "failed" }
+    let found = false
     for s in a.servers {
       if s.lang != route.server or s.root != route.root continue
-      if s.failed { state = "failed"; continue }
-      if not s.ready { state = "starting"; continue }
-      state = "ready"
-      caps = s.capabilities
-      break
+      found = true
+      if s.failed continue
+      if not running { root = s.root; running = true }
+      if s.ready return status-payload(file, name, root, s.capabilities, "ready")
+      state = "starting"
     }
+    if (not found) and state == "failed" { state = "not_started" }
   }
-  let known = state != "unsupported"
-  status-payload(file, route, caps, state, known)
+  status-payload(file, name, root, :null, state)
 }
 
-fn status-payload(file: file-target, route: lsp/route, caps: json, state: string, known: bool): json {
+fn status-payload(file: file-target, name: string, root: string, caps: json, state: string): json {
+  let known = state != "unsupported"
   std/json/to-value(.{
     ok = true, path = file.relative, status = state,
-    server = if known json:str route.server else json:null,
-    workspace_root = if known json:str route.root else json:null,
+    server = if known json:str name else json:null,
+    workspace_root = if known json:str root else json:null,
     capabilities = .{
       rename = lsp/capability(caps, "renameProvider"),
       prepare_rename = value/yes(value/nested(caps, "renameProvider", "prepareProvider"), false),
@@ -64,14 +70,17 @@ fn inspect-server(a: *app, args: json): result[json, failure] {
 
 // An Agent-only open publishes the initial text, then synchronizes its
 // version even if no incremental edits remain for the server.
+fn sync-hidden(link: *lsp/attachment) {
+  require link.server is :some s and s.ready and (not s.failed) and s.sync > 0 and link.uri.non-empty() else { return }
+  link.version = link.version + 1
+  let document = .{ uri = link.uri, version = link.version }
+  s.notify("textDocument/didChange", std/json/to-string(.{ textDocument = document, contentChanges = json:array [] }))
+}
+
 fn publish-hidden(b: *item) {
-  require b.language.server is :some s else { return }
   b.language.publish(b.data.&, b.file.path)
-  if s.ready and s.sync > 0 and b.language.uri.non-empty() {
-    b.language.version = b.language.version + 1
-    let document = .{ uri = b.language.uri, version = b.language.version }
-    s.notify("textDocument/didChange", std/json/to-string(.{ textDocument = document, contentChanges = json:array [] }))
-  }
+  sync-hidden(b.language.&)
+  for other in b.language.companions { sync-hidden(other) }
 }
 
 fn language-document(a: *app, file: file-target): result[*item, failure] {
@@ -85,9 +94,12 @@ fn language-document(a: *app, file: file-target): result[*item, failure] {
   :ok b
 }
 
-fn ready(b: *item): ?*lsp/server {
-  let s = b.language.server.try
-  if s.ready and (not s.failed) and b.language.uri.non-empty() :some s else :none
+// A reload can reorder attachments. Reacquire the exact producer by its
+// process identity rather than rerunning the original capability search.
+fn producer(b: *item, token: u64): ?*lsp/server {
+  let link = b.language.source(token).try
+  let s = link.server.try
+  if s.ready and (not s.failed) and link.uri.non-empty() :some s else :none
 }
 
 fn hold-language(
@@ -109,7 +121,9 @@ fn refresh(a: *app, session: *session, id: json, params: json, args: json): resu
   if session.language.len >= LANGUAGE_LIMIT return :err failed("too many pending LSP tools")
   let file = target(a, args).try
   let b = language-document(a, file).try
-  require ready(b) is :some s else {
+  let pull = b.language.provider("diagnosticProvider")
+  let target = if pull.is-some() pull else b.language.first-ready(fn _. true)
+  require target is :some s else {
     return :ok :some language-status(value/prop(status(a, file), "status"), NO_SERVER)
   }
   let provider = value/field(s.capabilities, "diagnosticProvider")
@@ -134,22 +148,20 @@ fn refresh(a: *app, session: *session, id: json, params: json, args: json): resu
 ns for language-call {
   fn destroy(*self) { self.memory.release() }
 
-  fn current(*self, a: *app): ?*item {
+  fn current(*self, a: *app): ?{ buffer: *item, server: *lsp/server } {
     let b = a.lookup(self.source).try
     if b.data.revision != self.revision or b.generation != self.generation return :none
-    let server = ready(b).try
-    if server.started != self.server return :none
-    :some b
+    :some .{ buffer = b, server = producer(b, self.server).try }
   }
 
   fn finish(*self, a: *app, args: json, response: ?json): result[?json, failure] {
     let _ = authorize(a, a.chat.&, self.params, value/prop(self.params, "tool"), args).try
-    require self.current(a) is :some b else { return :err stale("stale LSP context; read the file again") }
+    require self.current(a) is :some source else { return :err stale("stale LSP context; read the file again") }
     if value/prop(self.params, "tool") != "lsp_diagnostics" {
       require response is :some message and now-ms() < self.deadline else {
         return :ok :some language-status("timeout", "no fresh LSP result arrived before the deadline; this is not a clean diagnostic report")
       }
-      return rename-result(a, self, b, message)
+      return rename-result(a, self, source.buffer, source.server, message)
     }
     let query = diagnostic-filter(a, value/with-field(args, "expected_generation", :null)).try
     if now-ms() >= self.deadline {
@@ -163,8 +175,8 @@ ns for language-call {
       if message.get("error") is :some error return :err failed(value/prop(error, "message"))
       let result = value/field(message, "result")
       if result.get("items") is :some items {
-        let update = std/json/to-value(.{ uri = b.language.uri, diagnostics = items })
-        a.diagnostics(b.language.server.!, update, :pull)
+        let update = std/json/to-value(.{ uri = source.buffer.language.uri, diagnostics = items })
+        a.diagnostics(source.server, update, :pull)
       }
     }
     :ok :some diagnostic-page(a, query, "received").try
@@ -201,9 +213,9 @@ fn poll-language(a: *app): bool {
   while i > 0 {
     i = i - 1
     let pending = a.chat.language.[i].&
-    if pending.current(a) is :some b and now-ms() < pending.deadline {
+    if pending.current(a) is :some source and now-ms() < pending.deadline {
       if pending.wire > 0 continue
-      require a.reports.from(b.language.uri, pending.server) is :some report and
+      require a.reports.from(source.buffer.language.uri, pending.server) is :some report and
               report.generation > pending.sequence else { continue }
     }
     if complete-language(a, i, :none) is :err why { a.chat.fail(a, why); return true }

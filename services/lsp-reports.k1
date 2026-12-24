@@ -8,13 +8,50 @@ use editor/item
 
 let REPORT_LIMIT: size = 16 * 1024 * 1024
 type channel = either(u8) { push, pull, both }
-type annotation = { original: json, source: channel, start: size, end: size, moved: bool, removed: bool }
+type annotation = {
+  original: json, source: channel, start: size, end: size, moved: bool, removed: bool, duplicate: bool
+}
 type report = {
-  memory: lifetime/region, uri: string, producer: u64, version: ?size,
+  memory: lifetime/region, uri: string, producer: u64, key: string, version: ?size,
   received: size, revision: ?size, generation: size, bytes: size, document: size,
   items: list[annotation]
 }
 type reports = { memory: lifetime/region, generation: size, bytes: size, entries: list[*report] }
+
+// A combined view only suppresses duplicates. The original reports still
+// own the full set of diagnostics for each server's code actions.
+type combined = { entries: list[*report], seen: map[string, bool] }
+
+// JSON object member order is not diagnostic identity. Sort scratch copies
+// for comparison only. Array order and the original protocol values matter.
+fn ordered-value(data: json): json {
+  if data is {
+    :object fields -> {
+      let items = list/from-span(fields)
+      items.sort-by(fn item. item.key)
+      for i in 0.until(items.len) { items.[i].value = ordered-value(items.[i].value) }
+      :object items.as-span()
+    },
+    :array items -> :array items.map(fn item. ordered-value(item)),
+    _ -> data
+  }
+}
+
+ns for combined {
+  fn ordered(*self): span[*report] {
+    self.entries.sort-by(fn r. r.key)
+    self.entries.as-span()
+  }
+
+  fn includes(*self, note: annotation, b: ?*item): bool {
+    if note.removed return false
+    if self.entries.len <= 1 return true
+    let key = std/json/to-string(ordered-value(note.data(b)))
+    if self.seen.contains(key) return false
+    self.seen.insert(key, true)
+    true
+  }
+}
 
 ns for annotation {
   // Inserting on a boundary preserves the range. A point at the insertion
@@ -89,7 +126,7 @@ ns for report {
     let att = b.language.&
     if self.revision.is-none() { att.before-open = true }
     for note in self.items {
-      if note.removed continue
+      if note.removed or note.duplicate continue
       // The badge counts all reported problems. Inline decorations need
       // usable byte offsets and have their own limit per buffer.
       let severity = value/number(value/field(note.original, "severity"), 0)
@@ -120,12 +157,26 @@ ns for reports {
 
   // Build one visible line index. A replacement from the linter must not
   // drop the compiler's diagnostics (including locally rebased ranges).
-  fn index(*self, b: *item) {
+  fn index(*self, b: *item) { self.reindex(b, reports-changed = true) }
+
+  fn reindex(*self, b: *item, reports-changed: bool) {
     let att = b.language.&
     att.clear-diagnostics()
     att.diagnostics-revision = b.data.revision
+    let view = combined.0
     for entry in self.entries {
-      if entry.document == b.data.id entry.index-into(b)
+      if entry.document == b.data.id view.entries.append(entry)
+    }
+    for entry in view.ordered() {
+      // Equal ranges move or disappear together during a document edit.
+      // Only compare the full reports when a producer changes the set.
+      if reports-changed {
+        for i in 0.until(entry.items.len) {
+          let note = entry.items.[i].&
+          note.duplicate = not view.includes(note.*, :some b)
+        }
+      }
+      entry.index-into(b)
     }
   }
 
@@ -188,17 +239,17 @@ ns for reports {
     // The page generation advances on edits. The reception sequence is
     // unchanged so waiting for a fresh server report still waits.
     self.generation = self.generation + 1
-    self.index(b)
+    self.reindex(b, reports-changed = false)
   }
 
-  fn record(*self, producer: u64, uri: string, buffer: ?*item, data: json, source: channel) {
+  fn record(*self, producer: u64, key: string, uri: string, buffer: ?*item, data: json, source: channel) {
     let rows = value/elements(value/field(data, "diagnostics"))
     let n = value/number(value/field(data, "version"), -1)
     self.generation = self.generation + 1
     let memory = lifetime/region.0
     let alloc = memory.space()
     let entry = alloc.new(report.0 | .{
-      memory, producer, uri = uri.copied-in(alloc), version = if n < 0 :none else :some n,
+      memory, producer, key = key.copied-in(alloc), uri = uri.copied-in(alloc), version = if n < 0 :none else :some n,
       received = (std/time/unix-nanos() / 1000000).i(), generation = self.generation
     })
     if buffer is :some b {
@@ -218,9 +269,9 @@ ns for reports {
       }
     }
     let seen = map/new[string, size]()
-    entry.bytes = uri.len()
+    entry.bytes = uri.len() + key.len()
     for row in push {
-      let key = std/json/to-string(row)
+      let key = std/json/to-string(ordered-value(row))
       if seen.contains(key) continue
       seen.insert(key, entry.items.len)
       entry.bytes = entry.bytes + key.len()
@@ -228,7 +279,7 @@ ns for reports {
       entry.add(row, :push, buffer)
     }
     for row in pull {
-      let key = std/json/to-string(row)
+      let key = std/json/to-string(ordered-value(row))
       if seen.get(key) is :some index {
         if entry.items.[index].source is :push { entry.items.[index].source = :both }
         continue
