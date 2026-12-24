@@ -88,6 +88,28 @@ for tag, tail in (("short", ""), ("long", "\nA paragraph with *a* [label](file.m
         edit("long-tab", "md", "3G5l", BOLD + tail)
 
 
+# Use short rows to keep the jump distance independent of line clipping.
+# These Japanese brackets are three bytes. Each accented letter is two.
+for distance in (10000, 10001):
+    lines, extra = divmod(distance - 3, 48)
+    body = "\n" + ("é" * 47 + "\n") * lines + "é" * extra + "\n"
+    source = "「" + body + "」\n"
+    assert source.index("」") == distance
+    first = source[1:]
+    last = source[:-2] + "\n"
+    for name, keys, expected in (
+        ("open", ["mm", "d"], last if distance == 10000 else first),
+        ("close", [f"{lines + 3}G", "mm", "d"], first if distance == 10000 else last),
+        ("explicit", ["2G", "md「"], body + "\n"),
+        ("implicit", ["2G", "mdm"], body + "\n"),
+        ("inside", ["2G", "mim", "d"], "「」\n"),
+        ("around", ["2G", "mam", "d"], "\n"),
+    ):
+        label = f"bracket-{name}-{distance}"
+        CASES[label] = source, keys, expected
+        SETTINGS[label] = "txt", ""
+
+
 def launch(name):
     return file_options(*SETTINGS[name])
 

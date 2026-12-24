@@ -22,14 +22,23 @@ fn brackets(ch: string): delimiters {
   .{ open = ch, close = ch }
 }
 
-fn scan-side(t: *doc/text, at: size, wanted: string, other: string, count: size, backwards: bool): ?size {
+// The plain mm jump stops after 10,000 Unicode scalar values in either
+// direction. Surround and text object commands can span the document.
+let MATCH_DISTANCE: size = 10000
+
+fn scan-side(
+  t: *doc/text, at: size, wanted: string, other: string, count: size, backwards: bool, limit: size
+): ?size {
   let pos = at
   let depth: size = 0
   let left = count
   let needle = unicode/decode(wanted, 0).value
   let opposite = unicode/decode(other, 0).value
-  while (backwards and pos > 0) or ((not backwards) and pos < t.len()) {
-    if backwards { pos = scalar-before(t, pos) }
+  for 0.until(limit) {
+    if backwards {
+      if pos == 0 break
+      pos = scalar-before(t, pos)
+    } else if pos >= t.len() break
     let code = code-at(t, pos)
     if code == needle {
       if depth == 0 {
@@ -47,8 +56,8 @@ fn hx-matching(t: *doc/text, at: size): ?size {
   let c = t.slice(at, next-scalar(t, at))
   let p = brackets(c)
   if p.open == p.close return :none
-  if c == p.open scan-side(t, next-scalar(t, at), p.close, p.open, 1, false)
-  else scan-side(t, at, p.open, p.close, 1, true)
+  if c == p.open scan-side(t, next-scalar(t, at), p.close, p.open, 1, false, MATCH_DISTANCE)
+  else scan-side(t, at, p.open, p.close, 1, true, MATCH_DISTANCE)
 }
 
 fn hx-explicit(t: *doc/text, r: directed, ch: string, count: size): ?pair {
@@ -57,8 +66,8 @@ fn hx-explicit(t: *doc/text, r: directed, ch: string, count: size): ?pair {
   let at = caret(t, r)
   let under = t.slice(at, next-scalar(t, at))
   if p.open == p.close and under == p.open return :none
-  let open = if under == p.open at else scan-side(t, at, p.open, p.close, count, true).try
-  let close = if under == p.close at else scan-side(t, next-scalar(t, at), p.close, p.open, count, false).try
+  let open = if under == p.open at else scan-side(t, at, p.open, p.close, count, true, t.len()).try
+  let close = if under == p.close at else scan-side(t, next-scalar(t, at), p.close, p.open, count, false, t.len()).try
   :some .{ open, close }
 }
 
@@ -74,7 +83,8 @@ fn hx-plain-closest(t: *doc/text, r: directed, count: size): ?pair {
       if ch == p.open stack.append(ch)
       else if stack.len > 0 and stack.[stack.len - 1] == p.open {
         let _ = stack.pop()
-      } else if next >= r.hi() and hx-matching(t, pos) is :some start and start <= r.lo() {
+      } else if next >= r.hi() and scan-side(t, pos, p.open, p.close, 1, true, t.len()) is :some start and
+                start <= r.lo() {
         remaining = remaining - 1
         if remaining == 0 return :some .{ open = start, close = pos }
       }

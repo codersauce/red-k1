@@ -162,7 +162,10 @@ Run `python3 tests/parity/helix_parents.py $red` to compare Insert Tab to
 Alt-e, expansion and shrinking. The [workflows](helix_parents.py) put a
 known edit at the resulting position, save it and undo it. They exercise
 a Markdown paragraph with two cursors, Markdown and HTML with embedded code,
-an empty final line and a 480,032-byte file. [Local tests](../injections.k1)
+an empty final line and a 480,032-byte file. Twelve plain-text cases check
+`mm` at 10,000 and 10,001 Unicode scalar values in both directions, including
+pair deletion and text object selection across the same distances.
+[Local tests](../injections.k1)
 force a missing syntax tree, interrupt a query and exhaust the nested parser
 limit before the last selection.
 

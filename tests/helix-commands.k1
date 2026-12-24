@@ -8,6 +8,30 @@
     a
   }
 
+  fn(test-runtime) matching-counts-scalars-and-leaves-long-surrounds-available() {
+    // The combining marks contribute to the scan even though each
+    // letter and accent share one display cell.
+    for distance in 9999.until(10002) {
+      let body = editor/repeated("é", 4999)
+      let pad = editor/repeated("x", distance - 9999)
+      let source = "「$body$pad」"
+      let d = doc/document/new(1, source)
+      defer d.destroy()
+      let t = d.text.&
+      let close = source.len() - "」".len()
+      if distance <= 10000 {
+        assert-equals(editor/hx-matching(t, 0).!, close)
+        assert-equals(editor/hx-matching(t, close).!, 0)
+      } else {
+        assert(editor/hx-matching(t, 0).is-none())
+        assert(editor/hx-matching(t, close).is-none())
+      }
+      let r = doc/directed.{ anchor = 3, head = 6 }
+      assert-equals(editor/hx-plain-closest(t, r, 1).!.open, 0)
+      assert-equals(editor/hx-explicit(t, r, "「", 1).!.close, close)
+    }
+  }
+
   fn(test-runtime) macro-motion-needs-a-target-at-every-caret() {
     let a = open("(abc) d\n")
     defer editor/destroy(a)
