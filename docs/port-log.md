@@ -100,6 +100,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Running a declared Lua command during startup
+
+At `e4aca1f`, K1 gives priority to a plugin that is ready to handle a command. If a configured Lua worker has declared the command during its handshake and is still starting, K1 can queue the command. The [ownership tests](../tests/plugin-requests.k1) check that failed workers and replacement candidates cannot take the command and that a document change cancels it before dispatch.
+
+In a Mac test copy of `2d46c8a`, delaying the test plugin by 550 ms reproduced the unknown `NotesOpen` command in three of three trials. Waiting for the plugin to store its `editor:ready` flag still failed nine times in ten. The revised test also waits for the panel to have focus before typing. With the queue change, all 16 delayed trials passed. This experiment leaves the cause of the original Debian failure open.
+
+The Mac candidate (`06b7014aec2d`) included the `53199a2` polling changes. It passed `make check`, its self-check, 69 sanitizer tests and 54 process tests.
+
 ### Checking Tree-sitter conditions before selecting an edit
 
 At `ac54375` (tree `e26d8fad`), structural editing, indentation and highlighting share the [Tree-sitter predicate checks](../services/syntax-predicates.k1). K1 validates arguments and regular expressions before adopting a grammar. It compares captured text in pairs. An `any-` condition requires at least one qualifying capture. Custom highlight names use the active theme.
@@ -126,7 +134,7 @@ At `53199a2`, the [event loop](../services/loop.k1) remembers whether the last r
 
 In 16 alternating Mac pairs, the median elapsed time from submitting `Probe` after the first command frame to observing both the exit status and overflow notice was 100.0 ms at `ac54375` and 85.6 ms on the `53199a2` candidate (`0fbf02b3c0af`). The median decrease within pairs was 12.8 ms. Host load fell and both builds met the deadline in every pair. These trials leave the original timeout unexplained.
 
-**Reference check at 23:46 UTC.** Upstream main had advanced 25 commits to `80d78e10`, with 72 files changed. The editor comparisons and inventory stayed at `a9af0d1f`. The full locked builds of both revisions still could not resolve Wasmtime 48.0.12.
+**Reference check at 23:46 UTC.** Upstream main had advanced 25 commits to `80d78e10`, with 72 files changed. A separate candidate inventory added 61 normalized test names and removed 12, bringing its editor count to 6,308. The active inventory and comparisons stayed at `a9af0d1f` with 6,259 entries. The full locked builds of both revisions still could not resolve Wasmtime 48.0.12 at 23:46–23:47 UTC.
 
 ### Keeping working language rules after a failed reload
 
