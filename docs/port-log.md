@@ -188,7 +188,7 @@ The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize de
 
 At `68dfc52` (tree `76316fcb`), an explicit [structural command](../services/syntax-structure.k1) can retry parsing the current revision if highlighting left no usable tree. For documents up to 2 MiB, this attempt has a 1.5-second budget. If a required selection query remains incomplete, K1 leaves every caret’s range unchanged.
 
-In Helix Insert mode, when no completion or snippet is active, Tab after code follows the surrounding document’s grammar. Alt-E can follow the embedded language. Inside a JavaScript identifier in a Markdown fence, Alt-E stops after the identifier and Tab moves to the closing fence. The editor also shows the line number of the empty final row while inserting there.
+In Helix Insert mode, when no completion or snippet is active, Tab after code follows the surrounding document’s grammar. `Alt-e` can follow the embedded language. Inside a JavaScript identifier in a Markdown fence, `Alt-e` stops after the identifier and Tab moves to the closing fence. The editor also shows the line number of the empty final row while inserting there.
 
 A Mac test with a cached missing tree reproduced the one-letter deletion observed at `73dd1fd`. An older Mac development build also reproduced it on a 480,032-byte Markdown file. These trials establish a possible explanation for the earlier Debian observation. Its cause remains unconfirmed.
 
@@ -197,6 +197,8 @@ An intermediate build passed 43 groups against isolated Rust `80d78e10` before t
 The Mac development candidate (`5a9278966408`) matched all 343 styled screens and 86 saves per editor in 43 new [navigation histories](../tests/parity/helix_parents.py) against each reference. All 29 groups against the published 0.17.0 terminal passed, including 62 injection cases and 34 Helix structure cases. The build passed 950 sanitizer checks and 64 process tests.
 
 The wider isolated comparison passed 54 of 56 groups. Two undo frames differed in the separate set of 132 line-opening histories. Five ordinary CRLF repeats passed. Delaying the first undo read by 180 ms reproduced both frames, one in the Rust CRLF control and one in the K1 TSX case. The [driver](../tests/parity/helix_open_lines.py) now waits for the modified marker. The forced trial and all 27 line-opening groups passed, with 649 direct screens, 32 separate checks and 276 saves per editor.
+
+The frozen Apple Silicon archive at `68dfc52` (terminal digest prefix `843813176d2b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 950 tests per runtime configuration. The process suite took 169.063 seconds, with 574 passes and three skips. The desktop build passed strict signature verification and the full hidden AppKit smoke test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,334 ms while a Debian build and some development tests ran.
 
 ### Requiring a complete result from check-indent
 
