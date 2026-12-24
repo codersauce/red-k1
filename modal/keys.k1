@@ -368,7 +368,7 @@ ns for app {
     let token = self.file-input-token(key)
     if token.is-empty() return
     if token == "<Tab>" and key != token and self.remap(token) return
-    if self.multi-input-key(token) return
+    if self.multi-input-key(token, key) return
     if self.hx.enabled and self.hx-key(key) return
     if self.mode is :insert and key == "<C-e>" {
       self.mapped-action(value/nested(value/field(config/BUILTIN, "keys"), "insert", "Ctrl-e"), 0)

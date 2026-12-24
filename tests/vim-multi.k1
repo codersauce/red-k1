@@ -70,6 +70,80 @@
     assert(b.data.text.matches("before foo foo"))
   }
 
+  fn(test-runtime) editing-several-cursors-keeps-the-list-and-rejects-the-old-completion-range() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("words", "foo foo\nZebra Zulu\n", :none)
+    test-editor/keys(a, [N, N, "i", "Z"])
+    a.layout()
+    let menu = a.completion.&
+    let server = lsp/server.0 | .{ started = 42, ready = true }
+    server.capabilities = std/json/to-value(.{ completionProvider = true })
+    for pass in 0.until(16) {
+      let scratch = mem/current-arena()
+      let mark = scratch.mark()
+      a.request-completion()
+      assert(menu.visible(a) and menu.current(a))
+      let held = menu.memory.reserved()
+      let caret = a.view().cursor
+      let count = menu.items.len
+      // Simulate an outstanding response without launching a server.
+      b.language.attach(server.&, "fixture")
+      menu.server = server.started
+      menu.request = pass + 9
+      server.pending = .0 | .{ id = menu.request, action = :completion, origin = menu.origin }
+      scratch.pop-to-mark(mark)
+      for 0.until(8) {
+        let event = scratch.mark()
+        a.key("Q")
+        assert(menu.filtering(a) and not menu.visible(a))
+        assert-equals(a.view().cursor, caret + 2)
+        a.key("<BS>")
+        assert-equals(a.view().cursor, caret)
+        assert(menu.visible(a) and not menu.current(a))
+        assert-equals(menu.selected().!.label, "Zebra")
+        scratch.pop-to-mark(event)
+      }
+      assert-equals(menu.memory.reserved(), held)
+      let response = std/json/to-value(.{
+        id = menu.request, result = [.{ label = "ZebraLate" }]: span[{ label: string }]
+      })
+      a.language-message(server.&, response)
+      assert-equals(server.pending.id, 0)
+      assert-equals(menu.items.len, count)
+      b.language.server = :none
+      menu.server = 0
+      a.key("<Tab>")
+      assert(b.data.text.matches("Zfoo Zfoo\nZebra Zulu\n"))
+      assert(menu.memory.memory.is-none())
+      assert(a.current-multi())
+    }
+    test-editor/keys(a, ["!", "<Esc>"])
+    assert(b.data.text.matches("Z!foo Z!foo\nZebra Zulu\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-new-completion-can-use-the-shifted-primary-location() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("words", "foo foo\nZebra Zulu\n", :none)
+    a.layout()
+    test-editor/keys(a, [N, N, "i", "Z", "<C-Space>", "e"])
+    assert(a.completion.visible(a) and not a.completion.current(a))
+    test-editor/keys(a, ["<C-Space>", "<Enter>", "!", "<Esc>"])
+    assert(b.data.text.matches("Zefoo Zebra!foo\nZebra Zulu\n"))
+    assert-equals(a.view().cursor, 12)
+    a.key("u")
+    assert(b.data.text.matches("Zefoo Zebrafoo\nZebra Zulu\n"))
+    a.key("u")
+    assert(b.data.text.matches("Zefoo Zefoo\nZebra Zulu\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
   fn(test-runtime) overlapping-selections-delete-their-union-in-one-transaction() {
     let a = editor/new()
     defer editor/destroy(a)

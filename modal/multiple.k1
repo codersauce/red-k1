@@ -186,9 +186,13 @@ ns for app {
     true
   }
 
-  fn multi-input-key(*self, key: string): bool {
+  fn multi-input-key(*self, key: string, raw: string): bool {
     if self.hx.enabled return false
-    if (self.mode is :insert) and self.owns-multi() return self.multi-insert-key(key)
+    if (self.mode is :insert) and self.owns-multi() {
+      if not self.multi-insert-key(key) return false
+      self.completion.refine-multi-filter(self, raw)
+      return true
+    }
     if self.mode is :normal or self.mode is :visual {
       if key == "<C-n>" return self.multi-action("SelectNextOccurrence")
       if key == "<C-Up>" return self.multi-action("AddCursorUp")

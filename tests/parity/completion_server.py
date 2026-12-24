@@ -17,7 +17,24 @@ CASES = [
     ("manual", "Fellow Ferry\n", ["oF", "\x1b[B", "reply", "\t", "\x1b", "save"]),
     ("dismiss", "Fellow\n", ["oF", "\x05", "reply", "!", "\x1b", "save"]),
     ("commit", "obj", ["A.", "reply", "\x05", "Z", "reply", ";", "\x1b", "save", "u", "save"]),
+    ("multi-late", "foo foo\nFellow\n",
+     ["\x0e\x0eiF", "\x00", "e", "reply", "\t", "!", "\x1b", "save", "u", "save"]),
+    ("multi-backspace", "foo foo\nFellow\n",
+     ["\x0e\x0eiF", "\x00", "\x7f", "reply", "\t", "!", "\x1b", "save", "u", "save"]),
+    ("multi-commit", "foo foo\nZesty\n",
+     ["\x0e\x0eiZ", "\x00", "reply", "e", ";", "!", "\x1b", "save", "u", "save"]),
+    ("multi-accept", "foo foo\nZesty\n",
+     ["\x0e\x0eiZ", "\x00", "reply", "\t", "\x1b", "save", "u", "save", "u", "save"]),
+    ("multi-cancel", "foo foo\nFellow\n",
+     ["\x0e\x0eiF", "\x00", "\x05", "reply", "!", "\x1b", "save", "u", "save"]),
 ]
+MULTI_WRITES = {
+    "multi-late": [b"Fe!foo Fe!foo\nFellow\n"],
+    "multi-backspace": [b"!foo !foo\nFellow\n"],
+    "multi-commit": [b"Ze!foo Ze!foo\nZesty\n"],
+    "multi-accept": [b"Zfoo Zebrafoo\nZesty\n", b"Zfoo Zfoo\nZesty\n"],
+    "multi-cancel": [b"F!foo F!foo\nFellow\n"],
+}
 
 
 def run(exe, reference, case):
@@ -29,6 +46,8 @@ def run(exe, reference, case):
         f"lsp.servers.rust.command={json.dumps(sys.executable)}",
         f"lsp.servers.rust.args={json.dumps(args)}",
     ]
+    if name in MULTI_WRITES:
+        opts.extend(["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"])
     with first_launch(exe, reference, name=name + ".rs", content=content, options=opts) as (ed, _):
         root = Path(ed.env["HOME"])
         state = root / "server.json"
@@ -52,14 +71,19 @@ def run(exe, reference, case):
                 release.unlink()
                 # The server writing to a pipe and the user seeing a selectable
                 # item are separate events. Compare both sides of the update.
-                if name == "dismiss":
+                if name in ("multi-late", "multi-backspace"):
+                    cause = ("cursor moved before the request position" if name == "multi-backspace"
+                             else "active buffer changed")
+                    ed.sees("completion response is stale; " + cause)
+                    assert "FelixCandidate" not in ed.screen
+                elif name in ("dismiss", "multi-cancel"):
                     deadline = time.monotonic() + 0.4
                     while time.monotonic() < deadline:
                         ed.pump()
                     assert "FelixCandidate" not in ed.screen
                 else:
                     marker = "Globe()" if name == "rebase" else "FelixCandidate"
-                    if name == "commit" and target == 2:
+                    if (name == "commit" and target == 2) or name in ("multi-commit", "multi-accept"):
                         marker = "Zebra"
                     ed.wait(lambda: marker in ed.screen, timeout=1.5)
                 frames.append((step, menu_grid(ed)))
@@ -75,6 +99,9 @@ def run(exe, reference, case):
             while time.monotonic() < stop:
                 ed.pump()
             frames.append((step, menu_grid(ed)))
+        if name in MULTI_WRITES:
+            assert files == [*MULTI_WRITES[name], content.encode()], (name, files)
+            assert len(requests) == 1 and requests[0][0] == {"line": 0, "character": 6}, requests
         return frames, files, requests
 
 

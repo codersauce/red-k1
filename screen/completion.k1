@@ -30,9 +30,18 @@ fn completion-label(
   }
 }
 
+fn multi-popup-position(a: *app, query: string): completion/position {
+  let layout = measure(a, a.focus)
+  .{
+    x = a.view().area.x + layout.gutter + layout.cursor-column - display-cells(query),
+    y = layout.y + layout.cursor-line
+  }
+}
+
 fn draw-completion(a: *app, f: *frame): ?rect {
   let menu = a.completion.&
-  let query = a.text().slice(menu.start, menu.origin.caret)
+  let query = if menu.follow is :some follow string/wrap-bytes(follow.query.as-span())
+              else a.text().slice(menu.start, menu.origin.caret)
   let inner: size = 15
   for hit in menu.hits {
     let item = menu.items.[hit.index]
@@ -43,13 +52,15 @@ fn draw-completion(a: *app, f: *frame): ?rect {
   inner = inner.min(78).min(f.cols - 2)
   if inner < 1 return :none
   // Keep the labels aligned with the typed prefix as the filter changes.
-  let x = (f.cursor-x - display-cells(query) - 4).max(0).min(f.cols - inner - 2)
-  let below = f.rows - f.cursor-y - 1
+  let column = if menu.follow is :some follow follow.position.x else f.cursor-x - display-cells(query)
+  let line = if menu.follow is :some follow follow.position.y.min(f.rows - 1) else f.cursor-y
+  let x = (column - 4).max(0).min(f.cols - inner - 2)
+  let below = f.rows - line - 1
   let needed = menu.hits.len.min(completion/PAGE) + 2
-  let above = below < needed and f.cursor-y > below
-  let height = needed.min(if above f.cursor-y else below)
+  let above = below < needed and line > below
+  let height = needed.min(if above line else below)
   if height < 3 return :none
-  let y = if above f.cursor-y - height else f.cursor-y + 1
+  let y = if above line - height else line + 1
   let count = height - 2
   let first = menu.first.min(menu.index).max(menu.index + 1 - count).min(menu.hits.len - count).max(0)
   // A full redraw after navigation gives the command line the last row.

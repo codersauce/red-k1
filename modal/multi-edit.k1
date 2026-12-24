@@ -141,6 +141,13 @@ ns for app {
     } else self.multi-replace(if erase :backspace else :type-text, text)
   }
 
+  // A primary-only edit ends simultaneous typing. Keep the insertion
+  // cursor for Escape and redo until the multi-insert session ends.
+  fn retire-secondary-cursors(*self) {
+    self.active().selected.destroy()
+    self.multi.revision = self.active().data.revision
+  }
+
   fn multi-insert-key(*self, key: string): bool {
     if key == "<Esc>" {
       self.mode = :normal
@@ -150,10 +157,7 @@ ns for app {
       // Native indentation applies to the primary cursor. Keep the same
       // transaction open, but retire the other ranges after the edit.
       self.insert-key(key)
-      if self.active().data.revision != self.multi.revision {
-        self.active().selected.destroy()
-        self.multi.revision = self.active().data.revision
-      }
+      if self.active().data.revision != self.multi.revision self.retire-secondary-cursors()
     } else if key == "<BS>" self.multi-input("", true)
     else if literal(key) self.multi-input(key, false)
     else if key == "<C-k>" or key == "<C-Space>" or key == "<C-e>" return false

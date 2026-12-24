@@ -34,7 +34,7 @@ ns for app {
   fn poll-completion(*self): bool {
     let menu = self.completion.&
     if menu.origin.document == 0 return false
-    if not menu.current(self) { menu.close(); return true }
+    if not menu.tracking(self) { menu.close(); return true }
     require menu.scheduled is :some started else { return false }
     let delay = value/number(value/nested(self.config, "completion", "debounce_ms"), 0)
     if time/elapsed-ms(started).i() < delay return false
@@ -75,16 +75,23 @@ ns for app {
   fn accept-completion(*self, commit: string) {
     let menu = self.completion.&
     defer menu.close()
-    if not menu.current(self) return
+    if not menu.current(self) {
+      if menu.tracking(self) self.refuse-command("completion item is stale; buffer changed")
+      return
+    }
     require menu.selected() is :some item else { return }
+    let multi = self.owns-multi()
     if self.complete-item(item, commit) is :err reason self.warn(reason)
-    else self.observe-signature(menu.origin, "", true)
+    else {
+      if multi self.retire-secondary-cursors()
+      self.observe-signature(menu.origin, "", true)
+    }
   }
 
   fn completion-key(*self, key: string): bool {
     let menu = self.completion.&
     if menu.origin.document == 0 return false
-    if not menu.current(self) {
+    if not menu.tracking(self) {
       // Consume a key directed at a visible stale preview. It must
       // neither confirm that edit nor type into the new selection.
       let stale = menu.preview.pages.non-empty()
@@ -114,6 +121,7 @@ ns for app {
         }
       }
     }
+    if menu.follow.is-some() and key != "<Esc>" and key != "<Enter>" return false
     if key != "<BS>" and not literal(key) menu.close()
     false
   }
