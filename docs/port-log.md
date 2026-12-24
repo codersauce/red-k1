@@ -196,7 +196,13 @@ An earlier wider development run passed 94 of 96 groups against isolated Rust `8
 
 The final Mac development candidate (`e2fbd9ececc7`) matched all 400 styled screens and 124 saves in 62 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. It passed `make check`, 941 sanitizer tests and 140 process tests.
 
-The development run passed all 20 groups against the published 0.17.0 terminal, including 34 Helix structure cases without a native grammar. At `de1bb13`, the [per-key comparison](../tests/parity/structure_state.py) matched 916 states across 192 histories against isolated Rust `80d78e10`. This included 334 states in 94 new language histories. Five cases with custom bindings or queries used only the live comparison.
+The development run passed all 20 groups against the published 0.17.0 terminal, including 34 Helix structure cases without a native grammar. The wider development comparison against isolated Rust `80d78e10` passed all 99 groups, including 19 Markdown table groups, before the test change at `466f66e`.
+
+**Table alignment after Escape.** Ten unchanged traces of `plain-crlf` passed. Insert mode shows the header’s original spacing. Normal mode aligns the columns. A 220 ms pause in the terminal reader reproduced the stale Insert row in four of four trials. The cause of the original capture difference remains unconfirmed.
+
+At `466f66e`, the [table driver](../tests/parity/markdown_tables.py) waits for the mode change before comparing the full styled grid. The first attempt expected `NORMAL` even in narrow windows. Waiting for the `INS` and `NOR` prefixes passed all four delayed trials on the unchanged earlier development build. Eight focused cases matched 80 screens directly and checked one edit separately.
+
+At `de1bb13`, the [per-key comparison](../tests/parity/structure_state.py) matched 916 states across 192 histories against isolated Rust `80d78e10`. This included 334 states in 94 new language histories. Five cases with custom bindings or queries used only the live comparison.
 
 **Cost of finding the selected code.** The optimized helper expanded a selection to `value` inside the final JavaScript fence. The document and syntax tree were already available. Each trial made 24 warm calls. Eleven alternating pairs compared scanning the entire document with looking up the selected range. Combined rules still examine sibling regions.
 
