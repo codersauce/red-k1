@@ -176,7 +176,15 @@ def trial(exe, reference, case, *, dots=False):
     with first_launch(exe, reference, options=options, content=PATHS.get(case, text), prepare=prepare) as (ed, cfg):
         if case in FEEDBACK:
             source = cfg.parents[1] / "demo.txt"
-            return capture(ed, FEEDBACK[case], lambda editor: saved_grid(editor, source))
+
+            def after_key(editor, key, _):
+                # The unsupported F12 leaves the cursor in column one.
+                # The following move must finish before checking the notice.
+                if case == "unbound" and key == "l":
+                    editor.wait(lambda: editor.lines.get(editor.rows - 1, "").endswith("1:2"))
+
+            return capture(ed, FEEDBACK[case], lambda editor: saved_grid(editor, source),
+                           after_key=after_key)
         prompts = case in ("history", "history-light", "registers", "pages")
         return capture(ed, CASES[case], lambda editor: painted(editor, prompts))
 

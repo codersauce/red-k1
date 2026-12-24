@@ -350,8 +350,24 @@ def trial(exe, reference, case):
         options.append("completion.auto_trigger=false")
     if case == "custom":
         options.append('matchit.pairs=[["«","»"]]')
+
+    def after_key(ed, step, _):
+        if step == ESC:
+            ed.wait(lambda: " NORMAL " in ed.lines.get(ed.rows - 1, ""))
+            return
+        # The redraw after undo can still show the previous row while
+        # the jump is queued. These cases jump in the original document.
+        if step == "gg":
+            target = 1
+        elif isinstance(step, str) and step.endswith("G") and (step == "G" or step[:-1].isdigit()):
+            last = max(1, len(content.splitlines()))
+            target = last if step == "G" else min(int(step[:-1]), last)
+        else:
+            return
+        ed.wait(lambda: ed.lines.get(ed.rows - 1, "").rpartition(" ")[2].partition(":")[0] == str(target))
+
     with first_launch(exe, reference, name=name, content=content, options=options) as (ed, _):
-        return capture(ed, steps, painted)
+        return capture(ed, steps, painted, after_key=after_key)
 
 
 def compare(red, cases):
