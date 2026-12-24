@@ -8,6 +8,24 @@ let DOC_BLOCK: delimiters = .{ open = "/**", close = "*/" }
 
 type comment-tokens = { line: string, blocks: span[delimiters] }
 
+// Continuing a line and toggling a comment use different language lists.
+// The longest leader wins, including when Enter splits the leader itself.
+fn hx-comment-at(t: *doc/text, start: size, lang: string): string {
+  let tokens: span[string] = if lang is {
+    "rust" -> ["///", "//!", "//"],
+    "blood" -> ["///", "//"],
+    "javascript" or "typescript" or "jsx" or "tsx" -> ["//"],
+    "bash" or "sh" or "fish" or "toml" or "yaml" or "python" or "py" or "powershell" -> ["#"],
+    "lua" -> ["--"],
+    _ -> []
+  }
+  for token in tokens {
+    let end = start + token.len()
+    if end <= t.len() and t.matches-range(start, end, token) return token
+  }
+  ""
+}
+
 fn helix-comment-tokens(lang: string): comment-tokens {
   if lang is {
     "rust" -> .{ line = "//", blocks = [C_BLOCK, DOC_BLOCK, .{ open = "/*!", close = "*/" }] },

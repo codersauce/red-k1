@@ -41,6 +41,13 @@ fn hx-indent-width(t: *doc/text): size {
   if second * 100 < frequency.[best] * 66 best else -1
 }
 
+// Keep a final, unpaired CR after the text appended to the last row.
+// Interior CRs remain editable cells. CRLF is already handled by text.end.
+fn hx-insert-end(t: *doc/text, row: size): size {
+  let end = t.end(row)
+  if end == t.len() and end > 0 and t.byte-at(end - 1) == 13 end - 1 else end
+}
+
 fn hx-argument(key: string): string {
   let s = key
   if (key.starts-with("<A-") or key.starts-with("<C-")) and key.ends-with(">") {
@@ -65,6 +72,19 @@ fn hx-alnum(cp: i32): bool {
   if cp < 0 return false
   let kind = unicode/proc/category(cp)
   (kind >= 1 and kind <= 5) or (kind >= 9 and kind <= 11)
+}
+
+// Only a newly opened interior line can shed its indentation. Never
+// take whitespace from a pre-existing line or another undo checkpoint.
+fn hx-blank-indent(d: *doc/document, s: *doc/selections): ?target {
+  if s.ranges.len != 1 or d.pending.changes.is-empty() or not d.pending.origin is :user return :none
+  let t = d.text.&
+  let at = caret(t, s.active())
+  let row = t.row(at)
+  if row == 0 or at == t.len() or at != t.end(row) or at == t.start(row) return :none
+  let previous = t.end(row - 1)
+  if previous == 0 or hx-nonblank(t, row) != at return :none
+  if d.pending-insertion(previous, at) :some between(t.start(row), at) else :none
 }
 
 // Prefer an observed unit. A configured language then takes precedence
@@ -130,7 +150,7 @@ ns for app {
       } else {
         let row = t.row(caret(t, r))
         let end = t.end(row)
-        let pos = if (key == "A") end else hx-nonblank(t, row)
+        let pos = if key == "A" hx-insert-end(t, row) else hx-nonblank(t, row)
         if key == "I" and pos == end { pos = t.start(row) }
         plan.ranges.append(point(t, pos))
       }
@@ -147,6 +167,7 @@ ns for app {
   fn hx-finish-insert(*self) {
     let s = self.hx-set()
     let t = self.text()
+    let trim = hx-blank-indent(self.active().data.&, s)
     if self.hx.append {
       let ranges: list[directed] = []
       for r in s.ranges {
@@ -154,6 +175,11 @@ ns for app {
         ranges.append(hx-aligned(t, .{ anchor = r.lo(), head }))
       }
       s.set(ranges.as-span(), s.primary)
+    }
+    if trim is :some area {
+      let plan = hx-plan.0
+      plan.add(area.from, area.to, "")
+      self.hx-apply(plan.&, :insert)
     }
     self.hx.append = false
     self.mode = :normal
@@ -214,23 +240,26 @@ ns for app {
       let pos = caret(t, r)
       let row = t.row(pos)
       let start = t.start(row)
-      let prefix = t.slice(start, pos)
-      let trimmed = prefix.drop-right-while(fn c. c.is-ascii-space())
-      let from = (start + trimmed.len()).max(prior)
+      let from = pos
+      while from > start {
+        let before = scalar-before(t, from)
+        if not hx-space(code-at(t, before)) break
+        from = before
+      }
       let stop = pos
       let insert = newline
-      if trimmed.is-empty() {
-        from = start
+      let first = first-text(t, row).min(pos)
+      let token = hx-comment-at(t, first, self.active().language-id())
+      if from == start {
         stop = start
       } else {
-        let leading = t.slice(start, hx-nonblank(t, row))
-        let token = filetype/comment(self.active().language-id())
-        if token.non-empty() and prefix.drop(leading.len()).starts-with(token) {
-          insert = "$newline$leading$token "
-        } else { insert = newline.concat(self.hx-indent(leading)) }
+        from = from.max(prior)
+        let leading = t.slice(start, first)
+        if token.non-empty() { insert = "$newline$leading$token " }
+        else { insert = newline.concat(self.hx-indent(leading)) }
       }
       let inner = insert.len()
-      if hx-paired(t, pos) {
+      if token.is-empty() and hx-paired(t, pos) {
         let middle = insert.concat(self.hx-unit())
         inner = middle.len()
         insert = middle.concat(insert)
@@ -343,7 +372,7 @@ ns for app {
         let s = self.hx-set()
         let t = self.text()
         let out: list[directed] = []
-        for r in s.ranges { out.append(point(t, t.end(t.row(caret(t, r))))) }
+        for r in s.ranges { out.append(point(t, hx-insert-end(t, t.row(caret(t, r))))) }
         s.set(out.as-span(), s.primary)
         self.hx-cursor()
       },

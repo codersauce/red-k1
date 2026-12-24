@@ -181,6 +181,49 @@ ns for document {
     self.pending.before-location = self.text.caret-at(cursor) | .{ vtop = top }
   }
 
+  // Does deleting [from, to) recover the text at begin()? For a simple
+  // insertion no text is read. For overlapping changes, walk each original
+  // run forward to its surviving bytes or to the first edit that removed it.
+  fn pending-insertion(*self, from: size, to: size): bool {
+    let t = self.text.&
+    if (not self.recording) or from < 0 or from >= to or to > t.len() return false
+    let original = from
+    let growth: size = 0
+    for edit in self.pending.changes {
+      original = original.min(edit.at)
+      growth = growth + edit.replacement.len() - edit.old.len()
+    }
+    if growth != to - from return false
+    let limit = t.len() - growth
+    while original < limit {
+      let at = original
+      let dest = if original < from original else original + growth
+      let count = (if original < from from else limit) - original
+      let saved: ?string = :none
+      for edit in self.pending.changes {
+        if at < edit.at {
+          count = count.min(edit.at - at)
+        } else if at < edit.at + edit.old.len() {
+          let offset = at - edit.at
+          count = count.min(edit.old.len() - offset)
+          saved = :some edit.old.slice(offset, offset + count)
+          break
+        } else {
+          at = at + edit.replacement.len() - edit.old.len()
+        }
+      }
+      if saved is :some bytes {
+        if not t.matches-range(dest, dest + count, bytes) return false
+      } else if at != dest {
+        // Keep the comparison on one side of the gap at a time.
+        if at < t.left { count = count.min(t.left - at) }
+        if not t.matches-range(dest, dest + count, t.slice(at, at + count)) return false
+      }
+      original = original + count
+    }
+    true
+  }
+
   // All edits go through this checked boundary, including service results.
   // Each record owns its bytes and both kinds of absolute offset. Byte ranges
   // can also represent the interior of a temporarily joined CRLF.

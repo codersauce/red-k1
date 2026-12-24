@@ -9,6 +9,48 @@
     out.build()
   }
 
+  fn(test-runtime) pending-insertion-agrees-with-removing-the-same-bytes-from-a-snapshot() {
+    let seed: size = 411
+    let checked: size = 0
+    for n in 0.until(2000) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let baseline = sample(seed.&)
+      let d = doc/document/new(n + 1, baseline)
+      defer d.destroy()
+      d.begin(0, :user)
+      for i in 0.until(5) {
+        let t = d.text.&
+        let count = t.scalar-offset(t.len())
+        let left = test-text/random(seed.&, count + 1)
+        let right = left + test-text/random(seed.&, count + 1 - left)
+        let from = t.scalar-byte(left).!
+        let to = t.scalar-byte(right).!
+        let old = t.slice(from, to).copied()
+        let insert = if i == 0 "\r\n\t" else sample(seed.&)
+        let _ = d.replace(d.revision, from, to, insert)
+        if i > 0 and n % 2 == 0 {
+          let _ = d.replace(d.revision, from, from + insert.len(), old)
+        }
+        let current = t.contents()
+        let growth = current.len() - baseline.len()
+        if growth <= 0 {
+          assert(not d.pending-insertion(0, 1))
+          continue
+        }
+        for start in 0.until(baseline.len() + 1) {
+          let stop = start + growth
+          if (not t.is-boundary(start)) or not t.is-boundary(stop) continue
+          let expected = current.take(start).concat(current.drop(stop)) == baseline
+          assert-equals(d.pending-insertion(start, stop), expected)
+          checked = checked + 1
+        }
+      }
+    }
+    assert(checked > 10000)
+    println("Checked $checked possible insertions against complete snapshots")
+  }
+
   fn(test-runtime) changes-keep-the-unchanged-gaps-in-order() {
     let seed: size = 109
     for 0.until(20000) {

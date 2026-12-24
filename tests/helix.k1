@@ -1,6 +1,61 @@
 #if k1/test ns test-helix {
   use std/json/json
 
+  fn(test-runtime) leaving-a-new-blank-line-keeps-its-edit-on-the-line-ending() {
+    for eol in ["\n", "\r\n"]: span[string] {
+      for finish in ["<Esc>", "<C-c>"]: span[string] {
+        let a = editor/new()
+        defer editor/destroy(a)
+        a.hx.enabled = true
+        let original = "\tfirst${eol}second$eol"
+        let opened = "\tfirst$eol${eol}second$eol"
+        let b = a.install("open.txt", original, :none)
+        test-editor/keys(a, ["o", "雪", "<BS>", finish])
+        assert(a.mode is :normal)
+        assert-equals(b.data.text.contents(), opened)
+        assert-equals(editor/hx-fragment(a.text(), a.hx-set().active()), eol)
+        test-editor/keys(a, ["r", "Q"])
+        assert-equals(b.data.text.contents(), "\tfirst${eol}Qsecond$eol")
+        a.key("u")
+        assert-equals(b.data.text.contents(), opened)
+        assert-equals(editor/hx-fragment(a.text(), a.hx-set().active()), eol)
+        a.key("u")
+        assert-equals(b.data.text.contents(), original)
+        a.key("U")
+        assert-equals(b.data.text.contents(), opened)
+        assert-equals(editor/hx-fragment(a.text(), a.hx-set().active()), eol)
+      }
+    }
+  }
+
+  fn(test-runtime) automatic-indent-cleanup-requires-one-insertion-inside-the-buffer() {
+    let text = "\tfirst\n\tsecond\n"
+    let cases: span[{ source: string, keys: span[string], after: string }] = [
+      .{ source = text, keys = ["j", "O"], after = "\tfirst\n\n\tsecond\n" },
+      .{ source = text, keys = ["O"], after = "\t\n$text" },
+      .{ source = "\tlast", keys = ["o"], after = "\tlast\n\t" },
+      .{ source = "one\r", keys = ["A", "<Enter>", "X"], after = "one\nX\r" },
+      .{ source = "one\r", keys = ["o", "X"], after = "one\nX\r" },
+      .{ source = "one\r\ntwo\r", keys = ["j", "i", "<End>", "X"], after = "one\r\ntwoX\r" },
+      .{ source = text, keys = ["o", " "], after = "\tfirst\n\n\tsecond\n" },
+      .{ source = text, keys = ["o", "<C-s>"], after = "\tfirst\n\t\n\tsecond\n" },
+      .{ source = text, keys = ["C", "o"], after = "\tfirst\n\t\n\tsecond\n\t\n" },
+      .{ source = "a\n\nb\n", keys = ["j", "i", "<Tab>"], after = "a\n\t\nb\n" }
+    ]
+    for c in cases {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.hx.enabled = true
+      let b = a.install("open.txt", c.source, :none)
+      a.layout()
+      test-editor/keys(a, c.keys)
+      a.key("<Esc>")
+      assert-equals(b.data.text.contents(), c.after)
+      a.key("u")
+      assert-equals(b.data.text.contents(), c.source)
+    }
+  }
+
   fn(test-runtime) change-two-matches-reference() {
     let a = editor/new()
     defer editor/destroy(a)
