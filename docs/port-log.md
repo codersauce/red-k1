@@ -194,6 +194,14 @@ The [draft tests](../tests/parity/git_message_owner.py) used isolated Rust `80d7
 
 At 14:55:41 UTC, upstream main pointed to `ee5bda74`. The source review covered 16 files. The dependency checks through 14:55:56 UTC still could not resolve the required Vimlet and Wasmtime versions. The active [inventory](#current-editor-inventory) remained pinned to `80d78e10`.
 
+**Frozen Apple Silicon archive at `0c5fb74`.** The terminal (`23ee85434ff9`) passed its self-check, 22 keyboard cases, 63 replays and 956 tests per runtime configuration. The process suite took 179.744 seconds, with 583 passes and three skips. The signed desktop build passed the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves in 2,302 ms with a guest active.
+
+The test-only update at `656c95d` ran 34 focused checks on that same K1 executable. These checks used selected cases from #575. They did not run the complete upstream revision.
+
+- The 116-byte PNG with an incomplete palette matched the expected SHA-256 prefix `4f80d45ce5c9`. Both a local file and a loopback response produced an unsupported-image notice. Keyboard editing and saving still worked.
+- The [Markdown tests](../tests/markdown_test.py) used `x`, save and undo to verify flag characters separated by formatting. A header put document line 3 on screen row 4. The corrected test follows the displayed caret.
+- The [docked panel test](../tests/panel_draft_test.py) hid and restored a 40-word question above and below the file at widths of 80, 55 and 96 columns. It checked all 40 words and focus, then returned to the file and verified an edit and undo.
+
 ### Keeping bracket colors hidden while filtering completions
 
 At `e0b0fb8`, Vim and Helix keep matching bracket accents hidden while a completion filter is active, even after the last matching suggestion disappears. The [filter tests](../tests/parity/bracket_filter.py) check Backspace, dismissal, save and undo. Three cases turn automatic suggestions off.
