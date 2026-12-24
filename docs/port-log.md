@@ -152,6 +152,8 @@ The [runtime file comparisons](../tests/parity/runtime_files.py) checked `--runt
 
 The Mac development build ran separately against isolated Rust `80d78e10` and the published 0.17.0 terminal. The full pipe comparison matched 149 reports and all 199 files byte for byte per reference. The [runtime checker](../tools/runtime.py) verified 199 assets. The build passed `make check` and 930 sanitizer tests. Of 156 focused process tests, 155 passed and one Linux-only test skipped.
 
+The Windows x64 build at `18d4ea6` passed static checks.
+
 ### Applying a completion and its import together
 
 At `decd8f5` (tree `052bcefa`), Vim and Helix keep the selected completion while the language server supplies its import edits. K1 checks the server, document, range and caret before applying the result as a single edit. If an import needs another lookup, K1 retries once while preserving the typed prefix. A pending lookup expires after 20 seconds.
@@ -180,7 +182,7 @@ The same frozen Mac executable (`3eb05c7ebd9d`) also repeated the installed-serv
 
 **Session protocol checks on the same archive.** The [two-way test](../tests/parity/wire.py) used a [Rust client](../tools/wire-check.rs) built as a locked offline example against isolated Rust `80d78e10` (client digest prefix `298f4dddd093`). The lockfile and editor source stayed unchanged.
 
-- With K1 hosting the session, the Rust client tested a paste sent in chunks, resizing, heartbeat and two reconnect revisions. Alt-click on source rows 0 and 1 and a two-caret edit left the file unchanged on disk.
+- With K1 hosting the session, the Rust client tested a paste sent in chunks, resizing, heartbeat and two reconnect revisions. It Alt-clicked the first source line on screen row 0 without a header and row 1 with a header. The two-caret edit after reconnecting left the file unchanged on disk.
 - With the isolated and published 0.17.0 Rust terminals each hosting a session, the K1 client pasted Japanese text, resized and detached without changing the file. After reconnecting, it saved the exact expected bytes and stopped the session.
 
 **Completion reruns at `decd8f5`.** The first frozen comparison against isolated Rust passed 27 of 31 groups. Five Vim snippet screens, one edit after dismissal and one Helix selection differed. The corresponding saves matched. One of four groups failed again on the original snippet retry.
@@ -239,6 +241,14 @@ Six evidence records now cite the same [completion driver function](../tests/par
 | [Agent readiness](../tests/parity/agent_check.py) | 306 reports across 75 local fixtures with `--version` stand-ins |
 | [Plugin author tools](../tests/parity/plugin_author.py) | 439 CLI and file checks |
 | Settings | 370 checks |
+| [Language detection and trust](../tests/parity/language_commands.py) | 144 argument lists and 277 reports |
+| Language tools | 212 argument lists and 424 reports |
+| Configuration and invalid standard input | 59 reports |
+| [Grammar definitions](../tests/parity/grammar_definitions.py) | 114 configuration checks and 456 exact filetype reports |
+| [Indentation](../tests/parity/indent_commands.py) | 114 reports with exit statuses and error locations, plus 15 conditional cases |
+| [Tool selection](../tests/parity/tool_choices.py) | 62 reports |
+
+The [terminal package tests](../tests/parity/package_terminal.py) matched ten plugin command results including colors, nine tool approval transcripts and eight native grammar approval records. The driver declined two Rust prompts. K1 required explicit trust. A local package manager trial installed, disabled, enabled and removed a package without using a catalog.
 
 **Static checks at `de15636`.** The Windows x64 console (`5eb1919900cf`) and desktop (`815e3ef11edc`) passed system DLL and resource checks. The Intel Mac terminal (`2a3c3aa9d056`) and desktop (`b096c2827643`) passed architecture and local signature checks. These checks did not launch the cross-built executables.
 
