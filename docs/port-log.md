@@ -199,6 +199,18 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Applying Git changes to selected Vim lines
+
+At `987d3e4` (tree `b14b8c53`), the bundled Git plugin’s Visual commands act on the rows touched by the selection. Use `Space h s` to stage, `Space h u` to unstage and `Space h r` to request a reset. Each row counts as a whole line, including in Visual Block mode. Normal mode still targets the whole hunk. User-installed plugins and the 199 imported runtime assets stayed unchanged.
+
+For example, selecting the middle of three added lines previously reset all three. K1 now keeps both neighbors. Selecting only unchanged lines leaves the file and index untouched. When a replacement has unequal old and new line counts, select the entire replacement. K1 maps unstaged line shifts back to the index, refuses overlapping changes and preserves the file mode. Reset requires confirmation. K1 checks the diff again after Git’s dry run.
+
+The first probes exercised all three actions in four disposable repositories per editor. An intermediate run passed 46 of 47 cases per reference. A reset capture still displayed the old text at 320 ms, while K1 polls for file changes every 400 ms. Four paired traces observed the transition. The driver now checks the displayed rows. A separate pause during `git apply --check` exposed a stale reset, which prompted the final diff check. The delayed selection and reset tests each passed eight repeats.
+
+The final Mac development build ran [47 selection workflows](../tests/parity/git_selected_lines.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each run matched 54 screens and 14 reset dialogs directly. For 40 differing outcomes the driver independently verified each editor’s working file, mode, index and HEAD. The strict `character-r` case retained its difference against the isolated build.
+
+The build passed 983 sanitizer tests and 64 focused checks. After correcting an earlier invocation that named the missing `plugin_reload_test` Python module, the process run had 64 passes and two skips. Two initial [Git draft ownership](#keeping-git-submit-and-cancel-tied-to-the-original-draft) groups failed with the older embedded plugin. Using the `ee5bda74` Git plugin on the isolated `80d78e10` host matched eight cases and 48 screens.
+
 ### Preserving Shift across terminal clients and session owners
 
 At `8b2ef79` (tree `bd0aeaa2`), K1 keeps Ctrl, Alt and Shift when resolving shortcuts on letters and Space. Insert mode preserves the case of the actual text. In Vim Normal mode, `Space m` opens Messages and `Space s` opens Statusline Layout. A custom binding takes precedence.
