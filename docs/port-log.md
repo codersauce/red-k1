@@ -302,6 +302,17 @@ The Intel Mac builds at `e668e6c` passed static x86-64 architecture and signatur
 
 The same Windows pair ran under Wine 8 with Symbola in a guest without an external network interface. Seven hashes matched on three checks. The console and desktop smoke tests passed, along with language and tool checks, cleanup across 26 folders, preservation of a 1,010-byte draft and separate recovery folders for `trial` and `Trial`. The host verified the 1072 × 634 frame and pixels in the 160 × 168 picture. This smoke run covered neither Git jumps nor native Windows execution.
 
+**Debian x86-64 at `e668e6c`.** The guest verified 1,815 source files. K1 passed both self-checks, including the 128 MiB limit, 22 keyboard cases and 992 tests per runtime configuration. Of 623 process tests, 616 passed and seven skipped in 523.084 seconds. Both the guest and host verified the package (`43894798ac78`). The built and installed terminals matched (`b7166077ab0c`) and each passed all 63 replays.
+
+The Linux comparisons used the complete Rust `80d78e10` terminal (`3618bfeba7cc`). Marker colors were checked separately.
+
+| Area | Checks |
+| --- | --- |
+| Six delayed Git jumps | Six shared screens, six separate target checks, 12 Rust saves and ten K1 saves |
+| Five Git selections | Five shared screens, two reset dialogs and five independent checks of file bytes, mode, index and HEAD |
+| Four job-order and theme cases | Eight working file, index and HEAD checks per editor |
+| Two delayed definition jumps | Seven direct screen matches, one separate target and four saves per editor |
+
 ### Keeping Git marker colors independent of job order
 
 At `fc911dd` (tree `a3781bb5`), K1 copies each Git marker’s style when the plugin supplies it. An earlier approach also changed preview colors and was discarded. In six Mac development trials, the `+` marker kept RGB 134, 179, 134 and a staged modification kept RGB 115, 90, 54.
