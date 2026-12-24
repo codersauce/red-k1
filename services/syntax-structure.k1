@@ -187,10 +187,14 @@ fn document-layer(s: *state): layers {
   result
 }
 
-fn for-range(s: *state, t: *doc/text, r: directed): layers {
-  let result = document-layer(s)
-  result.descend(s, t, r)
-  result
+fn for-range(s: *state, t: *doc/text, r: directed): result[layers, string] {
+  let view = document-layer(s)
+  view.descend(s, t, r)
+  if view.incomplete {
+    view.release()
+    return :err "Could not resolve the embedded syntax selection"
+  }
+  :ok view
 }
 
 // An empty result is valid at the edge of a tree. An incomplete parse
@@ -199,9 +203,8 @@ fn select-nodes(
   s: *state, t: *doc/text, r: directed, op: string, extend: bool, started: u64, out: *list[directed]
 ): result[empty, string] {
   if s.tree == ptr/null return :err "Syntax-tree is not available in current buffer"
-  let layers = for-range(s, t, r)
+  let layers = for-range(s, t, r).try
   defer layers.release()
-  if layers.incomplete return :err "Could not resolve the embedded syntax selection"
   if std/time/elapsed-nanos(started) >= STRUCTURE_PARSE_US * 1000 return :err TOO_SLOW
   select-layer(layers.&, t, r, op, extend, out)
   :ok

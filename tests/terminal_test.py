@@ -240,6 +240,11 @@ class EditorTest(unittest.TestCase):
         e.wait(lambda: e.frames > 0)
         return e
 
+    def test_helix_tab_above_the_syntax_limit_preserves_the_insert_and_undo(self):
+        from parity.helix_limits import insert_tab
+
+        self.assertEqual(insert_tab(BINARY, edited=True), 0)
+
     def test_location_that_no_longer_lands_on_a_utf8_boundary_preserves_the_edit(self):
         self.file.write_bytes(b"abc\n")
         location = "{path='sample.txt',line=0,column=1}"

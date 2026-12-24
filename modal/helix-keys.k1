@@ -175,11 +175,12 @@ ns for app {
       else if key == "s" or key == "d" or key == "r" self.hx-await("m$key", count)
       else if key == "m" {
         let ranges: list[directed] = []
+        let b = self.active()
         for r in s.ranges {
-          let next = r
-          let b = self.active()
-          if b.syntax.matching(b.data.&, caret(t, r)) is :some at {
-            next = if (self.mode is :visual) extension(t, r, at) else point(t, at)
+          let next = if b.syntax.matching(b.data.&, caret(t, r)) is {
+            :err why -> { self.refuse-command(why); return true },
+            :ok :none -> r,
+            :ok :some at -> if (self.mode is :visual) extension(t, r, at) else point(t, at)
           }
           ranges.append(next)
         }
@@ -245,7 +246,7 @@ ns for app {
         if self.hx.structural {
           let motion = self.hx.motion
           self.hx-structure(motion.op.copied(), motion.ch.copied(), motion.count, count)
-        } else if self.hx.motion.op.non-empty() self.hx-argument-motion(self.hx.motion, count)
+        } else if self.hx.motion.op.non-empty() self.hx-argument-motion(self.hx.motion, count, remember = false)
       },
       "<A-s>" or "<A-->" or "<A-_>" or "_" -> self.hx-transform(key),
       "h" or "j" or "k" or "l" or "w" or "b" or "e" or "W" or "B" or "E" or "x" or "X" or "<A-x>" or "<A-:>" or

@@ -166,6 +166,14 @@ an empty final line and a 480,032-byte file. [Local tests](../injections.k1)
 force a missing syntax tree, interrupt a query and exhaust the nested parser
 limit before the last selection.
 
+Run `python3 tests/parity/helix_limits.py $red` to check the 2 MiB
+structural limit. The [terminal cases](helix_limits.py) check that a refused
+pair lookup leaves the selection intact. They also check explicit delimiters
+and plain text. Standalone Insert Tab trials cover a clean file and an edit
+that crosses the limit. K1 keeps the warning in the editor. The test checks
+the next character, the saved bytes and one undo. Use `--strict` to count
+differences in exit behavior as failures.
+
 [Structural K1 tests](../structure.k1) check query compilation for 16 bundled language IDs, repeated captures, UTF-8 edits, nested argument lists, a search beyond the initial 32 KiB window and refusal above 2 MiB. The [importer](../../tools/runtime.py) checks the exact source and notices with `python3 tools/runtime.py .cache/editor-update --check`.
 
 Use `python3 tests/parity/key_hints.py .cache/editor-update/target/release/red` for delayed popups, custom and inherited bindings, pointer movement, cancellation and disabled hints. The driver compares text, both cursor representations and every cell of each keymap popup. Check the host bindings and context lists against the pinned source with `python3 tools/actions.py .cache/reference --check`.

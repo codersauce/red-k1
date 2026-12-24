@@ -68,39 +68,39 @@ fn find-pair(root: node, t: *doc/text, pos: size, fuzzy: bool): ?size {
 }
 
 ns for state {
-  fn matching(*self, d: *doc/document, pos: size): ?size {
+  // Plain text has no grammar. On a source file, falling back to a
+  // character scan after a parse failure could edit the wrong delimiters.
+  fn matching(*self, d: *doc/document, pos: size): result[?size, string] {
     let t = d.text.&
-    self.sync(d)
-    if self.tree == ptr/null return editor/hx-matching(t, pos)
-    let layers = for-range(self, t, .{ anchor = pos, head = pos })
+    if self.language == ptr/null return :ok editor/hx-matching(t, pos)
+    self.structural-tree(d).try
+    let layers = for-range(self, t, .{ anchor = pos, head = pos }).try
     defer layers.release()
-    if layers.incomplete return :none
-    find-pair(layers.root(), t, pos, true)
+    :ok find-pair(layers.root(), t, pos, true)
   }
 
-  fn closest(*self, d: *doc/document, r: doc/directed, count: size): ?editor/pair {
+  fn closest(*self, d: *doc/document, r: doc/directed, count: size): result[?editor/pair, string] {
     let t = d.text.&
-    self.sync(d)
-    if self.tree == ptr/null return editor/hx-plain-closest(t, r, count)
-    let layers = for-range(self, t, r)
+    if self.language == ptr/null return :ok editor/hx-plain-closest(t, r, count)
+    self.structural-tree(d).try
+    let layers = for-range(self, t, r).try
     defer layers.release()
-    if layers.incomplete return :none
     let root = layers.root()
     let at = r.hi()
     let remaining = count
     while at < t.len() {
-      let target = find-pair(root, t, at, true).try
-      let other = find-pair(root, t, target, false).try
+      require find-pair(root, t, at, true) is :some target else { return :ok :none }
+      require find-pair(root, t, target, false) is :some other else { return :ok :none }
       let open = target.min(other)
       let close = target.max(other)
       if open <= r.lo() and editor/next-scalar(t, close) >= r.hi() {
         remaining = remaining - 1
-        if remaining == 0 return :some .{ open, close }
+        if remaining == 0 return :ok :some .{ open, close }
       }
       let next = editor/next-byte(t, close)
       if next <= at break
       at = next
     }
-    :none
+    :ok :none
   }
 }

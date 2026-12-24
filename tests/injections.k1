@@ -108,6 +108,53 @@ path = "a-library-must-never-be-opened-from-a-code-fence"
     assert-equals(lifetime/census/live, baseline)
   }
 
+  fn(test-runtime) an-unavailable-second-grammar-cannot-change-the-first-pair() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let source = "~~~rust\nfn f() { call(first); }\n~~~\n~~~lua\ncall(last)\n~~~\n"
+    let b = a.install("pairs.md", source, :none)
+    a.layout()
+    let s = b.syntax.&
+    let settings = s.memory.space().new(syntax/embedded-settings.0)
+    s.embedded-config = :some settings
+    assert(s.embedded-parser("rust").is-some())
+    settings.parsers = syntax/MAX_EMBEDDED_PARSERS
+    let first = source.index-of-string("first").!
+    let last = source.index-of-string("last").!
+    let ranges: span[doc/directed] = [.{ anchor = first, head = first + 1 }, .{ anchor = last, head = last + 1 }]
+    let selection = a.hx-set()
+    selection.set(ranges, 1)
+    a.hx-cursor()
+    a.hx.keep-motion(.{ op = "f", ch = "s", count = 1, extend = false })
+    for action in ["", "i", "a", "d", "r"]: span[string] {
+      a.key("m")
+      if action.non-empty() a.key(action)
+      a.key("m")
+      assert(a.error and a.hx.waiting.is-empty() and a.pending.is-empty())
+      assert-equals(a.msg, "Could not resolve the embedded syntax selection")
+      assert-equals(a.hx.motion.ch, "s")
+      assert-equals(selection.primary, 1)
+      assert-equals(selection.ranges.len, 2)
+      for r in ranges {
+        assert-equals(selection.ranges.[it-index].anchor, r.anchor)
+        assert-equals(selection.ranges.[it-index].head, r.head)
+      }
+      assert(b.data.text.matches(source) and not b.data.dirty)
+    }
+    // After the other grammar becomes available both pairs can be
+    // removed in one transaction, even after a missed highlight.
+    settings.parsers = 1
+    s.invalidate()
+    s.revision = b.data.revision
+    test-editor/keys(a, ["m", "d", "m"])
+    assert(b.data.text.matches("~~~rust\nfn f() { callfirst; }\n~~~\n~~~lua\ncalllast\n~~~\n"))
+    a.key("u")
+    assert(b.data.text.matches(source))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) a-text-object-query-needs-all-of-its-captures() {
     let s = syntax/state/create("rust")
     defer s.destroy()
@@ -205,9 +252,7 @@ path = "a-library-must-never-be-opened-from-a-code-fence"
     root.sync(d.&)
     let from = d.text.start(1) + 4
     let current = doc/directed.{ anchor = from, head = from + 1 }
-    let held = syntax/for-range(root.&, d.text.&, current)
-    assert(held.incomplete)
-    held.release()
+    assert(syntax/for-range(root.&, d.text.&, current) is :err _)
     let ranges: list[doc/directed] = []
     let start = std/time/read-cpu-counter()
     assert(syntax/select-nodes(root.&, d.text.&, current, "expand", false, start, ranges.&) is :err _)

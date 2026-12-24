@@ -153,36 +153,43 @@ fn hx-paragraph(t: *doc/text, r: directed, count: size, around: bool): directed 
   }
 }
 
-fn hx-apply-motion(b: *item, r: directed, motion: argument): directed {
+fn hx-apply-motion(b: *item, r: directed, motion: argument): result[directed, string] {
   let t = b.data.text.&
   let around = motion.op == "a"
-  if motion.op != "i" and not around return hx-find(t, r, motion)
+  if motion.op != "i" and not around return :ok hx-find(t, r, motion)
   let ch = motion.ch
   let count = motion.count
-  if ch == "w" or ch == "W" return hx-aligned(t, hx-word-object(t, r, ch == "W", around))
-  if ch == "p" return hx-aligned(t, hx-paragraph(t, r, count, around))
-  if ch != "m" and ch.len() == 1 and ch.[0].is-ascii-letter() return r
-  let choice = if (ch == "m") b.syntax.closest(b.data.&, r, count) else hx-explicit(t, r, ch, count)
-  require choice is :some p else { return r }
+  if ch == "w" or ch == "W" return :ok hx-aligned(t, hx-word-object(t, r, ch == "W", around))
+  if ch == "p" return :ok hx-aligned(t, hx-paragraph(t, r, count, around))
+  if ch != "m" and ch.len() == 1 and ch.[0].is-ascii-letter() return :ok r
+  let choice = if (ch == "m") b.syntax.closest(b.data.&, r, count).try else hx-explicit(t, r, ch, count)
+  require choice is :some p else { return :ok r }
   let start = if around p.open else next-byte(t, p.open)
   let end = if around next-byte(t, p.close) else p.close
-  hx-aligned(t, hx-bounds(r, start, end))
+  :ok hx-aligned(t, hx-bounds(r, start, end))
 }
 
 ns for app {
-  fn hx-argument-motion(*self, motion: argument, count: size) {
+  fn hx-argument-motion(*self, motion: argument, count: size, remember: bool) {
     let s = self.hx-set()
     let b = self.active()
     for 0.until(count) {
       let changed = false
       let out: list[directed] = []
       for r in s.ranges {
-        let next = hx-apply-motion(b, r, motion)
+        let next = if hx-apply-motion(b, r, motion) is {
+          :ok target -> target,
+          :err why -> { self.refuse-command(why); return }
+        }
         if r.head != next.head or r.anchor != next.anchor { changed = true }
         out.append(next)
       }
       if not changed break
       s.set(out.as-span(), s.primary)
+    }
+    if remember {
+      self.hx.structural = false
+      self.hx.keep-motion(motion)
     }
     self.hx-cursor()
   }
@@ -225,10 +232,6 @@ ns for app {
       return
     }
     let motion: argument = .{ op, ch, count = state.argument-count, extend = self.mode is :visual }
-    if ch != "\n" {
-      state.structural = false
-      state.keep-motion(motion)
-    }
-    self.hx-argument-motion(motion, 1)
+    self.hx-argument-motion(motion, 1, remember = ch != "\n")
   }
 }

@@ -15,7 +15,7 @@ fn hx-positions(b: *item, s: *doc/selections, ch: string, count: size): result[s
         return :err "Cursor on ambiguous surround pair"
       }
     }
-    let found = if (ch == "m") b.syntax.closest(b.data.&, r, count) else hx-explicit(t, r, ch, count)
+    let found = if (ch == "m") b.syntax.closest(b.data.&, r, count).try else hx-explicit(t, r, ch, count)
     require found is :some p else { return :err "Surround pair not found around all cursors" }
     out.append(p)
     marks.append(p.open)
@@ -78,7 +78,7 @@ ns for app {
     if op == "ms" { self.hx-add-pair(brackets(ch)); return }
     let pairs = if hx-positions(self.active(), s, ch, state.argument-count) is {
       :ok result -> result,
-      :err reason -> { self.warn(reason); return }
+      :err reason -> { self.refuse-command(reason); return }
     }
     if op == "md" {
       self.hx-edit-pairs(pairs, .0)

@@ -89,8 +89,10 @@ for tag, tail in (("short", ""), ("long", "\nA paragraph with *a* [label](file.m
 
 
 def launch(name):
-    ext, config = SETTINGS[name]
+    return file_options(*SETTINGS[name])
 
+
+def file_options(ext, config=""):
     def prepare(root, env):
         for host in ("red", "red-k1"):
             folder = root / "config" / host
