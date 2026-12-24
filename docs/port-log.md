@@ -214,6 +214,8 @@ An early assertion compared a disk fingerprint with a live revision counter. Aft
 
 The disjoint case used less time and scratch space. The other three batches took longer, and the short character case used more scratch space.
 
+**Frozen Apple Silicon run at `736ddb5`.** The archive (`a4480e9685b6`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 965 tests per runtime configuration. Of 593 process tests, 590 passed and three skipped in 188.622 seconds. The signed AppKit build passed strict signature verification and produced a 1080 × 680 capture. The editor benchmark completed 100,000 moves and redraws in 4,290 ms while a Debian GTK guest and other local validation ran.
+
 ### Keeping Helix jump history in the pane that moved
 
 At `6008499` (tree `8f73f0ed`), a link jump uses the history of the pane that moves. A fresh split opens the destination without adding the other pane’s source document to its history. A syntax motion records one jump when a tree is available. Expanding a selection adds none.
