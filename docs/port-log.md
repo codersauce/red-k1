@@ -193,6 +193,10 @@ Four additional cases used an explicitly approved local Neovim C grammar (`c.so`
 
 Each comparison against isolated Rust `80d78e10` and the published 0.17.0 terminal matched 243 styled screens and 76 saves per editor. The isolated build also matched 582 Vim structural key states. The Mac build passed 936 sanitizer tests and 112 process tests after the JSON reload test’s expected wording was corrected.
 
+The wider Mac development comparison passed 44 of 45 groups against isolated Rust `80d78e10`. In the unbound F12 case, a capture after the next `l` showed Rust at `1:1` and K1 at `1:2`. Six unchanged repeats matched all 11 screens each. The test-only change at `e3b723c` makes the [Helix view driver](../tests/parity/helix_views.py) wait for column 2 before checking the notice. All nine Helix view groups passed on the same development executable. The initial discrepancy remains unexplained.
+
+The frozen Apple Silicon archive at `24be121` (terminal digest prefix `06bac8787d7f`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 936 tests per runtime configuration. Of 565 process tests, 562 passed and three skipped in 162.796 seconds. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 redraws in 2,109 ms during a Debian build and other checks.
+
 ### Checking startup reports with pipes and terminals
 
 At `5240a5c`, K1 chooses colors separately for standard output and standard error. The [startup tests](../tests/parity/startup_profiles.py) checked 21 cases in four combinations of pipes and terminals. The self-check ran with a 1 MiB stack and reported the status of all 13 bundled plugins.
