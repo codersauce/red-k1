@@ -217,6 +217,10 @@ Two new live-document tests sent the next input before Escape had returned the e
 
 The Intel Mac and Windows x64 builds at `2a2055d` passed static checks.
 
+The frozen Apple Silicon archive at `2a2055d` (terminal digest prefix `497f24c21b0a`) passed its self-check, 22 keyboard cases, 63 replays and 981 tests in each of the ordinary, optimized and sanitized runs. The 604 process tests took 199.102 seconds, with 601 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,114 ms while a guest and other validation work ran.
+
+On the same frozen terminal, the annotation checks for notes, overlapping ranges and safeguards matched all 43 tool replies and three final screens against isolated Rust `80d78e10`.
+
 ### Preserving the caret when an Agent tool removes a note
 
 At `e8f903a` (tree `ff32ddb5`), removing an annotation by ID leaves the source caret in place even when another note overlaps it. Dismissing a note directly can still move to the next overlapping note. In one test, the tool removed a note on line 2 while the caret stayed at line 3, column 3. Pressing `x` changed `third` to `thrd`, and undo restored the original bytes.
