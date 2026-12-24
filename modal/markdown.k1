@@ -38,49 +38,54 @@ ns for app {
   fn yank-fence(*self) {
     let t = self.text()
     require fenced-text(t, t.row(self.view().cursor)) is :some content else {
-      self.warn("Cursor is not inside a fenced code block")
+      self.refuse-command("Cursor is not inside a fenced code block")
       return
     }
-    self.default-register(content, true)
+    // fenced-text adds LF after each source line, even when the final
+    // content byte is CR. Let the register remember which byte it added.
+    let raw = if content.ends-with("\r\n") content.drop-right(1) else content
+    self.default-register(raw, true)
   }
 
   fn toggle-task(*self) {
     let b = self.active()
-    if not self.mode is :normal { self.warn("Toggle task is available in Normal mode"); return }
-    if b.syntax.lang != "markdown" { self.warn("Toggle task is available in Markdown buffers"); return }
+    if not self.mode is :normal { self.refuse-command("Toggle task is available in Normal mode"); return }
+    if b.syntax.lang != "markdown" { self.refuse-command("Toggle task is available in Markdown buffers"); return }
     if b.readonly { self.warn("Read-only buffer"); return }
     let cursor = self.view().cursor
     let t = b.data.text.&
     if t.len() > markdown/LIMIT {
-      self.warn("Toggle task is available for Markdown documents up to 2 MiB")
+      self.refuse-command("Toggle task is available for Markdown documents up to 2 MiB")
       return
     }
     b.markdown.sync(b)
-    if not b.markdown.loaded { self.warn("Cannot parse Markdown task list"); return }
+    if not b.markdown.loaded { self.refuse-command("Cannot parse Markdown task list"); return }
     let row = t.row(cursor)
     let i = match-index(b.markdown.tasks, t.start(row), fn at. at)
     if i >= b.markdown.tasks.len() or b.markdown.tasks.[i] >= t.end(row) {
-      self.warn("No Markdown task on this line")
+      self.refuse-command("No Markdown task on this line")
       return
     }
     let at = b.markdown.tasks.[i]
-    let state = t.slice(at, at + 1)
-    if state != "x" and state != "X" and state != " " return
+    // The grammar accepts a single horizontal tab in an unchecked box.
+    let replacement = if t.slice(at, at + 1) is {
+      "x" or "X" -> " ", " " or "\t" -> "x", _ -> { return }
+    }
     self.begin-labeled(:user, "toggle task")
-    let _ = self.edit(at, at + 1, if (state == " ") "x" else " ")
+    let _ = self.edit(at, at + 1, replacement)
     self.moved(cursor)
     let _ = self.commit()
   }
 
   fn markdown-outline(*self) {
     let b = self.active()
-    if b.syntax.lang != "markdown" { self.warn("Markdown outline works in Markdown buffers"); return }
+    if b.syntax.lang != "markdown" { self.refuse-command("Markdown outline works in Markdown buffers"); return }
     if self.text().len() > markdown/LIMIT {
-      self.warn("Markdown outline supports documents up to 2 MiB")
+      self.refuse-command("Markdown outline supports documents up to 2 MiB")
       return
     }
     b.markdown.sync(b)
-    if not b.markdown.loaded { self.warn("Cannot parse Markdown outline"); return }
+    if not b.markdown.loaded { self.refuse-command("Cannot parse Markdown outline"); return }
     let row = b.data.text.row(self.view().cursor)
     let p = self.chooser.&
     p.begin(:outline)

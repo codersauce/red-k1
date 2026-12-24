@@ -19,15 +19,15 @@ type line-put = { at: size, cursor: size, text: string }
 
 // A linewise paste after an unterminated last row moves the separator
 // in front of the register. Leave the pasted last row unterminated too.
-fn put-lines(t: *doc/text, row: size, value: string, count: size, after: bool): ?line-put {
+fn put-lines(t: *doc/text, row: size, reg: *register, count: size, after: bool): ?line-put {
+  let value = reg.value
   let nl = t.newline(row)
   let line = if value.ends-with("\n") value else value.concat(nl)
   if count > disk/LIMIT / line.len() return :none
   let text = repeated(line, count)
   let at = if after t.after(row) else t.start(row)
   if after and t.end(row) == at and t.len() > 0 {
-    let suffix = if text.ends-with("\r\n") 2 else 1
-    return :some .{ at, cursor = at + nl.len(), text = nl.concat(text.drop-right(suffix)) }
+    return :some .{ at, cursor = at + nl.len(), text = nl.concat(reg.without-separator(text)) }
   }
   :some .{ at, cursor = at, text }
 }
@@ -191,7 +191,7 @@ ns for app {
       let ended = area.to > area.from and t.byte-at(area.to - 1) == 10
       if ended and not text.ends-with("\n") { text = text.concat(t.newline(t.row(area.to - 1))) }
       else if (not ended) and area.to == t.len() and text.ends-with("\n") {
-        text = text.drop-right(if text.ends-with("\r\n") 2 else 1)
+        text = reg.without-separator(text)
       }
       let body = text.drop-while(fn c. c == ' ' or c == '\t')
       cursor = cursor + text.len() - body.len()
@@ -246,7 +246,7 @@ ns for app {
     if reg.lines {
       let t = self.text()
       let row = t.row(self.view().cursor)
-      require put-lines(t, row, reg.value, count, after) is :some lines else {
+      require put-lines(t, row, reg, count, after) is :some lines else {
         self.warn("Paste exceeds size limit")
         return
       }

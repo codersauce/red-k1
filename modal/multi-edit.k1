@@ -206,7 +206,7 @@ ns for app {
       let range = r
       if reg.lines {
         let row = t.row(r.lo())
-        require put-lines(t, row, reg.value, 1, true) is :some lines else { return }
+        require put-lines(t, row, reg, 1, true) is :some lines else { return }
         range = collapsed(lines.at)
         text = :some lines.text
       } else {

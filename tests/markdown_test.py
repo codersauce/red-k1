@@ -32,6 +32,19 @@ class MarkdownTest(unittest.TestCase):
         e.quit(":wq\r")
         self.assertEqual(self.path.read_bytes(), raw.replace(b"[X]", b"[ ]"))
 
+    def test_tab_task_toggle_and_undo_preserve_crlf_and_other_markers(self):
+        raw = "> 1. [\t] café 🌊\r\n\r\n- [\t] next\r\n".encode()
+        self.path.write_bytes(raw)
+        ed = self.start()
+        ed.send("gT", frame=False)
+        ed.send(":w!\r", frame=False)
+        ed.saved(self.path)
+        self.assertEqual(self.path.read_bytes(), raw.replace(b"[\t]", b"[x]", 1))
+        ed.send("u", frame=False)
+        ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
+        ed.quit(":wq!\r")
+        self.assertEqual(self.path.read_bytes(), raw)
+
     def test_many_headings_go_to_the_active_line_and_filter_unsaved_titles(self):
         raw = "".join(f"## Section {i}\n" for i in range(2700))
         self.path.write_text(raw)
@@ -51,6 +64,23 @@ class MarkdownTest(unittest.TestCase):
         e.sees("2701:1")
         e.quit()
         self.assertEqual(self.path.read_text(), raw)
+
+    def test_fenced_yank_preserves_a_carriage_return_at_eof(self):
+        original = b"a\n~~~\nlast\r"
+        for keys in ("G:ycb\r", "G:yank-code-block\r", "Gyy"):
+            with self.subTest(keys=keys):
+                self.path.write_bytes(original)
+                ed = self.start()
+                ed.send(keys, frame=False)
+                ed.send("p", frame=False)
+                ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
+                ed.send(":w!\r", frame=False)
+                ed.saved(self.path)
+                self.assertEqual(self.path.read_bytes(), original + b"\nlast\r")
+                ed.send("u", frame=False)
+                ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
+                ed.quit(":wq!\r")
+                self.assertEqual(self.path.read_bytes(), original)
 
     def test_yank_includes_empty_lines_and_works_outside_markdown(self):
         self.path = self.root / "notes.txt"
@@ -110,6 +140,43 @@ class MarkdownTest(unittest.TestCase):
         e.sees("notes.md")
         e.sees("2:1 [2/2]")
         e.quit()
+
+    def test_refused_markdown_actions_stop_macro_edits(self):
+        original = b"copied\nplain target\nthird\n"
+        for suffix, macro, message in (
+            ("md", ":ycb<Enter>p", "Cursor is not inside a fenced code block"),
+            ("md", ":yank-code-block<Enter>p", "Cursor is not inside a fenced code block"),
+            ("md", "gTdd", "No Markdown task on this line"),
+            ("txt", ":MarkdownOutline<Enter>dd", "Markdown outline works in Markdown buffers"),
+        ):
+            with self.subTest(macro=macro):
+                self.path = self.root / ("note." + suffix)
+                self.path.write_bytes(original)
+                ed = self.start()
+                ed.send("yy2G")
+                ed.sees("2:1")
+                ed.send(f":register a {macro}\r")
+                ed.send("@a", frame=False)
+                ed.sees(message)
+                ed.send(":w!\r", frame=False)
+                ed.saved(self.path)
+                self.assertEqual(self.path.read_bytes(), original)
+                # The next explicit paste can still use the earlier yank.
+                ed.send("p", frame=False)
+                ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
+                ed.quit(":wq!\r")
+                self.assertEqual(self.path.read_bytes(), b"copied\nplain target\ncopied\nthird\n")
+
+    def test_successful_code_copy_can_feed_the_next_macro_key(self):
+        self.path.write_text("copied\n~~~\nactual\n~~~\n")
+        ed = self.start()
+        ed.send("yy2G")
+        ed.sees("2:1")
+        ed.send(":register a :ycb<Enter>p\r")
+        ed.send("@a", frame=False)
+        ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
+        ed.quit(":wq!\r")
+        self.assertEqual(self.path.read_bytes(), b"copied\n~~~\nactual\nactual\n~~~\n")
 
     def test_macro_stops_before_editing_the_source_of_a_missing_link(self):
         original = b"[first](missing.md)\nsecond\n"

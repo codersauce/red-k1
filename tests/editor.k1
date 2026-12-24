@@ -579,6 +579,40 @@
     assert(b.data.text.matches("λλxabc"))
   }
 
+  fn(test-runtime) literal-cr-and-crlf-have-different-paste-boundaries-across-restore() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    a.config = value/with-field(a.config, "vim_register_prefix", :bool true)
+    let b = a.install("demo.txt", "abc\r", :none)
+    keys(a, ["\"", "a", "y", "y"])
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    let index = workspace/snapshot-index-for(a, project = false)
+    let saved = std/json/parse[std/json/json](std/json/to-string(workspace/navigation(a, :object [], index.&))).!
+    let named = value/nested(saved, "registers", "a")
+    assert-equals(value/prop(named, "text"), "abc\r\n")
+    assert(value/yes(value/field(named, "k1_literal_cr"), false))
+    // Equal register bytes can have a different source line ending.
+    a.set-register(1, "abc\r\n", true, false)
+    let regular = workspace/navigation(a, saved, index.&)
+    assert(value/nested(regular, "registers", "a").get("k1_literal_cr").is-none())
+    keys(a, ["\"", "a", "p"])
+    assert(b.data.text.matches("abc\r\nabc"))
+    a.key("u")
+    workspace/read-navigation(a, saved)
+    scratch.pop-to-mark(mark)
+    assert(a.vim.registers.[1].data is :final-cr)
+    keys(a, ["\"", "a", "2", "p"])
+    assert(b.data.text.matches("abc\r\nabc\r\nabc\r"))
+    a.key("u")
+    assert(b.data.text.matches("abc\r"))
+    a.default-register("abc\r", true)
+    keys(a, ["V", "P"])
+    assert(b.data.text.matches("abc\r"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) multi-register-preserves-embedded-newlines-across-restore() {
     let a = editor/new()
     defer editor/destroy(a)

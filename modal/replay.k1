@@ -5,7 +5,7 @@ let REGISTERS: string = "\"abcdefghijklmnopqrstuvwxyz0123456789-+"
 type stroke = { value: string, paste: bool }
 type tape = { memory: lifetime/region, strokes: list[stroke], bytes: size, truncated: bool }
 type register-write = either(u8) { yank, remove, numbered, direct }
-type register-data = either { plain, multi(span[string]), recording(span[stroke]) }
+type register-data = either { plain, final-cr, multi(span[string]), recording(span[stroke]) }
 type register = {
   storage: lifetime/bytes,
   details: lifetime/region,
@@ -16,6 +16,20 @@ type register = {
 }
 
 ns for register {
+  fn assign(*self, text: string, lines: bool, block: bool, final-cr: bool) {
+    self.value = self.storage.store(text)
+    self.details.release()
+    self.data = if final-cr and lines and self.value.ends-with("\r\n") :final-cr else :plain
+    self.lines = lines
+    self.block = block
+  }
+
+  // When the source ended in a literal CR, only the appended LF
+  // belongs to the linewise separator. The payload looks like CRLF.
+  fn without-separator(*self, text: string): string {
+    text.drop-right(if text.ends-with("\r\n") and (not self.data is :final-cr) 2 else 1)
+  }
+
   fn playback(*self): span[stroke] {
     // The macro itself can overwrite a register it is reading.
     let keys: list[stroke] = []
@@ -77,6 +91,20 @@ type vim = {
   find: string,
   find-storage: lifetime/bytes,
   find-dir: string
+}
+
+ns for vim {
+  fn operator-register(*self, action: register-write, lines: bool, text: string): *register {
+    if self.target > 0 return self.registers.[self.target].&
+    if action is :yank return self.registers.[27].&
+    if action is :remove and (not lines) and not text.contains-string("\n") return self.registers.[37].&
+    // Rotate the numbered registers with their bytes and separator metadata.
+    self.registers.[36].release()
+    let n: size = 36
+    while n > 28 { self.registers.[n] = self.registers.[n - 1]; n = n - 1 }
+    self.registers.[28] = .0
+    self.registers.[28].&
+  }
 }
 
 ns for tape {
@@ -141,12 +169,7 @@ fn register-id(key: string): size {
 
 ns for app {
   fn set-register(*self, id: size, text: string, lines: bool, block: bool) {
-    let r = self.vim.registers.[id].&
-    r.value = r.storage.store(text)
-    r.details.release()
-    r.data = :plain
-    r.lines = lines
-    r.block = block
+    self.vim.registers.[id].assign(text, lines, block, false)
   }
 
   // Segment boundaries are independent of embedded newlines. Borrow
@@ -184,30 +207,18 @@ ns for app {
     // An operator that excludes the terminator of a blank line still
     // took a complete row. An empty direct copy supplied no text.
     let whole-line = lines and (contents.non-empty() or not action is :direct)
-    let text = if whole-line and not contents.ends-with("\n") {
-      contents.concat("\n")
-    } else contents
+    let final-cr = whole-line and contents.ends-with("\r")
+    let text = if whole-line and not contents.ends-with("\n") contents.concat("\n") else contents
     let v = self.vim.&
-    // Named editor actions replace only the default register. The Vim
-    // operators also maintain the yank, small-delete and numbered slots.
     if action is :direct {
-      self.set-register(0, text, lines, block)
+      v.registers.[0].assign(text, lines, block, final-cr)
       self.sync-yank(v.registers.[0].value)
       return
     }
     if v.target == 39 or text.is-empty() return
     let value = if v.append and v.target > 0 v.registers.[v.target].value.concat(text) else text
-    if v.target > 0 self.set-register(v.target, value, lines, block)
-    else if (action is :yank) self.set-register(27, value, lines, block)
-    else if (action is :numbered) or lines or text.contains-string("\n") {
-      // Rotation transfers ownership of each slot with its bytes.
-      v.registers.[36].release()
-      let n: size = 36
-      while n > 28 { v.registers.[n] = v.registers.[n - 1]; n = n - 1 }
-      v.registers.[28] = .0
-      self.set-register(28, value, lines, block)
-    } else self.set-register(37, value, lines, block)
-    self.set-register(0, value, lines, block)
+    v.operator-register(action, lines, text).assign(value, lines, block, final-cr)
+    v.registers.[0].assign(value, lines, block, final-cr)
     // A local yank still succeeds with the system clipboard disabled.
     // An explicit clipboard register should report a disabled backend.
     // sync_on_yank follows the default register, including text removed

@@ -55,7 +55,10 @@ fn read-navigation(a: *app, saved: json) {
       }
       if kind == "Blockwise" and parts.non-empty() and string/join(parts, "\n") == text {
         a.set-multi-register(id, parts.as-span())
-      } else a.set-register(id, text, kind == "Linewise", kind == "Blockwise")
+      } else {
+        let final-cr = value/yes(value/field(item.value, "k1_literal_cr"), false)
+        a.vim.registers.[id].assign(text, kind == "Linewise", kind == "Blockwise", final-cr)
+      }
     }
   }
   for group in ["local_marks", "global_marks", "special_marks"]: span[string] {
@@ -154,10 +157,14 @@ fn navigation(a: *app, base: json, snapshot: *snapshot-index): json {
       registers = value/with-field(registers, name, record)
       continue
     }
+    let final-cr = r.data is :final-cr
     if value/prop(prior, "text") == r.value and value/prop(prior, "kind") == kind and
+       value/yes(value/field(prior, "k1_literal_cr"), false) == final-cr and
        prior.get("multi_cursor_segments").is-none() continue
     if r.value.is-empty() and prior is :null continue
-    registers = value/with-field(registers, name, std/json/to-value(.{ text = r.value, kind }))
+    let record = if final-cr std/json/to-value(.{ text = r.value, kind, k1_literal_cr = true })
+                 else std/json/to-value(.{ text = r.value, kind })
+    registers = value/with-field(registers, name, record)
   }
   let local: list[json] = []
   let global: list[json] = []

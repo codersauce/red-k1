@@ -72,7 +72,7 @@ ns for app {
     let insertion = doc/patch.0
     if reg.lines {
       let row = if after shape.last else shape.first
-      require put-lines(t, row, reg.value, count, after) is :some lines else {
+      require put-lines(t, row, reg, count, after) is :some lines else {
         self.warn("Paste exceeds size limit")
         return
       }

@@ -244,6 +244,14 @@ Run `python3 tests/parity/paste_format.py .cache/editor-update/target/release/re
 
 Run `python3 tests/parity/paste_indent.py .cache/editor-update/target/release/red` for automatic indentation, direct bindings, incoming paste events and the viewport after a multiline edit. The session client uses an in-memory clipboard. It compares every frame, the order and contents of clipboard messages, and the file before and after undo. The default run separately checks the visible Visual target and preserved raw string bytes. Use `--strict` for the raw differences. The [local tests](../paste-indent.k1) exercise the exact byte and line limits.
 
+The [line-ending driver](trailing_cr.py) checks the actual clipboard payload,
+the first save and undo using an in-memory client. Run
+`python3 tests/parity/trailing_cr.py .cache/editor-update/target/release/red`.
+Pass `--release` with the 0.17.0 terminal. The driver checks the two
+references separately where they differ. Add `--strict` to fail on any
+independently checked byte difference. The restore test opens a copy of a
+K1 snapshot in a fresh Rust profile and checks the original remains intact.
+
 Run `python3 tests/parity/vim_clipboard.py .cache/editor-update/target/release/red` to compare an attached Vim client with an in-memory clipboard. Check the order and contents of reads and writes, selection colors, saves and undo. An empty reply must preserve a Visual selection. A missing or refused reply can fall back to a local register. The driver separately verifies the two empty-paste controls and the full extent of multiline selections. Use `--strict` to show the raw differences.
 
 Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red` for multi-selection clipboard commands. In-memory clients supply system and primary text, reject writes, simulate external copies and exercise legacy attachments. A private PTY compares both editors with their own clients and the K1 client with the Rust owner. Each OSC 52 check includes the destination, Base64 payload and final byte. The in-memory provider also checks clipboard searches, nested macros, invalid notation and their read and write order. The [Felix harness](../felix.k1) follows Rust’s special register-copy token for F12. A separate session sends an ordinary F12 event. The test checks decoded fragments, ordering, terminal frames, saved bytes and undo without reading or writing a desktop clipboard.
@@ -315,6 +323,12 @@ Use `python3 tests/parity/windows.py .cache/reference/target/release/red` for ke
 Use `python3 tests/parity/divider_themes.py .cache/reference/target/release/red` for the split divider at rest, during keyboard resize and after release. Check every cell across all bundled themes and 12 fixtures with transparency, low contrast and accent fallbacks.
 
 Run `python3 tests/parity/panels.py .cache/editor-update/target/release/red` to compare the saved NeoTree size on each axis, the source position after moves, resize mode, zoom and resetting preferences. Both trees show the same project files. The test keeps configuration and session data outside that directory. [Additional tests](../panel_layout_test.py) cover restart, dragging, an external Lua panel and isolated workspace preferences.
+
+Run `python3 tests/parity/markdown_actions.py .cache/editor-update/target/release/red`
+for [task and code-block edits](markdown_actions.py). The cases verify the
+exact bytes after a toggle or paste, then again after undo. They include
+tab markers, literal code, unclosed fences, the two command spellings and
+both keymap names.
 
 Use `python3 tests/parity/markdown.py .cache/reference/target/release/red` to compare live headings, tasks, code fences, undo and picker history. Run `python3 tests/parity/links.py .cache/reference/target/release/red` to compare reference links, duplicate anchors, percent-encoded filenames and a reused split containing unsaved edits. Six additional histories check every styled cell and both cursors as the destination pane moves, closes or loses its route. [Local tests](../markdown_test.py) also check failed links, changing focus and clearing a route.
 
