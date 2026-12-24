@@ -215,7 +215,15 @@ Six additional bare-CR cases checked 12 saves per editor against independent exp
 
 All 28 groups against isolated Rust `80d78e10` passed. They covered 52 Git change histories, 31 jumps, 12 link routes, 17 macros including the guarded cases, six Agent writes and six Helix reloads involving repeated text, and five other reload workflows.
 
-**Separate release-note paging check.** The first run passed 25 of 26 checks. After Page Down, Rust displayed lines 12–22 of 29 and K1 displayed lines 7–17 of 17. Both windows held 11 lines. The shorter changelog had reached its last page.
+The same Mac archive also ran the following checks against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+- The [welcome tours](../tests/parity/welcome.py) matched nine quick and 22 guided states, including the starter file bytes. The [Essentials lessons](../tests/parity/learn.py) matched 31 checkpoints, four completions and two practice saves.
+- The [conversation fixture](../tests/parity/conversation.py) matched 55 screens and eight submissions using a local stand-in. No live provider was involved.
+- [NeoTree restoration](../tests/parity/neotree_restore.py) matched text and cursor positions on 107 screens across 21 saved workspaces. Sixteen snapshots transferred directly between editors per reference.
+
+A separate first run against the isolated terminal passed 33 of 34 groups. The checks included 162 command views, 210 configuration screens, 392 message screens with three register saves and 198 status rows. Only release-note paging differed.
+
+**Release-note paging check.** The first run passed 25 of 26 checks. After Page Down, Rust displayed lines 12–22 of 29 and K1 displayed lines 7–17 of 17. Both windows held 11 lines. The shorter changelog had reached its last page.
 
 At `baa5a00`, only the [release notes test](../tests/parity/release_notes.py) changed. It verifies the exact first line, last line and total for each changelog after every move and includes Ctrl-D and Ctrl-U. The unchanged Mac terminal passed all 30 checks against each of the isolated and published references.
 
