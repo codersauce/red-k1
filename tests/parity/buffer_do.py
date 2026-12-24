@@ -130,6 +130,22 @@ def expected(name, saves):
     return a, b, c
 
 
+def command(ed, key):
+    # Preserve the batched input, including Enter. The first reply can
+    # still show the old buffer or a partially typed command.
+    entered = finished = False
+
+    def observe():
+        nonlocal entered, finished
+        if ed.native_cursor and ed.native_cursor[1] == ed.rows and ed.lines.get(ed.rows, "").startswith(":"):
+            entered = True
+        elif entered:
+            finished = True
+
+    ed.send(key + "\r", frame=False)
+    ed.wait(lambda: finished, observe=observe)
+
+
 def run(exe, reference, home, name):
     def setup(root, env):
         env["SHELL"] = "/bin/sh"
@@ -147,8 +163,10 @@ def run(exe, reference, home, name):
         captured = []
         saves = 0
         for key in ["", *CASES[name]]:
-            if key:
-                ed.send(key + ("\r" if key.startswith(":") else ""), frame=False)
+            if key.startswith(":"):
+                command(ed, key)
+            elif key:
+                ed.send(key, frame=False)
             if key in (":wa", ":1bufdo w", ":bufdo w"):
                 saves += 1
                 ed.wait(lambda: contents() == expected(name, saves))
