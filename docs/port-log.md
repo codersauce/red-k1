@@ -169,6 +169,10 @@ The final Mac development candidate at `de15636` also passed 43 Helix completion
 
 The frozen Apple Silicon archive at `de15636` (terminal digest prefix `0912ab8bfc72`) passed `make check`, its self-check, 22 keyboard cases, 63 terminal replays and 919 tests per runtime configuration. Of 553 process tests, 550 passed and three skipped in 157.112 seconds. The desktop build passed strict signature verification and hidden AppKit checks for input, undo, save and accessibility with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,016 ms with a Debian guest active.
 
+**Frozen comparison at `de15636`.** The same Mac terminal (`0912ab8bfc72`) passed 30 of 32 groups against isolated Rust `80d78e10`. The snippet run confirmed 767 direct screens, 78 independent checks and 300 saves. Multi-cursor completion matched 472 screens and 156 saves. Helix completion matched 442 screens, 79 requests and 65 saves. The local completion server matched 71 screens, 11 requests and 19 saves.
+
+Word completion matched 112 of 117 screens, with differences in the light, fuzzy and race cases. Across 68 [multi-cursor histories](../tests/parity/multi_cursor_writes.py), 591 of 594 screens and all 136 saves matched. The differing screens came from the seed and multiline cases. Each affected history passed four isolated repeats without changes. The causes remain unknown.
+
 **Static checks at `de15636`.** The Windows x64 console (`5eb1919900cf`) and desktop (`815e3ef11edc`) passed system DLL and resource checks. The Intel Mac terminal (`2a3c3aa9d056`) and desktop (`b096c2827643`) passed architecture and local signature checks. These checks did not launch the cross-built executables.
 
 ### Keeping the Vim completion menu open across multiple edits
