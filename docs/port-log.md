@@ -186,6 +186,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Stopping a Helix macro when its target is missing
+
+At `77cad82` (tree `e2c6115d`), a failed search for a delimiter, character, syntax object or search result stops the macro, its callers and remaining repeats. This keeps a later recorded delete from acting on the previous selection. A successful match under the caret still counts, even if the selection stays put. The next live key is independent.
+
+The [Mac development comparison](../tests/parity/helix_macro_targets.py) recorded 17 macros against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison matched 115 screens directly and checked 44 K1 screens against the cursor, selection and styled document before playback. The tests verified the expected file bytes through undo for 72 Rust saves and 58 K1 saves. Fourteen edit histories differed. A strict five-case sample flagged four.
+
+The first attempt to stop playback on every error failed the self-recursion test. After narrowing the check, all 21 focused tests and 960 sanitizer tests passed. They included two-caret edits and 24 nested trials with delayed clipboard replies.
+
 ### Preserving Helix delimiters when syntax is unavailable
 
 On a 2,145,006-byte Rust file, `mdm` previously removed parentheses by falling back to plain character matching. At `9591d92` (tree `8930297d`), K1 leaves the selection and text intact when a syntax-aware command cannot resolve a pair. This covers `mdm`, `mrm`, `mim`, `mam` and `mm`. Naming a delimiter explicitly with `md(` still works, as does plain-text matching.
