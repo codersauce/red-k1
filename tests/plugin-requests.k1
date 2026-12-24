@@ -1,6 +1,69 @@
 #if k1/test ns test-plugin-requests {
   use std/json/json
 
+  fn(test-runtime) declared-commands-keep-their-document-during-activation() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("notes.txt", "body", :none)
+    let w = plugins/new-worker("local.lua", "local")
+    a.workers.append-in(a.registry.space(), w)
+    let response = std/json/to-value(.{
+      protocol_version = 1, id = "local",
+      commands = [.{ name = "NotesOpen" }]: span[{ name: string }]
+    })
+    assert(w.handshake(response))
+    w.pending = 1
+    assert(not a.invoke-plugin("Unregistered", ""))
+    w.reload.candidate = true
+    assert(not a.invoke-plugin("NotesOpen", ""))
+    w.reload.candidate = false
+    let mark = mem/current-arena().mark()
+    assert(a.invoke-plugin("NotesOpen", ""))
+    mem/current-arena().pop-to-mark(mark)
+    a.dispatch-next(w)
+    assert-equals(w.pending, 1)
+    assert-equals(w.inbox.len, 1)
+    assert-equals(w.inbox.[0].document, b.data.id)
+    assert-equals(w.inbox.[0].revision, b.data.revision)
+    assert-equals(value/prop(std/json/parse[json](w.inbox.[0].data).!, "command"), "NotesOpen")
+    // Activation cannot turn the queued command into an edit of newer text.
+    a.begin(:user)
+    assert(a.edit(0, 0, "new "))
+    assert(a.commit())
+    w.pending = 0
+    w.activating = false
+    w.ready = true
+    a.dispatch-next(w)
+    assert(w.inbox.is-empty())
+    assert-equals(w.pending, 0)
+    assert-equals(a.msg, "Document changed. Cancelled queued plugin command")
+    w.failed = true
+    assert(not a.invoke-plugin("NotesOpen", ""))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-live-command-owner-takes-priority-over-a-starting-worker() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "body", :none)
+    let pending = plugins/new-worker("pending.lua", "pending")
+    let live = plugins/new-worker("live.lua", "live")
+    for worker in [pending, live]: span[*plugins/worker] {
+      a.workers.append-in(a.registry.space(), worker)
+      worker.pending = 1
+      worker.commands.append-in(worker.memory.space(), "Capture")
+    }
+    pending.activating = true
+    assert-equals(a.command-worker("Capture").!.name, "pending")
+    live.ready = true
+    assert-equals(a.command-worker("Capture").!.name, "live")
+    pending.failed = true
+    assert-equals(a.command-worker("Capture").!.name, "live")
+    live.failed = true
+    assert(a.command-worker("Capture").is-none())
+  }
+
   fn(test-runtime) an-early-ready-call-keeps-its-frame-while-another-plugin-registers() {
     let live = lifetime/census/live
     let a = editor/new()

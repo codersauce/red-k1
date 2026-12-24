@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from parity.lua_host import BINARY, settle, with_plugin
+from parity.lua_host import BINARY, with_plugin
 
 PLUGIN = r"""
 local red = require("red")
@@ -39,6 +39,9 @@ red.command { name="NotesReopen", run=function(ctx)
     panel()
     ctx.storage.set("new",{current=current(ctx),ok=result.restored})
 end }
+red.on("editor:ready",function(ctx)
+    ctx.storage.set("owner_ready",true)
+end)
 red.on("editor:panes_restore",function(ctx,event)
     ctx.storage.set("layout",event)
 end)
@@ -57,21 +60,23 @@ class PanelDraftTest(unittest.TestCase):
                 return panels["panels"][0]["text"]["composer"]
 
             with with_plugin(BINARY, False, home, PLUGIN) as (ed, read):
+                # Only the worker can confirm that it registered its commands.
+                self.assertIs(read("owner_ready"), True)
                 ed.send(":NotesOpen\r", frame=False)
-                ed.sees("Type here")
+                ed.focused_panel_text("Type here")
                 ed.send("é🌊 test", frame=False)
                 ed.sees("é🌊 test")
                 ed.send("\x17l", frame=False)
-                settle(ed, 0.13)
+                ed.sees("│ é🌊 test")
                 ed.send(":NotesCapture\r", frame=False)
                 saved = read("first")
                 self.assertEqual(saved, {"text": "é🌊 test", "cursor": 7})
                 ed.send(":NotesResume\r", frame=False)
-                settle(ed, 0.18)
+                ed.sees("› é🌊 test")
                 ed.send("!", frame=False)
                 ed.sees("test!")
                 ed.send("\x17l", frame=False)
-                settle(ed, 0.13)
+                ed.sees("│ é🌊 test!")
                 ed.send(":NotesRestore\r", frame=False)
                 self.assertEqual(read("same"), {"current": {"text": "é🌊 test!", "cursor": 8}, "ok": True})
                 ed.send(":NotesReopen\r", frame=False)

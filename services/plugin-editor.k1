@@ -261,19 +261,31 @@ ns for app {
     w.from-revision = self.active().data.revision
   }
 
-  fn run-plugin(*self, cmd: string, arg: string): bool {
+  fn command-worker(*self, cmd: string): ?*worker {
+    let starting: ?*worker = :none
     for w in self.workers {
-      if w.ready and (not w.failed) and plugins/matches(w.commands, cmd) {
-        if arg.non-empty() and plugins/command-spec(w.specifications, cmd) is :some spec and
-           not value/yes(value/field(spec, "arguments"), false) {
-          self.unknown-command("$cmd $arg")
-          return true
-        }
-        self.plugin-command(w, cmd, arg, self.plugin-ticket())
-        return true
+      if w.failed or not plugins/matches(w.commands, cmd) continue
+      if w.ready return :some w
+      // A configured Lua worker can publish an editor:ready effect before
+      // its last startup reply. Commands already declared in its handshake
+      // can wait in its guarded inbox. A replacement cannot take ownership.
+      if starting.is-none() and w.activating and w.pending != 0 and (not w.reload.candidate) and
+         w.configured-lua() and w.stopping is :running {
+        starting = :some w
       }
     }
-    false
+    starting
+  }
+
+  fn run-plugin(*self, cmd: string, arg: string): bool {
+    require self.command-worker(cmd) is :some w else { return false }
+    if arg.non-empty() and plugins/command-spec(w.specifications, cmd) is :some spec and
+       not value/yes(value/field(spec, "arguments"), false) {
+      self.unknown-command("$cmd $arg")
+      return true
+    }
+    self.plugin-command(w, cmd, arg, self.plugin-ticket())
+    true
   }
 
   fn plugin-path(*self, name: string): ?string {
