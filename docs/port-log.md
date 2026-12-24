@@ -186,9 +186,15 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Bounding plain Helix bracket jumps
+
+At `cc34524` (tree `9fc7b46c`), `mm` in plain text can jump to a matching bracket up to 10,000 Unicode scalars away in either direction. At 10,001 scalars, K1 previously jumped while both Rust references stayed put. The limit counts Unicode values, so a combining accent counts separately from the letter it follows.
+
+The limit applies to the jump. Commands such as `md「`, `mdm`, `mim` and `mam` still find the enclosing pair beyond that distance. On Mac, 12 [bracket histories](../tests/parity/helix_parents.py) matched 66 screens directly and verified 24 saves per editor, including undo, against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. All 26 focused sanitizer checks passed, including combining marks at 9,999, 10,000 and 10,001 scalars.
+
 ### Stopping a Helix macro when its target is missing
 
-At `77cad82` (tree `e2c6115d`), a failed search for a delimiter, character, syntax object or search result stops the macro, its callers and remaining repeats. This keeps a later recorded delete from acting on the previous selection. A successful match under the caret still counts, even if the selection stays put. The next live key is independent.
+At `77cad82` (tree `e2c6115d`), a failed search or a missing delimiter, character or syntax object stops the macro, its callers and remaining repeats. This keeps a later recorded delete from acting on the previous selection. A successful match under the caret still counts, even if the selection stays put. The next live key is independent.
 
 The [Mac development comparison](../tests/parity/helix_macro_targets.py) recorded 17 macros against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison matched 115 screens directly and checked 44 K1 screens against the cursor, selection and styled document before playback. The tests verified the expected file bytes through undo for 72 Rust saves and 58 K1 saves. Fourteen edit histories differed. A strict five-case sample flagged four.
 
