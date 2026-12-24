@@ -224,6 +224,8 @@ The ASCII case took longer and the two multibyte cases took less time. A guest w
 
 Static checks at `edf5929` verified the Intel Mac terminal and desktop Mach-O architecture and signatures. The Windows checks verified the PE subsystem, dependencies and resources.
 
+The frozen Apple Silicon archive at `edf5929` (terminal digest prefix `605acaa7d729`) passed its self-check, 22 keyboard cases, 63 terminal replays and 975 tests per runtime configuration. The process suite took 196.079 seconds, with 592 passes and three skips. The signed desktop build passed strict signature verification and hidden AppKit tests with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,197 ms. A guest and other comparisons ran during validation.
+
 ### Selecting and copying rendered panel text
 
 At `b793e3b` (tree `7dfa7f04`), Agent and plugin panels let readers select characters with `v`, whole lines with `V` or text with a mouse drag. Releasing the mouse leaves the selection local. Press `y` to copy it, or Enter to copy and return to the composer when available. Escape clears the selection. Copies preserve actual line breaks and omit breaks introduced by wrapping.
