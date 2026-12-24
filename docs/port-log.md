@@ -40,7 +40,7 @@ At `a5f31cd`, K1 moved the editor reference to [Rust Red `80d78e10`](https://git
 
 The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
 
-**The complete Rust terminal at `80d78e10` now builds on Apple Silicon.** The [locked offline build](#building-the-complete-rust-terminal-at-80d78e10) produced executable `7f2a213e0d81`. Earlier results labeled “isolated Rust” used the reduced terminal. The inventory retains those results at their original scope.
+**The complete Rust terminal and Revide at `80d78e10` now build on Apple Silicon.** The locked offline builds produced [terminal `7f2a213e0d81`](#building-the-complete-rust-terminal-at-80d78e10) and [Revide `946a8776be80`](#building-revide-at-80d78e10). Earlier results labeled “isolated Rust” used the reduced terminal. The inventory retains those results at their original scope.
 
 The [bundled runtime files](#showing-the-document-symbols-filter-before-results-arrive) have a separate source revision, `ee5bda74`. Four shipped assets changed relative to the editor reference. The tests for those files used updated scripts on existing Rust hosts.
 
@@ -192,7 +192,7 @@ The build took 246.46 seconds with a guest and other checks running. The executa
 | Rust terminal | `7f2a213e0d812e9bd82ec2cb29f10732fade8524bb980d6d12b867ac06478e70` |
 | Cargo.lock | `2e84aa31a97ffdd0ea0ac5819f094a91f8513a8fe522b382d978d92c0430bd5e` |
 
-The earlier reduced Mac terminal (`a2a0fabe082a`) also reported 0.17.0. Checks on the reduced terminal remain separate from checks on the complete build. The published 0.17.0 release remains a separate reference. This milestone covers the terminal at the pinned revision. Revide and later Rust revisions require separate builds.
+The earlier reduced Mac terminal (`a2a0fabe082a`) also reported 0.17.0. Checks on the reduced terminal remain separate from checks on the complete build. The published 0.17.0 release remains a separate reference. These builds cover the pinned revision only.
 
 **First checks with the complete terminal.** Against K1 `258a56c` (`80f9bad1f1d7`), the catalog and runtime checks passed. The [runtime comparison](../tests/parity/runtime_source.py) matched 199 exported assets, 13 plugin declarations, 40 tests and 13 fixture results using the `ee5bda74` scripts.
 
@@ -221,6 +221,18 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 ### Verifying the Apple Silicon archive at f91258e
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
+
+### Building Revide at 80d78e10
+
+At 21:04:48 UTC on December 24, the complete Apple Silicon Revide build finished in 266.38 seconds alongside other work. It used the same clean Rust checkout, lockfile and build directory as the terminal. The terminal executable stayed unchanged.
+
+```fish
+cargo build --locked --release --offline -j 5 -p revide --bin revide
+```
+
+The executable reported `Revide 0.17.0`. Its SHA-256 was `946a8776be80f7cc3bfbd71a77455c834aa0e9746535cc25c38c076bbb45983f`. Cargo issued a future compatibility warning for `block` 0.1.6.
+
+The [windowless desktop settings comparison](../tests/parity/desktop_settings.py) matched all 258 checks in 137 cases against the signed K1 build at `258a56c`. It checked settings and diagnostics without opening a native Rust window.
 
 ### Sending the visible Vim block to the Agent
 
