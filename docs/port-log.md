@@ -202,9 +202,15 @@ At `2a2055d` (tree `c8841ace`), `]l` and `[l` move between links. Enter, Ctrl-cl
 
 K1 checks the UTF-8 byte column against the live document, including unsaved edits. If the destination is missing, ambiguous, a directory or inside a multibyte character, the panel keeps focus and shows a warning.
 
-The initial [Mac development run](../tests/parity/panel_links.py) passed 40 of 42 cases. Two expectations needed corrections. The final 43 histories matched 300 styled screens directly, checked two explicit warnings separately and verified 32 saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+The initial [Mac development run](../tests/parity/panel_links.py) passed 40 of 42 cases. Six focused cases passed after correcting two expectations. The final 43 histories matched 300 styled screens directly, checked two explicit warnings separately and verified 32 saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
 
 The theme sweep against isolated Rust initially matched 122 of 134 themes. After correcting italics, all 1,206 screens matched across 134 themes. The first URL dispatch test stopped on the isolated terminal when the test environment lacked `tput`. With `tput` available, a [local recorder](../tests/parity/panel_link_dispatch.py) verified all three actions per reference. No browser opened.
+
+An [annotation card](../tests/parity/panel_annotations.py) stays within its source pane. Four link histories per reference matched 21 views and cursor positions directly and checked seven with a separate dismissal sequence. Agent activity initially matched 71 of 85 screens. A focused run matched all 30, followed by all 85 screens including 72 style checks.
+
+All 47 groups passed against isolated Rust. The release passed 25 of 26 groups. Only the Lua definition case differed, with two warnings absent. A separate repeat confirmed the difference. The warning behavior changed after the release at `89f75006`. Ten mapped file groups covered 55 histories, 468 direct screens, three separate checks and 116 saves.
+
+Two new live-document tests sent the next input before Escape had returned the editor to Normal mode. Waiting for that mode on the same executable passed all four cases and three further rounds of four. The Mac development build passed 26 targeted checks and 981 sanitizer tests.
 
 ### Preserving the caret when an Agent tool removes a note
 
