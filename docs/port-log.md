@@ -226,6 +226,15 @@ Static checks at `edf5929` verified the Intel Mac terminal and desktop Mach-O ar
 
 The frozen Apple Silicon archive at `edf5929` (terminal digest prefix `605acaa7d729`) passed its self-check, 22 keyboard cases, 63 terminal replays and 975 tests per runtime configuration. The process suite took 196.079 seconds, with 592 passes and three skips. The signed desktop build passed strict signature verification and hidden AppKit tests with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,197 ms. A guest and other comparisons ran during validation.
 
+The same frozen terminal passed all 47 groups against isolated Rust `80d78e10`. The 54 motion histories repeated the 480 direct screen matches, 42 independent checks, 108 saves per editor and 12 additional Rust control saves.
+
+| Other checks at `edf5929` | Results |
+| --- | --- |
+| Panel selection | 73 histories, 660 styled screens and 146 saves per editor |
+| In-memory clipboard | 32 checks and five explicit copies |
+| Lua panels | 37 histories, 95 records and 224 matching screens |
+| RPC panels | 100 histories, 430 replies, 758 direct screen matches, 19 additional #553 layout checks and 101 events |
+
 ### Selecting and copying rendered panel text
 
 At `b793e3b` (tree `7dfa7f04`), Agent and plugin panels let readers select characters with `v`, whole lines with `V` or text with a mouse drag. Releasing the mouse leaves the selection local. Press `y` to copy it, or Enter to copy and return to the composer when available. Escape clears the selection. Copies preserve actual line breaks and omit breaks introduced by wrapping.
