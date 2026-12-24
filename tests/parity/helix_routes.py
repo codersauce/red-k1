@@ -207,9 +207,9 @@ def check_notice(screen, expected):
     assert ink == [(b"", b"216;216;222", b"16;16;20")] * len(expected), ink[:2]
 
 
-def check_guard(name, original, protected):
+def check_guard(command, original, protected):
     # Each warning must leave the same source cells, focus and caret.
-    message = f"! unknown plugin command `{GUARDED[name]}`"
+    message = f"! unknown plugin command `{command}`"
     assert original[0][-1] == message
     check_notice(protected, "Esc to resume · Agent unavailable")
     assert original[0][:-1] == protected[0][:-1] and original[1:3] == protected[1:3]
@@ -251,7 +251,7 @@ def compare(red, names, strict):
             assert left[0] != left[1] and right[0] != right[1], (name, "no visible response")
             for i, (a, b) in enumerate(zip(left, right, strict=True)):
                 if name in GUARDED and i == 1:
-                    check_guard(name, a, b)
+                    check_guard(GUARDED[name], a, b)
                     guarded += 1
                 elif (name, i) in (("normal-Space-V", 1), ("normal-Space-X", 0)):
                     check_sample(a, True)
