@@ -115,6 +115,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Choosing a language server for each Agent operation
+
+At `931f12c` (tree `8c9561ea`), the Agent chooses a server that supports the requested operation. Rename previews retain the server instance, project root and document version across a change in server order. K1 checks for stale work before applying an edit, keeps hidden documents in sync and lets each file undo its own changes.
+
+The first run timed out waiting for a diagnostic request. After the first fix, all four initial cases differed on diagnostics. All four later differed on context or document messages. A follow-up case counted four diagnostics instead of three when JSON keys arrived in a different order. The [combined diagnostics](../services/lsp-reports.k1) now ignore object key order when checking duplicates and preserve each server’s original data for code actions.
+
+The optimized Mac build passed 20 groups against isolated Rust `80d78e10` and eight against the published 0.17.0 terminal. Both runs included the 22 [server attachment cases](../tests/parity/multi_servers.py) and six new [Agent histories](../tests/parity/agent_providers.py). Those six matched 44 Agent replies, 85 document messages and ten undo checks per editor. The build passed 50 focused sanitizer checks. The 78 process tests passed before the last change to key comparison.
+
 ### Upstream source review of picker and selection changes
 
 On December 24 at 03:31 UTC, GitHub marked four [previously recorded issues](#rust-red-bugs) closed as completed. They cover Document Symbols input (#546), unavailable pickers (#547), Vim line endings (#549) and Visual Block selection (#550).
