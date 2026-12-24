@@ -178,6 +178,15 @@ After the timing and cleanup retries, the test matched all six rust-analyzer scr
 
 The same frozen Mac executable (`3eb05c7ebd9d`) also repeated the installed-server checks with the drivers from its archive. In disposable offline projects, [rust-analyzer](../tests/parity/rust_import.py) matched all six screens and four saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 release. [Apple clangd](../tests/parity/clang_completion.py) with `--sync` matched all 28 screens and the expected file bytes against each reference.
 
+**Session protocol checks on the same archive.** The [two-way test](../tests/parity/wire.py) used a [Rust client](../tools/wire-check.rs) built as a locked offline example against isolated Rust `80d78e10` (client digest prefix `298f4dddd093`). The lockfile and editor source stayed unchanged.
+
+- With K1 hosting the session, the Rust client tested a paste sent in chunks, resizing, heartbeat and two reconnect revisions. Alt-click on source rows 0 and 1 and a two-caret edit left the file unchanged on disk.
+- With the isolated and published 0.17.0 Rust terminals each hosting a session, the K1 client pasted Japanese text, resized and detached without changing the file. After reconnecting, it saved the exact expected bytes and stopped the session.
+
+**Completion reruns at `decd8f5`.** The first frozen comparison against isolated Rust passed 27 of 31 groups. Five Vim snippet screens, one edit after dismissal and one Helix selection differed. The corresponding saves matched. One of four groups failed again on the original snippet retry.
+
+Separate traces showed intermediate frames during a single input batch. The text progressed from `word:t` to `word:tail`, and the selection indicator changed from `1/1` to `1/2`. At `f452450`, only the tests changed to wait for the complete visible edit or confirmed selection. All five focused groups passed on unchanged executables, including an extra case with multiple linked fields. The causes of the original differences remain unconfirmed.
+
 ### Completing a word inside a Vim snippet
 
 At `466d04c` (tree `76f66636`), Tab accepts a visible completion before moving to the next argument. For example, accepting `alpha` in `call(a, next, last)` leaves the caret in the first argument. The next Tab selects `next`. When the menu has no matches, Tab and Shift-Tab navigate the fields again.
