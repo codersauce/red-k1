@@ -208,6 +208,25 @@ The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10
 | 19 Git dialog cases | 102 screens and 19 working tree and index checks |
 | 20 Vim routes | 48 screens |
 
+### Showing Git markers after repository discovery
+
+At `1c2076f` (tree `79962fa9`), K1 schedules its first check as soon as it finds the repository, using the bundled Git plugin’s existing delay for grouping refresh requests. An earlier experiment ran an extra status check. The final Mac development build issued five Git calls during the first 6.1 seconds with the plugin enabled. Two identified the repository, one read status and two compared the index and working file. With the plugin disabled it made no Git calls.
+
+The [startup test](../tests/parity/git_startup.py) measured seconds from the first visible file text. A local wrapper recorded calls outside the watched `.git` directory. These are individual observations, including a separate run for the next quiet poll.
+
+| Reference | Terminal | First marker, Rust | First marker, K1 | Second poll, Rust | Second poll, K1 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Complete `80d78e10` (`7f2a213e0d81`) | Direct | 5.083 | 0.443 | 10.072 | 10.262 |
+| Complete `80d78e10` (`7f2a213e0d81`) | Attached | 5.153 | 0.418 | 10.043 | 10.268 |
+| Published 0.17.0 | Direct | 5.086 | 0.437 | — | — |
+| Published 0.17.0 | Attached | 5.143 | 0.429 | — | — |
+
+Each reference run covered four cases, including `:GitRefresh` and a disabled plugin. Direct terminals checked three source rows, both cursors and the marker style. Attached sessions compared the complete styled screen. Both paths checked the working file and index and used separate controls for marker colors.
+
+In K1-only trials that held the first scan, an explicit refresh and a save each queued one follow-up. A failed scan retried at 10.462 seconds. With a 1.45-second status delay, the next check began 15.30 seconds after the file appeared.
+
+After correcting the tabbed row in the process test, the old build failed the check at 4.087 seconds and the new one passed in 0.382 seconds. The development build passed 41 process tests and 993 sanitizer tests. A separate Git plugin override comparison covered eight draft histories and 48 screens.
+
 ### Placing staged Git markers on the visible rows
 
 At `e7ec808` (tree `f02a4b82`), K1 maps index positions to the working file separately for each file, including in split panes. Staged markers wait for the working file comparison. An unstaged change on the same row takes priority. A successful empty result clears stale markers after a reset or commit.
