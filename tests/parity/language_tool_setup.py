@@ -302,6 +302,9 @@ def discovery(exe, root, reference, case):
             for label, key, marker in (
                 ("all tools", "\x1b[17~", "demo-lsp"),
                 ("just servers", "\x1b[18~", "demo-lsp"),
+                ("status command", ":LspStatus demo\r", "demo-lsp"),
+                ("install command", ":LspInstall demo\r", "demo-lsp"),
+                ("update command", ":LspUpdate demo\r", "demo-lsp"),
                 ("explicit setup", "\x1b[19~", "More options"),
             ):
                 ed.send("\x1b", frame=False)
@@ -309,6 +312,7 @@ def discovery(exe, root, reference, case):
                 check(label, key, marker)
         assert not (root / "ran").exists()
         assert (cfg / "config.toml").read_text() == "show_whats_new=false\n"
+        assert not (cfg / "language-tools.json").exists()
     return frames
 
 

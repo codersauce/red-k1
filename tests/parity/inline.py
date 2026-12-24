@@ -13,7 +13,7 @@ STEPS = [
     " H", "w", "v", "v", "v", "v", "v", "/ghost", "\x1b", "\x1b",
     " N", ":InlineHistoryExport trail.json\r", ":InlineHistoryExport trail.json\r",
     ":inline-history\r", (58, 20), "/ab", "\x1b", "q",
-    (120, 40), ":InlineActivity\r", "q", ":inline-activity\r", "\x1b",
+    (120, 40), ":InlineHistory\r", "q", ":InlineActivity\r", "q", ":inline-activity\r", "\x1b",
     ":InlineLast\r", ":inline-last\r",
 ]
 

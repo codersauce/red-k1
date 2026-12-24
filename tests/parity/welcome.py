@@ -23,6 +23,18 @@ OFFLINE = [
 ]
 
 
+def startup_preferences(path, deadline):
+    # The 0.17.0 Unix writer truncates the preferences file in place.
+    # Reuse the owner startup deadline and validate the first whole value.
+    while True:
+        try:
+            return json.loads(path.read_bytes())
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(.005)
+
+
 @contextmanager
 def first_launch(
     exe, reference, scratch=None, *, options=(), name="demo.txt",
@@ -79,8 +91,9 @@ def first_launch(
             # A startup callback may finish between socket creation and
             # attachment. Validate a single snapshot of these preferences.
             if prefs.exists():
-                saved = json.loads(prefs.read_bytes())
-                assert reference and not saved.get("welcome_completed"), saved
+                assert reference, "K1 wrote preferences before the first choice"
+                saved = startup_preferences(prefs, deadline)
+                assert not saved.get("welcome_completed"), saved
                 if check_early_prefs is not None:
                     check_early_prefs(saved)
                 else:
