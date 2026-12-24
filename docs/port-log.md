@@ -42,6 +42,7 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `9706b7b` | 6,308 | 2,091 | 4,213 | 4 |
 | `fcd8a08` | 6,308 | 1,952 | 4,352 | 4 |
 | `aa46e1e` | 6,308 | 1,734 | 4,570 | 4 |
 | `50240c3` | 6,308 | 1,601 | 4,703 | 4 |
@@ -49,24 +50,26 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `fcd8a08`, 218 new individual records brought the total to 1,238. All 1,020 earlier records stayed unchanged. The 1,156 distinct test references resolved in 207 file revisions across 37 commits. Five scope tests and both catalog checks passed. Both inventories still fail `--accept`.
+At `9706b7b`, 139 new partial records brought the total to 1,377. All 1,238 earlier records stayed unchanged. The 1,285 distinct test references resolved in 228 file revisions across 40 commits. Five scope tests passed. Both inventories still fail `--accept`.
 
-**Coverage by area at `fcd8a08`.** Every CLI and parser entry has partial evidence. No entry has full verification. Of the 4,352 unverified entries, 3,895 are Rust tests and 457 fall in other areas. The four blocked entries cover native Intel Mac and Windows execution.
+**Coverage by area at `9706b7b`.** All 62 syntax queries now have partial evidence. The [incompatible parser cases](#selecting-helix-functions-with-the-documents-own-language-rules) cover only fallback and error handling. Successful use with those languages’ own grammars still needs separate checks. No entry has full verification. Of the 4,213 unverified entries, 3,841 are Rust tests and 372 fall in other areas. The four blocked entries cover native Intel Mac and Windows execution.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 194 | 253 | 0 | 447 |
+| Editor actions | 204 | 243 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
-| Ex commands | 59 | 36 | 0 | 95 |
+| Ex commands | 62 | 33 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
-| Vim bindings | 169 | 95 | 0 | 264 |
+| Vim bindings | 179 | 85 | 0 | 264 |
 | Palette, settings and themes | 402 | 0 | 0 | 402 |
 | Parsers | 9 | 0 | 0 | 9 |
 | Plugin files, calls, events and Lua helpers | 323 | 0 | 0 | 323 |
-| Syntax queries | 0 | 62 | 0 | 62 |
+| Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 2 | 2 | 4 | 8 |
 | Workflows | 14 | 9 | 0 | 23 |
-| Rust tests | 606 | 3,895 | 0 | 4,501 |
+| Rust tests | 660 | 3,841 | 0 | 4,501 |
+
+At `fcd8a08`, 218 new individual records brought the total to 1,238. All 1,020 earlier records stayed unchanged. The 1,156 distinct test references resolved in 207 file revisions across 37 commits. Five scope tests and both catalog checks passed. Both inventories failed `--accept`. Partial coverage then included 194 editor actions, 59 Ex commands, 169 Vim bindings and 606 Rust tests. Of the 4,352 unverified entries, 3,895 were Rust tests and 457 fell in other areas.
 
 At `aa46e1e`, 133 new partial records brought the total to 1,020. All 887 earlier records stayed unchanged. The 873 distinct test references resolved in 159 file revisions across 31 commits. All 30 [Vim Ctrl-W bindings](#checking-all-30-vim-ctrl-w-bindings) and nine Vim Insert bindings gained partial coverage. The historical inventory stayed unchanged.
 
