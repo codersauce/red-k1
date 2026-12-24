@@ -44,6 +44,7 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `64dbc1b` | 6,308 | 2,432 | 3,872 | 4 |
 | `ebef1aa` | 6,308 | 2,370 | 3,934 | 4 |
 | `4762a02` | 6,308 | 2,234 | 4,070 | 4 |
 | `9706b7b` | 6,308 | 2,091 | 4,213 | 4 |
@@ -54,15 +55,15 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `ebef1aa`, 136 new records brought the total to 1,660. The additions cover 80 Rust tests, 30 actions, 18 Ex commands, five workflows, the Vim `Space ?` binding and the Linux terminal and GTK builds. All 1,524 earlier records stayed unchanged. The 1,821 distinct test references resolved in 315 file revisions across 59 commits. Five scope tests passed. Both inventories still fail `--accept`.
+At `64dbc1b`, 62 new partial records brought the total to 1,722. All 1,660 earlier records stayed unchanged. The 1,984 distinct test references resolved in 343 file revisions across 64 commits. Five scope tests and `make check` passed. Both inventories still fail `--accept`.
 
-**Coverage by area at `ebef1aa`.** Partial evidence covers 1,508 of 1,807 entries outside the Rust tests and 862 of 4,501 Rust tests. No entry has full verification. The four blocked entries cover native Intel Mac and Windows execution.
+**Coverage by area at `64dbc1b`.** All 95 Ex commands have partial evidence. Overall, partial checks cover 1,525 of 1,807 entries outside the Rust tests and 907 of 4,501 Rust tests. No entry has full verification. The four blocked entries cover native Intel Mac and Windows execution.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 244 | 203 | 0 | 447 |
+| Editor actions | 252 | 195 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
-| Ex commands | 87 | 8 | 0 | 95 |
+| Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
 | Vim bindings | 182 | 82 | 0 | 264 |
 | Palette, settings and themes | 402 | 0 | 0 | 402 |
@@ -70,8 +71,10 @@ At `ebef1aa`, 136 new records brought the total to 1,660. The additions cover 80
 | Plugin files, calls, events and Lua helpers | 323 | 0 | 0 | 323 |
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
-| Workflows | 21 | 2 | 0 | 23 |
-| Rust tests | 862 | 3,639 | 0 | 4,501 |
+| Workflows | 22 | 1 | 0 | 23 |
+| Rust tests | 907 | 3,594 | 0 | 4,501 |
+
+At `ebef1aa`, 136 new records brought the total to 1,660. The additions covered 80 Rust tests, 30 actions, 18 Ex commands, five workflows, the Vim `Space ?` binding and the Linux terminal and GTK builds. All 1,524 earlier records stayed unchanged. The 1,821 distinct test references resolved in 315 file revisions across 59 commits. Five scope tests passed. Partial evidence covered 1,508 of 1,807 entries outside the Rust tests and 862 of 4,501 Rust tests.
 
 At `4762a02`, the evidence file grew by 147 records to 1,524. Four additions describe Git and Document Symbols files already counted in the plugin group. These records replace the group result for those files, so **143 additional entries** gained partial coverage. The other 61 plugin files still use the group result.
 
@@ -211,6 +214,8 @@ An [annotation card](../tests/parity/panel_annotations.py) stays within its sour
 All 47 groups passed against isolated Rust. The release passed 25 of 26 groups. Only the Lua definition case differed, with two warnings absent. A separate repeat confirmed the difference. The warning behavior changed after the release at `89f75006`. Ten mapped file groups covered 55 histories, 468 direct screens, three separate checks and 116 saves.
 
 Two new live-document tests sent the next input before Escape had returned the editor to Normal mode. Waiting for that mode on the same executable passed all four cases and three further rounds of four. The Mac development build passed 26 targeted checks and 981 sanitizer tests.
+
+The Intel Mac and Windows x64 builds at `2a2055d` passed static checks.
 
 ### Preserving the caret when an Agent tool removes a note
 
