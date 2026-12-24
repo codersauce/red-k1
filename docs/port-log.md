@@ -193,6 +193,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Choosing a tour or release highlights on the Welcome screen
+
+At `b0d20b6` (tree `1f6516ce9824`), `j`, `k` and the vertical arrows move between the two Welcome cards. Pressing `j` then Enter now opens release highlights. It previously opened the tour. Welcome keeps focus when the window shrinks and ignores hidden choices until they fit again. F1 and the help footer open the same shortcut browser.
+
+The Mac development build ran 22 [Welcome histories](../tests/parity/welcome_panel.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. The driver verified both version strings and accounted for the extra digit in the Rust title when comparing 116 styled screens. It checked 11 release views against each editor’s installed notes and verified paging with six visible rows. Both tours and the Essentials lessons passed again.
+
+The selected-card comparison against isolated Rust initially passed 130 of 134 themes. All 134 then passed, covering 402 screens. Before the last cleanup, each reference matched 185 status layout screens, eight saves and 12 inline style checks. The Mac build passed 23 process tests and 968 sanitizer checks.
+
 ### Navigating Helix changes against local HEAD
 
 At `988606a` (tree `752e99342ee6`), Helix compares the current buffer with the committed file. The result includes staged and unsaved edits. Use `]g` and `[g` to move between changes, `[G` and `]G` to jump to the first or last change, and `mig` or `mag` to select the change under the caret. These commands leave the Git index and file untouched.
