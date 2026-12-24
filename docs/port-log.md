@@ -200,6 +200,10 @@ The [filter comparison](../tests/parity/symbol_input.py) with the updated Symbol
 
 The Mac development build passed 51 process tests. Before the final K1 burst-input test, 956 sanitizer tests passed. Nine focused checks afterward covered input order and Escape.
 
+The frozen Apple Silicon archive at `8aa9aa9` (terminal digest prefix `a40d4677d06d`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 957 tests per runtime configuration. Of 591 process tests, 588 passed and three skipped in 195.551 seconds. The desktop build passed strict signature verification and the full hidden AppKit test with a 1080 × 680 capture.
+
+The benchmark completed 100,000 redraws in 2,238 ms, with 87,736 bytes of peak scratch space and 3,641 bytes retained for the frame. A Debian guest and other validation work ran concurrently.
+
 ### Keeping Git Submit and Cancel tied to the original draft
 
 At `0c5fb74` (tree `5774c42d`), K1 checks the original scratch buffer number and the plugin instance that opened it. Switching files or reusing the slot of a closed draft must leave other text alone. Earlier tests in disposable repositories showed that Submit could commit unrelated draft text after a file switch or `:bd!`.
