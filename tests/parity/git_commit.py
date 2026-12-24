@@ -41,6 +41,16 @@ CREATE = {"write", "write-quit", "multiline", "undo", "dirty", "split", "unstage
 REWRITE = {"amend", "amend-keep"}
 
 
+def stage_commit(folder, env, source=SOURCE):
+    env.update(GIT_AUTHOR_DATE="2020-02-04T11:00:00+0000", GIT_COMMITTER_DATE="2020-02-04T11:00:00+0000")
+    prepare(folder, env, "one")
+    git(folder, env, "config", "user.name", "Test")
+    git(folder, env, "config", "user.email", "local@example.invalid")
+    git(folder, env, "add", "sample.rs")
+    (folder / "sample.rs").write_text(source)
+    assert not git(folder, env, "remote")
+
+
 def run(exe, reference, root, name):
     options = ["key_hints.enabled=false", "completion.auto_trigger=false"]
     if name == "light":
@@ -53,13 +63,7 @@ def run(exe, reference, root, name):
         source = SOURCE + "// leave uncommitted\n"
 
     def setup(folder, env):
-        env.update(GIT_AUTHOR_DATE="2020-02-04T11:00:00+0000", GIT_COMMITTER_DATE="2020-02-04T11:00:00+0000")
-        prepare(folder, env, "one")
-        git(folder, env, "config", "user.name", "Test")
-        git(folder, env, "config", "user.email", "local@example.invalid")
-        git(folder, env, "add", "sample.rs")
-        (folder / "sample.rs").write_text(source)
-        assert not git(folder, env, "remote")
+        stage_commit(folder, env, source)
 
     frames = []
     with first_launch(exe, reference, options=options, content=source, name="sample.rs", home=root,
@@ -87,8 +91,13 @@ def run(exe, reference, root, name):
                 if (step in (WRITE, AMEND) and not sent) or (name == "filter" and step == ENTER):
                     ed.sees("[Git Commit].gitcommit")
                 if step == KEEP or (step == SAVE and name.startswith("amend")):
-                    ed.sees("[ Amend commit ]  [ Cancel ]")
-                    ed.sees("Rewrite HEAD")
+                    # Older builds draw buttons, newer builds show the
+                    # keyboard footer. Both must present the choice before
+                    # the comparison reads the complete styled dialog.
+                    ed.wait(lambda: "Rewrite HEAD" in ed.screen and (
+                        "[ Amend commit ]  [ Cancel ]" in ed.screen
+                        or all(label in ed.screen for label in ("y Amend commit", "Esc Cancel", "Enter Confirm"))
+                    ))
                     assert git(root, ed.env, "rev-parse", "HEAD").strip() == before
                     sent = True
                 if (step.startswith(":w") and name in CREATE) or (sent and step == CONFIRM):
