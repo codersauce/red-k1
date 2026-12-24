@@ -109,7 +109,7 @@ At `99387d1`, the inventory added 97 partial records for recovery, language and 
 
 At `a5f31cd`, all 400 initial records came from fresh checks at `d75eddc`. Their 281 distinct test references resolved in 31 files at that commit. Two group records cover 156 settings and 134 themes, so the number of entries exceeds the number of records. The four blocked checks cover terminal and desktop execution on Intel Macs and native Windows. The 474 excluded Husk entries fall outside the editor count.
 
-The isolated terminal (`a2a0fabe082a`) reported version 0.17.0. All 503 retained package identities and checksums matched the 817-entry lockfile. The full build still needs Wasmtime 48.0.12. At 01:16 UTC on December 24, the configured registry also lacked Vimlet 0.2.2 for the [later update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) at `df7fd7f5`. That revision remains outside this inventory.
+The isolated terminal (`a2a0fabe082a`) reported version 0.17.0. All 503 retained package identities and checksums matched the 817-entry lockfile. Wasmtime 48.0.12 was initially unavailable. At 01:16 UTC on December 24, the configured registry also lacked Vimlet 0.2.2 for the [later update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) at `df7fd7f5`. A [later dependency check](#updated-rust-dependency-check) resolved the locked tree for `80d78e10`. The newer source revisions remain outside this inventory.
 
 ### Editor inventory at a9af0d1f
 
@@ -198,6 +198,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 ### Verifying the Apple Silicon archive at f91258e
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
+
+### Sending the visible Vim block to the Agent
+
+At `258a56c` (tree `4ec97052`), `Space A` in Visual Block mode uses the same screen columns for the prompt, the editor state reply and the next edit. If the selection cuts through a tab or a two-cell character, only the selected cells contribute spaces. A NUL anywhere in the selected columns prevents a text excerpt, even beyond its length limit.
+
+The [Mac development comparison](../tests/parity/agent_selection.py) covered 11 histories per reference against isolated Rust `80d78e10` and the published 0.17.0 terminal. Six cases checked the excerpt and tool reply independently. Each run matched 32 screens directly, checked 12 #550 highlights separately and verified 22 saves per editor. The tests used a local stand-in and left the system clipboard untouched.
+
+The initial `Space X` checks failed all four Visual clear cases. The command now clears inline comments and returns to Normal mode. The expanded [sample comment checks](../tests/parity/sample_comments.py) covered 13 workflows including those four, five separate hint checks and 38 saves across both editors per reference. After correcting the development launcher path, local verification included 986 sanitizer tests, 38 process tests and a signed hidden AppKit check.
 
 ### Waiting for a Vim definition jump before replaying edits
 
@@ -465,6 +473,12 @@ The review covered source only. The full locked dependency check at `17a2279d` s
 At 19:55–19:56 UTC, upstream main had advanced two commits to `77c52609`. The source review of [#581](https://github.com/codersauce/red/pull/581) at `bf2af3f6` found that a user binding for a transcript jump takes priority over the default Follow action, with an `Alt-f` test. [#582](https://github.com/codersauce/red/pull/582) changed only Apple Silicon CI jobs.
 
 The locked dependency check at `77c52609` still lacked Wasmtime 48.0.12. The isolated retry at `df7fd7f5` still lacked Vimlet 0.2.2. The active comparison target remained `80d78e10`. A fresh check of all 11 tracked issues found only #551 and #552 open.
+
+### Updated Rust dependency check
+
+At 20:54:46–20:55:35 UTC on December 24, the configured registry supplied Wasmtime 48.0.12 and the locked dependency tree resolved at `80d78e10`. The full build and execution remained unverified. The isolated check at `df7fd7f5` and the full dependency check at `77c52609` both required Vimlet 0.2.2. The registry returned 0.2.1.
+
+Upstream main reached `2b8b2d85` ([#583](https://github.com/codersauce/red/pull/583)). The source review found 11 changed files since `77c52609`, limited to CI policies, tests and documentation. Only #551 and #552 remained open among the 11 tracked issues. The comparison target stayed at `80d78e10`.
 
 ### Inspecting the editor and language server log
 
