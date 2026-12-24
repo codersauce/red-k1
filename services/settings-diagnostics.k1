@@ -45,43 +45,60 @@ fn index-key(
   path.as-span()
 }
 
+// Share the settings writer's scanner. A comma in a string, an array
+// or a nested table never starts another assignment at this level.
+fn index-assignment(scope: span[string], text: string, start: location, out: *list[marker]) {
+  require separator(text, '=') is :some eq else { return }
+  let path = index-key(scope, text.take(eq), start, out)
+  let value = eq + 1 + leading(text.drop(eq + 1))
+  if value >= text.len() or text.[value] != '{' return
+  let pos = value + 1
+  let sub = start
+  while pos < text.len() {
+    pos = pos + leading(text.drop(pos))
+    if pos == text.len() or text.[pos] == '}' break
+    if text.[pos] == '#' {
+      pos = after-line(text, pos)
+      continue
+    }
+    let end = end-of-value(text, pos)
+    if end <= pos break
+    for c in text.slice(sub.offset - start.offset, pos) {
+      if c == '\n' { sub.line = sub.line + 1; sub.column = 1 }
+      else { sub.column = sub.column + 1 }
+    }
+    sub.offset = start.offset + pos
+    index-assignment(path, text.slice(pos, end), sub, out)
+    let next = end + leading(text.drop(end))
+    if next == text.len() or text.[next] != ',' break
+    pos = next + 1
+  }
+}
+
 fn source-index(text: string): span[marker] {
   let out: list[marker] = []
   let scope: span[string] = []
   let offset: size = 0
+  let consumed: size = 0
   for raw in text.split("\n") {
-    let n = leading(raw)
-    let start: location = .{ line = it-index + 1, column = n + 1, offset = offset + n + 1 }
+    let from = offset
     offset = offset + raw.len() + 1
+    // A multiline string can itself contain TOML-looking keys or sections.
+    if from < consumed continue
+    let n = leading(raw)
+    let start: location = .{ line = it-index + 1, column = n + 1, offset = from + n + 1 }
     let line = raw.trim-ascii-space()
     if line.is-empty() or line.starts-with("#") continue
     if line.starts-with("[") {
       let brackets: size = if line.starts-with("[[") 2 else 1
-      if not line.ends-with("]") continue
-      if line.len() <= 2 * brackets continue
+      let rest = line.drop(brackets)
+      require separator(rest, ']') is :some close else { continue }
       start.column = start.column + brackets
       start.offset = start.offset + brackets
-      scope = index-key([], line.slice(brackets, line.len() - brackets), start, out.&)
+      scope = index-key([], rest.take(close), start, out.&)
     } else if separator(line, '=') is :some eq {
-      let path = index-key(scope, line.take(eq), start, out.&)
-      let body = line.drop(eq + 1)
-      let skip = leading(body)
-      let inline-table = body.drop(skip)
-      if not inline-table.starts-with("{") continue
-      let part = inline-table.drop(1)
-      let pos = eq + 2 + skip
-      while part.non-empty() {
-        let end = separator(part, ',') ? part.len()
-        if separator(part.take(end), '=') is :some sep {
-          let sub = start
-          sub.column = sub.column + pos
-          sub.offset = sub.offset + pos
-          let _ = index-key(path, part.take(sep), sub, out.&)
-        }
-        if end == part.len() break
-        part = part.drop(end + 1)
-        pos = pos + end + 1
-      }
+      consumed = end-of-value(text, from + n + eq + 1)
+      index-assignment(scope, text.slice(from + n, consumed), start, out.&)
     }
   }
   out.sort-by(fn item. item.key)

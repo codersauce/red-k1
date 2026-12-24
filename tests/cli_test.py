@@ -192,6 +192,70 @@ class UtilityTest(unittest.TestCase):
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("vim_register_prefix must be true or false", bad.stderr)
 
+    def test_invalid_group_members_leave_valid_bindings_and_precise_locations(self):
+        import tomllib
+
+        defaults = tomllib.loads(self.cli("--print-config").stdout)["keys"]["normal"]
+        file = self.home / "config.toml"
+
+        def inspect(line, key, expected, mistakes):
+            file.write_text("[keys.normal]\n" + line + "\n")
+            rendered = self.cli("--print-config")
+            bindings = tomllib.loads(rendered.stdout)["keys"]["normal"]
+            self.assertEqual(bindings.get(key), expected)
+            problems = self.cli("--check-config", check=False)
+            self.assertEqual(problems.returncode, 1)
+            rows = problems.stdout.splitlines()
+            self.assertEqual(len(rows), len(mistakes))
+            for row, (name, parts) in zip(rows, mistakes, strict=True):
+                column = line.encode().index(name.encode()) + 1
+                path = "".join(f'["{part}"]' for part in [key, *parts])
+                self.assertIn(f':2:{column}: CFG201 error at keys.normal{path}:', row)
+
+        for key in ("j", "Q"):
+            inspect(key + '={a="MoveUp", b="Nope"}', key, {"a": "MoveUp"}, [("b=", ["b"])])
+            inspect(key + '={a="MoveUp", b=["MoveUp","Nope"], c="MoveUp"}', key,
+                    {"a": "MoveUp", "c": "MoveUp"}, [("b=", ["b"])])
+            inspect(key + '={a={c="MoveUp",d="Nope"}, b=1.5}', key, {"a": {"c": "MoveUp"}},
+                    [("d=", ["a", "d"]), ("b=", ["b"])])
+            inspect(key + '={a="Nope", b={c="Nope"}}', key, defaults.get(key),
+                    [("a=", ["a"]), ("c=", ["b", "c"])])
+        inspect('"Ctrl-w"={a="MoveUp", j="Nope"}', "Ctrl-w", dict(defaults["Ctrl-w"], a="MoveUp"),
+                [("j=", ["j"])])
+        inspect('Q={left=["MoveUp","MoveLeft"], "🌊.x"={"a,b"="Nope"}, d="Nope"}',
+                "Q", {"left": ["MoveUp", "MoveLeft"]}, [('"a,b"', ["🌊.x", "a,b"]), ("d=", ["d"])])
+
+    def test_locations_ignore_examples_inside_strings_and_follow_nested_tables(self):
+        file = self.home / "config.toml"
+        for source, position, path in [
+            ('[keys.normal] # keyboard\nQ={a="MoveUp",b="Nope"}\n', "2:15", '["Q"]["b"]'),
+            ('[keys.normal]\nQ = {\n a="MoveUp", # valid\n b={\n d="Nope"\n },\n}\n',
+             "5:2", '["Q"]["b"]["d"]'),
+            ('[plugin_config.demo]\nexample="""\n[keys.normal]\nQ="example"\n"""\n[keys.normal]\nQ="Nope"\n',
+             "7:1", '["Q"]'),
+        ]:
+            with self.subTest(location=position):
+                file.write_text(source)
+                problems = self.cli("--check-config", check=False)
+                self.assertEqual(problems.returncode, 1)
+                self.assertIn(f':{position}: CFG201 error at keys.normal{path}:', problems.stdout)
+
+    def test_valid_key_in_a_partial_group_still_moves_the_cursor(self):
+        from terminal_test import Editor
+
+        (self.home / "config.toml").write_text('[keys.normal]\nj={a="MoveUp",b="Nope"}\n')
+        file = self.root / "three.txt"
+        file.write_bytes(b"first\nsecond\nthird\n")
+        ed = Editor(self.root, ["-c", "lsp.enabled=false", "-c", "updates.mode=off", file.name], fresh=True)
+        self.addCleanup(ed.close)
+        ed.sees("NORMAL")
+        ed.send("G")
+        ed.wait(lambda: "3:1" in ed.lines.get(ed.rows - 1, ""))
+        ed.send("ja", frame=False)
+        ed.wait(lambda: "2:1" in ed.lines.get(ed.rows - 1, ""))
+        ed.quit()
+        self.assertEqual(file.read_bytes(), b"first\nsecond\nthird\n")
+
     def test_vim_extra_keys_are_opt_in(self):
         config = self.cli("--print-config").stdout
         for name in ("vim_extra_keys", "vim_backward_word_search"):
