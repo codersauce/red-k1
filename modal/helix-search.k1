@@ -148,7 +148,7 @@ ns for app {
           selected.* = ranges
           self.hx-cursor()
           if hx-directional(state.op) self.hx-reveal(self.hx-viewport(), true)
-        } else if submit {
+        } else if submit and not self.hx-stop-unmatched-macro() {
           if state.op == "s" self.notice("nothing selected")
           else if state.op == "K" or state.op == "<A-K>" self.notice("no selections remaining")
         }
@@ -157,8 +157,10 @@ ns for app {
         }
       } else {
         self.hx-scroll(state.query-top)
-        if submit self.notice("Invalid regex: $query")
+        if submit and not self.hx-stop-unmatched-macro() self.notice("Invalid regex: $query")
       }
+    } else if submit {
+      let _ = self.hx-stop-unmatched-macro()
     }
     if cancel or submit {
       self.mode = if state.query-select :visual else :normal
@@ -179,14 +181,19 @@ ns for app {
   }
 
   fn hx-repeat-search(*self, history: span[string], forward: bool, count: size) {
-    if history.is-empty() return
-    require hx-regex(history.[0]) is :some compiled else { return }
+    require history.non-empty() and hx-regex(history.[0]) is :some compiled else {
+      let _ = self.hx-stop-unmatched-macro()
+      return
+    }
     let m = compiled
     defer m.destroy()
     let s = self.hx-set()
     for 0.until(count.min(10000)) {
       let op = if forward "/" else "?"
-      require hx-preview(self.text(), s, m.&, op, self.mode is :visual) is :some ranges else { break }
+      require hx-preview(self.text(), s, m.&, op, self.mode is :visual) is :some ranges else {
+        let _ = self.hx-stop-unmatched-macro()
+        break
+      }
       s.destroy()
       s.* = ranges
     }

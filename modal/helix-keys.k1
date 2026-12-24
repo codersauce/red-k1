@@ -179,7 +179,7 @@ ns for app {
         for r in s.ranges {
           let next = if b.syntax.matching(b.data.&, caret(t, r)) is {
             :err why -> { self.refuse-command(why); return true },
-            :ok :none -> r,
+            :ok :none -> { if self.hx-stop-unmatched-macro() return true; r },
             :ok :some at -> if (self.mode is :visual) extension(t, r, at) else point(t, at)
           }
           ranges.append(next)

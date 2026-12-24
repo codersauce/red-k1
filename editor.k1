@@ -426,6 +426,7 @@ ns for app {
   fn refuse-command(*self, text: string) {
     self.notice(text)
     self.error = true
+    self.hx.playback.cancel()
   }
 
   fn success(*self, text: string) {

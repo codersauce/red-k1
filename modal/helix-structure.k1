@@ -73,7 +73,10 @@ ns for app {
       self.hx.structural = true
     }
     let moving = action == "forward" or action == "backward"
-    if (not moving) and b.syntax.language == ptr/null return
+    if (not moving) and b.syntax.language == ptr/null {
+      let _ = self.hx-stop-unmatched-macro()
+      return
+    }
     if b.syntax.structural-tree(b.data.&) is :err why { self.refuse-command(why); return }
     let captures: span[directed] = []
     if name.non-empty() {
@@ -90,13 +93,19 @@ ns for app {
       for r in s.ranges {
         let before = out.len
         if s.primary == it-index { primary = before }
-        if name.non-empty() out.append(syntax/choose(t, r, captures, action, count, extend))
-        else if syntax/select-nodes(b.syntax.&, t, r, action, extend, started, out.&) is :err why {
+        if name.non-empty() {
+          let choice = syntax/choose(t, r, captures, action, count, extend)
+          if (not choice.found) and self.hx-stop-unmatched-macro() return
+          out.append(choice.range)
+        } else if syntax/select-nodes(b.syntax.&, t, r, action, extend, started, out.&) is :err why {
           self.hx-cursor()
           self.refuse-command(why)
           return
         }
-        if before == out.len out.append(r)
+        if before == out.len {
+          if self.hx-stop-unmatched-macro() return
+          out.append(r)
+        }
         if out.len > 10000 { self.warn("Too many selections"); return }
       }
       for i in 0.until(out.len) { out.[i] = hx-aligned(t, out.[i]) }

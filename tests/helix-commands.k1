@@ -8,6 +8,27 @@
     a
   }
 
+  fn(test-runtime) macro-motion-needs-a-target-at-every-caret() {
+    let a = open("(abc) d\n")
+    defer editor/destroy(a)
+    let ranges: span[doc/directed] = [.{ anchor = 1, head = 2 }, .{ anchor = 6, head = 7 }]
+    let s = a.hx-set()
+    s.set(ranges, 1)
+    a.hx-cursor()
+    for sequence in ["mi(d", "md(d", "fcd", "mamdd"]: span[string] {
+      a.hx.store("@", [sequence])
+      a.key("q")
+      assert(a.error and a.hx.playback.depth == 0)
+      assert-equals(s.ranges.len, 2)
+      assert-equals(s.primary, 1)
+      for r in ranges {
+        assert-equals(s.ranges.[it-index].anchor, r.anchor)
+        assert-equals(s.ranges.[it-index].head, r.head)
+      }
+      assert(a.text().matches("(abc) d\n") and not a.active().data.dirty)
+    }
+  }
+
   fn(test-runtime) reflow-keeps-words-and-places-prefixes-on-their-own-lines() {
     let list = "- one two three\n  four five six\n"
     let wrapped = "- one\n  two\n  three\n  four\n  five\n  six\n"

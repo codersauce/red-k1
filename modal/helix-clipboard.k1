@@ -143,7 +143,7 @@ ns for app {
       self.hx-transfer(name, :write-history selected, 1, next.as-span())
       return
     }
-    if fragments.is-empty() return
+    if fragments.is-empty() and not t.operation is :repeat-search _ return
     if t.operation is {
       :repeat-search forward -> self.hx-repeat-search(fragments, forward, t.count),
       :after -> self.hx-put(fragments, "p", t.count),

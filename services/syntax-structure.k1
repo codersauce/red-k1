@@ -275,7 +275,10 @@ fn select-layer(layers: *layers, t: *doc/text, r: directed, op: string, extend: 
   out.append(if backward range.flip() else range)
 }
 
-fn choose(t: *doc/text, r: directed, objects: span[directed], op: string, count: size, extend: bool): directed {
+// A one-character match can be identical to the original selection.
+type choice = { range: directed, found: bool }
+
+fn choose(t: *doc/text, r: directed, objects: span[directed], op: string, count: size, extend: bool): choice {
   let at = editor/caret(t, r)
   if op == "inside" or op == "around" {
     let best = r
@@ -286,10 +289,12 @@ fn choose(t: *doc/text, r: directed, objects: span[directed], op: string, count:
         length = obj.hi() - obj.lo()
       }
     }
-    return if best.hi() < t.len() best else r
+    if length > t.len() or best.hi() >= t.len() return .{ range = r, found = false }
+    return .{ range = best, found = true }
   }
   let forward = op == "forward"
   let current = r
+  let found = true
   for 0.until(count) {
     let cursor = editor/caret(t, current)
     let candidate: ?directed = :none
@@ -307,10 +312,15 @@ fn choose(t: *doc/text, r: directed, objects: span[directed], op: string, count:
       }
       candidate = :some obj
     }
-    require candidate is :some next else { break }
-    if next.hi() >= t.len() or (current.head == next.head and current.anchor == next.anchor) break
+    require candidate is :some next else { found = false; break }
+    if next.hi() >= t.len() or (current.head == next.head and current.anchor == next.anchor) {
+      found = false
+      break
+    }
     current = next
   }
-  if extend return .{ anchor = r.anchor, head = if current.head < r.anchor current.anchor else current.head }
-  if forward .{ anchor = current.lo(), head = current.hi() } else .{ anchor = current.hi(), head = current.lo() }
+  let range: directed = if extend .{ anchor = r.anchor, head = if current.head < r.anchor current.anchor else current.head }
+    else if forward .{ anchor = current.lo(), head = current.hi() }
+    else .{ anchor = current.hi(), head = current.lo() }
+  .{ range, found }
 }

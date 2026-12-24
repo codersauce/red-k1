@@ -140,6 +140,14 @@ ns for app {
     self.hx-drain()
   }
 
+  // A live key can miss without changing the selection. A recorded
+  // delete must not then use that old selection as its target.
+  fn hx-stop-unmatched-macro(*self): bool {
+    if self.hx.playback.depth == 0 return false
+    self.refuse-command("Macro stopped because the motion found no target")
+    true
+  }
+
   fn hx-drain(*self) {
     let p = self.hx.playback.&
     if p.running or p.depth == 0 return
@@ -170,6 +178,7 @@ ns for app {
       let key = frame.keys.values.[frame.index].copied()
       frame.index = frame.index + 1
       let _ = self.hx-key(key)
+      if self.quit { p.cancel(); return }
     }
   }
 }

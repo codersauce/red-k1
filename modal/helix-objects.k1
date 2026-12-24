@@ -84,7 +84,7 @@ fn hx-plain-closest(t: *doc/text, r: directed, count: size): ?pair {
   :none
 }
 
-fn hx-find(t: *doc/text, r: directed, a: argument): directed {
+fn hx-find(t: *doc/text, r: directed, a: argument): ?directed {
   let at = caret(t, r)
   let backward = a.op == "F" or a.op == "T"
   let till = a.op == "t" or a.op == "T"
@@ -107,12 +107,12 @@ fn hx-find(t: *doc/text, r: directed, a: argument): directed {
         let target = if ending prev-byte(t, pos + 1) else pos
         if till { target = if backward next-scalar(t, pos) else scalar-before(t, target) }
         let base: directed = if a.extend r else .{ anchor = at, head = at }
-        return hx-aligned(t, extension(t, base, target))
+        return :some hx-aligned(t, extension(t, base, target))
       }
     }
     if not backward { pos = next-scalar(t, pos) }
   }
-  r
+  :none
 }
 
 fn blank-line(t: *doc/text, row: size): bool {
@@ -153,20 +153,20 @@ fn hx-paragraph(t: *doc/text, r: directed, count: size, around: bool): directed 
   }
 }
 
-fn hx-apply-motion(b: *item, r: directed, motion: argument): result[directed, string] {
+fn hx-apply-motion(b: *item, r: directed, motion: argument): result[?directed, string] {
   let t = b.data.text.&
   let around = motion.op == "a"
   if motion.op != "i" and not around return :ok hx-find(t, r, motion)
   let ch = motion.ch
   let count = motion.count
-  if ch == "w" or ch == "W" return :ok hx-aligned(t, hx-word-object(t, r, ch == "W", around))
-  if ch == "p" return :ok hx-aligned(t, hx-paragraph(t, r, count, around))
-  if ch != "m" and ch.len() == 1 and ch.[0].is-ascii-letter() return :ok r
+  if ch == "w" or ch == "W" return :ok :some hx-aligned(t, hx-word-object(t, r, ch == "W", around))
+  if ch == "p" return :ok :some hx-aligned(t, hx-paragraph(t, r, count, around))
+  if ch != "m" and ch.len() == 1 and ch.[0].is-ascii-letter() return :ok :none
   let choice = if (ch == "m") b.syntax.closest(b.data.&, r, count).try else hx-explicit(t, r, ch, count)
-  require choice is :some p else { return :ok r }
+  require choice is :some p else { return :ok :none }
   let start = if around p.open else next-byte(t, p.open)
   let end = if around next-byte(t, p.close) else p.close
-  :ok hx-aligned(t, hx-bounds(r, start, end))
+  :ok :some hx-aligned(t, hx-bounds(r, start, end))
 }
 
 ns for app {
@@ -178,7 +178,8 @@ ns for app {
       let out: list[directed] = []
       for r in s.ranges {
         let next = if hx-apply-motion(b, r, motion) is {
-          :ok target -> target,
+          :ok :some target -> target,
+          :ok :none -> { if self.hx-stop-unmatched-macro() return; r },
           :err why -> { self.refuse-command(why); return }
         }
         if r.head != next.head or r.anchor != next.anchor { changed = true }

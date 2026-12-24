@@ -112,6 +112,35 @@
 }
 
 #if k1/test ns test-helix-clipboard {
+  fn(test-runtime) a-missing-search-drops-both-suspended-macros-before-either-can-delete() {
+    let before = lifetime/census/live
+    let a = fixture()
+    a.key(",")
+    let high: size = 0
+    for i in 0.until(24) {
+      let mark = mem/current-arena().mark()
+      a.hx.store("b", ["\"+nd"])
+      a.hx.store("a", ["\"bqd"])
+      test-editor/keys(a, ["2", "\"", "a", "q"])
+      assert(a.clip.transfer.active() and a.hx.playback.depth == 2)
+      mem/current-arena().pop-to-mark(mark)
+      let value: ?string = if i % 3 == 0 :none else if i % 3 == 1 :some "missing" else :some ""
+      a.clipboard-reply(:ok value)
+      assert-equals(a.hx.playback.depth, 0)
+      assert-equals(a.msg, "Macro stopped because the motion found no target")
+      assert(a.text().matches("a bb ccc\n") and not a.active().data.dirty)
+      assert-equals(a.view().cursor, 0)
+      if i == 0 { high = lifetime/census/live }
+      assert-equals(lifetime/census/live, high)
+    }
+    a.key("d")
+    assert(a.text().matches(" bb ccc\n"))
+    a.key("u")
+    assert(a.text().matches("a bb ccc\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) suspended-macro-owns-the-remaining-keys-and-aborts-on-denial() {
     let before = lifetime/census/live
     let a = fixture()

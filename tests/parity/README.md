@@ -166,6 +166,14 @@ an empty final line and a 480,032-byte file. [Local tests](../injections.k1)
 force a missing syntax tree, interrupt a query and exhaust the nested parser
 limit before the last selection.
 
+Run `python3 tests/parity/helix_macro_targets.py $red` to record a successful
+Helix command and delete, then replay it on another line. The
+[macro tests](helix_macro_targets.py) check each saved file through undo.
+For a missing target, compare K1's selection, cursor and styled document
+with the state before playback. `--strict` also fails on each different
+edit history. A one-character target that already matches the selection
+must still work.
+
 Run `python3 tests/parity/helix_limits.py $red` to check the 2 MiB
 structural limit. The [terminal cases](helix_limits.py) check that a refused
 pair lookup leaves the selection intact. They also check explicit delimiters
