@@ -240,6 +240,8 @@ The frozen Apple Silicon archive at `e668e6c` (terminal digest prefix `f5fdd4f79
 
 Against the original complete Rust terminal (`7f2a213e0d81`), the frozen K1 build (`f5fdd4f79a22`) passed all 32 groups. These included 13 delayed jumps, 11 hunk cases, 73 selection and whole-hunk cases, four marker-order controls and 20 Vim routes.
 
+The Intel Mac builds at `e668e6c` passed static x86-64 architecture and signature checks. The Windows x64 console and desktop builds passed static checks for PE subsystems, DLLs and resources.
+
 ### Keeping Git marker colors independent of job order
 
 At `fc911dd` (tree `a3781bb5`), K1 copies each Git marker’s style when the plugin supplies it. An earlier approach also changed preview colors and was discarded. In six Mac development trials, the `+` marker kept RGB 134, 179, 134 and a staged modification kept RGB 115, 90, 54.
@@ -292,6 +294,15 @@ The frozen Mac terminal passed all 15 groups against the complete locked Rust `8
 **Wine 8 at `945e650`.** An offline guest ran the same Windows binaries after verifying seven file hashes. Console, file I/O and desktop checks passed. The host verified the 1072 × 634 frame (`e610b9e0b396`) and the 160 × 168 picture (`ce003b889e0e`), including opaque regions, row seams and transparency.
 
 The guest also passed ten runtime export checks, a digest check on a 131,333-byte tool, seven filetype calls, Lua checks and cleanup across 26 folders. Detached session trials reused a clean folder, preserved a prepared 1,010-byte draft and kept `trial` and `Trial` separate. Native Windows execution remains unverified.
+
+**Debian at `945e650`.** The guest verified 1,810 files and completed successfully. K1 passed 989 tests per runtime configuration, 22 keyboard cases and both self-checks, including the 128 MiB limit. The process suite took 511.041 seconds, with 611 passes and seven skips. Both host and guest verified package `dd6c31b7994d`. The built and installed executables were identical (`afd592545ed0`), and each passed 63 replays.
+
+| Linux comparison against the complete Rust `80d78e10` terminal | Results |
+| --- | --- |
+| Six delayed jumps | 23 matching screens, one independent target and 12 saves per editor |
+| Five delayed edits | Five matching starts and separately checked targets, with ten Rust saves and six K1 saves |
+| Five server notice cases | 20 screens and eight requests |
+| Nine jump histories | Three direct matches, six protected targets, 18 Rust saves and 12 K1 saves |
 
 ### Rechecking the selected Git rows before confirming a reset
 
