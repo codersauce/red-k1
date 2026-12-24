@@ -11,6 +11,9 @@ type model = {
 type surface = either(u8) { panel, workspace, overlay, decorations, gutter, bar }
 type text-focus = either(u8) { prompt, transcript, actions }
 
+type panel-find = { backwards: bool, till: bool, code: i32 }
+type reader-prefix = either(u8) { idle, find({ count: size, backwards: bool, till: bool }) }
+
 type view = {
   owner: lifetime/region,
   instance: string,
@@ -48,6 +51,8 @@ type view = {
   transcript-selection: ?{ anchor: size, head: size, linewise: bool },
   transcript-press: ?size,
   motion-count: size,
+  reader-prefix,
+  reader-find: ?panel-find,
   status: string,
   visible: bool,
   focused: bool,
@@ -105,7 +110,7 @@ ns for view {
   // Command lookup can also inspect an unfocused panel. Its caller
   // decides which view receives input or can present a shortcut bar.
   fn uses-panel-keys(*self): bool {
-    self.region is :transcript and self.transcript-selection.is-none()
+    self.region is :transcript and self.transcript-selection.is-none() and self.reader-prefix is :idle
   }
 
   fn set-busy(*self, active: bool) {

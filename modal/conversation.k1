@@ -108,19 +108,16 @@ ns for app {
       return
     }
     if not paste {
-      if key == "<C-c>" {
-        if w.path == "builtin:agent" and self.chat.current.is-some() self.chat.stop(self)
+      if key == "<C-c>" or key == "<C-w>" {
+        layer.motion-count = 0
+        layer.reader-prefix = :idle
+        if key == "<C-w>" { self.pending = "window" }
+        else if w.path == "builtin:agent" and self.chat.current.is-some() self.chat.stop(self)
         return
       }
-      if key == "<C-w>" { self.pending = "window"; return }
       if key.starts-with("<A-") and w.path == "builtin:agent" and layer.id == "agent-conversation" and
          self.follow-key(layer, key) return
-      if layer.region is :transcript and self.transcript-select(layer, key) return
-      if layer.region is :transcript and layer.transcript-selection.is-none() and key == "m" {
-        self.open-turn-actions(layer)
-        return
-      }
-      if layer.region is :transcript and transcript-motion(layer, key) return
+      if layer.region is :transcript and self.transcript-key(layer, key) return
       let reading = not layer.region is :prompt
       if (reading and (key == "y" or key == "Y")) or key == "<A-y>" {
         self.copy-transcript(layer, key == "Y")
@@ -254,6 +251,8 @@ fn transcript-updated(layer: *view, cursor: ?size) {
 fn focus-transcript(layer: *view, initialize: bool) {
   layer.transcript-selection = :none
   layer.transcript-press = :none
+  layer.motion-count = 0
+  layer.reader-prefix = :idle
   layer.region = :transcript
   let bounds = transcript-layout(layer)
   if layer.transcript-initialized or not initialize {

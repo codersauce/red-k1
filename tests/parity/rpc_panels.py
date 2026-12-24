@@ -54,6 +54,10 @@ CASES = {
     # Only an explicit action in Normal mode reaches the owning worker.
     "select-and-yank": [panel(actions=[HIDDEN]), content(), FOCUS_IT, "v", "l", "x", "l", "y", "x", "q"],
     "select-help": [panel(actions=[HIDDEN]), content(), FOCUS_IT, "V", F1, F1, "y", "x", "q"],
+    "find-then-action": [panel(actions=[HIDDEN]), content("text"), FOCUS_IT, "f", "x", "x", "q"],
+    "find-in-selection": [panel(actions=[HIDDEN]), content("text"), FOCUS_IT, "v", "f", "x", "y", "x", "q"],
+    "find-cancel": [panel(actions=[HIDDEN]), content(), FOCUS_IT, "f", ESC, "x", "q"],
+    "find-without-rows": [panel(actions=[HIDDEN]), FOCUS_IT, "f", "x", "x", "q"],
     "select-and-enter": [panel(actions=[HIDDEN]), content(), FOCUS_IT, "V", "j", "x", "\r", "x", "q"],
     "select-and-cancel": [panel(actions=[HIDDEN]), content(), FOCUS_IT, "V", "j", ESC, "x", "q"],
     "select-and-alt": [FULL, content(), FOCUS_IT, "v", "l", ESC + "r", ESC, ESC + "r", "q"],

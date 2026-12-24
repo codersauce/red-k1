@@ -85,7 +85,6 @@ ns for app {
         let at = transcript-layout(layer).offset-at(row, layer.transcript-column)
         layer.transcript-selection = :some .{ anchor = at, head = at, linewise }
       }
-      layer.motion-count = 0
       return true
     }
     if layer.transcript-selection.is-none() return false
@@ -100,7 +99,7 @@ ns for app {
     layer.transcript-selection = :none
     layer.transcript-goal = :none
     if key == "<Enter>" {
-      let _ = transcript-motion(layer, "G")
+      let _ = transcript-motion(layer, "G", 1, :none)
       if (not layer.disabled) and layer.composer.area.is-some() { layer.region = :prompt }
     } else {
       layer.transcript-row = :some range.first

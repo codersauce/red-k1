@@ -355,6 +355,10 @@ fn footer(a: *app, f: *frame) {
       }
       waiting = if a.op.is-empty() and a.count > 0 and literal "$key$key" else "${a.op}$count$key"
     }
+    if waiting.is-empty() and a.input-target() is :some target and target.layer.region is :transcript and
+       target.layer.motion-count > 0 {
+      waiting = "${target.layer.motion-count}"
+    }
     let room = if waiting.is-empty() f.cols else (f.cols - 10).max(0)
     if waiting.non-empty() { let _ = f.label(room, y, f.cols - room, waiting, :text, :paper, false) }
     let msg = a.msg

@@ -78,6 +78,58 @@
     assert(a.text().matches("original\n"))
   }
 
+  fn(test-runtime) pending-characters-override-repeat-counts-and-panel-shortcuts() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 32)
+    let w = connect(a, "reader")
+    let layer = open(a, w, "a2b2cG\ntail")
+    for k in ["v", "2", "f", "2", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "a2b2")
+    for k in ["v", ";", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "a2")
+    for k in ["v", "f", "G"]: span[string] { key(a, k) }
+    assert(layer.scrollback-held)
+    assert-equals(layer.transcript-row.!, 0)
+    key(a, "y")
+    assert-equals(a.vim.registers.[0].value, "a2b2cG")
+    for k in ["f", "<Esc>", "2", "t", "<C-w>", "l"]: span[string] { key(a, k) }
+    assert(layer.reader-prefix is :idle)
+    assert-equals(layer.motion-count, 0)
+    assert(not layer.focused)
+    assert(a.text().matches("original\n"))
+  }
+
+  fn(test-runtime) character-find-keeps-graphemes-whole-and-stops-at-each-rendered-row() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 32)
+    let w = connect(a, "reader")
+    let layer = open(a, w, "α🌊é 👩‍💻\n\nother")
+    for k in ["v", "f", "e", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "α🌊é")
+    for k in ["\$", "v", "F", "🌊", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "🌊é 👩‍💻")
+    for k in ["f", "o", "v", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "🌊")
+    key(a, "}")
+    assert-equals(layer.transcript-row.!, 2)
+    key(a, "{")
+    assert-equals(layer.transcript-row.!, 0)
+    key(a, "f")
+    let next = open(a, w, "after replacement")
+    key(a, "l")
+    assert-equals(next.transcript-column, 2)
+    assert(next.reader-find.is-none())
+    key(a, "f")
+    update(a, w, "")
+    assert(a.transcript-key(next, "x"))
+    assert(next.reader-prefix is :idle)
+    assert(not a.transcript-key(next, "x"))
+  }
+
   fn(test-runtime) pointer-release-cannot-retarget-a-new-panel-with-the-same-name() {
     let a = editor/new()
     defer editor/destroy(a)

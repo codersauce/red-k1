@@ -2,6 +2,7 @@
 // column in the panel. A byte offset is only meaningful within one row.
 ns editor
 use plugins/view
+use plugins/panel-find
 
 type reading-point = { lines: span[transcript-line], row: size, byte: size }
 
@@ -65,6 +66,56 @@ ns for reading-point {
     true
   }
 
+  // A find stays within one rendered row. For backwards counts, rank
+  // matches from the front so a wide Unicode row needs at most two scans.
+  fn find(*self, search: panel-find, count: size): bool {
+    let text = self.text()
+    let stop = if search.backwards self.byte else text.len()
+    let left = count
+    let at: size = 0
+    if search.backwards {
+      let hits: size = 0
+      while at < stop {
+        if unicode/decode(text, at).value == search.code { hits = hits + 1 }
+        at = unicode/next(text, at, 0, 1).end
+      }
+      if hits < count return false
+      left = hits - count + 1
+      at = 0
+    } else { at = unicode/next(text, self.byte, 0, 1).end }
+    let previous = self.byte
+    while at < stop {
+      let next = unicode/next(text, at, 0, 1).end
+      if unicode/decode(text, at).value == search.code {
+        left = left - 1
+        if left == 0 {
+          if not search.till { self.byte = at }
+          else if not search.backwards { self.byte = previous }
+          else { self.byte = if next < text.len() next else at }
+          return true
+        }
+      }
+      previous = at
+      at = next
+    }
+    false
+  }
+
+  fn paragraph(*self, backwards: bool, count: size) {
+    let row = self.row
+    let step: size = if backwards -1 else 1
+    let edge = if backwards 0 else self.lines.len() - 1
+    for 0.until(count) {
+      if row == edge break
+      loop {
+        row = row + step
+        if row == edge break
+        if self.lines.[row].content.non-empty() and self.lines.[row - 1].content.is-empty() break
+      }
+    }
+    if reading-point/nearest(self.lines, row, self.column()) is :some target { self.* = target }
+  }
+
   fn class(self): size {
     if self.byte >= self.text().len() return 0
     let cp = unicode/decode(self.text(), self.byte).value
@@ -90,17 +141,51 @@ ns for reading-point {
   }
 }
 
-fn transcript-motion(layer: *view, key: string): bool {
-  let counting = key != "0" or layer.motion-count > 0
-  if counting and key.len() == 1 and key.[0].to-ascii-digit() is :some digit {
-    layer.motion-count = (layer.motion-count * 10 + digit.as-size()).min(100000)
-    return true
+ns for app {
+  fn transcript-key(*self, layer: *view, key: string): bool {
+    let count = layer.motion-count.max(1)
+    let search: ?panel-find = :none
+    if layer.reader-prefix is :find pending {
+      layer.reader-prefix = :idle
+      if not literal(key) return key != "<Tab>" and key != "<S-Tab>"
+      let find: panel-find = .{
+        backwards = pending.backwards, till = pending.till, code = unicode/decode(key, 0).value
+      }
+      // A miss still replaces the previous target for a later repeat.
+      layer.reader-find = :some find
+      search = :some find
+      count = pending.count
+    } else {
+      let counting = key != "0" or layer.motion-count > 0
+      if counting and key.len() == 1 and key.[0].to-ascii-digit() is :some digit {
+        layer.motion-count = (layer.motion-count * 10 + digit.as-size()).min(65535)
+        return true
+      }
+      layer.motion-count = 0
+      if self.transcript-select(layer, key) return true
+      if key == "m" and layer.transcript-selection.is-none() {
+        self.open-turn-actions(layer)
+        return true
+      }
+      if key == "f" or key == "F" or key == "t" or key == "T" {
+        layer.reader-prefix = :find .{ count, backwards = key == "F" or key == "T", till = key == "t" or key == "T" }
+        return true
+      }
+      if key == ";" or key == "," {
+        require layer.reader-find is :some prior else { return true }
+        search = :some (if key == ";" prior else prior | .{ backwards = not prior.backwards })
+      }
+    }
+    transcript-motion(layer, key, count, search)
   }
-  let count = layer.motion-count.max(1)
-  layer.motion-count = 0
+}
+
+fn transcript-motion(layer: *view, key: string, count: size, search: ?panel-find): bool {
   let bounds = transcript-layout(layer)
   let lines = bounds.lines
-  if lines.is-empty() return false
+  // A completed search prefix owns its argument even if a plugin
+  // cleared the panel between the two keystrokes.
+  if lines.is-empty() return search.is-some()
   let row = (layer.transcript-row ? bounds.offset).min(lines.len() - 1)
   let point = reading-point.{ lines, row, byte = 0 }
   point.at-column(layer.transcript-column)
@@ -110,7 +195,10 @@ fn transcript-motion(layer: *view, key: string): bool {
   let goal = point.column()
   let step: size = 0
   let visible = bounds.visible.max(1)
-  if key is {
+  if search is :some find {
+    if not point.find(find, count) return true
+  } else if key is {
+    "{" or "}" -> point.paragraph(key == "{", count),
     "j" or "<Down>" -> { step = 1 },
     "k" or "<Up>" -> { step = -1 },
     "G" or "g" -> {
@@ -162,10 +250,11 @@ fn transcript-motion(layer: *view, key: string): bool {
   } else { layer.transcript-goal = :none }
   // Following a resized tail changes the displayed offset. A motion
   // reveals its destination from the last explicit scroll position.
-  let first = if key == "G" (lines.len() - visible).max(0)
+  let tail = search.is-none() and key == "G"
+  let first = if tail (lines.len() - visible).max(0)
               else layer.transcript-start.min(point.row).max(point.row + 1 - visible)
-  layer.top = if key == "G" 0 else (lines.len() - visible - first).max(0)
-  layer.scrollback-held = key != "G"
+  layer.top = if tail 0 else (lines.len() - visible - first).max(0)
+  layer.scrollback-held = not tail
   layer.transcript-row = :some point.row
   layer.transcript-start = first
   layer.transcript-column = point.column()
