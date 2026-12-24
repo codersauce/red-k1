@@ -7,7 +7,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
-from terminal_views import difference, saved_grid, send_step
+from terminal_views import difference, resize_grid, saved_grid, send_step
 from welcome import first_launch, BINARY
 
 TEXT = "a🌊écde\n  second line\n\tlast\n"
@@ -108,6 +108,11 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
             ed.wait(lambda: "Take the guided tour" not in ed.screen)
         ed.sees("NOR" if helix else "NORMAL")
         for index, key in enumerate([*steps, ":w!\r", "u", ":w!\r"]):
+            if isinstance(key, tuple) and isinstance(key[0], int):
+                resize_grid(ed, *key)
+                settle(ed, .13)
+                views.append(saved_grid(ed, path))
+                continue
             key, mode = key if isinstance(key, tuple) else (key, None)
             submitting = key == "\r" and ed.lines.get(ed.rows, "").startswith(("/", "?"))
             before = ed.frames
