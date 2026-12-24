@@ -19,6 +19,12 @@ SAMPLES = (
     "This longer sample", "Could this be expressed",
 )
 KEYS = {"Space C": " C", "Space V": " V", "Space X": " X", "F6": F6, "F7": F7}
+CLEAR = {
+    "clear-character": ("vll", "VISUAL", (7, 1), b"fnrun() {}\nsecond\n"),
+    "clear-line": ("Vj", "V-LINE", (5, 2), b"fn run() {}\necond\n"),
+    "clear-reverse": ("jVk", "V-LINE", (5, 1), b"n run() {}\nsecond\n"),
+    "clear-block": ("\x16jl", "V-BLOCK", (6, 2), b"fn run() {}\nscond\n"),
+}
 CASES = {
     "vim": ("vim", "", "line 1", "NORMAL", "1:1"),
     "character": ("vim", "vj", "lines 1–2", "NORMAL", "1:1"),
@@ -30,6 +36,8 @@ CASES = {
     "no-clear": ("vim", "", "line 1", "NORMAL", "1:1"),
     "helix-vim-settings": ("helix", "", "line 1", "NOR 1/1", "1:1"),
 }
+
+CASES.update({name: CASES["vim"] for name in CLEAR})
 
 
 def sample(rows):
@@ -106,9 +114,21 @@ def trial(exe, reference, name):
             ed.send(KEYS[replace], frame=False)
             settle(ed, 0.15)
             assert check() != first
+        if name in CLEAR:
+            keys, selected_mode, caret, changed = CLEAR[name]
+            ed.send(keys, frame=False)
+            ed.sees(selected_mode)
         if clear:
             ed.send(KEYS[clear], frame=False)
             ed.wait(lambda: "╭───" not in ed.screen and "sample comment" not in ed.screen)
+        if name in CLEAR:
+            ed.wait(lambda: "NORMAL" in ed.screen and ed.cursor == caret)
+            assert path.read_bytes() == TEXT
+            ed.send("x", frame=False)
+            ed.sees("[+]")
+            save(changed)
+            ed.send("u", frame=False)
+            ed.wait(lambda: "fn run() {}" in ed.screen and "second" in ed.screen)
         if name == "select":
             ed.send("\x1b", frame=False)
             ed.sees("NOR")

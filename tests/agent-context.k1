@@ -32,6 +32,45 @@
     }
   }
 
+  fn(test-runtime) agent-blocks-follow-the-visible-columns-in-both-directions() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "abcde\n\tABCDE\n🌊ABCDE\n12345\n", :none)
+    b.indentation.tabstop = 4
+    a.mode = :block
+    let w = a.view()
+    let end = a.text().start(3) + 4
+    for reverse in [false, true]: span[bool] {
+      w.anchor = if reverse end else 4
+      w.cursor = if reverse 4 else end
+      assert-equals(conversation/selected-text(a, 128), "e\nA\nC\n5\n")
+      assert(value/prop(conversation/describe(a), "text").ends-with("e\nA\nC\n5\n"))
+    }
+    w.anchor = 1
+    w.cursor = a.text().start(3) + 1
+    // The left edge cuts through a tab and a two-cell glyph.
+    assert-equals(conversation/selected-text(a, 128), "b\n \n \n2\n")
+    w.anchor = a.text().start(1)
+    w.cursor = 0
+    assert-equals(conversation/selected-text(a, 128), "abcd\n\t\n")
+    assert-equals(conversation/selected-text(a, 5), "abcd\n")
+  }
+
+  fn(test-runtime) binary-check-follows-the-visible-tab-stop-beyond-the-excerpt() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "12345\n\t\0BCD\n12345\n", :none)
+    b.indentation.tabstop = 4
+    a.mode = :block
+    a.view().anchor = 4
+    a.view().cursor = a.text().start(2) + 4
+    assert(conversation/block-text(a, 2).is-none())
+    assert(not value/yes(value/field(conversation/describe(a), "included"), true))
+    a.view().anchor = 1
+    a.view().cursor = a.text().start(2) + 1
+    assert-equals(conversation/block-text(a, 99).!, "2\n \n2\n")
+  }
+
   fn(test-runtime) block-omission-checks-only-selected-columns-even-after-the-limit() {
     let a = editor/new()
     defer editor/destroy(a)

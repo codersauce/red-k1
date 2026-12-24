@@ -275,7 +275,7 @@
     }
     finish-mode(a)
     if cmd is {
-      "select" -> { a.leader("a") },
+      "select" -> a.select-buffer-lines(),
       "search" -> a.key("/"),
       _ -> a.command(cmd)
     }

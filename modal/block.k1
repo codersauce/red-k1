@@ -70,20 +70,22 @@ ns for block-shape {
   fn copy-row(self, out: *string-builder, t: *doc/text, row: block-row, tabs: unicode/stops): bool {
     // A row ending exactly on the left edge contributes an empty
     // string. A shorter row yanks a full row of virtual spaces.
-    let selected = self.selected-text(t, row, tabs)
+    let selected = self.selected-text(t, row, tabs, disk/LIMIT - out.peek().len())
     let bytes = if row.short self.right - self.left else selected.len()
     if out.peek().len() + bytes + 1 > disk/LIMIT return false
     out.writeln(if row.short spaces(bytes) else selected)
     true
   }
 
-  fn selected-text(self, t: *doc/text, row: block-row, tabs: unicode/stops): string {
+  // Stop expanding boundaries once the caller has enough bytes to check
+  // its own limit. Keep complete graphemes, even at the requested edge.
+  fn selected-text(self, t: *doc/text, row: block-row, tabs: unicode/stops, need: size): string {
     let text = t.slice(row.from, row.to)
     if row.before == 0 and row.after == 0 return text
     let out = string-builder/new()
     let at: size = 0
     let col = self.left - row.before
-    while at < text.len() {
+    while at < text.len() and out.peek().len() < need {
       let g = unicode/next(text, at, col, tabs)
       let end = col + g.cells
       if col >= self.left and end <= self.right out.write(text.slice(at, g.end))

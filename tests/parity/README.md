@@ -846,6 +846,8 @@ env PYTHONPATH=tests python3 -m unittest agent_prompt_test conversation_test age
 
 [Workspace shortcuts](../workspace-rows.k1) verify that an action chosen in an old menu cannot act on a replaced model. The history trials also open **?** and **F1**, search by action, run Revert, resize the file pane, change wrapping, and exercise pointer selection and dragging.
 
+Run `python3 tests/parity/agent_selection.py path/to/red` with the local provider fixture. Each trial checks that opening the prompt sends no turn. After Enter it checks the submitted excerpt and the `get_editor_state` reply, then the selection, saved edit and undo. The block fixtures also check the displayed cells at tab and wide character boundaries. Use `--strict` to compare the raw excerpts. [Sample comments](sample_comments.py) test all four Visual clear operations by saving the next single-character edit and undoing it.
+
 [Agent shortcuts](vim_agent_keys.py) send a Vim shortcut and `dd` in one terminal
 write. Check the draft or filter, the stand-in's recorded turns and the first edit
 after closing the panel. The disabled cases test the warning and its dismissal

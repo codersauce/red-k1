@@ -99,27 +99,23 @@ fn selected-text(a: *app, limit: size): string {
   t.slice(range.from, end)
 }
 
-// A block uses grapheme columns and contributes one newline per row.
-// A NUL outside the chosen columns does not belong to the selection.
+// Use the same display cells as painting and yanking. A partial tab or
+// wide glyph contributes spaces, and a short row contributes only LF.
 fn block-text(a: *app, limit: size): ?string {
   let t = a.text()
-  let w = a.view()
-  let first = t.row(w.anchor)
-  let last = t.row(w.cursor)
-  let start = unicode/grapheme-index(t.line(first), w.anchor - t.start(first))
-  let stop = unicode/grapheme-index(t.line(last), w.cursor - t.start(last))
+  let shape = a.rectangle()
+  let tabs = a.indent-options().tabs()
   let out = string-builder/new()
   let full = false
-  let end = t.end(first.max(last))
-  for row in first.min(last).until(first.max(last) + 1) {
+  let end = t.end(shape.last)
+  for row in shape.first.until(shape.last + 1) {
     if full and not t.contains-byte(t.start(row), t.end(row), '\0') continue
-    let line = t.line(row)
-    let left = unicode/grapheme-byte(line, start.min(stop))
-    let right = unicode/grapheme-byte(line, start.max(stop) + 1)
-    let part = line.slice(left, right)
-    if part.contains('\0') return :none
+    let range = shape.range(t, row, tabs)
+    // Even a byte past the excerpt limit can make the selection binary.
+    if t.contains-byte(range.from, range.to, '\0') return :none
     if full continue
     let room = limit - out.peek().len()
+    let part = shape.selected-text(t, range, tabs, room)
     if room <= part.len() out.write(part.take(unicode/floor(part, room)))
     else out.writeln(part)
     full = room <= part.len() + 1

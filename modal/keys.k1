@@ -1,4 +1,5 @@
 ns editor
+use std/json/json
 
 ns for app {
   fn start-g-operator(*self, op: string, count: size) {
@@ -20,12 +21,14 @@ ns for app {
     let count = (self.count.max(1) * self.op-count.max(1)).min(100000)
     let pending = self.pending
     let prefix = commands/key-prefix(self)
+    let binding: ?json = :none
     if prefix.non-empty() {
       // A missing continuation consumes just the prefix, even for Esc.
       // Keep the active selection and repeat count for the next motion.
       let label = setting-key(key)
       let outline = prefix == "Space" and label == "o" and self.active().syntax.lang == "markdown"
-      if (not outline) and commands/continuations(self, prefix).get(label).is-none() {
+      binding = commands/continuations(self, prefix).get(label)
+      if (not outline) and binding.is-none() {
         self.pending = ""
         return
       }
@@ -52,12 +55,11 @@ ns for app {
     }
     if pending == "Space" {
       self.pending = ""
-      self.leader(key)
+      self.leader(key, binding ? json:null)
       if self.pending.is-empty() self.reset-keys()
       return
     }
     if pending == "Space c" or pending == "Space h" {
-      let binding = commands/continuations(self, pending).get(setting-key(key))
       self.reset-keys()
       if binding is :some action self.mapped-action(action, 0)
       return

@@ -51,6 +51,22 @@ class ConversationTest(unittest.TestCase):
         ed.sees("Agent prompt")
         ed.send(prompt + "\r", frame=False)
 
+    def test_block_selection_matches_the_two_contexts_and_the_next_edit(self):
+        from parity.agent_selection import run
+        from terminal_test import BINARY
+
+        for case in ("indent", "inside-wide", "reverse-indent", "full-tab"):
+            with self.subTest(case=case):
+                run(BINARY, False, self.root / case, case)
+
+    def test_clearing_visual_comments_leaves_only_the_caret_as_an_edit_target(self):
+        from parity.sample_comments import CLEAR, trial
+        from terminal_test import BINARY
+
+        for case in CLEAR:
+            with self.subTest(case=case):
+                trial(BINARY, False, case)
+
     def test_only_configured_features_and_exact_mcp_names_are_enabled(self):
         self.prefs.with_name("config.toml").write_text("""
 [agent]

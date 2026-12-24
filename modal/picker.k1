@@ -365,7 +365,13 @@ ns for app {
     }
   }
 
-  fn leader(*self, key: string) {
+  fn select-buffer-lines(*self) {
+    self.jump(0)
+    self.toggle-visual(:lines)
+    self.jump(self.text().start(self.text().rows() - 1))
+  }
+
+  fn leader(*self, key: string, binding: std/json/json) {
     if key is {
       "?" -> self.begin-picker(:commands, ""),
       "o" -> { if self.active().syntax.lang == "markdown" self.markdown-outline() },
@@ -377,8 +383,9 @@ ns for app {
       "N" -> self.last-inline(),
       "[" or "]" -> { self.pending = if (key == "[") "Space [" else "Space ]" },
       "C" or "X" or "v" or "x" or "w" or "k" or "g" or "b" or "t" or "m" or "s" -> {
-        let normal = value/nested(config/BUILTIN, "keys", "normal")
-        self.mapped-action(value/nested(normal, " ", key), 0)
+        // Visual entries can include a second action, such as returning
+        // to Normal after clearing comments. Use the resolved sequence.
+        self.mapped-action(binding, 0)
       },
       "i" -> self.prepare-agent(true, ""),
       "A" -> self.agent-prompt("Agent"),
@@ -392,11 +399,7 @@ ns for app {
       "." -> self.request-language(:code-actions, ""),
       "p" -> { self.switch-relative(-1); self.publish-views(:action "PreviousBuffer") },
       " " -> { self.alternate(); self.publish-views(:action "AlternateBuffer") },
-      "a" -> {
-        self.jump(0)
-        self.toggle-visual(:lines)
-        self.jump(self.text().start(self.text().rows() - 1))
-      },
+      "a" -> self.select-buffer-lines(),
       _ -> {}
     }
   }
