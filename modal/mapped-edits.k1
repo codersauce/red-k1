@@ -286,8 +286,6 @@ ns for app {
   fn mapped-range(*self, action: range-action, from: size, to: size, lines: bool, label: string) {
     let t = self.text()
     let text = t.slice(from, to)
-    // Keep the exact bytes. put-lines supplies the separator according
-    // to the destination, even for an unterminated final source line.
     if action is :yank {
       if text.non-empty() self.default-register(text, lines)
       return

@@ -178,7 +178,12 @@ ns for app {
        self.clipboard-mode() != "none" self.copy-text(text)
   }
 
-  fn remember(*self, text: string, lines: bool, block: bool, action: register-write) {
+  fn remember(*self, contents: string, lines: bool, block: bool, action: register-write) {
+    // A linewise register owns its final separator even if the source
+    // ends at EOF. Give the clipboard the same bytes as the register.
+    let text = if lines and contents.non-empty() and not contents.ends-with("\n") {
+      contents.concat("\n")
+    } else contents
     let v = self.vim.&
     // Named editor actions replace only the default register. The Vim
     // operators also maintain the yank, small-delete and numbered slots.

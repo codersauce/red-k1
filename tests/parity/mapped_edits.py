@@ -135,8 +135,8 @@ for n in (1, 2, 7, 20):
     add(f"direct-replace-{n}", f'{{ReplaceCharsAtCursor={{count={n},character="雪"}}}}',
         [F6], MIXED, same=n > 7)
 
-# These bindings request a complete line ending at EOF. Rust's normal
-# yank preserves its final character and separator even without a final LF.
+# Current Red keeps whole lines in a linewise register. Keep the original
+# failures and the independent typed controls for earlier builds.
 BARE = "one\ntwo\nthree"
 YANKS = {}
 
@@ -164,7 +164,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
-    parser.add_argument("--strict", action="store_true", help="Compare the mapped yank literally")
+    parser.add_argument("--legacy-yanks", action="store_true", help="Check the pre-47b768e6 register behavior")
+    parser.add_argument("--strict", action="store_true", help="Compare the original mapped keys on older builds too")
     args = parser.parse_args()
+    if not args.legacy_yanks:
+        for name, (_, (_, _, expected)) in YANKS.items():
+            CASES[name] = (*CASES[name], expected)
     compare(args.red.resolve(), args.cases or CASES, CASES, UNCHANGED, launch=OPTIONS.__getitem__,
-            controls=None if args.strict else YANKS)
+            controls=YANKS if args.legacy_yanks and not args.strict else None)

@@ -130,10 +130,9 @@ ns for app {
     // Line changes keep the existing terminator outside the replaced range.
     if r.lines and op == "c" { end = t.end(last) }
     let old = t.slice(start, end)
-    let payload = if r.lines and not old.ends-with("\n") old.concat("\n") else old
     let write: register-write = if direct.is-some() :direct else if op == "y" :yank
                                 else if r.numbered :numbered else :remove
-    self.remember(payload, r.lines, false, write)
+    self.remember(old, r.lines, false, write)
     if self.visual() and direct.is-none() and op != "c" self.anchor-table(start)
     if op == "y" {
       self.reveal-after-page()
@@ -219,8 +218,7 @@ ns for app {
     let first = t.row(if direct cursor else area.from)
     self.place-put(put, first, cursor, if direct reg.value else text, reg.lines or area.lines)
     if after {
-      let removed = if area.lines and not old.ends-with("\n") old.concat("\n") else old
-      self.remember(removed, area.lines, false, if direct :direct else :remove)
+      self.remember(old, area.lines, false, if direct :direct else :remove)
     }
     self.commit-vim-edit()
   }
