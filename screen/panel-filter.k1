@@ -102,25 +102,98 @@ fn reveal-filter-selection(layer: *plugins/view) {
 }
 
 fn draw-exchange(f: *frame, area: rect, preview: json) {
-  let lines: list[string] = ["LAST EXCHANGE"]
-  let issue = value/prop(preview, "error")
-  let room = (area.width - 1).max(1)
-  if value/yes(value/field(preview, "loading"), false) lines.append("Loading preview…")
-  else if issue.non-empty() lines.append(issue)
-  else {
-    lines.append("YOU")
-    let prompt = value/prop(preview, "prompt")
-    if prompt.is-empty() { prompt = "No previous prompt" }
-    let budget = ((area.height - 1) / 3).max(1).min((area.height - 4).max(0))
-    for line in composer/rows(prompt, room).take(budget) { lines.append(line.text) }
-    if area.height - lines.len > 3 lines.append("")
-    lines.append("AGENT")
-    let reply = value/prop(preview, "response")
-    if reply.is-empty() { reply = "No response yet" }
-    for line in composer/rows(reply, room) { lines.append(line.text) }
+  let inset: size = if area.width > 2 1 else 0
+  let x = area.x + inset
+  let width = area.width - inset
+  let end = area.y + area.height
+  if width <= 0 or area.height <= 0 return
+  filter-field(f, x, area.y, width, "LAST EXCHANGE", :surface-accent, :paper, true)
+  let y = area.y + 1
+  if y >= end return
+  let loading = value/yes(value/field(preview, "loading"), false)
+  let error = value/prop(preview, "error")
+  if loading or error.non-empty() {
+    let message = if loading "Loading preview…" else error
+    let ink: role = if loading :surface-secondary else :diagnostic-error
+    for line in plain-lines(message, width).take(end - y) {
+      let _ = f.label(x, y + it-index, width, line.content, ink, :paper, false)
+    }
+    return
   }
-  for text in lines.as-span().take(area.height) {
-    let _ = f.label(area.x + 1, area.y + it-index, room, elide-right(text, room), if it-index == 0 :cyan else :text, :paper, it-index == 0)
+  let _ = f.label(x, y, width, "YOU", :surface-secondary, :paper, false)
+  y = y + 1
+  let prompt = value/prop(preview, "prompt")
+  if prompt.is-empty() { prompt = "No previous prompt" }
+  let budget = ((area.height - 1) / 3).max(1)
+  for line in plain-lines(prompt, width).take(budget) {
+    if y + 2 >= end break
+    let _ = f.label(x, y, width, line.content, :surface-text, :paper, false)
+    y = y + 1
+  }
+  if end - y > 3 { y = y + 1 }
+  if y >= end return
+  let _ = f.label(x, y, width, "AGENT", :surface-accent, :paper, true)
+  y = y + 1
+  let reply = value/prop(preview, "response")
+  if reply.is-empty() { reply = "No response yet" }
+  let rows: list[text-panel/row] = []
+  let links: list[text-panel/link] = []
+  let base: size = 0
+  for part in reply.split("\n") {
+    if rows.len >= end - y break
+    text-panel/append(rows.&, links.&, part, base, width, true)
+    base = base + part.len() + 1
+  }
+  for row in rows.as-span().take(end - y) { row.paint(f, x, y + it-index, width) }
+}
+
+fn filter-field(f: *frame, x: size, y: size, room: size, text: string, ink: role, bg: role, bold: bool) {
+  let used = f.label(x, y, room, elide-right(text, room), ink, bg, bold)
+  if used < room { let _ = f.label(x + used, y, room - used, spaces(room - used), ink, bg, bold) }
+}
+
+fn filter-hints(f: *frame, x: size, y: size, width: size, tabs: bool) {
+  let used: size = 0
+  for hint in ["↑↓ select", "Enter resume", "Esc back", "Alt-P peek", "Alt-S scope"]: span[string] {
+    if tabs and hint == "Alt-S scope" break
+    let gap = if used > 0 5 else 0
+    if used + gap + display-cells(hint) > width break
+    if gap > 0 { let _ = f.label(x + used, y, gap, "  ·  ", :surface-muted, :paper, false) }
+    let pair = hint.split-once(" ")
+    used = used + gap
+    used = used + f.label(x + used, y, width - used, pair.before, :surface-accent, :paper, true) + 1
+    used = used + f.label(x + used, y, width - used, pair.after.!, :surface-secondary, :paper, false)
+  }
+}
+
+fn draw-filter-result(f: *frame, area: rect, y: size, row: filter-row, selected: bool) {
+  let x = area.x
+  let width = area.width
+  if row.group {
+    let group = row.text.split-once("─")
+    let n = f.label(x, y, width, group.before, :surface-accent, :paper, true)
+    if n < width { let _ = f.label(x + n, y, width - n, repeated("─", width - n), :surface-muted, :paper, false) }
+    return
+  }
+  if row.action.is-empty() {
+    let _ = f.label(x, y, width, elide-right(row.text, width), :surface-text, :paper, false)
+    return
+  }
+  let card = if selected screen/FILTER_ACTIVE else screen/FILTER
+  f.fill-styled(x, y, width, card.blank, card.background)
+  let inset: size = if width > 2 2 else 0
+  if inset > 0 { f.put(x, y, if selected "▌" else "│", 1, card.edge, :paper, false) }
+  if not row.second {
+    filter-field(f, x + inset, y, width - inset, row.text, card.primary, card.background, true)
+    return
+  }
+  let used = inset
+  for part in elide-right(row.text, width - inset).split(" · ") {
+    if used >= width break
+    if it-index > 0 { used = used + f.label(x + used, y, width - used, " · ", card.muted, card.background, false) }
+    let source = part == "Red" or part == "Continue in Red"
+    let color = if source card.edge else if it-index == 0 card.secondary else card.muted
+    used = used + f.label(x + used, y, width - used, part, color, card.background, source and selected)
   }
 }
 
@@ -137,9 +210,10 @@ fn draw-panel-filter(f: *frame, layer: *plugins/view) {
   let col = unicode/column(text, draft.view().cursor, 1)
   let skip = unicode/at-column(text, (col + 3 - width).max(0), 1)
   let label = if text.is-empty() value/prop(filter.options.data, "placeholder") else text.drop(skip)
-  let _ = f.label(box.x, y - 1, box.width, repeated("─", box.width), :edge, :paper, false)
-  let _ = f.label(x, y, 2, "⌕", :cyan, :paper, true)
-  let _ = f.label(x + 2, y, width - 2, elide-right(label, width - 2), if text.is-empty() :hint else :text, :paper, false)
+  let _ = f.label(box.x, y - 1, box.width, repeated("─", box.width), :surface-muted, :paper, false)
+  let card = screen/FILTER
+  let _ = f.label(x, y, 2, "⌕ ", card.edge, card.background, false)
+  filter-field(f, x + 2, y, width - 2, label, if text.is-empty() card.secondary else card.primary, card.background, false)
   if layer.focused {
     f.hide = false
     f.bar = true
@@ -149,41 +223,26 @@ fn draw-panel-filter(f: *frame, layer: *plugins/view) {
   let last: size = 0
   for tab in layout.tabs {
     let selected = tab.index == filter.tab
-    let w = (tab.end - tab.start).min(width - tab.start)
-    let _ = f.label(x + tab.start, y + 1, w, " ${tab.label} ", :choice, if selected :selection else :paper, selected)
+    let ink: role = if selected screen/FILTER_ACTIVE.edge else :surface-secondary
+    let bg: role = if selected screen/FILTER_ACTIVE.background else :paper
+    filter-field(f, x + tab.start, y + 1, width - tab.start, " ${tab.label} ", ink, bg, selected)
     last = tab.end
   }
-  if last > 0 and last + 6 <= width { let _ = f.label(x + last + 3, y + 1, 3, "Tab", :dim, :paper, false) }
+  if last > 0 and last + 6 <= width { let _ = f.label(x + last + 3, y + 1, 3, "Tab", :surface-muted, :paper, false) }
   let list = layout.list
-  let hints = ""
-  for hint in ["↑↓ select", "Enter resume", "Esc back", "Alt-P peek"]: span[string] {
-    let next = if hints.is-empty() hint else "$hints  ·  $hint"
-    if display-cells(next) > width break
-    hints = next
-  }
-  if list.y - 2 < end { let _ = f.label(x, list.y - 2, width, hints, :dim, :paper, false) }
-  if list.y - 1 < end { let _ = f.label(x, list.y - 1, width, repeated("─", width), :edge, :paper, false) }
+  if list.y - 2 < end filter-hints(f, x, list.y - 2, width, layout.tabs.non-empty())
+  if list.y - 1 < end { let _ = f.label(x, list.y - 1, width, repeated("─", width), :surface-muted, :paper, false) }
   for row in layout.rows.drop(layout.first).take(list.height) {
     let line = list.y + it-index
     if line >= end break
-    let action = row.action.non-empty()
-    let selected = action and row.action == filter.selected
-    let offset = if action 2 else 0
-    let bg: role = if selected :selection else :paper
-    if action {
-      f.fill(list.x, line, list.width, bg)
-      let _ = f.label(list.x, line, 2, if selected "▌" else "│", :cyan, bg, selected)
-    }
-    let room = list.width - offset
-    let _ = f.label(list.x + offset, line, room, elide-right(row.text, room),
-                    if row.group :cyan else if row.second :dim else :text, bg, selected or row.group)
+    draw-filter-result(f, list, line, row, row.action.non-empty() and row.action == filter.selected)
   }
   if layout.preview.width > 0 {
     let p = layout.preview
     if layout.split {
-      for i in 0.until(p.height) { f.put(p.x - 1, p.y + i, "│", 1, :edge, :paper, false) }
-    } else { let _ = f.label(x, p.y - 1, width, repeated("─", width), :edge, :paper, false) }
+      for i in 0.until(p.height) { f.put(p.x - 1, p.y + i, "│", 1, :surface-muted, :paper, false) }
+    } else { let _ = f.label(x, p.y - 1, width, repeated("─", width), :surface-muted, :paper, false) }
     draw-exchange(f, p, filter.preview.data)
   }
-  if layer.status.non-empty() { let _ = f.label(x, end - 1, width, layer.status, :dim, :paper, false) }
+  if layer.status.non-empty() { let _ = f.label(x, end - 1, width, layer.status, :surface-secondary, :paper, false) }
 }

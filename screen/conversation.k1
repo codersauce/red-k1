@@ -87,9 +87,8 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
   if composer-visible and layer.composer.area is :some draft {
     let label = value/field(layer.options.data, "composer")
     let scroll = (layout.row + 1 - rows).max(0)
-    if layer.disabled {
-      for i in 0.until(rows) { f.fill-styled(x + 3, top + 1 + i, line-width, :surface-muted, :paper) }
-    }
+    let base: role = if layer.disabled :surface-muted else :surface-text
+    for i in 0.until(rows) { f.fill-styled(x + 3, top + 1 + i, line-width, base, :paper) }
     if draft.text().len() == 0 {
       let _ = f.label(x + 1, top + 1, 2, "›", rail, :paper, focused)
       let hint = value/prop(label, "placeholder")
@@ -100,8 +99,7 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
         let active = layer.focused and layer.region is :prompt and scroll + it-index == layout.row
         let guide: role = if active rail else :surface-muted
         let _ = f.label(x + 1, top + 1 + it-index, 2, if active "›" else "│", guide, :paper, active and focused)
-        let ink: role = if layer.disabled :surface-muted else :surface-text
-        let _ = f.label(x + 3, top + 1 + it-index, line-width, row.text, ink, :paper, false)
+        let _ = f.label(x + 3, top + 1 + it-index, line-width, row.text, base, :paper, false)
       }
     }
     if focused {

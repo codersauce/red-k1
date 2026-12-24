@@ -20,6 +20,11 @@ def trial(exe, reference, scenario):
                 for line in lines
             ], caret))
 
+        def closed():
+            # A terminal read can contain the repainted title and the lower
+            # half of the old pane. Wait for its full divider to disappear.
+            frame("1 first", absent=("Agent ·", "│"))
+
         def answered(n):
             frame(f"Fixture answer {n}.", "Worked for", "Ask a follow-up", absent=(
                 "agent working", "Writing…", "Thinking…", "Working…", "Pondering…", "Mulling it over…",
@@ -103,7 +108,7 @@ def trial(exe, reference, scenario):
             frame("NAV · a edit")
             send(":AgentClose")
             send("Enter")
-            frame("1 first", absent=("Agent ·",))
+            closed()
             send(":AgentOpen")
             send("Enter")
             frame("› draft", "Fixture answer 1.")
@@ -120,7 +125,7 @@ def trial(exe, reference, scenario):
                 send("a draft")
                 frame("› a draft")
                 send("M-w")
-                frame("1 first", absent=("Agent ·",))
+                closed()
                 send(" A")
                 frame("› a draft", "Fixture answer 1.")
                 send("Enter")
@@ -151,7 +156,7 @@ def trial(exe, reference, scenario):
             answered(len(expected) + 1)
             expected.append(("local-2", "fresh"))
             send("M-w")
-            frame("1 first", absent=("Agent ·",))
+            closed()
 
         requests = messages(root, "turn/start")
         actual = [(q["threadId"], q["input"][0]["text"]) for q in requests]

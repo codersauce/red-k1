@@ -7,16 +7,7 @@ ns for app {
 
   fn begin-agent-prompt(*self, command: string): bool {
     if value/yes(value/field(self.config, "disable_ai"), false) return false
-    if not self.invoke-plugin(command, "") return false
-    // The plugin reads prompt history asynchronously. Protect keystrokes
-    // arriving in the same terminal read as Space A from reaching the file.
-    for w in self.workers {
-      if w.path == "builtin:agent" and (not w.failed) and w.dialog.is-empty() {
-        w.opening = :composer
-        break
-      }
-    }
-    true
+    self.invoke-plugin(command, "")
   }
 
   fn prepare-agent(*self, inline: bool, initial: string) {

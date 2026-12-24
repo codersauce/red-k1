@@ -14,7 +14,6 @@ type panel-filter = {
   top: size,
   approved: bool,
   tab: size,
-  was-focused: bool,
   prior-region: text-focus
 }
 
@@ -76,8 +75,9 @@ ns for view {
     let data = value/with-field(options, "placeholder", :str hint)
     if search.active() search.leave()
     let _ = search.options.set(data).try
-    search.was-focused = self.focused
-    search.prior-region = self.region
+    // Opening from the editor borrowed neither the draft nor a transcript
+    // cursor. Escape then returns to panel navigation.
+    search.prior-region = if self.focused self.region else :actions
     search.input.begin(a.allocate-buffer-id(), value/prop(options, "query"), [])
     let id = value/prop(options, "tab")
     search.tab = search.tabs().find-index(fn[id] item. value/prop(item, "id") == id) ? 0
@@ -90,7 +90,8 @@ ns for view {
   fn exit-filter(*self, a: *editor/app) {
     let search = self.filter.&
     if not search.active() return
-    self.focused = search.was-focused
+    // Closing a temporary search restores the region inside the pane.
+    // Leave keyboard focus where it is, including an explicit pane switch.
     self.region = search.prior-region
     search.leave()
     a.layout()

@@ -282,6 +282,10 @@ empty result with no diagnostics can still delete the selection. Use
 
 Run `python3 tests/parity/helix_filters.py .cache/reference/target/release/red` on Unix to test late filter results after the cursor moves away and back. Closing the originating split and keeping only a different split both stop the child process. The driver checks that a new filter can run and that undo restores the file.
 
+Use [the Vim pane tests](vim_windows.py) to check which file receives the first edit
+after each Ctrl-W binding. They save the change, verify every sibling file and undo.
+The `follow` case moves from a Markdown link to its destination before editing.
+
 Use `python3 tests/parity/windows.py .cache/reference/target/release/red` for keyboard and mouse divider changes, nested splits, zoom and balance. The focus cases exercise all four directions, previous panes and edges with `wrap_window_navigation` on and off. Compare the full styled grid and both cursor positions through focus loss, an interrupted drag and terminal resizing. The [callback comparison](file_events.py) also checks the order of individual divider moves within a single input batch.
 
 Use `python3 tests/parity/divider_themes.py .cache/reference/target/release/red` for the split divider at rest, during keyboard resize and after release. Check every cell across all bundled themes and 12 fixtures with transparency, low contrast and accent fallbacks.
@@ -648,6 +652,8 @@ python3 tests/parity/agent_history.py .cache/editor-update/target/release/red
 python3 tests/parity/agent_models.py .cache/editor-update/target/release/red
 python3 tests/parity/agent_lifecycle.py .cache/editor-update/target/release/red
 python3 tests/parity/agent_sessions.py .cache/editor-update/target/release/red
+python3 tests/parity/vim_agent_keys.py .cache/editor-update/target/release/red
+python3 tests/parity/session_themes.py .cache/editor-update/target/release/red
 python3 tools/agent_tools.py .cache/editor-update --check
 python3 tests/parity/agent_tools.py .cache/editor-update/target/release/red
 python3 tests/parity/annotations.py .cache/editor-update/target/release/red
@@ -674,6 +680,14 @@ env PYTHONPATH=tests python3 -m unittest agent_prompt_test conversation_test age
 [History trials](agent_history.py) compare visible cells and the caret through filtering, detail navigation, layout changes, conflict detection, and undo. After a resize, tmux can include cells beyond the current width. The test uses the reported width on each side and checks the expanded grid again. Two checkpoints separately validate the corrected preview after an empty filter. [Process tests](../plugin_test.py) check that filter text cannot trigger Revert and that the highlighted edit, its preview, the buffer after reverting and the result of undo agree.
 
 [Workspace shortcuts](../workspace-rows.k1) verify that an action chosen in an old menu cannot act on a replaced model. The history trials also open **?** and **F1**, search by action, run Revert, resize the file pane, change wrapping, and exercise pointer selection and dragging.
+
+[Agent shortcuts](vim_agent_keys.py) send a Vim shortcut and `dd` in one terminal
+write. Check the draft or filter, the stand-in's recorded turns and the first edit
+after closing the panel. The disabled cases test the warning and its dismissal
+separately. Pass `--strict` to show those differences. The [session theme
+test](session_themes.py) uses a local history. It checks the complete styled
+grid when opening the list, changing the selection, previewing the last exchange
+and returning to panel navigation.
 
 [Pane lifecycle tests](agent_lifecycle.py) compare Clear, Close, New, queued messages and mouse edits. [Session browser tests](agent_sessions.py) compare query and preview requests, scope changes, keyboard and mouse selection, resizing and text carried over to a fresh thread. [K1 lifetime tests](../agent-sessions.k1) cover scratch resets, separate draft ownership and omission of tool calls from history transfers.
 

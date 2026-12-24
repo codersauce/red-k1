@@ -19,7 +19,7 @@ ns for app {
           w.launch-ticket = self.plugin-ticket()
           if w.rpc { w.clipboard-action = :launch self.copy-input() }
           if w.path == workspace/TREE and launch.starts-with("NeoTree") { w.opening = :tree }
-          w.expect-picker(self, launch.split-once(" ").before)
+          w.expect-input(self, launch.split-once(" ").before)
         }
         if w.automatic {
           for entry in self.bundled {
@@ -221,7 +221,7 @@ ns for app {
         return
       }
     }
-    w.expect-picker(self, cmd)
+    w.expect-input(self, cmd)
     if w.path == workspace/TREE and cmd.starts-with("NeoTree") {
       self.session.sidebar.scoped = cmd != "NeoTree"
       self.session.sidebar.restoring = false
@@ -317,7 +317,7 @@ ns for app {
         w.set-text(w.launch.&, launch)
         w.launch-ticket = self.plugin-ticket()
         if w.rpc { w.clipboard-action = :launch self.copy-input() }
-        w.expect-picker(self, command)
+        w.expect-input(self, command)
       } else self.warn("Plugin still starting")
       return
     }

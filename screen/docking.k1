@@ -151,7 +151,7 @@ fn draw-border(a: *app, f: *screen/frame, panel: *dock/pane, focused: bool, plai
                   else { if ascii "-" else "─" }
   for y in line.y.until(line.y + line.height) {
     for x in line.x.until(line.x + line.width) {
-      f.put(x, y, separator, 1, if active :accent else if plain :surface-text else :edge, :paper, active)
+      f.put(x, y, separator, 1, if active :accent else if plain :text else :edge, :paper, active)
     }
   }
 }

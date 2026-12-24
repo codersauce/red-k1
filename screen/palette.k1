@@ -98,7 +98,7 @@ ns for palette {
     let menu = next.picker-colors(colors, canvas)
     next.dialog-colors(colors, bg, light, tones, menu)
     next.explore-colors(value/field(theme, "colors"), canvas, menu)
-    next.surface-colors(colors, bg, light)
+    next.surface-colors(colors, canvas, menu)
     next.history-colors(theme, light)
     next.brackets = bracket-colors/read(colors)
     let pair = next.brackets.over(channels(next.rgb.[role:text.enum-value().as-size()]), bg)
@@ -327,6 +327,8 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
       :hx-field, :hx-field-point, :hx-pair-selection, :hx-pair-ink, :hx-pair-point, :hx-pair-point-ink,
       :hx-point, :hx-active-point, :hx-point-ink, :hx-active-point-ink, :hx-empty, :hx-empty-ink, :hx-candidate, :hx-hint,
       :pair-ink, :pair-paper, :action-bg, :action-text, :result-selection, :preview-focus,
+      :filter-blank, :filter-active-blank, :filter-bg, :filter-text, :filter-secondary, :filter-muted, :filter-edge, :filter-active-bg,
+      :filter-active-text, :filter-active-secondary, :filter-active-muted, :filter-active-edge,
       :prompt-bg, :prompt-edge, :prompt-text, :prompt-muted, :prompt-active-bg, :prompt-active-edge, :prompt-active-text,
       :dialog, :dialog-text, :dialog-edge, :dialog-key, :dialog-hint, :decision-key, :decision-text, :decision-error, :decision-selected-key, :decision-selected-divider,
       :dialog-selection, :dialog-selected-text, :list-selection, :selected-link, :added,
@@ -358,14 +360,41 @@ fn card-background(colors: json, key: string, paper: channel-color, fallback: ch
   tint.rgb.over(paper, tint.opacity)
 }
 
+type filter-card = { background: role, blank: role, primary: role, secondary: role, muted: role, edge: role }
+let FILTER: filter-card = .{
+  background = :filter-bg, blank = :filter-blank, primary = :filter-text, secondary = :filter-secondary,
+  muted = :filter-muted, edge = :filter-edge
+}
+let FILTER_ACTIVE: filter-card = .{
+  background = :filter-active-bg, blank = :filter-active-blank, primary = :filter-active-text, secondary = :filter-active-secondary,
+  muted = :filter-active-muted, edge = :filter-active-edge
+}
+
 ns for palette {
-  fn surface-colors(*self, colors: json, paper: channel-color, light: bool) {
-    let primary = swatch(colors, ["editor.foreground"], channels(color(:text, light))).contrast(paper, 4.5)
-    let secondary = swatch(colors, ["descriptionForeground"], primary)
-    let muted = swatch(colors, ["editorLineNumber.foreground"], secondary).contrast(paper, 3.0)
-    let accent = swatch(colors, ["textLink.foreground", "editorInfo.foreground", "focusBorder"], primary).contrast(paper, 4.5)
+  fn filter-colors(
+    *self, card: filter-card, bg: channel-color, primary: channel-color, secondary: channel-color,
+    muted: channel-color, edge: channel-color
+  ) {
+    self.set-color(card.background, bg)
+    self.set-color(card.primary, primary.contrast(bg, 4.5))
+    self.set-color(card.secondary, secondary.contrast(bg, 4.5))
+    self.set-color(card.muted, muted.contrast(bg, 3.0))
+    self.set-color(card.edge, edge.contrast(bg, 4.5))
+  }
+
+  fn surface-colors(*self, colors: json, canvas: editor-canvas, menu: menu-colors) {
+    // Preserve alpha until each role is blended with the panel surface.
+    let paper = canvas.base
+    let light = canvas.light()
+    let primary = canvas.foreground.readable(paper, 4.5)
+    let description = theme-swatch(colors, ["descriptionForeground"]) ? canvas.foreground
+    let detail = description.readable(paper, 4.5)
+    let quiet = theme-swatch(colors, ["editorLineNumber.foreground", "descriptionForeground"]) ? menu.muted
+    let muted = quiet.readable(paper, 3.0)
+    let link-ink = theme-swatch(colors, ["textLink.foreground", "editorInfo.foreground", "focusBorder"]) ? menu.label
+    let accent = link-ink.readable(paper, 4.5)
     self.set-color(:surface-text, primary)
-    self.set-color(:surface-secondary, secondary.contrast(paper, 4.5))
+    self.set-color(:surface-secondary, detail)
     self.set-color(:surface-muted, muted)
     self.set-color(:surface-accent, accent)
     let action = swatch(colors, ["list.activeSelectionBackground", "quickInputList.focusBackground", "editor.selectionBackground"], paper)
@@ -373,8 +402,19 @@ ns for palette {
     self.set-color(:action-bg, link)
     self.set-color(:action-text, muted.contrast(link, 4.5))
     let neutral = if light channel-color.0 else channel-color.{ r = 255, g = 255, b = 255 }
-    let bg = card-background(colors, "red.agentPromptBackground", paper, neutral.over(paper, if light 12 else 17))
-    let selected = card-background(colors, "red.agentPromptSelectedBackground", paper, accent.over(bg, if light 22 else 32))
+    // Search results use the surface tint even if the user overrides
+    // the appearance of their own messages in the transcript.
+    let neutral-tint = theme-color/solid(neutral) | .{ opacity = if light 12 else 17 }
+    let accent-tint = theme-color/solid(accent) | .{ opacity = if light 22 else 32 }
+    let tinted = neutral-tint.over(paper)
+    let active = accent-tint.over(tinted)
+    self.filter-colors(FILTER, tinted, primary, detail, muted, muted)
+    self.filter-colors(FILTER_ACTIVE, active, primary, detail, muted, accent)
+    // Padding keeps the canvas ink, adjusted once against the card.
+    self.set-color(FILTER.blank, canvas.foreground.readable(tinted, 4.5))
+    self.set-color(FILTER_ACTIVE.blank, canvas.foreground.readable(active, 4.5))
+    let bg = card-background(colors, "red.agentPromptBackground", paper, tinted)
+    let selected = card-background(colors, "red.agentPromptSelectedBackground", paper, accent-tint.over(bg))
     self.set-color(:prompt-bg, bg)
     self.set-color(:prompt-text, primary.contrast(bg, 4.5))
     self.set-color(:prompt-muted, muted.contrast(bg, 3.0))

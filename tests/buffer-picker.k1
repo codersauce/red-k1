@@ -5,9 +5,13 @@
     let t = a.install("safe.txt", "first\nsecond\n", :none).data.text.&
     let disabled: std/json/json = :array [:str "theme_browser", :str "buffer_picker", :str "agent"]
     a.config = value/with-field(config/BUILTIN, "disabled_plugins", disabled)
-    for key in ["t", "b", "A"]: span[string] {
+    let bindings: span[span[string]] = [
+      [" ", "t"], [" ", "b"], [" ", "A"], ["<C-w>", "a"], ["<A-a>"], ["<A-m>"], ["<A-n>"], ["<A-s>"]
+    ]
+    for keys in bindings {
       let history = a.active().data.nodes.len
-      test-editor/keys(a, [" ", key, "d", "d"])
+      test-editor/keys(a, keys)
+      test-editor/keys(a, ["d", "d"])
       assert(a.blocked-input.non-empty())
       a.paste("<Esc>")
       a.event(:repeat "<Esc>")

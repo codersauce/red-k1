@@ -215,7 +215,7 @@
     let w = plugins/new-worker("builtin:lsp_symbols", "lsp_symbols")
     a.workers.append-in(a.registry.space(), w)
     w.set-text(w.launch.&, "LspDocumentSymbols")
-    w.expect-picker(a, "LspDocumentSymbols")
+    w.expect-input(a, "LspDocumentSymbols")
     a.key("d")
     a.key("d")
     a.key("<Esc>")
@@ -235,7 +235,7 @@
       // wire ID or discard a callback that shares the same document.
       w.scope = :event
       assert(plugin-lsp/start(a, w, 4, :null, "DocumentSymbols") is :null)
-      w.expect-picker(a, "LspDocumentSymbols")
+      w.expect-input(a, "LspDocumentSymbols")
       let initial = w.symbol-sequence
       w.scope = :symbol-picker initial
       assert(plugin-lsp/start(a, w, 5, :null, "DocumentSymbols") is :null)
@@ -258,7 +258,7 @@
 
       // Simulate a reply already executing in Lua when Escape arrived.
       // A replacement command has since claimed another input queue.
-      w.expect-picker(a, "LspDocumentSymbols")
+      w.expect-input(a, "LspDocumentSymbols")
       assert(w.symbol-sequence != initial)
       a.key("z")
       let stale = std/json/to-value(.{ method = "OpenPicker", args = ["old"]: span[string] })

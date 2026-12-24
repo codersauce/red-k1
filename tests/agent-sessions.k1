@@ -1,6 +1,59 @@
 #if k1/test ns session-browser-tests {
   use std/json/json
 
+  fn(test-runtime) leaving-session-search-keeps-navigation-in-the-panel() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("note.txt", "first\nsecond\n", :none)
+    let w = plugins/new-worker("builtin:agent", "agent")
+    a.workers.append-in(a.registry.space(), w)
+    w.ready = true
+    let v = w.surface-for(:panel, "agent-conversation", 0).!
+    v.dock.init(:left, 43, :null)
+    v.text-panel = true
+    v.composer.begin(a.allocate-buffer-id(), "draft", [])
+    let _ = v.enter-filter(a, "Find", :null).!
+    v.exit-filter(a)
+    assert(v.focused and v.region is :actions)
+    test-editor/keys(a, ["d", "d"])
+    assert(b.data.text.matches("first\nsecond\n"))
+    assert(v.composer.area.!.text().matches("draft"))
+    // When the user has returned to the file, a late dismissal must
+    // not steal focus back from it.
+    let _ = v.enter-filter(a, "Find", :null).!
+    v.focused = false
+    v.exit-filter(a)
+    assert(not v.focused)
+    test-editor/keys(a, ["d", "d"])
+    assert(b.data.text.matches("second\n"))
+  }
+
+  fn(test-runtime) only-the-invoked-worker-owns-early-agent-input() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("note.txt", "first\nsecond\n", :none)
+    let w = plugins/new-worker("builtin:agent", "agent")
+    let other = plugins/new-worker("fixture.lua", "fixture")
+    a.workers.append-in(a.registry.space(), other)
+    a.workers.append-in(a.registry.space(), w)
+    other.ready = true
+    w.ready = true
+    for command in ["AgentModel", "AgentToggle", "AgentNew", "AgentSessions", "AgentOpen"]: span[string] {
+      other.expect-input(a, command)
+      assert(other.opening is :idle)
+      w.expect-input(a, command)
+      assert(if command == "AgentModel" w.opening is :picker else w.opening is :composer)
+      test-editor/keys(a, ["d", "d"])
+      assert-equals(w.early-input.strokes.len, 2)
+      assert(other.early-input.strokes.is-empty())
+      // If activation produced no view, discard the old prompt input.
+      if w.opening is :picker { a.finish-picker-opening(w) } else { a.finish-opening(w) }
+      assert(w.opening is :idle and w.early-input.strokes.is-empty())
+      assert(b.data.text.matches("first\nsecond\n"))
+    }
+  }
+
   fn(test-runtime) search-preview-and-draft-have-independent-lifetimes() {
     let before = lifetime/census/live
     let a = editor/new()

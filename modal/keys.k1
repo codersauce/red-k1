@@ -240,7 +240,7 @@ ns for app {
       "z" -> { if self.mode is :normal { self.pending = "z"; return } },
       "G" -> self.jump-line(self.count),
       "H" or "M" or "L" or "<C-d>" or "<C-u>" or "<C-y>" or "<A-e>" or "<C-f>" or "<C-b>" or
-      "<C-e>" or "<C-t>" or "<C-j>" -> {
+      "<C-e>" or "<C-t>" or "<C-j>" or "<A-a>" or "<A-c>" or "<A-m>" or "<A-n>" or "<A-s>" or "<A-w>" -> {
         let normal = value/nested(config/BUILTIN, "keys", "normal")
         self.mapped-action(value/field(normal, setting-key(key)), 0)
       },
