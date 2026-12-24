@@ -199,6 +199,23 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Preserving Shift across terminal clients and session owners
+
+At `8b2ef79` (tree `bd0aeaa2`), K1 keeps Ctrl, Alt and Shift when resolving shortcuts on letters and Space. Insert mode preserves the case of the actual text. In Vim Normal mode, `Space m` opens Messages and `Space s` opens Statusline Layout. A custom binding takes precedence.
+
+On Mac, all 20 development groups passed against each of isolated Rust `80d78e10` and the published 0.17.0 release. The [modified key comparison](../tests/parity/shifted_shortcuts.py) used six profiles and all four client and owner pairings per profile, with 88 saves per reference across the pairings.
+
+| Comparison per reference | Direct matches | Separate checks |
+| --- | ---: | ---: |
+| Same terminal client, different owners, styled cells and cursors | 98 | Four edit targets |
+| Same owner, different clients, text and cursors | 92 | Ten shortcut and edit targets |
+
+The strict samples retained two distinctions. With a custom mapping, an alternate encoding of `Ctrl-Shift-p` opened Messages or Find Files depending on the client. After `0l` in `one`, K1 treated Shift-X as deleting the previous character, leaving `ne`. The comparison also checked the alternate result `oe` against a literal `x`.
+
+The [Vim shortcut checks](../tests/parity/vim_routes.py) covered 14 cases and 36 styled screens per reference. Each run kept all three files unchanged and used a missing local catalog. Before the Shift-X cases were added, 54 groups passed against isolated Rust, including 78 Insert histories with 791 screens and 312 saves, and 110 modified movement histories with 624 screens and 220 saves per editor.
+
+The final Mac development checks passed 983 sanitizer tests, 22 keyboard cases and a separate 46-stream comparison with 148 key reports. An initial process command named a nonexistent Python module. The corrected run passed 34 process tests, and the sanitizer run covered `messages.k1`. The signed hidden AppKit test checked `Ctrl-Shift-J`.
+
 ### Following links in a panel transcript
 
 At `2a2055d` (tree `c8841ace`), `]l` and `[l` move between links. Enter, Ctrl-click and double-click use the same destination even when a label wraps. A file link must point to an existing file. A relative path can also match the current file or a unique open file by suffix.
@@ -372,6 +389,10 @@ Between 18:54:48 and 18:55:46 UTC on December 24, GitHub and local Git showed fo
 | `17a2279d` · [#580](https://github.com/codersauce/red/pull/580) | Language server restart |
 
 The review covered source only. The full locked dependency check at `17a2279d` still lacked Wasmtime 48.0.12. The separate editor-only retry at `df7fd7f5` still needed Vimlet 0.2.2. The active comparison host stayed at `80d78e10`. Only #551 and #552 remained open among the 11 [tracked issues](#rust-red-bugs).
+
+At 19:55–19:56 UTC, upstream main had advanced two commits to `77c52609`. The source review of [#581](https://github.com/codersauce/red/pull/581) at `bf2af3f6` found that a user binding for a transcript jump takes priority over the default Follow action, with an `Alt-f` test. [#582](https://github.com/codersauce/red/pull/582) changed only Apple Silicon CI jobs.
+
+The locked dependency check at `77c52609` still lacked Wasmtime 48.0.12. The isolated retry at `df7fd7f5` still lacked Vimlet 0.2.2. The active comparison target remained `80d78e10`. A fresh check of all 11 tracked issues found only #551 and #552 open.
 
 ### Inspecting the editor and language server log
 
