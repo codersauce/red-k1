@@ -204,6 +204,16 @@ The Mac development build ran 54 [panel motion histories](../tests/parity/panel_
 
 Each reference run included 32 in-memory clipboard checks and five explicit writes. Against isolated Rust, 12 RPC cases covered 35 replies, 97 screens and 21 events. The build passed `make check` and 975 sanitizer tests.
 
+**Backward search cost.** The optimized Mac helper previously stepped backward one grapheme at a time. The revised search uses at most two forward passes. Each sample searched four times from the last of 1,000 identical graphemes to the first. After one warm-up pair, nine alternating pairs produced these medians in nanoseconds per four calls.
+
+| Repeated character | Earlier search | Revised search |
+| --- | ---: | ---: |
+| ASCII `a` | 4,500 | 7,583 |
+| `雪` | 17,500,708 | 41,750 |
+| `e` followed by a combining acute accent | 20,741,250 | 42,583 |
+
+The ASCII case took longer and the two multibyte cases took less time. A guest was active. The measurements cover only the search helper. Separate sanitizer checks compared 13,920 results, including misses, offsets and wrap separators.
+
 ### Selecting and copying rendered panel text
 
 At `b793e3b` (tree `7dfa7f04`), Agent and plugin panels let readers select characters with `v`, whole lines with `V` or text with a mouse drag. Releasing the mouse leaves the selection local. Press `y` to copy it, or Enter to copy and return to the composer when available. Escape clears the selection. Copies preserve actual line breaks and omit breaks introduced by wrapping.
