@@ -1,0 +1,147 @@
+// Commands with at most one positional argument. Keep the option order for
+// conflict messages and never interpret a value after -- as a switch.
+ns cli
+
+type command-spec = { name: string, slot: string, flags: span[string] }
+// The positional argument has no key. A literal "--all" can only be its value.
+type argument = { key: string, value: string }
+type parsed = { options: list[argument], help: string }
+
+ns for parsed {
+  fn value(*self, key: string): ?string {
+    for option in self.options { if option.key == key return :some option.value }
+    :none
+  }
+
+  fn has(*self, key: string): bool { self.value(key).is-some() }
+}
+
+ns for command-spec {
+  fn command(self): string { "red-k1 ${self.name}" }
+
+  fn usage(self): string {
+    manual/usage(self.name).drop(self.name.len()).trim-ascii-space()
+  }
+
+  fn label(self, key: string): string {
+    if key.is-empty() return self.slot
+    for flag in self.flags {
+      if flag.split-once(" ").before == key return "--$flag"
+    }
+    "--$key"
+  }
+
+  fn names(self): span[string] {
+    let keys: list[string] = []
+    for flag in self.flags { keys.append(flag.split-once(" ").before) }
+    keys.append("help")
+    keys.as-span()
+  }
+
+  fn group(self): string {
+    let names: list[string] = []
+    if self.slot.non-empty() names.append(self.slot.slice(1, self.slot.len() - 1))
+    for flag in self.flags { names.append("--$flag") }
+    "<${string/join(names.as-span(), "|")}>"
+  }
+
+  fn single(self, key: string): string {
+    let flag = output/parser(2).paint(:bold, "--$key")
+    if self.slot.is-empty() flag else "$flag ${self.slot}"
+  }
+
+  fn unknown(self, raw: string, seen: bool): problem {
+    let out = output/parser(2)
+    let usage = self.usage()
+    let flag = raw
+    let tip = ""
+    if raw.starts-with("--") {
+      flag = raw.split-once("=").before
+      let best = suggestions(flag.drop(2), self.names()).last() ? ""
+      if best.non-empty() { tip = out.suggestion(best) }
+      if seen or (best.non-empty() and best != "help") { usage = self.group() }
+      if best == "help" {
+        usage = if seen "${out.paint(:bold, "--help")} $usage" else self.single("help")
+      }
+    } else { flag = raw.take(unicode/decode(raw, 1).end) }
+    let bad = out.paint(:argument, flag)
+    if tip.is-empty() and self.slot.non-empty() {
+      tip = "\n\n  ${out.paint(:green, "tip:")} to pass '$bad' as a value, use '${out.paint(:green, "-- $flag")}'"
+    }
+    out.problem(self.command(), "unexpected argument '$bad' found$tip", usage)
+  }
+
+  fn formatted(self, flags: span[argument], omit: ?string, slot: string): string {
+    let out = output/parser(2)
+    let parts: list[string] = []
+    for flag in flags {
+      if flag.key.is-empty() or (omit is :some key and flag.key == key) continue
+      let name = "--${flag.key}"
+      parts.append(out.paint(:bold, name).concat(self.label(flag.key).drop(name.len())))
+    }
+    if slot.non-empty() parts.append(slot)
+    string/join(parts.as-span(), " ")
+  }
+
+  fn missing(self, key: string): problem {
+    let out = output/parser(2)
+    let bad = out.paint(:argument, self.label(key))
+    out.problem("", "a value is required for '$bad' but none was supplied", "")
+  }
+
+  fn parse(self, args: span[string]): result[parsed, problem] {
+    let out = output/parser(2)
+    let input = parsed.0
+    let names = self.names()
+    let literal = false
+    let i: size = 0
+    while i < args.len() {
+      let raw = args.[i]
+      i = i + 1
+      if (not literal) and raw == "--" { literal = true; continue }
+      if literal or raw == "-" or not raw.starts-with("-") {
+        if self.slot.is-empty() or input.has("") {
+          let bad = out.paint(:argument, raw)
+          return :err out.problem(self.command(), "unexpected argument '$bad' found", self.usage())
+        }
+        input.options.append(.{ key = "", value = raw })
+        continue
+      }
+      if raw == "--help" or raw.starts-with("-h") {
+        input.help = if (raw == "--help") "help" else "brief"
+        return :ok input
+      }
+      let pair = raw.split-once("=")
+      let seen = input.options.non-empty()
+      if (not raw.starts-with("--")) or not names.contains(pair.before.drop(2)) {
+        return :err self.unknown(raw, seen)
+      }
+      let key = pair.before.drop(2)
+      let label = self.label(key)
+      let value = pair.after ? ""
+      if label != pair.before {
+        if pair.after.is-none() {
+          if i == args.len() return :err self.missing(key)
+          value = args.[i]
+          if value.starts-with("-") and value != "-" {
+            let next = value.split-once("=").before
+            if next == "--" or value.starts-with("-h") or (next.starts-with("--") and names.contains(next.drop(2))) {
+              return :err self.missing(key)
+            }
+            return :err self.unknown(value, seen)
+          }
+          i = i + 1
+        }
+        if value.is-empty() and label.ends-with(" <PATH>") return :err self.missing(key)
+      } else if pair.after.is-some() {
+        return :err out.extra-value(self.command(), pair.before, value, self.single(key))
+      }
+      if input.has(key) {
+        let bad = out.paint(:argument, label)
+        return :err out.problem(self.command(), "the argument '$bad' cannot be used multiple times", self.usage())
+      }
+      input.options.append(.{ key, value })
+    }
+    :ok input
+  }
+}

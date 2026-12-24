@@ -58,7 +58,7 @@ fn install-catalog(id: string, url: string, old: json, trust: consent): result[e
 // The interactive picker shows a specific release. A catalog update must
 // not substitute another archive or set of native grammars after consent.
 fn install-selected(id: string, url: string, old: json, trust: consent, expected: json): result[entry, string] {
-  if not valid-id(id) return :err "Invalid catalog id"
+  if not valid-id(id) return :err INVALID_ID
   for info in catalog(url).try {
     if value/prop(info, "id") != id continue
     if (not expected is :null) and not config/same-values(info, expected) {
@@ -89,7 +89,7 @@ fn install-selected(id: string, url: string, old: json, trust: consent, expected
 fn github(spec: string, old: json, trust: consent): result[entry, string] {
   let split = spec.split-once("@")
   let name = split.before
-  if not repository(name) return :err "Expected owner/repository or owner/repository@tag"
+  if not repository(name) return :err "GitHub plugin source must be `owner/repository`"
   let dir = staging().try
   defer { if disk/os/kind(dir.to-c()) == 1 { let _ = clear(dir, 0) } }
   let cmd: list[string] = ["git", "clone", "--depth", "1"]

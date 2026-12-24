@@ -432,6 +432,40 @@ class PackageTest(unittest.TestCase):
         self.assertTrue(self.manifest.exists())
         self.assertFalse(record.exists())
 
+    def test_rejected_commands_cannot_change_an_installed_package_or_purge_its_data(self):
+        self.cli("install", "--path", self.lua)
+        record = self.dir / "hello-panel/.red-install.json"
+        state = self.dir.parent / "plugin-data/hello-panel/draft"
+        state.parent.mkdir(parents=True)
+        state.write_bytes(b"keep")
+        original = record.read_bytes()
+        self.manifest.write_text(self.manifest.read_text().replace("0.1.0", "0.2.0"))
+        for args in (
+            ("remove", "hello-panel", "--purge", "--purge"),
+            ("remove", "--purge", "hello-panel", "extra"),
+            ("remove", "hello-panel", "--purge=false"),
+            ("disable", "hello-panel", "--bad", "--help"),
+            ("update", "--all", "hello-panel"),
+            ("update", "--all", "--all"),
+            ("update", "--trust-native-grammars", "hello-panel", "--no-trust-native-grammars"),
+            ("install", "--path", self.lua, "--catalog", "demo"),
+        ):
+            with self.subTest(args=args):
+                result = self.cli(*args, check=False)
+                self.assertEqual(result.returncode, 2, result)
+                self.assertEqual(result.stdout, "")
+                self.assertTrue(result.stderr.startswith("error:"), result)
+                self.assertEqual(record.read_bytes(), original)
+                self.assertEqual(state.read_bytes(), b"keep")
+
+        # A literal ID after the separator must never become a bulk operation.
+        self.assertEqual(self.cli("update", "--", "--all", check=False).returncode, 1)
+        self.assertEqual(record.read_bytes(), original)
+        self.cli("remove", "--purge", "--", "hello-panel")
+        self.assertFalse(record.exists())
+        self.assertFalse(state.exists())
+        self.assertTrue(self.manifest.exists())
+
     def test_rejected_update_preserves_the_record(self):
         self.cli("install", "--path", self.lua)
         record = self.dir / "hello-panel/.red-install.json"

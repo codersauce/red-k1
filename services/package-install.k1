@@ -185,8 +185,17 @@ fn install(path: string, updating: json, trust: consent): result[entry, string] 
   :ok active
 }
 
+// Enabling or removing a package cannot initialize an empty registry.
+fn claim-installed(id: string): result[i32, string] {
+  if not valid-id(id) return :err INVALID_ID
+  let dir = root()
+  let kind = disk/os/kind(dir.to-c())
+  if kind < 0 return :err "claim package directory `$dir` for publication: ${disk/os-error(kind)}"
+  claim()
+}
+
 fn enable(id: string, on: bool): result[empty, string] {
-  let lock = claim().try
+  let lock = claim-installed(id).try
   defer { let _ = disk/os/close(lock) }
   let record = read-record(id).try
   if on { let _ = validate(installed(id).try).try }
@@ -224,7 +233,7 @@ fn clear(dir: string, depth: size): result[empty, string] {
 }
 
 fn remove(id: string, purge: bool): result[empty, string] {
-  let lock = claim().try
+  let lock = claim-installed(id).try
   defer { let _ = disk/os/close(lock) }
   let record = read-record(id).try
   let dir = "${root()}/$id"

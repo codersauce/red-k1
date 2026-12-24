@@ -51,58 +51,102 @@ fn interactive(): bool {
   std/posix/isatty(2) != 0 and std/sys/env("CI").is-none()
 }
 
-fn manage(args: span[string]): result[string, string] {
-  let operation = args.[0]
-  let flag: ?bool = :none
-  let purge = false
-  let rest: list[string] = []
-  for arg in args.drop(1) {
-    if (arg == "--trust-native-grammars" or arg == "--no-trust-native-grammars") and
-       (operation == "update" or operation == "install") {
-      if flag.is-some() return :err "Choose only one native grammar approval option"
-      flag = :some(arg == "--trust-native-grammars")
+// A token after -- is an ID or a source, even when it looks like an
+// operation. Do not touch a package, its grants or its data during parsing.
+fn management(name: string): ?cli/command-spec {
+  let spec = cli/command-spec.0 | .{ name }
+  if name is {
+    "plugin list" -> {},
+    "plugin catalog" -> { spec.flags = ["catalog-url <URL>"] },
+    "plugin enable" or "plugin disable" -> { spec.slot = "<ID>" },
+    "plugin remove" -> { spec.slot = "<ID>"; spec.flags = ["purge"] },
+    "plugin update" -> {
+      spec.slot = "[ID]"
+      spec.flags = ["all", "trust-native-grammars", "no-trust-native-grammars"]
+    },
+    "plugin install" -> {
+      spec.slot = "[SOURCE]"
+      spec.flags = [
+        "path <PATH>", "catalog <ID>", "catalog-url <URL>",
+        "trust-native-grammars", "no-trust-native-grammars"
+      ]
+    },
+    _ -> return :none
+  }
+  :some spec
+}
+
+fn conflicts(a: string, b: string): bool {
+  let sources: span[string] = ["", "path", "catalog", "all"]
+  let approvals: span[string] = ["trust-native-grammars", "no-trust-native-grammars"]
+  (sources.contains(a) and sources.contains(b)) or (approvals.contains(a) and approvals.contains(b))
+}
+
+fn validate-command(spec: cli/command-spec, args: *cli/parsed): result[empty, cli/problem] {
+  let out = cli/output/parser(2)
+  let required = if (spec.slot == "[SOURCE]") "<SOURCE>" else "<ID>"
+  let options = args.options.as-span()
+  for first in options {
+    for second in options.drop(it-index + 1) {
+      if not conflicts(first.key, second.key) continue
+      let left = out.paint(:argument, spec.label(first.key))
+      let right = out.paint(:argument, spec.label(second.key))
+      let slot = if args.has("") and second.key.non-empty() required else spec.slot
+      let usage = spec.formatted(options, :some second.key, slot)
+      return :err out.problem(spec.command(), "the argument '$left' cannot be used with '$right'", usage)
     }
-    else if arg == "--purge" and operation == "remove" { purge = true }
-    else rest.append(arg)
   }
-  if operation == "list" and rest.len == 0 return listing()
-  if operation == "catalog" {
-    if rest.len == 0 return show-catalog(catalog-url())
-    if rest.len == 2 and rest.[0] == "--catalog-url" return show-catalog(rest.[1])
-    return :err "Usage: red-k1 plugin catalog [--catalog-url URL]"
+  if spec.slot.non-empty() and not (args.has("") or args.has("path") or args.has("catalog") or args.has("all")) {
+    let text = "the following required arguments were not provided:"
+    let usage = spec.formatted(options, :none, required)
+    if args.has("catalog-url") {
+      text = "$text\n  ${out.paint(:green, "--catalog <ID>")}"
+      usage = "${out.paint(:bold, "--catalog")} <ID> $usage"
+    }
+    text = "$text\n  ${out.paint(:green, required)}"
+    return :err out.problem(spec.command(), text, usage)
   }
+  :ok
+}
+
+fn manage(operation: string, args: *cli/parsed): result[string, string] {
+  if operation == "list" return listing()
+  let url = args.value("catalog-url") ? catalog-url()
+  if operation == "catalog" return show-catalog(url)
   let interactive = interactive()
   let output = cli/output/stream(1)
   // Having a terminal is useful for hints, never proof of trust.
-  let trust = consent.0 | .{ approve = flag ? false }
+  let trust = consent.0 | .{ approve = args.has("trust-native-grammars") }
   if operation == "install" {
-    let plugin = if rest.len == 2 and rest.[0] == "--path" {
-      install(rest.[1], :null, trust).try
-    } else if (rest.len == 2 or rest.len == 4) and rest.[0] == "--catalog" {
-      if rest.len == 4 and rest.[2] != "--catalog-url" return :err "Expected --catalog-url"
-      let url = if rest.len == 4 rest.[3] else catalog-url()
-      install-catalog(rest.[1], url, :null, trust).try
-    } else if rest.len == 1 github(rest.[0], :null, trust).try
-    else { return :err "Expected --path DIR, --catalog ID or owner/repository[@tag]" }
+    let plugin = if args.value("path") is :some path {
+      let dir = if disk/resolve(path) is {
+        :ok dir -> dir,
+        :err rc -> return :err "failed to resolve plugin path $path: ${disk/os-error(rc)}"
+      }
+      install(dir, :null, trust).try
+    } else if args.value("catalog") is :some id {
+      install-catalog(id, url, :null, trust).try
+    } else github(args.value("").!, :null, trust).try
     if interactive print-tools(plugin)
     let id = output.paint(:bold, plugin.id)
     let dir = output.paint(:dim, "(${plugin.root})")
     return :ok output.success("Installed $id ${plugin.version} $dir")
   }
-  if operation == "update" and rest.len == 1 {
+  if operation == "update" {
+    let all = args.has("all")
     let ids: list[string] = []
-    if rest.[0] == "--all" {
+    if all {
       for plugin in inventory().try { if plugin.enabled ids.append(plugin.id) }
-    } else ids.append(rest.[0])
+    } else ids.append(args.value("").!)
     let messages: list[string] = []
     for id in ids {
       if update(id, trust) is {
         :ok plugin -> {
-          if interactive and rest.[0] != "--all" print-tools(plugin)
+          if interactive and not all print-tools(plugin)
           messages.append(output.success("Updated ${output.paint(:bold, id)} to ${plugin.version}"))
         },
         :err reason -> {
-          if rest.[0] != "--all" return :err reason
+          if not all return :err reason
           let err = cli/output/stream(2)
           eprintln("${err.paint(:error, "Failed to update")} ${err.paint(:bold, id)}: $reason")
         }
@@ -110,14 +154,14 @@ fn manage(args: span[string]): result[string, string] {
     }
     return :ok string/join(messages, "\n")
   }
-  if rest.len != 1 return :err "Invalid arguments for plugin $operation"
-  let id = rest.[0]
+  let id = args.value("").!
   let label = output.paint(:bold, id)
   if operation == "enable" or operation == "disable" {
     let _ = enable(id, operation == "enable").try
     return :ok output.success(if (operation == "enable") "Enabled $label" else "Disabled $label")
   }
   if operation == "remove" {
+    let purge = args.has("purge")
     let _ = remove(id, purge).try
     let detail = if purge " and purged its saved data" else "; saved data was preserved"
     return :ok output.success("Removed $label${output.paint(:dim, detail)}")
@@ -125,8 +169,14 @@ fn manage(args: span[string]): result[string, string] {
   :err "Invalid arguments for plugin $operation"
 }
 
-fn run(args: span[string]): i32 {
-  if manage(args) is {
+fn run(spec: cli/command-spec, args: span[string]): i32 {
+  let input = if spec.parse(args.drop(1)) is {
+    :ok parsed -> parsed,
+    :err problem -> return problem.report()
+  }
+  if input.help.non-empty() return manual/show(spec.name, input.help)
+  if validate-command(spec, input.&) is :err problem return problem.report()
+  if manage(args.[0], input.&) is {
     :ok result -> { if result.non-empty() println(result); 0 },
     :err reason -> cli/failure(reason)
   }

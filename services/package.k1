@@ -26,6 +26,8 @@ fn target(): string {
   } else "x86_64-unknown-linux-gnu"
 }
 
+let INVALID_ID: string = "plugin id must contain only lowercase ASCII letters, digits, `-`, or `_`"
+
 fn valid-id(id: string): bool {
   plugins/permitted(id) and id.to-ascii-lower() == id
 }
@@ -77,9 +79,9 @@ fn file(dir: string, path: string): result[string, string] {
 }
 
 fn read-record(id: string): result[json, string] {
-  if not valid-id(id) return :err "Invalid plugin id $id"
+  if not valid-id(id) return :err INVALID_ID
   let dir = "${root()}/$id"
-  if disk/os/kind(dir.to-c()) != 1 return :err "Plugin $id is not installed"
+  if disk/os/kind(dir.to-c()) != 1 return :err "plugin `$id` is not installed"
   let contents = disk/read("$dir/$RECORD", 1048576).try.content
   require std/json/parse[json](contents) is :ok record else { return :err "Invalid plugin record" }
   if value/number(value/field(record, "schema_version"), 0) != 1 or value/prop(record, "id") != id {

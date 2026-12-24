@@ -79,11 +79,10 @@ fn main(argc: u32, argv: ptr): i32 {
     "completions" -> { return completions/run(command.drop(1)) },
     "plugin" -> {
       if command.len() < 2 return manual/show("plugin", "missing")
-      if command.[1] is {
-        "catalog" or "install" or "list" or "update" or "remove" or "enable" or "disable" ->
-          { return packages/run(command.drop(1)) },
-        _ -> { return author/run(command.drop(1)) }
+      if packages/management("plugin ${command.[1]}") is :some spec {
+        return packages/run(spec, command.drop(1))
       }
+      return author/run(command.drop(1))
     },
     "clipboard" -> {
       if command.len() > 2 or (command.len() == 2 and command.[1] != "--test-copy") {
