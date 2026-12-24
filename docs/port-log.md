@@ -184,6 +184,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Requiring a complete result from check-indent
+
+At `b07016e`, `language check-indent` allows one second each for parsing and querying on its own parser state. A source can contain up to 2 MiB. An incomplete parse or query produces an error. A completed query with no applicable rule can retain the existing indentation. Interactive editor limits stayed unchanged.
+
+A [forced interruption](../tests/indentation.k1) with a 1 µs budget produced an error. Retrying the same fixture with the command’s normal budget returned eight columns. K1-only checks covered 48, 116,048 and 464,048 bytes three times per expectation. The boundary checks ran twice each at 2,097,152 bytes and one byte over. These trials leave the cause of the earlier Debian sanitizer failure open.
+
+On Mac, six focused sanitizer tests and 19 process tests passed. Against each of isolated Rust `80d78e10` and the published 0.17.0 terminal, the [indentation driver](../tests/parity/indent_commands.py) matched 114 validation reports, 162 decisions and expected errors across 15 language IDs, and 17 conditional cases.
+
 ### Following multiline Markdown links
 
 At `77741e0` (tree `3b7cb7f1`), `gx` and link concealment use the same parsed positions for labels and destinations. K1 validates positive 64-bit line and column numbers and checks range order before limiting a jump to the file. Links that share a definition also share one stored destination per document revision.
@@ -269,6 +277,10 @@ The frozen Apple Silicon archive at `73dd1fd` (terminal digest prefix `62530eb2e
 **First Debian run at `73dd1fd`.** The guest verified 1,759 inputs. The terminal (`79368556091a`) passed its self-check, 22 keyboard cases and 940 tests each in ordinary and optimized builds. The process suite took 693.852 seconds, with 559 passes, two skips and nine timeouts. The sanitizer suite passed 939 of 940 tests. The nested Blood match expected 8 and received 0.
 
 The installed executable from package `6ad8a4e6bff9` matched the original, and both passed 63 replays. Against isolated Rust `80d78e10` on Linux, nine Vim object histories matched all 39 screens and 18 saves. A separate query comparison stopped at `helix-inline-1`. The edit left `**hllo world**` instead of deleting the entire `**hello world**` phrase. Undo restored the original bytes. The causes of the sanitizer and selection failures remain open.
+
+**Focused Debian repeats at `73dd1fd`.** In a fresh guest, the original query suite on the same binary (`79368556091a`) matched 79 styled screens and 24 saves across 12 histories. Four earlier attempts to add logging depended on a newer driver helper and stopped before running any trials.
+
+The nine process tests that had timed out kept their original deadlines. Three rounds passed nine, nine and eight cases respectively. One session restore still showed `Loading neotree…` while waiting for the saved plugin tree.
 
 ### Checking inherited rules with a replacement grammar
 
