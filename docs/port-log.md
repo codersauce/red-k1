@@ -208,6 +208,12 @@ The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10
 | 19 Git dialog cases | 102 screens and 19 working tree and index checks |
 | 20 Vim routes | 48 screens |
 
+### Reviewing the latest image and diagram changes in source
+
+The 23:55:07–23:56:04 UTC check on December 24 found two commits and 25 changed files since `2b8b2d85` (#583). At `8a688f71`, [#584](https://github.com/codersauce/red/pull/584) changed image handling in splits, during scrolling and when zooming. At `1c0e8725`, [#585](https://github.com/codersauce/red/pull/585) added more diagram support, including in the Agent, and new virama tests.
+
+This was a source review only. The locked check at `1c0e8725` first stopped at `merman` 0.13.1. The highest version available in the configured registry was 0.12.5. At `df7fd7f5` and `77c52609`, Vimlet 0.2.2 remained unavailable, with 0.2.1 the highest version offered. Only #551 and #552 remained open among the 11 [tracked issues](#rust-red-bugs). The comparison target stayed at `80d78e10`.
+
 ### Keeping early keystrokes with the Lua command’s destination
 
 At `e248fa5` (tree `6dd16901`), a configured Lua command started from a file in Normal mode can display a panel before that panel takes focus. K1 holds early keys until it knows whether the command left focus in a panel, picker, prompt or the original file. A failure, a change of file or a dismissed prompt cannot send leftover keys into the document. New keys can edit the newly focused file.
