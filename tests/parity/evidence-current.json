@@ -1,4 +1,19 @@
 {
+  "action/AcceptInlineCompletion": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "Sent Ctrl-L with no suggestion and Alt-backslash with legacy Escape encoding with AI disabled. Checked the next typed character and saved bytes at one and two cursors. This does not test a live provider.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_insert_keys.py#add(\"accept-without-suggestion\"",
+      "tests/parity/vim_insert_keys.py#add(\"disabled-inline\"",
+      "tests/parity/vim_insert_keys.py#Copilot is disabled by disable_ai",
+      "tests/parity/vim_insert_keys.py#assert writes =="
+    ]
+  },
   "action/AddCursorDown": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared 970 individual key states including vertical cursors, multiple selections, overlapping edits, combining characters, tabs and undo. The key harness runs with clipboard sync disabled.",
@@ -54,6 +69,38 @@
     "tests": [
       "tests/parity/vim_numbers.py#def cases(",
       "tests/parity/vim_numbers.py#def visible_digit("
+    ]
+  },
+  "action/ApplyCompletion": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared acceptance at the primary cursor, separate undo steps for the initial typing, completion and next edit, and rejection after a multi-cursor edit. Checked the exact files during undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"unchanged\"",
+      "tests/parity/vim_multi_completion.py#add(\"second\"",
+      "tests/parity/vim_multi_completion.py#add(\"enter\"",
+      "tests/parity/vim_multi_completion.py#edits_to_save.append(result)",
+      "tests/parity/vim_multi_completion.py#assert path.read_bytes()",
+      "tests/parity/completion_server.py#(\"multi-commit\","
+    ]
+  },
+  "action/BalanceWindows": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
   "action/ChangeCurrentLine": {
@@ -249,6 +296,28 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/DeleteSnippetPlaceholder": {
+    "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
+    "note": "Compared field highlights, Tab, Shift-Tab, deletion, Unicode typing and the cursor saved for each step of undo and redo. Checked each write against the incremental server copy. Separate controls cover missing mirrors, retired child stops and indentation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_snippets.py#\"fill\":",
+      "tests/parity/vim_snippets.py#\"back\":",
+      "tests/parity/vim_snippets.py#\"unicode\":",
+      "tests/parity/vim_snippets.py#\"nested\":",
+      "tests/parity/vim_snippets.py#\"outer\":",
+      "tests/parity/vim_snippets.py#\"mirror\":",
+      "tests/parity/vim_snippets.py#\"ctrl-tab\":",
+      "tests/parity/vim_snippets.py#def body_for(",
+      "tests/parity/vim_snippets.py#def save(index)",
+      "tests/vim-snippets.k1#replacing-indented-snippet-text-resets-the-real-insertion-point",
+      "tests/vim-snippets.k1#a-field-never-replaces-text-in-a-reloaded-document-or-another-pane"
+    ]
+  },
   "action/DeleteWord": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -307,6 +376,21 @@
       "tests/parity/source_actions.json#tests/editing.rs:rust_syntax_indentation_open_lines_closer_and_undo",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/EnterPaneResizeMode": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
   "action/EnterSearch": {
@@ -449,6 +533,23 @@
       "tests/parity/helix_clipboard.py#\"disabled\":"
     ]
   },
+  "action/FelixCompletionKey": {
+    "k1": "a03c53b959db71bdc7334b5de6ec3312b1f800f8",
+    "note": "Compared Helix completion previews, Enter, cancellation, typed filters, secondary targets, field navigation and undo. The test driver waits for the requested menu or signature while retaining the reported requests and original input bursts.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#\"picker\":",
+      "tests/parity/helix_completion.py#\"multi\":",
+      "tests/parity/helix_completion.py#\"multi-fields\":",
+      "tests/parity/helix_completion.py#\"cancel-typed\":",
+      "tests/parity/helix_completion.py#assert requested == sent",
+      "tests/helix-completion.k1#navigating-candidates-preserves-history-and-releases-both-window-previews"
+    ]
+  },
   "action/FelixDocumentDiagnostics": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Compared a fresh Helix document, the result of the named host key sequence, both cursor channels and styled cells. Required a visible change and checked both files on disk. This covers the initial response only.",
@@ -491,6 +592,23 @@
       "tests/parity/helix_routes.py#for trail in bindings(table, ACTIONS)",
       "tests/parity/helix_routes.py#def compare(red, names, strict)",
       "tests/parity/helix_routes.py#TEXT = \"fn alpha()"
+    ]
+  },
+  "action/FelixPreviewCompletion": {
+    "k1": "a03c53b959db71bdc7334b5de6ec3312b1f800f8",
+    "note": "Compared Helix completion previews, Enter, cancellation, typed filters, secondary targets, field navigation and undo. The test driver waits for the requested menu or signature while retaining the reported requests and original input bursts.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#\"picker\":",
+      "tests/parity/helix_completion.py#\"multi\":",
+      "tests/parity/helix_completion.py#\"multi-fields\":",
+      "tests/parity/helix_completion.py#\"cancel-typed\":",
+      "tests/parity/helix_completion.py#assert requested == sent",
+      "tests/helix-completion.k1#navigating-candidates-preserves-history-and-releases-both-window-previews"
     ]
   },
   "action/FelixSplitAtFile": {
@@ -617,6 +735,21 @@
       "tests/parity/source_actions.json#tests/movement.rs:test_search_word_under_cursor_moves_to_next_match",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/FollowLinkInSplit": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to open a Markdown link in a split and check the destination with and without cycling focus. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#CASES[\"follow\"]",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
   "action/FormatDocument": {
@@ -938,6 +1071,21 @@
       "tests/parity/source_actions.json#tests/movement.rs:test_percent_matches_next_bracket_on_line",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/MaximizeWindow": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
   "action/MoveDown": {
@@ -1380,6 +1528,28 @@
       "tests/annotations.k1#comment-anchors-follow-line-edits-and-undo"
     ]
   },
+  "action/NextSnippetPlaceholder": {
+    "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
+    "note": "Compared field highlights, Tab, Shift-Tab, deletion, Unicode typing and the cursor saved for each step of undo and redo. Checked each write against the incremental server copy. Separate controls cover missing mirrors, retired child stops and indentation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_snippets.py#\"fill\":",
+      "tests/parity/vim_snippets.py#\"back\":",
+      "tests/parity/vim_snippets.py#\"unicode\":",
+      "tests/parity/vim_snippets.py#\"nested\":",
+      "tests/parity/vim_snippets.py#\"outer\":",
+      "tests/parity/vim_snippets.py#\"mirror\":",
+      "tests/parity/vim_snippets.py#\"ctrl-tab\":",
+      "tests/parity/vim_snippets.py#def body_for(",
+      "tests/parity/vim_snippets.py#def save(index)",
+      "tests/vim-snippets.k1#replacing-indented-snippet-text-resets-the-real-insertion-point",
+      "tests/vim-snippets.k1#a-field-never-replaces-text-in-a-reloaded-document-or-another-pane"
+    ]
+  },
   "action/NextWindow": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1604,6 +1774,43 @@
       "tests/annotations.k1#comment-anchors-follow-line-edits-and-undo"
     ]
   },
+  "action/PreviousSnippetPlaceholder": {
+    "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
+    "note": "Compared field highlights, Tab, Shift-Tab, deletion, Unicode typing and the cursor saved for each step of undo and redo. Checked each write against the incremental server copy. Separate controls cover missing mirrors, retired child stops and indentation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_snippets.py#\"fill\":",
+      "tests/parity/vim_snippets.py#\"back\":",
+      "tests/parity/vim_snippets.py#\"unicode\":",
+      "tests/parity/vim_snippets.py#\"nested\":",
+      "tests/parity/vim_snippets.py#\"outer\":",
+      "tests/parity/vim_snippets.py#\"mirror\":",
+      "tests/parity/vim_snippets.py#\"ctrl-tab\":",
+      "tests/parity/vim_snippets.py#def body_for(",
+      "tests/parity/vim_snippets.py#def save(index)",
+      "tests/vim-snippets.k1#replacing-indented-snippet-text-resets-the-real-insertion-point",
+      "tests/vim-snippets.k1#a-field-never-replaces-text-in-a-reloaded-document-or-another-pane"
+    ]
+  },
+  "action/PreviousWindow": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to return to the previous pane. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"Wpcq\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
   "action/Redo": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1738,6 +1945,96 @@
       "tests/parity/helix_routes.py#LANGUAGE =",
       "tests/parity/helix_routes.py#assert params[\"position\"]",
       "tests/parity/helix_routes.py#assert params[\"textDocument\"][\"uri\"]"
+    ]
+  },
+  "action/RequestCompletionWithTrigger": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Invoked a local server through typing a dot. Compared request positions and contexts, dismissed it, then accepted the next proposal with a semicolon. Checked the save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"commit\",",
+      "tests/parity/completion_server.py#info[\"context\"]",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_trigger_and_commit_characters"
+    ]
+  },
+  "action/RequestInlineCompletion": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "Sent Ctrl-L with no suggestion and Alt-backslash with legacy Escape encoding with AI disabled. Checked the next typed character and saved bytes at one and two cursors. This does not test a live provider.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_insert_keys.py#add(\"accept-without-suggestion\"",
+      "tests/parity/vim_insert_keys.py#add(\"disabled-inline\"",
+      "tests/parity/vim_insert_keys.py#Copilot is disabled by disable_ai",
+      "tests/parity/vim_insert_keys.py#assert writes =="
+    ]
+  },
+  "action/ResizeWindowDown": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to change one height by a row. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"+-\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "action/ResizeWindowLeft": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "action/ResizeWindowRight": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "action/ResizeWindowUp": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to change one height by a row. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"+-\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
   "action/SaveInlineAssistDraft": {
@@ -2030,6 +2327,21 @@
       "tests/inline-history.k1#disable-before-or-during-a-prompt-keeps-the-entire-turn-local"
     ]
   },
+  "action/Suspend": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "In a terminal attachment, sent Ctrl-Z followed by j and checked the active cursor, retained process, next edit and reattachment. Tested local terminal suspend and resume separately on macOS.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/detach.py#first.send(\"\\x1aj\"",
+      "tests/parity/detach.py#first.cursor == (5, 2)",
+      "tests/parity/detach.py#def compare(red, names)",
+      "tests/terminal_test.py#def test_suspend_and_resume"
+    ]
+  },
   "action/ThemeBrowser": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised missing or disabled prompts with immediate input, paste, recovery via a direct Escape, and exact file and undo checks. The disabled Agent, theme and buffer workflows keep input out of the file. The tests check protected outcomes independently.",
@@ -2044,6 +2356,21 @@
       "tests/parity/unavailable_picker.py#\"agent\":",
       "tests/parity/unavailable_picker.py#\"helix-agent\":",
       "tests/buffer-picker.k1#disabled-picker-needs-a-direct-escape-before-the-next-edit"
+    ]
+  },
+  "action/TogglePaneZoom": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to zoom the active pane or keep it alone. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"zo\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
   "action/Undo": {
@@ -5040,6 +5367,148 @@
       "tests/parity/helix_wheel.py#def corrected("
     ]
   },
+  "keys-vim-insert/[\"Alt-\\\\\"]": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "Sent Ctrl-L with no suggestion and Alt-backslash with legacy Escape encoding with AI disabled. Checked the next typed character and saved bytes at one and two cursors. This does not test a live provider.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_insert_keys.py#add(\"accept-without-suggestion\"",
+      "tests/parity/vim_insert_keys.py#add(\"disabled-inline\"",
+      "tests/parity/vim_insert_keys.py#Copilot is disabled by disable_ai",
+      "tests/parity/vim_insert_keys.py#assert writes =="
+    ]
+  },
+  "keys-vim-insert/[\"Backspace\"]": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "Compared the Escape position and four writes through undo and redo. Checked Backspace after combining marks, flags, skin tones and joined emoji against separate paste controls to protect existing text.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_insert_keys.py#def run(exe, reference, name)",
+      "tests/parity/vim_insert_keys.py#assert writes ==",
+      "tests/parity/vim_grapheme_input.py#for action in (\"type\", \"backspace\")",
+      "tests/parity/vim_grapheme_input.py#for key, line in",
+      "tests/parity/vim_grapheme_input.py#def compare(red, cases, strict)"
+    ]
+  },
+  "keys-vim-insert/[\"Ctrl-Space\"]": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Requested Insert completion explicitly on one and two cursors. Compared local candidates, the request context and UTF-16 position, response, next edit, save and undo under both session owners.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"multi-accept\",",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/parity/completion_server.py#requests[0][0]",
+      "tests/parity/vim_multi_completion.py#ed.send(\"\\x00\"",
+      "tests/parity/vim_multi_completion.py#add(\"refresh\""
+    ]
+  },
+  "keys-vim-insert/[\"Ctrl-e\"]": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Exercised Ctrl-E while an Insert menu held the key. Checked the next edit, including a local server replying after cancellation. This only covers completion dismissal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"dismiss\",",
+      "tests/parity/vim_multi_completion.py#add(\"dismiss\"",
+      "tests/parity/completion_server.py#(\"dismiss\",",
+      "tests/parity/completion_server.py#(\"multi-cancel\",",
+      "tests/parity/completion_server.py#assert \"FelixCandidate\" not in ed.screen"
+    ]
+  },
+  "keys-vim-insert/[\"Ctrl-k\"]": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "Sent the default Insert signature request with language services disabled. Checked that the following character reached each cursor and verified save, undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_insert_keys.py#add(\"signature\"",
+      "tests/parity/vim_insert_keys.py#assert writes =="
+    ]
+  },
+  "keys-vim-insert/[\"Ctrl-l\"]": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "Sent Ctrl-L with no suggestion and Alt-backslash with legacy Escape encoding with AI disabled. Checked the next typed character and saved bytes at one and two cursors. This does not test a live provider.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_insert_keys.py#add(\"accept-without-suggestion\"",
+      "tests/parity/vim_insert_keys.py#add(\"disabled-inline\"",
+      "tests/parity/vim_insert_keys.py#Copilot is disabled by disable_ai",
+      "tests/parity/vim_insert_keys.py#assert writes =="
+    ]
+  },
+  "keys-vim-insert/[\"Enter\"]": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared acceptance at the primary cursor, separate undo steps for the initial typing, completion and next edit, and rejection after a multi-cursor edit. Checked the exact files during undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"unchanged\"",
+      "tests/parity/vim_multi_completion.py#add(\"second\"",
+      "tests/parity/vim_multi_completion.py#add(\"enter\"",
+      "tests/parity/vim_multi_completion.py#edits_to_save.append(result)",
+      "tests/parity/vim_multi_completion.py#assert path.read_bytes()",
+      "tests/parity/completion_server.py#(\"multi-commit\","
+    ]
+  },
+  "keys-vim-insert/[\"Esc\"]": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "Compared the Escape position and four writes through undo and redo. Checked Backspace after combining marks, flags, skin tones and joined emoji against separate paste controls to protect existing text.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_insert_keys.py#def run(exe, reference, name)",
+      "tests/parity/vim_insert_keys.py#assert writes ==",
+      "tests/parity/vim_grapheme_input.py#for action in (\"type\", \"backspace\")",
+      "tests/parity/vim_grapheme_input.py#for key, line in",
+      "tests/parity/vim_grapheme_input.py#def compare(red, cases, strict)"
+    ]
+  },
+  "keys-vim-insert/[\"Tab\"]": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared acceptance at the primary cursor, separate undo steps for the initial typing, completion and next edit, and rejection after a multi-cursor edit. Checked the exact files during undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"unchanged\"",
+      "tests/parity/vim_multi_completion.py#add(\"second\"",
+      "tests/parity/vim_multi_completion.py#add(\"enter\"",
+      "tests/parity/vim_multi_completion.py#edits_to_save.append(result)",
+      "tests/parity/vim_multi_completion.py#assert path.read_bytes()",
+      "tests/parity/completion_server.py#(\"multi-commit\","
+    ]
+  },
   "keys-vim-normal/[\" \", \"A\"]": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised missing or disabled prompts with immediate input, paste, recovery via a direct Escape, and exact file and undo checks. The disabled Agent, theme and buffer workflows keep input out of the file. The tests check protected outcomes independently.",
@@ -5649,6 +6118,114 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"Alt-a\"]": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Sent both Alt encodings followed immediately by text to toggle the composer and preserve a draft when reopening. Checked the source and undo, explicit mappings, blocked input with AI disabled, and local requests. No real provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#record(\"› dd\"",
+      "tests/parity/vim_agent_keys.py#for protocol, key in",
+      "tests/parity/vim_agent_keys.py#if not ref:",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "keys-vim-normal/[\"Alt-c\"]": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Used a local Agent to submit one turn, clear its transcript and close and reopen the view. Checked the unsent draft, exactly one submitted input and file integrity. Separate cases exercise toggle, model, new and sessions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#draft 雪",
+      "tests/parity/vim_agent_keys.py#ed.send(CLOSE",
+      "tests/parity/vim_agent_keys.py#Conversation view cle",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "keys-vim-normal/[\"Alt-m\"]": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Sent both Alt encodings followed immediately by text to filter the model list without changing the model. Checked the source and undo, explicit mappings, blocked input with AI disabled, and local requests. No real provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#assert messages(home, \"model/list\")",
+      "tests/parity/vim_agent_keys.py#for protocol, key in",
+      "tests/parity/vim_agent_keys.py#if not ref:",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "keys-vim-normal/[\"Alt-n\"]": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Sent both Alt encodings followed immediately by text to open a fresh conversation. Checked the source and undo, explicit mappings, blocked input with AI disabled, and local requests. No real provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#\"new\": (\"n\"",
+      "tests/parity/vim_agent_keys.py#for protocol, key in",
+      "tests/parity/vim_agent_keys.py#if not ref:",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "keys-vim-normal/[\"Alt-s\"]": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Sent both Alt encodings followed immediately by text to send a search to a local sessions provider and dismiss the picker. Checked the source and undo, explicit mappings, blocked input with AI disabled, and local requests. No real provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#[\"searchTerm\"] == \"dd\"",
+      "tests/parity/vim_agent_keys.py#for protocol, key in",
+      "tests/parity/vim_agent_keys.py#if not ref:",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "keys-vim-normal/[\"Alt-w\"]": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Used a local Agent to submit one turn, clear its transcript and close and reopen the view. Checked the unsent draft, exactly one submitted input and file integrity. Separate cases exercise toggle, model, new and sessions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#draft 雪",
+      "tests/parity/vim_agent_keys.py#ed.send(CLOSE",
+      "tests/parity/vim_agent_keys.py#Conversation view cle",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
   "keys-vim-normal/[\"B\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -5859,6 +6436,460 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"Ctrl-w\", \"+\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to change one height by a row. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"+-\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"-\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to change one height by a row. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"+-\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"<\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"=\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \">\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"Ctrl-w\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to cycle forward through three panes. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add((\"w\", \"Ctrl-w\")",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"H\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move a pane to the indicated outside edge and follow its buffer. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"H\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"J\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move a pane to the indicated outside edge and follow its buffer. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"H\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"K\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move a pane to the indicated outside edge and follow its buffer. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"H\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"L\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move a pane to the indicated outside edge and follow its buffer. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"H\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"W\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to return to the previous pane. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"Wpcq\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"_\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"a\"]": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Opened the local Agent composer with Ctrl-W a and immediate text. A separate unavailable-agent run checks blocked input and Escape. Checked the file again after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#CASES = {\"open\"",
+      "tests/parity/vim_agent_keys.py#OPEN = ",
+      "tests/parity/vim_windows.py#if key == \"a\"",
+      "tests/parity/vim_windows.py#ed.send(\"dd\"",
+      "tests/parity/vim_windows.py#Escape must release"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"c\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to close the active pane and check which pane gets focus. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"Wpcq\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"d\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to split the current document at a nonzero column. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"svd|\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"h\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move focus to a neighboring pane. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"h\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"j\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move focus to a neighboring pane. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"h\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"k\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move focus to a neighboring pane. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"h\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"l\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to move focus to a neighboring pane. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"h\",",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"n\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to split into an unnamed buffer and save to a new path. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"n\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"o\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to zoom the active pane or keep it alone. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"zo\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"p\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to return to the previous pane. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"Wpcq\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"q\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to close the active pane and check which pane gets focus. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"Wpcq\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"r\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"r<>=_\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"s\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to split the current document at a nonzero column. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"svd|\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"v\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to split the current document at a nonzero column. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"svd|\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"w\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to cycle forward through three panes. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add((\"w\", \"Ctrl-w\")",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"x\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to open a Markdown link in a split and check the destination with and without cycling focus. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#CASES[\"follow\"]",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"z\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to zoom the active pane or keep it alone. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"zo\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-w\", \"|\"]": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared the default Ctrl-W sequence to split the current document at a nonzero column. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"svd|\"",
+      "tests/parity/vim_windows.py#assert set(ROUTES)",
+      "tests/parity/vim_windows.py#for edit, text in",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
   "keys-vim-normal/[\"Ctrl-x\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -5883,6 +6914,21 @@
     "tests": [
       "tests/parity/vim_keys.py#def cases(",
       "tests/parity/vim_keys.py#def visible_target("
+    ]
+  },
+  "keys-vim-normal/[\"Ctrl-z\"]": {
+    "k1": "6d952edb7d0284fbea92a195d469445292167efd",
+    "note": "In a terminal attachment, sent Ctrl-Z followed by j and checked the active cursor, retained process, next edit and reattachment. Tested local terminal suspend and resume separately on macOS.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/detach.py#first.send(\"\\x1aj\"",
+      "tests/parity/detach.py#first.cursor == (5, 2)",
+      "tests/parity/detach.py#def compare(red, names)",
+      "tests/terminal_test.py#def test_suspend_and_resume"
     ]
   },
   "keys-vim-normal/[\"D\"]": {
@@ -6894,6 +7940,55 @@
       "tests/parity/settings.py#def compare("
     ]
   },
+  "tests-crates/crates/felix-core/src/lib.rs:405/completion_replaces_matching_ranges_and_falls_back_to_each_cursors_word": {
+    "k1": "a03c53b959db71bdc7334b5de6ec3312b1f800f8",
+    "note": "Compared Helix completion previews, Enter, cancellation, typed filters, secondary targets, field navigation and undo. The test driver waits for the requested menu or signature while retaining the reported requests and original input bursts.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#\"picker\":",
+      "tests/parity/helix_completion.py#\"multi\":",
+      "tests/parity/helix_completion.py#\"multi-fields\":",
+      "tests/parity/helix_completion.py#\"cancel-typed\":",
+      "tests/parity/helix_completion.py#assert requested == sent",
+      "tests/helix-completion.k1#navigating-candidates-preserves-history-and-releases-both-window-previews"
+    ]
+  },
+  "tests-crates/crates/felix-core/src/repeat.rs:118/completion_repeat_keeps_adjacent_replacements_and_uses_the_new_primary_cursor": {
+    "k1": "a03c53b959db71bdc7334b5de6ec3312b1f800f8",
+    "note": "Replayed selected Helix completions with dot and compared filter cancellation, additional edits, multi-selection input, files and undo. Covers the observed cursor arrangements only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#\"repeat-multi\":",
+      "tests/parity/helix_completion.py#\"repeat-filter\":",
+      "tests/parity/helix_completion.py#\"repeat-extra\":",
+      "tests/parity/helix_completion.py#\"repeat-canceled\":",
+      "tests/parity/helix_completion.py#assert old == new"
+    ]
+  },
+  "tests-crates/crates/felix-core/src/repeat.rs:150/unrelated_completion_edits_and_discarded_filter_keys_are_not_replayed": {
+    "k1": "a03c53b959db71bdc7334b5de6ec3312b1f800f8",
+    "note": "Replayed selected Helix completions with dot and compared filter cancellation, additional edits, multi-selection input, files and undo. Covers the observed cursor arrangements only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_completion.py#\"repeat-multi\":",
+      "tests/parity/helix_completion.py#\"repeat-filter\":",
+      "tests/parity/helix_completion.py#\"repeat-extra\":",
+      "tests/parity/helix_completion.py#\"repeat-canceled\":",
+      "tests/parity/helix_completion.py#assert old == new"
+    ]
+  },
   "tests-crates/crates/red-filetype/tests/parity.rs:129/upstream_filenames_scripts_and_buffer_scenarios": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared all 3,352 stdin filetype probes and separate settings, modeline and package reports. K1 also runs both fixture sets against its detector.",
@@ -7230,6 +8325,22 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "tests-src/src/comment.rs:302/continues_line_and_documentation_leaders_but_not_wrapping_comments": {
+    "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
+    "note": "Compared selected line and documentation leaders in Helix. Covered opening below and above, Enter after a pair, mid-token splitting and joining unlike markers. Does not cover every wrapping context or Vim command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_open_lines.py#\"comment-pair\":",
+      "tests/parity/helix_open_lines.py#\"comment-rs-crlf\":",
+      "tests/parity/helix_open_lines.py#\"comment-mid-token\":",
+      "tests/parity/helix_open_lines.py#\"comment-above\":",
+      "tests/parity/helix_open_lines.py#\"comment-different\":"
+    ]
+  },
   "tests-src/src/config.rs:3190/invalid_action_sequence_is_rejected_as_one_unit": {
     "k1": "1023f1ccb37f6aac2973057daa0ccebf8bae2022",
     "note": "K1 verified malformed bindings, arrays rejected together, default preservation, valid sibling dispatch, quoted and dotted keys, and byte columns inside nested inline tables. Multiline examples in strings did not displace the diagnostic.",
@@ -7270,6 +8381,77 @@
       "tests/cli_test.py#test_invalid_group_members_leave_valid_bindings_and_precise_locations",
       "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
       "tests/cli_test.py#test_valid_key_in_a_partial_group_still_moves_the_cursor"
+    ]
+  },
+  "tests-src/src/config.rs:4763/user_config_controls_completion_sources_and_triggering": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared setting the prefix threshold, disabling automatic completion, disabling buffer words, a word count limit and turning off completion in temporary profiles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"manual\",",
+      "tests/parity/completion.py#(\"disabled\",",
+      "tests/parity/completion.py#(\"no-words\",",
+      "tests/parity/completion.py#(\"threshold\",",
+      "tests/parity/completion.py#(\"limit\","
+    ]
+  },
+  "tests-src/src/config.rs:4846/default_config_maps_ctrl_w_a_to_agent_open": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Opened the local Agent composer with Ctrl-W a and immediate text. A separate unavailable-agent run checks blocked input and Escape. Checked the file again after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#CASES = {\"open\"",
+      "tests/parity/vim_agent_keys.py#OPEN = ",
+      "tests/parity/vim_windows.py#if key == \"a\"",
+      "tests/parity/vim_windows.py#ed.send(\"dd\"",
+      "tests/parity/vim_windows.py#Escape must release"
+    ]
+  },
+  "tests-src/src/config.rs:4880/default_config_maps_alt_a_to_agent_toggle": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Sent both Alt encodings followed immediately by text to toggle the composer and preserve a draft when reopening. Checked the source and undo, explicit mappings, blocked input with AI disabled, and local requests. No real provider was contacted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#record(\"› dd\"",
+      "tests/parity/vim_agent_keys.py#for protocol, key in",
+      "tests/parity/vim_agent_keys.py#if not ref:",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "tests-src/src/config.rs:4893/default_config_maps_every_agent_header_action_to_a_shortcut": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Used a local Agent to submit one turn, clear its transcript and close and reopen the view. Checked the unsent draft, exactly one submitted input and file integrity. Separate cases exercise toggle, model, new and sessions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#draft 雪",
+      "tests/parity/vim_agent_keys.py#ed.send(CLOSE",
+      "tests/parity/vim_agent_keys.py#Conversation view cle",
+      "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
     ]
   },
   "tests-src/src/config.rs:5088/test_lsp_config_accepts_additional_servers": {
@@ -7725,6 +8907,313 @@
       "tests/parity/git_status.py#\"outside\":",
       "tests/parity/git_status.py#\"nested\":",
       "tests/parity/git_status.py#\"retarget\":"
+    ]
+  },
+  "tests-src/src/editor.rs:42330/buffer_completion_items_replace_the_typed_prefix": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "With language servers disabled, compared prefix filtering during typing, acceptance, Ctrl-E and undo. Included light and dark lists and the no-buffer-word setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"typing\",",
+      "tests/parity/completion.py#(\"restore\",",
+      "tests/parity/completion.py#(\"no-words\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+    ]
+  },
+  "tests-src/src/editor.rs:42436/completion_response_is_not_shown_after_switching_buffers": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared changed and restored filters, a reply held across Backspace and refusal to commit through a stale range. K1 also rejects a switched document and a reused pane. Scope excludes a live server restart.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"multi-late\",",
+      "tests/parity/completion_server.py#(\"multi-backspace\",",
+      "tests/parity/completion_server.py#(\"multi-commit\",",
+      "tests/vim-multi.k1#editing-several-cursors-keeps-the-list-and-rejects-the-old-completion-range",
+      "modal/completion.k1#completion-refuses-a-switch-or-revised-document",
+      "modal/completion.k1#replacing-a-split-cannot-revive-the-same-buffer-completion"
+    ]
+  },
+  "tests-src/src/editor.rs:42477/buffer_completion_merging_prefers_lsp_items": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared the initial word list, server and local choices after a held reply, manual navigation before receipt and a labeled item with detail. Checked selected edits and local request arguments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"merge\",",
+      "tests/parity/completion_server.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#menu_grid(ed)"
+    ]
+  },
+  "tests-src/src/editor.rs:42492/automatic_completion_uses_buffer_words_when_lsp_is_unavailable": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "With language servers disabled, compared prefix filtering during typing, acceptance, Ctrl-E and undo. Included light and dark lists and the no-buffer-word setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"typing\",",
+      "tests/parity/completion.py#(\"restore\",",
+      "tests/parity/completion.py#(\"no-words\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+    ]
+  },
+  "tests-src/src/editor.rs:42547/completion_dialog_allows_typing_to_continue": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "With language servers disabled, compared prefix filtering during typing, acceptance, Ctrl-E and undo. Included light and dark lists and the no-buffer-word setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"typing\",",
+      "tests/parity/completion.py#(\"restore\",",
+      "tests/parity/completion.py#(\"no-words\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+    ]
+  },
+  "tests-src/src/editor.rs:42623/completion_accepts_after_typing_and_replaces_prefix_without_text_edit": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "With language servers disabled, compared prefix filtering during typing, acceptance, Ctrl-E and undo. Included light and dark lists and the no-buffer-word setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"typing\",",
+      "tests/parity/completion.py#(\"restore\",",
+      "tests/parity/completion.py#(\"no-words\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+    ]
+  },
+  "tests-src/src/editor.rs:42654/enter_accepts_completion_without_inserting_a_newline": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared acceptance at the primary cursor, separate undo steps for the initial typing, completion and next edit, and rejection after a multi-cursor edit. Checked the exact files during undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"unchanged\"",
+      "tests/parity/vim_multi_completion.py#add(\"second\"",
+      "tests/parity/vim_multi_completion.py#add(\"enter\"",
+      "tests/parity/vim_multi_completion.py#edits_to_save.append(result)",
+      "tests/parity/vim_multi_completion.py#assert path.read_bytes()",
+      "tests/parity/completion_server.py#(\"multi-commit\","
+    ]
+  },
+  "tests-src/src/editor.rs:42750/trigger_character_starts_a_fresh_completion_session": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Invoked a local server through typing a dot. Compared request positions and contexts, dismissed it, then accepted the next proposal with a semicolon. Checked the save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"commit\",",
+      "tests/parity/completion_server.py#info[\"context\"]",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_trigger_and_commit_characters"
+    ]
+  },
+  "tests-src/src/editor.rs:42770/delayed_lsp_completion_selects_its_best_match_over_buffer_words": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared the initial word list, server and local choices after a held reply, manual navigation before receipt and a labeled item with detail. Checked selected edits and local request arguments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"merge\",",
+      "tests/parity/completion_server.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#menu_grid(ed)"
+    ]
+  },
+  "tests-src/src/editor.rs:42917/rejected_stale_completion_dismisses_the_session_for_late_responses": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared changed and restored filters, a reply held across Backspace and refusal to commit through a stale range. K1 also rejects a switched document and a reused pane. Scope excludes a live server restart.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"multi-late\",",
+      "tests/parity/completion_server.py#(\"multi-backspace\",",
+      "tests/parity/completion_server.py#(\"multi-commit\",",
+      "tests/vim-multi.k1#editing-several-cursors-keeps-the-list-and-rejects-the-old-completion-range",
+      "modal/completion.k1#completion-refuses-a-switch-or-revised-document",
+      "modal/completion.k1#replacing-a-split-cannot-revive-the-same-buffer-completion"
+    ]
+  },
+  "tests-src/src/editor.rs:42982/completion_merges_lsp_results_into_the_visible_menu_after_typing": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Released a local edit after the prefix changed. Compared candidate movement, the file containing the main and additional edit and restoration on undo. This does not establish every overlapping edit case.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#assert saved == actual",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_rebases_the_prefix"
+    ]
+  },
+  "tests-src/src/editor.rs:43058/refreshed_lsp_completion_rebases_only_typing_after_its_request": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Released a local edit after the prefix changed. Compared candidate movement, the file containing the main and additional edit and restoration on undo. This does not establish every overlapping edit case.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#assert saved == actual",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_rebases_the_prefix"
+    ]
+  },
+  "tests-src/src/editor.rs:43164/dismissed_completion_is_not_reopened_by_a_late_lsp_response": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Exercised Ctrl-E while an Insert menu held the key. Checked the next edit, including a local server replying after cancellation. This only covers completion dismissal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"dismiss\",",
+      "tests/parity/vim_multi_completion.py#add(\"dismiss\"",
+      "tests/parity/completion_server.py#(\"dismiss\",",
+      "tests/parity/completion_server.py#(\"multi-cancel\",",
+      "tests/parity/completion_server.py#assert \"FelixCandidate\" not in ed.screen"
+    ]
+  },
+  "tests-src/src/editor.rs:43210/completion_rebases_server_text_edit_after_typing": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Released a local edit after the prefix changed. Compared candidate movement, the file containing the main and additional edit and restoration on undo. This does not establish every overlapping edit case.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#assert saved == actual",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_rebases_the_prefix"
+    ]
+  },
+  "tests-src/src/editor.rs:43250/completion_accepts_after_backspacing_with_popup_open": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Checked the first prefix location through simultaneous typing, Backspace, a zero-match interval and reappearance on the same row and on adjacent lines. The single-cursor control also accepts after Backspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"refine\"",
+      "tests/parity/vim_multi_completion.py#add(\"restore\"",
+      "tests/parity/vim_multi_completion.py#add(\"zero-back\"",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/completion.py#(\"restore\","
+    ]
+  },
+  "tests-src/src/editor.rs:43310/completion_still_rejects_untracked_buffer_changes": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared changed and restored filters, a reply held across Backspace and refusal to commit through a stale range. K1 also rejects a switched document and a reused pane. Scope excludes a live server restart.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"multi-late\",",
+      "tests/parity/completion_server.py#(\"multi-backspace\",",
+      "tests/parity/completion_server.py#(\"multi-commit\",",
+      "tests/vim-multi.k1#editing-several-cursors-keeps-the-list-and-rejects-the-old-completion-range",
+      "modal/completion.k1#completion-refuses-a-switch-or-revised-document",
+      "modal/completion.k1#replacing-a-split-cannot-revive-the-same-buffer-completion"
+    ]
+  },
+  "tests-src/src/editor.rs:43434/completion_dialog_redraws_typed_text_in_active_window": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Checked the first prefix location through simultaneous typing, Backspace, a zero-match interval and reappearance on the same row and on adjacent lines. The single-cursor control also accepts after Backspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"refine\"",
+      "tests/parity/vim_multi_completion.py#add(\"restore\"",
+      "tests/parity/vim_multi_completion.py#add(\"zero-back\"",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/completion.py#(\"restore\","
+    ]
+  },
+  "tests-src/src/editor.rs:43502/completion_response_filter_uses_text_typed_after_request_position": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Released a local edit after the prefix changed. Compared candidate movement, the file containing the main and additional edit and restoration on undo. This does not establish every overlapping edit case.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#assert saved == actual",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_rebases_the_prefix"
+    ]
+  },
+  "tests-src/src/editor.rs:43620/completion_dialog_keeps_editor_cursor_visible": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Checked the first prefix location through simultaneous typing, Backspace, a zero-match interval and reappearance on the same row and on adjacent lines. The single-cursor control also accepts after Backspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"refine\"",
+      "tests/parity/vim_multi_completion.py#add(\"restore\"",
+      "tests/parity/vim_multi_completion.py#add(\"zero-back\"",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/completion.py#(\"restore\","
     ]
   },
   "tests-src/src/editor.rs:44740/diagnostic_navigation_orders_utf16_positions_without_wrapping": {
@@ -8352,6 +9841,22 @@
       "tests/parity/helix_language.py#\"action-no-server\":"
     ]
   },
+  "tests-src/src/editor/felix.rs:3893/leaving_an_opened_blank_line_restores_its_indent_like_helix": {
+    "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
+    "note": "Compared Helix o, O and Enter before and after leaving a generated blank line. Verified typed and untouched indentation, CRLF controls, the following edit and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_open_lines.py#\"below\":",
+      "tests/parity/helix_open_lines.py#\"above\":",
+      "tests/parity/helix_open_lines.py#\"moved-back\":",
+      "tests/parity/helix_open_lines.py#\"break-blank\":",
+      "tests/parity/helix_open_lines.py#assert saved[0] != saved[-1]"
+    ]
+  },
   "tests-src/src/editor/felix.rs:3922/plain_text_indents_with_a_tab_and_languages_keep_their_width": {
     "k1": "655a329ae91b9773f364f8ccae19ce4f46d9c928",
     "note": "Compared the first indentation decision, exact edited file and undo for 49 Helix histories. Included plain text, file extensions, whitespace mixtures and Unicode inputs.",
@@ -8828,6 +10333,21 @@
       "services/indicators.k1#git-and-clock-sections"
     ]
   },
+  "tests-src/src/editor/snippet.rs:648/parses_ordered_unicode_placeholders_and_final_cursor": {
+    "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
+    "note": "Compared multibyte edits within selected placeholders, progression to the final position and linked Unicode replacements. Only numeric stops were exercised here.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_snippets.py#\"unicode\":",
+      "tests/parity/vim_snippets.py#\"nested\":",
+      "tests/parity/vim_snippets.py#\"back-first\":",
+      "tests/vim-snippets.k1#editing-a-linked-field-advances-all-its-mirrors-in-one-undo"
+    ]
+  },
   "tests-src/src/explore/analyze.rs:835/rust_function_knows_calls_bindings_and_the_enclosing_scope": {
     "k1": "c23868c66ce23465a3b1634de5cdd5436b061b13",
     "note": "Compared the source, reference counts, sidebar, follow and dim colors, and review trail. Replayed five screen states across all bundled themes and checked nested calls, multiline expressions, repeated resizing and presentation-only changes.",
@@ -8930,6 +10450,22 @@
       "tests/explore.k1#repeated-explore-redraws-release-temporary-shading-and-preserve-the-source"
     ]
   },
+  "tests-src/src/highlighter.rs:5440/configurable_indentation_queries_inherit_override_and_validate": {
+    "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
+    "note": "Compared conditional indentation queries in a temporary profile through the fixture CLI. Separately tested incomplete captures and revision protection. Inheritance is not established by these cases.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def conditional_indents(red)",
+      "tests/parity/indent_commands.py#assert old[0] == 0 and old == new",
+      "tests/parity/indent_commands.py#def fixtures()",
+      "tests/indentation.k1#an-incomplete-indent-query-cannot-partially-shift-lines",
+      "tests/indentation.k1#a-single-split-can-reuse-only-the-tracked-revision"
+    ]
+  },
   "tests-src/src/highlighter/tmux.rs:344/palette_and_theme_styles": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared byte ranges with Neovim on LF and CRLF. Replayed colored tmux text including 256 indexed colors, commands and invalid tokens against the terminal reference.",
@@ -8960,6 +10496,40 @@
       "tests/parity/tmux_syntax.py#EDGE =",
       "tests/tmux.k1#neovim-byte-ranges-across-logical-lines",
       "tests/tmux.k1#palette-slots-do-not-consume-plugin-colors"
+    ]
+  },
+  "tests-src/src/indent.rs:380/python_suite_colons_indent_but_comment_and_string_colons_do_not": {
+    "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
+    "note": "Compared Helix Enter and open-line indentation for Python suites, comments, hanging continuations and multiple insertions. Checked the insertion cell and locked indentation in with typed text. These are selected syntax cases.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_open_lines.py#\"break-hanging\":",
+      "tests/parity/helix_open_lines.py#\"break-ignored\":",
+      "tests/parity/helix_open_lines.py#\"break-two-sites\":",
+      "tests/parity/helix_open_lines.py#\"break-unicode\":",
+      "tests/indentation.k1#prospective-line-breaks-never-replace-the-document-tree",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows"
+    ]
+  },
+  "tests-src/src/indent.rs:390/python_continuations_align_or_use_hanging_indent": {
+    "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
+    "note": "Compared Helix Enter and open-line indentation for Python suites, comments, hanging continuations and multiple insertions. Checked the insertion cell and locked indentation in with typed text. These are selected syntax cases.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_open_lines.py#\"break-hanging\":",
+      "tests/parity/helix_open_lines.py#\"break-ignored\":",
+      "tests/parity/helix_open_lines.py#\"break-two-sites\":",
+      "tests/parity/helix_open_lines.py#\"break-unicode\":",
+      "tests/indentation.k1#prospective-line-breaks-never-replace-the-document-tree",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows"
     ]
   },
   "tests-src/src/keyboard.rs:283/protocol_commands_are_balanced_and_minimal": {
@@ -9449,6 +11019,56 @@
       "tests/plugin-requests.k1#startup-does-not-delay-builtins-or-claim-unknown-commands"
     ]
   },
+  "tests-src/src/plugin/runtime.rs:10303/bundled_agent_toggle_focuses_new_composer_and_restores_reopened_panel": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Checked opening, closing, toggling and starting a new local conversation. Verified focus through immediate typing, a retained draft and a single initialization. External services were disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#record(\"› dd\"",
+      "tests/parity/vim_agent_keys.py#ed.send(CLOSE",
+      "tests/parity/vim_agent_keys.py#len(messages(home, \"initialize\"))",
+      "tests/parity/vim_agent_keys.py#\"AgentNew\""
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:10355/bundled_agent_close_reopens_without_recreating_and_new_resets_the_session": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Checked opening, closing, toggling and starting a new local conversation. Verified focus through immediate typing, a retained draft and a single initialization. External services were disabled.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#record(\"› dd\"",
+      "tests/parity/vim_agent_keys.py#ed.send(CLOSE",
+      "tests/parity/vim_agent_keys.py#len(messages(home, \"initialize\"))",
+      "tests/parity/vim_agent_keys.py#\"AgentNew\""
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:12876/bundled_agent_model_picker_preserves_running_model_and_waits_for_acceptance": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Sent a model filter with Alt-m in one input burst. The local worker received a model list request and no settings write after cancellation. This only covers opening, filtering and cancellation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#assert messages(home, \"model/list\")",
+      "tests/parity/vim_agent_keys.py#assert not messages(home, \"thread/settings/update\")",
+      "tests/parity/vim_agent_keys.py#No matches"
+    ]
+  },
   "tests-src/src/plugin/runtime.rs:6483/executes_plugin_command_through_host": {
     "k1": "d3c6ddc65b09297773631314ea3fccfd81eb1f27",
     "note": "Submitted a configured Lua command on the first frame and after registration. Verified once-only dispatch, command history, typed arguments and rejections. A separate K1 test build delayed registration by 550 ms. Covered stale targets, cancellation and precedence with K1 tests.",
@@ -9465,6 +11085,23 @@
       "tests/plugin-requests.k1#committed-command-waits-for-its-own-registration-once",
       "tests/plugin-requests.k1#pending-enter-cannot-move-to-another-worker-or-a-changed-target",
       "tests/plugin-requests.k1#startup-does-not-delay-builtins-or-claim-unknown-commands"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:9489/bundled_agent_clear_only_resets_the_visible_view_and_stream_timer": {
+    "k1": "f5fcb659f8a4522b91fcdfded1b488a666fe2102",
+    "note": "Cleared a local reply in navigation mode, then closed and reopened the composer. Checked the preserved draft, transcript contents and single submitted turn. The stream timer was not measured.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_agent_keys.py#ed.send(key + \"dd\"",
+      "tests/parity/vim_agent_keys.py#assert turns ==",
+      "tests/parity/vim_agent_keys.py#assert path.read_bytes() == body.encode()",
+      "tests/parity/vim_agent_keys.py#Conversation view cle",
+      "tests/parity/vim_agent_keys.py#draft 雪",
+      "tests/parity/vim_agent_keys.py#ed.send(OPEN"
     ]
   },
   "tests-src/src/preferences.rs:1076/saved_command_history_reloads_in_order": {
@@ -9860,6 +11497,340 @@
       "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
     ]
   },
+  "tests-src/src/ui/completion.rs:1007/completion_width_tracks_filtered_content_and_aligns_the_label_to_the_prefix": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Checked the first prefix location through simultaneous typing, Backspace, a zero-match interval and reappearance on the same row and on adjacent lines. The single-cursor control also accepts after Backspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"refine\"",
+      "tests/parity/vim_multi_completion.py#add(\"restore\"",
+      "tests/parity/vim_multi_completion.py#add(\"zero-back\"",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/completion.py#(\"restore\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1032/completion_label_anchor_stays_fixed_as_filter_grows_and_shrinks": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Checked the first prefix location through simultaneous typing, Backspace, a zero-match interval and reappearance on the same row and on adjacent lines. The single-cursor control also accepts after Backspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"refine\"",
+      "tests/parity/vim_multi_completion.py#add(\"restore\"",
+      "tests/parity/vim_multi_completion.py#add(\"zero-back\"",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/completion.py#(\"restore\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1063/completion_bolds_fuzzy_matched_label_characters": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared fuzzy matches, selection and border styles with a local list and the light theme. Compared complete styled screens during a two-cursor filter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"fuzzy\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/vim_multi_completion.py#add(\"navigate\""
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1083/asynchronous_item_updates_select_the_new_highest_ranked_item": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared the initial word list, server and local choices after a held reply, manual navigation before receipt and a labeled item with detail. Checked selected edits and local request arguments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"merge\",",
+      "tests/parity/completion_server.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#menu_grid(ed)"
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1144/asynchronous_item_updates_preserve_the_selected_label": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared the initial word list, server and local choices after a held reply, manual navigation before receipt and a labeled item with detail. Checked selected edits and local request arguments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"merge\",",
+      "tests/parity/completion_server.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#menu_grid(ed)"
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1209/completion_popup_stays_within_bounds_near_bottom_right": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Used more than a page of choices. Compared paging and selection, a narrow right edge and opening above and below the cursor. The terminal driver checks the visible list and border.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/completion.py#(\"above\",",
+      "tests/parity/completion.py#(\"edge\",",
+      "tests/parity/completion.py#(\"flip\",",
+      "tests/parity/completion.py#(\"accept\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1233/completion_popup_trims_extra_rows_to_height_bound": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Used more than a page of choices. Compared paging and selection, a narrow right edge and opening above and below the cursor. The terminal driver checks the visible list and border.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/completion.py#(\"above\",",
+      "tests/parity/completion.py#(\"edge\",",
+      "tests/parity/completion.py#(\"flip\",",
+      "tests/parity/completion.py#(\"accept\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1271/completion_selected_row_uses_theme_ui_style": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared fuzzy matches, selection and border styles with a local list and the light theme. Compared complete styled screens during a two-cursor filter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"fuzzy\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/vim_multi_completion.py#add(\"navigate\""
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1303/completion_selected_row_keeps_border_style": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared fuzzy matches, selection and border styles with a local list and the light theme. Compared complete styled screens during a two-cursor filter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"fuzzy\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/vim_multi_completion.py#add(\"navigate\""
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1342/completion_does_not_render_an_automatic_preview": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared fuzzy matches, selection and border styles with a local list and the light theme. Compared complete styled screens during a two-cursor filter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"fuzzy\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/vim_multi_completion.py#add(\"navigate\""
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1357/completion_caps_the_menu_at_ten_rows_and_keeps_selection_visible": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Used more than a page of choices. Compared paging and selection, a narrow right edge and opening above and below the cursor. The terminal driver checks the visible list and border.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/completion.py#(\"above\",",
+      "tests/parity/completion.py#(\"edge\",",
+      "tests/parity/completion.py#(\"flip\",",
+      "tests/parity/completion.py#(\"accept\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1382/tab_and_enter_accept_the_selected_completion": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared acceptance at the primary cursor, separate undo steps for the initial typing, completion and next edit, and rejection after a multi-cursor edit. Checked the exact files during undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"unchanged\"",
+      "tests/parity/vim_multi_completion.py#add(\"second\"",
+      "tests/parity/vim_multi_completion.py#add(\"enter\"",
+      "tests/parity/vim_multi_completion.py#edits_to_save.append(result)",
+      "tests/parity/vim_multi_completion.py#assert path.read_bytes()",
+      "tests/parity/completion_server.py#(\"multi-commit\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1409/ctrl_n_and_ctrl_p_move_completion_selection": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Used more than a page of choices. Compared paging and selection, a narrow right edge and opening above and below the cursor. The terminal driver checks the visible list and border.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"page\",",
+      "tests/parity/completion.py#(\"above\",",
+      "tests/parity/completion.py#(\"edge\",",
+      "tests/parity/completion.py#(\"flip\",",
+      "tests/parity/completion.py#(\"accept\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1429/enter_inserts_a_newline_when_no_completion_is_selected": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared Enter with an unmatched prefix, the next typed character and file bytes. Only the primary cursor received the newline.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"zero-enter\"",
+      "tests/parity/vim_multi_completion.py#assert path.read_bytes()"
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1471/ctrl_e_only_dismisses_completion": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Exercised Ctrl-E while an Insert menu held the key. Checked the next edit, including a local server replying after cancellation. This only covers completion dismissal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"dismiss\",",
+      "tests/parity/vim_multi_completion.py#add(\"dismiss\"",
+      "tests/parity/completion_server.py#(\"dismiss\",",
+      "tests/parity/completion_server.py#(\"multi-cancel\",",
+      "tests/parity/completion_server.py#assert \"FelixCandidate\" not in ed.screen"
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1482/plain_typing_keys_pass_through_completion_popup": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "With language servers disabled, compared prefix filtering during typing, acceptance, Ctrl-E and undo. Included light and dark lists and the no-buffer-word setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"typing\",",
+      "tests/parity/completion.py#(\"restore\",",
+      "tests/parity/completion.py#(\"no-words\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1526/typing_filters_completion_items_without_capturing_keys": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "With language servers disabled, compared prefix filtering during typing, acceptance, Ctrl-E and undo. Included light and dark lists and the no-buffer-word setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"typing\",",
+      "tests/parity/completion.py#(\"restore\",",
+      "tests/parity/completion.py#(\"no-words\",",
+      "tests/parity/completion.py#(\"light\",",
+      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1560/backspace_restores_completion_filter_matches": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Checked the first prefix location through simultaneous typing, Backspace, a zero-match interval and reappearance on the same row and on adjacent lines. The single-cursor control also accepts after Backspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"refine\"",
+      "tests/parity/vim_multi_completion.py#add(\"restore\"",
+      "tests/parity/vim_multi_completion.py#add(\"zero-back\"",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/completion.py#(\"restore\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:1604/broadening_completion_filter_restores_previous_nonmatches": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Checked the first prefix location through simultaneous typing, Backspace, a zero-match interval and reappearance on the same row and on adjacent lines. The single-cursor control also accepts after Backspace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_multi_completion.py#add(\"refine\"",
+      "tests/parity/vim_multi_completion.py#add(\"restore\"",
+      "tests/parity/vim_multi_completion.py#add(\"zero-back\"",
+      "tests/parity/vim_multi_completion.py#frames.append(saved_grid",
+      "tests/parity/completion.py#(\"restore\","
+    ]
+  },
+  "tests-src/src/ui/completion.rs:957/completion_renders_label_description_without_automatic_documentation": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared the initial word list, server and local choices after a held reply, manual navigation before receipt and a labeled item with detail. Checked selected edits and local request arguments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"merge\",",
+      "tests/parity/completion_server.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#menu_grid(ed)"
+    ]
+  },
+  "tests-src/src/ui/completion.rs:978/completion_removes_server_label_markers_before_rendering": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Compared the initial word list, server and local choices after a held reply, manual navigation before receipt and a labeled item with detail. Checked selected edits and local request arguments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"merge\",",
+      "tests/parity/completion_server.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#menu_grid(ed)"
+    ]
+  },
   "tests-src/src/ui/inline_assist.rs:1065/inline_prompt_recall_preserves_the_unsent_draft": {
     "k1": "c13a6611d2245c316f92621f2b839bdfef4d1931",
     "note": "Checked the local recall cycle, unsent input, saved history and the opt-out in isolated editor processes. The separate paired prompt test exercised reflow and restoring a draft. No live provider was used.",
@@ -10062,6 +12033,114 @@
       "tests/tmux.k1#a-scrolled-quote-follows-its-own-revision"
     ]
   },
+  "tests-src/src/window.rs:902/move_window_to_each_edge_preserves_identity_state_and_unaffected_ratios": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Compared all four edge movements on two-pane layouts, including the active document, edit destination and undo. This does not establish all nested ratios or off-origin geometry.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"H\",",
+      "tests/parity/vim_windows.py#add(\"J\",",
+      "tests/parity/vim_windows.py#add(\"K\",",
+      "tests/parity/vim_windows.py#add(\"L\",",
+      "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "tests-tests/tests/completion.rs:114/request_completion_sends_trigger_character_context": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Invoked a local server through typing a dot. Compared request positions and contexts, dismissed it, then accepted the next proposal with a semicolon. Checked the save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"commit\",",
+      "tests/parity/completion_server.py#info[\"context\"]",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_trigger_and_commit_characters"
+    ]
+  },
+  "tests-tests/tests/completion.rs:336/apply_completion_uses_text_edit_additional_edits_and_one_undo_step": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Released a local edit after the prefix changed. Compared candidate movement, the file containing the main and additional edit and restoration on undo. This does not establish every overlapping edit case.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_server.py#(\"rebase\",",
+      "tests/parity/completion_server.py#release.touch()",
+      "tests/parity/completion_server.py#assert saved == actual",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/language_test.py#def test_completion_rebases_the_prefix"
+    ]
+  },
+  "tests-tests/tests/completion.rs:460/apply_completion_selects_the_first_snippet_placeholder": {
+    "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
+    "note": "Compared field highlights, Tab, Shift-Tab, deletion, Unicode typing and the cursor saved for each step of undo and redo. Checked each write against the incremental server copy. Separate controls cover missing mirrors, retired child stops and indentation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_snippets.py#\"fill\":",
+      "tests/parity/vim_snippets.py#\"back\":",
+      "tests/parity/vim_snippets.py#\"unicode\":",
+      "tests/parity/vim_snippets.py#\"nested\":",
+      "tests/parity/vim_snippets.py#\"outer\":",
+      "tests/parity/vim_snippets.py#\"mirror\":",
+      "tests/parity/vim_snippets.py#\"ctrl-tab\":",
+      "tests/parity/vim_snippets.py#def body_for(",
+      "tests/parity/vim_snippets.py#def save(index)",
+      "tests/vim-snippets.k1#replacing-indented-snippet-text-resets-the-real-insertion-point",
+      "tests/vim-snippets.k1#a-field-never-replaces-text-in-a-reloaded-document-or-another-pane"
+    ]
+  },
+  "tests-tests/tests/completion.rs:501/snippet_arguments_support_replacement_forward_and_backward_navigation": {
+    "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
+    "note": "Compared field highlights, Tab, Shift-Tab, deletion, Unicode typing and the cursor saved for each step of undo and redo. Checked each write against the incremental server copy. Separate controls cover missing mirrors, retired child stops and indentation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_snippets.py#\"fill\":",
+      "tests/parity/vim_snippets.py#\"back\":",
+      "tests/parity/vim_snippets.py#\"unicode\":",
+      "tests/parity/vim_snippets.py#\"nested\":",
+      "tests/parity/vim_snippets.py#\"outer\":",
+      "tests/parity/vim_snippets.py#\"mirror\":",
+      "tests/parity/vim_snippets.py#\"ctrl-tab\":",
+      "tests/parity/vim_snippets.py#def body_for(",
+      "tests/parity/vim_snippets.py#def save(index)",
+      "tests/vim-snippets.k1#replacing-indented-snippet-text-resets-the-real-insertion-point",
+      "tests/vim-snippets.k1#a-field-never-replaces-text-in-a-reloaded-document-or-another-pane"
+    ]
+  },
+  "tests-tests/tests/completion.rs:77/request_completion_sends_invoked_context_from_insert_mode": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Requested Insert completion explicitly on one and two cursors. Compared local candidates, the request context and UTF-16 position, response, next edit, save and undo under both session owners.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"multi-accept\",",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/parity/completion_server.py#requests[0][0]",
+      "tests/parity/vim_multi_completion.py#ed.send(\"\\x00\"",
+      "tests/parity/vim_multi_completion.py#add(\"refresh\""
+    ]
+  },
   "tests-tests/tests/editing.rs:10071/test_dirty_clears_when_undo_returns_to_clean_revision": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 3 steps from this function. Compared editor and recovery state after each key or action.",
@@ -10074,6 +12153,23 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_dirty_clears_when_undo_returns_to_clean_revision",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:11714/lowercase_window_chords_preserve_split_topology_and_move_focus": {
+    "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
+    "note": "Used each lowercase direction with a neighboring split. Checked pane contents and focus through styled screens, editing the destination, saving and undoing. The driver ran on cf1360b.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_windows.py#add(\"h\",",
+      "tests/parity/vim_windows.py#add(\"j\",",
+      "tests/parity/vim_windows.py#add(\"k\",",
+      "tests/parity/vim_windows.py#add(\"l\",",
+      "tests/parity/vim_windows.py#pane(ed)[0] != last",
+      "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
   "tests-tests/tests/editing.rs:12680/test_paste": {
@@ -10790,6 +12886,22 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:2060/open_line_commands_continue_comment_leaders": {
+    "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
+    "note": "Compared selected line and documentation leaders in Helix. Covered opening below and above, Enter after a pair, mid-token splitting and joining unlike markers. Does not cover every wrapping context or Vim command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_open_lines.py#\"comment-pair\":",
+      "tests/parity/helix_open_lines.py#\"comment-rs-crlf\":",
+      "tests/parity/helix_open_lines.py#\"comment-mid-token\":",
+      "tests/parity/helix_open_lines.py#\"comment-above\":",
+      "tests/parity/helix_open_lines.py#\"comment-different\":"
+    ]
+  },
   "tests-tests/tests/editing.rs:2116/comment_unknown_language_leaves_the_buffer_unchanged": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 3 steps from this function. Compared editor and recovery state after each key or action.",
@@ -11208,6 +13320,23 @@
       "tests/parity/source_actions.json#tests/editing.rs:python_ignores_colons_in_comments_and_strings",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:6113/python_continuations_align_and_use_hanging_indent": {
+    "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
+    "note": "Compared Helix Enter and open-line indentation for Python suites, comments, hanging continuations and multiple insertions. Checked the insertion cell and locked indentation in with typed text. These are selected syntax cases.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_open_lines.py#\"break-hanging\":",
+      "tests/parity/helix_open_lines.py#\"break-ignored\":",
+      "tests/parity/helix_open_lines.py#\"break-two-sites\":",
+      "tests/parity/helix_open_lines.py#\"break-unicode\":",
+      "tests/indentation.k1#prospective-line-breaks-never-replace-the-document-tree",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows"
     ]
   },
   "tests-tests/tests/editing.rs:6176/backspace_uses_soft_tab_stops_inside_leading_indentation": {
@@ -11726,6 +13855,23 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_yank_line_key_sequence_pastes_linewise",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:7440/ctrl_space_keeps_named_key_binding": {
+    "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
+    "note": "Requested Insert completion explicitly on one and two cursors. Compared local candidates, the request context and UTF-16 position, response, next edit, save and undo under both session owners.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion.py#(\"manual\",",
+      "tests/parity/completion_server.py#(\"multi-accept\",",
+      "tests/parity/completion_server.py#assert requests == sent",
+      "tests/parity/completion_server.py#requests[0][0]",
+      "tests/parity/vim_multi_completion.py#ed.send(\"\\x00\"",
+      "tests/parity/vim_multi_completion.py#add(\"refresh\""
     ]
   },
   "tests-tests/tests/editing.rs:7501/test_replace_char": {
