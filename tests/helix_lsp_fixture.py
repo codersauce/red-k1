@@ -209,15 +209,25 @@ def main(case):
             request["result"] = capabilities(case)
         elif method.startswith("textDocument/"):
             action = method.split("/")[1]
-            if case == "hold" or (case == "hold-types" and action == "typeDefinition"):
+            if case in ("hold", "hold-empty", "hold-error") or (case == "hold-types" and action == "typeDefinition"):
                 (root / "blocked").touch()
                 deadline = time.monotonic() + 8
                 while not (root / "release").is_file():
                     if time.monotonic() > deadline:
                         return
                     time.sleep(0.005)
-            if case == "reject":
+            if case in ("reject", "hold-error"):
                 request["error"] = dict(code=-32603, message="fixture rejected request")
+            elif case == "reject-cargo":
+                request["error"] = dict(code=-32603, message="could not locate Cargo workspace: No such file or directory")
+            elif case == "reject-data":
+                request["error"] = dict(code=-32603, message="index missing\nλ failed", data={"cause": "lost"})
+            elif case == "reject-cancel":
+                request["error"] = dict(code=-32800, message="request cancelled by client")
+            elif case == "reject-loading":
+                request["error"] = dict(code=-32801, message="dependencies still being resolved")
+            elif case == "hold-empty":
+                request["result"] = []
             else:
                 request["result"] = reply(action, params, case)
             if case == "reordered" and withheld is None:

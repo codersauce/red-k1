@@ -55,7 +55,7 @@ Use `--by-area` for a summary of the same editor rows used by `--accept`. The ta
 
 Use `--current` to read the [editor target catalog](catalog-current.json) and [its evidence](evidence-current.json). The same flag selects the target for `--write-lock` and `--accept`. Each record must name the exact Rust revision, even for partial checks. Re-run the workflows before recording evidence for a new target. The reports keep both baselines separate. For the previous target, use `git show 1828ff8:tests/parity/evidence-current.json` and the `catalog-current.json` file from the same commit.
 
-Blood and topic help need the Red 0.17.0 executable. Keep earlier results dated to their own revision. The final check still requires the full locked build and native workflows.
+Blood and topic help need the Red 0.17.0 executable. Use the full locked [terminal](../../docs/port-log.md#building-the-complete-rust-terminal-at-80d78e10) and [Revide](../../docs/port-log.md#building-revide-at-80d78e10) builds for new `80d78e10` comparisons. Keep results from smaller builds dated to their own revision and scope. Native workflows still require separate checks.
 
 Use [the desktop settings comparison](../../docs/testing.md#compare-desktop-settings) with a Revide binary. It runs separately from the terminal `settings.py` suite and uses the configuration and diagnostics of the native application.
 
@@ -308,6 +308,10 @@ Run `python3 tests/parity/helix_language.py .cache/editor-update/target/release/
 Run `python3 tests/parity/definition_replay.py path/to/red` to withhold a definition during a Vim mapping, macro or nested playback. Check which line is visible while the reply is blocked, then verify the exact file and undo after release. The driver also checks null and empty results, server errors and a cursor move during the delay. Use `--strict` to show the first raw difference. [Process checks](../language_test.py) add cancellation, a cross-file jump, a missing file, an invalid UTF-16 position, a changed document and a location link.
 
 The `unbound` and `limited` cases compare an absent server and one that does not advertise definitions. Check the warning, the absence of requests and both jump directions in Vim and Helix. Use Red `89f75006` or later for these and the disabled [Lua navigation case](lua_language.py). Earlier releases differ.
+
+Run [definition history](definition_history.py) with `python3 tests/parity/definition_history.py path/to/red`. The fixture holds a reply while you use Ctrl-O, Ctrl-I or a mapping. Verify the cursor before and after the response and after one more jump, then check the edit and undo on disk. [Jump failures](jump_failures.py) covers an empty list, a partially completed sequence, nested playback and fresh manual edits. Pass `--strict` to either script to expose the first difference in the protected cases.
+
+Use `python3 tests/parity/definition_messages.py path/to/red` to compare the failure notice, the unread count and the full history. This includes local error data, three matching requests, a second failure after expiry, the language tools picker and silent cancellation. Both editors use the same temporary file path. The driver validates the timestamps before comparing the remaining styled cells.
 
 Use `python3 tests/parity/split_reload.py .cache/reference/target/release/red` for external changes in a tall Vim split. Compare the cursors, first visible rows and saved bytes after an edit and undo. Three focused cases check the visible cursor against the deleted character separately because of the stale-column behavior in [Rust #535](https://github.com/codersauce/red/issues/535). Add `--strict` to report those raw differences.
 

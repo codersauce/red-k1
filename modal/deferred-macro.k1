@@ -64,6 +64,12 @@ ns for pending-play {
 }
 
 ns for app {
+  // A single mapped jump behaves like the corresponding direct key. Only
+  // a remaining action makes its reply responsible for resuming playback.
+  fn jump-ticket(*self): size {
+    if self.vim.has-followup self.playback-ticket() else 0
+  }
+
   fn playback-ticket(*self): size {
     let v = self.vim.&
     if v.depth == 0 and not self.mapping.running return 0
@@ -145,6 +151,7 @@ ns for app {
       v.depth = 0
       v.macro-depth = 0
       v.repeating = false
+      v.has-followup = false
       v.macro-id = ""
       v.macro-memory.release()
     }
@@ -159,6 +166,7 @@ ns for app {
         }
         continue
       }
+      v.has-followup = it-index + 1 < live.frames.len
       v.macro-depth = frame.macro-depth
       v.repeating = frame.repeating
       if frame.input is {

@@ -176,9 +176,9 @@ fn draw-issue(
       }
       continue
     }
-    if item.severity is :error and item.issue.is-empty() {
+    if item.severity is :error and (item.issue.is-empty() or item.server.non-empty()) {
       if not item.read { missed = missed + 1 }
-      if item.active() { recent = :some item }
+      if item.active() and (item.server.non-empty() or not item.read) { recent = :some item }
       continue
     }
     if item.issue.is-empty() or not item.attention() continue
@@ -195,19 +195,26 @@ fn draw-issue(
     return true
   }
   let show-notice = room == f.cols and (message.non-empty() or count == 0)
-  if missed > 0 and show-notice and recent is :some row {
-    let fallback = message.is-empty()
-    let label = if fallback "× ${row.summary}" else message
-    // A fallback already exposes one retained error. While a transient
-    // message owns the row, every unread error belongs in the badge.
-    let pending = if fallback and not row.read missed - 1 else missed
+  if show-notice and (missed > 0 or (message.is-empty() and recent.is-some())) {
+    let label = message
+    let fallback = false
+    let pending = missed
+    // A fallback already exposes one retained error. Its foreground
+    // lifetime can end while the unread badge still belongs on screen.
+    if label.is-empty() and recent is :some row {
+      label = "× ${row.summary}"
+      fallback = true
+      if not row.read { pending = pending - 1 }
+    }
     let badge = if pending == 0 "" else "[$pending missed · :messages]"
     if pending > 0 and display-cells(badge) + 16 > f.cols { badge = "[$pending]" }
     let width = display-cells(badge)
     if width + 1 >= f.cols { width = 0 }
-    let room = (f.cols - width - 1).max(0)
-    let _ = f.label(0, y, room, elide-right(label, room), if fallback or error :accent else :dim, :paper, false)
-    let _ = f.label(f.cols - width, y, width, badge, :dim, :paper, false)
+    let room = if width > 0 f.cols - width - 1 else f.cols
+    let ink: role = if fallback :diagnostic-error else message-ink(style, if error :diagnostic-error else :text)
+    let n = f.label(0, y, room, elide-right(label, room), ink, :paper, false)
+    if not ink is :text { notification-contrast(f, y, n, ink) }
+    let _ = f.label(f.cols - width, y, width, badge, :hint, :paper, false)
     return true
   }
   require latest is :some issue else {

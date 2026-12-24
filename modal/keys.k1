@@ -247,7 +247,7 @@ ns for app {
         self.mapped-action(value/field(normal, setting-key(key)), 0)
       },
       "<C-a>" or "<C-x>" -> self.adjust-number(if key == "<C-a>" 1 else -1, count, progressive = false),
-      "<C-o>" or "<Tab>" or "<C-i>" -> self.traverse(key != "<C-o>", count),
+      "<C-o>" or "<Tab>" or "<C-i>" -> self.history-key(key != "<C-o>", count),
       "u" or "U" or "<C-r>" -> { for 0.until(count.min(10000)) { self.undo(key != "u") } },
       "<C-p>" -> self.begin-picker(:files, ""),
       "<A-x>" or "<C-S-p>" -> self.begin-picker(:commands, ""),

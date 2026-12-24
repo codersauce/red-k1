@@ -142,11 +142,14 @@ ns for app {
     // A binding to one command is direct input. A replayable sequence
     // cannot delegate its key press to one of the commands inside it.
     self.clip.dispatching = false
+    let outer = self.vim.has-followup
+    defer { self.vim.has-followup = outer }
     for i in 0.until(count) {
       for j in (if i == 0 start else 0).until(actions.len()) {
         // Stop every level of a nested repeat once the shared budget runs out.
         if self.blocked-input.non-empty() return
         if self.mapping.budget <= 0 { self.warn("Replay limit reached"); return }
+        self.vim.has-followup = outer or j + 1 < actions.len() or i + 1 < count
         self.mapped-action(actions.[j], level)
         if self.pause-playback(:binding .{ actions, level }, j + 1, count - i) return
       }

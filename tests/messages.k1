@@ -154,6 +154,73 @@
 }
 
 #if k1/test ns test-messages {
+  fn(test-runtime) repeated-server-errors-retain-only-active-report-ids() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("", "unchanged", :none)
+    let log = a.messages.&
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      log.server-error("lsp:rust".copied(), "rust".copied(), "Missing index", "receipt $i")
+      mem/current-arena().pop-to-mark(mark)
+    }
+    assert-equals(log.entries.len, 1)
+    let first = log.entries.[0].id
+    let row = log.get(first).!
+    assert-equals(row.details, "receipt 31")
+    assert-equals(row.server, "rust")
+    assert-equals(row.count, 32)
+    assert(row.attention() and not row.persistent)
+    a.open-messages(false, first)
+    assert-equals(a.message-tools().!, "rust")
+    assert(row.active() and not row.attention())
+    a.browser.close()
+    // A later receipt after expiry gets its own row. The old error
+    // stays readable until history is cleared or its slot is needed.
+    row.changed = 0
+    log.first-transient = 1
+    log.server-error("lsp:rust", "rust", "New index", "new")
+    assert(log.expire())
+    assert(not log.expire())
+    assert-equals(log.entries.len, 2)
+    assert-equals(log.entries.[0].details, "receipt 31")
+    assert-equals(log.entries.[1].count, 1)
+    assert(log.entries.[1].&.attention())
+    log.clear-finished()
+    assert(log.get(first).is-none())
+    assert-equals(log.entries.len, 1)
+    a.clock.transient-message = 1
+    a.notice("Later action")
+    assert-equals(a.clock.transient-message, 0)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) only-owned-errors-can-offer-language-tools() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("", "source", :none)
+    let log = a.messages.&
+    assert(log.publish-issue("other", "Red", "language-tool:rust", "rust: failed", ""))
+    a.open-messages(false, log.entries.[0].id)
+    assert(a.message-tools().is-none())
+    a.browser.close()
+    log.server-error("lsp:foo", "shared", "Error", "Shared server")
+    a.open-messages(false, log.entries.[1].id)
+    assert(a.message-tools().is-none())
+    let spec = .{ lsp = .{ server = "shared" } }
+    let both = std/json/to-value(.{ languages = .{ a = spec, b = spec } })
+    a.config = both
+    let one = std/json/to-value(.{ languages = .{ a = spec } })
+    a.packages = [packages/entry.0 | .{ manifest = one }]
+    assert-equals(a.message-tools().!, "a")
+    a.packages = [packages/entry.0 | .{ manifest = both }]
+    assert-equals(a.message-tools().!, "")
+    a.browser.filtering = true
+    a.key("i")
+    assert(a.browser.open and a.browser.query == "i")
+  }
+
   fn(test-runtime) active-issues-and-jobs-survive-overflow() {
     let live = lifetime/census/live
     let a = editor/new()

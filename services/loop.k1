@@ -3,7 +3,7 @@ ns editor
 use std/time
 
 type clock = {
-  checked: u64, checkpoint: u64, last-input: u64,
+  checked: u64, checkpoint: u64, last-input: u64, transient-message: u64,
   plugin-epoch: u64, plugin-check: u64, view-changed: bool
 }
 
@@ -49,6 +49,13 @@ ns for app {
     let changed = self.browser.open and time/elapsed-ms(self.browser.refreshed) >= 500
     if self.poll-history() { changed = true }
     let clock = self.clock.&
+    // The foreground message and unread history entry have independent
+    // lifetimes. A later command replaces the foreground timer with its text.
+    if self.messages.expire() { changed = true }
+    if clock.transient-message != 0 and time/elapsed-ms(clock.transient-message) >= 5000 {
+      self.say("")
+      changed = true
+    }
     if clock.checked == 0 and value/yes(value/nested(self.config, "updates", "language_tools"), false) {
       self.start-tool-check()
     }

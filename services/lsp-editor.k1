@@ -252,15 +252,23 @@ ns for app {
     let b = self.active()
     let name = server.lang
     if code == -32801 and reason.contains-string("still being resolved") {
-      self.say("$name is loading the workspace. Retry shortly.")
+      self.notice("$name is loading the workspace. Retry shortly.")
+      self.clock.transient-message = std/time/read-cpu-counter()
       return
     }
     let method = lsp/method(action)
-    let details = "Server: $name\nRequest: textDocument/$method\nCode: $code\nDocument: ${b.file.path}\n\n$reason"
+    let detail = value/field(error, "data")
+    let data = if (detail is :null) "" else "\nData: ${std/json/to-string(detail)}"
+    let details = "Server: $name\nRequest: textDocument/$method\nCode: $code\nDocument: ${b.file.path}$data\n\n$reason"
+    if reason.contains-string("locate Cargo workspace") and reason.contains-string("No such file or directory") {
+      cause = "Check Cargo on the server PATH and the workspace Cargo.toml"
+    } else if reason.is-empty() { cause = "see :messages" }
+    else if cause.ends-with("\r") { cause = cause.drop-right(1) }
     let summary = "$name: $operation failed: $cause"
-    self.messages.notice(:error, summary, details)
-    self.say("× $summary")
-    self.error = true
+    let source = std/json/to-string([server.root, name, method, b.file.path]: span[string])
+    self.messages.server-error("lsp:$source", name, summary, details)
+    self.command-error("× $summary")
+    self.clock.transient-message = std/time/read-cpu-counter()
   }
 
   fn language-message(*self, s: *lsp/server, msg: json) {
@@ -298,6 +306,7 @@ ns for app {
     if id == 0 or id != s.pending.id return
     let request = s.pending
     s.pending = .0
+    defer s.jumps.clear()
     if request.ticket != 0 and request.ticket != self.vim.waiting.ticket return
     defer {
       // Only a completed jump can resume the rest of the sequence. A
@@ -346,7 +355,7 @@ ns for app {
       return
     }
     if msg.get("error") is :some err {
-      if document-edit { self.language-error(s, request.action, err) }
+      if document-edit or request.action is :definition { self.language-error(s, request.action, err) }
       else self.warn(value/prop(err, "message"))
       return
     }
@@ -593,7 +602,7 @@ ns for app {
     let id = s.request("textDocument/$method", params)
     s.pending = .{
       id,
-      ticket     = if action is :definition and not self.hx.enabled self.playback-ticket() else 0,
+      ticket     = if action is :definition and not self.hx.enabled self.jump-ticket() else 0,
       action,
       origin     = lsp/anchor/capture(self),
       selection  = if provider.non-empty() :some self.selection-owner() else :none,

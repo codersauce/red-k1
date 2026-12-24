@@ -74,7 +74,7 @@ ns for app {
       "RepeatCharSearch" or "RepeatCharSearchOpposite" -> {
         self.repeat-find(name == "RepeatCharSearchOpposite", value/number(arg, 1).max(1) * count)
       },
-      "JumpBack" or "JumpForward" -> self.traverse(name == "JumpForward", count),
+      "JumpBack" or "JumpForward" -> self.history-key(name == "JumpForward", count),
       "SetMark" -> { self.mark-key(value/str(arg, ""), "mark"); return true },
       "JumpToMark" -> {
         let line = value/yes(value/field(arg, "linewise"), false)

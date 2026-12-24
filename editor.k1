@@ -411,6 +411,7 @@ ns for app {
   fn text(*self): *doc/text { self.active().data.text.& }
 
   fn say(*self, message: string) {
+    self.clock.transient-message = 0
     self.msg = self.message-storage.store(message)
     self.message-style = :ordinary
     self.error = false

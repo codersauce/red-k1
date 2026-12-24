@@ -154,8 +154,8 @@ fn navigate(a: *app, tool: string, args: json): result[json, failure] {
     let _ = keys(tool, args, ["action"]).try
     let action = choice(tool, args, "action", "").try
     if action is {
-      "jump_back" -> a.traverse(false, 1),
-      "jump_forward" -> a.traverse(true, 1),
+      "jump_back" -> { let _ = a.traverse(false, 1) },
+      "jump_forward" -> { let _ = a.traverse(true, 1) },
       "next_buffer" -> a.switch-relative(1),
       "previous_buffer" -> a.switch-relative(-1),
       "go_to_definition" or "hover" -> {

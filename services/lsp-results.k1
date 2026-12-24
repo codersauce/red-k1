@@ -69,10 +69,12 @@ ns for app {
 
   // Vim follows the first definition in server order. Only the Helix
   // destination handler offers a choice when a definition has several hits.
-  fn jump-definition(*self, result: json, ticket: size) {
+  fn jump-definition(*self, result: json, ticket: size, steps: span[lsp/history-step]) {
     let first = if result is :array values value/arg(values, 0) else result
     require hover/location(first) is :some target else {
       self.routine-warning("No definition found")
+      // With no target, direct history keys still use the original list.
+      if ticket == 0 { let _ = self.follow-jumps(steps) }
       return
     }
     let from = self.location-here()
@@ -87,11 +89,13 @@ ns for app {
     }
     self.finish-location(from, at)
     self.refresh-diagnostics()
+    let exact = self.view().cursor == at
+    if not self.follow-jumps(steps) return
     let p = self.vim.waiting.&
     if ticket == 0 or p.ticket != ticket or p.frames.is-empty() return
     // A valid navigation can cross files or clamp an end-of-line position.
     // Neither gives the next recorded edit the exact target it requested.
-    if self.view().buffer-id != from.id or self.view().cursor != at {
+    if self.view().buffer-id != from.id or not exact {
       self.routine-warning("Playback stopped. Check the definition before editing.")
       return
     }
@@ -99,8 +103,20 @@ ns for app {
     self.complete-playback-step(ticket)
   }
 
+  fn follow-jumps(*self, steps: span[lsp/history-step]): bool {
+    let reached = true
+    for step in steps {
+      self.say("")
+      if not self.traverse(step.forward, step.count) { reached = false }
+    }
+    reached
+  }
+
   fn language-result(*self, b: *item, s: *lsp/server, request: lsp/request, result: json) {
-    if request.action is :definition { self.jump-definition(result, request.ticket); return }
+    if request.action is :definition {
+      self.jump-definition(result, request.ticket, s.jumps.as-span())
+      return
+    }
     if result is :null {
       if not (request.action is :rename or request.action is :format) self.say("No result")
       return

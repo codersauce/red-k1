@@ -11,6 +11,30 @@ ns for app {
     browser.refresh(self.messages.&)
   }
 
+  // Only editor-owned rows have a typed server name. A plugin cannot
+  // turn text resembling a diagnostic into an action on a language pack.
+  fn message-tools(*self): ?string {
+    let row = self.messages.get(self.browser.selected).try
+    if row.dismissed return :none
+    if row.issue.starts-with("language-tool:") return :some row.issue.drop(14)
+    let server = row.server
+    if server.is-empty() return :none
+    if server == "rust" return :some "rust"
+    let match: ?string = :none
+    for package in self.packages {
+      require value/field(package.manifest, "languages") is :object items else { continue }
+      for item in items {
+        let spec = value/nested(self.config, "languages", item.key)
+        require spec.get("lsp") is :some local and not local is :null else { continue }
+        if value/str(value/field(local, "server"), item.key) != server continue
+        // A shared server opens the list without guessing a language.
+        if match is :some id and id != item.key return :some ""
+        match = :some item.key
+      }
+    }
+    match
+  }
+
   fn browser-input(*self, s: editor/stroke) {
     let b = self.browser.&
     let key = s.value
@@ -60,6 +84,15 @@ ns for app {
           log.clear-finished()
           b.show("Cleared ${previous - log.entries.len} completed jobs")
           b.scroll = 0
+        }
+      },
+      "i" -> {
+        if self.message-tools() is :some filter and log.get(b.selected) is :some entry {
+          let id = filter.copied()
+          let setup = entry.setup.is-some()
+          b.close()
+          if setup self.setup-server(id)
+          else self.list-tools(id, "lsp")
         }
       },
       "d" or "<Enter>" -> {
@@ -138,6 +171,9 @@ ns for app {
       ]
     }
     let items: list[dialog-action] = []
+    if self.message-tools().is-some() {
+      items.append(.{ key = "i", label = "language tools", token = "i", priority = 0 })
+    }
     if b.jobs and self.jobs.find-index(fn[b] job. job.task == b.selected).is-some() {
       items.append(.{ key = "Ctrl+c", label = "cancel command", token = "<C-c>", priority = 0 })
     }

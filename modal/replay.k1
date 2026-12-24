@@ -77,6 +77,7 @@ type vim = {
   macro-depth: size,
   macro-id: string,
   serial: size,
+  has-followup: bool, // An outer macro or mapping can supply the next command.
   waiting: pending-play,
   macro-memory: lifetime/bytes,
   registers: array[register, 40],
@@ -242,12 +243,14 @@ ns for app {
       return
     }
     v.depth = v.depth + 1
-    defer { v.depth = v.depth - 1 }
+    let outer = v.has-followup
+    defer { v.depth = v.depth - 1; v.has-followup = outer }
     for i in 0.until(count) {
       for j in (if i == 0 start else 0).until(seq.len()) {
         if v.budget <= 0 { self.warn("Replay limit reached"); return }
         v.budget = v.budget - 1
         let mark = mem/current-arena().mark()
+        v.has-followup = outer or j + 1 < seq.len() or i + 1 < count
         self.deliver(seq.[j])
         mem/current-arena().pop-to-mark(mark)
         if self.pause-playback(:keys seq, j + 1, count - i) return

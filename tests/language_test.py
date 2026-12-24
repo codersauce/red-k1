@@ -299,6 +299,28 @@ class LanguageTest(unittest.TestCase):
         e.send("u")
         e.quit(":qa\r")
 
+    def test_jump_keys_wait_for_the_request_and_recover_after_a_failure(self):
+        from parity.definition_history import trial
+
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-gd-") as tmp:
+            for case in ("mapped-twice", "mapped-return", "mapped-empty", "error-waiting"):
+                with self.subTest(case=case):
+                    trial(BINARY, False, case, Path(tmp).resolve() / case)
+
+    def test_language_errors_keep_details_and_offer_the_matching_tool(self):
+        from parity.definition_messages import trial
+
+        for case in ("repeat", "details", "tools", "cancel"):
+            with self.subTest(case=case):
+                trial(BINARY, False, case, self.root / case)
+
+    def test_a_failed_jump_stops_only_the_outstanding_commands(self):
+        from parity.jump_failures import trial
+
+        for case in ("nested", "partial", "reached", "manual"):
+            with self.subTest(case=case):
+                trial(BINARY, False, case, self.root / case)
+
     def test_queued_edits_wait_for_the_actual_definition(self):
         from parity.definition_replay import CASES, GUARDS, trial
 

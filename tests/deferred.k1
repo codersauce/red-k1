@@ -66,6 +66,65 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) incomplete-jumps-stop-counted-bindings-and-nested-macros() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let text = "zero\none\ntwo\n"
+    let b = a.install("", text, :none)
+    test-mapped-edits/bind(a, "['JumpBack', 'JumpBack', 'DeleteCurrentLine']")
+    test-editor/keys(a, ["G", "Q"])
+    assert(b.data.text.matches(text) and not b.data.dirty)
+    assert-equals(a.view().cursor, 0)
+    a.command("register a <C-o>dd")
+    a.command("register b @ax")
+    test-editor/keys(a, ["2", "@", "b"])
+    assert(b.data.text.matches(text) and not b.data.dirty)
+    assert(not a.vim.has-followup)
+    test-editor/keys(a, ["<C-o>", "d", "d"])
+    assert(b.data.text.matches("one\ntwo\n"))
+    a.key("u")
+    assert(b.data.text.matches(text))
+  }
+
+  fn(test-runtime) deferred-jump-keys-belong-to-one-definition-and-stay-bounded() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("", "first\nsecond\n", :none)
+    let s = lsp/server.0 | .{ ready = true, started = 42 }
+    s.capabilities = std/json/to-value(.{ definitionProvider = true })
+    b.language.server = :some s.&
+    let capacity: size = 0
+    for n in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      s.pending = .0 | .{ id = n + 1, action = :definition, origin = lsp/anchor/capture(a) }
+      for i in 0.until(editor/JUMP_LIMIT) { a.history-key(i % 2 == 1, i + 1) }
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(s.jumps.len, editor/JUMP_LIMIT)
+      assert-equals(s.jumps.[editor/JUMP_LIMIT - 1].count, editor/JUMP_LIMIT)
+      if n == 0 { capacity = s.jumps.cap() }
+      assert-equals(s.jumps.cap(), capacity)
+      if n == 31 {
+        a.history-key(false, 1)
+        assert(a.msg.contains-string("Too many jumps"))
+      } else {
+        // An unrelated result cannot take or release this queue.
+        a.language-message(s.&, std/json/to-value(.{ id = n + 2, result = false }))
+        assert-equals(s.jumps.len, editor/JUMP_LIMIT)
+        a.moved(1)
+        a.language-message(s.&, std/json/to-value(.{ id = n + 1, result = false }))
+        assert-equals(a.view().cursor, 1)
+        a.moved(0)
+      }
+      assert-equals(s.pending.id, 0)
+      assert(s.jumps.is-empty())
+    }
+    assert(b.data.text.matches("first\nsecond\n") and not b.data.dirty)
+    b.language.server = :none
+    s.memory.release()
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) pending-bindings-ignore-superseded-and-stale-replies() {
     let before = lifetime/census/live
     let a = editor/new()

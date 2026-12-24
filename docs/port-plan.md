@@ -62,7 +62,7 @@ Keep the package versions and checksums of the full upstream build for acceptanc
 
 Use the [published 0.17.0 terminal](https://github.com/codersauce/red/releases/tag/v0.17.0) as a second reference. Its [tag](https://github.com/codersauce/red/tree/4da31e705ffa49919166cee24d485f17c1e9b531) predates the [16-file change](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) that moves publication, file URI and text position helpers. Keep release results separate from the current catalog.
 
-The comparison-only terminal omits Revide, standalone Husk commands, the Husk language server and Wasm extensions. The complete locked build still needs Wasmtime 48.0.12, which the configured registry did not supply. Verify a full reference build and native clients before sign-off.
+The early comparison build omitted Revide, standalone Husk commands, the Husk language server and Wasm extensions. The registry initially lacked Wasmtime 48.0.12. Keep those measurements separate from the later complete builds.
 
 ### December 24 update
 
@@ -78,6 +78,8 @@ The comparison-only terminal omits Revide, standalone Husk commands, the Husk la
 | Files and recovery | Restore around damaged Trash records. Keep the newest 20 ordinary snapshots. Give unclaimed folders a 30-day grace period. Preserve dirty, open, detached, unreadable and unfamiliar stores. Never prune imported Rust data. |
 
 The [runtime source](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff) includes the fixes for symbol filters and Git message ownership. Four of the 199 shipped assets changed since `80d78e10`. Check [the pinned files and plugin reports](testing.md#compare-plugin-runs) separately from the executable comparisons. The editor inventory remains tied to `80d78e10`.
+
+The complete locked `80d78e10` [Mac terminal](port-log.md#building-the-complete-rust-terminal-at-80d78e10), [Linux terminal](port-log.md#building-the-complete-linux-terminal-at-80d78e10) and [Revide](port-log.md#building-revide-at-80d78e10) now build offline with the cached dependencies. Use those binaries for new comparisons. The windowless settings check still leaves real desktop input and drawing to verify.
 
 [The following Vimlet update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) requires version 0.2.2. The configured registry supplied 0.2.1 at review time. Keep results for that update separate from `80d78e10`. Recheck paste placement, operators, Visual blocks and repeat when the new dependency becomes available.
 

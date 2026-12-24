@@ -18,6 +18,7 @@ type record = {
   phase,
   source: string,
   issue: string,
+  server: string,
   setup: ?server-hint,
   summary: string,
   details: string,
@@ -28,8 +29,11 @@ type record = {
   dismissed: bool,
   persistent: bool
 }
+let NOTICE_MS: u64 = 4000
+
 type store = {
   memory: lifetime/region, serial: size, entries: list[record],
+  first-transient: u64,
   fallback: string, overflow: lifetime/bytes
 }
 
@@ -40,7 +44,7 @@ fn bounded(text: string, limit: size): string {
 
 ns for record {
   fn active(*self): bool {
-    (not self.dismissed) and (self.phase is :running or self.persistent or time/elapsed-ms(self.changed) < 4000)
+    (not self.dismissed) and (self.phase is :running or self.persistent or time/elapsed-ms(self.changed) < NOTICE_MS)
   }
 
   fn attention(*self): bool {
@@ -53,6 +57,7 @@ ns for record {
     let storage = next.space()
     // The caller can pass a view of the previous summary or detailed text.
     self.issue = self.issue.copied-in(storage)
+    self.server = self.server.copied-in(storage)
     self.setup = :none
     self.source = source.copied-in(storage)
     self.summary = bounded(summary, SUMMARY_LIMIT).copied-in(storage)
@@ -102,13 +107,13 @@ ns for store {
   // Plugin issue keys are private to their owner. Replacing an issue
   // keeps its ID so an open message browser still points to the remedy.
   fn publish-issue(*self, owner: string, name: string, key: string, summary: string, details: string): bool {
-    self.retain-issue(std/json/to-string([owner, key]: span[string]), name, summary, details, :error)
+    self.retain-issue(std/json/to-string([owner, key]: span[string]), name, summary, details, :error, "")
   }
 
   // Editor keys are never JSON pairs, so a plugin cannot acknowledge
   // or overwrite a warning raised by the file watcher.
   fn publish-keyed(*self, id: string, name: string, summary: string, details: string, level: severity) {
-    if self.retain-issue(id, name, summary, details, level) self.clear-overflow()
+    if self.retain-issue(id, name, summary, details, level, "") self.clear-overflow()
     else { self.fallback = self.overflow.store(bounded(summary, SUMMARY_LIMIT)) }
   }
 
@@ -117,21 +122,45 @@ ns for store {
     self.overflow.release()
   }
 
-  fn retain-issue(*self, id: string, name: string, summary: string, details: string, level: severity): bool {
+  // Repeated server failures share one history record. They use the
+  // unread badge, unlike a persistent issue awaiting an explicit remedy.
+  fn server-error(*self, key: string, name: string, summary: string, details: string) {
+    if self.retain-issue(key, "Red", summary, details, :error, name) and self.first-transient == 0 {
+      self.first-transient = time/read-cpu-counter()
+    }
+  }
+
+  fn expire(*self): bool {
+    if self.first-transient == 0 or time/elapsed-ms(self.first-transient) < NOTICE_MS return false
+    // Scan only at the next expiry. Another request can have refreshed
+    // that row, or left a different active notice behind it.
+    self.first-transient = 0
     for i in 0.until(self.entries.len) {
       let row = self.entries.[i].&
-      if row.issue != id or row.dismissed continue
+      if row.server.non-empty() and row.active() and (self.first-transient == 0 or row.changed < self.first-transient) {
+        self.first-transient = row.changed
+      }
+    }
+    true
+  }
+
+  fn retain-issue(
+    *self, id: string, name: string, summary: string, details: string, level: severity, server: string
+  ): bool {
+    for i in 0.until(self.entries.len) {
+      let row = self.entries.[i].&
+      if row.issue != id or row.dismissed or (server.non-empty() and not row.active()) continue
       row.set(name, summary, details, level, :notice)
       row.count = row.count + 1
       row.read = false
-      row.dismissed = false
-      row.persistent = true
+      row.persistent = server.is-empty()
       return true
     }
     let next = self.push(name, summary, details, level, :notice)
     require self.get(next) is :some row else { return false }
     row.issue = id.copied-in(row.content.space())
-    row.persistent = true
+    row.server = server.copied-in(row.content.space())
+    row.persistent = server.is-empty()
     true
   }
 

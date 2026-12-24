@@ -174,7 +174,7 @@ class Editor:
         self.wait(lambda: self.frames > after and self.lines.get(self.rows, "").startswith("✓ ")
                   and path.read_bytes() != previous)
 
-    def saved(self, path):
+    def saved(self, path, *, badge=""):
         """Check the whole file notice, including its clipped form on a narrow screen."""
         self.wait(lambda: self.lines.get(self.rows, "").startswith('✓ "'))
         data = path.read_bytes()
@@ -183,10 +183,14 @@ class Editor:
         count = data.count(b"\n") + int(bool(data) and not data.endswith(b"\n"))
         name = json.dumps(str(path.resolve()), ensure_ascii=False)
         expected = f"✓ {name} {count}L, {len(data)}B written"
-        if visible_columns(expected) > self.cols:
-            while visible_columns(expected) >= self.cols:
+        room = self.cols - visible_columns(badge) - 1 if badge else self.cols
+        assert room > 0
+        if visible_columns(expected) > room:
+            while visible_columns(expected) >= room:
                 expected = expected[:-1]
             expected += "…"
+        if badge:
+            expected += " " * (room + 1 - visible_columns(expected)) + badge
         assert self.lines[self.rows] == expected, (self.lines[self.rows], expected)
 
     def focused_panel_text(self, text):

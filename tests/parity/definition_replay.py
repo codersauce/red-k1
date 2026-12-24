@@ -24,6 +24,18 @@ CASES = {
     "null-result": ("Q", "missing-result"),
     "rejected": ("@a", "reject"),
     "moved": ("gd", "hold"),
+    "round-trip": ("gd", "hold"),
+    "unavailable-forward": ("gd", "hold"),
+    "back-empty": ("gd", "hold-empty"),
+    "back-error": ("gd", "hold-error"),
+    "back-interrupted": ("gd", "hold"),
+}
+HISTORY = {
+    "round-trip": "\x1b[20~",  # F9, back and forward
+    "unavailable-forward": "\x1b[19~",  # F8, forward only
+    "back-empty": "\x1b[18~",  # F7, back only
+    "back-error": "\x1b[18~",
+    "back-interrupted": "\x1b[18~",
 }
 GUARDS = ("line-end", "other-file", "deleted-file", "invalid-file-position", "invalid-line",
           "cancel", "moved-back", "changed", "linked")
@@ -34,7 +46,10 @@ def trial(exe, reference, name, root):
     flags = ["key_hints.enabled=false", "lsp.enabled=true", "formatting.on_save=false",
              "completion.auto_trigger=false", f"lsp.servers.rust.command={json.dumps(sys.executable)}",
              f"lsp.servers.rust.args={json.dumps([str(SERVER), behavior])}",
-             'keys.normal.Q=["GoToDefinition","DeleteCurrentLine"]']
+             'keys.normal.Q=["GoToDefinition","DeleteCurrentLine"]',
+             'keys.normal.F7=["JumpBack","DeleteCurrentLine"]',
+             'keys.normal.F8=["JumpForward","DeleteCurrentLine"]',
+             'keys.normal.F9=["JumpBack","JumpForward","DeleteCurrentLine"]']
     original = root / "trial.rs"
     other = root / "other.rs"
     with first_launch(exe, reference, name=original.name, home=root, content=TEXT, options=flags) as (ed, _):
@@ -54,9 +69,14 @@ def trial(exe, reference, name, root):
 
         ed.send(key, frame=False)
         ed.wait(lambda: bool(requests(root)))
-        if behavior == "hold":
+        if behavior in ("hold", "hold-empty", "hold-error"):
             ed.wait((root / "blocked").exists)
-            if reference and key != "gd":
+            # The definition was requested directly. Only the later jumps
+            # and delete are mapped, and they must wait for the new list.
+            if name in HISTORY:
+                ed.send(HISTORY[name], frame=False)
+                settle(ed, .12)
+            if reference and (key != "gd" or name in HISTORY):
                 ed.wait(lambda: "zero" not in ed.lines[1])
             else:
                 assert "zero" in ed.lines[1] and "[+]" not in ed.screen, name
@@ -67,7 +87,7 @@ def trial(exe, reference, name, root):
                 if name == "moved-back":
                     ed.send("h", frame=False)
                     ed.sees("1:1")
-            elif name == "cancel":
+            elif name in ("cancel", "back-interrupted"):
                 ed.send("\x1b", frame=False)
                 settle(ed, .16)
             elif name == "changed":
@@ -84,15 +104,17 @@ def trial(exe, reference, name, root):
             expected = SOURCE_REMOVED
         elif name == "changed":
             expected = "X" + TEXT
-        elif name in ("binding", "macro", "nested", "linked"):
+        elif name in ("binding", "macro", "nested", "linked", "round-trip"):
             expected = TARGET_REMOVED
+        elif name == "unavailable-forward":
+            ed.sees("at end of jump list")
         elif name in ("other-file", "line-end"):
             ed.sees("Playback stopped")
         elif name in ("invalid-file-position", "invalid-line"):
             ed.sees("Invalid definition position")
-        elif name in ("empty-binding", "empty-macro", "null-result"):
+        elif name in ("empty-binding", "empty-macro", "null-result", "back-empty"):
             ed.sees("No definition found")
-        elif name == "rejected":
+        elif name in ("rejected", "back-error"):
             ed.sees("fixture rejected request")
         if expected != TEXT:
             ed.wait(lambda: "[+]" in ed.screen and all(
@@ -104,7 +126,9 @@ def trial(exe, reference, name, root):
         assert not (root / "missing.rs").exists()
         assert [m for m, _ in requests(root)] == ["textDocument/definition"]
         assert requests(root)[0][1]["position"] == {"line": 0, "character": 0}
-        if name in ("cancel", "moved-back", "changed", "deleted-file", "invalid-file-position", "invalid-line"):
+        if name in ("cancel", "moved-back", "changed", "deleted-file", "invalid-file-position", "invalid-line") or (
+            name == "back-interrupted" and not reference
+        ):
             assert ed.cursor == (5, 1) and "trial.rs" in ed.screen, (name, ed.cursor, ed.screen)
         if name == "other-file":
             assert "other.rs" in ed.screen and "second" in ed.screen and "[+]" not in ed.screen
@@ -117,12 +141,8 @@ def trial(exe, reference, name, root):
             before = ed.frames
             ed.send(":w!\r", frame=False)
             ed.wait(lambda: ed.frames > before and ed.lines.get(ed.rows, "").startswith("✓ "))
-            footer = ed.lines[ed.rows]
-            if name == "rejected" and footer.endswith("[1 missed · :messages]"):
-                expected = f'✓ "{original}" {len(body.splitlines())}L, {len(body.encode())}B written'
-                assert footer.removesuffix("[1 missed · :messages]").rstrip() == expected, footer
-            else:
-                ed.saved(original)
+            badge = "[1 missed · :messages]" if name in ("rejected", "back-error") else ""
+            ed.saved(original, badge=badge)
             assert original.read_bytes() == body.encode(), (name, original.read_bytes(), body)
 
         save(expected)

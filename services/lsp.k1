@@ -58,6 +58,8 @@ ns for anchor {
   }
 }
 
+type history-step = { forward: bool, count: size }
+
 type request = {
   id: size,
   ticket: size,
@@ -88,7 +90,8 @@ type server = {
   save-text: bool,
   completion: bool,
   triggers: list[string],
-  pending: request
+  pending: request,
+  jumps: list[history-step]
 }
 // Keep the exclusive end in bytes. An end row alone loses the column,
 // while the document’s line index can recover the row when needed.
@@ -243,6 +246,7 @@ ns for server {
   }
 
   fn cancel(*self) {
+    self.jumps.clear()
     if self.pending.id == 0 return
     self.notify("\$/cancelRequest", std/json/to-string(.{ id = self.pending.id }))
     self.pending = .0
