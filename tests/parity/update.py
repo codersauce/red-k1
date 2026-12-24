@@ -191,7 +191,9 @@ sys.stdout.buffer.write(payload.read_bytes())
     # A valid signature and version are insufficient when an embedded
     # asset is damaged. Build both failure cases from the staged sources.
     broken = root / "broken"
-    theme = source / "runtime/themes/red-light.json"
+    # The two Red palettes are parsed by the compiler. Damage a theme
+    # that reaches the candidate's runtime self-check.
+    theme = source / "runtime/themes/andromeda.json"
     original = theme.read_bytes()
     theme.write_text("{")
     build(source, broken)
@@ -199,7 +201,7 @@ sys.stdout.buffer.write(payload.read_bytes())
     bundle(broken)
     sign()
     publish()
-    reject("failed to parse bundled theme red-light.json")
+    reject(f"failed to parse bundled theme {theme.name}")
     plugin = source / "runtime/plugins/indent_guides.lua"
     plugin.write_text(
         plugin.read_text().replace(
