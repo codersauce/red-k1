@@ -64,4 +64,5 @@ if __name__ == "__main__":
     else:
         # These two cases replace two spaces with the same two spaces.
         unchanged = {"spaces-letters-char-p", "spaces-letters-char-P"}
-        compare(args.red.resolve(), names, CASES, unchanged=unchanged)
+        compare(args.red.resolve(), names, CASES, unchanged=unchanged,
+                launch=lambda name: dict(wait_for_edit=name not in unchanged))

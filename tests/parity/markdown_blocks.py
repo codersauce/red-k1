@@ -240,8 +240,7 @@ def wait_for_layout(ed, case, step):
         # At the top the first line is already raw. Away from it,
         # toggling the header changes the first visible row.
         if ed.lines.get(status, "").endswith(" 20:1"):
-            before = ed.lines.get(1, "")
-            ed.wait(lambda: ed.lines.get(1, "") != before)
+            ed.wait(lambda: ed.lines.get(1, "").endswith(" ---"))
 
 
 def compare(red, names, themes, strict):

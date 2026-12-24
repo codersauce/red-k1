@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
-from terminal_views import difference, grid, resize_grid, saved_grid, styled_cells, visible_first_row
+from terminal_views import difference, grid, resize_grid, saved_grid, send_step, styled_cells, visible_first_row
 from welcome import BINARY, first_launch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -170,11 +170,11 @@ def run(exe, reference, case, *, wait_for=None):
             if step in (REPLACE, BREAK):
                 data = (path.parent / "b.png").read_bytes() if step == REPLACE else b"invalid"
                 (path.parent / "a.png").write_bytes(data)
-                ed.send("0", frame=False)
+                send_step(ed, "0")
             elif isinstance(step, tuple):
                 resize_grid(ed, *step)
             elif step:
-                ed.send(step, frame=False)
+                send_step(ed, step)
             if wait_for is not None:
                 wait_for(ed, case, step)
             if step == SAVE:

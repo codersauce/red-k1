@@ -7,7 +7,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
-from terminal_views import difference, saved_grid
+from terminal_views import difference, saved_grid, send_step
 from welcome import first_launch, BINARY
 
 TEXT = "a🌊écde\n  second line\n\tlast\n"
@@ -112,7 +112,7 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
             submitting = key == "\r" and ed.lines.get(ed.rows, "").startswith(("/", "?"))
             before = ed.frames
             prior = ed.lines.get(ed.rows - 1, "")
-            ed.send(key, frame=False)
+            send_step(ed, key)
             if key in status_changes:
                 ed.wait(lambda: ed.lines.get(ed.rows - 1, "") != prior)
             if mode:

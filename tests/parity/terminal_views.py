@@ -31,6 +31,20 @@ MENU_ROW = re.compile(r"╭[^╮]*╮|│[^│]*│|╰[^╯]*╯")
 STYLE = re.compile(rb"\x1b\[0;((?:[134];)*)38;2;(\d+;\d+;\d+);48;2;(\d+;\d+;\d+)m([^\x1b]+)")
 
 
+def send_step(ed, keys):
+    """Send one batch and read the minimum replies before sampling the screen."""
+    if not keys:
+        return
+    # Each plain key on this attachment gets a render, including keys
+    # without a visible effect. An escape sequence can be a single event.
+    # Background renders can also arrive, so keep the command-specific
+    # checks for movement, writes, edits and the final settled screen.
+    minimum = 1 if "\x1b" in keys else len(keys)
+    prior = ed.frames
+    ed.send(keys, frame=False)
+    ed.wait(lambda: ed.frames >= prior + minimum)
+
+
 def resize_grid(ed, cols, rows):
     """Read the resized frame before indexing its rows or sending more input."""
     if (ed.cols, ed.rows) == (cols, rows):
