@@ -73,12 +73,25 @@ ns for app {
   }
 
   fn place-put(*self, put: vim-put, first: size, cursor: size, text: string, lines: bool) {
-    // Vim resolves its final cursor in the insertion. A direct action
-    // places it first so it follows changes to the line's indentation.
-    if (put.kind is :direct) self.moved(cursor)
-    if text.contains('\n') or (put.kind is :direct and lines) {
-      self.reindent-paste(first, text)
+    if put.kind is :direct {
+      self.moved(cursor)
+      if lines or text.contains('\n') self.reindent-paste(first, text)
+      return
     }
-    if (put.kind is :vim) self.moved(cursor.min(self.text().len()))
+
+    let t = self.text()
+    let at = cursor.min(t.len())
+    if text.contains('\n') {
+      // A Vim put supplies a byte offset before indentation changes.
+      // Follow the same text on the same row. Inside the prefix, keep
+      // the original column up to the new end of the indentation.
+      let row = t.row(at)
+      let column = at - t.start(row)
+      let before = first-text(t, row)
+      self.reindent-paste(first, text)
+      let after = first-text(t, row)
+      at = if at < before (t.start(row) + column).min(after) else after + (at - before)
+    }
+    self.moved(at)
   }
 }
