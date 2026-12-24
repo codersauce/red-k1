@@ -260,6 +260,12 @@ The frozen Apple Silicon archive at `68dfc52` (terminal digest prefix `843813176
 
 In a separate Mac development diagnostic, a fresh parser with a 1 µs budget initially found no alerts in all 36 trials. Each trial found one after the pending work finished. With budgets of 10,000 and 1,000,000 µs, all 36 trials per budget found the alert immediately. At `34361fc`, only the test changed to wait for an already pending job. Fifteen sanitizer checks passed. The cause of the Debian failure remains open.
 
+The original Debian terminal at `68dfc52` (`e214f80cb15b`) passed all 949 optimized and 949 sanitizer tests, its self-check and 22 keyboard cases. Of 577 process tests, 575 passed and two skipped in 389.754 seconds. The verified package (`8e641569e1ec`) contained a byte-identical executable. Both the built and installed terminals passed all 63 replays. The overall guest run failed because of the ordinary suite result above.
+
+Against isolated Rust `80d78e10`, eight embedded syntax cases matched 56 screens and 16 saves. Sixteen link cases covered 92 screens, including two separate K1 checks, and 24 saves per editor.
+
+With only `tests/markdown.k1` from `34361fc` changed, the same executable passed six focused checks and all 949 ordinary tests. The 13 short Helix navigation histories matched 105 screens and 26 saves per editor.
+
 ### Requiring a complete result from check-indent
 
 At `b07016e`, `language check-indent` allows one second each for parsing and querying on its own parser state. A source can contain up to 2 MiB. An incomplete parse or query produces an error. A completed query with no applicable rule can retain the existing indentation. Interactive editor limits stayed unchanged.
