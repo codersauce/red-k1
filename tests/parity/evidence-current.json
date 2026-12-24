@@ -383,6 +383,64 @@
       "tests/parity/substitute_repeat.py#def compare"
     ]
   },
+  "action/Copilot": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Offline fixture on the archived 167e75c terminal with 6a7c5e3 tests. Verified enable confirmation, fake device code, no premature command before acceptance, completion and sign-out. Live login is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#def signin(",
+      "tests/parity/copilot.py#ed.sees(\"FAKE-1234\")",
+      "tests/parity/copilot.py#ed.sees(\"Copilot signed in\")"
+    ]
+  },
+  "action/CopilotEnableAndSignIn": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Offline fixture on the archived 167e75c terminal with 6a7c5e3 tests. Verified enable confirmation, fake device code, no premature command before acceptance, completion and sign-out. Live login is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#def signin(",
+      "tests/parity/copilot.py#ed.sees(\"FAKE-1234\")",
+      "tests/parity/copilot.py#ed.sees(\"Copilot signed in\")"
+    ]
+  },
+  "action/CopilotFinishSignIn": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Offline fixture on the archived 167e75c terminal with 6a7c5e3 tests. Verified enable confirmation, fake device code, no premature command before acceptance, completion and sign-out. Live login is unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#def signin(",
+      "tests/parity/copilot.py#ed.sees(\"FAKE-1234\")",
+      "tests/parity/copilot.py#ed.sees(\"Copilot signed in\")"
+    ]
+  },
+  "action/CopyTextPanelTurn": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "The live Lua transcript opened the action list and copied the chosen prompt or answer, including a different turn and a missing answer. Compared the pasted document and help.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"turn-copy-answer\":",
+      "tests/parity/lua_transcript.py#\"turn-copy-prompt\":",
+      "tests/parity/lua_transcript.py#\"turn-copy-second\":",
+      "tests/parity/lua_transcript.py#\"turn-menu-help\":",
+      "tests/parity/lua_transcript.py#\"turn-unanswered\":"
+    ]
+  },
   "action/CreateStarterConfig": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "The starter configuration matched both Rust hosts byte for byte. A second request left a replacement untouched. K1 also checked a file created while the panel was visible and a reference-only shortcut click.",
@@ -2280,6 +2338,24 @@
       "tests/parity/helix_windows.py#assert (root / other).read_bytes()"
     ]
   },
+  "action/OpenAgentAnnotation": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "A local provider returned editor-issued annotation links. Verified IDs and source panes, open and dismissed notes and two resizes. 21 views matched directly and 7 through an independent dismissal order. No cross-restart link claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_annotations.py#\"here\":",
+      "tests/parity/panel_annotations.py#\"elsewhere\":",
+      "tests/parity/panel_annotations.py#\"expired\":",
+      "tests/parity/panel_annotations.py#\"expired-other\":",
+      "tests/parity/panel_annotations.py#\"get_editor_state\"",
+      "tests/parity/panel_annotations.py#\"Inline comment\"",
+      "tests/conversation_fixture.py#link annotation"
+    ]
+  },
   "action/OpenBuffer": {
     "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
     "note": "Compared the buffer list, selection by name or number, alternate, next and previous buffer, new unnamed buffer, rename, delete and repeated joins. Checked visible rows, errors and cursor after the commands and absence of a write to the new name.",
@@ -2462,6 +2538,22 @@
       "tests/parity/jobs.py#DRAFT UNTOUCHED",
       "tests/parity/messages.py#\"help-jobs\"",
       "tests/parity/messages.py#\"job-search\""
+    ]
+  },
+  "action/OpenTextPanelTurnActions": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "The live Lua transcript opened the action list and copied the chosen prompt or answer, including a different turn and a missing answer. Compared the pasted document and help.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"turn-copy-answer\":",
+      "tests/parity/lua_transcript.py#\"turn-copy-prompt\":",
+      "tests/parity/lua_transcript.py#\"turn-copy-second\":",
+      "tests/parity/lua_transcript.py#\"turn-menu-help\":",
+      "tests/parity/lua_transcript.py#\"turn-unanswered\":"
     ]
   },
   "action/OpenWelcome": {
@@ -2892,6 +2984,22 @@
       "tests/parity/vim_insert_keys.py#assert writes =="
     ]
   },
+  "action/ResetPanelLayout": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "The frozen Mac terminal matched all 16 dock and preference checks against the isolated reference. Moved and resized the panel along both axes and reset it by name. Independent K1 process tests reopened saved layouts and checked invalid commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panels.py#def run(",
+      "tests/parity/panels.py#:panel-layout-reset bogus",
+      "tests/parity/panels.py#:panel-layout-reset neotree",
+      "tests/panel_layout_test.py#def test_both_axes_survive_resize_restart_and_reset(",
+      "tests/panel_layout_test.py#def test_plugin_and_tree_can_be_reset_independently("
+    ]
+  },
   "action/ResizeWindowDown": {
     "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
     "note": "Compared the default Ctrl-W sequence to change one height by a row. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
@@ -2979,6 +3087,22 @@
       "tests/first_run_test.py#test_quick_tour_resumes_in_a_new_process_and_honors_mappings",
       "tests/first_run_test.py#test_practice_rejects_project_writes_and_provider_launches",
       "tests/first_run_test.py#test_guided_tour_exercises_every_lesson_and_restores_unsaved_work"
+    ]
+  },
+  "action/ReuseTextPanelPrompt": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Exercised reuse into a draft, default and explicit confirmation, undo and redo. Submission was a separate input.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"turn-reuse-default\":",
+      "tests/parity/lua_transcript.py#\"turn-reuse-accept\":",
+      "tests/parity/lua_transcript.py#\"turn-reuse-undo\":",
+      "tests/parity/lua_transcript.py#\"turn-reuse-redo\":",
+      "tests/parity/lua_transcript.py#\"turn-reuse-submit\":"
     ]
   },
   "action/RunShell": {
@@ -4666,6 +4790,20 @@
       "tests/parity/ex_commands.py#\":set nornu\""
     ]
   },
+  "colon/Copilot": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Offline device and completion fixtures only, including status, enable, disable and sign-out. No live account authentication.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#\":Copilot status",
+      "tests/parity/copilot.py#\":Copilot signin",
+      "tests/parity/copilot.py#\":Copilot signout"
+    ]
+  },
   "colon/InlineActivity": {
     "k1": "c13a6611d2245c316f92621f2b839bdfef4d1931",
     "note": "Compared 25 empty-history, filtering and command screens through real local session clients. Checked both spellings of activity and latest, the exported JSON and permissions, and a repeated export to the same name.",
@@ -4680,6 +4818,19 @@
       "tests/parity/inline.py#:inline-history",
       "tests/parity/inline.py#:inline-activity",
       "tests/parity/inline.py#:inline-last"
+    ]
+  },
+  "colon/InlineHistory": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Opened the history with the complete spelling. Compared the surrounding 27 screens and checked the exported bytes and file permissions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/inline.py#\":InlineHistory\\r\"",
+      "tests/parity/inline.py#\":InlineHistoryExport trail.json"
     ]
   },
   "colon/InlineHistoryExport": {
@@ -4712,6 +4863,71 @@
       "tests/parity/inline.py#:inline-history",
       "tests/parity/inline.py#:inline-activity",
       "tests/parity/inline.py#:inline-last"
+    ]
+  },
+  "colon/LspInstall": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Opened the command for demo, checked the selected language tool, dismissed it and verified no installation or settings changes. Does not cover every package or a live download.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#\":LspInstall demo",
+      "tests/parity/language_tool_setup.py#def discovery("
+    ]
+  },
+  "colon/LspSetup": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Checked the empty list and a configured language tool using an isolated profile.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#\":LspSetup",
+      "tests/parity/language_tool_setup.py#def screens(",
+      "tests/parity/language_tool_setup.py#def discovery("
+    ]
+  },
+  "colon/LspStatus": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Opened the command for demo, checked the selected language tool, dismissed it and verified no installation or settings changes. Does not cover every package or a live download.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#\":LspStatus demo",
+      "tests/parity/language_tool_setup.py#def discovery("
+    ]
+  },
+  "colon/LspUpdate": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Opened the command for demo, checked the selected language tool, dismissed it and verified no installation or settings changes. Does not cover every package or a live download.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_tool_setup.py#\":LspUpdate demo",
+      "tests/parity/language_tool_setup.py#def discovery("
+    ]
+  },
+  "colon/MarkdownOutline": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Reopened the outline with its full command name and closed it. Entry filtering and navigation were checked separately with the Space shortcut.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown.py#\":MarkdownOutline"
     ]
   },
   "colon/b": {
@@ -5976,6 +6192,18 @@
       "tests/parity/write_all.py#\"quit-alias\"",
       "tests/parity/write_all.py#\"force-exit-alias\"",
       "tests/parity/write_all.py#\"force-quit-alias\""
+    ]
+  },
+  "colon/wrap": {
+    "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
+    "note": "Full command names using the 6a7c5e3 tests on the archived 167e75c Mac terminal. Compared with the isolated editor and published 0.17.0 separately. Compared eight screens for wrap, nowrap, the option form and direct keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/set_options.py#\"wrap\": [\":wrap\""
     ]
   },
   "colon/write": {
@@ -13902,6 +14130,22 @@
       "tests/parity/helix_help.py#def run("
     ]
   },
+  "tests-src/src/editor.rs:35954/saved_panel_layout_restores_both_axes_and_reset_command_clears_it": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "The frozen Mac terminal matched all 16 dock and preference checks against the isolated reference. Moved and resized the panel along both axes and reset it by name. Independent K1 process tests reopened saved layouts and checked invalid commands.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panels.py#def run(",
+      "tests/parity/panels.py#:panel-layout-reset bogus",
+      "tests/parity/panels.py#:panel-layout-reset neotree",
+      "tests/panel_layout_test.py#def test_both_axes_survive_resize_restart_and_reset(",
+      "tests/panel_layout_test.py#def test_plugin_and_tree_can_be_reset_independently("
+    ]
+  },
   "tests-src/src/editor.rs:36582/only_a_line_feed_ends_a_line": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared eight separators in Vim and Helix including line deletion, save and undo. Rechecked invisible controls against visible markers and the CRLF edit against its intended target.",
@@ -13945,6 +14189,21 @@
       "tests/parity/helix_language.py#\"limited\":",
       "tests/parity/helix_language.py#\"limited-vim\":",
       "tests/mapped-edits.k1#a-missing-definition-stops-the-binding-but-keeps-jumps-usable"
+    ]
+  },
+  "tests-src/src/editor.rs:38300/rpc_text_panels_are_owned_and_disposed_by_connection": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared registration, two owners, replacement, disconnect and stale operations. Checked replies, owner notifications and the visible panel.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_panels.py#\"replaced-owner\":",
+      "tests/parity/rpc_panels.py#\"stale-owner\":",
+      "tests/parity/rpc_panels.py#\"recreate\":",
+      "tests/rpc-panels.k1#the-panel-limit-counts-live-ids-per-connection"
     ]
   },
   "tests-src/src/editor.rs:39375/config_diagnostic_banner_survives_normal_rendering_until_opened": {
@@ -14950,6 +15209,35 @@
       "tests/parity/format_save.py#assert saved[1] == other"
     ]
   },
+  "tests-src/src/editor.rs:49232/text_panel_file_links_require_an_existing_file": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Directly checked files on disk. A missing file and a directory both retained panel focus, with an explicit K1 warning in place of the empty status row.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_links.py#\"direct\": Case",
+      "tests/parity/panel_links.py#\"missing\": Case",
+      "tests/parity/panel_links.py#\"directory\": Case"
+    ]
+  },
+  "tests-src/src/editor.rs:49246/relative_text_panel_links_resolve_unique_open_buffer_suffixes": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "The K1 process checks require a unique open suffix and reuse its unsaved contents. The companion live comparisons include explicit relative links and file locations. Not all suffix combinations were compared to Red.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/panel_links_test.py#def test_open_suffix_requires_a_unique_match(",
+      "tests/panel_links_test.py#def test_open_suffix_can_return_to_an_unsaved_unique_document(",
+      "tests/parity/panel_links.py#\"relative\":",
+      "tests/parity/panel_links.py#\"plain-open\":"
+    ]
+  },
   "tests-src/src/editor.rs:49442/cursor_lsp_position_uses_utf16_code_units": {
     "k1": "bab435cfa5d4f134fd4baf914fa265ce03d913ad",
     "note": "Compared definition destinations, cursor and the next deletion, including a combining mark, a wide character, an emoji, CRLF and a bare carriage return. Three histories matched directly. Five checked both targets separately, including exact save and undo bytes.",
@@ -14965,6 +15253,108 @@
       "tests/parity/definition_positions.py#\"long-cr\":",
       "tests/lsp-lines.k1#protocol-rows-and-editor-rows-roundtrip-through-the-gap",
       "tests/lsp-lines.k1#server-edits-replace-the-exact-byte-range-after-cr"
+    ]
+  },
+  "tests-src/src/editor.rs:49612/scrollback_enter_copies_to_the_system_clipboard_without_sending": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "An attached in-memory v5 client received an explicit linewise copy from Enter with an enabled composer. Checked sync off and disabled support. No system clipboard or provider delivery claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_clipboard.py#mode == \"composer\"",
+      "tests/parity/panel_clipboard.py#expect(\"fir\", \"first",
+      "tests/parity/panel_clipboard.py#sync = mode != \"private\""
+    ]
+  },
+  "tests-src/src/editor.rs:49663/text_panel_links_open_on_enter_and_double_click": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Followed actual file links with Enter, double-click and Ctrl-click. Checked a byte column on a multibyte line using the next edit, save, undo and second save.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_links.py#\"direct\": Case",
+      "tests/parity/panel_links.py#\"double\": Case",
+      "tests/parity/panel_links.py#\"control\": Case",
+      "tests/parity/panel_links.py#\"wrapped-control\": Case",
+      "tests/parity/panel_links.py#\"single\": Case"
+    ]
+  },
+  "tests-src/src/editor/agent_annotations/tests.rs:116/transcript_annotation_links_switch_buffers_open_cards_and_expire_safely": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "A local provider returned editor-issued annotation links. Verified IDs and source panes, open and dismissed notes and two resizes. 21 views matched directly and 7 through an independent dismissal order. No cross-restart link claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_annotations.py#\"here\":",
+      "tests/parity/panel_annotations.py#\"elsewhere\":",
+      "tests/parity/panel_annotations.py#\"expired\":",
+      "tests/parity/panel_annotations.py#\"expired-other\":",
+      "tests/parity/panel_annotations.py#\"get_editor_state\"",
+      "tests/parity/panel_annotations.py#\"Inline comment\"",
+      "tests/conversation_fixture.py#link annotation"
+    ]
+  },
+  "tests-src/src/editor/agent_annotations/tests.rs:224/agent_annotation_guards_revisions_ranges_messages_and_duplicate_dismissals": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Offline note, overlap and guard scripts compared 43 tool replies and 3 final screens. Separate viewer checks cover navigation, choosing an overlapping note, dismissal and undo. Dismissal by a tool keeps the K1 caret at the user's previous position.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_tools.py#overlapping=overlapping",
+      "tests/parity/agent_tools.py#guards=guards",
+      "tests/parity/annotations.py#\"range\",",
+      "tests/parity/annotations.py#\"overlap\",",
+      "tests/parity/annotations.py#\"choose\",",
+      "tests/parity/annotations.py#\"rebase\",",
+      "tests/agent_tools_test.py#def test_tool_dismissal_does_not_retarget_the_next_edit("
+    ]
+  },
+  "tests-src/src/editor/agent_annotations/tests.rs:297/overlapping_agent_annotations_cycle_with_the_shared_annotation_controls": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Offline note, overlap and guard scripts compared 43 tool replies and 3 final screens. Separate viewer checks cover navigation, choosing an overlapping note, dismissal and undo. Dismissal by a tool keeps the K1 caret at the user's previous position.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_tools.py#overlapping=overlapping",
+      "tests/parity/agent_tools.py#guards=guards",
+      "tests/parity/annotations.py#\"range\",",
+      "tests/parity/annotations.py#\"overlap\",",
+      "tests/parity/annotations.py#\"choose\",",
+      "tests/parity/annotations.py#\"rebase\",",
+      "tests/agent_tools_test.py#def test_tool_dismissal_does_not_retarget_the_next_edit("
+    ]
+  },
+  "tests-src/src/editor/agent_annotations/tests.rs:55/agent_adds_navigates_and_dismisses_annotations_without_editing_source": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Offline note, overlap and guard scripts compared 43 tool replies and 3 final screens. Separate viewer checks cover navigation, choosing an overlapping note, dismissal and undo. Dismissal by a tool keeps the K1 caret at the user's previous position.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_tools.py#overlapping=overlapping",
+      "tests/parity/agent_tools.py#guards=guards",
+      "tests/parity/annotations.py#\"range\",",
+      "tests/parity/annotations.py#\"overlap\",",
+      "tests/parity/annotations.py#\"choose\",",
+      "tests/parity/annotations.py#\"rebase\",",
+      "tests/agent_tools_test.py#def test_tool_dismissal_does_not_retarget_the_next_edit("
     ]
   },
   "tests-src/src/editor/completion_resolve.rs:484/completion_follow_ups_preserve_the_originating_server": {
@@ -19391,6 +19781,116 @@
       "tests/language_tools_test.py#test_each_new_or_changed_native_grammar_needs_explicit_approval"
     ]
   },
+  "tests-src/src/plugin/panel.rs:10155/turn_actions_on_a_queued_card_belong_to_the_sent_prompt_above_it": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared the menu and reuse results for multi-line and queued prompts. Checked the copied text or submitted input.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"turn-queued\":",
+      "tests/parity/lua_transcript.py#\"turn-multi\":",
+      "tests/parity/lua_transcript.py#\"turn-copy-prompt\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:10573/text_panel_composer_uses_prompt_local_normal_and_insert_modes": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Prompt editing, return to the transcript and the local mode bar were checked with a real Lua worker and an untouched file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"compose-key\":",
+      "tests/parity/lua_transcript.py#\"compose-motion\":",
+      "tests/parity/lua_transcript.py#\"compose-cancel\":",
+      "tests/parity/lua_transcript.py#\"compose-tab\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:10811/text_panel_composer_renders_its_local_mode_and_blurs_from_normal_mode": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Prompt editing, return to the transcript and the local mode bar were checked with a real Lua worker and an untouched file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"compose-key\":",
+      "tests/parity/lua_transcript.py#\"compose-motion\":",
+      "tests/parity/lua_transcript.py#\"compose-cancel\":",
+      "tests/parity/lua_transcript.py#\"compose-tab\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11029/text_panel_header_actions_render_full_and_compact_and_are_clickable": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Checked compact and full panel actions, pointer hit areas, hidden shortcuts, their help and subsequent key delivery.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_panels.py#\"click\":",
+      "tests/parity/rpc_panels.py#\"compact\":",
+      "tests/parity/rpc_panels.py#\"help-run\":",
+      "tests/parity/rpc_panels.py#\"help-key\":",
+      "tests/parity/rpc_panels.py#\"hidden-click\":",
+      "tests/parity/rpc_panels.py#\"select-help\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11094/text_panel_code_blocks_preserve_source_and_refresh_highlights": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared code blocks, unknown languages, invalid replacements and tab expansion. No claim for arbitrary native grammars.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_panels.py#\"rust-code\":",
+      "tests/parity/rpc_panels.py#\"code\":",
+      "tests/parity/rpc_panels.py#\"unknown-code\":",
+      "tests/parity/rpc_panels.py#\"invalid-replace\":",
+      "tests/parity/rpc_panels.py#\"tabs-code\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11153/text_panel_code_blocks_fall_back_and_reject_invalid_metadata": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared code blocks, unknown languages, invalid replacements and tab expansion. No claim for arbitrary native grammars.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_panels.py#\"rust-code\":",
+      "tests/parity/rpc_panels.py#\"code\":",
+      "tests/parity/rpc_panels.py#\"unknown-code\":",
+      "tests/parity/rpc_panels.py#\"invalid-replace\":",
+      "tests/parity/rpc_panels.py#\"tabs-code\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11194/text_panel_actions_share_shortcuts_footer_and_discovery": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Checked compact and full panel actions, pointer hit areas, hidden shortcuts, their help and subsequent key delivery.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_panels.py#\"click\":",
+      "tests/parity/rpc_panels.py#\"compact\":",
+      "tests/parity/rpc_panels.py#\"help-run\":",
+      "tests/parity/rpc_panels.py#\"help-key\":",
+      "tests/parity/rpc_panels.py#\"hidden-click\":",
+      "tests/parity/rpc_panels.py#\"select-help\":"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:11249/clicks_hit_their_row_while_shortcuts_fill_the_last_one": {
     "k1": "29ec3a20c209b68070f7f6f28314d82f45812841",
     "note": "Compared visible rows and the actual cursor before and after shortcuts appeared. Checked the bottom line, blank separators, wide glyphs, wheel input, keyboard motion, changing controls and resizing. K1 also checked a layout with no text.",
@@ -19408,6 +19908,80 @@
       "tests/rpc-panels.k1#a-panel-click-uses-the-nearest-text-and-clamps-to-a-grapheme"
     ]
   },
+  "tests-src/src/plugin/panel.rs:11334/text_panel_links_support_keyboard_navigation_and_clicks": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Compared forward and reverse jumps and mouse activation. Repeated destinations remain distinct and a wrapped link counts once.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_links.py#\"web\": Case",
+      "tests/parity/panel_links.py#\"inside\": Case",
+      "tests/parity/panel_links.py#\"separate\": Case",
+      "tests/parity/panel_links.py#\"control\": Case",
+      "tests/parity/panel_links.py#\"two-labels\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11685/hidden_text_panel_preserves_draft_and_releases_layout": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Separate histories checked hiding and showing a text panel, restoring the composer draft after moving focus, and a disabled composer. No claim that every combination was replayed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"compose-restore\":",
+      "tests/parity/lua_transcript.py#\"hidden\":",
+      "tests/parity/lua_transcript.py#\"hidden-focus\":",
+      "tests/parity/lua_transcript.py#\"compose-disabled-restore\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11872/action_blocks_support_plain_click_and_keyboard_activation": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Compared clicking activity rows in both themes and jumping to the action by keyboard before and after its content changed. 85 activity screens include 72 pane style checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_activity.py#\"jump-light\"",
+      "tests/parity/agent_activity.py#case.startswith(\"pointer\")",
+      "tests/parity/agent_activity.py#case == \"action-focus\""
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:11908/action_blocks_are_truncated_trusted_links_without_extra_chrome": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Checked activity buttons in two themes with Enter and mouse activation. A separate test rejects a Markdown label that looks like an action. Truncation at every width remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/agent_activity.py#case.startswith(\"jump\")",
+      "tests/parity/agent_activity.py#case.startswith(\"pointer\")",
+      "tests/transcript-links.k1#annotation-targets-require-canonical-ids-and-never-authorize-actions"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:12334/narrow_text_panel_footer_drops_whole_low_priority_shortcuts": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared small control widths, action ordering and help discovery on the live RPC panel. Did not test all footer priorities or width thresholds.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_panels.py#\"narrow-control\":",
+      "tests/parity/rpc_panels.py#\"narrow\":",
+      "tests/parity/rpc_panels.py#\"priority\":",
+      "tests/parity/rpc_panels.py#\"title-disabled\":"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:12469/focused_text_panel_supports_scrolling_and_preserves_manual_position": {
     "k1": "29ec3a20c209b68070f7f6f28314d82f45812841",
     "note": "Compared visible rows and the actual cursor before and after shortcuts appeared. Checked the bottom line, blank separators, wide glyphs, wheel input, keyboard motion, changing controls and resizing. K1 also checked a layout with no text.",
@@ -19423,6 +19997,21 @@
       "tests/parity/rpc_panels.py#\"hit-resize\":",
       "tests/rpc-panels.k1#clicking-the-tail-uses-the-rows-before-focus-adds-shortcuts",
       "tests/rpc-panels.k1#a-panel-click-uses-the-nearest-text-and-clamps-to-a-grapheme"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13285/scrollback_selection_copy_ignores_soft_wraps_and_preserves_hard_breaks": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Visual copy followed by real paste, save and undo covers word and token wraps, a consumed separator and consecutive blank lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"wrap\": Case",
+      "tests/parity/panel_selection.py#\"token-end\": Case",
+      "tests/parity/panel_selection.py#\"space-back\": Case",
+      "tests/parity/panel_selection.py#\"blank\": Case"
     ]
   },
   "tests-src/src/plugin/panel.rs:13319/text_panel_position_skips_empty_and_chrome_rows_at_shared_offsets": {
@@ -19457,6 +20046,198 @@
       "tests/parity/rpc_panels.py#\"hit-resize\":",
       "tests/rpc-panels.k1#clicking-the-tail-uses-the-rows-before-focus-adds-shortcuts",
       "tests/rpc-panels.k1#a-panel-click-uses-the-nearest-text-and-clamps-to-a-grapheme"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13368/markdown_selection_omits_heading_quote_rule_and_role_chrome": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared highlighted cells as well as the copied heading, list items, quote text and multi-turn content. Prompt chrome and the rule are excluded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"rules\": Case",
+      "tests/parity/panel_selection.py#\"messages\": Case",
+      "tests/parity/panel_selection.py#\"markdown\": Case",
+      "tests/parity/panel_selection.py#\"prompt-answer\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13500/scrollback_focus_starts_on_the_first_visible_row_so_j_moves_down": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Focused a panel, extended from the first displayed line and checked movement across two blank separators. Compared the selected text and the pasted result.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"two\": Case",
+      "tests/parity/panel_selection.py#\"blank\": Case",
+      "tests/parity/panel_selection.py#\"many-rows\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13562/scrollback_j_moves_forward_across_empty_rows": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Focused a panel, extended from the first displayed line and checked movement across two blank separators. Compared the selected text and the pasted result.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"two\": Case",
+      "tests/parity/panel_selection.py#\"blank\": Case",
+      "tests/parity/panel_selection.py#\"many-rows\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13617/scrollback_escape_i_and_a_return_to_the_composer_in_one_keypress": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Checked cancellation, Insert on an enabled composer and the actions region on a panel without a composer. Does not cover every active and disabled combination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"compose-insert\": Case",
+      "tests/parity/panel_selection.py#\"compose-restart\": Case",
+      "tests/parity/panel_selection.py#\"action\": Case",
+      "tests/parity/panel_selection.py#\"cancel\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13692/scrollback_visual_line_yank_is_unicode_safe_and_linewise": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Copied a range containing pi and a wide emoji in both directions. Checked the resulting line register by pasting below the editor cursor and saving twice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"both\": Case",
+      "tests/parity/panel_selection.py#\"back\": Case",
+      "tests/parity/panel_selection.py#\"compose-line\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13758/scrollback_enter_copies_selection_and_returns_to_latest": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Confirmed copy on Enter from both modes and the follow-up field when enabled, including after a mouse drag. Checked the pasted bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"enter\": Case",
+      "tests/parity/panel_selection.py#\"enter-line\": Case",
+      "tests/parity/panel_selection.py#\"compose-enter\": Case",
+      "tests/parity/panel_selection.py#\"compose-line-enter\": Case",
+      "tests/parity/panel_selection.py#\"drag-enter\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13847/scrollback_character_find_extends_visual_selection": {
+    "k1": "edf5929bc6e491bc3287218fa36ed959a76efce6",
+    "note": "54 reader histories including counted searches, repeat direction, word wraps and paragraphs. Six post-prefix digit targets use equivalent horizontal motions, with separate raw saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_motion.py#\"find\":",
+      "tests/parity/panel_motion.py#\"count\":",
+      "tests/parity/panel_motion.py#\"reverse\":",
+      "tests/parity/panel_motion.py#\"number\":",
+      "tests/parity/panel_motion.py#\"para-edge\":",
+      "tests/transcript-selection.k1#pending-characters-override-repeat-counts-and-panel-shortcuts"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13895/streaming_append_does_not_expand_an_active_scrollback_selection": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "A Lua append did not extend the selected third row. Separate replacement checks released the previous content before copying, including emoji and combining marks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"stream\": Case",
+      "tests/transcript-selection.k1#selection-survives-streaming-and-releases-the-replaced-owner"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:8497/pane_snapshot_restores_deferred_visibility_focus_selection_and_draft": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Lua comparisons separately covered delayed rows, recreation, two dock positions and an unsent composer. The checks include live reports and rendered screens. They do not cover every combination of focus and sizing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_panels.py#\"delayed\":",
+      "tests/parity/lua_panels.py#\"recreate-stacked\":",
+      "tests/parity/lua_panels.py#\"show\":",
+      "tests/parity/lua_transcript.py#\"compose-restore\":",
+      "tests/parity/lua_transcript.py#\"compose-disabled-restore\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:8863/active_text_panel_divider_does_not_highlight_another_pane": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared pane focus switches and render state in opposing docks. The oversized layouts use independent visible-editor controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_panels.py#\"focus-shift\":",
+      "tests/parity/rpc_panels.py#\"opposite\":",
+      "tests/parity/rpc_panels.py#\"side-by-side\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:8903/text_panel_composer_reuses_modal_operators_objects_and_visual_undo": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared local undo, redo, deletion and cursor movement before submission. Object and Visual combinations are incomplete.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"compose-undo\":",
+      "tests/parity/lua_transcript.py#\"compose-undo-left\":",
+      "tests/parity/lua_transcript.py#\"compose-redo-delete\":",
+      "tests/parity/lua_transcript.py#\"compose-redo-left\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:9867/scrollback_highlight_skips_display_chrome": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared highlighted cells as well as the copied heading, list items, quote text and multi-turn content. Prompt chrome and the rule are excluded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"rules\": Case",
+      "tests/parity/panel_selection.py#\"messages\": Case",
+      "tests/parity/panel_selection.py#\"markdown\": Case",
+      "tests/parity/panel_selection.py#\"prompt-answer\": Case"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:9926/text_panel_composer_edits_unicode_submits_and_recalls_history": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "Compared submitted input and Unicode undo. Recall across provider restarts remains separate.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lua_transcript.py#\"compose-submit\":",
+      "tests/parity/lua_transcript.py#\"compose-undo-emoji\":",
+      "tests/parity/lua_transcript.py#\"compose-redo-type\":"
     ]
   },
   "tests-src/src/plugin/registry.rs:3348/executes_plugin_command": {
@@ -19980,6 +20761,21 @@
       "tests/session_test.py#test_automatic_snapshot_recovers_a_dirty_owner_and_rotates_generations",
       "tests/session_test.py#test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores",
       "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched"
+    ]
+  },
+  "tests-src/src/session.rs:3048/namespaced_snapshot_roots_are_owner_only": {
+    "k1": "fa473f4199ad1d4cb99a868aa33d0f6517f2781c",
+    "note": "K1-only file permission and rotation checks plus two guarded restart comparisons on Mac. A live lock, an unknown directory entry or a symlink prevents reuse. Does not establish every parent-directory permission on other operating systems.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/session_test.py#def test_automatic_snapshot_recovers_a_dirty_owner_and_rotates_generations(",
+      "tests/session_test.py#def test_named_session_keeps_a_dirty_fallback_and_rejects_symlinks(",
+      "tests/session_test.py#def test_restarting_a_busy_session_writes_elsewhere(",
+      "tests/parity/detached_restart.py#def test_restart("
     ]
   },
   "tests-src/src/session.rs:3348/owner_namespaces_are_independent_and_resume_loads_the_latest": {
@@ -20848,6 +21644,24 @@
       "tests/parity/completion_server.py#menu_grid(ed)"
     ]
   },
+  "tests-src/src/ui/hover_info.rs:816/inline_comment_hover_stays_inside_its_source_window_and_reanchors_on_resize": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "A local provider returned editor-issued annotation links. Verified IDs and source panes, open and dismissed notes and two resizes. 21 views matched directly and 7 through an independent dismissal order. No cross-restart link claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_annotations.py#\"here\":",
+      "tests/parity/panel_annotations.py#\"elsewhere\":",
+      "tests/parity/panel_annotations.py#\"expired\":",
+      "tests/parity/panel_annotations.py#\"expired-other\":",
+      "tests/parity/panel_annotations.py#\"get_editor_state\"",
+      "tests/parity/panel_annotations.py#\"Inline comment\"",
+      "tests/conversation_fixture.py#link annotation"
+    ]
+  },
   "tests-src/src/ui/inline_assist.rs:1065/inline_prompt_recall_preserves_the_unsent_draft": {
     "k1": "c13a6611d2245c316f92621f2b839bdfef4d1931",
     "note": "Checked the local recall cycle, unsent input, saved history and the opt-out in isolated editor processes. The separate paired prompt test exercised reflow and restoring a draft. No live provider was used.",
@@ -21244,6 +22058,57 @@
       "tests/parity/link_targets.py#wrong-separator",
       "tests/parity/link_targets.py#reversed",
       "tests/markdown.k1#source-addresses-validate-numbers-before-clamping"
+    ]
+  },
+  "tests-src/src/ui/text_link.rs:315/linkifies_source_locations_without_swallowing_punctuation": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Compared file detection and exact styled targets for range addresses, punctuation, raw paths, a quoted Markdown example and non-path controls. Incomplete syntax matrix.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_links.py#\"plain\": Case",
+      "tests/parity/panel_links.py#\"references\": Case",
+      "tests/parity/panel_links.py#\"literal\": Case",
+      "tests/parity/panel_links.py#\"format\": Case",
+      "tests/parity/panel_links.py#\"not-files\": Case",
+      "tests/parity/panel_links.py#\"range-dash\": Case"
+    ]
+  },
+  "tests-src/src/ui/text_link.rs:349/linkifies_source_locations_inside_literal_markdown_links": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Compared file detection and exact styled targets for range addresses, punctuation, raw paths, a quoted Markdown example and non-path controls. Incomplete syntax matrix.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_links.py#\"plain\": Case",
+      "tests/parity/panel_links.py#\"references\": Case",
+      "tests/parity/panel_links.py#\"literal\": Case",
+      "tests/parity/panel_links.py#\"format\": Case",
+      "tests/parity/panel_links.py#\"not-files\": Case",
+      "tests/parity/panel_links.py#\"range-dash\": Case"
+    ]
+  },
+  "tests-src/src/ui/text_link.rs:370/linkifies_bare_file_paths_at_the_start_of_the_file": {
+    "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
+    "note": "Compared file detection and exact styled targets for range addresses, punctuation, raw paths, a quoted Markdown example and non-path controls. Incomplete syntax matrix.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_links.py#\"plain\": Case",
+      "tests/parity/panel_links.py#\"references\": Case",
+      "tests/parity/panel_links.py#\"literal\": Case",
+      "tests/parity/panel_links.py#\"format\": Case",
+      "tests/parity/panel_links.py#\"not-files\": Case",
+      "tests/parity/panel_links.py#\"range-dash\": Case"
     ]
   },
   "tests-src/src/ui/welcome.rs:756/welcome_renders_brand_choices_and_editor_aware_agent_promise": {
@@ -21820,6 +22685,34 @@
       "tests/completion_command_test.py#test_only_the_selected_server_receives_the_command_after_the_edit"
     ]
   },
+  "tests-tests/tests/detach.rs:346/running_codex_process_survives_disconnect_and_reattach": {
+    "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
+    "note": "In a Debian guest the original owner and a local provider fixture survived a forced OpenSSH loopback disconnect. The provider finished without a client. Reattach recovered the proposal, history IDs and later user edits. No real provider was invoked.",
+    "platforms": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ssh_loss.py#interrupt(first)",
+      "tests/parity/ssh_loss.py#os.kill(int(agent), 0)",
+      "tests/parity/ssh_loss.py#def history(client, name):"
+    ]
+  },
+  "tests-tests/tests/detach.rs:544/shell_filter_applies_to_its_buffer_after_client_disconnects": {
+    "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
+    "note": "A real loopback SSH transport was interrupted with a filter waiting. Verified that the same owner incorporated the output without an attached client. Reattached, undid, redid and saved. No WAN test.",
+    "platforms": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ssh_loss.py#def interrupt_filter(",
+      "tests/parity/ssh_loss.py#interrupt_filter(root, again)",
+      "tests/parity/ssh_loss.py#DRAFT FIRST LATER"
+    ]
+  },
   "tests-tests/tests/editing.rs:10071/test_dirty_clears_when_undo_returns_to_clean_revision": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 3 steps from this function. Compared editor and recovery state after each key or action.",
@@ -21832,6 +22725,40 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_dirty_clears_when_undo_returns_to_clean_revision",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:10601/agent_scrollback_tab_focuses_a_cursor_and_visual_yank_uses_the_clipboard": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "A local text panel exercised Tab between regions, a grapheme selection, mouse dragging, the subsequent yank and paste. Checked the register with saved files and observed explicit writes with an attached in-memory client. The keyboard and drag probes used different panel configurations. No OS clipboard check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"tab-composer\":",
+      "tests/parity/panel_selection.py#\"compose\":",
+      "tests/parity/panel_selection.py#\"drag\":",
+      "tests/parity/panel_selection.py#\"drag-adjust\":",
+      "tests/parity/panel_clipboard.py#button(c, \"Drag\"",
+      "tests/parity/panel_clipboard.py#expect(\"fir\", lines, \"first\")"
+    ]
+  },
+  "tests-tests/tests/editing.rs:10706/mouse_drag_selects_agent_scrollback_text_for_visual_yank": {
+    "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
+    "note": "A local text panel exercised Tab between regions, a grapheme selection, mouse dragging, the subsequent yank and paste. Checked the register with saved files and observed explicit writes with an attached in-memory client. The keyboard and drag probes used different panel configurations. No OS clipboard check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_selection.py#\"tab-composer\":",
+      "tests/parity/panel_selection.py#\"compose\":",
+      "tests/parity/panel_selection.py#\"drag\":",
+      "tests/parity/panel_selection.py#\"drag-adjust\":",
+      "tests/parity/panel_clipboard.py#button(c, \"Drag\"",
+      "tests/parity/panel_clipboard.py#expect(\"fir\", lines, \"first\")"
     ]
   },
   "tests-tests/tests/editing.rs:11714/lowercase_window_chords_preserve_split_topology_and_move_focus": {
@@ -26673,6 +27600,20 @@
       "tests/parity/clang_completion.py#def arguments",
       "tests/parity/clang_completion.py#--sync",
       "tests/parity/clang_completion.py#SAVED"
+    ]
+  },
+  "workflow/reconnect-after-ssh-loss": {
+    "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
+    "note": "Debian 12 QEMU guest with no external interface. Local OpenSSH loopback, restricted test key, two forced transport losses during a mock provider and a shell filter. Checked owner, history, dirty document, undo and actual saved bytes. No physical network outage or public host.",
+    "platforms": [
+      "x86_64-unknown-linux-gnu"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/ssh_loss.py#def interrupt(client):",
+      "tests/parity/ssh_loss.py#def interrupt_filter(",
+      "tests/parity/ssh_loss.py#def history(client, name):"
     ]
   },
   "workflow/runtime-precedence": {
