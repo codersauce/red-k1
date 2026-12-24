@@ -7,9 +7,28 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from terminal_test import Editor
+from terminal_test import BINARY, Editor
 
 SERVER = Path(__file__).with_name("lsp_server.py").resolve()
+
+
+class MatchingServersTest(unittest.TestCase):
+    def test_exact_names_pack_defaults_and_disabled_servers(self):
+        from parity.multi_servers import trial
+
+        for case, opens in (("exact-first", 1), ("pack", 2), ("disabled", 0)):
+            with self.subTest(case=case):
+                self.assertEqual(trial(BINARY, False, case), (opens, opens * 6, 0))
+
+    def test_dirty_reload_preserves_the_running_server(self):
+        from parity.multi_servers import trial
+
+        self.assertEqual(trial(BINARY, False, "add-first"), (2, 11, 0))
+
+    def test_save_as_uses_the_ready_formatter_and_keeps_both_documents_open(self):
+        from parity.multi_servers import trial
+
+        self.assertEqual(trial(BINARY, False, "save-second"), (4, 16, 1))
 
 
 class LanguageTest(unittest.TestCase):

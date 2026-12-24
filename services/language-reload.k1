@@ -6,8 +6,7 @@ use std/json/json
 type language-update = {
   buffer: *item,
   syntax: syntax/state,
-  server: ?*lsp/server,
-  companions: list[*lsp/server],
+  links: list[lsp/binding],
   language: string
 }
 
@@ -75,16 +74,14 @@ ns for reload {
         language/choice/off(b.file.path, b.data.text.contents(), cfg, data.explicit)
       } else language/choice/named(b.syntax.lang)
       let syntax = choice.load(cfg).try
-      self.updates.append(.{ buffer = b, syntax, server = :none, companions = [], language = "" })
+      self.updates.append(.{ buffer = b, syntax, links = [], language = "" })
       if b.file.path.is-empty() or b.readonly or b.data.text.len() > 8 * 1024 * 1024 continue
-      let route = lsp/route-for(cfg, data.explicit, a.root, b.file.path)
-      if not lsp/enabled(route, cfg) continue
       let update = self.updates.[it-index].&
-      update.language = route.language
-      update.server = self.prepare-server(a, route).try
-      if update.server.is-some() {
-        for companion in lsp/companions(cfg, data.explicit, b.file.path, route) {
-          if self.prepare-server(a, companion).try is :some s { update.companions.append(s) }
+      for route in lsp/routes-for(cfg, data.explicit, a.root, b.file.path) {
+        if not lsp/enabled(route, cfg) continue
+        if update.language.is-empty() { update.language = route.language }
+        if self.prepare-server(a, route).try is :some server {
+          update.links.append(.{ server, language = route.language })
         }
       }
     }
@@ -100,12 +97,8 @@ ns for reload {
   fn commit(*self, a: *app) {
     for update in self.updates {
       let b = update.buffer
-      if update.server is :some next {
-        a.link-language(b, next, update.language, update.companions.as-span())
-      } else {
-        a.reports.forget(b)
-        b.language.close()
-        b.setup-notice = 0
+      a.replace-links(b, update.links.as-span(), self.servers.as-span())
+      if update.links.is-empty() {
         let id = update.language
         if id.non-empty() and value/nested(a.config, "languages", id).get("lsp").is-some() {
           let route = lsp/route-for(a.config, a.explicit, a.root, b.file.path)

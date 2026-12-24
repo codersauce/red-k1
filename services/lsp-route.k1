@@ -23,108 +23,121 @@ fn other-server(servers: json, id: string): bool {
   false
 }
 
-fn selector(item: json, file: string, extension: string): size {
+fn selector(item: json, extensions: string, file: string, extension: string): size {
   for name in value/elements(value/field(item, "filenames")) {
     if value/str(name, "") == file return 2
   }
   if extension.is-empty() return 0
-  for suffix in value/elements(value/field(item, "file_extensions")) {
+  for suffix in value/elements(value/field(item, extensions)) {
     let ext = value/str(suffix, "").drop-while(fn c. c == '.')
     if ext.to-ascii-lower() == extension return 1
   }
   0
 }
 
-// The process belongs to a server and a project root. The LSP language ID
-// belongs to a document, so one TypeScript server can serve JS and TSX.
-fn resolve(a: *editor/app, b: *editor/item): route {
-  route-for(a.config, a.explicit, a.root, b.file.path)
+// A name selects one process per project. Its first document selector at
+// the winning specificity supplies the language ID for this buffer.
+type match = { rank: size, name: string, language: string, spec: json, configured: bool }
+
+fn consider(matches: *list[match], item: match, replace: bool) {
+  for prior in matches.* {
+    if prior.name != item.name continue
+    if replace or item.rank > prior.rank { matches.[it-index] = item }
+    return
+  }
+  if item.rank > 0 matches.append(item)
 }
 
-fn companions(config: json, explicit: json, file: string, primary: route): span[route] {
+fn add-route(result: *list[route], entry: route) {
+  for existing in result.* {
+    if existing.server == entry.server and existing.root == entry.root return
+  }
+  result.append(entry)
+}
+
+// Only filename and extension selectors can attach a server. Modelines,
+// content rules and manual highlighting must not send text to a new process.
+fn routes-for(cfg: json, explicit: json, workspace: string, path: string): span[route] {
+  let servers = value/nested(cfg, "lsp", "servers")
+  let overrides = value/nested(explicit, "lsp", "servers")
+  let languages = value/field(cfg, "languages")
+  let file = disk/basename(path)
+  let ext = language/extension(file)
+  let inherited = if ext is {
+    "py" or "pyw" or "pyi" -> "python", "blood" -> "blood", "k1" -> "k1", _ -> ""
+  }
+  let matches: list[match] = []
+  if servers is :object entries {
+    for entry in entries {
+      if not value/yes(value/field(entry.value, "enabled"), true) continue
+      let configured = overrides.get(entry.key).is-some()
+      let docs = documents(entry.value)
+      let spec = entry.value
+      if entry.key == "husk" and value/prop(spec, "command") == "red-k1" and
+         value/nested(overrides, entry.key, "command") is :null {
+        spec = value/with-field(spec, "command", :str std/sys/exe-path())
+      }
+      if docs.is-empty() and entry.key == inherited and configured {
+        matches.append(.{ rank = 1, name = entry.key, language = inherited, spec, configured })
+      }
+      for doc in docs {
+        let rank = selector(doc, "file_extensions", file, ext)
+        if rank == 0 continue
+        consider(matches.&, .{ rank, name = entry.key, language = value/prop(doc, "language_id"), spec, configured }, false)
+      }
+    }
+  }
+
+  // Language definitions can add selectors to a named server. A local
+  // command replaces its bundled selectors unless an explicit server wins.
+  for row in config/sorted(languages) {
+    let id = row.key
+    let definition = row.value
+    let rank = selector(definition, "extensions", file, ext)
+    if rank == 0 and id == inherited and value/elements(value/field(definition, "extensions")).is-empty() and
+       value/elements(value/field(definition, "filenames")).is-empty() { rank = 1 }
+    let local = if rank > 0 pack-tools/effective(definition, "lsp", path) else value/field(definition, "lsp")
+    if local is :null continue
+    let name = value/str(value/field(local, "server"), id)
+    let named = overrides.get(name).is-some()
+    let replace = local.get("command").is-some() and not named
+    let spec = if replace local else value/field(servers, name)
+    let configured = named or value/field(value/nested(explicit, "languages", id), "lsp").get("command").is-some()
+    if spec is :null or not value/yes(value/field(spec, "enabled"), true) { rank = 0 }
+    consider(matches.&, .{ rank, name, language = id, spec, configured }, replace)
+  }
+
+  // An exact filename selects its whole group, ahead of every suffix match.
+  let best: size = 0
+  for item in matches { best = best.max(item.rank) }
+  if best == 0 return []
+  matches.sort-by(fn item. item.name)
   let result: list[route] = []
-  for spec in pack-tools/companions(config, explicit, primary.language, file) {
-    let name = value/prop(spec, "server")
-    if name.is-empty() or name == primary.server continue
-    let markers = value/field(spec, "root_markers")
-    let root = if value/elements(markers).is-empty() primary.root else formatter/root(file, markers)
-    let extra = primary | .{ server = name, root, spec, configured = false }
-    if enabled(extra, config) result.append(extra)
+  for item in matches {
+    if item.rank != best continue
+    let root = config/marker-root(path, value/field(item.spec, "root_markers")) ? workspace
+    let primary = route.{
+      server = item.name, language = item.language, spec = item.spec, root, configured = item.configured
+    }
+    add-route(result.&, primary)
+    for spec in pack-tools/companions(cfg, explicit, item.language, path) {
+      let name = value/prop(spec, "server")
+      if name.is-empty() or name == primary.server continue
+      let markers = value/field(spec, "root_markers")
+      let project = if value/elements(markers).is-empty() primary.root else formatter/root(path, markers)
+      let extra = primary | .{ server = name, root = project, spec, configured = false }
+      if enabled(extra, cfg) add-route(result.&, extra)
+    }
   }
   result.as-span()
 }
 
-// Server selectors come from language definitions and server documents.
-// Highlighting can change with the contents of a file. It must never
-// attach a process or send that file to a different server.
 fn route-for(config: json, explicit: json, workspace: string, path: string): route {
-  let servers = value/nested(config, "lsp", "servers")
-  let overrides = value/nested(explicit, "lsp", "servers")
-  let langs = value/field(config, "languages")
-  let file = disk/basename(path)
-  let ext = language/extension(file)
-  let id = language/registered(langs, "filenames", file)
-  if id.is-empty() { id = language/registered(langs, "extensions", ext) }
-  // Command-only overrides for optional bundled servers inherit the
-  // default extensions. The K1 checkout helper opts into k1lsp this way.
-  let inherited = if ext is {
-    "py" or "pyw" or "pyi" -> "python", "blood" -> "blood", "k1" -> "k1", _ -> ""
-  }
-  if id.is-empty() and inherited.non-empty() {
-    // A language-local server with its own selectors must never receive
-    // a document just because its former extension was bundled.
-    let definition = value/field(langs, inherited)
-    if value/elements(value/field(definition, "extensions")).is-empty() and
-       value/elements(value/field(definition, "filenames")).is-empty() { id = inherited }
-  }
-  let local = pack-tools/effective(value/field(langs, id), "lsp", path)
-  let name = ""
-  let code = ""
-  let spec = json:null
-  if not local is :null {
-    name = value/str(value/field(local, "server"), id)
-    spec = if local.get("command").is-some() and overrides.get(name).is-none() local else value/field(servers, name)
-    code = id
-  } else if servers is :object entries {
-    let best: size = 0
-    for entry in entries {
-      let docs = documents(entry.value)
-      if best == 0 and docs.is-empty() and entry.key == inherited and overrides.get(entry.key).is-some() {
-        name = inherited
-        code = inherited
-        spec = entry.value
-        best = 1
-      }
-      for doc in docs {
-        let matched = selector(doc, file, ext)
-        if matched == 0 continue
-        // A command supplied by a language replaces the bundled server
-        // and supplies its own selectors. Explicit server settings win.
-        let custom = overrides.get(entry.key).is-some()
-        if (not custom) and value/nested(langs, entry.key, "lsp").get("command").is-some() continue
-        let score = matched * 4 + (if custom 2 else 0) + (if entry.key == id 1 else 0)
-        if score <= best continue
-        best = score
-        name = entry.key
-        code = value/prop(doc, "language_id")
-        spec = entry.value
-      }
-    }
-  }
-  if name == "husk" and value/prop(spec, "command") == "red-k1" and
-     value/nested(overrides, name, "command") is :null and local.get("command").is-none() {
-    spec = value/with-field(spec, "command", :str std/sys/exe-path())
-  }
-  let markers = value/field(spec, "root_markers")
-  let root = config/marker-root(path, markers) ? workspace
-  .{
-    server     = name,
-    language   = if code.is-empty() id else code,
-    spec,
-    root,
-    configured = overrides.get(name).is-some() or
-                 value/field(value/nested(explicit, "languages", code), "lsp").get("command").is-some()
-  }
+  routes-for(config, explicit, workspace, path).first() ? (route.0 | .{ spec = :null, root = workspace })
+}
+
+fn resolve(a: *editor/app, b: *editor/item): route {
+  route-for(a.config, a.explicit, a.root, b.file.path)
 }
 
 fn section(data: json, name: json): json {

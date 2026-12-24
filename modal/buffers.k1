@@ -152,7 +152,7 @@ ns for app {
       // didChange without an intervening close/open pair.
       b.language = job.target
       job.target = .0
-      self.reports.bind(b, job.server.started)
+      self.bind-reports(b)
     } else self.attach-language(b, false)
   }
 }

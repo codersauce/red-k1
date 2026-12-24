@@ -84,13 +84,13 @@ type server = {
   serial: size,
   sync: size,
   save-text: bool,
-  formatting: bool,
   completion: bool,
   triggers: list[string],
   pending: request
 }
 type diagnostic = { line: size, column: size, end-line: size, severity: size, message: string }
 type diagnostic-row = { primary: size, count: size }
+type binding = { server: *server, language: string }
 type attachment = {
   identity: lifetime/region,
   // Each server numbers and mirrors this document independently. The primary
@@ -237,7 +237,6 @@ ns for server {
         self.triggers.append-in(self.memory.space(), c)
       }
     }
-    self.formatting = capability(capabilities, "documentFormattingProvider")
     self.ready = true
     self.notify("initialized", "{}")
     true
@@ -349,12 +348,41 @@ ns for attachment {
     :none
   }
 
-  fn add-companion(*self, s: *server) {
-    if self.source(s.started).is-some() return
-    let alloc = self.identity.space()
-    let other = alloc.new(attachment.0)
-    other.attach(s, self.language-id)
-    self.companions.append-in(alloc, other)
+  fn same-links(*self, links: span[binding]): bool {
+    if links.len() != self.companions.len + 1 return false
+    for link in links {
+      let current = if it-index == 0 self else self.companions.[it-index - 1]
+      require current.server is :some s else { return false }
+      if s.as[ptr] != link.server.as[ptr] or current.language-id != link.language return false
+    }
+    true
+  }
+
+  // A settings reload can reorder the group. Keep the server's version,
+  // outstanding pull and incremental baseline even when its slot changes.
+  fn keep-document(*self, old: *attachment) {
+    self.uri = old.uri.copied-in(self.identity.space())
+    self.version = old.version
+    self.revision = old.revision
+    self.pull = old.pull
+    self.save-pending = old.save-pending
+    self.shadow = old.shadow
+    self.mirror = old.mirror
+    old.shadow = .0
+    old.mirror = ""
+    old.server = :none
+  }
+
+  fn attach-all(*self, links: span[binding]) {
+    require links.first() is :some first else { return }
+    self.attach(first.server, first.language)
+    for link in links.drop(1) {
+      if self.source(link.server.started).is-some() continue
+      let alloc = self.identity.space()
+      let other = alloc.new(attachment.0)
+      other.attach(link.server, link.language)
+      self.companions.append-in(alloc, other)
+    }
   }
 
   fn attach(*self, server: *server, language: string) {

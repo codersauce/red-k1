@@ -11,7 +11,7 @@
     a.servers.append-in(a.registry.space(), s)
     s.ready = true
     s.sync = 2
-    s.formatting = true
+    s.capabilities = std/json/to-value(.{ documentFormattingProvider = true })
     let original = b.data.revision
     a.say("ready")
     let baseline = lifetime/census/live

@@ -13,8 +13,8 @@
       lang = "linter", ready = true, started = 24,
       capabilities = std/json/to-value(.{ hoverProvider = true, definitionProvider = true })
     }
-    let other: span[*lsp/server] = [linter.&]
-    a.link-language(b, compiler.&, "fixture", other)
+    a.link-language(b, [.{ server = compiler.&, language = "fixture" }, .{ server = linter.&, language = "lint" }])
+    assert-equals(b.language.companions.[0].language-id, "lint")
     let att = b.language.&
     let uri = lsp/uri(b.file.path)
     att.uri = uri
@@ -46,6 +46,78 @@
     assert-equals(lifetime/census/live, baseline)
   }
 
+  fn(test-runtime) exact-document-groups-win-and-equal-selectors-keep-the-first-id() {
+    let cfg = config/parse(`
+      [lsp.servers.zulu]
+      command = "z"
+      file_extensions = ["dual"]
+      language_id = "z-lang"
+      [lsp.servers.alpha]
+      command = "a"
+      documents = [
+        {language_id="first", file_extensions=[".DUAL"]},
+        {language_id="second", file_extensions=["dual"]},
+      ]
+      [languages.local]
+      filenames = ["Make.dual"]
+      [languages.local.lsp]
+      server = "alpha"
+    `).!
+    let both = lsp/routes-for(cfg, cfg, ".", "/src/other.DuAl")
+    assert-equals(both.len(), 2)
+    assert-equals(both.[0].server, "alpha")
+    assert-equals(both.[0].language, "first")
+    assert-equals(both.[1].server, "zulu")
+    assert-equals(both.[1].language, "z-lang")
+    let exact = lsp/routes-for(cfg, cfg, ".", "/src/Make.dual")
+    assert-equals(exact.len(), 1)
+    assert-equals(exact.[0].server, "alpha")
+    assert-equals(exact.[0].language, "local")
+    assert(lsp/routes-for(cfg, cfg, ".", "/src/file.dual.bak").is-empty())
+  }
+
+  fn(test-runtime) moving-between-primary-and-companion-preserves-live-state() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("switch.txt", "abc\n", :none)
+    let active = lsp/server.0 | .{
+      started = 11, ready = true, sync = 2, capabilities = std/json/to-value(.{ documentFormattingProvider = .{} })
+    }
+    let added = lsp/server.0 | .{ started = 22, ready = true }
+    let old = lsp/binding.{ server = active.&, language = "old" }
+    let new = lsp/binding.{ server = added.&, language = "new" }
+    a.link-language(b, [old])
+    let att = b.language.&
+    let path = lsp/uri(b.file.path)
+    att.uri = path.copied-in(att.identity.space())
+    att.version = 17
+    att.pull.id = 123
+    att.mirror = att.shadow.store("abc\n")
+    let issue = language-tool-tests/diagnostic("keep me", 0, 1)
+    a.diagnostics(active.&, language-tool-tests/publication(path, [issue]), :push)
+    let live = lifetime/census/live
+    for 0.until(48) {
+      let mark = mem/current-arena().mark()
+      a.link-language(b, [new, old])
+      assert-equals(att.save-provider().!.started, active.started)
+      assert-equals(att.companions.[0].language-id, "old")
+      assert-equals(att.companions.[0].version, 17)
+      assert-equals(att.companions.[0].pull.id, 123)
+      a.link-language(b, [old])
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(att.version, 17)
+      assert-equals(att.uri, path)
+      assert-equals(att.mirror, "abc\n")
+      assert-equals(att.pull.id, 123)
+      assert-equals(att.errors, 1)
+      assert-equals(att.diagnostics.[0].message, "keep me")
+      assert-equals(lifetime/census/live, live)
+    }
+    active.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn reply(title: string, b: *editor/item): json {
     let edit = std/json/to-value(.{ documentChanges = [test-code-actions/document(b, title)]: span[json] })
     let result = [.{ title, edit }]
@@ -62,7 +134,7 @@
     let request = lsp/request.0 | .{ id = 7, origin = lsp/anchor/capture(a), action = :code-actions }
     let primary = lsp/server.0 | .{ lang = "compiler", started = 1, pending = request }
     let companion = lsp/server.0 | .{ lang = "linter", started = 2, pending = request }
-    a.link-language(b, primary.&, "fixture", [companion.&])
+    a.link-language(b, [.{ server = primary.&, language = "fixture" }, .{ server = companion.&, language = "fixture" }])
     b.language.uri = lsp/uri(b.file.path)
     let sources: span[*lsp/server] = [primary.&, companion.&]
     for s in sources {

@@ -160,13 +160,16 @@ ns for reports {
     self.generation = self.generation + 1
   }
 
-  fn forget(*self, b: *item) {
+  fn forget(*self, b: *item) { self.forget-except(b, :none) }
+
+  fn forget-except(*self, b: *item, keep: ?*attachment) {
     if b.language.uri.is-empty() return
     let count = self.entries.len
     for i in 0.until(count) {
       let index = count - 1 - i
       let entry = self.entries.[index]
       if entry.uri != b.language.uri continue
+      if keep is :some next and next.source(entry.producer) is :some retained and retained.version > 0 continue
       self.generation = self.generation + 1
       self.remove(index)
     }

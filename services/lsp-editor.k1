@@ -23,45 +23,51 @@ ns for app {
     }
   }
 
-  fn link-language(*self, b: *item, server: *lsp/server, language: string, companions: span[*lsp/server]) {
-    b.setup-notice = 0
-    let att = b.language.&
-    if att.server.is-some() and att.server.!.as[ptr] == server.as[ptr] and att.language-id == language and
-       companions.len() == att.companions.len {
-      let unchanged = true
-      for extra in companions {
-        if att.companions.[it-index].server.!.as[ptr] != extra.as[ptr] { unchanged = false; break }
-      }
-      if unchanged return
-    }
-    self.reports.forget(b)
-    att.close()
-    att.attach(server, language)
-    for extra in companions { att.add-companion(extra) }
-    self.messages.resolve-key("language-tool:$language")
-    self.reports.bind(b, server.started)
-    for extra in companions { self.reports.bind(b, extra.started) }
+  fn link-language(*self, b: *item, links: span[lsp/binding]) {
+    self.replace-links(b, links, self.servers.as-span())
   }
 
-  fn link-profile(*self, b: *item, server: *lsp/server, primary: lsp/route) {
-    let companions: list[*lsp/server] = []
-    for route in lsp/companions(self.config, self.explicit, b.file.path, primary) {
-      let found = false
-      for s in self.servers {
-        if s.lang == route.server and s.root == route.root and not s.failed {
-          companions.append(s)
-          found = true
-          break
-        }
-      }
-      if found or not lsp/available(route) continue
-      if self.servers.len >= 32 { self.warn("Language server limit reached"); break }
-      if lsp/spawn(route.server, route.spec, route.root) is {
-        :ok s -> { self.servers.append-in(self.registry.space(), s); companions.append(s) },
-        :err why -> self.warn("${route.server}: $why")
+  fn replace-links(*self, b: *item, links: span[lsp/binding], running: span[*lsp/server]) {
+    b.setup-notice = 0
+    let att = b.language.&
+    if att.same-links(links) return
+    let next = lsp/attachment.0
+    next.attach-all(links)
+    for link in links {
+      self.messages.resolve-key("language-tool:${link.language}")
+      let id = link.server.started
+      require att.source(id) is :some old and old.language-id == link.language else { continue }
+      next.source(id).!.keep-document(old)
+      if att.paste is :some paste and paste.producer == id { next.paste = att.paste }
+    }
+    // A retained attachment handed over its wire state. An entire process
+    // shutting down needs no didClose for each document it used to serve.
+    self.reports.forget-except(b, :some next.&)
+    if att.server is :some s and not has-server(running, s) { att.server = :none }
+    for old in att.companions {
+      if old.server is :some s and not has-server(running, s) { old.server = :none }
+    }
+    att.close()
+    att.* = next
+    self.bind-reports(b)
+    self.reports.index(b)
+  }
+
+  fn bind-reports(*self, b: *item) {
+    if b.language.server is :some s self.reports.bind(b, s.started)
+    for other in b.language.companions {
+      if other.server is :some s self.reports.bind(b, s.started)
+    }
+  }
+
+  fn connect-languages(*self, routes: span[lsp/route], explicit: bool): span[lsp/binding] {
+    let links: list[lsp/binding] = []
+    for route in routes {
+      if self.language-server(route, explicit and it-index == 0) is :some server {
+        links.append(.{ server, language = route.language })
       }
     }
-    self.link-language(b, server, primary.language, companions.as-span())
+    links.as-span()
   }
 
   fn attach-language(*self, b: *item, explicit: bool) {
@@ -71,17 +77,44 @@ ns for app {
       if explicit self.warn("LSP document exceeds 8 MiB")
       return
     }
-    let route = lsp/resolve(self, b)
-    require self.language-server(route, explicit) is :some s else {
-      if (not explicit) and lsp/enabled(route, self.config) and not lsp/available(route) {
-        let local = value/nested(self.config, "languages", route.language)
+    if not value/yes(value/nested(self.config, "lsp", "enabled"), true) {
+      if explicit self.warn("Language server disabled in settings")
+      return
+    }
+    let routes = lsp/routes-for(self.config, self.explicit, self.root, b.file.path)
+    require routes.first() is :some primary and lsp/enabled(primary, self.config) else {
+      if explicit self.warn("Language server disabled in settings")
+      return
+    }
+    let before = self.servers.len
+    let links = self.connect-languages(routes, explicit)
+    if links.is-empty() {
+      if (not explicit) and not lsp/available(primary) {
+        let local = value/nested(self.config, "languages", primary.language)
         if value/field(local, "lsp").get("command").is-some() {
-          self.offer-server(b, route.language, value/prop(route.spec, "command"))
+          self.offer-server(b, primary.language, value/prop(primary.spec, "command"))
         }
       }
       return
     }
-    self.link-profile(b, s, route)
+    self.link-language(b, links)
+    if self.servers.len == before return
+
+    // Restarting a process also reopens the matching documents that
+    // were already registered. Never subscribe a nonmatching buffer.
+    let after = self.servers.len
+    for other in self.buffers {
+      if other.data.id == b.data.id or other.file.path.is-empty() or other.readonly or
+         other.saving-as() or other.data.text.len() > LSP_DOCUMENT_BYTES continue
+      let matched = lsp/routes-for(self.config, self.explicit, self.root, other.file.path)
+      for route in matched {
+        let started = self.servers.as-span().slice(before, after)
+        if started.find-index(fn[route] s. s.lang == route.server and s.root == route.root).is-some() {
+          self.link-language(other, self.connect-languages(matched, false))
+          break
+        }
+      }
+    }
   }
 
   fn language-server(*self, route: lsp/route, explicit: bool): ?*lsp/server {
@@ -108,13 +141,6 @@ ns for app {
     if lsp/spawn(lang, spec, route.root) is {
       :ok server -> {
         self.servers.append-in(self.registry.space(), server)
-        for open in self.buffers {
-          if open.file.path.is-empty() or open.readonly or open.saving-as() or open.data.text.len() > LSP_DOCUMENT_BYTES continue
-          let other = lsp/resolve(self, open)
-          if other.server == lang and other.root == route.root {
-            self.link-profile(open, server, other)
-          }
-        }
         if explicit or self.extra-language-commands() self.say("Starting ${server.command}")
         :some server
       },
@@ -154,19 +180,16 @@ ns for app {
   fn refresh-diagnostics(*self) {
     if self.servers.is-empty() return
     require self.lookup(self.view().buffer-id) is :some b else { return }
-    require b.language.server is :some s and s.ready and not s.failed else { return }
-    if not lsp/capability(s.capabilities, "diagnosticProvider") return
-    if b.data.text.len() > LSP_DOCUMENT_BYTES return
+    if b.data.text.len() > LSP_DOCUMENT_BYTES or b.language.provider("diagnosticProvider").is-none() return
     b.language.publish(b.data.&, b.file.path)
     b.language.request-diagnostics()
+    for other in b.language.companions { other.request-diagnostics() }
   }
 
   fn diagnostic-reply(*self, s: *lsp/server, id: size, msg: json): bool {
     if id == 0 or not lsp/capability(s.capabilities, "diagnosticProvider") return false
     for b in self.buffers {
-      let lang = b.language.&
-      if lang.pull.id != id continue
-      require lang.server is :some owner and owner.as[ptr] == s.as[ptr] else { continue }
+      require b.language.source(s.started) is :some lang and lang.pull.id == id else { continue }
       lang.pull.id = 0
       // A newer edit, including one not yet sent, invalidates the reply.
       if b.data.revision != lang.revision or lang.version != lang.pull.version return true
@@ -243,7 +266,7 @@ ns for app {
       if msg.get("id").is-some() {
         if method == "workspace/diagnostic/refresh" {
           for b in self.buffers {
-            if b.language.server is :some owner and owner.as[ptr] == s.as[ptr] b.language.queue-diagnostics()
+            if b.language.source(s.started) is :some owner owner.queue-diagnostics()
           }
         }
         s.respond(msg, method)
@@ -319,6 +342,7 @@ ns for app {
     b.language.publish(b.data.&, b.file.path)
     b.publish-paste-format()
     b.language.poll-diagnostics()
+    for other in b.language.companions { other.poll-diagnostics() }
     false
   }
 

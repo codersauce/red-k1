@@ -146,6 +146,7 @@ Start with [editor.k1](../editor.k1) and [build.k1](../build.k1). Give the long 
 
 **Scope agreed on 21 December 2026**
 
+- Attach all enabled servers matching the chosen filename or extension group, including defaults from installed language packs. Share unsaved edits with every member. Preserve each member’s language ID, project root and document version. A syntax choice alone cannot grant access.
 - Run user-configured filetype callbacks in fresh, bounded Lua states. Expose only the path, prefix, captures and pure utilities. Keep filesystem, process, module loading, network and editor APIs unavailable.
 - Match Rust defaults. Keep K1-specific behavior opt-in. In Vim mode the double quote is unbound unless `vim_register_prefix = true`.
 - Stop migrating the Husk toolchain and legacy Husk plugins. Keep earlier implementations and their regression tests, including the import fix that preserves unrelated code. Exclude dedicated Husk work from acceptance. Shared behavior such as opening files, editing Markdown, language packs, Lua and RPC remains in scope.

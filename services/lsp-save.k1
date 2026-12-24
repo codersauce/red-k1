@@ -40,7 +40,28 @@ fn format-params(uri: string, shift: size, spaces: bool): string {
   })
 }
 
+ns for attachment {
+  // Prefer a ready provider. Otherwise wait only for a server which has
+  // yet to report whether it supports formatting.
+  fn save-provider(*self): ?*server {
+    if self.provider("documentFormattingProvider") is :some s return :some s
+    if self.server is :some s and (not s.failed) and not s.ready return :some s
+    for other in self.companions {
+      if other.server is :some s and (not s.failed) and not s.ready return :some s
+    }
+    :none
+  }
+}
+
 ns for format-save {
+  fn issue(*self, b: *editor/item) {
+    let doc = self.document(b)
+    doc.publish(b.data.&, self.path)
+    let params = format-params(doc.uri, self.shift, self.spaces)
+    self.request = self.server.request("textDocument/formatting", params)
+    self.started = std/time/read-cpu-counter()
+  }
+
   fn current(*self, b: *editor/item): bool {
     self.origin.id == b.data.id and self.origin.generation == b.generation and
     self.origin.revision == b.data.revision and self.saved == b.save-generation and

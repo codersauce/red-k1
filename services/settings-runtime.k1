@@ -69,7 +69,7 @@ ns for loaded {
   }
 
   // A missing bundled tool should not interfere with editing. Keep explicit
-  // commands diagnosable and never start a second server for the same language.
+  // commands diagnosable. A configured replacement suppresses the optional default.
   fn resolve-optional-server(*self, id: string) {
     let servers = value/nested(self.effective, "lsp", "servers")
     require servers.get(id) is :some bundled else { return }
