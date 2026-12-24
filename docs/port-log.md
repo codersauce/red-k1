@@ -134,6 +134,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Sending Vim shortcuts and early input to the Agent
+
+At `f5fcb65` (tree `ab49b2b2ff1e`), `Alt-a` toggles the conversation, `Alt-n` starts a new one, `Alt-m` opens model selection and `Alt-s` opens session search. Leaving search restores panel focus unless the user switched panes. `Ctrl-W a` focuses the conversation.
+
+On the earlier Mac development build at `cf1360b`, sending any of those four Alt shortcuts and `dd` in a single terminal write deleted the file’s first line. Saving and undoing confirmed the edit in all four cases. The new routing keeps that input with the receiving worker. The [shortcut tests](../tests/parity/vim_agent_keys.py) check the draft or filter, the local stand-in’s recorded turns and the first file edit after closing the panel.
+
+Two intermediate runs passed 14 and then 16 of 18 cases. One check inspected initialization too early. Before adding the six remappings, 33 groups passed, including the original 18 cases, Vim panes and all 109 Helix bindings.
+
+Before the final source line wrapping, the Mac development build ran 24 histories per reference against isolated Rust `80d78e10` and the published 0.17.0 terminal. Each run matched 117 screens directly, checked 16 protective notices and their dismissal separately, and verified 48 saves per editor. Two disabled cases retained four differences in strict mode.
+
+The [session picker comparison](../tests/parity/session_themes.py) covered opening the list, changing the selection, previewing the last exchange and returning to panel navigation. Across 134 themes, 476 of 536 screens matched the isolated terminal initially, 524 matched after correcting transparency and all 536 matched after the remaining fixes. Six release themes matched 24 screens.
+
+After an ellipsis correction the separate session run improved from 48 to all 54 screens and checked 53 fixture requests. The lifecycle run went from 52 of 53 to all 53 screens after the driver also waited for the divider on close. All 30 model screens and ten launch checks passed. The live comparisons preceded the final line wrapping in the color table source.
+
+An initial process command included a nonexistent test module. All 48 actual tests passed on rerun. The Mac build passed 910 sanitizer checks, with 15 focused checks after the source formatting change.
+
 ### Checking all 30 Vim Ctrl-W bindings
 
 The test-only change at `28cc405` exercises [30 Vim pane shortcuts](../tests/parity/vim_windows.py) and one case that follows a Markdown link into a focused split. Each workflow verifies the active file, neighboring files, cursor, styles, saved edit and undo.
