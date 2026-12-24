@@ -194,6 +194,10 @@ The 47 Visual selections covered 54 shared screens, 14 reset dialogs and 40 inde
 
 Strict comparisons exposed the intended marker differences in `staged-last`, `character-r` and `review`. The `word-insert` case matched directly.
 
+The first Mac development run passed 13 of 14 Git process tests. After fixing a helper import, the affected test passed in isolation and all 14 passed together. Seven comparison groups passed against the complete Rust `80d78e10` build, covering eight local generation and plugin histories, six Vim routes and five Helix routes. With the separate `ee5bda74` Git plugin override, eight draft cases matched 48 screens with six marker colors checked independently. The published 0.17.0 comparison covered four job-order cases and six selection cases.
+
+**Frozen Apple Silicon archive at `fc911dd`.** The terminal (`f68b3e332116`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 990 tests per runtime configuration. The process suite took 236.158 seconds, with 617 passes and three skips. The desktop build passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,016 ms under load.
+
 ### Keeping Vim history keys in order during a definition request
 
 At `945e650` (tree `f44e7b0c`), K1 can queue up to 100 history steps while Vim waits for a `gd` reply. Ctrl-O, Ctrl-I and direct mappings run in order after the jump. A mapped jump counts as one step. A failed jump or the end of the history stops later recorded edits. A new manual key still works.
@@ -628,6 +632,8 @@ The locked dependency check at `77c52609` still lacked Wasmtime 48.0.12. The iso
 At 20:54:46–20:55:35 UTC on December 24, the configured registry supplied Wasmtime 48.0.12 and the locked dependency tree resolved at `80d78e10`. The [full terminal build](#building-the-complete-rust-terminal-at-80d78e10) finished at 21:00:01 UTC. The isolated check at `df7fd7f5` and the full dependency check at `77c52609` both required Vimlet 0.2.2. The registry returned 0.2.1.
 
 Upstream main reached `2b8b2d85` ([#583](https://github.com/codersauce/red/pull/583)). The source review found 11 changed files since `77c52609`, limited to CI policies, tests and documentation. Only #551 and #552 remained open among the 11 tracked issues. The comparison target stayed at `80d78e10`.
+
+At 21:54:46–21:55:07 UTC, upstream main still pointed to `2b8b2d85`. Nine of the 11 tracked issues were closed. Only #551 and #552 remained open. Both the reduced check at `df7fd7f5` and the locked check at `77c52609` still required the unavailable Vimlet 0.2.2.
 
 ### Inspecting the editor and language server log
 
