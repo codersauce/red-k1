@@ -649,7 +649,9 @@ streams, and the grammar approval file in temporary homes. Help and usage keep
 the standalone binary name. The [indentation cases](indent_commands.py) also
 check error locations, input bytes and indentation controlled by query predicates.
 They replay the bundled fixtures with LF, CRLF and bare CR, and deliberately
-request the wrong column to check the diagnostic. An explicitly empty rule
+request the wrong column to check the diagnostic. The [command tests](../filetype_test.py)
+also check K1’s rejection of oversized fixtures. A [forced parse interruption](../indentation.k1)
+checks that a timeout cannot certify the existing leading whitespace. An explicitly empty rule
 file disables the inherited patterns in the indentation, [highlight](query_highlights.py)
 and [text object](query_predicates.py) comparisons.
 The [selection tests](tool_choices.py)

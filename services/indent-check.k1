@@ -1,6 +1,35 @@
 ns indent
 use std/json/json
 
+let FIXTURE_BUDGET_US: u64 = 1000000
+
+// A fixture makes a claim about the computed width. Falling back to
+// the input whitespace on a parser or query timeout can certify a bad
+// fixture. Only a complete query may decide to keep the current width.
+fn fixture-columns(state: *syntax/state, item: fixture, budget: u64): result[size, string] {
+  if item.source.len() > MAX_SOURCE return :err "indentation fixture exceeds $MAX_SOURCE bytes"
+  let scratch = mem/current-arena()
+  let mark = scratch.mark()
+  defer scratch.pop-to-mark(mark)
+  let d = doc/document/new(1, item.source)
+  defer d.destroy()
+  let t = d.text.&
+  if item.line < 0 or item.line >= t.starts.len return :err "target line is out of range"
+
+  // This parser is local to the command. Independent fixtures may
+  // share a revision, so reuse its query but never the previous tree.
+  state.invalidate()
+  if state.parser == ptr/null return :err "indentation parser unavailable"
+  syntax/ts/timeout(state.parser, budget)
+  state.sync(d.&)
+  if state.tree == ptr/null return :err "indentation parse did not finish"
+  let info = captures(state, t, state.tree, t.end(item.line), budget)
+  if not info.complete return :err "indentation query did not finish"
+  let stops = unicode/stops/fixed(item.width)
+  let scan = row-scan/new(info, state.lang, t, item.line, stops, stops)
+  :ok(scan.columns(item.line, false) ? width(t.line(item.line), stops))
+}
+
 fn verify(source: string, cfg: json): result[size, string] {
   let items = fixtures(source).try
   // A missing query anywhere in the list takes precedence over the
@@ -24,14 +53,9 @@ fn verify(source: string, cfg: json): result[size, string] {
   }
   for item in items {
     let state = languages.[indices.[it-index]].&
-    // Independent documents can have the same revision. Reuse only the
-    // parser and query, never the preceding syntax tree.
-    state.invalidate()
-    let d = doc/document/new(it-index + 1, item.source)
-    defer d.destroy()
-    if item.line < 0 or item.line >= d.text.starts.len return :err "${item.name}: target line is out of range"
-    let stops = unicode/stops/fixed(item.width)
-    let actual = columns(state, d.&, item.line, stops, stops, false) ? width(d.text.line(item.line), stops)
+    let actual = if fixture-columns(state, item, FIXTURE_BUDGET_US) is {
+      :ok n -> n, :err why -> { return :err "${item.name}: $why" }
+    }
     if actual.u() != item.expected return :err "${item.name}: expected ${item.expected} columns, got Columns($actual)"
   }
   :ok items.len()

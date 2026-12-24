@@ -68,6 +68,32 @@ class FiletypeTest(unittest.TestCase):
             "python nested suite: expected 1 columns, got Columns(8)", result.stderr
         )
 
+    def test_indent_fixture_rejects_an_unchecked_line(self):
+        # An empty line in this block has zero columns on disk. Its
+        # indentation must come from the syntax tree, even on a slow run.
+        row = dict(name="arms", language="blood", source="fn label(n: i64) -> str {\n    match n {\n\n    }\n}",
+                   line=2, expected=8)
+        path = self.root / "indent.json"
+
+        def run(source, expected):
+            path.write_text(json.dumps([dict(row, source=source, expected=expected)]))
+            return subprocess.run(
+                [BINARY, "language", "check-indent", path], cwd=self.root,
+                env=self.env, capture_output=True, text=True, timeout=10,
+            )
+
+        source = row["source"] + "\nfn demo() {\n    let x = 1;\n}" * 1024
+        good = run(source, 8)
+        self.assertEqual(good.returncode, 0, good.stderr)
+        wrong = run(source, 0)
+        self.assertEqual(wrong.returncode, 1)
+        self.assertIn("arms: expected 0 columns, got Columns(8)", wrong.stderr)
+
+        oversized = run(row["source"].ljust(2 * 1024 * 1024 + 1), 0)
+        self.assertEqual(oversized.returncode, 1)
+        self.assertIn("arms: indentation fixture exceeds 2097152 bytes", oversized.stderr)
+        self.assertNotIn("Passed", oversized.stdout)
+
     def test_multiple_sources_preserve_names_and_use_stdin_once(self):
         (self.root / "config.cfg").write_text("test\n")
         out = self.detect(

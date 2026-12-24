@@ -17,6 +17,20 @@
     assert-equals(again.events.len(), all.events.len())
   }
 
+  fn(test-runtime) an-incomplete-fixture-cannot-pass-by-keeping-the-old-width() {
+    let s = syntax/state/create("blood")
+    defer s.destroy()
+    assert(indent/ensure-query(s.&))
+    let block = "fn label(n: i64) -> str {\n    match n {\n\n    }\n}"
+    let tail = editor/repeated("\nfn demo() {\n    let x = 1;\n}", 512)
+    let item = indent/fixture.0 | .{ source = block.concat(tail), line = 2, width = 4 }
+    assert(indent/fixture-columns(s.&, item, 1) is :err _)
+    assert-equals(indent/fixture-columns(s.&, item, indent/FIXTURE_BUDGET_US).!, 8)
+    // Keep the actual leading spaces when a completed query has no rule.
+    let plain = item | .{ source = "  // plain\n", line = 0 }
+    assert-equals(indent/fixture-columns(s.&, plain, indent/FIXTURE_BUDGET_US).!, 2)
+  }
+
   fn(test-runtime) a-single-split-can-reuse-only-the-tracked-revision() {
     syntax/replaying-fixtures = true
     defer { syntax/replaying-fixtures = false }
