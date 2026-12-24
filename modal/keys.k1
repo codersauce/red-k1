@@ -365,20 +365,23 @@ ns for app {
        self.directory-key(key) return
     if self.multi-key(key) return
     if self.remap(key) return
-    if self.multi-input-key(key) return
+    let token = self.file-input-token(key)
+    if token.is-empty() return
+    if token == "<Tab>" and key != token and self.remap(token) return
+    if self.multi-input-key(token) return
     if self.hx.enabled and self.hx-key(key) return
     if self.mode is :insert and key == "<C-e>" {
       self.mapped-action(value/nested(value/field(config/BUILTIN, "keys"), "insert", "Ctrl-e"), 0)
       return
     }
     if self.mode is {
-      :insert -> self.insert-key(key),
+      :insert -> self.insert-key(token),
       :confirm -> self.confirm-key(key),
       :agent -> self.agent-key(key),
       :picker -> self.picker-key(key),
       :command or :search -> self.prompt-key(key),
       :help -> self.info-key(key),
-      _ -> self.normal-key(key)
+      _ -> self.normal-key(token)
     }
   }
 

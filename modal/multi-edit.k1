@@ -157,9 +157,6 @@ ns for app {
     } else if key == "<BS>" self.multi-input("", true)
     else if literal(key) self.multi-input(key, false)
     else if key == "<C-k>" or key == "<C-Space>" or key == "<C-e>" return false
-    else if key != "<C-l>" and key.len() == 5 and key.starts-with("<C-") and key.[3].is-ascii-letter() {
-      self.multi-input(key.slice(3, 4), false)
-    }
     true
   }
 

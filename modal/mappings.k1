@@ -20,13 +20,12 @@ ns for mapping {
 }
 
 fn setting-key(k: string): string {
-  if k.len() < 3 or k.[0] != '<' or k.[k.len() - 1] != '>' return k
-  let name = k.slice(1, k.len() - 1)
+  require terminal/split-key(k) is :some parts else { return k }
   let result = string-builder/new()
-  if name.starts-with("C-") { result.write("Ctrl-"); name = name.drop(2) }
-  if name.starts-with("A-") { result.write("Alt-"); name = name.drop(2) }
-  if name.starts-with("S-") { result.write("Shift-"); name = name.drop(2) }
-  result.write(if (name == "BS") "Backspace" else name)
+  if parts.control result.write("Ctrl-")
+  if parts.alt result.write("Alt-")
+  if parts.shift result.write("Shift-")
+  result.write(if (parts.name == "BS") "Backspace" else parts.name)
   result.build()
 }
 
@@ -216,6 +215,30 @@ ns for app {
       if self.mode is :insert { self.apply-key("<Esc>") }
       self.command(command)
     } else self.warn("Unsupported mapped action: $name")
+  }
+
+  // A pending operator uses the direction itself. In Insert, only
+  // unbound character keys supply text. Preserve modified Tab's fallback
+  // to the Tab binding, but keep BackTab as a distinct physical key.
+  fn file-input-token(*self, key: string): string {
+    if self.hx.enabled or self.prompt-buffer or not self.pending.is-empty() return key
+    if not (self.mode is :normal or self.mode is :insert) return key
+    require terminal/split-key(key) is :some parts else { return key }
+    let name = parts.name
+    if self.op.non-empty() {
+      if name is {
+        "Up" or "Down" or "Left" or "Right" or "Home" or "End" -> return "<$name>",
+        _ -> return key
+      }
+    }
+    if (key == "<C-Left>" or key == "<C-Right>") and not value/yes(value/field(self.config, "vim_extra_keys"), false) {
+      return ""
+    }
+    if (not self.mode is :insert) or not (parts.control or parts.alt) return key
+    let bindings = value/nested(config/BUILTIN, "keys", "insert")
+    if bindings.get(setting-key(key)).is-some() return key
+    if name == "Tab" return "<Tab>"
+    if name.non-empty() and unicode/decode(name, 0).end == name.len() name else key
   }
 
   // The file operator parser consumes character arguments and counts

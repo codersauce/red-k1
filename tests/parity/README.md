@@ -89,6 +89,14 @@ Run `python3 tests/parity/vim_repeat.py .cache/reference/target/debug/examples/r
 
 Use [Insert arrows](insert_arrows.py) with the same reference driver and `--oracle` for 280 histories. It checks the actual line, grapheme and undo position at each step. Run it again with the terminal executable and no flag to inspect 140 histories, including typed text, saved files and undo. Both commands accept `--strict` to compare the extra CR positions reported by the reference.
 
+Use the current Rust terminal for [modified Insert keys](vim_insert_keys.py),
+[direction keys after a Vim operator](vim_modified_moves.py) and
+[typing a single displayed character in parts](vim_grapheme_input.py).
+The first two compare the full styled terminal and exact saves. The last
+checks each typed component, a following edit, undo and redo. A second Rust
+session pastes the same Unicode scalars together to check the intended
+insertion point. Pass `--strict` to expose the original typed differences.
+
 Run `python3 tests/parity/vim_repeat_writes.py .cache/editor-update/target/release/red` for 55 terminal histories. Each saves the original edit, the repeat and both undo steps. For wrapped text and Visual replacements, check the actual Rust repeat before replaying the intended operation manually. For Visual edits the manual input supplies only the replacement and its save. Check both undo cursors against the original repeat. Both drivers accept `--strict` to show raw differences.
 
 Run `python3 tests/parity/vim_numbers.py .cache/reference/target/debug/examples/red_k1_oracle` to check each key of 180 Vim number-editing histories. These cover decimal, binary and hexadecimal values, counts, progressive Visual operations, repeat, selection marks and undo. For the two CRLF histories that begin with `$`, the driver compares every changed field with a second Rust run that moves directly to the visible digit. Use `--strict` for the raw [#549](https://github.com/codersauce/red/issues/549) differences. Run `python3 tests/parity/vim_number_writes.py .cache/editor-update/target/release/red` for 23 live histories, including remapped keys, first saves and saves after undo. The older Rust binary uses a different foreground for the oldest-change warning in three cases.

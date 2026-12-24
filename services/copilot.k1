@@ -86,7 +86,7 @@ ns for app {
     let c = self.copilot.&
     if self.vim.depth != 0 return
     if enable and value/yes(value/field(self.config, "disable_ai"), false) {
-      self.warn("Copilot is disabled by disable_ai = true")
+      self.refuse-command("Copilot is disabled by disable_ai = true")
       return
     }
     if not enable { c.close() }
@@ -137,7 +137,7 @@ ns for app {
     if cmd == "enable" or cmd == "disable" { self.copilot-enabled(cmd == "enable"); return }
     if cmd == "complete" and self.mode is :normal { self.start-insert(self.view().cursor) }
     if value/yes(value/field(self.config, "disable_ai"), false) {
-      self.warn("Copilot is disabled by disable_ai = true")
+      self.refuse-command("Copilot is disabled by disable_ai = true")
       return
     }
     if cmd == "signin" { self.start-sign-in(); return }

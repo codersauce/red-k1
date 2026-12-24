@@ -5,6 +5,62 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) modified-text-keys-keep-their-character-and-use-one-undo-step() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let t = a.install("file.txt", "foo foo\n", :none).data.text.&
+    configure(a, "keys.insert.'Alt-m'={InsertCharAtCursorPos='M'}")
+    for multi in [false, true]: span[bool] {
+      if multi test-editor/keys(a, ["<C-n>", "<C-n>"])
+      test-editor/keys(a, ["i", "<A-a>", "<A-m>", "<C-l>", "<C-w>", "<C-c>", "<C-[>", "<C-A->>", "<A-雪>", "<Esc>"])
+      let expected = "aMwc[>雪foo"
+      assert-equals(t.contents(), if multi "$expected $expected\n" else "$expected foo\n")
+      a.key("u")
+      assert-equals(t.contents(), "foo foo\n")
+    }
+  }
+
+  fn(test-runtime) modified-direction-is-an-operator-motion-but-not-a-default-word-move() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("file.txt", "first foo\nsecond\n", :none)
+    configure(a, "")
+    test-editor/keys(a, ["w", "<C-Left>"])
+    assert-equals(a.view().cursor, 6)
+    test-editor/keys(a, ["i", "Z", "<C-Right>", "Q", "<Esc>"])
+    assert(b.data.text.matches("first ZQfoo\nsecond\n"))
+    a.key("u")
+    assert(b.data.text.matches("first foo\nsecond\n"))
+    test-editor/keys(a, ["0", "w", "d", "<C-Left>"])
+    assert(b.data.text.matches("firstfoo\nsecond\n"))
+    a.key("u")
+    configure(a, "vim_extra_keys=true")
+    test-editor/keys(a, ["0", "w", "<C-Left>"])
+    assert-equals(a.view().cursor, 0)
+    test-editor/keys(a, ["w", "i", "<C-Right>", "X", "<Esc>"])
+    assert(b.data.text.matches("first foo\nXsecond\n"))
+  }
+
+  fn(test-runtime) typed-components-always-leave-the-caret-after-the-cluster() {
+    for grapheme in ["é", "👋🏽", "🇧🇷", "☕️", "👩‍💻"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("file.txt", "foo\n", :none)
+      test-editor/keys(a, ["i", "Z"])
+      let at: size = 0
+      while at < grapheme.len() {
+        let end = unicode/decode(grapheme, at).end
+        a.key(grapheme.slice(at, end))
+        at = end
+      }
+      assert-equals(a.view().cursor, 1 + grapheme.len())
+      test-editor/keys(a, ["<BS>", "<Esc>"])
+      assert-equals(b.data.text.contents(), "Zfoo\n")
+      a.key("u")
+      assert-equals(b.data.text.contents(), "foo\n")
+    }
+  }
+
   fn(test-runtime) mapped-insert-without-typing-preserves-the-entry-grapheme() {
     let a = editor/new()
     defer editor/destroy(a)

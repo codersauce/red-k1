@@ -296,16 +296,11 @@ ns for app {
       "<End>" -> self.moved(t.end(row)),
       "<C-Left>" or "<C-Right>" -> self.moved(self.word(key, 1)),
       _ -> {
-        // Explicit keymaps have already run. Red inserts the character of
-        // unmapped Ctrl-letter input, including Ctrl-W in the default map.
         if literal(key) {
           self.type-text(key)
           self.reindent-key(key)
           if not unicode/whitespace(unicode/decode(key, 0).value) self.wrap-comment()
           self.update-completion(key)
-        }
-        else if key.len() == 5 and key.starts-with("<C-") and key.[3].is-ascii-letter() {
-          self.type-text(key.slice(3, 4))
         }
       }
     }

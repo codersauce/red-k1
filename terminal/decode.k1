@@ -34,6 +34,21 @@ fn codepoint(cp: size): string {
   out.build()
 }
 
+// terminal/modified writes prefixes in this order. The key table and
+// session client must agree on the remaining character or named key.
+type key-parts = { name: string, control: bool, alt: bool, shift: bool }
+fn split-key(key: string): ?key-parts {
+  if key.len() < 3 or key.[0] != '<' or key.[key.len() - 1] != '>' return :none
+  let name = key.slice(1, key.len() - 1)
+  let control = name.starts-with("C-")
+  if control { name = name.drop(2) }
+  let alt = name.starts-with("A-")
+  if alt { name = name.drop(2) }
+  let shift = name.starts-with("S-")
+  if shift { name = name.drop(2) }
+  :some .{ name, control, alt, shift }
+}
+
 fn modified(name: string, named: bool, mod: size): string {
   let ctrl = if mod & 4 != 0 "C-" else ""
   let alt = if mod & 2 != 0 "A-" else ""

@@ -18,14 +18,13 @@ let CODES: span[{ name: string, wire: string }] = [
 ]
 
 fn encode-key(key: string): ?string {
-  let named = key.len() > 1 and key.starts-with("<") and key.ends-with(">")
-  let s = if named key.slice(1, key.len() - 1) else key
+  let s = key
   let mods: list[string] = []
-  if named {
-    if s.starts-with("C-") { mods.append("control"); s = s.drop(2) }
-    if s.starts-with("A-") { mods.append("alt"); s = s.drop(2) }
-    if s.starts-with("S-") { mods.append("shift"); s = s.drop(2) }
-    if s == "Space" { s = " " }
+  if terminal/split-key(key) is :some parts {
+    if parts.control mods.append("control")
+    if parts.alt mods.append("alt")
+    if parts.shift mods.append("shift")
+    s = if (parts.name == "Space") " " else parts.name
   }
   let code = ""
   if std/utf8/count-code-points(s) == 1 {
