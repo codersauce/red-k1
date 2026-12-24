@@ -223,6 +223,12 @@ The test-only update at `48a234e` used the same frozen `cc34524` binary. Six [sp
 
 The first run passed four of five groups. A new split starts on the first line and reveals the frontmatter. The driver now checks that initial view separately and moves to the last line with `G` before comparing the pane settings. All ten workflows matched 95 styled screens and two saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
 
+### Restoring Markdown panes without reusing a link destination
+
+The test-only change at `975099b` ran on the frozen `cc34524` Mac terminal (`13f2ecce4920`) against isolated Rust `80d78e10` and the published 0.17.0 terminal separately. Each comparison matched 12 [link navigation workflows](../tests/parity/link_routes.py) across 126 styled screens and verified 60 unchanged files per editor. Cases covered nested destinations, two source files, buffer reindexing, manual replacement, wrapping and an unsaved heading followed by undo.
+
+The [session tests](../tests/parity/markdown_restore.py) exchanged layouts in both directions. Each comparison matched 30 terminal text and cursor screens and checked six cross-editor restores and 12 layouts. The cases included cropped images, diagrams and a new link after restart. Both panes and their cursor positions survived. The new link could not reuse the previous temporary destination.
+
 ### Stopping a Helix macro when its target is missing
 
 At `77cad82` (tree `e2c6115d`), a failed search or a missing delimiter, character or syntax object stops the macro, its callers and remaining repeats. This keeps a later recorded delete from acting on the previous selection. A successful match under the caret still counts, even if the selection stays put. The next live key is independent.
