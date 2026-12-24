@@ -1,6 +1,7 @@
 """Replay actual LSP changes against the saved file and again after undo."""
 
 import argparse
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
@@ -42,13 +43,12 @@ def replay(text, changes):
     return text
 
 
-def run(exe, reference, home, name):
-    sep, command = CASES[name]
+@contextmanager
+def session(exe, reference, home, original, *, definition=None):
     log = home / "messages"
-    original = f"one💡{sep}tail\nthird🌊\n"
-    word = "third🌊" if command == "GA" else ("one💡" if sep.endswith("\n") else "tail")
-    saved = original.replace(word, word + "!")
     args = ["-B", str(SERVER), str(log)]
+    if definition is not None:
+        args.extend(["--definition", json.dumps(definition)])
     options = [
         "key_hints.enabled=false", "lsp.enabled=true", "completion.auto_trigger=false",
         "formatting.on_save=false", f"lsp.servers.rust.command={json.dumps(sys.executable)}",
@@ -65,15 +65,26 @@ def run(exe, reference, home, name):
         ed.send("q")
         ed.sees("NORMAL")
 
-        def received(method, count):
+        def received(method, count=1):
             def messages():
                 return [m["params"] for m in packets() if m.get("method") == "textDocument/" + method]
 
             ed.wait(lambda: len(messages()) >= count, timeout=10)
             return messages()[count - 1]
 
-        opened = received("didOpen", 1)["textDocument"]
+        opened = received("didOpen")["textDocument"]
         assert opened["text"] == original
+        yield ed, opened, received
+        events = [m["method"][13:] for m in packets() if m.get("method", "").startswith("textDocument/did")]
+        assert events == ["didOpen", "didChange", "didSave", "didChange", "didSave"], events
+
+
+def run(exe, reference, home, name):
+    sep, command = CASES[name]
+    original = f"one💡{sep}tail\nthird🌊\n"
+    word = "third🌊" if command == "GA" else ("one💡" if sep.endswith("\n") else "tail")
+    saved = original.replace(word, word + "!")
+    with session(exe, reference, home, original) as (ed, opened, received):
         version = opened["version"]
         server_text = original
         updates = []
@@ -96,8 +107,6 @@ def run(exe, reference, home, name):
             assert event["textDocument"]["uri"] == opened["uri"] and event["text"] == expected
             assert (home / "source.rs").read_bytes() == expected.encode()
 
-        events = [m["method"][13:] for m in packets() if m.get("method", "").startswith("textDocument/did")]
-        assert events == ["didOpen", "didChange", "didSave", "didChange", "didSave"], events
         assert all(len(items) == 1 and "range" in items[0] for items in updates)
         if reference and sep == "\r":
             misplaced = original.replace("tail", "tail!") if command == "GA" else original.replace("one💡", "one💡!")

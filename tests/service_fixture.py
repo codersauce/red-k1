@@ -24,6 +24,10 @@ def change(start, end, value):
 
 def main():
     log = Path(sys.argv[1])
+    destination = position(2)
+    fixed = len(sys.argv) == 4 and sys.argv[2] == "--definition"
+    if fixed:
+        destination = json.loads(sys.argv[3])
     uri = None
     while True:
         headers = {}
@@ -74,7 +78,9 @@ def main():
                 "message": "fixture diagnostic",
                 "severity": 1,
             }]
-            if len(sys.argv) > 2:
+            if fixed:
+                diagnostics = []
+            elif len(sys.argv) > 2:
                 diagnostics = json.loads(Path(sys.argv[2]).read_text())
             send(
                 {
@@ -108,7 +114,7 @@ def main():
         elif method == "textDocument/hover":
             result = {"contents": {"kind": "plaintext", "value": "example function"}}
         elif method == "textDocument/definition":
-            result = {"uri": uri, "range": change(2, 2, "")["range"]}
+            result = {"uri": uri, "range": {"start": destination, "end": destination}}
         if "id" in msg and method:
             send({"id": msg["id"], "result": result})
 

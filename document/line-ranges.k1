@@ -64,6 +64,93 @@ fn last-lines(s: string, count: size): string {
   s
 }
 
+// Protocol rows can also end in a lone CR. Record the current row and
+// its first byte at fixed offsets so either a byte or a row can restart
+// the scan. Only files with lone CRs need this second index.
+let ROW_INTERVAL: size = 1024
+type row-query = either { byte(size), line(size) }
+type row-mark = { row: i32, start: i32 }
+type row-index = { storage: lifetime/region, marks: list[row-mark] }
+
+ns for row-index {
+  fn clear(*self) {
+    self.storage.release()
+    self.marks = .0
+  }
+
+  fn invalidate(*self, from: size, length: size) {
+    // The byte immediately before the edit can gain or lose its paired LF.
+    self.marks.len = self.marks.len.min((from - 1).max(0) / ROW_INTERVAL)
+    if self.marks.cap() > (4 * (length / ROW_INTERVAL)).max(1024) self.clear()
+  }
+
+  fn resume(*self, query: row-query): size {
+    // marks[i] describes the text after i + 1 complete blocks.
+    let row = if query is {
+      :byte at -> return (at.max(0) / ROW_INTERVAL).min(self.marks.len),
+      :line n -> n
+    }
+    let low: size = 0
+    let high = self.marks.len
+    while low < high {
+      let mid = low + (high - low) / 2
+      if self.marks.[mid].row.as-size() <= row { low = mid + 1 }
+      else { high = mid }
+    }
+    low
+  }
+}
+
+ns for text {
+  fn invalidate-rows(*self, from: size, to: size, insert: string) {
+    // A CR just before an edit can gain or lose its paired LF. Otherwise a
+    // positive result survives until a CR is removed, a negative until one
+    // is inserted. Typing ordinary characters needs no whole-file scan.
+    if self.standalone-cr is :some found {
+      let adjacent = from > 0 and self.byte-at(from - 1) == 13
+      if adjacent or (if found self.contains-byte(from, to, '\r') else insert.contains('\r')) {
+        self.standalone-cr = :none
+      }
+    }
+    if self.universal.marks.cap() > 0 {
+      self.universal.invalidate(from, self.len() + insert.len() - (to - from))
+    }
+  }
+
+  // A line query returns its full extent. A byte query returns the prefix
+  // of the containing line, ready for the caller's unit conversion.
+  fn universal-row(*self, query: row-query): { row: size, start: size, end: size } {
+    let stop = if query is :byte offset offset.max(0).min(self.len()) else self.len()
+    let index = self.universal.&
+    let block = index.resume(query)
+    let mark = if block == 0 row-mark.0 else index.marks.[block - 1]
+    let line = mark.row.as-size()
+    let start = mark.start.as-size()
+    let at = block * ROW_INTERVAL
+    while at < stop {
+      let next = at + ROW_INTERVAL
+      let limit = next.min(stop)
+      while at < limit {
+        let byte = self.byte-at(at)
+        if byte == 10 or (byte == 13 and (at + 1 == self.len() or self.byte-at(at + 1) != 10)) {
+          if query is :line row and line == row {
+            let pair = byte == 10 and at > 0 and self.byte-at(at - 1) == 13
+            return .{ row, start, end = if pair at - 1 else at }
+          }
+          line = line + 1
+          start = at + 1
+        }
+        at = at + 1
+      }
+      if at == next {
+        index.storage.reserve(index.marks.&, index.marks.len + 1)
+        index.marks.append-in(index.storage.space(), .{ row = line.low[i32], start = start.low[i32] })
+      }
+    }
+    .{ row = line, start, end = stop }
+  }
+}
+
 fn unpaired-return(data: string, followed-by-lf: bool): bool {
   let i: size = 0
   while data.drop(i).index-of-string("\r") is :some at {
@@ -85,6 +172,7 @@ ns for text {
     let found = unpaired-return(self.slice(0, self.left), follows) or
                 unpaired-return(self.slice(self.left, size), false)
     self.standalone-cr = :some found
+    if (not found) and self.universal.marks.cap() > 0 self.universal.clear()
     found
   }
 

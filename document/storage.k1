@@ -23,7 +23,8 @@ type text = {
   pivot: size,
   shift: offset,
   gap-scalar: size,
-  standalone-cr: ?bool
+  standalone-cr: ?bool,
+  universal: row-index
 }
 
 ns for text {
@@ -36,6 +37,7 @@ ns for text {
   }
 
   fn destroy(*self) {
+    self.universal.storage.release()
     self.index.release()
     self.gap.release()
     self.* = .0
@@ -203,13 +205,7 @@ ns for text {
   // History is the only production caller. The inserted text cannot alias
   // this buffer, because moving the gap invalidates any borrowed slices.
   fn replace-raw(*self, from: size, to: size, insert: string, scalar: size, removed-scalars: size) {
-    // An edit can break a pair at its left edge. Ordinary edits in an
-    // LF or CRLF file do not invalidate a negative result.
-    if self.standalone-cr is :some known {
-      if known or insert.contains('\r') or (from > 0 and self.byte-at(from - 1) == 13) {
-        self.standalone-cr = :none
-      }
-    }
+    self.invalidate-rows(from, to, insert)
     let first = self.row(from)
     let last = self.row(to)
     let added = break-count(insert)

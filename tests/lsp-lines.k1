@@ -9,6 +9,97 @@
     assert-equals(p.byte(t).!, at)
   }
 
+  // Walk a contiguous copy independently of either index. Request EOF
+  // first so earlier queries also exercise the binary search on saved rows.
+  fn check-index(t: *doc/text, source: string) {
+    assert(t.matches(source))
+    let end = lsp/locate(t, source.len())
+    let start: size = 0
+    let row: size = 0
+    let i: size = 0
+    while i <= source.len() {
+      if i < source.len() and source.[i] != '\r' and source.[i] != '\n' { i = i + 1; continue }
+      let actual = lsp/wire-line(t, row).!
+      assert-equals(actual.start, start)
+      assert-equals(actual.end, i)
+      if i == source.len() break
+      if source.[i] == '\r' and i + 1 < source.len() and source.[i + 1] == '\n' {
+        let between = lsp/locate(t, i + 1)
+        assert-equals(between.line, row)
+        assert-equals(between.byte(t).!, i)
+        i = i + 1
+      }
+      i = i + 1
+      start = i
+      row = row + 1
+    }
+    assert-equals(end.line, row)
+    assert-equals(end.byte(t).!, source.len())
+    assert(lsp/wire-line(t, row + 1).is-none())
+    for n in 0.until(33) {
+      let offset = n * source.len() / 32
+      while lsp/split-boundary(source, offset) { offset = offset - 1 }
+      let flat = lsp/flat-position(source, offset)
+      let p = lsp/locate(t, offset)
+      assert-equals(p.line, flat.line)
+      assert-equals(p.character, flat.character)
+      assert-equals(p.byte(t).!, offset)
+    }
+  }
+
+  fn(test-runtime) a-return-at-a-block-edge-can-gain-or-lose-a-paired-lf() {
+    let n = doc/ROW_INTERVAL
+    let prefix = editor/repeated("x", n - 1)
+    let wide = editor/repeated("y", n * 3 - 2)
+    let tail = editor/repeated("💡\r\nα\rZ\n", 94)
+    let source = "${prefix}\r${wide}🌊${tail}\r"
+    let d = doc/document/new(1, source)
+    defer d.destroy()
+    let t = d.text.&
+    check-index(t, source)
+    let memory = mem/current-arena()
+    for at in [n, n - 1, n + 1, n * 4 - 2, source.len()]: span[size] {
+      for extra in ["\n", "\r", "\r\n", "👋"]: span[string] {
+        let mark = memory.mark()
+        defer memory.pop-to-mark(mark)
+        let expected = "${source.take(at)}$extra${source.drop(at)}"
+        d.begin(at, :user)
+        let _ = d.replace(d.revision, at, at, extra).!
+        assert(d.commit(at + extra.len()))
+        check-index(t, expected)
+        let _ = d.replay(false).!
+        check-index(t, source)
+        let _ = d.replay(true).!
+        check-index(t, expected)
+        let _ = d.replay(false).!
+      }
+    }
+  }
+
+  fn(test-runtime) only-a-lone-return-needs-extra-storage-and-it-shrinks() {
+    let baseline = lifetime/census/live
+    let line = editor/repeated("line\r\n", 2048)
+    let t = doc/text/new(line)
+    assert-equals(lsp/locate(t.&, line.len()).line, 2048)
+    assert-equals(t.universal.storage.reserved(), 0)
+    // Splitting the first CRLF makes one new wire row.
+    t.replace-raw(5, 5, "!", 5, 0)
+    assert-equals(lsp/locate(t.&, t.len()).line, 2049)
+    assert-equals(t.universal.marks.len, t.len() / doc/ROW_INTERVAL)
+    t.replace-raw(5, 6, "", 5, 1)
+    assert-equals(lsp/locate(t.&, t.len()).line, 2048)
+    assert-equals(t.universal.storage.reserved(), 0)
+    let large = editor/repeated("x\r", 1024 * 1024)
+    t.replace-raw(0, line.len(), large, 0, line.len())
+    assert-equals(lsp/locate(t.&, large.len()).line, 1024 * 1024)
+    assert-equals(t.universal.marks.len, large.len() / doc/ROW_INTERVAL)
+    t.replace-raw(0, large.len(), "a\rb", 0, large.len())
+    assert-equals(t.universal.storage.reserved(), 0)
+    expect(t.&, 3, 1, 1)
+    t.destroy()
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) protocol-rows-and-editor-rows-roundtrip-through-the-gap() {
     let a = editor/new()
     defer editor/destroy(a)
