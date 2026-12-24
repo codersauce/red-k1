@@ -196,6 +196,12 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Upstream review of Agent copy on selection
+
+At 17:54:42–17:54:52 UTC on December 24, upstream main pointed to `b8d11d27` ([PR #578](https://github.com/codersauce/red/pull/578)), one commit after `ee5bda74`. A clean checkout confirmed 17 changed paths. Only #551 and #552 remained open among the 11 [tracked issues](#rust-red-bugs).
+
+This was a source review only. K1’s copy behavior and the [comparison target](#current-editor-inventory) at `80d78e10` stayed unchanged. At 17:55:39 UTC the full locked build still needed Wasmtime 48.0.12. The isolated dependency check at `df7fd7f5` needed Vimlet 0.2.2. The configured registry offered 0.2.1 and 0.2.0.
+
 ### Inspecting the editor and language server log
 
 At `167e75c` (tree `aa1ff11b0871`), five [inspection commands](compatibility.md#inspecting-editor-state) append reports to the configured log. Use **View logs** in the command palette. The reports can include file paths and document text.
