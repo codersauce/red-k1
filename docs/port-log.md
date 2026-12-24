@@ -42,13 +42,33 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `fcd8a08` | 6,308 | 1,952 | 4,352 | 4 |
 | `aa46e1e` | 6,308 | 1,734 | 4,570 | 4 |
 | `50240c3` | 6,308 | 1,601 | 4,703 | 4 |
 | `6f60684` | 6,308 | 1,338 | 4,966 | 4 |
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `aa46e1e`, 133 new partial records brought the total to 1,020. All 887 earlier records stayed unchanged. The 873 distinct test references resolved in 159 file revisions across 31 commits. All 30 [Vim Ctrl-W bindings](#checking-all-30-vim-ctrl-w-bindings) and nine Vim Insert bindings have partial coverage. The historical inventory stayed unchanged and the current report still fails `--accept`.
+At `fcd8a08`, 218 new individual records brought the total to 1,238. All 1,020 earlier records stayed unchanged. The 1,156 distinct test references resolved in 207 file revisions across 37 commits. Five scope tests and both catalog checks passed. Both inventories still fail `--accept`.
+
+**Coverage by area at `fcd8a08`.** Every CLI and parser entry has partial evidence. No entry has full verification. Of the 4,352 unverified entries, 3,895 are Rust tests and 457 fall in other areas. The four blocked entries cover native Intel Mac and Windows execution.
+
+| Area | Partial | Unverified | Blocked | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Editor actions | 194 | 253 | 0 | 447 |
+| CLI | 65 | 0 | 0 | 65 |
+| Ex commands | 59 | 36 | 0 | 95 |
+| Helix bindings | 109 | 0 | 0 | 109 |
+| Vim bindings | 169 | 95 | 0 | 264 |
+| Palette, settings and themes | 402 | 0 | 0 | 402 |
+| Parsers | 9 | 0 | 0 | 9 |
+| Plugin files, calls, events and Lua helpers | 323 | 0 | 0 | 323 |
+| Syntax queries | 0 | 62 | 0 | 62 |
+| Terminal and desktop builds | 2 | 2 | 4 | 8 |
+| Workflows | 14 | 9 | 0 | 23 |
+| Rust tests | 606 | 3,895 | 0 | 4,501 |
+
+At `aa46e1e`, 133 new partial records brought the total to 1,020. All 887 earlier records stayed unchanged. The 873 distinct test references resolved in 159 file revisions across 31 commits. All 30 [Vim Ctrl-W bindings](#checking-all-30-vim-ctrl-w-bindings) and nine Vim Insert bindings gained partial coverage. The historical inventory stayed unchanged.
 
 | Selected areas | Partial at `50240c3` | Partial at `aa46e1e` | Unverified at `aa46e1e` | Total |
 | --- | ---: | ---: | ---: | ---: |
