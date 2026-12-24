@@ -232,6 +232,10 @@ The frozen Apple Silicon archive at `2049e9c` (terminal digest prefix `7d439a5eb
 
 The Intel Mac terminal (`ea6fcf511b5f`) and desktop (`667d31719694`) passed static checks. So did the Windows x64 console (`21f69f361d33`) and desktop (`2db473d00817`).
 
+The frozen Mac terminal passed all 53 groups against the complete Rust `80d78e10` terminal (`7f2a213e0d81`). The 60 direct histories matched 738 screens. Two more histories checked 22 screens independently, with 15 raw differences. Each editor made 124 saves, plus two additional control saves in Rust. The run repeated the 18 visible Agent screens with two local turns per editor, seven click cases including four covered controls, and all 402 search screens across 134 themes.
+
+The same Windows binaries passed console and desktop smoke tests under Wine 8 in an offline guest with a local font. All seven hashes matched on three checks. The tool and recovery checks covered cleanup across 26 folders, a prepared 1,010-byte draft and separate `trial` and `Trial` sessions. The host verified both exports, including the 1072 × 634 frame and 160 × 168 picture. This run covered neither transcript search on Windows nor native Windows execution.
+
 ### Showing Git markers after repository discovery
 
 At `1c2076f` (tree `79962fa9`), K1 schedules its first check as soon as it finds the repository, using the bundled Git plugin’s existing delay for grouping refresh requests. An earlier experiment ran an extra status check. The final Mac development build issued five Git calls during the first 6.1 seconds with the plugin enabled. Two identified the repository, one read status and two compared the index and working file. With the plugin disabled it made no Git calls.
