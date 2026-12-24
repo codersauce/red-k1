@@ -203,6 +203,10 @@ The frozen Apple Silicon archive at `f5fcb65` (terminal digest prefix `bd165a8be
 
 The Intel Mac terminal (`48a254f5786a`) and signed desktop (`6f4bec68b4c1`) passed static checks at `f5fcb65`. So did the Windows x64 console (`f20999bfdfbc`) and desktop (`61ee0921add1`).
 
+The Windows build at `f5fcb65` ran under Wine 8 with Symbola in a guest without an external network interface. All seven input hashes matched twice. The smoke tests covered split recovery, unsaved work, the recovery grace period, console Ex commands and writes, Helix pipes and errors, plugin and Lua file operations, and session startup and shutdown. The desktop checks included input, tree navigation, undo, live font and padding changes, and recovery.
+
+The host verified the exported 1072 × 634 frame (`84ab461d37eb`) and the 160 × 168 picture (`95bbbd78b745`), including its opaque corners, row seams, orientation and transparent center. Tool checks, seven filename associations and Lua filetype rules passed. Cleanup removed only folders 20, 21 and 24 from a set of 26. Native Windows execution remains unverified.
+
 ### Checking all 30 Vim Ctrl-W bindings
 
 The test-only change at `28cc405` exercises [30 Vim pane shortcuts](../tests/parity/vim_windows.py) and one case that follows a Markdown link into a focused split. Each workflow verifies the active file, neighboring files, cursor, styles, saved edit and undo.
