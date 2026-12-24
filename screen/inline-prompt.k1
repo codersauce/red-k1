@@ -6,7 +6,7 @@ use screen/role
 // vertical movement. They borrow the single-line draft for this event.
 type prompt-layout = {
   box: rect, rows: span[unicode/breaks/row], inset: size, caret: size, column: size,
-  top: size, count: size, scroll: size
+  top: size, count: size, scroll: size, failure: span[string], answer: span[hover/row]
 }
 
 // Red reveals the target while the saved card still occupies rows. A
@@ -30,14 +30,18 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   let w = a.panes.[id].view.&
   let l = measure(a, id)
   let view = w.area | .{ y = l.y, height = l.height }
+  let failed = r.stage is :failed
   let width = (view.width - 2).max(0).min(72)
   let inset: size = if width >= 3 2 else 0
-  let rows = unicode/breaks/wrap(a.prompt, (width - inset).max(1))
+  let failure: span[string] = if failed cell-rows(r.response, width.max(1)) else []
+  let rows: span[unicode/breaks/row] = if failed [] else unicode/breaks/wrap(a.prompt, (width - inset).max(1))
   let caret: size = 0
   for line in rows { if line.start <= a.prompt-at { caret = it-index } }
-  let column = unicode/column(rows.[caret].text, a.prompt-at - rows.[caret].start, 1)
+  let column = if failed 0 else unicode/column(rows.[caret].text, a.prompt-at - rows.[caret].start, 1)
   let choice = a.inline-form.choice
-  let desired = if (r.stage is :applied) 2 else if choice.is-some() 5 else rows.len().min(6) + 1
+  let desired = if (r.stage is :applied) 2
+    else if failed failure.len().min(4) + 2
+    else if choice.is-some() 5 else rows.len().min(6) + 1
   let first = l.cursor-line
   let last = first
   let x = l.gutter + l.cursor-column
@@ -62,6 +66,15 @@ fn inline-prompt-layout(a: *app): prompt-layout {
     first = first - shift
     last = last - shift
   }
+  let answer: span[hover/row] = []
+  if a.inline-form.detail {
+    let body = hover/layout.0 | .{ limit = width.max(1) }
+    body.add(r.response, true, :none, false, 0, [])
+    answer = body.lines.as-span()
+    width = body.width.min(width)
+    desired = answer.len() + 1
+    x = l.gutter + l.cursor-column
+  }
   let box = fit-popup(view, width, desired, x, first, last)
   if box.height < 4 {
     box = fit-popup(view, width, desired, x, l.cursor-line, l.cursor-line)
@@ -75,11 +88,18 @@ fn inline-prompt-layout(a: *app): prompt-layout {
     if body >= 4 { top = top + 1 }
     count = body.min(3)
   }
-  .{ box, rows, inset, caret, column, top, count, scroll = (selected + 1 - count).max(0) }
+  .{ box, rows, inset, caret, column, top, count, failure, answer, scroll = (selected + 1 - count).max(0) }
 }
 
 fn inline-actions(a: *app): list[dialog-action] {
   let form = a.inline-form
+  if form.detail return [.{ key = "Esc", label = "back", token = "<Esc>", priority = 0 }]
+  if a.assist.stage is :failed return [
+    .{ key = "r", label = "retry/refine", token = "r", priority = 0 },
+    .{ key = "v", label = "view result", token = "v", priority = 1 },
+    .{ key = "A", label = "Agent", token = "A", priority = 1 },
+    .{ key = "Esc", label = "hide", token = "<Esc>", priority = 0 }
+  ]
   if a.assist.stage is :applied return [
     .{ key = "Esc", label = "close", token = "<Esc>", priority = 0 },
     .{ key = "v", label = "view changes", token = "v", priority = 1 },
@@ -117,10 +137,21 @@ fn draw-inline-prompt(a: *app, f: *frame) {
   if width < 1 or height < 1 return
   let x = box.x + 1
   let choice = a.inline-form.choice
-  let title = if choice.is-some() "Unsent inline prompt" else "Inline assist · ${a.assist.scope}"
+  let title = if a.inline-form.detail "Inline answer" else if choice.is-some() "Unsent inline prompt" else "Inline assist · ${a.assist.scope}"
   bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
   box-title(f, box, title, :dialog-text, :dialog)
-  if a.assist.stage is :applied {
+  if a.inline-form.detail {
+    for line in l.answer {
+      if it-index >= height - 1 break
+      hover/draw-line(f, x, box.y + 1 + it-index, width, line, false)
+    }
+  } else if a.assist.stage is :failed {
+    let _ = f.label(x, box.y + 1, width, "Inline assist failed", :dialog-text, :dialog, false)
+    for text in l.failure {
+      if it-index >= height - 2 break
+      let _ = f.label(x, box.y + 2 + it-index, width, text, :dialog-text, :dialog, false)
+    }
+  } else if a.assist.stage is :applied {
     let _ = f.label(x, box.y + 1, width, "Applied to buffer (unsaved)", :dialog-text, :dialog, false)
   } else if choice is :some selected {
     if height >= 4 {

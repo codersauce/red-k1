@@ -2,6 +2,8 @@
 ns agent
 use std/json/json
 
+let DISABLED: string = "agent support is disabled by `disable_ai = true`"
+
 type stage = either(u8) { idle, compose, waiting, answer, proposal, applied, failed }
 // The target, prompt and provider identifiers live through review. Only the
 // current answer can be replaced many times while the same turn is active.
@@ -10,6 +12,7 @@ type request = {
   answer: lifetime/bytes,
   stage,
   inline: bool,
+  disabled: bool,
   allow-expansion: bool,
   first-line: size,
   last-line: size,

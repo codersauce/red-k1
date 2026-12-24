@@ -3,7 +3,12 @@
 // only when a view or a snapshot actually needs them.
 ns inline-log
 use std/json/json
+use std/map
 use editor/app
+
+// Only the live session shows these failure cards. The history still
+// records failed turns when the user saves or restores a session.
+type stopped = { index: size, id: string, prompt: string }
 
 type anchor = {
   group: size, turn: size, slot: size, buffer: size, start: size, end: size,
@@ -126,6 +131,22 @@ ns for store {
     value/with-field(original, "conversations", :array result.as-span())
   }
 
+  // Reacquire each live request after a history rewrite. A cancelled
+  // retry, a forgotten group or a later turn replaces its prior card.
+  fn attach-stopped(*self, held: *map[string, bool]) {
+    let all = groups(self.snapshot())
+    for mark in self.anchors {
+      if mark.slot != -2 continue
+      let group = all.[mark.group]
+      let records = turns(group)
+      if mark.turn + 1 != records.len() or value/yes(value/field(group, "resolved"), false) continue
+      let turn = records.[mark.turn]
+      let id = request(turn)
+      if value/prop(turn, "state") != "failed" or not held.contains(id) continue
+      self.stopped.append-in(self.memory.space(), .{ index = it-index, id, prompt = value/prop(turn, "prompt") })
+    }
+  }
+
   fn save(*self, a: *app, data: json): result[empty, string] {
     // An undo or a completion replaces the history arena. Only a selection
     // with the same request, marker kind and buffer survives the swap.
@@ -144,8 +165,11 @@ ns for store {
         }
       }
     }
+    let held = map/new[string, bool]()
+    for card in self.stopped { held.insert(card.id.copied(), true) }
     let _ = self.replace(data).try
     self.bind(a)
+    if held.non-empty() self.attach-stopped(held.&)
     for old in selected {
       for item in self.markers {
         let mark = self.anchors.[item.index]

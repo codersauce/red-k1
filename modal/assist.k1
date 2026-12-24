@@ -24,8 +24,10 @@ ns for app {
   }
 
   fn prepare-agent-at(*self, inline: bool, initial: string, area: ?target, discussion: string) {
-    if value/yes(value/field(self.config, "disable_ai"), false) {
-      self.warn("AI is disabled")
+    let anchored = inline and not value/yes(value/field(self.config, "inline_context_preview"), false)
+    let disabled = value/yes(value/field(self.config, "disable_ai"), false)
+    if disabled and not anchored {
+      self.hold-input("Esc to resume · AI is disabled")
       return
     }
     let r = self.assist.&
@@ -39,13 +41,12 @@ ns for app {
     let cursor = self.view().cursor
     let row = t.row(cursor)
     let include = inline or self.visual()
-    let anchored = inline and not value/yes(value/field(self.config, "inline_context_preview"), false)
     if self.mode is :block {
-      self.warn("inline assist does not support block selections yet; use a character or line selection")
+      self.hold-input("Esc to resume · Inline assist needs a character or line selection")
       return
     }
     if include and agent/sensitive(b.file.path) {
-      self.warn("Sensitive path excluded from assistance")
+      self.hold-input("Esc to resume · Sensitive path excluded from assistance")
       return
     }
     let scope = ""
@@ -68,16 +69,16 @@ ns for app {
       }
     }
     if range.from < 0 or range.to < range.from or (not t.is-boundary(range.from)) or not t.is-boundary(range.to) {
-      self.warn("Choose a current target first")
+      self.hold-input("Esc to resume · Choose a current target first")
       return
     }
-    if range.to - range.from > inline-log/MAX-EDIT { self.warn("Select at most 128 KiB"); return }
+    if range.to - range.from > inline-log/MAX-EDIT { self.hold-input("Esc to resume · Select at most 128 KiB"); return }
     if anchored and scope.is-empty() {
       scope = if self.visual() or area.is-some() inline-selection-label(t, range) else "line ${row + 1}"
     }
     let backend = value/str(value/nested(self.config, "agent", "backend"), "codex")
     if backend != "codex" and backend != "claude" {
-      self.warn("Unsupported agent backend")
+      self.hold-input("Esc to resume · Unsupported agent backend")
       return
     }
     r.destroy()
@@ -89,6 +90,7 @@ ns for app {
       prior      = inline-log/discussion(self.inline-history.snapshot(), discussion).copied-in(a),
       stage      = :compose,
       inline,
+      disabled,
       allow-expansion = inline and (not self.visual()) and area.is-none() and discussion.is-empty(),
       first-line = t.row(range.from) + 1,
       last-line = t.row((range.to - 1).max(range.from)) + 1,
@@ -225,7 +227,24 @@ ns for app {
       self.warn("The target changed. Reopen assistance")
       return
     }
+    // Text entered while AI was off stays local even if the settings
+    // change before submission. Recheck the current switch as well.
+    let disabled = r.disabled or value/yes(value/field(self.config, "disable_ai"), false)
+    if disabled and not self.inline-form.open { self.warn("AI is disabled"); return }
+    let previous = if disabled measure(self, self.focus).cursor-line else 0
     if self.inline-history.begin-turn(self, prompt) is :err why { self.warn(why); return }
+    if disabled {
+      r.disabled = true
+      r.fail(agent/DISABLED)
+      self.inline-history.received(self, false)
+      self.inline-form = .0 | .{ open = true, identity = r.history-id }
+      // The first answer uses the same anchor as the question. Later
+      // views include the status rows above the source.
+      let shift = measure(self, self.focus).cursor-line - previous
+      let area = self.view().area
+      if shift > 0 { self.inline-form.reveal = :some .{ width = area.width, height = area.height, shift } }
+      return
+    }
     r.start(value/field(self.config, "agent"), self.root, prompt)
     if r.stage is :failed { self.inline-history.received(self, false) }
     self.inline-form = .0

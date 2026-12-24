@@ -2,7 +2,7 @@ ns editor
 
 // This dialog keeps the source window's mode and selection. Only the
 // prompt buffer takes input, including while the close choices are visible.
-type inline-form = { open: bool, identity: string, choice: ?size, reveal: ?prompt-reveal, recall: bool }
+type inline-form = { open: bool, identity: string, choice: ?size, reveal: ?prompt-reveal, recall: bool, detail: bool }
 
 fn inline-lines(t: *doc/text, r: target): target {
   let lines = line-target(t, t.row(r.from), t.row((r.to - 1).max(r.from)))
@@ -29,6 +29,10 @@ ns for app {
       if self.drafts.len >= 128 { self.warn("Inline drafts full. Reopen a draft with Space H"); return }
       let draft = inline-log/draft/new(self.assist.&, self.active().file.path, self.prompt)
       self.drafts.append-in(self.registry.space(), draft)
+    }
+    let stopped = self.inline-history.stopped.&
+    for card in stopped.* {
+      if card.id == self.assist.history-id { stopped.remove(it-index); break }
     }
     self.inline-form = .0
     self.prompt = self.prompt-storage.store("")
@@ -67,7 +71,40 @@ ns for app {
     }
   }
 
+  fn failed-inline-key(*self, key: string) {
+    let form = self.inline-form.&
+    if form.detail {
+      if key == "<Esc>" or key == "q" {
+        form.detail = false
+        form.reveal = :none
+      }
+      return
+    }
+    if key is {
+      "<Esc>" or "q" or "<C-c>" -> { self.inline-form = .0; self.say("") },
+      "v" -> { form.detail = true },
+      "r" or "<Enter>" -> {
+        if not self.fresh-target() {
+          self.notice("The target changed. Reopen assistance")
+          return
+        }
+        let r = self.assist.&
+        r.stage = :compose
+        self.start-prompt(self.mode, "")
+        form.identity = r.history-id
+        form.recall = true
+        form.reveal = :none
+      },
+      "A" -> self.notice("Agent is unavailable; the inline discussion remains in history"),
+      _ -> {}
+    }
+  }
+
   fn inline-prompt-key(*self, s: stroke) {
+    if self.assist.stage is :failed {
+      if not s.paste self.failed-inline-key(s.value)
+      return
+    }
     if self.assist.stage is :applied {
       if not s.paste self.applied-inline-key(s.value)
       return
@@ -141,8 +178,8 @@ ns for app {
     }
     let y = m.y - l.top
     let x = m.x - l.box.x - 1
-    if self.assist.stage is :applied {
-      if not contains(l.box, m.x, m.y) self.applied-inline-key("<Esc>")
+    if self.assist.stage is :applied or self.assist.stage is :failed {
+      if not contains(l.box, m.x, m.y) self.inline-prompt-key(.{ value = "<Esc>", paste = false })
       return
     }
     if self.inline-form.choice.is-some() {

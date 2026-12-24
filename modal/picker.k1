@@ -4,15 +4,20 @@ ns for app {
   // A missing prompt never receives its text. Only a direct Escape
   // can hand input back to the editor. Keep these notices static.
   fn unavailable-command(*self, command: string) {
-    self.blocked-input = if command is {
+    let message = if command is {
       "ThemeBrowser" -> "Esc to resume · Theme picker unavailable",
       "BufferPicker" -> "Esc to resume · Buffer picker unavailable",
       "Agent" or "AgentPrompt" or "AgentOpen" or "AgentStart" or "AgentNew" or
         "AgentSessions" or "AgentToggle" or "AgentModel" -> "Esc to resume · Agent unavailable",
       _ -> return
     }
+    self.hold-input(message)
+  }
+
+  fn hold-input(*self, message: string) {
+    self.blocked-input = message
     self.reset-keys()
-    self.notice(self.blocked-input)
+    self.notice(message)
   }
 
   fn begin-picker(*self, kind: picker/kind, query: string) {

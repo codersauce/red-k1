@@ -246,6 +246,96 @@
     assert-equals(lifetime/census/live, live)
   }
 
+  fn(test-runtime) disable-before-or-during-a-prompt-keeps-the-entire-turn-local() {
+    let initial = lifetime/census/live
+    let a = editor/new()
+    let guarded = config/BUILTIN.merge(std/json/to-value(.{
+      disable_ai = true, agent = .{ backend = "codex", command = "unavailable-local-fixture" }
+    }))
+    let allowed = value/with-field(guarded, "disable_ai", :bool false)
+    a.surface-size(96, 26)
+    let b = a.install("sample.txt", "first\nsecond\n", :none)
+    let history = a.inline-history.&
+    let held: size = 0
+    for i in 0.until(32) {
+      let scratch = mem/current-arena().mark()
+      a.config = if i % 2 == 0 guarded else allowed
+      a.prepare-agent(true, "")
+      assert(a.inline-form.open)
+      assert(a.paste-surface().is-some())
+      a.config = if i % 2 == 0 allowed else guarded
+      a.paste("local $i")
+      a.key("<Enter>")
+      mem/current-arena().pop-to-mark(scratch)
+      assert(a.inline-form.open and a.assist.stage is :failed)
+      assert(a.paste-surface().is-none())
+      assert-equals(a.assist.child.pid, 0)
+      assert-equals(a.assist.response, agent/DISABLED)
+      assert-equals(history.stopped.len, 1)
+      assert-equals(history.stopped.[0].prompt, "local $i")
+      let group = a.assist.discussion
+      test-editor/keys(a, ["x", "v", "<Esc>", "r", "d", "d", "<Enter>"])
+      mem/current-arena().pop-to-mark(scratch)
+      assert-equals(a.assist.discussion, group)
+      assert-equals(history.stopped.len, 1)
+      assert-equals(history.stopped.[0].prompt, "dd")
+      assert-equals(inline-log/turns(inline-log/groups(history.snapshot()).[0]).len(), 2)
+      assert-equals(a.assist.child.pid, 0)
+      assert(a.assist.stage is :failed)
+      a.key("<Esc>")
+      let _ = history.change-group(a, group, true).!
+      mem/current-arena().pop-to-mark(scratch)
+      assert(history.stopped.is-empty() and history.anchors.is-empty())
+      assert(b.data.text.matches("first\nsecond\n"))
+      assert(not b.data.dirty)
+      if i == 0 { held = lifetime/census/live }
+      else assert-equals(lifetime/census/live, held)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, initial)
+  }
+
+  fn(test-runtime) only-live-failed-turns-keep-a-card-anchored-to-their-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = value/with-field(config/BUILTIN, "disable_ai", :bool true)
+    a.surface-size(96, 26)
+    let b = a.install("sample.txt", "first\nsecond\n", :none)
+    let history = a.inline-history.&
+    for row in 0.until(2) {
+      a.moved(b.data.text.start(row))
+      a.prepare-agent(true, "local $row")
+      test-editor/keys(a, ["<Enter>", "<Esc>"])
+    }
+    assert-equals(history.stopped.len, 2)
+    test-editor/keys(a, ["g", "g", "O", "x", "<Esc>"])
+    let cards = editor/inline-activity(a, b, a.view())
+    assert-equals(cards.len(), 2)
+    assert-equals(cards.[1].first, 2)
+    let _ = history.restore(history.current(a), a.config).!
+    history.bind(a)
+    assert-equals(inline-log/groups(history.snapshot()).len(), 2)
+    let _ = history.save(a, history.snapshot()).!
+    assert(history.stopped.is-empty())
+    assert(editor/inline-activity(a, b, a.view()).is-empty())
+    assert-equals(a.assist.child.pid, 0)
+  }
+
+  fn(test-runtime) unavailable-inline-target-keeps-following-keys-out-of-the-document() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install(".env", "first\nsecond\n", :none)
+    test-editor/keys(a, [" ", "i", "d", "d"])
+    assert(a.blocked-input.non-empty())
+    a.paste("x")
+    assert(b.data.text.matches("first\nsecond\n"))
+    assert(a.assist.stage is :idle)
+    assert(inline-log/groups(a.inline-history.snapshot()).is-empty())
+    test-editor/keys(a, ["<Esc>", "x"])
+    assert(b.data.text.matches("irst\nsecond\n"))
+  }
+
   fn(test-runtime) reject-oversized-inline-prompt-before-submission() {
     let a = editor/new()
     defer editor/destroy(a)

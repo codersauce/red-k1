@@ -35,7 +35,7 @@ ns for app {
   fn paste-surface(*self): ?string {
     if self.chat.asking() or self.shortcuts.open or self.inline-browser.open or self.comparison.open return :none
     if self.inline-form.open {
-      if self.inline-form.choice.is-some() or self.assist.stage is :applied return :none
+      if self.inline-form.choice.is-some() or not self.assist.stage is :compose return :none
       return :some "inline/${self.inline-form.identity}/${self.prompt-at}"
     }
     if self.focused-composer() is :some target {

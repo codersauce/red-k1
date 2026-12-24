@@ -121,7 +121,7 @@ ns for session {
       if unicode/trim-text(value/prop(input, "staged_diff")).is-empty() {
         return :ok commit-result("", "there are no staged changes to describe")
       }
-      if disabled return :ok commit-result("", "agent support is disabled by `disable_ai = true`")
+      if disabled return :ok commit-result("", agent/DISABLED)
       if self.stage is :trust return :ok commit-result("", "Wait for the workspace trust decision")
       draft.cwd = value/str(value/arg(args, 0), "")
       if draft.cwd.is-empty() or draft.cwd.contains-string("\0") return :err "Invalid Git directory"

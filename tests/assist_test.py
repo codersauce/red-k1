@@ -494,9 +494,44 @@ class AssistTest(unittest.TestCase):
         e.sees("Managed tool")
         self.assertNotIn("thread/start", self.log.read_text())
         e.send("\x1b")
+        secret = self.root / ".env"
+        secret.write_bytes(b"first\nsecond\n")
         e.send(":e .env\r i")
         e.sees("Sensitive path")
+        e.send("dd")
+        e.sees("Esc to resume")
+        e.send("\x1b")
+        e.send(":w!\r")
+        e.saved(secret)
+        self.assertEqual(secret.read_bytes(), b"first\nsecond\n")
         e.quit()
+
+    def test_disabled_inline_keeps_draft_keys_local(self):
+        for backend in ("codex", "claude"):
+            with self.subTest(backend=backend):
+                e = self.start(backend, preview=False, options=("-c", "disable_ai=true"))
+                e.send(" idd\r", frame=False)
+                e.sees("Inline assist failed")
+                e.sees("agent support is disabled")
+                e.send("\x1b")
+                e.sees("Stopped · dd")
+                e.send(":w!\r")
+                e.saved(self.file)
+                self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+                e.quit()
+                self.assertFalse(self.log.exists())
+
+    def test_disabled_context_preview_requires_escape_before_editing(self):
+        e = self.start(options=("-c", "disable_ai=true"))
+        for key in (" i", ":Ask\r"):
+            e.send(key + "dd", frame=False)
+            e.sees("Esc to resume")
+            e.send("\x1b")
+            e.send(":w!\r")
+            e.saved(self.file)
+            self.assertEqual(self.file.read_bytes(), b"first\nsecond\n")
+        e.quit()
+        self.assertFalse(self.log.exists())
 
 
 if __name__ == "__main__":

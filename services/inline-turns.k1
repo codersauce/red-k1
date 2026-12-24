@@ -135,9 +135,13 @@ ns for store {
     if (not failed) and r.expansion.is-some() and a.lookup(r.id) is :some b and r.wider-target(b) is :some area {
       values = value/with-field(values, "expanded_location", location(b, area.from, area.to))
     }
-    if self.patch(a, r.history-id, values) and background {
-      self.notify(r.history-id)
+    if not self.patch(a, r.history-id, values) return
+    if failed and r.disabled {
+      let stopped = std/map/new[string, bool]()
+      stopped.insert(r.history-id, true)
+      self.attach-stopped(stopped.&)
     }
+    if background self.notify(r.history-id)
   }
 
   fn settled(*self, a: *app, state: string) {
