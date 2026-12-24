@@ -244,6 +244,8 @@ Against each of isolated Rust `80d78e10` and the published 0.17.0 terminal, all 
 | Number edits | 1,105 | 13 |
 | Repeat | 1,629 | 27 |
 
+The same frozen `2a2055d` Mac executable (`497f24c21b0a`) also passed a separate run of 98 groups covering 575 Vim histories against isolated Rust `80d78e10`.
+
 ### Preserving the caret when an Agent tool removes a note
 
 At `e8f903a` (tree `ff32ddb5`), removing an annotation by ID leaves the source caret in place even when another note overlaps it. Dismissing a note directly can still move to the next overlapping note. In one test, the tool removed a note on line 2 while the caret stayed at line 3, column 3. Pressing `x` changed `third` to `thrd`, and undo restored the original bytes.
@@ -273,6 +275,16 @@ The same archive repeated the two-checkpoint restart test against isolated Rust 
 **Windows x64 at `fa473f4`.** The terminal (`774ac166a7d5`) and desktop (`935e6bf7ebe1`) passed static checks and ran under Wine 8 in an offline guest. Seven input hashes matched on three checks. The smoke tests covered the console, session owner, Lua, desktop, tools, seven filetypes, two Lua rules and retention across 26 folders. The host verified the 1072 × 634 frame (`30875c031ca0`) and the picture’s seams, orientation and transparency (`0d193a59a575`).
 
 Four additional launches used disposable recovery data. Starting `trial` twice reused the clean folder and rotated the latest checkpoint to the previous slot. After the fixture inserted a 1,010-byte snapshot with unsaved text, the third launch preserved every byte and used a fresh folder. Starting `Trial` with an uppercase T used a second named folder. This Wine test used a prepared snapshot without simulating a crash. Native Windows execution remains unverified.
+
+**Debian x86-64 at `fa473f4`.** The QEMU guest verified 1,791 inputs and passed its self-checks, 22 keyboard cases and 975 tests per runtime configuration. The process suite took 424.393 seconds, with 592 passes and seven skips. The verified package (`70372991eb29`) contained the same executable as the build (`b45150508d2d`). Both passed 63 terminal replays.
+
+Additional checks passed for session ownership and cleanup with 32 folders per editor. Twelve panel motion cases covered 93 direct screens, 21 controls, 24 saves per editor and six extra reference saves. Ten prompt jump cases matched 99 screens and 20 saves per editor.
+
+The overall guest command reported `PROCESS_FAILED` because the separate detached restart driver could not import `replay`. The path fix at `d73df4b` passed the standalone Mac check. The first guest retry of the additional tests used the unchanged executable. The Rust reference exited with status 2 at startup because it had no attached terminal for sizing.
+
+At `c465c0f`, the driver gives each session owner a private 96 × 20 output terminal for sizing. All keystrokes still travel through protocol v5. The standalone Mac check passed with `PYTHONPATH` unset.
+
+The second Debian retry ran only the additional tests. It replaced just `tests/parity/detached_restart.py` in the original guest and left `PYTHONPATH` unset. The terminal digest (`b45150508d2d`) matched before and after the run. All additional cases passed against isolated Rust `80d78e10` on Linux, including the older host’s two rotations, K1 draft recovery through undo, redo and Save As, retention, ownership, 12 panel motions and ten prompt jumps.
 
 ### Jumping between prompts in a transcript
 
