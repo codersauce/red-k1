@@ -22,13 +22,14 @@ BOTH = '#any-of? @x "pass" "item"'
 
 @dataclass(frozen=True)
 class Rule:
-    predicate: str
+    predicate: str | None
     expected: str
     repeated: bool = False
     control: str = ""
 
 
 CASES = {
+    "empty-file": Rule(None, SOURCE),
     "no-match": Rule(EMPTY, SOURCE),
     "first": Rule('#eq? @x "tag"', REMOVE_FIRST),
     "second": Rule('#not-eq? @x "tag"', REMOVE_SECOND),
@@ -67,7 +68,7 @@ def exercise(exe, reference, home, name, rule, predicate, expected):
             '[languages.rust.grammar]\nbuiltin="rust"\ntextobjects=["objects.scm"]\n'
         )
         parameter = "x" if rule.repeated else "y"
-        (folder / "objects.scm").write_text(
+        (folder / "objects.scm").write_text("" if predicate is None else
             "((function_item name: (identifier) @x parameters: "
             f"(parameters (parameter pattern: (identifier) @{parameter}))) "
             f"@function.outer ({predicate}))\n"

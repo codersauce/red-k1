@@ -227,6 +227,130 @@ class GrammarTest(unittest.TestCase):
         (self.config / "indent.scm").write_text("(object) @indent.typo")
         self.check_problem("unsupported indentation capture @indent.typo")
 
+    def test_empty_query_file_disables_the_inherited_object(self):
+        config = self.config / "config.toml"
+        config.write_text(
+            'disable_ai=true\n[updates]\nmode="off"\n[lsp]\nenabled=false\n'
+            '[clipboard]\nenabled=false\n[languages.rust.grammar]\n'
+            'builtin="rust"\ntextobjects=["empty.scm"]\n'
+        )
+        (self.config / "empty.scm").write_bytes(b"")
+        source = b"// keep\nfn demo() {}\n"
+        path = self.root / "file.rs"
+        path.write_bytes(source)
+        ed = Editor(self.root, [path.name], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("// keep")
+        ed.send("dak", frame=False)
+        ed.wait(lambda: "text object not found" in ed.screen or "[+]" in ed.lines.get(ed.rows - 1, ""))
+        self.assertIn("text object not found", ed.screen)
+        ed.quit(":wq!\r")
+        self.assertEqual(path.read_bytes(), source)
+
+    def test_a_replacement_parser_must_understand_each_inherited_query(self):
+        module = self.fixture()
+        self.cli("language", "trust", module)
+        approved = self.store.read_bytes()
+        config = self.config / "config.toml"
+        definition = (
+            '[languages.rust.grammar]\n'
+            f'path="{module.name}"\nsymbol="tree_sitter_json"\n'
+        )
+        for omitted, override in (
+            ("highlight", 'highlights=["highlight.scm"]'),
+            ("text-object", 'textobjects=["objects.scm"]'),
+            ("indentation", 'indents=["indent.scm"]'),
+        ):
+            with self.subTest(omitted=omitted):
+                config.write_text(definition)
+                result = self.cli("--check-config", check=False)
+                self.assertIn(f"language `rust` has an invalid {omitted} query", result.stdout)
+                self.assertIn(f"Grammar: {module.name}\n\nDetails: ", result.stdout)
+                self.assertIn("Invalid node type", result.stdout)
+                self.assertEqual(self.store.read_bytes(), approved)
+            definition += override + "\n"
+        config.write_text(definition)
+        self.assertEqual(self.cli("--check-config").stdout, "config ok\n")
+        self.assertEqual(self.store.read_bytes(), approved)
+
+    def test_late_query_failure_releases_selectors_until_a_successful_reload(self):
+        module = self.fixture()
+        config = self.config / "config.toml"
+        original = (
+            'disable_ai=true\n[updates]\nmode="off"\n[lsp]\nenabled=false\n'
+            '[languages.rust]\nextensions=["fixture"]\n'
+            f'[languages.rust.grammar]\npath="{module.name}"\nsymbol="tree_sitter_json"\n'
+        )
+        config.write_text(original)
+        self.cli("language", "trust", module)
+        approved = self.store.read_bytes()
+        for path in ("first.fixture", "second.fixture", "plain.txt"):
+            (self.root / path).write_text('{"answer":42}\n')
+        # Visiting another file must not stage a native grammar.
+        ed = Editor(self.root, ["plain.txt"], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("plain.txt")
+        self.assertFalse((self.config / "grammar-cache").exists())
+        ed.send(":e first.fixture\r", frame=False)
+        ed.sees("first.fixture")
+        ed.sees("Config: 1 problem")
+        self.assertNotIn(" rust ", ed.lines[ed.rows - 1])
+        ed.send(":e second.fixture\r", frame=False)
+        ed.sees("second.fixture")
+        self.assertNotIn(" rust ", ed.lines[ed.rows - 1])
+        ed.send(":config-diagnostics\r", frame=False)
+        ed.sees("languages.rust")
+        ed.sees("invalid highlight query")
+        ed.send("\x1b", frame=False)
+        ed.wait(lambda: "Configuration diagnostics" not in ed.screen)
+        config.write_text(original + 'highlights=["highlight.scm"]\ntextobjects=["objects.scm"]\nindents=["indent.scm"]\n')
+        ed.send(":languages reload\r", frame=False)
+        ed.sees("reloaded 1 configured language")
+        ed.wait(lambda: " rust " in ed.lines[ed.rows - 1])
+        ed.quit()
+        self.assertEqual(approved, self.store.read_bytes())
+        for path in ("first.fixture", "second.fixture", "plain.txt"):
+            self.assertEqual((self.root / path).read_bytes(), b'{"answer":42}\n')
+
+    def test_partial_compatibility_does_not_enable_a_package_object_query(self):
+        # The JSON parser recognizes comments but cannot load the full
+        # C++ text-object query. Explicit, compatible rules still work.
+        module = self.fixture()
+        config = self.config / "config.toml"
+        base = (
+            'disable_ai=true\n[updates]\nmode="off"\n[lsp]\nenabled=false\n'
+            '[clipboard]\nenabled=false\n[languages.cpp]\nextensions=["unit"]\n'
+            f'[languages.cpp.grammar]\npath="{module.name}"\nsymbol="tree_sitter_json"\n'
+            'highlights=["highlight.scm"]\n'
+        )
+        config.write_text(base)
+        (self.config / "objects.scm").write_text("(comment) @comment.outer\n")
+        self.cli("language", "trust", "cpp")
+        trust = self.store.read_bytes()
+        target = self.root / "demo.unit"
+        source = b'// keep\n{"n":42}\n'
+        target.write_bytes(source)
+        ed = Editor(self.root, [target.name], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("// keep")
+        ed.send("dak", frame=False)
+        ed.sees("text object not found")
+        ed.send(":w!\r", frame=False)
+        ed.saved(target)
+        self.assertEqual(target.read_bytes(), source)
+        config.write_text(base + 'textobjects=["objects.scm"]\n')
+        ed.send(":languages reload\r", frame=False)
+        ed.sees("reloaded 1 configured language")
+        ed.send("dak", frame=False)
+        ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
+        ed.send(":w!\r", frame=False)
+        ed.wait(lambda: target.read_bytes() == b'\n{"n":42}\n')
+        ed.send("u", frame=False)
+        ed.sees("// keep")
+        ed.quit(":wq!\r")
+        self.assertEqual(target.read_bytes(), source)
+        self.assertEqual(self.store.read_bytes(), trust)
+
     def test_helix_queries_use_the_explicitly_approved_grammar_after_reloading(self):
         module = self.fixture()
         (self.config / "config.toml").write_text(

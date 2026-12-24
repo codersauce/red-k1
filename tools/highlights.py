@@ -15,9 +15,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 from sources import archive_name
 
 
-def inline_query(red, name):
+def inline_query(red, name, path="src/highlighter.rs"):
     # Keep Red's local captures after the grammar's base query.
-    source = (red / "src/highlighter.rs").read_text()
+    source = (red / path).read_text()
     marker = f'const {name}: &str = r#"'
     assert source.count(marker) == 1
     query, end, _ = source.split(marker, 1)[1].partition('"#;')
@@ -31,6 +31,15 @@ def assets(red):
     aliases = dict(re.findall(r'm\.insert\("([^"]+)", "([^"]+)"\);', mapping))
     assert len(aliases) == mapping.count("m.insert(") and aliases["entity.name.function"] == "function"
     yield "syntax-scopes.json", (json.dumps(aliases, indent=2, sort_keys=True) + "\n").encode()
+
+    # Native replacements inherit the exact queries, including diagnostic
+    # line numbers. Only the built-in renderer adds projection captures.
+    yield "queries/highlights/markdown.scm", inline_query(red, "MARKDOWN_HIGHLIGHT_QUERY")
+    yield "queries/highlights/markdown-inline.scm", inline_query(
+        red, "HIGHLIGHT_QUERY", "src/highlighter/markdown_inline.rs"
+    )
+    yield "queries/injections/markdown.scm", inline_query(red, "MARKDOWN_INJECTION_QUERY")
+    yield "queries/injections/markdown-inline.scm", inline_query(red, "MARKDOWN_INLINE_INJECTION_QUERY")
 
     # Check the same package archive used for the native grammar. K1 embeds
     # these sources so syntax highlighting works with an empty user cache.

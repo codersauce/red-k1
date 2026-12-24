@@ -130,6 +130,36 @@ ns for reload {
 }
 
 ns for app {
+  // Startup verifies approved bytes without loading unrelated libraries.
+  // When the first document reveals an incompatible query, withdraw the
+  // definition just as --check-config does and run detection again.
+  fn skip-native-language(*self, id: string, why: string): bool {
+    let language = value/nested(self.config, "languages", id)
+    let definition = value/field(language, "grammar")
+    if value/prop(definition, "path").is-empty() return false
+    let overrides = self.overrides.&
+    let memory = overrides.language-memory.space()
+    if overrides.skipped.is-empty() {
+      let previous = self.startup.problems.as-span()
+      self.startup.problems = .0
+      self.startup.problems.append-span-in(memory, previous)
+    }
+    let comments = value/nested(self.explicit, "commenting", "languages")
+    let derived = language.get("comment").is-some() and comments.get(id).is-none()
+    overrides.skipped.insert-in(memory, id.copied-in(memory), derived)
+    let source = config/loaded.0 | .{ source = self.startup.source }
+    let key = config/label(["languages", id])
+    self.startup.problems.append-in(memory, .{
+      code = "CFG401", section = "languages", key = key.copied-in(memory),
+      location = source.locate(key),
+      message = grammar/failure(definition, why).copied-in(memory),
+      fallback = "skipped the $id language definition".copied-in(memory)
+    })
+    self.config = overrides.apply(self.config, :object [])
+    self.sync-config-notice()
+    true
+  }
+
   fn update-languages(*self): result[size, string] {
     let next = lifetime/region.0
     let changes = reload.0
@@ -142,14 +172,18 @@ ns for app {
     let data = if loaded is { :ok cfg -> cfg, :err why -> { return :err why.copied() } }
     let _ = changes.prepare(self, data).try
     let overrides = self.overrides.&
-    if overrides.language-memory.memory.is-none() { overrides.launch-explicit = self.explicit }
+    if overrides.languages is :null { overrides.launch-explicit = self.explicit }
     let explicit = mem/with-arena(arena, config/language-sections(overrides.launch-explicit, data.explicit))
     let previous = overrides.language-memory
+    let previous-count = self.startup.problems.len
+    overrides.skipped = .0
     overrides.language-memory = next
     overrides.languages = data.effective
     self.config = overrides.apply(self.config, :object [])
     self.explicit = explicit
-    self.startup.problems = data.issues.as-span()
+    self.startup.problems = data.issues
+    self.startup.source = data.source
+    if previous-count != data.issues.len self.sync-config-notice()
     changes.commit(self)
     self.messages.resolve-key("languages")
     previous.release()

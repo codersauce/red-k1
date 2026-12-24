@@ -1,10 +1,10 @@
 ns editor
 use std/json/json
 
-// Launch settings are retained for the editor's entire lifetime. Picker
-// rows take their own copies, including the path of any diagnostic target.
+// The launch path and flags outlive the editor. Language reloads replace
+// the source and problems together. Picker rows own their copies.
 type startup-settings = {
-  file: string, file-count: size, problems: span[config/issue], flags: span[string],
+  file: string, source: string, file-count: size, problems: list[config/issue], flags: span[string],
   disabled: span[config/disabled-plugin]
 }
 
@@ -47,6 +47,14 @@ ns for app {
       },
       :view -> {}
     }
+  }
+
+  fn sync-config-notice(*self) {
+    let count = self.startup.problems.len
+    if count == 0 { self.messages.resolve-key("config"); return }
+    let label = if count == 1 "problem" else "problems"
+    self.messages.publish-keyed("config", "Config",
+      "Config: $count $label; fallbacks active - :config-diagnostics", "", :warning)
   }
 
   fn config-diagnostics(*self) {

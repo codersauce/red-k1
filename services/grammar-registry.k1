@@ -2,7 +2,7 @@ ns grammar
 use std/json/json
 use syntax/ts
 
-fn queries(spec: json, key: string): result[string, string] {
+fn queries(spec: json, key: string, inherited: string): result[string, string] {
   let names: list[string] = []
   if spec.get(key) is :some value {
     if key == "injections" and value is :str name names.append(name)
@@ -13,6 +13,7 @@ fn queries(spec: json, key: string): result[string, string] {
       }
     } else if not value is :null return :err "Invalid $key query paths"
   }
+  if names.is-empty() return :ok inherited
   let text = string-builder/new()
   let kind = if key is {
     "highlights" -> "highlight", "indents" -> "indentation", "textobjects" -> "text object", _ -> "injection"
@@ -31,7 +32,9 @@ fn queries(spec: json, key: string): result[string, string] {
     if it-index > 0 text.write("\n")
     text.write(raw)
   }
-  :ok text.build()
+  // A zero-byte file explicitly disables the inherited patterns. Give
+  // Tree-sitter an empty query while reserving "" for an absent rule.
+  :ok(if text.peek().is-empty() "\n" else text.build())
 }
 
 fn compile(lang: ptr, text: string, key: string): result[ptr, string] {
@@ -68,12 +71,16 @@ fn load(id: string, cfg: json): result[syntax/state, string] {
   build(id, spec(id, cfg))
 }
 
+let MARKDOWN_INJECTIONS: string = catalog/read("queries/injections/markdown.scm")
+let INLINE_INJECTIONS: string = catalog/read("queries/injections/markdown-inline.scm")
+
 fn build(id: string, g: json): result[syntax/state, string] {
   if g is :null return :ok syntax/state/create(id)
   let path = value/prop(g, "path")
   let key = value/prop(g, "builtin")
   let alias = if key.is-empty() id else key
-  let lang = syntax/grammar(alias)
+  let bundled = syntax/grammar(alias)
+  let lang = bundled
   if key.non-empty() and lang == ptr/null and not syntax/line-grammar(key) {
     return :err "Unknown bundled grammar $key"
   }
@@ -91,10 +98,19 @@ fn build(id: string, g: json): result[syntax/state, string] {
   let keep = false
   defer { if not keep state.destroy() }
   if lang != ptr/null and state.parser == ptr/null return :err "Incompatible Tree-sitter grammar for $id"
-  let highlights = queries(g, "highlights").try
-  let objects = queries(g, "textobjects").try
-  let indents = queries(g, "indents").try
-  let injections = queries(g, "injections").try
+  // Replacing a bundled grammar inherits each omitted query. Check
+  // those sources against the new parser before exposing its selectors.
+  let base = if library != ptr/null and bundled != ptr/null alias else ""
+  let structural = if syntax/bundled-objects(base) is :some rules rules.text else ""
+  let embedded = if base is {
+    "markdown" -> MARKDOWN_INJECTIONS,
+    "markdown_inline" -> INLINE_INJECTIONS,
+    _ -> ""
+  }
+  let highlights = queries(g, "highlights", highlight/bundled-query(base)).try
+  let objects = queries(g, "textobjects", structural).try
+  let indents = queries(g, "indents", indent/query-for(base)).try
+  let injections = queries(g, "injections", embedded).try
   if lang == ptr/null and value/elements(value/field(g, "indents")).non-empty() {
     return :err "language `$id` declares indentation queries without a grammar"
   }

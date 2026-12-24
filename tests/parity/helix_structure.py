@@ -2,15 +2,13 @@
 
 import argparse
 from dataclasses import dataclass
-import hashlib
-import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
+from native_fixture import add_native_c, approve, read_native_c
 from terminal_views import difference, saved_grid
 from welcome import BINARY, first_launch
 
@@ -95,14 +93,7 @@ def trial(exe, reference, home, case, grammar):
             kind = "function_definition" if grammar else "function_item"
             (cfg / "vim.scm").write_text(f"({kind}) @function.outer\n")
         if grammar:
-            data, digest = grammar
-            module = cfg / "fixture.so"
-            module.write_bytes(data)
-            result = subprocess.run([exe, "language", "trust", module], cwd=root, env=env, check=True,
-                                    capture_output=True, stdin=subprocess.DEVNULL, timeout=10)
-            assert digest.encode() in result.stdout
-            record = json.loads((cfg / "trusted-grammars.json").read_bytes())
-            assert record["grammars"] == {str(module): digest}
+            approve(exe, root, cfg, env, grammar)
 
     path = home / case.filename
     frames, writes = [], []
@@ -157,17 +148,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
-    parser.add_argument("--native-c", type=Path, help="An explicitly trusted local C grammar to test in fresh profiles")
-    parser.add_argument("--sha256", help="Expected digest of the local grammar")
+    add_native_c(parser)
     args = parser.parse_args()
-    grammar = None
-    if args.native_c is not None or args.sha256 is not None:
-        if not (args.native_c and args.sha256):
-            parser.error("Specify both --native-c and --sha256")
-        data = args.native_c.read_bytes()
-        if hashlib.sha256(data).hexdigest() != args.sha256:
-            parser.error("C grammar bytes differ from the expected digest")
-        grammar = data, args.sha256
+    grammar = read_native_c(parser, args)
     names = args.cases or [*CASES, *(NATIVE if grammar else ())]
     if any(name in NATIVE for name in names) and not grammar:
         parser.error("Native cases require --native-c and --sha256")

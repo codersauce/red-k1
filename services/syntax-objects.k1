@@ -5,7 +5,7 @@ use pattern/hit
 
 type object-kind = either(u8) { call, function, class, comment, parameter }
 type object-query = { code: ptr, inner: ?u32, outer: ?u32, checked: bool }
-type object-queries = { custom: ptr, slots: array[object-query, 5] }
+type object-queries = { custom: ptr, fallback-valid: ?bool, slots: array[object-query, 5] }
 
 ns for object-kind {
   fn name(self): string {
@@ -37,7 +37,7 @@ fn object-sources(): span[object-source] {
     let body = string-builder/new()
     for part in parts { body.write(object-text(part)); body.write("\n") }
     let fallback = if key is {
-      "c" or "c-sharp" or "cpp" or "css" or "go" or "html" or "java" or "json" or "kotlin" or "php" or
+      "blood" or "c" or "c-sharp" or "cpp" or "css" or "go" or "html" or "java" or "json" or "kotlin" or "php" or
       "powershell" or "python" or "svelte" or "swift" or "vue" -> true,
       _ -> false
     }
@@ -97,16 +97,27 @@ ns for object-queries {
   }
 }
 
+fn bundled-objects(name: string): ?object-source {
+  let lang = if name is { "jsonc" -> "json", "c_sharp" -> "c-sharp", _ -> name }
+  for entry in STRUCTURAL { if entry.language == lang return :some entry }
+  :none
+}
+
 ns for state {
   fn object-source(*self): ?string {
-    let name = self.grammar-name()
-    let lang = if name is { "jsonc" -> "json", "c_sharp" -> "c-sharp", _ -> name }
-    for entry in STRUCTURAL {
-      if entry.language != lang continue
-      if self.library != ptr/null and not entry.fallback return :none
-      return :some entry.text
+    let entry = bundled-objects(self.grammar-name()).try
+    if self.library != ptr/null {
+      if not entry.fallback return :none
+      // A shared node like "comment" does not establish compatibility.
+      // Check the full optional fallback once before scoping it by kind.
+      if self.objects.fallback-valid.is-none() {
+        let check = grammar/compile(self.language, entry.text, "text object")
+        if check is :ok code and code != ptr/null ts/free-query(code)
+        self.objects.fallback-valid = :some check.is-ok()
+      }
+      if not self.objects.fallback-valid.! return :none
     }
-    :none
+    :some entry.text
   }
 
   fn object-query(*self, kind: object-kind): ?object-query {

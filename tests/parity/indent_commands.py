@@ -58,6 +58,8 @@ def fixtures():
 
 
 CUSTOM = {
+    "empty-file": ("", 0),
+    "blank-line": ("\n", 0),
     "simple": ('"{" @indent.begin', 4),
     "hit": ('("{" @indent.begin (#eq? @indent.begin "{"))', 4),
     "miss": ('("{" @indent.begin (#eq? @indent.begin "["))', 0),
@@ -91,12 +93,44 @@ def conditional_indents(red):
             item = dict(name=name, language="demo", source="{\n\n}", line=1, expected=width, width=4)
             (root / "fixture.json").write_text(json.dumps([item]))
             for host in ("red", "red-k1"):
-                (root / "config" / host / "demo.scm").write_text(query + "\n")
+                (root / "config" / host / "demo.scm").write_text(query)
             args = ["language", "check-indent", "fixture.json"]
             old = capture([red, *args], root, env)
             new = capture([BINARY, *args], root, env)
             assert old[0] == 0 and old == new, (name, query, old, new)
     print(f"{len(CUSTOM)} conditional indentation cases matched.")
+
+
+def bundled_indents(red):
+    rows = json.loads((Path(__file__).resolve().parents[1] / "indent.json").read_text())
+    rows += [dict(row, language="jsonc") for row in rows if row["language"] == "json"]
+    with tempfile.TemporaryDirectory(prefix="rk-query-bundled-") as tmp:
+        root = Path(tmp)
+        env = dict(HOME=tmp, PATH="/usr/bin:/bin", TERM="xterm-256color",
+                   XDG_CONFIG_HOME=tmp + "/config", XDG_STATE_HOME=tmp + "/state")
+        path = root / "fixture.json"
+        for row in rows:
+            for ending in ("\n", "\r\n", "\r"):
+                # The fixture runner indexes LF rows. A lone CR does not
+                # create the requested second or later line.
+                source = row["source"].replace("\n", ending)
+                for delta in (0, 1):
+                    item = dict(row, source=source, expected=row["expected"] + delta)
+                    data = json.dumps([item]).encode()
+                    path.write_bytes(data)
+                    args = ["language", "check-indent", path.name]
+                    old = capture([red, *args], root, env)
+                    new = capture([BINARY, *args], root, env)
+                    assert old == new, (item, old, new)
+                    assert path.read_bytes() == data
+                    if ending == "\r":
+                        assert old[0] == 1 and b"target line is out of range" in old[2], (item, old)
+                    elif delta:
+                        assert old[0] == 1 and f"Columns({row['expected']})".encode() in old[2], (item, old)
+                    else:
+                        assert old[0] == 0, (item, old)
+    print(f"{6 * len(rows)} indentation decisions and expected errors matched for "
+          f"{len({r['language'] for r in rows})} language IDs.")
 
 
 def compare(red):
@@ -120,4 +154,5 @@ if __name__ == "__main__":
     parser.add_argument("red", type=Path)
     reference = parser.parse_args().red.resolve()
     compare(reference)
+    bundled_indents(reference)
     conditional_indents(reference)

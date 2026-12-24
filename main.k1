@@ -319,7 +319,8 @@ fn main(argc: u32, argv: ptr): i32 {
   a.startup = .{
     file       = loaded.file,
     file-count = names.len,
-    problems   = loaded.issues.as-span(),
+    source     = loaded.source,
+    problems   = loaded.issues,
     flags      = opts.overrides.as-span(),
     disabled   = loaded.disabled
   }
@@ -371,18 +372,16 @@ fn main(argc: u32, argv: ptr): i32 {
   } else { a.activate-first-buffer() }
   mem/tmp().pop-to-mark(tmp)
   workspace/enable(a, detached = owner.is-some())
-  if loaded.issues.len == 0 and opts.restore.is-empty() and opts.capture.is-empty() {
+  if a.startup.problems.is-empty() and opts.restore.is-empty() and opts.capture.is-empty() {
     a.initialize-guides(first, prefs)
   }
   if not loaded.restricted {
     a.start-plugins()
     if opts.capture.is-empty() a.updater.enable(cfg)
   }
-  if loaded.issues.len > 0 {
-    let count = loaded.issues.len
-    let label = if count == 1 "problem" else "problems"
-    a.messages.publish-keyed("config", "Config",
-      "Config: $count $label; fallbacks active - :config-diagnostics", "", :warning)
+  if a.startup.problems.non-empty() {
+    // A failure during first use already published the current count.
+    if a.overrides.skipped.is-empty() a.sync-config-notice()
     if loaded.restricted a.config-diagnostics()
   }
   defer {

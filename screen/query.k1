@@ -27,52 +27,18 @@ let PYTHON: string = catalog/read("queries/highlights/python.scm")
 let HTML: string = catalog/read("queries/highlights/html.scm")
 let POWERSHELL: string = catalog/read("queries/highlights/powershell.scm")
 
-// Raw Markdown keeps its source markers. Only the document projection
-// may conceal them. Diff and location previews use this same query.
-let MARKDOWN: string = `
+// The built-in renderer paints nested Markdown regions separately.
+// Keep the upstream patterns intact for grammar validation and add the
+// hooks for embedded HTML and the inline delimiter role here.
+let MARKDOWN: string = catalog/read("queries/highlights/markdown.scm")
+let MARKDOWN_INLINE: string = catalog/read("queries/highlights/markdown-inline.scm")
+let BLOCK_VIEW: string = `
 [(inline) (pipe_table_cell)] @inline_region
 (html_block) @html_region
-(atx_heading (atx_h1_marker) @punctuation.definition.heading.markdown (inline) @heading.1.markdown)
-(atx_heading (atx_h2_marker) @punctuation.definition.heading.markdown (inline) @heading.2.markdown)
-(atx_heading (atx_h3_marker) @punctuation.definition.heading.markdown (inline) @heading.3.markdown)
-(atx_heading (atx_h4_marker) @punctuation.definition.heading.markdown (inline) @heading.4.markdown)
-(atx_heading (atx_h5_marker) @punctuation.definition.heading.markdown (inline) @heading.5.markdown)
-(atx_heading (atx_h6_marker) @punctuation.definition.heading.markdown (inline) @heading.6.markdown)
-(setext_heading (paragraph) @markup.heading.setext.1.markdown (setext_h1_underline) @punctuation.definition.heading.markdown)
-(setext_heading (paragraph) @markup.heading.setext.2.markdown (setext_h2_underline) @punctuation.definition.heading.markdown)
-[(list_marker_plus) (list_marker_minus) (list_marker_star)
- (list_marker_dot) (list_marker_parenthesis)] @punctuation.definition.list.begin.markdown
-[(list_marker_dot) (list_marker_parenthesis)] @constant.numeric.list.markdown
-[(task_list_marker_checked) (task_list_marker_unchecked)] @punctuation.definition.task.markdown
-(task_list_marker_checked) @markup.list.checked.markdown
-[(fenced_code_block) (indented_code_block)] @markup.raw.block.markdown
-(fenced_code_block_delimiter) @punctuation.definition.raw.markdown
-(link_destination) @markup.underline.link.markdown
-(link_label) @constant.other.reference.link.markdown
-(thematic_break) @meta.separator.markdown
-[(block_continuation) (block_quote_marker)] @punctuation.definition.quote.begin.markdown
-(backslash_escape) @escape
-((html_block) @comment (#match? @comment "^[[:blank:]]*<!--"))
-`
-
-// Inline syntax is a separate Tree-sitter grammar. Preserve its original
-// delimiters and link destinations when an edit reveals Markdown source.
-let MARKDOWN_INLINE: string = `
-(html_tag) @html_region
-(strong_emphasis) @markup.bold.markdown
-(emphasis) @markup.italic.markdown
-(code_span) @markup.inline.raw.markdown
-(emphasis_delimiter) @punctuation.definition.emphasis.markdown
-(code_span_delimiter) @punctuation.definition.inline.markdown
-[(link_text) (link_label) (link_destination) (uri_autolink) (email_autolink)] @markup.underline.link.markdown
-(inline_link ["[" "]" "(" ")"] @punctuation.definition.link.markdown)
-(full_reference_link ["[" "]"] @punctuation.definition.link.markdown)
-(collapsed_reference_link ["[" "]"] @punctuation.definition.link.markdown)
-(shortcut_link ["[" "]"] @punctuation.definition.link.markdown)
-(link_label ["[" "]"] @punctuation.definition.link.markdown)
-(image ["!" "[" "]" "(" ")"] @punctuation.definition.link.markdown)
-(link_destination ["<" ">"] @punctuation.definition.link.markdown)
-`
+`.concat(MARKDOWN).concat(`((html_block) @comment (#match? @comment "^[[:blank:]]*<!--"))`)
+let INLINE_VIEW: string = "(html_tag) @html_region\n".concat(value/replace(
+  MARKDOWN_INLINE, "@punctuation.definition.raw.markdown", "@punctuation.definition.inline.markdown"
+))
 
 fn declaration(s: *syntax/state, t: *doc/text, row: size): span[run] {
   let first = t.start(row)
@@ -85,29 +51,28 @@ fn declaration(s: *syntax/state, t: *doc/text, row: size): span[run] {
   runs(parser, src, t, first, last)
 }
 
-// Compile only on first use in a visible buffer. User-provided queries
-// own their capture names, and a shared library may use a different ABI.
+fn bundled-query(id: string): string {
+  if id is {
+    "rust" -> RUST, "javascript" -> JAVASCRIPT, "jsx" -> JSX,
+    "typescript" -> TYPESCRIPT, "tsx" -> TSX, "yaml" -> YAML,
+    "fish" -> FISH, "bash" -> BASH, "blood" -> BLOOD, "python" -> PYTHON,
+    "html" -> HTML, "powershell" -> POWERSHELL, "toml" -> TOML,
+    "lua" -> LUA, "json" or "jsonc" -> JSON,
+    "markdown" -> MARKDOWN, "markdown_inline" -> MARKDOWN_INLINE,
+    _ -> ""
+  }
+}
+
+// Compile lazily only for the built-in parser. User queries and native
+// replacements are validated against their actual grammar at load time.
 fn prepare(s: *syntax/state) {
   if s.highlights != ptr/null or s.library != ptr/null or s.language == ptr/null return
   let id = s.grammar-name()
-  let query = if id == "rust" and s.language == ts/rust() RUST
-              else if id == "javascript" and s.language == ts/javascript() JAVASCRIPT
-              else if id == "jsx" and s.language == ts/javascript() JSX
-              else if id == "typescript" and s.language == ts/typescript() TYPESCRIPT
-              else if id == "tsx" and s.language == ts/tsx() TSX
-              else if id == "yaml" and s.language == ts/yaml() YAML
-              else if id == "fish" and s.language == ts/fish() FISH
-              else if id == "bash" and s.language == ts/bash() BASH
-              else if id == "blood" and s.language == ts/blood() BLOOD
-              else if id == "python" and s.language == ts/python() PYTHON
-              else if id == "html" and s.language == ts/html() HTML
-              else if id == "powershell" and s.language == ts/powershell() POWERSHELL
-              else if id == "toml" and s.language == ts/toml() TOML
-              else if id == "lua" and s.language == ts/lua() LUA
-              else if (id == "json" or id == "jsonc") and s.language == ts/json() JSON
-              else if id == "markdown" and s.language == ts/markdown() MARKDOWN
-              else if id == "markdown_inline" and s.language == ts/markdown-inline() MARKDOWN_INLINE
-              else { return }
+  if s.language != syntax/grammar(id) return
+  let query = if id is {
+    "markdown" -> BLOCK_VIEW, "markdown_inline" -> INLINE_VIEW, _ -> bundled-query(id)
+  }
+  if query.is-empty() return
   require grammar/compile(s.language, query, "highlight") is :ok result else { return }
   s.highlights = result
   s.builtin-highlights = true

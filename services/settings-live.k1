@@ -2,6 +2,7 @@
 // replaceable region, so saving a preview cannot retain earlier drafts.
 ns config
 use std/json/json
+use std/map
 
 type overrides = {
   original: json,
@@ -9,7 +10,9 @@ type overrides = {
   patch: json,
   languages: json,
   launch-explicit: json,
-  language-memory: lifetime/region
+  language-memory: lifetime/region,
+  // The flag records whether the rejected definition supplied a comment.
+  skipped: map[string, bool]
 }
 
 fn language-field(name: string): bool {
@@ -35,6 +38,24 @@ fn language-sections(current: json, updated: json): json {
 }
 
 ns for overrides {
+  // Rebuild each table once, even when many languages were withdrawn.
+  fn remove-skipped(*self, cfg: json): json {
+    let definitions: list[entry] = []
+    if value/field(cfg, "languages") is :object rows {
+      for row in rows { if not self.skipped.contains(row.key) definitions.append(row) }
+    }
+    let result = value/with-field(cfg, "languages", :object definitions.as-span())
+    require value/nested(cfg, "commenting", "languages") is :object formats else { return result }
+    let comments: list[entry] = []
+    let defaults = value/nested(BUILTIN, "commenting", "languages")
+    for row in formats {
+      if self.skipped.get(row.key) ? false {
+        if defaults.get(row.key) is :some format comments.append(.{ key = row.key, value = format })
+      } else comments.append(row)
+    }
+    replace(result, ["commenting", "languages"], :some :object comments.as-span())
+  }
+
   fn apply(*self, current: json, changes: json): json {
     if self.memory.memory.is-none() { self.original = current }
     let next = lifetime/region.0
@@ -44,6 +65,9 @@ ns for overrides {
     if not self.languages is :null {
       result = mem/with-arena(arena, language-sections(result, self.languages))
     }
+    // A rejected grammar must not regain its selectors on an unrelated
+    // settings change. Only a successful language reload clears this list.
+    if self.skipped.non-empty() { result = mem/with-arena(arena, self.remove-skipped(result)) }
     self.memory.release()
     self.memory = next
     self.patch = patch

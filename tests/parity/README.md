@@ -597,10 +597,29 @@ language beside each test definition and check that no grammar approval or
 cache entry appears. Only the configuration root and the executable in the
 trust hint differ between installations.
 
+The [native query tests](native_queries.py) require a trusted local C parser
+exporting `tree_sitter_c` and its independently verified SHA-256 digest. Set
+`trusted_c` and `expected_sha256` to those values before running them. Both
+drivers verify the bytes before copying the parser into a disposable profile.
+They approve that copy through the editor's trust command.
+
+```fish
+python3 tests/parity/native_queries.py $red --native-c $trusted_c --sha256 $expected_sha256
+python3 tests/parity/helix_structure.py $red --native-c $trusted_c --sha256 $expected_sha256
+```
+
+The C cases check edits and undo with the actual parser. Registering the same
+parser under other IDs tests inherited queries and fallback behavior. Only the
+Helix driver can run without a supplied parser. It then skips the native cases.
+
 The [argument comparison](language_commands.py) checks exit status, the two output
 streams, and the grammar approval file in temporary homes. Help and usage keep
 the standalone binary name. The [indentation cases](indent_commands.py) also
 check error locations, input bytes and indentation controlled by query predicates.
+They replay the bundled fixtures with LF, CRLF and bare CR, and deliberately
+request the wrong column to check the diagnostic. An explicitly empty rule
+file disables the inherited patterns in the indentation, [highlight](query_highlights.py)
+and [text object](query_predicates.py) comparisons.
 The [selection tests](tool_choices.py)
 exercise invalid paths, workspace markers and same-size replacements using
 inert data. The [setup workflows](language_tool_setup.py) use local fixtures for

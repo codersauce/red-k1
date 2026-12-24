@@ -11,6 +11,7 @@ from terminal_views import difference, grid, styled_cells
 from welcome import BINARY, first_launch
 
 RULES = {
+    "empty-file": None,
     "equal": "#eq? @comment @p",
     "different": "#not-eq? @comment @p",
     "regex": '#match? @comment "^p"',
@@ -31,7 +32,7 @@ def run(exe, reference, name):
         (cfg / "config.toml").write_text(
             '[languages.rust.grammar]\nbuiltin="rust"\nhighlights=["theme.scm"]\n'
         )
-        (cfg / "theme.scm").write_text(
+        (cfg / "theme.scm").write_text("" if rule is None else
             "((function_item name: (identifier) @comment parameters: "
             f"(parameters (parameter pattern: (identifier) @p))) ({rule}))\n"
         )

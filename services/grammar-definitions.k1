@@ -64,6 +64,8 @@ fn failure(declared: json, why: string): string {
   if path.is-empty() return why.copied()
   let message = "failed to resolve native grammar ${configured-path(path)}"
   if why.starts-with("$message: ") return "$message\nGrammar: $path\n\nDetails: $why"
+  let parts = why.split-once("\n\nDetails:")
+  if parts.after is :some details return "${parts.before}\nGrammar: $path\n\nDetails:$details"
   "$why\nGrammar: $path"
 }
 

@@ -1,4 +1,68 @@
 #if k1/test ns test-languages {
+  fn(test-runtime) delayed-grammar-errors-share-a-lifetime-with-their-language-settings() {
+    let baseline = lifetime/census/live
+    let dir = disk/temporary-directory("late-query").!
+    defer { let _ = std/files/remove-dir(dir) }
+    let path = "$dir/config.toml"
+    defer { let _ = std/files/remove(path) }
+    let source = `
+[languages.alpha]
+comment = "// %s"
+[languages.alpha.grammar]
+path = "unused"
+[languages.beta]
+comment = "# %s"
+[languages.beta.grammar]
+path = "unused"
+[languages.other]
+extensions = ["other"]
+[commenting.languages]
+alpha = "// %s"
+beta = "# %s"
+`
+    let a = editor/new()
+    let options = config/parse(source).!
+    a.config = config/BUILTIN.merge(options)
+    a.explicit = config/parse("[commenting.languages]\nbeta='# %s'").!
+    a.startup = .0 | .{ file = path, source, flags = ["lsp.enabled=false"] }
+    let b = a.install("note.txt", "hello\n", :none)
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    for id in ["alpha", "beta"]: span[string] {
+      let key = id.copied()
+      assert(a.skip-native-language(key, "bad query for $key"))
+      assert(not a.skip-native-language(key, "already discarded"))
+      scratch.pop-to-mark(mark)
+    }
+    let comments = value/nested(a.config, "commenting", "languages")
+    assert(comments.get("alpha").is-none())
+    assert-equals(value/prop(comments, "beta"), "# %s")
+    let retained = lifetime/census/live
+    for i in 0.until(32) {
+      a.config = a.overrides.apply(a.config, std/json/to-value(.{ wrap = i % 2 == 0 }))
+      scratch.pop-to-mark(mark)
+      let definitions = value/field(a.config, "languages")
+      assert(definitions.get("alpha").is-none() and definitions.get("beta").is-none())
+      assert(definitions.get("other").is-some())
+      assert-equals(value/yes(value/field(a.config, "wrap"), true), i % 2 == 0)
+      assert-equals(a.startup.problems.len, 2)
+      assert-equals(a.startup.problems.[0].key, "languages.alpha")
+      assert(a.startup.problems.[1].message.starts-with("bad query for beta"))
+      assert-equals(lifetime/census/live, retained)
+    }
+    let replacement = "[languages.alpha]\nextensions=['txt']\n[languages.alpha.grammar]\nbuiltin='lua'\n"
+    assert-equals(disk/os/checkpoint(path.to-c(), replacement.data-ptr(), replacement.len()), 0)
+    assert-equals(a.update-languages().!, 1)
+    scratch.pop-to-mark(mark)
+    assert(a.startup.problems.is-empty() and a.overrides.skipped.is-empty())
+    assert-equals(a.startup.source, replacement)
+    assert(not value/yes(value/field(a.config, "wrap"), true))
+    assert-equals(b.syntax.lang, "alpha")
+    assert(b.data.text.matches("hello\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
   fn(test-runtime) failed-reload-retains-one-message-and-all-current-rules() {
     let live = lifetime/census/live
     let root = disk/temporary-directory("grammar").!
