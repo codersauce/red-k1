@@ -197,6 +197,14 @@ The wider Mac development comparison passed 44 of 45 groups against isolated Rus
 
 The frozen Apple Silicon archive at `24be121` (terminal digest prefix `06bac8787d7f`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 936 tests per runtime configuration. Of 565 process tests, 562 passed and three skipped in 162.796 seconds. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 redraws in 2,109 ms during a Debian build and other checks.
 
+### Verifying the Debian terminal at f91258e
+
+The Debian 12 x86-64 QEMU guest used four virtual CPUs and loopback networking. It verified 1,748 inputs. The build, self-checks, 22 keyboard cases and 931 tests in each of the ordinary, optimized and sanitized runs passed. The process suite took 365.144 seconds, with 562 passes and two skips. Zsh was unavailable and the Trash restore check applies only to macOS.
+
+The host verified the archive (`a47ff321edd5`) and confirmed the built and installed executables matched (`76951bdecd8b`). Each passed 63 terminal replays.
+
+Against isolated Rust `80d78e10` on Linux, eight [deferred completion histories](../tests/parity/completion_resolve.py) matched 62 screens directly, checked six separately and verified 22 saves per editor. Seventeen requests matched and K1 sent four extra requests. All 120 [utility reports](../tests/parity/utility_arguments.py) matched. The [runtime comparison](../tests/parity/runtime_files.py) used `--layers-only`. Each of the four stream combinations matched 49 reports and 12 files.
+
 ### Checking startup reports with pipes and terminals
 
 At `5240a5c`, K1 chooses colors separately for standard output and standard error. The [startup tests](../tests/parity/startup_profiles.py) checked 21 cases in four combinations of pipes and terminals. The self-check ran with a 1 MiB stack and reported the status of all 13 bundled plugins.
@@ -535,7 +543,7 @@ GitHub marked #533, #535, #536, #548 and #553 closed at 07:14 UTC. A check of al
 
 This was a source review only. At 07:46:55 UTC the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated build at `df7fd7f5` still needed Vimlet 0.2.2. The [editor inventory](#current-editor-inventory) and K1 comparison evidence remain at `80d78e10`.
 
-At 08:46, 09:46 and 10:45:49–10:46:05 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
+At 08:46, 09:46, 10:45:49–10:46:05 and 11:46 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
 
 ### Keeping existing indentation when Helix opens a line
 
