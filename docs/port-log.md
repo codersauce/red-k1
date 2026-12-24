@@ -189,6 +189,8 @@ Each document can retain 32 nested parsers across three levels and up to 4 MiB o
 
 The initial Mac run matched 12 of 84 styled screens and all 28 saves. Screen matches rose to 60 and then 84. A later case needed inherited colors when the outer highlighting file was empty. A subsequent guard reduced an inline expansion to one letter instead of the phrase. Both references reproduced the discrepancy, and the release run passed 16 of 17 groups.
 
+An earlier wider development run passed 94 of 96 groups against isolated Rust `80d78e10`. The two misses were the inline expansion above and a separate Escape capture in the `plain-crlf` case.
+
 The final Mac development candidate (`e2fbd9ececc7`) matched all 400 styled screens and 124 saves in 62 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. It passed `make check`, 941 sanitizer tests and 140 process tests.
 
 The development run passed all 20 groups against the published 0.17.0 terminal, including 34 Helix structure cases without a native grammar. At `de1bb13`, the [per-key comparison](../tests/parity/structure_state.py) matched 916 states across 192 histories against isolated Rust `80d78e10`. This included 334 states in 94 new language histories. Five cases with custom bindings or queries used only the live comparison.
@@ -202,6 +204,8 @@ The development run passed all 20 groups against the published 0.17.0 terminal, 
 | 4,096 | 187,336 | 86.375583 ms | 0.071833 ms | 86.304667 ms |
 
 The fixture used extended deadlines while a guest and other checks ran. The measurements exclude drawing, typing and process memory.
+
+The frozen Apple Silicon archive at `73dd1fd` (terminal digest prefix `62530eb2e17b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 941 tests per runtime configuration. The process suite took 167.907 seconds, with 567 passes and three skips. Strict signature verification and hidden AppKit checks passed. The editor benchmark completed 100,000 moves and redraws in 2,017 ms with a Debian guest and other comparisons active.
 
 ### Checking inherited rules with a replacement grammar
 
