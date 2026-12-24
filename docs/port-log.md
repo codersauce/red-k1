@@ -110,6 +110,56 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
+## 24 December 2026
+
+### Keeping whole lines and the paste cursor together
+
+At `8e277c4`, a linewise register and its clipboard write carry the same text. K1 keeps an existing LF or CRLF and adds one LF when a nonempty line lacks a terminator. Before the change, seven of 15 clipboard writes and three `DeleteCurrentLine` key states differed. At `e6dd997`, blank rows still affected 15 motion states and 65 prose states. At `d75eddc`, changing a blank row keeps the separator, while a direct copy of an empty range stays empty.
+
+At `f0ddcf1`, K1 compensates for indentation changes when placing the caret on pasted text. In the `3jyy3jVp` case, the caret moved from row 8, column 3 to the intended row 7, column 5. Five of nine probes matched initially. All nine matched after the fix.
+
+The frozen Apple Silicon build at `d75eddc` ran against isolated Rust `80d78e10`.
+
+- The [paste cursor tests](../tests/parity/paste_cursor.py) covered eight histories, 64 matching screens and 32 saves. They tried `p` and `P` with LF and CRLF, deleted the character under the caret and undid each change.
+- The [linewise register tests](../tests/parity/line_registers.py) covered 18 histories, 197 direct screen matches and 19 separately checked edit targets. The 36 saves included three checks that `ChangeCurrentLine` kept text on the intended final row. All 18 clipboard writes went to an in-memory client.
+
+The blank-row fix passed 70 focused checks and 16 register, clipboard and paste groups. Thirteen suites compared the state after each key against the `80d78e10` reference driver, with 28,382 direct matches and 116 separate checks.
+
+### Distinguishing editor rows from language server positions
+
+At `64fbbf8`, editing, highlighting and filetype detection share an index of LF boundaries. CRLF stays together. A lone carriage return stays visible inside the editor row. K1 translates positions separately for language servers, which treat that character as a line break. The first run passed 834 of 839 tests. Five older CR expectations were replaced with checks that distinguish embedded controls from LF boundaries.
+
+The frozen `d75eddc` comparisons against `80d78e10` covered three paths.
+
+| Check | Direct matches | Independently checked | Saved data |
+| --- | ---: | --- | --- |
+| [Line endings](../tests/parity/line_endings.py), 32 histories | 99 screens | 93 screens | 64 saves, including one visible CRLF target for #549 |
+| [Visible control characters](../tests/parity/control_targets.py) | 52 screens | 208 screens | 104 saves |
+| [Language server positions](../tests/parity/line_sync.py) | 14 histories | Two histories with a lone CR | 32 `didChange` and 32 `didSave` messages per editor |
+
+The local server test replayed the changes independently and compared the reconstructed document with the saved bytes after editing and undo.
+
+### Reading tmux configuration and backup names
+
+At `e6dd997`, K1 follows quotes, comments and format expressions across lines in tmux settings. Three filenames initially opened as plain text. The [scanner checks](../tests/tmux.k1) covered 143 Neovim ranges with LF and CRLF. The first 12 RPM backup and XHTML filetype cases had seven mismatches. All 12 then matched.
+
+Against isolated Rust `80d78e10`, the frozen `d75eddc` terminal matched 141 screens and four saves across 25 [tmux histories](../tests/parity/tmux_syntax.py), including picker and preview cases. The [filetype comparison](../tests/parity/filetype_reports.py) matched 6,428 CLI reports and 3,352 standard-input reports. Separate settings runs covered 370, 628 and 134 checks. The [CLI checks](../tests/parity/cli_reports.py) covered 125 help routes, 101 argument lists and 108 stream and environment cases. The [key checks](../tests/parity/key_reports.py) covered 46 terminal streams and 148 reports.
+
+At `81ed6e3`, invalid foreground and background colors identify the bad value and leave the current theme in place. Seven of nine initial probes differed. Three isolated groups then matched 45 screens and 45 configuration states with no writes. Eight process tests passed.
+
+### Verifying the December 24 builds
+
+The updated reference checks covered 396 public actions, including 238 unit action names, and 199 runtime assets. Both Apple Silicon archives passed their self-checks, 22 keyboard cases and 63 terminal replays.
+
+| Apple Silicon revision | Tests per runtime configuration | Process suite |
+| --- | ---: | --- |
+| `e6dd997`, before the blank-row fix | 849 | 531 passed and three skipped in 180.041 seconds |
+| `d75eddc`, digest prefix `a6902da9e05e` | 850 | 531 passed and three skipped in 191.519 seconds |
+
+The first desktop check at `d75eddc` ran before the bundle existed. Both packaged apps passed strict signature verification and hidden AppKit checks with 1080 × 680 captures. The `d75eddc` benchmark ran alongside a guest and other checks.
+
+**Earlier Debian build at `17c85be`.** The QEMU guest had loopback enabled and no external network interface. It passed its self-check, 22 keyboard cases and 838 tests per runtime configuration. Of 533 process tests, 531 passed and two skipped in 390.758 seconds. Package checks passed for archive `91bdd0d2878b`. The built and packaged terminals had the same digest prefix (`ae2ce3849b51`) and each passed all 63 replays.
+
 ## 23 December 2026
 
 ### Blending custom themes across text, selections and previews
