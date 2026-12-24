@@ -218,7 +218,7 @@ The final [Mac development comparison](../tests/parity/lua_command_input.py) cov
 
 **Replaying edits after Lua.** An early run passed 11 of 12 cases. Typing `ihello` produced a buffer completion popup only after the Lua command. K1 now publishes each replayed edit through the ordinary typing path. Before the final change to invocation IDs, a [local server](../tests/lua_command_input_test.py) recorded versions 2 through 6 and the same text after each letter in both input paths on all three builds.
 
-An earlier version also rejected a fresh `x` after the new file became visible. The corrected behavior passed focused checks. The 19 focused sanitizer tests included a late success, a late rejection and 32 replacement cycles.
+An earlier version also rejected a fresh `x` after a target change. The corrected behavior passed focused checks. The 19 focused sanitizer tests included a late success and a late rejection. In 32 cycles, the test queued `l` and `h`, resumed input in order and checked that the queue released its storage.
 
 ### Searching sent prompts and answers
 
