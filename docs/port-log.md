@@ -198,6 +198,12 @@ The frozen Apple Silicon archive at `cc34524` (terminal digest prefix `13f2ecce4
 
 At `21b6a57`, the Windows branch marked the receiver unused and kept the same wait behavior. Static checks on the rebuilt Windows console (`1ddee564f4fb`) and desktop (`fd49d75f0142`) passed without warnings. Eighteen focused sanitizer tests passed on Mac.
 
+The rebuilt Windows executables passed the standard console and desktop checks under Wine 8 in an offline guest. Seven input hashes matched on three checks. The runtime trials verified ten NeoTree and theme hashes, including forced exports after conflicts, plus 25 Git and Document Symbols export hashes. Both plugin test lists matched by name and count, with 17 Git tests and two Document Symbols tests.
+
+Language tools, seven filetype cases and Lua checks passed. The 26-folder retention trial removed only folders 20, 21 and 24. The host verified the 1072 × 634 frame (`cf4d3567e36f`) and the picture (`81cc6e4d4829`), including a 160 × 168 test region. Native Windows execution remains unverified.
+
+The frozen Mac terminal at `cc34524` (`13f2ecce4920`) also matched five foreground input cases against isolated Rust `80d78e10` and passed all five K1 terminal input tests on private pseudoterminals.
+
 ### Checking indentation after Unicode edits
 
 The test-only change at `ad0ce18` added 19 Rust source examples to the [indentation driver](../tests/parity/indent_commands.py). Each example used LF, CRLF and bare CR, with both the expected column and a deliberately wrong column. The frozen Mac terminal from `cc34524` (`13f2ecce4920`) matched 114 CLI reports, 276 decisions and expected errors across 15 language IDs, and 17 conditional cases against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
@@ -247,6 +253,10 @@ The Mac development build passed 51 process tests. Before the final K1 burst-inp
 The frozen Apple Silicon archive at `8aa9aa9` (terminal digest prefix `a40d4677d06d`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 957 tests per runtime configuration. Of 591 process tests, 588 passed and three skipped in 195.551 seconds. The desktop build passed strict signature verification and the full hidden AppKit test with a 1080 × 680 capture.
 
 The benchmark completed 100,000 redraws in 2,238 ms, with 87,736 bytes of peak scratch space and 3,641 bytes retained for the frame. A Debian guest and other validation work ran concurrently.
+
+**Runtime comparisons on the frozen `8aa9aa9` archive.** With the embedded data in each Rust host, all four combinations of pipes and terminals matched 49 reports and 12 files apiece. The full export matched 149 reports and 195 of 199 files. The plugin author comparison matched 23 of 26 checks. The differences concerned Git and Document Symbols declaration lines and the number of Document Symbols tests.
+
+With the separate `ee5bda74` scripts, the same K1 binary matched all 199 exported files, 13 plugin declarations, 40 tests and 13 fixture results against each host.
 
 ### Keeping Git Submit and Cancel tied to the original draft
 
