@@ -118,9 +118,9 @@ In the first Mac comparison of frozen K1 `d75eddc` with isolated Rust `80d78e10`
 
 A separate diagnostic delayed one terminal input by 285 ms in each of six histories. All six produced different screens despite identical saved bytes. Two still differed after the first timing adjustments. Once the driver waited for the editor’s replies, all six matched. This experiment leaves the original causes open, including two color differences during long input.
 
-The test-only changes at `71428b3` wait for picker transitions, register output, formatted text and completed writes. They keep the original input batches, the first-frame modeline check and the file comparisons. Focused repeats on the same executable gave the following results.
+The test-only changes at `71428b3` wait for picker transitions, register output, formatted text and completed writes. They keep the original input batches, the first-frame modeline check and the file comparisons. The pseudoterminal tests saved files in private temporary directories and used a local language server for formatting. They left the system clipboard untouched.
 
-- Seven groups covering 52 syntax, edit and theme cases passed.
+- On the same executable, seven focused groups passed across 52 histories, with 24 syntax, 20 mapped edit and eight theme workflows.
 - In a wider [theme retry](../tests/parity/theme_picker.py), the driver waited for another picker when Enter toggled a setting. Limiting the wait to the light and dark theme rows gave 78 matching screens and 78 matching configuration states across 11 cases.
 - The [paste formatting checks](../tests/parity/paste_format.py) covered 47 histories, 307 screens, 141 saves and 43 requests, including two independent ordering checks.
 - The [register checks](../tests/parity/mapped_registers.py) caught two more early captures before all 27 histories matched, including 189 screens and 81 saves.
