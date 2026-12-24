@@ -10,9 +10,9 @@ import sys
 import tempfile
 import time
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ownership import BINARY, Editor, configure
-from rpc_clipboard import Client
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from parity.ownership import BINARY, Editor, configure
+from parity.rpc_clipboard import Client
 
 ORIGINAL = b"on disk\n"
 LOST = "lost on disk\n"
