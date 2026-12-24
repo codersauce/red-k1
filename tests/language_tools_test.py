@@ -726,6 +726,7 @@ mkdir -p "$dir" && touch "$dir/lib.rs"
         click("Not now")
         ed.wait(lambda: "More options" not in ed.screen)
         self.assertFalse(self.status()["can_forget"])
+        self.assertFalse((self.root / "ran").exists())
         ed.send(":LspSetup\r")
         click("More options")
         ed.sees("Locate executable")
@@ -735,6 +736,10 @@ mkdir -p "$dir" && touch "$dir/lib.rs"
         time.sleep(0.4)
         click("Use this server")
         ed.wait(lambda: self.status()["can_forget"])
+        # Approval is persisted before the editor starts the server. Let
+        # the fixture write its launch marker before removing its home.
+        ed.wait(lambda: (self.root / "ran").is_file())
+        ed.quit()
 
     def test_setup_hint_click_advanced_and_stale_candidate(self):
         ed = Editor(self.root, ["file.demo"], self.env)
