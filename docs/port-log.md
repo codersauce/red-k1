@@ -134,6 +134,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Upstream source review of register, cursor and panel changes
+
+At 07:46 UTC on December 24, upstream main and the clean source checkout pointed to [`0479d2da`](https://github.com/codersauce/red/commit/0479d2da87d19033b1a8225046432ae74315c951) from [PR #573](https://github.com/codersauce/red/pull/573), directly after [`3d23e0d8`](#upstream-source-review-of-picker-and-selection-changes). The source changes cover register prefixes, matching nearby Windows line endings, visible dots for control characters, hover displays and panel sizing.
+
+The updated Rust source moves the Helix selection with scrolling. K1 keeps its [existing selection policy](#where-helix-edits-after-wheel-scrolling). Scrolling preserves an established edit target and hides the caret when it leaves the view.
+
+GitHub marked #533, #535, #536, #548 and #553 closed at 07:14 UTC. A check of all 11 [tracked issues](#rust-red-bugs) at 07:47 UTC found only [#551](https://github.com/codersauce/red/issues/551) and [#552](https://github.com/codersauce/red/issues/552) open.
+
+This was a source review only. At 07:46:55 UTC the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated build at `df7fd7f5` still needed Vimlet 0.2.2. The [editor inventory](#current-editor-inventory) and K1 comparison evidence remain at `80d78e10`.
+
 ### Keeping existing indentation when Helix opens a line
 
 At `b01662c` (tree `bd164d30be52`), leaving Insert mode can remove generated indentation on a newly opened blank line inside the document. K1 first checks that reversing the insertion would recover the original bytes. This protects existing whitespace and earlier edits. The [insertion check](../document/history.k1) was compared with 36,739 randomized snapshots.
