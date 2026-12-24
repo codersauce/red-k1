@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -159,9 +160,11 @@ def prepare_paths(root, _env):
     (root / "file.txt").write_text("second target\n")
 
 
-def trial(exe, reference, case):
+def trial(exe, reference, case, *, dots=False):
     text = "abcdefghijklmnopqrstuvwxyz" * 6 + "\n" if case in ("wrap", "eof") else TEXT
     text = MIXED.get(case, text)
+    if dots:
+        text = re.sub(r"\r(?!\n)|[\v\x85]", "·", text)
     options = ["key_hints.delay_ms=0"]
     if case != "vim-notices":
         options.append("editing_model=helix")
@@ -197,16 +200,70 @@ def saved_bytes(exe, reference):
         return versions
 
 
-def compare(red, cases):
-    failed = total = 0
+def check_mixed_edit(exe, reference):
+    source = MIXED["mixed-copy"]
+    # The middle caret is on a bare CR. All three replacements must
+    # change their byte, including the last Z on the next line.
+    changed = "a\u2028Qc\r\nz\n12Q34\nXYQ\npqr"
+    options = ["editing_model=helix", "formatting.on_save=false"]
+    with first_launch(exe, reference, options=options, content=source) as (ed, cfg):
+        path = cfg.parents[1] / "demo.txt"
+        ed.send("q", frame=False)
+        ed.sees("NOR")
+        for command, expected in (("ll2CrQ", changed), ("u", source)):
+            before = ed.frames
+            prior = path.read_bytes()
+            ed.send(command + ":w!\r", frame=False)
+            ed.wait_for_write(path, after=before, previous=prior)
+            ed.saved(path)
+            assert path.read_bytes() == expected.encode(), (command, path.read_bytes())
+
+
+def markers(raw, dots):
+    # The pinned Helix editor reserves one blank cell for each control.
+    # Derive its location independently by replaying with literal dots.
+    # No caret or style may move in this second reference run.
+    assert raw[1:] == dots[1:], difference(raw, dots)
+    changed = set()
+    for row, (old, visible) in enumerate(zip(raw[0], dots[0], strict=True), 1):
+        for col, (a, b) in enumerate(zip(old, visible, strict=True)):
+            if a != b:
+                assert a == " " and b == "·", (row, col, a, b)
+                changed.add((row, col))
+    assert changed
+    colors = []
+    for row, col, (flags, fg, bg) in dots[3]:
+        if (row, col) in changed:
+            # Ordinary markers are dim. The cursor's contrasting ink
+            # wins at a selected endpoint, including secondary carets.
+            if fg == b"216;216;222" and bg in (b"16;16;20", b"22;22;27"):
+                fg = b"142;142;157"
+            changed.remove((row, col))
+        colors.append((row, col, (flags, fg, bg)))
+    assert not changed, changed
+    return *dots[:3], colors
+
+
+def compare(red, cases, strict=False):
+    failed = total = marked = 0
     for case in cases:
         old = trial(red, True, case)
         new = trial(BINARY, False, case)
-        for key, a, b in zip(CASES[case], old, new, strict=True):
+        control = trial(red, True, case, dots=True) if case in MIXED and not strict else None
+        for i, (key, a, b) in enumerate(zip(CASES[case], old, new, strict=True)):
             total += 1
+            if control is not None and a != control[i]:
+                a = markers(a, control[i])
+                if a == b:
+                    marked += 1
+                    continue
             if diff := difference(a, b):
                 print(f"{case} {key!r} {diff}")
                 failed += 1
+    if "mixed-copy" in cases:
+        check_mixed_edit(red, True)
+        check_mixed_edit(BINARY, False)
+        print("Three distinct targets, two exact saves including undo.")
     if "shared" in cases:
         original = TEXT.encode()
         edited = original.replace(b"foo", b"bar")
@@ -214,7 +271,8 @@ def compare(red, cases):
         assert saved_bytes(red, True) == expected
         assert saved_bytes(BINARY, False) == expected
         print("Both editors wrote matching bytes through four saves from two panes.")
-    print(f"{total - failed}/{total} editor screens, cursors and styled cells matched.")
+    print(f"{total - failed - marked} directly matching screens, {marked} checked marker screens, "
+          f"{failed} differences in {total} screens.")
     return failed == 0
 
 
@@ -222,6 +280,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="compare literal cells without the #548 control")
     args = parser.parse_args()
-    if not compare(args.red.resolve(), args.cases or CASES):
+    if not compare(args.red.resolve(), args.cases or CASES, args.strict):
         raise SystemExit(1)

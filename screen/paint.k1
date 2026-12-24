@@ -193,7 +193,10 @@ fn draw-content(
       } else if not g.printable {
         let cp = unicode/decode(text, at).value
         let separator = cp == 0x2028 or cp == 0x2029
-        f.put(x, y, "·", 1, if separator colors.fg else :dim, bg, false)
+        // Secondary carets keep the contrast chosen for their fill.
+        // Only the primary caret gets another pass after this one.
+        let caret = selection is :point or selection is :empty or cover.collapsed
+        f.put(x, y, "·", 1, if separator or caret colors.fg else :dim, bg, false)
       } else {
         f.put(x, y, text.slice(at, g.end), g.cells, colors.fg, bg, false)
         // Felix measures the components of joined emoji. Continue the

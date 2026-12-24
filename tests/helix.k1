@@ -33,6 +33,50 @@
     }
   }
 
+  fn(test-runtime) a-secondary-helix-caret-retains-the-same-contrast-as-a-letter() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let prefix = "a${terminal/codepoint(0x2028)}"
+    let original = "${prefix}bc\r\nz\n12\r34\nXYZ\npqr"
+    let b = a.install("text.txt", original, :none)
+    a.surface-size(96, 26)
+    test-editor/keys(a, ["l", "l", "2", "C"])
+    let frame = editor/paint(a)
+    assert-equals(a.hx-set().ranges.len, 3)
+    assert-equals(a.hx-set().primary, 2)
+    let secondary = frame.cells.[frame.cols * 2 + 6]
+    assert(secondary.bg is :hx-point and secondary.fg is :hx-point-ink)
+    assert(frame.row-text(2).starts-with("  3 12·34"))
+    test-editor/keys(a, ["r", "Q"])
+    assert(b.data.text.matches("${prefix}Qc\r\nz\n12Q34\nXYQ\npqr"))
+    a.key("u")
+    assert(b.data.text.matches(original))
+  }
+
+  fn(test-runtime) copied-caret-keeps-its-contrast-over-a-control-marker() {
+    for ch in ["\0", "\r", terminal/codepoint(0x85), terminal/codepoint(0x200b)]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.hx.enabled = true
+      let source = "abc\n12${ch}34\nend\n"
+      let b = a.install("text.txt", source, :none)
+      a.surface-size(80, 24)
+      test-editor/keys(a, ["l", "l"])
+      let plain = editor/paint(a)
+      assert(plain.cells.[plain.cols + 6].fg is :dim)
+      a.key("C")
+      let frame = editor/paint(a)
+      assert(frame.row-text(1).starts-with("  2 12·34"))
+      let cell = frame.cells.[frame.cols + 6]
+      assert(cell.bg is :hx-active-point and cell.fg is :hx-active-point-ink)
+      test-editor/keys(a, ["r", "Z"])
+      assert(b.data.text.matches("abZ\n12Z34\nend\n"))
+      a.key("u")
+      assert(b.data.text.matches(source))
+    }
+  }
+
   fn(test-runtime) select-delete-undo-unicode() {
     let a = editor/new()
     defer editor/destroy(a)
