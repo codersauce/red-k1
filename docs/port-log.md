@@ -222,6 +222,18 @@ The Mac development build at `167e75c` passed 970 sanitizer tests and 44 focused
 
 **Frozen Apple Silicon archive at `167e75c`.** The terminal (`5a02495c0ce1`) passed its self-check, 22 keyboard cases, 63 replays and 970 tests per runtime configuration. The process suite took 187.308 seconds, with 592 passes and three skips. The desktop build passed strict signature verification and an AppKit check with a 1080 × 680 capture. The benchmark took 2,074 ms while a guest and other checks ran.
 
+### Checking full command names and startup preferences
+
+The test-only update at `6a7c5e3` used the frozen `167e75c` Mac terminal (`5a02495c0ce1`) against each of isolated Rust `80d78e10` and the published 0.17.0 release.
+
+- The [Inline history checks](../tests/parity/inline.py) included `:InlineHistory` and matched all 27 screens, exported bytes and file permissions.
+- The [language tool checks](../tests/parity/language_tool_setup.py) matched 29 CLI reports and 55 styled screens. Dismissing `:LspStatus demo`, `:LspInstall demo` and `:LspUpdate demo` left the settings unchanged and installed nothing.
+- The comparisons also covered `:MarkdownOutline` and eight wrapping screens.
+
+The first offline Copilot run against the release stopped while reading an empty preferences file. The failure did not recur in 28 starts per build. A separate monitor observed an empty file followed by 187 bytes in 17 of 25 release starts and none of 25 isolated starts.
+
+The [startup driver](../tests/parity/welcome.py) now validates the first complete JSON value within the original deadline. Five offline device and completion trials per reference and nine quick checks passed. No live account authentication was involved.
+
 ### Choosing a tour or release highlights on the Welcome screen
 
 At `b0d20b6` (tree `1f6516ce9824`), `j`, `k` and the vertical arrows move between the two Welcome cards. Pressing `j` then Enter now opens release highlights. It previously opened the tour. Welcome keeps focus when the window shrinks and ignores hidden choices until they fit again. F1 and the help footer open the same shortcut browser.
