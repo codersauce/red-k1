@@ -128,6 +128,21 @@ The Mac development build at `ddb0b24` matched all 53 [navigation and diagnostic
 
 The frozen Apple Silicon archive at `ddb0b24` (terminal digest prefix `0eaf6e5a414a`) passed its self-check, 859 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 198.475 seconds, with 538 passes and three skips out of 541. The desktop build passed strict signature verification and the hidden AppKit check with a 1080 × 680 capture. The benchmark ran under load.
 
+The same frozen Mac binary passed all 39 groups against isolated Rust `80d78e10`. The earlier 36-of-39 run used `279f8da`.
+
+| Check | Coverage on `ddb0b24` |
+| --- | --- |
+| [Helix language features](../tests/parity/helix_language.py) | 167 histories, 948 direct screen matches, six separate #535 checks, 162 requests and 68 saves |
+| [Formatting on save](../tests/parity/format_save.py) | 35 workflows and 251 messages |
+| [Tool selection](../tests/parity/tool_selection.py) | 56 workflows, 37 formatter calls and 17 server opens |
+| [Lua](../tests/parity/lua_language.py) | 56 screens and 51 requests |
+| [Agent](../tests/parity/agent_language.py) | 192 replies, 20 screens and 43 rename messages |
+| Diagnostics | 42 of 42 screens |
+
+**Other platforms at `ddb0b24`.** The Intel Mac terminal and desktop passed static signature checks. Windows x64 passed static checks. Under Wine 8 with Symbola, the first console probe exited with status 1 after reporting mode 152. On the next boot, the same guest image passed the bundled checks, seven language associations and new Lua rule, timeout and `CFG401` checks. Seven input hashes matched on three checks. Both frame hashes and the picture’s pixels passed verification. A separate cleanup check failed, so Windows verification remains open.
+
+At 02:46 UTC on December 24, upstream main still pointed to `7987e073`. The configured registry still lacked Wasmtime 48.0.12 and Vimlet 0.2.2. The full Rust build remains open.
+
 ### Sending edits to every matching language server
 
 At `279f8da` (tree `5d41bb0a`), every enabled server matching the exact filename receives the document and its unsaved changes. If no filename matches, K1 uses all matching extensions. This includes servers from installed language packs. Named servers run in alphabetical order. A selected profile keeps its primary and enabled companions in profile order. Formatting uses the first ready server that supports it. Set `lsp.enabled = false` to disable language servers.
