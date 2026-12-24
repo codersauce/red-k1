@@ -1,0 +1,92 @@
+// A configured script may still be declaring its commands when a client
+// attaches. Keep Enter on the visible command prompt until lookup is settled.
+// A later worker, a new document and an edited prompt cannot inherit Enter.
+ns editor
+
+type registration-wait = {
+  memory: lifetime/region,
+  instances: list[string],
+  name: string,
+  input: string,
+  root: string,
+  path: string,
+  window: size,
+  buffer: size,
+  revision: size,
+  cursor: size
+}
+
+ns for registration-wait {
+  fn active(self): bool { self.instances.non-empty() }
+
+  fn clear(*self) {
+    if not self.active() return
+    self.memory.release()
+    self.* = .0
+  }
+}
+
+fn registering(w: *plugins/worker): bool {
+  w.startup.order != 0 and w.configured-lua() and (not w.reload.candidate) and
+    w.pending != 0 and (not w.ready) and (not w.activating) and (not w.failed) and w.stopping is :running
+}
+
+ns for app {
+  fn hold-command(*self, input: string): bool {
+    if self.vim.depth != 0 or self.mapping.running return false
+    if self.workers.find-index(fn w. registering(w)).is-none() return false
+    let text = input.trim-ascii-space()
+    let call = ex/parse(text)
+    let name = call.name
+    if call.range.non-empty() or not plugins/permitted(name) return false
+    if name == "ThemeBrowser" or name == "BufferPicker" or ex/number(text).is-some() return false
+    if ex/built-in(self, name) or self.command-worker(name).is-some() return false
+    if ex/command-names(self, name, false).contains(name) return false
+    for source in self.plugin-sources {
+      if source.pending and plugins/matches(source.info.commands, name) return false
+    }
+    let waiting = self.prompts.registration.&
+    let memory = waiting.memory.space()
+    for w in self.workers {
+      if registering(w) waiting.instances.append-in(memory, w.instance.copied-in(memory))
+    }
+    let b = self.active()
+    waiting.name = name.copied-in(memory)
+    waiting.input = input.copied-in(memory)
+    waiting.root = self.root.copied-in(memory)
+    waiting.path = b.file.path.copied-in(memory)
+    waiting.window = self.window-identity()
+    waiting.buffer = b.data.id
+    waiting.revision = b.data.revision
+    waiting.cursor = self.view().cursor
+    true
+  }
+
+  fn resume-command(*self): bool {
+    let waiting = self.prompts.registration.&
+    if not waiting.active() return false
+    if self.quit or not self.mode is :command { waiting.clear(); return false }
+    let b = self.active()
+    if self.prompt != waiting.input or self.root != waiting.root or
+       self.view().identity != waiting.window or b.data.id != waiting.buffer or
+       b.data.revision != waiting.revision or b.file.path != waiting.path or self.view().cursor != waiting.cursor {
+      self.leave-prompt()
+      self.warn("Command cancelled because its target changed")
+      return true
+    }
+    if self.command-worker(waiting.name) is :some worker {
+      if not waiting.instances.as-span().contains(worker.instance) {
+        self.leave-prompt()
+        self.warn("Command cancelled because its plugin changed")
+        return true
+      }
+    } else {
+      for w in self.workers {
+        if registering(w) and waiting.instances.as-span().contains(w.instance) return false
+      }
+    }
+    // The same path now performs argument validation and records history.
+    self.accept-prompt()
+    true
+  }
+}

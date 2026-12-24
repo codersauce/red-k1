@@ -391,6 +391,7 @@ ns for app {
   }
 
   fn start-prompt(*self, mode, initial: string) {
+    self.prompts.registration.clear()
     if mode is :search { self.search.preview = :none }
     if mode is :command and not self.hx.enabled { self.view().preferred = :unset }
     self.prompts.cycle.clear()
@@ -404,6 +405,7 @@ ns for app {
 
   // Helix keeps its directed selections while the command line has focus.
   fn leave-prompt(*self) {
+    self.prompts.registration.clear()
     let select = self.mode is :command and self.prompts.resume-select
     self.prompts.resume-select = false
     self.normal()
@@ -411,6 +413,7 @@ ns for app {
   }
 
   fn prompt-edit(*self, from: size, to: size, value: string) {
+    self.prompts.registration.clear()
     let limit = if self.rename.open FIELD_LIMIT else if self.inline-form.open inline-log/MAX-ANSWER else 4096
     if self.prompt.len() - to + from + value.len() > limit return
     let updated = "${self.prompt.take(from)}$value${self.prompt.drop(to)}"
@@ -420,7 +423,32 @@ ns for app {
     self.preview-prompt()
   }
 
+  fn accept-prompt(*self) {
+    let mode = self.mode
+    if mode is :search and self.search.pending is :some op {
+      self.finish-operator-search(op, true)
+      return
+    }
+    let command = self.prompt.copied()
+    if mode is :command or mode is :search { self.record-prompt(mode is :command, command) }
+    let before = self.observe-input()
+    self.leave-prompt()
+    if mode is :command {
+      // A command handler sees Normal mode. Publish the change before
+      // it runs, so plugins observe the same order as the editor.
+      if before is :some state self.notify-input(state, "EnterMode", local = false)
+      if self.hx.enabled and self.hx-typed(command.trim-ascii-space()) return
+      self.command(command)
+    } else {
+      self.restore-search()
+      if command.is-empty() { self.backward = self.search.old-direction; return }
+      self.pattern = self.pattern-storage.store(command)
+      self.seek-pattern(self.backward, 1, false, "CommitSearch")
+    }
+  }
+
   fn prompt-key(*self, key: string) {
+    self.prompts.registration.clear()
     let text = self.prompt
     let at = self.prompt-at
     if self.mode is :command or self.mode is :search {
@@ -450,27 +478,8 @@ ns for app {
         self.leave-prompt()
       },
       "<Enter>" or "<C-j>" or "<C-m>" -> {
-        let mode = self.mode
-        if mode is :search and self.search.pending is :some op {
-          self.finish-operator-search(op, true)
-          return
-        }
-        let command = text.copied()
-        if mode is :command or mode is :search { self.record-prompt(mode is :command, command) }
-        let before = self.observe-input()
-        self.leave-prompt()
-        if mode is :command {
-          // A command handler sees Normal mode. Publish the change before
-          // it runs, so plugins observe the same order as the editor.
-          if before is :some state self.notify-input(state, "EnterMode", local = false)
-          if self.hx.enabled and self.hx-typed(command.trim-ascii-space()) return
-          self.command(command)
-        } else {
-          self.restore-search()
-          if command.is-empty() { self.backward = self.search.old-direction; return }
-          self.pattern = self.pattern-storage.store(command)
-          self.seek-pattern(self.backward, 1, false, "CommitSearch")
-        }
+        if self.mode is :command and self.hold-command(text) return
+        self.accept-prompt()
       },
       "<BS>" or "<C-h>" -> {
         if text.is-empty() self.prompt-key("<Esc>")

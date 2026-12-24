@@ -77,6 +77,33 @@
     assert-equals(lifetime/census/live, live)
   }
 
+  fn(test-runtime) an-unresolved-issue-keeps-the-command-style-and-rejection() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("demo.txt", "same", :none)
+    a.surface-size(96, 26)
+    assert(a.messages.publish-issue("owner", "Plugin", "setup", "Check settings", ""))
+    for command in ["set number", "set", "set rnu extra"]: span[string] {
+      a.command(command)
+      assert(a.error)
+      let view = editor/paint(a)
+      assert(view.cells.[25 * view.cols].fg is :text)
+      assert(view.row-text(25).contains-string("1 needs attention"))
+    }
+    a.command("NotRegistered")
+    assert(a.error)
+    let view = editor/paint(a)
+    assert(view.cells.[25 * view.cols].fg is :diagnostic-error)
+    assert(view.row-text(25).contains-string("1 needs attention"))
+    a.say("")
+    a.play([
+      .{ value = ":", paste = false }, .{ value = "set number", paste = true },
+      .{ value = "<Enter>", paste = false }, .{ value = "x", paste = false }
+    ], 1)
+    assert(a.error and a.message-style is :notice)
+    assert(a.text().matches("same"))
+  }
+
   fn(test-runtime) selection-follows-an-id-and-paint-cannot-read-a-new-issue() {
     let a = editor/new()
     defer editor/destroy(a)

@@ -324,7 +324,11 @@ fn footer(a: *app, f: *frame) {
     let col = unicode/column(a.prompt, a.prompt-at, 1)
     let inset = f.label(0, y, f.cols, prefix, :text, :paper, false)
     let start = unicode/at-column(a.prompt, (col + inset + 2 - f.cols).max(0), 1)
-    let _ = f.label(inset, y, f.cols - inset, a.prompt.drop(start), :text, :paper, false)
+    let used = f.label(inset, y, f.cols - inset, a.prompt.drop(start), :text, :paper, false)
+    if a.prompts.registration.active() and inset + used + 2 < f.cols {
+      let hint = "Loading commands · Esc cancels"
+      let _ = f.label(inset + used + 2, y, f.cols - inset - used - 2, hint, :surface-muted, :paper, false)
+    }
     f.cursor-x = inset + col - unicode/column(a.prompt, start, 1)
     f.cursor-y = y
     f.bar = true
@@ -349,11 +353,7 @@ fn footer(a: *app, f: *frame) {
     if msg.is-empty() and draw-inline-notice(a, f, y, room) return
     if draw-issue(a.messages.&, f, y, msg, a.message-style, a.error, room) return
     if setup-hint(a, room) is :some hint { hint.draw(f, y); return }
-    let ink: role = if a.message-style is {
-      :success -> :added, :warning -> :diagnostic-warning,
-      :notice -> :text, :failure -> :diagnostic-error,
-      :ordinary -> if a.error :accent else :dim
-    }
+    let ink = message-ink(a.message-style, if a.error :accent else :dim)
     // Flatten line breaks only for the status row. The diagnostic stays intact.
     let line = if msg.contains('\n') messages/one-line(msg) else msg
     let n = f.label(0, y, room, elide-right(line, room), ink, :paper, false)

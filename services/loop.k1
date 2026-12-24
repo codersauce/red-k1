@@ -117,6 +117,7 @@ ns for app {
     self.tree-paths.poll(self)
     self.poll-source-changes()
     if self.poll-plugins() { changed = true }
+    if self.resume-command() { changed = true }
     if self.resume-playback() { changed = true }
     if self.service-drag() { changed = true }
     if self.poll-languages() { changed = true }

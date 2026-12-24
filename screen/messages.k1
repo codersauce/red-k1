@@ -137,6 +137,16 @@ fn task-rank(task: *messages/record): size {
   if task.phase is { :failed -> 2, :running -> 1, _ -> 0 }
 }
 
+// A rejected command can stop a macro while its message stays neutral.
+// An unrelated plugin's attention badge must not change that distinction.
+fn message-ink(style: message-style, ordinary: role): role {
+  if style is {
+    :success -> :added, :warning -> :diagnostic-warning,
+    :notice -> :text, :failure -> :diagnostic-error,
+    :ordinary -> ordinary
+  }
+}
+
 fn draw-issue(
   store: *messages/store, f: *frame, y: size, message: string, style: message-style, error: bool, room: size
 ): bool {
@@ -210,10 +220,8 @@ fn draw-issue(
   let label = if message.non-empty() message
               else if (issue.severity is :warning) "! ${issue.summary}"
               else if (issue.source == "Red") "× ${issue.summary}" else "× ${issue.source}: ${issue.summary}"
-  let ink: role = if style is {
-    :success -> :added, :warning -> :diagnostic-warning,
-    _ -> if error :diagnostic-error else if message.is-empty() severity-ink(issue.severity) else :text
-  }
+  let ink = if message.is-empty() severity-ink(issue.severity)
+            else message-ink(style, if error :diagnostic-error else :text)
   draw-attention(f, y, room, label, ink, count)
   true
 }

@@ -22,6 +22,7 @@ type prompts = {
   searches: recent,
   pickers: picker-histories,
   pending: preferences/pending-history,
+  registration: registration-wait,
   cycle: recall,
   resume-select: bool,
   skip: bool
@@ -115,6 +116,7 @@ ns for prompts {
   }
 
   fn release(*self) {
+    self.registration.clear()
     self.pending.finish()
     self.pickers.memory.release()
     self.commands.memory.release()

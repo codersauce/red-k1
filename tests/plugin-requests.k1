@@ -1,6 +1,147 @@
 #if k1/test ns test-plugin-requests {
   use std/json/json
 
+  fn startup(a: *editor/app, name: string): *plugins/worker {
+    let w = plugins/new-worker("$name.lua", name)
+    w.pending = 1
+    w.startup.order = a.workers.len + 1
+    a.workers.append-in(a.registry.space(), w)
+    w
+  }
+
+  fn declare(w: *plugins/worker, command: string) {
+    let response = std/json/to-value(.{
+      protocol_version = 1, id = w.name,
+      commands = [.{ name = command }]: span[{ name: string }]
+    })
+    assert(w.handshake(response))
+  }
+
+  fn submit(a: *editor/app, text: string) {
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    a.start-prompt(:command, text)
+    a.prompt-key("<Enter>")
+  }
+
+  fn(test-runtime) committed-command-waits-for-its-own-registration-once() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("page.txt", "first", :none)
+    let w = startup(a, "observe")
+    let busy = startup(a, "other")
+    submit(a, "ShowReceipt")
+    assert(a.mode is :command and a.prompts.registration.active())
+    a.surface-size(80, 16)
+    let frame = editor/paint(a)
+    assert(frame.row-text(15).contains-string(":ShowReceipt  Loading commands · Esc cancels"))
+    assert-equals(frame.cursor-x, 12)
+    assert(a.prompts.commands.lines.is-empty())
+    assert(not a.resume-command())
+    assert(w.inbox.is-empty())
+    declare(w, "ShowReceipt")
+    assert(a.resume-command())
+    assert(a.mode is :normal)
+    assert(not a.resume-command())
+    assert-equals(a.prompts.commands.lines.len(), 1)
+    assert-equals(a.prompts.commands.lines.[0], "ShowReceipt")
+    assert-equals(w.inbox.len, 1)
+    assert-equals(w.inbox.[0].document, b.data.id)
+    assert(busy.inbox.is-empty())
+    submit(a, "ShowReceipt")
+    assert(a.mode is :normal)
+    assert-equals(w.inbox.len, 2)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) editing-or-dismissing-the-prompt-cancels-a-waiting-enter() {
+    let initial = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("notes.txt", "unchanged", :none)
+    let w = startup(a, "observe")
+    let retained: size = 0
+    for i in 0.until(64) {
+      submit(a, "ShowReceipt")
+      assert(a.prompts.registration.active())
+      if i % 2 == 0 {
+        a.key("d")
+        a.key("d")
+        assert-equals(a.prompt, "ShowReceiptdd")
+        assert(not a.prompts.registration.active())
+      }
+      a.key("<Esc>")
+      assert(not a.resume-command())
+      assert(a.mode is :normal)
+      assert(a.prompts.commands.lines.is-empty())
+      assert(a.text().matches("unchanged"))
+      assert-equals(a.prompts.registration.memory.reserved(), 0)
+      if i == 0 { retained = lifetime/census/live }
+      assert-equals(lifetime/census/live, retained)
+    }
+    declare(w, "ShowReceipt")
+    assert(not a.resume-command())
+    assert(w.inbox.is-empty())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, initial)
+  }
+
+  fn(test-runtime) pending-enter-cannot-move-to-another-worker-or-a-changed-target() {
+    for cause in ["edit", "window", "path", "cursor", "workspace", "command", "replacement"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("before.txt", "first", :none)
+      let w = startup(a, "observe")
+      submit(a, "ShowReceipt")
+      assert(a.prompts.registration.active())
+      let owner = w
+      if cause is {
+        "edit" -> { a.begin(:user); assert(a.edit(0, 0, "new ")); assert(a.commit()) },
+        "window" -> { a.view().identity = a.view().identity + 1 },
+        "path" -> { b.file.path = "after.txt" },
+        "cursor" -> { a.view().cursor = 1 },
+        "workspace" -> { a.root = "/changed" },
+        "command" -> { a.prompt = "Other" },
+        "replacement" -> {
+          w.failed = true
+          owner = startup(a, "observe")
+        },
+        _ -> {}
+      }
+      declare(owner, "ShowReceipt")
+      assert(a.resume-command())
+      assert(not a.prompts.registration.active())
+      assert(a.mode is :normal)
+      assert(owner.inbox.is-empty())
+      assert(a.msg.starts-with("Command cancelled"))
+      assert(a.prompts.commands.lines.is-empty())
+    }
+  }
+
+  fn(test-runtime) startup-does-not-delay-builtins-or-claim-unknown-commands() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "one\ntwo", :none)
+    let w = startup(a, "observe")
+    submit(a, "2")
+    assert(a.mode is :normal)
+    assert-equals(a.view().cursor, 4)
+    submit(a, "set rnu")
+    assert(a.mode is :normal)
+    submit(a, "Unknown")
+    assert(a.prompts.registration.active())
+    declare(w, "ShowReceipt")
+    assert(a.resume-command())
+    assert(a.mode is :normal)
+    assert(a.msg.contains-string("unknown command"))
+    assert(w.inbox.is-empty())
+    let replacement = startup(a, "replacement")
+    replacement.reload.candidate = true
+    submit(a, "NoHandler")
+    assert(not a.prompts.registration.active())
+    assert(a.msg.contains-string("NoHandler"))
+  }
+
   fn(test-runtime) declared-commands-keep-their-document-during-activation() {
     let before = lifetime/census/live
     let a = editor/new()
