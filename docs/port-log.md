@@ -137,6 +137,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Checking the redraw that completes a Markdown layout
+
+At `de15636`, the first Debian optimized suite stopped after 917 of 918 tests passed. The assertion at `tests/markdown-images.k1:101` expected a redraw from a single scheduler tick.
+
+In six Mac trials with the normal 2 ms scheduler budget, the short document finished in one tick. Adding 900 sections took two to three ticks. Adding 3,000 took seven to nine, even when the first tick already requested a redraw. This demonstrates that a redraw can occur while parsing continues. The cause of the original Debian failure remains unconfirmed.
+
+At `d519c08`, only the [Markdown layout tests](../tests/markdown-images.k1) changed. They check that the tick completing the expected document revision requests a repaint. A 900-section case forces a parser pause with a 1 µs budget. All four optimized Mac tests passed 20 repeats, and 60 sanitizer checks passed.
+
+The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91098`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 930 tests per runtime configuration. The process suite took 175.366 seconds, with 555 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,151 ms alongside a virtual machine and other checks.
+
 ### Listing and exporting runtime files
 
 At `18d4ea6` (tree `fd091974`), K1 formats output and error messages independently according to which stream goes to a terminal. It checks the planned module exports before writing. Three conflict cases in temporary directories left the original contents unchanged.
