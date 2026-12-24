@@ -78,6 +78,7 @@ type server = {
   language-id: string,
   command: string,
   child: child/process,
+  delivery,
   ready: bool,
   failed: bool,
   started: u64,
@@ -200,7 +201,23 @@ fn spawn(lang: string, config: json, root: string): result[*server, string] {
 
 ns for server {
   fn send(*self, message: string) {
-    if not self.child.send(frame(message)) { self.failed = true }
+    if self.failed return
+    let payload = frame(message)
+    let pending = self.child.outgoing.view().len()
+    if not self.child.send(payload) {
+      self.delivery.stalled = pending + payload.len() > self.child.limit()
+      self.failed = true
+      return
+    }
+    self.delivery.submitted(pending, payload.len(), self.memory.space())
+  }
+
+  fn pump(*self) {
+    if self.failed return
+    let queued = self.child.outgoing.view().len()
+    self.child.pump()
+    self.delivery.observe(queued, self.child.outgoing.view().len())
+    if self.delivery.stalled { self.failed = true }
   }
 
   fn request(*self, method: string, params: string): size {

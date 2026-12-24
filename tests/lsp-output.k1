@@ -1,0 +1,58 @@
+#if k1/test ns test-lsp-output {
+  fn(test-runtime) only-unwritten-frames-count-toward-the-stall-window() {
+    let memory = lifetime/create(4096)
+    defer lifetime/release(memory)
+    let state = lsp/delivery.0
+    let first: size = 73
+    let rest: size = 103
+    let pending = first
+    state.submitted(0, first, memory)
+    for 1.until(lsp/OUTPUT_WINDOW) {
+      state.submitted(pending, rest, memory)
+      pending = pending + rest
+    }
+    assert-equals(state.bytes, pending)
+    state.observe(pending, pending)
+    assert(state.blocked.is-none())
+    // Keep just the trailing byte of the first frame on the pipe.
+    pending = pending - first + 1
+    state.submitted(pending, rest, memory)
+    pending = pending + rest
+    assert-equals(state.bytes, lsp/OUTPUT_WINDOW * rest)
+    state.observe(pending, pending)
+    assert(state.blocked.is-some())
+    assert(not state.stalled)
+    state.observe(pending, pending - 1)
+    assert(state.moved)
+    state.observe(pending - 1, pending - 1)
+    assert(not state.moved)
+    assert(state.blocked.is-none())
+    let capacity = lifetime/census/reserved(memory)
+    let used = memory.used-bytes()
+    for i in 0.until(40 * lsp/OUTPUT_WINDOW) {
+      state.submitted(pending, 4 + i % 130, memory)
+    }
+    assert-equals(state.sizes.len, lsp/OUTPUT_WINDOW)
+    assert-equals(memory.used-bytes(), used)
+    assert-equals(lifetime/census/reserved(memory), capacity)
+    state.submitted(0, 90, memory)
+    assert-equals(state.sizes.len, 1)
+    assert-equals(state.bytes, 90)
+  }
+
+  fn(test-runtime) progress-restarts-the-grace-period-for-a-large-write() {
+    let pending = lsp/BACKLOG_BYTES + 2
+    let state = lsp/delivery.0 | .{ bytes = pending }
+    state.observe(pending, pending)
+    assert(state.blocked.is-some())
+    state.blocked = :some 0
+    state.observe(pending, pending - 1)
+    assert(state.blocked.is-none())
+    assert(not state.stalled)
+    state.observe(pending - 1, pending - 1)
+    assert(state.blocked.is-some())
+    state.blocked = :some 0
+    state.observe(pending - 1, pending - 1)
+    assert(state.stalled)
+  }
+}

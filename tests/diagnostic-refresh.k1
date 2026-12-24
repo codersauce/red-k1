@@ -48,7 +48,9 @@
     lang.close()
     assert(not a.diagnostic-reply(s.&, last, result))
     assert(lang.pull.queued.is-none())
-    s.child.destroy()
+    // The echo child has no shutdown protocol. Retire its server arena too.
+    s.ready = false
+    s.shutdown()
     editor/destroy(a)
     assert-equals(lifetime/census/live, before)
   }

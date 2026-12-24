@@ -1,0 +1,47 @@
+// A slow server must not stop the editor from accepting input. The child
+// pipe owns the bytes. Remember only the sizes of recent frames to tell
+// whether older messages still occupy that pipe after a partial write.
+ns lsp
+use std/time
+
+// Rust has 512 writer slots and a 512-message backlog. Here they
+// share a nonblocking pipe, so count the two stages together.
+let OUTPUT_WINDOW: size = 1024
+let BACKLOG_BYTES: size = 16 * 1024 * 1024
+let STALL_MS: u64 = 1000
+
+type delivery = {
+  sizes: list[i32], next: size, bytes: size,
+  blocked: ?u64, moved: bool, stalled: bool
+}
+
+ns for delivery {
+  fn submitted(*self, pending: size, added: size, memory: *arena) {
+    if pending == 0 {
+      self.sizes.clear()
+      self.bytes = 0
+      self.next = 0
+      self.blocked = :none
+    }
+    if self.sizes.len < OUTPUT_WINDOW {
+      self.sizes.append-in(memory, added.low[i32])
+    } else {
+      self.bytes = self.bytes - self.sizes.[self.next].as-size()
+      self.sizes.[self.next] = added.low[i32]
+      self.next = (self.next + 1) % OUTPUT_WINDOW
+    }
+    self.bytes = self.bytes + added
+  }
+
+  // Give a full queue one second without progress. Never wait inside the
+  // input handler. The child queue still enforces its hard byte limit.
+  fn observe(*self, before: size, remaining: size) {
+    if self.stalled return
+    self.moved = remaining < before
+    if self.moved or remaining <= self.bytes.min(BACKLOG_BYTES) {
+      self.blocked = :none
+    } else if self.blocked is :some since {
+      self.stalled = time/elapsed-ms(since) >= STALL_MS
+    } else { self.blocked = :some time/read-cpu-counter() }
+  }
+}

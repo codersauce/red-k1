@@ -142,6 +142,12 @@ ns for app {
     let provider = self.chat.child.&
     if provider.active-pipe() and provider.outgoing.view().non-empty() return 0
     let short-wait = false
+    for server in self.servers {
+      if server.child.outgoing.view().is-empty() continue
+      if server.delivery.moved return 0
+      let last = server.child.last-io
+      if last != 0 and time/elapsed-ms(last) < 12 { short-wait = true }
+    }
     for i in 0.until(self.chat.tool-jobs.len) {
       let job = self.chat.tool-jobs.[i].&
       if job.child.active-pipe() return 0

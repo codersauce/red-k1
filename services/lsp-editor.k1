@@ -390,8 +390,8 @@ ns for app {
       let index = (first + offset) % count
       let s = self.servers.[index]
       if s.child.pid == 0 continue
-      s.child.pump()
-      if tick.received < lsp/MESSAGES_PER_TICK {
+      s.pump()
+      if (not s.failed) and tick.received < lsp/MESSAGES_PER_TICK {
         if self.receive-language(s, tick.&) { update = true }
         // A noisy server yields first turn to its neighbor next time.
         if tick.received == lsp/MESSAGES_PER_TICK { self.next-server = (index + 1) % count }
@@ -412,9 +412,16 @@ ns for app {
         for b in self.buffers {
           if b.language.source(s.started).is-some() self.reports.index(b)
         }
-        let message = s.child.stderr().split-once("\n").before
-        if not s.failed self.warn("${s.command} stopped. $message")
-        self.failed-tool(s.language-id, "${s.command} stopped. $message")
+        if s.delivery.stalled {
+          let reason = "Language server ${s.lang}:${s.root} stopped: ${s.command} stopped reading messages"
+          self.messages.notice(:error, reason, reason)
+          self.say("× $reason")
+          self.error = true
+        } else {
+          let message = s.child.stderr().split-once("\n").before
+          if not s.failed self.warn("${s.command} stopped. $message")
+          self.failed-tool(s.language-id, "${s.command} stopped. $message")
+        }
         s.failed = true
         s.child.destroy()
         update = true
