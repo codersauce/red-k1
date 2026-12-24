@@ -242,6 +242,8 @@ The frozen Markdown retry on the same Mac terminal with only the `b9ec793` compa
 
 The test-only change at `1cf426c` waits for the first or last source row on jumps and for Normal mode after Escape. The [Markdown block driver](../tests/parity/markdown_blocks.py) still checks the exact column, styles and file bytes. The same frozen `7f54d2d` terminal passed all 15 focused groups across 85 histories against isolated Rust `80d78e10`.
 
+The full Markdown rerun on that terminal (`10df11f2129c`) passed **96 of 96 groups** against the isolated reference. It kept the same 546 histories across nine suites. Only the Markdown block script from `1cf426c` replaced a file in the `b9ec793` test drivers.
+
 ### Highlighting and selecting code inside Markdown and HTML
 
 At `73dd1fd` (tree `c2545584`), [injection rules](../services/syntax-injections.k1) can name a language directly or read it from the document. A fixed name takes precedence. A document can select a bundled parser or an alias for one. Text inside a code fence cannot load a native library.
@@ -281,6 +283,10 @@ The installed executable from package `6ad8a4e6bff9` matched the original, and b
 **Focused Debian repeats at `73dd1fd`.** In a fresh guest, the original query suite on the same binary (`79368556091a`) matched 79 styled screens and 24 saves across 12 histories. Four earlier attempts to add logging depended on a newer driver helper and stopped before running any trials.
 
 The nine process tests that had timed out kept their original deadlines. Three rounds passed nine, nine and eight cases respectively. One session restore still showed `Loading neotree…` while waiting for the saved plugin tree.
+
+The same Debian executable then ran all 570 original process tests with unchanged deadlines. In 429.972 seconds, 568 passed and two skipped. The overall guest command still returned failure because it included the unsuccessful diagnostic attempts and the earlier focused timeout. This process rerun did not establish a full sanitizer pass.
+
+In a fresh Debian guest, five further traces on `79368556091a` showed the position changing from `3:6` to `3:17` before `d` in both editors. Each trace matched six screens and two saves per editor. Five repeats of the original saved-tree check passed. The earlier causes remain unconfirmed.
 
 ### Checking inherited rules with a replacement grammar
 
