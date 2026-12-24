@@ -201,6 +201,23 @@
       "tests/parity/sample_comments.py#save(TEXT)"
     ]
   },
+  "action/ClearLinkDestination": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Both terminal comparisons covered target reuse and history, focus policies, a modified buffer, reordering, closing a destination, failure and explicit route clearing. Six histories checked 50 screens per reference. Manual buffer replacement remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#ROUTES =",
+      "tests/parity/links.py#ClearLinkDestination",
+      "tests/parity/links.py#def wait_for_route",
+      "tests/parity/links.py#def compare_routes",
+      "tests/markdown_test.py#test_failed_split_does_not_change_the_layout_buffer_or_jump_history",
+      "tests/markdown_test.py#test_link_target_focus_reuse_reorder_and_manual_clear"
+    ]
+  },
   "action/ClearSearchHighlight": {
     "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
     "note": "Compared cancelling partially typed commands and both search directions, a cursor change inside the prompt and clearing highlights. Includes light-theme and default profile controls.",
@@ -862,6 +879,25 @@
       "tests/parity/source_actions.json#tests/movement.rs:test_search_word_under_cursor_moves_to_next_match",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/FollowLink": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "128 local gx histories per Mac reference. Each successful visit checked the exact grapheme deleted, both saves, undo and return to the source. Refusals checked the original position and message. Four table frames used separate source-visibility controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#def source_position",
+      "tests/parity/link_targets.py#def edited",
+      "tests/parity/link_targets.py#hash-name",
+      "tests/parity/link_targets.py#emoji",
+      "tests/parity/link_targets.py#combining",
+      "tests/parity/link_targets.py#def save",
+      "tests/parity/link_targets.py#def compare",
+      "tests/markdown_test.py#test_invalid_source_location_does_not_open_a_different_file"
     ]
   },
   "action/FollowLinkInSplit": {
@@ -3169,6 +3205,123 @@
       "tests/buffer-picker.k1#disabled-picker-needs-a-direct-escape-before-the-next-edit"
     ]
   },
+  "action/ToggleMarkdownConceal": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown conceal using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Conceal\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "action/ToggleMarkdownExtendedMarks": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown extended-marks using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"ExtendedMarks\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "action/ToggleMarkdownFrontmatter": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown frontmatter using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Frontmatter\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "action/ToggleMarkdownMath": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown math using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Math\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "action/ToggleMarkdownMermaid": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown mermaid using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Mermaid\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "action/ToggleMarkdownTables": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown tables using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Tables\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "action/ToggleMarkdownTask": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Vim gT flipped dash, star, plus, quoted, numbered and nested tasks, including tab separators, accents and a wave. Both Mac references matched through movement, LF and CRLF saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#for name, prefix, marker",
+      "tests/parity/markdown_actions.py#quoted-tab",
+      "tests/parity/markdown_actions.py#updated =",
+      "tests/markdown_test.py#test_tab_task_toggle_and_undo_preserve_crlf_and_other_markers"
+    ]
+  },
   "action/TogglePaneZoom": {
     "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
     "note": "Compared the default Ctrl-W sequence to zoom the active pane or keep it alone. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
@@ -3263,6 +3416,22 @@
       "tests/parity/inline_applied.py#\"view\":",
       "tests/assist_test.py#test_wider_edit_rechecks_the_revision_after_review",
       "tests/assist_test.py#test_history_tracks_approval_undo_and_scalar_offsets"
+    ]
+  },
+  "action/YankCodeBlock": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Both command names and two F6 spellings copied fenced text. The next paste revealed the register contents. The driver checked full styled grids, saved bytes and undo on both Mac references.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#:ycb",
+      "tests/parity/markdown_actions.py#:yank-code-block",
+      "tests/parity/markdown_actions.py#binding-alias",
+      "tests/parity/markdown_actions.py#YankCodeBlock",
+      "tests/parity/markdown_actions.py#closed-crlf"
     ]
   },
   "action/YankCurrentLine": {
@@ -3618,8 +3787,8 @@
     ]
   },
   "cli-LanguageCommand/language check-indent": {
-    "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
-    "note": "Compared 114 indentation reports with JSON error locations and statuses and 15 conditional indentation examples on the real CLI.",
+    "k1": "ad0ce18704214bf5b484208b19a868a57dfc858d",
+    "note": "Compared 114 CLI validation replies, 276 results including expected errors and 17 conditional cases per Mac reference. The ad0ce18 tests ran against the cc34524 archive. Inputs included all 25 bundled entries, two JSONC variants and 19 Rust examples with three line endings. K1 checks explicit refusals for incomplete queries and oversized fixtures.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -3629,7 +3798,11 @@
       "tests/parity/indent_commands.py#def documents",
       "tests/parity/indent_commands.py#def fixtures",
       "tests/parity/indent_commands.py#def conditional_indents",
-      "tests/parity/indent_commands.py#def compare"
+      "tests/parity/indent_commands.py#def compare",
+      "tests/parity/indent_commands.py#def rust_sources(",
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/indentation.k1#an-incomplete-fixture-cannot-pass-by-keeping-the-old-width",
+      "tests/filetype_test.py#test_indent_fixture_rejects_an_unchecked_line"
     ]
   },
   "cli-LanguageCommand/language detect": {
@@ -4599,6 +4772,108 @@
       "tests/parity/ex_commands.py#def run("
     ]
   },
+  "colon/markdown-conceal": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown conceal using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Conceal\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "colon/markdown-extended-marks": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown extended-marks using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"ExtendedMarks\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "colon/markdown-frontmatter": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown frontmatter using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Frontmatter\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "colon/markdown-math": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown math using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Math\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "colon/markdown-mermaid": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown mermaid using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Mermaid\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
+  "colon/markdown-tables": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Switched Markdown tables using a configured F6 and its colon command. Counted raw markers before and after toggling each split independently and verified clean buffers. Includes a separate first-line reveal for metadata.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#TOGGLES =",
+      "tests/parity/markdown_rich.py#\"Tables\": (",
+      "tests/parity/markdown_rich.py#keys.normal.F6",
+      "tests/parity/markdown_rich.py#def check_panes",
+      "tests/parity/markdown_rich.py#initial =",
+      "tests/parity/markdown_rich.py#[+]"
+    ]
+  },
   "colon/new": {
     "k1": "7b84990a0762660ed51dba39ee2b7d6ec6a969b6",
     "note": "Compared horizontal and vertical splits, named and empty windows, focus after closing and the remaining layout after keeping only the active window. Checked both original files after the session.",
@@ -5007,6 +5282,22 @@
       "tests/parity/quit.py#def contents"
     ]
   },
+  "colon/yank-code-block": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Both command names and two F6 spellings copied fenced text. The next paste revealed the register contents. The driver checked full styled grids, saved bytes and undo on both Mac references.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#:ycb",
+      "tests/parity/markdown_actions.py#:yank-code-block",
+      "tests/parity/markdown_actions.py#binding-alias",
+      "tests/parity/markdown_actions.py#YankCodeBlock",
+      "tests/parity/markdown_actions.py#closed-crlf"
+    ]
+  },
   "flag/--agent-check": {
     "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
     "note": "Compared 306 readiness reports, both output streams, statuses and exact probe arguments over 75 local fixtures. Checked strict exits, incompatible versions, selected backends and absence of unrelated runtime files. No remote provider calls.",
@@ -5254,8 +5545,8 @@
     ]
   },
   "flag/--runtime-files": {
-    "k1": "18d4ea60a1cddca436e3f469efbb31438fb1c0e8",
-    "note": "Compared the runtime listing with no overrides and with user and runtime shadows. Checked both streams in four pipe and PTY combinations. All 199 exported files matched the Rust bytes in the clean profile.",
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Compared the listing and exports in a clean home and with overrides on both Mac references. Each of four terminal stream combinations matched 49 reports and twelve files. The clean trial matched all 149 reports and 195 of 199 files. Four Git and Symbols files reflect the ee5bda74 update. K1 matched all 199 against that Git object.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -5265,7 +5556,11 @@
       "tests/parity/runtime_files.py#call(\"--runtime-files\")",
       "tests/parity/runtime_files.py#listing.count",
       "tests/parity/runtime_files.py#set(paths) == set(files)",
-      "tests/parity/runtime_files.py#for streams in"
+      "tests/parity/runtime_files.py#for streams in",
+      "tests/parity/runtime_files.py#def compare(",
+      "tests/parity/runtime_files.py#Different files",
+      "tests/parity/runtime_source.py#assert not changed",
+      "tests/parity/runtime_source.py#RUNTIME_REVISION"
     ]
   },
   "flag/--self-check": {
@@ -9315,6 +9610,40 @@
       "tests/parity/vim_keys.py#def visible_target("
     ]
   },
+  "keys-vim-normal/[\"g\", \"T\"]": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Vim gT flipped dash, star, plus, quoted, numbered and nested tasks, including tab separators, accents and a wave. Both Mac references matched through movement, LF and CRLF saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#for name, prefix, marker",
+      "tests/parity/markdown_actions.py#quoted-tab",
+      "tests/parity/markdown_actions.py#updated =",
+      "tests/markdown_test.py#test_tab_task_toggle_and_undo_preserve_crlf_and_other_markers"
+    ]
+  },
+  "keys-vim-normal/[\"g\", \"x\"]": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "128 local gx histories per Mac reference. Each successful visit checked the exact grapheme deleted, both saves, undo and return to the source. Refusals checked the original position and message. Four table frames used separate source-visibility controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#def source_position",
+      "tests/parity/link_targets.py#def edited",
+      "tests/parity/link_targets.py#hash-name",
+      "tests/parity/link_targets.py#emoji",
+      "tests/parity/link_targets.py#combining",
+      "tests/parity/link_targets.py#def save",
+      "tests/parity/link_targets.py#def compare",
+      "tests/markdown_test.py#test_invalid_source_location_does_not_open_a_different_file"
+    ]
+  },
   "keys-vim-normal/[\"h\"]": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared this single key alone and after a count of two in the Vim key matrix. Separate cursor checks cover the visible target when the reference points outside the edit.",
@@ -10052,8 +10381,8 @@
     ]
   },
   "plugin/*": {
-    "k1": "7b84990a0762660ed51dba39ee2b7d6ec6a969b6",
-    "note": "Compared all 65 bundled Lua files byte for byte to the pinned source. Ran check, test and fixture trials for each of the 13 entry points. The two editors agreed on all 13 scenarios and 39 reported tests. This covers bundled content and offline behavior only.",
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Compared Mac exports with both executable bundles. 61 of 65 Lua assets match the older editor pin. Four files changed in Git and Symbols. All 65 match ee5bda74. Loading that commit's scripts in the older Rust hosts gave the same 13 declarations after normalizing paths, 40 tests and 13 fixture results. With embedded scripts 23 of 26 author reports matched.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -10063,7 +10392,80 @@
       "tools/runtime.py#def sync(",
       "tests/catalog_test.py#test_check_every_bundled_plugin",
       "tests/catalog_test.py#test_bundled_scenarios_and_editor_state",
-      "tests/parity/plugins.py#def compare("
+      "tests/parity/plugins.py#def compare(",
+      "tests/parity/runtime_source.py#def source_names",
+      "tests/parity/runtime_source.py#def compare(",
+      "tests/parity/runtime_source.py#test_files",
+      "tests/parity/runtime_source.py#case[\"tests\"]",
+      "tests/parity/plugin_author.py#bundled"
+    ]
+  },
+  "plugin/plugins/git/commit.lua": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Changed from the 80d78e10 bundle. Both older Rust hosts loaded the ee5bda74 loose scripts for the offline plugin comparison. Matched export bytes against the new source and checked declaration paths, names and test reports. Earlier live checks at 0c5fb74 used the isolated host with these Git scripts in temporary repositories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/runtime_source.py#def source_names",
+      "tests/parity/runtime_source.py#def compare(",
+      "tests/parity/runtime_source.py#assert not changed",
+      "tests/parity/git_message_owner.py#DRAFT =",
+      "tests/parity/git_message_owner.py#action == \"submit\"",
+      "tests/parity/git_message_owner.py#assert index() == staged"
+    ]
+  },
+  "plugin/plugins/git/controller.lua": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Changed from the 80d78e10 bundle. Both older Rust hosts loaded the ee5bda74 loose scripts for the offline plugin comparison. Matched export bytes against the new source and checked declaration paths, names and test reports. Earlier live checks at 0c5fb74 used the isolated host with these Git scripts in temporary repositories.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/runtime_source.py#def source_names",
+      "tests/parity/runtime_source.py#def compare(",
+      "tests/parity/runtime_source.py#assert not changed",
+      "tests/parity/git_message_owner.py#DRAFT =",
+      "tests/parity/git_message_owner.py#action == \"submit\"",
+      "tests/parity/git_message_owner.py#assert index() == staged"
+    ]
+  },
+  "plugin/plugins/lsp_symbols.lua": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Changed from the 80d78e10 bundle. 199 exports match ee5bda74. Four files differ from the 80d78e10 runtime. Both Rust hosts loaded the updated loose scripts for all 13 declarations and 40 tests. The earlier embedded bundle had 39 tests. Separate live checks used the revised Symbols plugin while the executable stayed pinned.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/runtime_source.py#RUNTIME_REVISION",
+      "tests/parity/runtime_source.py#source_names(",
+      "tests/parity/runtime_source.py#test_files",
+      "tests/parity/runtime_source.py#case[\"tests\"]",
+      "tests/parity/symbol_input.py#def updated_filter(",
+      "tests/parity/symbol_input.py#Loading document symbols"
+    ]
+  },
+  "plugin/plugins/lsp_symbols/tests/editor.lua": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Changed from the 80d78e10 bundle. 199 exports match ee5bda74. Four files differ from the 80d78e10 runtime. Both Rust hosts loaded the updated loose scripts for all 13 declarations and 40 tests. The earlier embedded bundle had 39 tests. Separate live checks used the revised Symbols plugin while the executable stayed pinned.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/runtime_source.py#RUNTIME_REVISION",
+      "tests/parity/runtime_source.py#source_names(",
+      "tests/parity/runtime_source.py#test_files",
+      "tests/parity/runtime_source.py#case[\"tests\"]",
+      "tests/parity/symbol_input.py#def updated_filter(",
+      "tests/parity/symbol_input.py#Loading document symbols"
     ]
   },
   "query/src/queries/felix/_typescript.scm": {
@@ -11182,6 +11584,22 @@
       "tests/helix-completion.k1#navigating-candidates-preserves-history-and-releases-both-window-previews"
     ]
   },
+  "tests-crates/crates/felix-core/src/lib.rs:432/matching_brackets_scans_at_most_ten_thousand_characters_in_either_direction": {
+    "k1": "cc34524acb229f6e921a104dad0a01e3c867b189",
+    "note": "Compared plain bracket jumps in both directions at 10,000 and 10,001 scalars using Japanese brackets and accented text. Twelve Mac histories per reference included surrounds and text objects, 66 matching grids and 24 saves each. The K1 test also covers combining marks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_parents.py#for distance in (10000, 10001)",
+      "tests/parity/helix_parents.py#source.index",
+      "tests/parity/helix_parents.py#explicit",
+      "tests/parity/helix_parents.py#implicit",
+      "tests/helix-commands.k1#matching-counts-scalars-and-leaves-long-surrounds-available"
+    ]
+  },
   "tests-crates/crates/felix-core/src/repeat.rs:118/completion_repeat_keeps_adjacent_replacements_and_uses_the_new_primary_cursor": {
     "k1": "a03c53b959db71bdc7334b5de6ec3312b1f800f8",
     "note": "Replayed selected Helix completions with dot and compared filter cancellation, additional edits, multi-selection input, files and undo. Covers the observed cursor arrangements only.",
@@ -11212,6 +11630,40 @@
       "tests/parity/helix_completion.py#\"repeat-extra\":",
       "tests/parity/helix_completion.py#\"repeat-canceled\":",
       "tests/parity/helix_completion.py#assert old == new"
+    ]
+  },
+  "tests-crates/crates/felix-core/tests/reference.rs:87/reference_macros": {
+    "k1": "77cad82aba7d897bd2004f15698d4f5505c4b0b7",
+    "note": "The 17 original macro fixtures still passed locally. Separate terminal trials recorded and replayed 17 macros per Mac reference. Checked 115 direct grids and 44 K1 guard grids, with 72 Rust saves and 58 K1 saves including undo. Fourteen edit histories intentionally diverged after missing targets. A valid match equal to the selection still succeeded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance-macros",
+      "tests/parity/helix_macro_targets.py#def run(",
+      "tests/parity/helix_macro_targets.py#def compare(",
+      "tests/parity/helix_macro_targets.py#same",
+      "tests/parity/helix_macro_targets.py#across-lines",
+      "tests/parity/helix_macro_targets.py#case.recording",
+      "tests/parity/helix_macro_targets.py#ed.sees(case.failure)",
+      "tests/helix-commands.k1#macro-motion-needs-a-target-at-every-caret",
+      "tests/helix-clipboard.k1#a-missing-search-drops-both-suspended-macros-before-either-can-delete"
+    ]
+  },
+  "tests-crates/crates/felix-core/tests/reference.rs:92/reference_surrounds": {
+    "k1": "9591d92635079a04c958616a48247541ade7e57a",
+    "note": "Compared the refusal of implicit pairs with explicit delimiter removal and plain text above the structure size limit. The local two-cursor case kept both ranges on failure, then removed both pairs and undid the edit after the second parser was available. Only a subset of surround behavior.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_limits.py#mdm",
+      "tests/parity/helix_limits.py#def delimiter",
+      "tests/injections.k1#an-unavailable-second-grammar-cannot-change-the-first-pair"
     ]
   },
   "tests-crates/crates/red-filetype/tests/parity.rs:129/upstream_filenames_scripts_and_buffer_scenarios": {
@@ -12433,6 +12885,90 @@
       "tests/mapped-edits.k1#a-missing-definition-stops-the-binding-but-keeps-jumps-usable"
     ]
   },
+  "tests-src/src/editor.rs:40889/bracket_matching_highlights_multiline_partner_in_active_window": {
+    "k1": "e0b0fb848ed69095fe1103bbd337a7862436bef7",
+    "note": "Vim Insert on brackets and braces with the filter active, empty results, Backspace and dismissal. Compared 140 styled grids and 26 saves across 13 histories per reference. Also checked paired bracket cells across lines in the bundled themes against isolated Red. No native rendering claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/bracket_filter.py#heading",
+      "tests/parity/bracket_filter.py#round",
+      "tests/parity/bracket_filter.py#curly",
+      "tests/parity/bracket_filter.py#off-",
+      "tests/parity/bracket_filter.py#def capture(",
+      "tests/parity/bracket_filter.py#automatic and",
+      "tests/parity/bracket_filter.py#def save(",
+      "tests/parity/bracket_themes.py#def brackets(",
+      "tests/parity/bracket_themes.py#def run(",
+      "tests/parity/bracket_themes.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:40908/bracket_matching_keeps_block_cursor_stable_across_themes_and_render_paths": {
+    "k1": "e0b0fb848ed69095fe1103bbd337a7862436bef7",
+    "note": "Vim Insert on brackets and braces with the filter active, empty results, Backspace and dismissal. Compared 140 styled grids and 26 saves across 13 histories per reference. Also checked paired bracket cells across lines in the bundled themes against isolated Red. No native rendering claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/bracket_filter.py#heading",
+      "tests/parity/bracket_filter.py#round",
+      "tests/parity/bracket_filter.py#curly",
+      "tests/parity/bracket_filter.py#off-",
+      "tests/parity/bracket_filter.py#def capture(",
+      "tests/parity/bracket_filter.py#automatic and",
+      "tests/parity/bracket_filter.py#def save(",
+      "tests/parity/bracket_themes.py#def brackets(",
+      "tests/parity/bracket_themes.py#def run(",
+      "tests/parity/bracket_themes.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:41010/insert_mode_bracket_matching_tracks_the_delimiter_before_the_cursor": {
+    "k1": "e0b0fb848ed69095fe1103bbd337a7862436bef7",
+    "note": "Vim Insert on brackets and braces with the filter active, empty results, Backspace and dismissal. Compared 140 styled grids and 26 saves across 13 histories per reference. Also checked paired bracket cells across lines in the bundled themes against isolated Red. No native rendering claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/bracket_filter.py#heading",
+      "tests/parity/bracket_filter.py#round",
+      "tests/parity/bracket_filter.py#curly",
+      "tests/parity/bracket_filter.py#off-",
+      "tests/parity/bracket_filter.py#def capture(",
+      "tests/parity/bracket_filter.py#automatic and",
+      "tests/parity/bracket_filter.py#def save(",
+      "tests/parity/bracket_themes.py#def brackets(",
+      "tests/parity/bracket_themes.py#def run(",
+      "tests/parity/bracket_themes.py#def compare("
+    ]
+  },
+  "tests-src/src/editor.rs:41068/insert_mode_bracket_matching_prefers_the_delimiter_under_the_cursor": {
+    "k1": "e0b0fb848ed69095fe1103bbd337a7862436bef7",
+    "note": "Vim Insert on brackets and braces with the filter active, empty results, Backspace and dismissal. Compared 140 styled grids and 26 saves across 13 histories per reference. Also checked paired bracket cells across lines in the bundled themes against isolated Red. No native rendering claim.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/bracket_filter.py#heading",
+      "tests/parity/bracket_filter.py#round",
+      "tests/parity/bracket_filter.py#curly",
+      "tests/parity/bracket_filter.py#off-",
+      "tests/parity/bracket_filter.py#def capture(",
+      "tests/parity/bracket_filter.py#automatic and",
+      "tests/parity/bracket_filter.py#def save(",
+      "tests/parity/bracket_themes.py#def brackets(",
+      "tests/parity/bracket_themes.py#def run(",
+      "tests/parity/bracket_themes.py#def compare("
+    ]
+  },
   "tests-src/src/editor.rs:41823/parse_git_status_records_normalizes_statuses": {
     "k1": "30c09494c90a6dd1c3709da9acd9177192870ccc",
     "note": "Ran live Lua Git status queries in temporary repositories. Checked replies and screens for listings, grouped directories, paths outside a checkout, nested repositories and a retargeted symlink.",
@@ -12892,6 +13428,82 @@
       "tests/parity/completion.py#(\"restore\","
     ]
   },
+  "tests-src/src/editor.rs:43662/document_symbols_follow_stable_identity_and_reject_stale_responses": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Compared hierarchical and flat symbol responses, UTF-16 locations, held and reordered replies and split navigation through local servers on Mac. K1 tests change the buffer or server while requests are outstanding. No live public services.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#utf16",
+      "tests/parity/symbols.py#flat",
+      "tests/parity/symbols.py#hold",
+      "tests/parity/symbols.py#reordered",
+      "tests/parity/symbols.py#fn Zuter",
+      "tests/parity/symbols.py#def protocol(",
+      "tests/plugin-symbols.k1#outlines-preserve-hierarchy-selection-ranges-and-flat-locations",
+      "tests/plugin-symbols.k1#symbol-replies-stay-with-the-worker-and-the-original-document-version"
+    ]
+  },
+  "tests-src/src/editor.rs:43810/document_symbols_payload_flattens_hierarchical_symbols": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Compared hierarchical and flat symbol responses, UTF-16 locations, held and reordered replies and split navigation through local servers on Mac. K1 tests change the buffer or server while requests are outstanding. No live public services.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#utf16",
+      "tests/parity/symbols.py#flat",
+      "tests/parity/symbols.py#hold",
+      "tests/parity/symbols.py#reordered",
+      "tests/parity/symbols.py#fn Zuter",
+      "tests/parity/symbols.py#def protocol(",
+      "tests/plugin-symbols.k1#outlines-preserve-hierarchy-selection-ranges-and-flat-locations",
+      "tests/plugin-symbols.k1#symbol-replies-stay-with-the-worker-and-the-original-document-version"
+    ]
+  },
+  "tests-src/src/editor.rs:43890/document_symbols_payload_accepts_flat_symbol_information": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Compared hierarchical and flat symbol responses, UTF-16 locations, held and reordered replies and split navigation through local servers on Mac. K1 tests change the buffer or server while requests are outstanding. No live public services.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#utf16",
+      "tests/parity/symbols.py#flat",
+      "tests/parity/symbols.py#hold",
+      "tests/parity/symbols.py#reordered",
+      "tests/parity/symbols.py#fn Zuter",
+      "tests/parity/symbols.py#def protocol(",
+      "tests/plugin-symbols.k1#outlines-preserve-hierarchy-selection-ranges-and-flat-locations",
+      "tests/plugin-symbols.k1#symbol-replies-stay-with-the-worker-and-the-original-document-version"
+    ]
+  },
+  "tests-src/src/editor.rs:43951/workspace_symbols_payload_accepts_symbol_information": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Compared hierarchical and flat symbol responses, UTF-16 locations, held and reordered replies and split navigation through local servers on Mac. K1 tests change the buffer or server while requests are outstanding. No live public services.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#utf16",
+      "tests/parity/symbols.py#flat",
+      "tests/parity/symbols.py#hold",
+      "tests/parity/symbols.py#reordered",
+      "tests/parity/symbols.py#fn Zuter",
+      "tests/parity/symbols.py#def protocol(",
+      "tests/plugin-symbols.k1#outlines-preserve-hierarchy-selection-ranges-and-flat-locations",
+      "tests/plugin-symbols.k1#symbol-replies-stay-with-the-worker-and-the-original-document-version"
+    ]
+  },
   "tests-src/src/editor.rs:44740/diagnostic_navigation_orders_utf16_positions_without_wrapping": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
@@ -13214,6 +13826,112 @@
       "tests/parity/definition_positions.py#\"long-cr\":",
       "tests/lsp-lines.k1#protocol-rows-and-editor-rows-roundtrip-through-the-gap",
       "tests/lsp-lines.k1#server-edits-replace-the-exact-byte-range-after-cr"
+    ]
+  },
+  "tests-src/src/editor/completion_resolve.rs:484/completion_follow_ups_preserve_the_originating_server": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "Five two-server cases per Mac reference checked 43 grids and 15 saves. The other local server received changes but no resolve or command requests. K1 also checks that authorization expires when the worker or request changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_commands.py#observer.json",
+      "tests/parity/completion_commands.py#observer[\"commands\"]",
+      "tests/parity/completion_commands.py#pair-commit",
+      "tests/parity/completion_resolve.py#pair-refresh",
+      "tests/parity/completion_resolve.py#other[\"requests\"]",
+      "tests/completion-resolve.k1#authorization-stays-with-one-resolve-request"
+    ]
+  },
+  "tests-src/src/editor/completion_resolve.rs:544/resolved_completion_applies_the_import_and_symbol_as_one_undo_step": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "Vim and Helix over local servers. Checked typed prefixes, selection, deferred imports, edits seen by the producer, exact saves and undo. The driver separately tests a substituted item ID. K1 skips the import for that reply.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_resolve.py#WITH_IMPORT =",
+      "tests/parity/completion_resolve.py#filtering =",
+      "tests/parity/completion_resolve.py#resolved_data",
+      "tests/parity/completion_resolve.py#exact-preserved",
+      "tests/parity/completion_resolve.py#files.append(",
+      "tests/completion-resolve.k1#document-window-revision-and-source-own-an-import",
+      "tests/completion-resolve.k1#resolving-cannot-substitute-another-name-range-or-insertion"
+    ]
+  },
+  "tests-src/src/editor/completion_resolve.rs:584/resolved_import_after_passthrough_typing_uses_current_server_ranges": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "Vim and Helix over local servers. Checked typed prefixes, selection, deferred imports, edits seen by the producer, exact saves and undo. The driver separately tests a substituted item ID. K1 skips the import for that reply.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_resolve.py#WITH_IMPORT =",
+      "tests/parity/completion_resolve.py#filtering =",
+      "tests/parity/completion_resolve.py#resolved_data",
+      "tests/parity/completion_resolve.py#exact-preserved",
+      "tests/parity/completion_resolve.py#files.append(",
+      "tests/completion-resolve.k1#document-window-revision-and-source-own-an-import",
+      "tests/completion-resolve.k1#resolving-cannot-substitute-another-name-range-or-insertion"
+    ]
+  },
+  "tests-src/src/editor/completion_resolve.rs:659/resolved_completion_is_ignored_after_the_cursor_moves": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "Held responses through typing, Escape, commit and a refreshed list. The Mac drivers distinguish the original label from later edits and check saves and stale notices. 43 deferred histories per reference included 363 direct grids, 12 controls, 124 saves and four additional K1 requests. Fallback insertion grants no command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_resolve.py#hold-escape",
+      "tests/parity/completion_resolve.py#hold-commit",
+      "tests/parity/completion_resolve.py#completion resolve response is stale",
+      "tests/parity/completion_resolve.py#def compare(",
+      "tests/parity/completion_commands.py#fallback =",
+      "tests/parity/completion_commands.py#CHANGED_ITEM",
+      "tests/completion-resolve.k1#punctuation-precedes-the-next-key-and-a-late-edit-is-ignored",
+      "tests/completion-resolve.k1#moving-back-or-restarting-the-source-cannot-revive-an-import"
+    ]
+  },
+  "tests-src/src/editor/completion_resolve.rs:677/resolve_failures_still_insert_the_original_completion": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "Held responses through typing, Escape, commit and a refreshed list. The Mac drivers distinguish the original label from later edits and check saves and stale notices. 43 deferred histories per reference included 363 direct grids, 12 controls, 124 saves and four additional K1 requests. Fallback insertion grants no command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_resolve.py#hold-escape",
+      "tests/parity/completion_resolve.py#hold-commit",
+      "tests/parity/completion_resolve.py#completion resolve response is stale",
+      "tests/parity/completion_resolve.py#def compare(",
+      "tests/parity/completion_commands.py#fallback =",
+      "tests/parity/completion_commands.py#CHANGED_ITEM",
+      "tests/completion-resolve.k1#punctuation-precedes-the-next-key-and-a-late-edit-is-ignored",
+      "tests/completion-resolve.k1#moving-back-or-restarting-the-source-cannot-revive-an-import"
+    ]
+  },
+  "tests-src/src/editor/completion_resolve.rs:714/real_rust_analyzer_completion_resolves_and_imports_an_out_of_scope_type": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "Installed rust-analyzer on a disposable Cargo project. The editor added a use declaration and symbol without writing on acceptance. Six styled grids and four saves per editor agreed with each Mac reference. The sibling file retained its bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rust_import.py#GalacticWidget",
+      "tests/parity/rust_import.py#def trial(",
+      "tests/parity/rust_import.py#assert source.read_text() == SOURCE",
+      "tests/parity/rust_import.py#symbols.rs"
     ]
   },
   "tests-src/src/editor/explore_ui.rs:1498/sidebar_names_the_function_and_the_symbol": {
@@ -13545,6 +14263,43 @@
       "tests/parity/helix_indent.py#def run(",
       "tests/parity/helix_indent.py#for extension in (\"rs\", \"lua\", \"py\", \"txt\", \"md\")",
       "tests/parity/helix_indent.py#for label, prefix in ("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3935/macros_match_reference_at_every_key": {
+    "k1": "77cad82aba7d897bd2004f15698d4f5505c4b0b7",
+    "note": "The 17 original macro fixtures still passed locally. Separate terminal trials recorded and replayed 17 macros per Mac reference. Checked 115 direct grids and 44 K1 guard grids, with 72 Rust saves and 58 K1 saves including undo. Fourteen edit histories intentionally diverged after missing targets. A valid match equal to the selection still succeeded.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance-macros",
+      "tests/parity/helix_macro_targets.py#def run(",
+      "tests/parity/helix_macro_targets.py#def compare(",
+      "tests/parity/helix_macro_targets.py#same",
+      "tests/parity/helix_macro_targets.py#across-lines",
+      "tests/parity/helix_macro_targets.py#case.recording",
+      "tests/parity/helix_macro_targets.py#ed.sees(case.failure)",
+      "tests/helix-commands.k1#macro-motion-needs-a-target-at-every-caret",
+      "tests/helix-clipboard.k1#a-missing-search-drops-both-suspended-macros-before-either-can-delete"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3940/oversized_syntax_documents_keep_selection_and_report_the_error": {
+    "k1": "9591d92635079a04c958616a48247541ade7e57a",
+    "note": "Both Mac Rust terminals matched 42 styled grids and six saves per editor. The 2,145,006-byte case exercised ]f, mdm and seven more refusals plus two delimiter controls. K1 separately kept two Insert sessions live and restored the bytes after Tab at the limit. The earlier slow guest parse is unresolved. This does not cover general large-file throughput.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_limits.py#REFUSED =",
+      "tests/parity/helix_limits.py#def normal(",
+      "tests/parity/helix_limits.py#def delimiter",
+      "tests/parity/helix_limits.py#def insert_tab",
+      "tests/parity/helix_limits.py#assert path.read_bytes() == after",
+      "tests/terminal_test.py#test_helix_tab_above_the_syntax_limit_preserves_the_insert_and_undo"
     ]
   },
   "tests-src/src/editor/felix.rs:3958/structure_matches_reference_at_every_key": {
@@ -13937,6 +14692,1487 @@
       "tests/parity/line_sync.py#def offset(",
       "tests/lsp-lines.k1#protocol-rows-and-editor-rows-roundtrip-through-the-gap",
       "tests/lsp-lines.k1#server-edits-replace-the-exact-byte-range-after-cr"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1027/code_below_a_collapsed_block_keeps_its_syntax_color": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked code after a diagram, movement over collapsed rows, repeated movement, edits on either side and exact undo. Included separate top-row controls. Local tests cover retained rows across replacement.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#code-below",
+      "tests/parity/markdown_blocks.py#many-below",
+      "tests/parity/markdown_blocks.py#down-edit",
+      "tests/parity/markdown_blocks.py#up-edit",
+      "tests/parity/markdown_blocks.py#just-after",
+      "tests/parity/markdown_blocks.py#just-before",
+      "tests/markdown.k1#diagram-rows-survive-frame-replacement-until-an-edit"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1055/moving_outside_a_diagram_reuses_its_rendered_rows": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked code after a diagram, movement over collapsed rows, repeated movement, edits on either side and exact undo. Included separate top-row controls. Local tests cover retained rows across replacement.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#code-below",
+      "tests/parity/markdown_blocks.py#many-below",
+      "tests/parity/markdown_blocks.py#down-edit",
+      "tests/parity/markdown_blocks.py#up-edit",
+      "tests/parity/markdown_blocks.py#just-after",
+      "tests/parity/markdown_blocks.py#just-before",
+      "tests/markdown.k1#diagram-rows-survive-frame-replacement-until-an-edit"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1067/motion_skips_a_rendered_block_and_writes_no_undo_entry": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked code after a diagram, movement over collapsed rows, repeated movement, edits on either side and exact undo. Included separate top-row controls. Local tests cover retained rows across replacement.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#code-below",
+      "tests/parity/markdown_blocks.py#many-below",
+      "tests/parity/markdown_blocks.py#down-edit",
+      "tests/parity/markdown_blocks.py#up-edit",
+      "tests/parity/markdown_blocks.py#just-after",
+      "tests/parity/markdown_blocks.py#just-before",
+      "tests/markdown.k1#diagram-rows-survive-frame-replacement-until-an-edit"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1112/a_collapsed_block_keeps_the_following_line_on_screen": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked code after a diagram, movement over collapsed rows, repeated movement, edits on either side and exact undo. Included separate top-row controls. Local tests cover retained rows across replacement.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#code-below",
+      "tests/parity/markdown_blocks.py#many-below",
+      "tests/parity/markdown_blocks.py#down-edit",
+      "tests/parity/markdown_blocks.py#up-edit",
+      "tests/parity/markdown_blocks.py#just-after",
+      "tests/parity/markdown_blocks.py#just-before",
+      "tests/markdown.k1#diagram-rows-survive-frame-replacement-until-an-edit"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:1138/sideways_scroll_crops_a_block_row": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "85 Mac block histories against isolated Red included narrow frames, horizontal crops, long rows, source reveal, tall metadata, viewport edges and wrap. Of 926 screens 898 matched directly and 28 required a separate first-row check. There were 40 exact saves per editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#def sideways(",
+      "tests/parity/markdown_blocks.py#clip-sequence-first",
+      "tests/parity/markdown_blocks.py#clip-sequence-last",
+      "tests/parity/markdown_blocks.py#wrap-after",
+      "tests/parity/markdown_blocks.py#tall-source",
+      "tests/parity/markdown_blocks.py#top-motion",
+      "tests/markdown.k1#tall-metadata-materializes-only-the-visible-end-of-the-table"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:806/reserves_rows_and_collapses_them_when_the_range_is_revealed": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "85 Mac block histories against isolated Red included narrow frames, horizontal crops, long rows, source reveal, tall metadata, viewport edges and wrap. Of 926 screens 898 matched directly and 28 required a separate first-row check. There were 40 exact saves per editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#def sideways(",
+      "tests/parity/markdown_blocks.py#clip-sequence-first",
+      "tests/parity/markdown_blocks.py#clip-sequence-last",
+      "tests/parity/markdown_blocks.py#wrap-after",
+      "tests/parity/markdown_blocks.py#tall-source",
+      "tests/parity/markdown_blocks.py#top-motion",
+      "tests/markdown.k1#tall-metadata-materializes-only-the-visible-end-of-the-table"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:854/scrolls_inside_a_tall_block_with_skipcol": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "85 Mac block histories against isolated Red included narrow frames, horizontal crops, long rows, source reveal, tall metadata, viewport edges and wrap. Of 926 screens 898 matched directly and 28 required a separate first-row check. There were 40 exact saves per editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#def sideways(",
+      "tests/parity/markdown_blocks.py#clip-sequence-first",
+      "tests/parity/markdown_blocks.py#clip-sequence-last",
+      "tests/parity/markdown_blocks.py#wrap-after",
+      "tests/parity/markdown_blocks.py#tall-source",
+      "tests/parity/markdown_blocks.py#top-motion",
+      "tests/markdown.k1#tall-metadata-materializes-only-the-visible-end-of-the-table"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:877/places_a_block_at_the_top_and_clips_one_at_the_bottom": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "85 Mac block histories against isolated Red included narrow frames, horizontal crops, long rows, source reveal, tall metadata, viewport edges and wrap. Of 926 screens 898 matched directly and 28 required a separate first-row check. There were 40 exact saves per editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#def sideways(",
+      "tests/parity/markdown_blocks.py#clip-sequence-first",
+      "tests/parity/markdown_blocks.py#clip-sequence-last",
+      "tests/parity/markdown_blocks.py#wrap-after",
+      "tests/parity/markdown_blocks.py#tall-source",
+      "tests/parity/markdown_blocks.py#top-motion",
+      "tests/markdown.k1#tall-metadata-materializes-only-the-visible-end-of-the-table"
+    ]
+  },
+  "tests-src/src/editor/markdown_blocks.rs:927/wrap_changes_source_rows_and_leaves_the_block_intact": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "85 Mac block histories against isolated Red included narrow frames, horizontal crops, long rows, source reveal, tall metadata, viewport edges and wrap. Of 926 screens 898 matched directly and 28 required a separate first-row check. There were 40 exact saves per editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#def sideways(",
+      "tests/parity/markdown_blocks.py#clip-sequence-first",
+      "tests/parity/markdown_blocks.py#clip-sequence-last",
+      "tests/parity/markdown_blocks.py#wrap-after",
+      "tests/parity/markdown_blocks.py#tall-source",
+      "tests/parity/markdown_blocks.py#top-motion",
+      "tests/markdown.k1#tall-metadata-materializes-only-the-visible-end-of-the-table"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1407/leaves_code_fences_escapes_and_reference_definitions_visible": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The isolated Mac runs covered cross-line code, emphasis, escape sequences, reference definitions and long runs of markup. Raw source checks include 105 direct grids and three separate style restorations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#italic-multi",
+      "tests/parity/markdown_math.py#cross-tick2",
+      "tests/parity/markdown_math.py#link-def",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/parity/markdown_source.py#reference",
+      "tests/parity/markdown_source.py#emphasis",
+      "tests/parity/markdown_source.py#def restored_code",
+      "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1420/multiline_emphasis_hides_each_delimiter_on_its_own_line": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The isolated Mac runs covered cross-line code, emphasis, escape sequences, reference definitions and long runs of markup. Raw source checks include 105 direct grids and three separate style restorations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#italic-multi",
+      "tests/parity/markdown_math.py#cross-tick2",
+      "tests/parity/markdown_math.py#link-def",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/parity/markdown_source.py#reference",
+      "tests/parity/markdown_source.py#emphasis",
+      "tests/parity/markdown_source.py#def restored_code",
+      "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1638/alert_markers_are_concealed_and_other_quotes_stay_visible": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked ordinary quotes, five alert kinds, nested alerts, variable spacing, narrow wrapping, edits, splits, selection, search and disabled conceal on the isolated Mac reference. Fenced examples remain literal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#alert-kinds",
+      "tests/parity/markdown_rich.py#alert-nested",
+      "tests/parity/markdown_rich.py#alert-body",
+      "tests/parity/markdown_rich.py#alert-spaces",
+      "tests/parity/markdown_rich.py#alert-wrap",
+      "tests/parity/markdown_rich.py#alert-fences",
+      "tests/parity/markdown_rich.py#alert-edit",
+      "tests/parity/markdown_rich.py#alert-select",
+      "tests/parity/markdown_rich.py#alert-search",
+      "tests/parity/markdown_rich.py#alert-split",
+      "tests/markdown.k1#nested-alerts-retain-their-own-markers-until-the-header-changes"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1729/github_alerts_render_labels_colors_and_reveal_on_the_marker": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked ordinary quotes, five alert kinds, nested alerts, variable spacing, narrow wrapping, edits, splits, selection, search and disabled conceal on the isolated Mac reference. Fenced examples remain literal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#alert-kinds",
+      "tests/parity/markdown_rich.py#alert-nested",
+      "tests/parity/markdown_rich.py#alert-body",
+      "tests/parity/markdown_rich.py#alert-spaces",
+      "tests/parity/markdown_rich.py#alert-wrap",
+      "tests/parity/markdown_rich.py#alert-fences",
+      "tests/parity/markdown_rich.py#alert-edit",
+      "tests/parity/markdown_rich.py#alert-select",
+      "tests/parity/markdown_rich.py#alert-search",
+      "tests/parity/markdown_rich.py#alert-split",
+      "tests/markdown.k1#nested-alerts-retain-their-own-markers-until-the-header-changes"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1847/many_code_spans_keep_their_contents_and_adjacent_marks_distinct": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The isolated Mac runs covered cross-line code, emphasis, escape sequences, reference definitions and long runs of markup. Raw source checks include 105 direct grids and three separate style restorations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#italic-multi",
+      "tests/parity/markdown_math.py#cross-tick2",
+      "tests/parity/markdown_math.py#link-def",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/parity/markdown_source.py#reference",
+      "tests/parity/markdown_source.py#emphasis",
+      "tests/parity/markdown_source.py#def restored_code",
+      "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1859/literal_html_content_keeps_markdown_delimiters_and_link_destinations": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Compared nested HTML, paired and unsupported tags, literal examples, links, escaped input, scripts, edits and reveal. The Mac rich text and alert suite matched 265 styled screens and four saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#unsupported",
+      "tests/parity/markdown_rich.py#pairs",
+      "tests/parity/markdown_rich.py#example",
+      "tests/parity/markdown_rich.py#nested",
+      "tests/parity/markdown_rich.py#scripts",
+      "tests/parity/markdown_rich.py#reveal",
+      "tests/parity/markdown_rich.py#markdown-conceal",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1868/escaped_tags_stay_literal_beside_live_tags": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Compared nested HTML, paired and unsupported tags, literal examples, links, escaped input, scripts, edits and reveal. The Mac rich text and alert suite matched 265 styled screens and four saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#unsupported",
+      "tests/parity/markdown_rich.py#pairs",
+      "tests/parity/markdown_rich.py#example",
+      "tests/parity/markdown_rich.py#nested",
+      "tests/parity/markdown_rich.py#scripts",
+      "tests/parity/markdown_rich.py#reveal",
+      "tests/parity/markdown_rich.py#markdown-conceal",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1878/inline_html_tags_conceal_balanced_pairs_only": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Compared nested HTML, paired and unsupported tags, literal examples, links, escaped input, scripts, edits and reveal. The Mac rich text and alert suite matched 265 styled screens and four saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#unsupported",
+      "tests/parity/markdown_rich.py#pairs",
+      "tests/parity/markdown_rich.py#example",
+      "tests/parity/markdown_rich.py#nested",
+      "tests/parity/markdown_rich.py#scripts",
+      "tests/parity/markdown_rich.py#reveal",
+      "tests/parity/markdown_rich.py#markdown-conceal",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1958/unmatched_openers_stop_at_the_next_tag_but_quoted_angles_do_not": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Compared nested HTML, paired and unsupported tags, literal examples, links, escaped input, scripts, edits and reveal. The Mac rich text and alert suite matched 265 styled screens and four saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#unsupported",
+      "tests/parity/markdown_rich.py#pairs",
+      "tests/parity/markdown_rich.py#example",
+      "tests/parity/markdown_rich.py#nested",
+      "tests/parity/markdown_rich.py#scripts",
+      "tests/parity/markdown_rich.py#reveal",
+      "tests/parity/markdown_rich.py#markdown-conceal",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:1990/inline_html_renders_styles_reveal_and_wraps_without_the_tags": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Compared nested HTML, paired and unsupported tags, literal examples, links, escaped input, scripts, edits and reveal. The Mac rich text and alert suite matched 265 styled screens and four saves.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#unsupported",
+      "tests/parity/markdown_rich.py#pairs",
+      "tests/parity/markdown_rich.py#example",
+      "tests/parity/markdown_rich.py#nested",
+      "tests/parity/markdown_rich.py#scripts",
+      "tests/parity/markdown_rich.py#reveal",
+      "tests/parity/markdown_rich.py#markdown-conceal",
+      "tests/markdown.k1#inline-html-pairs-preserve-source-and-reset-after-edits",
+      "tests/markdown.k1#nested-html-keeps-the-outer-face-and-protects-code"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:2149/extended_marks_conceal_leaf_pairs_and_leave_literals": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Checked repeated and escaped pairs, whitespace, accents, code, HTML, a nested link, a light theme and deletion of a marked letter with exact save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#NESTED_MARKS =",
+      "tests/parity/markdown_rich.py#marks-literal",
+      "tests/parity/markdown_rich.py#marks-nested",
+      "tests/parity/markdown_rich.py#marks-light",
+      "tests/parity/markdown_rich.py#marks-edit"
+    ]
+  },
+  "tests-src/src/editor/markdown_conceal.rs:2180/extended_marks_paint_reveal_and_follow_the_setting": {
+    "k1": "48a234edd1970e1d28470a00c8aabc7cd3e4bf1c",
+    "note": "The 48a234e driver ran on the cc34524 Mac archive with both references. Checked repeated and escaped pairs, whitespace, accents, code, HTML, a nested link, a light theme and deletion of a marked letter with exact save and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_rich.py#NESTED_MARKS =",
+      "tests/parity/markdown_rich.py#marks-literal",
+      "tests/parity/markdown_rich.py#marks-nested",
+      "tests/parity/markdown_rich.py#marks-light",
+      "tests/parity/markdown_rich.py#marks-edit"
+    ]
+  },
+  "tests-src/src/editor/markdown_fence.rs:114/an_empty_fence_copies_an_empty_string": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#Seed the register",
+      "tests/parity/markdown_actions.py#empty-line",
+      "tests/parity/markdown_actions.py#four-spaces",
+      "tests/parity/markdown_actions.py#bad-label",
+      "tests/parity/markdown_actions.py#open-",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
+    ]
+  },
+  "tests-src/src/editor/markdown_fence.rs:55/keymap_name_is_yank_code_block": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Both command names and two F6 spellings copied fenced text. The next paste revealed the register contents. The driver checked full styled grids, saved bytes and undo on both Mac references.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#:ycb",
+      "tests/parity/markdown_actions.py#:yank-code-block",
+      "tests/parity/markdown_actions.py#binding-alias",
+      "tests/parity/markdown_actions.py#YankCodeBlock",
+      "tests/parity/markdown_actions.py#closed-crlf"
+    ]
+  },
+  "tests-src/src/editor/markdown_fence.rs:61/yank_copies_the_fence_around_the_cursor_without_editing": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Both command names and two F6 spellings copied fenced text. The next paste revealed the register contents. The driver checked full styled grids, saved bytes and undo on both Mac references.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#:ycb",
+      "tests/parity/markdown_actions.py#:yank-code-block",
+      "tests/parity/markdown_actions.py#binding-alias",
+      "tests/parity/markdown_actions.py#YankCodeBlock",
+      "tests/parity/markdown_actions.py#closed-crlf"
+    ]
+  },
+  "tests-src/src/editor/markdown_fence.rs:93/yank_outside_a_fence_leaves_the_register_and_buffer_alone": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#Seed the register",
+      "tests/parity/markdown_actions.py#empty-line",
+      "tests/parity/markdown_actions.py#four-spaces",
+      "tests/parity/markdown_actions.py#bad-label",
+      "tests/parity/markdown_actions.py#open-",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:329/flat_pairs_are_a_horizontal_table": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked flat, nested, folded, malformed and five-key metadata with the isolated Mac terminal. Used narrow resizes, reveal, a pane-local toggle, editing and undo. The broader block comparison includes independent first-row checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#BASE =",
+      "tests/parity/markdown_blocks.py#META =",
+      "tests/parity/markdown_blocks.py#NESTED =",
+      "tests/parity/markdown_blocks.py#REJECT =",
+      "tests/parity/markdown_blocks.py#def meta(",
+      "tests/parity/markdown_blocks.py#meta-change",
+      "tests/parity/markdown_blocks.py#markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs"
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:357/lists_and_nested_maps_are_inline": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked flat, nested, folded, malformed and five-key metadata with the isolated Mac terminal. Used narrow resizes, reveal, a pane-local toggle, editing and undo. The broader block comparison includes independent first-row checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#BASE =",
+      "tests/parity/markdown_blocks.py#META =",
+      "tests/parity/markdown_blocks.py#NESTED =",
+      "tests/parity/markdown_blocks.py#REJECT =",
+      "tests/parity/markdown_blocks.py#def meta(",
+      "tests/parity/markdown_blocks.py#meta-change",
+      "tests/parity/markdown_blocks.py#markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs"
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:380/five_pairs_stack_and_a_narrow_window_truncates": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked flat, nested, folded, malformed and five-key metadata with the isolated Mac terminal. Used narrow resizes, reveal, a pane-local toggle, editing and undo. The broader block comparison includes independent first-row checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#BASE =",
+      "tests/parity/markdown_blocks.py#META =",
+      "tests/parity/markdown_blocks.py#NESTED =",
+      "tests/parity/markdown_blocks.py#REJECT =",
+      "tests/parity/markdown_blocks.py#def meta(",
+      "tests/parity/markdown_blocks.py#meta-change",
+      "tests/parity/markdown_blocks.py#markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs"
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:410/invalid_or_missing_frontmatter_stays_source": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked flat, nested, folded, malformed and five-key metadata with the isolated Mac terminal. Used narrow resizes, reveal, a pane-local toggle, editing and undo. The broader block comparison includes independent first-row checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#BASE =",
+      "tests/parity/markdown_blocks.py#META =",
+      "tests/parity/markdown_blocks.py#NESTED =",
+      "tests/parity/markdown_blocks.py#REJECT =",
+      "tests/parity/markdown_blocks.py#def meta(",
+      "tests/parity/markdown_blocks.py#meta-change",
+      "tests/parity/markdown_blocks.py#markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs"
+    ]
+  },
+  "tests-src/src/editor/markdown_frontmatter.rs:454/reveal_and_toggle_keep_the_buffer": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked flat, nested, folded, malformed and five-key metadata with the isolated Mac terminal. Used narrow resizes, reveal, a pane-local toggle, editing and undo. The broader block comparison includes independent first-row checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#BASE =",
+      "tests/parity/markdown_blocks.py#META =",
+      "tests/parity/markdown_blocks.py#NESTED =",
+      "tests/parity/markdown_blocks.py#REJECT =",
+      "tests/parity/markdown_blocks.py#def meta(",
+      "tests/parity/markdown_blocks.py#meta-change",
+      "tests/parity/markdown_blocks.py#markdown-frontmatter",
+      "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1047/follows_document_relative_encoded_file_and_heading": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "128 local gx histories per Mac reference. Each successful visit checked the exact grapheme deleted, both saves, undo and return to the source. Refusals checked the original position and message. Four table frames used separate source-visibility controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#def source_position",
+      "tests/parity/link_targets.py#def edited",
+      "tests/parity/link_targets.py#hash-name",
+      "tests/parity/link_targets.py#emoji",
+      "tests/parity/link_targets.py#combining",
+      "tests/parity/link_targets.py#def save",
+      "tests/parity/link_targets.py#def compare",
+      "tests/markdown_test.py#test_invalid_source_location_does_not_open_a_different_file"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1068/reuses_unsaved_target_and_finds_its_unsaved_heading": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Local lifetime tests rebuilt links across 12 edit and undo steps and retained one destination across 512 uses. Split sessions on both Mac references preserved unsaved target contents and disk bytes. Full size and unsaved heading changes need further checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/markdown.k1#link-ranges-survive-parse-release-and-track-a-new-destination",
+      "tests/markdown.k1#repeated-references-retain-one-destination-for-the-revision",
+      "tests/parity/links.py#DRAFT",
+      "tests/parity/links.py#target.read_text"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1090/failures_leave_current_buffer_cursor_and_history_unchanged": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "128 local gx histories per Mac reference. Each successful visit checked the exact grapheme deleted, both saves, undo and return to the source. Refusals checked the original position and message. Four table frames used separate source-visibility controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#def source_position",
+      "tests/parity/link_targets.py#def edited",
+      "tests/parity/link_targets.py#hash-name",
+      "tests/parity/link_targets.py#emoji",
+      "tests/parity/link_targets.py#combining",
+      "tests/parity/link_targets.py#def save",
+      "tests/parity/link_targets.py#def compare",
+      "tests/markdown_test.py#test_invalid_source_location_does_not_open_a_different_file"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1115/follows_table_reference_using_source_coordinates": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Full, collapsed and shortcut references, escapes, nested markup, split labels, titles, definitions and code spans. Two table visits verified both bracket positions against visible source. Strict comparisons still show four formatted differences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#collapsed",
+      "tests/parity/link_targets.py#inline-code-target",
+      "tests/parity/link_targets.py#ref-table",
+      "tests/parity/link_targets.py#for sequence, glyph",
+      "tests/parity/link_targets.py#def-title",
+      "tests/parity/link_targets.py#unresolved",
+      "tests/parity/link_targets.py#literal-ref",
+      "tests/markdown_test.py#test_links_use_the_parsed_range_across_line_breaks"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1134/source_locations_clamp_to_unicode_grapheme_boundaries": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "128 local gx histories per Mac reference. Each successful visit checked the exact grapheme deleted, both saves, undo and return to the source. Refusals checked the original position and message. Four table frames used separate source-visibility controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#def source_position",
+      "tests/parity/link_targets.py#def edited",
+      "tests/parity/link_targets.py#hash-name",
+      "tests/parity/link_targets.py#emoji",
+      "tests/parity/link_targets.py#combining",
+      "tests/parity/link_targets.py#def save",
+      "tests/parity/link_targets.py#def compare",
+      "tests/markdown_test.py#test_invalid_source_location_does_not_open_a_different_file"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:1169/cached_index_refreshes_after_unsaved_edits_and_has_a_size_bound": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Local lifetime tests rebuilt links across 12 edit and undo steps and retained one destination across 512 uses. Split sessions on both Mac references preserved unsaved target contents and disk bytes. Full size and unsaved heading changes need further checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/markdown.k1#link-ranges-survive-parse-release-and-track-a-new-destination",
+      "tests/markdown.k1#repeated-references-retain-one-destination-for-the-revision",
+      "tests/parity/links.py#DRAFT",
+      "tests/parity/links.py#target.read_text"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:560/split_reuse_preserves_source_and_records_only_target_history_in_both_focus_modes": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Both terminal comparisons covered target reuse and history, focus policies, a modified buffer, reordering, closing a destination, failure and explicit route clearing. Six histories checked 50 screens per reference. Manual buffer replacement remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#ROUTES =",
+      "tests/parity/links.py#ClearLinkDestination",
+      "tests/parity/links.py#def wait_for_route",
+      "tests/parity/links.py#def compare_routes",
+      "tests/markdown_test.py#test_failed_split_does_not_change_the_layout_buffer_or_jump_history",
+      "tests/markdown_test.py#test_link_target_focus_reuse_reorder_and_manual_clear"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:635/failed_split_links_do_not_change_layout_focus_or_history": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Both terminal comparisons covered target reuse and history, focus policies, a modified buffer, reordering, closing a destination, failure and explicit route clearing. Six histories checked 50 screens per reference. Manual buffer replacement remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#ROUTES =",
+      "tests/parity/links.py#ClearLinkDestination",
+      "tests/parity/links.py#def wait_for_route",
+      "tests/parity/links.py#def compare_routes",
+      "tests/markdown_test.py#test_failed_split_does_not_change_the_layout_buffer_or_jump_history",
+      "tests/markdown_test.py#test_link_target_focus_reuse_reorder_and_manual_clear"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:669/destination_edits_and_manual_buffer_changes_keep_route_and_unsaved_contents": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Both terminal comparisons covered target reuse and history, focus policies, a modified buffer, reordering, closing a destination, failure and explicit route clearing. Six histories checked 50 screens per reference. Manual buffer replacement remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#ROUTES =",
+      "tests/parity/links.py#ClearLinkDestination",
+      "tests/parity/links.py#def wait_for_route",
+      "tests/parity/links.py#def compare_routes",
+      "tests/markdown_test.py#test_failed_split_does_not_change_the_layout_buffer_or_jump_history",
+      "tests/markdown_test.py#test_link_target_focus_reuse_reorder_and_manual_clear"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:712/routes_survive_reordering_but_clear_on_source_change_explicit_clear_and_closure": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Both terminal comparisons covered target reuse and history, focus policies, a modified buffer, reordering, closing a destination, failure and explicit route clearing. Six histories checked 50 screens per reference. Manual buffer replacement remains partial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/links.py#ROUTES =",
+      "tests/parity/links.py#ClearLinkDestination",
+      "tests/parity/links.py#def wait_for_route",
+      "tests/parity/links.py#def compare_routes",
+      "tests/markdown_test.py#test_failed_split_does_not_change_the_layout_buffer_or_jump_history",
+      "tests/markdown_test.py#test_link_target_focus_reuse_reorder_and_manual_clear"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:883/indexes_full_source_ranges_and_resolved_reference_destinations": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Full, collapsed and shortcut references, escapes, nested markup, split labels, titles, definitions and code spans. Two table visits verified both bracket positions against visible source. Strict comparisons still show four formatted differences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#collapsed",
+      "tests/parity/link_targets.py#inline-code-target",
+      "tests/parity/link_targets.py#ref-table",
+      "tests/parity/link_targets.py#for sequence, glyph",
+      "tests/parity/link_targets.py#def-title",
+      "tests/parity/link_targets.py#unresolved",
+      "tests/parity/link_targets.py#literal-ref",
+      "tests/markdown_test.py#test_links_use_the_parsed_range_across_line_breaks"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:910/ignores_literal_links_and_reports_undefined_references": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Full, collapsed and shortcut references, escapes, nested markup, split labels, titles, definitions and code spans. Two table visits verified both bracket positions against visible source. Strict comparisons still show four formatted differences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#collapsed",
+      "tests/parity/link_targets.py#inline-code-target",
+      "tests/parity/link_targets.py#ref-table",
+      "tests/parity/link_targets.py#for sequence, glyph",
+      "tests/parity/link_targets.py#def-title",
+      "tests/parity/link_targets.py#unresolved",
+      "tests/parity/link_targets.py#literal-ref",
+      "tests/markdown_test.py#test_links_use_the_parsed_range_across_line_breaks"
+    ]
+  },
+  "tests-src/src/editor/markdown_links.rs:945/target_syntax_is_split_before_percent_decoding": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Exercised the shared source address syntax via Markdown. Hash and colon forms, en dash, encoded filenames, 64-bit bounds, empty components and reversed ranges. Text-panel URL opening is outside these checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#hash-path",
+      "tests/parity/link_targets.py#encoded",
+      "tests/parity/link_targets.py#numeric-name",
+      "tests/parity/link_targets.py#dash",
+      "tests/parity/link_targets.py#long-column",
+      "tests/parity/link_targets.py#wrong-separator",
+      "tests/parity/link_targets.py#reversed",
+      "tests/markdown.k1#source-addresses-validate-numbers-before-clamping"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:124/task_lookup_recognizes_nested_ordered_quoted_and_crlf_items": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Vim gT flipped dash, star, plus, quoted, numbered and nested tasks, including tab separators, accents and a wave. Both Mac references matched through movement, LF and CRLF saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#for name, prefix, marker",
+      "tests/parity/markdown_actions.py#quoted-tab",
+      "tests/parity/markdown_actions.py#updated =",
+      "tests/markdown_test.py#test_tab_task_toggle_and_undo_preserve_crlf_and_other_markers"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:144/task_lookup_excludes_code_escaped_markers_and_continuation_lines": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The file remained intact for escaped markers, literal or indented code, continuation lines and plain text. K1 also checks that a refusal stops later keys from the same macro.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#refuse-",
+      "tests/parity/markdown_actions.py#continuation",
+      "tests/parity/markdown_actions.py#plain-file",
+      "tests/markdown_test.py#test_refused_markdown_actions_stop_macro_edits"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:161/task_toggle_preserves_cursor_unicode_crlf_and_each_undo_step": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Vim gT flipped dash, star, plus, quoted, numbered and nested tasks, including tab separators, accents and a wave. Both Mac references matched through movement, LF and CRLF saves and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#for name, prefix, marker",
+      "tests/parity/markdown_actions.py#quoted-tab",
+      "tests/parity/markdown_actions.py#updated =",
+      "tests/markdown_test.py#test_tab_task_toggle_and_undo_preserve_crlf_and_other_markers"
+    ]
+  },
+  "tests-src/src/editor/markdown_lists.rs:201/task_toggle_rejects_non_tasks_and_non_markdown_without_edits": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The file remained intact for escaped markers, literal or indented code, continuation lines and plain text. K1 also checks that a refusal stops later keys from the same macro.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#refuse-",
+      "tests/parity/markdown_actions.py#continuation",
+      "tests/parity/markdown_actions.py#plain-file",
+      "tests/markdown_test.py#test_refused_markdown_actions_stop_macro_edits"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:403/unicode_maps_scripts_symbols_and_fractions": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal comparisons included delimiters, money, scripts, fractions, roots, unknown commands and CRLF blocks. The formula and inline suite matched 526 grids and 14 saves against isolated Red.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#MATHS =",
+      "tests/parity/markdown_math.py#\\left",
+      "tests/parity/markdown_math.py#\\frac",
+      "tests/parity/markdown_math.py#AMOUNT =",
+      "tests/parity/markdown_math.py#DOLLAR =",
+      "tests/parity/markdown_math.py#STACK =",
+      "tests/parity/markdown_math.py#edit-script"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:415/sizing_commands_keep_visible_delimiters_and_group_scripted_fractions": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal comparisons included delimiters, money, scripts, fractions, roots, unknown commands and CRLF blocks. The formula and inline suite matched 526 grids and 14 saves against isolated Red.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#MATHS =",
+      "tests/parity/markdown_math.py#\\left",
+      "tests/parity/markdown_math.py#\\frac",
+      "tests/parity/markdown_math.py#AMOUNT =",
+      "tests/parity/markdown_math.py#DOLLAR =",
+      "tests/parity/markdown_math.py#STACK =",
+      "tests/parity/markdown_math.py#edit-script"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:432/unambiguous_delimiters_and_code_spans": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal comparisons included delimiters, money, scripts, fractions, roots, unknown commands and CRLF blocks. The formula and inline suite matched 526 grids and 14 saves against isolated Red.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#MATHS =",
+      "tests/parity/markdown_math.py#\\left",
+      "tests/parity/markdown_math.py#\\frac",
+      "tests/parity/markdown_math.py#AMOUNT =",
+      "tests/parity/markdown_math.py#DOLLAR =",
+      "tests/parity/markdown_math.py#STACK =",
+      "tests/parity/markdown_math.py#edit-script"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:448/dense_inline_math_skips_code_and_indexes_every_swap": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Verified rendered and raw link labels, literal code, the feature switch, inline and block edits, navigation across long lines and undo. Local tests inspect stored formulas and clipping. Internal index layout remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#LINKPROSE =",
+      "tests/parity/markdown_math.py#nomath",
+      "tests/parity/markdown_math.py#noconceal",
+      "tests/parity/markdown_math.py#markdown-math",
+      "tests/parity/markdown_math.py#edit-label",
+      "tests/parity/markdown_math.py#energy-edit",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/markdown.k1#long-formulas-only-build-glyphs-for-retained-pages",
+      "tests/markdown.k1#projected-formulas-respect-the-pane-and-the-selection"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:469/display_math_is_a_block_and_unknown_commands_stay_source": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal comparisons included delimiters, money, scripts, fractions, roots, unknown commands and CRLF blocks. The formula and inline suite matched 526 grids and 14 saves against isolated Red.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#MATHS =",
+      "tests/parity/markdown_math.py#\\left",
+      "tests/parity/markdown_math.py#\\frac",
+      "tests/parity/markdown_math.py#AMOUNT =",
+      "tests/parity/markdown_math.py#DOLLAR =",
+      "tests/parity/markdown_math.py#STACK =",
+      "tests/parity/markdown_math.py#edit-script"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:549/math_renders_in_link_labels_but_not_destinations_or_literal_code": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Verified rendered and raw link labels, literal code, the feature switch, inline and block edits, navigation across long lines and undo. Local tests inspect stored formulas and clipping. Internal index layout remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#LINKPROSE =",
+      "tests/parity/markdown_math.py#nomath",
+      "tests/parity/markdown_math.py#noconceal",
+      "tests/parity/markdown_math.py#markdown-math",
+      "tests/parity/markdown_math.py#edit-label",
+      "tests/parity/markdown_math.py#energy-edit",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/markdown.k1#long-formulas-only-build-glyphs-for-retained-pages",
+      "tests/markdown.k1#projected-formulas-respect-the-pane-and-the-selection"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:570/inline_math_renders_reveals_and_toggles": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Verified rendered and raw link labels, literal code, the feature switch, inline and block edits, navigation across long lines and undo. Local tests inspect stored formulas and clipping. Internal index layout remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#LINKPROSE =",
+      "tests/parity/markdown_math.py#nomath",
+      "tests/parity/markdown_math.py#noconceal",
+      "tests/parity/markdown_math.py#markdown-math",
+      "tests/parity/markdown_math.py#edit-label",
+      "tests/parity/markdown_math.py#energy-edit",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/markdown.k1#long-formulas-only-build-glyphs-for-retained-pages",
+      "tests/markdown.k1#projected-formulas-respect-the-pane-and-the-selection"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:596/math_stays_source_when_the_setting_is_off": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Verified rendered and raw link labels, literal code, the feature switch, inline and block edits, navigation across long lines and undo. Local tests inspect stored formulas and clipping. Internal index layout remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#LINKPROSE =",
+      "tests/parity/markdown_math.py#nomath",
+      "tests/parity/markdown_math.py#noconceal",
+      "tests/parity/markdown_math.py#markdown-math",
+      "tests/parity/markdown_math.py#edit-label",
+      "tests/parity/markdown_math.py#energy-edit",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/markdown.k1#long-formulas-only-build-glyphs-for-retained-pages",
+      "tests/markdown.k1#projected-formulas-respect-the-pane-and-the-selection"
+    ]
+  },
+  "tests-src/src/editor/markdown_math.rs:605/display_math_is_a_block_until_the_cursor_or_toggle": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Verified rendered and raw link labels, literal code, the feature switch, inline and block edits, navigation across long lines and undo. Local tests inspect stored formulas and clipping. Internal index layout remains unverified.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_math.py#LINKPROSE =",
+      "tests/parity/markdown_math.py#nomath",
+      "tests/parity/markdown_math.py#noconceal",
+      "tests/parity/markdown_math.py#markdown-math",
+      "tests/parity/markdown_math.py#edit-label",
+      "tests/parity/markdown_math.py#energy-edit",
+      "tests/parity/markdown_math.py#LONG_LINES =",
+      "tests/markdown.k1#long-formulas-only-build-glyphs-for-retained-pages",
+      "tests/markdown.k1#projected-formulas-respect-the-pane-and-the-selection"
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:613/finds_mermaid_fences_and_ignores_other_code": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Exercised source navigation, reveal, neighboring Rust and JavaScript fences, 65 diagrams and separate line and byte caps in the isolated Mac comparison. Local tests cover fallback and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#too-many-lines",
+      "tests/parity/markdown_blocks.py#too-many-bytes",
+      "tests/parity/markdown_blocks.py#diagram-limit",
+      "tests/parity/markdown_blocks.py#sibling-fences",
+      "tests/parity/markdown_blocks.py#unfold",
+      "tests/parity/markdown_blocks.py#flow-change",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#test_diagram_reflows_and_direct_navigation_reveals_original_fence"
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:623/oversized_diagrams_stay_as_source": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Exercised source navigation, reveal, neighboring Rust and JavaScript fences, 65 diagrams and separate line and byte caps in the isolated Mac comparison. Local tests cover fallback and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#too-many-lines",
+      "tests/parity/markdown_blocks.py#too-many-bytes",
+      "tests/parity/markdown_blocks.py#diagram-limit",
+      "tests/parity/markdown_blocks.py#sibling-fences",
+      "tests/parity/markdown_blocks.py#unfold",
+      "tests/parity/markdown_blocks.py#flow-change",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#test_diagram_reflows_and_direct_navigation_reveals_original_fence"
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:645/pie_rows_show_shares_and_ascii_bars": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The Mac comparison drew the same document at 100 and 32 columns with Unicode and ASCII borders. It includes two flow directions, branches, sequence, state, pie, class and invalid syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#DIAGRAMS =",
+      "tests/parity/blocks.py#classDiagram",
+      "tests/parity/blocks.py#not a diagram at all",
+      "tests/parity/markdown_blocks.py#dia-ascii",
+      "tests/parity/markdown_blocks.py#100, 107",
+      "tests/parity/markdown_blocks.py#32, 110"
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:660/wide_class_diagram_stacks_cards": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The Mac comparison drew the same document at 100 and 32 columns with Unicode and ASCII borders. It includes two flow directions, branches, sequence, state, pie, class and invalid syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#DIAGRAMS =",
+      "tests/parity/blocks.py#classDiagram",
+      "tests/parity/blocks.py#not a diagram at all",
+      "tests/parity/markdown_blocks.py#dia-ascii",
+      "tests/parity/markdown_blocks.py#100, 107",
+      "tests/parity/markdown_blocks.py#32, 110"
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:681/parse_error_keeps_the_fence_and_a_muted_line": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The Mac comparison drew the same document at 100 and 32 columns with Unicode and ASCII borders. It includes two flow directions, branches, sequence, state, pie, class and invalid syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#DIAGRAMS =",
+      "tests/parity/blocks.py#classDiagram",
+      "tests/parity/blocks.py#not a diagram at all",
+      "tests/parity/markdown_blocks.py#dia-ascii",
+      "tests/parity/markdown_blocks.py#100, 107",
+      "tests/parity/markdown_blocks.py#32, 110"
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:693/flowchart_sequence_and_state_render_at_two_widths": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The Mac comparison drew the same document at 100 and 32 columns with Unicode and ASCII borders. It includes two flow directions, branches, sequence, state, pie, class and invalid syntax.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/blocks.py#DIAGRAMS =",
+      "tests/parity/blocks.py#classDiagram",
+      "tests/parity/blocks.py#not a diagram at all",
+      "tests/parity/markdown_blocks.py#dia-ascii",
+      "tests/parity/markdown_blocks.py#100, 107",
+      "tests/parity/markdown_blocks.py#32, 110"
+    ]
+  },
+  "tests-src/src/editor/markdown_mermaid.rs:796/motion_skips_a_diagram_and_reveal_shows_the_fence": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Exercised source navigation, reveal, neighboring Rust and JavaScript fences, 65 diagrams and separate line and byte caps in the isolated Mac comparison. Local tests cover fallback and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#too-many-lines",
+      "tests/parity/markdown_blocks.py#too-many-bytes",
+      "tests/parity/markdown_blocks.py#diagram-limit",
+      "tests/parity/markdown_blocks.py#sibling-fences",
+      "tests/parity/markdown_blocks.py#unfold",
+      "tests/parity/markdown_blocks.py#flow-change",
+      "tests/markdown.k1#mermaid-shapes-flow-and-bounded-fallback",
+      "tests/markdown_test.py#test_diagram_reflows_and_direct_navigation_reveals_original_fence"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1278/aligns_columns_without_rewriting_source_spacing": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked plain, compact, nested and malformed Markdown, inline escapes, ASCII borders, CRLF and padded cells. Used actual key and mouse actions on Mac. This is a subset of possible table structures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#PLAIN =",
+      "tests/parity/markdown_tables.py#COMPACT =",
+      "tests/parity/markdown_tables.py#NESTED =",
+      "tests/parity/markdown_tables.py#entities",
+      "tests/parity/markdown_tables.py#ascii",
+      "tests/parity/markdown_tables.py#plain-crlf",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#touch",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1291/borders_and_padding_are_reachable_by_keyboard_and_mouse": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked plain, compact, nested and malformed Markdown, inline escapes, ASCII borders, CRLF and padded cells. Used actual key and mouse actions on Mac. This is a subset of possible table structures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#PLAIN =",
+      "tests/parity/markdown_tables.py#COMPACT =",
+      "tests/parity/markdown_tables.py#NESTED =",
+      "tests/parity/markdown_tables.py#entities",
+      "tests/parity/markdown_tables.py#ascii",
+      "tests/parity/markdown_tables.py#plain-crlf",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#touch",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1328/ignores_fences_containers_and_malformed_headers": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked plain, compact, nested and malformed Markdown, inline escapes, ASCII borders, CRLF and padded cells. Used actual key and mouse actions on Mac. This is a subset of possible table structures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#PLAIN =",
+      "tests/parity/markdown_tables.py#COMPACT =",
+      "tests/parity/markdown_tables.py#NESTED =",
+      "tests/parity/markdown_tables.py#entities",
+      "tests/parity/markdown_tables.py#ascii",
+      "tests/parity/markdown_tables.py#plain-crlf",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#touch",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1343/maps_wrapped_unicode_cells_and_hidden_markup_to_source": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "92 table histories on the Mac archive against isolated Red. Across the suite 630 direct grids, 39 separate edit-target checks and 40 exact writes. Tested CJK, wrapped links, long rows, overflow and repeated mode changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#WIDE =",
+      "tests/parity/markdown_tables.py#long-word",
+      "tests/parity/markdown_tables.py#long-view",
+      "tests/parity/markdown_tables.py#overflow-tall",
+      "tests/parity/markdown_tables.py#wrapped-yank",
+      "tests/parity/markdown_tables.py#last-column",
+      "tests/parity/markdown_tables.py#insert-anchor",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1387/long_wrapped_unicode_rows_preserve_source_ranges_after_resizing": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "92 table histories on the Mac archive against isolated Red. Across the suite 630 direct grids, 39 separate edit-target checks and 40 exact writes. Tested CJK, wrapped links, long rows, overflow and repeated mode changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#WIDE =",
+      "tests/parity/markdown_tables.py#long-word",
+      "tests/parity/markdown_tables.py#long-view",
+      "tests/parity/markdown_tables.py#overflow-tall",
+      "tests/parity/markdown_tables.py#wrapped-yank",
+      "tests/parity/markdown_tables.py#last-column",
+      "tests/parity/markdown_tables.py#insert-anchor",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1425/keeps_missing_cells_empty_and_handles_crlf_and_ascii_borders": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked plain, compact, nested and malformed Markdown, inline escapes, ASCII borders, CRLF and padded cells. Used actual key and mouse actions on Mac. This is a subset of possible table structures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#PLAIN =",
+      "tests/parity/markdown_tables.py#COMPACT =",
+      "tests/parity/markdown_tables.py#NESTED =",
+      "tests/parity/markdown_tables.py#entities",
+      "tests/parity/markdown_tables.py#ascii",
+      "tests/parity/markdown_tables.py#plain-crlf",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#touch",
+      "tests/markdown.k1#table-widths-preserve-compact-columns-and-fit-available-space"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1489/editor_mode_changes_preserve_bytes_revision_dirty_state_and_undo": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked pending prefixes, replacement, Insert and Visual transitions, edits, redo and independent views. Local tests inspect marker versus letter targets. Terminal assertions cover observable state and saved bytes only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#prefix-",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#modes",
+      "tests/parity/markdown_tables.py#undo-redo",
+      "tests/parity/markdown_tables.py#markdown-tables",
+      "tests/parity/markdown_tables.py#split",
+      "tests/parity/markdown_tables.py#visible-letter",
+      "tests/parity/markdown_tables.py#REVEAL =",
+      "tests/markdown.k1#table-edit-targets-distinguish-a-marker-from-its-letter"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1534/pending_operators_and_replacement_reveal_source": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked pending prefixes, replacement, Insert and Visual transitions, edits, redo and independent views. Local tests inspect marker versus letter targets. Terminal assertions cover observable state and saved bytes only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#prefix-",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#modes",
+      "tests/parity/markdown_tables.py#undo-redo",
+      "tests/parity/markdown_tables.py#markdown-tables",
+      "tests/parity/markdown_tables.py#split",
+      "tests/parity/markdown_tables.py#visible-letter",
+      "tests/parity/markdown_tables.py#REVEAL =",
+      "tests/markdown.k1#table-edit-targets-distinguish-a-marker-from-its-letter"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1581/mouse_click_uses_rendered_cell_position": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal trials used clicks on visible and source cells, both drag directions, wrapped rows, scrolling, selection, yank and paste. Separate controls for marker and alignment positions preserve the intended edit targets.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#source-click",
+      "tests/parity/markdown_tables.py#wrapped-click",
+      "tests/parity/markdown_tables.py#drag-reverse",
+      "tests/parity/markdown_tables.py#drag-left",
+      "tests/parity/markdown_tables.py#wheel-cjk",
+      "tests/parity/markdown_tables.py#wheel-selection",
+      "tests/parity/markdown_tables.py#wheel-yank",
+      "tests/parity/markdown_tables.py#def source_frames",
+      "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1623/first_mouse_drag_maps_before_revealing_source": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal trials used clicks on visible and source cells, both drag directions, wrapped rows, scrolling, selection, yank and paste. Separate controls for marker and alignment positions preserve the intended edit targets.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#source-click",
+      "tests/parity/markdown_tables.py#wrapped-click",
+      "tests/parity/markdown_tables.py#drag-reverse",
+      "tests/parity/markdown_tables.py#drag-left",
+      "tests/parity/markdown_tables.py#wheel-cjk",
+      "tests/parity/markdown_tables.py#wheel-selection",
+      "tests/parity/markdown_tables.py#wheel-yank",
+      "tests/parity/markdown_tables.py#def source_frames",
+      "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1661/clicking_visual_source_maps_before_restoring_the_grid": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal trials used clicks on visible and source cells, both drag directions, wrapped rows, scrolling, selection, yank and paste. Separate controls for marker and alignment positions preserve the intended edit targets.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#source-click",
+      "tests/parity/markdown_tables.py#wrapped-click",
+      "tests/parity/markdown_tables.py#drag-reverse",
+      "tests/parity/markdown_tables.py#drag-left",
+      "tests/parity/markdown_tables.py#wheel-cjk",
+      "tests/parity/markdown_tables.py#wheel-selection",
+      "tests/parity/markdown_tables.py#wheel-yank",
+      "tests/parity/markdown_tables.py#def source_frames",
+      "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1695/wheel_scroll_clamps_to_a_real_visible_cell_in_wrapped_rows": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Mac terminal trials used clicks on visible and source cells, both drag directions, wrapped rows, scrolling, selection, yank and paste. Separate controls for marker and alignment positions preserve the intended edit targets.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#source-click",
+      "tests/parity/markdown_tables.py#wrapped-click",
+      "tests/parity/markdown_tables.py#drag-reverse",
+      "tests/parity/markdown_tables.py#drag-left",
+      "tests/parity/markdown_tables.py#wheel-cjk",
+      "tests/parity/markdown_tables.py#wheel-selection",
+      "tests/parity/markdown_tables.py#wheel-yank",
+      "tests/parity/markdown_tables.py#def source_frames",
+      "tests/markdown.k1#wrapped-table-click-and-wheel-stay-on-source-characters"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1719/horizontal_overflow_does_not_cover_the_cursor_text": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "92 table histories on the Mac archive against isolated Red. Across the suite 630 direct grids, 39 separate edit-target checks and 40 exact writes. Tested CJK, wrapped links, long rows, overflow and repeated mode changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#WIDE =",
+      "tests/parity/markdown_tables.py#long-word",
+      "tests/parity/markdown_tables.py#long-view",
+      "tests/parity/markdown_tables.py#overflow-tall",
+      "tests/parity/markdown_tables.py#wrapped-yank",
+      "tests/parity/markdown_tables.py#last-column",
+      "tests/parity/markdown_tables.py#insert-anchor",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1746/reveal_changes_layout_only_for_intersected_markdown_tables": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked pending prefixes, replacement, Insert and Visual transitions, edits, redo and independent views. Local tests inspect marker versus letter targets. Terminal assertions cover observable state and saved bytes only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#prefix-",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#modes",
+      "tests/parity/markdown_tables.py#undo-redo",
+      "tests/parity/markdown_tables.py#markdown-tables",
+      "tests/parity/markdown_tables.py#split",
+      "tests/parity/markdown_tables.py#visible-letter",
+      "tests/parity/markdown_tables.py#REVEAL =",
+      "tests/markdown.k1#table-edit-targets-distinguish-a-marker-from-its-letter"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1762/source_toggle_and_split_presentation_are_independent": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "Checked pending prefixes, replacement, Insert and Visual transitions, edits, redo and independent views. Local tests inspect marker versus letter targets. Terminal assertions cover observable state and saved bytes only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#prefix-",
+      "tests/parity/markdown_tables.py#padded",
+      "tests/parity/markdown_tables.py#modes",
+      "tests/parity/markdown_tables.py#undo-redo",
+      "tests/parity/markdown_tables.py#markdown-tables",
+      "tests/parity/markdown_tables.py#split",
+      "tests/parity/markdown_tables.py#visible-letter",
+      "tests/parity/markdown_tables.py#REVEAL =",
+      "tests/markdown.k1#table-edit-targets-distinguish-a-marker-from-its-letter"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1791/wrapped_navigation_and_reveal_keep_cursor_visible_and_anchored": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "92 table histories on the Mac archive against isolated Red. Across the suite 630 direct grids, 39 separate edit-target checks and 40 exact writes. Tested CJK, wrapped links, long rows, overflow and repeated mode changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#WIDE =",
+      "tests/parity/markdown_tables.py#long-word",
+      "tests/parity/markdown_tables.py#long-view",
+      "tests/parity/markdown_tables.py#overflow-tall",
+      "tests/parity/markdown_tables.py#wrapped-yank",
+      "tests/parity/markdown_tables.py#last-column",
+      "tests/parity/markdown_tables.py#insert-anchor",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
+    ]
+  },
+  "tests-src/src/editor/markdown_tables.rs:1835/scrolling_and_resizing_keep_full_table_widths_and_source_positions": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "92 table histories on the Mac archive against isolated Red. Across the suite 630 direct grids, 39 separate edit-target checks and 40 exact writes. Tested CJK, wrapped links, long rows, overflow and repeated mode changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_tables.py#WIDE =",
+      "tests/parity/markdown_tables.py#long-word",
+      "tests/parity/markdown_tables.py#long-view",
+      "tests/parity/markdown_tables.py#overflow-tall",
+      "tests/parity/markdown_tables.py#wrapped-yank",
+      "tests/parity/markdown_tables.py#last-column",
+      "tests/parity/markdown_tables.py#insert-anchor",
+      "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
     ]
   },
   "tests-src/src/editor/rendering.rs:5824/git_porcelain_changes_are_grouped_for_the_statusline": {
@@ -15358,6 +17594,113 @@
       "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
     ]
   },
+  "tests-src/src/markdown_fence.rs:130/content_excludes_fences_and_keeps_a_trailing_newline": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#Seed the register",
+      "tests/parity/markdown_actions.py#empty-line",
+      "tests/parity/markdown_actions.py#four-spaces",
+      "tests/parity/markdown_actions.py#bad-label",
+      "tests/parity/markdown_actions.py#open-",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
+    ]
+  },
+  "tests-src/src/markdown_fence.rs:149/closing_fences_allow_horizontal_whitespace_but_not_extra_text": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#Seed the register",
+      "tests/parity/markdown_actions.py#empty-line",
+      "tests/parity/markdown_actions.py#four-spaces",
+      "tests/parity/markdown_actions.py#bad-label",
+      "tests/parity/markdown_actions.py#open-",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
+    ]
+  },
+  "tests-src/src/markdown_fence.rs:165/tilde_fences_and_empty_blocks_are_recognized": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#Seed the register",
+      "tests/parity/markdown_actions.py#empty-line",
+      "tests/parity/markdown_actions.py#four-spaces",
+      "tests/parity/markdown_actions.py#bad-label",
+      "tests/parity/markdown_actions.py#open-",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
+    ]
+  },
+  "tests-src/src/markdown_fence.rs:175/indented_code_and_shorter_markers_stay_inside_the_block": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#Seed the register",
+      "tests/parity/markdown_actions.py#empty-line",
+      "tests/parity/markdown_actions.py#four-spaces",
+      "tests/parity/markdown_actions.py#bad-label",
+      "tests/parity/markdown_actions.py#open-",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
+    ]
+  },
+  "tests-src/src/markdown_fence.rs:186/an_unclosed_fence_runs_through_the_last_line": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "A prior yank distinguishes refusal from an empty block. The two Mac comparisons cover shorter and mixed markers, extra text, closing whitespace, missing fences, blank content and open EOF. K1 separately protects a literal final CR.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_actions.py#Seed the register",
+      "tests/parity/markdown_actions.py#empty-line",
+      "tests/parity/markdown_actions.py#four-spaces",
+      "tests/parity/markdown_actions.py#bad-label",
+      "tests/parity/markdown_actions.py#open-",
+      "tests/markdown.k1#fence-markers-whitespace-and-open-end",
+      "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
+    ]
+  },
+  "tests-src/src/plugin/document_symbols.rs:135/uses_half_open_utf16_ranges_and_preserves_ancestry": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Compared breadcrumb walks across a nested module, an emoji before the name, a mouse jump, replacement and undo. The local test checks ranges and ancestry. Does not exhaust every endpoint.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#utf16",
+      "tests/parity/symbols.py#WALK =",
+      "tests/parity/symbols.py#click(28, 1)",
+      "tests/parity/symbols.py#fn Zuter",
+      "tests/plugin-symbols.k1#sdk/symbol-chain",
+      "tests/plugin-symbols.k1#parent_id.!"
+    ]
+  },
   "tests-src/src/plugin/filesystem.rs:727/a_damaged_record_in_the_trash_does_not_stop_a_restore": {
     "k1": "7b84990a0762660ed51dba39ee2b7d6ec6a969b6",
     "note": "In private x86-64 Debian guests the Rust editor, Rust filesystem module and K1 restored the right bytes in 12 cases. K1 used 93ad916 with the exact parser and unit tests from this commit, before adding the driver readiness hook. Checked unrelated files, records and collisions. No system Trash or graphical desktop was involved.",
@@ -15525,6 +17868,103 @@
       "tests/parity/vim_agent_keys.py#assert messages(home, \"model/list\")",
       "tests/parity/vim_agent_keys.py#assert not messages(home, \"thread/settings/update\")",
       "tests/parity/vim_agent_keys.py#No matches"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:21256/lsp_symbols_requests_document_symbols_and_opens_picker": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "The Mac comparison used the original executable for document and workspace pickers, selection, filtering, empty replies and errors. To compare the pending filter, a separate temporary Symbols override from ee5bda74 on both Rust hosts matched ten loading and completed grids each. Original early-input differences remain explicit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#No document symbols found",
+      "tests/parity/symbols.py#helix-doc",
+      "tests/parity/symbols.py#work-filter",
+      "tests/parity/symbols.py#work-burst",
+      "tests/parity/symbols.py#DOCUMENT =",
+      "tests/parity/symbol_input.py#def updated_filter(",
+      "tests/parity/symbol_input.py#legacy =",
+      "tests/parity/symbol_input.py#replied",
+      "tests/plugin-symbols.k1#document-symbols-flush-the-burst-before-editing-a-live-filter"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:21312/lsp_document_symbols_preserve_nested_picker_tree_metadata": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Styled document and workspace grids in two modes, with tree guides, hidden guides, top input, light colors and 38- and 20-column layouts. Checked branch retention and release of prior results locally.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#no-guides",
+      "tests/parity/symbols.py#light-picker",
+      "tests/parity/symbols.py#38, 16",
+      "tests/parity/symbols.py#20, 9",
+      "tests/parity/symbols.py#picker.input_position=top",
+      "tests/plugin-symbols.k1#symbol-pickers-keep-guides-through-filtering-and-release-old-results"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:21348/lsp_document_symbols_warns_when_no_symbols_are_available": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "The Mac comparison used the original executable for document and workspace pickers, selection, filtering, empty replies and errors. To compare the pending filter, a separate temporary Symbols override from ee5bda74 on both Rust hosts matched ten loading and completed grids each. Original early-input differences remain explicit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#No document symbols found",
+      "tests/parity/symbols.py#helix-doc",
+      "tests/parity/symbols.py#work-filter",
+      "tests/parity/symbols.py#work-burst",
+      "tests/parity/symbols.py#DOCUMENT =",
+      "tests/parity/symbol_input.py#def updated_filter(",
+      "tests/parity/symbol_input.py#legacy =",
+      "tests/parity/symbol_input.py#replied",
+      "tests/plugin-symbols.k1#document-symbols-flush-the-burst-before-editing-a-live-filter"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:21747/lsp_symbols_workspace_query_updates_picker": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "The Mac comparison used the original executable for document and workspace pickers, selection, filtering, empty replies and errors. To compare the pending filter, a separate temporary Symbols override from ee5bda74 on both Rust hosts matched ten loading and completed grids each. Original early-input differences remain explicit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#No document symbols found",
+      "tests/parity/symbols.py#helix-doc",
+      "tests/parity/symbols.py#work-filter",
+      "tests/parity/symbols.py#work-burst",
+      "tests/parity/symbols.py#DOCUMENT =",
+      "tests/parity/symbol_input.py#def updated_filter(",
+      "tests/parity/symbol_input.py#legacy =",
+      "tests/parity/symbol_input.py#replied",
+      "tests/plugin-symbols.k1#document-symbols-flush-the-burst-before-editing-a-live-filter"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:22313/lsp_symbols_picker_selection_opens_symbol_location": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "The Mac comparison used the original executable for document and workspace pickers, selection, filtering, empty replies and errors. To compare the pending filter, a separate temporary Symbols override from ee5bda74 on both Rust hosts matched ten loading and completed grids each. Original early-input differences remain explicit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#No document symbols found",
+      "tests/parity/symbols.py#helix-doc",
+      "tests/parity/symbols.py#work-filter",
+      "tests/parity/symbols.py#work-burst",
+      "tests/parity/symbols.py#DOCUMENT =",
+      "tests/parity/symbol_input.py#def updated_filter(",
+      "tests/parity/symbol_input.py#legacy =",
+      "tests/parity/symbol_input.py#replied",
+      "tests/plugin-symbols.k1#document-symbols-flush-the-burst-before-editing-a-live-filter"
     ]
   },
   "tests-src/src/plugin/runtime.rs:6483/executes_plugin_command_through_host": {
@@ -16001,6 +18441,98 @@
       "tests/session_cleanup_test.py#test_uncertain_snapshots_and_links_stay_untouched",
       "tests/cleanup.k1#clock-grace-and-session-names",
       "tests/cleanup.k1#a-new-checkpoint-wins-even-with-identical-bytes"
+    ]
+  },
+  "tests-src/src/syntax_indent.rs:592/bundled_language_behavior_fixtures": {
+    "k1": "b07016e04e4a3307fb3d1094bd928c3df36b218e",
+    "note": "Compared CLI indentation reports and decisions for the bundled fixtures with each Mac reference. 114 validation reports, 162 decisions and expected errors for 15 languages, plus 17 conditional cases. K1 tests an interrupted query separately. This covers fixture inputs only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def fixtures",
+      "tests/indentation.k1#an-incomplete-fixture-cannot-pass-by-keeping-the-old-width",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows"
+    ]
+  },
+  "tests-src/src/syntax_indent.rs:601/every_bundled_indentation_query_compiles": {
+    "k1": "b07016e04e4a3307fb3d1094bd928c3df36b218e",
+    "note": "Compared CLI indentation reports and decisions for the bundled fixtures with each Mac reference. 114 validation reports, 162 decisions and expected errors for 15 languages, plus 17 conditional cases. K1 tests an interrupted query separately. This covers fixture inputs only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def conditional_indents",
+      "tests/parity/indent_commands.py#def bundled_indents",
+      "tests/parity/indent_commands.py#def fixtures",
+      "tests/indentation.k1#an-incomplete-fixture-cannot-pass-by-keeping-the-old-width",
+      "tests/indentation.k1#ordered-indentation-queries-match-independent-rows"
+    ]
+  },
+  "tests-src/src/syntax_indent.rs:641/rust_nested_incomplete_blocks_and_closers": {
+    "k1": "ad0ce18704214bf5b484208b19a868a57dfc858d",
+    "note": "19 additional Rust cases with correct and incorrect expectations for LF, CRLF and bare CR. The ad0ce18 tests ran with the cc34524 Mac archive against both references. A separate local K1 test alternated a Unicode identifier and comment in the same document for twelve edits, checked each revision and undid all edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def rust_sources(",
+      "tests/parity/indent_commands.py#def bundled_indents(",
+      "tests/parity/indent_commands.py#target line is out of range",
+      "tests/indentation.k1#indentation-follows-multibyte-edits-in-the-same-document"
+    ]
+  },
+  "tests-src/src/syntax_indent.rs:670/rust_compound_closers_preserve_grouped_opener_depth": {
+    "k1": "ad0ce18704214bf5b484208b19a868a57dfc858d",
+    "note": "19 additional Rust cases with correct and incorrect expectations for LF, CRLF and bare CR. The ad0ce18 tests ran with the cc34524 Mac archive against both references. A separate local K1 test alternated a Unicode identifier and comment in the same document for twelve edits, checked each revision and undid all edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def rust_sources(",
+      "tests/parity/indent_commands.py#def bundled_indents(",
+      "tests/parity/indent_commands.py#target line is out of range",
+      "tests/indentation.k1#indentation-follows-multibyte-edits-in-the-same-document"
+    ]
+  },
+  "tests-src/src/syntax_indent.rs:712/rust_multiline_literals_keep_manual_whitespace": {
+    "k1": "ad0ce18704214bf5b484208b19a868a57dfc858d",
+    "note": "19 additional Rust cases with correct and incorrect expectations for LF, CRLF and bare CR. The ad0ce18 tests ran with the cc34524 Mac archive against both references. A separate local K1 test alternated a Unicode identifier and comment in the same document for twelve edits, checked each revision and undid all edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def rust_sources(",
+      "tests/parity/indent_commands.py#def bundled_indents(",
+      "tests/parity/indent_commands.py#target line is out of range",
+      "tests/indentation.k1#indentation-follows-multibyte-edits-in-the-same-document"
+    ]
+  },
+  "tests-src/src/syntax_indent.rs:720/incremental_parse_handles_unicode_and_revisions": {
+    "k1": "ad0ce18704214bf5b484208b19a868a57dfc858d",
+    "note": "19 additional Rust cases with correct and incorrect expectations for LF, CRLF and bare CR. The ad0ce18 tests ran with the cc34524 Mac archive against both references. A separate local K1 test alternated a Unicode identifier and comment in the same document for twelve edits, checked each revision and undid all edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/indent_commands.py#def rust_sources(",
+      "tests/parity/indent_commands.py#def bundled_indents(",
+      "tests/parity/indent_commands.py#target line is out of range",
+      "tests/indentation.k1#indentation-follows-multibyte-edits-in-the-same-document"
     ]
   },
   "tests-src/src/textobjects.rs:1024/synthesized_comment_interiors_preserve_unicode_scalar_positions": {
@@ -16768,6 +19300,40 @@
       "tests/parity/helix_help.py#def run("
     ]
   },
+  "tests-src/src/ui/picker.rs:5551/document_symbol_picker_draws_tree_guides_and_aligns_numeric_positions": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Styled document and workspace grids in two modes, with tree guides, hidden guides, top input, light colors and 38- and 20-column layouts. Checked branch retention and release of prior results locally.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#no-guides",
+      "tests/parity/symbols.py#light-picker",
+      "tests/parity/symbols.py#38, 16",
+      "tests/parity/symbols.py#20, 9",
+      "tests/parity/symbols.py#picker.input_position=top",
+      "tests/plugin-symbols.k1#symbol-pickers-keep-guides-through-filtering-and-release-old-results"
+    ]
+  },
+  "tests-src/src/ui/picker.rs:5657/document_symbol_tree_guides_preserve_names_in_narrow_viewports": {
+    "k1": "8aa9aa921eca116d96fbc53f6531936d61219c65",
+    "note": "Styled document and workspace grids in two modes, with tree guides, hidden guides, top input, light colors and 38- and 20-column layouts. Checked branch retention and release of prior results locally.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/symbols.py#no-guides",
+      "tests/parity/symbols.py#light-picker",
+      "tests/parity/symbols.py#38, 16",
+      "tests/parity/symbols.py#20, 9",
+      "tests/parity/symbols.py#picker.input_position=top",
+      "tests/plugin-symbols.k1#symbol-pickers-keep-guides-through-filtering-and-release-old-results"
+    ]
+  },
   "tests-src/src/ui/picker.rs:7218/tmux_location_preview_styles_continued_strings_after_scrolling": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed continued strings, scrolling, edits, undo, splits and a picker preview. Checked styled rows with a separate K1 test across revisions.",
@@ -16781,6 +19347,44 @@
       "tests/parity/tmux_syntax.py#\"preview\":",
       "tests/parity/tmux_syntax.py#\"split\":",
       "tests/tmux.k1#a-scrolled-quote-follows-its-own-revision"
+    ]
+  },
+  "tests-src/src/ui/text_link.rs:276/source_ranges_navigate_to_their_first_position": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Exercised the shared source address syntax via Markdown. Hash and colon forms, en dash, encoded filenames, 64-bit bounds, empty components and reversed ranges. Text-panel URL opening is outside these checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#hash-path",
+      "tests/parity/link_targets.py#encoded",
+      "tests/parity/link_targets.py#numeric-name",
+      "tests/parity/link_targets.py#dash",
+      "tests/parity/link_targets.py#long-column",
+      "tests/parity/link_targets.py#wrong-separator",
+      "tests/parity/link_targets.py#reversed",
+      "tests/markdown.k1#source-addresses-validate-numbers-before-clamping"
+    ]
+  },
+  "tests-src/src/ui/text_link.rs:300/source_ranges_reject_invalid_or_reversed_positions": {
+    "k1": "77741e0a752bb5a9b0b3aab4503037287be9941f",
+    "note": "Exercised the shared source address syntax via Markdown. Hash and colon forms, en dash, encoded filenames, 64-bit bounds, empty components and reversed ranges. Text-panel URL opening is outside these checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/link_targets.py#hash-path",
+      "tests/parity/link_targets.py#encoded",
+      "tests/parity/link_targets.py#numeric-name",
+      "tests/parity/link_targets.py#dash",
+      "tests/parity/link_targets.py#long-column",
+      "tests/parity/link_targets.py#wrong-separator",
+      "tests/parity/link_targets.py#reversed",
+      "tests/markdown.k1#source-addresses-validate-numbers-before-clamping"
     ]
   },
   "tests-src/src/update.rs:1168/latest_stable_release_must_be_strictly_newer": {
@@ -17106,6 +19710,25 @@
       "tests/language_test.py#def test_completion_trigger_and_commit_characters"
     ]
   },
+  "tests-tests/tests/completion.rs:275/typing_ahead_preserves_commit_and_ignores_late_completion_work": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "Held responses through typing, Escape, commit and a refreshed list. The Mac drivers distinguish the original label from later edits and check saves and stale notices. 43 deferred histories per reference included 363 direct grids, 12 controls, 124 saves and four additional K1 requests. Fallback insertion grants no command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_resolve.py#hold-escape",
+      "tests/parity/completion_resolve.py#hold-commit",
+      "tests/parity/completion_resolve.py#completion resolve response is stale",
+      "tests/parity/completion_resolve.py#def compare(",
+      "tests/parity/completion_commands.py#fallback =",
+      "tests/parity/completion_commands.py#CHANGED_ITEM",
+      "tests/completion-resolve.k1#punctuation-precedes-the-next-key-and-a-late-edit-is-ignored",
+      "tests/completion-resolve.k1#moving-back-or-restarting-the-source-cannot-revive-an-import"
+    ]
+  },
   "tests-tests/tests/completion.rs:336/apply_completion_uses_text_edit_additional_edits_and_one_undo_step": {
     "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
     "note": "Released a local edit after the prefix changed. Compared candidate movement, the file containing the main and additional edit and restoration on undo. This does not establish every overlapping edit case.",
@@ -17181,6 +19804,25 @@
       "tests/parity/completion_server.py#requests[0][0]",
       "tests/parity/vim_multi_completion.py#ed.send(\"\\x00\"",
       "tests/parity/vim_multi_completion.py#add(\"refresh\""
+    ]
+  },
+  "tests-tests/tests/completion.rs:970/apply_completion_runs_lsp_command_after_edits": {
+    "k1": "c8beb463de1bc11212ca6670a885bbed909b3e2a",
+    "note": "53 histories per Mac reference. A local recorder checked text at command time, arguments, delivery count after shutdown and undo. K1 restricted delivery to explicit acceptance of a fresh, applied choice. Checked 25 command differences separately from the 445 grids including 85 controls. No server commands were executed by the fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_commands.py#def result(",
+      "tests/parity/completion_commands.py#at_command =",
+      "tests/parity/completion_commands.py#commands =",
+      "tests/parity/completion_commands.py#read()[\"commands\"]",
+      "tests/parity/completion_commands.py#assert [(params, text)",
+      "tests/completion-resolve.k1#reject-malformed-completion-commands",
+      "tests/completion-resolve.k1#only-an-explicit-press-can-send-a-completion-command",
+      "tests/completion_command_test.py#test_only_the_selected_server_receives_the_command_after_the_edit"
     ]
   },
   "tests-tests/tests/editing.rs:10071/test_dirty_clears_when_undo_returns_to_clean_revision": {
@@ -21876,6 +24518,42 @@
       "tests/package-output.k1#bounded-tool-drains-both-pipes-while-collecting-small-records"
     ]
   },
+  "workflow/large-document": {
+    "k1": "9591d92635079a04c958616a48247541ade7e57a",
+    "note": "Both Mac Rust terminals matched 42 styled grids and six saves per editor. The 2,145,006-byte case exercised ]f, mdm and seven more refusals plus two delimiter controls. K1 separately kept two Insert sessions live and restored the bytes after Tab at the limit. The earlier slow guest parse is unresolved. This does not cover general large-file throughput.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_limits.py#REFUSED =",
+      "tests/parity/helix_limits.py#def normal(",
+      "tests/parity/helix_limits.py#def delimiter",
+      "tests/parity/helix_limits.py#def insert_tab",
+      "tests/parity/helix_limits.py#assert path.read_bytes() == after",
+      "tests/terminal_test.py#test_helix_tab_above_the_syntax_limit_preserves_the_insert_and_undo"
+    ]
+  },
+  "workflow/markdown-presentation": {
+    "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
+    "note": "The Mac archive ran 546 histories against isolated 80d78e10 with driver fixes through 1cf426c. Tables, equations, source, alerts, diagrams, command failures and code copies included edits and undo. Separate checks cover 39 table frames, 28 block top rows and three source style repairs. Image protocols and native rendering need separate verification.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_blocks.py#def compare(",
+      "tests/parity/markdown_blocks.py#def wait_for_layout",
+      "tests/parity/markdown_tables.py#def compare(",
+      "tests/parity/markdown_tables.py#def source_frames",
+      "tests/parity/markdown_rich.py#def compare(",
+      "tests/parity/markdown_source.py#def restored_code",
+      "tests/parity/markdown_math.py#def changed",
+      "tests/parity/markdown_actions.py#refuse-"
+    ]
+  },
   "workflow/protocol-5-bidirectional": {
     "k1": "decd8f58668519be700f9fd5ce3c38428acbeae8",
     "note": "Used a Rust v5 client with K1 owners for two reconnect revisions, split UTF-8 paste, heartbeat, resize, mouse rows and two-carets without implicit writes. Attached the K1 client to a Rust owner and checked unchanged disk on detach, exact bytes on reconnect and save, and stop. Local transport only.",
@@ -21944,8 +24622,8 @@
     ]
   },
   "workflow/terminal-replay": {
-    "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
-    "note": "Tested an Apple Silicon export. All 850 K1 tests passed in each of three modes, with 63 terminal replays and 22 keyboard protocol cases. The complete upstream build remains open.",
+    "k1": "cc34524acb229f6e921a104dad0a01e3c867b189",
+    "note": "The cc34524 Apple Silicon archive passed 961 K1 tests per mode, 63 terminal replays and 22 keyboard checks. All five foreground input cases matched isolated 80d78e10 through actual saves. Separately verified rejection of a different terminal, background readers and redirected diagnostic modes. The unmodified full Rust build remains unavailable.",
     "platforms": [
       "aarch64-apple-darwin"
     ],
@@ -21954,7 +24632,14 @@
     "tests": [
       "Makefile#verify: build",
       "Makefile#sanitize:",
-      "Makefile#tests/replay.py"
+      "Makefile#tests/replay.py",
+      "tests/parity/foreground_input.py#def compare(",
+      "tests/parity/foreground_input.py#port[:2]",
+      "tests/terminal_input_test.py#test_use_the_foreground_terminal_without_reading_redirected_input",
+      "tests/terminal_input_test.py#test_refuse_a_background_reader_on_the_same_terminal",
+      "tests/terminal_input_test.py#test_refuse_a_different_terminal_and_redirected_output",
+      "tests/terminal_input_test.py#test_no_terminal_fallback_for_diagnostics_or_detach",
+      "tests/terminal_input_test.py#test_suspend_restores_the_output_terminal"
     ]
   },
   "workflow/workspace-edit": {
