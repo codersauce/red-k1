@@ -300,6 +300,10 @@ In four Linux Rust cases, the listener recorded two reload events and restoring 
 
 Each run covered six local Agent writes and six Helix reloads. Debian matched 28 screens directly and checked two independently. It verified four extra reference reloads through both events and saves. On Mac, each reference matched 20 screens directly and used ten independent checks. In each comparison, three Agent files and four reload histories differed. The strict `words` case still failed as expected. This was a separate comparison on the existing binaries.
 
+**Separate OpenSSH recovery trial at `988606a`.** The Debian guest used only loopback networking, with no external network interface or shared disk. It ran the original terminal (`dd69640c2b7a`) and the unchanged [SSH test](../tests/parity/ssh_loss.py) from that commit (SHA-256 prefix `4e734c9d1419`). The executable digest matched before launch and inside the guest. The trial used fresh client and server keys, an unprivileged account and a fixed remote command.
+
+The editor retained the session owner and history IDs through connection loss during a local provider simulation and a shell filter. Selective revert and undo preserved later user edits. Only the final explicit write changed the file on disk. The test verified session cleanup and reported `SSH_TRIAL_OK`. No external host participated.
+
 ### Checking retained drafts after two-file saves
 
 The test-only update at `3e9f69c` expanded the [two-file save tests](../tests/parity/write_all.py) on the frozen Mac terminal at `988606a` (`31ade078d0d2`). It covered `:xall`, `:wqall`, their forced forms, overwriting an external change, conflicting writes and typing during a save. The driver checks both original files and writes the retained draft and the result of one undo to separate temporary paths.
