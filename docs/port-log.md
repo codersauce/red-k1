@@ -46,6 +46,7 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `8e21226` | 6,308 | 2,553 | 3,751 | 4 |
 | `64dbc1b` | 6,308 | 2,432 | 3,872 | 4 |
 | `ebef1aa` | 6,308 | 2,370 | 3,934 | 4 |
 | `4762a02` | 6,308 | 2,234 | 4,070 | 4 |
@@ -57,24 +58,28 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `64dbc1b`, 62 new partial records brought the total to 1,722. All 1,660 earlier records stayed unchanged. The 1,984 distinct test references resolved in 343 file revisions across 64 commits. Five scope tests and `make check` passed. Both inventories still fail `--accept`.
+At `8e21226`, 121 new partial records brought the total to 1,843. The additions cover 82 Vim bindings, 26 editor actions and 13 Rust tests. All 1,722 earlier records stayed unchanged. The 2,113 distinct test references resolved in 363 file revisions across 66 commits.
 
-**Coverage by area at `64dbc1b`.** All 95 Ex commands have partial evidence. Overall, partial checks cover 1,525 of 1,807 entries outside the Rust tests and 907 of 4,501 Rust tests. No entry has full verification. The four blocked entries cover native Intel Mac and Windows execution.
+The K1 comparisons used `258a56c` and `945e650`. In a separate locked offline run on Apple Silicon, the clean Rust `80d78e10` checkout passed all 13 individually selected tests. These comprised ten library tests, one CLI test and two movement tests. The run covered only those cases.
+
+**Coverage by area at `8e21226`.** All 264 Vim bindings and 109 Helix bindings now have partial evidence. Overall, partial checks cover 1,633 of 1,807 entries outside the Rust tests and 920 of 4,501 Rust tests. No entry has full verification. The four blocked entries cover native Intel Mac and Windows execution. Both inventories still fail `--accept`.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 252 | 195 | 0 | 447 |
+| Editor actions | 278 | 169 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
 | Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
-| Vim bindings | 182 | 82 | 0 | 264 |
+| Vim bindings | 264 | 0 | 0 | 264 |
 | Palette, settings and themes | 402 | 0 | 0 | 402 |
 | Parsers | 9 | 0 | 0 | 9 |
 | Plugin files, calls, events and Lua helpers | 323 | 0 | 0 | 323 |
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
 | Workflows | 22 | 1 | 0 | 23 |
-| Rust tests | 907 | 3,594 | 0 | 4,501 |
+| Rust tests | 920 | 3,581 | 0 | 4,501 |
+
+At `64dbc1b`, 62 new partial records brought the total to 1,722. All 1,660 earlier records stayed unchanged. The 1,984 distinct test references resolved in 343 file revisions across 64 commits. Five scope tests and `make check` passed. All 95 Ex commands had partial evidence. Partial checks covered 1,525 of 1,807 entries outside the Rust tests and 907 of 4,501 Rust tests.
 
 At `ebef1aa`, 136 new records brought the total to 1,660. The additions covered 80 Rust tests, 30 actions, 18 Ex commands, five workflows, the Vim `Space ?` binding and the Linux terminal and GTK builds. All 1,524 earlier records stayed unchanged. The 1,821 distinct test references resolved in 315 file revisions across 59 commits. Five scope tests passed. Partial evidence covered 1,508 of 1,807 entries outside the Rust tests and 862 of 4,501 Rust tests.
 
