@@ -176,9 +176,10 @@ def run(exe, reference, case):
             if step in ("s", "S", "u", "U"):
                 # Staging triggers an immediate refresh and the next one-second
                 # directory poll. Compare the settled view after both.
-                settle(ed, 1.1)
+                # A second lookup can start during the last 150 ms.
+                # Require the final frame itself to have finished loading.
+                settle(ed, 1.25)
                 ed.wait(lambda: "Loading " not in ed.lines.get(ed.rows - 1, ""))
-                settle(ed, 0.15)
             else:
                 settle(ed, 0.42 if not step or opening or str(step).startswith(":") else 0.24)
             assert working_files(root) == files, (case, step)
