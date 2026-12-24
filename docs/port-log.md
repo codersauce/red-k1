@@ -153,6 +153,18 @@ At `d519c08`, only the [Markdown layout tests](../tests/markdown-images.k1) chan
 
 The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91098`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 930 tests per runtime configuration. The process suite took 175.366 seconds, with 555 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,151 ms alongside a virtual machine and other checks.
 
+### Validating plugin options before changing an installation
+
+An earlier K1 build removed a disposable plugin and its test data when `--purge` appeared twice. Both Rust references rejected the command. At `6c93894` (tree `0778b28e`), K1 rejects that request with status 2 and leaves the installed record and data intact.
+
+The [installation test](../tests/package_test.py) checked eight malformed requests. It also verified that `plugin update -- --all` treats `--all` as a literal plugin ID. A final valid purge removed the intended installation and data while keeping the source manifest.
+
+The first plain-output comparison matched 24 of 224 reports against isolated Rust `80d78e10`. The final Mac development build matched all 748 [offline reports](../tests/parity/package_arguments.py) per reference against that terminal and the published 0.17.0 release. The driver ran 374 argument lists through both pipes and pseudoterminals. It compared exit status and both output streams, accounting for the executable name, profile location and grammar trust wording.
+
+Each reference also matched ten plugin command results, nine tool approval transcripts and eight native grammar records. Additional comparisons against the isolated terminal covered 125 help routes, 101 key argument lists, 108 stream and color checks, 144 language argument lists with 277 reports, 212 tool argument lists with 424 reports, 59 configuration and standard-input cases, and 439 plugin author checks.
+
+The Mac build passed 930 sanitizer tests. Of 111 focused process tests, 110 passed and one Linux-only test skipped.
+
 ### Listing and exporting runtime files
 
 At `18d4ea6` (tree `fd091974`), K1 formats output and error messages independently according to which stream goes to a terminal. It checks the planned module exports before writing. Three conflict cases in temporary directories left the original contents unchanged.
@@ -168,7 +180,7 @@ The [runtime file comparisons](../tests/parity/runtime_files.py) checked `--runt
 
 The Mac development build ran separately against isolated Rust `80d78e10` and the published 0.17.0 terminal. The full pipe comparison matched 149 reports and all 199 files byte for byte per reference. The [runtime checker](../tools/runtime.py) verified 199 assets. The build passed `make check` and 930 sanitizer tests. Of 156 focused process tests, 155 passed and one Linux-only test skipped.
 
-The Windows x64 build at `18d4ea6` passed static checks.
+The Windows x64 and Intel Mac builds at `18d4ea6` passed static checks.
 
 ### Applying a completion and its import together
 
@@ -424,7 +436,7 @@ GitHub marked #533, #535, #536, #548 and #553 closed at 07:14 UTC. A check of al
 
 This was a source review only. At 07:46:55 UTC the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated build at `df7fd7f5` still needed Vimlet 0.2.2. The [editor inventory](#current-editor-inventory) and K1 comparison evidence remain at `80d78e10`.
 
-At 08:46 and 09:46 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
+At 08:46, 09:46 and 10:45:49–10:46:05 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
 
 ### Keeping existing indentation when Helix opens a line
 
