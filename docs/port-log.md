@@ -137,6 +137,28 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Applying a completion and its import together
+
+At `decd8f5` (tree `052bcefa`), Vim and Helix keep the selected completion while the language server supplies its import edits. K1 checks the server, document, range and caret before applying the result as a single edit. If an import needs another lookup, K1 retries once while preserving the typed prefix. A pending lookup expires after 20 seconds.
+
+The first [deferred completion comparison](../tests/parity/completion_resolve.py) at `466d04c` passed three of nine histories. A later candidate passed 31 of 33. Two requests lacked an explicit null field. Both references matched all 33 after the correction. An existing echo case then exposed a separate need to treat `textEdit: null` as an absent edit.
+
+The expanded run captured one preview early. After waiting for the document and popup, all 42 histories passed against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison covered 357 direct screen matches, nine independent screen checks and 121 saves per editor. Of the requests, 81 matched and K1 sent four more to retry imports. Tests with two local servers also checked a matching request ID from the wrong server and 24 replacement cycles.
+
+The final Mac development build passed `make check`, 927 sanitizer tests and 124 process tests. All 38 groups against the isolated terminal and ten against the release passed. Both runs included 71 local completion screens, 19 saves and 11 requests. The isolated run also covered the following cases.
+
+| Area | Screens | Requests | Saves per editor |
+| --- | ---: | ---: | ---: |
+| Word completion | 117 | — | — |
+| Multi-cursor completion | 472 | — | 156 |
+| Helix completion | 442 | 79 | 65 |
+| Menus inside snippets | 474 | 25 | 162 |
+| 41 snippet histories | 1,014 direct and 116 separate | — | 410 |
+
+**Installed language servers before the final caret check.** The [rust-analyzer test](../tests/parity/rust_import.py) used version 1.99.1 (`58cf8f9c`) and a temporary offline Cargo project. It waited for the missing-name diagnostic, accepted one completion and compared the editor before saving. Earlier trials included six of ten matches with missing label details, five of six with a save notice still visible in one editor, and a timeout after 51 requests and 50 cancellations.
+
+After the timing and cleanup retries, the test matched all six rust-analyzer screens and four saves per editor against each reference. Apple clangd 21.0.0 with `--sync` matched all 28 screens per reference and the saved bytes.
+
 ### Completing a word inside a Vim snippet
 
 At `466d04c` (tree `76f66636`), Tab accepts a visible completion before moving to the next argument. For example, accepting `alpha` in `call(a, next, last)` leaves the caret in the first argument. The next Tab selects `next`. When the menu has no matches, Tab and Shift-Tab navigate the fields again.
