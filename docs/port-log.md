@@ -134,6 +134,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Indenting new Helix lines from a single snapshot
+
+At `cf1360b` (tree `fedf31ddbe52`), Helix uses syntax rules for `o`, `O` and Enter. All insertion points share one scan of the original document. For a single split, K1 can reuse the tracked syntax tree without changing it. If the text exceeds 2 MiB or analysis runs out of time, K1 keeps the existing indentation.
+
+The [open-line tests](../tests/parity/helix_open_lines.py) check the Insert column before Escape can remove unused indentation. At `b01662c`, 19 of 80 new histories matched. Saved bytes differed in 58 cases and only the screen differed in three. The development build at `cf1360b` matched all 400 screens and 160 saves in those 80 histories against each Rust reference.
+
+The first published-release run passed 21 of 22 groups. One TSX capture still showed Insert mode after Escape. Once the driver waited for the mode change, the same executable passed all 22 groups against each reference.
+
+| Reference | Open-line histories | Direct screens | Separate checks | Saves per editor |
+| --- | ---: | ---: | ---: | ---: |
+| Isolated Rust `80d78e10` | 132 | 649 | 32 | 276 |
+| Published 0.17.0, excluding four final-CR cases | 128 | 649 | 12 | 268 |
+
+The [earlier CRLF and standalone CR controls](#keeping-existing-indentation-when-helix-opens-a-line) still apply. A strict six-case sample against the isolated build showed all 32 raw differences. Each reference also matched 114 CLI indentation reports and 15 conditional cases.
+
+The Mac development build passed 908 sanitizer tests. All 101 groups against isolated Rust passed, covering 695 cases across paste indentation (361), paste formatting (47), comments (106), Helix indentation units (49) and opening lines (132).
+
 ### Upstream source review of register, cursor and panel changes
 
 At 07:46 UTC on December 24, upstream main and the clean source checkout pointed to [`0479d2da`](https://github.com/codersauce/red/commit/0479d2da87d19033b1a8225046432ae74315c951) from [PR #573](https://github.com/codersauce/red/pull/573), directly after [`3d23e0d8`](#upstream-source-review-of-picker-and-selection-changes). The source changes cover register prefixes, matching nearby Windows line endings, visible dots for control characters, hover displays and panel sizing.
