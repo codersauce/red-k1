@@ -44,6 +44,7 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `4762a02` | 6,308 | 2,234 | 4,070 | 4 |
 | `9706b7b` | 6,308 | 2,091 | 4,213 | 4 |
 | `fcd8a08` | 6,308 | 1,952 | 4,352 | 4 |
 | `aa46e1e` | 6,308 | 1,734 | 4,570 | 4 |
@@ -52,24 +53,30 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `9706b7b`, 139 new partial records brought the total to 1,377. All 1,238 earlier records stayed unchanged. The 1,285 distinct test references resolved in 228 file revisions across 40 commits. Five scope tests passed. Both inventories still fail `--accept`.
+At `4762a02`, the evidence file grew by 147 records to 1,524. Four additions describe Git and Document Symbols files already counted in the plugin group. These records replace the group result for those files, so **143 additional entries** gained partial coverage. The other 61 plugin files still use the group result.
 
-**Coverage by area at `9706b7b`.** All 62 syntax queries now have partial evidence. The [incompatible parser cases](#selecting-helix-functions-with-the-documents-own-language-rules) cover only fallback and error handling. Successful use with those languages’ own grammars still needs separate checks. No entry has full verification. Of the 4,213 unverified entries, 3,841 are Rust tests and 372 fall in other areas. The four blocked entries cover native Intel Mac and Windows execution.
+Four records gained updated evidence while keeping their earlier test references. The remaining 1,373 records stayed unchanged. The 1,605 distinct test references resolved in 273 file revisions across 51 commits. Five scope tests passed and both area reports matched their inventory totals. Both inventories still fail `--accept`.
+
+**Coverage by area at `4762a02`.** No entry has full verification. Of the 4,070 unverified entries, 3,719 are Rust tests and 351 fall in other areas. The four blocked entries cover native Intel Mac and Windows execution.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 204 | 243 | 0 | 447 |
+| Editor actions | 214 | 233 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
-| Ex commands | 62 | 33 | 0 | 95 |
+| Ex commands | 69 | 26 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
-| Vim bindings | 179 | 85 | 0 | 264 |
+| Vim bindings | 181 | 83 | 0 | 264 |
 | Palette, settings and themes | 402 | 0 | 0 | 402 |
 | Parsers | 9 | 0 | 0 | 9 |
 | Plugin files, calls, events and Lua helpers | 323 | 0 | 0 | 323 |
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 2 | 2 | 4 | 8 |
-| Workflows | 14 | 9 | 0 | 23 |
-| Rust tests | 660 | 3,841 | 0 | 4,501 |
+| Workflows | 16 | 7 | 0 | 23 |
+| Rust tests | 782 | 3,719 | 0 | 4,501 |
+
+At `9706b7b`, 139 new partial records brought the total to 1,377. All 1,238 earlier records stayed unchanged. The 1,285 distinct test references resolved in 228 file revisions across 40 commits. Five scope tests passed. Both inventories failed `--accept`.
+
+All 62 syntax queries had partial evidence at `9706b7b`. The [incompatible parser cases](#selecting-helix-functions-with-the-documents-own-language-rules) cover only fallback and error handling. Successful use with those languages’ own grammars still needs separate checks. At that revision, 204 editor actions, 62 Ex commands, 179 Vim bindings, 14 workflows and 660 Rust tests had partial coverage.
 
 At `fcd8a08`, 218 new individual records brought the total to 1,238. All 1,020 earlier records stayed unchanged. The 1,156 distinct test references resolved in 207 file revisions across 37 commits. Five scope tests and both catalog checks passed. Both inventories failed `--accept`. Partial coverage then included 194 editor actions, 59 Ex commands, 169 Vim bindings and 606 Rust tests. Of the 4,352 unverified entries, 3,895 were Rust tests and 457 fell in other areas.
 
