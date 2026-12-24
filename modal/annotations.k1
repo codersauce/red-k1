@@ -95,13 +95,31 @@ ns for app {
     self.view().annotation = 0
   }
 
+  // Only suggest a key that runs the action by itself. Space C, for
+  // example, edits source comments in Helix and can be remapped in Vim.
+  fn sample-notice(*self, first: size, last: size) {
+    let replace = ""
+    let clear = ""
+    for item in commands/host-bindings(self) {
+      if item.mode != 0 break
+      if item.action is :str name {
+        if name == "AddSampleInlineComment" and replace.is-empty() { replace = " · ${item.sequence} replace" }
+        if name == "ClearInlineComments" and clear.is-empty() { clear = " · ${item.sequence} clear" }
+      }
+    }
+    let scope = if first == last "line ${first + 1}" else "lines ${first + 1}–${last + 1}"
+    self.notice("sample comment · $scope$replace$clear")
+  }
+
   fn sample-comment(*self) {
+    if not (self.mode is :normal or self.mode is :lines or self.mode is :visual) return
     let b = self.active()
     let t = self.text()
     let first = t.row(self.view().cursor)
     let last = first
     let comments = self.comments()
-    if self.mode is :lines or self.mode is :visual {
+    let visual = self.visual() and not self.hx.enabled
+    if visual {
       let anchor = t.row(self.view().anchor)
       last = first.max(anchor)
       first = first.min(anchor)
@@ -124,7 +142,12 @@ ns for app {
       return
     }
     let entry = self.notes.add(b, first, last, SAMPLES.[index], "", "")
+    if visual {
+      self.normal()
+      self.moved(t.start(first))
+    }
     self.view().annotation = entry.serial
+    self.sample-notice(first, last)
   }
 
   fn current-comment(*self): ?annotations/group {

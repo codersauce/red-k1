@@ -73,9 +73,11 @@ fn keymap(a: *app): span[binding] { bindings-for(configured-keys(a)) }
 
 // Rust's Helix palette lists the native host bindings. The shortcut
 // explorer and Vim palette both read the configured keymap.
-fn palette(a: *app): span[row] {
-  collect(a, if a.hx.enabled bindings-for(FELIX) else keymap(a))
+fn host-bindings(a: *app): span[binding] {
+  if a.hx.enabled bindings-for(FELIX) else keymap(a)
 }
+
+fn palette(a: *app): span[row] { collect(a, host-bindings(a)) }
 
 fn bindings-for(keys: json): span[binding] {
   let entries: list[binding] = []

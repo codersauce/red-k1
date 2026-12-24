@@ -117,6 +117,38 @@
     assert(not encoded.contains-string(note.message))
   }
 
+  fn(test-runtime) sample-comment-hints-use-standalone-actions-in-the-active-keymap() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("main.rs", "fn run() {}\nsecond\n", :none)
+    let config = "[keys.normal]\nF6='AddSampleInlineComment'\nF7='ClearInlineComments'"
+    test-mapped-input/configure(a, "$config\n[keys.normal.\" \"]\nC='DeleteCurrentLine'\nX='DeleteCurrentLine'")
+    test-editor/keys(a, ["<F6>"])
+    assert-equals(a.msg, "sample comment · line 1 · F6 replace · F7 clear")
+    test-editor/keys(a, ["<F6>", "<F7>"])
+    assert(a.notes.entries.is-empty())
+    a.hx.enabled = true
+    test-editor/keys(a, [" ", "V"])
+    assert-equals(a.msg, "sample comment · line 1 · Space V replace · Space X clear")
+    test-editor/keys(a, [" ", "V", " ", "X"])
+    assert(a.notes.entries.is-empty())
+    assert-equals(b.data.revision, 0)
+  }
+
+  fn(test-runtime) a-sample-on-a-reverse-visual-selection-returns-to-the-start-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("", "one\ntwo\nthree\n", :none)
+    test-editor/keys(a, ["2", "j", "V", "k", " ", "C"])
+    assert(a.mode is :normal)
+    assert-equals(a.view().cursor, 4)
+    assert-equals(a.msg, "sample comment · lines 2–3 · Space C replace · Space X clear")
+    assert-equals(a.notes.entries.[0].first.row, 1)
+    assert-equals(a.notes.entries.[0].last.row, 2)
+    assert-equals(b.data.revision, 0)
+  }
+
   fn(test-runtime) sample-comment-replacement-and-clear-keep-the-document-clean() {
     let a = editor/new()
     defer editor/destroy(a)
