@@ -127,6 +127,10 @@ On Mac, two initial failures in the synthetic freedesktop cases led to five pass
 
 The Linux candidate (`1039b55c47bf`) used `93ad916` with the `7b84990` parser and K1 tests, before the Git changes. Verification covered all 1,714 source files. Before the extra readiness check, all 12 K1 Lua replies, restored files and retained files and records matched a separate harness using the exact Rust `80d78e10` filesystem module with `trash` 5.4.0. The harness excluded file transfers. The upstream damaged-record test also passed. K1 passed its self-check, nine focused sanitizer checks and six process tests, with one Finder skip.
 
+The frozen Apple Silicon archive at `7b84990` (terminal digest prefix `8644e16f423a`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 880 tests in each of the ordinary, optimized and sanitized runs. The process suite took 161.572 seconds, with 547 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks for input, the project tree, undo, drafts and menus, including a 1080 × 680 capture.
+
+A separate development build overlapped part of validation. No guest ran during the benchmark. It completed 100,000 moves and redraws in 2,087 ms, using up to 87,736 bytes of scratch space and retaining 3,641 bytes for the frame.
+
 ### Sharing Git status counts across visible files
 
 Previously, K1 immediately started a second count after a 2.25-second `git status`, dropped a count held past five seconds and could start a second reader when switching files in one repository. At `30c0949`, each visible repository shares one reader. K1 keeps the previous totals while refreshing, waits two seconds after completion before refreshing again and limits each job to 30 seconds. The reader disables optional Git locks and `fsmonitor`.
