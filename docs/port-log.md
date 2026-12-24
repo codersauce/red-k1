@@ -224,6 +224,10 @@ The frozen Mac terminal passed 64 of 64 groups against isolated Rust `80d78e10`.
 
 The comparison also covered all 109 Helix routes, 34 structural histories and 17 [macro cases](../tests/parity/helix_macro_targets.py). An earlier launcher invocation named the missing module `helix_macros` and ran no cases. The completed run used `helix_macro_targets`.
 
+**Windows x64 at `8b2ef79`.** The console (`a005846f35b2`) and desktop (`3394b1d34da5`) ran under Wine 8 in an offline Debian guest. All seven input checksums matched. The desktop checks covered synthetic Ctrl-Shift-J input, undo, drafts and tree navigation. The host verified the 1072 × 634 frame (`fd2447d4a9e8`) and the 160 × 168 picture (`bf3d09115b19`), including colors, seams, orientation and transparency.
+
+Other checks passed for the private console, Helix shell commands, Lua, filetype detection, tools and exports. Recovery tests covered 26 folders, session name capitalization, reuse of a clean folder and preservation of a prepared 1,010-byte draft. Native Windows execution remains unverified.
+
 ### Following links in a panel transcript
 
 At `2a2055d` (tree `c8841ace`), `]l` and `[l` move between links. Enter, Ctrl-click and double-click use the same destination even when a label wraps. A file link must point to an existing file. A relative path can also match the current file or a unique open file by suffix.
