@@ -51,6 +51,8 @@ Run the [expanded live comparison](../tests/parity/README.md#compare-every-key-w
 
 ## Check both session clients
 
+Use `python3 tests/parity/headless_size.py /path/to/red` on macOS or Linux to check [session owner startup](../tests/parity/headless_size.py). Each run starts the internal owner in a new session with a temporary home. The controls supply dimensions through either a test `tput` or a pseudoterminal. The third case has neither. K1 must start and stop cleanly in all three cases and leave the file unchanged. Add `--strict` to require identical startup outcomes.
+
 Copy [tools/wire-check.rs](../tools/wire-check.rs) to `examples/red_k1_wire.rs` in the isolated Red checkout. Build the example with `cargo build --locked --example red_k1_wire` there. From this repository run the following check with the two Rust executables. It creates a temporary home, waits for each owner to publish a private endpoint and checks file contents after disconnect and explicit save.
 
 ```fish
