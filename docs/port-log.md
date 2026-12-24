@@ -115,6 +115,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Upstream source review of picker and selection changes
+
+On December 24 at 03:31 UTC, GitHub marked four [previously recorded issues](#rust-red-bugs) closed as completed. They cover Document Symbols input (#546), unavailable pickers (#547), Vim line endings (#549) and Visual Block selection (#550).
+
+At 03:45–03:46 UTC, upstream main pointed to [`3d23e0d8`](https://github.com/codersauce/red/commit/3d23e0d852a6859823ead110951f084b4c7bf5bf) from [PR #572](https://github.com/codersauce/red/pull/572). The review covered 17 source files. No executable comparison ran at that revision. On the unmodified source, `cargo tree --locked` still required Wasmtime 48.0.12. The isolated build at `df7fd7f5` still required Vimlet 0.2.2. The [active inventory](#current-editor-inventory) stays at `80d78e10`.
+
 ### Looking up language server positions in mixed line endings
 
 At `bab435c` (tree `d9d036e3`), K1 keeps the editor’s LF row index. For documents with a standalone carriage return, a [second index](../document/line-ranges.k1) records the language server row and its start after each complete KiB scanned. Edits and undo invalidate the affected part of the index. A carriage return next to an edit can gain or lose its paired LF.
