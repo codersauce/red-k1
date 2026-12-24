@@ -8,6 +8,7 @@ type parser = { text: string, at: size, out: string-builder, stops: list[stop] }
 type state = {
   memory: lifetime/region,
   id: size,
+  generation: size,
   window: size,
   revision: size,
   primary: size,
@@ -105,13 +106,14 @@ ns for state {
         best = n
       }
     }
+    if pick < 0 and not forward { pick = self.current }
     if pick < 0 return :none
     self.current = pick
     self.replace = true
     :some self.stops.[pick]
   }
 
-  fn adjusted(*self, i: size, width: size) {
+  fn adjusted(*self, i: size, width: size, leading: bool) {
     let old = self.stops.[i]
     let delta = width - (old.to - old.from)
     for j in 0.until(self.stops.len) {
@@ -122,8 +124,12 @@ ns for state {
         s.from = s.from + delta
         s.to = s.to + delta
       } else if s.from >= old.from and s.to <= old.to and j > i {
-        // Replacing an outer placeholder removes its nested placeholders.
-        s.index = -1
+        // A prefix shifts nested fields. Replacing the enclosing
+        // value retires them so Tab cannot select the new text again.
+        if leading {
+          s.from = s.from + delta
+          s.to = s.to + delta
+        } else { s.index = -1 }
       } else if s.from <= old.from and s.to >= old.to and j < i {
         s.to = s.to + delta
       }

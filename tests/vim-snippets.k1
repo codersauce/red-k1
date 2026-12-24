@@ -1,0 +1,78 @@
+#if k1/test ns test-vim-snippets {
+  use test-editor/keys
+
+  fn example(a: *editor/app, body: string) {
+    let mark = mem/current-arena().mark()
+    let expansion = snippet/parse(body).!
+    let _ = a.install("demo", expansion.text.concat("foo\n"), :none)
+    a.start-insert(0)
+    a.start-snippet(expansion, 0)
+    mem/current-arena().pop-to-mark(mark)
+  }
+
+  fn(test-runtime) editing-a-linked-field-advances-all-its-mirrors-in-one-undo() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    example(a, "\${1:one}=\$1 \${2:two}\$0")
+    assert(a.text().matches("one=one twofoo\n"))
+    keys(a, ["λ", "👋", "<Tab>"])
+    assert(a.text().matches("λ👋=λ👋 twofoo\n"))
+    assert-equals(a.view().cursor, "λ👋=λ👋 ".len())
+    keys(a, ["<S-Tab>", "f", "<Tab>", "z", "<Tab>"])
+    assert(not a.active-snippet())
+    assert(a.snippet.memory.memory.is-none())
+    keys(a, ["!", "<Esc>"])
+    assert(a.text().matches("f=f z!foo\n"))
+    a.key("u")
+    assert(a.text().matches("one=one twofoo\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) indentation-moves-nested-fields-but-replacing-the-parent-retires-them() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    example(a, "\${1:outer \${2:inner}}:\${3:end}\$0")
+    a.key("<A-Tab>")
+    assert(a.text().matches("    outer inner:endfoo\n"))
+    assert-equals(a.view().cursor, 4)
+    a.key("<Tab>")
+    assert-equals(a.view().cursor, "    outer ".len())
+    keys(a, ["<S-Tab>", "w", "o", "r", "d", "<Tab>"])
+    assert-equals(a.view().cursor, "word:".len())
+    keys(a, ["x", "<Tab>", "!", "<Esc>"])
+    assert(a.text().matches("word:x!foo\n"))
+    a.key("u")
+    assert(a.text().matches("outer inner:endfoo\n"))
+  }
+
+  fn(test-runtime) replacing-indented-snippet-text-resets-the-real-insertion-point() {
+    for key in ["<C-Tab>", "<A-Tab>"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      example(a, "\${1:one}=\${2:two}\$0")
+      keys(a, [key, "Y"])
+      assert-equals(a.view().cursor, 1)
+      keys(a, ["Z", "!", "<Tab>"])
+      assert(a.text().matches("YZ!=twofoo\n"))
+      assert-equals(a.view().cursor, 4)
+      keys(a, ["?", "<Esc>"])
+      assert(a.text().matches("YZ!=?foo\n"))
+    }
+  }
+
+  fn(test-runtime) a-field-never-replaces-text-in-a-reloaded-document-or-another-pane() {
+    for same in [true, false]: span[bool] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      example(a, "\${1:field}\$0")
+      assert(a.active-snippet())
+      if same { a.active().generation = a.active().generation + 1 }
+      else { assert(a.split(true)) }
+      assert(not a.active-snippet())
+      assert(not a.snippet-input("x", false))
+      assert(a.snippet.memory.memory.is-none())
+      assert(a.text().matches("fieldfoo\n"))
+    }
+  }
+}

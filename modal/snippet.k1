@@ -9,6 +9,7 @@ ns for app {
     let snip = self.snippet.&
     snip.close()
     snip.id = self.view().buffer-id
+    snip.generation = self.active().generation
     snip.window = self.window-identity()
     snip.revision = self.active().data.revision
     snip.current = -1
@@ -28,7 +29,6 @@ ns for app {
       if self.hx.enabled self.hx-snippet-ranges(s.index != 0)
       else self.moved(s.from)
       if s.index == 0 snip.close()
-      else if not self.hx.enabled self.say("Field ${s.index} · Tab next   Shift-Tab previous")
     }
   }
 
@@ -48,25 +48,56 @@ ns for app {
     self.hx-cursor()
   }
 
-  fn snippet-input(*self, key: string, paste: bool): bool {
+  fn active-snippet(*self): bool {
+    let snip = self.snippet.&
+    if snip.id == 0 or not self.mode is :insert return false
+    let b = self.active()
+    snip.id == b.data.id and snip.generation == b.generation and snip.revision == b.data.revision and
+      snip.window == self.view().identity
+  }
+
+  fn snippet-input(*self, raw: string, paste: bool): bool {
     let snip = self.snippet.&
     if snip.id == 0 return false
     let b = self.active()
-    if (not self.mode is :insert) or b.data.id != snip.id or b.data.revision != snip.revision or
-       self.view().identity != snip.window {
+    if not self.active-snippet() {
       snip.close()
       return false
     }
-    if (not paste) and (key == "<Tab>" or key == "<S-Tab>") {
-      self.select-stop(key == "<Tab>")
+    if (not paste) and (raw == "<Tab>" or raw == "<S-Tab>") {
+      self.select-stop(raw == "<Tab>")
       return true
     }
+    let vim = (not paste) and not self.hx.enabled
+    if vim and (not self.mapping.running) and self.custom-binding("insert", setting-key(raw)).is-some() return false
+    // A Vim field owns unbound motion keys. A modified character still
+    // inserts its text, just as it does outside a snippet.
+    let key = if vim self.file-input-token(raw) else raw
+    if vim {
+      if key.is-empty() return true
+      if raw is {
+        "<Left>" or "<Right>" or "<Up>" or "<Down>" or "<Home>" or "<End>" or "<Delete>" or
+        "<A-Enter>" or "<C-Enter>" -> return true,
+        _ -> {}
+      }
+    }
     let back = (not paste) and (key == "<BS>" or key == "<C-h>")
-    if (not paste) and (not back) and (not literal(key)) { snip.close(); return false }
+    let indent = vim and key == "<Tab>"
+    if (not paste) and not (back or indent or literal(key)) { snip.close(); return false }
+    let multi = self.owns-multi()
     let active = snip.stops.[snip.current]
     let t = self.text()
-    let previous = if snip.replace "" else t.slice(active.from, active.to)
-    let new = if back previous.take(unicode/previous(previous, previous.len())).copied() else previous.concat(key)
+    // A modified Tab inserts indentation and leaves the field selected.
+    // Replacing it next must put the caret at the new end of the field.
+    let leading = indent and snip.replace
+    let at = self.view().cursor
+    let previous = if snip.replace and not leading "" else t.slice(active.from, active.to)
+    let inserted = if indent self.snippet-indent(at) else key
+    let new = if back previous.take(unicode/previous(previous, previous.len())).copied()
+              else if leading {
+                let offset = (at - active.from).max(0).min(previous.len())
+                previous.take(offset).concat(inserted).concat(previous.drop(offset))
+              } else previous.concat(inserted)
     if new.len() > 131072 { self.warn("Snippet field exceeds limit"); return true }
     let projected = t.len()
     for s in snip.stops {
@@ -80,12 +111,25 @@ ns for app {
       let i = snip.stops.len - 1 - n
       let s = snip.stops.[i]
       if s.index != active.index continue
-      if self.edit(s.from, s.to, new) snip.adjusted(i, new.len())
+      if self.edit(s.from, s.to, new) snip.adjusted(i, new.len(), leading)
     }
     snip.revision = b.data.revision
-    snip.replace = false
+    if multi { self.multi.revision = snip.revision }
+    snip.replace = leading
     if self.hx.enabled self.hx-snippet-ranges(false)
+    else if leading self.moved(at + inserted.len())
     else self.moved(snip.stops.[snip.current].to)
     true
+  }
+
+  // Keep any whitespace before the field outside its edit range.
+  fn snippet-indent(*self, at: size): string {
+    let options = self.indent-options()
+    let t = self.text()
+    let prefix = t.slice(t.start(t.row(at)), at)
+    let hard = options.tabs()
+    let col = unicode/column(prefix, prefix.len(), hard)
+    let soft = options.editing(prefix.drop-while(fn c. c == ' ' or c == '\t').is-empty()) ? hard
+    options.whitespace(col, soft.next(col))
   }
 }

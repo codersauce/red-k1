@@ -3,6 +3,14 @@ use std/json/json
 
 ns for app {
   fn apply-patches(*self, changes: *list[lsp/patch], source: doc/origin): result[empty, string] {
+    self.apply-and-place(changes, source, fn _. {})
+  }
+
+  // Commit only after a completion has selected its first field. The
+  // completion's redo and the next insertion's undo share that location.
+  fn apply-and-place(
+    *self, changes: *list[lsp/patch], source: doc/origin, place: some fn *app -> empty
+  ): result[empty, string] {
     let b = self.active()
     if b.readonly return :err "Read-only buffer"
     let _ = lsp/validate(b.data.text.&, changes).try
@@ -17,6 +25,7 @@ ns for app {
     }
     self.clamp(insert)
     self.restore-hx-cursor()
+    place(self)
     let _ = b.data.commit(self.view().cursor)
     if insert self.begin(:user)
     :ok
@@ -125,11 +134,11 @@ ns for app {
       if patch.stop <= primary.start { dest = dest + patch.text.len() - (patch.stop - patch.start) }
     }
     patches.append(primary)
-    let _ = self.apply-patches(patches.&, :lsp).try
-    self.moved(dest)
-    if self.mode is :insert and change.snippet is :some expansion {
-      self.start-snippet(expansion, dest - primary.text.len())
-    }
-    :ok
+    let fields = change.snippet
+    let base = dest - primary.text.len()
+    self.apply-and-place(patches.&, :lsp, fn[dest, fields, base] a. {
+      if a.mode is :insert and fields is :some expansion a.start-snippet(expansion, base)
+      else a.moved(dest)
+    })
   }
 }

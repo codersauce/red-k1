@@ -442,10 +442,6 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
 
 fn selected(a: *app, t: *doc/text, at: size, row: size): bool {
   let w = a.view()
-  if a.snippet.id == w.buffer-id and a.snippet.replace and (a.mode is :insert) {
-    let field = a.snippet.stops.[a.snippet.current]
-    if at >= field.from and at < field.to return true
-  }
   if a.hx.enabled {
     let ranges = a.active().selected.ranges
     let lo: size = 0

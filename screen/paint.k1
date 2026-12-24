@@ -143,8 +143,7 @@ fn draw-content(
   let spans: span[highlight/run] = if tail [] else part.declaration ?
     highlight/runs(b.syntax.&, l.source, t, part.start, part.end)
   let snip = a.snippet.&
-  let field: ?snippet/stop = if focus and a.hx.enabled and snip.replace and snip.id == b.data.id and
-     snip.revision == b.data.revision and snip.window == w.identity {
+  let field: ?snippet/stop = if focus and snip.replace and a.active-snippet() {
     :some snip.stops.[snip.current]
   } else :none
   while at < text.len() and col < left + l.width {
@@ -172,6 +171,8 @@ fn draw-content(
         if field is :some s and first >= s.from and first < s.to {
           colors.bg = if (selection is :point) :hx-field-point else :hx-field
         }
+      } else if field is :some s and first >= s.from and first < s.to {
+        colors.bg = if active :hx-active-selection else :hx-selection
       } else if multi {
         colors = cover.colors(colors, active)
       } else if focus and (in-block or selected(a, t, first, part.row)) {
