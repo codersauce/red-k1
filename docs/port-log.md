@@ -198,6 +198,8 @@ The wider isolated comparison passed 91 of 96 groups. One task case and four lay
 
 In a separate [linewise block paste](../tests/parity/vim_block_lines.py) case, the driver read the previous file bytes after undo. Eight retries passed. With a 200 ms delay, the diagnostic saw stale bytes twice before the wait change and the correct bytes twice afterward. A later capture still showed Visual Block mode too early. The `e2909e0` driver waits for a mode or position change and fresh bytes for each write. All 36 block histories passed, with 312 direct screens, 14 separate screen checks, 68 matching saves and four independent byte checks. The original causes remain open.
 
+The frozen Apple Silicon archive at `7f54d2d` (terminal digest prefix `10df11f2129c`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 942 tests per runtime configuration. The process suite took 174.472 seconds, with 571 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks. The benchmark completed 100,000 moves in 2,740 ms while a Debian QEMU guest and other tests were active.
+
 ### Highlighting and selecting code inside Markdown and HTML
 
 At `73dd1fd` (tree `c2545584`), [injection rules](../services/syntax-injections.k1) can name a language directly or read it from the document. A fixed name takes precedence. A document can select a bundled parser or an alias for one. Text inside a code fence cannot load a native library.
@@ -622,7 +624,7 @@ GitHub marked #533, #535, #536, #548 and #553 closed at 07:14 UTC. A check of al
 
 This was a source review only. At 07:46:55 UTC the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated build at `df7fd7f5` still needed Vimlet 0.2.2. The [editor inventory](#current-editor-inventory) and K1 comparison evidence remain at `80d78e10`.
 
-At 08:46, 09:46, 10:45:49–10:46:05 and 11:46 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
+Checks at 08:46, 09:46, 10:45:49–10:46:05 and 11:46 UTC still found upstream main at `0479d2da`. The December 24 check at 12:45:55–12:46:06 UTC confirmed the same revision and the same registry limits for Wasmtime and Vimlet. The active target remained `80d78e10`.
 
 ### Keeping existing indentation when Helix opens a line
 
