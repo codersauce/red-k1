@@ -149,6 +149,10 @@ The Mac development build ran two local comparisons against each of isolated Rus
 
 The build passed `make check`, 915 sanitizer checks and 51 process tests.
 
+**Helix completion on the same Mac development binary.** Waiting for the completion list brought the wider run to 11 of 12 groups against isolated Rust `80d78e10`. One subgroup matched 37 of 38 screens, five requests and nine saves. After Enter, the capture showed signature help only in K1. A separate trace from each editor showed the same two requests and the popup.
+
+At `a03c53b`, only the [Helix completion driver](../tests/parity/helix_completion.py) changed. It waits for the requested list, the signature after accepting an item and the next server request after each field change. Input bursts stayed intact. All 11 Helix groups then matched across 43 histories, 442 screens, 79 requests and 65 saves. The original cause remains unconfirmed.
+
 ### Resolving modified Vim keys before inserting text
 
 At `6d952ed` (tree `4ecfa5bbee5e`), an active command or custom mapping takes precedence over text entry. In a Vim file, an unbound Ctrl or Alt character in Insert mode types that character at each caret. For example, Ctrl-W types `w`. Ctrl-L inserts nothing when there is no suggestion to accept.
