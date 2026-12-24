@@ -40,6 +40,8 @@ At `a5f31cd`, K1 moved the editor reference to [Rust Red `80d78e10`](https://git
 
 The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
 
+The [bundled runtime files](#showing-the-document-symbols-filter-before-results-arrive) have a separate source revision, `ee5bda74`. Four shipped assets changed relative to the editor reference. The tests for those files used updated scripts on existing Rust hosts.
+
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
 | `9706b7b` | 6,308 | 2,091 | 4,213 | 4 |
@@ -183,6 +185,20 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 ### Verifying the Apple Silicon archive at f91258e
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
+
+### Showing the Document Symbols filter before results arrive
+
+At `8aa9aa9` (tree `7b929a68`), the Document Symbols picker shows typed filter text while the server is still working. With the newer script alone, six queries remained invisible until the reply arrived. K1 now delivers queued input before direct filter edits and checks for cancellation or a change of target.
+
+**Runtime source and editor builds.** The [importer](../tools/runtime.py) read 337 inputs from Git objects at [`ee5bda74`](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff). A disposable clone with an older checkout produced 338 expected outputs including the manifest and preserved an existing local edit. A missing revision was rejected before writing. Of 199 exported assets, the four changed files were the Git commit and controller modules, the Document Symbols script and its test.
+
+The [source comparison](../tests/parity/runtime_source.py) matched all 199 K1 exports byte for byte. The isolated Rust `80d78e10` host and the published 0.17.0 terminal each ran the updated Lua files in temporary profiles. Both comparisons matched 13 plugin declarations after normalizing source paths, 40 plugin tests and 13 exact fixture results. The host reference stayed at `80d78e10`. These checks did not run a full `ee5bda74` editor build.
+
+An intermediate comparison against the older embedded scripts matched 23 of 26 plugin author reports. All 149 runtime reports matched, but only 195 of 199 files matched. Separate checks of those scripts covered 12 protected input histories, 13 K1 saves and four Rust saves including undo.
+
+The [filter comparison](../tests/parity/symbol_input.py) with the updated Symbols script matched ten styled screens per reference, covering pending and completed requests. It waited for the same spinner cell and checked the cursor and filter label. All 26 groups against the isolated editor passed, including seven symbol groups, three symbol input groups and 16 Lua picker groups.
+
+The Mac development build passed 51 process tests. Before the final K1 burst-input test, 956 sanitizer tests passed. Nine focused checks afterward covered input order and Escape.
 
 ### Keeping Git Submit and Cancel tied to the original draft
 
