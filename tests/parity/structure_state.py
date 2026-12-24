@@ -6,16 +6,23 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from editor import compare_cases
-from vim_structure import CASES, launch
+import vim_language_objects
+import vim_structure
 
+# Three Blood fixtures share names with the original structure histories.
+CASES = {**vim_structure.CASES,
+         **{"bundled-" + key: value for key, value in vim_language_objects.CASES.items()}}
 SPECIAL = {"\x1b": "<Esc>", "\x0f": "<C-o>", "\t": "<C-i>", "\r": "<Enter>", "\x12": "<C-r>"}
 
 
 def cases(names):
     result = []
     for name in names:
-        settings = launch(name)
-        if settings["overrides"]:
+        if name.startswith("bundled-"):
+            settings = vim_language_objects.launch(name.removeprefix("bundled-"))
+        else:
+            settings = vim_structure.launch(name)
+        if settings.get("overrides"):
             # The live comparison applies explicit settings to both processes.
             continue
         source, steps, *_ = CASES[name]

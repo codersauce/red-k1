@@ -129,6 +129,9 @@ bundled syntax IDs. The [language cases](vim_language_objects.py) specify
 the expected file bytes for each selection, deletion, jump and swap. The same
 keys must restore the original bytes on undo. HTML's comment query only
 selects the whole comment, so deleting its interior leaves the file unchanged.
+The [key-by-key driver](structure_state.py) also runs these histories. Prefix
+an individual language case with `bundled-`, as in `bundled-blood-function`,
+to distinguish it from the earlier structural tests.
 
 Run `python3 tests/parity/query_injections.py $red` for syntax embedded in
 Markdown and HTML. The [tests](query_injections.py) cover fixed and captured
