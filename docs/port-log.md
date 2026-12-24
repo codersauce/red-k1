@@ -198,6 +198,8 @@ The first Mac development run passed 13 of 14 Git process tests. After fixing a 
 
 **Frozen Apple Silicon archive at `fc911dd`.** The terminal (`f68b3e332116`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 990 tests per runtime configuration. The process suite took 236.158 seconds, with 617 passes and three skips. The desktop build passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,016 ms under load.
 
+On the same frozen Mac terminal, all 43 comparison groups passed against the complete Rust `80d78e10` build. The run covered both job orders under two themes, 47 selection cases, 11 hunk cases, 32 dashboard histories, 19 commit cases, 19 dialog cases and 67 range cases. The Git marker colors still used separate checks.
+
 ### Keeping Vim history keys in order during a definition request
 
 At `945e650` (tree `f44e7b0c`), K1 can queue up to 100 history steps while Vim waits for a `gd` reply. Ctrl-O, Ctrl-I and direct mappings run in order after the jump. A mapped jump counts as one step. A failed jump or the end of the history stops later recorded edits. A new manual key still works.
@@ -236,6 +238,12 @@ After the final naming cleanup, the optimized Mac executable (`6f22170b373b`) pa
 The frozen Apple Silicon archive at `dbf77f6` (tree `f6ee3c90`, terminal digest prefix `30230868e8f9`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 986 tests in each of the ordinary, optimized and sanitized runs. Of 615 process tests, 612 passed and three skipped in 224.708 seconds. The desktop build passed strict verification of its ad hoc signature and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,215 ms with a guest active.
 
 **Frozen Git comparison against the complete Mac terminal.** The first launcher named a nonexistent `git_amend` module and ran no cases. The six-script run at `dbf77f6` then passed 41 of 42 groups. Before unstaging in `shifted-index`, a marker on the first row used RGB 229, 72, 77 in Rust and 123, 44, 49 in K1. File and index checks passed. The color discrepancy remains open.
+
+**First Debian run at `dbf77f6`.** The guest verified 1,807 input files. K1 passed 985 tests per runtime configuration, both self-checks including the 128 MiB limit, and 22 keyboard cases. Of 615 process tests, 608 passed and seven skipped in 519.076 seconds. The host rechecked package `69c7c4b3d542`. The installed executable matched the built terminal (`377f9c97913e`). Both passed all 63 replays.
+
+Against the complete Linux Rust `80d78e10` terminal (`3618bfeba7cc`), six keyboard profiles covered 24 attachments and 88 saves. The owner comparisons matched 98 screens directly and checked four separately. Client comparisons matched 92 directly and checked ten separately. Twenty Vim routes matched 48 screens.
+
+The overall guest command reported `PROCESS_FAILED` during the additional Git comparisons. In a Rust reset trial, the path disappeared between the existence check and the read. A separate hunk boundary test expected line 2 while the K1 capture still showed line 1. The check of the saved deletion then failed. The cause of the movement discrepancy remains open.
 
 ### Building the complete Rust terminal at 80d78e10
 
