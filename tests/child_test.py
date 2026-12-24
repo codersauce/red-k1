@@ -36,7 +36,10 @@ class ChildTest(unittest.TestCase):
                 ed.send(":!python3 check.py\r")
                 ed.sees("Shell finished")
                 self.assertIn("handle closed", ed.screen)
-                ed.send("\x1b")
+                # A job update can redraw before the terminal resolves Esc.
+                # Wait for the file cursor before sending the command.
+                ed.send("\x1b", frame=False)
+                ed.wait(lambda: "Jobs ·" not in ed.screen and ed.cursor is not None and "source text" in ed.screen)
                 ed.quit()
             finally:
                 ed.close()
