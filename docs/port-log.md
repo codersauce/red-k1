@@ -220,6 +220,10 @@ The final [Mac development comparison](../tests/parity/lua_command_input.py) cov
 
 An earlier version also rejected a fresh `x` after a target change. The corrected behavior passed focused checks. The 19 focused sanitizer tests included a late success and a late rejection. In 32 cycles, the test queued `l` and `h`, resumed input in order and checked that the queue released its storage.
 
+Before the final invocation ID change, a wider Mac development comparison passed 82 of 82 groups against the complete Rust `80d78e10` terminal.
+
+The frozen Apple Silicon archive at `e248fa5` (terminal digest prefix `d4599d91db2e`) passed its self-check, 22 keyboard cases, 63 terminal replays and 1,000 tests per runtime configuration. The process suite took 273.245 seconds, with 624 passes and three skips. The signed AppKit build passed strict signature verification and a 1080 × 680 capture check. The benchmark completed 100,000 moves and redraws in 2,189 ms with a guest active.
+
 ### Searching sent prompts and answers
 
 At `2049e9c` (tree `391a8ef4`), press Tab in a conversation to read the transcript. Search forward with `/` or backward with `?`. Matching is literal and case-sensitive across soft wraps. Results include sent prompts and answers. Queued prompts, plain logs and tool activity stay outside the search. The composer keeps its unsent draft.
