@@ -187,9 +187,11 @@ Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in
 
 K1 now loads the Helix structural query on first use, choosing it by the document’s language ID and compiling it with the active parser. Vim overrides remain separate. If compilation fails, K1 remembers the failure for that parser’s lifetime and leaves the caret in place.
 
-The [Mac development comparison](../tests/parity/helix_structure.py) covered 34 built-in, alias and error cases. Eight optional languages used deliberately incompatible parsers to test rejection. Four additional cases used an explicitly approved local Neovim C grammar (`c.so`, SHA-256 prefix `1f574de9e277`) in fresh temporary profiles. Those four cases provide the native C grammar results.
+The [Mac development comparison](../tests/parity/helix_structure.py) covered 34 built-in, alias and error cases. Ten deliberately used incompatible parsers. Nine IDs for eight languages, including two spellings of C#, used the Rust parser. The tenth paired the Rust ID with the JSON parser.
 
-Each comparison against isolated Rust `80d78e10` and the published 0.17.0 terminal matched 243 styled screens and 76 saves per editor. The isolated build also matched 582 Vim structural key states. The Mac build passed 936 sanitizer tests and 112 process tests, including a locally compiled JSON grammar reload after the test’s expected wording was corrected.
+Four additional cases used an explicitly approved local Neovim C grammar (`c.so`, SHA-256 prefix `1f574de9e277`) in fresh temporary profiles. K1’s separate JSON reload test used its own explicitly approved local fixture.
+
+Each comparison against isolated Rust `80d78e10` and the published 0.17.0 terminal matched 243 styled screens and 76 saves per editor. The isolated build also matched 582 Vim structural key states. The Mac build passed 936 sanitizer tests and 112 process tests after the JSON reload test’s expected wording was corrected.
 
 ### Checking startup reports with pipes and terminals
 
