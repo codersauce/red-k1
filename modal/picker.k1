@@ -376,7 +376,7 @@ ns for app {
       "H" -> self.open-history(),
       "N" -> self.last-inline(),
       "[" or "]" -> { self.pending = if (key == "[") "Space [" else "Space ]" },
-      "C" or "X" or "v" or "x" or "w" or "k" or "g" or "b" or "t" -> {
+      "C" or "X" or "v" or "x" or "w" or "k" or "g" or "b" or "t" or "m" or "s" -> {
         let normal = value/nested(config/BUILTIN, "keys", "normal")
         self.mapped-action(value/nested(normal, " ", key), 0)
       },

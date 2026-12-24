@@ -561,6 +561,28 @@ class EditorTest(unittest.TestCase):
         e.quit()
         self.assertIn(b"\x1b]112\x1b\\", e.raw)
 
+    def test_shortcuts_keep_shift_without_losing_the_inserted_character(self):
+        from parity.shifted_shortcuts import ALTERNATE, STANDARD, TYPING, TYPED
+
+        e = self.start("-c", "completion.auto_trigger=false", "-c", "formatting.on_save=false", "sample.txt")
+        e.sees("NORMAL")
+        for chord, picker in (("\x10", "Find Files"), (STANDARD, "Commands"), (ALTERNATE, "Commands")):
+            e.send(chord, frame=False)
+            e.sees("╭ " + picker)
+            e.send("\x1b", frame=False)
+            e.wait(lambda: "╭ " + picker not in e.screen and "NORMAL" in e.screen)
+        e.send("i" + TYPING + "!", frame=False)
+        e.sees(TYPED + "!initial")
+        e.send("\x1b", frame=False)
+        e.sees("NORMAL")
+        e.send(":w\r")
+        e.saved(self.file)
+        self.assertEqual(self.file.read_bytes(), (TYPED + "!initial\n").encode())
+        e.send("u")
+        e.wait(lambda: TYPED not in e.screen and "initial" in e.screen)
+        e.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), b"initial\n")
+
     def test_escape_sequences_and_resize(self):
         self.file.write_text("界xx\né🧑🏽‍💻y\n")
         e = self.start()

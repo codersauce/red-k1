@@ -51,13 +51,12 @@ ns for key-info {
     if code >= 57441 and code <= 57452 {
       mods = mods | MODIFIERS.[(code - 57441) % 6].bit
     }
-    if mods & 1 != 0 and alternate.non-empty() {
-      let shifted = number(alternate.split-once(":").before, -1)
-      if shifted >= 0 and shifted <= 0x10ffff and (shifted < 0xd800 or shifted > 0xdfff) {
-        self.record(shifted, mods - 1)
-        if shifted == 13 { self.label = "CR" }
-        return
-      }
+    // The Rust-compatible inspector describes the resulting character.
+    // Editor bindings separately use the complete modifier mask.
+    if mods & 1 != 0 and shifted-code(alternate) is :some shifted {
+      self.record(shifted, mods - 1)
+      if shifted == 13 { self.label = "CR" }
+      return
     }
     self.record(code, mods)
   }
@@ -154,11 +153,11 @@ fn keys(args: span[string]): i32 {
     for i in 0.until(64) {
       let mark = mem/current-arena().mark()
       input.feed("${ESC}[106;8:2u")
-      assert(input.take-details(false, :some details.&) is :some :repeat "<C-A-j>")
+      assert(input.take-details(false, :some details.&) is :some :repeat "<C-A-S-j>")
       assert-equals(details.current.label, "Ctrl+J")
       assert-equals(details.current.modifiers, 7)
       input.feed("${ESC}[106;8:2u")
-      assert(input.take(false) is :some :repeat "<C-A-j>")
+      assert(input.take(false) is :some :repeat "<C-A-S-j>")
       input.feed("Ⅹ")
       assert(input.take-details(false, :some details.&) is :some :key "Ⅹ")
       let key = details.current

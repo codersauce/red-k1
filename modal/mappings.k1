@@ -25,7 +25,12 @@ fn setting-key(k: string): string {
   if parts.control result.write("Ctrl-")
   if parts.alt result.write("Alt-")
   if parts.shift result.write("Shift-")
-  result.write(if (parts.name == "BS") "Backspace" else parts.name)
+  // The binding uses the base letter. The input event keeps the actual
+  // character for unbound Insert keys, Helix and macro playback.
+  let name = parts.name
+  if name == "BS" result.write("Backspace")
+  else if name.len() == 1 and (parts.control or parts.alt) result.write(name.to-ascii-lower())
+  else result.write(name)
   result.build()
 }
 
@@ -234,11 +239,19 @@ ns for app {
     if (key == "<C-Left>" or key == "<C-Right>") and not value/yes(value/field(self.config, "vim_extra_keys"), false) {
       return ""
     }
-    if (not self.mode is :insert) or not (parts.control or parts.alt) return key
-    let bindings = value/nested(config/BUILTIN, "keys", "insert")
-    if bindings.get(setting-key(key)).is-some() return key
-    if name == "Tab" return "<Tab>"
-    if name.non-empty() and unicode/decode(name, 0).end == name.len() name else key
+    if not (parts.control or parts.alt) return key
+    if self.mode is :insert {
+      let bindings = value/nested(config/BUILTIN, "keys", "insert")
+      if bindings.get(setting-key(key)).is-none() {
+        if name == "Tab" return "<Tab>"
+        if name == "Space" return " "
+        if name.non-empty() and unicode/decode(name, 0).end == name.len() return name
+      }
+    }
+    if name.len() == 1 and name.[0].is-ascii-upper() {
+      return "${key.drop-right(2)}${name.to-ascii-lower()}>"
+    }
+    key
   }
 
   // The file operator parser consumes character arguments and counts

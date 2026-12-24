@@ -2,7 +2,7 @@
 // Input and reload checks use separate editors so a remap never leaks
 // into the document the caller asked to capture.
 #if params.desktop ns desktop {
-  #if k1/platform-macos fn check-key(kind: size, expected: string): bool {
+  fn check-key(kind: size, expected: string): bool {
     let e = input.0
     let count: size = 0
     while os/event(e.&, 0) != 0 {
@@ -47,6 +47,9 @@
     let rows: size = 0
     if not replace-settings(probe, profile.&, local, "font_size=12\npadding=0") return false
     os/dimensions(width.&, height.&)
+    // Exercise a letter with two modifiers, outside native menu shortcuts.
+    os/test-shortcut()
+    if not check-key(1, "<C-S-J>") return false
     #if k1/platform-macos {
       os/test-option()
       if not check-key(1, "<A-a>") return false

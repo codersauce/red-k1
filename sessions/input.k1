@@ -52,7 +52,6 @@ fn decode-key(item: json): ?string {
   if number > 0 and number < 256 return :some terminal/modified("F$number", true, mods)
   let ch = value/prop(key, "character")
   if std/utf8/count-code-points(ch) != 1 return :none
-  if ch == " " and mods & 4 != 0 return :some "<C-Space>"
   :some terminal/modified(ch, false, mods)
 }
 
@@ -129,7 +128,8 @@ fn(test-runtime) mouse-modifiers-use-crossterm-names-on-the-session-wire() {
 }
 
 fn(test-runtime) key-roundtrip() {
-  for key in ["👋", "a", "A", "<C-w>", "<C-Space>", "<Left>", "<F1>", "<A-Enter>", "<S-Tab>"]: span[string] {
+  for key in ["👋", "a", "A", "<C-w>", "<C-S-p>", "<C-S-P>", "<A-S-x>", "<C-A-S-j>",
+              "<C-Space>", "<A-Space>", "<C-S-Space>", "<C-A-S-Space>", "<Left>", "<F1>", "<A-Enter>", "<S-Tab>"]: span[string] {
     let data = std/json/parse[json](encode-key(key).!).!
     assert-equals(decode-key(data).!, key)
     if key == "<S-Tab>" assert-equals(value/prop(data, "code"), "back_tab")

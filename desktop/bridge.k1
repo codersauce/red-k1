@@ -72,6 +72,7 @@
     fn(extern("rk_gui_close_decision")) decision(): i32
     fn(extern("rk_gui_capture")) capture(dest: *u8): i32
     fn(extern("rk_gui_test_key")) test-key(text: *u8)
+    fn(extern("rk_gui_test_shortcut")) test-shortcut()
     fn(extern("rk_gui_test_alt_click")) test-alt-click(column: i32, row: i32)
     fn(extern("rk_gui_test_commit")) test-commit(text: ?*u8): i32
     #if k1/platform-macos fn(extern("rk_gui_access_row")) access-row(

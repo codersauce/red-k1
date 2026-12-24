@@ -1,4 +1,23 @@
 #if k1/test ns test-messages {
+  fn(test-runtime) leader-keys-open-messages-and-statusline() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let doc = a.install("", "one\n", :none)
+    a.key(" ")
+    a.key("m")
+    assert(a.browser.open)
+    a.key("<Esc>")
+    assert(not a.browser.open)
+    a.key(" ")
+    a.key("s")
+    assert(a.status.open)
+    a.key("<Esc>")
+    assert(not a.status.open)
+    assert(not doc.data.dirty)
+    assert(doc.data.text.matches("one\n"))
+  }
+
   fn(test-runtime) hiding-a-setup-link-keeps-the-server-for-an-explicit-retry() {
     let live = lifetime/census/live
     let a = editor/new()

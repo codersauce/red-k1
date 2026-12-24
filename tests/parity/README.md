@@ -109,6 +109,10 @@ Run `python3 tests/parity/vim_repeat.py .cache/reference/target/debug/examples/r
 
 Use [Insert arrows](insert_arrows.py) with the same reference driver and `--oracle` for 280 histories. It checks the actual line, grapheme and undo position at each step. Run it again with the terminal executable and no flag to inspect 140 histories, including typed text, saved files and undo. Both commands accept `--strict` to compare the extra CR positions reported by the reference.
 
+Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. All three source files must remain unchanged.
+
+Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.
+
 Use the current Rust terminal for [modified Insert keys](vim_insert_keys.py),
 [direction keys after a Vim operator](vim_modified_moves.py) and
 [typing a single displayed character in parts](vim_grapheme_input.py).

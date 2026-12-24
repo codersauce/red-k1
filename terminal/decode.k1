@@ -52,9 +52,11 @@ fn split-key(key: string): ?key-parts {
 fn modified(name: string, named: bool, mod: size): string {
   let ctrl = if mod & 4 != 0 "C-" else ""
   let alt = if mod & 2 != 0 "A-" else ""
-  let shift = if mod & 1 != 0 and named "S-" else ""
+  // A printable key alone carries its case in the character. In a
+  // chord, Shift distinguishes bindings such as Ctrl-p and Ctrl-Shift-p.
+  let shift = if mod & 1 != 0 and (named or mod & 6 != 0) "S-" else ""
   if named or ctrl.non-empty() or alt.non-empty() {
-    let key = if (not named) and ctrl.non-empty() name.to-ascii-lower() else name
+    let key = if (name == " ") "Space" else name
     return "<$ctrl$alt$shift$key>"
   }
   if mod & 1 != 0 name.to-ascii-upper() else name
@@ -67,7 +69,7 @@ fn encoded-key(value: size, mod: size): event {
     57352 -> "Up", 57353 -> "Down", 57354 -> "PageUp", 57355 -> "PageDown",
     57356 -> "Home", 57357 -> "End", _ -> ""
   }
-  if name.non-empty() return :key modified(name, true, if value == 0 4 else mod)
+  if name.non-empty() return :key modified(name, true, if value == 0 mod | 4 else mod)
   if value >= 1 and value <= 26 return :key modified(codepoint(96 + value), false, mod | 4)
   if value >= 28 and value < 32 return :key modified(codepoint(value + 64), false, mod | 4)
   if value < 32 or (value >= 127 and value <= 159) return :ignore
@@ -84,6 +86,18 @@ fn number(s: string, default: size): size {
     n = n * 10 + d.as-size() - 48
   }
   n
+}
+
+// The optional first alternate is the shifted key. A later field names
+// the base layout and must never become document text.
+fn shifted-code(extras: string): ?size {
+  let cp = number(extras.split-once(":").before, -1)
+  if cp < 0 or cp > 0x10ffff or (cp >= 0xd800 and cp <= 0xdfff) :none else :some cp
+}
+
+fn printable-code(cp: size): bool {
+  // Kitty reserves the private-use block for functional keys.
+  cp >= 0 and cp <= 0x10ffff and (cp < 0xd800 or cp >= 0xf900) and not unicode/is-control(cp.low[i32])
 }
 
 fn csi(args: string, last: char, details: ?*key-info): event {
@@ -112,6 +126,12 @@ fn csi(args: string, last: char, details: ?*key-info): event {
   }
   if last == 'u' {
     if details is :some info { info.extended(first, if mod < 255 mod else 0, codes.after ? "") }
+    // Preserve Shift for bindings even when the terminal supplies the
+    // shifted character. Never turn an alternate into a control action.
+    if mod & 1 != 0 and codes.after is :some extra and printable-code(first) and
+       shifted-code(extra) is :some letter and printable-code(letter) {
+      return lifecycle(encoded-key(letter, mod), kind)
+    }
     return lifecycle(encoded-key(first, mod), kind)
   }
   if last == '~' and first == 27 and parts.len >= 3 {
@@ -256,9 +276,10 @@ ns for decoder {
     let b = data.[i].as-u8()
     if b < 128 {
       if details is :some info { info.legacy(b.as-size(), alt) }
-      let event: event = if (not alt) and b >= 32 and b < 127 :key data.take(1)
-                         else encoded-key(b.as-size(), if alt 2 else 0)
-      return self.consume(i + 1, event)
+      if (not alt) and b >= 32 and b < 127 return self.consume(1, :key data.take(1))
+      let mods: size = if alt 2 else 0
+      if alt and data.[i].is-ascii-upper() { mods = mods | 1 }
+      return self.consume(i + 1, encoded-key(b.as-size(), mods))
     }
     let need: size = if b < 194 1 else if b < 224 2 else if b < 240 3 else if b <= 244 4 else 1
     if n - i < need return :none
@@ -283,6 +304,27 @@ fn(test-runtime) split-utf8-and-escape() {
   assert(d.take(true) is :none)
   d.feed("3u")
   assert(d.take(false).! is :key "<A-Enter>")
+}
+
+fn(test-runtime) shifted-letters-preserve-shortcuts-and-ordinary-typing() {
+  let d = decoder.0
+  defer d.destroy()
+  d.feed("${ESC}[112;5u${ESC}[112;2u${ESC}[112;6u${ESC}[112:")
+  assert(d.take(false).! is :key "<C-p>")
+  assert(d.take(false).! is :key "P")
+  assert(d.take(false).! is :key "<C-S-p>")
+  assert(d.take(false) is :none)
+  d.feed("80;6u${ESC}[112:80;6:3u${ESC}[27;6;112~${ESC}[120;4u")
+  assert(d.take(false).! is :key "<C-S-P>")
+  assert(d.take(false).! is :release "<C-S-P>")
+  assert(d.take(false).! is :key "<C-S-p>")
+  assert(d.take(false).! is :key "<A-S-x>")
+  d.feed("${ESC}[97::88;2u${ESC}[97:27;2u${ESC}[97:57350;2u${ESC}[97:55296;2u")
+  for 0.until(4) { assert(d.take(false).! is :key "A") }
+  d.feed("${ESC}[106:74;4u${ESC}J${ESC}[49:33;2u")
+  assert(d.take(false).! is :key "<A-S-J>")
+  assert(d.take(false).! is :key "<A-S-J>")
+  assert(d.take(false).! is :key "!")
 }
 
 fn(test-runtime) fragmented-paste-and-terminal-reply() {

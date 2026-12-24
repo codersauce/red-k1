@@ -281,7 +281,7 @@ static NSFont *iconFont(CGFloat size) {
         case 122: special = @"F1"; break;
     }
     NSEventModifierFlags flags = event.modifierFlags;
-    BOOL ctrl = flags & NSEventModifierFlagControl;
+    BOOL ctrl = (flags & NSEventModifierFlagControl) != 0;
     NSString *base = event.charactersIgnoringModifiers;
     if (!special && base.length == 1) {
         unichar code = [base characterAtIndex:0];
@@ -292,11 +292,11 @@ static NSFont *iconFont(CGFloat size) {
     BOOL alt = _optionAsAlt && (flags & NSEventModifierFlagOption)
         && !(flags & NSEventModifierFlagCommand) && base.length == 1 && [base characterAtIndex:0] < 128;
     if (special || ctrl || alt) {
-        NSString *name = special ?: base.lowercaseString;
+        NSString *name = special ?: ((flags & NSEventModifierFlagShift) ? base : base.lowercaseString);
         if ([name isEqualToString:@" "]) name = @"Space";
         NSString *code = [NSString stringWithFormat:@"<%@%@%@%@>", ctrl ? @"C-" : @"",
             flags & NSEventModifierFlagOption ? @"A-" : @"",
-            (flags & NSEventModifierFlagShift) && (special || alt) ? @"S-" : @"", name];
+            (flags & NSEventModifierFlagShift) ? @"S-" : @"", name];
         if (![event isARepeat] || !([code isEqualToString:@"<C-s>"] || [code isEqualToString:@"<Enter>"]))
             push(1, code);
         return;
@@ -683,6 +683,16 @@ void rk_gui_test_alt_click(int column, int row) {
             if (up) [canvas mouseUp:e];
             else [canvas mouseDown:e];
         }
+    }
+}
+
+void rk_gui_test_shortcut(void) {
+    @autoreleasepool {
+        NSEvent *event = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint
+            modifierFlags:NSEventModifierFlagControl | NSEventModifierFlagShift
+            timestamp:0 windowNumber:window.windowNumber context:nil
+            characters:@"\n" charactersIgnoringModifiers:@"J" isARepeat:NO keyCode:38];
+        [canvas keyDown:event];
     }
 }
 

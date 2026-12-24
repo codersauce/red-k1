@@ -65,5 +65,6 @@ const char *rk_gui_destination(const char *suggested);
 int rk_gui_close_decision(void);
 int rk_gui_capture(const char *destination);
 void rk_gui_test_key(const char *text);
+void rk_gui_test_shortcut(void);
 void rk_gui_test_alt_click(int column, int row);
 int rk_gui_test_commit(const char *text);

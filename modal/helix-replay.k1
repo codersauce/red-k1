@@ -113,7 +113,7 @@ ns for app {
       h.insert-callback = false
     }
     if h.register-prompt.non-empty() and not h.repeating {
-      self.hx-register-key(key)
+      self.hx-register-key(hx-file-key(key))
       return true
     }
     let before = self.mode is :insert

@@ -285,9 +285,9 @@ static gboolean keyboard(GtkWidget *widget, GdkEventKey *e, gpointer user) {
     }
     if (key || ctrl || alt) {
         char code[48];
-        gboolean shift = key && (e->state & GDK_SHIFT_MASK);
+        gboolean shift = (e->state & GDK_SHIFT_MASK) != 0;
         if (!key) {
-            gunichar cp = gdk_keyval_to_unicode(gdk_keyval_to_lower(e->keyval));
+            gunichar cp = gdk_keyval_to_unicode(shift ? e->keyval : gdk_keyval_to_lower(e->keyval));
             if (!cp) return FALSE;
             g_unichar_to_utf8(cp, name);
             key = cp == ' ' ? "Space" : name;
@@ -617,6 +617,15 @@ void rk_gui_test_alt_click(int column, int row) {
     pointer(view.canvas, &event, NULL);
     event.type = GDK_BUTTON_RELEASE;
     pointer(view.canvas, &event, NULL);
+}
+
+void rk_gui_test_shortcut(void) {
+    GdkEventKey event = {0};
+    event.type = GDK_KEY_PRESS;
+    event.window = gtk_widget_get_window(view.canvas);
+    event.keyval = GDK_KEY_J;
+    event.state = GDK_CONTROL_MASK | GDK_SHIFT_MASK;
+    keyboard(view.window, &event, NULL);
 }
 
 void rk_gui_test_key(const char *text) {

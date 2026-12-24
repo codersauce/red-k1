@@ -337,11 +337,7 @@ static HMENU menu(void) {
     return bar;
 }
 
-static int key_down(WPARAM code, LPARAM message) {
-    int ctrl = GetKeyState(VK_CONTROL) < 0;
-    int shift = GetKeyState(VK_SHIFT) < 0;
-    int alt = GetKeyState(VK_MENU) < 0;
-    if (ctrl && alt && GetKeyState(VK_RMENU) < 0) return 0; // AltGr
+static int key_down(WPARAM code, LPARAM message, int ctrl, int alt, int shift) {
     if (ctrl && !alt) {
         int action = 0;
         switch (code) {
@@ -369,7 +365,6 @@ static int key_down(WPARAM code, LPARAM message) {
     }
     const char *key = NULL;
     char name[16] = {0}, out[48];
-    int special = 1;
     switch (code) {
     case VK_ESCAPE: key = "Esc"; break;
     case VK_TAB: key = "Tab"; break;
@@ -390,14 +385,13 @@ static int key_down(WPARAM code, LPARAM message) {
             snprintf(name, sizeof name, "F%d", (int)code - VK_F1 + 1);
             key = name;
         } else if ((ctrl || alt) && code >= 'A' && code <= 'Z') {
-            special = 0;
-            name[0] = (char)(code - 'A' + 'a');
+            name[0] = (char)(shift ? code : code - 'A' + 'a');
             key = name;
         } else if ((ctrl || alt) && code == VK_SPACE) key = "Space";
     }
     if (!key || (code == VK_F4 && alt)) return 0;
     snprintf(out, sizeof out, "<%s%s%s%s>", ctrl ? "C-" : "", alt ? "A-" : "",
-             special && shift ? "S-" : "", key);
+             shift ? "S-" : "", key);
     push(KEY, out);
     return 1;
 }
@@ -447,9 +441,13 @@ static LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp)
         DragFinish(files);
         return 0;
     }
-    case WM_KEYDOWN: case WM_SYSKEYDOWN:
-        if (key_down(wp, lp)) return 0;
+    case WM_KEYDOWN: case WM_SYSKEYDOWN: {
+        int ctrl = GetKeyState(VK_CONTROL) < 0;
+        int alt = GetKeyState(VK_MENU) < 0;
+        if (ctrl && alt && GetKeyState(VK_RMENU) < 0) break; // AltGr
+        if (key_down(wp, lp, ctrl, alt, GetKeyState(VK_SHIFT) < 0)) return 0;
         break;
+    }
     case WM_IME_COMPOSITION: {
         if (!(lp & GCS_RESULTSTR)) break;
         // Deliver one complete UTF-16 result. Default processing would
@@ -560,6 +558,10 @@ void rk_gui_test_alt_click(int column, int row) {
     int x = gui.inset + column * gui.pitch, y = gui.inset + row * gui.line;
     for (int up = 0; up <= 1; up++)
         mouse(x, y, rk_mouse_modifiers(0, 1, 0), up);
+}
+
+void rk_gui_test_shortcut(void) {
+    key_down('J', 1, 1, 0, 1);
 }
 
 void rk_gui_test_key(const char *text) {

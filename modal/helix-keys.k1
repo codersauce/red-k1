@@ -78,8 +78,8 @@ ns for app {
 
   fn hx-dispatch(*self, key: string): bool {
     if self.hx.labels.len > 0 { self.hx-label-input(key); return true }
-    if (self.mode is :select-query) { self.hx-query(key); return true }
-    if (self.mode is :insert) { self.hx-insert-key(key); return true }
+    if (self.mode is :select-query) { self.hx-query(hx-file-key(key)); return true }
+    if (self.mode is :insert) { self.hx-insert-key(hx-file-key(key)); return true }
     if not (self.mode is :normal or self.mode is :visual) return false
     // A host shortcut or prefix must not create a selection or undo a
     // wheel scroll. Ctrl-C edits the document and takes the usual path.
@@ -98,6 +98,10 @@ ns for app {
         }
       }
     }
+    self.hx-file-command(hx-file-key(key))
+  }
+
+  fn hx-file-command(*self, key: string): bool {
     // Sample once before a command can change the source or syntax.
     let _ = self.hx-unit()
     // Window commands above leave the previous split at its wheel position.

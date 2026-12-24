@@ -48,6 +48,18 @@ fn hx-insert-end(t: *doc/text, row: size): size {
   if end == t.len() and end > 0 and t.byte-at(end - 1) == 13 end - 1 else end
 }
 
+// After checking host bindings Felix uses the character itself with
+// one prefix. Control takes precedence when Alt is also held.
+fn hx-file-key(key: string): string {
+  if key.len() < 7 return key
+  require terminal/split-key(key) is :some parts else { return key }
+  if not (parts.control or parts.alt) return key
+  if parts.name == "Space" return if parts.control "<C- >" else "<A- >"
+  if (not parts.shift) and not (parts.control and parts.alt) return key
+  if parts.name.is-empty() or unicode/decode(parts.name, 0).end != parts.name.len() return key
+  if parts.control "<C-${parts.name}>" else "<A-${parts.name}>"
+}
+
 fn hx-argument(key: string): string {
   let s = key
   if (key.starts-with("<A-") or key.starts-with("<C-")) and key.ends-with(">") {
