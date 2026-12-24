@@ -122,6 +122,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping Inline input local when AI is disabled
+
+At `c13a661`, the Inline prompt still accepts typing when AI is disabled. K1 checks the setting both when the prompt opens and when the user submits it. If AI was off at either point, K1 starts no provider. If the target cannot accept a prompt, input stays blocked until Escape.
+
+With history enabled, K1 records the failed turn. Restoring the session keeps the history without reopening an active failure card. The [disabled Inline tests](../tests/parity/inline_disabled.py) also check `persist_inline_history=false`, preserve the preceding file edit and verify undo. The local test provider never started.
+
+The first Mac development run matched 21 of 24 histories. After fixes to narrow wrapping and the Helix cursor column, all 24 Vim and Helix histories matched 90 styled screens and 48 saves against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. All 20 groups against the isolated build passed. The local checks included 31 process tests and 19 sanitizer tests, with 32 cycles switching the setting.
+
 ### Protecting the file when the Agent prompt is unavailable
 
 At `863e13f`, an unavailable Agent prompt shows **Esc to resume · Agent unavailable**. K1 keeps keyboard input, clicks, pasted text and replayed actions out of the document. Pressing Escape directly restores editing. A pasted or recorded Escape leaves the guard in place. This shares the [picker protection](#protecting-the-file-when-a-picker-is-unavailable) used for themes and buffers.
