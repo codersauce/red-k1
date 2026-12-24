@@ -167,6 +167,61 @@ ns for state {
   }
 }
 
+// A word accepted inside a field has its own undo step. Plan mirrors
+// before applying any patch, then move the stops only after validation.
+type field-edit = { width: size, shift: size }
+
+ns for state {
+  fn completing(
+    *self, t: *doc/text, main: lsp/patch, extra: *list[lsp/patch]
+  ): result[?field-edit, string] {
+    let active = self.stops.[self.current]
+    if self.replace or main.start < active.from or main.stop != active.to return :ok :none
+    let width = main.start - active.from + main.text.len()
+    if width > 131072 return :err "Snippet field exceeds limit"
+    let first = active.from
+    let last = active.to
+    let linked = false
+    for field in self.stops {
+      if field.index < 0 continue
+      first = first.min(field.from)
+      last = last.max(field.to)
+      if it-index != self.current and field.index == active.index { linked = true }
+    }
+    // Imports before the snippet shift every field together. An edit
+    // across other fields ends navigation instead of guessing their range.
+    let shift: size = 0
+    for patch in extra.* {
+      if patch.stop <= first { shift = shift + patch.text.len() - (patch.stop - patch.start) }
+      else if patch.start < last return :ok :none
+    }
+    if linked {
+      let text = t.slice(active.from, main.start).concat(main.text).copied()
+      for field in self.stops {
+        if it-index == self.current or field.index != active.index continue
+        extra.append(.{ start = field.from, stop = field.to, text })
+      }
+    }
+    :ok (:some .{ width, shift })
+  }
+
+  fn completed(*self, edit: field-edit, revision: size) {
+    let active = self.stops.[self.current].index
+    for n in 0.until(self.stops.len) {
+      let i = self.stops.len - 1 - n
+      if self.stops.[i].index == active self.adjusted(i, edit.width, false)
+    }
+    if edit.shift != 0 {
+      for i in 0.until(self.stops.len) {
+        let stop = self.stops.[i].&
+        stop.from = stop.from + edit.shift
+        stop.to = stop.to + edit.shift
+      }
+    }
+    self.revision = revision
+  }
+}
+
 fn(test-runtime) a-commit-character-does-not-become-part-of-the-argument() {
   for body in ["λ\${1:界}\$0", "λ\${1:界}"]: span[string] {
     let e = parse(body).!

@@ -136,6 +136,9 @@ ns for app {
         change.snippet = :some expansion
       } else { primary.text = primary.text.concat(commit) }
     }
+    let resume: ?snippet/field-edit = if change.snippet.is-none() and self.active-snippet() {
+      self.snippet.completing(self.text(), primary, patches.&).try
+    } else :none
     let dest = primary.start + primary.text.len()
     for patch in patches {
       if patch.stop <= primary.start { dest = dest + patch.text.len() - (patch.stop - patch.start) }
@@ -143,9 +146,13 @@ ns for app {
     patches.append(primary)
     let fields = change.snippet
     let base = dest - primary.text.len()
-    self.apply-and-place(patches.&, :lsp, fn[dest, fields, base] a. {
+    self.apply-and-place(patches.&, :lsp, fn[dest, fields, base, resume] a. {
       if a.mode is :insert and fields is :some expansion a.start-snippet(expansion, base)
-      else a.moved(dest)
+      else {
+        if resume is :some edit a.snippet.completed(edit, a.active().data.revision)
+        else a.snippet.close()
+        a.moved(dest)
+      }
     })
   }
 }

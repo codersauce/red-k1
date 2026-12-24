@@ -65,6 +65,7 @@ ns for app {
       return false
     }
     if (not paste) and (raw == "<Tab>" or raw == "<S-Tab>") {
+      self.completion.close()
       self.select-stop(raw == "<Tab>")
       return true
     }
@@ -74,6 +75,7 @@ ns for app {
     // inserts its text, just as it does outside a snippet.
     let key = if vim self.file-input-token(raw) else raw
     if vim {
+      if raw == "<C-Space>" or raw == "<C-k>" return false
       if key.is-empty() return true
       if raw is {
         "<Left>" or "<Right>" or "<Up>" or "<Down>" or "<Home>" or "<End>" or "<Delete>" or
@@ -119,6 +121,10 @@ ns for app {
     if self.hx.enabled self.hx-snippet-ranges(false)
     else if leading self.moved(at + inserted.len())
     else self.moved(snip.stops.[snip.current].to)
+    if vim and self.completion.items.non-empty() {
+      if self.completion.follow.is-some() self.completion.refine-multi-filter(self, raw)
+      else self.update-completion(key)
+    }
     true
   }
 

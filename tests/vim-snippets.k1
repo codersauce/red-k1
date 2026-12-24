@@ -61,6 +61,82 @@
     }
   }
 
+  fn(test-runtime) completing-one-argument-updates-its-mirror-and-retains-the-next-stop() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    example(a, "\${1:value}=\$1 \${2:next}\$0\nalpha\n")
+    keys(a, ["a", "<C-Space>"])
+    assert(a.completion.visible(a))
+    assert-equals(a.completion.selected().!.label, "alpha")
+    keys(a, ["l", "<Tab>"])
+    assert(a.active-snippet())
+    assert(a.text().matches("alpha=alpha next\nalpha\nfoo\n"))
+    keys(a, ["<Tab>", "!", "<Tab>", "?", "<Esc>"])
+    assert(a.text().matches("alpha=alpha !?\nalpha\nfoo\n"))
+    a.key("u")
+    assert(a.text().matches("alpha=alpha next\nalpha\nfoo\n"))
+    a.key("u")
+    assert(a.text().matches("al=al next\nalpha\nfoo\n"))
+    a.key("u")
+    assert(a.text().matches("value=value next\nalpha\nfoo\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-filter-with-no-hits-yields-to-field-navigation-in-both-directions() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    example(a, "call(\${1:value}, \${2:next}, \${3:last})\$0\nalpha\n")
+    keys(a, ["a", "<C-Space>", "z"])
+    assert(a.completion.filtering(a) and not a.completion.visible(a))
+    a.key("<Tab>")
+    assert(a.completion.memory.memory.is-none())
+    assert-equals(a.view().cursor, "call(az, ".len())
+    keys(a, ["a", "<C-Space>", "z", "<S-Tab>"])
+    assert(a.completion.memory.memory.is-none())
+    assert-equals(a.view().cursor, "call(".len())
+    keys(a, ["7", "<Tab>", "Y", "<Esc>"])
+    assert(a.text().matches("call(7, Y, last)\nalpha\nfoo\n"))
+    a.key("u")
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) a-secondary-edit-across-another-field-cannot-leave-an-old-selection() {
+    for overlap in [true, false]: span[bool] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      example(a, "call(\${1:value}, \${2:next})\$0")
+      a.key("a")
+      let menu = a.completion.&
+      menu.begin(a, 5)
+      let t = a.text()
+      menu.original = .{ start = lsp/locate(t, 5), end = lsp/locate(t, 6) }
+      let start = if overlap 5 else 8
+      let edit = std/json/to-value(.{
+        range = lsp/extent.{ start = lsp/locate(t, start), end = lsp/locate(t, 12) },
+        newText = "other"
+      })
+      let item = std/json/to-value(.{ label = "alpha", additionalTextEdits = [edit]: span[std/json/json] })
+      menu.merge(:array [item], "a")
+      assert(menu.visible(a))
+      a.key("<Tab>")
+      if overlap {
+        // Validation failed before either replacement. The original
+        // field is still active and its next stop has not moved.
+        assert(t.matches("call(a, next)foo\n"))
+        assert(a.active-snippet())
+        a.key("<Tab>")
+        assert-equals(a.view().cursor, 8)
+      } else {
+        assert(t.matches("call(alpha, other)foo\n"))
+        assert(not a.active-snippet())
+        assert(a.snippet.memory.memory.is-none())
+        keys(a, ["<Esc>", "u"])
+        assert(t.matches("call(a, next)foo\n"))
+      }
+    }
+  }
+
   fn(test-runtime) a-field-never-replaces-text-in-a-reloaded-document-or-another-pane() {
     for same in [true, false]: span[bool] {
       let a = editor/new()
