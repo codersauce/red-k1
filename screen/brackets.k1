@@ -62,7 +62,9 @@ fn scan(t: *doc/text, at: size, symbols: pair, rust: bool): ?size {
 
 fn visible(a: *editor/app, b: *editor/item): ?hit {
   if not (a.mode is :normal or a.mode is :insert or a.visual()) return :none
-  if a.completion.visible(a) or a.prompt-active() or a.current-panel().is-some() return :none
+  // An empty result still owns the filter until dismissal. Backspace
+  // can bring its candidates back without starting another request.
+  if a.completion.filtering(a) or a.prompt-active() or a.current-panel().is-some() return :none
   let t = b.data.text.&
   let at = a.view().cursor
   let match = delimiter(a.config, editor/code-at(t, at))

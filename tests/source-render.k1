@@ -38,6 +38,31 @@
     assert-equals(lifetime/census/live, baseline)
   }
 
+  fn(test-runtime) a-hidden-completion-filter-still-suppresses-bracket-decoration() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("filter.txt", "[next]\n", :none)
+    a.layout()
+    test-editor/keys(a, ["i", "n"])
+    a.request-completion()
+    assert(a.completion.visible(a))
+    assert(brackets/visible(a, b).is-none())
+    a.key("o")
+    assert(not a.completion.visible(a))
+    assert(a.completion.filtering(a))
+    assert(brackets/visible(a, b).is-none())
+    a.key("<BS>")
+    assert(a.completion.visible(a))
+    test-editor/keys(a, ["o", "<C-e>"])
+    assert(not a.completion.filtering(a))
+    let match = brackets/visible(a, b).!
+    assert-equals(match.first, 2)
+    assert-equals(match.last, 7)
+    test-editor/keys(a, ["<Esc>", "u"])
+    assert(b.data.text.matches("[next]\n"))
+  }
+
   fn(test-runtime) bracket-cache-expires-on-edit-undo-and-language-change() {
     let a = editor/new()
     defer editor/destroy(a)

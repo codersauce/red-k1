@@ -154,6 +154,8 @@ Use `python3 tests/parity/key_hints.py .cache/editor-update/target/release/red` 
 
 Use `python3 tests/parity/config_diagnostics.py .cache/reference/target/release/red` to check startup recovery and `:config-diagnostics`. Both editors read the same temporary configuration path. Compare a partial fallback with an invalid file that opens the picker automatically. Filter the messages, inspect a command-line override and jump to an original line. Check the configuration and source bytes again on exit.
 
+Run `python3 tests/parity/bracket_filter.py $red` to compare matching brackets as a completion filter loses its last match. The [cases](bracket_filter.py) check Backspace, dismissal, save and undo in Markdown, Rust, Lua and plain text. Three control cases turn automatic suggestions off.
+
 Use `python3 tests/parity/bracket_themes.py .cache/reference/target/release/red` to compare matched brackets across the bundled themes. Check the underline, ink and fill both on and off the active line. The [highlight importer](../../tools/highlights.py) verifies the Rust, Bash, Lua, JSON, TOML, Python, HTML and PowerShell grammar sources against the pinned dependency checksums. Run `python3 tools/highlights.py .cache/editor-update --check` with the cached archives. The Python query includes Red’s refinements after the upstream captures.
 
 Use `python3 tests/parity/comments.py .cache/editor-update/target/release/red` to compare Vim counts, motions and Visual ranges with the same input in both editors. The suite also checks Helix line and block commands, matching existing delimiters and keeping the full selection. Check both the first save and the bytes after undo, including tabs, Unicode whitespace, CRLF and an unterminated last row.
