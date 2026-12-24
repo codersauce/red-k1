@@ -227,6 +227,10 @@ In K1-only trials that held the first scan, an explicit refresh and a save each 
 
 After correcting the tabbed row in the process test, the old build failed the check at 4.087 seconds and the new one passed in 0.382 seconds. The development build passed 41 process tests and 993 sanitizer tests. A separate Git plugin override comparison covered eight draft histories and 48 screens.
 
+The wider Mac development comparison passed 66 of 67 Git and Helix groups. In a 70 × 21 terminal, only K1 showed a staged marker in the first frame before the dashboard opened. The commit group matched 33 of 34 screens, all 34 index and working file checks and both commit objects. The [narrow-window test](../tests/parity/git_commit.py) at `1c2076f` waits for the staged marker in both editors. All five commit groups then passed on the same binary.
+
+The frozen Apple Silicon archive at `1c2076f` (terminal digest prefix `72800a8389d7`) passed its self-check, 22 keyboard cases, 63 replays and 993 tests per runtime configuration. The process suite took 267.738 seconds, with 622 passes and three skips. The signed desktop build passed strict signature verification and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,393 ms while a guest and other checks ran.
+
 ### Placing staged Git markers on the visible rows
 
 At `e7ec808` (tree `f02a4b82`), K1 maps index positions to the working file separately for each file, including in split panes. Staged markers wait for the working file comparison. An unstaged change on the same row takes priority. A successful empty result clears stale markers after a reset or commit.
