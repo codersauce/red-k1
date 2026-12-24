@@ -100,10 +100,15 @@ def trial(exe, reference, home, case, grammar):
     flags = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     with first_launch(exe, reference, home=home, name=case.filename, content=case.text,
                       options=flags, prepare=prepare, expect_welcome=False) as (ed, _):
+        def position():
+            label = ed.lines.get(ed.rows - 1, "").split()
+            return label[-1] if label else ""
+
         ed.sees(" NOR ")
         for key in ("", *case.keys, "d", ":w!\r", "u", ":w!\r"):
             if key:
                 prior = ed.frames
+                start = position()
                 ed.send(key, frame=False)
                 if key in ("d", "u"):
                     ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
@@ -114,6 +119,10 @@ def trial(exe, reference, home, case, grammar):
                     writes.append(path.read_bytes())
                 elif case.error:
                     ed.sees(case.error)
+                elif key.startswith("j") or len(case.removed) > 1:
+                    # A prefix frame can precede the completed movement.
+                    # Single-character controls deliberately stay put.
+                    ed.wait(lambda: ed.frames > prior and position() and position() != start)
             settle(ed, .13)
             frames.append(saved_grid(ed, path))
     assert case.text.count(case.removed) >= 1
