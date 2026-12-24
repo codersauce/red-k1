@@ -209,6 +209,8 @@ The Mac development build ran each command directly and through F6. The [ten his
 
 The initial isolated run passed four of five cases. The clients advertised different capabilities. The revised check compares each report with that client’s actual initialization request and also checks the server replies. Three diagnostic snapshots per editor cover the original document, insertion of an emoji and undo. K1 reported two active timers after creation, one after expiry and zero after cancellation. The strict comparison still reports a timer count difference.
 
+The Mac development build at `167e75c` passed 970 sanitizer tests and 44 focused process tests.
+
 ### Choosing a tour or release highlights on the Welcome screen
 
 At `b0d20b6` (tree `1f6516ce9824`), `j`, `k` and the vertical arrows move between the two Welcome cards. Pressing `j` then Enter now opens release highlights. It previously opened the tour. Welcome keeps focus when the window shrinks and ignores hidden choices until they fit again. F1 and the help footer open the same shortcut browser.
@@ -260,6 +262,12 @@ A separate first run against the isolated terminal passed 33 of 34 groups. The c
 At `baa5a00`, only the [release notes test](../tests/parity/release_notes.py) changed. It verifies the exact first line, last line and total for each changelog after every move and includes Ctrl-D and Ctrl-U. The unchanged Mac terminal passed all 30 checks against each of the isolated and published references.
 
 The combined rerun with the `baa5a00` test on the original `988606a` executable passed all 34 groups against isolated Rust `80d78e10`.
+
+**Debian at `988606a`.** All 1,782 exported files matched. The terminal (`dd69640c2b7a`) passed 967 tests per runtime configuration, 22 keyboard cases and both self-checks, including the 128 MiB limit. The process suite took 406.605 seconds, with 588 passes and seven skips. The verified archive (`eeef28aaf241`) contained the same executable. Both the built and installed terminals passed all 63 replays.
+
+Against isolated Rust `80d78e10`, 52 Git change histories matched 340 screens and 109 saves per editor. Six bare-CR cases used the same independent checks as on Mac. The 31 jump histories matched 340 screens and 62 saves per editor. Twelve link routes matched 126 screens and verified 60 unchanged files per editor.
+
+The overall guest run reported `PROCESS_FAILED`. A separate [repeated-text comparison](../tests/parity/repeated_changes.py) could not launch its Agent trial because the guest lacked `tmux`.
 
 ### Checking retained drafts after two-file saves
 
