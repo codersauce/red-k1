@@ -41,7 +41,7 @@ fn run-bounded(args: span[string], dir: string, limit: size, timeout-ms: size): 
     if data.non-empty() {
       output.append-span(data.span-bytes())
       worker.incoming.consume(data.len())
-    } else if not worker.done() std/thread/sleep-ms(3)
+    } else if not worker.done() worker.wait-output(3)
   }
   if worker.status != 0 return :err "${args.[0]} failed: ${worker.stderr()}"
   :ok string/wrap-bytes(output.as-span())

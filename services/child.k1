@@ -187,6 +187,24 @@ ns for process {
     self.last-io != 0 and std/time/elapsed-ms(self.last-io) < 1
   }
 
+  // Blocking utility jobs have no other events to dispatch between
+  // reads. Let the producer wake us as soon as either pipe is ready.
+  fn wait-output(*self, millis: u64) {
+    #if params.windows {
+      std/thread/sleep-ms(millis)
+    } else {
+      let streams: array[std/posix/pollfd, 2] = .0
+      for i in 0.until(2) {
+        streams.[i].fd = self.fds.[i + 1]
+        streams.[i].events = std/posix/POLLIN
+      }
+      // poll ignores closed descriptors (-1). Once both close, the
+      // short timeout also bounds the wait for the child's exit.
+      let delay = millis.min(i32/max-value.u().as[u64])
+      let _ = std/posix/poll(streams.data-ptr(), 2, delay.low[i32])
+    }
+  }
+
   fn pump(*self) { let _ = self.pump-split(:none) }
 
   // A plugin consumes stderr as events. Other clients keep a bounded

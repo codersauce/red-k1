@@ -1,0 +1,24 @@
+#if k1/test ns test-package-output {
+  fn(test-runtime) bounded-tool-drains-both-pipes-while-collecting-small-records() {
+    let live = lifetime/census/live
+    let block = editor/repeated("0123456789abcdef", 32)
+    let expected = editor/repeated(block, 2048)
+    let script = "i=0; while [ \$i -lt 2048 ]; do printf %s \"\$1\"; printf %s \"\$1\" >&2; i=\$((i+1)); done"
+    let args: span[string] = ["/bin/sh", "-c", script, "fixture", block]
+    let actual = packages/run-bounded(args, ".", expected.len(), 30000).!
+    assert-equals(actual.len(), expected.len())
+    assert(actual == expected)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) bounded-tool-keeps-the-byte-limit-and-reports-a-late-failure() {
+    let live = lifetime/census/live
+    let large: span[string] = ["/bin/sh", "-c", "printf 12345"]
+    require packages/run-bounded(large, ".", 4, 30000) is :err size-error else { crash("Accepted excess output") }
+    assert(size-error.contains-string("4 byte limit"))
+    let fail: span[string] = ["/bin/sh", "-c", "printf 1234; exec 1>&-; printf rejected >&2; exit 1"]
+    require packages/run-bounded(fail, ".", 4, 30000) is :err reason else { crash("Accepted a failed tool") }
+    assert(reason.ends-with("failed: rejected"))
+    assert-equals(lifetime/census/live, live)
+  }
+}
