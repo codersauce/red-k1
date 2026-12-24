@@ -49,6 +49,14 @@ The driver uses Red's production test harness and bundled key config with servic
 
 Run the [expanded live comparison](../tests/parity/README.md#compare-every-key-with-recovery-state) to check every buffer, split, viewport, register, mark and undo branch exposed by the session model. The original fixture still runs as part of `make verify` without a Rust build.
 
+On macOS, run `python3 tests/parity/foreground_input.py /path/to/red` to
+compare five [foreground launches](../tests/parity/foreground_input.py)
+in private terminal sessions. Use the pinned source build.
+[Red changed how macOS finds the keyboard after 0.17.0](https://github.com/codersauce/red/commit/8ac6bdf6f752da78bf048d29fee1ae1d974c2cc6).
+The [local tests](../tests/terminal_input_test.py) also check suspend and
+resume, the original input bytes, foreground ownership, an unrelated terminal,
+redirected output, key inspection, scripts and detached launch.
+
 ## Check both session clients
 
 Use `python3 tests/parity/headless_size.py /path/to/red` on macOS or Linux to check [session owner startup](../tests/parity/headless_size.py). Each run starts the internal owner in a new session with a temporary home. The controls supply dimensions through either a test `tput` or a pseudoterminal. The third case has neither. K1 must start and stop cleanly in all three cases and leave the file unchanged. Add `--strict` to require identical startup outcomes.

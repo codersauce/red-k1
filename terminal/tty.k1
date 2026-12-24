@@ -8,6 +8,27 @@
     libuv/tty_init(libuv/default_loop(), h.as(), 0, 1) == 0
   }
 
+  #if k1/platform-macos ns(lib("rk")) os {
+    fn(extern("rk_reopen_output_tty")) reopen-output(): i32
+    fn(extern("rk_same_foreground_tty")) same-foreground(fd: i32): i32
+  }
+
+  // libuv may keep the supplied descriptor or open another one. Read
+  // from the handle it owns, and close only our extra copy here.
+  #if k1/platform-macos fn input-from-output(h: *handle): ?i32 {
+    let fd = os/reopen-output()
+    if fd < 0 return :none
+    if libuv/tty_init(libuv/default_loop(), h.as(), fd, 1) != 0 {
+      let _ = disk/os/close(fd)
+      return :none
+    }
+    let input: i32 = -1
+    let rc = libuv/fileno(h.narrow[*libuv/handle].as(), input.&.as())
+    if input != fd { let _ = disk/os/close(fd) }
+    if rc != 0 or os/same-foreground(input) == 0 { close(h); return :none }
+    :some input
+  }
+
   fn dimensions(h: *handle, w: *i32, height: *i32) {
     let _ = libuv/tty_get_winsize(h.as(), w.as(), height.as())
   }

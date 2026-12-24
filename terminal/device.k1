@@ -8,11 +8,13 @@ ns(lib("rk")) os {
   fn(extern("rk_signals")) setup-signals()
   fn(extern("rk_signal")) take-signal(): i32
   fn(extern("rk_suspend")) stop-self()
+  #if k1/platform-macos fn(extern("rk_input_from")) read-from(fd: i32, data: ptr, capacity: size, timeout-ms: i32): i32
   fn(extern("rk_input")) read(data: ptr, capacity: size, timeout-ms: i32): i32
 }
 
 type device = {
   tty: tty/handle,
+  input: i32,
   active: bool,
   alternate: bool,
   automatic: bool,
@@ -45,6 +47,25 @@ fn init(d: *device): bool {
   true
 }
 
+// Only the foreground editor may read from its output terminal. Key
+// inspection and session clients still require an interactive stdin.
+fn init-editor(d: *device): bool {
+  #if k1/platform-macos {
+    if std/posix/isatty(0) == 0 {
+      require tty/input-from-output(d.tty.&) is :some input else { return false }
+      d.input = input
+      os/setup-signals()
+      return true
+    }
+  }
+  init(d)
+}
+
+fn read-editor(d: *device, bytes: ptr, capacity: size, delay: i32): i32 {
+  #if k1/platform-macos { os/read-from(d.input, bytes, capacity, delay) }
+  else { os/read(bytes, capacity, delay) }
+}
+
 fn query-appearance() {
   #if not params.windows { let _ = emit("${ESC}[?996n") }
 }
@@ -52,6 +73,7 @@ fn query-appearance() {
 fn enter(d: *device): bool { enter-with(d, "auto", true) }
 
 fn enter-with(d: *device, requested: string, alternate: bool): bool {
+  #if k1/platform-macos { if d.input != 0 and tty/os/same-foreground(d.input) == 0 return false }
   if not tty/enter(d.tty.&) return false
   d.active = true
   let _ = measure(d)

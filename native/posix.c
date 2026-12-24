@@ -5,6 +5,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdint.h>
@@ -49,13 +50,41 @@ void rk_cell_size(uint16_t *width, uint16_t *height) {
     *height = size.ws_ypixel / size.ws_row;
 }
 
+#ifdef __APPLE__
+/* A pathname alone cannot identify the terminal if it is reused. */
+int rk_same_foreground_tty(int input) {
+    struct stat source, output;
+    return !fstat(input, &source) && !fstat(STDOUT_FILENO, &output)
+        && S_ISCHR(source.st_mode) && source.st_dev == output.st_dev
+        && source.st_ino == output.st_ino && source.st_rdev == output.st_rdev
+        && tcgetpgrp(input) == getpgrp();
+}
+
+int rk_reopen_output_tty(void) {
+    char name[PATH_MAX];
+    if (tcgetpgrp(STDOUT_FILENO) != getpgrp()
+        || ttyname_r(STDOUT_FILENO, name, sizeof name) != 0) return -1;
+    int input = open(name, O_RDONLY | O_NOCTTY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+    if (input < 0) return -1;
+    if (input <= STDERR_FILENO || !rk_same_foreground_tty(input)) {
+        close(input);
+        return -1;
+    }
+    return input;
+}
+#endif
+
 /* A timeout also lets the editor check for external file changes. */
-int rk_input(void *data, size_t capacity, int timeout) {
-    struct pollfd input = {.fd = STDIN_FILENO, .events = POLLIN};
+int rk_input_from(int fd, void *data, size_t capacity, int timeout) {
+    struct pollfd input = {.fd = fd, .events = POLLIN};
     int ready = poll(&input, 1, timeout);
     if (ready < 0) return errno == EINTR ? 0 : -1;
     if (!ready) return 0;
     ssize_t n = read(input.fd, data, capacity);
     if (n < 0 && (errno == EINTR || errno == EAGAIN)) return 0;
     return n <= 0 ? -1 : (int)n;
+}
+
+int rk_input(void *data, size_t capacity, int timeout) {
+    return rk_input_from(STDIN_FILENO, data, capacity, timeout);
 }
