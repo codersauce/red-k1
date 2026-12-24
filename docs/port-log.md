@@ -181,6 +181,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Checking inherited rules with a replacement grammar
+
+At `57f1d90` (tree `e24f71ea`), K1 checks inherited queries against the replacement parser. Omitting a rule file keeps the inherited patterns. Providing an empty file disables them. The distinction applies to highlighting, indentation and structural edits.
+
+The [test fixture](../tests/parity/native_fixture.py) verified the same local Neovim C grammar used at [`24be121`](#selecting-helix-functions-with-the-documents-own-language-rules) (SHA-256 prefix `1f574de9e277`) before approving a copy in each temporary profile. An incorrect digest stopped the test. Only the C cases used the parser for its own language. Registering it under other language IDs checked query compatibility and fallback behavior.
+
+The earlier [configuration comparison](../tests/parity/native_queries.py) matched 28 of 64 reports. The Mac development candidate (`43238f345f60`) matched all 65 reports, including 36 expected rejections, against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each reference run covered 20 Vim histories with 100 styled screens and 40 saves per editor, and 38 Helix histories with 243 screens and 76 saves per editor.
+
 ### Selecting Helix functions with the document’s own language rules
 
 Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in a C header comment. A custom Vim text object query could cause the same problem in Rust. Conversely, a user language borrowing the Rust parser and a JSONC file could inherit Rust and JSON movements respectively. All three initial regression tests failed.
