@@ -198,6 +198,10 @@ The wider isolated comparison passed 91 of 96 groups. One task case and four lay
 
 In a separate [linewise block paste](../tests/parity/vim_block_lines.py) case, the driver read the previous file bytes after undo. Eight retries passed. With a 200 ms delay, the diagnostic saw stale bytes twice before the wait change and the correct bytes twice afterward. A later capture still showed Visual Block mode too early. The `e2909e0` driver waits for a mode or position change and fresh bytes for each write. All 36 block histories passed, with 312 direct screens, 14 separate screen checks, 68 matching saves and four independent byte checks. The original causes remain open.
 
+Two other runs on the earlier Mac development binary passed 55 of 58 clipboard and Visual groups and 55 of 56 layout groups. The first included the stale short paste and two Visual restoration misses. In the second, one Markdown math jump after `gg` showed `6:1` and `1:1` across the two editors. The remaining 130 of 131 screens matched. Eight individual Visual traces matched on repeat. The causes remain unconfirmed.
+
+The test-only change at `84618b3` waits for the expected [Visual mode and saved edit](../tests/parity/visual_restore.py) and for [Markdown jumps](../tests/parity/markdown_blocks.py) to reach the first line. The keys, independent controls and full cell and byte comparisons stayed unchanged. The earlier executable passed all 19 focused groups, including 16 Visual restoration groups and three covering the affected Markdown jumps.
+
 The frozen Apple Silicon archive at `7f54d2d` (terminal digest prefix `10df11f2129c`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 942 tests per runtime configuration. The process suite took 174.472 seconds, with 571 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks. The benchmark completed 100,000 moves in 2,740 ms while a Debian QEMU guest and other tests were active.
 
 ### Highlighting and selecting code inside Markdown and HTML
