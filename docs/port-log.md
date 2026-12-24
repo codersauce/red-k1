@@ -232,6 +232,19 @@ The initial `Space X` checks failed all four Visual clear cases. The command now
 
 The earlier `258a56c` development comparison passed 49 groups covering block selections, paste and transformations against the reduced `80d78e10` terminal. The [complete terminal checks](#building-the-complete-rust-terminal-at-80d78e10) covered a separate set of workflows.
 
+**Frozen Apple Silicon archive at `258a56c`.** The K1 terminal (`80f9bad1f1d7`) passed its self-check, 22 keyboard cases, 63 replays and 986 tests per runtime configuration. The process suite took 260.393 seconds, with 610 passes and three skips. The desktop build passed strict signature verification and an AppKit check with a 1080 × 680 capture. The benchmark completed 100,000 moves in 2,370 ms while a guest and other checks ran.
+
+**Complete Rust terminal comparison.** The same K1 archive passed 23 of 23 groups against the full locked Rust `80d78e10` build (`7f2a213e0d81`). Independent controls remained part of the comparison.
+
+| Area | Checks on the complete terminal |
+| --- | --- |
+| Vim bindings and routes | 42 bindings with 315 screens and 84 saves per editor, plus 20 routes with 48 screens |
+| Git hunks | 58 styled screens, 58 index checks and two saves |
+| Selection and sample comments | The 11 Agent selection histories and 13 sample comment workflows above |
+| Definition playback | Eight cases with independent edit targets |
+| Modified keys | Six profiles, 98 direct and four controlled owner comparisons, 92 direct and ten controlled client comparisons |
+| Annotations and Inline | 96 annotation screens and 157 Inline checkpoints |
+
 ### Waiting for a Vim definition jump before replaying edits
 
 At `f1cb1c8` (tree `b58c45aa`), Vim follows the first definition in server order. Helix still offers a choice when there are multiple results. A Vim mapping or macro pauses at `gd` and resumes only after a fresh reply places the caret at the exact target in the original document. A jump to a different file opens it and stops playback.
