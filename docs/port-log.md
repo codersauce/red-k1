@@ -181,6 +181,16 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Highlighting and selecting code inside Markdown and HTML
+
+At `73dd1fd` (tree `c2545584`), [injection rules](../services/syntax-injections.k1) can name a language directly or read it from the document. A fixed name takes precedence. A document can select a bundled parser or an alias for one. Text inside a code fence cannot load a native library.
+
+Each document can retain 32 nested parsers across three levels and up to 4 MiB of query data. A paint pass allows 64 KiB of embedded code and shares a limit of 256 nested parses. Helix can expand a selection across combined regions. The [comparison](../tests/parity/query_injections.py) checks the visible selection across two script tags before deleting the selected text.
+
+The initial Mac run matched 12 of 84 styled screens and all 28 saves. Screen matches rose to 60 and then 84. A later case needed inherited colors when the outer highlighting file was empty. A subsequent guard reduced an inline expansion to one letter instead of the phrase. Both references reproduced the discrepancy, and the release run passed 16 of 17 groups.
+
+The final Mac development candidate (`e2fbd9ececc7`) matched all 400 styled screens and 124 saves in 62 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. It passed `make check`, 941 sanitizer tests and 140 process tests.
+
 ### Checking inherited rules with a replacement grammar
 
 At `57f1d90` (tree `e24f71ea`), K1 checks inherited queries against the replacement parser. Omitting a rule file keeps the inherited patterns. Providing an empty file disables them. The distinction applies to highlighting, indentation and structural edits.
