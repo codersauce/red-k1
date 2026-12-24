@@ -193,6 +193,22 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Inspecting the editor and language server log
+
+At `167e75c` (tree `aa1ff11b0871`), five [inspection commands](compatibility.md#inspecting-editor-state) append reports to the configured log. Use **View logs** in the command palette. The reports can include file paths and document text.
+
+| Command | What it records |
+| --- | --- |
+| `:db` | Visible cells, with dots for spaces and continuation cells |
+| `:dh` | The focused pane’s jump history and zero-based positions |
+| `:di` | Diagnostic ranges in UTF-16, severities and messages grouped by file |
+| `:dc` | Client and server capabilities, omitting initialization settings |
+| `:dt` | Active, created and cancelled Lua timers by worker |
+
+The Mac development build ran each command directly and through F6. The [ten histories](../tests/parity/debug_reports.py) matched 30 styled screens and 30 log checks against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+The initial isolated run passed four of five cases. The clients advertised different capabilities. The revised check compares each report with that client’s actual initialization request and also checks the server replies. Three diagnostic snapshots per editor cover the original document, insertion of an emoji and undo. K1 reported two active timers after creation, one after expiry and zero after cancellation. The strict comparison still reports a timer count difference.
+
 ### Choosing a tour or release highlights on the Welcome screen
 
 At `b0d20b6` (tree `1f6516ce9824`), `j`, `k` and the vertical arrows move between the two Welcome cards. Pressing `j` then Enter now opens release highlights. It previously opened the tour. Welcome keeps focus when the window shrinks and ignores hidden choices until they fit again. F1 and the help footer open the same shortcut browser.
@@ -206,6 +222,8 @@ The final development build also matched all 402 selected-card screens across th
 **Frozen Apple Silicon archive at `b0d20b6`.** The terminal (`7fa10d999bad`) passed its self-check, 22 keyboard cases, 63 replays and 968 tests per runtime configuration. The process suite took 191.479 seconds, with 592 passes and three skips. The signed app passed the hidden AppKit check with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,328 ms with a guest and other checks running.
 
 The locally packaged terminal, ZIP and DMG had SHA-256 prefixes `34e0921111de`, `ab69a1c41367` and `e2839100636e` respectively. The ad hoc signature and hidden app checks passed in staging, after unzipping and on the read-only mounted image. The checks also covered contents, resources and the Applications link. The volume detached successfully after the same disk image deprecation warning as at `736ddb5`. The packages stayed local and unnotarized.
+
+The extracted `b0d20b6` terminal matched the original bytes. It passed all 18 groups against isolated Rust `80d78e10` with the tests through `3e9f69c`. This included the 22 Welcome histories with 116 styled screens and 11 release views, the quick tour, Essentials lessons, conversation, release notes and all 25 two-file saves. The inline prompt checks covered 145 screens and 12 additional style checks.
 
 ### Navigating Helix changes against local HEAD
 
