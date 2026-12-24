@@ -171,6 +171,10 @@ In six Mac trials with the normal 2 ms scheduler budget, the short document fini
 
 At `d519c08`, only the [Markdown layout tests](../tests/markdown-images.k1) changed. They check that the tick completing the expected document revision requests a repaint. A 900-section case forces a parser pause with a 1 µs budget. All four optimized Mac tests passed 20 repeats, and 60 sanitizer checks passed.
 
+**Debian retry at `de15636`.** The retry kept the original terminal (`34aff241bbec`) and replaced only `tests/markdown-images.k1` with the version from `d519c08`. All four previously unsuccessful process tests passed three times each. The four focused optimized Markdown tests then passed six times each.
+
+The full optimized suite passed all 918 tests in 49.6105 seconds. The original 553 process tests ran with unchanged deadlines, with 551 passes and two skips in 368.422 seconds. This retry covered only those stages. The ordinary, sanitizer and package results came from the original run. The causes of the original failures remain unknown.
+
 The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91098`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 930 tests per runtime configuration. The process suite took 175.366 seconds, with 555 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,151 ms alongside a virtual machine and other checks.
 
 ### Checking startup reports with pipes and terminals
