@@ -184,6 +184,18 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Accepting a completion with an attached command
+
+At `c8beb46` (tree `a775a563`), K1 sends a completion command only after the user accepts a current suggestion with Tab or Enter in Vim, or Enter in Helix. K1 publishes the edit first, then sends the command to the server that supplied the suggestion. Typing punctuation can insert text without sending a command. If a later reply changes the selected item, K1 keeps the original choice and skips the command. Undo restores local text.
+
+The Mac development build ran 53 [command histories](../tests/parity/completion_commands.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. The local recorder captured requests without executing commands. Each comparison checked 445 screens, including 85 independent fallback screens, and 153 saves. K1 sent 22 commands. The driver checked 25 command differences separately. A strict four-case sample per reference flagged four command differences, one differing list of saves and three screens.
+
+Five two-server cases per reference covered 43 screens and 15 saves. The second server received the edits and no commands.
+
+The first wider run passed 26 of 27 groups. The `vim-exact` fixture requested item 1 and returned item 2. K1 withheld the import and the test timed out waiting for it. The [revised driver](../tests/parity/completion_resolve.py) keeps that case and adds a control and a matching-ID case. Each reference run covered 43 histories, 363 direct screen matches, 12 control screens, 124 saves, 84 matching requests and four extra K1 requests. In strict mode, `vim-exact` matched six of nine screens and differed on the first save.
+
+In temporary projects, installed rust-analyzer matched six screens and four saves per editor, and clangd with `--sync` matched 28 screens per reference. The Mac checks included 954 sanitizer tests, two process tests covering 11 command cases, and 12 focused sanitizer checks including RPC. In-memory RPC clipboard checks matched 15 transfers and verified seven blocked writes.
+
 ### Reading Mac keyboard input while standard input is redirected
 
 At `db255ed` (tree `dc9bc211`), an interactive Mac editor can read keystrokes from the terminal connected to standard output, even when the output handle is write-only. K1 opens a separate reader and leaves the file or pipe on standard input untouched. It checks that the terminal is the same device and that the editor belongs to its foreground process group, including after resume.
