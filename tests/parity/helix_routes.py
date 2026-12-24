@@ -9,7 +9,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_sign_colors import SignChecks
 from git_commit import DRAFT, stage_commit
-from git_dashboard import BASE, SOURCE, git, prepare as prepare_git, settle, working_files
+from git_dashboard import BASE, SOURCE, first_sign, git, prepare as prepare_git, settle, working_files
 from helix_language import SERVER, requests
 from inventory import bindings
 from lua_host import frame
@@ -78,6 +78,7 @@ def git_route(exe, reference, home, parts, *, model="helix", visual=False):
             ed.send("iFixture subject" + ESC, frame=False)
             ed.wait(lambda: "Fixture subject" in ed.screen and " NOR" in ed.lines.get(ed.rows - 1, ""))
         else:
+            first_sign(ed, "┃" if key == "u" else "~")
             ed.send("j", frame=False)
             ed.sees("2:1")
             if visual:

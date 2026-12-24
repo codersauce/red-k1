@@ -132,6 +132,12 @@ def settle(ed, delay):
     assert ed.proc.poll() is None
 
 
+def first_sign(ed, marker="~"):
+    # Rust can wait for its idle poll. Compare editing workflows after
+    # the sign is visible in each editor. The startup driver times it.
+    ed.wait(lambda: ed.lines.get(2, "").startswith(marker), timeout=12)
+
+
 def run(exe, reference, case):
     options = ["key_hints.enabled=false"]
     if case == "light":
@@ -148,6 +154,8 @@ def run(exe, reference, case):
         files = working_files(root)
         ed.send("q")
         ed.wait(lambda: "Take the guided tour" not in ed.screen)
+        if case not in ("clean", "empty", "outside", "disabled"):
+            first_sign(ed)
         for i, step in enumerate(["", *CASES[case]]):
             if isinstance(step, tuple):
                 ed.resize(*step)

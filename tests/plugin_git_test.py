@@ -138,6 +138,16 @@ end}
             with self.subTest(case=name):
                 run(BINARY, False, name, self.root / name)
 
+    def test_dirty_file_gets_a_sign_before_the_first_idle_poll(self):
+        self.file.write_bytes(b"original changed\n")
+        ed = self.start()
+        # The ordinary editor wait expires before the five-second poll.
+        # No key, save or dashboard command should be needed to start Git.
+        ed.wait(lambda: "~ 1 original changed" in ed.screen)
+        ed.quit()
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+        self.assertEqual(self.file.read_bytes(), b"original changed\n")
+
     def test_staged_signs_track_each_working_file_and_clear_after_reset(self):
         from parity.git_sign_positions import trial
         from terminal_test import BINARY

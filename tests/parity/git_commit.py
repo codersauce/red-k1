@@ -7,7 +7,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_sign_colors import SignChecks
-from git_dashboard import BINARY, ESC, OPEN, SOURCE, first_launch, git, prepare, settle, working_files
+from git_dashboard import BINARY, ESC, OPEN, SOURCE, first_launch, first_sign, git, prepare, settle, working_files
 from terminal_views import grid, styled_cells
 
 ENTER, DOWN = "\r", "\x0e"
@@ -81,6 +81,9 @@ def run(exe, reference, root, name):
                       prepare=setup, enable_plugins=("git",)) as (ed, cfg):
         ed.send("q")
         ed.wait(lambda: "Take the guided tour" not in ed.screen)
+        # These scenarios compare the source buffer before opening Git.
+        if name in ("dirty", "narrow"):
+            first_sign(ed, "┃")
         ed.resize(126, 27)
         settle(ed, 0.24)
         files = working_files(root)

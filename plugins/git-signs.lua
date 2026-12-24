@@ -4,6 +4,32 @@ local red = require("red")
 local git = require("controller")
 local patch = require("patch")
 
+-- The initial file-open event can precede repository discovery. Bring
+-- forward the first scan, but keep the next quiet poll on its old cadence.
+local next_poll
+local watch = git.watch_git_directory
+function git.watch_git_directory(path)
+    watch(path)
+    if not red.state.status_initialized and red.state.process == "" and red.state.refresh_timer == "" then
+        next_poll = red.time.now() + red.state.poll_delay_ms * 2
+        git.schedule_refresh()
+    end
+end
+
+local finish_status = git.finish_status
+function git.finish_status(code)
+    local deadline = next_poll
+    next_poll = nil
+    finish_status(code)
+    -- Keep the normal retry, pending refresh or large-repository backoff.
+    if not deadline or code ~= 0 or not red.state.status_initialized or red.state.process ~= "" then return end
+    local delay = deadline - red.time.now()
+    if delay > red.state.poll_delay_ms then
+        red.time.cancel_timeout(red.state.poll_timer)
+        red.state.poll_timer = red.time.set_timeout(delay)
+    end
+end
+
 -- The theme table is shared. Preserve each computed foreground before
 -- another sign kind or Git process changes it.
 local sign_style = git.sign_style

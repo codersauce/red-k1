@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_sign_colors import SignChecks
-from git_dashboard import BASE, ESC, SOURCE, git, prepare, settle
+from git_dashboard import BASE, ESC, SOURCE, first_sign, git, prepare, settle
 from terminal_views import saved_grid
 from welcome import BINARY, first_launch
 
@@ -66,6 +66,8 @@ def run(exe, reference, case):
         path = root / "sample.rs"
         ed.send("q")
         ed.wait(lambda: "Take the guided tour" not in ed.screen)
+        if case not in ("clean", "empty", "disabled", "idle"):
+            first_sign(ed)
         expected_rows = [1, 2, 12, 12, 2, 2, 12, 2] if case == "multiple" else []
         for i, step in enumerate(["", *CASES[case]]):
             if step == "poll":
@@ -96,7 +98,8 @@ def run(exe, reference, case):
                 ed.sees("No more Git hunks to move to")
             elif case == "dirty" and step == " hu":
                 ed.sees("No Git hunk under cursor")
-            settle(ed, 0.4 if not step or str(step).startswith(":") else 0.24)
+            if step or case != "idle":
+                settle(ed, 0.4 if not step or str(step).startswith(":") else 0.24)
             index.append(git(root, ed.env, "ls-files", "--stage", "-z"))
             if case in ("keys", "stage"):
                 staged = step in (" hs", ":GitHunkStage\r")
