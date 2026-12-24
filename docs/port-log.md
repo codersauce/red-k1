@@ -273,6 +273,12 @@ Against isolated Rust `80d78e10`, 52 Git change histories matched 340 screens an
 
 The overall guest run reported `PROCESS_FAILED`. A separate [repeated-text comparison](../tests/parity/repeated_changes.py) could not launch its Agent trial because the guest lacked `tmux`.
 
+**Repeated-text retry on the same `988606a` executable.** With tmux 3.3a, `TERM=linux` first blocked cleanup. With `TERM=xterm-256color`, the comparison reached a timeout waiting for Rust to undo the reload. Four trials varied direct writes and file replacement, with a delay of either zero or 360 ms after saving.
+
+In four Linux Rust cases, the listener recorded two reload events and restoring the original text took two undos. It recorded one event in the two Linux controls, all Mac cases and all K1 cases. The test-only driver at `83542ee` requires the exact intermediate bytes and both events before accepting the extra undo step.
+
+Each run covered six local Agent writes and six Helix reloads. Debian matched 28 screens directly and checked two independently. It verified four extra reference reloads through both events and saves. On Mac, each reference matched 20 screens directly and used ten independent checks. In each comparison, three Agent files and four reload histories differed. The strict `words` case still failed as expected. This was a separate comparison on the existing binaries.
+
 ### Checking retained drafts after two-file saves
 
 The test-only update at `3e9f69c` expanded the [two-file save tests](../tests/parity/write_all.py) on the frozen Mac terminal at `988606a` (`31ade078d0d2`). It covered `:xall`, `:wqall`, their forced forms, overwriting an external change, conflicting writes and typing during a save. The driver checks both original files and writes the retained draft and the result of one undo to separate temporary paths.
