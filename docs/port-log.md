@@ -184,6 +184,20 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Preserving a literal carriage return in a linewise copy
+
+At `7f54d2d` (tree `a1e23041`), K1 distinguishes a copied line ending in CRLF from one ending in a literal CR where the register supplies the LF. In the latter case, pasting below an unterminated line keeps the CR. Only those register records include `k1_literal_cr` in [session snapshots](../sessions/navigation.k1). The named-register test passed after enabling `vim_register_prefix` explicitly.
+
+The [linewise tests](../tests/parity/trailing_cr.py) ran 21 histories with in-memory clients against each reference. Each editor made 23 clipboard writes and 42 saves, including undo. Independent expectations covered four payloads and 14 saves against isolated Rust `80d78e10`, and four payloads and nine saves against the published 0.17.0 terminal. Both reference editors opened a copy of a K1 snapshot and restored the initial bytes on undo. Only the release matched K1’s paste bytes in that restore case.
+
+K1 also recognizes a tab inside an unchecked Markdown task marker. The [Markdown action tests](../tests/parity/markdown_actions.py) bind F6 to each spelling of the code block copy action. A refused action displays a neutral notice and still stops macro playback. The Mac development build passed `make check`, 942 sanitizer tests and 18 Markdown process tests.
+
+Before the final change to read back the register’s own stored text, separate Mac development reruns matched 379 screens and 112 saves across 56 Markdown histories per reference. Earlier checks found seven notice color differences and an unbound code block copy action. A driver also treated the word `works` as a match for the temporary directory `work`. At `e2909e0`, it masks only the generated directory in a confirmed save notice.
+
+The wider isolated comparison passed 91 of 96 groups. One task case and four layout groups differed. The task passed six unchanged repeats. At `cd350bd`, the drivers began waiting for the requested size, completed movements and a fresh header before comparing layouts.
+
+In a separate [linewise block paste](../tests/parity/vim_block_lines.py) case, the driver read the previous file bytes after undo. Eight retries passed. With a 200 ms delay, the diagnostic saw stale bytes twice before the wait change and the correct bytes twice afterward. A later capture still showed Visual Block mode too early. The `e2909e0` driver waits for a mode or position change and fresh bytes for each write. All 36 block histories passed, with 312 direct screens, 14 separate screen checks, 68 matching saves and four independent byte checks. The original causes remain open.
+
 ### Highlighting and selecting code inside Markdown and HTML
 
 At `73dd1fd` (tree `c2545584`), [injection rules](../services/syntax-injections.k1) can name a language directly or read it from the document. A fixed name takes precedence. A document can select a bundled parser or an alias for one. Text inside a code fence cannot load a native library.
