@@ -112,6 +112,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Sending edits to every matching language server
+
+At `279f8da` (tree `5d41bb0a`), every enabled server matching the exact filename receives the document and its unsaved changes. If no filename matches, K1 uses all matching extensions. This includes servers from installed language packs. Named servers run in alphabetical order. A selected profile keeps its primary and enabled companions in profile order. Formatting uses the first ready server that supports it. Set `lsp.enabled = false` to disable language servers.
+
+Initially only one of two matching servers received changes. The first revision passed 13 of 14 cases but skipped formatting when only the second server supported it. Another trial saw a duplicate `didOpen` on reload. K1 now preserves each surviving server’s language ID, version, document copy and pending diagnostic requests.
+
+The optimized Mac build ran [22 histories](../tests/parity/multi_servers.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each comparison matched 43 attachments, 232 document notifications, six formatting requests and 44 saves. The checks covered a local language pack, aliases, duplicate rules, disabled servers, Save As with both servers and reloads with unsaved edits.
+
+All 66 language, Agent and tool process tests and 67 focused sanitizer checks passed. The [server ownership checks](../tests/companions.k1) included 48 moves between primary and companion roles and verified combined diagnostics.
+
 ### Evaluating filetype rules in isolated Lua states
 
 At `a63fa3f` (tree `c951b813`), a configured `[[filetypes.rules]]` callback can choose a filetype from the normalized path, the first 16 pattern captures and up to 100 lines or 16 KiB of text, whichever comes first. Returning `true` selects the rule’s filetype. A valid name selects that filetype directly. Other results and runtime errors let detection continue.
@@ -121,6 +131,8 @@ K1 compiles rules when validating settings. Each invocation gets a [fresh Lua st
 In the [editing checks](../tests/parity/filetype_callbacks.py), changing `kind=toml` to `kind=lua` in `build.settings` changed the detected language. Undo restored TOML. An explicit Rust selection stayed active while the syntax picker showed the cached automatic choice. [Lifecycle tests](../tests/filetype-callbacks.k1) covered 32 pairs of fresh states and stale replies after edits, manual selection, reload and closure.
 
 The optimized Mac candidate matched 74 CLI reports, eight expected validation failures, 45 styled screens and ten saves against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. It passed 99 focused sanitizer checks. The process run had 56 passes and two skips. An earlier development build separately checked 6,428 CLI reports and 3,352 standard-input reports.
+
+The frozen Apple Silicon archive at `a63fa3f` (terminal digest prefix `86288e888e27`) passed `make check verify sanitize desktop bench` with a Debian guest active. The self-check, 856 tests per runtime configuration, 22 keyboard cases and 63 terminal replays passed. The 538 process tests took 162.499 seconds, with 535 passes and three skips. The desktop build passed strict signature verification and the hidden AppKit check with a 1080 × 680 capture.
 
 ### Keeping the newest 20 recovery snapshots
 
@@ -196,6 +208,10 @@ The updated reference checks covered 396 public actions, including 238 unit acti
 The first desktop check at `d75eddc` ran before the bundle existed. Both packaged apps passed strict signature verification and hidden AppKit checks with 1080 × 680 captures. The `d75eddc` benchmark ran alongside a guest and other checks.
 
 **Earlier Debian build at `17c85be`.** The QEMU guest had loopback enabled and no external network interface. It passed its self-check, 22 keyboard cases and 838 tests per runtime configuration. Of 533 process tests, 531 passed and two skipped in 390.758 seconds. Package checks passed for archive `91bdd0d2878b`. The built and packaged terminals had the same digest prefix (`ae2ce3849b51`) and each passed all 63 replays.
+
+**Debian x86-64 at `d75eddc`.** All 1,692 source files matched the frozen export. The QEMU guest used loopback with no external network interface. It passed its self-check, 22 keyboard cases and 849 tests in each of the ordinary, optimized and sanitized runs. The process suite took 435.914 seconds, with 532 passes and two skips out of 534. Zsh was unavailable and the Trash restore check applies only to macOS.
+
+ELF and package checks passed. The exported executable (`cd17818d1bfc`) matched the copy in the verified archive (`e1b7b4ad5c7a`). Both the built and installed terminals passed all 63 replays.
 
 ## 23 December 2026
 
