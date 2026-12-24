@@ -177,6 +177,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping Vim history keys in order during a definition request
+
+At `945e650` (tree `f44e7b0c`), K1 can queue up to 100 history steps while Vim waits for a `gd` reply. Ctrl-O, Ctrl-I and direct mappings run in order after the jump. A mapped jump counts as one step. A failed jump or the end of the history stops later recorded edits. A new manual key still works.
+
+Repeated failures of the same request on the same file share a count while the error is active for four seconds. The status notice lasts five seconds. The unread badge remains. Open `:messages` for the cause and press `i` on the report to inspect the relevant language tools.
+
+The Mac development build passed all 13 groups against each of the complete Rust `80d78e10` terminal and the published 0.17.0 terminal.
+
+| Area | Checks per reference |
+| --- | --- |
+| [History while waiting](../tests/parity/definition_history.py) | 16 cases, 62 direct screens, two separate targets and 32 saves per editor |
+| [Delayed edits](../tests/parity/definition_replay.py) | 13 cases with 26 Rust and 18 K1 saves |
+| [Failed jumps](../tests/parity/jump_failures.py) | Nine cases, three direct matches, six protected targets, 18 Rust and 12 K1 saves |
+| [Error notices](../tests/parity/definition_messages.py) | Eight histories, 29 styled screens and 11 matching requests |
+
+All 990 sanitizer checks passed. The initial process run passed 56 of 57 methods. Two subcases in `test_queued_edits_wait_for_the_actual_definition`, `rejected` and `back-error`, encountered a long path clipped beside the missed-message badge. After the test accounted for clipping, all 57 methods passed on the same binary in 52.695 seconds.
+
 ### Rechecking the selected Git rows before confirming a reset
 
 At `dbf77f6`, K1 checks the document, pane, revision, selected rows and file on disk before accepting a Visual Git reset. A changed target, conflict or unsaved edit stops the reset before Git’s dry run. The plugin still checks the diff again after the dry run.
@@ -188,6 +205,8 @@ The development build, which also included ongoing jump work, passed 20 groups a
 After the final naming cleanup, the optimized Mac executable (`6f22170b373b`) passed ten process tests. Nine focused sanitizer checks also passed.
 
 The frozen Apple Silicon archive at `dbf77f6` (tree `f6ee3c90`, terminal digest prefix `30230868e8f9`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 986 tests in each of the ordinary, optimized and sanitized runs. Of 615 process tests, 612 passed and three skipped in 224.708 seconds. The desktop build passed strict verification of its ad hoc signature and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,215 ms with a guest active.
+
+**Frozen Git comparison against the complete Mac terminal.** The first launcher named a nonexistent `git_amend` module and ran no cases. The six-script run at `dbf77f6` then passed 41 of 42 groups. Before unstaging in `shifted-index`, a marker on the first row used RGB 229, 72, 77 in Rust and 123, 44, 49 in K1. File and index checks passed. The color discrepancy remains open.
 
 ### Building the complete Rust terminal at 80d78e10
 
