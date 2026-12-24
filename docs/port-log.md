@@ -236,6 +236,12 @@ The Intel Mac and Windows x64 builds at `57f1d90` passed static checks. In an of
 
 The frozen Apple Silicon archive at `57f1d90` (terminal digest prefix `922e58dd98b1`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 937 tests per runtime configuration. The process suite took 166.868 seconds, with 566 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks. The benchmark completed 100,000 moves and redraws in 2,090 ms while other comparisons ran.
 
+**Debian 12 at `57f1d90`.** The four-CPU guest used loopback networking and verified 1,755 source files. The terminal (`aeaa7f85b2a4`) passed its self-check, 22 keyboard cases and 936 tests per runtime configuration. Of 569 process tests, 567 passed and two skipped in 377.602 seconds. The package (`b09bbb2fb33e`) and installed executable passed verification. Both built and installed terminals passed all 63 replays.
+
+The run stopped during additional comparisons. Ten Helix histories matched 59 of 63 screens and all 20 saves per editor. The Vim cases matched all 20 screens and ten saves. The guest also passed 15 highlight checks, 114 indentation reports, 162 indentation decisions and expected errors, and 17 conditional cases.
+
+In a fresh Debian guest, the same executable repeated the four affected Helix cases twice. All eight first motions in Rust files still showed the earlier position at 130 ms. The expected positions appeared after 136.5–191.8 ms and matched once settled. A repeat with the original driver matched 58 of 63 screens. The initial cause remains open.
+
 ### Selecting Helix functions with the document’s own language rules
 
 Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in a C header comment. A custom Vim text object query could cause the same problem in Rust. Conversely, a user language borrowing the Rust parser and a JSONC file could inherit Rust and JSON movements respectively. All three initial regression tests failed.
