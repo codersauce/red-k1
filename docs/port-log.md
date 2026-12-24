@@ -211,6 +211,14 @@ Six additional bare-CR cases checked 12 saves per editor against independent exp
 | Earlier K1 with serial reads | 36.332 ms | 44.334 ms |
 | K1 with concurrent reads | 11.551 ms | 15.284 ms |
 
+**Frozen Apple Silicon run at `988606a`.** The archive (`31ade078d0d2`) passed its self-check, 22 keyboard cases, 63 replays and 968 tests per runtime configuration. The process suite took 190.382 seconds, with 592 passes and three skips. The signed app passed the hidden AppKit check with a 1080 × 680 capture. The benchmark took 2,021 ms with concurrent checks and no guest. The Intel Mac and Windows builds passed static checks.
+
+All 28 groups against isolated Rust `80d78e10` passed. They covered 52 Git change histories, 31 jumps, 12 link routes, 17 macros including the guarded cases, six Agent writes and six Helix reloads involving repeated text, and five other reload workflows.
+
+**Separate release-note paging check.** The first run passed 25 of 26 checks. After Page Down, Rust displayed lines 12–22 of 29 and K1 displayed lines 7–17 of 17. Both windows held 11 lines. The shorter changelog had reached its last page.
+
+At `baa5a00`, only the [release notes test](../tests/parity/release_notes.py) changed. It verifies the exact first line, last line and total for each changelog after every move and includes Ctrl-D and Ctrl-U. The unchanged Mac terminal passed all 30 checks against each of the isolated and published references.
+
 ### Preserving the order of repeated text during edits
 
 At `736ddb5` (tree `0122900d`), the [shared comparison code](../files/line-diff.k1) searches for edits from both ends and keeps only the latest set of reachable positions in each direction. When repeated text allows equally short edits, both searches use a consistent order. The tests reconstruct the requested text from the resulting ranges.
