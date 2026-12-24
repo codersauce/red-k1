@@ -131,6 +131,12 @@ def run(exe, reference, home, name):
         settle(ed, 0.2)
         for step in [*CASES[name].split(), "Check"]:
             ed.send(KEYS.get(step, ":Panel" + step + "\r"), frame=False)
+            # The command line can disappear before the worker presents
+            # its title. A row panel also needs its first batch of items.
+            if not views and step == "Notes":
+                ed.wait(lambda: ed.screen.lstrip(" ").startswith("Notes "))
+            if not views and step == "Right":
+                ed.wait(lambda: "side" in ed.screen.partition("\n")[0] and "item 1" in ed.screen)
             if step == "Save":
                 ed.sees("panels saved")
                 records["original"] = read("original")
