@@ -196,6 +196,18 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Selecting and copying rendered panel text
+
+At `b793e3b` (tree `7dfa7f04`), Agent and plugin panels let readers select characters with `v`, whole lines with `V` or text with a mouse drag. Releasing the mouse leaves the selection local. Press `y` to copy it, or Enter to copy and return to the composer when available. Escape clears the selection. Copies preserve actual line breaks and omit breaks introduced by wrapping.
+
+The [selection tests](../tests/parity/panel_selection.py) cover Unicode text, whitespace at a wrap, resizing to 80 × 22, focus changes, header actions, F1 help, pasted bytes and undo. A pre-final Mac development build matched 551 styled screens and 124 saves per editor across 62 histories against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. In an expanded run against the release, 73 histories matched 660 screens and 146 saves per editor.
+
+The [in-memory clipboard checks](../tests/parity/panel_clipboard.py) covered 32 checkpoints and five explicit writes per editor. Clicks, repeated releases and disabled synchronization produced no writes. No system clipboard was involved. After correcting selection and save colors, the isolated theme comparison improved from 32 to all 134 themes, covering 1,072 screens and 268 saves.
+
+An earlier wider run passed 78 of 80 groups. Two Lua snapshots showed stale content, one on each side. At `237d681`, the test driver waited for the panel title and first row where applicable. The same executable then matched 95 records and 224 screens across 37 Lua cases. The initial cause remains unconfirmed.
+
+An intermediate sanitizer run passed 972 of 973 tests. A binding lookup depended on focus in an inactive view. Separating lookup from input handling brought the count to 973 of 973, and `make check` passed. The final development build passed nine focused groups against the isolated reference, including 13 Lua cases with 128 screens and 26 saves, and 12 RPC cases with 39 replies, 103 screens and 23 events.
+
 ### Upstream review of Agent copy on selection
 
 At 17:54:42–17:54:52 UTC on December 24, upstream main pointed to `b8d11d27` ([PR #578](https://github.com/codersauce/red/pull/578)), one commit after `ee5bda74`. A clean checkout confirmed 17 changed paths. Only #551 and #552 remained open among the 11 [tracked issues](#rust-red-bugs).
