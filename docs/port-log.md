@@ -209,6 +209,10 @@ Against each of isolated Rust `80d78e10` and the published 0.17.0 terminal, eigh
 
 **Earlier comparisons.** Before the playback guard, four of seven new Vim language cases matched initially. All seven then passed, including a nested `Space c a` binding. The release comparison matched 40 screens, seven requests and ten saves. The isolated run covered 36 cases, with 228 direct screens, three #535 checks, 27 requests and 34 saves. Before the final document-open validation, the [position tests](../tests/parity/definition_positions.py) matched three cases directly and checked five independently against each reference, with 16 changes and 16 saves per editor.
 
+With target validation in place, but before the final check for a retired server, all 40 development groups passed against isolated Rust `80d78e10`. The 174 language workflows matched 988 screens directly, checked six #535 positions separately and covered 169 requests and 78 saves. The 43 panel link cases matched 300 screens, checked two warnings and verified 32 saves. The definition position tests again covered three direct and five independent cases with 16 changes and saves per editor. The plugin macro checks also passed.
+
+**Frozen Apple Silicon run at `f1cb1c8`.** The archive (`3ceac305177b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 984 tests per runtime configuration. The process suite took 220.102 seconds, with 608 passes and three skips. The desktop build passed strict local signature verification and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,203 ms with a guest active.
+
 ### Applying Git changes to selected Vim lines
 
 At `987d3e4` (tree `b14b8c53`), the bundled Git plugin’s Visual commands act on the rows touched by the selection. Use `Space h s` to stage, `Space h u` to unstage and `Space h r` to request a reset. Each row counts as a whole line, including in Visual Block mode. Normal mode still targets the whole hunk. User-installed plugins and the 199 imported runtime assets stayed unchanged.
