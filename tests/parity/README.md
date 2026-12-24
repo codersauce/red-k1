@@ -754,7 +754,7 @@ The [word cases](completion.py) compare each terminal grid, menu colors, bold ma
 
 [Multi-cursor completion](vim_multi_completion.py) checks the list as two insertions move the primary cursor. It verifies where the next key lands after dismissal, a fresh completion or a stale result. It saves after each undo and redo.
 
-[Snippet tests](vim_snippets.py) check the active field, cursor, file and local server copy through three undo steps, redo and a second undo. The driver records both editors' original results. For linked fields it also runs Rust with each expected mirror value written literally. For replaced nested fields it uses the same initial text without a child stop. After a modified Tab it checks the replacement against a run without the indentation. Use `--strict` for direct comparisons only.
+[Snippet tests](vim_snippets.py) check the active field, cursor, file and local server copy through three undo steps, redo and a second undo. The driver records both editors' original results. For linked fields it also runs Rust with each expected mirror value written literally. For replaced nested fields it uses the same initial text without a child stop. After a modified Tab it checks the replacement against a run without the indentation. For a field next to the final stop, a control puts the typed separator literally in the snippet, outside the argument. Use `--strict` for direct comparisons only.
 
 ## Compare themes and appearance
 

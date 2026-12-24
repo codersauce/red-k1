@@ -128,7 +128,14 @@ ns for app {
     let change = self.completion-change(candidate).try
     let primary = change.main
     let patches = change.extra
-    if commit.non-empty() { primary.text = primary.text.concat(commit) }
+    if commit.non-empty() {
+      if change.snippet is :some body {
+        let expansion = body
+        expansion.insert-commit(commit)
+        primary.text = expansion.text
+        change.snippet = :some expansion
+      } else { primary.text = primary.text.concat(commit) }
+    }
     let dest = primary.start + primary.text.len()
     for patch in patches {
       if patch.stop <= primary.start { dest = dest + patch.text.len() - (patch.stop - patch.start) }

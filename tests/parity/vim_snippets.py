@@ -27,6 +27,8 @@ class Case:
     final: str
     reference: tuple = ()
     options: tuple = ()
+    commit_body: str = ""
+    literal_control: str = ""
 
 
 CASES = {
@@ -57,6 +59,36 @@ CASES = {
 CASES.update({"multi-" + name: case for name, case in list(CASES.items()) if name not in ("movement", "alt-tab", "ctrl-tab", "indent")})
 
 
+# A semicolon accepts these candidates. Place it at the final stop even
+# when that lies inside the text or the first argument comes second.
+CASES.update({
+    "commit-end": Case("S", ("x", NEXT, "!"), "call(value);", "call(x);!",
+                       commit_body="call(${1:value})$0"),
+    "commit-implicit": Case("S", ("x", NEXT, "!"), "call(value);", "call(x);!",
+                            commit_body="call(${1:value})"),
+    "commit-tail": Case("S", ("x", NEXT, "!"), "call(value); /* keep */", "call(x);! /* keep */",
+                        commit_body="call(${1:value})$0 /* keep */"),
+    "commit-empty": Case("S", ("λ", NEXT, "!"), "call();", "call(λ);!",
+                         commit_body="call($1)$0"),
+    "commit-inside": Case("S", ("!", TAB), "call(;)", "call(;! )", commit_body="call($0)"),
+    "commit-none": Case("S", ("!",), "call();", "call();!", commit_body="call()"),
+    "commit-unicode": Case("S", ("λ", NEXT, "字", NEXT, "!"), "Σ(位置, 👋);", "Σ(字, λ);!",
+                           commit_body="Σ(${2:位置}, ${1:👋})$0"),
+    "commit-adjacent": Case("S", ("x", TAB, "!"), "let x = value;", "let x = x;!",
+                            ("let x = value;", "let x = x!"), commit_body="let x = ${1:value}$0",
+                            literal_control="let x = ${1:value};$0"),
+    "commit-blank": Case("S", ("x", TAB, "!"), "let x = ;", "let x = x;!",
+                         ("let x = ;", "let x = x!"), commit_body="let x = $1$0",
+                         literal_control="let x = $1;$0"),
+    "commit-before": Case("S", ("x", TAB, "!"), "call(;value)", "call(;x!)",
+                          ("call(;value)", "call(x!)"), commit_body="call($0${1:value})",
+                          literal_control="call(;$0${1:value})"),
+    "commit-between": Case("S", ("x", TAB, "!"), "call(value;)", "call(x;!)",
+                           ("call(value;)", "call(x!)"), commit_body="call(${1:value}$0)",
+                           literal_control="call(${1:value};$0)"),
+})
+
+
 def run(exe, ref, name, control=None):
     case = CASES[name]
     expanded, last = case.reference if ref and case.reference else (case.expanded, case.final)
@@ -76,12 +108,19 @@ def run(exe, ref, name, control=None):
     versions = [SOURCE, content(trigger), content(expanded), content(last)]
     frames, writes, phases = [], [], []
     args = [str(SERVER), "--mode", "incremental", "--state", "server.json", "--completion"]
-    if control not in (None, "plain"):
+    accept = TAB
+    if case.commit_body:
+        if control == "literal":
+            args.extend(["--snippet", case.literal_control])
+        else:
+            args.extend(["--snippet", case.commit_body, "--commit-character", ";"])
+            accept = ";"
+    elif control not in (None, "plain"):
         body = "${1:outer inner}:${3:end}$0" if trigger == "N" else "${1:one}=" + control + " ${2:two}$0"
         args.extend(["--snippet", body])
     options = [*OPTIONS, *case.options, "lsp.enabled=true",
                f"lsp.servers.rust.command={json.dumps(sys.executable)}",
-               f"lsp.servers.rust.args={json.dumps(args)}"]
+               f"lsp.servers.rust.args={json.dumps(args, ensure_ascii=False)}"]
     with first_launch(exe, ref, name="file.rs", content=SOURCE, options=options) as (ed, cfg):
         path = cfg.parents[1] / "file.rs"
         state = path.parent / "server.json"
@@ -116,7 +155,7 @@ def run(exe, ref, name, control=None):
         ed.send("\x00", frame=False)
         ed.sees("Candidate")
         frame(1)
-        ed.send(TAB, frame=False)
+        ed.send(accept, frame=False)
         ed.sees(versions[2].rstrip())
         frame(2)
         for i, step in enumerate(case.steps):
@@ -154,6 +193,9 @@ def body_for(name, phase):
     # loses a nested stop, replay a flat default in a second Rust session.
     if not CASES[name].reference or phase in (0, 1):
         return None
+    if CASES[name].literal_control:
+        # A literal separator must stay outside the editable argument.
+        return "literal"
     if CASES[name].trigger == "S":
         # A typed replacement removes the whole selected field, including
         # its indentation. Check the cursor against a fresh unindented run.

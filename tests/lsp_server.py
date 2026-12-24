@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--completion", action="store_true", help="serve deterministic completion items")
     parser.add_argument("--snippet", help="override the body of a snippet item for a reference control")
+    parser.add_argument("--commit-character", help="offer a key to accept a candidate")
     parser.add_argument("--release", type=Path, help="hold completion until this file exists")
     args = parser.parse_args()
     state = dict(opened=False, notifications=0, full=0, incremental=0, text_bytes=0)
@@ -109,6 +110,8 @@ def main():
                 if args.snippet is not None:
                     assert item.get("insertTextFormat") == 2
                     item["insertText"] = args.snippet
+                if args.commit_character:
+                    item["commitCharacters"] = [args.commit_character]
                 items = [item]
                 if document[:cursor].endswith("F"):
                     items.append({"label": "FelixOther", "kind": 6, "data": {"id": "other"}})

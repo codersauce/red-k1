@@ -87,6 +87,29 @@ fn parse(text: string): result[expansion, string] {
   :ok .{ text = result, stops = p.stops }
 }
 
+ns for expansion {
+  // The server may put the final cursor inside the text. Insert the
+  // acceptance key there and keep it outside a neighboring argument.
+  fn insert-commit(*self, value: string) {
+    for stop in self.stops {
+      if stop.index != 0 continue
+      let at = stop.from
+      let final = it-index
+      self.text = self.text.take(at).concat(value).concat(self.text.drop(at))
+      for i in 0.until(self.stops.len) {
+        let field = self.stops.[i].&
+        // At coincident empty stops, source order distinguishes $1$0
+        // from $0$1. The final stop itself advances past the new bytes.
+        if field.from > at or (field.from == at and i >= final) {
+          field.from = field.from + value.len()
+          field.to = field.to + value.len()
+        } else if field.to > at { field.to = field.to + value.len() }
+      }
+      return
+    }
+  }
+}
+
 ns for state {
   fn close(*self) { self.memory.release(); self.* = .0 }
 
@@ -120,6 +143,13 @@ ns for state {
       let s = self.stops.[j].&
       if s.index < 0 continue
       if i == j { s.to = s.from + width; continue }
+      // The final caret follows a replacement even when it began
+      // at the same byte as this field. It is never a child to retire.
+      if s.index == 0 and s.from >= old.from and s.from <= old.to {
+        s.from = if leading s.from + delta else old.from + width
+        s.to = s.from
+        continue
+      }
       if s.from >= old.to and (s.from > old.from or j > i) {
         s.from = s.from + delta
         s.to = s.to + delta
@@ -135,6 +165,27 @@ ns for state {
       }
     }
   }
+}
+
+fn(test-runtime) a-commit-character-does-not-become-part-of-the-argument() {
+  for body in ["λ\${1:界}\$0", "λ\${1:界}"]: span[string] {
+    let e = parse(body).!
+    e.insert-commit("!")
+    assert-equals(e.text, "λ界!")
+    assert-equals(e.stops.[0].to, "λ界".len())
+    assert-equals(e.stops.[1].from, e.text.len())
+  }
+  let e = parse("\$1\$0\$2suffix").!
+  e.insert-commit("。")
+  assert-equals(e.text, "。suffix")
+  assert-equals(e.stops.[0].to, 0)
+  assert-equals(e.stops.[1].from, "。".len())
+  assert-equals(e.stops.[2].from, "。".len())
+  let args = parse("\${2:先}\$0 + \${1:後}").!
+  args.insert-commit("→")
+  assert-equals(args.text, "先→ + 後")
+  assert-equals(args.stops.[0].to, "先".len())
+  assert-equals(args.stops.[2].from, "先→ + ".len())
 }
 
 fn(test-runtime) nested-and-mirrored-stops() {
