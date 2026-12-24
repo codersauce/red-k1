@@ -132,6 +132,12 @@ Before the final plain-file fixture adjustment, the Mac development build ran al
 
 The wider isolated run passed 38 of 40 groups. Both misses waited for the older amend buttons. The [amend driver](../tests/parity/git_commit.py) now recognizes those buttons or the current keyboard footer. It still compares the complete styled dialog and verifies the commit. Four amend checks passed on each reference. The isolated rerun covered 19 commit cases, 119 screens with file and index checks, and nine commits including two amends. A separate Git dialog run covered 19 cases and 102 screens.
 
+**Frozen Apple Silicon run at `c139922`.** The archive (`7aa1e5f5e6b8`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 900 tests per runtime configuration. The process suite took 162.028 seconds, with 550 passes and three skips. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,019 ms alongside Debian and other comparisons.
+
+The frozen terminal passed all 77 groups against isolated Rust `80d78e10`. This reran all 109 bindings with the final fixture, confirming 209 direct matches and the same five warning, two sample and two help checks. Explore matched 772 styled screens across 152 cases. The 29 shortcut help histories matched 205 screens directly and checked nine separately. Git coverage included 119 commit, 102 dialog and 58 hunk screens.
+
+The separate [Helix clipboard comparison](../tests/parity/helix_clipboard.py) matched 315 screens and 135 ordered operations with an in-memory clipboard. Three client and owner pairings matched 15 terminal frames, four private OSC 52 writes and two saves.
+
 ### Showing Explore highlights across themes
 
 At `c23868c`, Explore uses the active theme for the sidebar, navigation trail and source highlights. Dimming leaves nested functions and calls into the project visible across wrapped rows. For a plain file without a grammar, the index can now report zero files.
