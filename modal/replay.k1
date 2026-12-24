@@ -181,7 +181,10 @@ ns for app {
   fn remember(*self, contents: string, lines: bool, block: bool, action: register-write) {
     // A linewise register owns its final separator even if the source
     // ends at EOF. Give the clipboard the same bytes as the register.
-    let text = if lines and contents.non-empty() and not contents.ends-with("\n") {
+    // An operator that excludes the terminator of a blank line still
+    // took a complete row. An empty direct copy supplied no text.
+    let whole-line = lines and (contents.non-empty() or not action is :direct)
+    let text = if whole-line and not contents.ends-with("\n") {
       contents.concat("\n")
     } else contents
     let v = self.vim.&
