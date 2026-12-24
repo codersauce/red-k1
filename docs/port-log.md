@@ -214,6 +214,10 @@ The frozen terminal passed all 77 groups against isolated Rust `80d78e10`. This 
 
 The separate [Helix clipboard comparison](../tests/parity/helix_clipboard.py) matched 315 screens and 135 ordered operations with an in-memory clipboard. Three client and owner pairings matched 15 terminal frames, four private OSC 52 writes and two saves.
 
+**Debian 12 x86-64 at `c139922`.** The four-CPU QEMU guest had no external network interface. All 1,724 input files matched the Mac archive. The build and checks passed, including self-checks with and without a 128 MiB address-space limit, 22 keyboard cases and 899 tests per runtime configuration. The process suite took 477.588 seconds, with 551 passes and two skips. The verified package (`538c8654fb1a`) contained a byte-identical copy of the built executable (`507d83af4a06`). Both passed all 63 terminal replays.
+
+Against the isolated Linux terminal at Rust `80d78e10`, five [shortcut help workflows](../tests/parity/helix_help.py) covered three corrected bindings and seven saves across both editors. The [Explore declaration tests](../tests/parity/explore_names.py) matched two jumps directly and checked four independently, with 12 saves per editor.
+
 ### Showing Explore highlights across themes
 
 At `c23868c`, Explore uses the active theme for the sidebar, navigation trail and source highlights. Dimming leaves nested functions and calls into the project visible across wrapped rows. For a plain file without a grammar, the index can now report zero files.
