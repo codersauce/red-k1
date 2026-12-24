@@ -122,6 +122,31 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Showing the active keys for sample annotations
+
+At `8d7bd75`, the replace and clear hints for a sample comment come from the active standalone bindings. An unbound clear action has no hint. After adding a comment from Vim Visual mode, the cursor returns to the start of the range. Helix keeps its selection.
+
+The Mac development build ran nine [sample comment workflows](../tests/parity/sample_comments.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each run checked five corrected hints and 22 saves across both editors. A strict sample retained two hint differences and checked eight saves. Separately, 96 Agent annotation screens matched the isolated reference and 16 sanitizer checks passed.
+
+### Keeping a Helix caret visible over a control character
+
+At `655a329`, a dot representing a control character takes the foreground color of the caret covering it. The [tests](../tests/helix.k1) initially expected an inactive caret after `C`. They now check the active caret after `C` and a secondary caret after `2C`. In the three-caret test, `rQ` replaces three characters including a lone CR and leaves U+2028 intact. One undo restores all three characters.
+
+The initial run of frozen `29ec3a2` passed 90 of 93 groups against isolated Rust `80d78e10`. One Rust frame still showed the previous filename after `:e beta.txt`. At `5af1374`, the [pane driver](../tests/parity/helix_windows.py) began waiting for both the active filename and Normal mode. The same binary then matched 306 screens and 36 saves in 20 affected cases.
+
+The 52 screens containing mixed controls used a separate Rust run with literal dots to check each position. After the caret color fix, matches rose from 47 to all 52. With `--strict`, the mixed-copy sample retained six raw screen differences. Both saves matched.
+
+The final Mac development run passed 35 focused sanitizer checks and all 100 comparison groups against isolated Rust `80d78e10`, covering 391 histories.
+
+| Area | Histories | Results |
+| --- | ---: | --- |
+| Helix panes | 88 | 1,024 matching screens and 172 saves |
+| Language servers | 167 | 948 matching screens, six #535 checks, 162 requests and 68 saves |
+| Indentation | 49 | Indent and undo checked |
+| [Helix views](../tests/parity/helix_views.py) | 49 | 436 direct matches, 52 screens checked with literal dots and six saves |
+| Counted history | 12 | 102 independently checked screens and 24 saves |
+| Visible controls | 26 | 52 direct matches, 208 independent checks and 104 saves |
+
 ### Keeping Inline input local when AI is disabled
 
 At `c13a661`, the Inline prompt still accepts typing when AI is disabled. K1 checks the setting both when the prompt opens and when the user submits it. If AI was off at either point, K1 starts no provider. If the target cannot accept a prompt, input stays blocked until Escape.
