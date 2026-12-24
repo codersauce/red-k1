@@ -196,6 +196,14 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Preserving the caret when an Agent tool removes a note
+
+At `e8f903a` (tree `ff32ddb5`), removing an annotation by ID leaves the source caret in place even when another note overlaps it. Dismissing a note directly can still move to the next overlapping note. In one test, the tool removed a note on line 2 while the caret stayed at line 3, column 3. Pressing `x` changed `third` to `thrd`, and undo restored the original bytes.
+
+The optimized Mac archive build (`295ceb965dce`) ran six [dismissal cases](../tests/parity/annotation_focus.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. The driver verified 12 saves per editor in each comparison. Five cases had different edit targets. All undo results matched. Archive verification covered the build, `make check` and eight Agent process tests.
+
+An earlier development build that included ongoing link work passed 13 process tests and 14 sanitizer checks. The strict `above` case exited with status 1. A separate comparison against isolated Rust matched 43 tool replies and three screens.
+
 ### Recovering a draft after restarting a detached session
 
 At `fa473f4` (tree `7c222f80`), K1 locks a private recovery folder for the session name. It reuses the folder only when it is empty or the saved state is known to be clean. A busy, damaged or uncertain folder stays untouched. When a previous session has unsaved work, K1 starts the replacement in a separate folder and shows **`red-k1 --resume`** on the first screen.
