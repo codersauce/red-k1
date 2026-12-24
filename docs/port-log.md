@@ -180,6 +180,12 @@ The frozen Apple Silicon archive at `7b84990` (terminal digest prefix `8644e16f4
 
 A separate development build overlapped part of validation. No guest ran during the benchmark. It completed 100,000 moves and redraws in 2,087 ms, using up to 87,736 bytes of scratch space and retaining 3,641 bytes for the frame.
 
+**Full Debian run at `7b84990`.** A Debian 12 x86-64 QEMU guest with four virtual CPUs and only loopback networking verified the source changes and passed `make check build`. The terminal passed its self-check both normally and with a 128 MiB address-space limit, 22 keyboard cases and 879 tests per runtime configuration. The 550 process tests took 534.470 seconds, with 548 passes and two skips. Zsh was unavailable and the Finder check applies only to macOS.
+
+The package checksum matched (`a37da74c565a`). The installed executable matched the built terminal byte for byte (`8b8bc2dc3d84`) and passed its self-check. Both passed all 63 terminal replays.
+
+The same K1 executable ran against the isolated Rust `80d78e10` terminal in the guest. All 12 Trash restore cases matched, including the replies, restored files and remaining records. The [session startup comparison](../tests/parity/headless_size.py) checked three environments per editor, with one difference when no size was available. In 14 [shared preference trials](../tests/parity/window_preferences.py), four pairs of simultaneous writes landed in different orders. K1 preserved the damaged preferences file.
+
 ### Sharing Git status counts across visible files
 
 Previously, K1 immediately started a second count after a 2.25-second `git status`, dropped a count held past five seconds and could start a second reader when switching files in one repository. At `30c0949`, each visible repository shares one reader. K1 keeps the previous totals while refreshing, waits two seconds after completion before refreshing again and limits each job to 30 seconds. The reader disables optional Git locks and `fsmonitor`.
