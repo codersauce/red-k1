@@ -182,8 +182,13 @@ fn open-dialog(
         // The worker retains callback tables. Awaited confirmations leave
         // the empty handler position in front of their options.
         let options = if (third is :null) value/arg(args, 3) else third
+        // Only the bundled editor hunk uses the document guard. Dashboard
+        // operations, including a commit, can refer to unrelated files.
+        if w.path == "builtin:git" and value/yes(value/field(options, "check_git_hunk"), false) {
+          w.choice.git-reset = a.git-selection(w)
+          options = config/without(options, "check_git_hunk")
+        }
         let _ = w.choice.open(options).try
-        w.choice.git-reset = a.git-selection(w)
       }
       w.set-text(w.dialog.&, "input-$id")
       w.set-text(w.dialog-title.&, text)

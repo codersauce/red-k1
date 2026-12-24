@@ -26,6 +26,20 @@ CASES = {
 }
 
 
+def command_boundary(ed):
+    # A second command can produce the same warning. Observe the
+    # intervening command line even when one read contains both redraws.
+    warning = "No more Git hunks to move to"
+    cleared = warning not in ed.screen
+
+    def observe():
+        nonlocal cleared
+        if warning not in ed.screen:
+            cleared = True
+
+    ed.wait(lambda: cleared and warning in ed.screen, observe=observe)
+
+
 def run(exe, reference, case):
     text = MULTI if case == "multiple" else SOURCE
 
@@ -67,10 +81,21 @@ def run(exe, reference, case):
                 ed.wait(lambda: ed.lines.get(2, "").startswith(marker))
             elif step == " hs" and case == "dirty":
                 ed.sees("Git rejected the selected patch")
+            # Git navigation is asynchronous. Wait for the specific reply
+            # before taking a picture or sending the edit it should target.
             if expected_rows:
                 ed.wait(lambda: ed.cursor and ed.cursor[1] == expected_rows[i])
                 if i in (3, 5):
                     ed.sees("No more Git hunks to move to")
+            elif (case, i) in (("delete", 2), ("boundary", 3), ("commands", 1), ("empty", 1)):
+                ed.wait(lambda: ed.cursor == (5, 2))
+            elif case == "commands" and i in (2, 3):
+                command_boundary(ed)
+            elif ((case == "boundary" and i in (1, 4)) or (case == "clean" and i in (1, 2))
+                  or (case == "empty" and i in (2, 3))):
+                ed.sees("No more Git hunks to move to")
+            elif case == "dirty" and step == " hu":
+                ed.sees("No Git hunk under cursor")
             settle(ed, 0.4 if not step or str(step).startswith(":") else 0.24)
             index.append(git(root, ed.env, "ls-files", "--stage", "-z"))
             if case in ("keys", "stage"):

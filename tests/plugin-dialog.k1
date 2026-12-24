@@ -1,6 +1,31 @@
 #if k1/test ns test-plugin-dialog {
   use std/json/json
 
+  fn(test-runtime) reset-targets-are-private-to-the-bundled-git-confirmation() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("", "line\nnext\n", :none)
+    let w = plugins/new-worker("builtin:git", "git")
+    let other = plugins/new-worker("fixture:git", "git")
+    a.workers.append-in(a.registry.space(), w)
+    a.workers.append-in(a.registry.space(), other)
+    let options = std/json/to-value(.{ check_git_hunk = true, destructive = true })
+    let args: span[json] = [:str "Reset", :str "Check", options]
+    assert(sdk/host(a, other, "OpenConfirm", args, 10) is :err _)
+    assert(other.dialog.is-empty() and other.choice.git-reset.is-none())
+    let _ = sdk/host(a, w, "OpenConfirm", args, 11).!
+    assert(w.choice.git-reset is :some target and target.whole and target.first == 0)
+    a.moved(5)
+    let answer = std/json/parse[json](sdk/input-key(a, w, "y", false)).!
+    assert-equals(value/prop(answer, "dialog"), "cancelled")
+    assert(w.choice.git-reset.is-none())
+    // An unrelated destructive action must keep its own semantics.
+    let _ = sdk/host(a, w, "OpenConfirm", [:str "Reset", :str "Check", :null], 12).!
+    assert(w.choice.git-reset.is-none())
+    let other-answer = std/json/parse[json](sdk/input-key(a, w, "y", false)).!
+    assert-equals(value/prop(other-answer, "dialog"), "selected")
+  }
+
   fn(test-runtime) redraw-and-replace-a-confirmation-without-retaining-the-last-answer() {
     let baseline = lifetime/census/live
     let a = editor/new()

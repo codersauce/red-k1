@@ -123,7 +123,7 @@ type shutdown = either(u8) { running, storage, discard, rejected }
 // Captured on the keypress, including when the bundled Git plugin is
 // still starting. No text or buffer pointer survives a worker round trip.
 type hunk-selection = {
-  window: size, document: size, revision: size, first: size, last: size, dirty: bool, conflict: bool
+  window: size, document: size, revision: size, first: size, last: size, whole: bool, dirty: bool, conflict: bool
 }
 
 type worker = {

@@ -1,5 +1,5 @@
--- Isolate sign styles and protect Visual actions in the bundled Git plugin.
--- The upstream modules still own the dashboard and Normal commands.
+-- Isolate sign styles and protect editor hunks in the bundled Git plugin.
+-- The upstream modules still own the dashboard and hunk navigation.
 local red = require("red")
 local git = require("controller")
 local patch = require("patch")
@@ -99,9 +99,30 @@ local function index_rows(text, target)
     return {first = target.first + shift, last = target.last + shift}
 end
 
-local function select_patch(text, target, reverse)
+-- Keep the complete hunk and its context in Normal mode, including deletions.
+-- A textual reset must not undo a separate executable-bit change.
+local function whole_hunk(file, row)
+    for _, hunk in ipairs(file.hunks) do
+        local first = hunk.new.start - 1
+        if row >= first and row < first + hunk.new.count then
+            local result = {}
+            for _, line in ipairs(file.header) do
+                if not line:match("^old mode ") and not line:match("^new mode ") then
+                    result[#result + 1] = line
+                end
+            end
+            result[#result + 1] = hunk.header
+            for _, line in ipairs(hunk.lines) do result[#result + 1] = line.raw end
+            return table.concat(result, "\n")
+        end
+    end
+    return nil, "No Git hunk under cursor"
+end
+
+local function select_patch(text, target, reverse, whole)
     local file, err = hunks(text)
     if not file then return nil, err end
+    if whole then return whole_hunk(file, target.first) end
     -- A line command must never copy a mode change or rename into the
     -- selected patch. Keep the two file names with Git's original quoting.
     local result = {}
@@ -130,6 +151,10 @@ local function current(target, require_selection, resume)
                 and w.revision == target.revision and type(w.buffer_path) == "string"
                 and (not target.path or target.path == w.buffer_path) then
                 target.path = w.buffer_path
+                if target.whole then
+                    if w.cursor.y == target.first then return resume() end
+                    return warn("Git target changed. Select the lines again.")
+                end
                 if not require_selection then return resume() end
                 red.editor.selection(function(sel)
                     if red.util.present(sel) and sel.buffer_index == w.buffer_index
@@ -171,6 +196,11 @@ local function diff(action, path, text, resume)
     end)
 end
 
+local function rejected(target)
+    if target.whole then return red.ui.message("Git rejected the selected patch; refresh and try again") end
+    warn("Git rejected the selected patch. Select the lines again.")
+end
+
 -- A successful dry run doesn't prove the original selection is current.
 -- Git may find the same context elsewhere after another writer moves it.
 local function apply(target, action, part, read, original)
@@ -178,12 +208,12 @@ local function apply(target, action, part, read, original)
     local check = commands.apply_hunk_args(action)
     table.insert(check, "--check")
     run(check, input, function(code)
-        if code ~= 0 then return warn("Git rejected the selected patch. Select the lines again.") end
+        if code ~= 0 then return rejected(target) end
         read(function(latest)
             if latest ~= original then return warn("Git changes moved. Select the lines again.") end
             current(target, action ~= "reset", function()
                 run(commands.apply_hunk_args(action), input, function(result)
-                    if result ~= 0 then warn("Git rejected the selected patch. Select the lines again.") end
+                    if result ~= 0 then rejected(target) end
                     git.force_refresh()
                 end)
             end)
@@ -191,35 +221,56 @@ local function apply(target, action, part, read, original)
     end)
 end
 
-local function prepare(action, target, rows, text)
+local function prepare(action, target, rows, text, mapping)
     local path = git.repository_path(target.path)
     local function read(ready)
         diff(action, text and target.path or path, text, ready)
     end
+    local function recheck(ready)
+        -- Unstaging depends on both diffs. A worktree-only change can
+        -- move the cursor's index row without changing the cached patch.
+        if not mapping then return read(ready) end
+        diff("next", path, nil, function(latest)
+            if latest ~= mapping then return warn("Git changes moved. Select the lines again.") end
+            read(ready)
+        end)
+    end
     read(function(output)
         local source = text and patch.normalize_unsaved(output, path) or output
-        local part, reason = select_patch(source, rows, action ~= "stage")
+        local part, reason = select_patch(source, rows, action ~= "stage", target.whole)
         if not part then return warn(reason) end
         current(target, true, function()
-            if action ~= "reset" then return apply(target, action, part, read, output) end
-            git.open_action_confirmation("Reset hunk", "This cannot be undone by Red.", function(item)
-                if item.id == "accept" then apply(target, action, part, read, output) end
-            end, true)
+            if action ~= "reset" then return apply(target, action, part, recheck, output) end
+            local title = "Reset hunk"
+            local function confirm(item)
+                if item.id == "accept" then apply(target, action, part, recheck, output) end
+            end
+            red.ui.open_confirm(title, "This cannot be undone by Red.", { selected = confirm },
+                { accept_label = title, cancel_label = "Cancel", destructive = true, check_git_hunk = true })
         end)
     end)
 end
 
 local function selected(action, target)
-    if target.conflict or (target.dirty and action ~= "stage") then
-        return warn("Resolve unsaved or conflicting changes before changing selected lines")
-    end
+    local resolve = "Resolve unsaved or conflicting changes before changing selected lines"
+    if target.conflict then return warn(resolve) end
     current(target, true, function()
+        if target.dirty and action ~= "stage" then
+            if target.whole and action == "unstage" then
+                -- Report an empty index without trying to translate an
+                -- unsaved buffer position into an index row.
+                return diff(action, git.repository_path(target.path), nil, function(text)
+                    warn(text == "" and "No Git hunk under cursor" or resolve)
+                end)
+            end
+            return warn(resolve)
+        end
         if action == "unstage" then
             -- Navigation diffs omit context, so only real edits affect the map.
             diff("next", git.repository_path(target.path), nil, function(text)
                 local rows, reason = index_rows(text, target)
                 if not rows then return warn(reason) end
-                prepare(action, target, rows)
+                prepare(action, target, rows, nil, text)
             end)
         elseif target.dirty then
             red.buffers.text(function(event) prepare(action, target, target, event.text) end)

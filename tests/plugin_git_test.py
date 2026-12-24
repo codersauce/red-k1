@@ -159,15 +159,16 @@ end}
         self.assertTrue(marks.check(shot(), (correct[0], (6, 1), *correct[2:])))
         self.assertEqual((marks.screens, marks.cells), (1, 1))
 
-    def test_visual_git_actions_keep_unselected_changes_on_disk_and_in_the_index(self):
+    def test_git_actions_keep_unrelated_changes_on_disk_and_in_the_index(self):
         from parity.git_selected_lines import run
         from terminal_test import BINARY
 
-        for case in ("context-r", "shifted-index", "executable-reset", "eof-s", "added-u", "uneven-r"):
+        for case in ("context-r", "shifted-index", "executable-reset", "eof-s", "added-u", "uneven-r",
+                     "hunk-shift-first", "helix-removed-prefix", "hunk-mode-reset", "helix-replacement"):
             with self.subTest(case=case):
                 run(BINARY, False, self.root / case, case)
 
-    def hold_git_request(self, phase):
+    def hold_git_request(self, phase, *, visual=True, stage=False):
         # Stop one invocation inside this disposable repository. No real
         # Git process, global configuration or repository is intercepted.
         folder = self.root / ".git"
@@ -192,12 +193,43 @@ exec /usr/bin/git "$@"
         wrapper.chmod(0o700)
         self.env["PATH"] = f"{folder}:{self.env['PATH']}"
         self.file.write_bytes(b"original\nnew row\nlast\n")
+        if stage:
+            self.git("add", self.file.name)
         ed = self.start("-c", "key_hints.enabled=false", "-c", "clipboard.enabled=false", "-c", "lsp.enabled=false")
         ed.sees(" 2 new row")
-        ed.send("jv", frame=False)
-        ed.sees("VISUAL")
+        ed.send("jv" if visual else "j", frame=False)
+        ed.sees("VISUAL" if visual else "2:1")
         (folder / f"arm-{phase}").touch()
         return ed, folder
+
+    def test_whole_unstage_rechecks_the_worktree_after_git_checks_the_index(self):
+        ed, folder = self.hold_git_request("check", visual=False, stage=True)
+        staged = self.git("show", ":sample.txt")
+        ed.send(" hu", frame=False)
+        try:
+            ed.wait(lambda: (folder / "waiting").exists())
+            other = b"prefix\n" + staged
+            self.file.write_bytes(other)
+        finally:
+            (folder / "go").touch()
+        ed.sees("Select the lines again")
+        self.assertEqual(self.git("show", ":sample.txt"), staged)
+        self.assertEqual(self.file.read_bytes(), other)
+        ed.quit()
+
+    def test_whole_stage_does_not_follow_a_late_cursor_change(self):
+        ed, folder = self.hold_git_request("diff", visual=False)
+        ed.send(" hs", frame=False)
+        try:
+            ed.wait(lambda: (folder / "waiting").exists())
+            ed.send("j", frame=False)
+            ed.sees("3:1")
+        finally:
+            (folder / "go").touch()
+        ed.sees("Git target changed")
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+        self.assertEqual(self.file.read_bytes(), b"original\nnew row\nlast\n")
+        ed.quit()
 
     def test_visual_stage_does_not_follow_a_late_selection_change(self):
         ed, folder = self.hold_git_request("diff")

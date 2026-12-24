@@ -1,4 +1,4 @@
-"""Check visual Git commands against the exact index and working file in isolated, local repos."""
+"""Check Visual Git commands and whole hunks against the exact index and working file in isolated, local repos."""
 
 import argparse
 from dataclasses import dataclass
@@ -102,9 +102,37 @@ CASES.update({
     "default": Trial(BASE, ALL, "2jv", "r", ALL, ALL, cancel="\r"),
 })
 
+# A whole-hunk command uses the cursor rather than a Visual range. Git
+# reports the staged changes in index rows, before the local edits.
+WHOLE = {
+    "shift-first": Trial(APART, OFFSET, "12j", "u", PAIR.replace("one NEW", "one old"),
+                         PAIR.replace("three NEW", "three old"), staged=PAIR),
+    "shift-second": Trial(APART, OFFSET, "23j", "u", PAIR.replace("three NEW", "three old"), PAIR,
+                          staged=PAIR, reference_warning="No Git hunk under cursor"),
+    "removed-prefix": Trial(OFFSET.replace("NEW", "old"), PAIR, "12j", "u",
+                            OFFSET.replace("three NEW", "three old"), OFFSET.replace("one NEW", "one old"),
+                            staged=OFFSET),
+    "overlap": Trial(BASE, ALL.replace("two NEW", "local only"), "2j", "u", ALL, BASE,
+                     staged=ALL, warning="Selection overlaps unstaged changes"),
+    "replacement": Trial(BASE, FIRST, "j", "r", "HEADER\n" + FIRST, "HEADER\n" + BASE,
+                         replace="HEADER\n" + FIRST, warning="Select the lines again"),
+    "mode-stage": Trial(BASE, FIRST, "j", "s", FIRST, BASE, mode=True,
+                        reference_warning="No Git hunk under cursor"),
+    "mode-reset": Trial(BASE, FIRST, "j", "r", BASE, BASE, mode=True),
+    "mode-cancel": Trial(BASE, FIRST, "j", "r", FIRST, FIRST, mode=True, cancel=ESC),
+    "context-stage": Trial(BASE, ENDS, "2j", "s", ENDS, ENDS),
+    "context-reset": Trial(BASE, ENDS, "2j", "r", BASE, BASE),
+    "reset": Trial(BASE, ALL, "2j", "r", BASE, BASE),
+    "stage": Trial(BASE, ALL, "2j", "s", ALL, ALL),
+    "unstage": Trial(BASE, ALL, "2j", "u", BASE, BASE),
+}
+CASES.update({"hunk-" + name: case for name, case in WHOLE.items()})
+CASES.update({"helix-" + name: case for name, case in WHOLE.items()})
+
 
 def run(exe, reference, home, case):
     cfg = CASES[case]
+    helix = case.startswith("helix-")
     path = home / "range.txt"
     initial = cfg.initial_index()
     expected = cfg.original if reference else cfg.expected
@@ -112,7 +140,7 @@ def run(exe, reference, home, case):
     index = initial if cfg.action == "r" else expected
     notice = cfg.reference_warning if reference else cfg.warning
     confirm = cfg.action == "r" and (not notice or notice == REJECTED or cfg.replace)
-    mode = 0o755 if cfg.mode and not (reference and cfg.action == "r") else 0o644
+    mode = 0o755 if cfg.mode and not (reference and cfg.action == "r" and not cfg.cancel) else 0o644
 
     def setup(root, env):
         stamp = "2020-02-04T11:00:00+0000"
@@ -135,10 +163,12 @@ def run(exe, reference, home, case):
         return git(home, ed.env, "show", ":" + path.name)
 
     flags = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
+    if helix:
+        flags.append("editing_model=helix")
     with first_launch(exe, reference, home=home, options=flags, enable_plugins=("git",), prepare=setup) as (ed, _):
         head = git(home, ed.env, "rev-parse", "HEAD")
         ed.send("q", frame=False)
-        ed.sees("NORMAL")
+        ed.sees(" NOR " if helix else "NORMAL")
         ed.send(":e range.txt\r", frame=False)
         ed.wait(lambda: "range.txt" in ed.lines.get(ed.rows - 1, "") and "main" in ed.screen)
         if cfg.unsaved:
@@ -153,11 +183,15 @@ def run(exe, reference, home, case):
                                 for row in range(1, ed.rows - 1)), timeout=10)
         settle(ed, .12)
         ed.send(cfg.keys, frame=False)
-        ed.sees("V-LINE" if "V" in cfg.keys else "V-BLOCK" if "\x16" in cfg.keys else "VISUAL")
+        if helix or case.startswith("hunk-"):
+            line = int(cfg.keys.removesuffix("j") or 1) + 1
+            ed.wait(lambda: ed.lines.get(ed.rows - 1, "").endswith(f" {line}:1"))
+        else:
+            ed.sees("V-LINE" if "V" in cfg.keys else "V-BLOCK" if "\x16" in cfg.keys else "VISUAL")
         settle(ed, .14)
         before = frame(ed)
         assert path.read_bytes() == cfg.work.encode() and read_index() == initial.encode()
-        ed.send(" h" + cfg.action, frame=False)
+        ed.send((" z" if helix else " h") + cfg.action, frame=False)
         dialog = None
         if confirm:
             ed.sees("y Reset hunk")
@@ -174,12 +208,24 @@ def run(exe, reference, home, case):
         if index != initial:
             ed.wait(lambda: read_index() == index.encode())
         if disk != (cfg.replace or cfg.work):
-            ed.wait(lambda: path.exists() and path.read_bytes() == disk.encode())
+            # Git can replace the path between a stat and an open. Read
+            # once per poll and require the complete result by the deadline.
+            def reset_saved():
+                try:
+                    return path.read_bytes() == disk.encode()
+                except FileNotFoundError:
+                    return False
+
+            ed.wait(reset_saved)
             # A reset changes the worktree through Git. The editor polls
             # for that write separately. Check all rows after the reload.
             lines = disk.splitlines()
             ed.wait(lambda: all(ed.lines.get(i, "").endswith(f"{i} {line}")
                                 for i, line in enumerate(lines, 1)))
+        if case == "separate-s":
+            # The index is ready before both diff jobs have painted.
+            ed.wait(lambda: ed.lines.get(2, "").startswith("┃") and ed.lines.get(4, "").startswith("~"),
+                    timeout=10)
         settle(ed, .32)
         actual = (path.read_bytes(), read_index(), path.stat().st_mode & 0o777)
         assert actual == (disk.encode(), index.encode(), mode), (case, actual)

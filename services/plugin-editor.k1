@@ -17,14 +17,20 @@ ns for app {
   }
 
   fn git-selection(*self, w: *worker): ?plugins/hunk-selection {
-    if w.path != "builtin:git" or self.hx.enabled or not self.visual() return :none
+    if w.path != "builtin:git" return :none
     let v = self.view()
     let b = self.active()
     let t = b.data.text.&
+    let whole = self.hx.enabled or not self.visual()
+    let other = if whole v.cursor else v.anchor
+    // The file watcher can still be one tick behind an external write.
+    let info = disk/stamp.0
+    let changed = b.file.present and (disk/os/stat(b.file.path.to-c(), info.&) < 0 or
+                  not disk/unchanged(b.file.info, info))
     :some .{
       window = v.public-id(), document = v.buffer-id, revision = b.data.revision,
-      first = t.row(v.anchor.min(v.cursor)), last = t.row(v.anchor.max(v.cursor)),
-      dirty = b.data.dirty, conflict = b.conflict
+      first = t.row(other.min(v.cursor)), last = t.row(other.max(v.cursor)), whole,
+      dirty = b.data.dirty, conflict = b.conflict or changed
     }
   }
 
@@ -34,10 +40,9 @@ ns for app {
   fn git-reset-current(*self, w: *worker, target: plugins/hunk-selection): bool {
     require self.git-selection(w) is :some now else { return false }
     if now.document != target.document or now.window != target.window or now.revision != target.revision or
-       now.first != target.first or now.last != target.last or now.dirty or now.conflict return false
-    let file = self.active().file
-    let info = disk/stamp.0
-    file.present and disk/os/stat(file.path.to-c(), info.&) == 0 and disk/unchanged(file.info, info)
+       now.whole != target.whole or now.first != target.first or now.last != target.last or
+       now.dirty or now.conflict return false
+    self.active().file.present
   }
 
   fn load-plugin(*self, name: string, rpc: bool, launch: string, announce: bool) {
