@@ -153,6 +153,16 @@ At `d519c08`, only the [Markdown layout tests](../tests/markdown-images.k1) chan
 
 The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91098`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 930 tests per runtime configuration. The process suite took 175.366 seconds, with 555 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,151 ms alongside a virtual machine and other checks.
 
+### Checking clipboard and update arguments before acting
+
+At `090ea4b`, K1 validates utility switches before starting a clipboard write or update check. The [argument comparison](../tests/parity/utility_arguments.py) exercised only invalid requests and help through pipes and pseudoterminals. It disabled clipboard access, checked that neither output stream contained a copy request and verified that the temporary profiles stayed empty.
+
+The initial Mac development run matched 18 of 120 reports. After the change, all 120 matched each of isolated Rust `80d78e10` and the published 0.17.0 terminal. A separate clipboard suite matched 148 reports per reference, including 12 isolated OSC 52 writes.
+
+The process run had 78 passes and one skip. A separate `--` separator check passed. Additional comparisons against isolated Rust matched 125 help routes, 101 key argument lists, 108 stream and environment checks and 748 plugin management reports.
+
+**Separate signed update trial.** A K1 build from `090ea4b` used Minisign 2.0.1 and local test keys. The trial stopped partway through the version mismatch case when `/usr/bin/bsdtar` timed out.
+
 ### Validating plugin options before changing an installation
 
 An earlier K1 build removed a disposable plugin and its test data when `--purge` appeared twice. Both Rust references rejected the command. At `6c93894` (tree `0778b28e`), K1 rejects that request with status 2 and leaves the installed record and data intact.
