@@ -122,6 +122,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Scrolling before the first Helix selection
+
+At `b2d395d`, K1 handles editor shortcuts before creating the first Helix text selection. In a fresh 80 × 12 window, pressing Alt-Y twice and then `rZ` previously changed line 1. It now changes the visible target on line 10. Starting with `6j` first establishes a selection on line 7, so the same scroll and replacement still edit line 7.
+
+Eight new [keyboard histories](../tests/parity/helix_wheel.py) also covered Alt-W and Ctrl-Y. Against each of isolated Rust `80d78e10` and the published 0.17.0 terminal, the Mac development build matched 49 screens directly, checked seven #536 cursor positions separately and matched 16 saves including undo.
+
+Before the final adjustment to preserve the picker mode for Visual actions, 36 groups passed against the isolated build. The full scrolling comparison included 258 matching screens, 68 separate cursor checks and 80 saves. The 93 binding histories matched 769 screens and 136 saves. The 43 completion histories covered 442 screens, 79 requests and 65 saves. After the adjustment, six focused groups passed, including the eight new keyboard histories. The build also passed 68 sanitizer checks.
+
 ### Showing the active keys for sample annotations
 
 At `8d7bd75`, the replace and clear hints for a sample comment come from the active standalone bindings. An unbound clear action has no hint. After adding a comment from Vim Visual mode, the cursor returns to the start of the range. Helix keeps its selection.
