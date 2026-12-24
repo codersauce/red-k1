@@ -100,6 +100,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 23 December 2026
 
+### Blending custom themes across text, selections and previews
+
+At `dbdec44` (tree `c28f9ef3`), K1 keeps the theme’s declared background separate from the color visible after blending. The [custom theme tests](../tests/parity/theme_canvas.py) follow the cursor into a comment, select text and leave the selection in Vim and Helix. They cover translucent backgrounds, missing colors, copied scopes, scope arrays and comma-separated strings. The [picker tests](../tests/parity/theme_picker.py) check the saved choice during previews, cancellation and acceptance.
+
+Initially, 32 of 40 histories differed. An intermediate build passed 54 of 58 groups. Differences included transparent tokens on the active row in both modes, a tinted split and a stale message in the driver. The final Mac development build passed `make check`, 839 sanitizer tests and 79 process tests. Lifetime checks covered 32 theme replacements.
+
+| Reference | Comparison groups | Custom screens | Picker screens and saved states | Setting updates | Divider checks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Isolated Rust `a9af0d1f` | 59 of 59 | 504 across 126 histories | 380 of each | 28 | 438 columns across 146 themes |
+| Published 0.17.0, focused run | 12 of 12 | 160 | 80 of each | 10 | 36 |
+
+The isolated run also covered 268 bracket checks, 90 custom highlight screens, 255 Lua replies, 21 screens and 15 settings and event checks. A separate earlier candidate matched all 504 custom screens against the release.
+
 ### Running a declared Lua command during startup
 
 At `e4aca1f`, K1 gives priority to a plugin that is ready to handle a command. If a configured Lua worker has declared the command during its handshake and is still starting, K1 can queue the command. The [ownership tests](../tests/plugin-requests.k1) check that failed workers and replacement candidates cannot take the command and that a document change cancels it before dispatch.
@@ -107,6 +120,8 @@ At `e4aca1f`, K1 gives priority to a plugin that is ready to handle a command. I
 In a Mac test copy of `2d46c8a`, delaying the test plugin by 550 ms reproduced the unknown `NotesOpen` command in three of three trials. Waiting for the plugin to store its `editor:ready` flag still failed nine times in ten. The revised test also waits for the panel to have focus before typing. With the queue change, all 16 delayed trials passed. This experiment leaves the cause of the original Debian failure open.
 
 The Mac candidate (`06b7014aec2d`) included the `53199a2` polling changes. It passed `make check`, its self-check, 69 sanitizer tests and 54 process tests.
+
+The same development candidate passed 19 of 19 comparison groups against isolated Rust `a9af0d1f`. Coverage included 86 command screens and four replies, 133 status screens, 148 reload screens and 86 snapshots, and 256 dependency screens. The [failure tests](../tests/parity/plugin_failures.py) still matched 42 of 46 screens directly. Four host tracebacks differed and all 11 source jumps matched. The macro protection check passed.
 
 ### Checking Tree-sitter conditions before selecting an edit
 
@@ -135,6 +150,8 @@ At `53199a2`, the [event loop](../services/loop.k1) remembers whether the last r
 In 16 alternating Mac pairs, the median elapsed time from submitting `Probe` after the first command frame to observing both the exit status and overflow notice was 100.0 ms at `ac54375` and 85.6 ms on the `53199a2` candidate (`0fbf02b3c0af`). The median decrease within pairs was 12.8 ms. Host load fell and both builds met the deadline in every pair. These trials leave the original timeout unexplained.
 
 **Reference check at 23:46 UTC.** Upstream main had advanced 25 commits to `80d78e10`, with 72 files changed. A separate candidate inventory added 61 normalized test names and removed 12, bringing its editor count to 6,308. The active inventory and comparisons stayed at `a9af0d1f` with 6,259 entries. The full locked builds of both revisions still could not resolve Wasmtime 48.0.12 at 23:46–23:47 UTC.
+
+The separate comparison terminal at `80d78e10` built in 18 minutes 13 seconds and reported version 0.17.0 (digest prefix `a2a0fabe082a`). All 503 retained package identities and checksums matched the 817-entry lockfile. The full locked build remains blocked.
 
 ### Keeping working language rules after a failed reload
 
