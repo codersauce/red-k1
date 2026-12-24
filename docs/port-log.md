@@ -115,6 +115,28 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Restoring a file from Linux Trash
+
+At `7b84990`, K1 validates Trash records before ranking matching files. The first path and date govern the record. A second field cannot redirect a restore, and an unreadable record cannot displace the intended file. The [restore tests](../tests/parity/trash_records.py) check both the restored bytes and the files and records left behind.
+
+The Linux reference was a cross-build of the isolated Rust `80d78e10` terminal (digest prefix `3eacb12b9c64`). It used Rust 1.99.1, the installed Linux GNU libraries, the Debian guest’s system files, Clang and LLD in a locked offline release build. Startup without a terminal failed in the guest. With a private 96 × 26 controlling terminal, all 12 Rust Lua cases passed.
+
+In the earlier K1 guest build at `ddb0b24`, a second path or invalid date could select the wrong file. Some padded fields were rejected. Two controls timed out. A separate run with two virtual CPUs had seven timeouts. In ten further trials, two commands arrived before registration. All five trials that waited for readiness passed. These observations leave the other timeouts unexplained.
+
+On Mac, two initial failures in the synthetic freedesktop cases led to five passing focused checks. Finder coverage was limited to command arguments.
+
+The Linux candidate (`1039b55c47bf`) used `93ad916` with the `7b84990` parser and K1 tests, before the Git changes. Verification covered all 1,714 source files. Before the extra readiness check, all 12 K1 Lua replies, restored files and retained files and records matched a separate harness using the exact Rust `80d78e10` filesystem module with `trash` 5.4.0. The harness excluded file transfers. The upstream damaged-record test also passed. K1 passed its self-check, nine focused sanitizer checks and six process tests, with one Finder skip.
+
+### Sharing Git status counts across visible files
+
+Previously, K1 immediately started a second count after a 2.25-second `git status`, dropped a count held past five seconds and could start a second reader when switching files in one repository. At `30c0949`, each visible repository shares one reader. K1 keeps the previous totals while refreshing, waits two seconds after completion before refreshing again and limits each job to 30 seconds. The reader disables optional Git locks and `fsmonitor`.
+
+The Mac development build (`9a5e45ac6fe7`) included pending Trash parser work. It passed ten groups against isolated Rust `80d78e10`, including 11 [controlled Git histories](../tests/parity/git_counts.py) and 24 Lua status screens with 21 replies. After sharing the full-row test helper, 12 groups passed, including those 11 histories, 14 shared-profile trials and 28 styled status lines. The build passed 17 process tests and 17 sanitizer checks.
+
+The [streaming test](../tests/plugin-git.k1) sent 1,024 chunks of 1,024 rows each, over 32 MiB in total. The queue reservation stayed fixed after the first chunk. The final status line read `+1048576 ~1 -0`, and K1 released the last reader.
+
+An initial 36 MiB simulated status stream exceeded the 30-second limit. A progress-reporting writer and a repeat with a completion marker passed on unchanged code. After a shorter follow-up poll, two runs each of 32,768 and 1,048,576 records matched the reference totals with one job per run. The host was busy. These checks establish the counts and reader lifetime only.
+
 ### Starting a session without a terminal size
 
 The test-only change at `c530709` adds a [session startup comparison](../tests/parity/headless_size.py). On Apple Silicon (development build at `93ad916`) and Debian under QEMU (`ddb0b24`), K1 started and stopped `--core-session` with the test file intact in three environments. One had neither a terminal nor `tput`, one supplied a test `tput`, and one attached output to a pseudoterminal.
