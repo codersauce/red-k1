@@ -206,8 +206,7 @@ fn persist(a: *editor/app, force: bool): result[empty, string] {
   if (not force) and current == state.signature return :ok
   if state.directory.is-empty() {
     let root = session-root(a).try
-    let prefix = if state.detached "detached" else "editor"
-    let dir = "$root/$prefix-${doc/transaction-id()}"
+    let dir = "$root/editor-${doc/transaction-id()}"
     if disk/os/private-dir(dir.to-c()) < 0 return :err "Cannot secure session checkpoint"
     let lock = session/os/lock("$dir/owner.lock".to-c())
     if lock < 0 return :err "Cannot claim session checkpoint"
@@ -221,9 +220,55 @@ fn persist(a: *editor/app, force: bool): result[empty, string] {
   :ok
 }
 
-fn enable(a: *editor/app, detached: bool) {
+// The endpoint name can outlive the editor that used it. Claim the
+// recovery directory separately: --resume can own it after a crash.
+// A failed check leaves directory empty so persist uses a fresh store.
+fn claim-detached(a: *editor/app, name: string) {
+  let mark = mem/current-arena().mark()
+  defer mem/current-arena().pop-to-mark(mark)
+  require session-root(a) is :ok root else { return }
+  require file-op/workspace/open(root) is :ok ws else { return }
+  let imported = config/red-directory()
+  if imported.non-empty() and ws.identity.current("$imported/sessions") return
+
+  // Keep session names distinct on case-insensitive volumes and avoid
+  // collisions with the detached-UUID stores from older K1 versions.
+  let label = "detached-${project-key(name)}"
+  let path = ws.absolute(label)
+  if disk/os/private-dir(path.to-c()) < 0 return
+  require file-op/folder/open(ws, label) is :some dir else { return }
+  defer dir.close()
+  require retention/contents(dir) is :some initial else { return }
+  if (not initial.claimed) and (initial.latest.is-some() or initial.previous.is-some()) return
+
+  let lock = dir.path("owner.lock")
+  let fd = session/os/lock(lock.to-c())
+  if fd < 0 return
+  let keep = false
+  defer { if not keep { let _ = disk/os/close(fd) } }
+  let claim = disk/stamp.0
+  if disk/os/stat-fd(fd, claim.&) < 0 or claim.bytes != 0 or retention/changed(lock, claim) return
+  require retention/contents(dir) is :some slots and slots.claimed else { return }
+  let generation = if retention/assess(dir, slots) is {
+    :unsaved -> {
+      let text = "`red-k1 --resume` opens the unsaved work of the last session."
+      a.messages.publish-keyed("session:unsaved", "Red", text, "", :warning)
+      return
+    },
+    :uncertain -> return,
+    :clean number -> number
+  }
+  if (not dir.current()) or retention/changed(lock, claim) return
+  let state = a.session.&
+  state.directory = path.copied-in(state.paths.space())
+  state.generation = generation.min(1000000000000)
+  state.lock = :some fd
+  keep = true
+}
+
+fn enable(a: *editor/app, name: string) {
   a.session.enabled = true
-  a.session.detached = detached
+  if name.non-empty() and a.session.directory.is-empty() claim-detached(a, name)
   a.session.last-write = std/time/read-cpu-counter()
   if a.state-dir.non-empty() and disk/os/kind("${a.state-dir}/sessions".to-c()) == 1 {
     if child/start([std/sys/exe-path(), "--session-cleanup-worker"]) is :ok job {

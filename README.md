@@ -95,6 +95,8 @@ Use `:set rnu` and `:set nornu` for relative line numbers. The longer spellings 
 
 Starting without files restores the last completed workspace for that directory. Named files reopen from disk, while unsaved scratchpads retain their text. Starting with `--resume` prefers a recoverable draft even when a clean snapshot is newer. Use `--import-red PATH` to load an explicit snapshot copy. Checkpoints can contain source text, registers and private plugin data.
 
+**After a detached session crashes**, use `red-k1 --resume` to recover pending work. Restarting with the same name opens a new session. If the last named checkpoint contains unsaved edits, K1 displays the recovery command and saves new checkpoints separately. You can recover the earlier draft while the new session is running. Saving the draft still requires a write command.
+
 `:SessionSave work` writes a Red schema 2 file at `workspace-work.json` in the K1 state directory. Use a separate temporary Red home to [test the return trip](docs/testing.md#check-snapshot-compatibility).
 
 Open `:plugins` to search language packs. It refreshes the catalog in the background. If the catalog is unavailable, select **Add custom source** to use a local checkout. Installed entries offer updates, enable or disable, and removal. Removal preserves saved plugin data. **Install with syntax highlighting** approves the reviewed native grammars in that action. These libraries execute inside the editor. Choose **Install without native highlighting** to inspect them first.

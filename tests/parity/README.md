@@ -1068,6 +1068,10 @@ uses a Rust client to check both fresh and stale revisions on reconnect.
 
 Run `python3 tests/parity/ownership.py .cache/editor-update/target/release/red` against Red `ec516f8d` or later. A second editor can recover an older unsaved draft while the newest one is open. It must refuse an unrelated clean session. Check that the original editor can save, that each claim ends at shutdown and that a second detached owner cannot replace the token before PID publication.
 
+Run `python3 tests/parity/detached_restart.py` for the [detached restart test](detached_restart.py). A private session checkpoints a dirty edit before the test interrupts its own child. Another process starts with the same name and writes two new generations. Check the first screen, open the old text with `--resume`, undo, redo and save under a different name. The initial file and the replacement owner's latest edit must survive.
+
+Pass a Rust executable to repeat the check with both editors. Add `--expect-rotation` only for a Rust build predating [#577](https://github.com/codersauce/red/pull/577). In that case, verify the two recorded generations that replaced the earlier draft on the reference side. K1 still has to recover it.
+
 Run `python3 tests/parity/session_cleanup.py .cache/editor-update/target/release/red` with Red `80d78e10` or later. It creates 32 folders per editor in disposable homes. It checks modification-time ordering, the 20-folder cutoff, unclaimed folders either side of 30 days, a held lock and its release, an incomplete write, broken data, a directory link and a detached session. [K1 tests](../session_cleanup_test.py) also check imported stores, inconsistent dirty flags, newer generations and file links.
 
 When K1 imports from Rust, it holds an existing `editor.lock` without changing the Rust store. For snapshots without this file, K1 coordinates its own readers in the K1 state directory. Older Rust builds that do not take a lock cannot participate.

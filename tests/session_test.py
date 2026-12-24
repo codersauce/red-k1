@@ -427,6 +427,92 @@ class DetachTest(unittest.TestCase):
         self.assertEqual(latest.with_name("previous.json").read_bytes(), original)
         self.assertFalse(json.loads(latest.read_bytes())["buffers"][0]["dirty"])
 
+    def checkpoint_named_session(self, prefix=""):
+        proc = self.owner()
+        stream, hello = self.connect()
+        if prefix:
+            for n, key in enumerate(("i", *prefix, "escape"), 1):
+                self.key(stream, key, n)
+        self.exchange(stream, {"type": "stop"})
+        self.assertEqual(proc.wait(timeout=6), 0)
+        self.assertEqual(self.file.read_bytes(), b"abc\n")
+        return "\n".join(row["text"] for row in hello["render"]["lines"])
+
+    def test_same_name_reuses_only_a_clean_checkpoint(self):
+        root = self.root / "state/red-k1/sessions"
+        self.assertNotIn("--resume", self.checkpoint_named_session())
+        (latest,) = root.glob("detached-*/latest.json")
+        clean = latest.read_bytes()
+        self.assertFalse(json.loads(clean)["buffers"][0]["dirty"])
+        self.assertNotIn("--resume", self.checkpoint_named_session("雪"))
+        self.assertEqual(latest.with_name("previous.json").read_bytes(), clean)
+        dirty = latest.read_bytes()
+        self.assertEqual(json.loads(dirty)["buffers"][0]["contents"], "雪abc\n")
+        self.assertIn("red-k1 --resume", self.checkpoint_named_session("new "))
+        self.assertEqual(latest.read_bytes(), dirty)
+        self.assertEqual(latest.with_name("previous.json").read_bytes(), clean)
+        (other,) = root.glob("editor-*/latest.json")
+        self.assertEqual(json.loads(other.read_bytes())["buffers"][0]["contents"], "new abc\n")
+
+    def test_restarting_a_busy_session_writes_elsewhere(self):
+        root = self.root / "state/red-k1/sessions"
+        self.checkpoint_named_session("draft ")
+        (latest,) = root.glob("detached-*/latest.json")
+        original = latest.read_bytes()
+        with latest.with_name("owner.lock").open("rb") as owner:
+            fcntl.flock(owner, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.assertNotIn("--resume", self.checkpoint_named_session("second "))
+            self.assertEqual(latest.read_bytes(), original)
+        (replacement,) = root.glob("editor-*/latest.json")
+        self.assertEqual(json.loads(replacement.read_bytes())["buffers"][0]["contents"], "second abc\n")
+
+    def test_named_session_preserves_uncertain_snapshots(self):
+        root = self.root / "state/red-k1/sessions"
+        self.checkpoint_named_session()
+        (latest,) = root.glob("detached-*/latest.json")
+        clean = latest.read_bytes()
+        changed = json.loads(clean)
+        changed["buffers"][0]["saved_contents"] = "other\n"
+        for n, (label, data) in enumerate((
+            ("torn", b'{"version":2'),
+            ("newer", json.dumps(json.loads(clean) | {"version": 99}).encode()),
+            ("different baseline", json.dumps(changed).encode()),
+        ), 1):
+            with self.subTest(label):
+                latest.write_bytes(data)
+                self.checkpoint_named_session(f"edit{n} ")
+                self.assertEqual(latest.read_bytes(), data)
+                self.assertFalse(latest.with_name("previous.json").exists())
+                self.assertEqual(len(list(root.glob("editor-*/latest.json"))), n)
+        latest.write_bytes(clean)
+        extra = latest.with_name("latest.json.pending")
+        extra.write_bytes(b"unpublished")
+        self.checkpoint_named_session("another ")
+        self.assertEqual(latest.read_bytes(), clean)
+        self.assertEqual(extra.read_bytes(), b"unpublished")
+        self.assertEqual(len(list(root.glob("editor-*/latest.json"))), 4)
+
+    def test_named_session_keeps_a_dirty_fallback_and_rejects_symlinks(self):
+        root = self.root / "state/red-k1/sessions"
+        self.checkpoint_named_session("kept ")
+        (latest,) = root.glob("detached-*/latest.json")
+        dirty = latest.read_bytes()
+        prior = latest.with_name("previous.json")
+        latest.rename(prior)
+        latest.write_bytes(b"{")
+        latest.chmod(0o600)
+        self.assertIn("red-k1 --resume", self.checkpoint_named_session("second "))
+        self.assertEqual(prior.read_bytes(), dirty)
+        self.assertEqual(latest.read_bytes(), b"{")
+        target = self.root / "elsewhere"
+        latest.rename(target)
+        latest.symlink_to(target)
+        self.checkpoint_named_session("third ")
+        self.assertEqual(target.read_bytes(), b"{")
+        self.assertTrue(latest.is_symlink())
+        self.assertEqual(prior.read_bytes(), dirty)
+        self.assertEqual(len(list(root.glob("editor-*/latest.json"))), 2)
+
     def test_resume_prefers_a_dirty_previous_generation_and_preserves_other_stores(
         self,
     ):

@@ -25,11 +25,10 @@ fn changed(path: string, expected: disk/stamp): bool {
 
 // An unexpected file could contain work from an interrupted checkpoint.
 // Do not recurse, even on the path that removes an empty folder.
-type slots = { claimed: bool, previous: ?disk/stamp }
+type slots = { claimed: bool, latest: ?disk/stamp, previous: ?disk/stamp }
 
 fn contents(dir: folder): ?slots {
   let slots = slots.0
-  let found = false
   require disk/directory-beneath(dir.workspace.root, dir.name) is :ok stream else { return :none }
   defer files/dir-close(stream)
   while files/dir-next(stream) is :some name {
@@ -37,28 +36,54 @@ fn contents(dir: folder): ?slots {
     let file = dir.path(name).to-c()
     if session/os/private-file(file, 0) == 0 return :none
     if name is {
-      "latest.json" -> { found = true },
       "owner.lock" -> { slots.claimed = true },
-      "previous.json" -> {
-        let previous = disk/stamp.0
-        if disk/os/stat(file, previous.&) < 0 return :none
-        slots.previous = :some previous
+      "latest.json" or "previous.json" -> {
+        let stamp = disk/stamp.0
+        if disk/os/stat(file, stamp.&) < 0 return :none
+        if name == "latest.json" { slots.latest = :some stamp }
+        else { slots.previous = :some stamp }
       },
       _ -> return :none
     }
   }
-  if found :some slots else :none
+  :some slots
 }
 
-fn finished(dir: folder, latest: disk/stamp, prior: ?disk/stamp): bool {
-  // Never use resume's fallback to previous.json as evidence of a clean exit.
-  require workspace/inspect-slot(dir.path("latest.json"), strict = true) is :some current else { return false }
-  if current.dirty or changed(current.file, latest) return false
-  if prior is :some old {
-    require workspace/inspect-slot(dir.path("previous.json"), strict = true) is :some previous else { return false }
-    if previous.generation > current.generation or changed(previous.file, old) return false
+// Only these two values survive inspection. Release the parsed buffer
+// contents and undo tree before reading a second, possibly large slot.
+type snapshot = { generation: size, dirty: bool }
+
+fn inspect(path: string, stamp: ?disk/stamp): ?snapshot {
+  let expected = stamp.try
+  let mark = mem/current-arena().mark()
+  defer mem/current-arena().pop-to-mark(mark)
+  let item = workspace/inspect-slot(path, strict = true).try
+  if changed(path, expected) return :none
+  :some .{ generation = item.generation, dirty = item.dirty }
+}
+
+type status = either(u8) { uncertain, unsaved, clean(size) }
+
+fn assess(dir: folder, slots): status {
+  if slots.latest.is-none() and slots.previous.is-none() return :clean 0
+  let current = inspect(dir.path("latest.json"), slots.latest)
+  if current is :some item and item.dirty return :unsaved
+  let prior = inspect(dir.path("previous.json"), slots.previous)
+  require current is :some latest else {
+    // A good fallback can recover work but cannot establish a clean exit.
+    if prior is :some previous and previous.dirty return :unsaved
+    return :uncertain
   }
-  true
+  if slots.previous.is-some() {
+    require prior is :some old else { return :uncertain }
+    if old.generation > latest.generation return :uncertain
+  }
+  :clean latest.generation
+}
+
+fn finished(dir: folder, slots, expected: disk/stamp): bool {
+  require slots.latest is :some stamp else { return false }
+  disk/unchanged(stamp, expected) and assess(dir, slots) is :clean _
 }
 
 fn prune(root: folder, item: entry, now: u64): bool {
@@ -74,7 +99,7 @@ fn prune(root: folder, item: entry, now: u64): bool {
     let mark = mem/current-arena().mark()
     defer mem/current-arena().pop-to-mark(mark)
     require contents(dir) is :some old else { return false }
-    if old.claimed or not finished(dir, item.latest, old.previous) return false
+    if old.claimed or not finished(dir, old, item.latest) return false
   } else if session/os/private-file(lock.to-c(), 0) == 0 return false
 
   // K1 holds owner.lock across every write and rotation. Check both
@@ -86,7 +111,7 @@ fn prune(root: folder, item: entry, now: u64): bool {
     defer { let _ = disk/os/close(fd) }
     if disk/os/stat-fd(fd, claim.&) < 0 or claim.bytes != 0 or changed(lock, claim) return false
     require contents(dir) is :some slots and slots.claimed else { return false }
-    if not finished(dir, item.latest, slots.previous) return false
+    if not finished(dir, slots, item.latest) return false
     if (not dir.current()) or changed(lock, claim) return false
     if slots.previous is :some old {
       if changed(dir.path("previous.json"), old) or not dir.remove("previous.json", false) return false

@@ -371,7 +371,7 @@ fn main(argc: u32, argv: ptr): i32 {
     }
   } else { a.activate-first-buffer() }
   mem/tmp().pop-to-mark(tmp)
-  workspace/enable(a, detached = owner.is-some())
+  workspace/enable(a, detach)
   if a.startup.problems.is-empty() and opts.restore.is-empty() and opts.capture.is-empty() {
     a.initialize-guides(first, prefs)
   }

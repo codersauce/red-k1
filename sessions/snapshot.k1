@@ -11,7 +11,6 @@ type state = {
   sidebar: tree-session,
   pending-panels: panel-restore,
   enabled: bool,
-  detached: bool,
   cleanup: child/process,
   // A read-only import can coexist with our own writable checkpoint.
   lock: ?i32,
