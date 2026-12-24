@@ -153,6 +153,23 @@ At `d519c08`, only the [Markdown layout tests](../tests/markdown-images.k1) chan
 
 The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91098`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 930 tests per runtime configuration. The process suite took 175.366 seconds, with 555 passes and three skips. Strict signature verification and the hidden AppKit test passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,151 ms alongside a virtual machine and other checks.
 
+### Checking startup reports with pipes and terminals
+
+At `5240a5c`, K1 chooses colors separately for standard output and standard error. The [startup tests](../tests/parity/startup_profiles.py) checked 21 cases in four combinations of pipes and terminals. The self-check ran with a 1 MiB stack and reported the status of all 13 bundled plugins.
+
+The first driver matched 39 of 76 reports. It then compared structured TOML values when theme resolution failed after printing partial settings and when print and check options overlapped. Adding two destination error cases brought the baseline to 45 of 84. The final Mac development build matched all 84 reports and file checks against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+The sequence editor helper also ran against ordinary and missing targets. A separate K1-only test reordered two commits in a local repository and left the working tree clean.
+
+The build passed 930 sanitizer checks. The initial process suite had 80 passes and one skip. The final CLI subset had 36 passes and one skip. Further checks against isolated Rust covered the following areas.
+
+| Area | Coverage |
+| --- | --- |
+| CLI | 125 help routes, 101 key argument lists and 108 stream and environment checks |
+| Launch | 82 direct comparisons and four separate shell checks |
+| Settings | Three sets of 370, 134 and 628 checks |
+| Language commands | 144 argument lists and 277 reports, 212 tool argument lists and 424 reports, plus 59 configuration and standard-input cases |
+
 ### Checking clipboard and update arguments before acting
 
 At `090ea4b`, K1 validates utility switches before starting a clipboard write or update check. The [argument comparison](../tests/parity/utility_arguments.py) exercised only invalid requests and help through pipes and pseudoterminals. It disabled clipboard access, checked that neither output stream contained a copy request and verified that the temporary profiles stayed empty.
