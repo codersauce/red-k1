@@ -1,7 +1,7 @@
 ns plugins
 use std/json/json
 
-type prompt-choice = { options: model, accept: bool, scroll: size }
+type prompt-choice = { options: model, accept: bool, scroll: size, git-reset: ?hunk-selection }
 
 // Legacy pickers and composers use a signed 32-bit event ID. Lua can
 // pass a computed value even when the source checker validates literals.

@@ -12,8 +12,12 @@ fn valid-command-result(data: json): bool {
 
 ns for app {
   fn hunk-selection(*self, w: *worker, command: string): ?plugins/hunk-selection {
-    if w.path != "builtin:git" or self.hx.enabled or not self.visual() return :none
     if command != "GitHunkStage" and command != "GitHunkUnstage" and command != "GitHunkReset" return :none
+    self.git-selection(w)
+  }
+
+  fn git-selection(*self, w: *worker): ?plugins/hunk-selection {
+    if w.path != "builtin:git" or self.hx.enabled or not self.visual() return :none
     let v = self.view()
     let b = self.active()
     let t = b.data.text.&
@@ -22,6 +26,18 @@ ns for app {
       first = t.row(v.anchor.min(v.cursor)), last = t.row(v.anchor.max(v.cursor)),
       dirty = b.data.dirty, conflict = b.conflict
     }
+  }
+
+  // A disk replacement can race the watcher in either direction. Check
+  // the displayed revision and the file before sending an affirmative
+  // reply. The plugin still checks its diff again after the dry run.
+  fn git-reset-current(*self, w: *worker, target: plugins/hunk-selection): bool {
+    require self.git-selection(w) is :some now else { return false }
+    if now.document != target.document or now.window != target.window or now.revision != target.revision or
+       now.first != target.first or now.last != target.last or now.dirty or now.conflict return false
+    let file = self.active().file
+    let info = disk/stamp.0
+    file.present and disk/os/stat(file.path.to-c(), info.&) == 0 and disk/unchanged(file.info, info)
   }
 
   fn load-plugin(*self, name: string, rpc: bool, launch: string, announce: bool) {

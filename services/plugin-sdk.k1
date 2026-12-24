@@ -183,6 +183,7 @@ fn open-dialog(
         // the empty handler position in front of their options.
         let options = if (third is :null) value/arg(args, 3) else third
         let _ = w.choice.open(options).try
+        w.choice.git-reset = a.git-selection(w)
       }
       w.set-text(w.dialog.&, "input-$id")
       w.set-text(w.dialog-title.&, text)
@@ -574,6 +575,10 @@ fn input-key(owner: *app, w: *worker, token: string, paste: bool): string {
   if w.confirm {
     if paste return ""
     require w.choice.key(owner, w, token) is :some accept else { return "" }
+    if accept and w.choice.git-reset is :some target and not owner.git-reset-current(w, target) {
+      owner.routine-warning("Git target changed. Select the lines again.")
+      return finish-input(w, true, "")
+    }
     return finish-input(w, not accept, "")
   }
   let field = w.input

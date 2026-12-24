@@ -135,7 +135,13 @@ def run(exe, reference, home, case):
             ed.send("2jA UNSAVED" + ESC, frame=False)
             ed.wait(lambda: "UNSAVED" in ed.screen and "NORMAL" in ed.screen)
             ed.send("gg", frame=False)
-        settle(ed, .32)
+        if not cfg.unsaved:
+            # Opening the document and publishing Git signs are different
+            # frames. An unchanged line can sit between the affected ones.
+            signs = ("+", "~", "_", "‾", "┃", "▁", "▔")
+            ed.wait(lambda: any(ed.lines.get(row, "").startswith(signs)
+                                for row in range(1, ed.rows - 1)), timeout=10)
+        settle(ed, .12)
         ed.send(cfg.keys, frame=False)
         ed.sees("V-LINE" if "V" in cfg.keys else "V-BLOCK" if "\x16" in cfg.keys else "VISUAL")
         settle(ed, .14)

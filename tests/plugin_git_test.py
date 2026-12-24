@@ -186,6 +186,33 @@ exec /usr/bin/git "$@"
         ed.sees("NORMAL")
         ed.quit()
 
+    def replace_during_reset(self, wait_for_reload):
+        ed, folder = self.hold_git_request("check")
+        ed.send(" hr", frame=False)
+        ed.sees("y Reset hunk")
+        other = b"new beginning\n" + self.file.read_bytes()
+        self.file.write_bytes(other)
+        try:
+            if wait_for_reload:
+                ed.sees(" 1 new beginning")
+            ed.send("y", frame=False)
+            ed.wait(lambda: (folder / "waiting").exists() or "Select the lines again" in ed.screen)
+            self.assertFalse((folder / "waiting").exists(), "stale confirmation reached git apply --check")
+            ed.sees("Select the lines again")
+        finally:
+            (folder / "go").touch()
+        self.assertEqual(self.file.read_bytes(), other)
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+        ed.send("\x1b", frame=False)
+        ed.sees("NORMAL")
+        ed.quit()
+
+    def test_visual_reset_rejects_a_replaced_file_on_confirmation(self):
+        self.replace_during_reset(False)
+
+    def test_visual_reset_rejects_a_reloaded_document_on_confirmation(self):
+        self.replace_during_reset(True)
+
     def test_visual_reset_cannot_relocate_a_patch_after_check(self):
         ed, folder = self.hold_git_request("check")
         ed.send(" hr", frame=False)
