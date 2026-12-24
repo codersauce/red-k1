@@ -194,6 +194,16 @@ On the unchanged Mac development binary (`7e63855478b1`), all 22 groups passed a
 
 The [split routing checks](../tests/parity/links.py) matched 50 screens per reference. Separate panel checks covered two Lua records and four screens, plus three RPC replies, one event and six screens. The build passed 945 sanitizer checks and 74 process tests.
 
+**Cost of sharing a destination.** Eleven alternating pairs of optimized helpers timed only `collect-links` after parsing. Each document contained one 16,384-byte destination definition and the stated number of references. The storage columns show bytes reserved by the Markdown index, including its initial reservation. The time columns show median nanoseconds per collection and the median saving within pairs.
+
+| References | Source bytes | Initial bytes | Final bytes before sharing | Final bytes with sharing | Time before | Time with sharing | Paired saving |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 16,404 | 4,096 | 36,946 | 24,545 | 58,583 | 60,708 | −1,458 |
+| 64 | 17,223 | 4,096 | 1,076,449 | 25,249 | 327,708 | 55,125 | 273,208 |
+| 512 | 23,047 | 47,248 | 8,510,257 | 100,657 | 2,958,125 | 84,458 | 2,873,292 |
+
+The single-reference case took slightly longer with sharing. The test used a fixture parse budget while a guest and other comparisons ran. It excluded parsing time, drawing, scratch storage and process memory.
+
 ### Preserving a literal carriage return in a linewise copy
 
 At `7f54d2d` (tree `a1e23041`), K1 distinguishes a copied line ending in CRLF from one ending in a literal CR where the register supplies the LF. In the latter case, pasting below an unterminated line keeps the CR. Only those register records include `k1_literal_cr` in [session snapshots](../sessions/navigation.k1). The named-register test passed after enabling `vim_register_prefix` explicitly.
@@ -219,6 +229,10 @@ The frozen Apple Silicon archive at `7f54d2d` (terminal digest prefix `10df11f21
 At `b9ec793`, the [test driver](../tests/parity/terminal_views.py) sends each original input batch intact and reads a minimum number of frames before checking the result. Background redraws can add frames, so the driver still checks the cursor, mode, styles and file bytes. Changed Visual pastes also require fresh bytes after undo.
 
 The same Mac terminal (`10df11f2129c`) passed six pilot groups and then all 58 clipboard and Visual groups with separately staged, byte-identical copies of the revised test scripts.
+
+The frozen Markdown retry on the same Mac terminal with only the `b9ec793` comparison scripts passed 93 of 96 groups. Four frames differed across three block cases, after Escape in `math-down`, after `gg` and `G` in `trailing`, and after `gg` in `clip-before`. In separate traces on the same executables, the first two cases matched four times each and the third matched once. Some frames after `gg` still showed `6:1` in Rust and `2:36` in K1 before later reads showed row 1. The cause remains unconfirmed.
+
+The test-only change at `1cf426c` waits for the first or last source row on jumps and for Normal mode after Escape. The [Markdown block driver](../tests/parity/markdown_blocks.py) still checks the exact column, styles and file bytes. The same frozen `7f54d2d` terminal passed all 15 focused groups across 85 histories against isolated Rust `80d78e10`.
 
 ### Highlighting and selecting code inside Markdown and HTML
 
