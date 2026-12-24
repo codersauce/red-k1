@@ -79,6 +79,33 @@
     b
   }
 
+  fn(test-runtime) a-diagram-can-display-its-label-before-layout-is-ready() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = value/with-field(config/BUILTIN, "disable_ai", :bool true)
+    let source = "above\n\n~~~mermaid\nflowchart LR\nA[AlphaStart] --> B[BetaMiddle] --> C[GammaEnd]\n~~~\n\nbelow\n"
+    let b = a.install("notes.md", source, :none)
+    a.surface-size(96, 26)
+    // Model an expired first parse. The source contains the same labels
+    // as the rendered diagram, so a label alone does not signal readiness.
+    b.syntax.invalidate()
+    b.syntax.revision = b.data.revision
+    b.syntax.tracked = b.data.revision
+    let raw = editor/paint(a)
+    assert(raw.row-text(3).contains-string("flowchart LR"))
+    assert(raw.row-text(4).contains-string("AlphaStart"))
+    assert(b.markdown.retry is :pending)
+    a.clock.checked = std/time/read-cpu-counter()
+    a.clock.checkpoint = a.clock.checked
+    a.clock.last-input = 0
+    assert(a.tick())
+    let rendered = editor/paint(a)
+    assert(rendered.row-text(3).contains-string("│ AlphaStart │"))
+    assert(rendered.row-text(3).contains-string("│ GammaEnd │"))
+    assert(b.data.text.matches(source))
+    assert(not b.data.dirty)
+  }
+
   fn(test-runtime) image-index-after-a-missed-highlight() {
     let a = editor/new()
     defer editor/destroy(a)
