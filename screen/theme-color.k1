@@ -53,8 +53,21 @@ ns for theme-color {
     }
   }
 
+  fn readable(self, surface: channel-color, minimum: f64): channel-color {
+    self.over(surface).contrast(surface, minimum)
+  }
+
+  fn same(self, other: theme-color): bool {
+    self.rgb.same(other.rgb) and self.opacity == other.opacity and self.explicit-alpha == other.explicit-alpha
+  }
+
+  fn frame-over(self, popup: theme-color): channel-color {
+    // The frame covers terminal images even when its background has alpha.
+    self.over(popup.over(.{ r = 32, g = 32, b = 36 }))
+  }
+
   fn adjusted(self, delta: size): theme-color {
-    if self.opacity != 255 return self
+    if self.explicit-alpha return self
     solid(.{
       r = (self.rgb.r + delta).max(0).min(255),
       g = (self.rgb.g + delta).max(0).min(255),
@@ -121,6 +134,39 @@ fn editor-colors(theme: json, colors: json): json {
 
 // Preserve translucent colors until we know which surface they cover.
 // A dialog inherits the resolved picker selection and applies its own contrast.
+// Resolve the theme background over black first. Source colors and the
+// editor's own paper are separate layers over that same base.
+type editor-canvas = {
+  foreground: theme-color, background: theme-color,
+  base: channel-color, paper: channel-color, active: channel-color, highlight: bool,
+  selected-ink: ?theme-color, selected-paper: ?theme-color
+}
+
+ns for editor-canvas {
+  fn read(colors: json): editor-canvas {
+    let foreground = theme-swatch(colors, ["editor.foreground"]) ? theme-color/solid(.{ r = 255, g = 255, b = 255 })
+    let background = theme-swatch(colors, ["editor.background"]) ? theme-color/solid(.0)
+    let base = background.over(.0)
+    let paper = background.over(base)
+    let line = theme-swatch(colors, ["editor.lineHighlightBackground"])
+    .{
+      foreground, background, base, paper, active = (line ? background).over(base), highlight = line.is-some(),
+      selected-ink = theme-swatch(colors, ["editor.selectionForeground"]),
+      selected-paper = theme-swatch(colors, ["editor.selectionBackground"])
+    }
+  }
+
+  // A selection with only a foreground inherits its surface. An absent
+  // selection style requests white before the contrast adjustment.
+  fn selection(self, surface: channel-color): channel-color {
+    let fallback = if self.selected-ink.is-some() surface else channel-color.{ r = 255, g = 255, b = 255 }
+    let tint = self.selected-paper ? theme-color/solid(fallback)
+    tint.readable(surface, 3.0)
+  }
+
+  fn light(self): bool { is-light(self.paper.r, self.paper.g, self.paper.b) }
+}
+
 type menu-colors = {
   surface: theme-color, label: theme-color, edge: theme-color, muted: theme-color,
   focus: channel-color, chosen: channel-color
@@ -130,32 +176,39 @@ ns for palette {
   fn result-ink(*self, role, tint: theme-color, paper: channel-color, highlight: channel-color) {
     self.set-color(role, tint.over(paper))
     if tint.opacity < 255 {
-      let rgb = tint.over(highlight).contrast(highlight, 4.5)
+      let rgb = tint.readable(highlight, 4.5)
       let alloc = self.memory.space()
       self.selected.append-in(alloc, .{ fg = role, value = rgb.decimal().copied-in(alloc) })
     }
   }
 
-  fn editor-inks(*self, colors: json, paper: channel-color) {
-    let text = theme-swatch(colors, ["editor.foreground"]) ? theme-color/solid(.{ r = 255, g = 255, b = 255 })
-    let current = theme-swatch(colors, ["editorLineNumber.activeForeground"]) ? text
-    let line = theme-swatch(colors, ["editor.lineHighlightBackground"]) ? theme-color/solid(paper)
-    self.set-color(:text, text.over(paper))
-    self.set-color(:current-gutter, current.over(paper))
-    self.set-color(:active, line.over(paper))
+  fn editor-inks(*self, colors: json, canvas: editor-canvas) {
+    let current = theme-swatch(colors, ["editorLineNumber.activeForeground"]) ? canvas.foreground
+    let gutter = theme-swatch(colors, ["editorLineNumber.background"]) ? canvas.background
+    self.translucent-paper = canvas.background.explicit-alpha
+    self.set-color(:paper, canvas.paper)
+    // A cell with no background inherits the original RGB at output.
+    self.set-color(:inherited-paper, canvas.background.rgb)
+    self.set-color(:text, canvas.foreground.over(canvas.base))
+    self.set-color(:current-gutter, current.over(canvas.base))
+    self.set-color(:gutter-paper, gutter.over(canvas.base))
+    self.set-color(:active, canvas.active)
     // The terminal cursor is a fallback for the entire editor cursor
     // style. Missing components otherwise inherit the editor colors.
-    self.caret-fill = theme-swatch(colors, ["editorCursor.foreground"])
-    self.caret-ink = theme-swatch(colors, ["editorCursor.background"])
-    if self.caret-fill.is-none() and self.caret-ink.is-none() {
-      self.caret-fill = theme-swatch(colors, ["terminalCursor.foreground"])
-      self.caret-ink = theme-swatch(colors, ["terminalCursor.background"])
+    let fill = theme-swatch(colors, ["editorCursor.foreground"])
+    let ink = theme-swatch(colors, ["editorCursor.background"])
+    if fill.is-none() and ink.is-none() {
+      fill = theme-swatch(colors, ["terminalCursor.foreground"])
+      ink = theme-swatch(colors, ["terminalCursor.background"])
     }
+    self.caret-fill = fill ? canvas.foreground
+    self.caret-ink = ink ? canvas.background
   }
 
-  fn picker-colors(*self, colors: json, paper: channel-color): menu-colors {
-    let base = theme-color/solid(paper)
-    let text = theme-swatch(colors, ["editor.foreground"]) ? theme-color/solid(.{ r = 255, g = 255, b = 255 })
+  fn picker-colors(*self, colors: json, canvas: editor-canvas): menu-colors {
+    let paper = canvas.base
+    let base = canvas.background
+    let text = canvas.foreground
     let gutter = theme-swatch(colors, ["editorLineNumber.foreground"])
     let surface = surface-swatch(colors, ["quickInput.background", "editorWidget.background"], base.adjusted(20))
     let popup = surface.over(paper)
@@ -173,25 +226,21 @@ ns for palette {
     let requested = surface-swatch(colors, [
       "quickInputList.focusBackground", "list.activeSelectionBackground", "editor.selectionBackground"
     ], surface.adjusted(40))
-    let focus = requested.over(popup).contrast(popup, 3.0)
+    let focus = requested.readable(popup, 3.0)
     let raw = requested.over(.0)
     let ink = theme-swatch(colors, ["quickInputList.focusForeground", "list.activeSelectionForeground"]) ?
-              theme-color/solid(label.over(raw).contrast(raw, 4.5))
-    let chosen = ink.over(focus).contrast(focus, 4.5)
+              theme-color/solid(label.readable(raw, 4.5))
+    let chosen = ink.readable(focus, 4.5)
     let background = theme-swatch(colors, ["peekViewResult.selectionBackground"]) ? theme-color/solid(focus)
     let title = theme-swatch(colors, ["peekViewResult.selectionForeground"]) ? theme-color/solid(chosen)
-    let highlight = background.over(popup).contrast(popup, 3.0)
+    let highlight = background.readable(popup, 3.0)
 
-    // The outer frame uses the literal RGB. The picker composites the
-    // result rows and divider separately over the editor canvas.
-    self.set-color(:popup-frame, surface.rgb)
+    // Result rows and the divider use the editor canvas under the popup.
+    self.set-color(:popup-frame, surface.frame-over(surface))
     self.set-color(:popup, popup)
     self.set-color(:popup-edge, edge.over(paper))
     let inactive = channels(color(:divider, false))
-    // A translucent split sits on the editor's own composited canvas.
-    let canvas = theme-swatch(colors, ["editor.background"]) ? base
-    let split = canvas.over(canvas.over(.0))
-    self.set-color(:active-divider, divider-ink(colors, split, inactive, prompt, edge))
+    self.set-color(:active-divider, divider-ink(colors, canvas.paper, inactive, prompt, edge))
     self.set-color(:choice, label.over(paper))
     self.set-color(:chosen, focus)
     self.set-color(:chosen-text, chosen)
@@ -203,14 +252,15 @@ ns for palette {
     // translucent popup. Contrast both keys and labels on that surface.
     let bar = surface.over(.0)
     self.set-color(:picker-bar, bar)
-    self.set-color(:picker-key, secondary.over(bar).contrast(bar, 4.5))
-    self.set-color(:picker-muted, legend.over(bar).contrast(bar, 3.0))
+    self.set-color(:picker-key, secondary.readable(bar, 4.5))
+    self.set-color(:picker-muted, legend.readable(bar, 3.0))
     self.set-color(:hint, muted.over(paper))
     self.set-color(:result-selection, highlight)
-    self.set-color(:result-text, title.over(highlight).contrast(highlight, 4.5))
+    self.set-color(:result-text, title.readable(highlight, 4.5))
     if gutter is :some ink { self.result-ink(:gutter, ink, paper, highlight) }
     else {
-      self.set-color(:gutter, text.over(paper))
+      // An absent line-number color leaves the editor foreground unset.
+      self.set-color(:gutter, text.rgb)
       // A missing annotation color inherits the row's resolved foreground.
       let title = self.rgb.[role:result-text.enum-value().as-size()]
       self.selected.append-in(self.memory.space(), .{ fg = :gutter, value = title })
@@ -262,8 +312,8 @@ ns for palette {
       assert-equals(f.rgb(:popup), "25;22;34")
       assert-equals(f.rgb(:popup-frame), "23;21;32")
     } else {
-      let fill = p.caret-fill.!.over(channels(f.rgb(:active)))
-      assert-equals(p.caret-ink.!.over(fill).contrast(fill, 4.5).decimal(), "39;41;46")
+      let fill = p.caret-fill.over(channels(f.rgb(:active)))
+      assert-equals(p.caret-ink.readable(fill, 4.5).decimal(), "39;41;46")
     }
     if i < files.len() { reserved.[index] = p.memory.reserved() }
     else assert-equals(p.memory.reserved(), reserved.[index])

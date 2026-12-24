@@ -692,8 +692,15 @@ python3 tests/parity/lua_theme.py .cache/reference/target/release/red
 python3 tests/parity/lua_theme.py .cache/reference/target/release/red --themes
 python3 tests/parity/theme_picker.py .cache/editor-update/target/release/red
 python3 tests/parity/theme_picker.py .cache/editor-update/target/release/red --themes
+python3 tests/parity/theme_canvas.py .cache/editor-update/target/release/red
 python3 tests/parity/settings.py .cache/editor-update/target/release/red --group themes
 ```
+
+[Custom themes](theme_canvas.py) compare every cell and cursor as Vim and
+Helix move into a comment, select text and leave the selection. Cases cover
+missing workbench colors, translucent layers and scope rules. The picker
+also cancels and accepts live previews and checks the saved choice at
+each step.
 
 [The Lua comparison](lua_theme.py) checks style fallbacks, inherited scopes, transparency, previews, persistent changes and the order of user, runtime and embedded assets. [The picker comparison](theme_picker.py) checks the grid and saved preferences after each input, including keyboard help, resizing, mouse actions, invalid themes and restored preferences. The `--themes` sweeps run separately with each bundled theme active. Compare the [printed settings](settings.py) too, since printed layers and runtime lookup have different precedence requirements.
 

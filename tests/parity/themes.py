@@ -82,7 +82,7 @@ def choose(exe, reference):
         ed.sees("Editing Light")
         ed.sees("19 themes")
         ed.send("gruvbox")
-        ed.sees("No matching themes")
+        ed.sees("No matches · Ctrl+r shows all")
         ed.send("\x12")
         ed.sees("134 themes")
         ed.sees("gruvbox")

@@ -1,0 +1,64 @@
+// Only scopes that paint their own surface or sit on a translucent
+// canvas need extra color pairs. These belong to the loaded palette.
+ns screen
+
+type token-layer = {
+  paper: string, base: channel-color, replaces-line: bool,
+  selected: override-color, point: override-color
+}
+
+fn layer-colors(a: *arena, fg: channel-color, bg: channel-color): override-color {
+  .{ fg = fg.decimal().copied-in(a), bg = bg.decimal().copied-in(a) }
+}
+
+ns for palette {
+  fn token-layer(*self, r: role, style: syntax-match, canvas: editor-canvas) {
+    if not style.present return
+    let i = r.enum-value().as-size()
+    let a = self.memory.space()
+    // Unspecified token colors inherit the theme's RGB when emitted.
+    // Contrast checks instead start with its background over black.
+    if style.raw.is-none() and canvas.foreground.opacity < 255 {
+      self.set-color(r, canvas.foreground.rgb)
+      self.translucent.append-in(a, .{ fg = r, tint = canvas.foreground })
+    }
+    if style.background.is-none() and canvas.background.opacity == 255 return
+    let base = if style.background is :some bg bg.over(canvas.base) else canvas.base
+    let paper = if style.background.is-some() self.token-paper.[i] else self.rgb.[role:inherited-paper.enum-value().as-size()]
+    let selected = canvas.selection(base)
+    let tint = canvas.selected-ink ? (style.raw ? canvas.foreground)
+    let text = tint.readable(selected, 4.5)
+    let point = self.caret-fill.readable(selected, 3.0)
+    let ink = self.caret-ink.readable(point, 4.5)
+    // An explicit transparent rule can look identical to the editor
+    // background and still take priority over a line highlight.
+    let replaces = (not canvas.highlight) or not (style.background ? canvas.background).same(canvas.background)
+    self.token-layers.[i] = :some a.new(screen/token-layer.{
+      paper, base, replaces-line = replaces,
+      selected = layer-colors(a, text, selected), point = layer-colors(a, ink, point)
+    })
+  }
+}
+
+ns for frame {
+  fn source-ink(*self, r: role, bg: role, markdown: bool): size {
+    if markdown return self.markdown-source-ink(r, bg)
+    require self.palette is :some p and p.token-layers.[r.enum-value().as-size()] is :some layer else { return 0 }
+    if (not layer.replaces-line) and (bg is :active or bg is :hx-active-selection or bg is :hx-active-point) return 0
+    if bg is {
+      :paper or :active -> self.ink-index("", layer.paper),
+      :hx-selection or :hx-active-selection -> self.ink-index(layer.selected.fg, layer.selected.bg),
+      :hx-point or :hx-active-point -> self.ink-index(layer.point.fg, layer.point.bg),
+      _ -> 0
+    }
+  }
+
+  fn caret-surface(*self, c: cell): channel-color {
+    let paper = self.background(c)
+    if c.ink != 0 and (c.bg is :paper or c.bg is :active) {
+      if self.palette is :some p and p.token-layers.[c.fg.enum-value().as-size()] is :some layer and
+         layer.paper == paper return layer.base
+    }
+    channels(paper)
+  }
+}

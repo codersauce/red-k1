@@ -97,7 +97,7 @@ fn scope-name(name: string): string {
   value/str(value/field(SCOPES, name), name)
 }
 
-type syntax-match = { rank: size, rgb: string, bg: string, face, raw: ?theme-color }
+type syntax-match = { present: bool, rgb: string, bg: string, face, raw: ?theme-color, background: ?theme-color }
 
 fn font-face(settings: json): face {
   let flags = value/prop(settings, "fontStyle")
@@ -105,22 +105,6 @@ fn font-face(settings: json): face {
     bold = flags.contains-string("bold"),
     italic = flags.contains-string("italic"),
     underline = flags.contains-string("underline")
-  }
-}
-
-fn consider(matches: *array[syntax-match, ROLE_COUNT], raw: string, settings: json, paper: channel-color) {
-  let fg = theme-swatch(settings, ["foreground"])
-  let color = if fg is :some tint tint.over(paper).decimal() else ""
-  let face = font-face(settings)
-  for scope in raw.split(",") {
-    let name = scope-name(scope.trim-ascii-space())
-    if name.is-empty() continue
-    for capture in CAPTURES {
-      if not capture.name.starts-with(name) continue
-      if capture.name != name and not capture.name.drop(name.len()).starts-with(".") continue
-      let best = matches.[capture.role.enum-value().as-size()].&
-      if best.rank < name.len() { best.* = .{ rank = name.len(), rgb = color, bg = "", face, raw = fg } }
-    }
   }
 }
 
@@ -152,12 +136,10 @@ fn markdown-token(
   }
   let rgb = if fg is :some color color.over(paper).decimal() else ""
   let bg = if style.bg is :some fill fill.over(paper).decimal() else ""
-  .{ rank = 1, rgb, bg, raw = fg, face }
+  .{ present = true, rgb, bg, raw = fg, background = style.bg, face }
 }
 
-// Configuration files use the palette's ordered scope lookup. The
-// Tree-sitter capture normalizer can split a comma-separated selector,
-// which would create a style that the line highlighter never requested.
+// Configuration files try these scope names in priority order.
 let CONFIG_STYLES: span[{ color: role, scopes: span[string] }] = [
   .{ color = :config-comment, scopes = ["comment"] },
   .{ color = :config-string, scopes = ["string"] },
@@ -166,25 +148,18 @@ let CONFIG_STYLES: span[{ color: role, scopes: span[string] }] = [
   .{ color = :config-key, scopes = ["property", "variable.other.property", "variable.object.property", "keyword"] }
 ]
 
-fn configuration-style(scopes: span[scope-entry], names: span[string], paper: channel-color): syntax-match {
+fn token-style(scopes: span[scope-entry], names: span[string], paper: channel-color): syntax-match {
   for name in names {
     require resolve-scope(scopes, name) is :some style else { continue }
     let rgb = if style.fg is :some color color.over(paper).decimal() else ""
-    return .{ rank = 1, rgb, bg = "", raw = style.fg, face = style.face }
+    let bg = if style.bg is :some color color.over(paper).decimal() else ""
+    return .{ present = true, rgb, bg, raw = style.fg, background = style.bg, face = style.face }
   }
   .0
 }
 
-fn token-styles(theme: json, scopes: span[scope-entry]): array[syntax-match, ROLE_COUNT] {
+fn token-styles(colors: json, scopes: span[scope-entry], paper: channel-color): array[syntax-match, ROLE_COUNT] {
   let matches: array[syntax-match, ROLE_COUNT] = .0
-  let colors = editor-colors(theme, value/field(theme, "colors"))
-  let paper = swatch(colors, ["editor.background"], .0)
-  for item in value/elements(value/field(theme, "tokenColors")) {
-    let settings = value/field(item, "settings")
-    let scope = value/field(item, "scope")
-    if scope is :str name consider(matches.&, name, settings, paper)
-    for name in value/elements(scope) { consider(matches.&, value/str(name, ""), settings, paper) }
-  }
   let popup = theme-swatch(colors, ["quickInput.foreground", "editorWidget.foreground", "editor.foreground"]) ?
     theme-color/solid(.{ r = 255, g = 255, b = 255 })
   let link = theme-swatch(colors, ["textLink.foreground"]) ? popup
@@ -194,24 +169,31 @@ fn token-styles(theme: json, scopes: span[scope-entry]): array[syntax-match, ROL
   let inserted = resolve-scope(scopes, "markup.inserted") ? scope-entry.0
   let checked = inserted.fg ? (theme-swatch(colors, ["gitDecoration.addedResourceForeground"]) ? popup)
   for capture in CAPTURES {
-    if not capture.name.ends-with(".markdown") continue
     let i = capture.role.enum-value().as-size()
-    matches.[i] = markdown-token(capture.role, capture.name, scopes, muted, link, checked, paper)
+    matches.[i] = if capture.name.ends-with(".markdown") {
+      markdown-token(capture.role, capture.name, scopes, muted, link, checked, paper)
+    } else token-style(scopes, [capture.name], paper)
   }
   for style in CONFIG_STYLES {
-    matches.[style.color.enum-value().as-size()] = configuration-style(scopes, style.scopes, paper)
+    matches.[style.color.enum-value().as-size()] = token-style(scopes, style.scopes, paper)
   }
   for name in [role:syntax-heading, :syntax-diff-changed]: span[role] {
     let entry = matches.[name.enum-value().as-size()].&
-    if entry.rank == 0 { entry.* = matches.[role:syntax-keyword.enum-value().as-size()] }
+    if not entry.present { entry.* = matches.[role:syntax-keyword.enum-value().as-size()] }
   }
   matches
 }
 
 // Startup and theme previews can use the bundled palettes without
 // reparsing their JSON at runtime. Use the same scope resolver for both.
-let DARK_SYNTAX: array[syntax-match, ROLE_COUNT] = token-styles(std/json/parse[json](catalog/read("themes/red.json")).!, DARK_SCOPES)
-let LIGHT_SYNTAX: array[syntax-match, ROLE_COUNT] = token-styles(std/json/parse[json](catalog/read("themes/red-light.json")).!, LIGHT_SCOPES)
+fn bundled-syntax(file: string, scopes: span[scope-entry]): array[syntax-match, ROLE_COUNT] {
+  let theme = std/json/parse[json](catalog/read(file)).!
+  let colors = editor-colors(theme, value/field(theme, "colors"))
+  token-styles(colors, scopes, editor-canvas/read(colors).base)
+}
+
+let DARK_SYNTAX: array[syntax-match, ROLE_COUNT] = bundled-syntax("themes/red.json", DARK_SCOPES)
+let LIGHT_SYNTAX: array[syntax-match, ROLE_COUNT] = bundled-syntax("themes/red-light.json", LIGHT_SCOPES)
 
 fn default-token(r: role, light: bool): syntax-match {
   let i = r.enum-value().as-size()
@@ -229,7 +211,7 @@ ns for frame {
   fn styled-capture(*self, r: role): bool {
     let i = r.enum-value().as-size()
     if i < role:syntax-heading.enum-value().as-size() return true
-    if self.palette is :some p p.styled.[i] else default-token(r, self.light).rank > 0
+    if self.palette is :some p p.styled.[i] else default-token(r, self.light).present
   }
 
   // Resolve a selection against the layer underneath it. Decorations
@@ -268,7 +250,7 @@ ns for frame {
 ns for palette {
   fn apply-token(*self, r: role, style: syntax-match) {
     let index = r.enum-value().as-size()
-    self.styled.[index] = style.rank > 0
+    self.styled.[index] = style.present
     self.token-color.[index] = style.rgb.non-empty()
     self.faces.[index] = style.face
     if style.bg.non-empty() { self.token-paper.[index] = style.bg.copied-in(self.memory.space()) }
@@ -279,10 +261,18 @@ ns for palette {
                        else self.rgb.[role:text.enum-value().as-size()]
   }
 
-  fn syntax-colors(*self, theme: json) {
-    let matches = token-styles(theme, self.scopes)
-    for c in CAPTURES { self.apply-token(c.role, matches.[c.role.enum-value().as-size()]) }
-    for c in CONFIG_STYLES { self.apply-token(c.color, matches.[c.color.enum-value().as-size()]) }
+  fn syntax-colors(*self, colors: json, canvas: editor-canvas) {
+    let matches = token-styles(colors, self.scopes, canvas.base)
+    for c in CAPTURES {
+      let style = matches.[c.role.enum-value().as-size()]
+      self.apply-token(c.role, style)
+      if not c.name.ends-with(".markdown") { self.token-layer(c.role, style, canvas) }
+    }
+    for c in CONFIG_STYLES {
+      let style = matches.[c.color.enum-value().as-size()]
+      self.apply-token(c.color, style)
+      self.token-layer(c.color, style, canvas)
+    }
     self.rgb.[role:hx-hint.enum-value().as-size()] = self.rgb.[role:syntax-comment.enum-value().as-size()]
   }
 }

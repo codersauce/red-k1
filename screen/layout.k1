@@ -523,7 +523,8 @@ fn helix-colors(kind: helix-cell, fallback: source-colors, active: bool): source
   }
   if kind is {
     :empty -> .{ fg = :hx-empty-ink, bg = :hx-empty },
-    :point -> .{ fg = :hx-point-ink, bg = if active :hx-active-point else :hx-point },
+    :point -> if active .{ fg = :hx-active-point-ink, bg = :hx-active-point }
+              else .{ fg = :hx-point-ink, bg = :hx-point },
     :selected -> .{
       fg = fallback.fg,
       bg = if active :hx-active-selection else :hx-selection

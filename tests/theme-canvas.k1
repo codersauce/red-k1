@@ -1,0 +1,68 @@
+#if k1/test ns test-theme-canvas {
+  use screen/role
+
+  fn(test-runtime) missing-and-invalid-colors-use-the-editors-plain-canvas() {
+    let p = screen/palette.0
+    defer p.clear()
+    let f = screen/frame.0
+    f.palette = :some p.&
+    for value in ["{}", "{\"editor.background\":\"mauve\"}"]: span[string] {
+      let source = "{\"type\":\"light\",\"colors\":$value,\"tokenColors\":[]}"
+      assert(not p.load("plain.json", source).!)
+      assert-equals(f.rgb(:paper), "0;0;0")
+      assert-equals(f.rgb(:text), "255;255;255")
+      assert-equals(f.rgb(:gutter-paper), f.rgb(:paper))
+    }
+    let data = "{\"colors\":{\"editor.background\":\"#abc8\",\"editor.lineHighlightBackground\":\"#45637720\"},\"tokenColors\":[]}"
+    let _ = p.load("tinted.json", data).!
+    assert-equals(f.rgb(:paper), "132;145;159")
+    assert-equals(f.rgb(:inherited-paper), "170;187;204")
+    assert-equals(f.rgb(:popup-frame), "139;152;167")
+    assert-equals(f.rgb(:active), "87;99;109")
+    // A failed preview leaves the previous palette and its arena intact.
+    assert(p.load("broken.json", "{\"colors\":{}}") is :err _)
+    assert-equals(f.rgb(:paper), "132;145;159")
+  }
+
+  fn(test-runtime) editor-and-syntax-layers-survive-scratch-release-and-replacement() {
+    let before = lifetime/census/live
+    let p = screen/palette.0
+    let reserved: array[size, 2] = .0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      let slot = i % 2
+      let scopes = if slot == 0 "[\"comment\",\"keyword\"]" else "\"comment, keyword\""
+      let colors = "{\"editor.background\":\"#03323752\",\"editor.foreground\":\"#503acf68\"}"
+      let data = "{\"colors\":$colors,\"tokenColors\":[{\"scope\":$scopes,\"settings\":{\"fontStyle\":\"italic\"}}]}"
+      let _ = p.load("example.json", data).!
+      mem/current-arena().pop-to-mark(mark)
+      let f = screen/frame.0
+      f.palette = :some p.&
+      assert-equals(f.rgb(:paper), "0;26;29")
+      assert-equals(f.rgb(:text), "32;33;94")
+      assert-equals(f.rgb(:gutter), "80;58;207")
+      for r in [role:syntax-keyword, :syntax-comment]: span[role] {
+        let ink = f.source-ink(r, :paper, false)
+        let c = screen/cell.0 | .{ fg = r, bg = :paper, ink }
+        assert-equals(f.syntax-face(r).italic, slot == 0)
+        if slot == 0 {
+          assert-equals(f.foreground(c), "80;58;207")
+          assert-equals(f.background(c), "3;50;55")
+          assert-equals(f.caret-surface(c).decimal(), "0;16;17")
+          assert(f.source-ink(r, :hx-selection, false) != 0)
+          assert(f.source-ink(r, :hx-active-point, false) != 0)
+        } else {
+          assert-equals(ink, 0)
+          assert-equals(f.foreground(c), f.rgb(:text))
+          assert-equals(f.background(c), f.rgb(:paper))
+        }
+      }
+      if i < 2 { reserved.[slot] = p.memory.reserved() }
+      else assert-equals(p.memory.reserved(), reserved.[slot])
+      assert-equals(lifetime/census/live, before + 1)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    p.clear()
+    assert-equals(lifetime/census/live, before)
+  }
+}

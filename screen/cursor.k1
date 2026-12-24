@@ -153,8 +153,8 @@ fn terminal-cursor(a: *editor/app, f: *frame) {
   let x = f.cursor-x.max(0).min(f.cols - 1)
   let y = f.cursor-y.max(0).min(f.rows - 1)
   let cell = f.cells.[y * f.cols + x].&
-  let surface = channels(f.background(cell.*))
-  let requested = if f.palette is :some palette and palette.caret-fill is :some tint tint.over(surface)
+  let surface = f.caret-surface(cell.*)
+  let requested = if f.palette is :some palette palette.caret-fill.over(surface)
                   else channels(f.rgb(:caret))
   let fill = requested.contrast(surface, 3.0)
   f.caret-color = fill.decimal()
@@ -166,7 +166,7 @@ fn terminal-cursor(a: *editor/app, f: *frame) {
     // cursor hidden throughout block-cursor modes.
     f.hide = true
     if cell.tail return
-    let ink = if f.palette is :some palette and palette.caret-ink is :some tint tint.over(fill)
+    let ink = if f.palette is :some palette palette.caret-ink.over(fill)
               else channels(f.rgb(:under-caret))
     f.caret-ink = ink.contrast(fill, 4.5).decimal()
     cell.ink = 0

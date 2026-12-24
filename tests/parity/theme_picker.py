@@ -10,6 +10,7 @@ import tomllib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
 from terminal_views import grid, styled_cells, difference
+from theme_canvas import THEMES
 from welcome import first_launch, BINARY
 
 OPEN, EX = " t", ":ThemeBrowser\r"
@@ -80,6 +81,9 @@ CASES = {
     "alias-set": [":theme red-light.json\r", ESC, ":colorscheme red-light.json\r", ESC],
     "override": [OPEN, ESC, EX, ESC],
 }
+for palette in ("empty", "light", "alpha", "opaque-alpha", "tinted", "fallback", "gutter",
+                "alpha-token", "unscoped", "token-alpha-both-line"):
+    CASES[f"preview-{palette}"] = [OPEN, "zzsky", ESC, OPEN, "zzsky", ENTER, OPEN, ESC]
 SIZES = {"narrow": (58, 18), "wide": (175, 44), "small": (37, 12), "tiny": (23, 8)}
 AUTOMATIC = ("automatic", "light-slot", "dark-slot", "slot-help")
 
@@ -114,6 +118,10 @@ red.command { name = "ThemeBrowser", run = function(ctx) ctx.ui.message("alterna
 """)
             settings += f'[plugins]\ntheme_browser={json.dumps(str(script))}\n'
         (cfg / "config.toml").write_text(settings)
+        if name.startswith("preview-"):
+            directory = cfg / "themes"
+            directory.mkdir()
+            (directory / "zzsky.json").write_text(json.dumps(THEMES[name.removeprefix("preview-")]))
         if name in ("broken", "incomplete", "fix", "user", "layered"):
             directory = cfg / "themes"
             directory.mkdir()
@@ -144,11 +152,20 @@ red.command { name = "ThemeBrowser", run = function(ctx) ctx.ui.message("alterna
                 ed.send(step, frame=False)
             if step in (OPEN, EX) and name != "override":
                 ed.sees("Themes")
+            if name.startswith("preview-"):
+                if step == "zzsky":
+                    ed.sees("/ zzsky")
+                    ed.sees("zzsky.json")
+                if step in (ENTER, ESC):
+                    ed.wait(lambda: "135 themes" not in ed.screen and " NORMAL " in ed.lines.get(ed.rows - 1, ""))
             settle(ed, 0.3 if step in (OPEN, EX, ENTER, SETTINGS) else 0.18)
             frames.append((*grid(ed), styled_cells(ed)))
             current = (cfg / "config.toml").read_text()
             assert "# Keep this note." in current
             settings.append(tomllib.loads(current))
+            if name.startswith("preview-"):
+                saved = "zzsky.json" if ENTER in steps_for(name)[:len(settings)] else "red.json"
+                assert settings[-1]["theme"] == saved, (name, step, current)
     return frames, settings
 
 

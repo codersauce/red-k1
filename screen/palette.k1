@@ -16,13 +16,15 @@ type palette = {
   translucent: list[{ fg: role, tint: theme-color }],
   faces: array[face, ROLE_COUNT],
   token-paper: array[string, ROLE_COUNT],
+  token-layers: array[?*token-layer, ROLE_COUNT],
   styled: array[bool, ROLE_COUNT],
   token-color: array[bool, ROLE_COUNT],
   patch: patch-theme,
   badges: array[{ error: string, warning: string }, 3],
   brackets: bracket-colors,
-  caret-fill: ?theme-color,
-  caret-ink: ?theme-color,
+  caret-fill: theme-color,
+  caret-ink: theme-color,
+  translucent-paper: bool,
   selection-foreground: bool
 }
 
@@ -36,13 +38,8 @@ fn hex-digit(b: u8): size {
 fn rgb-code(code: string): ?string { :some theme-color/read(code).try.rgb.decimal() }
 
 let STYLE_KEYS: span[{ role, name: string }] = [
-  .{ role = :paper, name = "editor.background" },
-  .{ role = :text, name = "editor.foreground" },
-  .{ role = :active, name = "editor.lineHighlightBackground" },
   .{ role = :panel, name = "statusBar.background" },
   .{ role = :edge, name = "editorGroup.border" },
-  .{ role = :gutter, name = "editorLineNumber.foreground" },
-  .{ role = :current-gutter, name = "editorLineNumber.activeForeground" },
   .{ role = :dim, name = "descriptionForeground" },
   .{ role = :accent, name = "terminal.ansiBrightRed" },
   .{ role = :bright, name = "tab.activeForeground" },
@@ -86,20 +83,19 @@ ns for palette {
         next.rgb.[key.role.enum-value().as-size()] = color.copied-in(a)
       }
     }
-    let light = light-canvas(colors)
-    // Red brightens the editor surface by ten percent of the full channel.
-    let paper = rgb-code(value/prop(colors, "editor.background")) ? color(:paper, light)
-    let bg = channels(paper)
-    next.editor-inks(colors, bg)
+    let canvas = editor-canvas/read(colors)
+    let light = canvas.light()
+    let bg = canvas.paper
+    next.editor-inks(colors, canvas)
     let tones = feedback/read(colors)
     next.set-color(:diagnostic-error, tones.error.rgb)
     next.set-color(:diagnostic-warning, tones.warning.rgb)
     next.set-color(:diagnostic-info, tones.info.rgb)
     next.set-color(:diagnostic-hint, tones.hint.rgb)
     next.set-color(:added, tones.success.rgb)
-    next.status-colors(colors, bg, tones)
+    next.status-colors(colors, canvas.base, tones)
     next.patch-colors-for(colors, bg, light)
-    let menu = next.picker-colors(colors, bg)
+    let menu = next.picker-colors(colors, canvas)
     next.dialog-colors(colors, bg, light, tones, menu)
     next.surface-colors(colors, bg, light)
     next.history-colors(theme, light)
@@ -107,8 +103,8 @@ ns for palette {
     let pair = next.brackets.over(channels(next.rgb.[role:text.enum-value().as-size()]), bg)
     next.set-color(:pair-paper, pair.bg)
     next.set-color(:pair-ink, pair.fg)
-    next.helix-colors(colors, bg, light, pair.bg, pair.fg)
-    next.syntax-colors(theme)
+    next.helix-colors(canvas, pair.bg, pair.fg)
+    next.syntax-colors(colors, canvas)
     let raised: channel-color = .{
       r = (bg.r + 25).min(255),
       g = (bg.g + 25).min(255),
@@ -220,14 +216,6 @@ fn is-light(r: size, g: size, b: size): bool {
   0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) > 0.5
 }
 
-// Red paints the canvas over the theme background. Both colors may
-// include alpha, and theme metadata can disagree with what is visible.
-fn light-canvas(colors: json): bool {
-  require theme-swatch(colors, ["editor.background"]) is :some color else { return false }
-  let visible = color.over(color.over(.0))
-  is-light(visible.r, visible.g, visible.b)
-}
-
 // A preview owns its palette independently. Publishing or discarding
 // it transfers or releases a single region, regardless of catalog size.
 type theme = { colors: palette, light: bool }
@@ -275,7 +263,7 @@ ns for palette {
 
   fn dialog-colors(*self, colors: json, paper: channel-color, light: bool, tones: feedback, menu: menu-colors) {
     let background = surface-swatch(colors, ["editorHoverWidget.background", "editorWidget.background"], menu.surface)
-    let surface = background.over(menu.surface.over(.{ r = 32, g = 32, b = 36 }))
+    let surface = background.frame-over(menu.surface)
     let foreground = theme-swatch(colors, ["editorHoverWidget.foreground", "editorWidget.foreground"]) ? menu.label
     let edge = surface-swatch(colors, ["editorHoverWidget.border", "editorWidget.border"], menu.edge)
     let keys = surface-swatch(colors, ["descriptionForeground"], foreground).over(surface)
@@ -294,13 +282,13 @@ ns for palette {
     self.set-color(:dialog-selection, selected)
     let list-bg = card-background(colors, "list.activeSelectionBackground", surface, pick).contrast(surface, 3.0)
     let accent = theme-swatch(colors, ["textLink.foreground", "editorInfo.foreground", "focusBorder"]) ? menu.label
-    self.set-color(:decision-key, accent.over(surface).contrast(surface, 4.5))
-    self.set-color(:decision-text, foreground.over(surface).contrast(surface, 4.5))
-    self.set-color(:decision-error, tones.error.over(surface).contrast(surface, 4.5))
-    self.set-color(:decision-selected-key, accent.over(selected).contrast(selected, 4.5))
-    self.set-color(:decision-selected-divider, hint.over(selected).contrast(selected, 3.0))
+    self.set-color(:decision-key, accent.readable(surface, 4.5))
+    self.set-color(:decision-text, foreground.readable(surface, 4.5))
+    self.set-color(:decision-error, tones.error.readable(surface, 4.5))
+    self.set-color(:decision-selected-key, accent.readable(selected, 4.5))
+    self.set-color(:decision-selected-divider, hint.readable(selected, 3.0))
     self.set-color(:list-selection, list-bg)
-    self.set-color(:selected-link, accent.over(list-bg).contrast(list-bg, 4.5))
+    self.set-color(:selected-link, accent.readable(list-bg, 4.5))
     self.set-color(:dialog-selected-text, menu.chosen.contrast(selected, 4.5))
 
     let bg = channels(color(:card, light))
@@ -334,7 +322,7 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
       :popup-frame, :picker-prompt, :picker-field, :picker-bar, :picker-key, :picker-muted, :result-text, :result-detail, :popup, :popup-edge, :choice, :hint,
       :hx-selection, :hx-selection-ink, :hx-active-selection, :hx-active-ink,
       :hx-field, :hx-field-point, :hx-pair-selection, :hx-pair-ink, :hx-pair-point, :hx-pair-point-ink,
-      :hx-point, :hx-active-point, :hx-point-ink, :hx-empty, :hx-empty-ink, :hx-candidate, :hx-hint,
+      :hx-point, :hx-active-point, :hx-point-ink, :hx-active-point-ink, :hx-empty, :hx-empty-ink, :hx-candidate, :hx-hint,
       :pair-ink, :pair-paper, :action-bg, :action-text, :result-selection, :preview-focus,
       :prompt-bg, :prompt-edge, :prompt-text, :prompt-muted, :prompt-active-bg, :prompt-active-edge, :prompt-active-text,
       :dialog, :dialog-text, :dialog-edge, :dialog-key, :dialog-hint, :decision-key, :decision-text, :decision-error, :decision-selected-key, :decision-selected-divider,
@@ -367,14 +355,6 @@ fn card-background(colors: json, key: string, paper: channel-color, fallback: ch
   tint.rgb.over(paper, tint.opacity)
 }
 
-// A theme with no selection style uses Red's white fallback. A
-// foreground-only selection keeps the surface it is being drawn over.
-fn selection-paper(colors: json, base: channel-color): channel-color {
-  let fallback = if theme-swatch(colors, ["editor.selectionForeground"]).is-some() base
-                 else channel-color.{ r = 255, g = 255, b = 255 }
-  card-background(colors, "editor.selectionBackground", base, fallback).contrast(base, 3.0)
-}
-
 ns for palette {
   fn surface-colors(*self, colors: json, paper: channel-color, light: bool) {
     let primary = swatch(colors, ["editor.foreground"], channels(color(:text, light))).contrast(paper, 4.5)
@@ -405,40 +385,41 @@ ns for palette {
 ns for palette {
   // Felix draws a caret on every range. The terminal may then place
   // its own block cursor over the active caret.
-  fn helix-colors(*self, colors: json, paper: channel-color, light: bool, pair: channel-color, pair-ink: channel-color) {
-    let ink = swatch(colors, ["editor.foreground"], channels(color(:text, light)))
-    let active = card-background(colors, "editor.lineHighlightBackground", paper, paper)
-    let selection = selection-paper(colors, paper)
-    let focus = selection-paper(colors, active)
-    self.selection-foreground = rgb-code(value/prop(colors, "editor.selectionForeground")).is-some()
-    let selected-ink = swatch(colors, ["editor.selectionForeground"], ink)
-    let requested = swatch(colors, ["editorCursor.foreground"], ink)
-    let point = requested.contrast(selection, 3.0)
-    let active-point = requested.contrast(focus, 3.0)
+  fn helix-colors(*self, canvas: editor-canvas, pair: channel-color, pair-ink: channel-color) {
+    let paper = canvas.paper
+    let selection = canvas.selection(paper)
+    let focus = canvas.selection(canvas.active)
+    let foreground = canvas.selected-ink
+    self.selection-foreground = foreground.is-some()
+    let selected-ink = foreground ? canvas.foreground
+    let requested = self.caret-fill
+    let background = self.caret-ink
+    let point = requested.readable(selection, 3.0)
+    let active-point = requested.readable(focus, 3.0)
     self.set-color(:hx-selection, selection)
-    self.set-color(:hx-selection-ink, selected-ink.contrast(selection, 4.5))
+    self.set-color(:hx-selection-ink, selected-ink.readable(selection, 4.5))
     self.set-color(:hx-active-selection, focus)
-    self.set-color(:hx-active-ink, selected-ink.contrast(focus, 4.5))
+    self.set-color(:hx-active-ink, selected-ink.readable(focus, 4.5))
     self.set-color(:hx-point, point)
     self.set-color(:hx-active-point, active-point)
     // The primary snippet field is a second selection over the
     // existing Helix selection, including its synthetic caret.
-    self.set-color(:hx-field, selection-paper(colors, focus))
-    self.set-color(:hx-field-point, selection-paper(colors, active-point))
-    let background = swatch(colors, ["editorCursor.background"], paper)
-    self.set-color(:hx-point-ink, background.contrast(point, 4.5))
+    self.set-color(:hx-field, canvas.selection(focus))
+    self.set-color(:hx-field-point, canvas.selection(active-point))
+    self.set-color(:hx-point-ink, background.readable(point, 4.5))
+    self.set-color(:hx-active-point-ink, background.readable(active-point, 4.5))
     // The matching bracket is painted first. Compute the selection and
     // synthetic caret against that fill, including during insertion.
-    let marked = selection-paper(colors, pair)
-    let caret = requested.contrast(marked, 3.0)
+    let marked = canvas.selection(pair)
+    let caret = requested.readable(marked, 3.0)
     self.set-color(:hx-pair-selection, marked)
-    self.set-color(:hx-pair-ink, swatch(colors, ["editor.selectionForeground"], pair-ink).contrast(marked, 4.5))
+    self.set-color(:hx-pair-ink, (foreground ? theme-color/solid(pair-ink)).readable(marked, 4.5))
     self.set-color(:hx-pair-point, caret)
-    self.set-color(:hx-pair-point-ink, background.contrast(caret, 4.5))
+    self.set-color(:hx-pair-point-ink, background.readable(caret, 4.5))
     // Empty ranges have no selection paint beneath the synthetic cursor.
-    let empty = requested.contrast(paper, 3.0)
+    let empty = requested.readable(paper, 3.0)
     self.set-color(:hx-empty, empty)
-    self.set-color(:hx-empty-ink, background.contrast(empty, 4.5))
+    self.set-color(:hx-empty-ink, background.readable(empty, 4.5))
   }
 }
 

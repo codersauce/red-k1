@@ -68,7 +68,10 @@ fn draw-source(
     (not a.rename.open) and (not a.status.open) and (not a.browser.open) and
     (not picker-open) and (not a.inline-form.open) and a.dialog-worker().is-none()
   let paper: role = if active :active else :paper
-  f.fill(area.x, y, area.width, paper)
+  // Clearing a translucent background has already composited the blank
+  // cells. Only the source glyphs still take the current line highlight.
+  let cleared = f.palette is :some p and p.translucent-paper
+  f.fill(area.x, y, area.width, if cleared :paper else paper)
   let numbers = l.gutter - l.lane
   if numbers == 1 and b.directory.is-some() f.put(area.x, y, " ", 1, :text, :paper, false)
   if numbers > 1 {
@@ -79,9 +82,9 @@ fn draw-source(
             else area.x + numbers - 1 - (if part.column > 0 1 else label.len())
     let tone: role = if part.row == cursor-row and label.non-empty() :current-gutter else :gutter
     for col in area.x.until(area.x + numbers) {
-      f.put(col, y, " ", 1, if col >= area.x + 2 tone else :gutter, :paper, false)
+      f.put(col, y, " ", 1, if col >= area.x + 2 tone else :gutter, :gutter-paper, false)
     }
-    let _ = f.label(x, y, numbers - 2, label, tone, :paper, false)
+    let _ = f.label(x, y, numbers - 2, label, tone, :gutter-paper, false)
   }
   if l.lane > 0 {
     f.fill(area.x + numbers, y, l.lane, :paper)
@@ -199,8 +202,8 @@ fn draw-content(
       }
       // Helix draws its point over the selected syntax background.
       // Keep that surface under the primary caret's contrast check.
-      if selection is :point and b.syntax.lang == "markdown" and x >= 0 and y >= 0 and x < f.cols and y < f.rows {
-        f.cells.[y * f.cols + x].ink = f.markdown-source-ink(token.color, bg)
+      if selection is :point and x >= 0 and y >= 0 and x < f.cols and y < f.rows {
+        f.cells.[y * f.cols + x].ink = f.source-ink(token.color, bg, b.syntax.lang == "markdown")
       }
       if (styled or marked) and (not selection is :point) and (not selection is :empty) and
          x >= 0 and y >= 0 and x < f.cols and y < f.rows {
@@ -212,9 +215,7 @@ fn draw-content(
           cell.bold = face.bold
           cell.italic = face.italic
           cell.underline = marked or face.underline
-          if b.syntax.lang == "markdown" {
-            cell.ink = f.markdown-source-ink(token.color, bg)
-          }
+          cell.ink = f.source-ink(token.color, bg, b.syntax.lang == "markdown")
           if bg is :pair-paper { cell.ink = f.bracket-ink(token.color, surface) }
         }
       }
@@ -296,7 +297,7 @@ fn draw-pane(a: *app, f: *frame, id: size, site: *popup-site) {
   let marks = visible-marks(a, b, notes)
   if b.directory.is-none() {
     for i in l.lines.len().until(l.height) {
-      f.fill-styled(area.x, l.y + i, l.gutter - l.lane, :gutter, :paper)
+      f.fill-styled(area.x, l.y + i, l.gutter - l.lane, :gutter, :gutter-paper)
     }
   }
   for part in l.lines {

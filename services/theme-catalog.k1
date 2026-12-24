@@ -29,7 +29,7 @@ ns for state {
       let id: size = 0
       if screen/resolve-theme(row.file) is :ok doc {
         let colors = value/field(doc, "colors")
-        if colors is :object _ { id = if screen/light-canvas(colors) 2 else 1 }
+        if colors is :object _ { id = if screen/editor-canvas/read(screen/editor-colors(doc, colors)).light() 2 else 1 }
       }
       // Keep broken overrides discoverable in the unfiltered list. Their
       // parse failure belongs to the preview, never to the working palette.
