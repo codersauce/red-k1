@@ -114,6 +114,11 @@ def run(exe, reference, root, name, plugin=None):
             assert git(root, ed.env, "rev-parse", "HEAD^") == initial
         else:
             ed.wait(lambda: "sample.rs" in status() and DRAFT not in ed.screen)
+        # Closing a scratch buffer and publishing the Git results for its
+        # replacement can span separate frames. Cancel keeps the staged edit.
+        if action == "cancel" or not reference:
+            prefix = "┃ 2" if action == "cancel" else "  2"
+            ed.wait(lambda: ed.lines.get(2, "").startswith(prefix + "     fresh();"))
         record()
         assert (head() != initial) == (action == "submit")
         assert notes.read_bytes() == ORIGINAL
@@ -131,7 +136,8 @@ def compare(red, cases, plugin, strict=False):
             after = run(BINARY, False, root, name)
             for i, (a, b) in enumerate(zip(before, after, strict=True)):
                 seen += 1
-                if message := marks.check(a, b):
+                submitted = name.endswith("-submit") and not name.startswith("closed-") and i == len(before) - 1
+                if message := marks.check(a, b, moves={2: ("┃", " ")} if submitted else None):
                     print(name, i, message)
                     failed += 1
     marks.report()

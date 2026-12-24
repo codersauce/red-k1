@@ -24,6 +24,7 @@ def colors(light):
         return b";".join(str(x).encode() for x in rgb)
 
     return {
+        " ": b";".join(str(c).encode() for c in bytes.fromhex(palette["editorLineNumber.foreground"][1:])),
         "+": color("added"), "~": color("modified"), "_": color("deleted"), "‾": color("deleted"),
         "add": color("added", True), "change": color("modified", True),
         "▁": color("deleted", True), "▔": color("deleted", True),
@@ -35,40 +36,59 @@ class SignChecks:
 
     def __init__(self, strict=False):
         self.strict = strict
-        self.screens = self.cells = 0
+        self.screens = self.cells = self.positions = 0
 
-    def check(self, old, new, *, light=False, staged_additions=()):
+    def check(self, old, new, *, light=False, staged_additions=(), moves=None):
         reason = difference(old, new)
-        if not reason or self.strict or old[:3] != new[:3] or len(old[3]) != len(new[3]):
+        if self.strict or old[1:3] != new[1:3] or len(old[3]) != len(new[3]) or len(old[0]) != len(new[0]):
             return reason
+        if not reason:
+            return "Missing expected Git marker change" if moves else None
         palette = colors(light)
+        # Map exact file lines to visible screen rows. A scroll can shift
+        # the viewport independently of insertions in the working file.
+        expected = dict(moves or {})
+        rows = {}
+        for y, (before, after) in enumerate(zip(old[0], new[0], strict=True), 1):
+            if before == after:
+                continue
+            marker = re.match(r"^. +([0-9]+)(?: |$)", before)
+            if not marker or before[1:] != after[1:] or not after:
+                return reason
+            pair = expected.pop(int(marker[1]), None)
+            if pair != (before[0], after[0]):
+                return reason
+            rows[y] = pair
+        if expected:
+            return reason
         changed = 0
         for left, right in zip(old[3], new[3], strict=True):
             if left == right:
                 continue
-            # Only a foreground on the first cell preceding a line number
-            # may differ. Never accept changed text, flags or backgrounds.
             y, x, char, flags, fg, bg = left
-            marker = re.match(r"^([+~_‾┃▁▔]) +([0-9]+)(?: |$)", old[0][y - 1])
+            marker = re.match(r"^([ +~_‾┃▁▔]) +([0-9]+)(?: |$)", old[0][y - 1])
             if x != 0 or flags or not marker or marker[1] != char:
                 return reason
-            if fg not in (palette["_"], palette["▁"]):
+            if char == " ":
+                if y not in rows or fg != palette[" "]:
+                    return reason
+            elif fg not in (palette["_"], palette["▁"]):
                 return reason
-            # A replacement can combine modifications and new rows.
-            # The fixture supplies the added line numbers in the index.
-            kind = char
-            if char == "┃":
+            glyph = rows.pop(y, (char, char))[1]
+            kind = glyph
+            if glyph == "┃":
                 kind = "add" if int(marker[2]) in staged_additions else "change"
-            if right != (y, x, char, flags, palette[kind], bg):
+            if right != (y, x, glyph, flags, palette[kind], bg):
                 return reason
             changed += 1
-        if not changed:
+        if not changed or rows:
             return reason
         self.screens += 1
         self.cells += changed
+        self.positions += len(moves or {})
         return None
 
     def report(self):
         if self.screens:
-            print(f"Verified {self.cells} Git sign colors separately on {self.screens} screens. "
-                  "Use --strict for raw differences.")
+            print(f"Verified {self.cells} Git sign cells separately on {self.screens} screens, "
+                  f"including {self.positions} placements. Use --strict for raw differences.")

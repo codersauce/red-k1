@@ -127,6 +127,8 @@ def run(exe, reference, home, case):
             assert git(home, ed.env, "rev-parse", "HEAD").strip() == head
             if not last:
                 assert not (home / "trees").exists(), (case, i)
+            if case == "reset" and last and not reference:
+                ed.wait(lambda: ed.lines.get(2) == "  2 two" and ed.lines.get(3) == "  3 three")
             frames.append((*grid(ed), styled_cells(ed)))
         return frames, check_worktrees(home, ed.env, case, head), index, path.read_bytes()
 
@@ -143,7 +145,8 @@ def compare(red, cases, strict=False):
             assert before == after, case
             for i, (a, b) in enumerate(zip(left, right, strict=True)):
                 total += 1
-                if diff := marks.check(a, b):
+                cleared = {2: ("+", " "), 3: ("+", " ")} if case == "reset" and i == len(left) - 1 else None
+                if diff := marks.check(a, b, moves=cleared):
                     print(case, i, diff)
                     failed += 1
     marks.report()

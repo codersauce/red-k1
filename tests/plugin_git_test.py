@@ -138,6 +138,14 @@ end}
             with self.subTest(case=name):
                 run(BINARY, False, name, self.root / name)
 
+    def test_staged_signs_track_each_working_file_and_clear_after_reset(self):
+        from parity.git_sign_positions import trial
+        from terminal_test import BINARY
+
+        for case in ("middle", "opposite", "overlap", "split", "clean"):
+            with self.subTest(case=case):
+                trial(BINARY, False, self.root / case, case)
+
     def test_both_git_sign_orders_keep_their_own_change_and_staging_colors(self):
         from parity.git_sign_order import trial
         from terminal_test import BINARY
@@ -166,6 +174,11 @@ end}
         self.assertTrue(marks.check(shot(), (*correct[:3], [])))
         self.assertTrue(marks.check(shot(), (correct[0], (6, 1), *correct[2:])))
         self.assertEqual((marks.screens, marks.cells), (1, 1))
+        blank = shot(" ", rgb[" "])
+        self.assertTrue(marks.check(shot(), blank))
+        self.assertTrue(marks.check(shot(), blank, moves={1: ("+", " ")}))
+        self.assertIsNone(marks.check(shot(), blank, moves={2: ("+", " ")}))
+        self.assertEqual((marks.screens, marks.cells, marks.positions), (2, 2, 1))
 
     def test_git_actions_keep_unrelated_changes_on_disk_and_in_the_index(self):
         from parity.git_selected_lines import run

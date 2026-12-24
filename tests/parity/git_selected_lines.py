@@ -222,6 +222,9 @@ def run(exe, reference, home, case):
             lines = disk.splitlines()
             ed.wait(lambda: all(ed.lines.get(i, "").endswith(f"{i} {line}")
                                 for i, line in enumerate(lines, 1)))
+        if not reference and cfg.action == "r" and disk == index == cfg.base and disk != cfg.work:
+            ed.wait(lambda: not any(ed.lines.get(i, "").startswith(signs)
+                                    for i in range(1, ed.rows - 1)), timeout=10)
         if case == "separate-s":
             # The index is ready before both diff jobs have painted.
             ed.wait(lambda: ed.lines.get(2, "").startswith("┃") and ed.lines.get(4, "").startswith("~"),
@@ -252,7 +255,13 @@ def compare(red, cases, strict):
             start, confirm, finish, new = run(BINARY, False, root, case)
             cfg = CASES[case]
             added = cfg.added_rows(cfg.initial_index())
-            assert not (diff := marks.check(before, start, staged_additions=added)), (case, diff)
+            shifts = case.removeprefix("helix-").removeprefix("hunk-")
+            moves = {}
+            if shifts in ("shifted-index", "shift-first", "shift-second"):
+                moves = {24: (" ", "┃")}
+            elif shifts == "removed-prefix":
+                moves = {2: (" ", "┃")}
+            assert not (diff := marks.check(before, start, staged_additions=added, moves=moves)), (case, diff)
             matched += 1
             if confirm:
                 assert prompt and not marks.check(prompt, confirm, staged_additions=added), case
@@ -264,7 +273,12 @@ def compare(red, cases, strict):
                 corrected += 1
             else:
                 added = cfg.added_rows(new[1].decode())
-                assert not (diff := marks.check(after, finish, staged_additions=added)), (case, diff)
+                cleared = {
+                    "complete-r": {2: ("~", " "), 3: ("+", " ")},
+                    "context-reset": {2: ("~", " "), 4: ("~", " ")},
+                    "reset": {row: ("~", " ") for row in (2, 3, 4)},
+                }.get(shifts)
+                assert not (diff := marks.check(after, finish, staged_additions=added, moves=cleared)), (case, diff)
                 matched += 1
     marks.report()
     print(f"{len(cases)} Git selections, {matched} shared screens, {decisions} reset dialogs, "

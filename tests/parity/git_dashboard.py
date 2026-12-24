@@ -204,7 +204,12 @@ def compare(red, cases, strict=False):
         checks += len(actual)
         for i, (old, new) in enumerate(zip(before, after, strict=True)):
             total += 1
-            diff = marks.check(old, new, light=name == "light", staged_additions=(3,) if name == "stage-added" else ())
+            # Staging the inserted line leaves the old line in the index.
+            # Its deletion moves the addition from index row 3 to visible row 2.
+            moved = name == "stage-added" and i == len(before) - 1
+            positions = {2: (" ", "┃"), 3: ("┃", " ")} if moved else None
+            diff = marks.check(old, new, light=name == "light", moves=positions,
+                               staged_additions=(2,) if moved else ())
             if diff:
                 print(f"{name} {i} {diff}")
             else:

@@ -28,6 +28,10 @@ case " $* " in
                 sleep .01
             done
         fi
+        $REAL "$@"
+        status=$?
+        echo "$status" > "$HOME/.git/$job-done"
+        exit "$status"
         ;;
 esac
 exec $REAL "$@"
@@ -75,11 +79,18 @@ def trial(exe, reference, home, name):
         ed.sees("sample.rs")
         try:
             ed.wait((control / "blocked").exists, timeout=10)
-            line = 4 if staged_last else 2
-            glyph = "+" if staged_last else "┃"
-            ed.wait(lambda: ed.lines.get(line, "").startswith(glyph), timeout=10)
-            single = ("_" if staged_last else "▁") if reference else ("+" if staged_last else "change")
-            first = check({line: (glyph, palette[single])})
+            if not staged_last and not reference:
+                # An index result alone cannot place a staged mark in a
+                # working file. It has to wait for the line mapping.
+                ed.wait((control / "staged-done").exists, timeout=10)
+                assert (control / "staged-done").read_text().strip() == "0"
+                first = check({})
+            else:
+                line = 4 if staged_last else 2
+                glyph = "+" if staged_last else "┃"
+                ed.wait(lambda: ed.lines.get(line, "").startswith(glyph), timeout=10)
+                single = ("_" if staged_last else "▁") if reference else "+"
+                first = check({line: (glyph, palette[single])})
         finally:
             (control / "go").touch()
         ed.wait(lambda: ed.lines.get(2, "").startswith("┃") and ed.lines.get(4, "").startswith("+"), timeout=10)
@@ -97,8 +108,9 @@ def compare(red, names, strict):
             old = trial(red, True, root, name)
             root.rename(root.with_name("reference"))
             new = trial(BINARY, False, root, name)
-        for a, b in zip(old, new, strict=True):
-            assert not (diff := marks.check(a, b, light=name.endswith("-light"))), (name, diff)
+        for step, (a, b) in enumerate(zip(old, new, strict=True)):
+            moves = {2: ("┃", " ")} if step == 0 and not CASES[name] else {}
+            assert not (diff := marks.check(a, b, light=name.endswith("-light"), moves=moves)), (name, diff)
     assert marks.cells == 3 * len(names)
     marks.report()
     print(f"{len(names)} job orders and themes, {2 * len(names)} working file, index and HEAD checks per editor.")

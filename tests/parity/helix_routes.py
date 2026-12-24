@@ -90,6 +90,9 @@ def git_route(exe, reference, home, parts, *, model="helix", visual=False):
             ed.wait(lambda: "sample.rs" in ed.lines.get(ed.rows - 1, ""))
             if key == "c":
                 ed.sees("Commit created successfully")
+            if key == "q" or not reference:
+                prefix = "┃ 2" if key == "q" else "  2"
+                ed.wait(lambda: ed.lines.get(2, "").startswith(prefix + "     fresh();"))
         elif key == "r":
             ed.sees("Reset hunk")
         else:
@@ -270,7 +273,11 @@ def compare(red, names, strict):
                     _, control = run(red, True, home, *CASES[name], help_keys=True)
                     assert b == control, difference(control, b)
                     help_checks += 1
-                elif a != b and CASES[name][1][:2] == [" ", "z"] and not marks.check(a, b):
+                elif a != b and CASES[name][1][:2] == [" ", "z"]:
+                    cleared = {2: ("┃", " ")} if (name, i) == ("normal-Space-z-c", 1) else None
+                    if problem := marks.check(a, b, moves=cleared):
+                        print(name, i, problem, flush=True)
+                        failures += 1
                     continue
                 elif a == b:
                     exact += 1

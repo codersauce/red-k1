@@ -52,6 +52,16 @@ def stage_commit(folder, env, source=SOURCE):
     assert not git(folder, env, "remote")
 
 
+def clean_after(name, index):
+    # A completed commit clears the sole staged sign. The unstaged
+    # fixture keeps a separate addition in the working file.
+    if name == "amend":
+        return CASES[name][index] == CONFIRM
+    return name in CREATE and name != "unstaged" and any(
+        isinstance(step, str) and step.startswith(":w") for step in CASES[name][:index + 1]
+    )
+
+
 def run(exe, reference, root, name):
     options = ["key_hints.enabled=false", "completion.auto_trigger=false"]
     if name == "light":
@@ -108,6 +118,8 @@ def run(exe, reference, root, name):
             settle(ed, 0.55 if step in (OPEN, "c", SAVE, QUIT, ":wq!\r", CONFIRM) else 0.2)
             if step == OPEN:
                 ed.wait(lambda: "Loading " not in ed.lines.get(ed.rows - 1, ""))
+            if not reference and clean_after(name, i):
+                ed.wait(lambda: ed.lines.get(2, "").startswith("  2     fresh();"))
             frames.append((*grid(ed), styled_cells(ed)))
             assert working_files(root) == files, (name, i)
             assert git(root, ed.env, "ls-files", "--stage", "-z") == index, (name, i)
@@ -146,7 +158,8 @@ def compare(red, cases, strict=False):
             commits += name in CREATE | REWRITE
             for i, (a, b) in enumerate(zip(original, port, strict=True)):
                 total += 1
-                if reason := marks.check(a, b, light=name == "light"):
+                cleared = {2: ("┃", " ")} if clean_after(name, i) else None
+                if reason := marks.check(a, b, light=name == "light", moves=cleared):
                     print(name, "frame", i, repr(CASES[name][i]), reason)
                     failures += 1
     marks.report()

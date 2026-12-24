@@ -1,18 +1,11 @@
--- Isolate sign styles and protect editor hunks in the bundled Git plugin.
+-- Protect editor hunks in the bundled Git plugin.
 -- The upstream modules still own the dashboard, parsing and Git arguments.
 local red = require("red")
 local git = require("controller")
 local patch = require("patch")
 local commands = require("commands")
 
--- The bundled script reuses a theme table for every sign. Preserve the
--- result of this calculation before another kind or Git job recolors it.
-local sign_style = git.sign_style
-function git.sign_style(kind, staged)
-    local style = {}
-    for key, value in pairs(sign_style(kind, staged)) do style[key] = value end
-    return style
-end
+require("k1_signs")
 
 local function warn(message)
     red.ui.warn(message)
