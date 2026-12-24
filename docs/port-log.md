@@ -198,7 +198,7 @@ The final Mac development run passed 15 groups against the complete terminal.
 
 **Frozen Apple Silicon archive at `81eb750`.** The terminal (`ce0a4b7f2a9b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 991 tests per runtime configuration. Of 622 process tests, 619 passed and three skipped in 246.803 seconds. The AppKit build passed strict verification of its ad hoc signature and a hidden-window capture check. The benchmark completed 100,000 moves and redraws in 2,208 ms with a guest active.
 
-The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10` build. The comparison retained separate checks for Git marker colors.
+The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10` build `ebb6601deaa3`. The unchanged K1 executable repeated all 33 successfully against `7f2a213e0d81`. The comparison retained separate checks for Git marker colors.
 
 | Area | Results |
 | --- | --- |
@@ -218,6 +218,8 @@ The development run passed 32 groups against the complete Mac Rust terminal `ebb
 
 Each focused run covered 13 [delayed Git jump histories](../tests/parity/git_jump.py), 14 shared screens including marker color controls, 12 separately checked targets, 24 Rust saves and 21 K1 saves. The 11 hunk cases matched 58 screens, 58 index checks and two saves.
 
+The frozen Apple Silicon archive at `e668e6c` (terminal digest prefix `f5fdd4f79a22`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 993 tests per runtime configuration. The process suite took 261.328 seconds, with 620 passes and three skips. The desktop build passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,343 ms under load.
+
 ### Keeping Git marker colors independent of job order
 
 At `fc911dd` (tree `a3781bb5`), K1 copies each Git marker’s style when the plugin supplies it. An earlier approach also changed preview colors and was discarded. In six Mac development trials, the `+` marker kept RGB 134, 179, 134 and a staged modification kept RGB 115, 90, 54.
@@ -234,7 +236,11 @@ The first Mac development run passed 13 of 14 Git process tests. After fixing a 
 
 **Frozen Apple Silicon archive at `fc911dd`.** The terminal (`f68b3e332116`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 990 tests per runtime configuration. The process suite took 236.158 seconds, with 617 passes and three skips. The desktop build passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,016 ms under load.
 
-On the same frozen Mac terminal, all 43 comparison groups passed against the complete Rust `80d78e10` build. The run covered both job orders under two themes, 47 selection cases, 11 hunk cases, 32 dashboard histories, 19 commit cases, 19 dialog cases and 67 range cases. The Git marker colors still used separate checks.
+On the same frozen Mac terminal, all 43 comparison groups passed against the complete Rust `80d78e10` build `ebb6601deaa3`. The run covered both job orders under two themes, 47 selection cases, 11 hunk cases, 32 dashboard histories, 19 commit cases, 19 dialog cases and 67 range cases. The Git marker colors still used separate checks.
+
+A separate comparison against `7f2a213e0d81` passed 42 of 43 groups. At step five of `stage-both`, Rust still showed `Loading sample.rs…` while K1 showed the completed view. Working files and indexes matched. Three paired traces and a trial with a delayed cached diff reached the completed view. The original cause remains open.
+
+The test-only change at `1878d12` keeps the 1.25-second settling interval and checks that the final [dashboard frame](../tests/parity/git_dashboard.py) has finished loading. All 30 screens in the affected subgroup passed on the same K1 archive.
 
 ### Keeping Vim history keys in order during a definition request
 
@@ -346,7 +352,7 @@ The new terminal’s SHA-256 was `ebb6601deaa3070065d8bb727312c791012ffad7f0f001
 
 | Rust terminal digest prefix | K1 revision and comparison |
 | --- | --- |
-| `7f2a213e0d81` | Frozen `258a56c` and `945e650` comparisons, and the `fc911dd` development runs |
+| `7f2a213e0d81` | Frozen `258a56c` and `945e650` comparisons, `fc911dd` development runs, and separate frozen repeats at `fc911dd` and `81eb750` |
 | `ebb6601deaa3` | Frozen `fc911dd` run of 43 groups, plus the `81eb750` development runs and its 33 frozen groups |
 
 A cached, locked offline release rebuild from the clean source reproduced `7f2a213e0d81` byte for byte. The [Git jump development runs](#waiting-for-a-vim-git-hunk-before-the-next-edit) used both complete Mac terminals and the published release separately. The change to the default Mac executable left Revide, the published release and the Linux terminal unchanged.
