@@ -184,6 +184,22 @@ The frozen Apple Silicon archive at `d519c08` (terminal digest prefix `b45135b91
 
 The archived Mac terminal (`54a1ad0b7850`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 932 tests per runtime configuration. Of 564 process tests, 561 passed and three skipped in 179.113 seconds. The desktop build passed strict signature verification and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 3,582 ms during a Debian build and other tests.
 
+### Keeping Git Submit and Cancel tied to the original draft
+
+At `0c5fb74` (tree `5774c42d`), K1 checks the original scratch buffer number and the plugin instance that opened it. Switching files or reusing the slot of a closed draft must leave other text alone. Earlier tests in disposable repositories showed that Submit could commit unrelated draft text after a file switch or `:bd!`.
+
+The shipped Git `commit.lua` and `controller.lua` matched the two files at [`ee5bda74`](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff) byte for byte. The catalog now takes command locations from the shipped Lua files. Only the declaration of `GitCancelMessage` moved in the generated catalog, from line 19 to line 26.
+
+The [draft tests](../tests/parity/git_message_owner.py) used isolated Rust `80d78e10` as the host and loaded the Git plugin from [PR #575](https://github.com/codersauce/red/pull/575) in a temporary profile. Eight cases matched 48 styled screens and checked the index, working files and commit history. The repositories had no remotes. This comparison covered the updated plugin only. A separate run passed 31 groups against the unmodified isolated terminal. Local checks passed 30 process tests and five sanitizer tests.
+
+At 14:55:41 UTC, upstream main pointed to `ee5bda74`. The source review covered 16 files. The dependency checks through 14:55:56 UTC still could not resolve the required Vimlet and Wasmtime versions. The active [inventory](#current-editor-inventory) remained pinned to `80d78e10`.
+
+### Keeping bracket colors hidden while filtering completions
+
+At `e0b0fb8`, Vim and Helix keep matching bracket accents hidden while a completion filter is active, even after the last matching suggestion disappears. The [filter tests](../tests/parity/bracket_filter.py) check Backspace, dismissal, save and undo. Three cases turn automatic suggestions off.
+
+The initial comparison matched 85 of 140 screens. The final 13 histories matched all 140 screens and 26 saves per editor against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Two focused sanitizer tests passed. All 29 wider comparison groups against the isolated build passed, covering Matchit and 134 themes.
+
 ### Accepting a completion with an attached command
 
 At `c8beb46` (tree `a775a563`), K1 sends a completion command only after the user accepts a current suggestion with Tab or Enter in Vim, or Enter in Helix. K1 publishes the edit first, then sends the command to the server that supplied the suggestion. Typing punctuation can insert text without sending a command. If a later reply changes the selected item, K1 keeps the original choice and skips the command. Undo restores local text.
@@ -195,6 +211,10 @@ Five two-server cases per reference covered 43 screens and 15 saves. The second 
 The first wider run passed 26 of 27 groups. The `vim-exact` fixture requested item 1 and returned item 2. K1 withheld the import and the test timed out waiting for it. The [revised driver](../tests/parity/completion_resolve.py) keeps that case and adds a control and a matching-ID case. Each reference run covered 43 histories, 363 direct screen matches, 12 control screens, 124 saves, 84 matching requests and four extra K1 requests. In strict mode, `vim-exact` matched six of nine screens and differed on the first save.
 
 In temporary projects, installed rust-analyzer matched six screens and four saves per editor, and clangd with `--sync` matched 28 screens per reference. The Mac checks included 954 sanitizer tests, two process tests covering 11 command cases, and 12 focused sanitizer checks including RPC. In-memory RPC clipboard checks matched 15 transfers and verified seven blocked writes.
+
+The frozen Apple Silicon archive at `c8beb46` (terminal digest prefix `fb80231073d5`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 954 tests per runtime configuration. The process suite took 191.238 seconds, with 581 passes and three skips. The signed desktop build and hidden AppKit checks passed. The benchmark completed 100,000 moves in 2,054 ms with a virtual machine and tests running.
+
+All 38 groups on the frozen Mac build passed against isolated Rust `80d78e10`, including deferred completion and attached commands, Helix completion, Vim multi-cursor input and snippets.
 
 ### Reading Mac keyboard input while standard input is redirected
 
@@ -208,7 +228,7 @@ The process run had 95 passes and one Linux-only helper skip. All 22 keyboard ca
 
 Both Intel Mac and Windows x64 builds at `db255ed` passed static checks. The Windows build reported two unused parameters. At `4bc21aa`, only the device parameter in `terminal/device.k1` was renamed. The Mac self-check, five local terminal tests, five foreground input comparisons and 22 keyboard cases passed after that change.
 
-**Windows x64 at `db255ed`.** The frozen console (`dbd5583441a1`) and desktop (`6d759dd7e3a7`) ran under Wine 8 with Symbola in an offline Debian guest. All seven hashes matched on three checks. The standard smoke tests passed, including Helix shell filters. Additional checks covered ten runtime exports, seven filename associations, Lua choices and cleanup across 26 folders.
+**Windows x64 at `db255ed`.** The frozen console (`dbd5583441a1`) and desktop (`6d759dd7e3a7`) ran under Wine 8 with Symbola in an offline Debian guest. All seven hashes matched on three checks. The standard smoke tests passed, including Helix shell filters. Additional tests covered ten runtime export checks, seven filename associations, Lua choices and cleanup across 26 folders.
 
 The host verified the 1072 × 634 frame (`f9e9662f9e16`) and the 160 × 168 picture (`77e5f167fcae`), including corner colors, seams, orientation and the transparent center. Native Windows execution remains unverified. The foreground terminal fallback applies only to macOS.
 
@@ -227,6 +247,10 @@ The Mac development candidate (`5a9278966408`) matched all 343 styled screens an
 The wider isolated comparison passed 54 of 56 groups. Two undo frames differed in the separate set of 132 line-opening histories. Five ordinary CRLF repeats passed. Delaying the first undo read by 180 ms reproduced both frames, one in the Rust CRLF control and one in the K1 TSX case. The [driver](../tests/parity/helix_open_lines.py) now waits for the modified marker. The forced trial and all 27 line-opening groups passed, with 649 direct screens, 32 separate checks and 276 saves per editor.
 
 The frozen Apple Silicon archive at `68dfc52` (terminal digest prefix `843813176d2b`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 950 tests per runtime configuration. The process suite took 169.063 seconds, with 574 passes and three skips. The desktop build passed strict signature verification and the full hidden AppKit smoke test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,334 ms while a Debian build and some development tests ran.
+
+**First Debian run at `68dfc52`.** The ordinary suite passed 948 of 949 tests. After an edit, `tests/markdown.k1:297` expected one alert and found none.
+
+In a separate Mac development diagnostic, a fresh parser with a 1 µs budget initially found no alerts in all 36 trials. Each trial found one after the pending work finished. With budgets of 10,000 and 1,000,000 µs, all 36 trials per budget found the alert immediately. At `34361fc`, only the test changed to wait for an already pending job. Fifteen sanitizer checks passed. The cause of the Debian failure remains open.
 
 ### Requiring a complete result from check-indent
 
