@@ -101,9 +101,39 @@ def conditional_indents(red):
     print(f"{len(CUSTOM)} conditional indentation cases matched.")
 
 
+def rust_sources():
+    # Cover the editor's Rust syntax cases independently of bundled.json.
+    # A Keep decision in the raw string below preserves the two typed spaces.
+    cases = (
+        ("nested", "fn wrap() {\n    if pos.x > 0 {\n\n}", 2, 8),
+        ("body", "fn wrap() {\n    if ready {\n        work();\n\n}", 3, 8),
+        ("close", "fn wrap() {\n    if ready {\n        work();\n        }\n}", 3, 4),
+        ("after", "fn wrap() {\n    if ready {\n        work();\n    }\n\n}", 4, 4),
+        ("argument", "fn wrap() {\n    call(\n\n    );\n}", 2, 8),
+        ("blank", "fn wrap() {\n\n\n}", 2, 4),
+        ("string", 'fn wrap() {\n    let s = r###"{[("###;\n\n}', 2, 4),
+        ("comment", "fn wrap() {\n    // {[(\n\n}", 2, 4),
+        ("closed", "fn wrap() {\n    if ready {}\n\n}", 2, 4),
+        ("field", "        let isolated_client = Self {\n            state: Arc::new(ModelClientState {\n"
+                  "            }),\n            \n        };", 3, 12),
+        ("call", "fn f() {\n    let value = wrap(Inner {\n    });\n    \n}", 3, 4),
+        ("calls", "fn f() {\n    let value = outer(inner(Inner {\n    }));\n    \n}", 3, 4),
+        ("spaced", "fn f() {\n    let value = wrap(Inner {\n    } );\n    \n}", 3, 4),
+        ("grouped", "fn f() {\n    outer(\n        inner(Inner {\n        }));\n    \n}", 4, 4),
+        ("stacked", "fn f() {\n    outer(\n        inner(\n            value,\n        ));\n    \n}", 5, 4),
+        ("literal", 'fn f() {\n    let s = r#"hello\n  world\n"#;\n}', 2, 2),
+        ("accent", "fn f() {\n    // café\n\n}", 2, 4),
+        ("identifier", "fn f() {\n    if café {\n\n}", 2, 8),
+        ("emoji", "fn f() {\n    // 🦀\n\n}", 2, 4),
+    )
+    for name, source, line, expected in cases:
+        yield dict(name=name, language="rust", source=source, line=line, expected=expected)
+
+
 def bundled_indents(red):
     rows = json.loads((Path(__file__).resolve().parents[1] / "indent.json").read_text())
     rows += [dict(row, language="jsonc") for row in rows if row["language"] == "json"]
+    rows.extend(rust_sources())
     with tempfile.TemporaryDirectory(prefix="rk-query-bundled-") as tmp:
         root = Path(tmp)
         env = dict(HOME=tmp, PATH="/usr/bin:/bin", TERM="xterm-256color",

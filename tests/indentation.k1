@@ -31,6 +31,34 @@
     assert-equals(indent/fixture-columns(s.&, plain, indent/FIXTURE_BUDGET_US).!, 2)
   }
 
+  fn(test-runtime) indentation-follows-multibyte-edits-in-the-same-document() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let before = lifetime/census/live
+    let a = editor/new()
+    let original = "fn f() {\n    // café\n\n}"
+    let b = a.install("example.rs", original, :none)
+    let stops = unicode/stops/fixed(4)
+    let t = b.data.text.&
+    let state = b.syntax.&
+    assert-equals(indent/columns(state, b.data.&, 2, stops, stops, false).!, 4)
+    for i in 0.until(12) {
+      let mark = mem/current-arena().mark()
+      let block = i % 2 == 0
+      a.begin(:user)
+      assert(a.edit(t.start(1) + 4, t.end(1), if block "if café {" else "// 🦀"))
+      assert(a.commit())
+      assert-equals(indent/columns(state, b.data.&, 2, stops, stops, false).!, if block 8 else 4)
+      assert-equals(state.revision, b.data.revision)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    for 0.until(12) { a.key("u") }
+    assert(t.matches(original))
+    assert-equals(indent/columns(state, b.data.&, 2, stops, stops, false).!, 4)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) a-single-split-can-reuse-only-the-tracked-revision() {
     syntax/replaying-fixtures = true
     defer { syntax/replaying-fixtures = false }

@@ -705,8 +705,10 @@ The [argument comparison](language_commands.py) checks exit status, the two outp
 streams, and the grammar approval file in temporary homes. Help and usage keep
 the standalone binary name. The [indentation cases](indent_commands.py) also
 check error locations, input bytes and indentation controlled by query predicates.
-They replay the bundled fixtures with LF, CRLF and bare CR, and deliberately
-request the wrong column to check the diagnostic. The [command tests](../filetype_test.py)
+They replay the bundled fixtures, JSONC variants and 19 Rust examples with LF,
+CRLF and bare CR. Each trial also requests an incorrect column to check the
+diagnostic. A [separate test](../indentation.k1) edits the same Rust document
+through twelve revisions, checks each decision and undoes all twelve edits. The [command tests](../filetype_test.py)
 also check K1’s rejection of oversized fixtures. A [forced parse interruption](../indentation.k1)
 checks that a timeout cannot certify the existing leading whitespace. An explicitly empty rule
 file disables the inherited patterns in the indentation, [highlight](query_highlights.py)
