@@ -32,6 +32,7 @@ class Case(NamedTuple):
     style: str = ""
     composer: bool = False
     load: str = "Seed"
+    kind: str = "text"
 
 
 def drag(x, y, to_x, to_y):
@@ -122,8 +123,8 @@ CASES = {
 def trial(exe, rust, root, case, theme=None):
     style = f',format="{case.style}"' if case.style else ""
     content = json.dumps(case.text, ensure_ascii=False)
-    extra = ('\ncommand("Seed",function() red.ui.update_text_panel(id,{{id="x",kind="text",text='
-             + content + style + '}}) end)\n')
+    extra = ('\ncommand("Seed",function() red.ui.update_text_panel(id,{{id="x",kind='
+             + json.dumps(case.kind) + ',text=' + content + style + '}}) end)\n')
     extra += '\ncommand("Tail",function() red.ui.append_text_panel(id,"body"," this is new") end)\n'
     options = [f"theme={theme}.json"] if theme else []
     frames = []

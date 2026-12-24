@@ -55,6 +55,7 @@ type view = {
   motion-count: size,
   reader-prefix,
   reader-find: ?panel-find,
+  query: transcript-search,
   selected-link: size,
   status: string,
   visible: bool,
@@ -99,6 +100,7 @@ ns for view {
     self.composer.close()
     self.filter.destroy()
     self.search.close()
+    self.query.close()
     self.queued.release()
     self.hint-storage.release()
     self.status-storage.release()
@@ -113,7 +115,17 @@ ns for view {
   // Command lookup can also inspect an unfocused panel. Its caller
   // decides which view receives input or can present a shortcut bar.
   fn uses-panel-keys(*self): bool {
-    self.region is :transcript and self.transcript-selection.is-none() and self.reader-prefix is :idle
+    self.region is :transcript and self.transcript-selection.is-none() and
+      self.reader-prefix is :idle and not self.query.editing
+  }
+
+  // Paint and hit testing must agree when the query covers a button.
+  fn query-row(*self): ?size {
+    if (not self.focused) or (not self.region is :transcript) or self.filter.active() return :none
+    if (not self.query.editing) and not self.query.visible return :none
+    let box = self.dock.box
+    if box.height < 1 or box.width < 4 return :none
+    :some (if self.composer.area.is-some() box.y + box.height - 1 else box.y)
   }
 
   fn set-busy(*self, active: bool) {

@@ -345,6 +345,7 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
       :pair-ink, :pair-paper, :action-bg, :action-text, :result-selection, :preview-focus,
       :filter-blank, :filter-active-blank, :filter-bg, :filter-text, :filter-secondary, :filter-muted, :filter-edge, :filter-active-bg,
       :filter-active-text, :filter-active-secondary, :filter-active-muted, :filter-active-edge,
+      :prompt-blank, :prompt-active-blank,
       :prompt-bg, :prompt-edge, :prompt-text, :prompt-muted, :prompt-active-bg, :prompt-active-edge, :prompt-active-text,
       :dialog, :dialog-text, :dialog-edge, :dialog-key, :dialog-hint, :decision-key, :decision-text, :decision-error, :decision-selected-key, :decision-selected-divider,
       :dialog-selection, :dialog-selected-text, :list-selection, :selected-link, :added,
@@ -431,6 +432,8 @@ ns for palette {
     self.set-color(FILTER_ACTIVE.blank, canvas.foreground.readable(active, 4.5))
     let bg = card-background(colors, "red.agentPromptBackground", paper, tinted)
     let selected = card-background(colors, "red.agentPromptSelectedBackground", paper, accent-tint.over(bg))
+    self.set-color(:prompt-blank, canvas.foreground.readable(bg, 4.5))
+    self.set-color(:prompt-active-blank, canvas.foreground.readable(selected, 4.5))
     self.set-color(:prompt-bg, bg)
     self.set-color(:prompt-text, primary.contrast(bg, 4.5))
     self.set-color(:prompt-muted, muted.contrast(bg, 3.0))

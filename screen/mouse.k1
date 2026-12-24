@@ -163,7 +163,12 @@ ns for app {
       if id == self.focus and (not scroll) and self.explore-click(m) return
       if not scroll {
         for worker in self.workers {
-          for layer in worker.views { if layer.kind is :panel { layer.focused = false } }
+          for layer in worker.views {
+            if layer.kind is :panel {
+              cancel-transcript-search(layer)
+              layer.focused = false
+            }
+          }
         }
       }
       self.select-window(id)
@@ -265,6 +270,7 @@ ns for app {
           layer.scrollback-held = layer.top > 0
           return true
         }
+        if layer.query-row() is :some y and y == m.y return true
         let direct = m.button == 16
         if m.button != 0 and not direct return true
         if self.mode is :insert { self.finish-insert() }
@@ -272,6 +278,7 @@ ns for app {
         // controls that were visible when the button went down.
         let bounds = transcript-layout(layer)
         let was-focused = layer.focused
+        cancel-transcript-search(layer)
         let pos = bounds.offset + m.y - box.y - bounds.heading
         let in-text = pos >= bounds.offset and pos < bounds.offset + bounds.visible and pos < bounds.lines.len()
         let link = if in-text bounds.lines.[pos].link-at(m.x - box.x) else :none
@@ -324,6 +331,7 @@ ns for app {
           layer.region = :prompt
           layer.composer.goal = :none
           if draft.mode is :insert { draft.moved(at) } else draft.start-insert(at)
+          if not w.rpc { self.panel-notice(w, layer, "composer_focus") }
           return true
         }
         if in-text {
@@ -344,6 +352,7 @@ ns for app {
           layer.transcript-column = hit.column()
           layer.transcript-press = :some bounds.offset-at(hit.row, hit.column())
         }
+        if not w.rpc { self.panel-notice(w, layer, "select") }
         return true
       }
     }

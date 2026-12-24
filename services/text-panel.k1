@@ -27,6 +27,7 @@ fn text-panel(
       if not layer.visible return :ok
       if method == "FocusTextPanelComposer" {
         if layer.disabled or layer.composer.area.is-none() return :ok
+        editor/cancel-transcript-search(layer)
         layer.region = :prompt
         if layer.composer.area is :some draft and not draft.mode is :insert {
           draft.start-insert(draft.view().cursor)

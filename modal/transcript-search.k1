@@ -1,0 +1,174 @@
+// Search rendered user and agent messages. Match UTF-8 literally but keep
+// the resulting positions in the same graphemes as selection and copying.
+ns editor
+use plugins/view
+use plugins/reading-origin
+
+type transcript-matcher = {
+  term: string, prefix: buffer[size], offsets: buffer[size],
+  head: size, matched: size, hits: list[pattern/hit]
+}
+
+ns for transcript-matcher {
+  // A word may cross a soft wrap. A prefix table and a ring of cell
+  // offsets let us continue without materializing the entire transcript.
+  fn new(term: string): transcript-matcher {
+    let prefix = buffer/allocate[size](term.len())
+    prefix.[0] = 0
+    for i in 1.until(term.len()) {
+      let k = prefix.[i - 1]
+      while k > 0 and term.[k] != term.[i] { k = prefix.[k - 1] }
+      prefix.[i] = if term.[k] == term.[i] k + 1 else k
+    }
+    .{ term, prefix, offsets = buffer/allocate[size](term.len()), head = 0, matched = 0, hits = [] }
+  }
+
+  fn feed(*self, bytes: string, cell: size) {
+    for c in bytes {
+      self.offsets.[self.head] = cell
+      self.head = self.head + 1
+      if self.head == self.term.len() { self.head = 0 }
+      while self.matched > 0 and self.term.[self.matched] != c {
+        self.matched = self.prefix.[self.matched - 1]
+      }
+      if self.term.[self.matched] != c continue
+      self.matched = self.matched + 1
+      if self.matched == self.term.len() {
+        self.hits.append(.{ from = self.offsets.[self.head], to = cell + 1 })
+        self.matched = 0
+      }
+    }
+  }
+}
+
+fn transcript-matches(lines: span[transcript-line], term: string): span[pattern/hit] {
+  if term.is-empty() return []
+  let matcher = transcript-matcher/new(term)
+  let cell: size = 0
+  for line in lines {
+    if not line.searchable {
+      matcher.matched = 0
+      cell = cell + unicode/grapheme-index(line.content, line.content.len()) + (if line.soft-space 1 else 0)
+      continue
+    }
+    let i: size = 0
+    while i < line.content.len() {
+      let end = unicode/next(line.content, i, 0, 1).end
+      matcher.feed(line.content.slice(i, end), cell)
+      cell = cell + 1
+      i = end
+    }
+    if line.soft-space {
+      matcher.feed(" ", cell)
+      cell = cell + 1
+    }
+    if not line.wrapped { matcher.matched = 0 }
+  }
+  matcher.hits.as-span()
+}
+
+ns for transcript-geometry {
+  fn origin(self, layer: *view): reading-origin {
+    let cursor: ?size = if layer.transcript-row is :some row {
+      :some self.offset-at(row, layer.transcript-column)
+    } else :none
+    .{ cursor, goal = layer.transcript-goal, initialized = layer.transcript-initialized,
+       top = self.offset, held = layer.scrollback-held, link = layer.selected-link }
+  }
+
+  fn restore-origin(self, layer: *view, start: reading-origin, held: bool) {
+    if start.cursor is :some at and self.locate(at) is :some point {
+      layer.transcript-row = :some point.row
+      layer.transcript-column = point.column
+    } else {
+      layer.transcript-row = :none
+      layer.transcript-column = 0
+    }
+    layer.transcript-initialized = start.initialized
+    layer.transcript-goal = start.goal
+    layer.selected-link = start.link
+    layer.transcript-start = start.top
+    layer.scrollback-held = held
+    layer.top = if held (self.lines.len() - self.visible - start.top).max(0) else 0
+  }
+
+  fn find-term(self, layer: *view, origin: reading-origin, term: string, backwards: bool, count: size) {
+    let hits = transcript-matches(self.lines, term)
+    if hits.is-empty() return
+    // Following the tail starts beyond the last reply in either direction.
+    let cursor = if origin.held origin.cursor ? 0 else hits.[hits.len() - 1].to
+    let next = match-index(hits, if backwards cursor else cursor + 1, fn hit. hit.from)
+    let step = (count.max(1) - 1) % hits.len()
+    let index = if backwards (next + hits.len() - 1 - step) % hits.len()
+                else (next + step) % hits.len()
+    require self.locate(hits.[index].from) is :some target else { return }
+    let line = self.lines.[target.row]
+    let byte = unicode/at-column(line.content, target.column - line.start(), 1)
+    let point = reading-point.{ lines = self.lines, row = target.row, byte }
+    layer.transcript-goal = :none
+    layer.transcript-initialized = true
+    point.reveal(layer, self, origin.top, false)
+  }
+}
+
+fn cancel-transcript-search(layer: *view) {
+  let search = layer.query.&
+  if not search.editing return
+  transcript-layout(layer).restore-origin(layer, search.origin, search.origin.held)
+  search.finish()
+}
+
+fn search-transcript(layer: *view, key: string, count: size): bool {
+  let search = layer.query.&
+  if key == "<Esc>" and search.visible { search.visible = false; return true }
+  if key == "n" or key == "N" {
+    if search.saved.non-empty() {
+      let layout = transcript-layout(layer)
+      search.visible = true
+      let backwards = if key == "N" not search.reverse else search.reverse
+      layout.find-term(layer, layout.origin(layer), search.saved, backwards, count)
+    }
+    return true
+  }
+  if key != "/" and key != "?" return false
+  let layout = transcript-layout(layer)
+  if layout.heading == 0 and layer.composer.area.is-none() return false
+  search.origin = layout.origin(layer)
+  search.backwards = key == "?"
+  search.editing = true
+  layer.scrollback-held = true
+  layer.transcript-start = layout.offset
+  true
+}
+
+fn transcript-input(layer: *view, key: string, paste: bool): bool {
+  let search = layer.query.&
+  if not search.editing return false
+  let switch = (not paste) and (key == "<Tab>" or key == "<S-Tab>") and layer.composer.area.is-some()
+  if switch or ((not paste) and (key == "<C-g>" or key == "<C-c>" or key == "<Esc>")) {
+    cancel-transcript-search(layer)
+    return not switch
+  }
+  let submit = (not paste) and (key == "<Enter>" or key == "<C-j>" or key == "<C-m>")
+  if not submit {
+    let before = search.input.text
+    let _ = search.input.handle(.{ value = key, paste })
+    if before == search.input.text return true
+    search.input.text = search.scratch.store(search.input.text)
+  }
+  let term = if submit and search.input.text.is-empty() search.saved else search.input.text
+  if submit and term.is-empty() {
+    cancel-transcript-search(layer)
+    return true
+  }
+  let layout = transcript-layout(layer)
+  layout.restore-origin(layer, search.origin, true)
+  layout.find-term(layer, search.origin, term, search.backwards, 1)
+  if submit {
+    search.saved = search.history.store(term)
+    search.reverse = search.backwards
+    search.visible = true
+    search.finish()
+  }
+  true
+}

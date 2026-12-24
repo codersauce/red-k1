@@ -1,0 +1,89 @@
+// The query replaces a row of panel chrome. It never replaces a prompt
+// draft, and highlights use the same logical positions as reader motions.
+ns editor
+use plugins/view
+use screen/frame
+
+type reader-highlights = { hits: span[pattern/hit], current: size, offset: size, next: size }
+
+ns for transcript-geometry {
+  fn highlights(self, layer: *view): reader-highlights {
+    if (not layer.focused) or (not layer.region is :transcript) return .0
+    let hits = transcript-matches(self.lines, layer.query.term())
+    if hits.is-empty() return .0
+    let cursor = self.offset-at(layer.transcript-row ? 0, layer.transcript-column)
+    let after = match-index(hits, cursor + 1, fn hit. hit.to)
+    let current = if after < hits.len() and hits.[after].from <= cursor after + 1 else 0
+    let offset = self.offset-at(self.offset, 0)
+    .{ hits, current, offset, next = match-index(hits, offset + 1, fn hit. hit.to) }
+  }
+}
+
+fn match-ink(f: *frame, ink: screen/override-color, current: bool): screen/override-color {
+  let paper = screen/channels(ink.bg)
+  let highlight = f.swatch("editor.findMatchBackground")
+  if (not current) and f.swatch("editor.findMatchHighlightBackground") is :some other {
+    highlight = :some other
+  }
+  let bg = if highlight is :some tone tone.raw.readable(paper, 3.0)
+           else if current { return panel-selection(f, ink, true) }
+           else screen/channels(f.rgb(:surface-accent)).over(screen/channels(f.rgb(:paper)), 90).contrast(paper, 3.0)
+  .{ fg = screen/channels(ink.fg).contrast(bg, 4.5).decimal(), bg = bg.decimal() }
+}
+
+ns for reader-highlights {
+  fn paint(*self, f: *frame, x: size, y: size, row: transcript-line) {
+    if self.next == self.hits.len() return
+    let col = x + row.start()
+    let i: size = 0
+    while i < row.content.len() {
+      while self.next < self.hits.len() and self.hits.[self.next].to <= self.offset {
+        self.next = self.next + 1
+      }
+      if self.next == self.hits.len() return
+      let glyph = unicode/next(row.content, i, 0, 1)
+      if self.hits.[self.next].from <= self.offset and col < f.cols {
+        let c = f.cells.[y * f.cols + col]
+        let base = screen/override-color.{ fg = f.foreground(c), bg = f.background(c) }
+        let style = match-ink(f, base, self.current == self.next + 1)
+        let ink = f.ink-index(style.fg, style.bg)
+        for at in col.until((col + glyph.cells).min(f.cols)) { f.cells.[y * f.cols + at].ink = ink }
+      }
+      self.offset = self.offset + 1
+      col = col + glyph.cells
+      i = glyph.end
+    }
+    if row.soft-space { self.offset = self.offset + 1 }
+  }
+
+  fn draw-bar(self, f: *frame, layer: *view, y: size, editing: bool) {
+    let box = layer.dock.box
+    let width = box.width - 2
+    let x = box.x + 1
+    let search = layer.query.&
+    let term = search.term()
+    let backward = if search.editing search.backwards else search.reverse
+    let count = "${self.current}/${self.hits.len()}"
+    let suffix = if search.editing count else "n/N · $count"
+    let space = display-cells(suffix)
+    let enough = width >= space + 5
+    let room = if enough width - space - 2 else width - 1
+    let start: size = 0
+    f.fill(x, y, width, :paper)
+    let _ = f.label(x, y, 1, if backward "?" else "/", :surface-accent, :paper, true)
+    if search.editing {
+      let before = title-tail(term.take(search.input.at), (room - 1).max(0))
+      start = search.input.at - before.len()
+      if editing {
+        f.bar = true
+        f.hide = false
+        f.cursor-x = x + (1 + display-cells(before)).min(width - 1)
+        f.cursor-y = y
+      }
+    }
+    let _ = f.label(x + 1, y, room, term.drop(start), :surface-text, :paper, false)
+    if enough {
+      let _ = f.label(x + width - space, y, space, suffix, :surface-secondary, :paper, false)
+    }
+  }
+}

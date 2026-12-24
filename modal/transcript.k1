@@ -203,6 +203,7 @@ ns for app {
       layer.motion-count = 0
       if self.transcript-select(layer, key) return true
       if layer.transcript-selection.is-none() {
+        if search-transcript(layer, key, count) return true
         if key == "m" { self.open-turn-actions(layer); return true }
         if key == "[" or key == "]" {
           layer.reader-prefix = :jump .{ count, backwards = key == "[" }

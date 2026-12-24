@@ -99,6 +99,7 @@ ns for app {
     layer.clicks.clear()
     if self.message-style is :notice { self.say("") }
     if layer.filter.active() { self.filter-panel(w, layer, key, paste); return }
+    if layer.region is :transcript and transcript-input(layer, key, paste) return
     if self.pending == "window" {
       self.reset-keys()
       // The owner handles panel close. A window prefix cannot dismiss
@@ -255,6 +256,7 @@ fn transcript-updated(layer: *view, cursor: ?size) {
 }
 
 fn focus-transcript(layer: *view, initialize: bool) {
+  cancel-transcript-search(layer)
   layer.transcript-selection = :none
   layer.transcript-press = :none
   layer.motion-count = 0

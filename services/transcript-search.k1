@@ -1,0 +1,31 @@
+// Keep input, the last confirmed query and the start of an incremental
+// search separate. A new layout can replace every rendered row.
+ns plugins
+
+type reading-origin = {
+  cursor: ?size, goal: ?size, initialized: bool, top: size, held: bool, link: size
+}
+
+type transcript-search = {
+  input: editor/text-field, editing: bool, backwards: bool, origin: reading-origin,
+  saved: string, reverse: bool, visible: bool,
+  scratch: lifetime/bytes, history: lifetime/bytes
+}
+
+ns for transcript-search {
+  fn term(self): string {
+    if self.editing self.input.text else if self.visible self.saved else ""
+  }
+
+  fn finish(*self) {
+    self.input = .0
+    self.editing = false
+    self.scratch.release()
+  }
+
+  fn close(*self) {
+    self.finish()
+    self.history.release()
+    self.* = .0
+  }
+}

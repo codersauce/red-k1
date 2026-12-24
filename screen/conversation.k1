@@ -68,11 +68,13 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
   let visible = bounds.visible
   let offset = bounds.offset
   let selected = selected-turn(layer, transcript)
+  let matches = bounds.highlights(layer)
   let marked = bounds.highlight(layer)
   for row in transcript.drop(offset).take(visible) {
     let line = y + bounds.heading + it-index
     row.paint(f, x + 1, line, width - 2, selected, layer.selected-action)
     row.paint-links(f, x, line, width, layer.selected-link)
+    matches.paint(f, x, line, row)
     if marked is :some range { range.paint(f, x, line, offset + it-index, row) }
   }
   if layer.status.non-empty() {
@@ -132,6 +134,10 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
       f.hide = false
       f.bar = false
     }
+  }
+  if layer.query-row() is :some row {
+    matches.draw-bar(f, layer, row, editing)
+    if composer-visible return
   }
   if bounds.footer {
     let bar = reading-bar(layer)

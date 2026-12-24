@@ -141,6 +141,94 @@
     assert(not a.transcript-key(next, "x"))
   }
 
+  fn publish-answer(a: *editor/app, w: *plugins/worker, text: string) {
+    let block = std/json/to-value(.{ id = "answer", kind = "agent", text })
+    let data = std/json/to-value(.{ id = "history", blocks = [block]: span[json] })
+    let _ = a.rpc-host(w, rpc-panels/CONTENT, data).!
+  }
+
+  fn(test-runtime) query-owns-digits-and-the-reader-keeps-counts-after-enter() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 32)
+    let w = connect(a, "reader")
+    let layer = open(a, w, "old")
+    publish-answer(a, w, "X1 A\nX2 B\nX2 C\nX2 D")
+    for k in ["/", "X", "2", "<Enter>"]: span[string] { key(a, k) }
+    assert-equals(layer.query.saved, "X2")
+    assert-equals(layer.transcript-row.!, 1)
+    for k in ["2", "n", "v", "\$", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "X2 D")
+    for k in ["N", "v", "\$", "y"]: span[string] { key(a, k) }
+    assert-equals(a.vim.registers.[0].value, "X2 C")
+    key(a, "<Esc>")
+    assert(not layer.query.visible)
+    key(a, "n")
+    assert(layer.query.visible)
+    assert-equals(layer.transcript-row.!, 3)
+    assert(a.text().matches("original\n"))
+  }
+
+  fn(test-runtime) search-keeps-whole-graphemes-and-skips-non-message-blocks() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 32)
+    let w = connect(a, "reader")
+    let layer = open(a, w, "hi")
+    let blocks: span[json] = [
+      std/json/to-value(.{ id = "c", kind = "activity", text = "until 👩‍💻" }),
+      std/json/to-value(.{ id = "a", kind = "agent", text = "hello 👩‍💻" }),
+      std/json/to-value(.{ id = "h", kind = "queued", text = "again 👩‍💻" })
+    ]
+    let _ = a.rpc-host(w, rpc-panels/CONTENT, std/json/to-value(.{ id = "history", blocks })).!
+    for k in ["/", "💻", "<Enter>", "n", "v", "y"]: span[string] { key(a, k) }
+    assert-equals(layer.transcript-row.!, 2)
+    assert-equals(a.vim.registers.[0].value, "👩‍💻")
+    assert-equals(layer.query.saved, "💻")
+    assert(a.text().matches("original\n"))
+  }
+
+  fn(test-runtime) preview-cancels-after-streaming-without-replacing-the-saved-query() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 32)
+    let w = connect(a, "reader")
+    let layer = open(a, w, "old")
+    let baseline = capacity.0
+    let bytes: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      publish-answer(a, w, "old\nitem one\nitem two\nlast")
+      for k in ["g", "/", "i", "t", "e", "m", "<Enter>", "l", "?", "o"]: span[string] { key(a, k) }
+      assert-equals(layer.transcript-row.!, 0)
+      publish-answer(a, w, "old\nitem one\nitem two\nlast\nmore $i")
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(layer.query.term(), "o")
+      key(a, "<Esc>")
+      assert-equals(layer.query.scratch.owner.reserved(), 0)
+      assert-equals(layer.query.term(), "item")
+      assert-equals(layer.transcript-row.!, 1)
+      assert-equals(layer.transcript-column, 2)
+      key(a, "n")
+      assert-equals(layer.transcript-row.!, 2)
+      if i == 2 { baseline = retained(a, layer); bytes = layer.query.history.owner.reserved() }
+      if i > 2 {
+        assert-equals(retained(a, layer), baseline)
+        assert-equals(layer.query.history.owner.reserved(), bytes)
+      }
+    }
+    key(a, "/")
+    key(a, "x")
+    let next = open(a, w, "replacement")
+    assert(not next.query.editing)
+    assert(next.query.saved.is-empty())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) prompt-jumps-resolve-the-current-cards-after-each-publication() {
     let before = lifetime/census/live
     let a = editor/new()
