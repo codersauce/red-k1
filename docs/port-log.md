@@ -122,6 +122,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Following the keys shown in F1 and Explore
+
+At `1cae89f`, shortcut help uses the active editing model for both the labels and the actions it runs. With the default bindings, Explore help opens with `Space o ?` in Helix and `Space e ?` in Vim. Requesting a next or previous reference when none is available leaves Explore closed.
+
+The Mac development build passed 15 comparison groups against isolated Rust `80d78e10`. In 29 [shortcut help histories](../tests/parity/shortcut_help.py), 205 screens matched directly. Nine were checked against a second temporary Rust profile with Helix bindings. The original Select topic differed on three screens. One control rerun missed the reserved F1 shortcut until the test profile restored it.
+
+The three Helix topics also ran against the published 0.17.0 terminal. Comparing the unmodified profiles with `--strict` retained all nine differences across the 12 topic screens. Each reference run included five [live help cases](../tests/parity/helix_help.py) with seven saves across both editors, plus nine sample comment cases.
+
+The checks also covered 26 Explore screens, a Git navigation history in an isolated repository and 49 focused sanitizer tests. The comparison against `80d78e10` verified 396 public actions, 238 parsed spellings and the Helix key table with 106 Normal and three Insert bindings.
+
 ### Scrolling before the first Helix selection
 
 At `b2d395d`, K1 handles editor shortcuts before creating the first Helix text selection. In a fresh 80 × 12 window, pressing Alt-Y twice and then `rZ` previously changed line 1. It now changes the visible target on line 10. Starting with `6j` first establishes a selection on line 7, so the same scroll and replacement still edit line 7.
