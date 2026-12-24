@@ -177,6 +177,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping Git marker colors independent of job order
+
+At `fc911dd` (tree `a3781bb5`), K1 copies each Git marker’s style when the plugin supplies it. An earlier approach also changed preview colors and was discarded. In six Mac development trials, the `+` marker kept RGB 134, 179, 134 and a staged modification kept RGB 115, 90, 54.
+
+Two initial 27-case probes at `dbf77f6` timed out waiting for the wrong glyph or row. The corrected diagnostic ran twice in each of three orders on the complete Rust `80d78e10` terminal, the published 0.17.0 release and K1. These 18 trials let either job finish first or left the order unrestricted. In both forced orders, markers inherited the deletion color of whichever job finished last. This result leaves the cause of the earlier `stage-change` discrepancy open.
+
+Against the complete Rust terminal, the first wider development run passed 40 of 42 groups. The `uneven-u` and `complete-u` tests needed separate expectations for added and modified rows in the index. After that change, all 11 focused groups passed.
+
+The 47 Visual selections covered 54 shared screens, 14 reset dialogs and 40 independent checks of the file, mode, index and HEAD. The [color checks](../tests/parity/git_sign_colors.py) verified 163 marker colors separately on 64 of those screens and dialogs. They still require matching glyphs, positions, backgrounds, styles outside the marker foreground and cursors. The [two job orders](../tests/parity/git_sign_order.py) across light and dark themes covered eight screens and 12 color checks.
+
+Strict comparisons exposed the intended marker differences in `staged-last`, `character-r` and `review`. The `word-insert` case matched directly.
+
 ### Keeping Vim history keys in order during a definition request
 
 At `945e650` (tree `f44e7b0c`), K1 can queue up to 100 history steps while Vim waits for a `gd` reply. Ctrl-O, Ctrl-I and direct mappings run in order after the jump. A mapped jump counts as one step. A failed jump or the end of the history stops later recorded edits. A new manual key still works.
