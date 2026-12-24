@@ -198,6 +198,10 @@ After the badge test change and before final cleanup, the wider Mac development 
 
 The frozen Apple Silicon archive at `945e650` (terminal digest prefix `5781cfd58be2`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 990 tests in each of the ordinary, optimized and sanitized runs. The process suite took 238.349 seconds, with 615 passes and three skips. The desktop build passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,288 ms while a guest and other checks ran.
 
+The frozen Mac terminal passed all 15 groups against the complete locked Rust `80d78e10` build. This repeated the 46 histories in the table, including the independent controls, plus eight definition position cases. Three positions matched directly and five used separate checks, with 16 saves per editor.
+
+**Static cross-build checks at `945e650`.** The Intel Mac terminal (`c46f413d5403`) and desktop (`52f03dfcd3b2`) passed x86-64 architecture and local signature checks. The Windows x64 terminal (`1de94fd7d97d`) and desktop (`238fbc29f2a8`) passed checks for the console and graphical subsystems, DLL imports and resources.
+
 ### Rechecking the selected Git rows before confirming a reset
 
 At `dbf77f6`, K1 checks the document, pane, revision, selected rows and file on disk before accepting a Visual Git reset. A changed target, conflict or unsaved edit stops the reset before Git’s dry run. The plugin still checks the diff again after the dry run.
