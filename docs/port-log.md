@@ -228,6 +228,10 @@ The process run had 78 passes and one skip. A separate `--` separator check pass
 
 The structural editing checks matched 591 screens and 206 saves in 103 histories. The 92 Matchit histories matched 563 screens and 184 saves. Text object predicates covered 18 direct cases and nine controls, with 108 screens and 54 file comparisons. The 18 highlight predicate cases matched 90 screens.
 
+**Syntax rerun on the unchanged `d519c08` executable.** The first draft of the jump wait counted a trailing newline as another Vim line. After correcting that count, 127 focused screens matched. A wider run passed 22 of 23 groups. One `large.rs` capture after Escape still showed K1 in Insert mode. A separate style difference after `G` remains unexplained.
+
+At `e3b723c`, the driver waits for the destination row after a jump and for Normal mode after Escape. The same 113 cases ran in 19 groups with the final waits. All 19 groups and 973 screens matched isolated Rust `80d78e10`.
+
 ### Validating plugin options before changing an installation
 
 An earlier K1 build removed a disposable plugin and its test data when `--purge` appeared twice. Both Rust references rejected the command. At `6c93894` (tree `0778b28e`), K1 rejects that request with status 2 and leaves the installed record and data intact.
