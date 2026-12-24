@@ -40,6 +40,46 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) unrelated-trash-records-cannot-redirect-or-stop-a-restore() {
+    let dir = disk/temporary-directory("red-trash").!
+    defer { let _ = files/remove-dir(dir) }
+    let ws = file-op/workspace/open(dir).!
+    let bin = freedesktop/storage("$dir/Trash", "", true).!
+    defer { let _ = ws.erase("Trash") }
+    let name = "note.txt"
+    let path = ws.absolute(name)
+    let _ = files/write-entire-file(path, "original").!
+    defer { let _ = files/remove(path) }
+    let _ = bin.put(ws, name).!
+    let damaged = "[Trash Info]\nPath=/somewhere/else\nnonsense\n\n"
+    let duplicate = "[Trash Info]\nPath=$dir/other\nPath=$path\nDeletionDate=2099-12-31T23:59:59\n"
+    let _ = files/write-entire-file("$dir/Trash/info/damaged.trashinfo", damaged).!
+    let _ = files/write-entire-file("$dir/Trash/info/other.trashinfo", duplicate).!
+    let _ = files/write-entire-file("$dir/Trash/files/other", "unrelated").!
+    let picked = freedesktop/newest([bin], path).!
+    let _ = picked.restore(ws, name).!
+    assert-equals(disk/read(path, 64).!.content, "original")
+    assert-equals(disk/read("$dir/Trash/files/other", 64).!.content, "unrelated")
+    assert-equals(disk/read("$dir/Trash/info/other.trashinfo", 1024).!.content, duplicate)
+    assert-equals(disk/read("$dir/Trash/info/damaged.trashinfo", 1024).!.content, damaged)
+  }
+
+  fn(test-runtime) trash-fields-keep-the-first-value-and-ignore-unknown-lines() {
+    let extras = "\n# line\nUnknown\nX=other=value\n"
+    let path = "Path = \t/sub/%20a=b%20 \t\r\nPath=/later\n"
+    let date = "DeletionDate = 2024-02-29T23:59:59 \r\nDeletionDate=bad\n"
+    let record = freedesktop/details(" [Trash Info] \r\n$extras$path$date", "").!
+    assert-equals(record.path, "/sub/ a=b ")
+    assert-equals(record.date, "2024-02-29T23:59:59")
+    for first in ["", "/", "../a", "%2E%2E/x", "a%00b"]: span[string] {
+      assert(freedesktop/details("[Trash Info]\nPath=$first\nPath=note\n", "/top").is-none())
+    }
+    for invalid in ["", "broken", "2023-02-29T12:00:00", "2024-01-01T24:00:00"]: span[string] {
+      let text = "[Trash Info]\nPath=/sub/note\nDeletionDate=$invalid\n$date"
+      assert(freedesktop/details(text, "").is-none())
+    }
+  }
+
   fn(test-runtime) trash-refuses-a-replaced-record-and-does-not-use-a-relative-escape() {
     let dir = disk/temporary-directory("red-trash-info").!
     defer { let _ = files/remove-dir(dir) }

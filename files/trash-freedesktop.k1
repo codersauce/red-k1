@@ -125,21 +125,36 @@
   use std/files
   use std/url/percent
 
+  // A record can carry extension lines or more than one copy of a key.
+  // Only its first Path and DeletionDate can identify the original file.
   fn details(contents: string, mount: string): ?{ path: string, date: string } {
-    let path = ""
-    let date = ""
+    if not std/utf8/is-valid(contents.span-bytes()) return :none
+    let path: ?string = :none
+    let date: ?string = :none
     for line in contents.split("\n") {
-      let row = if line.ends-with("\r") line.drop-right(1) else line
-      if it-index == 0 and row != "[Trash Info]" return :none
-      if row.starts-with("Path=") { path = percent/decode(row.drop(5)) }
-      if row.starts-with("DeletionDate=") { date = row.drop(13) }
+      if it-index == 0 {
+        if line.trim-ascii-space() != "[Trash Info]" return :none
+        continue
+      }
+      let field = line.split-once("=")
+      require field.after is :some raw else { continue }
+      let key = field.before.trim-ascii-space()
+      if key == "Path" and path.is-none() { path = :some percent/decode(raw.trim-ascii-space()) }
+      if key == "DeletionDate" and date.is-none() {
+        let stamp = raw.trim-ascii-space()
+        if stamp.len() != 19 or stamp.[10] != 'T' or stamp.[4] != '-' return :none
+        let _ = calendar/parse-date(stamp.take(10)).try
+        let _ = calendar/parse-clock(stamp.drop(11)).try
+        date = :some stamp
+      }
     }
-    if path.is-empty() or path.contains-string("\0") return :none
-    if not path.starts-with("/") {
-      if mount.is-empty() or not disk/valid-relative(path) return :none
-      path = directory/join(mount, path)
+    let original = path.try
+    if original.is-empty() or original == "/" or original.contains-string("\0") return :none
+    if not original.starts-with("/") {
+      if mount.is-empty() or not disk/valid-relative(original) return :none
+      original = directory/join(mount, original)
     }
-    :some .{ path, date }
+    :some .{ path = original, date = date ? "" }
   }
 
   fn newer(date: string, stamp: disk/stamp, prior: item): bool {
