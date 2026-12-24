@@ -198,6 +198,10 @@ The same frozen Mac binary passed all 39 groups against isolated Rust `80d78e10`
 
 **First Debian run at `ddb0b24`.** The exported terminal (`b6264705478a`) passed 858 ordinary and 858 optimized tests, 22 keyboard cases and 63 replays. The 541 process tests took 875.582 seconds, with 523 passes, two skips and 16 assertion timeouts. These affected 15 methods across conversation, Copilot, Explore and language tests. One method timed out in two subcases. The run stopped before sanitizer and packaging checks. Other work was running under high load, but the cause of the timeouts remains unknown.
 
+**Debian retry with four virtual CPUs.** A fresh guest used the original `ddb0b24` executable (`b6264705478a`), tests and deadlines. Of the 15 focused methods, 13 passed in 71.471 seconds and two Agent waits timed out again. The full rerun took 722.670 seconds, with 523 passes, two skips and 16 failures. Only one failing method appeared in both full runs.
+
+Thirteen assertions timed out, two cases reported `Stopped agent. Timed out` and one `--self-check --no-typecheck` subprocess exceeded its deadline. The cause remains unknown. Separately, all 858 sanitizer tests, both self-checks and 22 keyboard cases passed. The verified package (`b1b2821dbd9a`) contained the same executable. All 63 replays passed before and after installation.
+
 **Other platforms at `ddb0b24`.** The Intel Mac terminal and desktop passed static signature checks. Windows x64 passed static checks. Under Wine 8 with Symbola, the first console probe exited with status 1 after reporting mode 152. On the next boot, the same guest image passed the bundled checks, seven language associations and new Lua rule, timeout and `CFG401` checks. Seven input hashes matched on three checks. Both frame hashes and the picture’s pixels passed verification. A separate cleanup check failed. See the [Win64 recovery fix and rerun](#reading-fractional-split-sizes-during-windows-recovery).
 
 At 02:46 UTC on December 24, upstream main still pointed to `7987e073`. The configured registry still lacked Wasmtime 48.0.12 and Vimlet 0.2.2. The full Rust build remains open.
