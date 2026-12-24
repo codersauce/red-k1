@@ -212,6 +212,8 @@ def run(exe, reference, home, name):
                 resize_grid(ed, *step)
             elif step:
                 ed.send(step, frame=False)
+                if step in (OPEN, SHORT, FT):
+                    ed.sees("Syntax")
                 if name == "change-long-tail" and step.startswith("Go"):
                     check_first_label(ed, step[2:])
                 elif name.startswith("change-") and step.startswith(("Go", "O")):

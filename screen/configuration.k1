@@ -18,7 +18,7 @@ type config-line = { text: string, base: size, runs: *list[run] }
 ns for config-line {
   fn push(self, first: size, last: size, color: role) {
     if last <= first or self.runs.len >= 100000 return
-    self.runs.append(.{ first = self.base + first, last = self.base + last, color, face = .0 })
+    self.runs.append(.{ first = self.base + first, last = self.base + last, color, face = .0, indexed = :none })
   }
 
   fn prefix(self): size {

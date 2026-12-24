@@ -15,7 +15,7 @@ let SET_OPTIONS: span[string] = ["relativenumber", "rnu", "norelativenumber", "n
 let SYNTAX: span[string] = [
   "bash", "blood", "cfg", "conf", "confini", "diff", "dosini", "fish", "gitcommit", "gitconfig", "html",
   "husk", "javascript", "json", "jsonc", "jsx", "lua", "markdown", "powershell", "python",
-  "rust", "toml", "tsx", "typescript", "yaml"
+  "rust", "tmux", "toml", "tsx", "typescript", "yaml"
 ]
 let ALIASES: span[string] = [
   "rs", "js", "mjs", "cjs", "ts", "yml", "md", "sh", "shell", "zsh", "htm", "pwsh",

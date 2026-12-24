@@ -137,9 +137,15 @@ def main(red):
             )
             f.write("\n  ]")
         f.write("\n}\n")
-    (root / "licenses/neovim.txt").write_bytes(
-        (red / "licenses/neovim.txt").read_bytes()
+    # Red's tmux lexer and filetype detection share the Neovim notices.
+    (root / "licenses/neovim.txt").write_bytes((red / "licenses/neovim.txt").read_bytes())
+    (root / "runtime/tmux-keywords.txt").write_bytes(
+        (red / "src/highlighter/tmux-keywords.txt").read_bytes()
     )
+    fixture = Path("tests/fixtures/tmux")
+    (root / fixture).mkdir(parents=True, exist_ok=True)
+    for name in ("tmux.conf", "expected.txt"):
+        (root / fixture / name).write_bytes((red / fixture / name).read_bytes())
 
 
 if __name__ == "__main__":

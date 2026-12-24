@@ -1,0 +1,84 @@
+#if k1/test ns test-tmux {
+  fn label(item: tmux-config/capture): string {
+    if item.group is {
+      :plain -> "Plain", :commands -> "Commands", :options -> "Options", :enums -> "Enums",
+      :key -> "Key", :number -> "Number", :flags -> "Flags", :control -> "Control",
+      :variable -> "Variable", :expansion -> "VariableExpansion", :invalid -> "InvalidVariableExpansion",
+      :escape -> "Escape", :format -> "FormatString", :quoted -> "String", :literal -> "UninterpolatedString",
+      :comment -> "Comment", :todo -> "Todo", :colour -> "Colour${item.colour}"
+    }
+  }
+
+  fn(test-runtime) a-scrolled-quote-follows-its-own-revision-in-either-pane() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let body = editor/repeated("set-option \\\n", 52)
+    let b = a.install(".tmux.conf", "set -g status-left \"\\\n${body}end\"\n", :none)
+    let d = b.data.&
+    let t = d.text.&
+    let s = b.syntax.&
+    let reserved: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      if i == 1 {
+        a.begin(:user)
+        assert(a.edit(t.start(39), t.start(39), "\""))
+        assert(a.commit())
+      } else if i > 1 a.undo(i % 2 == 1)
+      for row in [40, 45, 12, 40]: span[size] {
+        let view = highlight/tmux-source(s, d, t.start(row), t.end(row), row == 45)
+        let spans = view.markup.!
+        let first = spans.[0]
+        assert-equals(first.first, t.start(row))
+        if i % 2 == 0 or row < 39 { assert(first.color is :config-string) }
+        else {
+          assert(first.color is :syntax-keyword)
+          assert-equals(first.last - first.first, 10)
+        }
+      }
+      if i == 0 { reserved = s.memory.reserved() }
+      else assert-equals(s.memory.reserved(), reserved)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) palette-slots-do-not-consume-plugin-colors() {
+    let f = screen/frame/new(10, 5, false)
+    let slot = f.ink-index("12;13;14", "")
+    for n in 0.until(256) {
+      let id = f.indexed-ink(n.low[u8], :paper)
+      let color = f.override(id)
+      assert(color.fg.non-empty())
+      assert-equals(color.bg.non-empty(), n == 0 or n == 16 or (n >= 232 and n <= 234))
+      if n == 196 { assert-equals(color.fg, "255;0;0") }
+      if n == 255 { assert-equals(color.fg, "238;238;238") }
+    }
+    assert-equals(f.inks.len, 1)
+    assert-equals(f.override(slot).fg, "12;13;14")
+  }
+
+  fn(test-runtime) neovim-byte-ranges-across-logical-lines() {
+    let dir = "${k1/module-dir()}/tests/fixtures/tmux"
+    let source = std/files/read-to-string("$dir/tmux.conf").!
+    let wanted = std/files/read-to-string("$dir/expected.txt").!
+    for extra in ["", "\r"]: span[string] {
+      let out = string-builder/new()
+      let result = out.&
+      let state = tmux-config/state.0
+      for row in source.split("\n") {
+        let number = it-index + 1
+        let last: size = 0
+        let pos = last.&
+        assert(state.scan(row.concat(extra), fn[number, result, pos, row] span. {
+          assert(span.first >= pos.* and span.first < span.last and span.last <= row.len())
+          pos.* = span.last
+          result.write("$number ${span.first} ${span.last} ${label(span)}\n")
+          true
+        }))
+      }
+      assert-equals(out.build(), wanted)
+    }
+  }
+}

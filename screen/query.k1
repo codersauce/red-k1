@@ -2,7 +2,8 @@ ns highlight
 use syntax/ts
 use screen/role
 
-type run = { first: size, last: size, color: role, face: screen/face }
+type attributes = { face: screen/face, indexed: ?u8 }
+type run = { first: size, last: size, color: role, face: screen/face, indexed: ?u8 }
 type inline-range = { start: size, end: size, html: bool }
 let QUERY_MICROS: u64 = 15000
 
@@ -194,6 +195,7 @@ fn window-source(s: *syntax/state, d: *doc/document, start: size, stop: size): s
   let t = d.text.&
   let end = t.start(t.starts.len - 1)
   let lang = s.grammar-name()
+  if s.library == ptr/null and lang == "tmux" return tmux-source(s, d, start, stop.min(end), false)
   if s.library == ptr/null and syntax/configuration(lang) {
     return configuration(t, start, stop.min(end), lang != "conf")
   }
@@ -290,7 +292,7 @@ fn collect(
         first = first + 1
         last = last - 1
       }
-      let span = run.{ first, last, color, face = .0 }
+      let span = run.{ first, last, color, face = .0, indexed = :none }
       found.append(if s.lang == "markdown_inline" inline-run(part.node, span) else span)
       if color is :syntax-code-block and blocks.len < 16 and syntax/kind(part.node) == "fenced_code_block" {
         blocks.append(part.node)
@@ -406,10 +408,11 @@ fn resolve(f: *screen/frame, ranges: span[run], base: size, at: size, fallback: 
 
 fn detail(
   f: *screen/frame, ranges: span[run], base: size, at: size, fallback: token,
-  preview: bool, face: ?*screen/face
+  preview: bool, style: ?*attributes
 ): token {
+  if style is :some result { result.* = .0 }
   if ranges.is-empty() {
-    if face is :some flags { flags.* = f.syntax-face(fallback.color) }
+    if style is :some result { result.face = f.syntax-face(fallback.color) }
     return fallback
   }
   let width = disk/LIMIT
@@ -433,15 +436,16 @@ fn detail(
       first = r.first
       result.color = r.color
       nested = r.face
+      if style is :some flags { flags.indexed = r.indexed }
       result.end = result.end.min(r.last - base)
       width = length
     }
   }
   // A link supplies a foreground and underline, not its font style.
   // A colorless emphasis rule retains the enclosing heading's color.
-  if face is :some flags {
-    flags.* = f.syntax-face(result.color).combined(nested)
-    if not parent is :text { flags.* = flags.combined(f.syntax-face(parent)) }
+  if style is :some flags {
+    flags.face = f.syntax-face(result.color).combined(nested)
+    if not parent is :text { flags.face = flags.face.combined(f.syntax-face(parent)) }
   }
   if nested.underline and not result.color is :syntax-inline-code { result.color = :syntax-link }
   else if (not parent is :text) and (result.color is :syntax-strong or result.color is :syntax-emphasis) and

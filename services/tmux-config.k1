@@ -1,0 +1,259 @@
+// tmux syntax from Red and Neovim v0.12.6. See licenses/neovim.txt.
+// State crosses physical lines. Tokens borrow their text only while scanning.
+ns tmux-config
+
+type group = either(u8) {
+  plain, commands, options, enums, key, number, flags, control,
+  variable, expansion, invalid, escape, format, quoted, literal, comment, todo, colour
+}
+type word = { name: string, group }
+type token = { length: size, group, colour: u8 }
+type capture = { first: size, last: size, group, colour: u8 }
+type state = { region: group, assignment: bool, continued: bool, close: char, depth: u8 }
+
+// A continuation can start before the visible rows. Keep a single input
+// state for the last viewport, without retaining any document slices.
+type position = {
+  document: size, revision: size, origin: size, row: size, state: state
+}
+
+fn keywords(): span[word] {
+  let words: list[word] = []
+  let category = group:options
+  for row in catalog/read("tmux-keywords.txt").split("\n") {
+    for name in row.split(" ") {
+      if name is {
+        "" -> {},
+        "#Commands" -> { category = :commands },
+        "#Options" -> { category = :options },
+        "#Enums" -> { category = :enums },
+        _ -> {
+          // Later sections take precedence for names in multiple groups.
+          if words.as-span().find-index(fn[name] item. item.name == name) is :some i {
+            words.[i].group = category
+          } else words.append(.{ name, group = category })
+        }
+      }
+    }
+  }
+  words.sort-by(fn item. item.name)
+  words.as-span()
+}
+
+let WORDS: span[word] = keywords()
+
+fn keyword(name: string): group {
+  let lo: size = 0
+  let hi = WORDS.len()
+  while lo < hi {
+    let mid = lo + (hi - lo) / 2
+    let item = WORDS.[mid]
+    if item.name == name return item.group
+    if item.name.compare(name) is :less { lo = mid + 1 } else { hi = mid }
+  }
+  :plain
+}
+
+fn take(length: size, group): token { .{ length, group, colour = 0 } }
+
+fn space(c: char): bool { c == ' ' or c == '\t' }
+
+fn identifier(s: string): size {
+  if s.is-empty() or (s.[0] != '_' and not s.[0].is-ascii-letter()) return 0
+  s.take-while(fn c. c.is-ascii-letter() or c.is-ascii-digit() or c == '_').len()
+}
+
+fn word-length(s: string): size {
+  let i: size = 0
+  while i < s.len() {
+    let c = s.[i]
+    if c.as-u8() < 128 {
+      if not (c.is-ascii-letter() or c.is-ascii-digit() or c == '-' or c == '_') break
+      i = i + 1
+    } else {
+      let cp = unicode/decode(s, i)
+      let category = unicode/proc/category(cp.value)
+      if not ((category >= 1 and category <= 5) or (category >= 9 and category <= 11)) break
+      i = cp.end
+    }
+  }
+  i
+}
+
+fn key-length(s: string): size {
+  let i: size = 0
+  while i < s.len() {
+    let cp = unicode/decode(s, i)
+    if unicode/whitespace(cp.value) break
+    i = cp.end
+  }
+  i
+}
+
+fn escape-length(s: string): size {
+  if s.len() < 2 return 0
+  let c = s.[1]
+  if "\\ernt$".contains(c) return 2
+  if c == 'u' or c == 'U' {
+    let stop: size = if c == 'u' 6 else 10
+    if s.len() < stop return 0
+    for d in s.slice(2, stop) {
+      if not (d.is-ascii-digit() or (d >= 'A' and d <= 'F') or (d >= 'a' and d <= 'f')) return 0
+    }
+    return stop
+  }
+  if s.len() < 4 return 0
+  for d in s.slice(1, 4) { if d < '0' or d > '7' return 0 }
+  4
+}
+
+fn word-token(name: string): token {
+  let kind = keyword(name)
+  if not kind is :plain return take(name.len(), kind)
+  if name.take-while(fn c. c.is-ascii-digit()).len() == name.len() return take(name.len(), :number)
+  let prefix: size = if name.starts-with("colour") 6 else if name.starts-with("color") 5 else 0
+  if prefix > 0 {
+    let digits = name.drop(prefix)
+    if digits.len() >= 1 and digits.len() <= 3 and (digits.len() == 1 or digits.[0] != '0') and
+       digits.take-while(fn c. c.is-ascii-digit()).len() == digits.len() {
+      let n = terminal/number(digits, 256)
+      if n < 256 return .{ length = name.len(), group = :colour, colour = n.low[u8] }
+    }
+  }
+  // Key chords may begin inside an otherwise unknown word.
+  for i in 1.until(name.len() - 1) {
+    if (name.[i] == 'C' or name.[i] == 'M') and name.[i + 1] == '-' return take(i, :plain)
+  }
+  take(name.len(), :plain)
+}
+
+ns for state {
+  fn unquoted(*self, s: string, first: bool): token {
+    let c = s.[0]
+    if first and not self.assignment {
+      let indent = s.take-while(fn ch. space(ch)).len()
+      let count = identifier(s.drop(indent))
+      let end = indent + count
+      if count > 0 and end < s.len() and s.[end] == '=' {
+        let known = keyword(s.take(end))
+        if not known is :plain return take(end, known)
+        self.assignment = true
+        return take(end, :variable)
+      }
+    }
+    let gap = space(c)
+    if (gap and s.len() > 1 and s.[1] == '%') or (first and c == '%') {
+      let at: size = if gap 1 else 0
+      for directive in ["%if", "%elif", "%else", "%endif", "%hidden"]: span[string] {
+        if not s.drop(at).starts-with(directive) continue
+        let end = at + directive.len()
+        if end == s.len() return take(end, :control)
+        if space(s.[end]) return take(end + 1, :control)
+      }
+    }
+    if self.assignment {
+      self.assignment = not gap
+      return take(unicode/decode(s, 0).end, if gap :variable else :plain)
+    }
+    if gap and s.len() > 2 and s.[1] == '-' {
+      let n = s.drop(2).take-while(fn ch. ch.is-ascii-letter()).len()
+      if n > 0 return take(n + 2, :flags)
+    }
+    if c == '^' or s.starts-with("C-") or s.starts-with("M-") {
+      let n = key-length(s)
+      if n > (if c == '^' 1 else 2) return take(n, :key)
+    }
+    let n = word-length(s)
+    if n > 0 word-token(s.take(n)) else take(unicode/decode(s, 0).end, :plain)
+  }
+
+  fn expansion(*self, s: string): ?token {
+    if s.len() < 2 or space(s.[1]) return :none
+    if s.[1] == '{' {
+      let length = identifier(s.drop(2))
+      if length != 0 and length + 2 < s.len() and s.[length + 2] == '}' {
+        return :some take(length + 3, :expansion)
+      }
+      let end = if s.index-of-string("}") is :some i i + 1 else s.len()
+      self.continued = (not self.region is :plain) and end == s.len()
+      return :some take(end, :invalid)
+    }
+    let length = identifier(s.drop(1))
+    if length > 0 :some take(length + 1, :expansion) else :some take(unicode/decode(s, 1).end, :invalid)
+  }
+
+  fn next(*self, s: string, first: bool): token {
+    let c = s.[0]
+    let width = unicode/decode(s, 0).end
+    if self.depth > 0 {
+      // Vim skips the first nested closer, even with deeper nesting.
+      if (self.close == '}' and s.starts-with("#{")) or (self.close == ')' and s.starts-with("#(")) {
+        self.depth = 2
+        return take(2, :format)
+      }
+      if c == self.close { self.depth = self.depth - 1 }
+      return take(width, :format)
+    }
+    if self.region is :comment {
+      let n = word-length(s)
+      if n == 0 return take(width, :comment)
+      let group = if s.take(n) is {
+        "FIXME" or "NOTE" or "TODO" or "XXX" -> group:todo,
+        _ -> group:comment
+      }
+      return take(n, group)
+    }
+    let quoted = not self.region is :plain
+    if c == '#' and (quoted or not self.assignment) {
+      if s.starts-with("#{") or (quoted and s.starts-with("#(")) {
+        self.close = if s.[1] == '{' '}' else ')'
+        self.depth = 1
+        return take(2, :format)
+      }
+      if quoted and s.len() > 1 and "#DFhHIPSTW".contains(s.[1]) return take(2, :format)
+      if not quoted { self.region = :comment; return take(1, :comment) }
+    }
+    if c == '\\' and s.len() == 1 { self.continued = true }
+    if not self.region is :literal {
+      if c == '\\' {
+        let n = escape-length(s)
+        if n > 0 return take(n, :escape)
+        if (quoted and s.starts-with("\\\"")) or (self.assignment and s.len() > 1 and space(s.[1])) {
+          return take(2, self.region)
+        }
+      }
+      if c == '$' and self.expansion(s) is :some variable return variable
+    }
+    let region = self.region
+    if quoted {
+      if (region is :quoted and c == '"') or (region is :literal and c == '\'') { self.region = :plain }
+      return take(width, region)
+    }
+    if c == '"' or c == '\'' {
+      self.region = if c == '"' :quoted else :literal
+      return take(1, self.region)
+    }
+    self.unquoted(s, first)
+  }
+
+  // Coalesce adjacent pieces as one interval. No run borrows the document
+  // after the visitor returns, including when a continuation reaches EOF.
+  fn scan(*self, raw: string, visit: some fn capture -> bool): bool {
+    let line = raw.drop-right-while(fn c. c == '\r' or c == '\n')
+    self.continued = false
+    let pending = capture.0
+    while pending.last < line.len() {
+      let at = pending.last
+      let part = self.next(line.drop(at), at == 0)
+      if part.group != pending.group or part.colour != pending.colour {
+        if (not pending.group is :plain) and not visit(pending) return false
+        pending = .{ first = at, last = at, group = part.group, colour = part.colour }
+      }
+      pending.last = at + part.length
+    }
+    let comment = self.region is :comment and line.ends-with("\\") and not line.ends-with("\\\\")
+    if (not self.continued) and (not comment) and self.depth == 0 { self.* = .0 }
+    if not pending.group is :plain return visit(pending)
+    true
+  }
+}

@@ -145,7 +145,14 @@ let CONFIG_STYLES: span[{ color: role, scopes: span[string] }] = [
   .{ color = :config-string, scopes = ["string"] },
   .{ color = :config-todo, scopes = ["keyword.other.todo", "keyword"] },
   .{ color = :config-section, scopes = ["entity.name.section", "markup.heading", "keyword"] },
-  .{ color = :config-key, scopes = ["property", "variable.other.property", "variable.object.property", "keyword"] }
+  .{ color = :config-key, scopes = ["property", "variable.other.property", "variable.object.property", "keyword"] },
+  .{ color = :tmux-option, scopes = ["function", "entity.name.function"] },
+  .{ color = :tmux-enum, scopes = ["constant.builtin.boolean", "constant.language"] },
+  .{ color = :tmux-key, scopes = ["escape", "constant.character.escape", "string.special"] },
+  .{ color = :tmux-number, scopes = ["constant.numeric", "constant.builtin"] },
+  .{ color = :tmux-variable, scopes = ["variable.parameter"] },
+  .{ color = :tmux-control, scopes = ["keyword.control", "keyword"] },
+  .{ color = :tmux-error, scopes = ["invalid.illegal", "error"] }
 ]
 
 fn token-style(scopes: span[scope-entry], names: span[string], paper: channel-color): syntax-match {

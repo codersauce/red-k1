@@ -195,7 +195,7 @@ fn draw-markup(
   let scroll = w.left
   let missed = part.inline and l.source.missing-inline(part.start, part.end)
   let token = highlight/token.0
-  let inherited = screen/face.0
+  let inherited = highlight/attributes.0
   for cell in cells {
     let col = cell.column - part.left(scroll)
     if col < 0 or col + cell.width > width or left + col + cell.width > f.cols continue
@@ -239,7 +239,7 @@ fn draw-markup(
         :html-code -> f.inline-styles().html-code,
         _ -> .{ slot = f.markdown-source-ink(fg, bg), face = .0 }
       }
-      ink.face = ink.face.combined(inherited)
+      ink.face = ink.face.combined(inherited.face)
       if fg != token.color { ink.face = ink.face.combined(f.syntax-face(fg)) }
     }
     if (cell.marked or style is :mark) and bg == paper {

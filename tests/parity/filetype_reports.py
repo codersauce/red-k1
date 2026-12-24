@@ -312,6 +312,18 @@ def package_defaults():
     return settings, files
 
 
+def backup_and_markup():
+    return {"default": ""}, {
+        "app.toml.rpmnew": "", "app.toml.rpmsave": "", "file.rs.rmpnew": "",
+        "upper.py.RPMNEW": "", "app.toml.rpmnew.bak": "", "file.py.rpmnew": "#!/bin/bash\n",
+        "page": '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN">\n',
+        "plain": '<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">\n',
+        "unknown": '<!DOCTYPE x PUBLIC "-//W3C//DTD XHTML 1.0//EN">',
+        "demo.html": '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0//EN">',
+        "tabs": "DTD\tXHTML\t1.0", "unnamed-test": r"\<DTD\s\XHTML\s",
+    }
+
+
 def environment(root):
     return dict(HOME=str(root), PATH="/usr/bin:/bin", TERM="xterm-256color",
                 XDG_CONFIG_HOME=str(root / "config"), XDG_STATE_HOME=str(root / "state"),
@@ -384,7 +396,7 @@ if __name__ == "__main__":
     parser.add_argument("--fixtures", action="store_true", help="also run the two complete stdin corpora")
     args = parser.parse_args()
     reference = args.red.resolve()
-    for generate in (configured, line_boundaries, modelines, long_prefixes, overrides, precedence,
+    for generate in (configured, backup_and_markup, line_boundaries, modelines, long_prefixes, overrides, precedence,
                      shell_words, rejected_languages, optional_servers):
         compare(reference, generate)
     compare(reference, package_defaults, pack=True)

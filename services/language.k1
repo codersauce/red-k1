@@ -70,7 +70,7 @@ fn highlighter(id: string): string { named-syntax(mapped-id(id)) }
 fn bundled-id(id: string): bool {
   if id is {
     "cfg" or "gitconfig" or "gitcommit" or "conf" or "confini" or
-    "dosini" or "husk" or "jsonc" or "diff" or "jsx" or "markdown_inline" -> true,
+    "dosini" or "tmux" or "husk" or "jsonc" or "diff" or "jsx" or "markdown_inline" -> true,
     _ -> {
       for lang in syntax/LANGUAGES { if lang == id return true }
       false

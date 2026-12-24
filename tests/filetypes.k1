@@ -33,6 +33,17 @@
     assert-equals(std/json/to-string(indexed), std/json/to-string(result))
     let expected = value/prop(data, "ft")
     let candidates = value/elements(value/field(data, "neovim"))
+    // Red corrected three probes independently of the imported Neovim
+    // corpus. Keep the original inputs and check only the new answer.
+    if data.get("probe").is-some() {
+      if path == "file.rs.rmpnew" or text == "\\<DTD\\s\\XHTML\\s" {
+        expected = ""
+        candidates = []
+      } else if text == "<!DOCTYPE x PUBLIC \"-//W3C//DTD XHTML 1.0//EN\">" {
+        expected = "xhtml"
+        candidates = []
+      }
+    }
     if candidates.non-empty() { expected = value/str(candidates.[0], "") }
     let ok = expected == result.name
     for candidate in candidates { if value/str(candidate, "") == result.name { ok = true } }

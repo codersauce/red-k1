@@ -61,7 +61,7 @@ fn configuration(lang: string): bool {
 }
 
 fn line-grammar(lang: string): bool {
-  configuration(lang) or lang == "gitcommit" or lang == "diff"
+  configuration(lang) or lang == "tmux" or lang == "gitcommit" or lang == "diff"
 }
 
 fn grammar(lang: string): ptr {
@@ -104,6 +104,7 @@ type state = {
   highlights: ptr,
   builtin-highlights: bool,
   in-fence: bool,
+  tmux: ?*tmux-config/position,
   embedded: list[*state],
   predicates: list[query-regex],
   injections: ptr,

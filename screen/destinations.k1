@@ -42,7 +42,9 @@ fn draw-location-source(
   let stop = (first + box.height).min(t.rows())
   let start = t.start(first)
   let end = t.end(stop - 1).min(start + 64 * 1024)
-  let tree = if start == 0 and end == t.end(t.rows() - 1) highlight/visible(parser, doc, start, end)
+  let tree = if parser.library == ptr/null and parser.grammar-name() == "tmux" {
+               highlight/tmux-source(parser, doc, start, end, true)
+             } else if start == 0 and end == t.end(t.rows() - 1) highlight/visible(parser, doc, start, end)
              else highlight/fragment(parser, t, start, end)
   defer tree.release()
   let runs = highlight/runs(parser, tree, t, start, end)
@@ -56,10 +58,11 @@ fn draw-location-source(
     let at: size = 0
     let col: size = 0
     let token = highlight/token.0
+    let style = highlight/attributes.0
     let mark: size = 0
     while at < text.len() and col < box.width {
       if at >= token.end {
-        token = highlight/resolve(f, runs, t.start(line), at, .{ color = fg, end = text.len() }, preview = true)
+        token = highlight/detail(f, runs, t.start(line), at, .{ color = fg, end = text.len() }, true, :some style.&)
       }
       let glyph = unicode/next(text, at, col, 1)
       if glyph.cells + col > box.width break
@@ -67,9 +70,10 @@ fn draw-location-source(
       let bytes = text.slice(at, glyph.end)
       while mark < marks.len() and marks.[mark].to <= at { mark = mark + 1 }
       let hit = focus and mark < marks.len() and at >= marks.[mark].from
-      let face = if hit screen/face.0 else f.syntax-face(token.color)
+      let face = if hit screen/face.0 else style.face
       f.put(box.x + col, y, bytes, glyph.cells, if hit :chosen-text else token.color, if hit :match else bg, face.bold)
       let cell = f.cells.[f.cols * y + box.x + col].&
+      if (not hit) and style.indexed is :some index { cell.ink = f.indexed-ink(index, bg) }
       cell.italic = face.italic
       cell.underline = face.underline
       col = col + glyph.cells

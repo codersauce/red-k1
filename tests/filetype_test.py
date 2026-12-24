@@ -32,6 +32,18 @@ class FiletypeTest(unittest.TestCase):
             timeout=10,
         )
 
+    def test_rpm_backups_and_extensionless_xhtml(self):
+        for name, source, expected in (
+            ("app.toml.rpmnew", b"", "toml"),
+            ("app.toml.rpmsave", b"", "toml"),
+            ("file.rs.rmpnew", b"", None),
+            ("page", b'<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN">', "xhtml"),
+            ("page", b'<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">', "html"),
+        ):
+            with self.subTest(name=name, source=source):
+                result = self.detect("--json", f"--name={name}", "-", data=source)
+                self.assertEqual(json.loads(result.stdout)["filetype"], expected)
+
     def test_indent_fixtures_report_the_first_wrong_decision(self):
         def check(path):
             return subprocess.run(

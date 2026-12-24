@@ -178,7 +178,14 @@ type role = either(u8) {
   config-key,
   config-todo,
   config-comment,
-  config-string
+  config-string,
+  tmux-option,
+  tmux-enum,
+  tmux-key,
+  tmux-number,
+  tmux-variable,
+  tmux-control,
+  tmux-error
 }
 
 type override-color = { fg: string, bg: string }
@@ -361,7 +368,7 @@ ns for frame {
   fn ink-index(*self, fg: string, bg: string): size {
     if fg.is-empty() and bg.is-empty() return 0
     let n = self.inks.as-span().find-index(fn[fg, bg] c. c.fg == fg and c.bg == bg) ? self.inks.len
-    if n >= 255 return 0
+    if n >= INDEXED_START - 1 return 0
     if n == self.inks.len self.inks.append(.{ fg, bg })
     n + 1
   }
@@ -369,6 +376,7 @@ ns for frame {
   // Image cells can have thousands of unique color pairs. Give them
   // negative slots without scanning or consuming the theme's small table.
   fn override(*self, ink: size): override-color {
+    if ink >= INDEXED_START return INDEXED.[ink - INDEXED_START]
     if ink < 0 self.picture-inks.[0 - ink - 1] else self.inks.[ink - 1]
   }
 

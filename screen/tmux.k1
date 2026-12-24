@@ -1,0 +1,65 @@
+ns highlight
+use screen/role
+
+fn tmux-role(group: tmux-config/group): role {
+  if group is {
+    :commands -> :syntax-keyword,
+    :options -> :tmux-option,
+    :enums -> :tmux-enum,
+    :key or :escape -> :tmux-key,
+    :number -> :tmux-number,
+    :flags or :variable or :expansion or :format -> :tmux-variable,
+    :control -> :tmux-control,
+    :invalid -> :tmux-error,
+    :quoted or :literal -> :config-string,
+    :comment -> :config-comment,
+    :todo -> :config-todo,
+    :plain or :colour -> :text
+  }
+}
+
+fn tmux-source(s: *syntax/state, d: *doc/document, start: size, stop: size, preview: bool): source {
+  if stop <= start return .0
+  let t = d.text.&
+  let first = t.row(start)
+  let last = t.row(stop - 1) + 1
+  let budget: size = if preview 65536 else 512 * 1024
+  let end = if preview stop else t.range-start(last)
+  if end - t.start(first) > budget return .0
+  let origin: size = 0
+  if end > budget {
+    let margin = if s.tmux is :some old and old.revision != d.revision 8 else last - first
+    origin = if preview first else (first - margin).max(0)
+    if end - t.start(origin) > budget { origin = first }
+  }
+  let next = tmux-config/position.{ document = d.id, revision = d.revision, origin, row = origin, state = .0 }
+  let saved = s.tmux ? s.memory.space().new(next)
+  if saved.document == d.id and saved.revision == d.revision and saved.origin == origin and saved.row <= first {
+    next = saved.*
+  }
+  for row in next.row.until(first) {
+    let _ = next.state.scan(t.line(row), fn _. true)
+  }
+  next.row = first
+  saved.* = next
+  s.tmux = :some saved
+
+  let spans: list[run] = []
+  let output = spans.&
+  for row in first.until(last) {
+    let base = t.start(row)
+    let length = t.end(row).min(end)
+    let line = t.slice(base, length)
+    let complete = next.state.scan(line, fn[base, output] item. {
+      if output.len >= 100000 return false
+      output.append(.{
+        first = base + item.first, last = base + item.last,
+        color = tmux-role(item.group), face = .0,
+        indexed = if (item.group is :colour) :some item.colour else :none
+      })
+      true
+    })
+    if not complete break
+  }
+  source.0 | .{ markup = :some spans.as-span() }
+}

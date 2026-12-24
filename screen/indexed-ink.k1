@@ -1,0 +1,36 @@
+// Indexed terminal colors have their own immutable slots. They never
+// compete with image pixels or plugin-supplied colors in a frame.
+ns screen
+
+let INDEXED_START: size = 256
+let INDEXED: span[override-color] = {
+  let ansi: span[size] = [
+    0, 0xcd0000, 0x00cd00, 0xcdcd00, 0x0000ee, 0xcd00cd, 0x00cdcd, 0xe5e5e5,
+    0x7f7f7f, 0xff0000, 0x00ff00, 0xffff00, 0x5c5cff, 0xff00ff, 0x00ffff, 0xffffff
+  ]
+  let levels: span[size] = [0, 95, 135, 175, 215, 255]
+  let entries: list[override-color] = []
+  for index in 0.until(256) {
+    let rgb: channel-color = if index < 16 {
+      let code = ansi.[index]
+      .{ r = code >> 16, g = (code >> 8) & 255, b = code & 255 }
+    } else if index < 232 {
+      let n = index - 16
+      .{ r = levels.[n / 36], g = levels.[n / 6 % 6], b = levels.[n % 6] }
+    } else {
+      let value = 8 + (index - 232) * 10
+      .{ r = value, g = value, b = value }
+    }
+    let dark = index == 0 or index == 16 or (index >= 232 and index <= 234)
+    entries.append(.{ fg = rgb.decimal(), bg = if dark "255;255;255" else "" })
+  }
+  entries.as-span()
+}
+
+ns for frame {
+  fn indexed-ink(*self, n: u8, bg: role): size {
+    let index = n.as-size()
+    if bg is :active or bg is :paper or bg is :popup return INDEXED_START + index
+    self.layered-ink(INDEXED.[index], bg)
+  }
+}

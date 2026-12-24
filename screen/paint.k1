@@ -137,7 +137,7 @@ fn draw-content(
   let offset = part.start - base
   let at: size = 0
   let token = highlight/token.0
-  let face = screen/face.0
+  let style = highlight/attributes.0
   let styled = b.syntax.highlights != ptr/null or syntax/line-grammar(lang)
   let tail = part.row == t.starts.len - 1 and not a.options.extra-lexical
   let spans: span[highlight/run] = if tail [] else part.declaration ?
@@ -157,7 +157,7 @@ fn draw-content(
           .{ end = line.len(), color = :text }
         } else highlight/classify(b.syntax.&, line, base, offset + at, a.options.extra-lexical)
         fallback.end = fallback.end - offset
-        token = highlight/detail(f, spans, part.start, at, fallback, false, :some face.&)
+        token = highlight/detail(f, spans, part.start, at, fallback, false, :some style.&)
       }
       let first = part.start + at
       let last = part.start + g.end
@@ -214,10 +214,11 @@ fn draw-content(
         let n = if (text.[at] == '\t') cells.min(f.cols - x) else 1
         for column in x.until(x + n) {
           let cell = f.cells.[y * f.cols + column].&
-          cell.bold = face.bold
-          cell.italic = face.italic
-          cell.underline = marked or face.underline
-          cell.ink = f.source-ink(token.color, bg, b.syntax.lang == "markdown")
+          cell.bold = style.face.bold
+          cell.italic = style.face.italic
+          cell.underline = marked or style.face.underline
+          cell.ink = if style.indexed is :some n f.indexed-ink(n, bg)
+                     else f.source-ink(token.color, bg, b.syntax.lang == "markdown")
           if bg is :pair-paper { cell.ink = f.bracket-ink(token.color, surface) }
         }
       }

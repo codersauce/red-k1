@@ -185,11 +185,11 @@
       defer view.release()
       let ranges = highlight/runs(s, view, t, 0, t.len())
       let f = screen/frame/new(60, 12, false)
-      let extra = screen/face.0
+      let extra = highlight/attributes.0
       let pos = text.index-of-string("word").!
       let token = highlight/detail(f.&, ranges, 0, pos, .0 | .{ end = t.len() }, false, :some extra.&)
       assert(token.color is :syntax-link)
-      assert(extra.bold and extra.italic and extra.underline)
+      assert(extra.face.bold and extra.face.italic and extra.face.underline)
       let checked = text.index-of-string("X").!
       assert(highlight/override(f.&, ranges, 0, checked, .0).color is :md-done)
       assert(highlight/override(f.&, ranges, 0, checked - 1, .0).color is :md-task)
