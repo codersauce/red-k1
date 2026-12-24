@@ -115,6 +115,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Looking up language server positions in mixed line endings
+
+At `bab435c` (tree `d9d036e3`), K1 keeps the editor’s LF row index. For documents with a standalone carriage return, a [second index](../document/line-ranges.k1) records the language server row and its start after each complete KiB scanned. Edits and undo invalidate the affected part of the index. A carriage return next to an edit can gain or lose its paired LF.
+
+The optimized Mac build ran eight [definition jump histories](../tests/parity/definition_positions.py) against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Three matched directly. Five used independent checks of the UTF-16 position, the caret and the character deleted. The local server recorded 16 changes and 16 saves per editor in each comparison. With `--strict`, the isolated run showed five differences.
+
+A separate [synchronization run](../tests/parity/line_sync.py) against `80d78e10` matched 14 histories directly and checked two corrected positions, with 32 changes and 32 saves per editor. The development build passed `make check`, three process tests and 65 focused sanitizer checks. The [index tests](../tests/lsp-lines.k1) included a comparison with a linear scan, 20 edits replayed in both directions and a check that storage shrank after removing 2 MiB.
+
+**Time spent looking up positions.** An optimized Apple Silicon test warmed the index with a round trip to the end of the file. After one warm-up, 11 alternating pairs measured the following medians. The 360,453-byte input began with `head` and a bare CR, followed by 32,768 rows of `abc💡de` ending in CRLF. Replacing the bare CR with CRLF gave a 360,454-byte control.
+
+| Work per trial | `b57e41b` | `bab435c` |
+| --- | ---: | ---: |
+| 128 round trips from byte offset to server position and back in the last 2,048 rows | 88.321833 ms | 0.121458 ms |
+| 32 alternating `b` and `z` replacements in the last content row, checking each position | 23.271333 ms | 0.066833 ms |
+| 128 lookups in the CRLF-only control | 0.011958 ms | 0.011541 ms |
+
+A Debian guest was busy during the tests. The measurements excluded document construction, rendering and transport. They do not measure typing latency.
+
 ### Reading fractional split sizes during Windows recovery
 
 The first cleanup fixture at `ddb0b24` used parent directories that failed the privacy check. With private directories, the worker reached a separate failure while reading a split ratio of `0.5`. Under Wine 8, only the three decimal cases failed in nine diagnostic trials.
