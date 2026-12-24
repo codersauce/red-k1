@@ -133,6 +133,18 @@ The frozen Apple Silicon archive at `93ad916` (digest prefix `818fee401b22`) pas
 
 The benchmark completed 100,000 moves and redraws in 2,922 ms. No QEMU guest was running. Some local tests overlapped validation.
 
+The same frozen Mac terminal passed all 30 comparison groups against isolated Rust `80d78e10`. The run covered 101 drafts and 14 shared-profile trials. In two trials the newest pair of concurrent writes landed in a different order. K1 again preserved the damaged preferences file.
+
+| Other checks in the frozen run | Coverage and separate checks |
+| --- | --- |
+| Reload during formatting | 18 histories and 124 document messages |
+| Format on save | 35 saves and 251 messages |
+| Multiple servers | 22 cases, 43 attachments, 232 document messages and 44 saves |
+| Document positions | 16 synchronization histories with two corrected positions and eight definition cases with five independent checks |
+| Server output | Four reader runs, including two separate checks of stalled process lifetimes |
+| Agent language tools | 192 replies, 20 screens and 43 rename messages |
+| Agent server selection | 44 replies, 113 messages and ten undos per editor, with four reordered pairs of simultaneous diagnostic requests |
+
 ### Keeping edits moving when a language server stops reading
 
 At `81a0f24`, K1 tracks [recent message sizes](../services/lsp-output.k1) without copying the queued document text. It checks for input between writes. If a full queue makes no progress for a second, K1 stops the stalled server and reports the problem once. A responsive second server continues to receive every version.
@@ -187,6 +199,8 @@ A Debian guest was busy during this test. The measurements cover only the report
 On December 24 at 03:31 UTC, GitHub marked four [previously recorded issues](#rust-red-bugs) closed as completed. They cover Document Symbols input (#546), unavailable pickers (#547), Vim line endings (#549) and Visual Block selection (#550).
 
 At 03:45–03:46 UTC, upstream main pointed to [`3d23e0d8`](https://github.com/codersauce/red/commit/3d23e0d852a6859823ead110951f084b4c7bf5bf) from [PR #572](https://github.com/codersauce/red/pull/572). The review covered 17 source files. No executable comparison ran at that revision. On the unmodified source, `cargo tree --locked` still required Wasmtime 48.0.12. The isolated build at `df7fd7f5` still required Vimlet 0.2.2. The [active inventory](#current-editor-inventory) stays at `80d78e10`.
+
+At 04:46 UTC, upstream main still pointed to `3d23e0d8`. The latest isolated check still lacked Vimlet 0.2.2. At 04:47 UTC the full `cargo tree --locked` check remained blocked on Wasmtime 48.0.12.
 
 ### Looking up language server positions in mixed line endings
 
