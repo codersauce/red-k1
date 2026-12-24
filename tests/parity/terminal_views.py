@@ -81,9 +81,11 @@ def saved_grid(ed, source):
     # Normalize only the generated session directory in the save message.
     rows, cursor, native = grid(ed)
     cells = styled_cells(ed)
-    if root.name in rows[-1]:
-        assert rows[-1].startswith(f'✓ "{source}"'), rows[-1]
-        rows[-1] = rows[-1].replace(root.name, "#" * len(root.name))
+    # A temporary directory called "work" can occur in "works" or in
+    # the file's own name. Only the directory in a save notice can vary.
+    if rows[-1].startswith(f'✓ "{source}"'):
+        masked = root.with_name("#" * len(root.name))
+        rows[-1] = rows[-1].replace(str(root), str(masked), 1)
         cells = [
             (y, x, rows[-1][x], *style) if y == ed.rows and x < len(rows[-1]) else (y, x, ch, *style)
             for y, x, ch, *style in cells

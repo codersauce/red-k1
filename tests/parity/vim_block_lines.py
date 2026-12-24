@@ -82,6 +82,13 @@ def correction(name, step, old, new):
     return True
 
 
+def launch(name):
+    # Every key between the yank and paste changes the position or
+    # mode, except an optional count waiting for its operator.
+    movement = [step for step in CASES[name][1][1:-1] if not step.isdigit()]
+    return dict(wait_for_edit=True, status_changes=movement)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
@@ -90,6 +97,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     compare(
         args.red.resolve(), args.cases or CASES, CASES,
+        # All of these pastes change the file. Require a fresh write for
+        # both the pasted text and its undo before reading either result.
+        launch=launch,
         correction=None if args.strict else correction,
         correction_label="block selection or padding screens",
         expected_edits=None if args.strict else EXPECTED,
