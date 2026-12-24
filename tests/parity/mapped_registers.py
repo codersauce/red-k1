@@ -37,6 +37,14 @@ def run(binary, reference, home, name):
 
         def capture(keys):
             ed.send(keys, frame=False)
+            if F6 in keys:
+                if "Yank" not in action:
+                    ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
+                ed.wait(lambda: "NORMAL" in ed.lines.get(ed.rows - 1, ""))
+            elif keys == ":registers\r":
+                ed.wait(lambda: ed.lines.get(ed.rows, "").startswith('": '))
+            elif keys == ":undotree\r":
+                ed.sees("Undo tree")
             settle(ed, 0.12)
             frames.append((*grid(ed), styled_cells(ed)))
 
@@ -46,10 +54,8 @@ def run(binary, reference, home, name):
         capture(":registers\r")
         assert ed.lines[ed.rows] == '": abc  -: l  0: abc  1: ast', ed.lines[ed.rows]
         capture(setup + F6 + text + ESC)
-        ed.wait(lambda: "NORMAL" in ed.lines[ed.rows - 1])
         capture(":registers\r")
         capture(":undotree\r")
-        ed.sees("Undo tree")
         ed.send(ESC, frame=False)
         ed.wait(lambda: "Undo tree" not in ed.screen)
         assert path.read_text() == INITIAL

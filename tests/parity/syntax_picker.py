@@ -211,9 +211,17 @@ def run(exe, reference, home, name):
             if isinstance(step, tuple):
                 resize_grid(ed, *step)
             elif step:
+                before = ed.frames
+                closing = step == ESC and "╭ Syntax " in ed.screen and HELP not in CASES[name]
                 ed.send(step, frame=False)
                 if step in (OPEN, SHORT, FT):
                     ed.sees("Syntax")
+                elif closing:
+                    ed.wait(lambda: "╭ Syntax " not in ed.screen)
+                elif step.startswith((":syntax ", ":syn ", ":ft ")) and name != "invalid":
+                    # A redraw of Normal mode can precede the command. Wait for
+                    # the reply, then compare its value and the new highlighting.
+                    ed.wait(lambda: ed.frames > before and ed.lines.get(ed.rows, "").startswith("syntax: "))
                 if name == "change-long-tail" and step.startswith("Go"):
                     check_first_label(ed, step[2:])
                 elif name.startswith("change-") and step.startswith(("Go", "O")):

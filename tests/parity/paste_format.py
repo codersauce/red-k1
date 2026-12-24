@@ -111,6 +111,10 @@ def trial(exe, reference, case):
                     ed.wait((root / f"requested-{sent}").exists)
                     if not case.behavior.startswith("hold"):
                         ed.wait((root / f"sent-{sent}").exists)
+                    if key == "i" + ADD + ESC:
+                        # The server can finish writing before the editor
+                        # has applied and painted the reply to the burst.
+                        ed.sees("FOOabc")
             settle(ed, 0.18)
             frames.append(saved_grid(ed, doc))
         assert doc.read_text() == ("xyzabc\n" if ":w!\r" in case.steps else case.source)

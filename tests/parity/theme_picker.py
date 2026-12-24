@@ -96,6 +96,10 @@ def steps_for(name):
     return [OPEN, ESC] if name.startswith("catalog/") else CASES[name]
 
 
+def selected_row(ed):
+    return next(((y, line) for y, line in ed.lines.items() if "│› " in line), None)
+
+
 def run(exe, reference, home, name):
     light = name in ("light", "light-slot")
     current = "red-light.json" if light else "red.json"
@@ -157,9 +161,25 @@ red.command { name = "ThemeBrowser", run = function(ctx) ctx.ui.message("alterna
         ed.sees("untouched")
         ed.resize(*SIZES.get(name, (110, 27)))
         settle(ed, 0.2)
-        for step in steps_for(name):
+        steps = steps_for(name)
+        for step in steps:
             if isinstance(step, tuple):
                 ed.resize(*step)
+            elif step == SETTINGS:
+                ed.send(step, frame=False)
+                ed.sees("╭ Light/dark themes ")
+            elif step == ENTER and ("│› Light theme " in ed.screen or "│› Dark theme " in ed.screen):
+                ed.send(step, frame=False)
+                ed.sees("╭ Themes ")
+            elif step == WHEEL:
+                previous = selected_row(ed)
+                ed.send(step, frame=False)
+                ed.wait(lambda: selected_row(ed) != previous)
+            elif step == ESC and SETTINGS in steps and HELP not in steps:
+                # The nested picker and preferences close one layer at a time.
+                title = "╭ Light/dark themes " if "╭ Light/dark themes " in ed.screen else "╭ Themes "
+                ed.send(step, frame=False)
+                ed.wait(lambda: title not in ed.screen)
             else:
                 ed.send(step, frame=False)
             if step in (OPEN, EX) and name != "override":

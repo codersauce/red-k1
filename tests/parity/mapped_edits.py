@@ -17,8 +17,10 @@ MIXED = "aBcß πΔ\néЁ z雪Z\nNext\n"
 
 
 def add(name, action, steps, source=TEXT, *, mode="normal", same=False, expected=None):
-    OPTIONS[name] = dict(overrides=[f"keys.{mode}.F6={action}"])
-    CASES[name] = (source, [*steps, ESC]) if expected is None else (source, [*steps, ESC], expected)
+    OPTIONS[name] = dict(overrides=[f"keys.{mode}.F6={action}"], wait_for_edit=not same)
+    # Let Escape finish before taking the last grid and starting the write.
+    keys = [*steps, (ESC, "NORMAL")]
+    CASES[name] = (source, keys) if expected is None else (source, keys, expected)
     if same:
         UNCHANGED.add(name)
 
@@ -144,7 +146,7 @@ YANKS = {}
 def check_yank(name, action, source, steps, typed, raw, fixed):
     add(name, action, steps, source)
     control = [typed if step == F6 else step for step in steps]
-    YANKS[name] = (raw.encode(), (source, [*control, ESC], fixed))
+    YANKS[name] = (raw.encode(), (source, [*control, (ESC, "NORMAL")], fixed))
 
 
 line = f"{{YankLinewiseRange={bounds((1, 0), (2, 5))}}}"
