@@ -197,6 +197,8 @@ At `a1bc31e`, the [Vim text object tests](../tests/parity/vim_language_objects.p
 
 The Intel Mac and Windows x64 builds at `57f1d90` passed static checks.
 
+The frozen Apple Silicon archive at `57f1d90` (terminal digest prefix `922e58dd98b1`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 937 tests per runtime configuration. The process suite took 166.868 seconds, with 566 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks. The benchmark completed 100,000 moves and redraws in 2,090 ms while other comparisons ran.
+
 ### Selecting Helix functions with the document’s own language rules
 
 Before `24be121` (tree `c5516b8d`), `]f` could leave the selection on a slash in a C header comment. A custom Vim text object query could cause the same problem in Rust. Conversely, a user language borrowing the Rust parser and a JSONC file could inherit Rust and JSON movements respectively. All three initial regression tests failed.
