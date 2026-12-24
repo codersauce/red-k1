@@ -113,6 +113,17 @@ Initially, 32 of 40 histories differed. An intermediate build passed 54 of 58 gr
 
 The isolated run also covered 268 bracket checks, 90 custom highlight screens, 255 Lua replies, 21 screens and 15 settings and event checks. A separate earlier candidate matched all 504 custom screens against the release.
 
+The frozen Apple Silicon archive at `dbdec44` (terminal digest prefix `a2df9136612d`) passed its self-check, 22 keyboard cases, 63 terminal replays and 839 tests in each of the ordinary, optimized and sanitized runs. The process suite took 148.112 seconds, with 530 passes and three skips. The desktop build passed strict signature verification and hidden AppKit input, tree and capture checks.
+
+The typing benchmark ran with a guest active. Each sample covered 64 keystrokes and measured time to pseudoterminal output, excluding display time.
+
+| File size | Terminal | Median | 95th percentile |
+| --- | ---: | ---: | ---: |
+| 1 MiB | 80 × 24 | 0.075 ms | 0.112 ms |
+| 1 MiB | 160 × 50 | 0.123 ms | 0.144 ms |
+| 10 MiB | 80 × 24 | 0.074 ms | 0.100 ms |
+| 10 MiB | 160 × 50 | 0.157 ms | 0.197 ms |
+
 ### Running a declared Lua command during startup
 
 At `e4aca1f`, K1 gives priority to a plugin that is ready to handle a command. If a configured Lua worker has declared the command during its handshake and is still starting, K1 can queue the command. The [ownership tests](../tests/plugin-requests.k1) check that failed workers and replacement candidates cannot take the command and that a document change cancels it before dispatch.
