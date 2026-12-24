@@ -136,7 +136,7 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ### Indenting new Helix lines from a single snapshot
 
-At `cf1360b` (tree `fedf31ddbe52`), Helix uses syntax rules for `o`, `O` and Enter. All insertion points share one scan of the original document. For a single split, K1 can reuse the tracked syntax tree without changing it. If the text exceeds 2 MiB or analysis runs out of time, K1 keeps the existing indentation.
+At `cf1360b` (tree `fedf31dd7e81`), Helix uses syntax rules for `o`, `O` and Enter. All insertion points share one scan of the original document. For a single split, K1 can reuse the tracked syntax tree without changing it. If the text exceeds 2 MiB or analysis runs out of time, K1 keeps the existing indentation.
 
 The [open-line tests](../tests/parity/helix_open_lines.py) check the Insert column before Escape can remove unused indentation. At `b01662c`, 19 of 80 new histories matched. Saved bytes differed in 58 cases and only the screen differed in three. The development build at `cf1360b` matched all 400 screens and 160 saves in those 80 histories against each Rust reference.
 
@@ -150,6 +150,19 @@ The first published-release run passed 21 of 22 groups. One TSX capture still sh
 The [earlier CRLF and standalone CR controls](#keeping-existing-indentation-when-helix-opens-a-line) still apply. A strict six-case sample against the isolated build showed all 32 raw differences. Each reference also matched 114 CLI indentation reports and 15 conditional cases.
 
 The Mac development build passed 908 sanitizer tests. All 101 groups against isolated Rust passed, covering 695 cases across paste indentation (361), paste formatting (47), comments (106), Helix indentation units (49) and opening lines (132).
+
+The shared scan matched 5,238 decisions from the earlier helper across 25 repeated fixtures, checking every row with two indentation flags and three buffer gap positions. Separate checks covered 32 lifetime cycles and a stale revision. Two preliminary timing trials produced only 56 of 64 and 178 of 256 correct answers. The cause remains unknown. With a forced 1 µs query deadline, an intermediate build indented only two of 1,024 sites correctly in each of six trials. K1 now [discards incomplete query results](../services/syntax-indent.k1).
+
+**Cost of the indentation scan.** The optimized Mac test used 1,024 Rust functions in 27,648 bytes. After a warm-up, each of 11 alternating pairs used five measurements per approach. The table shows the median of those medians. A guest ran concurrently. The test used fixture time limits and measured only the helper.
+
+| Insertion sites | Independent scans | Shared scan | Pairs faster with sharing |
+| ---: | ---: | ---: | ---: |
+| 1 | 2.547 ms | 2.645 ms | 3 of 11 |
+| 64 | 6.187 ms | 4.851 ms | 10 of 11 |
+| 256 | 10.127 ms | 4.999 ms | 11 of 11 |
+| 1,024 | 28.865 ms | 5.384 ms | 11 of 11 |
+
+The shared scan was slightly slower at one site and faster at larger counts in these samples. The test did not measure typing latency.
 
 ### Upstream source review of register, cursor and panel changes
 
