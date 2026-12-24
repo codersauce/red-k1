@@ -4583,9 +4583,11 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `279f8da` took **0.57 seconds to check and 2.75 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `c139922` took **0.25 seconds to check and 0.85 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
 
-**High host load at `279f8da`.** The timings recorded at `0c9cc20` overlapped a separate terminal comparison. No guest or parallel build ran. The host’s one-minute load average rose from 40.65 to 54.20. All six rebuilt executables printed their edited versions. These measurements cannot isolate a change in compiler performance.
+At `c139922`, first runs including setup took 8.85 seconds to check, 9.21 seconds to build and 16.68 seconds to build with optimization. All six rebuilt executables printed their edited versions. The measurements recorded at `f43d8d2` ran without a guest or another K1 build. The host’s one-minute load average rose from 8.71 to 14.13.
+
+**High host load at `279f8da`.** The timings recorded at `0c9cc20` overlapped a separate terminal comparison. No guest or parallel build ran. The host’s one-minute load average rose from 40.65 to 54.20. All six rebuilt executables printed their edited versions. The different host loads limit comparisons between these two revisions.
 
 The measurements at `731887a` cover `2d46c8a`. No guest or concurrent project build ran. All six rebuilt executables printed their edited versions. The host’s one-minute load average rose from 6.61 to 16.47.
 
@@ -4595,6 +4597,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `c139922` | 0.25 s | 0.85 s | 4.47 s |
 | K1 `279f8da` | 0.57 s | 2.75 s | 29.84 s |
 | K1 `2d46c8a` | 0.22 s | 0.73 s | 6.94 s |
 | K1 `03bf849` | 0.31 s | 0.94 s | 6.18 s |
@@ -4629,7 +4632,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `279f8da`, checking took 0.52 seconds, building took 2.74 seconds and an optimized build took 13.72 seconds. The three optimized version edits took 29.84, 19.63 and 32.76 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `c139922`, checking took 0.31 seconds, building took 0.72 seconds and an optimized build took 2.64 seconds. The three optimized version edits took 7.10, 4.47 and 4.18 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -4640,6 +4643,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
+
+At `c139922`, the uncached checks excluded 8.321 seconds for terminal setup and another 1.445 seconds for desktop setup. With test code included, both median checks took 255 ms.
 
 At `279f8da`, the uncached checks excluded 37.195 seconds for terminal setup and another 4.245 seconds for desktop setup. With test code included, the median checks took 588 ms and 526 ms respectively.
 
@@ -4667,6 +4672,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `c139922` | 125,372 | 4,450 | 244 ms | 269 ms |
 | `279f8da` | 123,119 | 4,446 | 502 ms | 474 ms |
 | `2d46c8a` | 121,277 | 4,424 | 336 ms | 348 ms |
 | `03bf849` | 120,581 | 4,424 | 309 ms | 266 ms |
