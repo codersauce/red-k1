@@ -194,6 +194,10 @@ The Mac development build passed all 13 groups against each of the complete Rust
 
 All 990 sanitizer checks passed. The initial process run passed 56 of 57 methods. Two subcases in `test_queued_edits_wait_for_the_actual_definition`, `rejected` and `back-error`, encountered a long path clipped beside the missed-message badge. After the test accounted for clipping, all 57 methods passed on the same binary in 52.695 seconds.
 
+After the badge test change and before final cleanup, the wider Mac development comparison passed 36 groups against the complete Rust `80d78e10` terminal. The 50 Messages cases matched 392 screens and three register saves. The 33 Document Symbols cases covered 235 screens, 147 requests and two saves. The 29 Find References cases matched 171 screens and 75 messages. Eight position cases included three direct matches and five separate checks, with 16 saves per editor.
+
+The frozen Apple Silicon archive at `945e650` (terminal digest prefix `5781cfd58be2`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 990 tests in each of the ordinary, optimized and sanitized runs. The process suite took 238.349 seconds, with 615 passes and three skips. The desktop build passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,288 ms while a guest and other checks ran.
+
 ### Rechecking the selected Git rows before confirming a reset
 
 At `dbf77f6`, K1 checks the document, pane, revision, selected rows and file on disk before accepting a Visual Git reset. A changed target, conflict or unsaved edit stops the reset before Git’s dry run. The plugin still checks the diff again after the dry run.
