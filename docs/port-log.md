@@ -156,6 +156,10 @@ Each reference also matched 46 terminal streams and 148 key reports. The isolate
 
 The same binary passed 20 isolated repeats. Skipping the wait after Escape reproduced the screen in all eight trials, leaving the original cause unconfirmed. The test-only change at `ad72e5c` waits for the file cursor, visible source text and a closed Jobs panel on the same screen. The deadline stayed unchanged. All 24 forced trials and 12 child process and job tests passed on the same executable.
 
+**Full Mac retry at `6d952ed`.** Only `tests/child_test.py` from `ad72e5c` replaced a file in the archive. This time `make` rebuilt the executable. Its digest prefix changed from `a04b70e046d7` to `3e0b4cf9360f`.
+
+The rebuilt archive passed `make check verify sanitize desktop bench`, its self-check, 913 tests per runtime configuration, 22 keyboard cases and 63 replays. The process suite took 180.624 seconds, with 550 passes and three skips. The desktop build passed strict signature verification and hidden AppKit input and undo checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,778 ms while a Debian guest and other builds ran.
+
 ### Sending Vim shortcuts and early input to the Agent
 
 At `f5fcb65` (tree `ab49b2b2ff1e`), `Alt-a` toggles the conversation, `Alt-n` starts a new one, `Alt-m` opens model selection and `Alt-s` opens session search. Leaving search restores panel focus unless the user switched panes. `Ctrl-W a` focuses the conversation.
@@ -173,6 +177,8 @@ After an ellipsis correction the separate session run improved from 48 to all 54
 An initial process command included a nonexistent test module. All 48 actual tests passed on rerun. The Mac build passed 910 sanitizer checks, with 15 focused checks after the source formatting change.
 
 The frozen Apple Silicon archive at `f5fcb65` (terminal digest prefix `bd165a8befb4`) passed `make check`, its self-check, 22 keyboard cases, 63 replays and 910 tests in each of the ordinary, optimized and sanitized runs. The process suite took 245.751 seconds, with 550 passes and three skips. The desktop build passed strict signature verification and a hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 4,724 ms while an emulated guest and other tests ran.
+
+The Intel Mac terminal (`48a254f5786a`) and signed desktop (`6f4bec68b4c1`) passed static checks at `f5fcb65`. So did the Windows x64 console (`f20999bfdfbc`) and desktop (`61ee0921add1`).
 
 ### Checking all 30 Vim Ctrl-W bindings
 
@@ -223,6 +229,8 @@ The updated Rust source moves the Helix selection with scrolling. K1 keeps its [
 GitHub marked #533, #535, #536, #548 and #553 closed at 07:14 UTC. A check of all 11 [tracked issues](#rust-red-bugs) at 07:47 UTC found only [#551](https://github.com/codersauce/red/issues/551) and [#552](https://github.com/codersauce/red/issues/552) open.
 
 This was a source review only. At 07:46:55 UTC the configured registry still lacked Wasmtime 48.0.12 for the full locked build. The isolated build at `df7fd7f5` still needed Vimlet 0.2.2. The [editor inventory](#current-editor-inventory) and K1 comparison evidence remain at `80d78e10`.
+
+At 08:46 UTC, upstream main remained at `0479d2da`. Both dependency checks still stopped on the missing versions of Wasmtime and Vimlet. The active target remained `80d78e10`.
 
 ### Keeping existing indentation when Helix opens a line
 
