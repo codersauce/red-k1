@@ -177,6 +177,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Rechecking the selected Git rows before confirming a reset
+
+At `dbf77f6`, K1 checks the document, pane, revision, selected rows and file on disk before accepting a Visual Git reset. A changed target, conflict or unsaved edit stops the reset before Git’s dry run. The plugin still checks the diff again after the dry run.
+
+The Mac development trial missed the warning for an external change in two of 76 runs. In those captures `HEADER` appeared within 2 ms of pressing `y`. Two [regression tests](../tests/plugin_git_test.py) caught dry runs on stale targets. After the change, all 76 trials passed.
+
+The development build, which also included ongoing jump work, passed 20 groups against the [complete Rust terminal](#building-the-complete-rust-terminal-at-80d78e10). The 47 Visual Git cases included 54 direct screen matches, 14 matching dialogs and 40 independently checked outcomes. Eleven hunk cases matched 58 screens, 58 indexes and two saves. The 32 dashboard cases matched 208 screens with working file checks and 205 index checks.
+
+After the final naming cleanup, the optimized Mac executable (`6f22170b373b`) passed ten process tests. Nine focused sanitizer checks also passed.
+
 ### Building the complete Rust terminal at 80d78e10
 
 At 21:00:01 UTC on December 24, the unmodified Rust terminal built from [`80d78e10`](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0) on an Apple Silicon Mac using Rust 1.99.1. The checkout was clean, with Git tree prefix `b87ec3ae`. The build used the original lockfile and omitted no terminal components.
@@ -349,6 +359,8 @@ The frozen terminal passed all 60 groups against isolated Rust `80d78e10`, inclu
 Additional comparisons used the **reduced** Rust `80d78e10` Linux terminal. Six modifier profiles covered 24 attachments, 98 direct and four controlled owner comparisons, 92 direct and ten controlled client comparisons, and 88 saves in total. Thirteen Vim routes matched 33 screens.
 
 The overall guest command reported `PROCESS_FAILED`. The `context-r` case did not see the `~` marker on row 2. In two diagnostic trials per editor, Git markers appeared after 1,512 and 1,317 ms in K1 and 180 and 211 ms in Rust. After only the test changed to wait for the markers, a separate check missed the external change warning. The file still contained `HEADER` and one copy of `NEW`.
+
+**Focused Linux retry.** The same K1 terminal (`53e90eff5118`) ran against the [complete Linux Rust build](#building-the-complete-linux-terminal-at-80d78e10). Only the readiness wait in `git_selected_lines.py` changed. All 15 cases passed, with 18 direct screen matches, six matching dialogs and 12 independently checked outcomes. The driver verified the working bytes, Git index, file mode and HEAD. This retry covered only the selection cases. The [later reset guard](#rechecking-the-selected-git-rows-before-confirming-a-reset) was a separate Mac development change.
 
 ### Preserving Shift across terminal clients and session owners
 
