@@ -123,6 +123,56 @@ CASES.update({
 })
 
 
+MARKS = (
+    "lead\n\nbefore ==marked== after\n==one== ==two==\n==unclosed\n====\n"
+    "\\==literal\\== ==marked==\n\\\\==marked==\n== text ==\nx == y and ==marked== end\n"
+    "==héllo==\nsee `==code==` here\n<!-- ==x== -->\n\n<div>\n==stay==\n</div>\n\n"
+    "see [a](http://example.invalid/==b==) end\n\nlast\n"
+)
+NESTED_MARKS = (
+    "lead\n\n==**here**==\n==[yes](a.md)==\n==one==two==three==\n=eq== ==foo==\n\n"
+    "```\n==no==\n```\n\n==alpha\nbeta==\n\nend\n"
+)
+MARK_STEPS = ("", "2j", "w", "l", "i", ESC, "gg", ":markdown-extended-marks\r", "G")
+CASES.update({
+    "marks-literal": Case(MARKS, MARK_STEPS),
+    "marks-nested": Case(NESTED_MARKS, MARK_STEPS),
+    "marks-light": Case(MARKS, MARK_STEPS, ("theme=github-light.json",)),
+    "marks-edit": Case(MARKS, ("", "2j", "fm", "x", SAVE, "u", SAVE, "gg"),
+                       writes=(MARKS.replace("marked", "arked", 1), MARKS)),
+})
+
+# The two windows alternate between source and formatted presentation.
+# Each raw fragment must fit in the narrower half of the terminal.
+F6 = "\x1b[17~"
+SWITCH = "\x17w"
+TOGGLES = {
+    "Frontmatter": ("---\ntitle: Draft\nready: true\n---\n\nend\n", "title: Draft"),
+    "Tables": ("top\n\n| Name | Score |\n| :--- | ---: |\n| apple | 12 |\n\nend\n", "| Name | Score |"),
+    "Mermaid": ("top\n\n~~~mermaid\nflowchart LR\n A --> B\n~~~\n\nend\n", "flowchart LR"),
+    "Math": ("intro\n\nenergy $E = mc^2$ rest\nmore\n", "$E = mc^2$"),
+    "Conceal": (TARGET, "<kbd>Alt</kbd>"),
+    "ExtendedMarks": ("lead\n\nbefore ==marked== after\n\nend\n", "==marked=="),
+}
+for action, (content, _) in TOGGLES.items():
+    command = ":markdown-" + ("extended-marks" if action == "ExtendedMarks" else action.lower()) + "\r"
+    options = (f'keys.normal.F6="ToggleMarkdown{action}"', "markdown_math=true", "markdown_extended_marks=true")
+    CASES["toggle-" + action] = Case(
+        content, ("G", F6, command, ":vsplit\r", "G", F6, SWITCH, command, SWITCH, F6), options,
+    )
+
+
+def check_panes(name, frames):
+    marker = TOGGLES[name.removeprefix("toggle-")][1]
+    # A new split starts at line one and reveals a frontmatter block.
+    # Move both cursors away before testing the pane-local settings.
+    initial = 1 if name == "toggle-Frontmatter" else 0
+    for frame, expected in zip(frames, (0, 1, 0, initial, 0, 1, 1, 2, 2, 1), strict=True):
+        count = sum(row.count(marker) for row in frame[0][:-2])
+        assert count == expected, (name, count, expected, frame[0])
+        assert "[+]" not in frame[0][-2]
+
+
 def compare(red, names, themes):
     total = failed = saves = 0
     for name in names:
@@ -133,6 +183,9 @@ def compare(red, names, themes):
             case = CASES[name]
         expected = run(red, True, case)
         actual = run(BINARY, False, case)
+        if not themes and name.startswith("toggle-"):
+            check_panes(name, expected)
+            check_panes(name, actual)
         saves += len(case.writes)
         for i, (left, right) in enumerate(zip(expected, actual, strict=True)):
             total += 1
