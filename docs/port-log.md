@@ -127,6 +127,12 @@ Before the final color adjustment, both ordinary and delayed Mac development run
 
 The first wider comparison passed 51 of 52 groups. With an existing warning badge, K1 colored a refused `:set number` command as an error. The earlier build, candidate and Rust reference each repeated the case three times. K1 now keeps the notice neutral while stopping playback before the following `x` can delete text. The final build passed 24 focused sanitizer checks, 33 repeated notice screens and 21 comparison groups, including 187 manifest screens across 23 histories.
 
+**Cross-builds at `d3c6ddc`.** Both Intel Mac targets passed architecture, system library and local signature checks. The Windows x64 console (`c3b77c6ef59f`) and desktop (`a90b418f6b27`) passed static checks. Neither platform had a native run.
+
+Under Wine 8 with Symbola in an offline Debian guest, all seven input hashes matched. The private console, Helix, Lua file operations, recovery, authenticated session and desktop checks passed. Verification covered the 1072 × 634 frame and the digest, colors, seams and transparency of a separate 160 × 168 picture.
+
+Thirteen additional calls included the digest of a 131,333-byte tool, seven filename cases and fallback after a Lua rule reached its budget. In a 26-folder cleanup trial, K1 removed only folders 20, 21 and 24.
+
 ### Restoring a file from Linux Trash
 
 At `7b84990`, K1 validates Trash records before ranking matching files. The first path and date govern the record. A second field cannot redirect a restore, and an unreadable record cannot displace the intended file. The [restore tests](../tests/parity/trash_records.py) check both the restored bytes and the files and records left behind.
