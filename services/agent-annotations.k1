@@ -123,7 +123,7 @@ fn dismiss(a: *app, args: json): result[json, failure] {
     if not file.exists return :err .{ code = "not_found", message = "annotation file no longer exists: ${file.absolute}" }
     targets.append(entry)
   }
-  for entry in targets { a.dismiss-comment(entry) }
+  for entry in targets { a.remove-note(entry, navigate = false) }
   let b = a.active()
   let included = (not b.excluded-alias) and conversation/omit(a.root, b.file.path).is-none()
   :ok std/json/to-value(.{ ok = true, dismissed = ids.as-span(), annotations = annotation-state(a, included) })

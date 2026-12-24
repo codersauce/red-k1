@@ -38,18 +38,26 @@ ns for app {
   }
 
   fn dismiss-comment(*self, entry: *annotations/note) {
-    // A tool may dismiss a note on another file. Keep the user's window,
-    // cursor and alternate-file order intact in that case.
     if entry.history is :some pin {
       self.inline-history.dismiss(self, pin)
       return
     }
+    self.remove-note(entry, navigate = true)
+  }
+
+  // Tools remove cards by ID, even on another file. Only the user's
+  // own dismissal can move the caret to an overlapping comment.
+  fn remove-note(*self, entry: *annotations/note, navigate: bool) {
     let serial = entry.serial
-    if entry.buffer == self.view().buffer-id {
+    if entry.buffer == self.view().buffer-id and (navigate or self.view().annotation == serial) {
       let view = self.notes.project(entry.buffer, serial)
       if view.at(entry.first.row) is :some group {
         self.view().annotation = 0
-        if group.members.len() > 1 self.focus-comment(group.neighbor(false))
+        if group.members.len() > 1 {
+          let next = group.neighbor(false)
+          if navigate self.focus-comment(next)
+          else { self.view().annotation = next.serial }
+        }
       }
     }
     self.notes.remove(serial)

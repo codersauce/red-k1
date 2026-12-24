@@ -384,6 +384,32 @@ class AgentToolsTest(AgentFixture):
         self.assertFalse((self.root / "missing.txt").exists())
         self.assertEqual(self.file.read_bytes(), self.original)
 
+    def test_tool_dismissal_does_not_retarget_the_next_edit(self):
+        result = self.ask([
+            annotate(annotation(1, "First"), annotation(1, "Overlap", 2)),
+            request("open_file", path="demo.txt", line=2, character=2),
+            request("get_editor_state"),
+            dismiss((0, 0)),
+            request("get_editor_state"),
+            dismiss((0, 1)),
+            request("get_editor_state"),
+        ])
+        for index, count in ((2, 2), (4, 1), (6, 0)):
+            state = result[index]
+            self.assertEqual(state["file"], "demo.txt")
+            self.assertEqual(state["cursor"], {"line": 2, "character": 2})
+            self.assertEqual(state["annotations"]["visible_count"], count)
+        ed = self.editor
+        ed.send("\tq", frame=False)
+        ed.wait(lambda: "Ask a follow-up" not in ed.screen and "3:3" in ed.screen)
+        for key, expected in (("x", b"first\nsecond\nthrd\n"), ("u", self.original)):
+            ed.send(key, frame=False)
+            ed.sees("[+]")
+            previous, after = self.file.read_bytes(), ed.frames
+            ed.send(":w!\r", frame=False)
+            ed.wait_for_write(self.file, after=after, previous=previous)
+            self.assertEqual(self.file.read_bytes(), expected)
+
     def test_dismissing_overlap_selects_the_next_note_and_preserves_undo(self):
         results = self.ask(overlapping())
         added = results[0]["annotations"]
