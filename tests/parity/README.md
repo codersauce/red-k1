@@ -124,6 +124,12 @@ second Rust query with the intended range. Pass `--strict` to see the original
 differences. [Custom highlights](query_highlights.py) compare the same capture
 conditions across three themes, including the screen after an edit and undo.
 
+Run `python3 tests/parity/vim_language_objects.py $red` for edits across 17
+bundled syntax IDs. The [language cases](vim_language_objects.py) specify
+the expected file bytes for each selection, deletion, jump and swap. The same
+keys must restore the original bytes on undo. HTML's comment query only
+selects the whole comment, so deleting its interior leaves the file unchanged.
+
 [Structural K1 tests](../structure.k1) check query compilation for 16 bundled language IDs, repeated captures, UTF-8 edits, nested argument lists, a search beyond the initial 32 KiB window and refusal above 2 MiB. The [importer](../../tools/runtime.py) checks the exact source and notices with `python3 tools/runtime.py .cache/editor-update --check`.
 
 Use `python3 tests/parity/key_hints.py .cache/editor-update/target/release/red` for delayed popups, custom and inherited bindings, pointer movement, cancellation and disabled hints. The driver compares text, both cursor representations and every cell of each keymap popup. Check the host bindings and context lists against the pinned source with `python3 tools/actions.py .cache/reference --check`.
