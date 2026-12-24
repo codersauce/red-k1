@@ -112,6 +112,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping the newest 20 recovery snapshots
+
+At `a8e4202` (tree `4324b345`), a background worker checks ordinary K1 recovery folders at startup. It always keeps the 20 most recently written snapshots. Outside that set, a folder without an ownership file gets a 30-day grace period. A clean folder with an ownership file can be removed sooner if the editor can acquire its lock.
+
+The [cleanup code](../sessions/cleanup.k1) checks ownership, links, the latest snapshot and any previous generation before removing files. It preserves unsaved work, active or detached sessions, damaged or unfamiliar folders and imported Rust data.
+
+The [startup comparison](../tests/parity/session_cleanup.py) used 32 disposable folders per editor. K1 initially retained them all. After the change, K1 and isolated Rust `80d78e10` removed the same three folders and left the others’ contents unchanged. Both removed a previously locked folder on the next start after its owner released it. The [ownership check](../tests/parity/ownership.py) confirmed that the imported Rust store stayed unchanged.
+
+The Mac development build passed 41 session and cleanup process tests and 13 focused sanitizer checks. The [boundary tests](../tests/cleanup.k1) included 32 attempts while a lock was held, a replacement with identical bytes and a one-nanosecond difference at the grace period boundary.
+
+The frozen Apple Silicon archive (`afec06f4a3fd`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 terminal replays and 852 tests per runtime configuration. The 537 process tests took 281.922 seconds, with 534 passes and three skips. Strict signature verification and the hidden AppKit check passed with a 1080 × 680 capture. A guest and other host activity overlapped the trials.
+
+**Reference check on December 24.** At 01:46 UTC upstream main had reached `7987e073` (#571), five commits and eight files beyond `df7fd7f5`. At 01:49 UTC the unmodified locked build still needed Wasmtime 48.0.12. The isolated build of `df7fd7f5` still needed Vimlet 0.2.2. The comparison target remained `80d78e10`.
+
 ### Waiting for the editor to finish a command
 
 In the first Mac comparison of frozen K1 `d75eddc` with isolated Rust `80d78e10`, 111 of 118 core groups and 26 of 27 theme groups passed. Some captures showed earlier syntax, preferences, register contents or pasted text. One Rust `ChangeToLineEnd` case read the previous save a second time.
