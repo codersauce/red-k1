@@ -190,6 +190,42 @@ def unsaved(repeat=False):
 
 
 class AgentWritesTest(AgentFixture):
+    def test_agent_cannot_replace_an_unsaved_edit_with_the_saved_image(self):
+        path = self.root / NOTES
+        path.write_bytes(b"ba")
+        ed = self.editor
+        ed.send(f":edit {NOTES}\r")
+        ed.sees("ba")
+        ed.send("ra")
+        ed.sees("aa")
+        ed.sees("[+]")
+        before, response, after = self.ask([
+            request("read_file", path=NOTES),
+            {**write(NOTES, "ba"), "from_read": 0},
+            request("read_file", path=NOTES),
+        ])
+        self.assertEqual(before["content"], "aa")
+        self.assertEqual(after["content"], "aa")
+        self.assertEqual(before["revision"], after["revision"])
+        self.assertFalse(response["applied"])
+        self.assertFalse(response["saved"])
+        self.assertIn("unsaved", response["error"])
+        self.assertEqual(path.read_bytes(), b"ba")
+
+    def test_agent_preserves_the_order_of_repeated_newlines(self):
+        path = self.root / NOTES
+        path.write_bytes(b"a\n\n")
+        before, response, after = self.ask([
+            request("read_file", path=NOTES),
+            {**write(NOTES, "\n\nb"), "from_read": 0},
+            request("read_file", path=NOTES),
+        ])
+        self.assertEqual(before["content"], "a\n\n")
+        self.assertTrue(response["applied"])
+        self.assertTrue(response["saved"])
+        self.assertEqual(after["content"], "\n\nb")
+        self.assertEqual(path.read_bytes(), b"\n\nb")
+
     def test_wrong_page_refuses_every_hunk_and_leaves_no_undo_node(self):
         result = self.ask(wrong_page())
         self.assertEqual(result[1]["start_line"], 2)

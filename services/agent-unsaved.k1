@@ -58,6 +58,9 @@ fn changed-ranges(old: string, new: string, side): span[interval] {
 
 fn preserves(saved: string, current: string, proposed: string): bool {
   if current == saved or current == proposed return true
+  // Restoring the entire saved image discards every unsaved edit.
+  // Reject it before repeated characters can make the alignment ambiguous.
+  if saved == proposed return false
   let mark = mem/current-arena().mark()
   defer mem/current-arena().pop-to-mark(mark)
   let user = changed-ranges(saved, current, :after)

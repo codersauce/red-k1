@@ -1,0 +1,58 @@
+#if k1/test ns test-edit-ranges {
+  // Repeated tokens and empty rows give a diff several equally good alignments.
+  fn sample(seed: *size): string {
+    let chars: span[string] = ["a", "b", "é", "\n", "\n", "雪", "\r"]
+    let out = string-builder/new()
+    for 0.until(test-text/random(seed, 12)) {
+      out.write(chars.[test-text/random(seed, chars.len())])
+    }
+    out.build()
+  }
+
+  fn(test-runtime) changes-keep-the-unchanged-gaps-in-order() {
+    let seed: size = 109
+    for 0.until(20000) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let source = sample(seed.&)
+      let draft = sample(seed.&)
+      if source != draft assert(not agent-tools/preserves(source, draft, source))
+      assert(agent-tools/preserves(source, draft, draft))
+      let diff = agent-tools/compare(source, draft).!
+      let old: size = 0
+      let new: size = 0
+      for edit in diff.edits {
+        let bytes = line-diff/bytes(diff.old, diff.new, edit)
+        assert(bytes.left >= old and bytes.right >= new)
+        assert-equals(source.slice(old, bytes.left), draft.slice(new, bytes.right))
+        old = bytes.left-end
+        new = bytes.right-end
+      }
+      assert-equals(source.drop(old), draft.drop(new))
+    }
+  }
+
+  fn(test-runtime) applying-and-reloading-repeated-rows-preserves-final-newlines() {
+    let original = "a\n\n"
+    let updated = "\n\nb"
+    for reload in [true, false]: span[bool] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.hx.enabled = reload
+      let b = a.install("rows.txt", original, :none)
+      let mark = mem/current-arena().mark()
+      if reload {
+        a.reconcile(b, updated, :disk)
+      } else {
+        let change = agent-tools/compare(b.data.text.contents(), updated).!
+        assert(change.apply(a, b, "local", "test"))
+      }
+      mem/current-arena().pop-to-mark(mark)
+      assert(b.data.text.matches(updated))
+      a.undo(false)
+      assert(b.data.text.matches(original))
+      a.undo(true)
+      assert(b.data.text.matches(updated))
+    }
+  }
+}

@@ -23,7 +23,7 @@ ns for view {
   }
 
   // Red's line diff groups CRLF and splits a bare CR. Keep the
-  // separate LF-only view for protocol positions and file reads.
+  // separate LF-only view for editor rows and file reads.
   fn for-hunks(data: string): ?view {
     if not data.contains('\r') return new(data)
     let offsets: list[size] = [0]
