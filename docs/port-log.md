@@ -167,6 +167,10 @@ The frozen Apple Silicon archive at `2d46c8a` (terminal digest prefix `f4c6188f2
 
 The [panel draft test](../tests/panel_draft_test.py) reported `NotesOpen` as an unknown command before the panel opened. Ten isolated repeats in a fresh guest passed on the same executable before any test changes. Host load reached 85 during the guest checks. The cause of the failure remains open.
 
+**Second Debian process run.** The unchanged terminal (`b7077fc24aef`) repeated the checks and 63 replays. The original 533 process tests took 436.105 seconds, with 530 passes, two skips and one cleanup error. The panel test passed. The [wrapped setup footer test](../tests/language_tools_test.py) passed its assertions, then cleanup reported `Directory not empty`.
+
+On the frozen Mac build at `2d46c8a`, the test server wrote its launch marker 145.5–190.7 ms after the test returned in all nine ordinary trials. The marker also arrived late in five delayed trials. The test-only change at `17c85be` checks that **Not now** leaves the server stopped, waits for the launch marker after **Use this server**, and quits before cleanup. All ten repeats, six delayed trials and 28 normal checks passed on Mac. The Debian cleanup error has no confirmed cause.
+
 ### Preserving Markdown line breaks on save
 
 At `6f5b040`, K1 checks `formatting.trim_trailing_whitespace_exclude` against the destination filename. An ordinary save uses the name opened, including a symbolic link’s name. Save As uses the new name. If the name has no registered language, K1 falls back to the buffer’s editing language. With Markdown excluded, saving `sample.md` preserves the two trailing spaces that create a hard line break, even after `:syntax off`.
