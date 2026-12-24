@@ -284,6 +284,12 @@
       let mark = mem/current-arena().mark()
       defer mem/current-arena().pop-to-mark(mark)
       let shown = editor/paint(a)
+      // A frame can schedule the block or inline parse for an idle
+      // slice. Check the finished layout without restarting the job.
+      if b.markdown.retry is :pending {
+        finish-pending-index(b)
+        shown = editor/paint(a)
+      }
       assert(shown.row-text(2).contains-string("ℹ Note"))
       assert(shown.row-text(4).contains-string("> ⚠ Warning"))
       assert(shown.row-text(9).contains-string("> [!TIP]"))
@@ -293,6 +299,7 @@
       assert-equals(markers.[1].at, t.start(5) + 2)
       test-editor/keys(a, ["4", "j", "6", "l", "r", "X"])
       let _ = editor/paint(a)
+      if b.markdown.retry is :pending { finish-pending-index(b) }
       let changed = b.markdown.alert-marks(t.start(5), t.end(5))
       assert-equals(changed.len(), 1)
       assert(changed.[0].kind is :note)
