@@ -208,6 +208,22 @@ The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10
 | 19 Git dialog cases | 102 screens and 19 working tree and index checks |
 | 20 Vim routes | 48 screens |
 
+### Searching sent prompts and answers
+
+At `2049e9c` (tree `391a8ef4`), press Tab in a conversation to read the transcript. Search forward with `/` or backward with `?`. Matching is literal and case-sensitive across soft wraps. Results include sent prompts and answers. Queued prompts, plain logs and tool activity stay outside the search. The composer keeps its unsent draft.
+
+Enter keeps the result. Escape cancels a preview or hides the current highlights. Use `n` or `N` to repeat, with a count such as `2n`. Digits typed in the search stay in the query. A standalone zero-width mark appears as a dot. The search bar blocks clicks on controls it covers.
+
+The first Mac development comparison with the complete Rust `80d78e10` terminal passed 42 of 45 cases. Differences involved wrapped Markdown, a zero-width mark and a digit. A later run passed 61 of 62 cases, with a repeat screen missing after Escape. All five unchanged repeats matched. The cause remains unconfirmed.
+
+The final Mac development run passed all 25 groups against the complete terminal. Against the published 0.17.0 release, all 32 search and Agent groups passed before the final click change. All seven click cases then passed on the final build. The two references gave the following results.
+
+- [Transcript search](../tests/parity/panel_search.py) matched 738 styled screens directly in 60 histories. Two additional cases checked 22 screens independently and retained 15 raw differences for a digit and a standalone mark. Each comparison verified 124 saves per editor and two extra Rust control saves.
+- [Agent search](../tests/parity/agent_search.py) matched 18 visible screens and their cursor positions in private tmux sessions. The comparison ignored foreground colors on invisible blank cells. The draft stayed intact and the local provider received only the two explicit submissions per editor.
+- The [pointer driver](../tests/parity/panel_search_clicks.py) initially passed five of seven cases before accounting for Escape events. Four cases checked independently that a covered control stayed inactive. Strict samples for search and clicks still flag the raw differences.
+
+The build passed 996 sanitizer checks and 40 process tests. Lifetime checks covered 32 panel owner cycles.
+
 ### Showing Git markers after repository discovery
 
 At `1c2076f` (tree `79962fa9`), K1 schedules its first check as soon as it finds the repository, using the bundled Git plugin’s existing delay for grouping refresh requests. An earlier experiment ran an extra status check. The final Mac development build issued five Git calls during the first 6.1 seconds with the plugin enabled. Two identified the repository, one read status and two compared the index and working file. With the plugin disabled it made no Git calls.
