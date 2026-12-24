@@ -165,9 +165,17 @@ def run(exe, ref, name, control=None):
                 frame("indent")
             else:
                 before = ed.native_cursor
+                row = ed.lines.get(1)
                 ed.send(TAB if step == NEXT else step, frame=False)
                 if step == NEXT:
                     ed.wait(lambda: ed.native_cursor is not None and ed.native_cursor != before)
+                else:
+                    # One write can yield a frame per character. Wait for
+                    # the entire replacement before sampling the caret or
+                    # using it as the starting position of the next Tab.
+                    text = {"\x03": "c", "\x17": "w", ESC + "a": "a"}.get(step, step)
+                    if text.isprintable():
+                        ed.wait(lambda: ed.lines.get(1) != row and text in ed.lines.get(1, ""))
                 frame("x" if i == 0 and step == "x" else 3)
         ed.send(ESC, frame=False)
         ed.sees("NORMAL")

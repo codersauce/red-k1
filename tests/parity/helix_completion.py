@@ -169,7 +169,10 @@ def trial(exe, reference, case):
                 filling = mode in ("snippet", "mirror") and key in ("z", "\t", "abc", "!")
                 before = len(requests(root)) if filling else 0
                 ed.send(key, frame=False)
-                if server and key in (CTRL_X, CTRL_SPACE):
+                if key == "%sf\r":
+                    # Wait for both matches and the closed selection prompt.
+                    ed.wait(lambda: " NOR 1/2 " in ed.screen and ed.native_cursor is None)
+                elif server and key in (CTRL_X, CTRL_SPACE):
                     ed.sees("╭─")
                 elif server and key == "\r" and case not in ("overlap", "implicit", "trigger"):
                     ed.sees("╭ Signature")

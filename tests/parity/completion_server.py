@@ -95,6 +95,12 @@ def run(exe, reference, case):
                 files.append(dest.read_bytes())
                 continue
             ed.send(step, frame=False)
+            if step == "!":
+                # The completion reply may have repainted the old line.
+                # Check both insertions in the multi-cursor cases.
+                row = 1 if name in MULTI_WRITES else 2
+                hits = 2 if name in MULTI_WRITES else 1
+                ed.wait(lambda: ed.lines.get(row, "").count("!") == hits)
             stop = time.monotonic() + 0.2
             while time.monotonic() < stop:
                 ed.pump()
