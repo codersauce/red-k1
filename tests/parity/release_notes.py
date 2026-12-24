@@ -64,12 +64,26 @@ def run(exe, reference):
 
         send(":changelog\r")
         tab("Tab Changelog")
-        for key in ("j", "k", "G", "g", ESC + "[6~", ESC + "[5~"):
-            send(key)
+        def progress():
             info = re.search(r"(\d+)–(\d+) of (\d+)", ed.screen)
             assert info, ed.screen
-            first, last, total = map(int, info.groups())
-            states.append((key, first == 1, last == total, last - first))
+            return tuple(map(int, info.groups()))
+
+        # The two changelogs can end on different pages. Check every
+        # displayed range against its own total, then compare page sizes.
+        first, page, total = progress()
+        assert first == 1 and 0 < page < total
+        end = total - page + 1
+        for key, target in (
+            ("j", 2), ("k", 1), ("G", end), ("g", 1),
+            (ESC + "[6~", 1 + page), (ESC + "[5~", 1),
+            ("\x04", 1 + page), ("\x04", 1 + 2 * page),
+            ("\x15", min(end, 1 + 2 * page) - page), ("g", 1),
+        ):
+            send(key)
+            first = max(1, min(end, target))
+            assert progress() == (first, first + page - 1, total), (key, progress(), first, total)
+            states.append((key, page))
         for key in (ESC + "[C", ESC + "[D"):
             send(key)
             tab("Tab Changelog")
