@@ -67,7 +67,40 @@ ns for app {
     if result.get("children") is :some children self.location(children, uri, depth + 1)
   }
 
+  // Vim follows the first definition in server order. Only the Helix
+  // destination handler offers a choice when a definition has several hits.
+  fn jump-definition(*self, result: json, ticket: size) {
+    let first = if result is :array values value/arg(values, 0) else result
+    require hover/location(first) is :some target else {
+      self.routine-warning("No definition found")
+      return
+    }
+    let from = self.location-here()
+    let point: file-position = :language .{ line = target.line, character = target.column }
+    let path = if disk/canonical(target.path) is {
+      :ok resolved -> resolved,
+      :err why -> { self.warn(why); return }
+    }
+    let at = if self.open-resolved(target.path, path, :none, :existing-file, :some point) is {
+      :ok visit -> visit.at,
+      :err why -> { self.warn(why); return }
+    }
+    self.finish-location(from, at)
+    self.refresh-diagnostics()
+    let p = self.vim.waiting.&
+    if ticket == 0 or p.ticket != ticket or p.frames.is-empty() return
+    // A valid navigation can cross files or clamp an end-of-line position.
+    // Neither gives the next recorded edit the exact target it requested.
+    if self.view().buffer-id != from.id or self.view().cursor != at {
+      self.routine-warning("Playback stopped. Check the definition before editing.")
+      return
+    }
+    p.landing = :some lsp/anchor/capture(self)
+    self.complete-playback-step(ticket)
+  }
+
   fn language-result(*self, b: *item, s: *lsp/server, request: lsp/request, result: json) {
+    if request.action is :definition { self.jump-definition(result, request.ticket); return }
     if result is :null {
       if not (request.action is :rename or request.action is :format) self.say("No result")
       return
@@ -79,12 +112,11 @@ ns for app {
       :format -> {
         if self.apply-response(b, result) is :err err self.warn(err)
       },
-      :definition or :references or :symbols -> {
+      :references or :symbols -> {
         self.begin-picker(:locations, "")
         self.location(result, b.language.uri, 0)
         self.chooser.rank("", true)
-        if self.chooser.total == 1 and request.action is :definition { self.choose("") }
-        else if self.chooser.total == 0 {
+        if self.chooser.total == 0 {
           self.chooser.close()
           self.normal()
           self.say("No locations")

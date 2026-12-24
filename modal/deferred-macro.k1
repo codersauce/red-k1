@@ -1,4 +1,4 @@
-// A plugin command may suspend a counted macro inside another macro.
+// A plugin command or definition jump may suspend a counted macro inside another macro.
 // Unwind the call stack and keep just the unplayed strokes, innermost first.
 // A ticket belongs to one command, including lazy activation and queueing.
 ns editor
@@ -17,6 +17,7 @@ type play-frame = {
 type pending-play = {
   memory: lifetime/region, ticket: size, ready: bool,
   buffer-id: size, revision: size, window: size, path: string, macro: bool,
+  landing: ?lsp/anchor,
   frames: list[play-frame], group: string, bytes: size
 }
 
@@ -63,14 +64,14 @@ ns for pending-play {
 }
 
 ns for app {
-  fn plugin-ticket(*self): size {
+  fn playback-ticket(*self): size {
     let v = self.vim.&
     if v.depth == 0 and not self.mapping.running return 0
     let b = self.active()
     let p = v.waiting.&
     if p.ticket != 0 {
       p.clear()
-      self.warn("Overlapping plugin commands stopped playback")
+      self.warn("Overlapping commands stopped playback")
       return 0
     }
     v.serial = v.serial + 1
@@ -104,6 +105,12 @@ ns for app {
     if ticket == 0 return true
     let p = self.vim.waiting.&
     if ticket != p.ticket return false
+    // A jump can complete during the server poll. Another callback can
+    // move the caret before the next turn resumes the retained commands.
+    if p.landing is :some target and not target.current(self) {
+      p.clear()
+      return false
+    }
     let b = self.active()
     if p.window == self.view().identity and p.buffer-id == b.data.id and
        p.revision == b.data.revision and p.path == b.file.path return true
@@ -121,7 +128,7 @@ ns for app {
     }
   }
 
-  fn plugin-complete(*self, ticket: size) {
+  fn complete-playback-step(*self, ticket: size) {
     if ticket != 0 and self.playback-current(ticket) { self.vim.waiting.ready = true }
   }
 

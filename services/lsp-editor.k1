@@ -166,6 +166,7 @@ ns for app {
     // The server is going away with all of its documents. didClose
     // belongs to a single document leaving a still-running server.
     for b in self.buffers { b.drop-save(); b.language.release() }
+    for s in self.servers { self.cancel-playback(s.pending.ticket) }
     lsp/shutdown-all(self.servers.as-span())
     self.servers.clear()
   }
@@ -297,6 +298,12 @@ ns for app {
     if id == 0 or id != s.pending.id return
     let request = s.pending
     s.pending = .0
+    if request.ticket != 0 and request.ticket != self.vim.waiting.ticket return
+    defer {
+      // Only a completed jump can resume the rest of the sequence. A
+      // missing target, stale reply or server error ends it here.
+      if not self.vim.waiting.ready self.cancel-playback(request.ticket)
+    }
     let b = self.active()
     if request.action is :code-actions {
       self.code-action-response(s, request, msg)
@@ -417,11 +424,13 @@ ns for app {
       }
       if s.pending.id > 0 and std/time/elapsed-ms(s.pending.started) > 20000 {
         if s.pending.action is :code-actions { self.code-action-response(s, s.pending, :null) }
+        self.cancel-playback(s.pending.ticket)
         s.cancel()
         self.say("Language server request timed out")
         update = true
       }
       if s.failed or s.child.failed or s.child.ended {
+        self.cancel-playback(s.pending.ticket)
         if s.pending.action is :code-actions { self.code-action-response(s, s.pending, :null) }
         self.reports.remove-server(s.started)
         for b in self.buffers {
@@ -539,6 +548,7 @@ ns for app {
   fn issue-language(*self, s: *lsp/server, action: lsp/action, arg: string, provider: string) {
     let b = self.active()
     let a = b.language.&
+    self.cancel-playback(s.pending.ticket)
     s.cancel()
     let base = .{
       textDocument = .{ uri = a.uri },
@@ -583,6 +593,7 @@ ns for app {
     let id = s.request("textDocument/$method", params)
     s.pending = .{
       id,
+      ticket     = if action is :definition and not self.hx.enabled self.playback-ticket() else 0,
       action,
       origin     = lsp/anchor/capture(self),
       selection  = if provider.non-empty() :some self.selection-owner() else :none,

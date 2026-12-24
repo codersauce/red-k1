@@ -505,7 +505,7 @@ ns for app {
       }
       w.clear-snapshot()
       w.retire-prompt()
-      if unchanged and value/yes(value/field(result, "finished"), false) self.plugin-complete(w.ticket)
+      if unchanged and value/yes(value/field(result, "finished"), false) self.complete-playback-step(w.ticket)
       else self.cancel-playback(w.ticket)
       w.ticket = 0
       w.pending = 0

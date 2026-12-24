@@ -143,6 +143,18 @@ def reply(method, params, case):
         return dict(signatures=[dict(label="bar(value: i32)", parameters=[dict(label="value: i32")])],
                     activeSignature=0, activeParameter=0)
     if method in ("definition", "typeDefinition", "implementation", "declaration", "references"):
+        if case == "missing-result":
+            return None
+        if case == "linked":
+            return [dict(targetUri=uri, targetRange=span(1, 0, 8), targetSelectionRange=span(1, 2, 5))]
+        if case in ("other-file", "invalid-file-position", "deleted-file"):
+            path = Path.cwd() / ("missing.rs" if case == "deleted-file" else "other.rs")
+            column = 1 if case == "invalid-file-position" else 2
+            return dict(uri=path.as_uri(), range=span(0, column, column))
+        if case == "invalid-line":
+            return dict(uri=uri, range=span(900, 0, 1))
+        if case == "line-end":
+            return dict(uri=uri, range=span(0, 4, 4))
         destinations = [dict(uri=uri, range=span(1, 2, 5))]
         if case in ("many", "hover-types"):
             destinations.append(dict(uri=uri, range=span(0, 11, 14)))

@@ -60,6 +60,7 @@ ns for anchor {
 
 type request = {
   id: size,
+  ticket: size,
   origin: anchor,
   selection: ?editor/selection-owner,
   action,

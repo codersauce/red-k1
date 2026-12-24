@@ -299,6 +299,22 @@ class LanguageTest(unittest.TestCase):
         e.send("u")
         e.quit(":qa\r")
 
+    def test_queued_edits_wait_for_the_actual_definition(self):
+        from parity.definition_replay import CASES, GUARDS, trial
+
+        for case in (*CASES, *GUARDS):
+            with self.subTest(case=case):
+                trial(BINARY, False, case, self.root / case)
+
+    def test_vim_definition_uses_the_first_result_and_helix_keeps_the_picker(self):
+        from parity.helix_language import trial
+
+        for case in ("definition-many-vim", "definition-empty-vim", "choices"):
+            with self.subTest(case=case):
+                frames, _, calls = trial(BINARY, False, case)
+                self.assertEqual([method for method, _ in calls], ["textDocument/definition"])
+                self.assertEqual("LSP destinations" in "\n".join(frames[1][1][0]), case == "choices")
+
     def test_diagnostics_hover_and_definition(self):
         e, _ = self.fixture()
         e.wait(lambda: e.lines.get(2, "").startswith(""))

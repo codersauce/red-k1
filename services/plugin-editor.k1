@@ -29,7 +29,7 @@ ns for app {
     if plugins/start(name, rpc, launch, self.unchecked-husk) is {
       :ok w -> {
         if launch.non-empty() {
-          w.launch-ticket = self.plugin-ticket()
+          w.launch-ticket = self.playback-ticket()
           w.launch-selection = self.hunk-selection(w, launch)
           if w.rpc { w.clipboard-action = :launch self.copy-input() }
           if w.path == workspace/TREE and launch.starts-with("NeoTree") { w.opening = :tree }
@@ -299,7 +299,7 @@ ns for app {
       self.unknown-command("$cmd $arg")
       return true
     }
-    self.plugin-command(w, cmd, arg, self.plugin-ticket())
+    self.plugin-command(w, cmd, arg, self.playback-ticket())
     true
   }
 
@@ -330,7 +330,7 @@ ns for app {
       }
       if w.launch.is-empty() {
         w.set-text(w.launch.&, launch)
-        w.launch-ticket = self.plugin-ticket()
+        w.launch-ticket = self.playback-ticket()
         w.launch-selection = self.hunk-selection(w, command)
         if w.rpc { w.clipboard-action = :launch self.copy-input() }
         w.expect-input(self, command)
@@ -624,7 +624,7 @@ ns for app {
       }
       let text = value/prop(result, "message")
       if text.non-empty() self.notice(text)
-      self.plugin-complete(w.ticket)
+      self.complete-playback-step(w.ticket)
       w.ticket = 0
       w.pending = 0
       return true

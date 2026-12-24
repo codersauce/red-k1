@@ -14,6 +14,13 @@ from welcome import BINARY, first_launch
 SERVER = Path(__file__).resolve().parents[1] / "helix_lsp_fixture.py"
 SOURCE = "👋ab foo = foo\n  bar();\nfinal\n"
 CASES = {
+    "action-nested-vim": ("ready", ["4l", " ca", "\r", "write", "u", "write"]),
+    "action-nested-alt-vim": ("ready", ["4l", " ca", "\x1b[B", "\r", "write", "u", "write"]),
+    "definition-vim": ("ready", ["4l", "gd", "x", "write", "u", "write"]),
+    "definition-back-vim": ("ready", ["4l", "gd", "\x0f", "\t"]),
+    "definition-many-vim": ("many", ["4l", "gd", "x", "write", "u", "write"]),
+    "definition-down-vim": ("many", ["4l", "gd", "\x1b[B", "\r", "x", "write", "u", "write"]),
+    "definition-empty-vim": ("empty", ["4l", "gd", "h"]),
     "diag-list": ("diagnostics", ["4l", " d", "\x1b[B", "\r", ESC, "\x0f"]),
     "diag-list-vim": ("diagnostics", ["4l", " d", "\x1b[B", "\r", ESC, "\x0f"]),
     "diag-workspace": ("diagnostics", ["4l", " D", "miss", "\r", ESC, "\x0f"]),
@@ -273,11 +280,23 @@ def trial(exe, reference, case):
                 ed.wait((root / "sent").exists)
                 settle(ed, 0.45)
             elif step == "write":
+                previous, before = written.read_bytes(), ed.frames
                 ed.send(":w!\r", frame=False)
-                ed.sees("written")
+                if case.startswith(("definition-", "action-nested-")):
+                    ed.wait_for_write(written, after=before, previous=previous)
+                    ed.saved(written)
+                else:
+                    ed.sees("written")
                 saved.append(written.read_bytes())
             else:
                 ed.send(step, frame=False)
+                if step == "gd" and case.startswith("definition-"):
+                    if behavior == "empty":
+                        ed.sees("No definition found")
+                    else:
+                        ed.wait(lambda: ed.cursor == (7, 2) and "bar();" in ed.lines.get(2, ""))
+                if step == " ca":
+                    ed.sees("Change foo to BOX")
                 if step == " d" and behavior in ("diagnostics", "many-notes"):
                     ed.sees("╭ Diagnostics ")
                 if behavior in ("hold", "reordered") and step in (" h", "=", "gd", "gi", "gy", ALT_K, " =", " f"):
@@ -304,6 +323,11 @@ def trial(exe, reference, case):
         silent = case in {"multiple", "lsp-commands", "rename-nav", "rename-abort", "rename-help",
                           "rename-narrow", "rename-light", "rename-long", "rename-before-space"}
         assert bool(actual) == (behavior not in ("disabled", "unsupported") and not silent and not case.startswith("diag-")), case
+        if case.startswith("definition-"):
+            assert [method for method, _ in actual] == ["textDocument/definition"]
+            assert actual[0][1]["position"] == {"line": 0, "character": 5}
+        if case.startswith("action-nested-"):
+            assert [method for method, _ in actual] == ["textDocument/codeAction"]
         if case.startswith("action"):
             commands = [("workspace/executeCommand", msg["params"]) for msg in records(root)
                         if msg.get("method") == "workspace/executeCommand"]
@@ -323,6 +347,13 @@ def trial(exe, reference, case):
             else:
                 assert saved[-1] == content.encode()
             assert saved[0] != saved[-1]
+            if case in ("definition-vim", "definition-many-vim"):
+                assert saved[0] == content.replace("bar()", "ar()").encode()
+            if case == "definition-down-vim":
+                assert saved[0] == content.replace("final", "fial").encode()
+            if case.startswith("action-nested-"):
+                replacement = "other" if case == "action-nested-alt-vim" else "BOX"
+                assert saved[0] == content.replace("foo", replacement, 1).encode()
             if case.startswith("rename-paste"):
                 assert saved[0] == content.replace("foo", "new👋名").encode()
             if case in ("hover-erase-vim", "diag-erase-vim"):

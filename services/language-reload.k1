@@ -113,6 +113,7 @@ ns for reload {
     let retired: list[*lsp/server] = []
     for s in a.servers {
       if not has-server(self.servers.as-span(), s) {
+        a.cancel-playback(s.pending.ticket)
         a.reports.remove-server(s.started)
         retired.append(s)
       }

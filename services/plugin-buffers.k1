@@ -58,7 +58,7 @@ ns for app {
     for w in self.workers {
       if w.instance != buffer.owner continue
       if w.ready and (not w.failed) and plugins/matches(w.commands, cmd) {
-        self.plugin-command(w, cmd, "", self.plugin-ticket())
+        self.plugin-command(w, cmd, "", self.playback-ticket())
         return true
       }
       break

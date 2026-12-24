@@ -1,8 +1,11 @@
 ns editor
 
-// Resolve the requested line against the actual document, including unsaved
-// edits. Plugin columns carry their units and use a zero-based line.
-type file-position = { row: size, column: size, units: string }
+// Resolve against the live document before switching buffers. A language
+// server counts UTF-16 units and sees a bare CR as a separate line ending.
+type file-position = either {
+  declared({ row: size, column: size, units: string }),
+  language(lsp/position)
+}
 type open-kind = either(u8) { file-or-directory, text, existing-file }
 
 fn location-split(target: string): result[?bool, string] {
@@ -16,7 +19,7 @@ fn location-split(target: string): result[?bool, string] {
 
 ns for file-position {
   fn read(location: std/json/json): file-position {
-    .{
+    :declared .{
       row    = value/number(value/field(location, "line"), 0).max(0),
       column = value/number(value/field(location, "column"), 0).max(0),
       units  = value/str(value/field(location, "column_encoding"), "utf8-byte")
@@ -24,9 +27,17 @@ ns for file-position {
   }
 
   fn offset(self, t: *doc/text): result[size, string] {
-    let row = self.row.min(t.rows() - 1)
-    let byte = plugin-column(t.line(row), self.column, self.units).try
-    :ok (t.start(row) + byte)
+    if self is {
+      :declared point -> {
+        let row = point.row.min(t.rows() - 1)
+        let byte = plugin-column(t.line(row), point.column, point.units).try
+        :ok (t.start(row) + byte)
+      },
+      :language pos -> {
+        require pos.byte(t) is :some at else { return :err "Invalid definition position" }
+        :ok at
+      }
+    }
   }
 }
 

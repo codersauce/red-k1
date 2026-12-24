@@ -61,7 +61,7 @@ ns for app {
     }
     let point: ?file-position = :none
     if location is :some place {
-      point = :some .{
+      point = :some :declared .{
         row = place.at.line.min(i64/max-value.u()).i() - 1,
         column = place.at.column.min(i64/max-value.u()).i() - 1, units = "utf8-byte"
       }
