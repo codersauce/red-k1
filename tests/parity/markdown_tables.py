@@ -203,6 +203,16 @@ def alignment_frame(frame):
     return alignment_cursor(rows, cursor), cursor, native, changed
 
 
+def wait_for_table_mode(ed, case, step):
+    # The table shows source widths in Insert and aligned widths in
+    # Normal. Narrow windows abbreviate these to INS and NOR. Check
+    # the entire grid independently after the mode change.
+    if step == "i":
+        ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith("INS"))
+    elif step == ESC and "i" in case.steps:
+        ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith("NOR"))
+
+
 def compare(red, names, themes, strict):
     total = corrected = failures = saves = 0
     for name in names:
@@ -210,8 +220,8 @@ def compare(red, names, themes, strict):
             case = Case(THEME_CASE, ((88, 38), "28j", "i", ESC), (f"theme={name}.json",))
         else:
             case = CASES[name]
-        expected = run(red, True, case)
-        actual = run(BINARY, False, case)
+        expected = run(red, True, case, wait_for=wait_for_table_mode)
+        actual = run(BINARY, False, case, wait_for=wait_for_table_mode)
         saves += len(case.writes)
         controls = None
         for i, (left, right) in enumerate(zip(expected, actual, strict=True)):
