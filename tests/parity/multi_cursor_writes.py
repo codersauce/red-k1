@@ -16,15 +16,16 @@ BLOCK = "\x16"
 FOUR = "foo foo foo foo"
 TWO = "foo foo"
 LINES = "abcdef\nabcdef"
-PAIR = [N, N]
-CHANGE = ["c", "X", ESC]
+PAIR = [(N, "MULTI 1/1"), (N, "MULTI 2/2")]
+EXIT = (ESC, ("NORMAL", "MULTI "))
+CHANGE = ["c", "X", EXIT]
 CASES = {
-    "word": ("foo foo foo_bar foo", [*PAIR, "c", "bar", ESC], "bar bar foo_bar foo"),
+    "word": ("foo foo foo_bar foo", [*PAIR, "c", "bar", EXIT], "bar bar foo_bar foo"),
     "visual": ("foobar foo foobar", ["v", "ll", N, *CHANGE], "Xbar X foobar"),
-    "backward": ("foobar foo foobar", ["ll", "v", "hh", N, "i", "X", ESC], "Xfoobar Xfoo foobar"),
+    "backward": ("foobar foo foobar", ["ll", "v", "hh", N, "i", "X", EXIT], "Xfoobar Xfoo foobar"),
     "accent": ("a á a", ["v", N, *CHANGE], "X á X"),
-    "seed": (TWO, ["v", "ll", N, ESC, "gv", *CHANGE], "X foo"),
-    "multiline": ("foo\nfoo", ["v", "j", N, ESC, "x"], "foo\noo"),
+    "seed": (TWO, ["v", "ll", (N, "MULTI"), (ESC, "NORMAL"), ("gv", "VISUAL"), *CHANGE], "X foo"),
+    "multiline": ("foo\nfoo", ["v", "j", N, (ESC, "NORMAL"), "x"], "foo\noo"),
     "wrap": (TWO, [N, N, N, N, *CHANGE], "X X"),
     "next-prev": (FOUR, [*PAIR, "N", "N", "n", *CHANGE], "X X foo X"),
     "back-remove": (FOUR, [*PAIR, "N", "q", "Q", *CHANGE], "foo X foo foo"),
@@ -36,10 +37,10 @@ CASES = {
     "word-boundaries": ("α_α α α2 β α", ["w", N, N, *CHANGE], "α_α X α2 β X"),
     "punctuation": ("a..c ;.d", ["l", N, N, *CHANGE], "aXc ;.d"),
     "space": ("a  c d", ["l", N, N, *CHANGE], "aXc d"),
-    "insert": ("café café", [*PAIR, "i", "☕", ESC], "☕café ☕café"),
-    "append": (TWO, [*PAIR, "a", "_id", ESC], "foo_id foo_id"),
-    "change-input": (TWO, [*PAIR, "c", "ab", BS, "\x1b[200~Z\x1b[201~", ESC], "aZ aZ"),
-    "change-wide": (TWO, [*PAIR, "c", "雪", ESC], "雪 雪"),
+    "insert": ("café café", [*PAIR, "i", "☕", EXIT], "☕café ☕café"),
+    "append": (TWO, [*PAIR, "a", "_id", EXIT], "foo_id foo_id"),
+    "change-input": (TWO, [*PAIR, "c", "ab", BS, "\x1b[200~Z\x1b[201~", EXIT], "aZ aZ"),
+    "change-wide": (TWO, [*PAIR, "c", "雪", EXIT], "雪 雪"),
     "delete": ("café café café", [*PAIR, "d"], "  café"),
     "black-hole": (TWO, [*PAIR, "x"], " "),
     "adjacent": ("..x", [*PAIR, "d"], "x"),
@@ -52,16 +53,16 @@ CASES = {
     "register-before": ("Z\nfoo foo", ["yl", "j", *PAIR, "P"], "Z\nZ Z"),
     "lines": ("AA\nfoo foo\ntail", ["yy", "j", *PAIR, "p"], "AA\nfoo foo\nAA\nAA\ntail"),
     "short-block": ("A\nBB\nfoo foo foo", [BLOCK, "jl", "y", "3G0", *PAIR, N, "p"], "A\nBB\nA BB foo"),
-    "skip-short": ("abcdef\nab\n\nabcdef", ["4l", DOWN, "i", "X", ESC], "abcdXef\nab\n\nabcdXef"),
+    "skip-short": ("abcdef\nab\n\nabcdef", ["4l", DOWN, "i", "X", EXIT], "abcdXef\nab\n\nabcdXef"),
     "direction": (
         "abcd\nabcd\nabcd\nabcd",
-        ["jll", DOWN, UP, UP, "i", "X", ESC],
+        ["jll", DOWN, UP, UP, "i", "X", EXIT],
         "abXcd\nabXcd\nabXcd\nabcd",
     ),
-    "blank": ("a\n\nb", [DOWN, DOWN, "i", "X", ESC], "Xa\nX\nXb"),
-    "tabs": ("\tabc\n    abc\n\tabc", ["l", DOWN, DOWN, "i", "X", ESC], "\tXabc\n    Xabc\n\tXabc"),
+    "blank": ("a\n\nb", [DOWN, DOWN, "i", "X", EXIT], "Xa\nX\nXb"),
+    "tabs": ("\tabc\n    abc\n\tabc", ["l", DOWN, DOWN, "i", "X", EXIT], "\tXabc\n    Xabc\n\tXabc"),
     "promote": ("foo bar\nfoo baz", [DOWN, N, *CHANGE], "X bar\nX baz"),
-    "collapse": (LINES, ["ll", DOWN, TAB, "e", TAB, "i", "X", ESC], "abcdeXf\nabcdeXf"),
+    "collapse": (LINES, ["ll", DOWN, TAB, "e", TAB, "i", "X", EXIT], "abcdeXf\nabcdeXf"),
     "cluster": ("a👨‍👩‍👧b\na👨‍👩‍👧b", ["l", DOWN, RIGHT, *CHANGE], "aX\naX"),
     "word-step": ("foo bar\nfoo baz", [DOWN, TAB, "w", *CHANGE], "Xar\nXaz"),
 }
@@ -79,30 +80,30 @@ for label, motion, expected in (
 
 CASES.update(
     {
-        "input-delete": ("a bc\ndefg\nlast", [DOWN, "i", "\x1b[3~", "Z", ESC], "Za bc\nZdefg\nlast"),
-        "input-right": ("a bc\ndefg\nlast", [DOWN, "i", "\x1b[C", "Z", ESC], "Za bc\nZdefg\nlast"),
-        "input-enter": ("a bc\ndefg\nlast", [DOWN, "i", "\r", "Z", ESC], "a bc\n\nZdefg\nlast"),
-        "input-tab": ("a bc\ndefg\nlast", [DOWN, "i", TAB, "Z", ESC], "a bc\n    Zdefg\nlast"),
-        "final-line": ("abc\ndef\n", ["G", DOWN, "i", "Z", ESC], "abc\nZdef\nZ"),
+        "input-delete": ("a bc\ndefg\nlast", [DOWN, "i", "\x1b[3~", "Z", EXIT], "Za bc\nZdefg\nlast"),
+        "input-right": ("a bc\ndefg\nlast", [DOWN, "i", "\x1b[C", "Z", EXIT], "Za bc\nZdefg\nlast"),
+        "input-enter": ("a bc\ndefg\nlast", [DOWN, "i", "\r", "Z", EXIT], "a bc\n\nZdefg\nlast"),
+        "input-tab": ("a bc\ndefg\nlast", [DOWN, "i", TAB, "Z", EXIT], "a bc\n    Zdefg\nlast"),
+        "final-line": ("abc\ndef\n", ["G", DOWN, "i", "Z", EXIT], "abc\nZdef\nZ"),
         "mouse": ("foo foo\nline two", [*PAIR, "\x1b[<0;6;2M\x1b[<0;6;2m", "x"], "foo foo\nlne two"),
         "mouse-insert": (
             "foo foo\nline two",
-            [*PAIR, "i", "\x1b[<0;6;2M\x1b[<0;6;2m", "X", ESC],
+            [*PAIR, "i", "\x1b[<0;6;2M\x1b[<0;6;2m", "X", EXIT],
             "foo foo\nlXine two",
         ),
         "mixed-case": ("éé ÉÉ éé", [*PAIR, *CHANGE], "X X éé"),
         "smart-unicode": ("ÉÉ éé ÉÉ", [*PAIR, *CHANGE], "X éé X"),
         "regex-literal": ("a+_ ++ a+", ["l", N, N, *CHANGE], "aX_ X+ a+"),
-        "input-grapheme": ("éx\néx", ["l", DOWN, "i", BS, "Z", ESC], "Zx\nZx"),
+        "input-grapheme": ("éx\néx", ["l", DOWN, "i", BS, "Z", EXIT], "Zx\nZx"),
         "two-words": ("foo foo\nfoo foo", [N, "n", "n", "n", *CHANGE], "X X\nX X"),
         "more-overlap": (FOUR, [N, N, N, "$", *CHANGE], "X"),
         "overlap-rows": ("foo foo\nfoo foo", [N, N, N, "$", *CHANGE], "X\nX"),
         "two-heads": (TWO, [*PAIR, "$", TAB, TAB, *CHANGE], "foo foX"),
         "mapped-occurrence": (TWO, ["\x1b[17~", N, *CHANGE], "X X"),
-        "mapped-vertical": (LINES, ["ll", "\x1b[18~", "i", "!", ESC], "ab!cdef\nab!cdef"),
-        "mapped-up": (LINES, ["jll", "\x1b[19~", "i", "!", ESC], "ab!cdef\nab!cdef"),
+        "mapped-vertical": (LINES, ["ll", "\x1b[18~", "i", "!", EXIT], "ab!cdef\nab!cdef"),
+        "mapped-up": (LINES, ["jll", "\x1b[19~", "i", "!", EXIT], "ab!cdef\nab!cdef"),
         "mapped-visual": (TWO, ["v", "ll", "\x1b[17~", *CHANGE], "X X"),
-        "mapped-overrides": (TWO, [*PAIR, "c", "X", ESC], "X X"),
+        "mapped-overrides": (TWO, [*PAIR, "c", "X", EXIT], "X X"),
     }
 )
 
@@ -122,11 +123,14 @@ F6 = "SelectNextOccurrence"
 
 
 def options(name):
+    # Every history edits the file. A prior cursor or selection redraw
+    # cannot establish that the edit or the following save finished.
+    opts = dict(wait_for_edit=True, status_changes=(LEFT, RIGHT, "i", "a", "c"))
     if name.startswith("mapped-"):
-        return dict(prepare=mappings, welcome=False)
+        opts.update(prepare=mappings, welcome=False)
     if name in ("first-case", "exact-case", "yank-put", "mixed-case", "smart-unicode"):
-        return dict(overrides=["search.ignorecase=true", "search.smartcase=true"])
-    return {}
+        opts["overrides"] = ["search.ignorecase=true", "search.smartcase=true"]
+    return opts
 
 
 def navigation_sample(exe, reference):

@@ -8922,7 +8922,7 @@
       "tests/parity/completion.py#(\"restore\",",
       "tests/parity/completion.py#(\"no-words\",",
       "tests/parity/completion.py#(\"light\",",
-      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+      "tests/parity/completion.py#def run(exe, reference, case):"
     ]
   },
   "tests-src/src/editor.rs:42436/completion_response_is_not_shown_after_switching_buffers": {
@@ -8971,7 +8971,7 @@
       "tests/parity/completion.py#(\"restore\",",
       "tests/parity/completion.py#(\"no-words\",",
       "tests/parity/completion.py#(\"light\",",
-      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+      "tests/parity/completion.py#def run(exe, reference, case):"
     ]
   },
   "tests-src/src/editor.rs:42547/completion_dialog_allows_typing_to_continue": {
@@ -8987,7 +8987,7 @@
       "tests/parity/completion.py#(\"restore\",",
       "tests/parity/completion.py#(\"no-words\",",
       "tests/parity/completion.py#(\"light\",",
-      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+      "tests/parity/completion.py#def run(exe, reference, case):"
     ]
   },
   "tests-src/src/editor.rs:42623/completion_accepts_after_typing_and_replaces_prefix_without_text_edit": {
@@ -9003,7 +9003,7 @@
       "tests/parity/completion.py#(\"restore\",",
       "tests/parity/completion.py#(\"no-words\",",
       "tests/parity/completion.py#(\"light\",",
-      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+      "tests/parity/completion.py#def run(exe, reference, case):"
     ]
   },
   "tests-src/src/editor.rs:42654/enter_accepts_completion_without_inserting_a_newline": {
@@ -11748,7 +11748,7 @@
       "tests/parity/completion.py#(\"restore\",",
       "tests/parity/completion.py#(\"no-words\",",
       "tests/parity/completion.py#(\"light\",",
-      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+      "tests/parity/completion.py#def run(exe, reference, case):"
     ]
   },
   "tests-src/src/ui/completion.rs:1526/typing_filters_completion_items_without_capturing_keys": {
@@ -11764,7 +11764,7 @@
       "tests/parity/completion.py#(\"restore\",",
       "tests/parity/completion.py#(\"no-words\",",
       "tests/parity/completion.py#(\"light\",",
-      "tests/parity/completion.py#return capture(ed, steps, menu_grid)"
+      "tests/parity/completion.py#def run(exe, reference, case):"
     ]
   },
   "tests-src/src/ui/completion.rs:1560/backspace_restores_completion_filter_matches": {

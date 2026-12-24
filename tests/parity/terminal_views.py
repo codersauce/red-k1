@@ -105,7 +105,7 @@ def menu_grid(ed, pattern=MENU_ROW):
     return (*grid(ed), colors)
 
 
-def capture(editor, steps, snapshot=grid):
+def capture(editor, steps, snapshot=grid, *, after_key=None):
     editor.send("q")
     editor.wait(lambda: "Take the guided tour" not in editor.screen)
     frames = []
@@ -114,6 +114,8 @@ def capture(editor, steps, snapshot=grid):
             editor.resize(*step)
         else:
             editor.send(step, frame=False)
+            if after_key is not None:
+                after_key(editor, step, frames[-1] if frames else None)
         # A key can produce zero or several frames, including plugin replies.
         stop = time.monotonic() + 0.15
         while time.monotonic() < stop:

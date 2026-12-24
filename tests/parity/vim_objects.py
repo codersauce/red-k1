@@ -92,7 +92,7 @@ def check_last_column(name, index, source, column, rust, port):
 
 
 def run(exe, reference, home, name, case, changed=True, helix=False, *, filename="file.txt",
-        overrides=(), prepare=None, welcome=True, inspect_reference=None, wait_for_edit=False):
+        overrides=(), prepare=None, welcome=True, inspect_reference=None, wait_for_edit=False, status_changes=()):
     source, steps, *expected = case
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     if helix:
@@ -104,17 +104,21 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
     ) as (ed, _):
         path = home / filename
         if welcome:
-            ed.send("q")
+            ed.send("q", frame=False)
+            ed.wait(lambda: "Take the guided tour" not in ed.screen)
         ed.sees("NOR" if helix else "NORMAL")
         for index, key in enumerate([*steps, ":w!\r", "u", ":w!\r"]):
             key, mode = key if isinstance(key, tuple) else (key, None)
             submitting = key == "\r" and ed.lines.get(ed.rows, "").startswith(("/", "?"))
             before = ed.frames
+            prior = ed.lines.get(ed.rows - 1, "")
             ed.send(key, frame=False)
+            if key in status_changes:
+                ed.wait(lambda: ed.lines.get(ed.rows - 1, "") != prior)
             if mode:
                 ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith(mode))
-            if wait_for_edit and index == len(steps) - 1:
-                # A pending operator may paint before its last key is handled.
+            if wait_for_edit and index in (len(steps) - 1, len(steps) + 1):
+                # Both the edit and the post-save undo must make the file dirty.
                 ed.wait(lambda: "[+]" in ed.lines.get(ed.rows - 1, ""))
             if submitting:
                 # A queued prompt frame can arrive before the operator

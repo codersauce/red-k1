@@ -39,10 +39,30 @@ CASES = [
 ]
 
 
+def after_key(ed, step, prior):
+    # An earlier popup redraw can arrive while Escape is still pending.
+    # Confirm a mode change before the next motion or undo goes to the file.
+    if step == ESC:
+        ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith("NORMAL"))
+    elif step.startswith(("i", "GA")):
+        ed.wait(lambda: ed.lines.get(ed.rows - 1, "").strip().startswith("INSERT"))
+        if step.startswith("GA "):
+            ed.wait(lambda: ed.native_cursor and ed.lines[ed.native_cursor[1]].endswith(step[2:]))
+        elif step == "iX":
+            ed.sees("helper Xhelper")
+    elif step in ("\t", "\r", "\x05"):
+        ed.wait(lambda: "╭─" not in ed.screen)
+    elif step in ("u", "\x12"):
+        ed.wait(lambda: ed.screen.split("\n")[:-2] != prior[0][:-2])
+    elif prior and prior[2] and (step == "\x7f" or step.isprintable()):
+        # These literal edits and Backspace all move the Insert cursor.
+        ed.wait(lambda: ed.native_cursor is not None and ed.native_cursor != prior[2])
+
+
 def run(exe, reference, case):
     name, content, options, steps = case
     with first_launch(exe, reference, name=name + ".txt", content=content, options=options) as (ed, _):
-        return capture(ed, steps, menu_grid)
+        return capture(ed, steps, menu_grid, after_key=after_key)
 
 
 if __name__ == "__main__":
