@@ -134,6 +134,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Keeping Vim snippet edits in the active field
+
+At `de15636` (tree `0955cf83`), the active snippet belongs to its original view and document revision. K1 records the insertion position when accepting a completion, keeps linked fields aligned and skips nested fields removed by a replacement. The [snippet tests](../tests/parity/vim_snippets.py) follow the caret and compare both the saved file and the local server’s copy through three undo steps, redo and another undo.
+
+The first Mac development run against the published 0.17.0 terminal matched 766 screens directly and checked 78 separately. One nested Tab case showed column 13 in Rust and column 14 in K1. All 300 saves passed. Six traces per build then showed the same caret position in all three builds. The initial difference remains unexplained.
+
+After the driver waited for the field cursor, all 30 histories passed against each of isolated Rust `80d78e10` and the release. Each run matched 767 styled screens directly, checked 78 using separate reference sessions and verified 300 saves per editor. The controls used literal linked values, omitted a removed child field or checked the replacement without the indentation from a modified Tab. In a four-case strict sample against the isolated build, 72 of 113 screens matched directly and 11 of 40 saves differed.
+
+The Mac build passed `make check`, 919 sanitizer checks including four new tests, and 82 process tests. Before the final cursor wait, the multi-cursor comparison against the isolated build matched 472 screens and 156 saves. Local server tests against each reference matched 71 screens, 19 saves and 11 requests.
+
 ### Keeping the Vim completion menu open across multiple edits
 
 At `5577af6` (tree `e7fc2cde`), typing at several carets can leave the original completion menu visible. K1 keeps its prefix and rejects stale edits and replies. Ctrl-Space requests suggestions for the updated range. Accepting a fresh suggestion applies it at the primary caret and retires the other carets.
