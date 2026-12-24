@@ -208,6 +208,24 @@ The frozen terminal passed all 33 groups against the complete Mac Rust `80d78e10
 | 19 Git dialog cases | 102 screens and 19 working tree and index checks |
 | 20 Vim routes | 48 screens |
 
+### Placing staged Git markers on the visible rows
+
+At `e7ec808` (tree `f02a4b82`), K1 maps index positions to the working file separately for each file, including in split panes. Staged markers wait for the working file comparison. An unstaged change on the same row takes priority. A successful empty result clears stale markers after a reset or commit.
+
+The initial Mac development comparison against the complete Rust terminal (`7f2a213e0d81`) passed one of six [position cases](../tests/parity/git_sign_positions.py). Overlap passed. Insertions, deletions, a change in the middle, shifts that cancel out and a clean refresh differed. The updated run also covered split panes.
+
+The first wider run passed 51 of 56 groups. Newly staged lines and clean commit or reset results needed precise position checks. The [marker controls](../tests/parity/git_sign_colors.py) identify each affected row, glyph and foreground color. Other cells, styles and cursors still need to match. The final 18 focused groups passed with those controls.
+
+| Area | Development checks |
+| --- | --- |
+| Staged positions | Seven histories and nine pane views |
+| Job completion order | Four cases and eight screens |
+| Dashboard | 32 histories, 208 screens and 205 index checks |
+| Commits | 19 cases, 119 screens and nine commits |
+| Dialogs | 19 cases and 102 screens |
+
+The separate Git draft ownership comparison with the reviewed plugin override initially matched 42 of 48 screens, including a difference during cancellation. In six K1 trials, markers returned after 196–211 ms, beyond the earlier 160 ms capture. The final override comparison passed all 48 screens. The Mac development build passed 18 process tests and 993 sanitizer tests.
+
 ### Waiting for a Vim Git hunk before the next edit
 
 At `e668e6c` (tree `8cb84938`), Vim waits for the bundled Git plugin to return a destination for `]h` or `[h`. K1 checks the starting pane, document revision, caret and file on disk before delivering the next key or continuing a mapping or macro. A failed request, a missing hunk, a changed target or a ten-second timeout stops the pending sequence. Escape and Ctrl-C cancel the jump and discard waiting keys.
