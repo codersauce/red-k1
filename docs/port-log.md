@@ -198,6 +198,12 @@ The frozen Apple Silicon archive at `cc34524` (terminal digest prefix `13f2ecce4
 
 At `21b6a57`, the Windows branch marked the receiver unused and kept the same wait behavior. Static checks on the rebuilt Windows console (`1ddee564f4fb`) and desktop (`fd49d75f0142`) passed without warnings. Eighteen focused sanitizer tests passed on Mac.
 
+### Checking indentation after Unicode edits
+
+The test-only change at `ad0ce18` added 19 Rust source examples to the [indentation driver](../tests/parity/indent_commands.py). Each example used LF, CRLF and bare CR, with both the expected column and a deliberately wrong column. The frozen Mac terminal from `cc34524` (`13f2ecce4920`) matched 114 CLI reports, 276 decisions and expected errors across 15 language IDs, and 17 conditional cases against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
+
+A [single-document test](../tests/indentation.k1) alternated `if café {` and `// 🦀` across 12 edits. The next line’s indentation alternated between eight and four columns. Twelve undos restored the original text and the four-column indent. Fourteen focused sanitizer checks and six filetype process tests passed.
+
 ### Toggling Markdown views in two panes
 
 The test-only update at `48a234e` used the same frozen `cc34524` binary. Six [split-pane cases](../tests/parity/markdown_rich.py) alternate F6 and a colon command for frontmatter, tables, Mermaid, math, concealment and extended marks. Each checks the source fragments visible in both panes and confirms that changing the view leaves the document clean. Four more cases cover literal, nested and highlighted text, a light theme and undo.
