@@ -15,7 +15,8 @@ The original editor, test inputs, Lua examples, logo and themed presentation der
 | [Red themes](runtime/themes/THIRD_PARTY.md) | Upstream theme catalog | [Theme notices](runtime/themes/licenses/) |
 | [Helix text object queries](runtime/queries/felix/README.md) | 25.07.1, via Red | [MPL 2.0](runtime/queries/felix/LICENSE) |
 | [Vim structural queries](runtime/queries/textobjects/README.md) | nvim-treesitter-textobjects 851e865, adapted by Red | [Apache 2.0](runtime/queries/textobjects/LICENSE.Apache-2.0) |
-| [Neovim](https://github.com/neovim/neovim) filetype registry and tests | v0.12.6 via [Red](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd/crates/red-filetype) | [Neovim and Vim notices](licenses/neovim.txt) |
+| [tmux syntax](https://github.com/neovim/neovim/blob/v0.12.6/runtime/syntax/tmux.vim) by Eric Pruitt | Neovim v0.12.6 via Red’s [keywords](https://github.com/codersauce/red/blob/80d78e105c2412f0e28e207764455e62c98f24f0/src/highlighter/tmux-keywords.txt) and [fixtures](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0/tests/fixtures/tmux) | [Neovim and Vim notices](licenses/neovim.txt) |
+| [Neovim](https://github.com/neovim/neovim) filetype registry and tests | v0.12.6 via [Red](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0/crates/red-filetype) | [Neovim and Vim notices](licenses/neovim.txt) |
 | [PCRE2](https://github.com/PCRE2Project/pcre2) | 10.49 | [PCRE2](licenses/pcre2.md) |
 | [Lua](https://www.lua.org/) and [json.lua](https://github.com/rxi/json.lua) | 5.5.1 and dbf4b2d | [Lua](licenses/lua-MIT.txt), [Lua sources](licenses/lua-src.txt), [json.lua](licenses/json-lua.txt) |
 | [miniz](https://github.com/richgel999/miniz/tree/174573d60290f447c13a2b1b3405de2b96e27d6c) | 3.1.0, in-memory PNG encoder for terminal graphics | [MIT](licenses/miniz.txt) |

@@ -14,7 +14,7 @@ At each milestone, record user-visible changes, differences from Rust Red, test 
 | Language conventions | [K1 v2026.12.02, Style](https://github.com/kolemannix/k1/blob/v2026.12.02/docs/ai_docs/k1.md#style) | Check ambiguous cases against the bundled tests and libraries. |
 | Existing replay fixtures | Rust Red [`9887f406`](https://github.com/codersauce/red/tree/9887f406e619eaad4c4599b5841a01e524690364) | Preserve these expectations through milestone 1. |
 | Frozen catalog | [Upstream Red `main` on 2026-12-20](https://github.com/codersauce/red/tree/705bf1bd203f49d99aeedd9468bad19a1ffa54bd) | Build `705bf1bd203f49d99aeedd9468bad19a1ffa54bd` in an isolated checkout with its lockfile. |
-| Current editor target | [Upstream Red `main` checked on 2026-12-23 UTC](https://github.com/codersauce/red/tree/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) | Compare new work against `a9af0d1feee8557da3e30a3a2dbe9032c2eae77c`. Keep historical evidence tied to its measured revision. |
+| Current editor target | [Rust Red on 2026-12-24 UTC](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0) | Compare new work against `80d78e105c2412f0e28e207764455e62c98f24f0`. Keep historical evidence tied to its measured revision. |
 
 [Two commits separate the Rust revisions](https://github.com/codersauce/red/compare/9887f406e619eaad4c4599b5841a01e524690364...705bf1bd203f49d99aeedd9468bad19a1ffa54bd). Include restored NeoTree folders and both Revide Mac DMGs. Record new upstream commits at each milestone boundary. Before final acceptance, pin the latest upstream commit again, list all changes since the target, and verify the affected features and full regression suite. State the exact accepted revision.
 
@@ -51,7 +51,7 @@ Keep the package versions and checksums of the full upstream build for acceptanc
 
 ### Red 0.17.0
 
-[Six commits](https://github.com/codersauce/red/compare/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) add 17 editor entries. The current catalog has 6,259. The [previous catalog and evidence](https://github.com/fcoury/red-k1/tree/7b884376dd1bab6e32e94cd79f3a0908da285147/tests/parity) cover `ec516f8d`. Preserve those results at that revision. Check the new target independently.
+[Six commits](https://github.com/codersauce/red/compare/ec516f8d5b57db916f0bbb2ecfc8f4183009ff87...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) add 17 editor entries. The catalog at `a9af0d1f` has 6,259. The [previous catalog and evidence](https://github.com/fcoury/red-k1/tree/7b884376dd1bab6e32e94cd79f3a0908da285147/tests/parity) cover `ec516f8d`. Preserve those results at that revision. Check the new target independently.
 
 | Upstream change | Checks |
 |---|---|
@@ -63,6 +63,21 @@ Keep the package versions and checksums of the full upstream build for acceptanc
 Use the [published 0.17.0 terminal](https://github.com/codersauce/red/releases/tag/v0.17.0) as a second reference. Its [tag](https://github.com/codersauce/red/tree/4da31e705ffa49919166cee24d485f17c1e9b531) predates the [16-file change](https://github.com/codersauce/red/compare/4da31e705ffa49919166cee24d485f17c1e9b531...a9af0d1feee8557da3e30a3a2dbe9032c2eae77c) that moves publication, file URI and text position helpers. Keep release results separate from the current catalog.
 
 The comparison-only terminal omits Revide, standalone Husk commands, the Husk language server and Wasm extensions. The complete locked build still needs Wasmtime 48.0.12, which the configured registry did not supply. Verify a full reference build and native clients before sign-off.
+
+### December 24 update
+
+[The next 25 commits](https://github.com/codersauce/red/compare/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c...80d78e105c2412f0e28e207764455e62c98f24f0) touch 72 files. The catalog at `80d78e10` has 6,308 editor entries. Counting repeated test names separately gives 61 additions and 12 removals. Keep the [6,259-entry catalog and results for `a9af0d1f`](https://github.com/fcoury/red-k1/tree/1828ff8c43a67bcb15463b9ebb4ae59cabd30af7/tests/parity) at that revision. Run each comparison again before crediting the new target.
+
+| Area | What to check |
+|---|---|
+| Documents and Vim | LF rows, embedded controls, CRLF, mapped yanks at EOF, clipboard payloads and the cursor after indentation changes |
+| Language servers | Slow readers, reload during save, capability objects, jumps without a server and positions after a lone CR |
+| Filetypes and syntax | RPM backups, XHTML without an extension, tmux detection, continued strings, palette colors and scrolled previews |
+| Plugins | Lua replacements for earlier host tests, failed persistence, stalled companions, bounded pattern matching, activation and reload |
+| Views and preferences | Shortcuts under panel rows, slow Git status, invalid colors, concurrent settings changes, macOS terminal input and disabled Markdown images |
+| Files and recovery | Restore around damaged Trash records. Preserve dirty, open and unfamiliar sessions. Leave automatic cleanup disabled until authorized. |
+
+[The following Vimlet update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) requires version 0.2.2. The configured registry supplied 0.2.1 at review time. Keep results for that update separate from `80d78e10`. Recheck paste placement, operators, Visual blocks and repeat when the new dependency becomes available.
 
 ## K1 review at each milestone
 
@@ -144,7 +159,7 @@ Start with [editor.k1](../editor.k1) and [build.k1](../build.k1). Give the long 
 - Publish the pasted document before asking a language server to format its changed range. Check what the server saw at request time, its UTF-16 positions, the document revision at reply time and both undo steps.
 - Preserve the bytes inside multiline strings during format on paste. Tabs and spaces of equal display width can have different values. Check the saved bytes, undo and the write notice, including a paste into an empty file.
 - Keep the full Visual target visible after a bound paste or deletion, including a selected newline. Repeating a binding must use the same range as moving away and back. Use the ordinary block paste as a control when a binding would remove text outside the rectangle. Dismissing an automatic completion must finish a block change on every selected row.
-- Join lines at the same character boundary for LF, CRLF and bare CR. Highlight a line break when a Visual edit will remove it. Keep movement and forward deletion working after a mapped `DeleteWord` in Insert, even when that command closes the undo step.
+- Join lines at the same character boundary for LF and CRLF. Keep a bare CR visible inside the row. Highlight a line break when a Visual edit will remove it. Keep movement and forward deletion working after a mapped `DeleteWord` in Insert, even when that command closes the undo step.
 - Keep Insert active across mapped saves. Split undo at the save point and at a successful reload. Dot repeats typed text only. A write, even one that failed, must never run again as a side effect of dot.
 - Keep dot-repeat in Normal mode when a Backspace cannot remove anything. When repeating a single-row Visual edit, include a line break only if the original selection included it. Repeat the entire paste with the active register. For ordinary keys, undo returns to the cursor where the repeat began. A direct action binding instead records the active endpoint of the reconstructed selection. Verify both positions with the next deletion.
 - Return success on confirmed session shutdown, purge only the removed plugin’s data, and shrink docks before they obscure the active edit target. See [#551](https://github.com/codersauce/red/issues/551), [#552](https://github.com/codersauce/red/issues/552) and [#553](https://github.com/codersauce/red/issues/553).

@@ -133,16 +133,16 @@
       "7f7af97e2a9e65c85985a8dd3a9d494540ab67a62c5ebc057aa14f92a9418576"
     ],
     "tests-crates": [
-      581,
-      "d80d06011d2803472ce88dc41ef2f2d1f53ddb351090df23ce2157911e692634"
+      583,
+      "a6593a443f7516d7b1333c918b49badff93e49b348b8256e728d4864f7a4ac98"
     ],
     "tests-src": [
-      3500,
-      "93febb3fb1b1a3abdbc6529f425b44eaa8b24c510adb80482a4e2f238393a0dc"
+      3538,
+      "c27287c6dd1b0690c606943385eb6f71f5dc273f1d9f1b79e35449150b9f05d7"
     ],
     "tests-tests": [
-      832,
-      "79df3a606175a1d06e21ac54aa65e51b0d638c79fc85831fc4e8ff05dcd9c7cd"
+      833,
+      "1667c2a0e1f12f25fd94dd90ed2485fc67419d4db3e7859b1a6cd35beb5ce88c"
     ],
     "theme": [
       134,
@@ -153,5 +153,5 @@
       "88618e5139afac4ed0e64e5ab4777cddc6b2195dcccac139082f587e5c6fbfe1"
     ]
   },
-  "red": "a9af0d1feee8557da3e30a3a2dbe9032c2eae77c"
+  "red": "80d78e105c2412f0e28e207764455e62c98f24f0"
 }
