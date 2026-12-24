@@ -211,6 +211,10 @@ The final Mac development build ran [47 selection workflows](../tests/parity/git
 
 The build passed 983 sanitizer tests and 64 focused checks. After correcting an earlier invocation that named the missing `plugin_reload_test` Python module, the process run had 64 passes and two skips. Two initial [Git draft ownership](#keeping-git-submit-and-cancel-tied-to-the-original-draft) groups failed with the older embedded plugin. Using the `ee5bda74` Git plugin on the isolated `80d78e10` host matched eight cases and 48 screens.
 
+An earlier wider Mac development run passed 49 of 50 groups against isolated Rust `80d78e10`. At step five of `stage-change`, after staging, unstaging and leaving the view, the `▁` marker was brighter in Rust (RGB 229, 72, 77) than in K1 (123, 44, 49). The files and indexes matched. Six paired repeats and five later pairs, including a 1.55-second wait per editor, showed the dim marker in both. The original cause remains open.
+
+The frozen Apple Silicon archive at `987d3e4` (terminal digest prefix `ad5780fc9c00`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 983 tests per runtime configuration. The process suite took 205.937 seconds, with 606 passes and three skips. Strict signature verification and hidden AppKit checks passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,053 ms. A guest and other validation work overlapped parts of the build.
+
 ### Preserving Shift across terminal clients and session owners
 
 At `8b2ef79` (tree `bd0aeaa2`), K1 keeps Ctrl, Alt and Shift when resolving shortcuts on letters and Space. Insert mode preserves the case of the actual text. In Vim Normal mode, `Space m` opens Messages and `Space s` opens Statusline Layout. A custom binding takes precedence.
