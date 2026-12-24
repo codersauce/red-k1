@@ -130,6 +130,8 @@ Eight new [keyboard histories](../tests/parity/helix_wheel.py) also covered Alt-
 
 Before the final adjustment to preserve the picker mode for Visual actions, 36 groups passed against the isolated build. The full scrolling comparison included 258 matching screens, 68 separate cursor checks and 80 saves. The 93 binding histories matched 769 screens and 136 saves. The 43 completion histories covered 442 screens, 79 requests and 65 saves. After the adjustment, six focused groups passed, including the eight new keyboard histories. The build also passed 68 sanitizer checks.
 
+The frozen Apple Silicon archive at `b2d395d` (terminal digest prefix `d973bbf27805`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 894 tests per runtime configuration. Of 553 process tests, 550 passed and three skipped in 155.677 seconds. The desktop build passed strict signature verification and hidden AppKit checks for saving, menus, the project tree and input, with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,203 ms while a Debian guest and other checks ran.
+
 ### Showing the active keys for sample annotations
 
 At `8d7bd75`, the replace and clear hints for a sample comment come from the active standalone bindings. An unbound clear action has no hint. After adding a comment from Vim Visual mode, the cursor returns to the start of the range. Helix keeps its selection.
