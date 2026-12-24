@@ -158,15 +158,15 @@ def trial(exe, rust, root, case, theme=None):
     return frames
 
 
-def compare(red, names, themes):
+def compare(red, names, themes, cases=CASES):
     count = runs = 0
     for theme in themes:
         for name in names:
             with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-panel-") as tmp:
                 root = Path(tmp).resolve() / "home"
-                old = trial(red, True, root, CASES[name], theme)
+                old = trial(red, True, root, cases[name], theme)
                 root.rename(root.with_name("reference"))
-                new = trial(BINARY, False, root, CASES[name], theme)
+                new = trial(BINARY, False, root, cases[name], theme)
                 for index, (a, b) in enumerate(zip(old, new, strict=True)):
                     assert not (diff := difference(a, b)), (theme, name, index, diff)
                     count += 1

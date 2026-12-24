@@ -141,8 +141,46 @@ ns for reading-point {
   }
 }
 
+// Prompt borders are part of the viewport, not part of the selectable
+// line. Land on the first glyph and include the heading when it fits.
+fn prompt-jump(layer: *view, backwards: bool, count: size) {
+  let bounds = transcript-layout(layer)
+  let lines = bounds.lines
+  let visible = bounds.visible.max(1)
+  // While following new output, [p starts beyond the last prompt.
+  let current = if layer.scrollback-held layer.transcript-row ? bounds.offset else lines.len()
+  let index = if backwards current.min(lines.len() - 1) else current
+  let found: ?{ start: size, row: size } = :none
+  let left = count
+  while index >= 0 and index < lines.len() {
+    let start = index
+    index = index + (if backwards -1 else 1)
+    if not lines.[start].style is :top continue
+    let row = start + 1
+    while row < lines.len() and (lines.[row].style is :heading or
+          (lines.[row].style is :prompt and lines.[row].content.is-empty())) { row = row + 1 }
+    if row >= lines.len() or not lines.[row].style is :prompt continue
+    if row == current and layer.transcript-column <= lines.[row].start() continue
+    if backwards and row > current continue
+    found = :some .{ start, row }
+    left = left - 1
+    if left == 0 break
+  }
+  require found is :some hit else { return }
+  layer.transcript-goal = :none
+  layer.transcript-initialized = true
+  let first = hit.start.min((lines.len() - visible).max(0))
+  let point = reading-point.{ lines, row = hit.row, byte = 0 }
+  point.reveal(layer, bounds, first, false)
+}
+
 ns for app {
   fn transcript-key(*self, layer: *view, key: string): bool {
+    if layer.reader-prefix is :jump jump {
+      layer.reader-prefix = :idle
+      if key == "p" prompt-jump(layer, jump.backwards, jump.count)
+      return key != "<Tab>" and key != "<S-Tab>"
+    }
     let count = layer.motion-count.max(1)
     let search: ?panel-find = :none
     if layer.reader-prefix is :find pending {
@@ -163,9 +201,12 @@ ns for app {
       }
       layer.motion-count = 0
       if self.transcript-select(layer, key) return true
-      if key == "m" and layer.transcript-selection.is-none() {
-        self.open-turn-actions(layer)
-        return true
+      if layer.transcript-selection.is-none() {
+        if key == "m" { self.open-turn-actions(layer); return true }
+        if key == "[" or key == "]" {
+          layer.reader-prefix = :jump .{ count, backwards = key == "[" }
+          return true
+        }
       }
       if key == "f" or key == "F" or key == "t" or key == "T" {
         layer.reader-prefix = :find .{ count, backwards = key == "F" or key == "T", till = key == "t" or key == "T" }
@@ -251,18 +292,25 @@ fn transcript-motion(layer: *view, key: string, count: size, search: ?panel-find
   // Following a resized tail changes the displayed offset. A motion
   // reveals its destination from the last explicit scroll position.
   let tail = search.is-none() and key == "G"
-  let first = if tail (lines.len() - visible).max(0)
-              else layer.transcript-start.min(point.row).max(point.row + 1 - visible)
-  layer.top = if tail 0 else (lines.len() - visible - first).max(0)
-  layer.scrollback-held = not tail
-  layer.transcript-row = :some point.row
-  layer.transcript-start = first
-  layer.transcript-column = point.column()
-  if layer.transcript-selection is :some mark {
-    let head = bounds.offset-at(point.row, layer.transcript-column)
-    layer.transcript-selection = :some (mark | .{ head })
-  }
+  point.reveal(layer, bounds, layer.transcript-start, tail)
   true
+}
+
+ns for reading-point {
+  fn reveal(self, layer: *view, bounds: transcript-geometry, start: size, tail: bool) {
+    let visible = bounds.visible.max(1)
+    let limit = (self.lines.len() - visible).max(0)
+    let first = if tail limit else start.min(self.row).max(self.row + 1 - visible)
+    layer.top = (limit - first).max(0)
+    layer.scrollback-held = not tail
+    layer.transcript-row = :some self.row
+    layer.transcript-start = first
+    layer.transcript-column = self.column()
+    if layer.transcript-selection is :some mark {
+      let head = bounds.offset-at(self.row, layer.transcript-column)
+      layer.transcript-selection = :some (mark | .{ head })
+    }
+  }
 }
 
 // Copy the source text, including Markdown, regardless of how many

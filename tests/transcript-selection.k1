@@ -130,6 +130,45 @@
     assert(not a.transcript-key(next, "x"))
   }
 
+  fn(test-runtime) prompt-jumps-resolve-the-current-cards-after-each-publication() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("source.txt", "intact", :none)
+    a.surface-size(120, 18)
+    let worker = connect(a, "history")
+    let layer = open(a, worker, "old")
+    let reserved: size = 0
+    for generation in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      key(a, "G")
+      key(a, "[")
+      let blocks: list[json] = []
+      for n in 0.until(6) {
+        blocks.append(std/json/to-value(.{ id = "q$n", kind = "user", text = "Question $n" }))
+        blocks.append(std/json/to-value(.{ id = "a$n", kind = "agent", text = "Reply $n" }))
+      }
+      blocks.append(std/json/to-value(.{ id = "pending", kind = "queued", text = "Later $generation" }))
+      let _ = a.replace-transcript(worker, layer, :array blocks.as-span()).!
+      mem/current-arena().pop-to-mark(mark)
+      for k in ["p", "V", "y"]: span[string] { key(a, k) }
+      assert-equals(a.vim.registers.[0].value, "Later $generation\n")
+      for k in ["2", "[", "p"]: span[string] { key(a, k) }
+      let bounds = editor/transcript-layout(layer)
+      assert(bounds.lines.[bounds.offset].style is :top)
+      assert-equals(bounds.lines.[layer.transcript-row.!].content, "Question 4")
+      for k in ["9", "[", "p", "V", "y"]: span[string] { key(a, k) }
+      assert-equals(a.vim.registers.[0].value, "Question 0\n")
+      for k in ["]", "p", "V", "y"]: span[string] { key(a, k) }
+      assert-equals(a.vim.registers.[0].value, "Question 1\n")
+      mem/current-arena().pop-to-mark(mark)
+      if generation == 2 { reserved = lifetime/census/live }
+      if generation > 2 assert-equals(lifetime/census/live, reserved)
+    }
+    assert(a.text().matches("intact"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) pointer-release-cannot-retarget-a-new-panel-with-the-same-name() {
     let a = editor/new()
     defer editor/destroy(a)

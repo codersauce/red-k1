@@ -1011,6 +1011,8 @@ Run `python3 tests/parity/panel_selection.py .cache/editor-update/target/release
 
 Run `python3 tests/parity/panel_motion.py .cache/editor-update/target/release/red` for forward and backward character searches, repeats, counts, cancellation, paragraphs and Unicode. For the six digit cases, also run a second reference session with horizontal motions to select the intended range. Compare the cells from the target keystroke onward against this session. Keep the first reference's count and saved bytes under test. Use `number --strict` to see the raw differences.
 
+Run `python3 tests/parity/panel_jumps.py .cache/editor-update/target/release/red` for [prompt navigation](panel_jumps.py). Compare each destination, its heading, the copied text and undo in short and long transcripts. Check queued prompts, counts beyond the available history, an unknown continuation and Escape.
+
 Run `python3 tests/parity/panel_clipboard.py .cache/editor-update/target/release/red` for the [in-memory clipboard client](panel_clipboard.py). It checks explicit copies, clicks, repeated releases and both clipboard settings. No desktop clipboard is involved.
 
 All 32 owner snapshots compare the unsent text and grapheme cursor along with the rest of the report. The [restore test](../panel_draft_test.py) checks that reopening an empty panel restores its saved prompt and that a newer edit wins. [Draft lifetime tests](../panel-drafts.k1) cover ownership, stale instances, malformed data and repeated restores. [Panel lifetime checks](../plugin-panels.k1) exercise repeated replacement and a rejected action update.

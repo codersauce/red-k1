@@ -12,7 +12,9 @@ type surface = either(u8) { panel, workspace, overlay, decorations, gutter, bar 
 type text-focus = either(u8) { prompt, transcript, actions }
 
 type panel-find = { backwards: bool, till: bool, code: i32 }
-type reader-prefix = either(u8) { idle, find({ count: size, backwards: bool, till: bool }) }
+type reader-prefix = either(u8) {
+  idle, find({ count: size, backwards: bool, till: bool }), jump({ count: size, backwards: bool })
+}
 
 type view = {
   owner: lifetime/region,
