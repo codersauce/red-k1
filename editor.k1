@@ -239,6 +239,7 @@ type app = {
   chooser: picker/state,
   blocked-input: string,
   completion: completion/state,
+  resolving: completion/resolution,
   signature: signature-help/state,
   hover: hover/state,
   rename: rename-field,

@@ -1,0 +1,143 @@
+#if k1/test ns test-completion-resolution {
+  use std/json/json
+
+  fn server(a: *editor/app): *lsp/server {
+    let s = lsp/spawn("rust", std/json/to-value(.{ command = "cat" }), a.root).!
+    a.servers.append-in(a.registry.space(), s)
+    s.ready = true
+    s.sync = 2
+    s.capabilities = std/json/to-value(.{ completionProvider = .{ resolveProvider = true } })
+    a.active().language.attach(s, "rust")
+    let _ = a.publish-language(a.active())
+    s
+  }
+
+  fn offer(a: *editor/app, s: *lsp/server, commit: string): size {
+    let mark = mem/current-arena().mark()
+    let menu = a.completion.&
+    menu.begin(a, 0)
+    menu.original = .{ start = .0, end = lsp/locate(a.text(), a.view().cursor) }
+    menu.server = s.started
+    let serial = s.serial
+    let item = std/json/to-value(.{
+      label = "Widget", data = .{ token = "selected-$serial" },
+      commitCharacters = [";"]: span[string]
+    })
+    let other = std/json/to-value(.{ label = "Other", data = editor/repeated("x", 131072) })
+    menu.merge(:array [item, other], "Wi")
+    assert(menu.visible(a))
+    a.key(commit)
+    mem/current-arena().pop-to-mark(mark)
+    assert(a.resolving.pending.is-some())
+    let task = a.resolving.pending.!
+    assert-equals(value/prop(value/field(task.original, "data"), "token"), "selected-$serial")
+    assert(menu.memory.memory.is-none())
+    assert(a.resolving.memory.reserved() < 131072)
+    task.wire
+  }
+
+  fn result(wire: size): json {
+    std/json/to-value(.{ id = wire, result = .{ label = "Widget" } })
+  }
+
+  fn(test-runtime) finishing-a-resolution-does-not-keep-the-list-or-an-old-request-alive() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("example.rs", "Wi", :none)
+    a.start-insert(2)
+    let s = server(a)
+    let reserved: size = 0
+    for round in 0.until(24) {
+      let mark = mem/current-arena().mark()
+      let old = offer(a, s, "<Tab>")
+      let latest = offer(a, s, "<Tab>")
+      a.language-message(s, result(old))
+      assert(b.data.text.matches("Wi"))
+      assert-equals(a.resolving.pending.!.wire, latest)
+      if round == 0 { reserved = a.resolving.memory.reserved() }
+      assert-equals(a.resolving.memory.reserved(), reserved)
+      let foreign = lsp/server.0 | .{ started = s.started + 1, ready = true }
+      assert(not completion/receive(a, foreign.&, latest, result(latest)))
+      assert(b.data.text.matches("Wi"))
+      if round % 2 == 0 {
+        a.language-message(s, result(latest))
+      } else {
+        a.resolving.pending.!.since = 0
+        assert(completion/expire(a))
+      }
+      assert(b.data.text.matches("Widget"))
+      assert(a.resolving.memory.memory.is-none())
+      test-editor/keys(a, ["<Esc>", "u"])
+      assert(b.data.text.matches("Wi"))
+      a.start-insert(2)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    // This byte sink cannot answer an LSP shutdown request.
+    s.ready = false
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) document-window-revision-and-source-own-an-import() {
+    for choice in 0.until(5) {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let other = a.install("other.rs", "Wi", :none)
+      let b = a.install("file.rs", "Wi", :none)
+      a.start-insert(2)
+      let s = server(a)
+      defer { s.ready = false }
+      let wire = offer(a, s, "<Tab>")
+      if choice is {
+        0 -> a.switch-to(other),
+        1 -> assert(a.split(true)),
+        2 -> { b.generation = b.generation + 1 },
+        3 -> test-editor/keys(a, ["x", "<BS>"]),
+        _ -> { a.tree.focus = true }
+      }
+      a.language-message(s, result(wire))
+      assert(b.data.text.matches("Wi") and other.data.text.matches("Wi"))
+      assert(a.resolving.memory.memory.is-none())
+    }
+  }
+
+  fn(test-runtime) moving-back-or-restarting-the-source-cannot-revive-an-import() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("file.rs", "Wi", :none)
+    a.start-insert(2)
+    let s = server(a)
+    defer { s.ready = false }
+    let wire = offer(a, s, "<Tab>")
+    test-editor/keys(a, ["<Left>", "<Right>"])
+    assert-equals(a.view().cursor, 2)
+    assert(a.resolving.memory.memory.is-none())
+    a.language-message(s, result(wire))
+    assert(b.data.text.matches("Wi"))
+    let next = offer(a, s, "<Tab>")
+    s.started = s.started + 1
+    assert(completion/expire(a))
+    a.language-message(s, result(next))
+    assert(a.resolving.memory.memory.is-none())
+    assert(b.data.text.matches("Wi"))
+  }
+
+  fn(test-runtime) punctuation-precedes-the-next-key-and-a-late-edit-is-ignored() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("file.rs", "Wi", :none)
+    a.start-insert(2)
+    let s = server(a)
+    defer { s.ready = false }
+    let wire = offer(a, s, ";")
+    a.key("Q")
+    assert(b.data.text.matches("Widget;Q"))
+    assert(a.resolving.memory.memory.is-none())
+    a.language-message(s, result(wire))
+    assert(b.data.text.matches("Widget;Q"))
+    test-editor/keys(a, ["<Esc>", "u"])
+    assert(b.data.text.matches("Widget;"))
+    a.key("u")
+    assert(b.data.text.matches("Wi"))
+  }
+}

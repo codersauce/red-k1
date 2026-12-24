@@ -127,7 +127,12 @@ let CAPABILITIES: json = std/json/to-value(
       publishDiagnostics = .{ versionSupport = true, relatedInformation = true },
       synchronization    = .{ didSave = true },
       inlayHint          = .{ dynamicRegistration = false },
-      completion         = .{ completionItem = .{ snippetSupport = true } }
+      completion         = .{ completionItem = .{
+        snippetSupport = true,
+        commitCharactersSupport = true,
+        labelDetailsSupport = true,
+        resolveSupport = .{ properties = ["additionalTextEdits"]: span[string] }
+      } }
     }
   }
 )

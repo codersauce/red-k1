@@ -16,6 +16,24 @@ type item = {
   payload: json
 }
 
+fn server-item(entry: json): ?item {
+  let name = value/prop(entry, "label")
+  if name.is-empty() return :none
+  let label = name.drop-while(fn c. c.is-ascii-space())
+  while label.starts-with("•") { label = label.drop("•".len()).drop-while(fn c. c.is-ascii-space()) }
+  let details = value/field(entry, "labelDetails")
+  :some .{
+    label,
+    detail      = value/prop(details, "detail"),
+    description = value/prop(details, "description"),
+    filter      = value/str(value/field(entry, "filterText"), label),
+    sort        = value/str(value/field(entry, "sortText"), name),
+    kind        = value/number(value/field(entry, "kind"), 0),
+    preferred   = value/yes(value/field(entry, "preselect"), false),
+    payload     = entry
+  }
+}
+
 type hit = { index: size, rank: size, score: size }
 type change = { main: lsp/patch, extra: list[lsp/patch], snippet: ?snippet/expansion }
 
@@ -29,6 +47,7 @@ type state = {
   prefix: size,
   preview: projection,
   origin: lsp/anchor,
+  initial-revision: size,
   follow: ?*multi-filter,
   start: size,
   scheduled: ?u64,
@@ -80,6 +99,7 @@ ns for state {
     self.close()
     if a.hx.enabled { self.selection = :some a.selection-owner() }
     self.origin = lsp/anchor/capture(a)
+    self.initial-revision = self.origin.revision
     self.start = start
     if self.selection.is-some() {
       self.checkpoint = a.hx.last.events.len
@@ -134,22 +154,9 @@ ns for state {
     let labels = std/set/new[string]()
     let words = self.items.len
     for entry in data {
-      let name = value/prop(entry, "label")
-      if name.is-empty() continue
-      let label = name.drop-while(fn c. c.is-ascii-space())
-      while label.starts-with("•") { label = label.drop("•".len()).drop-while(fn c. c.is-ascii-space()) }
-      let _ = labels.add(editor/transformed(name, "gu"))
-      let details = value/field(entry, "labelDetails")
-      self.items.append-in(a, .{
-        label,
-        detail      = value/prop(details, "detail"),
-        description = value/prop(details, "description"),
-        filter      = value/str(value/field(entry, "filterText"), label),
-        sort        = value/str(value/field(entry, "sortText"), name),
-        kind        = value/number(value/field(entry, "kind"), 0),
-        preferred   = value/yes(value/field(entry, "preselect"), false),
-        payload     = entry
-      })
+      require server-item(entry) is :some candidate else { continue }
+      let _ = labels.add(editor/transformed(value/prop(entry, "label"), "gu"))
+      self.items.append-in(a, candidate)
     }
     // Keep overloaded server items. Only remove shadowed buffer words.
     let live: size = 0

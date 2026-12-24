@@ -107,7 +107,7 @@ ns for app {
         current  = .{ start = lsp/locate(t, menu.start), end = lsp/locate(t, at) }
       }
     }
-    let primary: lsp/patch = if item.get("textEdit") is :some edit {
+    let primary: lsp/patch = if item.get("textEdit") is :some edit and not edit is :null {
       lsp/read-edit(t, edit, change, true).try
     } else .{
       start = menu.start,

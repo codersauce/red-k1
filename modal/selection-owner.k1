@@ -8,6 +8,11 @@ type selection-owner = {
 }
 
 ns for app {
+  fn file-selection-active(*self): bool {
+    if self.prompt-active() or self.current-panel().is-some() or self.visible-workspace().is-some() return false
+    not (self.tree.focus or self.status.open or self.comparison.open or self.shortcuts.open or self.browser.open)
+  }
+
   fn selection-owner(*self): selection-owner {
     let b = self.active()
     let w = self.view()
@@ -37,7 +42,6 @@ ns for selection-owner {
     }
     let b = a.active()
     if b.generation != self.generation or b.data.revision != self.revision return false
-    if a.prompt-active() or a.current-panel().is-some() or a.visible-workspace().is-some() return false
-    not (a.tree.focus or a.status.open or a.comparison.open or a.shortcuts.open or a.browser.open)
+    a.file-selection-active()
   }
 }

@@ -26,7 +26,11 @@ ns for app {
         return true
       }
     }
-    if menu.selected().is-some() {
+    if menu.selected() is :some choice {
+      if menu.preview.issue.is-empty() and completion/start(self, choice, "", if (key == "<Enter>") "" else key) {
+        menu.close()
+        return true
+      }
       let before = menu.origin
       if self.hx-accept-completion() is :err issue {
         self.warn(issue)

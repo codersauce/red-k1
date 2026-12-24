@@ -749,6 +749,7 @@ python3 tests/parity/completion_server.py .cache/reference/target/release/red
 python3 tests/parity/vim_multi_completion.py .cache/editor-update/target/release/red
 python3 tests/parity/vim_snippets.py .cache/editor-update/target/release/red
 python3 tests/parity/snippet_menu.py .cache/editor-update/target/release/red
+python3 tests/parity/completion_resolve.py .cache/editor-update/target/release/red
 ```
 
 The [word cases](completion.py) compare each terminal grid, menu colors, bold matches, selection, caret, undo and redo. The [local server](completion_server.py) waits for an explicit release before it answers. The test compares the visible choices before and after the reply, UTF-16 request positions, trigger characters, saved bytes and undo. Cases cover typing during a request, retaining a manually selected word and dismissing a pending update.
@@ -758,6 +759,14 @@ The [word cases](completion.py) compare each terminal grid, menu colors, bold ma
 [Snippet tests](vim_snippets.py) check the active field, cursor, file and local server copy through three undo steps, redo and a second undo. The driver records both editors' original results. For linked fields it also runs Rust with each expected mirror value written literally. For replaced nested fields it uses the same initial text without a child stop. After a modified Tab it checks the replacement against a run without the indentation. For a field next to the final stop, a control puts the typed separator literally in the snippet, outside the argument. Use `--strict` for direct comparisons only.
 
 [Completion inside a snippet](snippet_menu.py) checks Tab and Shift-Tab while filling a call. A visible choice should win on Tab. Once a filter has no matches, the field owns navigation again. A local server also returns a second completion with an import above the call. The driver checks the shifted arguments and every undo step in the buffer, the server copy and the saved file.
+
+[Deferred completion](completion_resolve.py) holds replies from a [local language server](../resolve_lsp_fixture.py) while Vim or Helix accepts a candidate, filters it or continues typing. The driver compares the editor grids, writes, undo, open document and requests. In the two-server cases it checks that the server without completion support receives document updates and no completion requests. Use `--strict` to include the original empty-label outcomes. The default also checks a separate response with the expected text or import and counts any extra K1 requests.
+
+For an installed Rust toolchain with rust-analyzer and the Rust sources, run the following from the checkout. The [driver](rust_import.py) creates a temporary crate with no dependencies and keeps Cargo offline. It waits for the original missing-name diagnostic, then compares the popup, imported symbol and undo history before saving. Two further redo and undo cycles check exact file contents.
+
+```fish
+python3 tests/parity/rust_import.py .cache/editor-update/target/release/red --rust-analyzer (rustup which rust-analyzer)
+```
 
 ## Compare themes and appearance
 

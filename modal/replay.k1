@@ -300,6 +300,7 @@ ns for app {
   }
 
   fn deliver(*self, s: stroke) {
+    if self.resolving.pending.is-some() completion/before-input(self)
     // A pasted escape and a recorded macro cannot release this guard.
     if self.blocked-input.non-empty() {
       if (not s.paste) and self.vim.depth == 0 and s.value == "<Esc>" {

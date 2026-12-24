@@ -462,7 +462,10 @@ ns for app {
         if self.chooser.themes.settings and k == " " return
         if k != "<Enter>" and k != "<C-s>" and (not self.mode is :agent) self.key(k)
       },
-      :mouse m -> { if self.blocked-input.is-empty() and commands/key-prefix(self).is-empty() self.click(m) },
+      :mouse m -> {
+        completion/before-input(self)
+        if self.blocked-input.is-empty() and commands/key-prefix(self).is-empty() self.click(m)
+      },
       :paste value -> self.paste(value),
       :problem msg -> self.warn(msg),
       :appearance light -> self.appearance(light),

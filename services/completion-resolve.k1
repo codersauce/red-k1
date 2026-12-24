@@ -1,0 +1,213 @@
+// Keep only the chosen server item while its optional import edits are
+// in flight. The visible list and any document previews can close now.
+ns completion
+use std/json/json
+use std/time
+use editor/app
+
+type resolution = { memory: lifetime/region, pending: ?*lookup }
+type lookup = {
+  menu: state,
+  wire: size,
+  since: u64,
+  refreshing: bool,
+  retried: bool,
+  original: json,
+  commit: string,
+  next-key: string,
+  multi: bool
+}
+
+ns for resolution {
+  fn clear(*self) {
+    self.memory.release()
+    self.* = .0
+  }
+}
+
+fn needs-imports(item: json): bool {
+  value/elements(value/nested(item, "data", "imports")).non-empty()
+}
+
+fn deferred(s: *lsp/server, item: json): bool {
+  let data = value/field(item, "data")
+  if data is :null or value/elements(value/field(item, "additionalTextEdits")).non-empty() return false
+  // Some rust-analyzer versions send import candidates even when
+  // resolveProvider is false.
+  value/yes(value/nested(s.capabilities, "completionProvider", "resolveProvider"), false) or
+    needs-imports(item)
+}
+
+fn resolve-params(item: json): json {
+  // The source server and local ranking are private to this editor.
+  let fields: list[{ key: string, value: json }] = []
+  for name in [
+    "label", "labelDetails", "kind", "detail", "documentation", "deprecated", "preselect",
+    "sortText", "filterText", "insertText", "insertTextFormat", "textEdit", "additionalTextEdits",
+    "command", "data", "commitCharacters"
+  ]: span[string] {
+    let part = value/field(item, name)
+    if name == "labelDetails" and part is :object _ {
+      part = std/json/to-value(.{
+        detail = value/field(part, "detail"), description = value/field(part, "description")
+      })
+    }
+    fields.append(.{ key = name, value = part })
+  }
+  :object fields.as-span()
+}
+
+fn refreshed(original: json, reply: json): ?json {
+  let best: ?json = :none
+  let count: size = 0
+  for candidate in value/elements(reply.get("items") ? reply).take(1000) {
+    if value/prop(candidate, "label") != value/prop(original, "label") continue
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    let match = true
+    for field in ["kind", "labelDetails", "detail"]: span[string] {
+      if not config/same-values(value/field(original, field), value/field(candidate, field)) {
+        match = false
+        break
+      }
+    }
+    if not match continue
+    if config/same-values(value/field(original, "data"), value/field(candidate, "data")) return :some candidate
+    count = count + 1
+    best = :some candidate
+  }
+  if count == 1 best else :none
+}
+
+fn start(a: *app, item: item, commit: string, next-key: string): bool {
+  let menu = a.completion.&
+  if menu.server == 0 or item.payload is :null or not menu.current(a) return false
+  require a.active().language.source(menu.server) is :some doc and doc.server is :some s else { return false }
+  if not deferred(s, item.payload) return false
+  let slot = a.resolving.&
+  slot.clear()
+  let m = slot.memory.space()
+  let refresh = menu.selection.is-none() and menu.initial-revision != menu.origin.revision
+  let saved = state.0 | .{
+    server = menu.server, origin = menu.origin, start = menu.start, original = menu.original,
+    selection = menu.selection, checkpoint = menu.checkpoint, prefix = menu.prefix
+  }
+  let p = m.new(lookup.{
+    menu = saved, wire = 0, since = time/read-cpu-counter(), refreshing = refresh, retried = false,
+    original = value/retained(item.payload, m), commit = commit.copied-in(m),
+    next-key = next-key.copied-in(m), multi = a.owns-multi()
+  })
+  doc.publish(a.active().data.&, a.active().file.path)
+  if refresh p.refresh(a, s, doc.uri) else p.resolve(s)
+  if s.failed { slot.clear(); return false }
+  slot.pending = :some p
+  true
+}
+
+ns for lookup {
+  fn refresh(*self, a: *app, s: *lsp/server, uri: string) {
+    let request = std/json/to-value(.{
+      textDocument = .{ uri }, position = lsp/locate(a.text(), a.view().cursor)
+    })
+    let params = value/with-field(request, "context", std/json/to-value(.{ triggerKind = 1 }))
+    self.refreshing = true
+    self.wire = s.request("textDocument/completion", std/json/to-string(params))
+  }
+
+  fn resolve(*self, s: *lsp/server) {
+    self.refreshing = false
+    self.wire = s.request("completionItem/resolve", std/json/to-string(resolve-params(self.original)))
+  }
+
+  fn current(*self, a: *app): bool {
+    self.menu.current(a) and self.multi == a.owns-multi() and a.completion.origin.document == 0 and
+      a.blocked-input.is-empty() and a.file-selection-active() and not a.chat.asking()
+  }
+}
+
+fn finish(a: *app, p: *lookup, result: json) {
+  // Detach before replaying the held key. It can start another request.
+  let held = a.resolving
+  a.resolving = .0
+  defer held.clear()
+  if not p.current(a) {
+    if a.completion.origin.document == 0 {
+      if p.refreshing a.notice("completion refresh response is stale; buffer or cursor changed")
+      else a.notice("completion resolve response is stale; buffer or cursor changed")
+    }
+    return
+  }
+  let chosen = server-item(result) ? server-item(p.original).!
+  let before = a.observe-input()
+  let origin = p.menu.origin
+  a.completion = p.menu
+  let accepted = true
+  if p.menu.selection.is-some() {
+    a.completion.preview.prepare(a, chosen)
+    if a.hx-accept-completion() is :err issue { a.warn(issue); accepted = false }
+  } else {
+    accepted = a.insert-completion(chosen, p.commit)
+    a.completion.close()
+  }
+  if not accepted return
+  if origin.revision != a.active().data.revision {
+    a.notify-buffer-change(a.active(), false)
+    let _ = a.publish-language(a.active())
+  }
+  if before is :some state a.notify-input(state, "ApplyResolvedCompletion", local = true)
+  if p.next-key.non-empty() {
+    a.edit-input(.{ value = p.next-key, paste = false }, :none)
+  } else if p.menu.selection.is-some() {
+    a.observe-signature(origin, "", true)
+  } else if p.commit.non-empty() a.update-completion(p.commit)
+}
+
+fn receive(a: *app, s: *lsp/server, id: size, msg: json): bool {
+  require a.resolving.pending is :some p and p.wire == id and p.menu.server == s.started else { return false }
+  let result = value/field(msg, "result")
+  if msg.get("error").is-some() or not p.current(a) {
+    finish(a, p, p.original)
+  } else if p.refreshing {
+    require refreshed(p.original, result) is :some item else {
+      finish(a, p, p.original)
+      return true
+    }
+    // These edits already use the position after the filter was typed.
+    let t = a.text()
+    p.menu.original = .{ start = lsp/locate(t, p.menu.start), end = lsp/locate(t, p.menu.origin.caret) }
+    if deferred(s, item) {
+      p.original = value/retained(item, a.resolving.memory.space())
+      p.resolve(s)
+    } else finish(a, p, item)
+  } else if (not p.retried) and needs-imports(p.original) and result.get("label") is :some label and
+            label is :str text and text.is-empty() and a.active().language.source(s.started) is :some doc {
+    // rust-analyzer can return an empty label while the crate index
+    // changes. Ask for the same candidate once within the original deadline.
+    p.retried = true
+    p.refresh(a, s, doc.uri)
+  } else {
+    // An empty reply must never turn a selected name into a deletion.
+    finish(a, p, result)
+  }
+  true
+}
+
+// A second input must not overtake punctuation or a Helix key held
+// after accepting a preview. Drop deferred details, never the input.
+fn before-input(a: *app) {
+  require a.resolving.pending is :some p else { return }
+  if p.commit.non-empty() or p.next-key.non-empty() finish(a, p, p.original)
+  // A second movement back to the old caret cannot revive an offer.
+  else if not p.current(a) a.resolving.clear()
+}
+
+fn expire(a: *app): bool {
+  require a.resolving.pending is :some p else { return false }
+  if a.active().language.source(p.menu.server).is-none() {
+    a.resolving.clear()
+    return true
+  }
+  if time/elapsed-ms(p.since) <= 20000 return false
+  finish(a, p, p.original)
+  true
+}
