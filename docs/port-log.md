@@ -40,7 +40,7 @@ At `a5f31cd`, K1 moved the editor reference to [Rust Red `80d78e10`](https://git
 
 The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its evidence](../tests/parity/evidence-current.json) with `--current`. It rejects evidence for a different Rust revision, including group results. Earlier checks do not count toward acceptance at this revision.
 
-**The complete Rust terminal and Revide at `80d78e10` now build on Apple Silicon.** The locked offline builds produced [terminal `7f2a213e0d81`](#building-the-complete-rust-terminal-at-80d78e10) and [Revide `946a8776be80`](#building-revide-at-80d78e10). Earlier results labeled “isolated Rust” used the reduced terminal. The inventory retains those results at their original scope.
+**The complete Rust terminal at `80d78e10` now builds for Apple Silicon and Linux x86-64.** The locked offline builds produced the [Mac terminal `7f2a213e0d81`](#building-the-complete-rust-terminal-at-80d78e10), [Mac Revide `946a8776be80`](#building-revide-at-80d78e10) and [Linux terminal `3618bfeba7cc`](#building-the-complete-linux-terminal-at-80d78e10). Earlier results labeled “isolated Rust” used reduced terminal builds. The inventory retains those results at their original scope.
 
 The [bundled runtime files](#showing-the-document-symbols-filter-before-results-arrive) have a separate source revision, `ee5bda74`. Four shipped assets changed relative to the editor reference. The tests for those files used updated scripts on existing Rust hosts.
 
@@ -233,6 +233,18 @@ cargo build --locked --release --offline -j 5 -p revide --bin revide
 The executable reported `Revide 0.17.0`. Its SHA-256 was `946a8776be80f7cc3bfbd71a77455c834aa0e9746535cc25c38c076bbb45983f`. Cargo issued a future compatibility warning for `block` 0.1.6.
 
 The [windowless desktop settings comparison](../tests/parity/desktop_settings.py) matched all 258 checks in 137 cases against the signed K1 build at `258a56c`. It checked settings and diagnostics without opening a native Rust window.
+
+### Building the complete Linux terminal at 80d78e10
+
+The unmodified Rust terminal built for Linux x86-64 in 250.31 seconds using the existing C and C++ compiler wrappers for the Debian sysroot.
+
+```fish
+cargo +1.99.1 build -p red --bin red --locked --release --offline --target x86_64-unknown-linux-gnu -j 5
+```
+
+The offline Debian guest verified version 0.17.0 and SHA-256 `3618bfeba7cce70f1e7ae8db46ce656a1cd4baed74d254bf77079c93c576096e`. This complete build is separate from the earlier reduced Linux terminal (`3eacb12b9c64`).
+
+Against K1 `987d3e4`, three [Vim shortcut workflows](../tests/parity/vim_routes.py) matched nine styled screens. They opened Statusline Layout with `Space s`, Messages with `Space m` and Commands with `Ctrl-Shift-p`.
 
 ### Sending the visible Vim block to the Agent
 
