@@ -187,6 +187,8 @@ The development build, which also included ongoing jump work, passed 20 groups a
 
 After the final naming cleanup, the optimized Mac executable (`6f22170b373b`) passed ten process tests. Nine focused sanitizer checks also passed.
 
+The frozen Apple Silicon archive at `dbf77f6` (tree `f6ee3c90`, terminal digest prefix `30230868e8f9`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 986 tests in each of the ordinary, optimized and sanitized runs. Of 615 process tests, 612 passed and three skipped in 224.708 seconds. The desktop build passed strict verification of its ad hoc signature and the hidden AppKit test with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,215 ms with a guest active.
+
 ### Building the complete Rust terminal at 80d78e10
 
 At 21:00:01 UTC on December 24, the unmodified Rust terminal built from [`80d78e10`](https://github.com/codersauce/red/tree/80d78e105c2412f0e28e207764455e62c98f24f0) on an Apple Silicon Mac using Rust 1.99.1. The checkout was clean, with Git tree prefix `b87ec3ae`. The build used the original lockfile and omitted no terminal components.
