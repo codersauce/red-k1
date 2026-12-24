@@ -224,6 +224,10 @@ The final Mac development run passed all 25 groups against the complete terminal
 
 The build passed 996 sanitizer checks and 40 process tests. Lifetime checks covered 32 panel owner cycles.
 
+**Earlier development runs against the complete terminal.** The [theme comparison](../tests/parity/panel_search_themes.py) initially matched 393 of 402 screens. The remaining differences concerned foreground colors on blank cells in the prompt cards and search bar under two Community Material Lighter profiles and `solarized-osaka-day`. After the color fix, all nine focused checks passed, followed by all 402 screens across 134 themes with the query active, after Enter and after `n`.
+
+Before the pointer changes, a separate run passed 77 of 77 panel groups. Coverage included 73 selection histories with 660 screens, 54 motion histories with 480 direct matches and 42 separate checks, 43 link histories, 20 prompt jumps, dispatch and annotations. The same run covered 122 Lua transcripts with 766 screens, 100 RPC cases with 430 replies, 758 screens and 101 events, and 17 tree cases. The #553 layouts retained separate checks.
+
 ### Showing Git markers after repository discovery
 
 At `1c2076f` (tree `79962fa9`), K1 schedules its first check as soon as it finds the repository, using the bundled Git plugin’s existing delay for grouping refresh requests. An earlier experiment ran an extra status check. The final Mac development build issued five Git calls during the first 6.1 seconds with the plugin enabled. Two identified the repository, one read status and two compared the index and working file. With the plugin disabled it made no Git calls.
