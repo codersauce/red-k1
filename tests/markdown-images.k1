@@ -79,11 +79,36 @@
     b
   }
 
+  // A tick can redraw unrelated UI while the Markdown parser still has
+  // work. Require a redraw on the tick that publishes this revision.
+  fn finish-layout(a: *editor/app, b: *editor/item) {
+    let revision = b.data.revision
+    a.clock.checked = std/time/read-cpu-counter()
+    a.clock.checkpoint = a.clock.checked
+    a.clock.last-input = 0
+    for 0.until(2048) {
+      assert(b.markdown.retry is :pending)
+      let repaint = a.tick()
+      assert-equals(b.data.revision, revision)
+      if b.markdown.retry is :tried {
+        assert(repaint and b.markdown.loaded)
+        return
+      }
+    }
+    crash("Markdown layout did not finish")
+  }
+
   fn(test-runtime) a-diagram-can-display-its-label-before-layout-is-ready() {
+    let source = "above\n\n~~~mermaid\nflowchart LR\nA[AlphaStart] --> B[BetaMiddle] --> C[GammaEnd]\n~~~\n\nbelow\n"
+    check-diagram-layout(source, false)
+    let tail = editor/repeated("\n# abc\n\nHello **world**.\n", 900)
+    check-diagram-layout(source.concat(tail), true)
+  }
+
+  fn check-diagram-layout(source: string, pause: bool) {
     let a = editor/new()
     defer editor/destroy(a)
     a.config = value/with-field(config/BUILTIN, "disable_ai", :bool true)
-    let source = "above\n\n~~~mermaid\nflowchart LR\nA[AlphaStart] --> B[BetaMiddle] --> C[GammaEnd]\n~~~\n\nbelow\n"
     let b = a.install("notes.md", source, :none)
     a.surface-size(96, 26)
     // Model an expired first parse. The source contains the same labels
@@ -95,10 +120,11 @@
     assert(raw.row-text(3).contains-string("flowchart LR"))
     assert(raw.row-text(4).contains-string("AlphaStart"))
     assert(b.markdown.retry is :pending)
-    a.clock.checked = std/time/read-cpu-counter()
-    a.clock.checkpoint = a.clock.checked
-    a.clock.last-input = 0
-    assert(a.tick())
+    if pause {
+      assert(not b.resume-markdown(1))
+      assert(b.markdown.parsing.is-some())
+    }
+    finish-layout(a, b)
     let rendered = editor/paint(a)
     assert(rendered.row-text(3).contains-string("│ AlphaStart │"))
     assert(rendered.row-text(3).contains-string("│ GammaEnd │"))
@@ -111,10 +137,7 @@
     defer editor/destroy(a)
     let b = missed-declaration(a)
     let revision = b.data.revision
-    a.clock.checked = std/time/read-cpu-counter()
-    a.clock.checkpoint = a.clock.checked
-    a.clock.last-input = 0
-    assert(a.tick())
+    finish-layout(a, b)
     assert(b.markdown.retry is :tried)
     let f = editor/paint(a)
     assert-equals(f.graphics.len, 1)
