@@ -263,6 +263,10 @@ Additional Linux checks used isolated Rust `80d78e10`.
 | Helix macros | Eight macros, 57 direct screens and 19 K1 protection checks | 35 Rust and 29 K1 saves, including six independently checked histories |
 | Document Symbols | 12 protected input histories | 13 K1 and four Rust saves |
 
+**GTK desktop at `cc34524`.** In a separate Debian 12 guest with GTK 3.24.38 and Xvfb, the built and installed apps both passed [desktop tests](../tests/linux_desktop.py) covering live settings, private input, editing, undo, clipboard, resize, capture and quit. The host rechecked the archive (`fb282483a1d1`) and confirmed that both executable copies were identical (`1e6cc5c596a6`).
+
+Verification covered a 1080 × 655 result capture (`4893f8e0035e`) and separate 1080 × 655 image captures from the built (`87fbb167b54e`) and installed (`4ed1cab6c1e5`) apps. In each, the 160 × 168 picture region passed checks for orientation, row seams, opaque corners and a transparent center. This run covered the guest’s virtual display.
+
 ### Checking indentation after Unicode edits
 
 The test-only change at `ad0ce18` added 19 Rust source examples to the [indentation driver](../tests/parity/indent_commands.py). Each example used LF, CRLF and bare CR, with both the expected column and a deliberately wrong column. The frozen Mac terminal from `cc34524` (`13f2ecce4920`) matched 114 CLI reports, 276 decisions and expected errors across 15 language IDs, and 17 conditional cases against each of isolated Rust `80d78e10` and the published 0.17.0 terminal.
