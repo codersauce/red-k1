@@ -173,6 +173,12 @@ The frozen Apple Silicon archive at `de15636` (terminal digest prefix `0912ab8bf
 
 Word completion matched 112 of 117 screens, with differences in the light, fuzzy and race cases. Across 68 [multi-cursor histories](../tests/parity/multi_cursor_writes.py), 591 of 594 screens and all 136 saves matched. The differing screens came from the seed and multiline cases. Each affected history passed four isolated repeats without changes. The causes remain unknown.
 
+**Focused driver reruns.** The first change to the waits passed six of 13 groups. One Unicode case expected the wrong initial prefix. Other cases missed mode or caret changes. Two subsequent runs each passed 12 of 13 groups. One matched all 117 word screens and 593 of 594 multi-cursor screens, missing the redraw after undo. The other matched 116 word screens after a Backspace discrepancy and all 594 multi-cursor screens.
+
+At `f1b27ac`, the drivers waited for the relevant mode, caret or edited state. The same frozen executable passed all 13 focused groups against the isolated reference, matching 117 word screens, 594 multi-cursor screens and 136 saves. All 68 multi-cursor histories kept their original inputs, source files and expectations. A separate word comparison against the release matched all 117 screens.
+
+Six evidence records now cite the same [completion driver function](../tests/parity/completion.py) present at `5577af6`. The inventory totals stayed unchanged.
+
 **Static checks at `de15636`.** The Windows x64 console (`5eb1919900cf`) and desktop (`815e3ef11edc`) passed system DLL and resource checks. The Intel Mac terminal (`2a3c3aa9d056`) and desktop (`b096c2827643`) passed architecture and local signature checks. These checks did not launch the cross-built executables.
 
 ### Keeping the Vim completion menu open across multiple edits
