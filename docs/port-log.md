@@ -130,6 +130,8 @@ With history enabled, K1 records the failed turn. Restoring the session keeps th
 
 The first Mac development run matched 21 of 24 histories. After fixes to narrow wrapping and the Helix cursor column, all 24 Vim and Helix histories matched 90 styled screens and 48 saves against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. All 20 groups against the isolated build passed. The local checks included 31 process tests and 19 sanitizer tests, with 32 cycles switching the setting.
 
+The frozen Apple Silicon archive at `c13a661` (terminal digest prefix `0d0bc4933d84`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases and 63 terminal replays. It passed 890 tests per runtime configuration. The 553 process tests took 156.743 seconds, with 550 passes and three skips. The desktop build passed strict signature verification and hidden AppKit checks for menus, drafts and undo, with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,067 ms. No guest was running, though other checks overlapped.
+
 ### Protecting the file when the Agent prompt is unavailable
 
 At `863e13f`, an unavailable Agent prompt shows **Esc to resume · Agent unavailable**. K1 keeps keyboard input, clicks, pasted text and replayed actions out of the document. Pressing Escape directly restores editing. A pasted or recorded Escape leaves the guard in place. This shares the [picker protection](#protecting-the-file-when-a-picker-is-unavailable) used for themes and buffers.
