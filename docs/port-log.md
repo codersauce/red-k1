@@ -137,6 +137,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Placing punctuation at the final snippet stop
+
+At `a18415a` (tree `5509d71e`), a semicolon that accepts a completion goes at the snippet’s final cursor stop, before any trailing text. K1 adjusts the other field positions by the number of inserted UTF-8 bytes. Editing an adjacent field keeps the separator intact, including when the field starts empty.
+
+Initially none of the 11 new [acceptance histories](../tests/parity/vim_snippets.py) matched. One intermediate case still needed a cursor correction when the control placed a literal separator before the last field. The final Mac development build matched 247 screens directly and checked 38 with a literal separator outside the argument against each of isolated Rust `80d78e10` and the published 0.17.0 terminal. Each editor produced 110 saves matching its expected bytes.
+
+In a strict four-case comparison with the isolated terminal, 66 of 104 screens and 32 of 40 saves matched directly. The separate local server comparison matched 71 screens, 19 saves and 11 requests. The build passed `make check` and 23 focused sanitizer tests.
+
 ### Keeping Vim snippet edits in the active field
 
 At `de15636` (tree `0955cf83`), the active snippet belongs to its original view and document revision. K1 records the insertion position when accepting a completion, keeps linked fields aligned and skips nested fields removed by a replacement. The [snippet tests](../tests/parity/vim_snippets.py) follow the caret and compare both the saved file and the local server’s copy through three undo steps, redo and another undo.
