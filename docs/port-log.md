@@ -215,6 +215,16 @@ An earlier wider Mac development run passed 49 of 50 groups against isolated Rus
 
 The frozen Apple Silicon archive at `987d3e4` (terminal digest prefix `ad5780fc9c00`) passed `make check verify sanitize desktop bench`, its self-check, 22 keyboard cases, 63 replays and 983 tests per runtime configuration. The process suite took 205.937 seconds, with 606 passes and three skips. Strict signature verification and hidden AppKit checks passed with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,053 ms. A guest and other validation work overlapped parts of the build.
 
+The frozen terminal passed all 60 groups against isolated Rust `80d78e10`, including the earlier 50 groups and ten additional Git selection groups. This rerun leaves the earlier marker color difference unexplained.
+
+| Git checks at `987d3e4` | Frozen results |
+| --- | --- |
+| 32 dashboard histories | 208 styled screens with working file checks and 205 index checks |
+| 47 Visual selections | 54 direct screens, 14 matching prompts and 40 independently checked outcomes |
+| 20 Vim routes, including six Git cases | 48 matching screens |
+| Five Helix Git routes | Ten matching screens |
+| 67 range and 11 hunk cases | 527 matching range screens and 58 matching hunk screens |
+
 ### Preserving Shift across terminal clients and session owners
 
 At `8b2ef79` (tree `bd0aeaa2`), K1 keeps Ctrl, Alt and Shift when resolving shortcuts on letters and Space. Insert mode preserves the case of the actual text. In Vim Normal mode, `Space m` opens Messages and `Space s` opens Statusline Layout. A custom binding takes precedence.
