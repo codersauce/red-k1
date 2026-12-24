@@ -182,6 +182,10 @@ The Mac development build ran separately against isolated Rust `80d78e10` and th
 
 The Windows x64 and Intel Mac builds at `18d4ea6` passed static checks.
 
+**Windows x64 under Wine 8.** The offline guest had Symbola installed and no external network interface. All seven payload hashes matched twice. Console commands, Helix pipes, recovery, desktop input, file operations, plugin workers, tools, callbacks and cleanup passed. The host verified the 1072 × 634 frame (`4916039f448d`) and the exported picture (`066f6316ab99`), including corner colors, row seams, orientation and the transparent center.
+
+Ten additional CLI calls covered two `--runtime-files` listings, ordinary and forced exports, the legacy `neotree.hk` alias for the Lua entry point, `red.json`, module and theme conflicts, and two invalid names. A rejected ordinary export preserved the competing bytes. SHA-256 checks covered the NeoTree entry point, eight modules and one theme before and after the forced export. Native Windows execution remains unverified.
+
 ### Applying a completion and its import together
 
 At `decd8f5` (tree `052bcefa`), Vim and Helix keep the selected completion while the language server supplies its import edits. K1 checks the server, document, range and caret before applying the result as a single edit. If an import needs another lookup, K1 retries once while preserving the typed prefix. A pending lookup expires after 20 seconds.
