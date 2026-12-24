@@ -201,6 +201,12 @@ The Mac development build ran 22 [Welcome histories](../tests/parity/welcome_pan
 
 The selected-card comparison against isolated Rust initially passed 130 of 134 themes. All 134 then passed, covering 402 screens. Before the last cleanup, each reference matched 185 status layout screens, eight saves and 12 inline style checks. The Mac build passed 23 process tests and 968 sanitizer checks.
 
+The final development build also matched all 402 selected-card screens across the 134 bundled themes against the published 0.17.0 terminal.
+
+**Frozen Apple Silicon archive at `b0d20b6`.** The terminal (`7fa10d999bad`) passed its self-check, 22 keyboard cases, 63 replays and 968 tests per runtime configuration. The process suite took 191.479 seconds, with 592 passes and three skips. The signed app passed the hidden AppKit check with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,328 ms with a guest and other checks running.
+
+The locally packaged terminal, ZIP and DMG had SHA-256 prefixes `34e0921111de`, `ab69a1c41367` and `e2839100636e` respectively. The ad hoc signature and hidden app checks passed in staging, after unzipping and on the read-only mounted image. The checks also covered contents, resources and the Applications link. The volume detached successfully after the same disk image deprecation warning as at `736ddb5`. The packages stayed local and unnotarized.
+
 ### Navigating Helix changes against local HEAD
 
 At `988606a` (tree `752e99342ee6`), Helix compares the current buffer with the committed file. The result includes staged and unsaved edits. Use `]g` and `[g` to move between changes, `[G` and `]G` to jump to the first or last change, and `mig` or `mag` to select the change under the caret. These commands leave the Git index and file untouched.
@@ -234,6 +240,8 @@ A separate first run against the isolated terminal passed 33 of 34 groups. The c
 **Release-note paging check.** The first run passed 25 of 26 checks. After Page Down, Rust displayed lines 12–22 of 29 and K1 displayed lines 7–17 of 17. Both windows held 11 lines. The shorter changelog had reached its last page.
 
 At `baa5a00`, only the [release notes test](../tests/parity/release_notes.py) changed. It verifies the exact first line, last line and total for each changelog after every move and includes Ctrl-D and Ctrl-U. The unchanged Mac terminal passed all 30 checks against each of the isolated and published references.
+
+The combined rerun with the `baa5a00` test on the original `988606a` executable passed all 34 groups against isolated Rust `80d78e10`.
 
 ### Preserving the order of repeated text during edits
 
