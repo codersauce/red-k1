@@ -352,10 +352,16 @@ class WorkspaceTest(unittest.TestCase):
 
     def test_shiftwidth_alone_keeps_default_insert_tab_width(self):
         e = self.start("-c", "languages.rust.shiftwidth=2", "src/main.rs")
-        e.send("i\t")
-        e.send("\x1b")
+        path = self.root / "src/main.rs"
+        original = path.read_bytes()
+        e.send("i\t", frame=False)
+        e.wait(lambda: "INSERT" in e.screen and "1:5" in e.lines.get(e.rows - 1, ""))
+        # A repaint can arrive while the terminal still treats Escape as an
+        # Alt prefix. Wait for the mode change before sending the colon.
+        e.send("\x1b", frame=False)
+        e.sees("NORMAL")
         e.quit(":wq\r")
-        self.assertTrue((self.root / "src/main.rs").read_bytes().startswith(b"    fn"))
+        self.assertEqual(path.read_bytes(), b"    " + original)
 
     def test_language_tabs_and_keymap(self):
         cfg = self.root / "config/red-k1/config.toml"
