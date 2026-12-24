@@ -112,6 +112,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Preserving unsaved work during Agent writes
+
+Following the source review of #571, K1 added an explicit [check for unsaved edits](../services/agent-unsaved.k1) at `8e62d52`. If a proposed full-file write would replace an edited buffer with its last saved contents, K1 refuses the write before comparing character ranges.
+
+The previous code already rejected that restoration for all 19,834 unequal pairs among 20,000 generated inputs. The new check makes the rule explicit. On the Mac development build, 14 sanitizer checks and 11 [Agent write tests](../tests/agent_writes_test.py) passed, including cases with repeated lines. This was a K1 check following source review. The Rust comparison target remained `80d78e10`.
+
 ### Stopping automated edits after a failed definition jump
 
 At `ddb0b24`, Vim, Helix and Lua share a warning when no server can handle a definition jump. K1 sends a definition request only to a server that advertises support. An unavailable jump stops the rest of a mapping or macro. The next interactive edit and both directions of jump history remain available.
@@ -119,6 +125,8 @@ At `ddb0b24`, Vim, Helix and Lua share a warning when no server can handle a def
 At `279f8da`, 36 of 39 comparison groups passed against isolated Rust `80d78e10`. Eight Helix warnings and one Lua warning were missing. A separate Helix capture lacked the Diagnostics header. Three unchanged repeats of seven diagnostic cases passed. Delaying one terminal write by 290 ms showed the header missing on frame six and present on frame eight. Waiting for the header gave frame eight on both observations. All six diagnostic groups passed on the same executable. The original early capture has no confirmed cause.
 
 The Mac development build at `ddb0b24` matched all 53 [navigation and diagnostic screens](../tests/parity/helix_language.py) and all six [Lua screens](../tests/parity/lua_language.py). The test server for the successful case now advertises definition support. The tests recorded one request. The build passed 31 process tests and 29 focused sanitizer checks.
+
+The frozen Apple Silicon archive at `ddb0b24` (terminal digest prefix `0eaf6e5a414a`) passed its self-check, 859 tests per runtime configuration, 22 keyboard cases and 63 terminal replays. The process suite took 198.475 seconds, with 538 passes and three skips out of 541. The desktop build passed strict signature verification and the hidden AppKit check with a 1080 × 680 capture. The benchmark ran under load.
 
 ### Sending edits to every matching language server
 
