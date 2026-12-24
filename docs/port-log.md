@@ -137,6 +137,21 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Listing and exporting runtime files
+
+At `18d4ea6` (tree `fd091974`), K1 formats output and error messages independently according to which stream goes to a terminal. It checks the planned module exports before writing. Three conflict cases in temporary directories left the original contents unchanged.
+
+The [runtime file comparisons](../tests/parity/runtime_files.py) checked `--runtime-files`, asset precedence, exported bytes, exit status and both output streams. The first pipe test matched ten of 11 reports before an existing-module error message was corrected. The expanded set included 38 invalid argument cases.
+
+| Terminal streams | Matching reports before terminal colors | Final matches per reference |
+| --- | ---: | ---: |
+| Neither, both piped | 49 of 49 | 49 reports and 12 files |
+| Standard output only | 40 of 49 | 49 reports and 12 files |
+| Standard error only | 9 of 49 | 49 reports and 12 files |
+| Both | 0 of 49 | 49 reports and 12 files |
+
+The Mac development build ran separately against isolated Rust `80d78e10` and the published 0.17.0 terminal. The full pipe comparison matched 149 reports and all 199 files byte for byte per reference. The [runtime checker](../tools/runtime.py) verified 199 assets. The build passed `make check` and 930 sanitizer tests. Of 156 focused process tests, 155 passed and one Linux-only test skipped.
+
 ### Applying a completion and its import together
 
 At `decd8f5` (tree `052bcefa`), Vim and Helix keep the selected completion while the language server supplies its import edits. K1 checks the server, document, range and caret before applying the result as a single edit. If an import needs another lookup, K1 retries once while preserving the typed prefix. A pending lookup expires after 20 seconds.
