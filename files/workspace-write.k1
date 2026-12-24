@@ -4,6 +4,10 @@ ns disk
 
 let WORKSPACE_LIMIT: size = 16 * 1024 * 1024
 
+// Workspace edits and asset exports share the same directory walk.
+// The callers retain their own size and new-file permission policies.
+type publication-options = { limit: size, private: bool }
+
 fn matches-backing(root: string, name: string, prior: backing, baseline: string): bool {
   if not prior.present return os/kind("$root/$name".to-c()) == -2
   require read-beneath(root, name, LIMIT) is :ok image else { return false }
@@ -18,7 +22,8 @@ fn matches-backing(root: string, name: string, prior: backing, baseline: string)
   fn(extern("unlinkat")) unlink-at(dir: i32, name: *u8, flags: i32): i32
 
   fn publish(
-    root: string, id: identity, parent: string, leaf: string, prior: backing, baseline: string, contents: string
+    root: string, id: identity, parent: string, leaf: string, prior: backing,
+    baseline: string, contents: string, options: publication-options
   ): result[stamp, string] {
     let made: list[string] = []
     let dir = ensure-directory(root, id, parent, made.&).try
@@ -31,7 +36,7 @@ fn matches-backing(root: string, name: string, prior: backing, baseline: string)
     if prior.present {
       if source < 0 return :err CONFLICT
       if os/lock(source) < 0 return :err "File is locked by another writer"
-      let previous = read-handle(source, WORKSPACE_LIMIT).try
+      let previous = read-handle(source, options.limit).try
       if (not same(prior.info, previous.info)) or previous.content != baseline return :err CONFLICT
       snapshot = previous.info
       let key = identity.0
@@ -40,7 +45,8 @@ fn matches-backing(root: string, name: string, prior: backing, baseline: string)
     } else if source != -2 return :err CONFLICT
 
     let temp = ".red-lsp-${doc/transaction-id()}.tmp".to-c()
-    let fd = os/open-at(dir, temp, NEW_PRIVATE)
+    let create: i32 = if prior.present or options.private NEW_PRIVATE else 2
+    let fd = os/open-at(dir, temp, create)
     if fd < 0 return :err os-error(fd)
     let remaining = true
     defer {
@@ -79,8 +85,16 @@ fn matches-backing(root: string, name: string, prior: backing, baseline: string)
 fn write-beneath(
   root: string, id: identity, name: string, prior: backing, baseline: string, contents: string
 ): result[stamp, string] {
-  if (not valid-relative(name)) or prior.path != "$root/$name" return :err "Invalid workspace file"
   if contents.len() > WORKSPACE_LIMIT return :err "LSP protocol error: workspace file exceeds $WORKSPACE_LIMIT bytes: ${prior.path}"
+  publish-beneath(root, id, name, prior, baseline, contents, .{ limit = WORKSPACE_LIMIT, private = true })
+}
+
+fn publish-beneath(
+  root: string, id: identity, name: string, prior: backing,
+  baseline: string, contents: string, options: publication-options
+): result[stamp, string] {
+  if (not valid-relative(name)) or prior.path != "$root/$name" return :err "Invalid workspace file"
+  if contents.len() > options.limit return :err "File exceeds publication limit"
   if not id.current(root) return :err "Workspace changed"
   let leaf = basename(name)
   let parent = name.take((name.len() - leaf.len() - 1).max(0))
@@ -98,10 +112,10 @@ fn write-beneath(
     let before = prior.info
     let rc = os/publish(prior.path.to-c(), stage.to-c(), if prior.present before.&.as[ptr] else ptr/null)
     if rc < 0 return :err message(rc)
-    let actual = read-beneath(root, name, WORKSPACE_LIMIT).try
+    let actual = read-beneath(root, name, options.limit).try
     if actual.content != contents return :err CONFLICT
     :ok actual.info
   } else {
-    unix/publish(root, id, parent, leaf, prior, baseline, contents)
+    unix/publish(root, id, parent, leaf, prior, baseline, contents, options)
   }
 }

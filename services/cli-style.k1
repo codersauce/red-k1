@@ -2,7 +2,10 @@
 // Redirecting one stream must not change the other or the returned bytes.
 ns cli
 
-type tone = either(u8) { plain, bold, dim, red, green, yellow, cyan, error, bold-green, heading, parse-error, argument }
+type tone = either(u8) {
+  plain, bold, dim, red, green, yellow, cyan, error, bold-green, bold-yellow, bold-cyan,
+  heading, parse-error, argument
+}
 type output = { colored: bool }
 
 ns for output {
@@ -26,7 +29,7 @@ ns for output {
     let code = if tone is {
       :plain -> return text, :bold -> "1", :dim -> "2", :red -> "31",
       :green -> "32", :yellow or :argument -> "33", :cyan -> "36", :error -> "1;31", :bold-green -> "1;32",
-      :heading -> "4", :parse-error -> "31"
+      :bold-yellow -> "1;33", :bold-cyan -> "1;36", :heading -> "4", :parse-error -> "31"
     }
     let extra = if (tone is :heading or tone is :parse-error) "${terminal/ESC}[1m" else ""
     "$extra${terminal/ESC}[${code}m$text${terminal/ESC}[0m"

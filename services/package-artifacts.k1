@@ -71,12 +71,6 @@ ns for artifacts {
     for item in items {
       let limit = if item.executable ARCHIVE_LIMIT else disk/LIMIT
       let bytes = checked-download(item.spec, limit).try
-      let parent = pkg.root
-      for component in std/files/dir-of(item.path).split("/") {
-        if not assets/valid(component) return :err "Invalid artifact path"
-        parent = "$parent/$component"
-        let _ = assets/ensure-dir(parent).try
-      }
       let output = assets/plan-file(pkg.root, .{ path = item.path, contents = bytes }, true).try
       self.outputs.append(output)
     }

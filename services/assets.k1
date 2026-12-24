@@ -29,11 +29,13 @@ fn valid(name: string): bool {
     not (name.contains('/') or name.contains('\\') or name.contains-string("\0"))
 }
 
-fn accepts(dir: string, name: string): bool {
-  if not valid(name) return false
-  if (dir == "plugins") name.ends-with(".lua") or name.ends-with(".hk")
-  else dir == "themes" and name.ends-with(".json")
+fn extension(dir: string, name: string): bool {
+  if dir == "plugins" {
+    (name.len() > 4 and name.ends-with(".lua")) or (name.len() > 3 and name.ends-with(".hk"))
+  } else dir == "themes" and name.len() > 5 and name.ends-with(".json")
 }
+
+fn accepts(dir: string, name: string): bool { valid(name) and extension(dir, name) }
 
 fn successor(name: string): string {
   if name.ends-with(".hk") {
@@ -145,8 +147,9 @@ fn listed(dir: string): span[row] {
 }
 
 fn print-files() {
+  let out = cli/output/stream(1)
   for dir in ["plugins", "themes"]: span[string] {
-    println("Runtime ${dir}:")
+    println(out.paint(:bold, "Runtime ${dir}:"))
     let entries = listed(dir)
     let width: size = 0
     let column: size = 0
@@ -156,11 +159,18 @@ fn print-files() {
     }
     for r in entries {
       let pad = editor/spaces(width - unicode/column(r.file, r.file.len(), 4) + 2)
-      let end = if r.shadows.is-empty() "" else "${editor/spaces(column - r.source.len() + 2)}(shadows ${string/join(r.shadows, ", ")})"
-      println("  ${r.file}$pad${r.source}$end")
+      let tone: cli/tone = if r.source is {
+        "user" -> :bold-cyan, "runtime" -> :bold-yellow, _ -> :dim
+      }
+      let end = ""
+      if r.shadows.non-empty() {
+        let detail = out.paint(:dim, "(shadows ${string/join(r.shadows, ", ")})")
+        end = "${editor/spaces(column - r.source.len() + 2)}$detail"
+      }
+      println("  ${r.file}$pad${out.paint(tone, r.source)}$end")
     }
     println("")
   }
-  println("Resolution order: user config, \$RED_RUNTIME, embedded.")
-  println("Use `red --eject plugins/<file>` or `red --eject themes/<file>` to copy an asset into your config directory.")
+  println(out.paint(:dim, "Resolution order: user config, \$RED_RUNTIME, embedded."))
+  println(out.paint(:dim, "Use `red --eject plugins/<file>` or `red --eject themes/<file>` to copy an asset into your config directory."))
 }

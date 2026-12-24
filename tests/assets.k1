@@ -1,0 +1,87 @@
+#if k1/test ns asset-tests {
+  use std/files
+
+  fn(test-runtime) publication-refuses-a-replaced-root-and-a-competing-file() {
+    let dir = disk/temporary-directory("red-publish").!
+    defer { let _ = files/remove-dir(dir) }
+    let root = "$dir/assets"
+    let moved = "$dir/old"
+    let name = "test.lua"
+    let path = "$root/$name"
+    let plan = assets/plan-file(root, .{ path = name, contents = "return 1" }, false).!
+    let _ = files/rename(root, moved).!
+    defer { let _ = files/remove-dir(moved) }
+    let _ = files/make-dir(root).!
+    defer { let _ = files/remove-dir(root) }
+    assert(plan.publish() is :err _)
+    assert(files/list-dir(root).!.is-empty())
+    assert(files/list-dir(moved).!.is-empty())
+    let compete = assets/plan-file(root, .{ path = name, contents = "return 1" }, false).!
+    let _ = files/write-entire-file(path, "return 2").!
+    defer { let _ = files/remove(path) }
+    assert(compete.publish() is :err _)
+    assert-equals(disk/read(path, 128).!.content, "return 2")
+  }
+
+  fn(test-runtime) rollback-only-reverts-the-file-that-we-published() {
+    let dir = disk/temporary-directory("red-publish").!
+    defer { let _ = files/remove-dir(dir) }
+    let entry = assets/asset.{ path = "config.json", contents = "new" }
+    let path = "$dir/config.json"
+    let creation = assets/plan-file(dir, entry, false).!
+    let _ = creation.publish().!
+    assert(creation.rollback())
+    assert-equals(disk/os/kind(path.to-c()), -2)
+    let _ = files/write-entire-file(path, "replace").!
+    defer { let _ = files/remove(path) }
+    let change = assets/plan-file(dir, entry, true).!
+    let _ = change.publish().!
+    assert(change.rollback())
+    assert-equals(disk/read(path, 128).!.content, "replace")
+    let again = assets/plan-file(dir, entry, true).!
+    let _ = again.publish().!
+    let _ = files/write-entire-file(path, "another writer").!
+    assert(not again.rollback())
+    assert-equals(disk/read(path, 128).!.content, "another writer")
+  }
+
+  #if (not params.windows) ns unix {
+    fn(extern("symlink")) make-link(source: *u8, target: *u8): i32
+
+    fn(test-runtime) a-link-above-a-real-directory-cannot-redirect-publication-or-rollback() {
+      for replace in [false, true]: span[bool] {
+        let root = disk/temporary-directory("red-publish").!
+        defer { let _ = files/remove-dir(root) }
+        let modules = "$root/sample"
+        let moved = "$root/moved"
+        let name = "sample/branch/api.lua"
+        let path = "$root/$name"
+        let file = assets/asset.{ path = name, contents = "new" }
+        let _ = assets/ensure-dir("$modules/branch").!
+        defer {
+          let _ = files/remove(path)
+          let _ = files/remove-dir("$modules/branch")
+          let _ = files/remove-dir(modules)
+        }
+        if replace { let _ = files/write-entire-file(path, "original").! }
+        let plan = assets/plan-file(root, file, replace).!
+        let _ = files/rename(modules, moved).!
+        assert-equals(make-link(moved.to-c(), modules.to-c()), 0)
+        assert(assets/plan-file(root, file, true) is :err _)
+        assert(plan.publish() is :err _)
+        if replace { assert-equals(disk/read("$moved/branch/api.lua", 128).!.content, "original") }
+        else { assert-equals(disk/os/kind("$moved/branch/api.lua".to-c()), -2) }
+        let _ = files/remove(modules).!
+        let _ = files/rename(moved, modules).!
+        let _ = plan.publish().!
+        let _ = files/rename(modules, moved).!
+        assert-equals(make-link(moved.to-c(), modules.to-c()), 0)
+        assert(not plan.rollback())
+        assert-equals(disk/read("$moved/branch/api.lua", 128).!.content, "new")
+        let _ = files/remove(modules).!
+        let _ = files/rename(moved, modules).!
+        assert(plan.rollback())
+      }
+    }
+  }
+}

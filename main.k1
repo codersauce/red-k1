@@ -124,8 +124,11 @@ fn main(argc: u32, argv: ptr): i32 {
       if opts.inventory { assets/print-files(); return 0 }
       if opts.eject is :some spec {
         if assets/eject(spec, opts.overwrite) is {
-          :ok path -> println("Ejected $path"),
-          :err reason -> { eprintln("Error: $reason"); return 1 }
+          :ok path -> {
+            let out = cli/output/stream(1)
+            println(out.success("Ejected ${out.paint(:bold, path)}"))
+          },
+          :err reason -> return cli/failure(reason)
         }
         return 0
       }

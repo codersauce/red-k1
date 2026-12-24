@@ -1,6 +1,8 @@
 ns assets
 
 type publication = {
+  directory: file-op/workspace,
+  name: string,
   path: string,
   contents: string,
   original: ?disk/image,
@@ -64,42 +66,72 @@ fn files(src: location, dir: string): result[span[asset], string] {
 }
 
 fn plan-file(root: string, entry: asset, force: bool): result[publication, string] {
-  let path = "$root/${entry.path}"
-  let _ = ensure-dir(std/files/dir-of(path)).try
+  let name = entry.path
+  if not disk/valid-relative(name) return :err "Invalid asset path: $name"
+  let _ = ensure-dir(root).try
+  let base = #if params.windows disk/canonical(root).try else root
+  let directory = file-op/workspace.{ root = base, identity = disk/identify-root(base).try }
+  // Check existing ancestors now. Creating missing directories here would
+  // leave an empty module tree if a later file fails preflight.
+  let parent = base
+  for part in file-op/parent(name).split("/") {
+    if part.is-empty() continue
+    parent = "$parent/$part"
+    let kind = disk/os/kind(parent.to-c())
+    if kind == -2 break
+    if kind != 1 return :err "Expected a directory: $parent"
+  }
+  let path = "$base/$name"
   let original: ?disk/image = :none
   if disk/os/kind(path.to-c()) is {
     -2 -> {},
     0 -> {
-      if not force return :err "$path already exists; use --eject-force to overwrite it"
-      original = :some disk/read(path, disk/LIMIT).try
+      if not force {
+        if name.contains('/') return :err "$path exists; use --eject-force to overwrite"
+        return :err "$path already exists; use --eject-force to overwrite it"
+      }
+      original = :some disk/read-beneath(base, name, disk/LIMIT).try
     },
     _ -> { return :err "Refusing non-regular destination: $path" }
   }
-  :ok .{ path, contents = entry.contents, original, written = .0 }
+  :ok .{ directory, name, path, contents = entry.contents, original, written = .0 }
 }
 
 ns for publication {
-  fn publish(*self): result[empty, string] {
-    if self.original is :some old {
-      let check = disk/read(self.path, disk/LIMIT).try
-      if not disk/unchanged(check.info, old.info) return :err disk/CONFLICT
-      // Replace the directory entry atomically, leaving any hard links alone.
-      let rc = disk/os/checkpoint(self.path.to-c(), self.contents.data-ptr(), self.contents.len())
-      if rc < 0 return :err disk/message(rc)
-      if disk/os/stat(self.path.to-c(), self.written.&) < 0 return :err disk/CONFLICT
-    } else {
-      self.written = disk/write(self.path, .0, "", self.contents, false).try
+  fn write(self, prior: ?disk/image, contents: string): result[disk/stamp, string] {
+    let target = disk/backing.0 | .{ path = self.path }
+    let baseline = ""
+    if prior is :some old {
+      let info = disk/stamp.0
+      if disk/os/stat(self.path.to-c(), info.&) < 0 or not disk/unchanged(info, old.info) return :err disk/CONFLICT
+      target.present = true
+      target.info = old.info
+      baseline = old.content
     }
+    // Release artifacts can be larger than an ordinary editor buffer.
+    let limit = disk/LIMIT.max(contents.len()).max(baseline.len())
+    disk/publish-beneath(self.directory.root, self.directory.identity, self.name, target, baseline,
+      contents, .{ limit, private = false })
+  }
+
+  fn publish(*self): result[empty, string] {
+    // On Unix the descriptor walk in publish-beneath creates missing parents.
+    #if params.windows {
+      let _ = self.directory.ensure(file-op/parent(self.name)).try
+    }
+    self.written = self.write(self.original, self.contents).try
     :ok
   }
 
   fn rollback(self): bool {
+    if self.original is :some old {
+      return self.write(:some .{ info = self.written, content = self.contents }, old.content).is-ok()
+    }
+    require file-op/folder/open(self.directory, file-op/parent(self.name)) is :some parent else { return false }
+    defer parent.close()
     let current = disk/stamp.0
     if disk/os/stat(self.path.to-c(), current.&) < 0 or not disk/unchanged(current, self.written) return false
-    if self.original is :some old {
-      return disk/os/checkpoint(self.path.to-c(), old.content.data-ptr(), old.content.len()) == 0
-    }
-    std/files/remove(self.path).is-ok()
+    parent.current() and parent.remove(disk/basename(self.name), false)
   }
 }
 
@@ -107,13 +139,29 @@ fn eject(spec: string, force: bool): result[string, string] {
   let pair = spec.split-once("/")
   let name = pair.after ? pair.before
   let dir = if pair.after.is-some() pair.before else if name.ends-with(".json") "themes" else "plugins"
-  if (dir != "themes" and dir != "plugins") or not accepts(dir, name) return :err "Invalid asset: $spec"
-  require resolve(dir, name, false) is :some src else { return :err "Runtime asset not found: $spec" }
+  if name.drop-while(fn c. c == '/').is-empty() return :err "invalid runtime asset path: $spec"
+  for part in name.split("/") {
+    if part == ".." return :err "invalid runtime asset path: $spec"
+  }
+  if pair.after.is-some() {
+    if name.contains('/') return :err "runtime asset must be directly inside `plugins/` or `themes/`: $spec"
+    if dir != "themes" and dir != "plugins" return :err "asset must start with `plugins/` or `themes/`: $spec"
+    if not extension(dir, name) return :err "unsupported runtime asset file: $spec"
+  } else if not extension(dir, name) {
+    return :err "asset must look like `plugins/name.lua`, `themes/name.json`, or a bare plugin/theme file name"
+  }
+  require resolve(dir, name, false) is :some src else {
+    return :err "runtime asset `$dir/$name` was not found in \$RED_RUNTIME or embedded assets"
+  }
   let base = config/directory()
   if base.is-empty() return :err "No configuration directory"
   let root = "$base/$dir"
   let _ = ensure-dir(base).try
   let _ = ensure-dir(root).try
+  let target = "$root/${src.name}"
+  if (not force) and disk/os/kind(target.to-c()) == 0 {
+    return :err "$target already exists; use --eject-force to overwrite it"
+  }
   let pending: list[publication] = []
   for item in files(src, dir).try {
     pending.append(plan-file(root, item, force).try)
@@ -128,5 +176,5 @@ fn eject(spec: string, force: bool): result[string, string] {
       return :err reason
     }
   }
-  :ok "$root/${src.name}"
+  :ok target
 }
