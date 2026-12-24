@@ -508,8 +508,8 @@ ns for worker {
       }
       return
     }
-    // Document Symbols asks the server before presenting a picker.
-    // Capture input from invocation through the corresponding callback.
+    // Reserve input before Lua can create the Document Symbols picker.
+    // Keep the request identity until its reply or cancellation.
     if self.path == "builtin:lsp_symbols" and command == "LspDocumentSymbols" {
       if not self.opening is :document-symbols {
         self.symbol-sequence = self.symbol-sequence + 1

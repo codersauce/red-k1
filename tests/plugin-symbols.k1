@@ -205,6 +205,41 @@
 #if k1/test ns test-plugin-symbols {
   use std/json/json
 
+  fn(test-runtime) document-symbols-flush-the-burst-before-editing-a-live-filter() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("sample.rs", "fn outer() {}\n", :none)
+    let server = lsp/server.0 | .{ started = 37 }
+    b.language.attach(server.&, "rust")
+    let w = plugins/new-worker("builtin:lsp_symbols", "lsp_symbols")
+    a.workers.append-in(a.registry.space(), w)
+    w.ready = true
+    w.pending = 1
+    w.expect-input(a, "LspDocumentSymbols")
+    w.scope = :symbol-picker w.symbol-sequence
+    a.key("o")
+    a.plugin-picker(w, std/json/to-value(.{
+      id = "waiting", title = "Document Symbols", options = .{ busy = true }
+    }))
+    assert(plugin-lsp/start(a, w, 7, :null, "DocumentSymbols") is :null)
+    // The second key arrived after the picker appeared but before
+    // the launch queue drained. It must follow the first one.
+    a.key("u")
+    assert-equals(w.early-input.strokes.len, 2)
+    a.finish-picker-opening(w)
+    assert-equals(a.prompt, "ou")
+    assert(w.early-input.strokes.is-empty())
+    a.key("t")
+    assert-equals(a.prompt, "out")
+    assert-equals(w.language-calls.len, 1)
+    a.key("<Esc>")
+    assert(a.mode is :normal and w.opening is :idle)
+    assert(w.language-calls.is-empty())
+    assert(b.data.text.matches("fn outer() {}\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) cancelling-document-picker-leaves-background-symbols-and-newer-input-alone() {
     let before = lifetime/census/live
     let a = editor/new()

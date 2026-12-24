@@ -18,7 +18,7 @@ For a verified row, record `red`, `k1`, `platforms`, a short `note` and `tests` 
 
 A shared entry such as `theme/*` can record partial evidence for a check that runs against an entire catalog. A specific entry overrides it. The inventory rejects a shared entry with any status other than `partial`, so group checks can never grant acceptance.
 
-Use `python3 tests/parity/plugins.py path/to/red` to verify the plugin scenarios with the reference binary. Use the same command with `bin/red-k1` for the port. See [testing](../../docs/testing.md#compare-plugin-runs) for the scope of these comparisons.
+Use `python3 tests/parity/plugins.py path/to/red` for a Rust binary embedding the current plugin sources. Use the same command with `bin/red-k1` for the port. See [testing](../../docs/testing.md#compare-plugin-runs) for the scope of these comparisons.
 
 ## Compare the updated editor
 
@@ -32,6 +32,24 @@ python3 tests/parity/inventory.py .cache/reference --compare .cache/editor-updat
 python3 tests/parity/inventory.py .cache/editor-update --current --by-area --report .cache/parity-current.csv
 cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --bin red
 ```
+
+The runtime has its own [source revision](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff).
+The importer reads the Git object in that clone, leaving files in the
+checkout untouched. Use `--revision` to review a different commit explicitly.
+The two Git modules and the Document Symbols script and test changed since
+the editor pin. Their source line numbers and the added Lua test account
+for three different `plugin check` and `plugin test` reports with the older
+binary. Keep those direct comparisons. Use the following checks to verify
+the newer data in isolation.
+
+```fish
+set red .cache/editor-update/target/release/red
+python3 tools/catalog.py $red --check
+python3 tests/parity/runtime_source.py $red .cache/editor-update
+python3 tests/parity/symbol_input.py $red --runtime-repo .cache/editor-update
+```
+
+The [source comparison](runtime_source.py) checks the exported bytes, declarations, test names, counts and 13 editor reports. The last command also runs the updated Symbols script with the Rust host in a temporary profile, comparing the filter during the delayed response and after the results arrive.
 
 Use `--by-area` for a summary of the same editor rows used by `--accept`. The table separates Rust test cases from actions, bindings, workflows and platform builds. Each row counts once, even if several comparisons cover it. A partial result may cover only one platform or one part of a workflow. These counts cannot estimate the percentage of the port implemented.
 

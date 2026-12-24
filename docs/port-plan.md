@@ -77,6 +77,8 @@ The comparison-only terminal omits Revide, standalone Husk commands, the Husk la
 | Views and preferences | Shortcuts under panel rows, slow Git status, invalid colors, concurrent settings changes, macOS terminal input and disabled Markdown images |
 | Files and recovery | Restore around damaged Trash records. Keep the newest 20 ordinary snapshots. Give unclaimed folders a 30-day grace period. Preserve dirty, open, detached, unreadable and unfamiliar stores. Never prune imported Rust data. |
 
+The [runtime source](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff) includes the fixes for symbol filters and Git message ownership. Four of the 199 shipped assets changed since `80d78e10`. Check [the pinned files and plugin reports](testing.md#compare-plugin-runs) separately from the executable comparisons. The editor inventory remains tied to `80d78e10`.
+
 [The following Vimlet update](https://github.com/codersauce/red/commit/df7fd7f5f231f121f68b1f6078eefc00ed416781) requires version 0.2.2. The configured registry supplied 0.2.1 at review time. Keep results for that update separate from `80d78e10`. Recheck paste placement, operators, Visual blocks and repeat when the new dependency becomes available.
 
 ## K1 review at each milestone

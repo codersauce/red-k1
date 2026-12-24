@@ -18,7 +18,7 @@ Run `make verify` to build the optimized terminal binary and run both K1 test co
 | [Process tests](../tests/) | Crash recovery, storage permissions, stale edits, LSP, providers, plugins, project navigation, Git and live sessions |
 | [Filetype detection](../tests/filetypes.k1) | 2,751 cases and 601 supplemental probes from Red. The CLI and interactive editor share one detector. |
 | [Husk](../tests/parity/husk.py) | 31 complete language-server messages and Rust Red’s unmodified HuskBuffers example with live buffer selection |
-| [Lua scenarios](../tests/parity/plugins.json) | 39 tests in the 13 shipped plugins and 13 scripted 80×24 editor sessions, including every returned row |
+| [Lua scenarios](../tests/parity/plugins.json) | 40 tests in the 13 shipped plugins and 13 scripted 80×24 editor sessions, including every returned row |
 | [Two-way session check](../tests/parity/wire.py) | Both version 5 clients attach, edit, paste, resize, detach, reconnect and stop the other editor’s owner. The Rust client also sends an Alt-click and checks both edited positions after reconnecting. |
 | [Desktop test](../desktop/bridge.k1) | Native keyboard handling, committed text, Alt-click, two-caret insertion, undo, project tree and a frame capture |
 
@@ -104,12 +104,25 @@ The CLI tests cover exit status, arguments, UTF-8, modules, lockfiles, test attr
 
 ## Compare plugin runs
 
-Use the same input file to check either executable. Each check runs the plugins' own Lua assertions and compares the scripted editor reports, including request IDs, revisions, open dialogs and screen text. The reports do not contain terminal colors. The seven generated packages add nine more tests.
+The plugin sources are pinned at [ee5bda74](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff).
+Use a local Red clone containing that commit. It can stay checked out at
+the older editor revision. The [runtime check](../tests/parity/runtime_source.py)
+uses the Rust host to check and run the pinned Lua files as loose plugins,
+then compares them with the K1 bundle. Only declaration and test paths
+change between the two forms. It compares all 199 exported files to Git.
 
 ```fish
-python3 tests/parity/plugins.py .cache/reference/target/release/red
+set red .cache/editor-update/target/release/red
+python3 tools/runtime.py .cache/editor-update --check
+python3 tests/parity/runtime_source.py $red .cache/editor-update
 python3 tests/parity/plugins.py bin/red-k1
 ```
+
+Each check runs the plugins' own Lua assertions and compares the scripted editor reports, including request IDs, revisions, open dialogs and screen text. The reports do not contain terminal colors. The seven generated packages add nine more tests.
+
+The 0.17.0 and `80d78e10` binaries embed 39 tests. The current bundle
+includes a fortieth for Document Symbols. Run `tests/parity/plugins.py`
+against a Rust binary for an exact check of its own embedded tests.
 
 Use `--update` only with a reviewed reference build after changing a scenario or the pinned Red revision. Inspect the JSON diff before committing it. The authoring worker uses simulated time, process events and service replies. A passing fixture does not establish that a real process or server works.
 

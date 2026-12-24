@@ -7,6 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from symbols import DOCUMENT, ESC, SOURCE, records, server_options, settle
 from welcome import BINARY, first_launch
+from terminal_views import difference, grid, styled_cells
 
 COMMAND = ":LspDocumentSymbols\r"
 CASES = {
@@ -42,12 +43,21 @@ def save(ed, path, expected):
     assert path.read_bytes() == expected, (expected, path.read_bytes())
 
 
-def run(exe, reference, case):
+def run(exe, reference, case, *, plugin=None, frames=None):
+    legacy = reference and plugin is None
+
+    def setup(root, env):
+        prepare(root, env)
+        if reference and plugin is not None:
+            folder = root / "config/red/plugins"
+            folder.mkdir()
+            (folder / "lsp_symbols.lua").write_bytes(plugin)
+
     options = server_options("input-" + case)
     if case == "helix":
         options.append("editing_model=helix")
     with first_launch(exe, reference, options=options, name="sample.rs", content=SOURCE,
-                      prepare=prepare, expect_welcome=False) as (ed, cfg):
+                      prepare=setup, expect_welcome=False) as (ed, cfg):
         root = cfg.parents[1]
         path = root / "sample.rs"
         ed.wait((root / "opened").exists)
@@ -81,10 +91,19 @@ def run(exe, reference, case):
             if not burst:
                 ed.send(entry.get(case, "dd"), frame=False)
             settle(ed, 0.13)
-            if reference:
+            if legacy:
                 # Check the observed Rust discrepancy in a private file.
                 assert "[+]" in ed.screen and "fn outer() {" not in ed.screen, ed.screen
             else:
+                query = "outer" if case in ("paste", "backspace") else "dd"
+                ed.wait(lambda: "Document Symbols" in ed.screen and "Loading document symbols" in ed.screen
+                        and "/ " + query in ed.screen)
+                if frames is not None:
+                    # Compare the same animation phase in both processes.
+                    # Keep the glyph and every styled cell in the capture.
+                    ed.sees("⠹ Loading document symbols")
+                    frames.append((*grid(ed), styled_cells(ed)))
+                assert not (root / "replied").exists()
                 assert "fn outer() {" in ed.screen and ("[+]" in ed.screen) == (case == "undo"), ed.screen
                 assert len(calls(root, "textDocument/didChange")) == prior
             cancelled = case in ("escape", "ctrl-c", "reopen")
@@ -101,7 +120,7 @@ def run(exe, reference, case):
                     before = ed.cursor
             (root / "release").touch()
             ed.wait((root / "replied").exists)
-            if reference:
+            if legacy:
                 settle(ed)
                 ed.send(ESC, frame=False)
                 settle(ed)
@@ -125,6 +144,8 @@ def run(exe, reference, case):
                 ed.sees("/ " + filter_text)
                 settle(ed)
                 assert "Document Symbols" in ed.screen and "/ " + filter_text in ed.screen, ed.screen
+                if frames is not None:
+                    frames.append((*grid(ed), styled_cells(ed)))
                 ed.send(ESC, frame=False)
                 ed.wait(lambda: "Document Symbols" not in ed.screen)
             settle(ed)
@@ -160,9 +181,29 @@ def compare(red, cases):
     print(f"{checks} protected input workflows, {writes} K1 saves, {upstream} Rust deletion and undo saves.")
 
 
+def updated_filter(red, repo):
+    from runtime_source import RUNTIME_REVISION, source_files
+
+    plugin = dict(source_files(repo, RUNTIME_REVISION))["plugins/lsp_symbols.lua"]
+    total = 0
+    for case in ("control", "command", "helix", "backspace", "paste"):
+        before, after = [], []
+        run(red, True, case, plugin=plugin, frames=before)
+        run(BINARY, False, case, frames=after)
+        assert len(before) == len(after) == 2
+        for old, new in zip(before, after, strict=True):
+            error = difference(old, new)
+            assert not error, (case, error)
+            total += 1
+    print(f"{total} pending and completed screens matched using the {RUNTIME_REVISION[:8]} Symbols plugin.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--runtime-repo", type=Path, help="Also compare the current Symbols plugin on both hosts")
     args = parser.parse_args()
     compare(args.red.resolve(), args.cases or CASES)
+    if args.runtime_repo:
+        updated_filter(args.red.resolve(), args.runtime_repo.resolve())

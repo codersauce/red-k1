@@ -137,6 +137,13 @@ red.command {
                 self.cli("plugin", "new", str(plugin), check=False).returncode, 0
             )
 
+    def test_symbol_filter_is_live_before_the_server_replies(self):
+        from parity.symbol_input import run
+
+        for case in ("paste", "ctrl-c", "reopen", "empty", "helix"):
+            with self.subTest(case=case):
+                self.assertEqual(run(BINARY, False, case), 1)
+
     def test_check_every_bundled_plugin(self):
         index = json.loads((ROOT / "runtime/plugins.json").read_text())
         entries = sorted((ROOT / "runtime/plugins").glob("*.lua"))
@@ -258,7 +265,7 @@ end
     def test_bundled_scenarios_and_editor_state(self):
         cases = json.loads((ROOT / "tests/parity/plugins.json").read_text())
         self.assertEqual(len(cases), 13)
-        self.assertEqual(sum(len(row["tests"]) for row in cases.values()), 39)
+        self.assertEqual(sum(len(row["tests"]) for row in cases.values()), 40)
         fixture = self.root / "input.json"
         for name, case in cases.items():
             with self.subTest(plugin=name):

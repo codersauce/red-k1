@@ -343,7 +343,12 @@ ns for app {
           self.cancel-symbol-picker(w)
           return
         }
-        if self.vim.depth == 0 w.early-input.push(s)
+        if self.vim.depth > 0 return
+        // A visible symbol picker already owns its filter while the
+        // server is busy. Older queued input must still go first.
+        if w.opening is :document-symbols and self.symbol-filter-open(w) and
+           w.early-input.strokes.is-empty() and not w.early-input.truncated continue
+        w.early-input.push(s)
         return
       }
     }

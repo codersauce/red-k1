@@ -592,7 +592,8 @@
       "timers": 0
     },
     "tests": [
-      "a workspace symbol picker closes while a request is in flight"
+      "a workspace symbol picker closes while a request is in flight",
+      "a document symbol picker opens before the reply and closes on Escape"
     ]
   },
   "@neotree": {
