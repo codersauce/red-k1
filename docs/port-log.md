@@ -112,6 +112,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Finding an invalid shortcut inside a key group
+
+At `1023f1c`, `--check-config` reports the line and byte column of the invalid key inside a nested TOML group. For example, in `Q={a="MoveUp",b="Nope"}`, the diagnostic points to `b` at byte column 15. The scanner skips examples inside multiline strings and follows groups across lines.
+
+Valid bindings already worked alongside invalid ones. In the [live test](../tests/cli_test.py), pressing `ja` moved the cursor from row 3 to row 2 at column 1 and left the file unchanged. Ten group fixtures checked valid actions, inherited bindings and error locations. Three more examples covered a commented heading, a multiline group and an embedded settings example.
+
+The Mac development build passed 23 focused sanitizer checks. The process suite had 43 passes and one skip. The comparison with isolated Rust `80d78e10` covered 370 settings checks and 210 matching [styled configuration screens](../tests/parity/config_diagnostics.py).
+
 ### Preserving unsaved work during Agent writes
 
 Following the source review of #571, K1 added an explicit [check for unsaved edits](../services/agent-unsaved.k1) at `8e62d52`. If a proposed full-file write would replace an edited buffer with its last saved contents, K1 refuses the write before comparing character ranges.
