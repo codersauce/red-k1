@@ -226,6 +226,8 @@ The first wider run passed 51 of 56 groups. Newly staged lines and clean commit 
 
 The separate Git draft ownership comparison with the reviewed plugin override initially matched 42 of 48 screens, including a difference during cancellation. In six K1 trials, markers returned after 196–211 ms, beyond the earlier 160 ms capture. The final override comparison passed all 48 screens. The Mac development build passed 18 process tests and 993 sanitizer tests.
 
+The frozen Apple Silicon archive at `e7ec808` (terminal digest prefix `940b20a8c0fb`) passed its self-check, 22 keyboard cases, 63 terminal replays and 993 tests in each of the ordinary, optimized and sanitized runs. The process suite took 258.570 seconds, with 621 passes and three skips. The desktop build passed strict signature verification and signed hidden AppKit checks with a 1080 × 680 capture. The benchmark completed 100,000 moves and redraws in 2,015 ms. A guest and other validation work overlapped the archive checks.
+
 ### Waiting for a Vim Git hunk before the next edit
 
 At `e668e6c` (tree `8cb84938`), Vim waits for the bundled Git plugin to return a destination for `]h` or `[h`. K1 checks the starting pane, document revision, caret and file on disk before delivering the next key or continuing a mapping or macro. A failed request, a missing hunk, a changed target or a ten-second timeout stops the pending sequence. Escape and Ctrl-C cancel the jump and discard waiting keys.
@@ -241,6 +243,8 @@ The frozen Apple Silicon archive at `e668e6c` (terminal digest prefix `f5fdd4f79
 Against the original complete Rust terminal (`7f2a213e0d81`), the frozen K1 build (`f5fdd4f79a22`) passed all 32 groups. These included 13 delayed jumps, 11 hunk cases, 73 selection and whole-hunk cases, four marker-order controls and 20 Vim routes.
 
 The Intel Mac builds at `e668e6c` passed static x86-64 architecture and signature checks. The Windows x64 console and desktop builds passed static checks for PE subsystems, DLLs and resources.
+
+The same Windows pair ran under Wine 8 with Symbola in a guest without an external network interface. Seven hashes matched on three checks. The console and desktop smoke tests passed, along with language and tool checks, cleanup across 26 folders, preservation of a 1,010-byte draft and separate recovery folders for `trial` and `Trial`. The host verified the 1072 × 634 frame and pixels in the 160 × 168 picture. This smoke run covered neither Git jumps nor native Windows execution.
 
 ### Keeping Git marker colors independent of job order
 
