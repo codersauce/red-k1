@@ -115,6 +115,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 24 December 2026
 
+### Entering a Lua command before registration finishes
+
+At `d3c6ddc`, pressing Enter on an unresolved command during initial Lua registration leaves the prompt visible and editable. Editing the prompt or pressing Escape cancels the pending submission. Known commands still run immediately. This covers the interval before the plugin declares its commands. The [earlier queue](#running-a-declared-lua-command-during-startup) handles commands it has already declared.
+
+Before running a newly registered command, K1 [checks the original target](../modal/registration.k1). The worker must be one of the instances that were starting when Enter was pressed. The command, document, revision, path, workspace, pane and cursor must still match.
+
+On Debian with two virtual CPUs at `ddb0b24`, two of five early `RestoreNote` calls were unknown. Five of five trials that waited for registration passed. In a Mac copy of `7b84990`, delaying only the test plugin’s registration by 550 ms made all three early calls fail. A later call worked.
+
+Before the final color adjustment, both ordinary and delayed Mac development runs matched seven [command histories](../tests/parity/startup_commands.py) and six receipts against isolated Rust `80d78e10`. The process suite passed 101 checks. The [cancellation test](../tests/plugin-requests.k1) initially assumed one extra arena. It now checks that pending storage empties, the total stays stable through 64 cycles and teardown releases the remaining storage.
+
+The first wider comparison passed 51 of 52 groups. With an existing warning badge, K1 colored a refused `:set number` command as an error. The earlier build, candidate and Rust reference each repeated the case three times. K1 now keeps the notice neutral while stopping playback before the following `x` can delete text. The final build passed 24 focused sanitizer checks, 33 repeated notice screens and 21 comparison groups, including 187 manifest screens across 23 histories.
+
 ### Restoring a file from Linux Trash
 
 At `7b84990`, K1 validates Trash records before ranking matching files. The first path and date govern the record. A second field cannot redirect a restore, and an unreadable record cannot displace the intended file. The [restore tests](../tests/parity/trash_records.py) check both the restored bytes and the files and records left behind.
