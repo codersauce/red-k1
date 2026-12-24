@@ -327,14 +327,7 @@ ns for state {
   ): result[span[object-range], string] {
     require self.object-query(kind) is :some query else { return :ok [] }
     let length = d.text.len()
-    if length > 2097152 return :err "structural navigation is unavailable for documents larger than 2097152 bytes"
-    // Rendering has a short parse budget. An explicit structural action
-    // may retry a timed-out revision but must never use the shifted tree.
-    if self.tree == ptr/null { self.revision = -1 }
-    ts/timeout(self.parser, 1500000)
-    self.sync(d)
-    ts/timeout(self.parser, parse-budget-us())
-    if self.tree == ptr/null return :err "structural document parsing exceeded its time budget"
+    self.structural-tree(d).try
     let started = std/time/read-cpu-counter()
     let radius = if length <= 131072 length else 32768
     loop {

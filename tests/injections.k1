@@ -37,6 +37,115 @@ path = "a-library-must-never-be-opened-from-a-code-fence"
     assert-equals(lifetime/census/live, baseline)
   }
 
+  fn(test-runtime) selecting-markdown-after-a-timed-out-highlight() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let source = "header\n\nA **hello world** word.\n"
+    let b = a.install("note.md", source, :none)
+    a.layout()
+    test-editor/keys(a, ["3", "G", "5", "l"])
+    let s = b.syntax.&
+    // This is the cache left by a failed interactive parse. A structural
+    // command must be able to retry even when the text has not changed.
+    s.invalidate()
+    s.revision = b.data.revision
+    s.tracked = b.data.revision
+    let start = a.hx-set().ranges.[0]
+    let original = b.data.text.slice(start.lo(), start.hi())
+    a.key("<A-o>")
+    let selection = a.hx-set().ranges.[0]
+    let selected = b.data.text.slice(selection.lo(), selection.hi())
+    assert-equals(original, "e")
+    assert-equals(selected, "**hello world**")
+    assert(s.tree != ptr/null and s.revision == b.data.revision)
+    a.key("d")
+    assert(b.data.text.matches("header\n\nA  word.\n"))
+    a.key("u")
+    assert(b.data.text.matches(source))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-failed-embedded-layer-keeps-every-selection() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    a.hx.enabled = true
+    let source = "~~~rust\nfn demo() {}\n~~~\n\n~~~lua\nlocal title = 3\n~~~\n"
+    let b = a.install("code.md", source, :none)
+    a.layout()
+    let s = b.syntax.&
+    // Only the first cursor has a parser. An expansion must not
+    // change that selection while leaving the second one behind.
+    let settings = s.memory.space().new(syntax/embedded-settings.0)
+    s.embedded-config = :some settings
+    assert(s.embedded-parser("rust").is-some())
+    settings.parsers = syntax/MAX_EMBEDDED_PARSERS
+    let first = source.index-of-string("demo").! + 1
+    let last = source.index-of-string("title").! + 1
+    let ranges: span[doc/directed] = [.{ anchor = first, head = first + 1 }, .{ anchor = last, head = last + 1 }]
+    let selection = a.hx-set()
+    selection.set(ranges, 1)
+    a.hx-cursor()
+    a.key("<A-o>")
+    assert(a.error)
+    assert-equals(selection.ranges.len, 2)
+    assert-equals(selection.primary, 1)
+    for r in ranges {
+      assert-equals(selection.ranges.[it-index].lo(), r.lo())
+      assert-equals(selection.ranges.[it-index].hi(), r.hi())
+    }
+    assert(a.hx.expansion.previous.is-empty())
+    settings.parsers = 1
+    a.key("<A-o>")
+    assert(selection.ranges.[0].hi() - selection.ranges.[0].lo() > 1)
+    assert(selection.ranges.[1].hi() - selection.ranges.[1].lo() > 1)
+    a.key("<A-i>")
+    assert-equals(selection.ranges.[0].lo(), first)
+    assert-equals(selection.ranges.[1].lo(), last)
+    assert(b.data.text.matches(source))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) a-text-object-query-needs-all-of-its-captures() {
+    let s = syntax/state/create("rust")
+    defer s.destroy()
+    let body = editor/repeated("fn demo() { run(); }\n", 512)
+    let d = doc/document/new(1, body)
+    defer d.destroy()
+    assert(s.structural-tree(d.&) is :ok)
+    let text = d.text.&
+    assert(s.captures(text, "function", false, true, 1) is :err why and why == syntax/TOO_SLOW)
+    let all = s.captures(text, "function", false, true, 1000000).!
+    assert-equals(all.len(), 512)
+    assert-equals(text.slice(all.[511].lo(), all.[511].hi()), "fn demo() { run(); }")
+  }
+
+  fn(test-runtime) insert-tab-uses-the-document-and-numbers-the-final-insertion-row() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let source = "header\n\nA **hello world** word.\n"
+    let b = a.install("guide.md", source, :none)
+    a.surface-size(96, 26)
+    test-editor/keys(a, ["3", "G", "5", "l", "<A-e>"])
+    let t = b.data.text.&
+    assert-equals(a.view().cursor, source.index-of-string(" word.").!)
+    test-editor/keys(a, ["i", "<Tab>"])
+    assert-equals(a.view().cursor, t.end(2))
+    let before = editor/paint(a)
+    assert(not before.row-text(3).starts-with("  4"))
+    a.key("<Tab>")
+    let insertion = editor/paint(a)
+    assert-equals(a.view().cursor, t.len())
+    assert(insertion.row-text(3).starts-with("  4"))
+    test-editor/keys(a, ["X", "<Esc>"])
+    assert(t.matches(source.concat("X")))
+    a.key("u")
+    assert(t.matches(source))
+  }
+
   fn(test-runtime) a-selection-near-the-end-of-a-long-page-uses-current-byte-offsets() {
     syntax/replaying-fixtures = true
     defer { syntax/replaying-fixtures = false }
@@ -56,7 +165,9 @@ path = "a-library-must-never-be-opened-from-a-code-fence"
       s.sync(b.data.&)
       let pos = t.start(1025) + 7
       let ranges: list[doc/directed] = []
-      syntax/select-nodes(s, t, .{ anchor = pos, head = pos + 1 }, "expand", false, ranges.&)
+      let at = doc/directed.{ anchor = pos, head = pos + 1 }
+      let start = std/time/read-cpu-counter()
+      assert(syntax/select-nodes(s, t, at, "expand", false, start, ranges.&) is :ok)
       assert-equals(ranges.len, 1)
       assert-equals(t.slice(ranges.[0].lo(), ranges.[0].hi()), "value")
       assert-equals(s.embedded.len, 1)
@@ -98,7 +209,8 @@ path = "a-library-must-never-be-opened-from-a-code-fence"
     assert(held.incomplete)
     held.release()
     let ranges: list[doc/directed] = []
-    syntax/select-nodes(root.&, d.text.&, current, "expand", false, ranges.&)
+    let start = std/time/read-cpu-counter()
+    assert(syntax/select-nodes(root.&, d.text.&, current, "expand", false, start, ranges.&) is :err _)
     assert(ranges.is-empty())
     assert(d.text.matches(source))
     d.destroy()

@@ -371,14 +371,17 @@ ns for app {
       if not indent break
     }
     if indent { self.hx-type(self.hx-unit()); return }
-    // After code, Tab moves every selection to a syntax boundary.
-    // An unsupported language leaves the selections untouched.
-    b.syntax.sync(b.data.&)
-    if b.syntax.tree == ptr/null return
+    // Insert Tab uses the document grammar even in embedded code.
+    // A structural motion such as Alt-e follows the innermost language.
+    let parser = b.syntax.&
+    if parser.language == ptr/null return
+    if parser.objects.custom == ptr/null and parser.object-source().is-none() return
+    if parser.structural-tree(b.data.&) is :err why { self.refuse-command(why); return }
+    let document = syntax/document-layer(parser)
     let out: list[directed] = []
     for r in s.ranges {
       let before = out.len
-      syntax/select-nodes(b.syntax.&, t, r, "end", false, out.&)
+      syntax/select-layer(document.&, t, r, "end", false, out.&)
       if out.len == before out.append(r)
     }
     s.set(out.as-span(), s.primary)

@@ -177,6 +177,10 @@ def run(exe, reference, case, *, manual=False):
                 ed.wait_for_write(path, after=before, previous=previous)
                 ed.saved(path)
                 saved.append(path.read_bytes())
+            elif key in ("u", "d", "rQ"):
+                # Each follows a completed save. The same row and column
+                # can survive an undo, so require the new dirty marker.
+                ed.wait(lambda: ed.frames > before and "[+]" in ed.lines.get(ed.rows - 1, ""))
             elif key == ESC:
                 ed.wait(lambda: ed.frames > before and ed.lines.get(ed.rows - 1, "").startswith(" NOR "))
             elif key == keys and key not in ("J", ESC + "J"):

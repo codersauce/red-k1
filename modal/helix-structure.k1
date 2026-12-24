@@ -72,21 +72,17 @@ ns for app {
       self.hx.keep-motion(.{ op = action, ch = name, count, extend = self.hx.motion.extend })
       self.hx.structural = true
     }
-    b.syntax.sync(b.data.&)
     let moving = action == "forward" or action == "backward"
-    if b.syntax.tree == ptr/null {
-      if moving and b.syntax.language == ptr/null {
-        self.refuse-command("Syntax-tree is not available in current buffer")
-      }
-      return
-    }
+    if (not moving) and b.syntax.language == ptr/null return
+    if b.syntax.structural-tree(b.data.&) is :err why { self.refuse-command(why); return }
     let captures: span[directed] = []
     if name.non-empty() {
-      if b.syntax.captures(t, name, moving, action == "around") is {
+      if b.syntax.captures(t, name, moving, action == "around", syntax/budget-us(50000)) is {
         :ok found -> { captures = found },
         :err why -> { self.refuse-command(why); return }
       }
     }
+    let started = std/time/read-cpu-counter()
     for 0.until(times.min(10000)) {
       if action == "shrink" and h.restore(s) continue
       let primary: size = 0
@@ -95,7 +91,11 @@ ns for app {
         let before = out.len
         if s.primary == it-index { primary = before }
         if name.non-empty() out.append(syntax/choose(t, r, captures, action, count, extend))
-        else syntax/select-nodes(b.syntax.&, t, r, action, extend, out.&)
+        else if syntax/select-nodes(b.syntax.&, t, r, action, extend, started, out.&) is :err why {
+          self.hx-cursor()
+          self.refuse-command(why)
+          return
+        }
         if before == out.len out.append(r)
         if out.len > 10000 { self.warn("Too many selections"); return }
       }

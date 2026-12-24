@@ -76,7 +76,10 @@ fn draw-source(
   if numbers == 1 and b.directory.is-some() f.put(area.x, y, " ", 1, :text, :paper, false)
   if numbers > 1 {
     let num = if a.options.relative and part.row != cursor-row (part.row - cursor-row).abs() else part.row + 1
-    let eof = a.hx.enabled and part.row >= t.rows()
+    // Helix visits the empty row after a final newline. Number it
+    // only when the active Insert cursor can type there.
+    let inserting = focus and a.mode is :insert and part.row == cursor-row
+    let eof = a.hx.enabled and part.row >= t.rows() and not inserting
     let label = if part.column > 0 or part.continuation or eof "" else "$num"
     let x = if a.options.relative and part.row == cursor-row area.x + 2
             else area.x + numbers - 1 - (if part.column > 0 1 else label.len())

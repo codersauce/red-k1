@@ -1,6 +1,25 @@
 ns syntax
 use doc/directed
 
+// Highlighters may give up for this revision, leaving a cached null
+// tree. Explicit syntax commands get one bounded attempt at the current
+// text. A shifted tree is suitable for painting only.
+let STRUCTURE_PARSE_US: u64 = 1500000
+
+ns for state {
+  fn structural-tree(*self, d: *doc/document): result[empty, string] {
+    if self.parser == ptr/null return :err "Syntax-tree is not available in current buffer"
+    if d.text.len() > 2097152 return :err "structural navigation is unavailable for documents larger than 2097152 bytes"
+    if self.tree != ptr/null and self.revision == d.revision return :ok
+    if self.tree == ptr/null { self.revision = -1 }
+    ts/timeout(self.parser, STRUCTURE_PARSE_US)
+    defer ts/timeout(self.parser, parse-budget-us())
+    self.sync(d)
+    if self.tree == ptr/null return :err "structural document parsing exceeded its time budget"
+    :ok
+  }
+}
+
 fn start(n: node): size { ts/start(n).as-size() }
 fn end(n: node): size { ts/end(n).as-size() }
 
@@ -141,7 +160,7 @@ ns for layers {
       defer ts/destroy-parser(parser)
       if not ts/select(parser, child.language) return
       if not ts/regions(parser, parts.[0].&, parts.len().low[u32]) return
-      ts/timeout(parser, parse-budget-us())
+      ts/timeout(parser, budget-us(150000))
       if data.is-none() { data = :some t.contents() }
       let text = data.!
       let tree = ts/parse(parser, ptr/null, text.data-ptr(), text.len().low[u32])
@@ -162,18 +181,33 @@ ns for layers {
   }
 }
 
-fn for-range(s: *state, t: *doc/text, r: directed): layers {
+fn document-layer(s: *state): layers {
   let result = layers.0 | .{ count = 1 }
   result.trees.[0] = s.tree
+  result
+}
+
+fn for-range(s: *state, t: *doc/text, r: directed): layers {
+  let result = document-layer(s)
   result.descend(s, t, r)
   result
 }
 
-fn select-nodes(s: *state, t: *doc/text, r: directed, op: string, extend: bool, out: *list[directed]) {
-  if s.tree == ptr/null return
+// An empty result is valid at the edge of a tree. An incomplete parse
+// must cancel the entire selection change, including earlier cursors.
+fn select-nodes(
+  s: *state, t: *doc/text, r: directed, op: string, extend: bool, started: u64, out: *list[directed]
+): result[empty, string] {
+  if s.tree == ptr/null return :err "Syntax-tree is not available in current buffer"
   let layers = for-range(s, t, r)
   defer layers.release()
-  if layers.incomplete return
+  if layers.incomplete return :err "Could not resolve the embedded syntax selection"
+  if std/time/elapsed-nanos(started) >= STRUCTURE_PARSE_US * 1000 return :err TOO_SLOW
+  select-layer(layers.&, t, r, op, extend, out)
+  :ok
+}
+
+fn select-layer(layers: *layers, t: *doc/text, r: directed, op: string, extend: bool, out: *list[directed]) {
   let root = layers.root()
   let lo = r.lo()
   let hi = r.hi()

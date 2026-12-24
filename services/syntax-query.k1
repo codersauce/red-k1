@@ -138,15 +138,18 @@ fn test-regex(s: *state, query: ptr, id: u32, text: string): bool {
 }
 
 ns for state {
-  fn captures(*self, t: *doc/text, name: string, motion: bool, around: bool): result[span[directed], string] {
+  fn captures(
+    *self, t: *doc/text, name: string, motion: bool, around: bool, micros: u64
+  ): result[span[directed], string] {
     if self.tree == ptr/null return :ok []
     let query = self.felix-query().try
     if query == ptr/null return :ok []
     require capture-index(query, name, motion, around) is :some index else { return :ok [] }
     let cursor = ts/cursor()
     defer ts/free-cursor(cursor)
-    ts/limit(cursor, 50000)
+    ts/limit(cursor, micros)
     ts/bound(cursor, 8192)
+    let started = std/time/read-cpu-counter()
     ts/exec(cursor, query, ts/root(self.tree))
     let hit = query-match.0
     let found: list[directed] = []
@@ -161,8 +164,12 @@ ns for state {
         end = ts/end(c.node).as-size()
       }
       if start >= 0 found.append(.{ anchor = start, head = end })
-      if found.len > 100000 return :ok []
+      if found.len > 100000 return :err TOO_MANY
     }
+    // A timed-out query can yield valid captures for the first few
+    // cursors and none for later ones. Never act on that prefix.
+    if ts/exceeded(cursor) return :err TOO_MANY
+    if std/time/elapsed-nanos(started) >= micros * 1000 return :err TOO_SLOW
     :ok found.as-span()
   }
 }
