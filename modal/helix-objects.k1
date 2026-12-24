@@ -238,6 +238,10 @@ ns for app {
       self.hx-replace(out.as-span(), 1, false)
       return
     }
+    if (op == "i" or op == "a") and ch == "g" {
+      self.hx-change-motion(:object, 1)
+      return
+    }
     if (op == "i" or op == "a") and syntax/object-name(ch).non-empty() {
       self.hx-structure(if (op == "i") "inside" else "around", syntax/object-name(ch), state.argument-count, 1)
       return

@@ -1,0 +1,100 @@
+// Helix navigates from the current buffer to changes against HEAD,
+// including unsaved edits. The index and the working file stay untouched.
+ns editor
+use line-diff/change
+use doc/directed
+
+type hx-change = either(u8) { next, previous, first, last, object }
+
+// Both ends are editor line numbers. Use the same LF boundaries as
+// the buffer so a literal CR cannot move a hunk onto its neighbor.
+fn hx-changes(base: string, text: string): ?span[change] {
+  let old = line-diff/view/new(base).try
+  let current = line-diff/view/new(text).try
+  // The general diff can fall back to one replacement if the search
+  // exhausts its budget. That would select unchanged rows for an edit.
+  if line-diff/compare(old, current) is :ok found :some found else :none
+}
+
+fn hx-change-range(t: *doc/text, h: change): directed {
+  let at = if h.right < t.starts.len t.start(h.right) else t.len()
+  if h.right == h.right-end return point(t, at)
+  .{ anchor = at, head = if h.right-end < t.starts.len t.start(h.right-end) else t.len() }
+}
+
+fn hx-change-at(changes: span[change], row: size, op: hx-change, count: size): ?change {
+  // A deletion is a point. Moving backward from that very point must
+  // pass it, while the previous nonempty range can end on this row.
+  let lo: size = 0
+  let hi = changes.len()
+  while lo < hi {
+    let mid = lo + (hi - lo) / 2
+    let h = changes.[mid]
+    let prior = if op is :previous {
+      h.right-end < row or (h.right-end == row and h.right < row)
+    } else { h.right <= row }
+    if prior { lo = mid + 1 } else { hi = mid }
+  }
+  if op is :next {
+    if lo == changes.len() return :none
+    return :some changes.[(lo + count - 1).min(changes.len() - 1)]
+  }
+  if lo == 0 return :none
+  if op is :previous return :some changes.[(lo - count).max(0)]
+  let h = changes.[lo - 1]
+  if row < h.right-end :some h else :none
+}
+
+ns for app {
+  fn hx-change-motion(*self, op: hx-change, count: size) {
+    // A macro can request several comparisons in one event. Only the
+    // resulting selections and jump entries belong to the editor.
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    defer scratch.pop-to-mark(mark)
+    let b = self.active()
+    let t = self.text()
+    if b.file.path.is-empty() or t.len() > child/LIMIT { self.refuse-command(git-status/UNAVAILABLE); return }
+    let base = if git-status/head-contents(b.file.path) is {
+      :err why -> { self.refuse-command(why); return },
+      :ok bytes -> bytes
+    }
+    require hx-changes(base, t.contents()) is :some changes else {
+      self.refuse-command(git-status/UNAVAILABLE)
+      return
+    }
+    self.hx-select-changes(op, count, changes)
+  }
+
+  fn hx-select-changes(*self, op: hx-change, count: size, changes: span[change]) {
+    let s = self.hx-set()
+    let t = self.text()
+    if op is :first or op is :last {
+      if changes.is-empty() { let _ = self.hx-stop-unmatched-macro(); return }
+      let i = if (op is :first) 0 else changes.len() - 1
+      self.hx-save-jump(s)
+      s.set([hx-change-range(t, changes.[i])], 0)
+    } else {
+      let ranges: list[directed] = []
+      for r in s.ranges {
+        let row = t.row(caret(t, r))
+        require hx-change-at(changes, row, op, count) is :some h else {
+          if self.hx-stop-unmatched-macro() return
+          ranges.append(r)
+          continue
+        }
+        let target = hx-change-range(t, h)
+        if op is :object {
+          ranges.append(hx-bounds(r, target.anchor, target.head))
+        } else if self.mode is :visual {
+          ranges.append(.{ anchor = r.anchor, head = if target.head < r.anchor target.anchor else target.head })
+        } else {
+          ranges.append(if (op is :next) target else target.flip())
+        }
+      }
+      if not (op is :object) { self.hx-save-jump(s) }
+      s.set(ranges.as-span(), s.primary)
+    }
+    self.hx-cursor()
+  }
+}

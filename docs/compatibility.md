@@ -95,6 +95,24 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 - **Updates.** `red-k1 update --check` looks for the latest stable K1 release. `:update` runs the updater in a child process and retains the outcome in `:jobs`. This preview ships without a trusted release key or a standalone installation receipt. An ordinary source build cannot replace itself. Desktop packages need their own installer. See [update verification](testing.md#verify-an-update-offline).
 - **Distribution.** Local packages ran on Apple Silicon macOS and Debian x86-64 under QEMU. Intel Mac binaries passed architecture and signature checks only. Windows x86-64 builds use MinGW. The terminal ZIP and desktop installer ran in a disposable Wine profile. Native Intel Mac and Windows validation, release signing and notarization remain open. See [builds and checks](testing.md#cross-build-for-intel-macs-and-windows).
 
+### Helix Git changes
+
+The [change motions](../modal/helix-changes.k1) work on tracked files
+even with the Git dashboard disabled. For example, stage one edit and
+make another without saving. From the top of the file, `]g` selects the
+next changed group of lines. A number skips ahead by that many changes.
+`[g` goes backward. `[G` and `]G` select the first or last change.
+`mig` and `mag` select the change containing the cursor. A deletion
+leaves no lines to select, so jumping to it lands on the next character.
+
+K1 reads the local `HEAD` version with Git and applies built-in LF and
+CRLF settings. A bare carriage return remains part of its row. The
+reader allows three seconds for Git and up to 32 MiB per version.
+Files needing an external checkout filter, encoding conversion or
+identifier expansion are outside the supported cases. If the comparison
+cannot finish within its limits, K1 keeps the current selection and
+reports that the diff is unavailable. These keys do not stage or save.
+
 ## What to test before regular use
 
 Work in a disposable project first. Exercise an external disk edit, recover an interrupted draft and inspect the file bytes after saves. Try your actual mappings, target language and terminal. Keep the Rust editor available until these workflows match your needs.

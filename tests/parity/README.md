@@ -585,6 +585,15 @@ Run `python3 tests/parity/changed_files.py .cache/reference/target/release/red` 
 
 Run `python3 tests/parity/git_dialogs.py .cache/editor-update/target/release/red` for [Git input and confirmation dialogs](git_dialogs.py). Each trial initializes a private repository with no remotes. Verify the working file, index and HEAD at each step. Discard and Reset Hunk default to Cancel. The driver checks successful changes, rejected patches, and both detached and named worktrees with their files and branch tips.
 
+Run `python3 tests/parity/helix_changes.py $red` for Helix Git navigation.
+The [52 workflows](helix_changes.py) compare selection direction, counts,
+multiple cursors, repeated lines and built-in end-of-line conversion in
+temporary repositories. They check the Git index before and after the
+edits. Run with `--bare-cr=current` for the pinned source build or
+`--bare-cr=release` for 0.17.0. These six additional cases verify each
+editor's saved bytes and undo separately. `--strict` reports the raw
+differences as failures.
+
 Run `python3 tests/parity/git_hunks.py .cache/editor-update/target/release/red` to check editor hunk jumps, jump history, background sign refresh, exact saves after a delete and undo, and the index after staging or rejecting a change. Only the generated directory name in write confirmations is normalized.
 
 Run `python3 tests/parity/git_range.py .cache/editor-update/target/release/red` to review local revisions, staged files and working-tree changes. Each case compares the two sides, preview targets, selected lines and the result of returning to the dashboard. The driver checks the Git index and working files after each step, then verifies the commit ID. [Row tests](../workspace-pairs.k1) cover missing final newlines, uneven replacements and metadata updates.

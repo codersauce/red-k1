@@ -129,6 +129,8 @@ ns for app {
       let forward = self.pending == "]"
       self.reset-keys()
       if key == "d" or key == "D" self.move-diagnostic(forward, key == "D")
+      else if key == "g" self.hx-change-motion(if forward :next else :previous, count)
+      else if key == "G" self.hx-change-motion(if forward :last else :first, count)
       else if key == " " self.hx-blank-lines(forward, count)
       else if key == "p" self.hx-paragraph-motion(forward, count)
       else if syntax/object-name(key).non-empty() {

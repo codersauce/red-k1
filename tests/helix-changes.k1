@@ -1,0 +1,53 @@
+#if k1/test ns test-helix-changes {
+  fn(test-runtime) next-previous-and-object-respect-empty-deletion-boundaries() {
+    let changes: span[line-diff/change] = [
+      .{ left = 1, left-end = 3, right = 1, right-end = 4 },
+      .{ left = 7, left-end = 8, right = 8, right-end = 8 },
+      .{ left = 11, left-end = 11, right = 11, right-end = 12 }
+    ]
+    assert(editor/hx-change-at(changes, 3, :previous, 1).is-none())
+    assert-equals(editor/hx-change-at(changes, 4, :previous, 1).!.right, 1)
+    assert-equals(editor/hx-change-at(changes, 8, :previous, 1).!.right, 1)
+    assert-equals(editor/hx-change-at(changes, 9, :previous, 1).!.right, 8)
+    assert-equals(editor/hx-change-at(changes, 4, :next, 1).!.right, 8)
+    assert-equals(editor/hx-change-at(changes, 8, :next, 1).!.right, 11)
+    assert-equals(editor/hx-change-at(changes, 0, :next, 100000000).!.right, 11)
+    assert-equals(editor/hx-change-at(changes, 12, :previous, 100000000).!.right, 1)
+    assert(editor/hx-change-at(changes, 11, :next, 1).is-none())
+    for row in 0.until(14) {
+      let inside = (1 <= row and row < 4) or row == 11
+      assert-equals(editor/hx-change-at(changes, row, :object, 1).is-some(), inside)
+    }
+  }
+
+  fn(test-runtime) line-endings-and-duplicate-content-select-only-the-changed-rows() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let current = "one\rfirst\nfresh\nthree\nfour\n"
+    let b = a.install("note.txt", current, :none)
+    a.layout()
+    let scratch = mem/current-arena()
+    let mark = scratch.mark()
+    let hunks = editor/hx-changes("one\rfirst\nold\nthree\nfour\n", current).!
+    assert-equals(hunks.len(), 1)
+    assert-equals(hunks.[0].right, 1)
+    a.hx-select-changes(:next, 1, hunks)
+    scratch.pop-to-mark(mark)
+    a.key("d")
+    assert(b.data.text.matches("one\rfirst\nthree\nfour\n"))
+    a.key("u")
+    assert(b.data.text.matches(current))
+    let moved = editor/hx-changes("one\na\nb\nb\na\nthree\n", "one\nb\na\na\nb\nthree\n").!
+    assert-equals(moved.len(), 2)
+    assert-equals(moved.[0].right, 1)
+    assert-equals(moved.[0].right-end, 3)
+  }
+
+  fn(test-runtime) an-expensive-diff-cannot-turn-into-a-whole-document-selection() {
+    let lots = editor/repeated("unrelated\n", line-diff/MAX_DISTANCE + 2)
+    assert(editor/hx-changes(lots, "other\n").is-none())
+    assert(editor/hx-changes("other\n", lots).is-none())
+    assert(editor/hx-changes(lots, lots).!.is-empty())
+  }
+}

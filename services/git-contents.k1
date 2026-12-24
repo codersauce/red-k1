@@ -1,0 +1,91 @@
+ns git-status
+
+let UNAVAILABLE: string = "Diff is not available in current buffer"
+
+// Start independent reads together. They share a single three-second
+// deadline and never need a prompt, index lock or remote transport.
+type revision-reader = { dir: string, env: span[string], started: u64 }
+
+ns for revision-reader {
+  fn start(*self, command: span[string], limit: size): result[child/process, string] {
+    let args: list[string] = ["git", "--no-pager", "--no-optional-locks", "-c", "core.fsmonitor=false"]
+    args.append-span(command)
+    require child/spawn(args.as-span(), self.dir, :some self.env) is :ok process else { return :err UNAVAILABLE }
+    let job = process
+    job.close-after-write = true
+    job.queue-limit = limit
+    :ok job
+  }
+
+  // The caller owns the child, so the parser can borrow its output.
+  fn read(*self, job: *child/process): result[string, string] {
+    while not job.done() {
+      let moved = job.pump-split(:none)
+      if job.failed or std/time/elapsed-ms(self.started) >= 3000 return :err UNAVAILABLE
+      if (not moved) and not job.done() job.wait-output(1)
+    }
+    let bytes = job.incoming.view()
+    if job.status != 0 or not std/utf8/is-valid(bytes.span-bytes()) return :err UNAVAILABLE
+    :ok bytes
+  }
+}
+
+fn checkout-crlf(text: string, eol: string, config: string): bool {
+  if text == "unset" or eol == "lf" return false
+  if eol == "crlf" return true
+  let auto = ""
+  let ending = "native"
+  for field in config.split("\0") {
+    let part = field.split-once("\n")
+    let value = (part.after ? "").trim-ascii-space().to-ascii-lower()
+    if part.before == "core.autocrlf" { auto = value }
+    else if part.before == "core.eol" { ending = value }
+  }
+  if auto == "true" or auto == "yes" or auto == "on" or auto == "1" return true
+  if text == "unspecified" or auto == "input" return false
+  ending == "crlf" or (ending == "native" and params.windows)
+}
+
+fn head-contents(path: string): result[string, string] {
+  let name = disk/basename(path)
+  let env = list/from-span(plugins/environment())
+  env.append("GIT_TERMINAL_PROMPT=0")
+  env.append("GIT_NO_LAZY_FETCH=1")
+  env.append("GIT_ALLOW_PROTOCOL=")
+  let reader = revision-reader.{
+    dir = std/files/dir-of(path), env = env.as-span(), started = std/time/read-cpu-counter()
+  }
+  let attrs = reader.start([
+    "check-attr", "-z", "filter", "text", "eol", "working-tree-encoding", "ident", "--", name
+  ], 65536).try
+  defer attrs.destroy()
+  let object = reader.start(["cat-file", "blob", "HEAD:./$name"], child/LIMIT).try
+  defer object.destroy()
+  // core.fsmonitor is always present in this invocation, even when
+  // neither line-ending option is set in the repository or profile.
+  let config = reader.start(["config", "-z", "--get-regexp", "^core\\.(autocrlf|eol|fsmonitor)$"], 65536).try
+  defer config.destroy()
+  let fields = reader.read(attrs.&).try.split("\0").to-list()
+  if fields.len < 15 return :err UNAVAILABLE
+  // Attribute triples are path, name and value in the requested order.
+  if fields.[2] != "unspecified" and fields.[2] != "unset" {
+    return :err "Git changes unavailable for a file with a checkout filter"
+  }
+  if (fields.[11] != "unspecified" and fields.[11] != "unset") or fields.[14] == "set" {
+    return :err UNAVAILABLE
+  }
+  let text = fields.[5]
+  let convert = checkout-crlf(text, fields.[8], reader.read(config.&).try)
+  let bytes = reader.read(object.&).try
+  if (not convert) or not bytes.contains('\n') return :ok bytes.copied()
+  // Automatic text detection leaves binary and mixed-CR inputs alone.
+  if text != "set" and (bytes.contains('\r') or bytes.contains('\0')) return :ok bytes.copied()
+  let out = string-builder/with-capacity(bytes.len())
+  let cr = false
+  for c in bytes {
+    if c == '\n' and not cr out.write-char('\r')
+    out.write-char(c)
+    cr = c == '\r'
+  }
+  :ok out.build()
+}

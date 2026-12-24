@@ -36,6 +36,59 @@ class GitStatusTest(unittest.TestCase):
         ed.sees("original")
         return ed
 
+    def test_helix_change_jumps_include_the_live_draft_and_keep_the_index(self):
+        self.file.write_bytes(b"original\nfirst\nmiddle\nlast\nend\n")
+        self.git("add", "sample.txt")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-qm", "baseline")
+        staged = b"original\nsaved\nmiddle\nlast\nend\n"
+        self.file.write_bytes(staged)
+        self.git("add", "sample.txt")
+        index = self.git("ls-files", "--stage", "-z")
+        ed = self.start("-c", "editing_model=helix", "-c", 'disabled_plugins=["git"]',
+                        "-c", "completion.auto_trigger=false", "-c", "clipboard.enabled=false")
+        ed.send("3jiun", frame=False)
+        ed.sees("unlast")
+        ed.send("\x1b", frame=False)
+        ed.wait(lambda: "NOR" in ed.lines[ed.rows - 1])
+        for key, at in (("gg", "1:1"), ("]g", "2:6"), ("]g", "4:7"), ("\x0f", "2:6"), ("\t", "4:7")):
+            ed.send(key, frame=False)
+            ed.wait(lambda: ed.lines[ed.rows - 1].endswith(" " + at))
+        ed.send("d", frame=False)
+        ed.wait(lambda: "unlast" not in ed.screen and "[+]" in ed.screen)
+        ed.send("u", frame=False)
+        ed.sees("unlast")
+        ed.send("u", frame=False)
+        ed.wait(lambda: "[+]" not in ed.screen and "unlast" not in ed.screen)
+        self.assertEqual(self.file.read_bytes(), staged)
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), index)
+        ed.quit()
+
+    def test_helix_git_refusal_stops_a_recorded_delete(self):
+        text = b"original\nchanged\n"
+        self.file.write_bytes(text)
+        ed = self.start("-c", "editing_model=helix", "-c", 'disabled_plugins=["git"]',
+                        "-c", "clipboard.enabled=false")
+        # Record on an ordinary file and verify the deletion works.
+        ed.send("Q]gdQ", frame=False)
+        ed.wait(lambda: "changed" not in ed.screen and "[+]" in ed.screen)
+        ed.send("ugg", frame=False)
+        ed.wait(lambda: "changed" in ed.screen and ed.lines[ed.rows - 1].endswith(" 1:1"))
+
+        marker = self.root / ".git" / "smudge-called"
+        self.git("config", "filter.fixture.smudge", "echo invoked >>.git/smudge-called && cat")
+        (self.root / ".gitattributes").write_text("sample.txt filter=fixture\n")
+        ed.send("q", frame=False)
+        ed.sees("checkout filter")
+        self.assertIn("original", ed.screen)
+        self.assertIn("changed", ed.screen)
+        self.assertNotIn("[+]", ed.screen)
+        self.assertTrue(ed.lines[ed.rows - 1].endswith(" 1:1"))
+        self.assertFalse(marker.exists())
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+        self.assertEqual(self.file.read_bytes(), text)
+        ed.quit()
+
     def test_helix_changed_files_without_the_dashboard_plugin(self):
         ed = self.start("-c", "editing_model=helix", "-c", 'disabled_plugins=["git"]')
         ed.send(" gnew file", frame=False)
