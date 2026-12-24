@@ -44,12 +44,17 @@ fn plugin-patches(t: *doc/text, params: json): result[list[lsp/patch], string] {
 }
 
 ns for app {
-  fn plugin-input(w: *worker, command: string, raw: string): result[string, string] {
+  fn plugin-input(
+    w: *worker, command: string, raw: string, selected: ?plugins/hunk-selection
+  ): result[string, string] {
     if not w.rpc {
       require plugins/command-spec(w.specifications, command) is :some spec else {
         return :err "unknown command $command"
       }
       let args = plugins/arguments(command, spec, :str raw, live = true).try
+      // The range is private to the bundled adapter. Keep the declaration
+      // argument-free and validate user input before adding any context.
+      if selected is :some target { return :ok std/json/to-string(.{ command, args = target }) }
       return :ok std/json/to-string(.{ command, args })
     }
     if raw.non-empty() and plugins/command-spec(w.specifications, command) is :some spec and

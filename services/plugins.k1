@@ -120,6 +120,12 @@ type opening = either(u8) { idle, composer, tree, picker, document-symbols }
 type hooks = { before-exit: bool, export-state: bool, deactivate: bool }
 type shutdown = either(u8) { running, storage, discard, rejected }
 
+// Captured on the keypress, including when the bundled Git plugin is
+// still starting. No text or buffer pointer survives a worker round trip.
+type hunk-selection = {
+  window: size, document: size, revision: size, first: size, last: size, dirty: bool, conflict: bool
+}
+
 type worker = {
   owner: lifetime/region,
   memory: lifetime/region,
@@ -161,6 +167,7 @@ type worker = {
   pending: size,
   ticket: size,
   launch-ticket: size,
+  launch-selection: ?hunk-selection,
   clipboard-action: copy-action,
   from-id: size,
   scope,

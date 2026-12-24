@@ -189,6 +189,8 @@ local function instance(package, entry)
         return loaded[name]
     end
     if husk_plugin then husk_plugin(red, schema) else execute(entry) end
+    local selection
+    if entry.path == "red-bundled:///plugins/git.lua" then selection = env.require("k1_selection") end
     sealed = true
     seal()
     local commands = {}
@@ -235,6 +237,9 @@ local function instance(package, entry)
         info.hooks[#info.hooks + 1] = name
     end
     table.sort(info.hooks)
+    -- Preserve the original command metadata and source locations. Only
+    -- the embedded Git module can receive the editor's selected-line context.
+    if selection then selection(commands) end
     return { red = red, decl = decl, commands = commands, info = info, hooks = hooks }
 end
 

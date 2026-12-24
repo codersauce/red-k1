@@ -109,7 +109,7 @@ Run `python3 tests/parity/vim_repeat.py .cache/reference/target/debug/examples/r
 
 Use [Insert arrows](insert_arrows.py) with the same reference driver and `--oracle` for 280 histories. It checks the actual line, grapheme and undo position at each step. Run it again with the terminal executable and no flag to inspect 140 histories, including typed text, saved files and undo. Both commands accept `--strict` to compare the extra CR positions reported by the reference.
 
-Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. All three source files must remain unchanged.
+Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 
 Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.
 
@@ -604,6 +604,8 @@ editor's saved bytes and undo separately. `--strict` reports the raw
 differences as failures.
 
 Run `python3 tests/parity/git_hunks.py .cache/editor-update/target/release/red` to check editor hunk jumps, jump history, background sign refresh, exact saves after a delete and undo, and the index after staging or rejecting a change. Only the generated directory name in write confirmations is normalized.
+
+Run `python3 tests/parity/git_selected_lines.py path/to/red` to compare Visual stage, unstage and reset in disposable repositories. The driver checks the selection and each shared confirmation dialog, then checks the working file, its mode, the Git index and HEAD. For known differences it asserts each editor’s result independently. Pass `--strict` to surface the first raw difference. The [local process tests](../plugin_git_test.py) pause a diff and a dry run so the selection or file can change before the reply.
 
 Run `python3 tests/parity/git_range.py .cache/editor-update/target/release/red` to review local revisions, staged files and working-tree changes. Each case compares the two sides, preview targets, selected lines and the result of returning to the dashboard. The driver checks the Git index and working files after each step, then verifies the commit ID. [Row tests](../workspace-pairs.k1) cover missing final newlines, uneven replacements and metadata updates.
 

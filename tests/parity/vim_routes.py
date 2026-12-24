@@ -8,13 +8,19 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from explore import SOURCE
 from git_dashboard import settle
-from helix_routes import ESC, keys
+from helix_routes import ESC, git_route, keys
 from lua_host import frame
 from terminal_views import difference, send_step
 from vim_bindings import DEFAULTS
 from welcome import BINARY, first_launch
 
 CASES = {
+    "submit": (" cc", {"PluginCommand": "GitSubmitMessage"}, None),
+    "cancel": (" cq", {"PluginCommand": "GitCancelMessage"}, None),
+    "reset": (" hr", {"PluginCommand": "GitHunkReset"}, None),
+    "visual-reset": (" hr", {"PluginCommand": "GitHunkReset"}, None),
+    "visual-stage": (" hs", {"PluginCommand": "GitHunkStage"}, None),
+    "visual-unstage": (" hu", {"PluginCommand": "GitHunkUnstage"}, None),
     "alternate": ("  ", "AlternateBuffer", "struct Entry"),
     "next": (" n", "NextBuffer", "fn second"),
     "previous": (" p", "PreviousBuffer", "fn third"),
@@ -40,15 +46,18 @@ def run(exe, reference, root, case):
                 (home / "project" / name).write_text(contents)
 
     parts, action, marker = CASES[case]
+    visual = case.startswith("visual-")
     buffers = case in ("alternate", "next", "previous")
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     if case.startswith("swap-"):
         options.append(f'keys.normal." ".{parts[-1]}="{action}"')
     else:
-        configured = DEFAULTS["normal"]
+        configured = DEFAULTS["visual" if visual else "normal"]
         for key in parts:
             configured = configured[key]
         assert configured == action, (case, configured)
+    if marker is None:
+        return git_route(exe, reference, root, parts, model="vim", visual=visual)
     views = []
     with first_launch(exe, reference, home=root, name="project/main.rs", workspace="project",
                       content=SOURCE, prepare=prepare, startup_args=list(FILES) if buffers else None,
@@ -95,7 +104,7 @@ def compare(red, cases):
             for index, (left, right) in enumerate(zip(expected, actual, strict=True)):
                 assert not (diff := difference(left, right)), (case, index, diff)
                 screens += 1
-    print(f"{len(cases)} Vim routes, {screens} styled screens, three unchanged files per run.")
+    print(f"{len(cases)} Vim routes, {screens} styled screens, working files preserved.")
 
 
 if __name__ == "__main__":

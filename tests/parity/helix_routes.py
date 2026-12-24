@@ -46,7 +46,7 @@ def keys(name):
     return name
 
 
-def git_route(exe, reference, home, parts):
+def git_route(exe, reference, home, parts, *, model="helix", visual=False):
     # Only disposable repositories without a remote. Both editors get
     # the same base tree, author, timestamps and staged file.
     key = parts[-1]
@@ -61,7 +61,7 @@ def git_route(exe, reference, home, parts):
                 git(folder, env, "add", "sample.rs")
         assert not git(folder, env, "remote")
 
-    opts = ["editing_model=helix", "key_hints.enabled=false", "completion.auto_trigger=false"]
+    opts = [f"editing_model={model}", "key_hints.enabled=false", "completion.auto_trigger=false"]
     with first_launch(exe, reference, home=home, prepare=setup, name="sample.rs", content=SOURCE,
                       options=opts, enable_plugins=("git",)) as (ed, _):
         ed.send("q", frame=False)
@@ -79,6 +79,9 @@ def git_route(exe, reference, home, parts):
         else:
             ed.send("j", frame=False)
             ed.sees("2:1")
+            if visual:
+                ed.send("v2l", frame=False)
+                ed.wait(lambda: "VISUAL" in ed.screen and "2:3" in ed.screen)
         settle(ed, .18)
         before = frame(ed)
         ed.send("".join(map(keys, parts)), frame=False)

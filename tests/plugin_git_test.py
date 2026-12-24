@@ -112,6 +112,98 @@ class GitStatusTest(unittest.TestCase):
         self.assertEqual((self.root / "src/new file.txt").read_bytes(), b"new file\n")
         self.assertEqual(self.file.read_bytes(), b"original\n")
 
+    def test_git_override_still_receives_no_command_arguments(self):
+        plugins = self.root / "config/red-k1/plugins"
+        plugins.mkdir(parents=True)
+        (plugins / "git.lua").write_text("""
+local red = require("red")
+red.command {name = "GitHunkStage", run = function(ctx, ...)
+    assert(select("#", ...) == 0)
+    ctx.ui.message("Ran custom stage")
+end}
+""")
+        ed = self.start("-c", "key_hints.enabled=false")
+        ed.send("v hs", frame=False)
+        ed.sees("Ran custom stage")
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+        ed.send("\x1b", frame=False)
+        ed.sees("NORMAL")
+        ed.quit()
+
+    def test_visual_git_actions_keep_unselected_changes_on_disk_and_in_the_index(self):
+        from parity.git_selected_lines import run
+        from terminal_test import BINARY
+
+        for case in ("context-r", "shifted-index", "executable-reset", "eof-s", "added-u", "uneven-r"):
+            with self.subTest(case=case):
+                run(BINARY, False, self.root / case, case)
+
+    def hold_git_request(self, phase):
+        # Stop one invocation inside this disposable repository. No real
+        # Git process, global configuration or repository is intercepted.
+        folder = self.root / ".git"
+        wrapper = folder / "git"
+        wrapper.write_text("""#!/bin/sh
+case " $* " in
+    *" diff "*" --unified=3 "*) step=diff ;;
+    *" apply "*" --check "*) step=check ;;
+    *) step=other ;;
+esac
+if test -f "$HOME/.git/arm-$step"; then
+    echo "$step" > "$HOME/.git/waiting"
+    i=0
+    while test ! -f "$HOME/.git/go"; do
+        i=$((i+1))
+        test "$i" -lt 600 || exit 1
+        sleep .01
+    done
+fi
+exec /usr/bin/git "$@"
+""")
+        wrapper.chmod(0o700)
+        self.env["PATH"] = f"{folder}:{self.env['PATH']}"
+        self.file.write_bytes(b"original\nnew row\nlast\n")
+        ed = self.start("-c", "key_hints.enabled=false", "-c", "clipboard.enabled=false", "-c", "lsp.enabled=false")
+        ed.sees(" 2 new row")
+        ed.send("jv", frame=False)
+        ed.sees("VISUAL")
+        (folder / f"arm-{phase}").touch()
+        return ed, folder
+
+    def test_visual_stage_does_not_follow_a_late_selection_change(self):
+        ed, folder = self.hold_git_request("diff")
+        ed.send(" hs", frame=False)
+        try:
+            ed.wait(lambda: (folder / "waiting").exists())
+            ed.send("j", frame=False)
+            ed.sees("3:1")
+        finally:
+            (folder / "go").touch()
+        ed.sees("Git selection changed")
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+        self.assertEqual(self.file.read_bytes(), b"original\nnew row\nlast\n")
+        ed.send("\x1b", frame=False)
+        ed.sees("NORMAL")
+        ed.quit()
+
+    def test_visual_reset_cannot_relocate_a_patch_after_check(self):
+        ed, folder = self.hold_git_request("check")
+        ed.send(" hr", frame=False)
+        ed.sees("y Reset hunk")
+        ed.send("y", frame=False)
+        try:
+            ed.wait(lambda: (folder / "waiting").exists())
+            other = b"new beginning\n" + self.file.read_bytes() * 2
+            self.file.write_bytes(other)
+        finally:
+            (folder / "go").touch()
+        ed.sees("Select the lines again")
+        self.assertEqual(self.file.read_bytes(), other)
+        self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+        ed.send("\x1b", frame=False)
+        ed.sees("NORMAL")
+        ed.quit()
+
     def test_reloading_stops_an_outstanding_git_request(self):
         control = self.root / ".git"
         wrapper = control / "git"

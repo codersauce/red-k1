@@ -206,6 +206,7 @@ ns for app {
         self.warn("${w.name} does not declare ${call.before}")
       }
       w.launch-ticket = 0
+      w.launch-selection = :none
       w.set-text(w.launch.&, "")
     }
     if w.rpc w.send-queued-events()

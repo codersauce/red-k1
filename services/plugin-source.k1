@@ -94,11 +94,17 @@ fn bundled-source(name: string): result[string, string] {
   :ok data
 }
 
+let GIT_SELECTION: string = std/files/read-to-string("${k1/module-dir()}/plugins/git-selection.lua").!
+
 fn bundled(name: string): result[package, string] {
   let data = bundled-source(name).try
   let root = "plugins/$name"
   let path = "red-bundled:///$root.lua"
   let pkg = package.0 | .{ id = name, entry = source-file(path, path, data).try, bytes = data.len() }
+  if name == "git" {
+    let local = source-file("red-k1:///plugins/git-selection.lua", "git-selection.lua", GIT_SELECTION).try
+    let _ = pkg.add("k1_selection.lua", local).try
+  }
   for item in assets/BUNDLE {
     if not item.path.starts-with("$root/") continue
     let file = source-file("red-bundled:///${item.path}", item.path.drop(8), item.contents).try

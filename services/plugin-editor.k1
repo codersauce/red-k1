@@ -11,12 +11,26 @@ fn valid-command-result(data: json): bool {
 }
 
 ns for app {
+  fn hunk-selection(*self, w: *worker, command: string): ?plugins/hunk-selection {
+    if w.path != "builtin:git" or self.hx.enabled or not self.visual() return :none
+    if command != "GitHunkStage" and command != "GitHunkUnstage" and command != "GitHunkReset" return :none
+    let v = self.view()
+    let b = self.active()
+    let t = b.data.text.&
+    :some .{
+      window = v.public-id(), document = v.buffer-id, revision = b.data.revision,
+      first = t.row(v.anchor.min(v.cursor)), last = t.row(v.anchor.max(v.cursor)),
+      dirty = b.data.dirty, conflict = b.conflict
+    }
+  }
+
   fn load-plugin(*self, name: string, rpc: bool, launch: string, announce: bool) {
     if self.workers.len >= plugins/MAX_WORKERS { self.warn("Plugin limit reached"); return }
     if plugins/start(name, rpc, launch, self.unchecked-husk) is {
       :ok w -> {
         if launch.non-empty() {
           w.launch-ticket = self.plugin-ticket()
+          w.launch-selection = self.hunk-selection(w, launch)
           if w.rpc { w.clipboard-action = :launch self.copy-input() }
           if w.path == workspace/TREE and launch.starts-with("NeoTree") { w.opening = :tree }
           w.expect-input(self, launch.split-once(" ").before)
@@ -213,7 +227,8 @@ ns for app {
 
   fn plugin-command(*self, w: *worker, cmd: string, arg: string, ticket: size) {
     if not self.playback-current(ticket) return
-    let params = if app/plugin-input(w, cmd, arg) is {
+    let selected = if (w.launch == cmd) w.launch-selection else self.hunk-selection(w, cmd)
+    let params = if app/plugin-input(w, cmd, arg, selected) is {
       :ok data -> data,
       :err reason -> {
         self.cancel-playback(ticket)
@@ -316,6 +331,7 @@ ns for app {
       if w.launch.is-empty() {
         w.set-text(w.launch.&, launch)
         w.launch-ticket = self.plugin-ticket()
+        w.launch-selection = self.hunk-selection(w, command)
         if w.rpc { w.clipboard-action = :launch self.copy-input() }
         w.expect-input(self, command)
       } else self.warn("Plugin still starting")
