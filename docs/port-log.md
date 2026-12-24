@@ -146,6 +146,19 @@ The frozen Apple Silicon archive at `29ec3a2` (terminal digest prefix `473ba2301
 
 The benchmark completed 100,000 moves and redraws in 2,271 ms. Scratch usage peaked at 87,736 bytes and the retained frame used 3,641 bytes. A guest and other work overlapped validation.
 
+**Separate Mac typing comparison.** The [latency driver](../tools/latency.py) compared the frozen terminals at `7b84990` (`8644e16f423a`) and `29ec3a2` (`473ba23012fc`). It typed 64 keys on the first line of a plain text file and verified the saved bytes in each run. Timing started with the key write and ended when the glyph reached the pseudoterminal, excluding display time.
+
+Each case used one warm-up pair and six alternating measured pairs, for 48 measured runs in total. The table shows medians of the per-run 50th and 95th percentiles in milliseconds.
+
+| File size | Terminal | `7b84990` p50 | `7b84990` p95 | `29ec3a2` p50 | `29ec3a2` p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 MiB | 80 × 24 | 0.1285 | 0.1955 | 0.1210 | 0.1850 |
+| 1 MiB | 160 × 50 | 0.1675 | 0.2460 | 0.1815 | 0.2605 |
+| 10 MiB | 80 × 24 | 0.1045 | 0.1690 | 0.1125 | 0.1675 |
+| 10 MiB | 160 × 50 | 0.1670 | 0.2450 | 0.1725 | 0.2795 |
+
+No guest or port build ran during these trials. The host’s one-minute load average was about 11. The results show no consistent speedup and cannot isolate the effect of a particular change.
+
 ### Entering a Lua command before registration finishes
 
 At `d3c6ddc`, pressing Enter on an unresolved command during initial Lua registration leaves the prompt visible and editable. Editing the prompt or pressing Escape cancels the pending submission. Known commands still run immediately. This covers the interval before the plugin declares its commands. The [earlier queue](#running-a-declared-lua-command-during-startup) handles commands it has already declared.
