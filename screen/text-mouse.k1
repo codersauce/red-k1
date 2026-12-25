@@ -138,6 +138,12 @@ ns for app {
 
   fn press-text(*self, m: terminal/mouse, at: size, on-row: bool) {
     let w = self.view()
+    // A fresh placement consumes an idle numeric prefix. Mouse clicks
+    // count only actual presses, and the next edit starts at this target.
+    if self.mode is :normal and self.op.is-empty() and self.pending.is-empty() {
+      self.count = 0
+      self.vim.register-count = 0
+    }
     let count = self.count-click(m)
     // A third click can extend the word selection made by the second.
     // Both belong to the Insert session that began the gesture.
