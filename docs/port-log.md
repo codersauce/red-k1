@@ -202,6 +202,10 @@ In the first 68 Mac development histories, 29 pairs of saved files differed. The
 
 Before the final settings change, all 48 groups passed, including 77 Lua and 58 RPC histories. K1 passed 1,048 sanitizer tests. Two settings cases then needed missing defaults. After the correction, all 228 [overrides](../tests/parity/settings.py) matched against each reference. K1 passed `make check` and 13 focused checks. All 17 mapped groups passed against the complete terminal.
 
+**Frozen Apple Silicon build.** At `15679b7` the Mac terminal (`5634bfc4cff6`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,048 tests in each ordinary, optimized and sanitizer run. The process suite passed 627 with three skips in 270.800 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,417 ms for 100,000 moves and redraws with a guest and a Rust build running.
+
+The unchanged terminal passed all 37 groups against `7f2a213e0d81`. It repeated the 146 picker histories and 13 subscriber histories. The run also covered 64 key hint screens including 46 styled popups, 77 Lua histories with 288 grids and 4,494 callbacks, and 66 RPC replies with 198 styled screens and 43 events.
+
 ### Checking local Helix change motions
 
 The scope and test update at `6f7bc39` used the frozen Mac `67bc731` build. The [six direct motions](../tests/plugin_git_test.py) left the checkout filter idle and preserved the cursor, file and index. The checks also covered stopping a macro and navigating ordinary changes. All nine [Helix comparison groups](../tests/parity/helix_changes.py) passed against complete Rust `80d78e10`, with 52 histories, 340 styled screens and 109 saves per editor.
