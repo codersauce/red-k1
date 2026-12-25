@@ -185,6 +185,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking line endings after a mapped block insertion
+
+The first Mac comparison stopped in `mapped_positions-17` at step two of `extra-block-ends-0`. Complete Rust `80d78e10` (`7f2a213e0d81`) and the frozen K1 `da40faa` terminal (`5b7ff4395730`) displayed the same two rows. Rust wrote 13 bytes, including an extra carriage return on each row. K1 preserved the original CRLF pairs and wrote 11 bytes. Published Red 0.17.0 split the rows at the carriage returns. Undo restored the same seven bytes in all three editors.
+
+The test-only change at `23d002f` passed `make check`. The [mapped position driver](../tests/parity/mapped_positions.py) checks the exact expected bytes and write notice for each editor. Eight focused histories ran against each Rust terminal on the unchanged Mac build.
+
+| Rust terminal | Matching screens | Separately checked screens | Matching saves per editor | Separately checked saves per editor |
+| --- | ---: | ---: | ---: | ---: |
+| Complete `80d78e10` | 37 | 3 | 13 | 3 |
+| Published 0.17.0 | 31 | 9 | 13 | 3 |
+
+With `--strict`, the three CRLF cases matched 12 of 15 screens against the complete terminal and six of 15 against the release. Each matched three of six saves. The full mapped position rerun against `80d78e10` passed 19 of 19 groups across 146 histories. It matched 816 screens and 289 saves directly, with separate checks for three screens and three saves per editor.
+
 ### Accumulating fractional scrolls in a desktop window
 
 At `da40faa` (tree `24a3d8e6`), each window keeps its own fractional wheel movement. K1 applies `mouse_scroll_lines` once per whole tick. Precise scrolling on macOS uses the current text row height. A single event can emit at most 64 ticks in either direction.
