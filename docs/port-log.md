@@ -3166,6 +3166,16 @@ A separate Linux x86-64 cross-build of the same tree used three jobs and took 15
 
 The configured registry still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `61a8e0b5` and `ade8aea4`. Ten tracked reports were closed. Only #551 remained open. This review covered source only. The comparison target stayed at `80d78e10`.
 
+**December 25 source check at 23:55:01–23:56:02 UTC.** A separate Git checkout confirmed `5c2cefd6` five commits beyond `ade8aea4`. The review covered 17 changed files.
+
+- [PR #623](https://github.com/codersauce/red/pull/623) (`881ac191`) covered interrupted language server questions, startup preparation and jump cleanup.
+- [PR #627](https://github.com/codersauce/red/pull/627) (`4dc3eb85`) separated query compilation time from the search for injected syntax.
+- [PR #626](https://github.com/codersauce/red/pull/626) (`7a61be72`) changed Git scope on Windows.
+- [PR #628](https://github.com/codersauce/red/pull/628) (`a7c22aee`) changed the fresh prompt test.
+- [PR #629](https://github.com/codersauce/red/pull/629) (`5c2cefd6`) addressed glibc 2.34.
+
+The `cargo tree --locked` checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` at `ade8aea4` and `5c2cefd6`. Ten of the 11 reports were closed. Only #551 remained open. This review covered source only. The comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
