@@ -123,9 +123,12 @@ ns for app {
   }
 
   fn insert-segments(*self, values: span[string]) {
+    let t = self.text()
     let targets: list[multi-target] = []
     for range in self.active().selected.ranges {
-      let value: ?string = if it-index < values.len() :some values.[it-index] else :none
+      let value: ?string = if it-index < values.len() {
+        :some unicode/normalize-newlines(values.[it-index], t.newline(t.row(range.lo())))
+      } else :none
       targets.append(.{ index = it-index, range, value })
     }
     self.multi-apply(targets.&, :type-text)
@@ -136,7 +139,7 @@ ns for app {
     if value.text.is-empty() return
     let t = self.text()
     let row = t.row(self.view().cursor)
-    let ending = if (not value.block) and not multi t.newline(row) else "\n"
+    let ending = if value.block or self.current-multi() "\n" else t.newline(row)
     let text = unicode/normalize-newlines(value.text, ending)
     if multi {
       if value.block and self.active().selected.ranges.non-empty() {

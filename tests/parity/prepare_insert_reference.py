@@ -9,11 +9,13 @@ REGISTERS = "0479d2da87d19033b1a8225046432ae74315c951"
 KEYS = "e377d27e2185ad91443a099c45ab6e2e5c562bc5"
 ARROWS = "a84185303649cf6cde4c5dec94bf90ee68fa2f4e"
 SUGGESTIONS = "b6baa4b75f53fa90947f4a7a1bdc30d4e329d118"
+LINE_ENDINGS = "014e2811c7591f2aff7329597d815b2707f27fe0"
 TREE = "08127d7ee3a276f387bab2e6e4262cfe42c98071"
 SUGGESTIONS_TREE = "6cc004b5b146289e9da8b767fa7607d932ca4f92"
+LINE_ENDINGS_TREE = "01a155d6699fba780f43b4089046caab1215fd56"
 
 
-def prepare(source, target, after_suggestions=False):
+def prepare(source, target, after_suggestions=False, line_endings=False):
     # Never check out or apply patches in the source or an existing path.
     source = source.resolve(strict=True)
     target = target.absolute()
@@ -55,15 +57,19 @@ def prepare(source, target, after_suggestions=False):
           conflict="src/editor/file_vim.rs")
     apply(KEYS + "^", KEYS, "src", "default_config.toml")
     apply(ARROWS + "^", ARROWS, "src", "default_config.toml")
-    if after_suggestions:
+    expected, tip = TREE, ARROWS
+    if after_suggestions or line_endings:
         apply(SUGGESTIONS + "^", SUGGESTIONS, "src")
+        expected, tip = SUGGESTIONS_TREE, SUGGESTIONS
+    if line_endings:
+        apply(LINE_ENDINGS + "^", LINE_ENDINGS, "src")
+        expected, tip = LINE_ENDINGS_TREE, LINE_ENDINGS
     git("diff", "--exit-code")
     git("diff", "--check", BASE)
     git("diff", "--exit-code", BASE, "--", "Cargo.toml", "Cargo.lock")
-    git("diff", "--exit-code", SUGGESTIONS if after_suggestions else ARROWS, "--", "src/editor/insert_keys.rs",
+    git("diff", "--exit-code", tip, "--", "src/editor/insert_keys.rs",
         "src/editor/insert_keys/tests.rs", "src/editor/file_vim/insertion.rs")
     actual = git("write-tree").decode().strip()
-    expected = SUGGESTIONS_TREE if after_suggestions else TREE
     if actual != expected:
         raise RuntimeError(f"Unexpected comparison tree {actual}, expected {expected}")
     print(f"Vim Insert comparison ready at {target} with tree {actual}")
@@ -75,5 +81,7 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path, help="new directory for the comparison only")
     parser.add_argument("--after-suggestions", action="store_true",
                         help="also apply the Insert repeat fix from b6baa4b7")
+    parser.add_argument("--line-endings", action="store_true",
+                        help="include both the Insert repeat fix and the CRLF changes from 014e2811")
     args = parser.parse_args()
-    prepare(args.source, args.target, args.after_suggestions)
+    prepare(args.source, args.target, args.after_suggestions, args.line_endings)

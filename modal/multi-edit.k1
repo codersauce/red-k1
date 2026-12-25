@@ -153,10 +153,19 @@ ns for app {
 
   fn multi-replace(*self, operation: multi-operation, text: string) {
     let t = self.text()
+    // Cursors can straddle LF and CRLF lines. Resolve them on the original
+    // document and share at most two versions of the incoming text.
+    let multiline = operation is :type-text and text.contains('\n')
+    let crlf: ?string = :none
     let parts: list[multi-target] = []
     for r in self.active().selected.ranges {
       let range: directed = if (operation is :backspace) .{ anchor = prev-byte(t, r.lo()), head = r.lo() } else r
-      parts.append(.{ index = it-index, range, value = :some text })
+      let value = text
+      if multiline and t.newline(t.row(r.lo())) == "\r\n" {
+        if crlf.is-none() { crlf = :some unicode/normalize-newlines(text, "\r\n") }
+        value = crlf.!
+      }
+      parts.append(.{ index = it-index, range, value = :some value })
     }
     self.multi-apply(parts.&, operation)
   }

@@ -169,6 +169,21 @@ def check_literal(name, frames, old, new):
     frames[index] = (*rows[:-1], (text.replace(before, after), cells)), cursor, style
 
 
+def check_insert_endings(red, case, before, after, old, new):
+    # Before #606, Rust wrote LF on the three pasted rows. Compare the
+    # corrected notice against a fresh owner that opens the exact bytes.
+    original = case.original.encode()
+    mixed = b"fn update() {\r\n    if ready() {\n        update();\n    }\n    existing();\r\n}\r\n"
+    intact = INDENTED.replace("\n", "\r\n")
+    assert old == [mixed, original] and new == [intact.encode(), original]
+    assert len(before) == len(after) == 13 and "6L, 76B written" in before[8][0][-1][0]
+    control = replace(case, original=intact, steps=("4j",))
+    replay, effects, writes = trial(red, True, "windows", control)
+    assert not effects and writes == [intact.encode()] * 2
+    assert "6L, 79B written" in replay[-5][0][-1][0] and after[8] == replay[-5]
+    assert before[:8] == after[:8] and before[9:] == after[9:]
+
+
 def compare(red, names, strict):
     screens = copies = saves = visible = literals = errors = 0
     for name in names:
@@ -181,6 +196,13 @@ def compare(red, names, strict):
             assert tuple(e["text"] for _, e in events if e["type"] == "clipboard_write") == case.writes
         assert old[1] == case.original.encode(), (name, old)
         assert len(old) == len(new) == 2
+        if name == "windows" and old != new and not strict:
+            assert not events and not actual
+            check_insert_endings(red, case, before, after, old, new)
+            screens += len(after)
+            saves += len(new)
+            print("CRLF insertion checked separately, including one notice and two extra control writes.")
+            continue
         expected = old
         if name in PROTECTED and not strict:
             check_literal(name, before, old, new)

@@ -119,17 +119,20 @@
   }
 
   fn(test-runtime) normalize-only-the-incoming-line-endings() {
-    let a = editor/new()
-    defer editor/destroy(a)
-    let original = "start\r\nend\r\n"
-    let b = a.install("mixed.txt", original, :none)
-    a.layout()
-    test-editor/keys(a, ["j", "i"])
-    a.paste("π\r\nα\r💡\n")
-    test-editor/keys(a, ["X", "<Esc>"])
-    assert(b.data.text.matches("start\r\nπ\nα\n💡\nXend\r\n"))
-    a.key("u")
-    assert(b.data.text.matches(original))
+    for ending in ["\n", "\r\n"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let original = "start\r\nend$ending"
+      let b = a.install("mixed.txt", original, :none)
+      a.layout()
+      test-editor/keys(a, ["j", "i"])
+      a.paste("π\r\nα\r💡\n")
+      test-editor/keys(a, ["X", "<Esc>"])
+      let inserted = string/join(["π", "α", "💡", "Xend", ""], ending)
+      assert(b.data.text.matches("start\r\n".concat(inserted)))
+      a.key("u")
+      assert(b.data.text.matches(original))
+    }
   }
 
   fn(test-runtime) missing-syntax-preserves-all-pasted-bytes-and-the-undo-step() {

@@ -89,11 +89,12 @@ ns for app {
     if repeats > 0 {
       // A backwards edit can take back a whole word or a line break.
       // Repeat only the text still between the entry and the caret.
+      let ending = text.newline(text.row(original))
       let typed = if insertion.fixed {
         let entry = insertion.entry
         let start = grapheme-at(text, entry.y, entry.x)
         text.slice(start.min(original), original)
-      } else if self.vim.repeating self.vim.last.inserted() else self.vim.capture.inserted()
+      } else if self.vim.repeating self.vim.last.inserted(ending) else self.vim.capture.inserted(ending)
       let unit = if insertion.open "\n".concat(typed) else typed
       if typed.non-empty() and repeats <= (disk/LIMIT - text.len()) / unit.len() {
         self.type-text(repeated(unit, repeats))

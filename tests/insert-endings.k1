@@ -1,0 +1,93 @@
+#if k1/test ns test-insert-endings {
+  use test-editor/keys
+
+  fn edit(source: string): *editor/app {
+    let a = editor/new()
+    a.explicit = config/parse("[keys.insert]\nCtrl-w='DeletePreviousWord'\nCtrl-r='InsertRegister'\n").!
+    a.config = config/BUILTIN.merge(a.explicit)
+    let _ = a.install("example.txt", source, :none)
+    a
+  }
+
+  fn(test-runtime) a-multiline-paste-preserves-the-entire-crlf-and-undo() {
+    let source = "one\r\ntwo\r\n"
+    let a = edit(source)
+    defer editor/destroy(a)
+    keys(a, ["l", "i"])
+    a.paste("α\n  b\r\nc\r!")
+    assert(a.text().matches("oα\r\n  b\r\nc\r\n!ne\r\ntwo\r\n"))
+    assert-equals(a.view().cursor, "oα\r\n  b\r\nc\r\n!".len())
+    keys(a, ["<Esc>", "u"])
+    assert(a.text().matches(source))
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) each-insertion-uses-its-own-line-or-the-previous-terminator-at-eof() {
+    let a = edit("one\r\ntwo\nlast")
+    defer editor/destroy(a)
+    keys(a, ["i", "<Right>"])
+    a.paste("a\nb")
+    keys(a, ["<Esc>", "G", "i"])
+    a.paste("c\r\nd")
+    a.key("<Esc>")
+    assert(a.text().matches("oa\r\nbne\r\ntwo\nc\ndlast"))
+    keys(a, ["u", "u"])
+    assert(a.text().matches("one\r\ntwo\nlast"))
+    let b = edit("first\r\nlast")
+    defer editor/destroy(b)
+    keys(b, ["j", "i"])
+    b.paste("p\nq")
+    assert(b.text().matches("first\r\np\r\nqlast"))
+  }
+
+  fn(test-runtime) counted-paste-and-dot-never-reintroduce-raw-carriage-returns() {
+    let a = edit("abc\r\ndef\r\n")
+    defer editor/destroy(a)
+    keys(a, ["2", "i"])
+    a.paste("a\rb\n")
+    keys(a, ["<Esc>", "G", "0", "."])
+    let pair = "a\r\nb\r\na\r\nb\r\n"
+    assert(a.text().matches(pair.concat("abc\r\n").concat(pair).concat("def\r\n")))
+    keys(a, ["u", "u"])
+    assert(a.text().matches("abc\r\ndef\r\n"))
+  }
+
+  fn(test-runtime) a-paste-can-repeat-on-a-line-with-a-different-ending() {
+    let a = edit("first\r\nsecond\n")
+    defer editor/destroy(a)
+    a.key("i")
+    a.paste("p\nq")
+    keys(a, ["<Esc>", "j", "0", "."])
+    assert(a.text().matches("p\r\nqfirst\r\np\nqsecond\n"))
+  }
+
+  fn(test-runtime) multiple-cursors-choose-newlines-before-the-first-edit-shifts-their-rows() {
+    for register in [false, true]: span[bool] {
+      let source = "one x\none y\r\n"
+      let a = edit(source)
+      defer editor/destroy(a)
+      let value = "p1\n  p2\r\np3"
+      a.set-register(1, value, false, false)
+      keys(a, ["<C-n>", "<C-n>", "a"])
+      if register keys(a, ["<C-r>", "a"]) else a.paste(value)
+      assert(a.text().matches("onep1\n  p2\np3 x\nonep1\r\n  p2\r\np3 y\r\n"))
+      keys(a, ["<C-w>", "Z", "<Esc>"])
+      assert(a.text().matches("onep1\n  p2\nZ x\nonep1\r\n  p2\r\nZ y\r\n"))
+      a.key("u")
+      assert(a.text().matches("onep1\n  p2\np3 x\nonep1\r\n  p2\r\np3 y\r\n"))
+      a.key("u")
+      assert(a.text().matches(source))
+      assert(not a.active().data.dirty)
+    }
+  }
+
+  fn(test-runtime) insert-register-rows-retain-their-separate-targets() {
+    let a = edit("one a\r\none b\n")
+    defer editor/destroy(a)
+    a.set-multi-register(1, ["a\nb", "c\r\nd"])
+    keys(a, ["<C-n>", "<C-n>", "a", "<C-r>", "a", "<Esc>"])
+    assert(a.text().matches("onea\r\nb a\r\nonec\nd b\n"))
+    a.key("u")
+    assert(a.text().matches("one a\r\none b\n"))
+  }
+}

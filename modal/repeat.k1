@@ -32,7 +32,7 @@ ns for vim-change {
 
   // An Insert count multiplies just the typed part. A backspace can
   // also remove existing text, which must never become part of a copy.
-  fn inserted(*self): string {
+  fn inserted(*self, ending: string): string {
     if self.keys.truncated return ""
     let out = string-builder/new()
     let next: size = 0
@@ -43,11 +43,14 @@ ns for vim-change {
         let saved = self.registers.[next]
         resolved = true
         if saved.end > it-index + 1 break
-        if (not saved.value.lines) and not saved.value.block out.write(saved.value.text)
+        if (not saved.value.lines) and not saved.value.block {
+          out.write(unicode/normalize-newlines(saved.value.text, ending))
+        }
         next = next + 1
       }
       if resolved continue
-      if s.paste or literal(s.value) out.write(s.value)
+      if s.paste out.write(unicode/normalize-newlines(s.value, ending))
+      else if literal(s.value) out.write(s.value)
       else if s.value == "<BS>" {
         let text = out.peek()
         out.list.len = unicode/previous(text, text.len())

@@ -156,20 +156,24 @@ ns for app {
     let _ = self.commit()
   }
 
-  fn insert-bound-text(*self, name: string, text: string) {
+  fn insert-bound-text(*self, name: string, raw: string) {
     let b = self.active()
     if self.block-edit(b, "Buffer is read-only") return
     let paste = name == "InsertPastedText"
+    let t = b.data.text.&
+    let at = self.view().cursor
+    let row = t.row(at)
+    let text = if paste and not self.hx.enabled {
+      let ending = if self.prompt-buffer or self.current-multi() "\n" else t.newline(row)
+      unicode/normalize-newlines(raw, ending)
+    } else raw
     let before: ?string = if paste self.paste-snapshot() else :none
     defer { if before is :some previous self.format-paste(previous) }
     if self.snippet-input(text, true) return
     if self.owns-multi() { self.multi-input(text, false); return }
-    let t = b.data.text.&
-    let at = self.view().cursor
     let single = name == "InsertCharAtCursorPos"
     let begin = not b.data.recording
     if begin self.begin-labeled(:user, if single "insert char" else if paste "paste" else "insert string")
-    let row = t.row(at)
     if self.edit(at, at, text) {
       // Literal strings advance on the current row. Paste advances
       // to the end of the entire insertion, including any new rows.
