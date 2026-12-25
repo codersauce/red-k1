@@ -188,6 +188,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Showing temporary labels on the triggering frame
+
+At `67bc731` (tree `ff96e875`), a `BufferText` binding draws a label for one frame. Coordinates start at zero, so column 1 places the first character in the second cell. A negative column clips text at the left edge. Labels in one action list appear together even after a cursor movement. The command row stays clear. Drawing leaves the document, selection and undo history unchanged.
+
+Earlier Mac development runs of 25 and then 76 cases found four histories with screen differences against both Rust references. All saves matched. The final [label comparison](../tests/parity/mapped_labels.py) covered 61 named histories against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0.
+
+- Each run matched 782 frames directly and 11 through controls that drew shorter adjacent spans or placed labels before moving. All 122 saves per editor matched.
+- The seven-case strict sample matched 80 frames and differed on 11 against each reference. All 14 saves matched.
+- A separate run across all 134 themes against the complete terminal matched 1,742 frames and 268 saves per editor including undo. It covered overlapping labels, transparency, combining marks and wide text.
+
+The wider development comparison passed 37 groups against the complete terminal. K1 passed `make check` and 1,046 sanitizer tests. The [redraw test](../tests/plugin-overlays.k1) ran 32 cycles.
+
 ### Waiting for a second key in Vim
 
 At `2a7787d` (tree `91b10851`), `SetWaitingKey` looks up the next key in the table supplied by the binding. For example, the following setting makes F12 followed by `x` move the cursor right.
