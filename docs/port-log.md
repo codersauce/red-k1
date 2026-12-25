@@ -199,6 +199,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Repainting visible diagnostics from live reports
+
+At `b4748379` (tree `14971f37`), a binding for `ClearDiagnostics` uses the next scheduled frame to repaint visible rows from current reports. K1 keeps the reports, cache and undo history. The [regression test](../tests/diagnostic-refresh.k1) first failed on an unsupported-action notice and passed after the change. The Mac development build passed 22 focused checks, `make check`, 1,251 sanitizer tests and self-check.
+
+The [diagnostic comparisons](../tests/parity/diagnostics.py) matched 49 screens against each of the complete Rust terminal (`7f2a213e0d81`) and published Red 0.17.0. They covered the current file, repeated requests and an unrelated file. A separate 46-column control compared K1’s `ClearDiagnostics` with a Rust `Refresh` when the diagnostic started outside the pane.
+
+Eight additional K1 terminal trials at 96 columns included rows with 128 ASCII characters and 53 copies of `é`. Each trial replaced the first character, saved, undid and wrote the original file. All 16 byte checks passed without an unsupported-action notice.
+
 ### Changing one plugin setting without replacing its defaults
 
 At `43f0398b` (tree `a2c75575`), setting `plugin_config.git.signs.add = "A"` changes just the addition marker. If a built-in field has the wrong type, K1 reports it and keeps the previous valid value while accepting valid sibling fields. Integer and floating-point settings can take either numeric type. Custom fields still reach the plugin. Replacing a permission entry does not inherit its earlier list of allowed commands.
@@ -409,6 +417,12 @@ The Mac development build passed 1,243 sanitizer tests and 50 process tests. Bot
 The frozen Apple Silicon archive at `8e360640` (terminal SHA-256 prefix `464c55696d82`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,243 tests in each ordinary, optimized and sanitizer run. Of 658 process tests, 655 passed and three skipped in 296.841 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,969 ms for 100,000 moves and redraws with emulation and a Rust build active.
 
 The same frozen `8e360640` terminal passed all 52 groups against the complete pinned terminal (`7f2a213e0d81`). The six suites repeated the development counts for hover initialization, cross-file navigation, debug reports, language requests, definition history and replay.
+
+**First Debian 12 result at `8e360640`.** The offline four-vCPU x86-64 QEMU guest verified 1,916 Git inputs. The normal and 128 MiB self-checks, 22 keyboard checks and 1,242 tests in each ordinary, optimized and sanitizer run passed. The process suite passed 651 with seven skips in 598.972 seconds. The guest and host verified package `766c09c72e7c`. Host extraction confirmed that the packaged terminal matched `e26078b397e6`. The built and installed terminals each passed 63 replays. The guest reported `PROCESS_FAILED` during additional comparisons against complete Linux Rust `80d78e10`.
+
+The guest matched all 14 hover initializations including seven that advertised navigation, all 40 screens and 17 requests across eight hover command cases, and 43 key hint screens including 14 styled popups. The 12 cross-file jumps matched 84 of 90 direct frames, with another six cursor checks verified independently. All 18 requests and 24 saves per editor matched.
+
+The six direct differences occurred in focused type hovers for new, open and edited files in both modes. Rust showed Tab actions and F1. K1 hid Tab actions and showed F1 shortcuts with a `+1` indicator. The cause remains open.
 
 ### Choosing a visible command in hover documentation
 
