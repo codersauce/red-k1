@@ -10,13 +10,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
+#include "../stamp.h"
 
 #define RK_SHARING (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
-
-struct rk_stamp {
-    uint64_t device, inode;
-    int64_t size, msec, mnsec, csec, cnsec, readonly;
-};
 
 int rk_win_error(DWORD code);
 wchar_t *rk_utf16(const char *s);

@@ -2,8 +2,10 @@ ns disk
 
 let APPEND: i32 = 3
 let LIMIT: size = 64 * 1024 * 1024
-type stamp = { device: u64, inode: u64, bytes: size, mt: i64, mn: i64, ct: i64, cn: i64, readonly: i64 }
-#static types/assert-layout[stamp](64, 8, [0, 8, 16, 24, 32, 40, 48, 56])
+type stamp = {
+  device: u64, inode: u64, bytes: size, mt: i64, mn: i64, ct: i64, cn: i64, readonly: i32, mode: i32
+}
+#static types/assert-layout[stamp](64, 8, [0, 8, 16, 24, 32, 40, 48, 56, 60])
 
 ns(lib("rk")) os {
   fn(extern("rk_watch_stat")) watch-stat(path: *u8, info: ptr, details: ptr): i32
@@ -40,8 +42,15 @@ let CONFLICT: string = "File changed on disk. Use :w another-path or :w! to over
 
 fn same(a: stamp, b: stamp): bool { a.device == b.device and a.inode == b.inode }
 
+// A rename can update the change time. The file's identity, size,
+// modification time and access permissions must survive the move.
+fn unchanged-after-move(a: stamp, b: stamp): bool {
+  same(a, b) and a.bytes == b.bytes and a.mt == b.mt and a.mn == b.mn and
+    a.readonly == b.readonly and a.mode == b.mode
+}
+
 fn unchanged(a: stamp, b: stamp): bool {
-  same(a, b) and a.bytes == b.bytes and a.mt == b.mt and a.mn == b.mn and a.ct == b.ct and a.cn == b.cn
+  unchanged-after-move(a, b) and a.ct == b.ct and a.cn == b.cn
 }
 
 fn message(rc: i32): string { std/sys/error-string(rc.negated()) }

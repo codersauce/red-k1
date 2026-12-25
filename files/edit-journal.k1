@@ -100,22 +100,9 @@ type journal = { performed: list[step], held: list[*slot], uncertain: bool }
                            file-op/unix/EXCLUSIVE) != 0 return false
     self.expected = :none
     dest.expected = :some original
-    // A rename updates ctime, but must retain the inode and mtime.
-    require dest.read() is :ok :some latest and disk/same(original, latest) and
-            original.bytes == latest.bytes and original.mt == latest.mt and original.mn == latest.mn and
-            original.readonly == latest.readonly else { return false }
+    require dest.read() is :ok :some latest and disk/unchanged-after-move(original, latest) else { return false }
     dest.expected = :some latest
     true
-  }
-
-  fn mode(*self): ?i32 {
-    let fd = self.open()
-    if fd < 0 return :none
-    defer { let _ = disk/os/close(fd) }
-    let key = disk/identity.0
-    let mode = disk/os/identify(fd, key.device.&, key.inode.&)
-    if mode < 0 return :none
-    :some mode
   }
 }
 
@@ -164,9 +151,9 @@ type journal = { performed: list[step], held: list[*slot], uncertain: bool }
     if op.to is :some file {
       let to = file.slot.&
       let mode: ?i32 = :none
-      if to.expected.is-some() and op.from.is-none() {
-        mode = to.mode()
-        if mode.is-none() return false
+      if to.expected is :some prior and op.from.is-none() {
+        // A fresh inode inherits only ordinary access bits.
+        mode = :some (prior.mode & 511)
       }
       if not self.reserve(to) return false
       if op.from is :some source return self.move(source.slot.&, to)

@@ -179,7 +179,7 @@ An enabled server can send [`workspace/applyEdit`](../tests/parity/workspace_req
 - **Both roots apply.** Targets must be inside the editor project and the requesting server's workspace. K1 rejects symlinks, protected control files, secret paths, recursive deletion, stale versions and changes requiring confirmation. Encode literal `?` and `#` in file URIs as `%3F` and `%23`.
 - **An ordered request follows the document.** If a server edits a file, renames it twice, then edits it again, K1 keeps the original document version and one undo step. Reusing the old name for a new file starts a separate document. Rust Red 0.17.0 and `80d78e10` can reject these sequences by looking up an intermediate path on disk or checking a revision against the former name.
 
-K1 checks all operations first. If a file operation fails, K1 tries to reverse completed moves. It leaves competing changes intact when it cannot safely restore a name. Check the warning and the affected files before continuing. The limits are 1,024 operations, 10,000 text edits, 16 MiB per previously unopened file and 64 MiB across workspace snapshots and staged text.
+K1 checks all operations first and rechecks each move against the file’s identity, size, timestamps and permissions. If an operation fails, K1 tries to reverse completed moves. A changed permission can stop a move or its reversal even when the timestamps match. Check the warning and the affected files before continuing. The limits are 1,024 operations, 10,000 text edits, 16 MiB per previously unopened file and 64 MiB across workspace snapshots and staged text.
 
 ## What to test before regular use
 

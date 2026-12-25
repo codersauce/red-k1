@@ -291,7 +291,21 @@
       assert-equals(disk/read(path, 100).!.content, "other writer")
     }
 
+    // Two changes can land in a single filesystem clock tick. Model
+    // that by giving the old snapshot the observed change time only.
+    fn same-tick(target: *workspace-edit/slot) {
+      let before = target.expected.!
+      let now = target.read().!.!
+      assert(disk/same(before, now))
+      target.expected = :some (before | .{ ct = now.ct, cn = now.cn })
+    }
+
     fn(test-runtime) a-permission-change-cancels-a-move-and-protects-a-later-writer-on-rollback() {
+      check-permission-change(256) // 0600 to 0400 removes write access
+      check-permission-change(416) // 0600 to 0640 keeps write access
+    }
+
+    fn check-permission-change(mode: i32) {
       let root = disk/temporary-directory("red-lsp-mode").!
       defer { let _ = files/remove-dir(root).! }
       let a = editor/new()
@@ -300,17 +314,21 @@
       let dest = "$root/target"
       let _ = entry(name, "before")
       defer { let _ = files/remove(name); let _ = files/remove(dest) }
+      let fd = disk/os/open(name.to-c(), 0)
+      assert(fd >= 0)
+      defer { let _ = disk/os/close(fd) }
+      assert-equals(disk/unix/set-mode(fd, 384), 0)
       let first = setup(root)
       defer first.close()
       let src = first.resolve(a, name).!
       let to = first.resolve(a, dest).!
       let _ = first.place(to, :some src, :null).!
-      let fd = src.slot.open()
-      assert(fd >= 0)
-      defer { let _ = disk/os/close(fd) }
-      assert-equals(disk/unix/set-mode(fd, 256), 0)
+      assert-equals(disk/unix/set-mode(fd, mode.as-size().low[u32]), 0)
+      same-tick(src.slot.&)
       assert(first.publish() is :err _)
-      assert-equals(src.slot.mode().!, 256)
+      let original = disk/read(name, 100).!
+      assert-equals(original.content, "before")
+      assert-equals(original.info.mode, mode)
       assert(disk/os/kind(dest.to-c()) == -2)
 
       let second = setup(root)
@@ -320,9 +338,12 @@
       let changes = journal.0
       assert(changes.move(here.slot.&, there.slot.&))
       assert-equals(disk/unix/set-mode(fd, 384), 0)
+      same-tick(there.slot.&)
       assert(not changes.rollback())
-      assert-equals(there.slot.mode().!, 384)
-      assert-equals(disk/read(dest, 100).!.content, "before")
+      let moved = disk/read(dest, 100).!
+      assert-equals(moved.content, "before")
+      assert-equals(moved.info.mode, 384)
+      assert(disk/same(original.info, moved.info))
       assert(disk/os/kind(name.to-c()) == -2)
     }
 

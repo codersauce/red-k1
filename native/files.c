@@ -18,6 +18,7 @@
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
+#include "stamp.h"
 
 /* struct tm and the ownership fields on a directory handle have
  * platform-dependent layouts. K1 chooses the trash location and policy. */
@@ -43,11 +44,6 @@ int rk_local_minutes(void) {
     return local.tm_hour * 60 + local.tm_min;
 }
 
-struct rk_stamp {
-    uint64_t device, inode;
-    int64_t size, msec, mnsec, csec, cnsec, readonly;
-};
-
 static int stamp(struct rk_stamp *out, const struct stat *st) {
     if (!S_ISREG(st->st_mode)) return -EINVAL;
 #ifdef __APPLE__
@@ -57,7 +53,7 @@ static int stamp(struct rk_stamp *out, const struct stat *st) {
 #endif
     *out = (struct rk_stamp){st->st_dev, st->st_ino, st->st_size,
                              m.tv_sec, m.tv_nsec, c.tv_sec, c.tv_nsec,
-                             (st->st_mode & 0222) == 0};
+                             (st->st_mode & 0222) == 0, st->st_mode & 07777};
     return 0;
 }
 /* Directory handles and regular files use the host's struct stat layout. */
