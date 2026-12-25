@@ -196,6 +196,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping Helix paste counts and panel input separate
+
+At `56aa9c7c` (tree `79728eeb`), digits on either side of Space or Ctrl-W continue one Helix count. Type `2`, Space, `3` and paste a single character to insert 23 copies. Escape cancels the pending count. Digits typed in a row panel belong to that panel. After leaving NeoTree, Vim’s `x` deletes one character and a Helix paste starts without the panel count.
+
+**Exploratory checks.** The first 119 paste probes had 27 differences including 11 file checks. After the count change, 118 matched. The exception used a K1-only F12 shortcut. In 100 separate prefix probes, differences fell from 45 to 16, including a drop from 23 to three differing save pairs. Three NeoTree startup cases prompted focus checks with delays of zero and 400 ms. The remaining differences, including jump-label styling, stay open. The delay checks do not establish a general cause.
+
+The final Mac development comparisons ran separately against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Counts below are per reference.
+
+- All 72 [Helix paste histories](../tests/parity/helix_paste.py) matched 957 styled screens, two simulated clipboard events and 144 saves per editor.
+- Fourteen [tree input histories](../tests/parity/tree_counts.py) including a click matched 23 saves directly. Five deletion outcomes passed separate checks and remained different in strict mode.
+- The [NeoTree comparison](../tests/parity/neotree.py) initially passed four of six cases. The final 16 histories gave 105 matching screens and three independent count checks using navigation without a count. All 16 indexes stayed unchanged.
+
+The tree input driver initially timed out without a heartbeat, then passed 12 histories. A later trial found an unchanged file where an edit was expected, with similar cursor coordinates. The driver now waits for the file caret to be visible. The focused checks passed 24 times before the final comparisons. K1 passed `make check` and 1,225 sanitizer tests.
+
+Earlier runs passed 20 Helix view and window groups. Six invocations of the [clipboard driver](../tests/parity/helix_clipboard.py) rejected case arguments before testing. Running the complete script separately against each Rust reference checked 38 histories, 315 screens and 135 clipboard effects. Three client and owner pairings covered 15 terminal frames, four OSC 52 writes and two saves. These checks used private terminals and an in-memory clipboard.
+
 ### Counting word endings across blank lines
 
 At `fa3ef7f0` (tree `5d457a99`), Vim’s `cw` and `cW` count word endings, including the current character if it ends a word. A blank line can stop `w` but adds no word ending to a change. For example, start on `first` above a blank line and an indented `second third`. Typing `c3W`, then `X` and Escape, now leaves `X`. The earlier K1 build left `X third`.
