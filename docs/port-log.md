@@ -194,6 +194,11 @@ An earlier Mac development comparison passed 61 of 70 groups against the separat
 
 Five [table cases](../tests/parity/panel_tables.py) matched 18 screens directly. The driver separately checked another 30 frames, including the copy amount for each editor’s actual selection and the notice colors. All 30 differed in the raw comparison. Each editor made ten verified saves.
 
+The final Mac development rerun at `3036dff` against `93ae8cfd8fdb` passed 27 of 27 groups. It repeated two of the seven suites from the earlier 61-of-70 run.
+
+- Eighteen [Lua transcript groups](../tests/parity/lua_transcript.py) covered 122 histories. All 766 styled screens and 122 reports matched. The checks also covered 249 reference events and 52 owner drafts.
+- Nine table groups covered 62 selections, 550 direct screen matches, 42 independent screen checks and 124 saves per editor. Eleven copied selections differed, with 41 raw screen differences.
+
 ### Copying a selection on release in a text panel
 
 At `7c64a09` (tree `e44d44b8`), releasing the left mouse button after a drag in a text panel copies the selection to the default register. K1 also requests a system copy when both `clipboard.enabled` and `clipboard.sync_on_yank` are on. The selection stays active. Set `clipboard.copy_on_select = false` to wait for an explicit copy. Plain clicks, keyboard selections and drags in a document do not trigger automatic copying.
