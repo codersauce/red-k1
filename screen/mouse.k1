@@ -223,7 +223,7 @@ ns for app {
         if m.release return true
         let target = view-target.{ worker = w, layer }
         if m.button & 64 != 0 {
-          let lines = value/number(value/field(self.config, "mouse_scroll_lines"), 3).max(0)
+          let lines = self.wheel-distance()
           let up = m.button & 1 == 0
           layer.scroll-rows(if up 0 - lines else lines, self.options.scrolloff)
           self.view-action(target, if up "mouse_up" else "mouse_down")

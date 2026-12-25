@@ -1,5 +1,59 @@
 ns desktop
 
+// Accumulate per window. A precise device reports points, while a
+// mouse wheel and GTK smooth scrolling report ticks. The receiving
+// pane applies mouse_scroll_lines once for each complete tick.
+type wheel-motion = { fraction: f32 }
+
+ns for wheel-motion {
+  fn take(*self, amount: f32, height: f32, lines: size): size {
+    if amount == 0.0 or height < 0.0 return 0
+    let delta = if height == 0.0 amount else amount / (height * lines.max(1).to-f32())
+    let total = self.fraction + delta
+    // Beyond this magnitude an f32 has no fractional bits. Keep the
+    // conversion in range even on a broken native event.
+    if total >= 16777216.0 { self.fraction = 0.0; return 64 }
+    if total <= -16777216.0 { self.fraction = 0.0; return -64 }
+    if total != total return 0
+    let whole = total.trunc[size]
+    self.fraction = total - whole.to-f32()
+    whole.min(64).max(-64)
+  }
+}
+
+#if k1/test ns wheel-check {
+  type wheel-trial = { lines: size, height: size, scale: size, steps: span[size], ticks: span[size] }
+
+  fn(test-runtime) native-wheel-ticks-match-revide-with-bounded-fractional-carry() {
+    let path = "${k1/module-dir()}/tests/revide-wheel.json"
+    let cases = std/json/parse[span[wheel-trial]](std/files/read-to-string(path).!).!
+    let tested: size = 0
+    for trial in cases {
+      let motion = wheel-motion.0
+      assert-equals(trial.steps.len(), trial.ticks.len())
+      for sample in trial.steps {
+        let amount = sample.to-f32() / trial.scale.to-f32()
+        assert-equals(motion.take(amount, trial.height.to-f32(), trial.lines), trial.ticks.[it-index])
+        assert(motion.fraction > -1.0 and motion.fraction < 1.0)
+        tested = tested + 1
+      }
+    }
+    assert-equals(tested, 79)
+  }
+
+  fn(test-runtime) fractional-wheel-motion-stays-with-its-own-window() {
+    let first = wheel-motion.0
+    let second = wheel-motion.0
+    assert-equals(first.take(45.0, 20.0, 3), 0)
+    assert-equals(second.take(0.25, 0.0, 3), 0)
+    assert-equals(first.take(0.25, 0.0, 3), 1)
+    assert-equals(second.take(-1.25, 0.0, 3), -1)
+    assert-equals(first.take(100.0, -1.0, 3), 0)
+    assert-equals(first.take(100000000.0, 0.0, 1), 64)
+    assert-equals(first.take(-100000000.0, 0.0, 1), -64)
+  }
+}
+
 // A text service can commit a single letter, a whole phrase, or a string
 // that looks like key notation. Only direct keys participate in bindings.
 fn type-input(a: *editor/app, text: string, composed: bool) {

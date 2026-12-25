@@ -22,7 +22,6 @@ static struct {
     int pitch, line, width, height, scale, inset, weight;
     int cx, cy, bar, visible;
     uint32_t paper, accent;
-    double scroll;
 } view;
 
 static void free_input(RKInput *e) {
@@ -304,11 +303,11 @@ static gboolean keyboard(GtkWidget *widget, GdkEventKey *e, gpointer user) {
     return TRUE;
 }
 
-static void mouse(double x, double y, int button, int released, guint state) {
+static RKInput mouse(double x, double y, int button, int released, guint state) {
     button |= rk_mouse_modifiers(state & GDK_SHIFT_MASK, state & GDK_MOD1_MASK, state & GDK_CONTROL_MASK);
     int col = MAX(0, ((int)x - view.inset) / view.pitch);
     int row = MAX(0, ((int)y - view.inset) / view.line);
-    enqueue((RKInput){.type = MOUSE, .x = col, .y = row, .button = button, .release = released});
+    return (RKInput){.type = MOUSE, .x = col, .y = row, .button = button, .release = released};
 }
 
 static gboolean pointer(GtkWidget *w, GdkEvent *e, gpointer user) {
@@ -316,21 +315,21 @@ static gboolean pointer(GtkWidget *w, GdkEvent *e, gpointer user) {
     switch (e->type) {
     case GDK_BUTTON_PRESS: case GDK_BUTTON_RELEASE:
         gtk_widget_grab_focus(w);
-        mouse(e->button.x, e->button.y, (int)e->button.button - 1, e->type == GDK_BUTTON_RELEASE, e->button.state);
+        enqueue(mouse(e->button.x, e->button.y, (int)e->button.button - 1, e->type == GDK_BUTTON_RELEASE, e->button.state));
         return TRUE;
     case GDK_MOTION_NOTIFY:
-        if (e->motion.state & GDK_BUTTON1_MASK) mouse(e->motion.x, e->motion.y, 32, 0, e->motion.state);
+        if (e->motion.state & GDK_BUTTON1_MASK) enqueue(mouse(e->motion.x, e->motion.y, 32, 0, e->motion.state));
         return TRUE;
-    case GDK_SCROLL:
-        if (e->scroll.direction == GDK_SCROLL_SMOOTH) view.scroll += e->scroll.delta_y;
-        else if (e->scroll.direction == GDK_SCROLL_UP) view.scroll -= 1;
-        else if (e->scroll.direction == GDK_SCROLL_DOWN) view.scroll += 1;
-        view.scroll = CLAMP(view.scroll, -32, 32);
-        while (view.scroll <= -1 || view.scroll >= 1) {
-            mouse(e->scroll.x, e->scroll.y, view.scroll < 0 ? 64 : 65, 0, e->scroll.state);
-            view.scroll += view.scroll < 0 ? 1 : -1;
-        }
+    case GDK_SCROLL: {
+        if (e->scroll.state & GDK_CONTROL_MASK) return FALSE;
+        RKInput event = mouse(e->scroll.x, e->scroll.y, 0, 0, e->scroll.state);
+        event.type = RK_WHEEL;
+        if (e->scroll.direction == GDK_SCROLL_SMOOTH) event.wheel = -e->scroll.delta_y;
+        else if (e->scroll.direction == GDK_SCROLL_UP) event.wheel = 1;
+        else if (e->scroll.direction == GDK_SCROLL_DOWN) event.wheel = -1;
+        if (event.wheel) enqueue(event);
         return TRUE;
+    }
     default: return FALSE;
     }
 }
@@ -616,6 +615,19 @@ void rk_gui_test_alt_click(int column, int row) {
     event.type = GDK_BUTTON_PRESS;
     pointer(view.canvas, &event, NULL);
     event.type = GDK_BUTTON_RELEASE;
+    pointer(view.canvas, &event, NULL);
+}
+
+void rk_gui_test_wheel(void) {
+    GdkEvent event = {0};
+    event.type = GDK_SCROLL;
+    event.scroll.direction = GDK_SCROLL_SMOOTH;
+    event.scroll.delta_y = -3;
+    event.scroll.state = GDK_CONTROL_MASK;
+    pointer(view.canvas, &event, NULL);
+    event.scroll.state = 0;
+    pointer(view.canvas, &event, NULL);
+    event.scroll.delta_y = 0.25;
     pointer(view.canvas, &event, NULL);
 }
 

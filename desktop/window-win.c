@@ -401,10 +401,10 @@ static int mouse_modifiers(void) {
                               GetKeyState(VK_CONTROL) < 0);
 }
 
-static void mouse(int x, int y, int button, int release) {
+static void mouse(int x, int y, int button, int release, int wheel) {
     if (gui.pitch <= 0 || gui.line <= 0) return;
     enqueue((RKInput){
-        .type = MOUSE,
+        .type = wheel ? RK_WHEEL : MOUSE, .wheel = (float)wheel / WHEEL_DELTA,
         .x = x > gui.inset ? (x - gui.inset) / gui.pitch : 0,
         .y = y > gui.inset ? (y - gui.inset) / gui.line : 0,
         .button = button, .release = release
@@ -481,12 +481,14 @@ static LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp)
         if (msg == WM_LBUTTONDOWN) SetCapture(window);
         if (msg == WM_LBUTTONUP) ReleaseCapture();
         mouse(GET_X_LPARAM(lp), GET_Y_LPARAM(lp), mouse_modifiers() | (msg == WM_MOUSEMOVE ? 32 : 0),
-              msg == WM_LBUTTONUP);
+              msg == WM_LBUTTONUP, 0);
         return 0;
     case WM_MOUSEWHEEL: {
         POINT point = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
         ScreenToClient(window, &point);
-        mouse(point.x, point.y, mouse_modifiers() | (GET_WHEEL_DELTA_WPARAM(wp) > 0 ? 64 : 65), 0);
+        int wheel = GET_WHEEL_DELTA_WPARAM(wp);
+        if (wheel && !(GET_KEYSTATE_WPARAM(wp) & MK_CONTROL))
+            mouse(point.x, point.y, mouse_modifiers(), 0, wheel);
         return 0;
     }
     }
@@ -557,7 +559,13 @@ int rk_gui_test_commit(const char *text) {
 void rk_gui_test_alt_click(int column, int row) {
     int x = gui.inset + column * gui.pitch, y = gui.inset + row * gui.line;
     for (int up = 0; up <= 1; up++)
-        mouse(x, y, rk_mouse_modifiers(0, 1, 0), up);
+        mouse(x, y, rk_mouse_modifiers(0, 1, 0), up, 0);
+}
+
+void rk_gui_test_wheel(void) {
+    SendMessageW(gui.hwnd, WM_MOUSEWHEEL, MAKEWPARAM(MK_CONTROL, 3 * WHEEL_DELTA), 0);
+    SendMessageW(gui.hwnd, WM_MOUSEWHEEL, MAKEWPARAM(0, 3 * WHEEL_DELTA), 0);
+    SendMessageW(gui.hwnd, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 4), 0);
 }
 
 void rk_gui_test_shortcut(void) {

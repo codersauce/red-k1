@@ -159,10 +159,12 @@ ns for app {
     w.keep-page(view.height, :placed)
   }
 
+  fn wheel-distance(*self): size { value/number(value/field(self.config, "mouse_scroll_lines"), 3).max(0) }
+
   // A wheel notch scrolls whole buffer lines, even under soft wrap.
   // Keyboard line scrolling counts the wrapped rows separately.
   fn wheel(*self, down: bool) {
-    let distance = value/number(value/field(self.config, "mouse_scroll_lines"), 3).max(0)
+    let distance = self.wheel-distance()
     if distance == 0 return
     self.layout()
     let view = measure(self, self.focus)

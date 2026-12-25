@@ -35,7 +35,7 @@ ns for app {
     if m.release return
     let last = p.buffer.data.text.rows() - 1
     if m.button & 64 != 0 {
-      let amount = value/number(value/field(self.config, "mouse_scroll_lines"), 3).max(0)
+      let amount = self.wheel-distance()
       self.chat.follow.move(p.anchor + (if m.button & 1 == 0 { 0 - amount } else amount), last)
     } else if m.button == 0 {
       let line = p.top + m.y - p.area.y - 1

@@ -9,6 +9,9 @@ typedef struct {
     int64_t type, x, y, button, release;
     const void *text;
     int64_t length;
+    // Wheel reports keep positive-up ticks, or points and the height
+    // of one text row measured in the same units. Zero height means ticks.
+    float wheel, height;
 } RKInput;
 
 // Match SGR mouse reports so native and terminal input share one decoder.
@@ -16,7 +19,8 @@ static inline int rk_mouse_modifiers(int shift, int alt, int control) {
     return (shift ? 4 : 0) | (alt ? 8 : 0) | (control ? 16 : 0);
 }
 
-_Static_assert(sizeof(RKInput) == 56 && offsetof(RKInput, text) == 40, "K1 input layout");
+_Static_assert(sizeof(RKInput) == 64 && offsetof(RKInput, text) == 40 &&
+               offsetof(RKInput, wheel) == 56 && offsetof(RKInput, height) == 60, "K1 input layout");
 
 // Each run borrows aligned triangles from K1. The window consumes or
 // copies them before the next run reuses the frame's vertex storage.
@@ -27,7 +31,7 @@ _Static_assert(sizeof(RKPoint) == 8 && sizeof(RKGrid) == 16, "K1 grid layout");
 enum { RK_BOLD = 1, RK_ITALIC = 2, RK_UNDERLINE = 4, RK_FACE_COUNT = 8 };
 // A committed composition can contain just one ASCII character. Keep it
 // distinct from a direct key even in that case.
-enum { RK_IME_COMMIT = 9 };
+enum { RK_IME_COMMIT = 9, RK_WHEEL = 10 };
 
 // K1 owns the settings. Copy the family during the call, before the
 // settings arena can be replaced by a later configuration reload.
@@ -67,4 +71,5 @@ int rk_gui_capture(const char *destination);
 void rk_gui_test_key(const char *text);
 void rk_gui_test_shortcut(void);
 void rk_gui_test_alt_click(int column, int row);
+void rk_gui_test_wheel(void);
 int rk_gui_test_commit(const char *text);

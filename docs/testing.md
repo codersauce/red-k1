@@ -227,6 +227,24 @@ With Pillow and its color management module installed, run the [pixel test](../t
 python3 tests/desktop_picture_pixels.py "./bin/Red K1.app/Contents/MacOS/red-k1-desktop"
 ```
 
+### Compare desktop scrolling
+
+The [wheel fixture](../tools/revide_wheel.rs) feeds point and line events to Revide’s input handler in a disposable source export. No OS window or network service is needed. Use the pinned checkout with the locked crates already cached.
+
+```fish
+set probe (mktemp -d)
+git -C .cache/editor-update archive 80d78e105c2412f0e28e207764455e62c98f24f0 | tar -xf - -C "$probe"
+cp tools/revide_wheel.rs "$probe/crates/revide/src/wheel_probe.rs"
+printf '\n#[cfg(test)] mod wheel_probe;\n' >> "$probe/crates/revide/src/main.rs"
+cargo test --manifest-path "$probe/Cargo.toml" --release --offline --locked -p revide --bin revide wheel_probe::wheel_reports -- --exact --nocapture > "$probe/reports.log"
+sed -n '/^WHEEL_REPORTS$/,/^END_WHEEL_REPORTS$/p' "$probe/reports.log" | sed '1d;$d' | diff -u tests/revide-wheel.json -
+./tools/k1 test . --sanitize -- wheel-check
+```
+
+Each [sequence](../tests/revide-wheel.json) starts with zero carry. Divide each signed step by its scale. Positive means up. A positive height measures point input against the text row height. Zero height means wheel ticks. Compare all 79 emitted counts, including partial ticks, direction changes and the limit of 64 ticks per event.
+
+The hidden window test also checks that the platform adapter ignores a Command or Ctrl gesture and delivers the next two synthetic reports. It checks that sub-tick movement leaves a pending paste alone, then verifies viewport movement at three and four lines per tick. Physical device behavior still needs a manual check.
+
 ### Exercise the native window
 
 From an interactive macOS login session, run `make desktop`. Select a new output path for each capture. The test uses a hidden window.

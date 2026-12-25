@@ -1,8 +1,10 @@
 // This bridge only translates platform input and paints the core's cells.
 #if params.desktop ns desktop {
   // Keep field order and widths in sync with the native event queue in window.h.
-  type input = { kind: size, x: size, y: size, button: size, release: size, data: ptr, len: size }
-  #static types/assert-layout[input](56, 8, [0, 8, 16, 24, 32, 40, 48])
+  type input = {
+    kind: size, x: size, y: size, button: size, release: size, data: ptr, len: size, wheel: f32, height: f32
+  }
+  #static types/assert-layout[input](64, 8, [0, 8, 16, 24, 32, 40, 48, 56, 60])
 
   type appearance = {
     family: *u8, point: f32, padding: f32, weight: i32, option-as-alt: i32
@@ -74,6 +76,7 @@
     fn(extern("rk_gui_test_key")) test-key(text: *u8)
     fn(extern("rk_gui_test_shortcut")) test-shortcut()
     fn(extern("rk_gui_test_alt_click")) test-alt-click(column: i32, row: i32)
+    fn(extern("rk_gui_test_wheel")) test-wheel()
     fn(extern("rk_gui_test_commit")) test-commit(text: ?*u8): i32
     #if k1/platform-macos fn(extern("rk_gui_access_row")) access-row(
       y: size, data: ptr, n: size, offsets: *u32, count: size
@@ -333,6 +336,54 @@
     }
   }
 
+  fn dispatch(a: *editor/app, event: input, motion: *wheel-motion): bool {
+    if event.kind != 10 { handle(a, event); return true }
+    let ticks = motion.take(event.wheel, event.height, a.wheel-distance())
+    // Sub-tick input changes no view and must not cancel a pending paste.
+    if ticks == 0 return false
+    let button = event.button | (if ticks > 0 64 else 65)
+    for 0.until(ticks.abs()) {
+      let mark = mem/current-arena().mark()
+      handle(a, .0 | .{ kind = 4, x = event.x, y = event.y, button })
+      mem/current-arena().pop-to-mark(mark)
+      if a.quit break
+    }
+    true
+  }
+
+  fn check-wheel(): bool {
+    // Inspect the native values before exercising a private editor. Pixel
+    // coordinates from OS-generated test reports can be outside its pane.
+    os/test-wheel()
+    let report = input.0
+    if os/event(report.&, 0) == 0 or report.kind != 10 or report.wheel != 3.0 or report.height != 0.0 return false
+    let fine = input.0
+    if os/event(fine.&, 0) == 0 or fine.kind != 10 return false
+    #if k1/platform-macos {
+      if fine.wheel != -1.0 or fine.height <= 0.0 return false
+    } else {
+      if fine.wheel != -0.25 or fine.height != 0.0 return false
+    }
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let _ = a.install("scroll.txt", editor/repeated("scroll\n", 120), :none)
+    let _ = editor/paint(a)
+    let motion = wheel-motion.0
+    let down = input.0 | .{ kind = 10, x = 5, y = 3, wheel = -25.0, height = 20.0 }
+    a.clip.reading = true
+    if dispatch(a, down, motion.&) or dispatch(a, down, motion.&) return false
+    if a.view().top != 0 or not a.clip.reading return false
+    if not dispatch(a, down, motion.&) return false
+    if a.text().row(a.view().top) != 3 or a.clip.reading return false
+    motion = .0
+    a.config = config/BUILTIN.merge(config/parse("mouse_scroll_lines=4").!)
+    if not dispatch(a, down | .{ wheel = -80.0 }, motion.&) return false
+    if a.text().row(a.view().top) != 7 return false
+    if not dispatch(a, report | .{ x = 5, y = 3 }, motion.&) return false
+    a.view().top == 0
+  }
+
   fn check-composition(): bool {
     // Use a separate document. A committed ASCII "i" is text even in
     // Normal mode, where the physical key would begin an Insert command.
@@ -536,6 +587,8 @@
     println("Directory listing, blocked Save As and double click passed")
     if not check-pointer() { eprintln("Native Alt-click check failed"); return 1 }
     println("Alt-click, two-caret insertion, undo and rejected cut passed")
+    if not check-wheel() { eprintln("Native wheel accumulation failed"); return 1 }
+    println("Native wheel magnitude and fractional scrolling passed")
     if not check-composition() return 1
     if not check-composer() { eprintln("Draft focus check failed"); return 1 }
     println("Draft input, menu undo and late paste checks passed")
@@ -604,10 +657,11 @@
     terminal/os/setup-signals()
     let cache = screen/cache.0
     defer cache.clear()
+    let motion = wheel-motion.0
     if capture.non-empty() {
       // Process startup events before attributing input to a single key.
       let pending = input.0
-      while os/event(pending.&, 0) != 0 { handle(a, pending) }
+      while os/event(pending.&, 0) != 0 { let _ = dispatch(a, pending, motion.&) }
       if not check-appearance(profile.current) { eprintln("Native appearance check failed"); return 1 }
       println("Live font, padding, native input and settings recovery passed")
       return smoke(a, capture, cache.&, profile.current.box_drawing)
@@ -627,7 +681,7 @@
       if update-appearance(a, profile) { redraw = true }
       if a.tick() { redraw = true }
       if redraw { draw(a, cache.&, profile.current.box_drawing); redraw = false }
-      if os/event(event.&, a.wait-ms()) != 0 { handle(a, event); redraw = true }
+      if os/event(event.&, a.wait-ms()) != 0 { redraw = dispatch(a, event, motion.&) }
       else a.chat.input-drained()
       a.suspend = false
     }

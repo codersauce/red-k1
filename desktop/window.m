@@ -347,13 +347,20 @@ static NSFont *iconFont(CGFloat size) {
     NSEventModifierFlags flags = e.modifierFlags;
     b |= rk_mouse_modifiers(flags & NSEventModifierFlagShift, flags & NSEventModifierFlagOption,
                             flags & NSEventModifierFlagControl);
-    queue((RKInput){.type=4, .x=x, .y=y, .button=b, .release=release}, nil);
+    RKInput event = {.type=4, .x=x, .y=y, .button=b, .release=release};
+    if (e.type == NSEventTypeScrollWheel) {
+        if ((flags & NSEventModifierFlagCommand) || !e.scrollingDeltaY) return;
+        event.type = RK_WHEEL;
+        event.wheel = e.scrollingDeltaY;
+        event.height = e.hasPreciseScrollingDeltas ? _line : 0;
+    }
+    queue(event, nil);
 }
 - (void)mouseDown:(NSEvent *)e { [self point:e button:0 release:NO]; }
 - (void)mouseDragged:(NSEvent *)e { [self point:e button:32 release:NO]; }
 - (void)mouseUp:(NSEvent *)e { [self point:e button:0 release:YES]; }
 - (void)scrollWheel:(NSEvent *)e {
-    if (e.scrollingDeltaY) [self point:e button:e.scrollingDeltaY > 0 ? 64 : 65 release:NO];
+    [self point:e button:0 release:NO];
 }
 @end
 
@@ -682,6 +689,20 @@ void rk_gui_test_alt_click(int column, int row) {
                 timestamp:0 windowNumber:window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1];
             if (up) [canvas mouseUp:e];
             else [canvas mouseDown:e];
+        }
+    }
+}
+
+void rk_gui_test_wheel(void) {
+    @autoreleasepool {
+        // Deliver directly to the hidden view, never to the system.
+        for (int i = 0; i < 3; ++i) {
+            CGScrollEventUnit unit = i == 2 ? kCGScrollEventUnitPixel : kCGScrollEventUnitLine;
+            CGEventRef cg = CGEventCreateScrollWheelEvent(NULL, unit, 1, i == 2 ? -1 : 3);
+            if (!cg) return;
+            CGEventSetFlags(cg, i == 0 ? kCGEventFlagMaskCommand : 0);
+            [canvas scrollWheel:[NSEvent eventWithCGEvent:cg]];
+            CFRelease(cg);
         }
     }
 }
