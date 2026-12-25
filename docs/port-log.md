@@ -201,6 +201,18 @@ The optimized Mac development build ran 12 histories against each of complete Ru
 
 Two strict edit histories matched 17 of 19 frames and all four saves per editor. K1 kept the text of rows 16 and 11 visible throughout the respective edits. The checks used `H` to reach the first text row, deleted its first character with `x`, saved, undid and saved again. K1 passed `make check`, 22 focused checks and 1,103 sanitizer tests.
 
+The wider optimized Mac development run against `7f2a213e0d81` passed 104 of 104 groups across seven suites and 611 histories. The wrapping controls checked literal text. Viewport bindings used eight extra reference runs and wrapped jumps used four additional reference writes.
+
+| Suite | Histories | Direct screen matches | Separate checks | Saves per editor |
+| --- | ---: | ---: | ---: | ---: |
+| [Pictures](../tests/parity/markdown_images.py) | 71 | 642 | 14 | 20 |
+| [Tables](../tests/parity/markdown_tables.py) | 93 | 640 | 39 | 40 |
+| [Blocks](../tests/parity/markdown_blocks.py) | 86 | 908 | 28 | 40 |
+| [Scrolling](../tests/parity/scrolling.py) | 77 | 971 | 3 | 24 |
+| [Viewport bindings](../tests/parity/mapped_viewport.py) | 81 | 549 | 48 | 162 |
+| [Wrapped jumps](../tests/parity/wrapped_jumps.py) | 162 | 806 | 2 | 324 |
+| [Wrapping](../tests/parity/markdown_wrap.py) | 41 | 450 | 12 | 32 |
+
 ### Checking search highlights before the next redraw
 
 At `9df9c39` (tree `ce88cd72`), the bundled `cool_search` plugin clears the previous highlight on an ordinary Normal-mode cursor move or entry into Insert mode. A counted search such as `2n` keeps the latest match highlighted. A disabled or replaced plugin keeps its own behavior. The [frame driver](../tests/parity/search_frames.py) checks the first reply to each key.
