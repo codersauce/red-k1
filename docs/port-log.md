@@ -284,6 +284,17 @@ The clean Apple Silicon archive at `d0741246` (terminal SHA-256 prefix `e05150fd
 
 The terminal digest matched `e05150fdc9ac` before and after the frozen comparisons. The private tmux runs repeated the development checks against both Rust references, with automatic mode checked separately in K1. The full graphics suite repeated the development counts and controls against `7f2a213e0d81` only.
 
+**Debian 12 terminal at `d0741246`.** The offline four-vCPU x86-64 QEMU guest verified 1,927 inputs and completed the full run. The normal and 128 MiB self-checks, 22 keyboard checks and 1,261 tests in each ordinary, optimized and sanitizer run passed. The process suite passed 675 with seven skips in 689.198 seconds. The guest and host verified package `eca12797ea3f`. The built and installed terminals matched (`472817204f85`) and each passed 63 replays.
+
+The [tmux driver](../tests/parity/tmux_images.py) was byte-identical to the one at `02cdc9f4`. In tmux 3.3a the explicit mode upload matched the complete Linux Rust `80d78e10` terminal’s image bytes. The right pane began at column 50. The outer stream and pane grid each showed 128, 112, 128, 112 and 128 cells. Refocus and cleanup passed. K1’s automatic mode passed the single, linked same-size and mixed viewer trials. These tests used simulated viewers.
+
+Additional Linux checks covered the following.
+
+- Five offline Copilot menu histories matched 18 styled screens and the provider event counts.
+- Eight completion movement histories covered 19 direct frames and two cancellation controls, with 22 K1 writes, 25 original Rust writes and nine control writes.
+- The last and middle wrapped jump cases matched six frames directly and two after revealing the target. Each editor made four writes, plus four Rust control writes.
+- The Kitty-only graphics run matched 63 of 76 stages directly and separately checked one split, two crops and ten tmux stages.
+
 ### Moving the Vim cursor while a completion menu is open
 
 At `a8c55cdf` (tree `c4239829`), the completion menu keeps its filter during Left, Right, Home and End. K1 accepts only a suggestion whose edit target is still current. If the cursor moves across existing text and the user types, the replacement range cannot expand to cover that text. Ctrl-Space requests a fresh list at the new position.
@@ -385,7 +396,7 @@ Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `
 
 **Placement order in tmux 3.3a.** In explicit mode, the right pane at column 50 received the same 16×16 RGBA image as complete Linux Rust `80d78e10`. Both the pane and outer stream passed the five views with 128, 112, 128, 112 and 128 cells. Refocus and cleanup also passed. Automatic mode passed the first five views. When the first compatible linked viewer joined, the [driver](../tests/parity/tmux_images.py) found placeholders before the placement command at line 105.
 
-Three diagnostic trials in a fresh Debian guest used the unchanged terminal and continued past that assertion to capture the stream. All nine captures showed complete ordered rows with the new image ID before its upload and placement. The rows included the repeated writes used by tmux 3.3a for combining marks. At this revision K1 sent changed text rows before graphics. On Mac with tmux 3.8 the same trace saw rows after placement in all three trials. The diagnostics inspected streams only. They do not establish physical display behavior or a successful automatic-mode rerun. The [subsequent ordering change](#sending-a-kitty-image-placement-before-its-text-cells) was checked separately on Mac.
+Three diagnostic trials in a fresh Debian guest used the unchanged terminal and continued past that assertion to capture the stream. All nine captures showed complete ordered rows with the new image ID before its upload and placement. The rows included the repeated writes used by tmux 3.3a for combining marks. At this revision K1 sent changed text rows before graphics. On Mac with tmux 3.8 the same trace saw rows after placement in all three trials. The diagnostics inspected streams only. They do not establish physical display behavior or a successful automatic-mode rerun. The [subsequent ordering change](#sending-a-kitty-image-placement-before-its-text-cells) passed the unchanged driver at `d0741246` on Debian. The original `02cdc9f4` guest result remains a failure.
 
 **Other comparisons on the original guest.** Later checks against the complete Linux Rust terminal passed despite the tmux failure.
 
