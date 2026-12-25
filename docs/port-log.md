@@ -196,6 +196,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Binding backward deletion in Vim Insert mode
+
+At `7ad138cb` (tree `596113af`), K1 accepts two new [Insert bindings](compatibility.md#vim-insert-bindings). The default key map stays unchanged. For example, these settings map Ctrl-W to delete the previous word and Ctrl-U to delete back to the indentation, then to the start of the line. The optional Ctrl-C entry returns to Normal mode.
+
+```toml
+[keys.insert]
+Ctrl-w = "DeletePreviousWord"
+Ctrl-u = "DeleteToLineStart"
+Ctrl-c = { EnterMode = "Normal" }
+```
+
+Each cursor remembers where insertion began. Both deletion commands stop once at that boundary. A second press can remove older text. At the start of a line either command joins it to the previous line.
+
+The earlier K1 build rejected the new binding arguments. The [separate Rust build](#preparing-a-separate-rust-build-for-insert-keys) (`b18b8b7a7d6a`) produced the expected text and positions for all 78 source examples that did not use registers. With explicit bindings in editor sessions, K1 initially matched 74 and then all 78, including complete frames, writes and undo. A separate 15 multiple-cursor histories progressed from one match to 14 and then all 15, including Enter at the primary cursor only.
+
+A wider exploratory sweep improved from 318 to 356 matches out of 366 after accounting for deleted text in counted insertions. The raw results retained two blocked-arrow differences and eight CRLF differences.
+
 ### Preparing a separate Rust build for Insert keys
 
 The offline Mac comparison started with `80d78e10` and its original locked dependencies, including Vimlet 0.2.1. The source and `default_config.toml` changes came from [PR #573](https://github.com/codersauce/red/pull/573) (`0479d2da`), [PR #591](https://github.com/codersauce/red/pull/591) (`e377d27e`) and [PR #597](https://github.com/codersauce/red/pull/597) (`a8418530`). For block support the build also included intervening changes to `file_vim.rs` and `file_vim/apply.rs` through the parent of `e377d27e`.
@@ -206,6 +223,8 @@ Two context adjustments retained the renamed `with_line_ending` and compatible i
 - The Rust library test executable had SHA-256 `2d2c1969c5b183754735f74fc844557fef5cf4c802809b6d6723f1deea3f1dd0`. The `editor::insert_keys::tests::` filter selected 23 tests. All passed, with 3,515 others filtered out.
 
 The compiler warned that `type_completion_in_block` was unused. These checks leave broader block editing and suggestions unverified. The main editor comparison stays at `80d78e10`.
+
+The [preparation script](../tests/parity/prepare_insert_reference.py) reproduced the exact diff and Git tree `08127d7e` in a second fresh checkout.
 
 ### Keeping a blocked Insert arrow in the same undo step
 
