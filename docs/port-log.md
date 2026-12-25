@@ -225,6 +225,14 @@ The first sanitizer run passed 1,276 of 1,278 tests. Two older expectations cove
 
 The unchanged Mac development terminal repeated the wider run with updated mouse Escape and older Visual Ctrl-C controls. The job list was byte-identical to the 78-of-83 attempt. All 83 groups passed against `7f2a213e0d81`, covering 30 mapped count, five mouse, three tree, 31 Visual key and 14 waiting-key groups. The separate rerun against `62e3f5e31ed3` again matched 2,226 frames and 276 saves per editor across 138 histories.
 
+**Initial Apple Silicon archive run.** The frozen `32ae2f69` terminal (`833bbb81ad77`) passed its build, self-check, 22 keyboard checks and 1,279 tests each in ordinary and optimized modes. Verification stopped before the process suite with 62 of 63 replays passing. In `cancel-count`, the original Rust fixture expected the first line `e two three`. K1 saved `ne two three` because Escape cancelled the count before `x`.
+
+The [replay driver](../tests/replay.py) at `4f102010` checks the original key sequence and two-character Rust expectation before requiring a single deletion from K1. The [terminal fixture](../tests/red-k1-pty.json) and [key reference](../tests/reference.json) stayed byte-identical. After `make check`, the unchanged Mac executable passed the focused replay and then all 63 replays.
+
+The same archive matched 2,226 styled screens and 276 saves per editor across 138 histories against the isolated #621 terminal (`62e3f5e31ed3`). In strict mode two mouse histories matched 28 screens and four saves, and the Visual Ctrl-C cases matched 18 screens and six saves. Fourteen tree histories checked 26 direct writes and two separate deletions.
+
+Static checks passed for the Windows x64 terminal (`cc3e4fd675f9`) and desktop (`0723b548e43b`) and the Intel Mac terminal (`a61d3b1a15a5`) and desktop (`cc908972cd14`). These checks did not run those binaries.
+
 ### Reporting a device code copy in the current Copilot dialog
 
 At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
