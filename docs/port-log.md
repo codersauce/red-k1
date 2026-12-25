@@ -200,6 +200,8 @@ The final [mapped line comparisons](../tests/parity/mapped_lines.py) matched all
 
 Before the last reversed-range notice fix, a separate run passed all 28 groups. It covered 106 comment histories with 627 screens and 212 saves, plus 137 reflow histories with 764 screens and 274 saves. Marker checks were separate.
 
+The frozen Apple Silicon archive at `358124d` (terminal SHA-256 prefix `6fa956323868`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,068 tests in each ordinary, optimized and sanitizer run. The process suite passed 638 with three skips in 278.961 seconds. The ad hoc signed desktop passed strict verification and hidden AppKit checks for navigation, draft editing, wheel movement and input with a 1080×680 capture. The benchmark took 2,039 ms for 100,000 moves and redraws during guest activity and other checks.
+
 ### Resolving many language edits on one line
 
 At `08f3856` (tree `e6725ac1`), K1 groups UTF-16 range endpoints by line and [scans each affected line once](../services/lsp-edits.k1) to find byte offsets. The Agent rename preview shares this lookup. Insertions at the same position keep their request order. If a range is invalid, the error identifies the first bad range in the original request.
@@ -749,6 +751,8 @@ The command `cargo +1.99.1 build -p red --bin red --locked --release --offline -
 `Cargo.toml` and `Cargo.lock` matched the files at `1c0e8725`. At both revisions the locked check required `merman` 0.13.1. The registry still offered versions through 0.12.5. At `77c52609` it still offered Vimlet through 0.2.1 while the lock required 0.2.2. Only #551 and #552 remained open among the 11 tracked reports. The editor comparison target stayed at `80d78e10`.
 
 At 05:54:58–05:55:45 UTC on December 25, the source review found [PR #590](https://github.com/codersauce/red/pull/590) at `8af4e5f5`, one commit beyond `9521de7c`. It changed 16 files with 632 additions and 592 deletions. The changes covered preserving keystrokes and paste during startup, terminal queries, signals and images. Locked resolution still lacked Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at both `9521de7c` and `8af4e5f5`. Nine reports were closed. Only #551 and #552 remained open. The comparison target stayed at `80d78e10`.
+
+At 06:09 UTC, a separate dependency check for `8af4e5f5` found no `detty` package in the configured Cargo registry. That revision requires exactly 0.1.0.
 
 ### Editing a multiline draft
 
