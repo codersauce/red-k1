@@ -205,6 +205,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking a path before opening an automatic preview
+
+At `eb84d451` (tree `64ec4ab9`), K1 checks a supplied path before resolving it or reading metadata. It skips picker previews on other network shares and leaves blocked Markdown images as text. On Windows, an image on the document’s own share can use a relative path. Explicit network image paths remain restricted even on the same share. Opening a file directly with `:e` remains available.
+
+The [Mac development fixtures](../tests/parity/preview_paths.py) used temporary local files and simulated path spellings. No remote share was accessed. An early fixture omitted a directory from one home path, preventing a preview on one side. After correcting the fixture, both earlier Rust references showed a preview for a local Unix path with two leading slashes. K1’s initial check ran too late, after plugin path resolution. Moving the check earlier matched the text. Keeping the row focused corrected the warning color.
+
+The first seven Markdown cases matched. Later overlapping checks covered eight histories with 18 frames and four histories with 14 frames. The final run against the [isolated preview build](#upstream-source-and-dependency-check) (`e00372764da0`) matched 28 styled frames across 11 distinct histories. These covered seven Markdown forms, three picker cases and one explicit `:e` followed by `:bprev`. The two explicit navigation screens also matched both the complete pinned terminal and published Red 0.17.0.
+
+Before the final empty-path and NUL checks, the wider comparison against `7f2a213e0d81` passed 49 of 50 groups. Six [Lua picker cases](../tests/parity/lua_picker.py) matched 13 of 22 screens and all 16 callbacks. The nine differing screens involved the three icon settings unsupported by the pinned terminal. The final build matched all 13 screens and ten callbacks in the three compatible cases. Against the [isolated #589 configuration build](#isolating-the-rust-configuration-changes-for-picker-icons) (`5cfdb4d4e5d2`), all six matched 22 screens and 16 callbacks. Those repeats covered the picker cases only.
+
+K1 passed four focused checks including 32 switches, `make check` and 1,283 sanitizer tests.
+
 ### Checking Git directory pointers before automatic discovery
 
 At `621f8b84` (tree `b941d6bf`), K1 checks the spelling of repository paths before following `.git` and `commondir` pointers. It accepts local paths and the project’s own Windows share. A pointer to a different share, an invalid or oversized pointer or a search starting inside a nested bare repository can leave automatic Git commands idle. K1 repeats the directory check before allowing a plugin process to run Git. A local `HEAD` can still provide the branch label. Explore can fall back to local files.
@@ -3021,6 +3033,8 @@ The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin r
 **Isolated Rust preview comparison for #617.** A second Mac trial applied `src/local_paths.rs`, `src/ui/picker.rs`, the module declaration and the Markdown changes to `80d78e10`. The pinned code calls the `ImageSource::File` variant `Local`. The build kept the original lockfile. Two checks verified tree `c7703702b9020d11475544e2c4da3fa412b0f221`.
 
 The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin red` took 174 seconds. The terminal SHA-256 was `e00372764da082c6bc37f34f93d0d648fb1ba7027721965954abb45d199cd1c9` and stayed unchanged after the library tests. Three selected tests passed, with 3,508 filtered out. This trial covered only the preview changes.
+
+The [preview preparation script](../tests/parity/prepare_preview_reference.py) at `eb84d451` verifies tree `c7703702`. A separate locked offline cross-build for `x86_64-unknown-linux-gnu` used the same tree, the original `80d78e10` Cargo files and three jobs. It took 140 seconds and produced an ELF terminal with SHA-256 `72ea4cbfef0fc9df229e7adb04da9573d0908bd1260500c24a3d718860bb6e82`. This step covered compilation only.
 
 ### Editing a multiline draft
 
