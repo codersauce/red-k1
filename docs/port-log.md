@@ -3018,6 +3018,10 @@ The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin r
 
 **Separate Mac path checks for #617.** A `rustc +1.99.1 --test` build used the unmodified `src/local_paths.rs` at `61a8e0b5`, lines 246–298 and 398–467 of `utils.rs`, the required imports and a closing brace. It linked `tempfile` from the pinned release dependencies. The executable (`0ef9476fd855322b7f71a160275090b212f444b4095b2a98da6311e22fad17f1`) passed three tests covering a local Git file, a bare folder and path forms. Windows-only cases were excluded. These isolated Rust checks leave the editor comparison target unchanged.
 
+**Isolated Rust preview comparison for #617.** A second Mac trial applied `src/local_paths.rs`, `src/ui/picker.rs`, the module declaration and the Markdown changes to `80d78e10`. The pinned code calls the `ImageSource::File` variant `Local`. The build kept the original lockfile. Two checks verified tree `c7703702b9020d11475544e2c4da3fa412b0f221`.
+
+The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin red` took 174 seconds. The terminal SHA-256 was `e00372764da082c6bc37f34f93d0d648fb1ba7027721965954abb45d199cd1c9` and stayed unchanged after the library tests. Three selected tests passed, with 3,508 filtered out. This trial covered only the preview changes.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
