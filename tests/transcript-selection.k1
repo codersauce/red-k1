@@ -334,6 +334,81 @@
     }
   }
 
+  fn(test-runtime) an-update-between-press-and-drag-cannot-select-replacement-text() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.clip.remote = true
+    a.config = config/BUILTIN
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 30)
+    let w = connect(a, "output")
+    let layer = open(a, w, "first answer\nsecond")
+    let down = terminal/mouse.0 | .{ x = layer.dock.box.x + 1, y = layer.dock.box.y + 2 }
+    let drag = down | .{ x = down.x + 4, button = 32 }
+    for fresh in ["files changed\nfirst answer\nsecond", "first mistake", "", "first answer\nsecond\nmore"]: span[string] {
+      update(a, w, "first answer\nsecond")
+      a.event(:mouse down)
+      assert(layer.transcript-press.is-some() and layer.transcript-selection.is-none())
+      let mark = mem/current-arena().mark()
+      update(a, w, fresh)
+      mem/current-arena().pop-to-mark(mark)
+      a.event(:mouse drag)
+      a.event(:mouse (drag | .{ button = 0, release = true }))
+      if fresh.ends-with("more") { assert-equals(a.clip.take(), :some "first") }
+      else {
+        assert(a.clip.take().is-none())
+        assert(layer.transcript-selection.is-none())
+      }
+    }
+    assert(a.text().matches("original\n"))
+  }
+
+  fn(test-runtime) a-selection-follows-the-same-answer-and-rejects-replacement-or-ambiguous-ids() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let _ = a.install("notes.txt", "source\n", :none)
+    a.surface-size(120, 30)
+    let w = connect(a, "history")
+    let old = "a🌊é"
+    let layer = open(a, w, old)
+    let initial = capacity.0
+    for i in 0.until(32) {
+      update(a, w, old)
+      key(a, "g")
+      key(a, "v")
+      key(a, "l")
+      key(a, "l")
+      let mark = mem/current-arena().mark()
+      let label = std/json/to-value(.{ id = "summary", kind = "activity", text = "status $i" })
+      let answer = std/json/to-value(.{ id = "body", text = "$old plus more" })
+      let _ = a.replace-transcript(w, layer, :array [label, answer]).!
+      mem/current-arena().pop-to-mark(mark)
+      let moved = editor/transcript-layout(layer)
+      assert-equals(moved.highlight(layer).!.text(moved.lines), old)
+      assert-equals(layer.transcript-row.!, 2)
+      key(a, "y")
+      assert-equals(a.vim.registers.[0].value, old)
+      if i == 2 { initial = retained(a, layer) }
+      if i > 2 assert-equals(retained(a, layer), initial)
+    }
+    for reason in ["renamed", "different", "duplicate", "shorter"]: span[string] {
+      update(a, w, "first word")
+      key(a, "g")
+      key(a, "v")
+      key(a, "l")
+      assert(layer.transcript-selection.is-some())
+      let id = if reason == "renamed" { "other" } else "body"
+      let text = if reason == "different" { "second" } else if reason == "shorter" { "" } else "first word"
+      let first = std/json/to-value(.{ id, text })
+      let second = std/json/to-value(.{ id = if reason == "duplicate" { "body" } else "fallback", text = "first word" })
+      let _ = a.replace-transcript(w, layer, :array [first, second]).!
+      assert(layer.transcript-selection.is-none())
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) a-failed-write-can-correct-only-the-panel-that-sent-it() {
     let a = editor/new()
     defer editor/destroy(a)

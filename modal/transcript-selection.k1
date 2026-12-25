@@ -5,6 +5,75 @@ ns editor
 use plugins/view
 use screen/frame
 
+// These snapshots last only until the replacement model has been
+// published. Copy any strings that could borrow from the old model.
+type held-target = either(u8) {
+  point({ row: size, column: size, text: string, source: string }),
+  selection({ source: string, base: size, text: string })
+}
+
+ns for transcript-geometry {
+  fn block-id(self, layer: *view, row: size): string {
+    let source = self.lines.[row].source
+    if source == 0 return ""
+    value/prop(layer.rows().[source.as-size() - 1], "id")
+  }
+
+  // A reply may move when a summary is inserted above it. Only a unique
+  // block ID identifies which rendered characters moved with that reply.
+  fn block-start(self, layer: *view, id: string): ?size {
+    let source: u32 = 0
+    for block in layer.rows() {
+      if value/prop(block, "id") != id continue
+      if source != 0 return :none
+      source = (it-index + 1).low[u32]
+    }
+    if source == 0 return :none
+    let row = self.lines.find-index(fn[source] line. line.source == source).try
+    :some self.offset-at(row, 0)
+  }
+
+  fn hold(self, layer: *view): ?held-target {
+    if layer.transcript-selection.is-some() {
+      let selected = self.highlight(layer).try
+      let id = if self.lines.[selected.first].source == self.lines.[selected.last].source {
+        self.block-id(layer, selected.first)
+      } else ""
+      let base = if id.is-empty() 0 else self.block-start(layer, id).try
+      return :some :selection .{ source = id.copied(), base, text = selected.text(self.lines) }
+    }
+    let at = self.locate(layer.transcript-press.try).try
+    :some :point .{
+      row = self.heading + at.row - self.offset,
+      column = at.column,
+      text = self.lines.[at.row].content.copied(), source = self.block-id(layer, at.row).copied()
+    }
+  }
+
+  fn restore-target(self, layer: *view, held: held-target): bool {
+    if held is {
+      :selection prior -> {
+        require layer.transcript-selection is :some mark else { return false }
+        if prior.source.non-empty() {
+          require self.block-start(layer, prior.source) is :some start else { return false }
+          let moved = start - prior.base
+          if moved != 0 and layer.transcript-press.is-some() return false
+          layer.transcript-selection = :some (mark | .{ anchor = mark.anchor + moved, head = mark.head + moved })
+        }
+        require self.highlight(layer) is :some range else { return false }
+        if prior.source.non-empty() and (self.block-id(layer, range.first) != prior.source or
+            self.block-id(layer, range.last) != prior.source) return false
+        range.text(self.lines) == prior.text
+      },
+      :point prior -> {
+        require layer.transcript-press is :some anchor and self.locate(anchor) is :some at else { return false }
+        self.heading + at.row - self.offset == prior.row and at.column == prior.column and
+          self.block-id(layer, at.row) == prior.source and self.lines.[at.row].content.starts-with(prior.text)
+      }
+    }
+  }
+}
+
 type reading-range = {
   first: size, last: size, start: size, stop: size, linewise: bool
 }

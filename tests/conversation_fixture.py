@@ -25,6 +25,12 @@ def send(**fields):
     print(json.dumps(fields), flush=True)
 
 
+def wait_for_release():
+    deadline = time.monotonic() + 10
+    while not (ROOT / "release").exists() and time.monotonic() < deadline:
+        time.sleep(0.025)
+
+
 def stored_session(name, title, source, age, here=True):
     return {
         "id": name, "name": title, "preview": "Earlier promptActive editor context from red-buffer://active: hidden",
@@ -243,9 +249,7 @@ for line in sys.stdin:
                  params={"threadId": thread, "turnId": turn, "delta": "Partial answer"})
             continue
         if prompt == "hold":
-            deadline = time.monotonic() + 10
-            while not (ROOT / "release").exists() and time.monotonic() < deadline:
-                time.sleep(0.025)
+            wait_for_release()
         if prompt == "stale":
             for session, request in ((thread, "stale-id"), ("other-thread", turn)):
                 send(method="item/agentMessage/delta",
@@ -266,6 +270,8 @@ for line in sys.stdin:
             "threadId": thread, "turnId": turn,
             "item": {"type": "agentMessage", "text": f"Fixture {answer}", "id": f"item-{counter}"},
         })
+        if OPTIONS.get("hold_turn_summary"):
+            wait_for_release()
         elapsed = time.monotonic_ns() - turn_started
         send(method="turn/completed", params={
             "threadId": thread, "turn": {"id": turn, "status": "completed", "items": []},

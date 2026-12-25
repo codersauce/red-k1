@@ -242,16 +242,13 @@ ns for app {
 
 ns for app {
   // Preserve the cursor's offset in selectable graphemes across reflow.
-  // Keep only the number while publishing. The old model owns the rows.
   fn replace-transcript(*self, w: *worker, layer: *view, data: json): result[empty, string] {
     let cursor: ?size = :none
-    let held: ?string = :none
+    let held: ?held-target = :none
     if layer.transcript-initialized and layer.transcript-row is :some row {
       let before = transcript-layout(layer)
       cursor = :some before.offset-at(row, layer.transcript-column)
-      if layer.transcript-press.is-some() and before.highlight(layer) is :some range {
-        held = :some range.text(before.lines)
-      }
+      held = before.hold(layer)
     }
     let _ = w.publish(layer.content.&, data).try
     layer.content.index-code(self.config)
@@ -266,22 +263,24 @@ ns for app {
 
 // Updating content sets the scroll origin for the next explicit Tab.
 // Clearing the busy status later only changes how many rows can be seen.
-fn transcript-updated(layer: *view, cursor: ?size, held: ?string) {
+fn transcript-updated(layer: *view, cursor: ?size, held: ?held-target) {
   layer.selected-link = 0
   layer.clicks.clear()
   let bounds = transcript-layout(layer)
   layer.transcript-start = bounds.offset
-  // An answer can grow below the selection. If it replaces the selected
-  // bytes instead, a late button release must not copy the new text.
-  if held is :some previous {
-    let same = if bounds.highlight(layer) is :some range { range.text(bounds.lines) == previous } else false
-    if not same { layer.transcript-press = :none }
+  // Allow trailing output. Cancel the whole gesture if an update moves
+  // the pressed row or changes the selected text before mouse-up.
+  if (layer.transcript-press.is-some() or layer.transcript-selection.is-some()) and
+     not (held is :some prior and bounds.restore-target(layer, prior)) {
+    layer.transcript-press = :none
+    layer.transcript-selection = :none
   }
   let id = layer.selected-action
   if id.non-empty() and bounds.lines.find-index(fn[id] row. row.action == id).is-none() {
     layer.select-action("")
   }
-  if cursor is :some offset and bounds.locate(offset) is :some point {
+  let target: ?size = if layer.transcript-selection is :some mark { :some mark.head } else cursor
+  if target is :some offset and bounds.locate(offset) is :some point {
     layer.transcript-row = :some point.row
     layer.transcript-column = point.column
   } else if bounds.lines.is-empty() or cursor.is-some() {

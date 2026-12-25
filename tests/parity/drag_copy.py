@@ -15,7 +15,7 @@ from vim_agent_keys import DEFAULTS, ENABLED, messages, prepare
 
 
 @contextmanager
-def local_agent(exe, rust, root, auto=None, sync=True, enabled=True):
+def local_agent(exe, rust, root, auto=None, sync=True, enabled=True, pending=False):
     cfg = root / ("cfg/red" if rust else "cfg/red-k1")
     cfg.mkdir(parents=True)
     state = root / "state"
@@ -23,6 +23,8 @@ def local_agent(exe, rust, root, auto=None, sync=True, enabled=True):
         HOME=str(root), XDG_CONFIG_HOME=str(root / "cfg"), XDG_STATE_HOME=str(state), TERM="xterm-256color"
     )
     prepare(root, env)
+    if pending:
+        (root / "runtime-policy.json").write_text('{"hold_turn_summary":true}')
     (root / "demo.txt").write_text("one\ntwo\n")
     (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.17.0"}\n')
     endpoint = cfg / "run" if rust else state / "red-k1/run"
@@ -38,10 +40,17 @@ def local_agent(exe, rust, root, auto=None, sync=True, enabled=True):
     with owner(exe, root, env, "clip", endpoint, *[o for f in flags for o in ("-c", f)]):
         client = Client(endpoint)
         try:
+            if pending:
+                # Leave room for both the activity summary and elapsed
+                # timer while the worker is still clearing its busy row.
+                client.exchange(dict(type="resize", columns=96, rows=28))
             client.keys(":Agent\r")
             wait_text(client, "Enter send")
             client.keys("test text\r")
             wait_text(client, "Fixture answer 1.")
+            if not pending:
+                # The answer appears before the turn summary pushes it down.
+                wait_text(client, "Changes · 0 files in Red")
             wait_text(client, "Ask a follow-up")
             client.keys("draft")
             wait_text(client, "› draft")
@@ -142,6 +151,77 @@ def check(exe, rust, root, name, theme=None):
         return copied, result, c.copies
 
 
+def refreshing(exe, rust, root, stage):
+    """Finish a turn at one chosen mouse boundary, with no timing guesses."""
+    with local_agent(exe, rust, root, pending=stage != "ready") as c:
+
+        def answer():
+            return next((y, t.index("Fixture")) for y, t in c.rows.items() if "Fixture answer 1." in t)
+
+        y, x = answer()
+        for event, col in (("Down", x), ("Drag", x + 6), ("Up", x + 6)):
+            button(c, event, col, y)
+            if event != "Up":
+                assert not c.copies and not c.chunks
+            if event == stage:
+                assert not any("Changes · 0 files" in row for row in c.rows.values())
+                (root / "release").touch()
+                wait_text(c, "Changes · 0 files in Red")
+                assert answer()[0] > y and c.rows[y][x : x + 7] == "Changes", c.rows
+        assert any("draft" in line for line in c.rows.values())
+        assert not c.chunks
+        return c.copies
+
+
+def after_refresh(exe, rust, root, method, key):
+    with local_agent(exe, rust, root, pending=True, auto=method == "automatic") as c:
+        row, text = next((y, t) for y, t in c.rows.items() if "Fixture answer 1." in t)
+        x = text.index("Fixture")
+        button(c, "Down", x, row)
+        if method == "keyboard":
+            button(c, "Up", x, row)
+            c.keys("v6l")
+        else:
+            button(c, "Drag", x + 6, row)
+            button(c, "Up", x + 6, row)
+        initial = ["Fixture"] if method == "automatic" else []
+        assert c.copies == initial
+        (root / "release").touch()
+        wait_text(c, "Changes · 0 files in Red")
+        assert c.rows[row][x : x + 7] == "Changes" and c.copies == initial
+        c.keys(key)
+        assert any("draft" in line for line in c.rows.values())
+        assert c.copies[:-1] == initial and not c.chunks
+        return c.copies[-1]
+
+
+def compare_refresh(red, strict):
+    differences = []
+    for stage in ("ready", "Down", "Drag", "Up"):
+        with tempfile.TemporaryDirectory(prefix="rk-refresh-", dir="/tmp") as tmp:
+            root = Path(tmp)
+            old = refreshing(red, True, root / "reference", stage)
+            new = refreshing(BINARY, False, root / "port", stage)
+            if old != new:
+                differences.append((stage, old, new))
+            if stage in ("Down", "Drag"):
+                assert old == ["Changes"] and not new, (stage, old, new)
+            else:
+                assert old == new == ["Fixture"], (stage, old, new)
+    for method in ("automatic", "manual", "keyboard"):
+        for key in ("y", "\r"):
+            with tempfile.TemporaryDirectory(prefix="rk-late-", dir="/tmp") as tmp:
+                root = Path(tmp)
+                old = after_refresh(red, True, root / "reference", method, key)
+                new = after_refresh(BINARY, False, root / "port", method, key)
+                if old != new:
+                    differences.append((method, key, old, new))
+                assert old == "Changes" and new == "Fixture", (method, key, old, new)
+    if strict and differences:
+        raise SystemExit(f"{len(differences)} clipboard differences: {differences}")
+    print("4 refresh timings, 2 direct copies, 2 cancelled stale drags and 6 corrected explicit copies.")
+
+
 def compare(red, names, themes):
     runs = writes = 0
     for theme in themes:
@@ -163,8 +243,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--themes", action="store_true", help="check success and failure colors in every bundled theme"
     )
+    parser.add_argument("--refresh", action="store_true", help="finish an Agent turn during a drag")
+    parser.add_argument("--strict", action="store_true", help="require identical clipboard writes on refresh")
     args = parser.parse_args()
-    if args.themes:
+    if args.refresh:
+        compare_refresh(args.red.resolve(), args.strict)
+    elif args.themes:
         compare(args.red.resolve(), ["failure"], THEMES)
     else:
         compare(args.red.resolve(), args.cases or CASES, [None])

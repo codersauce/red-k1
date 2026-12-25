@@ -147,6 +147,22 @@ class DetachTest(unittest.TestCase):
             with self.subTest(name=name):
                 check(BINARY, False, self.root / name, name)
 
+    def test_a_turn_summary_cannot_replace_the_agent_text_under_a_drag(self):
+        from parity.drag_copy import refreshing
+
+        for stage in ("ready", "Down", "Drag", "Up"):
+            with self.subTest(stage=stage):
+                copied = refreshing(BINARY, False, self.root / stage, stage)
+                self.assertEqual(copied, [] if stage in ("Down", "Drag") else ["Fixture"])
+
+    def test_finished_agent_selection_follows_the_reply_for_an_explicit_copy(self):
+        from parity.drag_copy import after_refresh
+
+        for method in ("automatic", "manual", "keyboard"):
+            for n, key in enumerate(("y", "\r")):
+                with self.subTest(method=method, key=key):
+                    self.assertEqual(after_refresh(BINARY, False, self.root / f"{method}{n}", method, key), "Fixture")
+
     def test_timed_out_clipboard_write_does_not_edit(self):
         stream, client = self.pending_cut()
         # The owner permits up to three seconds for a provider response.

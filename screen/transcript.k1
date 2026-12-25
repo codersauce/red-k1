@@ -7,7 +7,7 @@ use std/json/json
 
 type line-style = either(u8) { normal, activity, error, top, heading, prompt, bottom }
 type transcript-line = {
-  style: line-style, content: string, label: string, action: string, turn: size,
+  style: line-style, source: u32, content: string, label: string, action: string, turn: size,
   rich: ?text-panel/row, code: ?span[highlight/run], wrapped: bool, soft-space: bool,
   links: span[panel-links/segment], searchable: bool
 }
@@ -102,6 +102,9 @@ fn panel-lines(
     let kind = value/prop(block, "kind")
     if stream and it-index == blocks.len() - 1 and kind == "agent" { text = text.concat("▌") }
     if text.is-empty() continue
+    // The block index is local to this snapshot. The 8 MiB message
+    // bound keeps it within u32. Zero marks separators without a source.
+    let source = (it-index + 1).low[u32]
     let action = kind == "action"
     if output.non-empty() and not (action and prior-action) output.append(.0)
     prior-action = action
@@ -115,7 +118,7 @@ fn panel-lines(
         let links: span[panel-links/segment] = [
           .{ id = book.serial, left = 0, right = display-cells(content), target = "" }
         ]
-        output.append(.0 | .{ style = :activity, content, action = id, links })
+        output.append(.0 | .{ style = :activity, source, content, action = id, links })
       }
       continue
     }
@@ -144,7 +147,7 @@ fn panel-lines(
         if row.list-marker() content.write(row.marker)
         for cell in row.cells { content.write(cell.text) }
         output.append(.0 | .{
-          rich = :some row, code, content = content.build(), links = row.links,
+          source, rich = :some row, code, content = content.build(), links = row.links,
           searchable = kind == "user" or kind == "agent",
           wrapped = row.wrapped, soft-space = row.soft-space
         })
@@ -163,7 +166,7 @@ fn panel-lines(
       else if kind == "activity" :activity else if kind == "error" :error else :normal
     let room = width - (if prompt 6 else 2)
     for line in plain-body(text, room.max(1), :some book.&) {
-      output.append(line | .{ style, turn, searchable = kind == "user" or kind == "agent" })
+      output.append(line | .{ style, source, turn, searchable = kind == "user" or kind == "agent" })
     }
     if prompt output.append(.0 | .{ style = :bottom, turn })
   }
