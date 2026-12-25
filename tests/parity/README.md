@@ -79,6 +79,14 @@ The reference harness draws the initial viewport before the first key. Without t
 
 Rebuild [the driver](../../tools/oracle.rs), then run `python3 tests/parity/source_actions.py .cache/editor-update/target/debug/examples/red_k1_oracle --report .cache/action-states.json`. The driver first checks the 986 transcribed fields against Rust, then compares complete states across 1,802 steps. These 374 histories cover portable portions of the source tests. They exclude setup that needs a real service or a mocked clipboard. Pass `--strict` to include two Insert caret positions and two CRLF endpoints where K1 displays the actual edit target.
 
+Run `python3 tests/parity/vim_joins.py path/to/red` to check ordinary joins, Ex and mapped commands, the next edit when a new grapheme forms, and undo. The test keeps clipboard access off. It checks three cases separately.
+
+- After a direct Visual join, the reference uses an explicit `EnterMode` action before the next motion. K1 returns to Normal automatically. Both editors must still produce identical frames and saves.
+- A counted Visual join must leave the following rows intact. Compare both original files and the result of one join on the same selection.
+- A standalone Hangul vowel has a dim marker in K1. The test checks that cell, both adjacent letters and the exact cursor.
+
+Use `--strict` to include the extra joins and missing marker in the raw results. The explicit mode switch stays in the reference so the comparison can complete.
+
 Run `python3 tests/parity/visual_reflow.py .cache/editor-update/target/release/red` for `gv` after case changes, replacements, paste and reflow. When Rust selects an extra row, check both original files and compare K1 with a new selection of only the affected rows in Rust. Pass `--strict` for the original results alone. The per-key suites for Visual paste, repeats, key dispatch and source actions check the exact end mark separately, including its scalar index and line position. They also accept `--strict`.
 
 [Visual restoration](visual_restore.py) compares forward, reversed and rectangular ranges after commenting and joining. Run `python3 tests/parity/visual_restore.py .cache/editor-update/target/release/red` to check both `J` and `gJ`, with and without an earlier selection. Four additional workflows delete a restored wide block and verify all three saved states, including both undos. The `--strict` option includes the short highlights in [Red #550](https://github.com/codersauce/red/issues/550).

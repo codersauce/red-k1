@@ -20,6 +20,19 @@ fn next-byte(t: *doc/text, at: size): size {
   start + unicode/next(t.line(row), at - start, 0, 1).end
 }
 
+// The two sides of an edit can now form a single grapheme, such as
+// two regional indicators. The next Vim edit starts after that cluster.
+fn after-cluster(t: *doc/text, at: size): size {
+  if at <= 0 or at >= t.len() return at
+  if t.byte-at(at - 1) < 128 and t.byte-at(at) < 128 return at
+  let row = t.row(at)
+  let start = t.start(row)
+  if at == start or at >= t.end(row) return at
+  let line = t.line(row)
+  let first = unicode/floor(line, at - start)
+  if first == at - start at else start + unicode/next(line, first, 0, 1).end
+}
+
 fn first-text(t: *doc/text, row: size): size {
   let start = t.start(row)
   let i = start

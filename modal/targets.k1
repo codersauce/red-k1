@@ -222,7 +222,7 @@ ns for app {
     let value = if split "\n" else repeated(key, count)
     if self.edit(at, stop, value) {
       let target = if split at + 1 else if advance at + value.len() - key.len() else at
-      self.moved(target)
+      self.moved(after-cluster(t, target))
     }
     let _ = self.commit()
   }

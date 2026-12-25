@@ -26,10 +26,7 @@ ns for app {
     let start = t.start(first)
     // Interior ranges include the separator in the transaction. A
     // manual format of the final row leaves its ending in the file.
-    let stop = if automatic or last + 1 < t.rows() t.after(last) else t.end(last)
-    if (not automatic) and stop == t.len() and stop > start and t.byte-at(stop - 1) == 13 {
-      stop = stop - 1
-    }
+    let stop = if automatic or last + 1 < t.rows() t.after(last) else command-line-end(t, last)
     let text = t.slice(start, stop)
     let newline = if text.contains-string("\r\n") "\r\n" else "\n"
     let tail = if text.ends-with("\n") newline else ""

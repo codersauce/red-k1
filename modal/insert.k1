@@ -149,10 +149,11 @@ ns for app {
     let t = self.text()
     let at = self.view().cursor
     let version = self.active().data.revision
-    if not backspace { let _ = self.edit(at, next-byte(t, at), "") }
-    else if self.vim.repeating {
+    if not backspace {
+      if self.edit(at, next-byte(t, at), "") self.moved(after-cluster(t, at))
+    } else if self.vim.repeating {
       let start = prev-byte(t, at)
-      if self.edit(start, at, "") self.moved(start)
+      if self.edit(start, at, "") self.moved(after-cluster(t, start))
     } else self.edit-tab(true)
     // A missed deletion at the start or end of the buffer must not
     // become a real deletion when dot runs at a different position.

@@ -1,6 +1,39 @@
 #if k1/test ns test-insert-arrows {
   use test-editor/keys
 
+  fn(test-runtime) deleting-a-separator-can-make-two-letters-one-grapheme() {
+    for key in ["<Delete>", "<BS>", "s"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let source = "🇨z🇦next"
+      let b = a.install("letters.txt", source, :none)
+      a.key("l")
+      if key != "s" {
+        a.key("i")
+        if key == "<BS>" a.key("<Right>")
+      }
+      a.key(key)
+      assert-equals(a.view().cursor, "🇨🇦".len())
+      keys(a, ["!", "<Esc>"])
+      assert(b.data.text.matches("🇨🇦!next"))
+      a.key("u")
+      assert(b.data.text.matches(source))
+    }
+  }
+
+  fn(test-runtime) the-next-delete-follows-the-repaired-emoji() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let source = "👩‍x💻AB"
+    let b = a.install("letters.txt", source, :none)
+    keys(a, ["l", "x", "x"])
+    assert(b.data.text.matches("👩‍💻B"))
+    a.key("u")
+    assert(b.data.text.matches("👩‍💻AB"))
+    a.key("u")
+    assert(b.data.text.matches(source))
+  }
+
   fn(test-runtime) horizontal-arrows-never-step-through-the-line-ending() {
     for ending in ["\n", "\r\n"]: span[string] {
       let a = editor/new()

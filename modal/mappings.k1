@@ -90,6 +90,7 @@ fn file-key(key: string): bool {
 // Only the complete Visual operator and mode change form a single
 // Vim command. A standalone Delete or Yank keeps Visual active.
 fn vim-binding(bound: json): bool {
+  if bound.get("JoinLines").is-some() return true
   if bound is :array steps {
     if steps.len() != 2 or value/prop(steps.[1], "EnterMode") != "Normal" return false
     if value/str(steps.[0], "") is {
@@ -440,7 +441,17 @@ ns for app {
     true
   }
 
-  fn run-binding(*self, key: string, bound: json) {
+  fn run-binding(*self, key: string, input: json) {
+    // A Visual join consumes the selection once. Repeating the mode
+    // change with it would then join rows outside the original range.
+    let bound = input
+    if self.visual() and input is :array pair and pair.len() == 2 and
+       value/prop(pair.[1], "EnterMode") == "Normal" {
+      if pair.[0].get("JoinLines").is-some() or pair.[0].get("JoinLinesKeepSpaces").is-some() {
+        if file-key(key) and pair.[0].get("JoinLines").is-some() { bound = pair.[0] }
+        self.count = 0
+      }
+    }
     let m = self.mapping.&
     m.prefix = ""
     self.pending = ""

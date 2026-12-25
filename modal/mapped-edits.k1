@@ -89,7 +89,7 @@ ns for app {
         let row = t.row(at)
         if at == t.end(row) and at > t.start(row) self.moved(prev-byte(t, at))
         if self.motion-target("w", 1) is :some r and r.from < r.to {
-          let _ = self.edit(r.from, r.to, "")
+          if self.edit(r.from, r.to, "") { self.view().cursor = after-cluster(t, r.from) }
           if not began {
             let _ = b.data.commit(self.view().cursor)
             self.vim.insertion.mapped-motion = true
@@ -100,7 +100,7 @@ ns for app {
         if at < t.end(t.row(at)) {
           let end = next-byte(t, at)
           self.default-register(t.slice(at, end), false)
-          let _ = self.edit(at, end, "")
+          if self.edit(at, end, "") { self.view().cursor = after-cluster(t, at) }
         }
       }
     }
@@ -189,13 +189,16 @@ ns for app {
       "ReplaceSelection" -> {
         if self.visual() and argument is :str ch self.transform-selection(:replace ch)
       },
-      "JoinLines" or "JoinLinesKeepSpaces" ->
-        self.join(count.max(value/number(argument, 2)), name == "JoinLinesKeepSpaces"),
+      "JoinLines" or "JoinLinesKeepSpaces" -> {
+        let style: join-style = if name == "JoinLinesKeepSpaces" :raw
+                               else if self.mapping.vim-command :vim else :command
+        self.join(count.max(value/number(argument, 2)), style)
+      },
       "JoinLinesInRange" -> {
         let start = value/number(value/field(argument, "start_line"), 0)
         let end = value/number(value/field(argument, "end_line"), 0)
         if start >= 0 and start < self.text().rows() and end >= 0 {
-          self.join-range(start, end, value/yes(value/field(argument, "keep_spaces"), false))
+          self.join-range(start, end, if value/yes(value/field(argument, "keep_spaces"), false) :raw else :command)
         }
       },
       "ToggleCharCase" -> {
@@ -318,7 +321,7 @@ ns for app {
         // The trailing empty row becomes navigable upon entering Insert.
         w.top = t.start((t.row(w.top) + 1).min(row - 1))
       }
-      self.start-insert(if text.is-empty() from else from + indent.len())
+      self.start-insert(if text.is-empty() from else after-cluster(t, from + indent.len()))
       return
     }
     let target = row.min(t.rows() - 1)
@@ -329,7 +332,7 @@ ns for app {
     }
     if action is :delete-line or action is :delete-lines { self.moved(t.start(target)) }
     else if lines or whole or tail self.moved(first-text(t, target))
-    else self.moved(if row != target t.start(target) else from)
+    else self.moved(if row != target t.start(target) else after-cluster(t, from))
     self.commit-vim-edit()
   }
 }

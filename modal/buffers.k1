@@ -191,12 +191,12 @@ ns for app {
         self.refuse-command("join count must be a positive integer")
         return
       }
-      self.join(count.max(2), call.force)
+      self.join(count.max(2), if call.force :raw else :command)
       return
     }
     if call.args.non-empty() { self.refuse-command("join count cannot be combined with a range"); return }
     if self.command-lines(call.range, "join") is {
-      :ok rows -> self.join-range(rows.first, rows.last, call.force),
+      :ok rows -> self.join-range(rows.first, rows.last, if call.force :raw else :command),
       :err reason -> self.refuse-command(reason)
     }
   }

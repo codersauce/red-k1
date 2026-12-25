@@ -1,5 +1,30 @@
 ns editor
 
+// Vim's J trims ASCII indentation. An Ex join and a direct editor
+// action also trim Unicode whitespace and can add a space at an empty row.
+type join-style = either(u8) { vim, command, raw }
+
+// A final bare CR is visible content. Leave it outside an edit that
+// only reformats or joins lines, just as we leave a final LF in place.
+fn command-line-end(t: *doc/text, row: size): size {
+  let end = t.end(row)
+  if end == t.len() and end > t.start(row) and t.byte-at(end - 1) == 13 end - 1 else end
+}
+
+fn append-joined(out: *string-builder, source: string, style: join-style) {
+  if style is :raw { out.write(source); return }
+  let text = out.peek()
+  let tail = if (style is :vim) source.drop-while(fn c. c == ' ' or c == '\t')
+             else source.drop(unicode/leading-bytes(source))
+  let separate = if style is :vim {
+    text.non-empty() and tail.non-empty() and not (text.ends-with(" ") or text.ends-with("\t"))
+  } else {
+    text.is-empty() or not unicode/whitespace(unicode/decode(text, unicode/scalar-start(text, text.len())).value)
+  }
+  if separate and not tail.starts-with(")") out.write(" ")
+  out.write(tail)
+}
+
 fn find-char(t: *doc/text, p: size, dir: string, key: string, count: size, repeat-op: bool): ?size {
   let forward = dir == "f" or dir == "t"
   let till = dir == "t" or dir == "T"
@@ -89,42 +114,43 @@ ns for app {
     } else { self.reset-keys(); self.routine-warning("character not found") }
   }
 
-  fn join(*self, count: size, raw: bool) {
+  fn join(*self, count: size, style: join-style) {
     let w = self.view()
     let t = self.text()
     let row = t.row(w.cursor)
     let lo = if self.visual() row.min(t.row(w.anchor)) else row
     let hi = if self.visual() row.max(t.row(w.anchor)) else lo + count.max(2) - 1
-    self.join-range(lo, hi, raw)
+    if self.visual() and lo == hi and style is :vim return
+    self.join-range(lo, hi, style)
   }
 
-  fn join-range(*self, lo: size, last: size, raw: bool) {
+  fn join-range(*self, lo: size, last: size, style: join-style) {
     let t = self.text()
     let hi = last.max(lo + 1).min(t.rows() - 1)
-    if hi <= lo return
+    if hi <= lo {
+      if self.visual() and (style is :raw) self.normal()
+      return
+    }
     // A join is one replacement over all affected lines. A sequence of
     // separator deletions gives marks and selective undo different ranges.
     let start = t.start(lo)
-    let end = t.end(hi)
+    let end = command-line-end(t, hi)
     let result = string-builder/with-capacity(end - start)
     result.write(t.line(lo))
     let at = start
     for row in (lo + 1).until(hi + 1) {
-      let text = result.peek()
-      at = start + text.len()
-      let next = t.start(row)
-      if not raw {
-        while next < t.end(row) and hx-space(code-at(t, next)) { next = next-scalar(t, next) }
-        // Empty lines count as real joins, including at either endpoint.
-        let padded = text.non-empty() and hx-space(unicode/decode(text, unicode/previous(text, text.len())).value)
-        if (not padded) and (next == t.end(row) or t.byte-at(next) != 41) result.write(" ")
-      }
-      result.write(t.slice(next, t.end(row)))
+      at = start + result.peek().len()
+      append-joined(result.&, t.slice(t.start(row), t.end(row).min(end)), style)
     }
-    self.begin-transaction(:user, if raw "join lines" else "vim edit", remember = not raw)
-    if self.edit(start, end, result.build()) self.moved(at)
+    let vim = style is :vim
+    self.begin-transaction(:user, if vim "vim edit" else "join lines", remember = vim)
+    if self.edit(start, end, result.build()) {
+      at = after-cluster(t, at)
+      self.moved(at)
+    }
     self.normal()
-    let _ = self.commit()
+    if vim { let _ = self.commit() }
+    else { let _ = self.commit-at(at) }
   }
 
   fn change-case(*self, op: string, r: target) {

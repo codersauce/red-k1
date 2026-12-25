@@ -75,6 +75,74 @@
     assert(b.data.text.matches("one\nabc\r"))
   }
 
+  fn(test-runtime) vim-joins-do-not-pad-empty-text-or-discard-unicode-spaces() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("words", "head\n\n\t   \n  next\n word\n)end\nlast", :none)
+    keys(a, ["3", "J"])
+    assert(b.data.text.matches("head\n  next\n word\n)end\nlast"))
+    assert-equals(a.view().cursor, 3)
+    a.key("u")
+    keys(a, ["6", "J"])
+    assert(b.data.text.matches("head next  word)end\nlast"))
+    assert-equals(a.view().cursor, "head next  word".len())
+    a.key("u")
+    assert(not b.data.dirty)
+    a.command("1,2join")
+    assert(b.data.text.matches("head \n\t   \n  next\n word\n)end\nlast"))
+  }
+
+  fn(test-runtime) a-raw-join-never-leaves-the-edit-point-inside-a-cluster() {
+    let parts: span[{ first: string, rest: string }] = [
+      .{ first = "a", rest = "́" }, .{ first = "🇨", rest = "🇦" }, .{ first = "👩", rest = "‍💻" }
+    ]
+    for part in parts {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let source = part.first.concat("\n").concat(part.rest).concat("x\ntail")
+      let combined = part.first.concat(part.rest)
+      let b = a.install("letters.txt", source, :none)
+      keys(a, ["g", "J"])
+      assert-equals(a.view().cursor, combined.len())
+      keys(a, ["u", "<C-r>", "x"])
+      assert-equals(b.data.text.contents(), combined.concat("\ntail"))
+      keys(a, ["u", "u"])
+      assert(b.data.text.matches(source))
+    }
+  }
+
+  fn(test-runtime) a-visual-join-count-cannot-consume-a-third-row() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("words", "one\ntwo\nuntouched\nlast\n", :none)
+    let map = config/parse("keys.visual_line.Q=[{JoinLines=2},{EnterMode=\"Normal\"}]").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+    keys(a, ["V", "j", "3", "Q"])
+    assert(a.mode is :normal)
+    assert(b.data.text.matches("one two\nuntouched\nlast\n"))
+    keys(a, ["u", "g", "g", "V", "j", "2", "g", "J"])
+    assert(b.data.text.matches("onetwo\nuntouched\nlast\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) direct-join-leaves-a-valid-mode-for-the-next-key() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("words", "one\n\nend\n", :none)
+    let map = config/parse("keys.visual_line.F12={JoinLines=2}").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+    keys(a, ["V", "j", "<F12>"])
+    assert(a.mode is :normal)
+    assert(b.data.text.matches("one \nend\n"))
+    keys(a, ["h", "x"])
+    assert(b.data.text.matches("on \nend\n"))
+    keys(a, ["u", "u"])
+    assert(not b.data.dirty)
+  }
+
   fn(test-runtime) joining-one-selected-row-cannot-eat-the-next-line() {
     for mode in ["v", "V", "<C-v>"]: span[string] {
       let a = editor/new()

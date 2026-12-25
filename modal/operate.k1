@@ -163,8 +163,9 @@ ns for app {
     let remove-break = direct.is-none() and r.lines and first > 0 and end == t.len()
     let from = if remove-break t.end(first - 1) else start
     let _ = self.edit(from, end, "")
+    let next = if direct.is-none() and (not r.lines) after-cluster(t, from) else from
     if op == "c" {
-      self.start-insert(from)
+      self.start-insert(next)
       return
     }
     if direct is :some p self.moved(workspace/byte-for(t, p.y, p.x))
@@ -174,7 +175,7 @@ ns for app {
       // old start on the empty row after the last navigable line.
       let last-row = t.rows() - 1
       let destination = if r.lines first-text(t, first.min(last-row))
-                        else if first > last-row t.start(last-row) else from
+                        else if first > last-row t.start(last-row) else next
       self.moved(destination)
     }
     self.commit-vim-edit()
@@ -277,10 +278,6 @@ ns for app {
   }
 
   fn visual-key(*self, key: string): bool {
-    if key == "J" and self.text().row(self.view().anchor) == self.text().row(self.view().cursor) {
-      self.reset-keys()
-      return true
-    }
     if key == "u" or key == "U" or key == "~" {
       let how: casing/change = if key is { "u" -> :lower, "U" -> :upper, _ -> :toggle }
       self.transform-selection(:change how)
