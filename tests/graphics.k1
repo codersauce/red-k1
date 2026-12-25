@@ -74,6 +74,31 @@
 }
 
 #if k1/test ns test-graphics {
+  fn(test-runtime) a-scrolled-picture-keeps-the-last-pixel-of-its-last-row() {
+    let view = editor/picture-view.0 | .{ area = .{ cols = 20, rows = 16 } }
+    let draw = screen/graphic.{
+      view = view.&, first = 3, area = .{ x = 4, y = 3, width = 20, height = 13 }
+    }
+    let size = picture/extent.{ cols = 200, rows = 300 }
+    let crop = draw.pixels(size, draw.area)
+    assert(terminal/same-area(crop, .{ x = 0, y = 56, width = 200, height = 244 }))
+    // Adjacent row groups share a boundary. A narrow pixel sample
+    // can be repeated, but the last row must always reach the bottom.
+    for pixels in [1, 3, 16, 53, 128, 300, 4096]: span[size] {
+      let bottom: size = 0
+      for row in 0.until(16) {
+        draw.first = row
+        draw.area.height = 1
+        let piece = draw.pixels(size | .{ rows = pixels }, draw.area)
+        assert(piece.y <= bottom and piece.height > 0)
+        if pixels >= 16 assert-equals(piece.y, bottom)
+        bottom = piece.y + piece.height
+        assert(bottom <= pixels)
+      }
+      assert-equals(bottom, pixels)
+    }
+  }
+
   fn(test-runtime) popup-cuts-placements-without-changing-the-raster() {
     let view = editor/picture-view.0 | .{ mode = :kitty, area = .{ cols = 8, rows = 6 } }
     let frame = screen/frame/new(12, 8, false)

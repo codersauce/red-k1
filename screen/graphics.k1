@@ -53,17 +53,13 @@ ns for graphic {
     pieces.as-span()
   }
 
-  // Keep one vertical scale as the first visible row changes. A crop
-  // starting at y=0 can still end above the bottom of the picture.
+  // Divide at the visible edges. Rounding each row's height first
+  // loses part of the image when a row spans a fraction of a pixel.
   fn pixels(self, size: picture/extent, piece: rect): rect {
     let full = self.view.area.rows
-    let height = size.rows
-    let y: size = 0
-    if self.first > 0 or self.area.height < full {
-      let per-row = (size.rows / full).max(1)
-      y = (self.first * per-row).min(size.rows - 1)
-      height = (per-row * self.area.height).min(size.rows - y)
-    }
+    let y = (self.first * size.rows / full).min(size.rows - 1)
+    let end = (self.first + self.area.height).min(full) * size.rows / full
+    let height = (end - y).max(1)
     let left = (piece.x - self.area.x) * size.cols / self.area.width
     let right = (piece.x - self.area.x + piece.width) * size.cols / self.area.width
     let top = (piece.y - self.area.y) * height / self.area.height

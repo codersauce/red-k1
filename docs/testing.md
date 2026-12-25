@@ -234,7 +234,7 @@ cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -
 python3 tests/parity/desktop_images.py .cache/editor-update/target/release/examples/red_k1_images
 ```
 
-The [scene comparison](../tests/parity/desktop_images.py) checks each image’s source dimensions, RGBA digest, cell rectangle and normalized texture coordinates after each key and resize. It checks split panes separately when the reference combines both placements. Use `--strict` to require identical placements there as well.
+The [scene comparison](../tests/parity/desktop_images.py) checks each image’s source dimensions, RGBA digest, cell rectangle and normalized texture coordinates after each key and resize. It checks split panes separately when the reference combines both placements. It also checks both crop edges on older builds that round the pixel height of each row before adding them up. Use `--strict` to require identical placements and crops. To isolate the newer formula, replace only the body of `kitty_source_rect` in `src/editor/markdown_images.rs` with [the crop calculation](https://github.com/codersauce/red/blob/49ded77d3ea3de160268c300d85e220433a27ab2/src/images/encode.rs#L21-L51) before building the example.
 
 Add `--http` to the pixel test command below to serve the same PNG on a
 temporary loopback port. It checks one request in each enabled profile

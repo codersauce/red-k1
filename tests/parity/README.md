@@ -547,7 +547,7 @@ Run `python3 tests/parity/terminal_graphics.py .cache/editor-update/target/relea
 
 - `--only probe` checks the first layout with default, reported and OS-provided cell sizes. The input tests send Insert alongside a probe reply in both orders and after startup. They check the saved file and undo.
 - `--only modes` checks automatic choices, shutdown and invalid files.
-- `--only kitty` checks chunks, RGBA bytes, placement, deletion and reuse. A split must display a separate copy in each pane.
+- `--only kitty` checks chunks, RGBA bytes, placement, deletion and reuse. A split must display a separate copy in each pane. When a row occupies a fraction of a pixel, check that cropping the top preserves the bottom edge. The iTerm2 check compares the cropped PNG against the same rows of the complete image.
 - `--only raster` compares whole Sixel payloads and decodes iTerm2 PNGs with Pillow. Compare the positions, dimensions and RGBA bytes because lossless compressors can choose different filters.
 
 Sixel sends pixels at their display size. The older `80d78e10` terminal sends a smaller image and advances past its last six-row band. Add `--strict` to require byte equality. The ordinary check compares every placement and verifies both streams against [Rust captures](sixel.json), including resizes, cropping and the local HTTP server. Each SHA-256 covers the cursor positions followed by the Sixel bodies, joined with NUL within a frame and LF between frames. Empty frames count too.

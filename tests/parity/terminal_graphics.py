@@ -186,19 +186,38 @@ def check_split(rust, port):
     assert len(set(ids)) == 2
 
 
+# After j reveals the declaration, the first source row is hidden.
+# Older terminals round a single row down, losing pixels at the bottom.
+KITTY_CROPS = {"large-tmux": (128, 12), "fraction": (128, 15), "small": (16, 15)}
+
+
+def check_kitty_crop(name, old, new):
+    width, rows = KITTY_CROPS[name]
+    top = width // rows
+
+    def placement(height):
+        data = f"a=p,i=1,p=1,x=0,y={top},w={width},h={height},c=50,r={rows - 1},q=2,z=-1"
+        return [(b"\x1b[3;5H", data.encode())]
+
+    assert old == placement((rows - 1) * top)
+    assert new == placement(width - top)
+
+
 def compare_kitty(red, strict):
     histories = {
         "reply": (SOURCE, [b"j", b"j", b"k", b"gg", b"l"], "auto", {}, REPLY),
         "hint": (SOURCE, [b"j", b"j"], "auto", {"TERM": "xterm-kitty"}),
         "tmux": (SOURCE, [b"j", b"j", b"k", b"G"], "auto", {"TMUX": "fixture"}, REPLY),
         "large-tmux": (SPLIT, [b"j", b"k"], "kitty", {"TMUX": "fixture"}),
+        "fraction": (SPLIT.replace("240", "300"), [b"j", b"k"]),
+        "small": (SPLIT.replace("240", "300").replace("photo-128", "photo-16"), [b"j", b"k"]),
         "resize": (SPLIT, RESIZES),
         "replace": (SOURCE, [b"j", b"f1", b"r3", b"k", b"u", b"gg"]),
         "split": (SPLIT, [b":help\r", b"q", b":vsplit\r", b"\x17l", b"gg"]),
         "scroll": (LARGE, [b"2j", b"j", b"j", b"k", b"k", b"G", b"gg", b"j", b"G", b"gg"]),
         "overlay": (LARGE, [b":help\r", b"q", b"j", b"k"]),
     }
-    total = corrected = failed = 0
+    total = corrected = crops = failed = 0
     for name, args in histories.items():
         rust = kitty_trial(red, True, *args)
         port = kitty_trial(BINARY, False, *args)
@@ -220,13 +239,18 @@ def compare_kitty(red, strict):
             total += 1
             if left == right:
                 continue
+            if not strict and name in KITTY_CROPS and step == 1:
+                check_kitty_crop(name, left, right)
+                crops += 1
+                continue
             if not strict and name == "split" and step == 3:
                 check_split(left, right)
                 corrected += 1
                 continue
             failed += 1
             print(name, step, "packet counts", len(left), len(right), "uploads", uploads(left), uploads(right))
-    print(f"{total-corrected-failed}/{total} identical Kitty stages and {corrected} checked split layouts.")
+    print(f"{total-corrected-crops-failed}/{total} identical Kitty stages, "
+          f"{corrected} checked splits and {crops} checked crops.")
     if failed:
         raise SystemExit(1)
 
@@ -316,6 +340,16 @@ def raster_histories():
     }
 
 
+def check_iterm_crop(first, old, new):
+    # Both PNGs must contain exactly these rows of the full source.
+    [(position, tag, dimensions, pixels)] = first
+    assert position == b"\x1b[2;5H" and dimensions == (128, 128)
+    assert tag == b"inline=1;width=50;height=12;preserveAspectRatio=1"
+    for stage, bottom in ((old, 120), (new, 128)):
+        assert stage == [(b"\x1b[3;5H", tag.replace(b"height=12", b"height=11"),
+                          (128, bottom - 10), pixels[10 * 512:bottom * 512])]
+
+
 def compare_rasters(red, strict=False):
     for mode in ("iterm2", "sixel"):
         count = corrected = 0
@@ -329,6 +363,10 @@ def compare_rasters(red, strict=False):
                 corrected += check_sixel(name, rust, port, strict)
             else:
                 for step, (left, right) in enumerate(zip(rust, port, strict=True)):
+                    if not strict and name == "popup" and step == 6 and left != right:
+                        check_iterm_crop(rust[0], left, right)
+                        corrected += 1
+                        continue
                     assert left == right, (mode, name, step, len(left), len(right))
             count += len(port)
         print(f"{count - corrected} {mode} stages matched, {corrected} separately checked sizing changes.")

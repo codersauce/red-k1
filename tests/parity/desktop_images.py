@@ -104,6 +104,22 @@ def check_split(name, reference, pieces):
         assert geometry(piece) == [0, 0, 1, height]
 
 
+def check_crop(name, step, original, pieces):
+    # One hidden row of a twelve-row box. The smaller fixture also
+    # clips one row at the bottom of its nine-row image.
+    if name == "few-pixels" and step == 7:
+        side, old, new = 32, [0, 3, 32, 21], [0, 3, 32, 25]
+    elif step in {"popup": (8,), "percent": (1, 3, 4, 5, 7), "command": (9,),
+                   "reveal": range(1, 6)}.get(name, ()):
+        side, old, new = 128, [0, 10, 128, 110], [0, 10, 128, 118]
+    else:
+        return False
+    [piece] = pieces
+    assert piece["pixels"] == new and piece["raster"] == [side, side]
+    # Compare every other field unchanged, including the original UVs.
+    return equal(original, [dict(piece, pixels=old)])
+
+
 def compare(oracle, home, strict):
     cases = prepare(home)
     inputs = json.dumps(cases)
@@ -120,7 +136,7 @@ def compare(oracle, home, strict):
                           stdout=subprocess.PIPE, text=True, check=True, timeout=240)
     records = [json.loads(line.split("PICTURES ", 1)[1])
                for line in port.stdout.splitlines() if "PICTURES " in line]
-    offset = failed = count = corrected = 0
+    offset = failed = count = corrected = crops = 0
     for case, frames in zip(cases, rust, strict=True):
         assert len(frames) == len(case["steps"]) + 1
         assert Path(case["file"]).read_text() == case["initial"]
@@ -135,10 +151,13 @@ def compare(oracle, home, strict):
                     check_split(case["name"], left, right)
                     corrected += 1
                     continue
+                if not strict and check_crop(case["name"], step, left, right):
+                    crops += 1
+                    continue
                 failed += 1
                 print(case["name"], step, left, right)
     assert len(records) == offset and count > 0
-    print(f"{offset-failed-corrected}/{offset} native frames, {corrected} checked split frames, "
+    print(f"{offset-failed-corrected-crops}/{offset} native frames, {corrected} checked splits, {crops} checked crops, "
           f"{count} Rust pieces across {len(cases)} histories.")
     if failed:
         raise SystemExit(1)
@@ -147,7 +166,7 @@ def compare(oracle, home, strict):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("oracle", type=Path, help="Red example built from tools/native_images.rs")
-    parser.add_argument("--strict", action="store_true", help="Require identical split placements")
+    parser.add_argument("--strict", action="store_true", help="Require identical split placements and image crops")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="rk-desktop-images-") as name:
         compare(args.oracle.resolve(), Path(name).resolve(), args.strict)
