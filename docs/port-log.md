@@ -198,7 +198,7 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ### Checking Vim operators against Rust examples
 
-The test-only change at `37135504` used K1 code from `1464279d`. An initial pass over 100 examples from 13 tables in the pinned Rust `tests/editing.rs` matched 1,140 grids and 200 disk checks. The expanded [source examples](../tests/parity/source_actions.json) added 45 default-key histories and cursor checks to 45 of 47 existing cases under review.
+The test-only change at `37135504` used K1 code from `1464279d`. An initial pass over 100 examples from 13 tables in the pinned Rust `tests/editing.rs` matched 1,140 grids and 200 disk checks. The [source examples](../tests/parity/source_actions.json) gained 45 default-key histories and new cursor checks on 45 existing histories. Four other existing histories already checked the final cursor.
 
 The JSON now covers 216 Rust functions, 419 histories, 933 checks and 1,232 expected fields. Against the Rust key driver (`a4cedb5a045f`), the complete state comparison matched 1,947 of 1,953 steps directly. The six independent checks remained byte-identical to the earlier report.
 
