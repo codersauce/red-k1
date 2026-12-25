@@ -182,6 +182,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Repeating a Vim replacement on a shorter row
+
+An earlier Mac development run for draft search passed 68 of 69 groups against the complete Rust `80d78e10` terminal (`7f2a213e0d81`). K1 showed an extra warning in `replace-count`. All 32 saves in that group matched.
+
+At `486e022` (tree `c9a7e098`), a direct replacement still warns if it extends past the row. Dot silently skips that row and remembers the count. In the [new test](../tests/vim-repeat.k1), `3r` then Enter replaces three characters on the first row. Dot leaves `ef` intact and the next dot replaces the first three characters of `ghij`. Two undos restore the original file.
+
+The exact revision passed `make check`, self-check and 12 focused sanitizer tests. A Mac development build that also included pending history changes matched all 129 [repeat screens](../tests/parity/vim_repeat_writes.py) and all 54 saves per editor against each of the complete Rust terminal and published Red 0.17.0.
+
 ### Using command bindings and searching an unsent draft
 
 At `1a2ac5c` (tree `f23471023a60`), a Normal-mode binding for command entry works in a panel, workspace or draft. Filters, a pending character search and Insert mode still accept the typed character. A more specific Visual binding takes precedence.
@@ -195,6 +203,8 @@ Before the final changes to disabled input and draft state, the Mac development 
 - [Agent search](../tests/parity/agent_search.py) matched 18 transcript screens and five draft screens. The local provider received each expected request only after explicit submission.
 
 The process run passed 37 checks with one skip. The final Mac development build passed `make check` and 1,007 sanitizer tests. The 30 focused checks included draft reuse and 32 close and reopen cycles. A final comparison against the complete Rust terminal covered 24 draft cases and the Agent checks. Three histories run with `--strict` retained 12 differences.
+
+The frozen Apple Silicon archive at `1a2ac5c` (terminal SHA-256 prefix `587e12675b56`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs each passed 1,007 tests. The process suite passed 624 with three skips in 264.723 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,333 ms for 100,000 moves and redraws while a guest and comparisons were active.
 
 ### Replacing text with line breaks in Vim
 
