@@ -36,18 +36,6 @@ ns for app {
     true
   }
 
-  fn select-tool-page(*self, selection: string): bool {
-    let page = selection.split-once(":")
-    require page.after is :some id else { return false }
-    if page.before is {
-      "tools" -> self.list-tools(id, ""),
-      "servers" -> self.list-tools(id, "lsp"),
-      "setup" -> self.setup-server(id),
-      _ -> { return false }
-    }
-    true
-  }
-
   fn list-tools(*self, filter: string, role: string) {
     self.scoped-tools(filter, role, "")
   }

@@ -12,6 +12,7 @@ type manager = {
   background: child/process,
   fetching: bool,
   started: u64,
+  input: u64,
   operation: lifetime/region,
   source: string,
   task: string,
@@ -26,6 +27,7 @@ ns for manager {
     if self.cancel-file.non-empty() { let _ = std/files/remove(self.cancel-file) }
     self.cancel-file = ""
     self.task = ""
+    self.input = 0
     self.quick = false
     self.operation.release()
     self.source = ""
@@ -86,7 +88,8 @@ ns for manager {
 }
 
 fn offer(p: *picker/state, title: string, annotation: string, search: string, task: operation) {
-  p.add(.0 | .{ title, annotation, path = search, payload = std/json/to-string(task) })
+  let category = if (task.name == "review") "Warning" else ""
+  p.add(.0 | .{ title, annotation, category, path = search, payload = std/json/to-string(task) })
 }
 
 // Pack versions align at the right edge. Actions and source prompts

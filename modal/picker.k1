@@ -315,19 +315,20 @@ ns for app {
         return
       }
     }
-    if p.kind is :packs and (p.pack-page is :tool-info or p.pack-page is :tool-change) {
+    if pack-binary-choice(p) {
       let layout = pack-decision(self)
-      if layout.targets.is-empty() and key != "<Esc>" and key != "<C-c>" return
+      let cancel = key == "<Esc>" or key == "<C-c>" or key == "n" or key == "N"
+      if not cancel {
+        if layout.targets.is-empty() return
+        if p.pack-page is :approval and key != "<Up>" and key != "<Down>" {
+          // A new review must have been painted before it can accept input.
+          if p.display-rows == 0 or std/time/elapsed-ms(p.decision-opened) < 350 return
+          if (not self.direct-command-input()) or self.vim.repeating return
+        }
+      }
       require p.decision.select(key, layout.limit) is :some accept else { return }
       p.index = if accept 0 else 1
       self.choose-package()
-      return
-    }
-    if p.kind is :packs and p.pack-page is :approval {
-      if key == "<Down>" or key == "j" { p.first = p.first + 1 }
-      else if key == "<Up>" or key == "k" { p.first = (p.first - 1).max(0) }
-      else if key == "y" and pack-decision(self).targets.non-empty() { self.choose-package() }
-      else if key == "<Esc>" or key == "n" or key == "<C-c>" self.cancel-picker()
       return
     }
     if p.files.enabled {

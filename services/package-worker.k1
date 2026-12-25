@@ -88,9 +88,10 @@ fn transact(op: operation): result[outcome, string] {
     },
     "trust" -> {
       if not op.trust return :err "Native grammar approval required"
-      let pending = native-approvals(pkg).try
-      if pending.is-empty() or not config/same-values(std/json/to-value(pending), op.shown) {
-        return :err "Native grammar changed after review. Inspect the installed bytes again"
+      let grammars = native-grammars(pkg).try
+      let pending = unique-files(grammars).try
+      if pending.is-empty() or approval-snapshot(pkg, grammars) != value/str(op.shown, "") {
+        return :err "Package or grammar changed after review. Check the source and hashes again."
       }
       let _ = grammar/change(pending, true).try
       :ok pkg.outcome("Approved native grammars for", true)

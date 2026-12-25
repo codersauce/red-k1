@@ -1,6 +1,42 @@
 #if k1/test ns test-plugin-dialog {
   use std/json/json
 
+  fn(test-runtime) grammar-review-needs-a-visible-choice-and-a-fresh-press() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("source.txt", "untouched", :none)
+    a.surface-size(90, 22)
+    // Both test choices close locally. Neither starts an actual worker.
+    let p = a.pack-picker(:approval, "Approve native grammars", "")
+    p.set-footer("Current SHA-256", "")
+    packages/offer(p, "Approve exact bytes", "", "", .0 | .{ name = "dismiss" })
+    packages/offer(p, "Back", "", "", .0 | .{ name = "dismiss" })
+    p.rank("", true)
+    p.decision-opened = 1
+    a.event(:key "y")
+    assert(a.mode is :picker)
+    let _ = editor/paint(a)
+    assert(p.display-rows > 0)
+    p.decision-opened = std/time/read-cpu-counter()
+    a.event(:key "y")
+    assert(a.mode is :picker)
+    p.decision-opened = 1
+    a.event(:paste "Back")
+    assert(a.prompt.is-empty() and p.hits.len == 2)
+    a.event(:repeat "y")
+    a.key("y")
+    assert(a.mode is :picker and not p.decision.accept)
+    a.surface-size(4, 4)
+    a.event(:key "y")
+    assert(a.mode is :picker)
+    a.surface-size(90, 22)
+    let _ = editor/paint(a)
+    a.event(:key "<Left>")
+    assert(p.decision.accept)
+    a.event(:key "<Enter>")
+    assert(a.mode is :normal and a.text().matches("untouched"))
+  }
+
   fn(test-runtime) reset-targets-are-private-to-the-bundled-git-confirmation() {
     let a = editor/new()
     defer editor/destroy(a)

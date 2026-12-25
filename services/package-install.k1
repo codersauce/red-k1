@@ -49,6 +49,13 @@ fn unique-files(grammars: span[native-grammar]): result[span[grammar/approval], 
   :ok files.as-span()
 }
 
+// A package can change while the review is open. Cover the displayed
+// identity, language names, resolved paths and file hashes together.
+fn approval-snapshot(pkg: entry, grammars: span[native-grammar]): string {
+  let source = value/field(pkg.record, "source")
+  grammar/sha256(std/json/to-string(.{ manifest = pkg.manifest, source, grammars }))
+}
+
 fn native-approvals(pkg: entry): result[span[grammar/approval], string] {
   unique-files(native-grammars(pkg).try)
 }

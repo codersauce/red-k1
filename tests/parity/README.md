@@ -905,6 +905,15 @@ Run `python3 tests/parity/lua_surfaces.py .cache/reference/target/release/red` t
 
 Run `python3 tests/parity/language_packs.py .cache/editor-update/target/release/red` to compare installing, disabling, enabling and removing a local language pack with the catalog unavailable. [Package tests](../package_test.py) simulate transfers and verify that a changed release or grammar cannot reuse a previous selection.
 
+Run `python3 tests/parity/package_pages.py .cache/editor-update/target/release/red`
+to compare shortcuts for installed actions, catalog retry, a custom source
+and native grammar review. Each trial uses an isolated home with an invalid
+catalog URL. The grammar fixture contains inert text. Compare the actual
+footer choices and warning icon across sizes and icon styles. Check that
+Back, Escape and default Enter leave trust and configuration unchanged.
+The [K1 process tests](../package_test.py) also cover a deliberate click,
+a stale catalog entry and changes to the manifest or grammar during review.
+
 Run `python3 tests/parity/language_tool_setup.py .cache/editor-update/target/release/red` with the current editor target. The [setup comparison](language_tool_setup.py) uses isolated, offline homes. It compares 27 CLI responses and 43 styled screens for available, missing and multiple servers, profile selection, explicit configuration and confirmation. It checks the actual installer destination in each editor before aligning only the application-specific prefix. No server or installer should run during inspection or cancellation.
 
 For K1 regression coverage, run `PYTHONPATH=tests python3 -m unittest language_tools_test companion_servers_test package_test` after building. The [profile tests](../language_tools_test.py) use temporary installations, a simulated installer and fake rustup toolchains. The [two-server test](../companion_servers_test.py) exercises real stdio, independent diagnostics, hover priority, definition fallback, code actions and undo. To check the shared installer, built-in Rust definitions and version cases against the corresponding Rust Red checkout, set `RED_SOURCE` to its root and run these comparisons.

@@ -189,7 +189,7 @@ class PackageTest(unittest.TestCase):
         self.dismiss_manager(ed)
         ed.quit()
 
-    def test_manager_confirmation_only_covers_the_displayed_grammar(self):
+    def installed_grammar(self):
         self.catalog()
         self.manifest.write_text(
             '[plugin]\nid="local-grammar"\nname="Local grammar"\nversion="0.1.0"\nred_api="^0.23.0"\n'
@@ -198,25 +198,94 @@ class PackageTest(unittest.TestCase):
         )
         native = self.lua / "grammar.so"
         native.write_bytes(b"fixture text, not a binary")
-        digest = hashlib.sha256(native.read_bytes()).hexdigest()
-        self.cli("install", "--path", self.lua)
+        self.cli("install", "--path", self.lua, "--no-trust-native-grammars")
+        return native, self.dir.parent / "trusted-grammars.json"
+
+    def grammar_shortcut(self):
+        binding = 'keys.normal.F6={PluginManagerTrustConsent="local-grammar"}'
+        ed = Editor(self.root, ["-c", binding, "-c", "lsp.enabled=false", "file.txt"], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("NORMAL")
+        ed.send("\x1b[17~y", frame=False)
+        ed.sees("Approve exact bytes")
+        ed.pump_for(.45)
+        ed.sees("Current SHA-256")
+        self.assertFalse((self.dir.parent / "trusted-grammars.json").exists())
+        return ed
+
+    def test_mapped_catalog_page_only_uses_the_loaded_release(self):
+        self.catalog()
+        binding = 'keys.normal.F6={PluginManagerSelect="catalog:language-test"}'
+        ed = Editor(self.root, ["-c", binding, "-c", "lsp.enabled=false", "file.txt"], self.env)
+        self.addCleanup(ed.close)
+        ed.sees("NORMAL")
+        ed.send("\x1b[17~", frame=False)
+        ed.sees("no longer in the catalog")
+        ed.send(":plugins\r", frame=False)
+        ed.sees("1 pack")
+        self.dismiss_manager(ed)
+
+        # The shortcut must show what we loaded, then verify the release
+        # again before installing it, even when the ID hasn't changed.
+        file = self.root / "catalog.json"
+        changed = json.loads(file.read_text())
+        changed["packages"][0]["version"] = "1.2.4"
+        file.write_text(json.dumps(changed))
+        ed.send("\x1b[17~", frame=False)
+        ed.sees("Curated · v1.2.3 · demo · Tools ready")
+        self.assertFalse((self.dir / "language-test").exists())
+        ed.send("\r", frame=False)
+        ed.sees("Catalog entry changed")
+        self.assertFalse((self.dir / "language-test").exists())
+        self.dismiss_manager(ed)
+        ed.quit()
+
+    def test_manager_confirmation_only_covers_the_displayed_grammar(self):
+        native, trust = self.installed_grammar()
         ed = self.manager()
         ed.sees("1 pack")
         ed.send("local-grammar\r")
         ed.sees("Approve native grammar")
-        ed.send("approve\r")
+        ed.send("approve\ry", frame=False)
         ed.sees("Current SHA-256")
-        ed.sees(digest)
-        trust = self.dir.parent / "trusted-grammars.json"
-        ed.send("\r")
-        ed.sees("Current SHA-256")
+        ed.sees(hashlib.sha256(native.read_bytes()).hexdigest())
+        ed.pump_for(.45)
         self.assertFalse(trust.exists())
         native.write_bytes(b"changed between review and confirmation")
         ed.send("y")
-        ed.sees("Native grammar changed")
+        ed.sees("Package or grammar changed after review")
         self.assertFalse(trust.exists())
         self.dismiss_manager(ed)
         ed.quit()
+
+    def test_review_rejects_a_replaced_manifest_even_if_the_grammar_is_unchanged(self):
+        _, trust = self.installed_grammar()
+        ed = self.grammar_shortcut()
+        self.manifest.write_text(self.manifest.read_text().replace("Local grammar", "Replacement"))
+        ed.send("y", frame=False)
+        ed.sees("Package or grammar changed after review")
+        self.assertFalse(trust.exists())
+        self.dismiss_manager(ed)
+        ed.quit()
+
+    def test_review_click_approves_only_the_displayed_file(self):
+        native, trust = self.installed_grammar()
+        ed = self.grammar_shortcut()
+        digest = hashlib.sha256(native.read_bytes()).hexdigest()
+        ed.sees(digest)
+        ed.resize(40, 18)
+        ed.wait(lambda: any("Approve exact bytes" in line and "Confirm" not in line for line in ed.lines.values()))
+        row, text = next((n, line) for n, line in ed.lines.items() if "Approve exact bytes" in line)
+        col = text.index("Approve exact bytes") + 2
+        ed.send(f"\x1b[<0;{col};{row}M\x1b[<0;{col};{row}m", frame=False)
+        ed.wait(trust.exists)
+        self.assertEqual(json.loads(trust.read_bytes())["grammars"], {str(native): digest})
+        ed.resize(106, 26)
+        ed.sees("Approved native grammars")
+        ed.sees("Language packs")
+        self.dismiss_manager(ed)
+        ed.quit()
+        self.assertEqual((self.root / "file.txt").read_text(), "first\n")
 
     def test_finished_install_does_not_replace_a_new_command(self):
         self.catalog()

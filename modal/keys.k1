@@ -453,6 +453,8 @@ ns for app {
         if not first.contains-string("\0") self.prompt-edit(self.prompt-at, self.prompt-at, first)
       },
       :picker -> {
+        // The confirmation footer addresses fixed actions, never a filtered list.
+        if pack-confirming(self.chooser.&) return
         if self.chooser.location-picker() {
           let first = text.take-while(fn c. c != '\n' and c != '\r')
           if first.contains-string("\0") return

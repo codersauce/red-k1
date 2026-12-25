@@ -46,23 +46,86 @@ ns for app {
     }
   }
 
-  fn review-native(*self, op: operation): result[empty, string] {
-    let details = string-builder/new()
-    details.writeln("Native Tree-sitter grammars execute inside Red.")
-    let pkg = packages/installed(op.id).try
-    let records = packages/native-approvals(pkg).try
-    if records.is-empty() return :err "No installed native grammar"
-    details.writeln("${pkg.title()} · v${pkg.version}")
-    details.writeln("Current SHA-256")
-    for record in records {
-      details.writeln(record.path)
-      details.writeln(record.digest)
+  // Bindings may open the same pages as the picker. They supply only an
+  // ID. Resolve the installed package or release from our own snapshot.
+  fn select-pack-page(*self, selection: string): bool {
+    if selection == "custom-source" { self.custom-pack(); return true }
+    if selection == "retry-catalog" { self.list-plugins(); return true }
+    let page = selection.split-once(":")
+    require page.after is :some id else { return false }
+    if page.before is {
+      "tools" -> self.list-tools(id, ""),
+      "servers" -> self.list-tools(id, "lsp"),
+      "setup" -> self.setup-server(id),
+      "installed" -> self.show-actions(id),
+      "catalog" or "unavailable" -> {
+        if not packages/valid-id(id) { self.warn(packages/INVALID_ID); return true }
+        let item = self.manager.find(id)
+        if page.before == "unavailable" {
+          let message = "Language pack `$id` changed availability; select it again to continue."
+          if item is :some data and packages/restriction(data) is :some problem { message = problem.reason }
+          self.notice(message)
+          self.pack-list(message, "")
+        } else if item is :some data {
+          self.show-release(.0 | .{ name = "release", id, source = self.manager.url, shown = data })
+        } else self.warn("language pack `$id` is no longer in the catalog")
+      },
+      _ -> { return false }
     }
-    let pending = op | .{ name = "trust", trust = true, shown = std/json/to-value(records) }
-    let p = self.pack-picker(:approval, "Approve native grammars for ${op.id}", "")
-    p.set-footer(details.build(), "")
-    packages/offer(p, "Approve", "", "", pending)
+    true
+  }
+
+  fn custom-pack(*self) {
+    let _ = self.pack-picker(:source, "GitHub owner/repo[@ref] or local path", "")
+  }
+
+  fn show-release(*self, op: operation) {
+    if packages/restriction(op.shown) is :some issue {
+      self.notice(issue.reason)
+      self.pack-list(issue.reason, "")
+      return
+    }
+    let p = self.pack-picker(:install, "Install ${value/prop(op.shown, "name")}", "")
+    packages/releases(p, op)
     p.rank("", true)
+  }
+
+  fn show-grammar-review(*self, id: string) {
+    if self.review-native(id) is :err why self.pack-list(why, "")
+  }
+
+  fn review-native(*self, id: string): result[empty, string] {
+    let pkg = packages/installed(id).try
+    let grammars = packages/native-grammars(pkg).try
+    if grammars.is-empty() return :err "No installed native grammar"
+    let source = value/field(pkg.record, "source")
+    let details = string-builder/new()
+    details.writeln("Native Tree-sitter grammars execute inside Red.\n")
+    let title = messages/one-line(pkg.title())
+    details.writeln("Package: $title v${pkg.version}")
+    if value/prop(source, "kind") is {
+      "catalog" -> {
+        details.writeln("Catalog: ${messages/one-line(value/prop(source, "catalog_url"))}")
+        details.writeln("Resolved commit: ${messages/one-line(value/prop(source, "resolved_commit"))}")
+      },
+      "git_hub" -> {
+        let repo = value/prop(source, "repository")
+        let tag = value/str(value/field(source, "requested_version"), "default branch")
+        details.writeln("GitHub: ${messages/one-line(repo)}@${messages/one-line(tag)}")
+      },
+      _ -> details.writeln("Local path: ${messages/one-line(pkg.root)}")
+    }
+    details.writeln("\nCurrent SHA-256:")
+    for item in grammars { details.writeln("${item.language}: ${item.file.digest}") }
+    details.write("\nApproval is limited to these exact installed bytes. If they change before approval, Red will stop.")
+    let shown = packages/approval-snapshot(pkg, grammars)
+    let p = self.pack-picker(:approval, "Approve native grammars for $title", "")
+    p.set-footer(details.build(), "")
+    packages/offer(p, "Approve exact bytes", "", "", .0 | .{ name = "trust", id, trust = true, shown = :str shown })
+    packages/offer(p, "Back", "", "", .0 | .{ name = "installed", id })
+    p.rank("", true)
+    p.index = 1
+    p.decision-opened = std/time/read-cpu-counter()
     :ok
   }
 
@@ -128,7 +191,7 @@ ns for app {
       "dismiss" -> {},
       "dismiss-setup" -> { self.hide-server-hint(op.id) },
       "cancel" or "retry" -> self.list-plugins(),
-      "custom" -> { let _ = self.pack-picker(:source, "GitHub owner/repo[@ref] or local path", "") },
+      "custom" -> self.custom-pack(),
       "installed" -> self.show-actions(op.id),
       "open-tools" -> self.list-tools(op.id, ""),
       "tool" or "tool-review" or "tool-info" or "tool-path" or "tool-scope" -> self.tool-choice(op),
@@ -141,22 +204,12 @@ ns for app {
         }
       },
       "updates" -> self.preview-pack(op),
-      "release" -> {
-        if packages/restriction(op.shown) is :some issue {
-          self.notice(issue.reason)
-          self.pack-list(issue.reason, "")
-          return
-        }
-        let picker = self.pack-picker(:install, "Install ${value/prop(op.shown, "name")}", "")
-        packages/releases(picker, op)
-        picker.rank("", true)
-      },
-      "review" -> {
-        if self.review-native(op) is :err why self.pack-list(why, "")
-      },
+      "release" -> self.show-release(op),
+      "review" -> self.show-grammar-review(op.id),
       _ -> {
         if op.trust and not approval { self.warn("Approve native grammars first"); return }
         if self.manager.run(op) is :err why { self.warn(why); return }
+        if self.direct-command-input() { self.manager.input = self.clip.user-input }
         if (op.name == "apply-tool") self.say("Working on language tool… :LspStatus to cancel")
         else if (op.name == "source") self.say("Installing plugin from ${op.source}…")
         else self.say("Updating plugin installation…")
@@ -224,7 +277,10 @@ ns for app {
       }
       if result.restart { message = "$message Restart Red to refresh plugin code." }
     }
-    let active = self.clock.last-input <= state.started and self.mode is :normal and
+    // A mouse release belongs to the click that started this operation.
+    // A subsequent key, paste, focus loss or new press retires that click.
+    let same-press = state.input != 0 and state.input == self.clip.user-input
+    let active = (same-press or self.clock.last-input <= state.started) and self.mode is :normal and
                  (not self.inline-browser.open) and not self.shortcuts.open
     let tool = state.task == "apply-tool"
     let quick = state.quick

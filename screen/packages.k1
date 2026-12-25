@@ -2,16 +2,19 @@ ns editor
 use screen/frame
 use screen/role
 
+fn pack-binary-choice(p: *picker/state): bool {
+  p.kind is :packs and (p.pack-page is :approval or p.pack-page is :tool-info or p.pack-page is :tool-change)
+}
+
 fn pack-confirming(p: *picker/state): bool {
-  p.kind is :packs and (p.pack-page is :setup or p.pack-page is :approval or p.pack-page is :tool-info or
-                       p.pack-page is :tool-change or p.pack-page is :decision)
+  pack-binary-choice(p) or (p.kind is :packs and (p.pack-page is :setup or p.pack-page is :decision))
 }
 
 fn pack-decision(a: *app): confirmation-layout {
   let p = a.chooser.&
   let cols = a.cols
   let rows = confirmation-height(a)
-  if p.pack-page is :tool-info or p.pack-page is :tool-change {
+  if pack-binary-choice(p) {
     let labels: span[string] = [p.entries.[0].title, p.entries.[1].title]
     return binary-choice(cols, rows, p.title, p.status, [], labels, p.decision.accept)
   }
@@ -23,15 +26,11 @@ fn pack-decision(a: *app): confirmation-layout {
     }
     return confirmation-box(cols, rows, p.title, p.status, selectable(choices.as-span()), p.index)
   }
-  let actions: span[dialog-action] = if (p.pack-page is :setup) [
+  let actions: span[dialog-action] = [
     decision-action("<Enter>", p.entries.[0].title), decision-action("<Esc>", "Not now"),
     decision-action("<Tab>", p.entries.[1].title)
-  ] else [decision-action("y", "Approve"), decision-action("<Esc>", "Cancel")]
-  let box = confirmation-box(cols, rows, p.title, p.status, actions, -1)
-  if box.limit == 0 or (not p.pack-page is :approval) return box
-  let more = actions.to-list()
-  more.append(.{ key = "↑↓", label = "Inspect", token = "<Down>", priority = 0 })
-  confirmation-box(cols, rows, p.title, p.status, more.as-span(), -1)
+  ]
+  confirmation-box(cols, rows, p.title, p.status, actions, -1)
 }
 
 fn draw-approval(a: *app, f: *frame) {
@@ -40,7 +39,7 @@ fn draw-approval(a: *app, f: *frame) {
   p.display-rows = box.body.height
   p.total = box.lines.len()
   p.first = p.first.min(box.limit)
-  box.draw(f, if (p.pack-page is :tool-info or p.pack-page is :tool-change) p.decision.scroll else p.first)
+  box.draw(f, if pack-binary-choice(p) p.decision.scroll else p.first)
 }
 
 let PACK_PROMPT: string = "Search language packs"
@@ -75,10 +74,12 @@ fn draw-packs(a: *app, f: *frame) {
   let status = if p.busy "⠋ ${p.status}" else p.status
   let area = draw-filter(a, f, p.title, hint, status, false)
   if p.hits.is-empty() { empty-results(f, area, "No matches", false); return }
+  let style = picker-style(a)
+  let icons = value/yes(value/field(value/nested(a.config, "picker", "icons"), "color"), true)
   for i in p.first.until((p.first + area.height).min(p.hits.len)) {
     let item = p.entries.[p.hits.[i].index]
     let y = area.y + i - p.first
     let colors = result-row(f, area, y, p.index == i)
-    draw-menu-row(f, area.x + 4, y, (area.width - 4).max(0), item, colors.fg, colors.bg, a.prompt)
+    draw-symbol-row(f, area, y, item, :none, style, icons, colors.fg, colors.bg, a.prompt)
   }
 }
