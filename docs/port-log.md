@@ -205,6 +205,8 @@ The first 35 histories against Rust `80d78e10` matched 149 screens and 29 of 70 
 
 The wider development run passed all 45 groups against the complete terminal. Separate [key hint checks](../tests/parity/key_hints.py) matched 107 screens including 60 styled popups against that terminal, and seven screens including six styled popups against the release. K1 passed `make check` and 1,044 sanitizer tests. The CLI and macro plugin process checks had 49 passes and one skip.
 
+The frozen Apple Silicon terminal at `2a7787d` (`80f03078d89f`) passed all 35 comparison groups against `7f2a213e0d81`. These included the 66 waiting-key histories and the 138 [count histories](#keeping-a-vim-count-with-its-binding). The executable digest stayed unchanged.
+
 ### Keeping a Vim count with its binding
 
 At `d57bcd8` (tree `558d59cd`), a resolved binding consumes the count even when its action takes no count. A count repeats a whole sequence, including any repetition inside it. For example, with F6 bound to a vertical split, `2` then F6 creates two new panes. The next `i!` inserts one exclamation mark. Moving a divider requires an active resize.
@@ -298,6 +300,15 @@ Before the final refactor, all 98 positions were also checked by deleting with `
 | Separate build tracing callbacks | 65 of 72 | 72 of 72 |
 
 The wrapper recorded no `git apply` without `--check`. In the traced build, seven missed notices coincided with a revision change. Two occurred when requesting a warning, four when returning with a staged warning and one when starting the next process. The original timeout had no trace, so its cause remains open.
+
+**Debian 12 terminal at `161d663`.** The offline x86-64 QEMU guest verified 1,851 tracked inputs and passed both self-checks, 22 keyboard checks and 1,038 tests in each ordinary, optimized and sanitizer run. Of 628 process tests, 621 passed and seven skipped in 549.502 seconds. The guest and host verified package `425993e7c0d3`. The built and installed executables matched (`cdeef75e5914`) and passed 63 replays each.
+
+The complete Linux Rust `80d78e10` comparison covered four sets of checks.
+
+- Nine wrapped jumps matched 41 screens directly and two targets after scrolling to reveal them. Each editor made 18 writes, with four extra Rust writes.
+- Eleven viewport histories matched 51 screens directly and 30 through five extra Rust runs. Each editor made 22 saves.
+- Scrolling matched 37 styled screens without saving files.
+- The `insert-Undo-X` [mapped history](../tests/parity/mapped_history.py) used separate controls for all seven screens and five saves.
 
 ### Keeping the next Vim edit on target after dragging in Insert mode
 
