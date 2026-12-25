@@ -235,8 +235,12 @@ class MarkdownTest(unittest.TestCase):
     def test_ctrl_o_restores_exact_column_after_an_unsaved_heading_jump(self):
         self.path.write_text("[word](#new)\n\n# Old\n")
         e = self.start()
-        e.send("G0fOCNew")
-        e.send("\x1b")
+        e.send("G0fOCNew", frame=False)
+        e.wait(lambda: "# New" in e.screen and "INSERT" in e.lines.get(e.rows - 1, ""))
+        # A delayed typing frame cannot acknowledge Escape. With no
+        # intervening mode change the terminal can read Escape-g as Alt-g.
+        e.send("\x1b", frame=False)
+        e.wait(lambda: "NORMAL" in e.lines.get(e.rows - 1, ""))
         e.send("gg03l")
         e.sees("1:4")
         e.send("gx")
