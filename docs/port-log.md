@@ -206,6 +206,10 @@ The final Mac development runs covered seven histories against each of complete 
 
 All 13 groups in the wider comparison against the complete terminal passed. Alongside the seven ping histories, 22 multiple-server histories covered 43 attachments, 232 document messages, six formatting requests and 44 saves per editor. The 18 Lua language histories covered 56 screens and 51 request messages. K1 passed `make check` and 1,207 sanitizer tests before a final comment change, then 39 focused checks afterward.
 
+The frozen Apple Silicon archive at `4938c112` (terminal SHA-256 prefix `b510407304ea`) passed self-check, 22 keyboard checks, 63 replays and 1,207 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips. The signed desktop passed strict verification and hidden AppKit checks for wheel and keyboard input with a 1080×680 capture. The benchmark took 1,868 ms for 100,000 moves and redraws. A Debian guest and Rust compilation overlapped validation.
+
+The Windows x64 console (`d04a2065c0ae`) and desktop (`6e3797c1584c`) passed static checks without execution.
+
 ### Checking Vim operators against Rust examples
 
 The test-only change at `37135504` used K1 code from `1464279d`. An initial pass over 100 examples from 13 tables in the pinned Rust `tests/editing.rs` matched 1,140 grids and 200 disk checks. The [source examples](../tests/parity/source_actions.json) gained 45 default-key histories and new cursor checks on 45 existing histories. Four other existing histories already checked the final cursor.
