@@ -8,12 +8,13 @@ fn file-icon(path: string, style: string): string { file-badge/for-path(path, st
 
 ns for file-badge {
   fn for-path(path: string, style: string): file-badge {
-    if style == "none" return .0
     let name = disk/basename(path)
     let extension = ""
     for part in name.split(".") { if it-index > 0 { extension = part } }
     let badge = catalog(name, extension)
-    if style == "unicode" or style == "ascii" { badge.glyph = fallback-icon(extension, style) }
+    // A picker still paints the two blank icon cells in the file color.
+    if style == "none" { badge.glyph = "" }
+    else if style == "unicode" or style == "ascii" { badge.glyph = fallback-icon(extension, style) }
     badge
   }
 

@@ -102,6 +102,31 @@ class UtilityTest(unittest.TestCase):
         self.assertIn("scrolloff = 4", report.stdout)
         self.assertIn("# resolved theme onedark.json", report.stdout)
 
+    def test_picker_icons_are_applied_and_each_override_is_checked(self):
+        config = self.home / "config.toml"
+        for style in ("ascii", "unicode", "nerd_font", "none"):
+            with self.subTest(style=style):
+                source = f'[picker.icons]\nstyle="{style}"\n'
+                config.write_text(source)
+                self.cli("--check-config")
+                report = self.cli("--print-config")
+                self.assertEqual(tomllib.loads(report.stdout)["picker"]["icons"], dict(style=style, color=True))
+                report = self.cli("--print-config", "-c", "picker.icons.color=false")
+                self.assertEqual(tomllib.loads(report.stdout)["picker"]["icons"], dict(style=style, color=False))
+                self.assertEqual(config.read_text(), source)
+        config.write_text('[picker.icons]\nstyle="unknown"\ncolor=false\n')
+        problem = self.cli("--check-config", check=False)
+        self.assertEqual(problem.returncode, 1)
+        self.assertIn("picker.icons.style", problem.stdout + problem.stderr)
+        effective = tomllib.loads(self.cli("--print-config").stdout)
+        self.assertEqual(effective["picker"]["icons"], dict(style="nerd_font", color=False))
+        config.write_text("")
+        for bad in ('style="abc"', 'color="false"', "style=5", "symbol=true"):
+            with self.subTest(bad=bad):
+                result = self.cli("--check-config", "-c", "picker.icons." + bad, check=False)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("picker.icons.", result.stderr)
+
     def test_errors_include_override_position_and_suggestion(self):
         for raw, why in (
             ("themee=unknown", "did you mean 'theme'"),

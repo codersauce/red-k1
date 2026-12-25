@@ -138,9 +138,10 @@ fn draw-symbol-row(
   }
   let file = path.non-empty() and item.glyph.is-empty() and kind == item.category
   let badge = if file screen/file-badge/for-path(path, style) else screen/file-badge.0
-  let icon = if item.glyph.non-empty() item.glyph else if file badge.glyph else screen/symbol-icon(kind, style)
+  let icon = if (style == "none") "" else if item.glyph.non-empty() item.glyph
+             else if file badge.glyph else screen/symbol-icon(kind, style)
   let tone = if colors symbol-tone(color, fg) else fg
-  if style != "none" and box.width >= 4 {
+  if box.width >= 4 {
     let _ = f.label(x + used, y, 2, "$icon  ", tone, bg, false)
     if file and colors tint-file-icon(f, x + used, y, badge, bg)
   }

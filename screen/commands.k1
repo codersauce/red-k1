@@ -136,6 +136,7 @@ fn draw-commands(a: *app, f: *frame) {
   let start = area.y
   let columns = command-widths(p, width - 4)
   let style = picker-style(a)
+  let color = value/yes(value/field(value/nested(a.config, "picker", "icons"), "color"), true)
   for i in p.first.until((p.first + p.display-rows).min(p.hits.len)) {
     let row = start + i - p.first
     let chosen = p.index == i
@@ -144,10 +145,8 @@ fn draw-commands(a: *app, f: *frame) {
     let colors = result-row(f, area, row, chosen)
     let bg = colors.bg
     let fg = colors.fg
-    if style != "none" {
-      let icon = screen/command-icon(spec.category, style)
-      let _ = f.label(x + 3, row, 2, "$icon ", :picker-prompt, bg, false)
-    }
+    let icon = screen/command-icon(spec.category, style)
+    let _ = f.label(x + 3, row, 2, "$icon  ", if color :picker-prompt else fg, bg, false)
     let column = x + 5
     if columns.category > 0 {
       let _ = f.label(column, row, columns.category - 2, spec.category, :gutter, bg, false)

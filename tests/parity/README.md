@@ -1385,6 +1385,15 @@ At 119×28, the footer leaves room for 16 results per page. From the first resul
 
 ## Compare command discovery
 
+**Check the active icon setting first.** The pinned Rust terminal rejects
+`[picker.icons]` at the parent table even though it ships both fields.
+Use a comparator with the configuration fix from [#589](https://github.com/codersauce/red/pull/589)
+for icon overrides. Run `--check-config` and check the effective values in
+`--print-config`. The [CLI tests](../cli_test.py) check both settings.
+The [command palette](command_views.py) covers each style with color on and off.
+The [package pages](package_pages.py) verify settings before installing their
+inert grammar fixture, which can generate an unrelated diagnostic.
+
 Commands, code actions and Lua menus use the same [glyph table](../../screen/picker-glyphs.k1). Run `python3 tools/picker_icons.py .cache/editor-update --check` to compare all three icon styles with the Rust source. Run the same command without `--check` to regenerate the table after reviewing an upstream change. The `git-icons`, `git-icons-light` and `status-icons` cases in [lua_picker.py](lua_picker.py) check selected and unselected colors, labels and callbacks.
 
 ```fish

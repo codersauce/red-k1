@@ -44,6 +44,12 @@ CASES = {
     "ayu": (["theme=ayu-light.json"], [FIND, "editor", "\x0e", ESC]),
 }
 
+for style in ("ascii", "unicode", "nerd_font", "none"):
+    for color in ("true", "false"):
+        key = f"icons-{style}-{color}"
+        flags = [f'picker.icons.style="{style}"', f"picker.icons.color={color}"]
+        CASES[key] = (flags, [FIND, "wrap", "\x0e", ESC])
+
 
 def compare(exe, reference, steps, options, *, plain=False):
     name, content = ("items.txt", "first\nsecond\nlast\n") if plain else ("main.rs", TEXT)

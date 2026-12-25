@@ -194,12 +194,12 @@ fn draw-location-picker(a: *app, f: *frame) {
       continue
     }
     let prefix: size = 2
-    if style != "none" {
+    if not plain {
       let badge = if actions or diagnostics screen/file-badge.0 else screen/file-badge/for-path(item.title, style)
       let icon = if diagnostics or actions screen/symbol-icon(item.category, style) else badge.glyph
       let tone: role = if not icons fg else if diagnostics or actions symbol-tone(item.category, fg)
                        else :surface-accent
-      let _ = f.label(list.x + 2, y, 2, "$icon ", tone, bg, false)
+      let _ = f.label(list.x + 2, y, 2, "$icon  ", tone, bg, false)
       if (changed or files or p.file-search) and icons {
         tint-file-icon(f, list.x + 2, y, badge, bg)
       }

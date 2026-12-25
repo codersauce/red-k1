@@ -193,7 +193,6 @@ fn setting(path: span[string]): string {
       if path.len() == 3 and path.[1] == "preferences" return "preference"
       if path.len() == 2 and last == "rules" return "rules"
     },
-    "picker" -> { if path.len() == 2 and last == "icons" return "" },
     _ -> {}
   }
   if at(BUILTIN, path) is {
@@ -232,7 +231,7 @@ fn choices(path: span[string]): span[string] {
     "clipboard.backend" -> ["auto", "native", "osc52", "none"],
     "formatting.provider" -> ["auto", "external", "lsp"],
     "completion.inline_mode" -> ["popup_first", "coordinated"],
-    "diagnostics.icon_style" or "statusline.icons.style" -> ICONS,
+    "diagnostics.icon_style" or "statusline.icons.style" or "picker.icons.style" -> ICONS,
     "picker.input_position" -> ["top", "bottom"],
     "markdown_images" -> ["auto", "kitty", "iterm2", "sixel", "halfblocks", "off"],
     "markdown_link_split_focus" -> ["source", "target"],

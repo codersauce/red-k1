@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from language_packs import MANIFEST
@@ -47,6 +48,14 @@ def trial(exe, reference, root, case):
         directory = home / ("config/red" if reference else "config/red-k1")
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "config.toml").write_text(settings)
+        # Check the resolved icon settings before adding an intentionally
+        # inactive grammar, which can produce its own configuration warning.
+        if settings:
+            result = subprocess.run([exe, "--print-config"], cwd=root, env=env, capture_output=True,
+                                    timeout=10, text=True, check=True)
+            expected = tomllib.loads(settings)["picker"]["icons"]
+            actual = tomllib.loads(result.stdout)["picker"]["icons"]
+            assert all(actual[k] == v for k, v in expected.items()), (case, actual)
         pack.mkdir()
         (pack / "red-plugin.toml").write_text(manifest)
         if not page:

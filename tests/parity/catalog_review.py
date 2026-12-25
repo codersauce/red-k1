@@ -12,7 +12,7 @@ from welcome import BINARY, first_launch
 
 ESC = "\x1b"
 F6, F7, F8 = (ESC + f"[{n}~" for n in (17, 18, 19))
-CASES = {name: name for name in ("inspect", "direct", "light", "narrow")}
+CASES = {name: name for name in ("inspect", "direct", "light", "narrow", "plain", "uncolored")}
 DIGESTS = {name: hashlib.sha256(name.encode()).hexdigest() for name in ("demo", "extra")}
 
 
@@ -42,6 +42,11 @@ def trial(exe, reference, case):
         # Rust can receive an already-loaded snapshot in a key action.
         bindings["F6"] = dict(PluginManagerCatalogLoaded=dict(catalog_url=url, packages=[item]))
     settings = "[keys.normal]\n" + "".join(f"{k}={inline(v)}\n" for k, v in bindings.items())
+
+    if case == "plain":
+        settings += '[picker.icons]\nstyle="ascii"\n'
+    if case == "uncolored":
+        settings += "[picker.icons]\ncolor=false\n"
 
     def prepare(root, env):
         config = root / ("config/red" if reference else "config/red-k1")
