@@ -356,6 +356,15 @@ Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `
 
 **First Debian launch at `4f102010`.** The wrapper stopped after checking the hashes and before starting the build. BusyBox `df` could not find a mount point for `/`. The next launch omitted that disk usage query.
 
+**Debian 12 run without the disk query.** A fresh four-vCPU guest with 8 GiB of memory and the same 1,935 verified inputs reported `PROCESS_FAILED`. The 684 process tests took 685.216 seconds. Of these, 676 passed, seven skipped and one failed. The submit case of `test_reused_slot_cannot_close_or_commit_a_file` timed out at line 72 of [git_message_owner.py](../tests/parity/git_message_owner.py). It still showed “Loading diff” while waiting for “Staged” and “Hunk 1 of 1”, before opening the commit message. The cause remains open.
+
+Both self-checks and all 22 keyboard checks passed. The ordinary, optimized and sanitizer runs each passed 1,278 tests. The guest and host verified package `49f217775d3d` and the identical built and installed terminals (`6a38c8476e99`). Each terminal passed 63 replays.
+
+Separate comparisons in the same guest with tmux 3.3a passed against two distinct Linux references.
+
+- Against complete Rust `80d78e10` (`3618bfeba7cc`), the offline Copilot account checks covered eight phases and three commands per setup. Disabled, limited and terminal copying yielded zero, zero and four writes per editor. The driver also matched 12 styled screens and checked paired protocol v5 sessions for consent, telemetry, UTF-16 positions, displayed suggestions and explicit requests.
+- Against the isolated #621 terminal (`2ee63a55953c`), 138 Escape histories matched 2,226 styled screens and 276 writes per editor. The strict mouse cases at columns 0 and 6 matched 28 frames and four writes directly. The three Visual mode checks matched 18 frames and six saves in strict mode. Fourteen tree histories matched 26 saves with two deletion outcomes checked separately per editor.
+
 ### Reporting a device code copy in the current Copilot dialog
 
 At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
