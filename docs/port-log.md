@@ -2932,6 +2932,17 @@ The Rust 1.99.1 release library tests for the isolated `cdd0a717` tree built wit
 
 This was a source review only. The configured registry still lacked the locked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `8afb7a30` and `61a8e0b5`. Ten tracked reports remained closed and only #551 was open. The editor comparison target stayed at `80d78e10`.
 
+**Isolated Rust checks for #621.** Starting with the [line ending comparison tree](#preparing-a-separate-rust-build-for-insert-keys) `01a155d6` on `80d78e10`, the trial applied the exact `src` diff from `0021e85f` and added three Rust tests and their register helpers. Two fresh copies produced tree `a36bff8e3bf5059f945dbd5810c517f5bd7581ce`.
+
+The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin red` took 147 seconds and warned about unused `type_completion_in_block`. The filtered `editing` run took 165 seconds. Three tests passed and 511 were filtered out.
+
+| Rust terminal | SHA-256 |
+| --- | --- |
+| Preserved build before testing | `62e3f5e31ed3820bacaae569852c8a75d777978b766e7c410b0a191fd1f82b50` |
+| Second `red` binary produced during the test build | `668ddf60f1693b52825c8582b7dc507bd36e3d22d6548c8f4ddc5bd32702d0f0` |
+
+**Separate Mac path checks for #617.** A `rustc +1.99.1 --test` build used the unmodified `src/local_paths.rs` at `61a8e0b5`, lines 246–298 and 398–467 of `utils.rs`, the required imports and a closing brace. It linked `tempfile` from the pinned release dependencies. The executable (`0ef9476fd855322b7f71a160275090b212f444b4095b2a98da6311e22fad17f1`) passed three tests covering a local Git file, a bare folder and path forms. Windows-only cases were excluded. These isolated Rust checks leave the editor comparison target unchanged.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
