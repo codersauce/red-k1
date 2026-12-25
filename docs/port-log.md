@@ -202,6 +202,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Waiting for a fresh choice at each Copilot prompt
+
+At `a582ed0a` (tree `cd8e242e`), each step of `:Copilot signin` uses the same [confirmation checks](../modal/confirmation.k1) as Agent prompts. After the choices appear, K1 waits 350 ms and lets queued input drain. A fresh key or click can then continue. If the explanation is clipped, enlarge the window. Escape cancels immediately.
+
+All Mac development checks used a local recorder and disposable settings. They used no real credentials or live provider. Before the change, a new [queued input test](../tests/copilot_test.py) caught a configuration write. The first run after the change passed 21 of 22 tests. The last one timed out while quitting after an extra Escape. The driver now dismisses only an open prompt. All 23 cases passed before adding the resize case.
+
+The focused process run passed 35 tests, including reconnect, a blocked terminal and a resize to 36×8 followed by a click. Six focused sanitizer tests passed before the color changes. The final K1 build passed `make check`, self-check and 1,256 sanitizer tests.
+
+**Screen and event checks.** Against complete Rust `80d78e10` (`7f2a213e0d81`), 12 early prompt screens matched the text but differed on the active line background. Four also differed on the notice color. An intermediate run matched all 12 styled screens at 96×26, 66×22, 48×20 and 80×20. The final build matched 11 command screens.
+
+The permanent [offline comparison](../tests/parity/copilot.py) checked eight prompt screens and four status screens at two sizes against each of the complete terminal and published Red 0.17.0. It verified the simulated device flow, stored settings, recorded telemetry and the displayed and accepted suggestion. The release recorded availability before the first attachment. All three final groups passed against the complete terminal, including 55 conversation screens and 53 approval cases with 35 styled checks and 49 replies.
+
 ### Showing a text token from a progress binding
 
 At `9462f21e` (tree `388b11b9`), a `ShowProgress` binding with `token = "7"` displays a notice until the next key. With `token = 7`, it stays silent. The binding shares [token validation](../tests/lsp-progress.k1) with language server progress. K1 checks the types of the named fields, preserves the nested `value` and drops unrecognized outer fields.
