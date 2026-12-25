@@ -48,6 +48,24 @@ def colors(editor):
     return result
 
 
+def wait_for_search(ed, keys, _previous):
+    if not keys.startswith("/") and keys != "\r":
+        return
+    # A single write can produce a frame for each prefix of the query.
+    # Wait for the draft or the completed search before sampling colors.
+    start = ed.frames
+
+    def complete():
+        if ed.frames - start < len(keys):
+            return False
+        draft = ed.lines.get(ed.rows, "")
+        if keys.endswith("\r"):
+            return "NORMAL" in ed.lines.get(ed.rows - 1, "") and not draft.startswith("/")
+        return draft == keys
+
+    ed.wait(complete)
+
+
 def run(exe, reference, theme, name, content, steps):
     options = [f'theme="{theme}"']
     if name == "race.txt":
@@ -64,7 +82,7 @@ def run(exe, reference, theme, name, content, steps):
     if name == "wrapping.txt":
         options.append("wrap=true")
     with first_launch(exe, reference, name=name, content=content, options=options) as (ed, _):
-        return capture(ed, steps, colors)
+        return capture(ed, steps, colors, after_key=wait_for_search)
 
 
 if __name__ == "__main__":
