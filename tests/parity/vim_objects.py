@@ -92,7 +92,8 @@ def check_last_column(name, index, source, column, rust, port):
 
 
 def run(exe, reference, home, name, case, changed=True, helix=False, *, filename="file.txt",
-        overrides=(), prepare=None, welcome=True, inspect_reference=None, wait_for_edit=False, status_changes=()):
+        overrides=(), prepare=None, welcome=True, inspect_reference=None, wait_for_edit=False, status_changes=(),
+        reference_notice=None):
     source, steps, *expected = case
     options = ["key_hints.enabled=false", "completion.auto_trigger=false", "formatting.on_save=false"]
     if helix:
@@ -133,7 +134,10 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
                 if wait_for_edit:
                     previous = writes[-1] if writes else source.encode()
                     ed.wait_for_write(path, after=before, previous=previous)
-                ed.saved(path)
+                if reference and reference_notice:
+                    reference_notice(ed, path)
+                else:
+                    ed.saved(path)
                 writes.append(path.read_bytes())
             settle(ed, 0.13)
             views.append(saved_grid(ed, path))
@@ -181,10 +185,10 @@ def compare(red, names, cases=CASES, unchanged=(), helix=(), launch=None, correc
                     print(name, i, diff)
             saved += len(wanted)
             if expected_edits and name in expected_edits:
-                original_edit, fixed_edit = expected_edits[name]
+                *original_edits, fixed_edit = expected_edits[name]
                 assert results[0] == fixed_edit, (name, results[0], fixed_edit)
                 if wanted[0] != fixed_edit:
-                    assert wanted[0] == original_edit, (name, wanted[0], original_edit)
+                    assert wanted[0] in original_edits, (name, wanted[0], original_edits)
                     # run() independently checked each undo against the input.
                     assert wanted[1] == results[1]
                     separate += 1

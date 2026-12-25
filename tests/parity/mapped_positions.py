@@ -115,20 +115,45 @@ for index, values in enumerate(((0, 0), (1, 0), (2, 1), (8, 2))):
     content_case("block-tail-bare-" + str(index), "Blockwise", "ab\nxy", "a\nbc", x, y)
     content_case("block-ends-" + str(index), "Blockwise", "ab\nxy", "a\r\nbc\r\n", x, y)
 
-# The reference retains a CR in its block payload and splits existing
-# rows. Check both results explicitly, including the corrected save count.
+# The release splits rows on a bare CR. The LF-only reader keeps the
+# rows but duplicates CR on save. K1 must always write the last result.
 ENDINGS = {
-    "extra-block-ends-0": (b"aba\rxy\r\r\nbc\r\n", b"aba\r\nxybc\r\n"),
-    "extra-block-ends-1": (b"aab\r\rxy\r\nbc\r\n", b"aab\r\nbxyc\r\n"),
-    "extra-block-ends-2": (b"a\r\nbcab\r\r xy\r\n", b"a\r\nbcab\r\n  xy\n"),
+    "extra-block-ends-0": (b"aba\rxy\r\r\nbc\r\n", b"aba\r\r\nxybc\r\r\n", b"aba\r\nxybc\r\n"),
+    "extra-block-ends-1": (b"aab\r\rxy\r\nbc\r\n", b"aab\r\r\nbxyc\r\r\n", b"aab\r\nbxyc\r\n"),
+    "extra-block-ends-2": (b"a\r\nbcab\r\r xy\r\n", b"a\r\nbcab\r\r\n  xy\n", b"a\r\nbcab\r\n  xy\n"),
 }
+
+
+def reference_notice(ed, path):
+    saved = path.read_bytes()
+    if saved in (split for split, _, _ in ENDINGS.values()):
+        # Only the release counts these exact split rows as four lines.
+        ed.wait(lambda: ed.lines.get(ed.rows, "").startswith('✓ "'))
+        assert ed.lines[ed.rows] == f'✓ "{path}" 4L, {len(saved)}B written'
+    else:
+        ed.saved(path)
+
+
+for name in ENDINGS:
+    OPTIONS[name].update(wait_for_edit=True, reference_notice=reference_notice)
 
 
 def intact_crlf(name, step, old, new):
     if name not in ENDINGS or step >= 3 or old == new:
         return False
+    split, doubled, fixed = ENDINGS[name]
     assert old[1:3] == new[1:3] == ((5, 1), None)
-    for frame, saved in zip((old, new), ENDINGS[name], strict=True):
+    if old[0][:4] == new[0][:4]:
+        # On the LF-only reader, only the byte count in the notice
+        # changes. Require the same cells and styles everywhere else.
+        assert step == 2 and old[0][-1].endswith(f", {len(doubled)}B written")
+        rows = old[0].copy()
+        rows[-1] = rows[-1].removesuffix(f"{len(doubled)}B written") + f"{len(fixed)}B written"
+        cells = [(y, x, rows[-1][x] if y == len(rows) and x < len(rows[-1]) else ch, *style)
+                 for y, x, ch, *style in old[3]]
+        assert (rows, *old[1:3], cells) == new, (name, old[0][-1], new[0][-1])
+        return True
+    for frame, saved in zip((old, new), (split, fixed), strict=True):
         lines = saved.decode().splitlines()
         expected = [f"{i:3} {line}".rstrip() for i, line in enumerate(lines, 1)]
         assert frame[0][:4] == expected + [""] * (4 - len(expected)), (name, step, frame[0][:4])
@@ -146,7 +171,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
-    parser.add_argument("--strict", action="store_true", help="Compare the reference's split CRLF rows literally")
+    parser.add_argument("--strict", action="store_true", help="Require identical block insertion grids and file bytes")
     args = parser.parse_args()
     compare(args.red.resolve(), args.cases or CASES, CASES, UNCHANGED, launch=OPTIONS.__getitem__,
             correction=None if args.strict else intact_crlf, correction_label="CRLF block screens",
