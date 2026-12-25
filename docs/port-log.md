@@ -224,6 +224,8 @@ The standalone clipboard run covered 38 cases with 306 direct matches, nine no-v
 
 Against `01912d1f39a5` the frozen terminal repeated all 192 wrapped histories with 4,020 direct frames, 12 controls and 384 writes per editor. The other 194 split cases matched 4,467 screens and 388 writes per editor. The separate 26 default split histories repeated 699 screen matches and 52 writes per editor against each of `7f2a213e0d81` and published Red 0.17.0.
 
+The same frozen terminal also passed all 33 groups against `7f2a213e0d81`. Nine view, two history, seven wheel and 15 window groups repeated the development counts and controls. The standalone clipboard comparison remained a development result.
+
 ### Keeping wrapped typing in view through Escape and undo
 
 At `c0c5ae65` (tree `26de0a13`), Insert mode uses available screen rows as text wraps. Escape reapplies the Normal-mode margin. On undo, K1 fits that margin and checks the preceding segment when a wide character wrapped early.
