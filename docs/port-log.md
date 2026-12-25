@@ -202,6 +202,29 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Giving the visible completion menu priority
+
+At `9f7e76ba` (tree `a05aa89c`), the default `completion.inline_mode = "popup_first"` gives a visible completion menu priority over inline suggestions. Tab and Enter choose a menu item. Ctrl-E dismisses the menu and can reveal an inline suggestion that is still current. A menu with no matches leaves the suggestion available. Automatic requests and `didShow` notifications wait while the menu is visible. An explicit inline request replaces the menu.
+
+The earlier binary missed all six initial [menu cases](../tests/parity/copilot_menu.py). The first Python invocation also named a missing test module, `completion_resolve_test`. Of the tests that ran, 54 passed and two timed out waiting for a request while the word menu showed `Xtext` or `Atext`. The tests now verify that no request arrives early and explicitly dismiss the menu. Both passed five repeats and the corrected set passed all 56.
+
+The final Mac development comparison passed 46 of 46 groups against complete Rust `80d78e10` (`7f2a213e0d81`). Four scripts also passed ten of ten regrouped checks against published Red 0.17.0. Both comparisons used local fixtures and covered the following.
+
+- Sixteen menu histories matched 62 styled screens and the provider event counts after each step, including a held reply.
+- The offline Copilot checks repeated 12 styled screens and the protocol v5 checks.
+- Six command histories matched 42 screens. Twelve preview histories matched 36 screens and 25 writes per editor.
+
+The complete terminal run also checked 117 ordinary completion screens and the following suites.
+
+| Suite | Histories | Screens | Saves per editor | Additional checks |
+| --- | ---: | --- | ---: | --- |
+| Completion commands | 53 | 445 including 85 fallbacks | 153 | 22 commands and 25 separate checks |
+| Deferred completion | 43 | 363 direct and 12 controls | 124 | 84 matching requests and four additional K1 requests |
+| Helix completion | 43 | 442 | 65 | 79 requests |
+| Vim multiple-cursor completion | 30 | 472 | 156 | |
+
+The [K1 lifetime test](../tests/copilot.k1) checked 32 cycles with a stable live arena count after warm-up and full release on teardown. K1 passed 15 focused checks, 1,260 sanitizer tests, self-check and `make check`. The comparison covers `popup_first` only.
+
 ### Reading tmux 3.3a’s numeric passthrough flag
 
 At `02cdc9f4` (tree `74287575`), K1’s [read-only viewer check](../terminal/tmux-viewers.k1) recognizes `1` as well as `on` and `all` for passthrough. Other values keep images in block mode. The terminal name, viewer and RGB checks still apply.
@@ -231,6 +254,8 @@ Against the complete terminal, 125 of 134 plain-text theme trials initially matc
 The clean Apple Silicon archive at `02cdc9f4` (terminal SHA-256 prefix `7978bce9e92e`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,259 tests in each ordinary, optimized and sanitizer run. The process suite passed 678 with three skips in 333.254 seconds. The signed desktop passed strict verification and hidden AppKit checks, including native input and a 1080×680 capture. The benchmark took 2,036 ms for 100,000 moves and redraws with a Linux guest active. Other checks overlapped validation.
 
 The archived Mac terminal repeated the explicit tmux 3.8 image comparison against `7f2a213e0d81` with the same five view counts. The separate K1 automatic split cases and all seven viewer tests passed. This run covered Mac tmux 3.8 only.
+
+Static checks at `02cdc9f4` passed for the Intel Mac terminal (`4c2d85fa326a`) and desktop (`5ce8d658ae26`). The Windows x64 console (`f5193dec2624`) and desktop (`2f4699f2d780`) passed DLL, resource and subsystem checks. These checks did not launch the applications.
 
 ### Waiting for a fresh choice at each Copilot prompt
 
