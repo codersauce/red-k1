@@ -42,6 +42,10 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
   The unrecognized `:Copilot request` prints usage and sends no text.
   Suggestions appear in italics. Press Ctrl+L to accept or Esc to leave
   Insert without applying the preview.
+  - With the default `completion.inline_mode = "popup_first"`, a visible
+    completion menu has priority. Tab and Enter choose the menu item.
+    Ctrl+E closes the menu and can reveal a still-current inline suggestion.
+    A menu with no matches leaves the suggestion available.
 
 - **Copilot sign-in.** After `:Copilot signin`, read the prompt before choosing
   Enable. Each step waits 350 ms after its buttons appear and for queued input

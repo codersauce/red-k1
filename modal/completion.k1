@@ -96,6 +96,16 @@ ns for app {
 
   fn completion-key(*self, key: string): bool {
     let menu = self.completion.&
+    // A request can switch from one kind of completion to the other.
+    // Resolve that action before either surface dismisses the other.
+    if (menu.origin.document != 0 or self.copilot.suggestion.non-empty()) and self.mode is :insert and
+       self.copilot-allowed() and not (self.hx.enabled or self.mapping.running or self.mapping.prefix.non-empty()) {
+      let keys = value/nested(self.config, "keys", "insert")
+      let action = value/prop(keys, setting-key(key))
+      if action == "RequestCompletion" { self.request-completion(); return true }
+      if action == "RequestInlineCompletion" { self.request-copilot(false); return true }
+      if action == "AcceptInlineCompletion" and menu.visible(self) return true
+    }
     if menu.origin.document == 0 return false
     if not menu.tracking(self) {
       // Consume a key directed at a visible stale preview. It must

@@ -49,6 +49,14 @@ class CopilotTest(unittest.TestCase):
         e.wait(lambda: len(self.records(method)) >= n)
         return self.records(method)[n - 1]["params"]
 
+    def dismiss_word_menu(self, e, word, requests=0):
+        e.sees(f"{word}  buffer")
+        e.pump_for(0.15)
+        self.assertEqual(len(self.records("textDocument/inlineCompletion")), requests)
+        self.assertFalse(self.records("textDocument/didShowCompletion"))
+        e.send("\x05")
+        e.wait(lambda: "buffer│" not in e.screen)
+
     def save_accepted(self, e):
         # A pending repaint of the accepted text may arrive first. Wait
         # until Escape leaves Insert before sending a colon command.
@@ -123,6 +131,7 @@ class CopilotTest(unittest.TestCase):
         e.quit()
         e = self.start()
         e.send("iX")
+        self.dismiss_word_menu(e, "Xtext")
         self.expect(e, "textDocument/inlineCompletion")
         e.sees("Xsuggestedtext")
         e.send("\x1b")
@@ -166,9 +175,11 @@ class CopilotTest(unittest.TestCase):
     def test_server_cancellation_precedes_newer_text_and_late_result_is_ignored(self):
         e = self.start(None, "copilot.enabled=true", mode="delayed")
         e.send("iA")
+        self.dismiss_word_menu(e, "Atext")
         self.expect(e, "textDocument/inlineCompletion")
         e.send("B")
         self.expect(e, "$/cancelRequest")
+        self.dismiss_word_menu(e, "ABtext", requests=1)
         self.expect(e, "textDocument/inlineCompletion", 2)
         update = self.expect(e, "textDocument/didChange")["contentChanges"]
         self.assertEqual(update, [{"text": "ABtext\n"}])

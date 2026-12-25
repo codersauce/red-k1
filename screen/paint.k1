@@ -66,7 +66,7 @@ fn draw-source(
   let active = focus and part.row == cursor-row and (a.hx.enabled or not a.visual()) and (not a.completion.filtering(a)) and
     (not a.hover.open()) and (not a.comment-view.open) and (not a.inline-browser.open) and
     (not a.rename.open) and (not a.status.open) and (not a.browser.open) and
-    (a.copilot.suggestion.is-empty() or not a.copilot-current()) and
+    (not a.inline-visible()) and
     (not a.guide.page.welcoming()) and (not a.copilot.login.open()) and
     (not picker-open) and (not a.inline-form.open) and a.dialog-worker().is-none()
   let paper: role = if active :active else :paper
@@ -291,7 +291,7 @@ fn draw-pane(a: *app, f: *frame, id: size, site: *popup-site) {
   }
   defer l.source.release()
   if focus and (not a.hover.open()) and (not a.rename.open) and
-     (a.copilot.suggestion.is-empty() or not a.copilot-current()) {
+     not a.inline-visible() {
     l.brackets = brackets/visible(a, b)
   }
   if b.directory is :some folder and l.y > area.y draw-directory(a, f, area, l.y - area.y, folder)

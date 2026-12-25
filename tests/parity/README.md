@@ -1132,6 +1132,12 @@ during and after a suggestion. It deletes the character under the cursor,
 saves and undoes, then compares the file bytes. Add `--themes` to exercise
 one preview under each bundled theme.
 
+Run [copilot_menu.py](copilot_menu.py) with the reference terminal to check
+the default interaction with local word completions. The `held` case lets
+the provider reply behind a visible menu. It waits for a second protocol
+exchange before checking that the provider has received no display notice.
+Closing the menu must reveal the same proposal and send one notice.
+
 ## Compare a fresh installation
 
 Run `python3 tests/parity/welcome_panel.py .cache/editor-update/target/release/red` against the 0.17.0 editor or the current comparison build. The [Welcome checks](welcome_panel.py) replay key and mouse choices, help, small windows and paging through the installed notes. They verify both version strings and account for the extra digit in the Rust title before comparing styled cells. Add `select --themes` to check both selected cards and the return to editing under every bundled theme.

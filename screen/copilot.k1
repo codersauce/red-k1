@@ -7,7 +7,7 @@ type inline-cell = { row: size, col: size, width: size, text: string }
 
 fn draw-suggestion(a: *app, f: *frame, w: *window, b: *item, l: layout) {
   let draft = a.copilot.&
-  if draft.suggestion.is-empty() or (not a.mode is :insert) or not a.copilot-current() return
+  if not a.inline-visible() return
   if l.cursor-line >= l.lines.len() or l.width < 1 return
   let part = l.lines.[l.cursor-line]
   let t = b.data.text.&

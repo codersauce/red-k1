@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import sys
+import time
 
 
 def send(**msg):
@@ -66,6 +67,12 @@ def main():
                 if mode == "delayed":
                     pending = msg["id"]
                     continue
+                if mode == "held":
+                    end = time.monotonic() + 8
+                    while not log.with_suffix(".release").exists():
+                        if time.monotonic() > end:
+                            raise TimeoutError("editor did not open the word menu")
+                        time.sleep(.01)
                 command = "github.copilot.didAcceptCompletionItem"
                 if mode == "bad":
                     command = "unknown"
@@ -97,6 +104,9 @@ def main():
             elif method == "workspace/executeCommand":
                 result = {"user": "fixture", "status": "OK"}
             send(id=msg["id"], result=result)
+            if mode == "held" and method == "textDocument/inlineCompletion":
+                # Its reply proves the editor advanced past the held item.
+                send(method="workspace/configuration", id="barrier", params={"items": [{}]})
 
 
 if __name__ == "__main__":

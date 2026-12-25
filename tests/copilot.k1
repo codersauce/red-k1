@@ -1,4 +1,45 @@
 #if k1/test ns copilot-tests {
+  fn(test-runtime) a-hidden-reply-survives-the-read-and-cannot-be-accepted-behind-a-menu() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("draft.txt", "value variable\nva\n", :none)
+    a.start-insert(b.data.text.end(1))
+    let c = a.copilot.&
+    c.enabled = true
+    let plateau: size = 0
+    for cycle in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      c.capture(a)
+      a.request-completion()
+      assert(a.completion.visible(a))
+      let item = std/json/to-value(.{ insertText = "suffix-$cycle", providerData = .{ cycle } })
+      a.copilot-reply(:array [item])
+      mem/current-arena().pop-to-mark(mark)
+      assert(not a.inline-visible())
+      a.accept-copilot()
+      assert(a.text().matches("value variable\nva\n"))
+      let shown = std/json/parse[std/json/json](c.pending-shown).!
+      let payload = value/nested(shown, "item", "providerData")
+      assert-equals(value/number(value/field(payload, "cycle"), -1), cycle)
+      a.completion.close()
+      assert(a.inline-visible())
+      assert-equals(c.suggestion, "suffix-$cycle")
+      c.enabled = false
+      assert(not a.inline-visible())
+      a.accept-copilot()
+      assert(a.text().matches("value variable\nva\n"))
+      c.enabled = true
+      c.clear()
+      assert(c.pending-shown.is-empty())
+      assert-equals(c.completion.reserved(), 0)
+      mem/current-arena().pop-to-mark(mark)
+      if cycle == 0 { plateau = lifetime/census/live }
+      assert-equals(lifetime/census/live, plateau)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) a-manual-request-needs-focus-and-stale-replies-cannot-replace-the-preview() {
     let a = editor/new()
     defer editor/destroy(a)
@@ -28,6 +69,7 @@
     defer editor/destroy(a)
     let _ = a.install("code.txt", "before after\nlast\n", :none)
     a.start-insert(7)
+    a.copilot.enabled = true
     a.copilot.capture(a)
     a.copilot.suggestion = "new"
     a.surface-size(64, 15)

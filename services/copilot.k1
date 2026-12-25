@@ -26,6 +26,7 @@ type copilot = {
   path: string,
   suggestion: string,
   accepted: string,
+  pending-shown: string,
   preview: bool,
   automatic: bool,
   scheduled: bool,
@@ -46,6 +47,7 @@ ns for copilot {
     self.completion.release()
     self.suggestion = ""
     self.accepted = ""
+    self.pending-shown = ""
     self.preview = false
     self.wanted = false
     self.scheduled = false
@@ -161,6 +163,16 @@ ns for app {
     self.mode is :insert and (not self.tree.focus) and self.current-panel().is-none() and self.visible-workspace().is-none()
   }
 
+  // A filter with no matches is still editable but has no visible menu.
+  fn inline-covered(*self): bool {
+    self.completion.visible(self) or self.copilot.login.open() or self.chat.asking() or
+      self.shortcuts.open or self.comparison.open or self.browser.open or self.dialog-worker().is-some()
+  }
+
+  fn inline-visible(*self): bool {
+    self.copilot.suggestion.non-empty() and self.copilot-allowed() and self.copilot-current() and not self.inline-covered()
+  }
+
   fn schedule-copilot(*self) {
     let c = self.copilot.&
     c.clear()
@@ -174,7 +186,10 @@ ns for app {
     if self.vim.depth != 0 or self.vim.repeating or not self.inline-focused() return
     // An explicit action takes over the Insert cursor, even if there is
     // no suggestion. Escape then uses the recorded edit position.
-    if (not automatic) and not self.hx.enabled { self.vim.insertion.mapped-motion = true }
+    if not automatic {
+      self.completion.close()
+      if not self.hx.enabled { self.vim.insertion.mapped-motion = true }
+    }
     let c = self.copilot.&
     c.clear()
     let b = self.active()
@@ -212,9 +227,9 @@ ns for app {
       if item.get("command") is :some command and value/prop(command, "command") == "github.copilot.didAcceptCompletionItem" {
         c.accepted = std/json/to-string(command).copied-in(c.completion.space())
       }
-      if c.server is :some srv {
-        srv.notify("textDocument/didShowCompletion", std/json/to-string(.{ item }))
-      }
+      // A reply can arrive behind the menu. Preserve its payload
+      // with the proposal until it is visible or the owner changes.
+      c.pending-shown = std/json/to-string(.{ item }).copied-in(c.completion.space())
       return
     }
     if not c.automatic self.say("No inline suggestion")
@@ -222,7 +237,8 @@ ns for app {
 
   fn accept-copilot(*self) {
     let c = self.copilot.&
-    if c.suggestion.is-empty() or (not self.copilot-current()) or self.vim.depth != 0 return
+    if (not self.inline-visible()) or self.vim.depth != 0 return
+    self.completion.close()
     let changes: list[lsp/patch] = [.{ start = c.at, stop = c.at, text = c.suggestion }]
     if self.apply-patches(changes.&, :copilot) is :err why self.warn(why)
     else {
@@ -299,7 +315,7 @@ ns for app {
         changed = true
       }
     }
-    if c.scheduled {
+    if c.scheduled and not self.inline-covered() {
       let delay = value/number(value/nested(self.config, "copilot", "debounce_ms"), 150)
       if time/elapsed-ms(c.since).i() >= delay.max(0) {
         c.scheduled = false
@@ -308,7 +324,7 @@ ns for app {
     }
     require c.server is :some srv else { return changed }
     if srv.ready self.account-request(srv)
-    if c.wanted and srv.ready self.publish-copilot(srv)
+    if c.wanted and srv.ready and not self.inline-covered() self.publish-copilot(srv)
     srv.child.pump()
     for 0.until(32) {
       let next = lsp/next(srv.child.incoming.&)
@@ -366,7 +382,13 @@ ns for app {
       self.warn("Copilot request timed out")
       return true
     }
-    self.provider-question() or changed
+    if self.provider-question() return true
+    if c.pending-shown.non-empty() and self.inline-visible() {
+      srv.notify("textDocument/didShowCompletion", c.pending-shown)
+      c.pending-shown = ""
+      changed = true
+    }
+    changed
   }
 }
 

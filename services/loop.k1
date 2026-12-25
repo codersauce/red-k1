@@ -111,7 +111,6 @@ ns for app {
     }
     if self.poll-packages() { changed = true }
     if self.poll-tool-check() { changed = true }
-    if self.poll-copilot() { changed = true }
     if self.poll-opener() { changed = true }
     if self.poll-clipboard() { changed = true }
     if self.poll-agent() { changed = true }
@@ -131,6 +130,9 @@ ns for app {
     if self.poll-languages() { changed = true }
     if self.poll-writes() { changed = true }
     if self.poll-completion() { changed = true }
+    // Give an ordinary popup the first chance to handle this edit,
+    // even when both completion delays expire on the same tick.
+    if self.poll-copilot() { changed = true }
     if self.poll-signature() { changed = true }
     if self.poll-hover() { changed = true }
     if self.inline-history.expire-notice() { changed = true }
