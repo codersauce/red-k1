@@ -50,6 +50,23 @@ CASES = {
     "put-newline": Case(("viwp",), "XY\n bar\n", "foo bar\n", clipboard="XY\n", writes=("foo",)),
     "put-block": Case(("\x16jlp",), "Xc\nXf\n", "abc\ndef\n", writes=("ab\nde\n",)),
     "delete-block": Case(("\x16jld",), "c\nf\n", "abc\ndef\n", reads=0, writes=("ab\nde\n",)),
+    "multi-skip-yank": Case(("A!\x1b0", PAIR, "qy"), "café CAFÉ café!", "café CAFÉ café",
+                            reads=0, writes=("café\ncafé",)),
+    "multi-ordered-yank": Case((PAIR, "yP"), "cafécafé CAFÉCAFÉ tail", "café CAFÉ tail",
+                               writes=("café\nCAFÉ",)),
+    "multi-ordered-delete": Case((PAIR, "dP"), "café CAFÉ tail", "café CAFÉ tail", "  tail",
+                                 writes=("café\nCAFÉ",)),
+    "multi-skip-delete": Case((PAIR, "qdP"), "foo fooFOO ", "foo foo FOO", " foo ", writes=("foo\nFOO",)),
+    "multi-active": Case((PAIR, "NqQcz\x1b"), "foo z FOO foo", "foo foo FOO foo", reads=0, writes=()),
+    "multi-black-hole": Case(("wyiw0", PAIR, "xP"), "two twotwo ", "one two one", " two ", writes=("two",)),
+    "multi-short-point": Case(("\x16jly3G0", PAIR + "\x0e", "xp"), "A\nBB\n A BB", "A\nBB\nfoo foo foo",
+                              "A\nBB\n  ", writes=("A\nBB\n",)),
+    "multi-short-range": Case(("\x16jly3G0", PAIR + "\x0e", "P"), "A\nBB\nA BB foo", "A\nBB\nfoo foo foo",
+                              writes=("A\nBB\n",)),
+    "multi-same-text": Case((PAIR, "d", "=foo\nFOO", "P"), "fooFOO ", undone=" ", writes=("foo\nFOO",)),
+    "multi-line-register": Case(("yyj", PAIR, "p"), "AA\nfoo foo\nAA\nAA\ntail", "AA\nfoo foo\ntail",
+                                writes=("AA\n",)),
+    "multi-two-lines": Case((PAIR, "px"), "\n\n", "foo\nFOO\n", "x\ny\n\nx\ny\n\n", "x\ny\n", writes=()),
     "multi-x": Case((PAIR, "x"), "\n\n", "abc\nABC\n", reads=0, writes=()),
     "multi-change": Case((PAIR, "c", "X\x1b"), "X\nX\n", "abc\nABC\n", reads=0, writes=()),
     "delete-paste-off": Case(("x", "p"), "ofo bar\n", "foo bar\n", "oo bar\n", reads=0,
@@ -199,20 +216,32 @@ def trial(exe, reference, name, case=None, *, inspect=None):
     return frames, effects, saves
 
 
-def selected_rows(before, after, tail):
-    # The selection prior to paste supplies both highlight colors and
-    # the active caret. Only the last two cells of each range differ.
+def selected_rows(name, before, after):
+    # Use both selection colors and the caret from before the paste.
+    # The following original line break is outside the changed range.
+    if name == "multi-two-lines":
+        runs = ((0, "x"), (1, "y"), (3, "x"), (4, "y"))
+    elif name == "multi-tail":
+        runs = ((1, "QR"), (3, "QR"))
+    else:
+        runs = ((0, "XY"), (2, "XY"))
     rows, cursor, state = after
-    last = 1 if tail else 0
-    assert cursor == [5, last + 2]
+    last, tail = runs[-1]
+    assert cursor == [3 + len(tail), last]
     assert state["color"]["Rgb"] == {"r": 229, "g": 72, "b": 77}
     updated = list(rows)
-    for line, source in ((last, 0), (last + 2, 1)):
-        text, styles = rows[line]
-        assert text[4:6] == ("QR" if tail else "XY")
-        assert styles[4]["bg"] == styles[6]["bg"]
-        selected = before[0][source][1]
-        updated[line] = text, (*styles[:4], selected[4], selected[6], *styles[6:])
+    for row, letters in runs:
+        text, styles = rows[row]
+        end = 4 + len(letters)
+        assert text[4:].rstrip() == letters
+        active = row == last
+        if active:
+            assert styles[end - 1]["bg"] == state["color"]
+        for style in styles[4:end - 1 if active else end]:
+            assert style["bg"] == styles[end]["bg"]
+        # Both original words occupy three columns after the gutter.
+        selected = before[0][1 if active else 0][1][4:7]
+        updated[row] = text, (*styles[:4], *selected[-len(letters):], *styles[end:])
     return tuple(updated), cursor, before[2]
 
 
@@ -248,8 +277,8 @@ def compare(red, names, strict):
                 left, events, written = empty_selection(red, name, case, left, events, written)
                 empty += 1
             assert right[3] == right[4] and saved == expected, (name, saved)
-        elif name in ("replace-lines", "multi-delete", "multi-tail") and not strict:
-            left[3] = selected_rows(left[2], left[3], name == "multi-tail")
+        elif name in ("replace-lines", "multi-delete", "multi-tail", "multi-two-lines") and not strict:
+            left[3] = selected_rows(name, left[2], left[3])
             selections += 1
         else:
             assert written == expected, (name, written, expected)
