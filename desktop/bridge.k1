@@ -410,9 +410,12 @@
     let probe = editor/new()
     defer editor/destroy(probe)
     probe.config = config/BUILTIN
-    let _ = probe.install("sample.txt", "é東京\nsecond\n", :none)
+    let _ = probe.install("sample.txt", "é東京\nsecond\nlast\n", :none)
     probe.key("v")
     probe.key("l")
+    draw(probe, cache, true)
+    if os/test-access() == 0 return false
+    for key in ["<Esc>", "0", "j", "<C-v>", "j", "l"]: span[string] { probe.key(key) }
     draw(probe, cache, true)
     if os/test-access() == 0 return false
     probe.key("<Esc>")

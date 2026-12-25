@@ -622,6 +622,12 @@ int rk_gui_test_access(void) {
             ![value containsString:@"é東京"]) return 0;
         NSRange selection = canvas.accessibilitySelectedTextRange;
         if ([canvas.accessibilityLabel isEqual:@"Command line"]) return selection.length == 0;
+        if ([canvas.accessibilityLabel isEqual:@"sample.txt — VisualBlock mode"]) {
+            NSRange last = [value rangeOfString:@"last"];
+            // The second column of the last line is the active end of the block.
+            return last.location != NSNotFound && NSEqualRanges(selection, NSMakeRange(last.location + 1, 0)) &&
+                [canvas.accessibilitySelectedText isEqual:@""];
+        }
         if (![canvas.accessibilityLabel isEqual:@"sample.txt — Visual mode"]) return 0;
         if (![canvas.accessibilitySelectedText isEqual:@"é東"]) return 0;
         NSInteger line = [canvas accessibilityLineForIndex:selection.location];

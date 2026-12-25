@@ -63,6 +63,9 @@ fn accessible-range(a: *editor/app, f: *frame): grid-range {
     left = f.cursor-x, first = f.cursor-y, right = f.cursor-x, last = f.cursor-y
   }
   if (not a.visual()) or dialog-focused(a) or a.current-panel().is-some() return result
+  // A linear range across a block would include the ends of rows and
+  // line numbers. Report the active caret instead.
+  if a.mode is :block return result
   let view = a.view().area
   let found = false
   for y in view.y.max(0).until((view.y + view.height).min(f.rows)) {
@@ -89,6 +92,30 @@ fn(test-runtime) accessible-row-keeps-graphemes-and-trims-trailing-cells() {
   let replaced = accessible-row(f.&, 1)
   assert-equals(replaced.text, "�")
   assert-equals(replaced.offsets.[1], 1)
+}
+
+fn(test-runtime) accessible-block-keeps-the-active-caret-without-a-linear-selection() {
+  let histories: span[span[string]] = [[], ["v", "l"], ["V"], ["l", "l", "v", "h"]]
+  for previous in histories {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("sample.txt", "é東京\nsecond\nlast\n", :none)
+    for key in previous { a.key(key) }
+    if previous.len() > 0 {
+      let before = editor/paint(a)
+      let selected = accessible-range(a, before.&)
+      assert(selected.right > selected.left)
+      a.key("<Esc>")
+    }
+    for key in ["0", "j", "<C-v>", "j", "l"]: span[string] { a.key(key) }
+    let grid = editor/paint(a)
+    let range = accessible-range(a, grid.&)
+    assert-equals(focus-label(a), "sample.txt — VisualBlock mode")
+    assert-equals(range.first, grid.cursor-y)
+    assert-equals(range.last, grid.cursor-y)
+    assert-equals(range.left, grid.cursor-x)
+    assert-equals(range.right, grid.cursor-x)
+  }
 }
 
 fn(test-runtime) accessible-selection-follows-focus-and-visual-extent() {

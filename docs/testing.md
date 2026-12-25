@@ -257,7 +257,9 @@ The [window test](../desktop/window-check.k1) replaces both settings files in a 
 
 The [desktop check](../desktop/bridge.k1) also commits an ASCII `i`, Japanese text and a combined emoji on a separate buffer. It verifies one literal insertion and undo per commit. AppKit exercises the marked text callbacks, cancellation and candidate rectangle. GTK emits composition signals. Windows tests the UTF-16 conversion and queue directly. These checks do not switch the user's keyboard input source or test a live candidate menu.
 
-On macOS the hidden test also queries AppKit's text area for a selection containing a combining mark and a wide glyph. It checks the visible text, selected range, screen rectangle, hit test and focus label. For a live check, use VoiceOver to read a file in Normal mode, select a line, open a split and run a search. Verify the spoken selection and focus follow the visible editor, then compose and cancel text with your usual input method.
+On macOS the hidden test also queries AppKit's text area for a selection containing a combining mark and a wide glyph. It checks the visible text, selected range, screen rectangle, hit test and focus label. After leaving that selection, the test selects a block across two other lines. AppKit should report VisualBlock mode and the caret on the second column of the final line. One continuous text range would include unselected text and a line number.
+
+For a live check, use VoiceOver to read a file in Normal mode, select a line, open a split and run a search. Verify the spoken selection and focus follow the visible editor, then compose and cancel text with your usual input method.
 
 ## Cross-build for Intel Macs and Windows
 
