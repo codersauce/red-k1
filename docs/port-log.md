@@ -199,6 +199,46 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Retrying formatting once on a plain write
+
+At `fe741798` (tree `17f2dc4f`), a plain write can retry formatting once if a language server returns overlapping ranges, points outside the draft or positions that split a UTF-16 character. The retry uses the same server and the original deadline. If the ranges are invalid again, K1 saves the unformatted draft and shows a short warning. Naming a destination explicitly, even the current file, cancels the write on invalid ranges. A malformed edit cannot trigger the fallback. Newer edits and competing disk changes can also cancel the write.
+
+The first two checks failed on an invalid end position and a replacement in the form used for completion. Mac development probes compared 12 response shapes against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0.
+
+**Checking delayed replies.** The [retry driver](../tests/parity/format_retry.py) initially passed seven of eight cases against the complete terminal. A later run passed seven of eight against that terminal and five of eight against the release. A trace found a repeated notice in output that repositioned the cursor. A file check sampled the draft too early. The driver now waits for the notice text in the terminal output and checks the changed draft within the original deadlines.
+
+An additional deferred-quit case initially passed two of three trials against the complete terminal and all three against the release. When an external change cancels both the save and the pending quit, the driver accepts either the Rust disk warning or the quit-cancelled notice for that case only. It separately checks the formatted draft and that the external file remains intact. All three fallback warnings still require exact matches.
+
+The final Mac development comparison against the complete terminal passed 35 of 35 groups. The first two suites also ran separately against the published release.
+
+| Suite | Complete Rust histories | Document messages | Release histories | Document messages |
+| --- | ---: | ---: | ---: | ---: |
+| [Format on save](../tests/parity/format_save.py) | 47 | 343 | 14 | 109 |
+| Held retries | 10 | 62 | 10 | 62 |
+| Reload during a write | 18 | 124 | — | — |
+| Two-file writes | 25 | 222 | — | — |
+
+Another 48 of 48 groups passed against the complete terminal.
+
+- Twelve dense edit batches covered 48 frames and 31 directory snapshots per editor.
+- The 136 direct workspace requests and ten controls covered 379 frames, 364 snapshots per editor and 226 document notifications.
+- The 47 paste formatting histories covered 43 requests, 307 grids and 141 saves, including two ordering controls.
+- The 22 multiple-server histories checked 43 attachments, 232 document messages, six format requests and 44 saves per editor.
+
+Before a final test-only formatting change, K1 passed `make check`, 42 focused checks, 1,237 sanitizer tests and 50 language, formatter and workspace process tests. The [focused tests](../tests/lsp-save.k1) covered scratch storage and 24 cancellation and retry cycles.
+
+**Edit validation time.** A temporary optimized Mac helper compared both paths in the same process with QEMU active. It used prebuilt JSON and single-token edits in descending order on repeated text ending in CRLF. Both paths produced identical patches, including the order of replacement strings. Eleven measured pairs alternated after warm-up. Times are median microseconds per call. The paired change is the median of the revised time minus the earlier time in each pair.
+
+| Text | Repetitions | Edits | Calls per half | Earlier (µs) | Revised (µs) | Paired change (µs) | Revised faster |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `abc` | 20 | 1 | 30,000 | 0.0461 | 0.0584 | +0.0109 | 0 of 11 |
+| `abc` | 12,000 | 256 | 30 | 2,944.0458 | 27.1819 | −2,918.6347 | 11 of 11 |
+| `🌊éx` | 12,000 | 256 | 1 | 10,909.500 | 60.333 | −10,850.250 | 11 of 11 |
+| `🌊éx` | 1,800 | 900 | 1 | 5,767.000 | 53.583 | −5,710.542 | 11 of 11 |
+| `🌊éx` | 12,000 | 1 | 250 | 45.4087 | 42.1495 | −0.1513 | 7 of 11 |
+
+The helper was slower for one edit in the shortest sample and faster in every measured multi-edit pair. It excluded I/O and document changes. These timings do not measure a complete save.
+
 ### Keeping the Helix selection when the clipboard returns no text
 
 At `f1e31935` (tree `8a203844`), a missing clipboard value or an empty string leaves the document and selections intact. A suspended macro stops before its next key. When a file ends in a bare carriage return, a linewise paste after it preserves that byte and inserts the document’s line ending before the new row.
