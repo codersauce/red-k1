@@ -352,6 +352,12 @@ The Windows x64 console (`e7a63d6d3aba`) and GUI (`e2b04e76093d`) and the Intel 
 
 A separate Mac diagnostic at `9df9c39` found that `previous.json` matched the first snapshot on immediate exit and after 250 ms. After 5.5 seconds idle, generation two was already present. On exit it rotated to `previous.json` and generation three became the latest. All files remained intact. This observation does not establish the cause of the Wine failure.
 
+**Debian 12 terminal at `9df9c39`.** The four-vCPU guest without a network adapter reported `PROCESS_FAILED` after an extra [search event check](../tests/parity/search_events.py) returned `SEARCH_EVENTS_FAILED`. In the `explicit` case, the Rust reference’s event list began with `EnterSearch`. The expected initial resize was missing. The cause remains open.
+
+The guest verified 1,880 inputs. The ordinary, optimized and sanitizer runs passed 1,101 tests each. The process suite passed 644 with seven skips in 588.971 seconds. The normal, 128 MiB and installed self-checks passed along with 22 keyboard checks. The guest and host verified the tar archive (`417919121412`) and terminal (`9fbc0ad87f8e`). Both the built and installed terminals passed 63 replays.
+
+Three earlier comparisons against the complete Linux Rust `80d78e10` terminal passed. The 64 immediate search histories covered 1,020 direct frames, ten controls and 128 saves per editor. Four file switches produced 18 events with three cursor readings each. Eleven clipboard histories checked 161 frames, six effects and 22 saves per editor.
+
 ### Joining lines within the selected rows
 
 At `059071a` (tree `10be7c65`), a count on a Visual join applies once within the selected rows. A successful join returns to Normal mode, including when a function key invokes it. If joining or deleting text forms one combined character, the next edit starts after that character.
