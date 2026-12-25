@@ -211,6 +211,17 @@ A separate terminal probe expected one undo to restore a file after multiple edi
 
 The frozen Mac terminal at `3816c65` (`272acaca7d01`) passed all 51 comparison groups against `7f2a213e0d81`. It repeated the 91 mouse clipboard histories with the same controls and all 87 [pointer histories](#reporting-the-caret-for-rectangular-selections-on-macos). The 89 [Vim clipboard histories](../tests/parity/vim_clipboard.py) checked 1,020 styled frames, 91 clipboard events and 178 saves.
 
+**Apple Silicon archive.** The terminal digest prefix stayed `272acaca7d01` before and after those 51 groups. Ordinary, optimized and sanitizer runs each passed 1,035 tests. The archive passed self-check, 22 keyboard checks and 63 replays. The process suite passed 625 with three skips in 279.487 seconds. Strict signature verification and the hidden AppKit test passed, including wheel input, the block caret and a 1080×680 capture. The benchmark took 2,113 ms for 100,000 moves and redraws with a guest and other checks active.
+
+**Separate key checks.** Local tests used the same K1 code with only log and parity evidence changes through `60e0a2d`. The Rust key oracle (`a4cedb5a045f`) came from the complete locked `80d78e10` clone with three test examples added. Across four suites, 7,551 states matched directly and seven used separate controls.
+
+| Key suite | Direct matches | Separate controls |
+| --- | ---: | ---: |
+| [Multiple cursors](../tests/parity/multi_cursor.py) | 970 | 0 |
+| [Movement](../tests/parity/movement.py) | 3,520 | 3 |
+| [Source actions](../tests/parity/source_actions.py) | 1,798 | 4 |
+| [Editor](../tests/parity/editor.py) | 1,263 | 0 |
+
 ### Reporting the caret for rectangular selections on macOS
 
 At `b056d83` (tree `bcfee327d19c`), K1 reports `VisualBlock` mode and the active caret to AppKit. A single continuous range across a rectangle would include text outside the selection and a line number. The [K1 test](../desktop/accessibility.k1) checks the caret in a fresh file and after three earlier selections.
