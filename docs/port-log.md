@@ -250,6 +250,8 @@ Static checks at `4a2a49b6` verified the Windows x64 console (`08c0ec8f83ab`) an
 
 **Windows under Wine 8.** A fresh offline Debian QEMU guest verified seven hashes three times and ran the unchanged Windows pair. The private smoke test covered split and unsaved session recovery, the retention grace period, files and state, self-check, worker deadlines, console Ex commands, Helix pipes and errors, Lua and an authenticated session. Desktop checks covered input, undo, the project tree and a 1072×634 capture (`d97b424501ab`). The host rechecked the 160×168 picture (`f6fffdea19fc`) for corner colors, seams, orientation and a transparent center.
 
+The same guest passed runtime and tool checks, Lua filetype detection, seven language trials and cleanup across 26 folders. The starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. The names `trial` and `Trial` stayed distinct. This run did not exercise native Windows or tmux on Windows.
+
 ### Checking that picker icon settings take effect
 
 At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
