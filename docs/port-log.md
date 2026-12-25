@@ -223,6 +223,10 @@ The locked offline Mac release build used four jobs for `--bin red --example red
 | Terminal | `477debb9f91c6d0743b80c6100789d2f1c25ba45ebdf37c077ec2562b00f7344` |
 | Key driver | `35be4273ead1c58cf55172bfbd046a0a1f3265d8acef73682846114477dc5534` |
 
+The frozen Apple Silicon archive at `fa3ef7f0` (terminal SHA-256 prefix `3ce53c60a7ac`) passed self-check, 22 keyboard checks, 63 replays and 1,222 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips in 274.211 seconds. The signed desktop passed strict verification and hidden AppKit checks with text and wheel input and a 1080×680 capture. The benchmark took 1,961 ms for 100,000 moves and redraws with a guest active.
+
+The frozen terminal passed all 36 groups against the original complete Rust terminal (`7f2a213e0d81`). The 422 operator histories matched 5,302 screens and 849 saves per editor.
+
 ### Starting a split at the original pane’s cursor
 
 At `f34e036e` (tree `abff93e5`), a Vim split still starts at the top by default. Set `split_keep_view = true` to start a second view of the same file at the original character and scroll position. The new pane adjusts to its own dimensions. With this option on, each vertical margin can occupy at most half the rows left after reserving one for the cursor. A different file opens at its own position.
@@ -249,6 +253,8 @@ With `split_keep_view` enabled, the frozen terminal passed all 22 groups against
 
 The same frozen Mac terminal separately passed all 31 groups against the original `7f2a213e0d81`. The 38 window histories matched 410 screens directly. The 77 scrolling histories matched 971 screens directly with three top-row checks and 24 saves. The 34 mouse scrolling histories matched 109 frames and 66 saves per editor.
 
+Another 14 groups on the frozen `f34e036e` Mac terminal against `7f2a213e0d81` covered Markdown, a local recorder for panel URLs, Lua language requests, notices and RPC, plugin commands and status, and typed Helix input.
+
 ### Counting Vim puts from named registers
 
 At `d3c02a25` (tree `cdc565f5`), named register prefixes remain opt-in through `vim_register_prefix = true`. Counts on the two sides of the register name multiply. In an eight-line file, `2"b2dd` now deletes four lines into register `b`. The earlier K1 build deleted all eight.
@@ -271,6 +277,8 @@ The frozen Apple Silicon archive at `d3c02a25` (terminal SHA-256 prefix `9a6e64e
 The frozen terminal passed 37 of 37 groups against `6c4648e6c7a0`. The regrouped run repeated the 252 named put histories and 183 Insert register histories with the same screen, clipboard and file counts as in development.
 
 Static checks passed for the Windows x64 console (`7f0906bf585c`) and GUI (`8fcf40ad7a62`) and the Intel Mac terminal (`a2504d579906`) and desktop (`8807399203d9`). These checks did not launch the binaries.
+
+**Windows under Wine 8.** The unchanged `d3c02a25` Windows pair passed the offline smoke test. Seven checksums, Lua, tools, seven filetype cases and cleanup across 26 folders passed. The host verified the 1072×634 frame (`26ae87a45a05`) and the colors and geometry of the 160×168 picture (`5dedbd40aeae`). Starting, previous and latest generations across three restarts were `1/1/2`, `2/3/4` and `4/4/5`. The checks covered clean folder reuse, a preserved 1,010-byte draft and names differing by case. The run did not exercise named clipboard puts specifically or native Windows.
 
 ### Preserving file line endings when putting Vim registers
 
@@ -311,6 +319,8 @@ The additional comparisons used complete Linux Rust `80d78e10`.
 - The Normal and Visual put suites each covered 24 direct screens, four write notices, four matching writes and four differing writes per editor.
 - Five [trailing CR cases](../tests/parity/trailing_cr.py) covered five clipboard writes and ten saves per editor, three of which differed. Both editors checked undo from a shared snapshot.
 - Eight register put histories matched 102 grids and 16 writes per editor.
+
+**Debian process-only retry.** At 15:15 UTC the four-vCPU guest without a network adapter reported `PROCESS_SUITE_OK`. The terminal digest matched `12a59dab58a7` before and after. Only `tests/copilot_test.py` from `6b641205` (SHA-256 prefix `667cd84a7eb1`) replaced the archived test. Five focused repeats passed. The full process suite then passed 646 of 653 tests with seven skips in 572.487 seconds at the original deadlines. This retry leaves the cause of the earlier error open.
 
 ### Sending a ping to one ready language server
 
