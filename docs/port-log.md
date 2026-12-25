@@ -196,6 +196,26 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Repeating a multiple-cursor edit at the next Vim cursor
+
+At `4360c6c3` (tree `4ac99177c9b3`), dot after a multiple-cursor `i` or `a` repeats the literal text and accepted edits at the new cursor. Keys that did nothing stay ignored. Repeating an Insert register uses the original text. Repeating `p` or `P` uses the current local register. Neither reads the system clipboard.
+
+After `x`, dot deletes one character. A multiple-selection `c` or `d` leaves no target to reuse. K1 clears the repeat and reports `no change to repeat`. It does the same when different cursors received different rows of a block register.
+
+The Mac development [repeat comparison](../tests/parity/multi_repeat.py) ran 244 histories including 12 click cases against each of published Red 0.17.0, complete Rust `80d78e10` (`7f2a213e0d81`) and the [separate Insert build](#preparing-a-separate-rust-build-for-insert-keys) with #606 (`b56635383b60`). Each run matched 4,982 screens directly and checked 216 separately. Each editor made 488 saves, including 36 differing results. The extra controls made 64 Rust saves. Strict comparison against the complete terminal matched 212 of 244 histories.
+
+The same development build passed all 97 groups against `b56635383b60`, including the 31 repeat groups and the following checks.
+
+| Insert suite | Histories | Screens | Writes per editor | Other checks |
+| --- | ---: | --- | ---: | --- |
+| [Registers](../tests/parity/insert_registers.py) | 183 | 3,950 direct | 366 | 28 clipboard events |
+| [Backward deletion](../tests/parity/insert_backwards.py) | 125 | 2,156 direct and 17 controls | 250 | 6 extra Rust writes |
+| [Line endings](../tests/parity/insert_line_endings.py) | 214 | 2,972 direct and 24 controls | 428 | 18 extra Rust writes and 42 clipboard reads |
+
+The register suite included 28 new cases with 898 frames and 56 saves per editor. Eight of those cases passed initially with a named prefix. The final run checked the corrected undo boundaries.
+
+Against `7f2a213e0d81`, all nine pointer groups passed. Twelve Insert histories matched 87 screens and 39 saves per editor. Another 41 selection histories matched 187 screens and 82 saves per editor. The 13 key suites against the [arrow comparison driver](#isolating-the-rust-insert-arrow-change) (`188bfc4561db`) yielded 30,175 direct matches and 306 controls. K1 passed `make check`, 1,178 sanitizer tests and 15 clipboard and macro process tests.
+
 ### Choosing a line ending for each Vim Insert paste
 
 At `6eda78cf` (tree `68c57c2e`), each cursor uses the target row’s line ending when pasting in Insert mode. An unterminated final row takes the preceding row’s ending. The [K1 checks](../tests/insert-endings.k1) cover registers, repeat and undo. Plain `o`, `O` and Enter still insert LF as in the pinned editor, so these commands can introduce mixed endings.
