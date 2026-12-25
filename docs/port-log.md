@@ -196,6 +196,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Clearing a pending Vim count on a text click
+
+At `80ffc9d6` (tree `f578e8e0`), pressing the mouse in document text clears an idle Normal-mode count. Hovering or pressing Escape while idle keeps the count. Double, triple and quadruple clicks depend on physical presses. After a single click, `x` deletes one character at the new position. A private Neovim 0.12.6 UI check confirmed that result after `2`, `3`, `4` and `3` followed by Escape.
+
+The initial [press test](../tests/text-mouse.k1) failed while the hover control passed. The Mac development build later passed 17 focused checks, `make check` and 1,227 sanitizer tests.
+
+The [private protocol v5 checks](../tests/parity/mouse_counts.py) covered 22 histories against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run matched 194 screens directly and checked 110 independently. Each editor made 36 matching writes and eight separately checked writes. Strict comparison retained ten differing histories against each reference, including a block selection with matching file bytes.
+
+An earlier 11-group run against the original terminal included 41 mouse selection histories with 187 screens and 82 saves per editor, plus ten key hint histories with 64 screens including 46 styled popups.
+
 ### Keeping Helix paste counts and panel input separate
 
 At `56aa9c7c` (tree `79728eeb`), digits on either side of Space or Ctrl-W continue one Helix count. Type `2`, Space, `3` and paste a single character to insert 23 copies. Escape cancels the pending count. Digits typed in a row panel belong to that panel. After leaving NeoTree, Vim’s `x` deletes one character and a Helix paste starts without the panel count.
