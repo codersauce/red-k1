@@ -209,6 +209,12 @@ The [private protocol v5 checks](../tests/parity/mouse_counts.py) covered 22 his
 
 An earlier 11-group run against the original terminal included 41 mouse selection histories with 187 screens and 82 saves per editor, plus ten key hint histories with 64 screens including 46 styled popups.
 
+**First Apple Silicon archive run.** The clean `80ffc9d6` build (terminal SHA-256 prefix `e6f58ba562aa`) passed `make check`, self-check, keyboard checks, 1,227 tests each in ordinary and optimized modes and two sets of 63 replays. The first process suite took 294.341 seconds. Of 653 methods, 649 passed, three skipped and one failed.
+
+In `test_git_actions_keep_unrelated_changes_on_disk_and_in_the_index`, the `hunk-mode-reset` case restored the original text on disk and on screen. The `~` marker remained on row two after the ten-second wait at line 226 of [git_selected_lines.py](../tests/parity/git_selected_lines.py). The run stopped before the final index assertion. The same case passed all 12 isolated repeats with the unchanged terminal and tests, including the index, disk contents and `0755` mode. The original cause remains open.
+
+Static checks verified x86-64 architecture and local signatures on the Intel Mac terminal (`b9a6cc390c5e`) and desktop (`9b7be3e3f6e2`). The Windows x64 console (`ad4ca1cd6983`) and GUI (`8dd6de1dc5b6`) passed subsystem, system DLL and resource checks. These checks did not run the applications.
+
 ### Keeping Helix paste counts and panel input separate
 
 At `56aa9c7c` (tree `79728eeb`), digits on either side of Space or Ctrl-W continue one Helix count. Type `2`, Space, `3` and paste a single character to insert 23 copies. Escape cancels the pending count. Digits typed in a row panel belong to that panel. After leaving NeoTree, Vim’s `x` deletes one character and a Helix paste starts without the panel count.
