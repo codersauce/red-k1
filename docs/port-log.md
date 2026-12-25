@@ -281,6 +281,19 @@ The archived Mac terminal repeated the explicit tmux 3.8 image comparison agains
 
 Static checks at `02cdc9f4` passed for the Intel Mac terminal (`4c2d85fa326a`) and desktop (`5ce8d658ae26`). The Windows x64 console (`f5193dec2624`) and desktop (`2f4699f2d780`) passed DLL, resource and subsystem checks. These checks did not launch the applications.
 
+**Debian 12 result at `02cdc9f4`.** The offline four-vCPU x86-64 QEMU guest verified 1,925 inputs. It passed the 128 MiB self-check, 22 keyboard checks and 1,258 tests in each ordinary, optimized and sanitizer run. The process suite, including the Git message test, passed 674 with seven skips in 668.615 seconds. The guest and host verified package `a34d7d2f0178`. The built and installed terminals matched (`beaf1187af23`) and passed 63 replays each. The guest reported `PROCESS_FAILED` during the automatic tmux comparison.
+
+**Placement order in tmux 3.3a.** In explicit mode, the right pane at column 50 received the same 16×16 RGBA image as complete Linux Rust `80d78e10`. Both the pane and outer stream passed the five views with 128, 112, 128, 112 and 128 cells. Refocus and cleanup also passed. Automatic mode passed the first five views. When the first compatible linked viewer joined, the [driver](../tests/parity/tmux_images.py) found placeholders before the placement command at line 105.
+
+Three diagnostic trials in a fresh Debian guest used the unchanged terminal and continued past that assertion to capture the stream. All nine captures showed complete ordered rows with the new image ID before its upload and placement. The rows included the repeated writes used by tmux 3.3a for combining marks. At this revision K1 sent changed text rows before graphics. On Mac with tmux 3.8 the same trace saw rows after placement in all three trials. The diagnostics inspected streams only. They do not establish physical display behavior or a successful automatic-mode rerun.
+
+**Other comparisons on the original guest.** Later checks against the complete Linux Rust terminal passed despite the tmux failure.
+
+- Fourteen hover initializations included seven navigation advertisements. Twelve jumps matched 90 screens directly and checked six cursor positions separately, with 18 requests and 24 writes per editor. Eight more hover histories matched 40 screens and 17 requests.
+- All 43 count and timing screens matched, including 14 styled key hint popups. The 49 diagnostic screens and one clipped-row control passed. Five mapped progress histories matched 77 frames and ten saves per editor.
+- The RPC configuration and owner cases matched 16 replies without purge corrections.
+- The offline Copilot cases checked cancellation, confirmation, sign-out, 12 status screens and protocol v5 consent. Six previews matched 18 styled screens and 13 writes per editor. Six command histories matched 42 styled screens.
+
 ### Waiting for a fresh choice at each Copilot prompt
 
 At `a582ed0a` (tree `cd8e242e`), each step of `:Copilot signin` uses the same [confirmation checks](../modal/confirmation.k1) as Agent prompts. After the choices appear, K1 waits 350 ms and lets queued input drain. A fresh key or click can then continue. If the explanation is clipped, enlarge the window. Escape cancels immediately.
@@ -597,7 +610,7 @@ The same frozen `8e360640` terminal passed all 52 groups against the complete pi
 
 The guest matched all 14 hover initializations including seven that advertised navigation, all 40 screens and 17 requests across eight hover command cases, and 43 key hint screens including 14 styled popups. The 12 cross-file jumps matched 84 of 90 direct frames, with another six cursor checks verified independently. All 18 requests and 24 saves per editor matched.
 
-The six direct differences occurred in focused type hovers for new, open and edited files in both modes. Rust showed Tab actions and F1. K1 hid Tab actions and showed F1 shortcuts with a `+1` indicator. A [later Mac development check](#keeping-tab-actions-visible-in-a-narrow-hover) reproduced the six differences by shortening the project path. This earlier Debian run remains a failure.
+The six direct differences occurred in focused type hovers for new, open and edited files in both modes. Rust showed Tab actions and F1. K1 hid Tab actions and showed F1 shortcuts with a `+1` indicator. A [later Mac development check](#keeping-tab-actions-visible-in-a-narrow-hover) reproduced the six differences by shortening the project path. This earlier Debian run remains a failure. The [later Debian run at `02cdc9f4`](#reading-tmux-33as-numeric-passthrough-flag) matched all 90 direct hover screens.
 
 ### Choosing a visible command in hover documentation
 
