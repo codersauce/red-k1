@@ -212,6 +212,8 @@ The full [terminal graphics comparison](../tests/parity/terminal_graphics.py) us
 
 The clean Apple Silicon archive at `d0741246` (terminal SHA-256 prefix `e05150fdc9ac`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,262 tests in each ordinary, optimized and sanitizer run. The process suite passed 679 with three skips in 343.224 seconds. Strict signature verification and hidden AppKit checks passed for text input, native keys, selection and wheel movement with a 1080×680 capture. The benchmark took 2,031 ms for 100,000 moves and redraws with a guest and other checks active.
 
+The terminal digest matched `e05150fdc9ac` before and after the frozen comparisons. The private tmux runs repeated the development checks against both Rust references, with automatic mode checked separately in K1. The full graphics suite repeated the development counts and controls against `7f2a213e0d81` only.
+
 ### Moving the Vim cursor while a completion menu is open
 
 At `a8c55cdf` (tree `c4239829`), the completion menu keeps its filter during Left, Right, Home and End. K1 accepts only a suggestion whose edit target is still current. If the cursor moves across existing text and the user types, the replacement range cannot expand to cover that text. Ctrl-Space requests a fresh list at the new position.
