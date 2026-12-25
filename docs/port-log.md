@@ -182,6 +182,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Upstream source and dependency check
+
+At 00:55:00–00:55:10 UTC, Rust Red’s main branch remained at `1c0e8725`. Of the 11 [tracked reports](#rust-red-bugs), nine were closed and #551 and #552 remained open. The locked checks still needed Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at `1c0e8725`. The configured registry offered versions through 0.2.1 and 0.12.5 respectively. Comparisons continued against `80d78e10`.
+
+### Editing a multiline draft
+
+At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
+
+The initial Mac development comparison against complete Rust `80d78e10` (`7f2a213e0d81`) passed 17 of 20 histories. Alt-Enter missed the line break and the arrows stopped at it. After the change, all 20 [draft histories](../tests/parity/composer_history.py) passed against that terminal and published Red 0.17.0. Each run matched 109 styled screens and the exact text of 20 Lua submissions.
+
+K1 passed `make check`, 24 focused checks and 1,015 sanitizer tests. A separate filtered run of the compiled Rust `80d78e10` library passed 36 `prompt_buffer` examples and four panel examples.
+
 ### Recalling a prompt without sending it
 
 At `c2491ca` (tree `0a2137b9`), pressing Up on the first visible line of a docked draft browses up to 50 distinct prompts from that panel. Down restores the unsent text and cursor. In Insert mode, Ctrl-R opens a literal history search with its own cursor. Up and Down preview matches. Enter accepts one as a single undoable edit. A second Enter sends it. In Normal mode, Ctrl-R still performs redo.
