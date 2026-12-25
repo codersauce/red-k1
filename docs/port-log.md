@@ -225,6 +225,10 @@ An earlier run against published Red 0.17.0 passed seven of eight pending groups
 
 Five earlier focused checks covered six guards and 32 resize cycles. Updating three old panel expectations brought the assist and history run from 26 of 29 to 29 of 29. The earlier [optional review driver](../tests/parity/inline_review.py) checked two turns and four exact saves. K1 passed `make check` and 1,285 sanitizer tests. The `A` check covered only the unavailable action. No trial used a live provider or transferred work to an active Agent.
 
+The clean Apple Silicon archive at `60fbc4aa` (terminal SHA-256 prefix `bd388bc3f8fd`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,285 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 346.127 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks for input, wheel movement, undo and delayed paste with a 1080×680 capture. The benchmark took 2,042 ms for 100,000 moves and redraws with a guest and local checks active.
+
+The unchanged terminal passed all 20 groups against `7f2a213e0d81` with the final driver. All three suites repeated the development counts in the table above. The separate `--paths` run covered three histories against each of the complete terminal and published Red 0.17.0, with ten direct frames, two independent checks and three explicit copies per editor.
+
 ### Rechecking the approved directory during an Agent session
 
 At `bcb9dd0d` (tree `37eab02c1563`), K1 checks the identity of the workspace directory before saving a trust decision. The session checks it again during setup, history transfer, follow-up turns, editor tool calls and delivery of worker results. Native Codex requests also require a current workspace grant. Between sessions, saved grants still use the canonical path.
