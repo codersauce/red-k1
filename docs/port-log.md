@@ -196,6 +196,20 @@ The [K1 tests](../tests/workspace-requests.k1) compared 512 endpoints with indiv
 
 All 12 [dense edit histories](../tests/parity/workspace_ranges.py) matched against both complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run covered 31 frames and 31 directory snapshots per editor. The 18 development groups against the complete terminal all passed, including these 12 cases, the earlier 146 workspace requests, 192 Agent replies and 43 rename messages.
 
+**Time to answer a workspace edit.** An Apple Silicon comparison timed the interval from the local server flushing its request to decoding the `workspace/applyEdit` reply. It used optimized development builds at `08e89a1` and `08f3856`, the complete Rust terminal (`7f2a213e0d81`) and a private 96×20 protocol v5 client. Twelve rounds used all six execution orders twice. A guest and other validation work ran concurrently.
+
+Each input repeats the indicated text and ends with LF. Ascending and descending refer to the order of edit positions in the request. Times are medians in milliseconds. The paired difference is the median of the new K1 time minus the earlier K1 time within each round.
+
+| Input | Edits | `08e89a1` | `08f3856` | Rust | Paired difference | New K1 faster |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 12,000 × `🌊éx` | 1 | 8.568 | 8.0245 | 12.0265 | −0.5665 | 6 of 12 |
+| 12,000 × `🌊éx` | 256 descending | 34.2275 | 13.820 | 18.316 | −23.1305 | 12 of 12 |
+| 12,000 × `🌊éx` | 256 ascending plus an invalid endpoint | 30.0545 | 8.0705 | 9.9275 | −22.564 | 12 of 12 |
+| 12,000 × `abc` | 256 descending | 15.7565 | 13.0315 | 16.8325 | −2.3655 | 10 of 12 |
+| 1,800 × `🌊éx` | 900 descending | 20.814 | 15.8105 | 39.236 | −7.481 | 10 of 12 |
+
+All 180 trials checked the file before and after an explicit save and checked undo for valid edits. The measurements exclude display time. The single-edit sample showed no consistent advantage.
+
 ### Keeping a copy tied to the selected reply
 
 At `08e89a1` (tree `9ffc7cf8`), K1 cancels a drag if a new turn summary moves the reply under the pointer. After the drag finishes, K1 follows the reply by its unique block ID and checks the selected bytes. If the ID is missing or duplicated, or the selected text has changed, K1 clears the highlight so the user can select the text again.
