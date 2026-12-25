@@ -121,6 +121,22 @@
       "tests/parity/ex_commands.py#\":join!\""
     ]
   },
+  "action/AppendBlock": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked F6 and letter bindings, including wide and short rows, repeated operations and text inserted before Escape. Matched edits and undos or checked the separate controls in the driver.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#\"insert\": \"InsertBlock\"",
+      "tests/parity/mapped_selection.py#\"append\": \"AppendBlock\"",
+      "tests/parity/mapped_selection.py#\"multi-{kind}-{mode}\"",
+      "tests/parity/mapped_selection.py#\"short-{kind}-{mode}\"",
+      "tests/parity/mapped_selection.py#\"wide-{kind}-{mode}\""
+    ]
+  },
   "action/ApplyCompletion": {
     "k1": "5577af613cbb52965e93fa6cc37d2d6917d0169b",
     "note": "Compared acceptance at the primary cursor, separate undo steps for the initial typing, completion and next edit, and rejection after a multi-cursor edit. Checked the exact files during undo and redo.",
@@ -202,6 +218,21 @@
       "tests/parity/settings_ui.py#\"help-save\""
     ]
   },
+  "action/ChangeCharsAtCursor": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared counts on plain and multibyte text, a count past the line boundary and a key count before F6. Also checked the resulting register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#(\"DeletePreviousChars\", \"4l\")",
+      "tests/parity/mapped_edits.py#\"motion-{key}-{label}\"",
+      "tests/parity/mapped_edits.py#\"motion-count-\" + key",
+      "tests/parity/mapped_registers.py#CASES[action]"
+    ]
+  },
   "action/ChangeCurrentLine": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Checked final rows ending in LF, CRLF or no terminator. Compared exact linewise clipboard writes, paste and undo. Three changes at EOF use the selected row as a separate target check.",
@@ -217,6 +248,35 @@
       "tests/mapped-edits.k1#mapped-linewise-yanks-preserve-the-final-scalar"
     ]
   },
+  "action/ChangeCurrentLines": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared a binding with a count of two and a second binding preceded by 2. Checked inserts after changes, paste after yank, register contents and exact undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#for name in (\"CurrentLine\", \"CurrentLines\", \"ToLineEnd\")",
+      "tests/parity/mapped_edits.py#\"motion-count-\" + key",
+      "tests/parity/mapped_registers.py#CASES[action]",
+      "tests/parity/mapped_registers.py#def run("
+    ]
+  },
+  "action/ChangeLinewiseRange": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, exercised explicit line ranges across indented rows, whole lines and an unterminated last row. Compared the edit, replacement where applicable and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#kinds = (\"Text\", \"Linewise\")",
+      "tests/parity/mapped_edits.py#\"indented\", TEXT",
+      "tests/parity/mapped_edits.py#\"bare\", \"one"
+    ]
+  },
   "action/ChangeMultiSelection": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared 970 individual key states including vertical cursors, multiple selections, overlapping edits, combining characters, tabs and undo. The key harness runs with clipboard sync disabled.",
@@ -229,6 +289,50 @@
       "tests/parity/multi_cursor.py#add(\"vertical\",",
       "tests/parity/multi_cursor.py#add(\"unicode\",",
       "tests/parity/multi_cursor.py#add(\"direction\","
+    ]
+  },
+  "action/ChangeSelection": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared mapped selection operations in five modes, including reversed and multiline selections. Also checked registers with clipboard access off. The driver keeps its separate cursor and file controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#\"copy\": \"Yank\"",
+      "tests/parity/mapped_selection.py#\"change\": \"ChangeSelection\"",
+      "tests/parity/mapped_selection.py#f\"reverse-{kind}-{mode}\"",
+      "tests/parity/mapped_registers.py#f\"{mode}-{action}\""
+    ]
+  },
+  "action/ChangeTextRange": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared F6 across Unicode scalars, several lines, reversed or empty spans and the final line. Checked inserted replacement text, undo, cursor, styled screens and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#key = f\"{op}{kind}Range\"",
+      "tests/parity/mapped_edits.py#\"reversed\", TEXT",
+      "tests/parity/mapped_edits.py#\"end-{op}-{size}-{count}\""
+    ]
+  },
+  "action/ChangeToLineEnd": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared a binding with a count of two and a second binding preceded by 2. Checked inserts after changes, paste after yank, register contents and exact undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#for name in (\"CurrentLine\", \"CurrentLines\", \"ToLineEnd\")",
+      "tests/parity/mapped_edits.py#\"motion-count-\" + key",
+      "tests/parity/mapped_registers.py#CASES[action]",
+      "tests/parity/mapped_registers.py#def run("
     ]
   },
   "action/ClearInlineComments": {
@@ -521,6 +625,20 @@
       "tests/parity/ex_commands.py#\":join!\""
     ]
   },
+  "action/DeleteCharAt": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked explicit character positions on narrow, wide and combined text, CRLF and a row without LF. Compared saves, undo and edits away from the caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#DeleteCharAt=[{x},{y}]",
+      "tests/parity/mapped_positions.py#\"delete-after-target\"",
+      "tests/parity/mapped_positions.py#\"before-current\""
+    ]
+  },
   "action/DeleteCharAtCursorPos": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -565,6 +683,34 @@
       "tests/mapped-edits.k1#mapped-linewise-yanks-preserve-the-final-scalar"
     ]
   },
+  "action/DeleteLineAt": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared explicit line edits on first, middle, last, end, wide and CRLF rows, including notices and saved bytes after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#\"delete-line-\" + label",
+      "tests/parity/mapped_positions.py#\"replace-line-\" + label",
+      "tests/parity/mapped_positions.py#\"insert-line-\" + label"
+    ]
+  },
+  "action/DeleteLinewiseRange": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, exercised explicit line ranges across indented rows, whole lines and an unterminated last row. Compared the edit, replacement where applicable and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#kinds = (\"Text\", \"Linewise\")",
+      "tests/parity/mapped_edits.py#\"indented\", TEXT",
+      "tests/parity/mapped_edits.py#\"bare\", \"one"
+    ]
+  },
   "action/DeleteMultiSelection": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared 970 individual key states including vertical cursors, multiple selections, overlapping edits, combining characters, tabs and undo. The key harness runs with clipboard sync disabled.",
@@ -591,6 +737,21 @@
       "tests/parity/source_actions.json#tests/editing.rs:backspace_uses_soft_tab_stops_inside_leading_indentation",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/DeletePreviousChars": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared counts on plain and multibyte text, a count past the line boundary and a key count before F6. Also checked the resulting register.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#(\"DeletePreviousChars\", \"4l\")",
+      "tests/parity/mapped_edits.py#\"motion-{key}-{label}\"",
+      "tests/parity/mapped_edits.py#\"motion-count-\" + key",
+      "tests/parity/mapped_registers.py#CASES[action]"
     ]
   },
   "action/DeleteRange": {
@@ -627,6 +788,35 @@
       "tests/parity/vim_snippets.py#def save(index)",
       "tests/vim-snippets.k1#replacing-indented-snippet-text-resets-the-real-insertion-point",
       "tests/vim-snippets.k1#a-field-never-replaces-text-in-a-reloaded-document-or-another-pane"
+    ]
+  },
+  "action/DeleteTextRange": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared F6 across Unicode scalars, several lines, reversed or empty spans and the final line. Checked inserted replacement text, undo, cursor, styled screens and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#key = f\"{op}{kind}Range\"",
+      "tests/parity/mapped_edits.py#\"reversed\", TEXT",
+      "tests/parity/mapped_edits.py#\"end-{op}-{size}-{count}\""
+    ]
+  },
+  "action/DeleteToLineEnd": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared a binding with a count of two and a second binding preceded by 2. Checked inserts after changes, paste after yank, register contents and exact undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#for name in (\"CurrentLine\", \"CurrentLines\", \"ToLineEnd\")",
+      "tests/parity/mapped_edits.py#\"motion-count-\" + key",
+      "tests/parity/mapped_registers.py#CASES[action]",
+      "tests/parity/mapped_registers.py#def run("
     ]
   },
   "action/DeleteWord": {
@@ -1164,6 +1354,32 @@
       "tests/parity/helix_routes.py#def compare(red, names, strict)"
     ]
   },
+  "action/FindCharBackward": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared both directions with count 1 and 2, followed by semicolon or a local edit. Checked the edit and undo at each destination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#for op in (\"FindCharForward\", \"TillCharForward\", \"FindCharBackward\", \"TillCharBackward\")",
+      "tests/parity/mapped_navigation.py#f\"{op}-{count}-repeat\""
+    ]
+  },
+  "action/FindCharForward": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared both directions with count 1 and 2, followed by semicolon or a local edit. Checked the edit and undo at each destination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#for op in (\"FindCharForward\", \"TillCharForward\", \"FindCharBackward\", \"TillCharBackward\")",
+      "tests/parity/mapped_navigation.py#f\"{op}-{count}-repeat\""
+    ]
+  },
   "action/FindNext": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1406,6 +1622,19 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/IndentSelection": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared a two-level shift in character, whole-line and block selections, including the restored file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#for op in (\"Indent\", \"Unindent\")",
+      "tests/parity/mapped_edits.py#{op}Selection=2"
+    ]
+  },
   "action/InlineAssist": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Compared opening the local inline prompt with AI disabled on a Rust function. Separately checked the failure notice, retry, history and opt-out, exact save and undo, and that the fixture never started.",
@@ -1438,6 +1667,22 @@
       "tests/parity/inline.py#:inline-last"
     ]
   },
+  "action/InsertBlock": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked F6 and letter bindings, including wide and short rows, repeated operations and text inserted before Escape. Matched edits and undos or checked the separate controls in the driver.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#\"insert\": \"InsertBlock\"",
+      "tests/parity/mapped_selection.py#\"append\": \"AppendBlock\"",
+      "tests/parity/mapped_selection.py#\"multi-{kind}-{mode}\"",
+      "tests/parity/mapped_selection.py#\"short-{kind}-{mode}\"",
+      "tests/parity/mapped_selection.py#\"wide-{kind}-{mode}\""
+    ]
+  },
   "action/InsertCharAtCursorPos": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1450,6 +1695,20 @@
       "tests/parity/source_actions.json#tests/editing.rs:rust_syntax_indentation_open_lines_closer_and_undo",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/InsertLineAt": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared explicit line edits on first, middle, last, end, wide and CRLF rows, including notices and saved bytes after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#\"delete-line-\" + label",
+      "tests/parity/mapped_positions.py#\"replace-line-\" + label",
+      "tests/parity/mapped_positions.py#\"insert-line-\" + label"
     ]
   },
   "action/InsertLineAtCursor": {
@@ -1494,6 +1753,36 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/InsertPastedText": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked literal and pasted strings at Normal and Insert bindings, including wide text, line breaks, combining marks, a tab, a bare last row and typing before and after F6. Format on paste was off.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#(\"InsertString\", \"InsertPastedText\")",
+      "tests/parity/mapped_positions.py#\"extra-pasted-\"",
+      "tests/parity/mapped_positions.py#\"control-insert-\"",
+      "tests/parity/mapped_positions.py#\"insert-run-\""
+    ]
+  },
+  "action/InsertString": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked literal and pasted strings at Normal and Insert bindings, including wide text, line breaks, combining marks, a tab, a bare last row and typing before and after F6. Format on paste was off.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#(\"InsertString\", \"InsertPastedText\")",
+      "tests/parity/mapped_positions.py#\"extra-pasted-\"",
+      "tests/parity/mapped_positions.py#\"control-insert-\"",
+      "tests/parity/mapped_positions.py#\"insert-run-\""
+    ]
+  },
   "action/InsertTab": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1506,6 +1795,34 @@
       "tests/parity/source_actions.json#tests/editing.rs:tab_advances_to_the_next_soft_tab_stop",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/InsertText": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, tested character, line and block payloads at explicit coordinates. Checked extension, padding, tabs, multi-cell text, writes and undo. Three CRLF saves and their byte notices were checked independently to preserve original line endings.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#f\"content-{kind}-{x}-{y}\"",
+      "tests/parity/mapped_positions.py#def content_case(",
+      "tests/parity/mapped_positions.py#def intact_crlf(",
+      "tests/parity/vim_objects.py#in original_edits"
+    ]
+  },
+  "action/JoinLines": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked F6 with explicit arguments and key counts, including a join longer than the available text. Compared the write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#for key in (\"JoinLines\", \"JoinLinesKeepSpaces\")",
+      "tests/parity/mapped_edits.py#direct-{key}-{n}"
     ]
   },
   "action/JoinLinesInRange": {
@@ -1572,6 +1889,20 @@
       "tests/parity/source_actions.json#tests/movement.rs:jump_back_records_current_position_for_jump_forward",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/JumpToMark": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, tested setting a local and a global mark and jumping by line and by column. Verified the edit at the destination and its undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#SetMark=\"a\"",
+      "tests/parity/mapped_navigation.py#SetMark=\"A\"",
+      "tests/parity/mapped_navigation.py#JumpToMark="
     ]
   },
   "action/KeepInlineAssist": {
@@ -1726,6 +2057,40 @@
       "tests/parity/messages.py#\"copy-unicode\""
     ]
   },
+  "action/MouseDrag": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed Vim press, motion, release-only and modified button reports through an in-memory v5 client and private terminals on macOS. Checked styled selections, clipboard messages, saved edits and undo. CRLF and mapped position differences have specific controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#def drag(",
+      "tests/parity/mouse_clipboard.py#def checked(",
+      "tests/parity/mouse_clipboard.py#def column_check(",
+      "tests/parity/mouse_selection.py#release-beyond",
+      "tests/parity/mouse_selection.py#block-back",
+      "tests/parity/mouse_scroll.py#\"held-up\""
+    ]
+  },
+  "action/MousePress": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed Vim press, motion, release-only and modified button reports through an in-memory v5 client and private terminals on macOS. Checked styled selections, clipboard messages, saved edits and undo. CRLF and mapped position differences have specific controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#def drag(",
+      "tests/parity/mouse_clipboard.py#def checked(",
+      "tests/parity/mouse_clipboard.py#def column_check(",
+      "tests/parity/mouse_selection.py#release-beyond",
+      "tests/parity/mouse_selection.py#block-back",
+      "tests/parity/mouse_scroll.py#\"held-up\""
+    ]
+  },
   "action/MoveDown": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1835,6 +2200,19 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/MoveToFilePercent": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, bound percentages 0, 1, 27, 50, 99, 100 and 101 over 60 rows, then checked the destination with an edit and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#\"Percent-\" + str(value)",
+      "tests/parity/mapped_navigation.py#MoveToFilePercent="
+    ]
+  },
   "action/MoveToFilePos": {
     "k1": "decd8f58668519be700f9fd5ce3c38428acbeae8",
     "note": "Compared ordinary and split openings, paths with spaces, absolute positions and encoded columns in 55 mapped histories. Compared 468 screens directly, checked three Visual Block end cells separately against the actual edits, and checked 116 saves.",
@@ -1906,6 +2284,36 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_insert_at_line_start",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/MoveToNextBigWord": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared punctuation and whitespace boundaries with count, Insert and Visual bindings and an edit at the resulting caret. Checked Insert position corrections independently.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#(\"MoveToNextBigWord\", \"3l\")",
+      "tests/parity/mapped_navigation.py#(\"MoveToPreviousBigWord\", \"$\")",
+      "tests/parity/mapped_navigation.py#\"insert-\" + action",
+      "tests/parity/mapped_navigation.py#def check_position("
+    ]
+  },
+  "action/MoveToNextBigWordEnd": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared punctuation and whitespace boundaries with count, Insert and Visual bindings and an edit at the resulting caret. Checked Insert position corrections independently.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#(\"MoveToNextBigWord\", \"3l\")",
+      "tests/parity/mapped_navigation.py#(\"MoveToPreviousBigWord\", \"$\")",
+      "tests/parity/mapped_navigation.py#\"insert-\" + action",
+      "tests/parity/mapped_navigation.py#def check_position("
     ]
   },
   "action/MoveToNextCall": {
@@ -2012,6 +2420,35 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_delete_char",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/MoveToNextWordEnd": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared movement in Insert and Normal, a count and a bound list of two motions. Checked the edit position, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#(\"MoveToNextWordEnd\", \"^\")",
+      "tests/parity/mapped_navigation.py#\"motion-list\"",
+      "tests/parity/mapped_navigation.py#\"double-\" + action"
+    ]
+  },
+  "action/MoveToPreviousBigWord": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared punctuation and whitespace boundaries with count, Insert and Visual bindings and an edit at the resulting caret. Checked Insert position corrections independently.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#(\"MoveToNextBigWord\", \"3l\")",
+      "tests/parity/mapped_navigation.py#(\"MoveToPreviousBigWord\", \"$\")",
+      "tests/parity/mapped_navigation.py#\"insert-\" + action",
+      "tests/parity/mapped_navigation.py#def check_position("
     ]
   },
   "action/MoveToPreviousBigWordEnd": {
@@ -3131,6 +3568,32 @@
       "tests/parity/helix_language.py#\"rename-grow\" + suffix"
     ]
   },
+  "action/RepeatCharSearch": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, primed a forward or backward find before executing the mapped repeat. Checked counts of one and two, and behavior with no previous search.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#for op in (\"RepeatCharSearch\", \"RepeatCharSearchOpposite\")",
+      "tests/parity/mapped_navigation.py#op + \"-none\""
+    ]
+  },
+  "action/RepeatCharSearchOpposite": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, primed a forward or backward find before executing the mapped repeat. Checked counts of one and two, and behavior with no previous search.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#for op in (\"RepeatCharSearch\", \"RepeatCharSearchOpposite\")",
+      "tests/parity/mapped_navigation.py#op + \"-none\""
+    ]
+  },
   "action/RepeatLastChange": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Checked 1,629 matching key states and 27 explicit cursor corrections after editing and repeating at a different location.",
@@ -3184,6 +3647,33 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_dirty_clears_after_manual_same_length_replacement",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/ReplaceLineAt": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared explicit line edits on first, middle, last, end, wide and CRLF rows, including notices and saved bytes after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#\"delete-line-\" + label",
+      "tests/parity/mapped_positions.py#\"replace-line-\" + label",
+      "tests/parity/mapped_positions.py#\"insert-line-\" + label"
+    ]
+  },
+  "action/ReplaceSelection": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked the replacement Z and its undo in character, line and block Visual selections.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#\"replace-\" + mode",
+      "tests/parity/mapped_edits.py#ReplaceSelection="
     ]
   },
   "action/RequestCompletion": {
@@ -3744,6 +4234,20 @@
       "tests/parity/mapped_registers.py#saves.append"
     ]
   },
+  "action/SetMark": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, tested setting a local and a global mark and jumping by line and by column. Verified the edit at the destination and its undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#SetMark=\"a\"",
+      "tests/parity/mapped_navigation.py#SetMark=\"A\"",
+      "tests/parity/mapped_navigation.py#JumpToMark="
+    ]
+  },
   "action/SetSyntax": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Opened the picker and changed the active syntax through a command, selection and completion. Checked off, automatic detection, and manual overrides.",
@@ -4198,6 +4702,44 @@
       "tests/buffer-picker.k1#disabled-picker-needs-a-direct-escape-before-the-next-edit"
     ]
   },
+  "action/TillCharBackward": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared both directions with count 1 and 2, followed by semicolon or a local edit. Checked the edit and undo at each destination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#for op in (\"FindCharForward\", \"TillCharForward\", \"FindCharBackward\", \"TillCharBackward\")",
+      "tests/parity/mapped_navigation.py#f\"{op}-{count}-repeat\""
+    ]
+  },
+  "action/TillCharForward": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared both directions with count 1 and 2, followed by semicolon or a local edit. Checked the edit and undo at each destination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_navigation.py#for op in (\"FindCharForward\", \"TillCharForward\", \"FindCharBackward\", \"TillCharBackward\")",
+      "tests/parity/mapped_navigation.py#f\"{op}-{count}-repeat\""
+    ]
+  },
+  "action/ToggleCharCase": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, checked the changed and restored files with mapped counts 1, 2, 7 and 20, including a count longer than the row.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#direct-toggle-{n}"
+    ]
+  },
   "action/ToggleCommentSelection": {
     "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
     "note": "On the frozen Mac terminal against the complete locked Rust build, the selected-comment fixture verified the bundled visual sequence, the intervening terminal frames, the saved result and undo.",
@@ -4358,6 +4900,32 @@
       "tests/parity/command_views.py#\"split\""
     ]
   },
+  "action/TransformSelection": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared lower, upper and toggle case on character, line and rectangular selections. Verified caret, saved text and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#TransformSelection=",
+      "tests/parity/mapped_edits.py#f\"transform-{style}-{mode}\""
+    ]
+  },
+  "action/TransformTextRange": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared lower, upper and toggle case for explicit Unicode and multi-line ranges. Verified the styled grid and the first and undone writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#TransformTextRange=",
+      "tests/parity/mapped_edits.py#f\"transform-{style}-{name}\""
+    ]
+  },
   "action/Undo": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -4401,6 +4969,19 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_undo_indent_and_unindent",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/UnindentSelection": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared a two-level shift in character, whole-line and block selections, including the restored file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#for op in (\"Indent\", \"Unindent\")",
+      "tests/parity/mapped_edits.py#{op}Selection=2"
     ]
   },
   "action/ViewInlineAssistAnswer": {
@@ -4455,6 +5036,21 @@
       "tests/parity/lua_surfaces.py#\"log-unicode\""
     ]
   },
+  "action/Yank": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared mapped selection operations in five modes, including reversed and multiline selections. Also checked registers with clipboard access off. The driver keeps its separate cursor and file controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_selection.py#\"copy\": \"Yank\"",
+      "tests/parity/mapped_selection.py#\"change\": \"ChangeSelection\"",
+      "tests/parity/mapped_selection.py#f\"reverse-{kind}-{mode}\"",
+      "tests/parity/mapped_registers.py#f\"{mode}-{action}\""
+    ]
+  },
   "action/YankCodeBlock": {
     "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
     "note": "Both command names and two F6 spellings copied fenced text. The next paste revealed the register contents. The driver checked full styled grids, saved bytes and undo on both Mac references.",
@@ -4501,6 +5097,21 @@
       "tests/mapped-edits.k1#mapped-linewise-yanks-preserve-the-final-scalar"
     ]
   },
+  "action/YankLinewiseRange": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared mapped linewise copies and both paste directions, including a last line without LF. Verified the saved boundaries and undo. The driver keeps separate controls for earlier hosts.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#check_yank(\"YankLinewiseRange-bare\"",
+      "tests/parity/mapped_edits.py#check_yank(\"line-before\"",
+      "tests/parity/mapped_edits.py#check_yank(\"line-middle\"",
+      "tests/parity/mapped_edits.py#check_yank(\"line-final-lf\""
+    ]
+  },
   "action/YankMultiSelection": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Compared 970 individual key states including vertical cursors, multiple selections, overlapping edits, combining characters, tabs and undo. The key harness runs with clipboard sync disabled.",
@@ -4513,6 +5124,35 @@
       "tests/parity/multi_cursor.py#add(\"vertical\",",
       "tests/parity/multi_cursor.py#add(\"unicode\",",
       "tests/parity/multi_cursor.py#add(\"direction\","
+    ]
+  },
+  "action/YankTextRange": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, pasted the mapped range at the end and compared the first save and undo for a single word, multiple rows, Unicode, CRLF and an empty range.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#(\"Yank\", [\"G\", \"p\"])",
+      "tests/parity/mapped_edits.py#key = f\"{op}{kind}Range\"",
+      "tests/parity/mapped_edits.py#f\"{op}-empty\""
+    ]
+  },
+  "action/YankToLineEnd": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "In a private Mac terminal with the full locked editor, compared a binding with a count of two and a second binding preceded by 2. Checked inserts after changes, paste after yank, register contents and exact undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_edits.py#for name in (\"CurrentLine\", \"CurrentLines\", \"ToLineEnd\")",
+      "tests/parity/mapped_edits.py#\"motion-count-\" + key",
+      "tests/parity/mapped_registers.py#CASES[action]",
+      "tests/parity/mapped_registers.py#def run("
     ]
   },
   "cli-Api/plugin api describe": {
@@ -14257,6 +14897,76 @@
       "tests/parity/filetype_reports.py#def backup_and_markup("
     ]
   },
+  "tests-crates/crates/revide/src/accessibility.rs:214/wide_cells_and_combining_marks_use_the_same_cursor_stops": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "Apple Silicon. Ran the Revide grapheme test and checked K1 text, UTF-16 stops, bounds and point queries on a combining sequence followed by wide text. No system screen reader was driven.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "desktop/accessibility.k1#accessible-row-keeps-graphemes-and-trims-trailing-cells",
+      "desktop/window.m#int rk_gui_test_access("
+    ]
+  },
+  "tests-crates/crates/revide/src/accessibility.rs:259/assistive_technology_sees_the_active_grapheme_selection": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "Apple Silicon. Read a focused AccessKit node from a test-only Revide source export and text ranges from the hidden K1 AppKit window. Checked the Visual selection and command focus. A block exposes the current caret with no stale or intervening text in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "desktop/accessibility.k1#accessible-selection-follows-focus-and-visual-extent",
+      "desktop/accessibility.k1#accessible-block-keeps-the-active-caret-without-a-linear-selection",
+      "desktop/bridge.k1#fn check-accessibility(",
+      "desktop/window.m#int rk_gui_test_access("
+    ]
+  },
+  "tests-crates/crates/revide/src/input.rs:290/option_shortcut_and_native_text_are_mutually_exclusive": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "Apple Silicon. The Revide unit test and a hidden AppKit window exercised Option-A. Checked Alt-a before a settings reload and a single å after opting out of Alt translation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "desktop/window-check.k1#os/test-option()",
+      "desktop/window-check.k1#check-key(1, \"<A-a>\")",
+      "desktop/window-check.k1#check-key(2, \"å\")"
+    ]
+  },
+  "tests-crates/crates/revide/src/input.rs:353/composition_stays_local_until_commit": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "Apple Silicon. Ran the Revide composition test and exercised native marked and committed input in K1. Checked Japanese text, literal input and undo. No physical IME session.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "desktop/bridge.k1#os/test-commit(:none)",
+      "desktop/input.k1#compose-text-once-without-running-keys",
+      "desktop/window.m#int rk_gui_test_commit("
+    ]
+  },
+  "tests-crates/crates/revide/src/input.rs:389/trackpad_accumulates_fractional_ticks": {
+    "k1": "da40faabafa1f1aaee63f95fa41fb367bdfdb8e1",
+    "note": "Apple Silicon. Compared 79 reports from the Revide handler with K1. The hidden AppKit test sent modified and unmodified samples and checked the accumulated movement and a pending paste. No physical trackpad trial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tools/revide_wheel.rs#fn wheel_reports",
+      "desktop/input.k1#native-wheel-ticks-match-revide-with-bounded-fractional-carry",
+      "desktop/bridge.k1#fn check-wheel("
+    ]
+  },
   "tests-src/src/assets.rs:1003/eject_accepts_bare_plugin_and_theme_names": {
     "k1": "18d4ea60a1cddca436e3f469efbb31438fb1c0e8",
     "note": "Exercised every shipped entrypoint and theme, file conflicts, explicit replacement, invalid input, missing names and module filters. Compared reports and output bytes. Checked changed destinations, permissions and safe rollback independently in K1.",
@@ -22185,6 +22895,22 @@
       "tests/rpc-panels.k1#a-panel-click-uses-the-nearest-text-and-clamps-to-a-grapheme"
     ]
   },
+  "tests-src/src/plugin/panel.rs:13348/markdown_selection_omits_code_frames_and_preserves_code_blank_lines": {
+    "k1": "d706b65be00b7960be8b0bf0d832536445040bdd",
+    "note": "Compared local Markdown panels with the full locked Rust terminal on macOS. Checked the actual clipboard content through paste and save, including blank lines, line endings, wrapped code and quoted fences. Separately checked literal spacing.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_markdown.py#code(\"empty-row\"",
+      "tests/parity/panel_markdown.py#code(\"line\"",
+      "tests/parity/panel_markdown.py#code(\"wrapped\"",
+      "tests/parity/panel_markdown.py#code(\"crlf\"",
+      "tests/panel-markdown.k1#copying-a-fence-omits-its-border-and-preserves-empty-lines-and-spaces"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:13368/markdown_selection_omits_heading_quote_rule_and_role_chrome": {
     "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
     "note": "Compared highlighted cells as well as the copied heading, list items, quote text and multi-turn content. Prompt chrome and the rule are excluded.",
@@ -22215,6 +22941,22 @@
       "tests/parity/panel_selection.py#expected.encode()"
     ]
   },
+  "tests-src/src/plugin/panel.rs:13420/markdown_table_selection_uses_tabs_and_omits_grid_padding": {
+    "k1": "d706b65be00b7960be8b0bf0d832536445040bdd",
+    "note": "Compared local Markdown panels with the full locked Rust terminal on macOS. Checked tab-separated fields, empty columns, alignment and styled cells. Checked wrapped fragments and missing fields independently where the copied values differ.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_tables.py#add(\"basic\"",
+      "tests/parity/panel_tables.py#add(\"align\"",
+      "tests/parity/panel_tables.py#add(\"styles\"",
+      "tests/parity/panel_tables.py#ORIGINAL_COPY",
+      "tests/panel-markdown.k1#blank-middle-and-edge-fields-remain-in-their-original-columns"
+    ]
+  },
   "tests-src/src/plugin/panel.rs:13438/markdown_selection_is_stable_across_wrapping_and_unicode": {
     "k1": "486e022ffff50dd865fa471ce94256e7fc9de52b",
     "note": "Compared selected rendered Markdown in one fixture and selection under wrap, resize, combining marks, emoji and Japanese rows in separate fixtures. The Unicode reflow cases here use plain text.",
@@ -22228,6 +22970,37 @@
       "tests/parity/panel_selection.py#\"reflow\":",
       "tests/parity/panel_selection.py#\"emoji\":",
       "tests/parity/panel_selection.py#\"unicode\":"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13462/markdown_selection_keeps_visible_html_and_image_alt_text": {
+    "k1": "d706b65be00b7960be8b0bf0d832536445040bdd",
+    "note": "Compared local Markdown panels with the full locked Rust terminal on macOS. Checked visible image labels and retained literal text between tags. The markup itself is excluded from the K1 copy, verified separately from the raw host result.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_markdown.py#add(\"path-image\"",
+      "tests/parity/panel_markdown.py#\"tag-key\":",
+      "tests/parity/panel_markdown.py#\"tag-label\":",
+      "tests/panel-markdown.k1#inline-tags-are-not-paths-but-their-content-can-still-link"
+    ]
+  },
+  "tests-src/src/plugin/panel.rs:13480/narrow_markdown_table_selection_omits_record_chrome": {
+    "k1": "d706b65be00b7960be8b0bf0d832536445040bdd",
+    "note": "Compared local Markdown panels with the full locked Rust terminal on macOS. Compared labeled records and table reflow at tight widths. K1 preserves header-only data, with a separate control for the copied text.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/panel_tables.py#add(\"tiny\"",
+      "tests/parity/panel_tables.py#add(\"stack\"",
+      "tests/parity/panel_tables.py#STACKED =",
+      "tests/parity/panel_literals.py#\"header\":",
+      "tests/panel-markdown.k1#long-words-force-labelled-records-with-no-selection-on-the-dividers"
     ]
   },
   "tests-src/src/plugin/panel.rs:13500/scrollback_focus_starts_on_the_first_visible_row_so_j_moves_down": {
@@ -25983,6 +26756,20 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:1041/mouse_selection_uses_the_horizontal_viewport_offset": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared left and right drags across a scrolled single line. Verified the resulting deletion and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_scroll.py#\"reverse-side\"",
+      "tests/parity/mouse_scroll.py#\"left\", \"right\"",
+      "tests/parity/mouse_scroll.py#ed.send(\"$\""
+    ]
+  },
   "tests-tests/tests/editing.rs:10601/agent_scrollback_tab_focuses_a_cursor_and_visual_yank_uses_the_clipboard": {
     "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
     "note": "A local text panel exercised Tab between regions, a grapheme selection, mouse dragging, the subsequent yank and paste. Checked the register with saved files and observed explicit writes with an attached in-memory client. The keyboard and drag probes used different panel configurations. No OS clipboard check.",
@@ -25998,6 +26785,20 @@
       "tests/parity/panel_selection.py#\"drag-adjust\":",
       "tests/parity/panel_clipboard.py#button(c, \"Drag\"",
       "tests/parity/panel_clipboard.py#expect(\"fir\", lines, \"first\")"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1064/mouse_selection_clamps_blank_space_below_eof_to_the_source_line_end": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked a drag below a three-row document with an empty middle line and no trailing newline. Also compared selection on a final blank area.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#selection(\"past-eof\"",
+      "tests/parity/mouse_clipboard.py#selection(\"last\"",
+      "tests/parity/mouse_selection.py#\"last-row\":"
     ]
   },
   "tests-tests/tests/editing.rs:10706/mouse_drag_selects_agent_scrollback_text_for_visual_yank": {
@@ -26017,6 +26818,64 @@
       "tests/parity/panel_clipboard.py#expect(\"fir\", lines, \"first\")"
     ]
   },
+  "tests-tests/tests/editing.rs:1078/mouse_selection_drag_past_a_line_end_includes_its_newline": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked a drag from b beyond abc. Yanking included the newline, deletion joined the remaining text and undo restored it. Checked the CRLF status column separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#selection(\"past-line\"",
+      "tests/parity/mouse_clipboard.py#selection(\"crlf-end\"",
+      "tests/parity/mouse_clipboard.py#def column_check("
+    ]
+  },
+  "tests-tests/tests/editing.rs:1097/mouse_selection_press_past_line_end_uses_the_normal_or_insert_cursor_boundary": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared Normal and Insert anchors after the last letter, including both line endings. Retained original CRLF bytes and event traces as separate expectations and compared with a press on the last letter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#selection(\"lf-start\"",
+      "tests/parity/mouse_clipboard.py#selection(\"crlf-start\"",
+      "tests/parity/mouse_clipboard.py#name + \"-insert\"",
+      "tests/parity/mouse_clipboard.py#PAST =",
+      "tests/parity/mouse_clipboard.py#column=6"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1131/mouse_selection_stays_in_its_originating_split_when_dragged_over_another_window": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared vertical and horizontal splits, including cross-pane drags and the resulting edit after release.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_scroll.py#\"split\":",
+      "tests/parity/mouse_scroll.py#\"vertical\":",
+      "tests/parity/mouse_scroll.py#\"held-up\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1157/mouse_selection_cancels_capture_on_escape_focus_loss_and_resize": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared cancellation on Escape, resize and loss of focus, plus detaching an attached client and sending a stale drag. Includes separate K1 capture checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_scroll.py#case in (\"cancel\", \"resize\", \"detach\")",
+      "tests/parity/mouse_scroll.py#\"held-blur\"",
+      "tests/text-mouse.k1#only-a-current-press-can-drag-or-count-as-a-double-click"
+    ]
+  },
   "tests-tests/tests/editing.rs:11714/lowercase_window_chords_preserve_split_topology_and_move_focus": {
     "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
     "note": "Used each lowercase direction with a neighboring split. Checked pane contents and focus through styled screens, editing the destination, saving and undoing. The driver ran on cf1360b.",
@@ -26032,6 +26891,34 @@
       "tests/parity/vim_windows.py#add(\"l\",",
       "tests/parity/vim_windows.py#pane(ed)[0] != last",
       "tests/parity/vim_windows.py#if file == target else data"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1194/mouse_selection_autoscrolls_down_on_background_ticks_and_stops_on_release": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Held beyond the viewport to reach the final row and checked that the post-release frame stayed unchanged. Includes wrapped and unwrapped views.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_scroll.py#\"held\":",
+      "tests/parity/mouse_scroll.py#\"wrap-held\":",
+      "tests/parity/mouse_scroll.py#\"selection moved after release\"",
+      "tests/text-mouse.k1#edge-scrolling-keeps-the-press-and-stops-when-capture-ends"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1241/mouse_selection_autoscrolls_up_without_transferring_capture_to_the_split_above": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared a held upward drag over a split, waited for the initial row, then checked release, delete and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_scroll.py#case == \"held-up\"",
+      "tests/parity/mouse_scroll.py#\"row-00\""
     ]
   },
   "tests-tests/tests/editing.rs:12680/test_paste": {
@@ -26116,6 +27003,20 @@
       "tests/parity/source_actions.json#tests/editing.rs:file_dot_survives_undo_and_a_failed_mark_target",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:1288/mouse_selection_autoscrolls_horizontally_on_ticks_and_focus_loss_stops_it": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared held horizontal scroll, and focus loss during a separate held vertical drag. These trials do not time the intervals between ticks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_scroll.py#\"held-side\"",
+      "tests/parity/mouse_scroll.py#\"held-blur\"",
+      "tests/parity/mouse_scroll.py#\"1:37\""
     ]
   },
   "tests-tests/tests/editing.rs:12985/vim_parity_operators_accept_previous_word_end_g_motions": {
@@ -26244,6 +27145,20 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:1332/mouse_selection_double_and_triple_click_select_a_word_and_a_whole_line": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared double and triple clicks under the pointer with yank, paste and undo. The triple-click drag also checked both selected line endings in memory.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"word\":",
+      "tests/parity/mouse_selection.py#\"triple\":",
+      "tests/parity/mouse_clipboard.py#\"line-\" + way"
+    ]
+  },
   "tests-tests/tests/editing.rs:13332/vim_case_changes_and_visual_replace_are_transactional": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed 8 input histories and 38 steps from this function. Compared editor and recovery state after each key or action.",
@@ -26284,6 +27199,21 @@
       "tests/parity/source_actions.json#tests/editing.rs:visual_multiline_and_block_replace_and_case_changes_preserve_line_breaks",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:1359/mouse_selection_double_click_drag_extends_by_whole_words_in_both_directions": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared both drag directions starting with a double click. Checked the exact alpha beta payload and the following delete, change, paste and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#\"word-\" + way",
+      "tests/parity/mouse_selection.py#\"word-left\":",
+      "tests/parity/mouse_selection.py#\"word-right\":",
+      "tests/parity/mouse_selection.py#\"word-back\":"
     ]
   },
   "tests-tests/tests/editing.rs:13684/structural_text_objects_support_inner_outer_and_linewise_operators": {
@@ -26410,6 +27340,78 @@
       "tests/parity/source_actions.json#tests/editing.rs:function_swaps_preserve_scope_multiline_ranges_and_jump_history",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:1395/mouse_selection_double_click_on_a_closing_delimiter_keeps_the_live_endpoint_at_its_opening": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked the opening and closing delimiters, a keyboard adjustment and the complete balanced text on the attached clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"open-pair\":",
+      "tests/parity/mouse_selection.py#\"close-pair\":",
+      "tests/parity/mouse_selection.py#\"close-and-adjust\":",
+      "tests/parity/mouse_clipboard.py#selection(\"closing\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1422/mouse_selection_four_clicks_and_alt_drag_create_visual_blocks": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared four clicks, a four-click drag and Alt-drag. Checked block payloads over wide cells and tabs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"four\":",
+      "tests/parity/mouse_selection.py#\"block-four\":",
+      "tests/parity/mouse_selection.py#\"block\":",
+      "tests/parity/mouse_clipboard.py#selection(\"alt-tab\"",
+      "tests/parity/mouse_clipboard.py#selection(\"alt-wide\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1475/mouse_selection_reverse_alt_block_highlights_and_yanks_the_same_rectangle": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Started at column 6, pressed Alt at column 2 of the second row and checked both highlights, the two copied slices with trailing LF and the actual edit. Used zero-based text columns.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"block-back\":",
+      "tests/parity/mouse_clipboard.py#selection(\"alt-reverse\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:1519/mouse_selection_shift_click_extends_from_the_existing_cursor": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared extension from a simple click and a follow-up extension after a drag. Checked the pasted text and original bytes after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"shift\":",
+      "tests/parity/mouse_selection.py#\"shift-return\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:1538/mouse_selection_shift_click_adjusts_the_nearest_endpoint_with_a_start_tie_break": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared both endpoints and the equidistant click. Verified the efgh payload, edited bytes and undo at the tie.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"shift-start\":",
+      "tests/parity/mouse_selection.py#\"shift-end\":",
+      "tests/parity/mouse_selection.py#\"shift-tie\":",
+      "tests/parity/mouse_clipboard.py#selection(\"shift-tie\""
     ]
   },
   "tests-tests/tests/editing.rs:1580/rust_syntax_indentation_open_lines_closer_and_undo": {
@@ -28892,6 +29894,23 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:772/mouse_selection_preserves_inclusive_forward_reverse_and_multiline_ranges_for_yank": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked yanks and pasted bytes across both directions and multiple rows, including selection over tabs and blank lines.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"ordinary\":",
+      "tests/parity/mouse_selection.py#\"reverse\":",
+      "tests/parity/mouse_selection.py#\"multi-line\":",
+      "tests/parity/mouse_clipboard.py#\"past-eof\"",
+      "tests/parity/mouse_clipboard.py#\"to-tab\"",
+      "tests/parity/mouse_clipboard.py#\"release\""
+    ]
+  },
   "tests-tests/tests/editing.rs:7737/test_append_at_line_end": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 9 steps from this function. Compared editor and recovery state after each key or action.",
@@ -28990,6 +30009,21 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:801/mouse_selection_uses_the_release_position_even_without_a_drag_event": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked both an intervening motion and a release without motion, including clipboard payload, edit and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#release-only",
+      "tests/parity/mouse_selection.py#release-beyond",
+      "tests/parity/mouse_clipboard.py#release_only=True",
+      "tests/parity/mouse_clipboard.py#\"bcd\", \"aef\""
+    ]
+  },
   "tests-tests/tests/editing.rs:8089/join_lines_is_one_undoable_repeatable_change": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 5 steps from this function. Compared editor and recovery state after each key or action.",
@@ -29080,6 +30114,20 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_undo_multi_character_insert_session",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:824/mouse_selection_ignores_strays_and_keeps_an_unmoved_click_in_normal_mode": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked stray reports followed by actual clicks, the Normal click target and a subsequent x. Separately exercised 32 capture and cancellation cycles.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"stray\":",
+      "tests/parity/mouse_clipboard.py#CASES[\"lf-click\"]",
+      "tests/text-mouse.k1#only-a-current-press-can-drag-or-count-as-a-double-click"
     ]
   },
   "tests-tests/tests/editing.rs:8249/test_undo_insert_backspace_session": {
@@ -29236,6 +30284,19 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:856/mouse_selection_highlight_survives_release_and_keyboard_adjustment_and_gv": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared the released selection, keyboard extension and restoration before a yank, paste and undo, including triple click.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_selection.py#\"adjust\":",
+      "tests/parity/mouse_selection.py#\"triple-gv\":"
+    ]
+  },
   "tests-tests/tests/editing.rs:8566/visual_indent_supports_character_block_and_counted_selections": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed 3 input histories and 11 steps from this function. Compared editor and recovery state after each key or action.",
@@ -29362,6 +30423,66 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:877/mouse_selection_delete_and_change_use_visual_operators_and_undo": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked d and c over character, line and rectangular selections. Verified the text sent to the attached client, resulting file and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#def selection(",
+      "tests/parity/mouse_clipboard.py#selection(\"release\"",
+      "tests/parity/mouse_clipboard.py#selection(\"line-\"",
+      "tests/parity/mouse_clipboard.py#selection(\"alt-reverse\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:896/mouse_selection_started_in_insert_resumes_insert_with_separate_undo_groups": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared resumed typing after Escape and yank in both directions. Acting immediately after leaving Insert also checks the edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_insert.py#\"escape\":",
+      "tests/parity/mouse_insert.py#\"yank\":",
+      "tests/parity/mouse_insert.py#\"backward\":",
+      "tests/parity/mouse_clipboard.py#f\"resume-{label}-{way}\""
+    ]
+  },
+  "tests-tests/tests/editing.rs:921/mouse_selection_from_insert_separates_delete_from_typing_but_keeps_change_atomic": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Checked independent delete or cut followed by typing, and removal plus replacement as one change. Also exercised a mapped MoveRight, with the status column checked separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_insert.py#\"delete\":",
+      "tests/parity/mouse_insert.py#\"cut\":",
+      "tests/parity/mouse_insert.py#\"change\":",
+      "tests/parity/mouse_clipboard.py#f\"move-{label}-{way}\"",
+      "tests/parity/mouse_clipboard.py#def column_check("
+    ]
+  },
+  "tests-tests/tests/editing.rs:947/mouse_selection_from_insert_restores_the_eol_insertion_position_after_escape_or_delete": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Verified insertion at the end of a row after a drag past the last letter. Saved after replacing text and at each undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_insert.py#\"end\":",
+      "tests/parity/mouse_insert.py#\"end-delete\":",
+      "tests/parity/mouse_insert.py#\"end-change\":"
+    ]
+  },
   "tests-tests/tests/editing.rs:9518/rust_paste_leaves_the_cursor_on_the_line_it_reindents": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed Visual line puts in both directions across indentation levels with LF and CRLF. Checked the following deletion and both undo positions.",
@@ -29376,6 +30497,20 @@
       "tests/paste-indent.k1#visual-line-paste-follows-the-reindented-text-in-both-directions"
     ]
   },
+  "tests-tests/tests/editing.rs:974/mouse_selection_moving_inside_one_tab_selects_the_tab_but_an_unmoved_click_does_not": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. A change of cell within the tab yielded one tab byte on copy or cut. Also compared an unmoved click on ordinary text.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#selection(\"inside-tab\"",
+      "tests/parity/mouse_clipboard.py#CASES[\"lf-click\"]",
+      "tests/parity/mouse_selection.py#\"tab\":"
+    ]
+  },
   "tests-tests/tests/editing.rs:9800/test_undo_paste_and_paste_before": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 14 steps from this function. Compared editor and recovery state after each key or action.",
@@ -29388,6 +30523,37 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_undo_paste_and_paste_before",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/editing.rs:9833/test_undo_insert_text_action": {
+    "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
+    "note": "Compared charwise InsertText through bindings at explicit positions. Checked both saves and undo on macOS alongside the focused Rust test. Inputs also included Unicode, a line break and an out-of-bounds column.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_positions.py#f\"content-{kind}-{x}-{y}\"",
+      "tests/parity/mapped_positions.py#char-grapheme",
+      "tests/parity/mapped_positions.py#char-long",
+      "tests/parity/mapped_positions.py#char-to-end"
+    ]
+  },
+  "tests-tests/tests/editing.rs:994/mouse_selection_maps_tabs_graphemes_wrapping_and_breakindent_to_source_text": {
+    "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
+    "note": "Replayed on macOS against the full locked terminal. Compared tab and combining sequences, joined emoji, wrapped and indented text. Checked clipboard contents and undo. No exhaustive mapping across wrap widths.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mouse_clipboard.py#\"through-emoji\"",
+      "tests/parity/mouse_clipboard.py#\"joined-emoji\"",
+      "tests/parity/mouse_clipboard.py#\"to-tab\"",
+      "tests/parity/mouse_scroll.py#case.endswith(\"wrap-long\")",
+      "tests/parity/mouse_scroll.py#\"hx-wrap-long\""
     ]
   },
   "tests-tests/tests/editing.rs:9963/test_dirty_clears_after_manual_same_length_replacement": {
