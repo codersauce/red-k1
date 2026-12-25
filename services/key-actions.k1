@@ -47,7 +47,19 @@ fn argument(kind: string, v: json): bool {
     "bool" -> v is :bool _,
     "u16" -> { let n = value/number(v, -1); n >= 0 and n <= 65535 },
     "u64" or "usize" -> value/number(v, -1) >= 0,
-    "i64" or "Option<i32>" -> v is :int _ or v is :uint _,
+    "i64" -> v is :int _ or v is :uint _,
+    "Option<i32>" -> plugin-value/integer(v, "i32") is :ok,
+    "LegacyPickerOptions" -> {
+      require v is :object fields else { return false }
+      for field in fields {
+        if field.key is {
+          "initial_selection" -> if not field.value is :str _ return false,
+          "presentation" -> if not accepts(field.value, ["default", "compact"]) return false,
+          _ -> return false
+        }
+      }
+      true
+    },
     "Mode" -> accepts(v, MODES),
     "SearchDirection" -> accepts(v, ["Forward", "Backward"]),
     "CaseTransform" -> accepts(v, ["Lower", "Upper", "Toggle"]),
@@ -151,7 +163,11 @@ fn normalized(v: json): json {
   if v is :str name return :str canonical(name)
   if single(v) {
     if waiting-action(v) return value/with-field(v, "SetWaitingKey", normalized(value/field(v, "SetWaitingKey")))
-    // Rust serializes the default unit even when the user omitted it.
+    // Print the default presentation and column encoding even if omitted.
+    if value/field(v, "OpenLivePicker") is :array args and args.[3].get("presentation").is-none() {
+      let options = value/with-field(args.[3], "presentation", :str "default")
+      return value/with-field(v, "OpenLivePicker", :array [args.[0], args.[1], args.[2], options])
+    }
     if value/field(v, "OpenLocation") is :array args and args.[0].get("column_encoding").is-none() {
       let point = value/with-field(args.[0], "column_encoding", :str "utf8-byte")
       return value/with-field(v, "OpenLocation", :array [point, args.[1]])

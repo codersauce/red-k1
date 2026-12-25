@@ -80,6 +80,11 @@ ns for app {
       "UpdateRed" -> self.start-update(),
       "ConfigDiagnostics" -> self.config-diagnostics(),
       "PluginStatus" -> self.plugin-status(),
+      "OpenPicker" or "OpenLivePicker" -> self.mapped-picker(value/elements(argument), name == "OpenLivePicker"),
+      "Picked" -> {
+        let args = value/elements(argument)
+        self.picked(value/number(value/arg(args, 1), 0), value/str(value/arg(args, 0), ""))
+      },
       "OpenStatuslineManager" -> self.status-editor(),
       "ResetPanelLayout" -> self.reset-panels(value/str(argument, "")),
       "ListPlugins" -> self.list-plugins(),

@@ -211,7 +211,8 @@ fn draw-location-picker(a: *app, f: *frame) {
       draw-menu-row(f, x, y, width.max(0), item, fg, bg, query)
       continue
     }
-    let used = f.label(x, y, width, item.title, fg, bg, false)
+    let label = if p.kind is :mapped { mapped-title(item.title) } else item.title
+    let used = f.label(x, y, width, label, fg, bg, false)
     if changed or files {
       let note = if width > used + 1 f.label(x + used + 1, y, width - used - 1, item.annotation, :gutter, bg, false) else 0
       mark-location(f, item, query, y, x, used, x + used + 1, note)
@@ -226,6 +227,15 @@ fn draw-location-picker(a: *app, f: *frame) {
       if width > offset { let _ = f.label(x + offset, y, width - offset, item.detail, :hint, bg, false) }
     }
   }
+}
+
+// Two choices can differ by only a tab or a newline. Quote controls on
+// screen while filtering and callbacks still use the original string.
+fn mapped-title(label: string): string {
+  for cp in std/utf8/code-points(label) {
+    if unicode/is-control(cp.i()) return unicode/escaped(label, true)
+  }
+  label
 }
 
 // Text previews wrap at grapheme boundaries and can be paged just like

@@ -104,7 +104,7 @@ fn draw-filter(a: *app, f: *frame, title: string, hint: string, status: string, 
   f.cursor-x = x + 3 + field.column.min((query-width - 1).max(0))
   f.cursor-y = input
   f.hide = false
-  f.bar = true
+  f.bar = (not p.kind is :mapped) or p.mapped.origin is :insert
   p.display-rows = height - 3 - controls
   p.row-start = start
   p.first = p.first.min(p.index).max(p.index + 1 - p.display-rows).max(0)

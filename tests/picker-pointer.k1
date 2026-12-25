@@ -1,4 +1,55 @@
 #if k1/test ns test-picker-pointer {
+  fn(test-runtime) a-mapped-picker-retains-its-rows-and-returns-to-the-same-selection() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("words.txt", "abc\ndef\n", :none)
+    a.surface-size(72, 16)
+    a.key("v")
+    a.key("l")
+    let high: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      let payload = "['Pick $i', ['first', 'last $i'], 15, {initial_selection='last $i', presentation='compact'}]"
+      a.explicit = config/parse("keys.visual.F12.OpenLivePicker = $payload").!
+      a.key("<F12>")
+      a.explicit = :null
+      mem/current-arena().pop-to-mark(mark)
+      let p = a.chooser.&
+      assert(a.mode is :picker and p.compact())
+      assert-equals(p.title, "Pick $i")
+      assert-equals(p.current().!.title, "last $i")
+      assert-equals(p.history-key, "picker:15")
+      a.key("f")
+      assert-equals(p.current().!.title, "first")
+      a.key(if i % 2 == 0 "<Esc>" else "<Enter>")
+      assert(a.mode is :visual and p.results.reserved() == 0)
+      assert-equals(a.view().cursor, 1)
+      assert-equals(a.view().anchor, 0)
+      assert(not b.data.dirty)
+      if i == 1 { high = lifetime/census/live }
+      if i > 1 assert-equals(lifetime/census/live, high)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) string-pickers-validate-the-event-number-and-live-options() {
+    for payload in [
+      "['Title',['row'],-2147483648,{}]",
+      "['Title',[],2147483647,{presentation='default'}]",
+      "['Title',['choice'],1,{presentation='compact',initial_selection='choice'}]"
+    ]: span[string] {
+      assert(bindings/valid(config/parse("OpenLivePicker=$payload").!))
+    }
+    for payload in [
+      "['Title',[],2147483648,{}]", "['Title',[],-2147483649,{}]",
+      "['Title',['row'],1,{initial_selection=0}]", "['Title',[],1,{unknown=true}]",
+      "['Title',[],1,{presentation='giant'}]", "['Title',[],1,'compact']"
+    ]: span[string] {
+      assert(not bindings/valid(config/parse("OpenLivePicker=$payload").!))
+    }
+  }
+
   fn(test-runtime) only-a-second-press-on-the-same-selected-item-accepts() {
     let before = lifetime/census/live
     let click = editor/row-click.0

@@ -1,5 +1,12 @@
 ns editor
 
+// Mapped pickers can interrupt Insert or any Visual selection. Keep
+// that pane visible while the filter owns the keys.
+fn pane-mode(a: *app): mode {
+  if a.mode is :picker and a.chooser.kind is :mapped return a.chooser.mapped.origin
+  a.mode
+}
+
 ns for app {
   // A missing prompt never receives its text. Only a direct Escape
   // can hand input back to the editor. Keep these notices static.
@@ -72,6 +79,47 @@ ns for app {
     p.rank(self.prompt, true)
   }
 
+  // String pickers send the chosen or highlighted item to subscribers.
+  // The filter itself stays local.
+  fn mapped-picker(*self, args: span[std/json/json], live: bool) {
+    let origin = pane-mode(self)
+    if origin is :picker { origin = :normal }
+    let id = value/number(value/arg(args, 2), 0)
+    let options = value/arg(args, 3)
+    self.begin-picker(:mapped, "")
+    let p = self.chooser.&
+    let arena = p.results.space()
+    p.mapped = .{ id, origin }
+    p.history-key = "picker:${id}".copied-in(arena)
+    p.title = value/str(value/arg(args, 0), "").copied-in(arena)
+    p.listeners.changed = live
+    if live { let _ = p.options.set(options) }
+    let rows = value/elements(value/arg(args, 1))
+    p.entries = list/new-in(arena, rows.len())
+    if rows.len() > p.hits.cap() { p.hits = list/new-in(arena, rows.len()) }
+    for item in rows {
+      let title = value/str(item, "").copied-in(arena)
+      p.entries.append-in(arena, .0 | .{ title, plugin-id = title })
+    }
+    p.rank("", true)
+    let _ = p.select-plugin-id(value/prop(options, "initial_selection"))
+  }
+
+  fn picked(*self, id: size, label: string) {
+    // The numeric id selects a subscriber topic. Treat the label as data.
+    self.plugin-event("picker:selected:$id", value/quote(label))
+  }
+
+  fn close-mapped-picker(*self, selected: ?string) {
+    let p = self.chooser.&
+    let request = p.mapped
+    let live = p.listeners.changed
+    p.close()
+    self.mode = request.origin
+    if selected is :some item self.picked(request.id, item)
+    else if live self.plugin-event("picker:cancelled:${request.id}", "null")
+  }
+
   fn choose(*self, split: string) {
     let p = self.chooser.&
     let kind = p.kind
@@ -85,6 +133,7 @@ ns for app {
     if self.prompts.persist and p.history-key.non-empty() and self.prompt.trim-ascii-space().non-empty() {
       self.persist-history(.{ kind = :picker, key = p.history-key, text = self.prompt })
     }
+    if kind is :mapped { self.close-mapped-picker(:some entry.title.copied()); return }
     if kind is :turns { self.turn-action(entry.payload); return }
     if kind is :annotations {
       let id = entry.payload.copied()
@@ -190,7 +239,9 @@ ns for app {
     let p = self.chooser.&
     require p.listeners.changed and p.current() is :some row else { return }
     if before is :some id and id == row.plugin-id return
-    self.plugin-dialog("changed", row.payload, false)
+    if p.kind is :mapped {
+      self.plugin-event("picker:changed:${p.mapped.id}", value/quote(row.title))
+    } else self.plugin-dialog("changed", row.payload, false)
   }
 
   fn move-picker(*self, amount: size) {
@@ -210,6 +261,7 @@ ns for app {
 
   fn cancel-picker(*self) {
     if self.chooser.kind is :actions { self.close-actions(); return }
+    if self.chooser.kind is :mapped { self.close-mapped-picker(:none); return }
     if self.chooser.kind is :packs and (self.manager.fetching or self.manager.task == "tools") self.manager.stop()
     if self.chooser.kind is :themes { self.close-themes(false); return }
     if self.chooser.kind is :copilot { self.answer-provider("null"); return }
@@ -328,7 +380,7 @@ ns for app {
           return
         },
         "<C-d>" or "<C-u>" -> { p.preview-offset = 0 },
-        "<C-s>" or "<C-v>" -> { if p.kind is :plugin or p.kind is :changed or p.kind is :turns return },
+        "<C-s>" or "<C-v>" -> { if p.kind is :plugin or p.kind is :mapped or p.kind is :changed or p.kind is :turns return },
         "<Tab>" or "<S-Tab>" or "<Left>" or "<Right>" or "<Home>" or "<End>" or "<Delete>" or "<C-w>" -> return,
         _ -> {}
       }
