@@ -395,7 +395,9 @@ fn acknowledged(s: *server, id: size): bool {
 // Wait only for a pipe that can make progress. Sleeping on every chunk
 // would use up the shared deadline even with a healthy reader.
 fn wait-for-drain(waiting: span[closing]) {
-  #if not params.windows {
+  #if params.windows {
+    let _ = waiting
+  } else {
     let mark = mem/current-arena().mark()
     defer mem/current-arena().pop-to-mark(mark)
     let fds: list[std/posix/pollfd] = []
