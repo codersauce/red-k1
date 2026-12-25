@@ -226,6 +226,10 @@ The wider Mac development run against `7f2a213e0d81` passed all 36 groups. The g
 | Git ranges | 14 | 67 | 527 grids, 527 index checks and 67 HEAD checks |
 | Helix changes | 11 | 52 | 340 grids and 109 saves per editor |
 
+**Apple Silicon archive.** The clean `621f8b84` build (terminal SHA-256 prefix `3674a399d107`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,281 tests in each ordinary, optimized and sanitizer run. The process suite passed 685 with three skips in 363.895 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit input checks with a 1080×680 capture. The benchmark took 2,043 ms for 100,000 moves and redraws with a guest and other checks active.
+
+The unchanged archived terminal repeated the seven paired Git location checks and six local rejection cases against each of `7f2a213e0d81` and published Red 0.17.0. The wider 36-group comparison above used the development build.
+
 ### Cancelling a pending Vim count with Escape
 
 At `32ae2f69` (tree `fae34270`), type `2`, press Escape and type `dd` to delete one line. In Normal and Visual modes, unbound Ctrl-[ and Ctrl-C also cancel a count. Explicit bindings still receive their counts. While a Visual command waits for a character or text object, the first Escape cancels that argument and keeps the selection. A second Escape leaves Visual mode. Cancellation preserves the last change for dot.
