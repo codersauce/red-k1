@@ -262,12 +262,22 @@ The wider comparison passed all 24 groups against complete Rust `80d78e10` (`7f2
 
 **Separate Mac archive comparison.** At `07a300c`, the archive passed the check and build steps. Its terminal (`24b81db047d0`) passed all 20 comparison groups against the complete Rust terminal. This run grouped the same 22 file cases, 12 dense edit histories and 146 workspace requests differently.
 
-**First Debian 12 run.** The x86-64 run at `07a300c` used 1,873 exported inputs. Both the ordinary and optimized suites passed 1,068 of 1,069 tests. The same [workspace test](../tests/workspace-requests.k1) stopped with `opt.get on None` at two different permission checks.
+**Debian 12 result at `07a300c`.** The x86-64 guest reported `PROCESS_FAILED` after testing 1,873 exported inputs. Ordinary, optimized and sanitizer runs each passed 1,068 of 1,069 tests. The same [workspace test](../tests/workspace-requests.k1) stopped with `opt.get on None` at two different permission checks.
 
 - The ordinary run reported `NORMAL_FAILED` at line 313 after `publish()`.
 - The optimized run reported `OPT_FAILED` at line 324 after `rollback()`.
+- The sanitizer run also stopped at line 324 after `rollback()`.
 
-Neither run recorded the timing of the permission changes. The [equal-timestamp experiment](#checking-permissions-before-moving-a-workspace-file) could account for both outcomes. Their original cause remains open.
+The timing of the permission changes is unknown. The [equal-timestamp experiment](#checking-permissions-before-moving-a-workspace-file) could account for both outcomes. Their original cause remains open.
+
+The process suite itself passed 639 with seven skips in 596.358 seconds. Self-checks including the 128 MiB run and all 22 keyboard checks passed. The guest and host verified the package (`1f7c30e621d6`). The built and installed executables matched (`7c7df2225d05`) and each passed 63 replays.
+
+The separate comparisons against the complete Linux Rust `80d78e10` terminal covered four sets of checks.
+
+- Nine signal cases and three startup input histories all had independently checked differences.
+- The 22 workspace file checks included seven accepted requests.
+- Twelve UTF-16 batches matched 31 frames and 31 directory snapshots per editor.
+- Ten mapped Vim line, comment and repeat cases matched all 61 grids and 20 saves per editor.
 
 ### Marking pasted text before terminal startup queries
 
