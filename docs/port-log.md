@@ -188,6 +188,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Showing prompt feedback inside the panel
+
+An earlier Mac development comparison passed 61 of 70 groups against the separate panel build (`93ae8cfd8fdb`). At `3036dff` (tree `30401bcc`), K1 displays “No prompt selected” or “Prompt loaded, nothing sent” inside the panel where the action started. All eight focused turn groups passed. K1 also passed 12 focused sanitizer checks and the [conversation undo check](../tests/conversation_test.py).
+
+Five [table cases](../tests/parity/panel_tables.py) matched 18 screens directly. The driver separately checked another 30 frames, including the copy amount for each editor’s actual selection and the notice colors. All 30 differed in the raw comparison. Each editor made ten verified saves.
+
 ### Copying a selection on release in a text panel
 
 At `7c64a09` (tree `e44d44b8`), releasing the left mouse button after a drag in a text panel copies the selection to the default register. K1 also requests a system copy when both `clipboard.enabled` and `clipboard.sync_on_yank` are on. The selection stays active. Set `clipboard.copy_on_select = false` to wait for an explicit copy. Plain clicks, keyboard selections and drags in a document do not trigger automatic copying.
@@ -201,6 +207,17 @@ The private protocol v5 client recorded 20 in-memory writes per editor across 16
 The [clipboard comparison](../tests/parity/panel_clipboard.py) covered 35 checkpoints for explicit copies and drag releases. It recorded six writes per editor against the separate build. With automatic copy disabled in K1, the manual comparison against `80d78e10` recorded five writes per editor.
 
 All 632 checks across 158 settings passed against the separate build. Each setting ran through both configuration sources and both report commands. Other comparisons covered 232 overrides, 158 file settings and 134 themes. K1 passed 1,050 sanitizer tests before the last test addition and 24 focused checks afterward.
+
+**Apple Silicon archive.** The frozen `7c64a09` terminal (`2ec3ab336620`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,051 tests in each ordinary, optimized and sanitizer run. The process suite passed 628 with three skips in 272.651 seconds. The desktop passed strict signature verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,116 ms for 100,000 moves and redraws with a guest active.
+
+The frozen comparisons covered 16 drag histories, 35 checkpoints against the panel build and 35 against the older terminal with manual copying, 632 settings checks and nine selection histories with 84 frames and 18 saves per editor.
+
+**Cross-build checks.** The `7c64a09` terminal and desktop SHA-256 prefixes were `a16348b228e1` and `2449c742403c` for Intel Mac, and `e104fe527e62` and `803499011f60` for Windows x64. The offline Wine 8 smoke test passed on two Windows builds, including frame and picture pixel checks. This covered neither drag copying specifically nor native Windows execution.
+
+| K1 revision | Frame SHA-256 prefix | Picture SHA-256 prefix |
+| --- | --- | --- |
+| `67bc731` | `34161712f012` | `517255a09724` |
+| `7c64a09` | `bc7746481fea` | `0047847fa81a` |
 
 ### Opening a picker from a Vim binding
 
