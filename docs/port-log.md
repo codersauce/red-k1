@@ -348,6 +348,10 @@ The additional comparisons against complete Linux Rust `80d78e10` passed within 
 - Eight package cases matched 27 styled screens. Four catalog cases matched 21 styled screens after seven default checks. Ten of 12 RPC storage replies matched directly, with two separate purge checks.
 - In explicit Kitty mode under tmux 3.3a, the 16×16 upload matched. The right pane started at column 50. Both the pane and outer stream passed the five checks for 128, 112, 128, 112 and 128 cells, plus refocus and cleanup. The automatic viewer change stage was skipped because `tic` was unavailable.
 
+**Focused Debian retry.** In a fresh guest, the unchanged `3099ea6df99e` terminal passed three repeats of the inactive Git message method in 22.328 seconds. Each repeat used both subcases and the original deadlines. The original marker timeout remains unexplained.
+
+The diagnostic guest also used local copies of `xterm-256color` as temporary terminfo aliases. The forced Rust stage ran, but the K1 automatic image placement timed out. This extra trial reported `PROCESS_FAILED`. No full process sweep was repeated in that trial.
+
 ### Checking that picker icon settings take effect
 
 At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
