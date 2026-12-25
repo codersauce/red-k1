@@ -1125,6 +1125,15 @@ At 07:55:01–07:55:50 UTC on December 25, main had advanced four commits and 13
 
 The `cargo tree --locked` checks still lacked `merman` 0.13.1 at `627a57d8` and `49ded77d`, and Vimlet 0.2.2 at `77c52609`. Only #551 and #552 remained open among the 11 reports. The editor comparison target stayed at `80d78e10`.
 
+The 08:54:52–08:55:46 UTC source review on December 25 verified four commit hashes beyond `627a57d8`. The changes touched 43 files with 1,298 additions and 496 deletions.
+
+- [PR #597](https://github.com/codersauce/red/pull/597) (`a8418530`) changed Escape after arrow movement on a newly indented line.
+- [PR #600](https://github.com/codersauce/red/pull/600) changed Windows image detection and early keystrokes at `cbe42ff7`.
+- [PR #598](https://github.com/codersauce/red/pull/598) (`f8220eea`) covered licenses and terminal self-check.
+- [PR #602](https://github.com/codersauce/red/pull/602) (`0b7d9509`) changed how Windows handles pasted input at startup.
+
+The configured Cargo registry lacked `detty` at `0b7d9509`, whose lockfile specifies 0.2.0. The earlier locked checks still lacked `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Nine of the 11 reports were closed and #551 and #552 remained open. The comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
