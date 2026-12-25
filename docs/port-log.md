@@ -222,6 +222,10 @@ The ten output histories against the isolated Rust terminal again verified the e
 
 At `1ab6ffa5`, that branch explicitly discards the unused argument without changing the timing. Mac `make check` and nine focused tests passed, including seven queue and two pipe checks. The Windows builds (`a512a844edb0` and `d653a4a8fb3c`) repeated the static checks without the warning. Neither check launched Windows binaries.
 
+**Apple Silicon archive at `1ab6ffa5`.** The clean Mac terminal (`c9ee07b106d8`) passed self-check, 22 keyboard checks, 63 replays and 1,273 tests in each ordinary, optimized and sanitizer run. The process suite passed 680 with three skips in 326.152 seconds. The signed desktop passed strict verification and hidden AppKit input checks with a 1080×680 capture. The benchmark took 1,903 ms for 100,000 moves and redraws with a Debian guest and other checks active.
+
+The unchanged archive matched the isolated Rust client (`df2a7387c6f9`) in all three strict process and session checks. Against the original complete `7f2a213e0d81` terminal, all three outcomes repeated those in the table above. Ten output workflows against the isolated client retained the same controls and eight different intermediate full-text sequences.
+
 ### Keeping saves in order when a language server falls behind
 
 At `32d61d0d` (tree `d55a77ed`), each language server has its own [output queue](../services/lsp-output.k1). The queue records the lengths and document IDs of the last 1,024 frames. Beyond 512 frames or 8 MiB, a new full-document update can replace a wholly unwritten copy of the same document. The search can pass other full snapshots. A save, request, incremental edit or any other kind of frame stops it.
