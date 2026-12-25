@@ -289,6 +289,14 @@ The frozen Mac terminal (`238f43233440`) passed all 20 groups against `7f2a213e0
 
 The host verified package `db588c848982` and the identical built and installed terminals (`643c413429ba`). The highest listed glibc symbol version was 2.34. The guest reported `PROCESS_SUITE_OK` and `GUEST_DONE`. This run used a later revision than the [initial Debian listener failure](#starting-a-session-at-the-terminals-actual-size).
 
+The same guest completed these comparisons against the complete Linux Rust `80d78e10` terminal.
+
+- Ten startup histories matched 71 events. Five with an inherited 96×26 terminal matched 31 events. Two more runs of the early-edit pair matched all nine events each. The three headless cases retained the bare-launch difference.
+- Private tmux 3.3a checks verified 128, 112, 128, 112 and 128 cells in both the pane and outer stream using the driver at `2e21bd28`. Kitty matched 68 of 76 stages directly. Separate checks covered one split, two crops and five tmux stages. Three additional RPC clipboard cases passed.
+- The 36 multiple-cursor repeat histories included 12 click cases. The driver checked 697 screens directly and 94 independently. Each editor made 72 saves, including 21 differing results, with 28 additional Rust writes.
+
+The startup repeats check these observed timings. They leave the cause of the earlier guest failure open.
+
 ### Repeating a multiple-cursor edit at the next Vim cursor
 
 At `4360c6c3` (tree `4ac99177c9b3`), dot after a multiple-cursor `i` or `a` repeats the literal text and accepted edits at the new cursor. Keys that did nothing stay ignored. Repeating an Insert register uses the original text. Repeating `p` or `P` uses the current local register. Neither reads the system clipboard.
