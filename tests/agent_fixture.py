@@ -72,12 +72,22 @@ def main():
             if prompt.startswith("Instruction:\n"):
                 # The interactive Codex backend submits the proposal as a
                 # tool call. Keep this separate from the JSON-only adapter.
-                assert prompt.startswith("Instruction:\nreplace the color line\n\nEditor-owned target and context:")
+                instruction, separator, _ = prompt.partition("\n\nEditor-owned target and context:")
+                assert separator
+                if instruction == "Instruction:\nwider":
+                    tool = "propose_expanded_replacement"
+                    arguments = dict(start_line=1, end_line=2, expected_revision=0,
+                                     before="first\nsecond\n", replacement="red\nblue\n",
+                                     reason="Keep both lines together")
+                else:
+                    assert instruction == "Instruction:\nreplace the color line"
+                    tool = "submit_replacement"
+                    arguments = {"replacement": "Edited\n"}
                 send(id_=req["id"], result={"turn": {"id": "turn"}})
                 print(json.dumps({
                     "method": "item/tool/call", "id": "replace",
                     "params": {"threadId": "test", "turnId": "turn", "callId": "proposal",
-                               "tool": "submit_replacement", "arguments": {"replacement": "Edited\n"}},
+                               "tool": tool, "arguments": arguments},
                 }), flush=True)
                 acknowledgement = json.loads(sys.stdin.readline())
                 assert acknowledgement["id"] == "replace" and acknowledgement["result"]["success"]
@@ -101,6 +111,9 @@ def main():
                     time.sleep(0.05)
             reply = {"message": "Test proposal", "replacement": "Edited"}
             command = info["instruction"]
+            if command in ("replace the color line", "wider"):
+                # The interactive fixture submits just the edit, with no prose.
+                reply["message"] = ""
             if command == "automatic":
                 reply["replacement"] = "Edited\n"
             if command == "same text":

@@ -1,5 +1,7 @@
 ns editor
 
+type inline-acceptance = either(u8) { automatic, reviewed, preview, preview-and-save }
+
 ns for app {
   fn agent-prompt(*self, command: string) {
     if not self.begin-agent-prompt(command) self.unavailable-command(command)
@@ -22,7 +24,9 @@ ns for app {
       return
     }
     let r = self.assist.&
-    if r.stage is :waiting or r.stage is :proposal {
+    let recheck = self.inline-form.open and r.stage is :proposal and self.inline-form.identity == r.history-id and
+                  discussion.non-empty() and discussion == r.discussion
+    if r.stage is :waiting or (r.stage is :proposal and not recheck) {
       self.mode = :agent
       self.agent-panel()
       return
@@ -81,6 +85,7 @@ ns for app {
       prior      = inline-log/discussion(self.inline-history.snapshot(), discussion).copied-in(a),
       stage      = :compose,
       inline,
+      anchored,
       disabled,
       allow-expansion = inline and (not self.visual()) and area.is-none() and discussion.is-empty(),
       first-line = t.row(range.from) + 1,
@@ -120,6 +125,12 @@ ns for app {
 
   fn agent-panel(*self) {
     let r = self.assist.&
+    if r.anchored and r.stage is :proposal {
+      self.normal()
+      self.inline-form = .0 | .{ open = true, identity = r.history-id }
+      self.say("")
+      return
+    }
     let provider = if (r.provider == "codex") "Codex" else "Claude Code"
     let purpose = if r.inline "Inline edit" else "Ask"
     let title = "$purpose  ·  $provider"
@@ -151,36 +162,44 @@ ns for app {
   }
 
   fn apply-proposal(*self, save: bool) {
-    self.commit-proposal(save, false)
+    self.commit-proposal(if save :preview-and-save else :preview)
   }
 
-  fn commit-proposal(*self, save: bool, automatic: bool) {
+  fn commit-proposal(*self, acceptance: inline-acceptance) {
     let r = self.assist.&
     if not r.stage is :proposal return
+    if acceptance is :reviewed {
+      let form = self.inline-form
+      if not (form.open and form.detail and form.identity == r.history-id and r.anchored) return
+    } else if r.anchored and not acceptance is :automatic return
+    let popup = acceptance is :automatic or acceptance is :reviewed
     let b = self.active()
     if not self.ready-to-apply() {
       self.warn("Target changed or is read-only. Nothing applied")
       return
     }
     if r.expansion is :some wider {
-      if automatic return
+      if acceptance is :automatic return
       require r.wider-target(b) is :some range else { return }
       r.from = range.from
       r.to = range.to
       r.original = wider.before
+      r.scope = "wider edit · lines ${wider.start_line}–${wider.end_line}".copied-in(r.memory.space())
     }
     let t = self.text()
     let cursor = self.view().cursor
     let pos = t.position(cursor)
     self.begin-agent-edit(b, "inline assist", r.thread, r.history-id)
     let changed = self.edit(r.from, r.to, r.replacement)
-    if changed and automatic self.moved(r.from)
+    if changed and popup self.moved(r.from)
     else if changed and cursor >= r.from and cursor <= r.to {
       let row = pos.row.min(t.rows() - 1)
       self.moved(t.byte-offset(.{ row, scalar = pos.scalar }) ? t.end(row))
     }
     self.normal()
     let _ = b.data.commit(self.view().cursor)
+    self.inline-form = .0
+    r.review-memory.release()
     if not changed {
       self.inline-history.settled(self, "completed")
       self.say("No change applied")
@@ -188,7 +207,7 @@ ns for app {
       return
     }
     self.inline-history.applied(self, b)
-    if automatic {
+    if popup {
       r.stage = :applied
       r.revision = b.data.revision
       r.to = r.from + r.replacement.len()
@@ -198,7 +217,7 @@ ns for app {
       return
     }
     r.destroy()
-    if save {
+    if acceptance is :preview-and-save {
       if self.save(b, "", false) is :err why self.warn("Applied and still unsaved. $why")
     } else self.say("Applied without saving. Press u to undo")
   }
@@ -291,7 +310,7 @@ ns for app {
     if foreground and r.stage is :proposal and r.expansion.is-none() and
        value/yes(value/nested(self.config, "agent", "auto_apply_inline_edits"), true) and
        (not value/yes(value/field(self.config, "disable_ai"), false)) and self.ready-to-apply() {
-      self.commit-proposal(false, true)
+      self.commit-proposal(:automatic)
     } else if foreground self.agent-panel()
     else self.say("Agent result ready. Use :AgentResult to review")
   }

@@ -9,7 +9,7 @@ type card-row = { id: string, label: string, edge: string, guide: string, paddin
 
 fn inline-activity(a: *app, b: *item, w: *window): span[activity] {
   let history = a.inline-history.&
-  if history.stopped.is-empty() and a.drafts.is-empty() and a.notes.entries.is-empty() and history.markers.is-empty() return []
+  if history.live-cards.is-empty() and a.drafts.is-empty() and a.notes.entries.is-empty() and history.markers.is-empty() return []
   let t = b.data.text.&
   let result: list[activity] = []
   for group in a.inline-history.project(a, b, w.annotation).groups {
@@ -25,15 +25,15 @@ fn inline-activity(a: *app, b: *item, w: *window): span[activity] {
     result.append(.{ id = entry.id, first = entry.first.row, last = entry.last.row, label, current })
   }
   if a.inline-browser.open return result.as-span()
-  for card in history.stopped {
+  for card in history.live-cards {
     let mark = history.anchors.[card.index]
     if mark.buffer != b.data.id or mark.detached or mark.end > t.len() continue
     let first = t.row(mark.start)
     let last = t.row((mark.end - 1).max(mark.start))
     let prompt = inline-log/first-line(card.prompt)
     let short = prompt.take(unicode/at-column(prompt, 64, 1))
-    let current = it-index + 1 == history.stopped.len
-    result.append(.{ id = card.id, first, last, current, label = "! Stopped · $short · Space H" })
+    let current = it-index + 1 == history.live-cards.len
+    result.append(.{ id = card.id, first, last, current, label = "${card.label} · $short · Space H" })
   }
   for draft in a.drafts {
     let mark = draft.at

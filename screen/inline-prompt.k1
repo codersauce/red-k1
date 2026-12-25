@@ -33,14 +33,21 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   let failed = r.stage is :failed
   let width = (view.width - 2).max(0).min(72)
   let inset: size = if width >= 3 2 else 0
-  let failure: span[string] = if failed cell-rows(r.response, width.max(1)) else []
+  let pending = r.stage is :proposal
+  let summary: list[string] = []
+  if pending and r.expansion is :some scope {
+    summary.append-span(cell-rows("Wider edit · lines ${scope.start_line}–${scope.end_line}", width.max(1)))
+    summary.append-span(cell-rows(scope.reason, width.max(1)))
+  } else if failed summary.append-span(cell-rows(r.response, width.max(1)))
+  let failure = summary.as-span()
   let rows: span[unicode/breaks/row] = if failed [] else unicode/breaks/wrap(a.prompt, (width - inset).max(1))
   let caret: size = 0
   for line in rows { if line.start <= a.prompt-at { caret = it-index } }
   let column = if failed 0 else unicode/column(rows.[caret].text, a.prompt-at - rows.[caret].start, 1)
   let choice = a.inline-form.choice
   let desired = if (r.stage is :applied) 2
-    else if failed failure.len().min(4) + 2
+    else if pending and r.expansion.is-none() 3
+    else if failed or pending failure.len().min(4) + 2
     else if choice.is-some() 5 else rows.len().min(6) + 1
   let first = l.cursor-line
   let last = first
@@ -67,7 +74,34 @@ fn inline-prompt-layout(a: *app): prompt-layout {
     last = last - shift
   }
   let answer: span[hover/row] = []
-  if a.inline-form.detail {
+  if pending and a.inline-form.detail {
+    let form = a.inline-form.&
+    let limit = (view.width - 2).max(1).min(120)
+    let current = a.ready-to-apply()
+    if form.diff.is-none() or form.diff.!.limit != limit or form.current != current {
+      let path = if a.inline-history.find-turn(r.history-id) is :some turn {
+        value/str(value/nested(turn, "location", "file"), r.path)
+      } else r.path
+      r.review-memory.reset()
+      let space = r.review-memory.space()
+      form.diff = :some space.new(mem/with-arena(space, pending-diff(a, path, limit, current)))
+      form.current = current
+    }
+    let body = form.diff.!
+    answer = body.lines.as-span()
+    width = body.width.min(limit)
+    desired = answer.len() + 1
+    // The initial review is anchored to the source. A resize supplies
+    // the projected cursor row, including the activity card above it.
+    if form.reveal is :some anchor and anchor.width == w.area.width and anchor.height == w.area.height {
+      first = (a.text().row(w.cursor) - a.text().row(w.top)).max(0)
+    } else {
+      form.reveal = :none
+      first = l.cursor-line
+    }
+    last = first
+    x = l.gutter + l.cursor-column
+  } else if a.inline-form.detail {
     let body = hover/layout.0 | .{ limit = width.max(1) }
     body.add(r.response, true, :none, false, 0, [])
     answer = body.lines.as-span()
@@ -83,6 +117,11 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   let top = box.y + 1
   let count = (body - 1).max(1)
   let selected = caret
+  if pending and a.inline-form.detail {
+    a.inline-form.overflow = (answer.len() - count).max(0)
+    a.inline-form.scroll = a.inline-form.scroll.min(a.inline-form.overflow)
+    selected = a.inline-form.scroll + count - 1
+  }
   if choice is :some index {
     selected = index
     if body >= 4 { top = top + 1 }
@@ -91,8 +130,66 @@ fn inline-prompt-layout(a: *app): prompt-layout {
   .{ box, rows, inset, caret, column, top, count, failure, answer, scroll = (selected + 1 - count).max(0) }
 }
 
+// Diff rows borrow the live request's strings. A resize replaces their
+// storage in one step. Rechecking the target on each event is independent
+// of this cache, so a visible diff never grants permission to edit.
+fn pending-diff(a: *app, path: string, width: size, current: bool): hover/layout {
+  let r = a.assist.&
+  let body = hover/layout.0 | .{ limit = width }
+  let before = r.original
+  if r.expansion is :some wider and current {
+    body.add-location("Current proposed range: ", "$path:${wider.start_line}–${wider.end_line}", "")
+    body.lines.append(.0)
+  }
+  if r.response.trim-ascii-space().non-empty() {
+    for line in r.response.split("\n") { body.add(line, false, :none, false, 0, []) }
+    body.lines.append(.0)
+  }
+  if r.expansion is :some wider {
+    before = wider.before
+    body.add("Wider edit proposed · not applied", false, :none, false, 0, [])
+    body.lines.append(.0)
+    body.add-location("", "$path:${wider.start_line}–${wider.end_line}", "")
+    body.lines.append(.0)
+    body.add("Original target: lines ${r.first-line}–${r.last-line}", false, :none, false, 0, [])
+    body.lines.append(.0)
+    body.add("Reason: ${wider.reason}", false, :none, false, 0, [])
+  } else body.add("Proposed edit · not applied", false, :none, false, 0, [])
+  body.add-review(.0 | .{
+    path, diff = .{ before, after = r.replacement, label = "proposed" }
+  }, a.config)
+  body
+}
+
+fn pending-actions(a: *app): list[dialog-action] {
+  let wider = a.assist.expansion.is-some()
+  let current = a.ready-to-apply()
+  if not a.inline-form.detail {
+    let label = if not wider "review diff" else if current "review wider diff" else "view stale diff"
+    return [
+      .{ key = "Enter", label, token = "<Enter>", priority = 0 },
+      .{ key = "d", label = "decline", token = "d", priority = 1 },
+      .{ key = "r", label = "recheck", token = "r", priority = 1 },
+      .{ key = "A", label = "Agent", token = "A", priority = 1 },
+      .{ key = "Esc", label = "hide", token = "<Esc>", priority = 0 }
+    ]
+  }
+  let bar: list[dialog-action] = [.{ key = "Esc", label = "back", token = "<Esc>", priority = 0 }]
+  let apply: dialog-action = .{
+    key = "a", label = if wider "apply wider edit" else "apply edit", token = "a", priority = 0
+  }
+  if wider and current bar.append(apply)
+  bar.append(.{ key = "d", label = "decline", token = "d", priority = 0 })
+  if (not wider) and current bar.append(apply)
+  if a.inline-form.overflow > 0 {
+    bar.append(.{ key = "↑↓", label = "scroll", token = "<Down>", priority = 1 })
+  }
+  bar
+}
+
 fn inline-actions(a: *app): list[dialog-action] {
   let form = a.inline-form
+  if a.assist.stage is :proposal return pending-actions(a)
   if form.detail return [.{ key = "Esc", label = "back", token = "<Esc>", priority = 0 }]
   if a.assist.stage is :failed return [
     .{ key = "r", label = "retry/refine", token = "r", priority = 0 },
@@ -137,16 +234,26 @@ fn draw-inline-prompt(a: *app, f: *frame) {
   if width < 1 or height < 1 return
   let x = box.x + 1
   let choice = a.inline-form.choice
-  let title = if a.inline-form.detail "Inline answer" else if choice.is-some() "Unsent inline prompt" else "Inline assist · ${a.assist.scope}"
+  let pending = a.assist.stage is :proposal
+  let title = if a.inline-form.detail and pending {
+    let label = if a.assist.expansion.is-some() "Review wider edit" else "Review inline edit"
+    let overflow = a.inline-form.overflow
+    if overflow > 0 "$label · not applied · ${l.scroll + 1}/${overflow + 1}" else "$label · not applied"
+  } else if a.inline-form.detail "Inline answer"
+    else if choice.is-some() "Unsent inline prompt" else "Inline assist · ${a.assist.scope}"
   bordered-box(f, box, :dialog-text, :dialog, :dialog-edge)
   box-title(f, box, title, :dialog-text, :dialog)
   if a.inline-form.detail {
-    for line in l.answer {
+    for line in l.answer.drop(l.scroll) {
       if it-index >= height - 1 break
       hover/draw-line(f, x, box.y + 1 + it-index, width, line, false)
     }
-  } else if a.assist.stage is :failed {
-    let _ = f.label(x, box.y + 1, width, "Inline assist failed", :dialog-text, :dialog, false)
+  } else if a.assist.stage is :failed or pending {
+    let message = if not pending "Inline assist failed"
+      else if a.assist.expansion.is-some() {
+        if a.ready-to-apply() "Review required · source unchanged" else "Source changed · review only"
+      } else if a.ready-to-apply() "Result ready · not applied" else "Source changed · result retained"
+    let _ = f.label(x, box.y + 1, width, message, :dialog-text, :dialog, false)
     for text in l.failure {
       if it-index >= height - 2 break
       let _ = f.label(x, box.y + 2 + it-index, width, text, :dialog-text, :dialog, false)

@@ -72,6 +72,62 @@ ns for app {
     true
   }
 
+  fn pending-inline-key(*self, key: string) {
+    let r = self.assist.&
+    let form = self.inline-form.&
+    if form.identity != r.history-id { form.* = .0; return }
+    if form.detail {
+      if key is {
+        "<Esc>" or "q" -> {
+          form.* = .0 | .{ open = true, identity = r.history-id }
+          r.review-memory.release()
+          self.say("")
+        },
+        "j" or "<Down>" -> { form.scroll = form.scroll + 1 },
+        "k" or "<Up>" -> { form.scroll = (form.scroll - 1).max(0) },
+        "a" -> {
+          if self.vim.depth != 0 { self.warn("Choose an action directly"); return }
+          self.commit-proposal(:reviewed)
+        },
+        _ -> {}
+      }
+      if key != "d" return
+    }
+    if key is {
+      "<Enter>" or "v" -> {
+        let area = self.view().area
+        form.reveal = :some .{ width = area.width, height = area.height, shift = 0 }
+        form.detail = true
+      },
+      "<Esc>" -> { form.* = .0; self.say("") },
+      "d" -> {
+        if self.vim.depth != 0 { self.warn("Choose an action directly"); return }
+        let id = r.history-id.copied()
+        self.inline-history.settled(self, "declined")
+        form.* = .0
+        r.destroy()
+        self.inline-history.notify(id)
+        self.notice("inline edit declined · source unchanged · retained in InlineHistory")
+      },
+      "r" -> {
+        if not self.fresh-target() { self.warn("The target changed. Reopen assistance"); return }
+        require self.inline-history.find-turn(r.history-id) is :some turn else { return }
+        let initial = "Recheck this request against the current code: ${value/prop(turn, "prompt")}"
+        let scope = r.scope.copied()
+        let pending = r.history-id.copied()
+        let discussion = r.discussion.copied()
+        self.prepare-agent-at(true, initial, :some between(r.from, r.to), discussion)
+        if r.stage is :compose {
+          r.scope = scope.copied-in(r.memory.space())
+          // Deleting the unsent recheck must retire its live result card.
+          r.history-id = pending.copied-in(r.memory.space())
+        }
+      },
+      "A" -> self.notice("Agent is unavailable; the inline discussion remains in history"),
+      _ -> {}
+    }
+  }
+
   fn applied-inline-key(*self, key: string) {
     let r = self.assist.&
     if key is {

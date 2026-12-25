@@ -1,7 +1,8 @@
 #if k1/test ns test-inline-apply {
-  fn pending(): *editor/app {
+  fn pending(manual: bool): *editor/app {
     let a = editor/new()
-    a.config = config/BUILTIN.merge(std/json/to-value(.{ inline_context_preview = true }))
+    a.config = if manual config/BUILTIN.merge(config/parse("agent.auto_apply_inline_edits=false").!)
+               else config/BUILTIN.merge(std/json/to-value(.{ inline_context_preview = true }))
     a.surface-size(96, 26)
     let _ = a.install("sample.txt", "red\nsecond\n", :none)
     a.prepare-agent(true, "")
@@ -16,9 +17,71 @@
     a.finish-agent-reply()
   }
 
+  fn manual(): *editor/app {
+    let a = pending(manual = true)
+    a.assist.complete(std/json/to-value(.{ message = "Done", replacement = "blue\n" }))
+    a.finish-agent-reply()
+    a
+  }
+
+  fn(test-runtime) only-the-reviewed-request-can-edit-the-unchanged-target() {
+    for kind in ["request", "window", "content", "readonly", "recording", "replay"]: span[string] {
+      let a = manual()
+      defer editor/destroy(a)
+      let b = a.active()
+      assert(a.inline-form.open and a.assist.stage is :proposal)
+      test-editor/keys(a, ["a", "s"])
+      a.apply-proposal(false)
+      assert(b.data.text.matches("red\nsecond\n") and not b.data.dirty)
+      a.key("<Enter>")
+      let _ = editor/paint(a)
+      assert(a.inline-form.detail)
+      if kind is {
+        "request" -> { a.inline-form.identity = "old" },
+        "window" -> assert(a.split(true)),
+        "content" -> {
+          a.begin(:plugin)
+          assert(a.edit(0, 0, "other "))
+          assert(a.commit())
+        },
+        "readonly" -> { b.readonly = true },
+        "recording" -> a.begin(:plugin),
+        _ -> { a.vim.depth = 1 }
+      }
+      let before = b.data.revision
+      a.key("a")
+      assert-equals(b.data.revision, before)
+      assert(b.data.text.matches(if (kind == "content") "other red\nsecond\n" else "red\nsecond\n"))
+    }
+  }
+
+  fn(test-runtime) reflow-replaces-the-review-and-undo-releases-its-storage() {
+    let before = lifetime/census/live
+    let a = manual()
+    a.key("v")
+    let held: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.surface-size(if (i % 2 == 0) 55 else 95, 24)
+      let _ = editor/paint(a)
+      mem/current-arena().pop-to-mark(mark)
+      assert(a.inline-form.diff.is-some())
+      let _ = editor/paint(a)
+      mem/current-arena().pop-to-mark(mark)
+      if i == 0 { held = lifetime/census/live }
+      else assert-equals(lifetime/census/live, held)
+    }
+    a.key("a")
+    assert(a.text().matches("blue\nsecond\n") and a.assist.stage is :applied)
+    a.key("u")
+    assert(a.text().matches("red\nsecond\n") and not a.active().data.dirty)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) foreground-auto-apply-needs-the-original-window-and-buffer-generation() {
     for kind in ["hidden", "different pane", "renamed back", "readonly", "opt out"]: span[string] {
-      let a = pending()
+      let a = pending(manual = false)
       defer editor/destroy(a)
       let b = a.active()
       let before = b.data.revision
@@ -45,7 +108,7 @@
   }
 
   fn(test-runtime) popup-undo-never-reverts-a-newer-edit() {
-    let a = pending()
+    let a = pending(manual = false)
     defer editor/destroy(a)
     let mark = mem/current-arena().mark()
     submit(a)
@@ -66,7 +129,7 @@
   }
 
   fn(test-runtime) the-wider-proposal-owns-both-sides-after-the-reply-expires() {
-    let a = pending()
+    let a = pending(manual = false)
     defer editor/destroy(a)
     let b = a.active()
     let r = a.assist.&

@@ -271,21 +271,21 @@
       assert(a.paste-surface().is-none())
       assert-equals(a.assist.child.pid, 0)
       assert-equals(a.assist.response, agent/DISABLED)
-      assert-equals(history.stopped.len, 1)
-      assert-equals(history.stopped.[0].prompt, "local $i")
+      assert-equals(history.live-cards.len, 1)
+      assert-equals(history.live-cards.[0].prompt, "local $i")
       let group = a.assist.discussion
       test-editor/keys(a, ["x", "v", "<Esc>", "r", "d", "d", "<Enter>"])
       mem/current-arena().pop-to-mark(scratch)
       assert-equals(a.assist.discussion, group)
-      assert-equals(history.stopped.len, 1)
-      assert-equals(history.stopped.[0].prompt, "dd")
+      assert-equals(history.live-cards.len, 1)
+      assert-equals(history.live-cards.[0].prompt, "dd")
       assert-equals(inline-log/turns(inline-log/groups(history.snapshot()).[0]).len(), 2)
       assert-equals(a.assist.child.pid, 0)
       assert(a.assist.stage is :failed)
       a.key("<Esc>")
       let _ = history.change-group(a, group, true).!
       mem/current-arena().pop-to-mark(scratch)
-      assert(history.stopped.is-empty() and history.anchors.is-empty())
+      assert(history.live-cards.is-empty() and history.anchors.is-empty())
       assert(b.data.text.matches("first\nsecond\n"))
       assert(not b.data.dirty)
       if i == 0 { held = lifetime/census/live }
@@ -307,7 +307,7 @@
       a.prepare-agent(true, "local $row")
       test-editor/keys(a, ["<Enter>", "<Esc>"])
     }
-    assert-equals(history.stopped.len, 2)
+    assert-equals(history.live-cards.len, 2)
     test-editor/keys(a, ["g", "g", "O", "x", "<Esc>"])
     let cards = editor/inline-activity(a, b, a.view())
     assert-equals(cards.len(), 2)
@@ -316,7 +316,7 @@
     history.bind(a)
     assert-equals(inline-log/groups(history.snapshot()).len(), 2)
     let _ = history.save(a, history.snapshot()).!
-    assert(history.stopped.is-empty())
+    assert(history.live-cards.is-empty())
     assert(editor/inline-activity(a, b, a.view()).is-empty())
     assert-equals(a.assist.child.pid, 0)
   }

@@ -2,7 +2,10 @@ ns editor
 
 // This dialog keeps the source window's mode and selection. Only the
 // prompt buffer takes input, including while the close choices are visible.
-type inline-form = { open: bool, identity: string, choice: ?size, reveal: ?prompt-reveal, recall: bool, detail: bool }
+type inline-form = {
+  open: bool, identity: string, choice: ?size, reveal: ?prompt-reveal, recall: bool, detail: bool,
+  diff: ?*hover/layout, current: bool, scroll: size, overflow: size
+}
 
 fn inline-lines(t: *doc/text, r: target): target {
   let lines = line-target(t, t.row(r.from), t.row((r.to - 1).max(r.from)))
@@ -30,9 +33,9 @@ ns for app {
       let draft = inline-log/draft/new(self.assist.&, self.active().file.path, self.prompt)
       self.drafts.append-in(self.registry.space(), draft)
     }
-    let stopped = self.inline-history.stopped.&
-    for card in stopped.* {
-      if card.id == self.assist.history-id { stopped.remove(it-index); break }
+    let cards = self.inline-history.live-cards.&
+    for card in cards.* {
+      if card.id == self.assist.history-id { cards.remove(it-index); break }
     }
     self.inline-form = .0
     self.prompt = self.prompt-storage.store("")
@@ -103,6 +106,10 @@ ns for app {
   fn inline-prompt-key(*self, s: stroke) {
     if self.assist.stage is :failed {
       if not s.paste self.failed-inline-key(s.value)
+      return
+    }
+    if self.assist.stage is :proposal {
+      if not s.paste self.pending-inline-key(s.value)
       return
     }
     if self.assist.stage is :applied {
@@ -178,7 +185,7 @@ ns for app {
     }
     let y = m.y - l.top
     let x = m.x - l.box.x - 1
-    if self.assist.stage is :applied or self.assist.stage is :failed {
+    if self.assist.stage is :applied or self.assist.stage is :failed or self.assist.stage is :proposal {
       if not contains(l.box, m.x, m.y) self.inline-prompt-key(.{ value = "<Esc>", paste = false })
       return
     }

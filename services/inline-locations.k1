@@ -6,9 +6,9 @@ use std/json/json
 use std/map
 use editor/app
 
-// Only the live session shows these failure cards. The history still
-// records failed turns when the user saves or restores a session.
-type stopped = { index: size, id: string, prompt: string }
+// Keep a live result attached to its history anchor through movement and
+// rewrites. Loading a saved turn does not restore an approval dialog.
+type live-card = { index: size, id: string, prompt: string, label: string }
 
 type anchor = {
   group: size, turn: size, slot: size, buffer: size, start: size, end: size,
@@ -133,17 +133,24 @@ ns for store {
 
   // Reacquire each live request after a history rewrite. A cancelled
   // retry, a forgotten group or a later turn replaces its prior card.
-  fn attach-stopped(*self, held: *map[string, bool]) {
+  fn attach-cards(*self, held: *map[string, bool]) {
     let all = groups(self.snapshot())
     for mark in self.anchors {
-      if mark.slot != -2 continue
+      if mark.slot >= 0 continue
       let group = all.[mark.group]
       let records = turns(group)
       if mark.turn + 1 != records.len() or value/yes(value/field(group, "resolved"), false) continue
       let turn = records.[mark.turn]
       let id = request(turn)
-      if value/prop(turn, "state") != "failed" or not held.contains(id) continue
-      self.stopped.append-in(self.memory.space(), .{ index = it-index, id, prompt = value/prop(turn, "prompt") })
+      if not held.contains(id) continue
+      let wider = value/field(turn, "expanded_location") is :object _
+      let label = if value/prop(turn, "state") is {
+        "ready" -> if wider "◈ Review wider edit" else "● Ready",
+        "failed" -> "! Stopped",
+        _ -> { continue }
+      }
+      if (mark.slot == -1) != wider continue
+      self.live-cards.append-in(self.memory.space(), .{ index = it-index, id, prompt = value/prop(turn, "prompt"), label })
     }
   }
 
@@ -166,10 +173,10 @@ ns for store {
       }
     }
     let held = map/new[string, bool]()
-    for card in self.stopped { held.insert(card.id.copied(), true) }
+    for card in self.live-cards { held.insert(card.id.copied(), true) }
     let _ = self.replace(data).try
     self.bind(a)
-    if held.non-empty() self.attach-stopped(held.&)
+    if held.non-empty() self.attach-cards(held.&)
     for old in selected {
       for item in self.markers {
         let mark = self.anchors.[item.index]

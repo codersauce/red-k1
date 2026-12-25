@@ -47,10 +47,14 @@ ns for layout {
     // heading is Markdown. Link offsets refer to the whole unwrapped row.
     let prefix = if review.count > 0 "Change ${review.index + 1} of ${review.count} · " else ""
     let suffix = if review.count == 0 " Historical diff · changed-location navigation unavailable" else ""
+    self.add-location(prefix, review.location, suffix)
+  }
+
+  fn add-location(*self, prefix: string, path: string, suffix: string) {
     let start = self.lines.len
-    self.add("$prefix${review.location}$suffix", false, :none, false, 0, [])
+    self.add("$prefix$path$suffix", false, :none, false, 0, [])
     for i in start.until(self.lines.len) {
-      self.lines.[i].location = :some .{ first = prefix.len(), end = prefix.len() + review.location.len() }
+      self.lines.[i].location = :some .{ first = prefix.len(), end = prefix.len() + path.len() }
     }
   }
 

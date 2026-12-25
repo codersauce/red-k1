@@ -18,7 +18,7 @@ type store = {
   notice: notification,
   anchors: list[anchor],
   markers: list[marker],
-  stopped: list[stopped],
+  live-cards: list[live-card],
   moved: bool
 }
 
@@ -133,7 +133,7 @@ ns for store {
     self.memory = next
     self.anchors = .0
     self.markers = .0
-    self.stopped = .0
+    self.live-cards = .0
     self.moved = false
     self.data = record
     self.generation = self.generation + 1

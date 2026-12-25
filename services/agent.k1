@@ -10,8 +10,10 @@ type stage = either(u8) { idle, compose, waiting, answer, proposal, applied, fai
 type request = {
   memory: lifetime/region,
   answer: lifetime/bytes,
+  review-memory: lifetime/region,
   stage,
   inline: bool,
+  anchored: bool,
   disabled: bool,
   allow-expansion: bool,
   first-line: size,
@@ -56,6 +58,7 @@ ns for request {
   fn destroy(*self) {
     self.child.destroy()
     self.answer.release()
+    self.review-memory.release()
     self.memory.release()
     self.* = .0
   }

@@ -136,10 +136,10 @@ ns for store {
       values = value/with-field(values, "expanded_location", location(b, area.from, area.to))
     }
     if not self.patch(a, r.history-id, values) return
-    if failed and r.disabled {
-      let stopped = std/map/new[string, bool]()
-      stopped.insert(r.history-id, true)
-      self.attach-stopped(stopped.&)
+    if (failed and r.disabled) or (r.anchored and r.stage is :proposal) {
+      let cards = std/map/new[string, bool]()
+      cards.insert(r.history-id, true)
+      self.attach-cards(cards.&)
     }
     if background self.notify(r.history-id)
   }
