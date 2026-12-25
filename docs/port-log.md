@@ -230,6 +230,10 @@ The [terminal graphics suite](../tests/parity/terminal_graphics.py) ran against 
 - iTerm2 matched 49 stages directly with one sizing check. Sixel matched 15 directly with 35 sizing checks.
 - The driver checked 12 protocol choices, the separate simulated tmux fallback and three invalid images.
 
+The frozen Apple Silicon archive at `4a2a49b6` (terminal SHA-256 prefix `8bdf025e8ca8`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,249 tests in each ordinary, optimized and sanitizer run. The process suite passed 673 with three skips in 320.840 seconds. Strict local signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,068 ms for 100,000 moves and redraws with a guest, comparisons and builds active.
+
+The frozen terminal repeated the private tmux comparison against both Rust references, including the same five views. Automatic mode remained a K1-only check with mixed viewers and attachment to a focused pane. The full graphics suite against `7f2a213e0d81` repeated the final development counts and controls.
+
 Static checks at `4a2a49b6` verified the Windows x64 console (`08c0ec8f83ab`) and GUI (`5efce57611d4`) subsystems, system DLLs and resources. The Intel Mac terminal (`d484ac569988`) and app (`637a618adbb9`) passed x86-64 architecture and local signature checks. These checks did not run the binaries.
 
 ### Checking that picker icon settings take effect
