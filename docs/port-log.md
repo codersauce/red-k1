@@ -197,6 +197,8 @@ The unmodified Revide `80d78e10` source passed five input tests and 14 accessibi
 
 In a separate source export, a [test-only Rust probe](../tools/revide_wheel.rs) reproduced the fixture exactly across 11 sequences and 79 counts. The reference executables stayed unchanged. These [scrolling checks](testing.md#compare-desktop-scrolling) use synthetic input. Physical mouse and trackpad behavior remains unverified.
 
+The frozen Apple Silicon archive at `da40faa` (terminal SHA-256 prefix `5b7ff4395730`) passed self-check, 22 keyboard checks, 63 replays and 1,031 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 273.680 seconds. The desktop passed strict signature verification. Its hidden AppKit `--desktop-test` checked wheel magnitude and fractional scrolling through the native event handler and captured a 1080×680 PNG. The benchmark took 2,236 ms for 100,000 moves and redraws while a guest and other checks ran.
+
 Static checks at `da40faa` verified x86-64 architecture and local signatures for the Intel Mac terminal (`1ef2e69c398f`) and desktop (`227ded26364b`). The Windows x64 console (`932b36a13885`) and GUI (`f10df73a7b80`) passed subsystem, resource and DLL checks. These checks did not launch the binaries.
 
 ### Copying fields from a Markdown reply table
