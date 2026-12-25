@@ -196,6 +196,27 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Preserving file line endings when putting Vim registers
+
+At `c347d208` (tree `b3a842ddc375`), `p` and `P` use the file’s line ending when it has one consistent style. K1 considers the current text and the last saved version. In a mixed file, deleting the last CRLF and putting that line back preserves its ending. If neither version has a line break, the first incoming separator determines the style. A lone CR stays literal. The register retains its original bytes. A linewise put below an unterminated row leaves the new last row unterminated.
+
+**Mac development checks against the isolated #609 build.** Across 132 exploratory sessions including repeats, the number of exact file matches rose from 77 to 126. The permanent [register put comparison](../tests/parity/put_line_endings.py) used a private protocol v5 client with an in-memory clipboard. It checked every key, the write and undo against the [separate Rust terminal](#preparing-a-separate-rust-build-for-insert-keys) (`6c4648e6c7a0`).
+
+The first run passed 11 of 13 groups. The driver lacked a control for displaying a lone CR. After a test-only correction, a later run passed 17 of 17 groups and the final run passed 12 of 12. Across 134 histories, 1,770 screens matched directly and 28 had independent checks. Each editor made 134 clipboard reads, 262 directly matching writes and six separately checked writes. Strict comparison retained 12 differing histories, covering four CRLF endings, two Visual replacements, four multiline selections and two lone carriage returns. K1 passed `make check` and 1,210 sanitizer tests.
+
+**Checks against pinned Rust.** The initial run against `7f2a213e0d81` passed 91 of 92 groups. Four CRLF cases differed in one [Visual put group](../tests/parity/vim_visual_put.py). The same four cases matched 28 of 28 grids and eight of eight writes in strict mode against the #609 build. After test changes, two focused groups against the pinned terminal each matched 24 screens and four saves directly and checked four screens and four saves independently. A separate run including [trailing CR cases](../tests/parity/trailing_cr.py) passed 13 of 13 groups.
+
+**Per-key comparisons.** Twelve suites against the original driver (`a4cedb5a045f`) recorded 28,410 direct matches and 318 controls. The isolated #609 build of [the Rust key driver](../tools/oracle.rs) had SHA-256 `50d9efd5baf2da74578ed9db84c6ba7ef0e36654bb96f439d7578702349ec5e8`.
+
+| Visual key states | Direct matches | Separate checks |
+| --- | ---: | ---: |
+| Original `80d78e10` driver | 1,690 | 174 |
+| Isolated #609 driver | 1,702 | 162 |
+
+The 12 states that moved to direct matches included undo fields and a selection mark. The #609 driver also gave 3,520 direct movement matches and three controls, plus 1,947 direct source action matches and six controls.
+
+**Open results against the separate build.** Of 75 unresolved key states, 48 involved Insert arrows on CRLF lines, 16 involved restarting multiple cursors and 11 involved repeating an erase with dot. The JSON results for these three sets were byte-identical before and after `c347d208`.
+
 ### Sending a ping to one ready language server
 
 At `4938c112` (tree `b05627dc`), setting `keys.normal.F6 = "DoPing"` sends one empty `workspace/symbol` query per press. A count repeats the action. K1 chooses the first ready server attached to the current file, then falls back to the first ready connection in startup order. It leaves pending lookups alone and never starts a server for a ping. With no ready connection it sends nothing.
