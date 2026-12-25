@@ -202,6 +202,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Reading tmux 3.3a’s numeric passthrough flag
+
+At `02cdc9f4` (tree `74287575`), K1’s [read-only viewer check](../terminal/tmux-viewers.k1) recognizes `1` as well as `on` and `all` for passthrough. Other values keep images in block mode. The terminal name, viewer and RGB checks still apply.
+
+The diagnostic used the earlier Debian executable (`3099ea6df99e`) in a private QEMU guest with tmux 3.3a. Local copies of `xterm-256color` supplied the simulated terminal names. The bounded query found a matching viewer with both RGB capabilities. Across four samples the grid still showed 12 blocks and zero image placements.
+
+Two paired cycles compared `show -gv` with the `list-panes` format. Both cycles returned `off` and `0` for disabled passthrough, then `on` and `1` for enabled passthrough. Each formatted report contained 7,171 bytes. The four queries took 43, 52, 48 and 42 ms. The earlier binary timed out on the numeric fixture.
+
+The revised Mac development build passed self-check, `make check`, 22 focused sanitizer checks, 1,259 tests in the full sanitizer run and seven viewer tests. In private tmux 3.8 sessions, the [split-pane driver](../tests/parity/tmux_images.py) repeated the explicit 16×16 image upload and 128, 112, 128, 112 and 128 cell counts against each of `7f2a213e0d81` and published Red 0.17.0. K1 alone ran the simulated single, linked, mixed and same-size automatic cases. The driver can now use the Debian definition without `tic`.
+
 ### Requesting a suggestion in a focused Insert view
 
 At `8275160d` (tree `b509fe61`), `:Copilot complete` enters Insert mode and requests a suggestion. A `RequestInlineCompletion` binding requires a focused Insert view. K1 rejects stale replies. An unknown command such as `:Copilot request` shows usage and sends no text. Before the fix, the regression test saw a suggestion for that command.
@@ -350,7 +360,7 @@ The additional comparisons against complete Linux Rust `80d78e10` passed within 
 
 **Focused Debian retry.** In a fresh guest, the unchanged `3099ea6df99e` terminal passed three repeats of the inactive Git message method in 22.328 seconds. Each repeat used both subcases and the original deadlines. The original marker timeout remains unexplained.
 
-The diagnostic guest also used local copies of `xterm-256color` as temporary terminfo aliases. The forced Rust stage ran, but the K1 automatic image placement timed out. This extra trial reported `PROCESS_FAILED`. No full process sweep was repeated in that trial.
+The diagnostic guest also used local copies of `xterm-256color` as temporary terminfo aliases. The forced Rust stage ran, but the K1 automatic image placement timed out. This extra trial reported `PROCESS_FAILED`. No full process sweep was repeated in that trial. The [numeric flag diagnostic](#reading-tmux-33as-numeric-passthrough-flag) used this same executable.
 
 ### Checking that picker icon settings take effect
 
