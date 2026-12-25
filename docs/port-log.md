@@ -198,6 +198,19 @@ The first Mac development run passed 43 of 44 cases. Searching for `eV` crossed 
 
 The complete Rust run also covered 78 other Markdown histories with 643 matching screens and 156 saves per editor, five tag cases with 60 control screens and ten saves per editor plus ten extra Rust saves, and seven click cases. K1 passed 23 focused checks and 1,029 sanitizer tests. Seven separately selected Rust library tests for selection passed.
 
+**Layout time and scratch space.** An optimized Mac helper compared the development code just before reserving space for lists with the final code at `d706b65`. All 645 K1 inputs outside the tests matched the final revision. Each width used 11 alternating pairs of processes. Each process ran one warm-up batch and five measured batches of four layouts each. The times below are medians of the process medians, in microseconds per layout.
+
+| Tables in one reply | Width in columns | Before (µs) | After (µs) | Peak bytes reserved before | Peak bytes reserved after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One 256-row table | 24 | 510.74 | 398.79 | 4,111,496 | 2,620,792 |
+| One 256-row table | 42 | 390.20 | 299.83 | 2,620,792 | 1,572,504 |
+| One 256-row table | 96 | 312.18 | 230.64 | 2,358,720 | 1,310,432 |
+| 256 one-row tables | 24 | 359.25 | 309.20 | 2,801,136 | 2,229,792 |
+| 256 one-row tables | 42 | 401.76 | 327.78 | 2,882,864 | 1,834,576 |
+| 256 one-row tables | 96 | 397.01 | 325.82 | 2,882,864 | 1,834,576 |
+
+The final layout took less time in all 11 pairs at each width for both workloads. The line counts and checks on the last rows agreed. The measurement covered CPU work through `panel-lines`, including row construction and sampling scratch reservations starting at 262,144 bytes. It excluded drawing and did not measure total memory. A guest was active. The one-minute load averages were about 5.92 for the single table and 6.93 for the many small tables.
+
 ### Showing character references and following displayed file paths
 
 At `e43564d` (tree `0f1bd0bf`), Markdown replies decode named and numeric character references. For example, `&#x96EA;` displays as 雪 in prose and stays literal inside code. For an automatic file link with escaped punctuation, K1 checks the full displayed filename. An explicit Markdown link keeps its own destination.
