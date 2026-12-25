@@ -185,6 +185,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping the next Vim edit on target after dragging in Insert mode
+
+Start with `abcdef`, press `i`, drag across `bcd` and press `d`. The file now reads `aef`. At `3816c65` (tree `02e11752`), Escape keeps the cursor on `e`, so the next `x` leaves `af`. The earlier K1 build left `ef`. A [focused test](../tests/text-mouse.k1) first found the cursor at offset zero instead of one.
+
+Deleting a selection with `d` or `x` finishes the deletion before typing starts. With `c`, the change and replacement text share one undo step. A mapped `MoveRight` stays with typing. Plain clicks still allow the arrow keys and Delete, and edits before and after the click undo independently. A separate check used local Neovim 0.12.6.
+
+In a Mac development comparison against complete Rust `80d78e10` (`7f2a213e0d81`), matching drag histories rose from 80 of 140 to all 140. The protocol v5 client kept clipboard data in memory. The histories included typing, cancellation and the next `x`. K1 passed `make check`, 1,035 sanitizer tests and 41 process tests. All 51 development comparison groups passed before the final test-only changes.
+
 ### Reporting the caret for rectangular selections on macOS
 
 At `b056d83` (tree `bcfee327d19c`), K1 reports `VisualBlock` mode and the active caret to AppKit. A single continuous range across a rectangle would include text outside the selection and a line number. The [K1 test](../desktop/accessibility.k1) checks the caret in a fresh file and after three earlier selections.
