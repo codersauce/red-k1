@@ -370,6 +370,10 @@ The guest verified 1,880 inputs. The ordinary, optimized and sanitizer runs pass
 
 Three earlier comparisons against the complete Linux Rust `80d78e10` terminal passed. The 64 immediate search histories covered 1,020 direct frames, ten controls and 128 saves per editor. Four file switches produced 18 events with three cursor readings each. Eleven clipboard histories checked 161 frames, six effects and 22 saves per editor.
 
+**Focused Debian retries.** The verified terminal (`9fbc0ad87f8e`) and test files stayed unchanged. With both the parent pseudo-terminal and the attaching client at 96×26, the initial and repeated three-search runs again stopped at `explicit`. Three paired repeats of each of four cases also showed differences at that size.
+
+With parent sizes 80×24, 96×20 and 95×26, the same three cases (`explicit`, `explicit-twice` and `pending-find`) passed at each size with 30 events per run. A separate traced run at 80×24 repeated that result. In the `loading` case K1 still reported four events to Rust’s five, missing `EnterSearch`. Both the same-size checks and the loading difference remain open. The retries covered only these cases.
+
 ### Joining lines within the selected rows
 
 At `059071a` (tree `10be7c65`), a count on a Visual join applies once within the selected rows. A successful join returns to Normal mode, including when a function key invokes it. If joining or deleting text forms one combined character, the next edit starts after that character.
