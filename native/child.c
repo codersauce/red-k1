@@ -35,7 +35,7 @@ int rk_worker_deadline(int seconds, int status) {
 }
 
 /* Endpoints in fds[] are stdin, stdout, stderr from the editor's side. */
-int rk_spawn(char *const argv[], int fds[3], const char *cwd, char *const env[]) {
+int rk_spawn(char *const argv[], int fds[3], const char *cwd, char *const env[], int new_session) {
     int pairs[3][2], opened = 0, rc;
     posix_spawn_file_actions_t actions;
     posix_spawnattr_t attr;
@@ -61,7 +61,15 @@ int rk_spawn(char *const argv[], int fds[3], const char *cwd, char *const env[])
     }
     /* Don't let a worker keep unrelated launcher or session pipes alive.
      * The three dup2 actions above supply all the descriptors it needs. */
-    short flags = POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGDEF;
+    /* A session leader starts its own group and cannot read a password
+     * from the editor's controlling terminal. Do not set both flags. */
+    short flags = POSIX_SPAWN_SETSIGDEF;
+#ifdef POSIX_SPAWN_SETSID
+    flags |= new_session ? POSIX_SPAWN_SETSID : POSIX_SPAWN_SETPGROUP;
+#else
+    (void)new_session;
+    flags |= POSIX_SPAWN_SETPGROUP;
+#endif
 #ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
     flags |= POSIX_SPAWN_CLOEXEC_DEFAULT;
 #elif defined(__GLIBC__)
@@ -75,7 +83,7 @@ int rk_spawn(char *const argv[], int fds[3], const char *cwd, char *const env[])
     sigaddset(&defaults, SIGPIPE);
     sigaddset(&defaults, SIGXFSZ);
     rc = posix_spawnattr_setsigdefault(&attr, &defaults);
-    if (!rc) rc = posix_spawnattr_setpgroup(&attr, 0);
+    if (!rc && (flags & POSIX_SPAWN_SETPGROUP)) rc = posix_spawnattr_setpgroup(&attr, 0);
     if (!rc) rc = posix_spawnattr_setflags(&attr, flags);
     if (!rc) rc = posix_spawnp(&pid, argv[0], &actions, &attr, argv, env ? env : environ);
 done:

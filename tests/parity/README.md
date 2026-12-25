@@ -467,7 +467,10 @@ python3 tests/parity/prepare_lsp_reference.py /path/to/red .cache/lsp-ref
 cargo build --locked --offline --release -p red --bin red --manifest-path .cache/lsp-ref/Cargo.toml
 python3 tests/parity/lsp_output.py .cache/lsp-ref/target/release/red --updated
 python3 tests/parity/lsp_output.py .cache/lsp-ref/target/release/red incremental blocked blocked-peer --updated --strict
+python3 tests/parity/lsp_processes.py .cache/lsp-ref/target/release/red --updated --strict
 ```
+
+[The process check](lsp_processes.py) compares the process group and session of each local server and its helper. The helper answers a probe after a normal exit. It must disappear with the server if shutdown or initialization stalls. The fixture uses file locks to observe exit and a stop file to release surviving helpers.
 
 A paused reader can resume with a newer full snapshot. The exact number of intermediate full versions depends on when the pipe fills. The driver reports different sequences and checks the old client's behavior separately when it announces a failure but keeps writing. `--strict` also requires identical intermediate versions and process outcomes. Both client builds must preserve the document bytes, including the first undo and the final restoration.
 

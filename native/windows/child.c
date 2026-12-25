@@ -204,7 +204,8 @@ done:
     return result;
 }
 
-int rk_spawn(char *const *argv, int *fds, const char *dir, char *const *env) {
+int rk_spawn(char *const *argv, int *fds, const char *dir, char *const *env, int new_session) {
+    (void)new_session; /* All workers already use a private job and no console. */
     return spawn(rk_command(argv), fds, dir, env);
 }
 

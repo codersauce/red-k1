@@ -12,6 +12,16 @@ from terminal_test import BINARY, Editor
 SERVER = Path(__file__).with_name("lsp_server.py").resolve()
 
 
+@unittest.skipIf(sys.platform == "win32", "Unix process sessions")
+class ServerLifetimeTest(unittest.TestCase):
+    def test_only_an_unresponsive_server_takes_its_helper_with_it(self):
+        from parity.lsp_processes import CASES, run
+
+        for mode in CASES:
+            with self.subTest(mode=mode):
+                self.assertEqual(run(BINARY, False, mode), (True, mode == "normal"))
+
+
 class MatchingServersTest(unittest.TestCase):
     def test_exact_names_pack_defaults_and_disabled_servers(self):
         from parity.multi_servers import trial
