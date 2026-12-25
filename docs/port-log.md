@@ -46,6 +46,7 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `60e0a2d` | 6,308 | 2,750 | 3,554 | 4 |
 | `c41e45e` | 6,308 | 2,669 | 3,635 | 4 |
 | `8e21226` | 6,308 | 2,553 | 3,751 | 4 |
 | `64dbc1b` | 6,308 | 2,432 | 3,872 | 4 |
@@ -59,13 +60,13 @@ The [bundled runtime files](#showing-the-document-symbols-filter-before-results-
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `c41e45e`, 116 new partial records brought the total to 1,959. They cover 109 Rust tests and seven editor actions. All 1,843 earlier records stayed unchanged. The 2,434 distinct test references resolved in 392 file revisions across 74 commits. Both catalogs were regenerated and all five scope tests passed.
+At `60e0a2d`, 81 new partial records brought the total to 2,040. The additions cover 45 editor actions and 36 Rust test counterparts, including 27 editing cases, five Revide cases and four Markdown panel cases. All 1,959 earlier records stayed unchanged. The 2,628 distinct test references resolved in 415 file revisions across 78 commits. Five scope tests and `make check` passed. Both area reports matched their inventory totals.
 
-**Coverage by area at `c41e45e`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Overall, partial checks cover 1,640 of 1,807 entries outside the Rust tests and 1,029 of 4,501 Rust tests. No entry has full verification. The four blocked entries cover native Intel Mac and Windows execution. Both inventories still fail `--accept`.
+**Coverage by area at `60e0a2d`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Overall, partial checks cover 1,685 of 1,807 entries outside the Rust tests and 1,065 of 4,501 Rust tests. No entry has full verification. The four blocked entries cover native Intel Mac and Windows execution. Both inventories still fail `--accept`.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 285 | 162 | 0 | 447 |
+| Editor actions | 330 | 117 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
 | Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
@@ -76,7 +77,9 @@ At `c41e45e`, 116 new partial records brought the total to 1,959. They cover 109
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
 | Workflows | 22 | 1 | 0 | 23 |
-| Rust tests | 1,029 | 3,472 | 0 | 4,501 |
+| Rust tests | 1,065 | 3,436 | 0 | 4,501 |
+
+At `c41e45e`, 116 new partial records brought the total to 1,959. They covered 109 Rust tests and seven editor actions. All 1,843 earlier records stayed unchanged. The 2,434 distinct test references resolved in 392 file revisions across 74 commits. Both catalogs were regenerated and all five scope tests passed. Partial checks covered 1,640 of 1,807 entries outside the Rust tests and 1,029 of 4,501 Rust tests.
 
 At `8e21226`, 121 new partial records brought the total to 1,843. The additions covered 82 Vim bindings, 26 editor actions and 13 Rust tests. All 1,722 earlier records stayed unchanged. The 2,113 distinct test references resolved in 363 file revisions across 66 commits. Partial checks covered 1,633 of 1,807 entries outside the Rust tests and 920 of 4,501 Rust tests.
 
