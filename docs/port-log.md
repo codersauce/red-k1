@@ -251,6 +251,10 @@ The run also included three Insert indentation groups that required the #597 cha
 
 Sequential positions started at 1 and advanced by one per update. Distant positions alternated between 1 and `8 × target count − 1`. All final sums agreed. Updating the remaining targets together took less time for sequential positions and more for distant positions with 128 and 8,192 targets. A guest was active. The test excluded setup, document edits, rendering, cursor movement and input.
 
+**Apple Silicon archive.** The frozen `e0b3516e` terminal (`38db14490649`) passed self-check, 22 keyboard checks, 63 replays and 1,191 tests in each ordinary, optimized and sanitizer run. Of 652 process tests, 649 passed and three skipped in 312.438 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 3,106 ms for 100,000 moves and redraws with a Debian guest, builds and tests running.
+
+Static x64 checks passed for the Windows console (`5f21bb95f819`) and desktop (`ce5fd01c4d0a`), and for the Intel Mac terminal (`4fa36b52faee`) and desktop (`f105549caba5`). These checks did not launch those binaries.
+
 ### Keeping the first input while a Lua listener registers
 
 At `1f5f445e` (tree `e25614f09739`), K1 retains early input for the initial configured Lua worker, window and document generation. After registration, the bounded queue accepts input only for declared listeners. Before dispatch, K1 [checks the subscription and the original view](architecture.md#memory-ownership) again. A stale startup observation can record an event in the plugin’s shared settings but cannot edit the document, move the cursor or write workspace history.
