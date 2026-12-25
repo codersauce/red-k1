@@ -215,6 +215,17 @@ An early build hid the local branch label when it declined the common directory.
 
 The Mac development [path comparison](../tests/parity/git_locations.py) covered seven paired branch and status cases against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run added six K1 rejection checks. The [process tests](../tests/git_locations_test.py) covered status, local indexing and Helix navigation. Another case changed a pointer after an allowed plugin call. Nine early focused checks, 32 process tests, `make check` and 1,281 sanitizer tests passed.
 
+The wider Mac development run against `7f2a213e0d81` passed all 36 groups. The grid counts include separate Git marker checks.
+
+| Suite | Groups | Cases | Results |
+| --- | ---: | ---: | --- |
+| Git counts | 3 | 11 | Count and refresh workflows |
+| Git status | 4 | 18 | 24 styled screens and 21 Lua replies |
+| Git jumps | 3 | 13 | Delayed jumps |
+| Marker order | 1 | 4 | Independent color checks |
+| Git ranges | 14 | 67 | 527 grids, 527 index checks and 67 HEAD checks |
+| Helix changes | 11 | 52 | 340 grids and 109 saves per editor |
+
 ### Cancelling a pending Vim count with Escape
 
 At `32ae2f69` (tree `fae34270`), type `2`, press Escape and type `dd` to delete one line. In Normal and Visual modes, unbound Ctrl-[ and Ctrl-C also cancel a count. Explicit bindings still receive their counts. While a Visual command waits for a character or text object, the first Escape cancels that argument and keeps the selection. A second Escape leaves Visual mode. Cancellation preserves the last change for dot.
