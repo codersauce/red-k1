@@ -193,6 +193,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Adding several Vim cursors with one count
+
+On four equal lines, pressing `2` then Ctrl-Down now adds two cursors below the original one. Before `cc9022d` (tree `7d12774b`), both that sequence and its F7 mapping added only one. Rows too short for the requested column stay untouched. The [K1 cases](../tests/vim-multi.k1) also cover an insertion point after the final newline. Tab followed by Ctrl-N can still select the word on the last visible line.
+
+The Mac development checks used the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and a separate key oracle (`a4cedb5a045f`). In the temporary experiments, 1,399 of 2,966 vertical movement states and 1,020 of 1,064 count states matched initially. A further 22 of 520 motion histories showed differences. After the change all 8,208 states across 1,007 histories matched.
+
+The permanent [multiple-cursor suite](../tests/parity/multi_cursor.py) initially found six remaining differences on rows of uneven length. Its final run matched 1,143 of 1,143 states. A separate [file comparison](../tests/parity/multi_cursor_writes.py) against published Red 0.17.0 on macOS matched 218 screens and 50 saves per editor across 25 histories. K1 passed `make check` and 1,073 sanitizer tests.
+
 ### Explaining a rejected workspace file operation
 
 At `07a300c` (tree `d0c1d1a1`), K1 identifies a symbolic link in a workspace path without following it. It also reports when a target is not a regular file or exceeds the file size limit.
