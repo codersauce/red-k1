@@ -219,6 +219,8 @@ The expanded development run passed all ten histories against each of the origin
 
 Before the final settings assertion and an additional K1 unit test, the same K1 implementation passed 33 of 33 groups against the complete pinned terminal. The run included the ten startup cases, definition errors, messages, multiple servers, RPC, ping, hover initialization and four output cases with two independent stalled-reader checks. The setup comparison matched 29 CLI reports and 55 styled screens. K1 passed 71 process tests and 1,244 sanitizer tests at that stage, then 25 focused sanitizer tests after the test additions.
 
+The clean Apple Silicon archive at `a74076d0` (terminal SHA-256 prefix `683c9dd38fb1`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,245 tests in each ordinary, optimized and sanitizer run. The process suite passed 659 with three skips in 303.340 seconds. Strict signature verification and hidden AppKit checks passed, including native input and a 1080×680 capture. The benchmark took 1,961 ms for 100,000 moves and redraws with a guest and unrelated checks active.
+
 Static checks at `a74076d0` verified the Windows x64 console (`692a03b199bd`) and GUI (`70ce1e0c5669`) subsystems, system DLLs and resources. The Intel Mac terminal (`9d51d65280c7`) and app (`d216837b1d92`) passed architecture and local signature checks. These checks did not launch the applications.
 
 ### Giving the Lua authoring worker its own deadline
