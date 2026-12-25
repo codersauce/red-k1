@@ -2678,6 +2678,15 @@ The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin r
 
 Neither trial tested the complete upstream revision at `119a2d73`.
 
+**Third isolated Rust trial.** Starting with the [line ending tree](#counting-word-endings-across-blank-lines) `f60f61b4` on `80d78e10`, the Mac comparison added `src/editor.rs` changes from #596, the `src/editor.rs` and `src/window.rs` changes from #611, then #616 including `tests/movement.rs`. The resulting tree was `fae77dfc7106fa659121ed80211fe9f8e0a101cd`. The full diff against the pin had 118 additions and 96 deletions. The Cargo manifest and lockfile stayed unchanged.
+
+The same locked offline release build took 122 seconds. The exact movement test passed with 147 tests filtered out. The comparison target stayed at `80d78e10`.
+
+| Rust terminal for the third trial | SHA-256 |
+| --- | --- |
+| Preserved release build | `01912d1f39a5cde96fa821b5e90ec3c9553cef04476e3f6dc9e922ef8a458122` |
+| Separate `red` executable after the test build | `2bbce36e8d0ee291f0f3fbb9d0b12b234fb29da08edb4e1b2326733d4f1e1b5d` |
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
