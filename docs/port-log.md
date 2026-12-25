@@ -336,6 +336,12 @@ The guest verified 1,875 inputs. Ordinary, optimized and sanitizer runs passed 1
 
 Against the complete Linux Rust `80d78e10` terminal, nine signal and three input histories retained 12 independently checked differences. The 51 Vim column histories matched 570 frames directly and 76 through separate controls, with 102 saves per editor. Ten multiple-cursor histories matched 85 screens and 20 saves per editor.
 
+**Focused output diagnostics.** On the unchanged Debian executable (`77e7cb6b28f4`) with the original files and deadlines, the CLI self-check test passed five of five repeats. The cause of its earlier timeout is unknown. Both output tests still failed at line 182 in all five repeats each.
+
+All 80 empty pseudo-terminals tested in raw mode stayed blocked after 13,824 bytes. With the editor running, four methods repeated five times produced 20 observations. In 11 the queue became writable again during the first 50 ms check. Those 11 needed one refill and the other nine needed none. All 20 then passed without reaching 4 MiB.
+
+The test-only change at `a597ec5` allows up to eight attempts to fill the queue. The 4 MiB total limit and requirement for 50 uninterrupted milliseconds without write space remain unchanged. Five rounds of six focused tests passed on each of the Mac (`c5a54cd781d3`) and Debian (`77e7cb6b28f4`) terminals with only `terminal_test.py` changed.
+
 ### Keeping the cursor aligned with a complete displayed character
 
 At `cb5bea3` (tree `1dafbe33`), K1 uses the full grapheme, the sequence that forms a displayed character, to calculate columns and vertical edit targets. The [grid](../screen/grid.k1) clears any leftover cells when new text overlaps a glyph wider than two columns. The [accessibility test](../desktop/accessibility.k1) verifies that all four cells in one example point to the same starting text offset.
