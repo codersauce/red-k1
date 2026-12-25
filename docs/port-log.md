@@ -217,6 +217,10 @@ With an independent one-second deadline, a blocked read ended in 1.041 seconds a
 
 The last build added only the four `plugins/` changes from `80d78e10` through `b8d11d27`, with 72 additions and 29 deletions. Tree `fbb7d8c1cf8eaa80d66c97616331db6512dff8d8` built in 118 seconds using the same locked offline Mac release command. The terminal SHA-256 was `8eb1f412f6c3a2f689ad01486a521718e18e8eb0e9a99bb2c852314fed0d8bc8`.
 
+The frozen Apple Silicon archive at `f7eeb810` (terminal SHA-256 prefix `23d11667ddfc`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 K1 replays and 1,243 tests in each ordinary, optimized and sanitizer run. The process suite passed 658 with three skips in 295.909 seconds. Strict signature verification and hidden AppKit checks passed, including text input, undo, native wheel movement and a 1080×680 PNG. The benchmark took 1,890 ms for 100,000 moves and redraws with a Debian QEMU guest and other checks running.
+
+The frozen rerun used only `8eb1f412f6c3` as its Rust reference. All 439 plugin authoring checks matched, including replies, exit status and file contents.
+
 Static checks at `f7eeb810` verified the x86-64 architecture and local signatures of the Intel Mac terminal (`8e82763a103d`) and app (`644af32dfeb1`). The Windows x64 console (`6ce315745e9e`) and desktop (`43bc4438c0f4`) passed resource and subsystem checks. These checks did not launch the applications.
 
 ### Isolating Rust startup and worker timeout changes
