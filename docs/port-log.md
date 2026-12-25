@@ -196,6 +196,17 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Preparing a separate Rust build for Insert keys
+
+The offline Mac comparison started with `80d78e10` and its original locked dependencies, including Vimlet 0.2.1. The source and `default_config.toml` changes came from [PR #573](https://github.com/codersauce/red/pull/573) (`0479d2da`), [PR #591](https://github.com/codersauce/red/pull/591) (`e377d27e`) and [PR #597](https://github.com/codersauce/red/pull/597) (`a8418530`). For block support the build also included intervening changes to `file_vim.rs` and `file_vim/apply.rs` through the parent of `e377d27e`.
+
+Two context adjustments retained the renamed `with_line_ending` and compatible imports. The resulting `insert_keys.rs`, its tests and `file_vim/insertion.rs` matched `a8418530` exactly. The changes spanned 26 files, with 2,864 additions and 193 deletions. The resulting Git tree was `08127d7ee3a276f387bab2e6e4262cfe42c98071`.
+
+- The command `cargo build --locked --offline --release -p red --bin red -j4` took 2 minutes 3 seconds. The terminal SHA-256 was `b18b8b7a7d6a3e6e98ef11a1fe23e98bfa248d689160f078881075a0f4d0035c`.
+- The Rust library test executable had SHA-256 `2d2c1969c5b183754735f74fc844557fef5cf4c802809b6d6723f1deea3f1dd0`. The `editor::insert_keys::tests::` filter selected 23 tests. All passed, with 3,515 others filtered out.
+
+The compiler warned that `type_completion_in_block` was unused. These checks leave broader block editing and suggestions unverified. The main editor comparison stays at `80d78e10`.
+
 ### Keeping a blocked Insert arrow in the same undo step
 
 At `45fc1432`, an arrow that cannot move the cursor leaves the insertion in one undo step. Dot repeats the whole insertion. Moving within a new line keeps its indentation. Leaving the line removes untouched automatic padding. Whitespace typed or pasted by the user stays in place.
