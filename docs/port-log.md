@@ -220,6 +220,8 @@ The [terminal graphics suite](../tests/parity/terminal_graphics.py) ran against 
 - iTerm2 matched 49 stages directly with one sizing check. Sixel matched 15 directly with 35 sizing checks.
 - The driver checked 12 protocol choices, the separate simulated tmux fallback and three invalid images.
 
+Static checks at `4a2a49b6` verified the Windows x64 console (`08c0ec8f83ab`) and GUI (`5efce57611d4`) subsystems, system DLLs and resources. The Intel Mac terminal (`d484ac569988`) and app (`637a618adbb9`) passed x86-64 architecture and local signature checks. These checks did not run the binaries.
+
 ### Checking that picker icon settings take effect
 
 At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
