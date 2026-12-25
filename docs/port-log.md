@@ -216,6 +216,8 @@ The register suite included 28 new cases with 898 frames and 56 saves per editor
 
 Against `7f2a213e0d81`, all nine pointer groups passed. Twelve Insert histories matched 87 screens and 39 saves per editor. Another 41 selection histories matched 187 screens and 82 saves per editor. The 13 key suites against the [arrow comparison driver](#isolating-the-rust-insert-arrow-change) (`188bfc4561db`) yielded 30,175 direct matches and 306 controls. K1 passed `make check`, 1,178 sanitizer tests and 15 clipboard and macro process tests.
 
+The clean Apple Silicon archive at `4360c6c3` (terminal SHA-256 prefix `cd4b2aeb5a4f`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,178 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 282.699 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks, including multiple cursors and a 1080×680 capture. The benchmark took 1,950 ms for 100,000 moves and redraws. A guest and other checks overlapped parts of validation.
+
 ### Choosing a line ending for each Vim Insert paste
 
 At `6eda78cf` (tree `68c57c2e`), each cursor uses the target row’s line ending when pasting in Insert mode. An unterminated final row takes the preceding row’s ending. The [K1 checks](../tests/insert-endings.k1) cover registers, repeat and undo. Plain `o`, `O` and Enter still insert LF as in the pinned editor, so these commands can introduce mixed endings.
