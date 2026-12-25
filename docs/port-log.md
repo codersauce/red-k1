@@ -208,6 +208,8 @@ The first full sanitizer run passed 1,156 of 1,159 tests. Three plugin request t
 
 The final [event comparisons](../tests/parity/search_events.py) covered 51 searches and 372 events against complete Rust `80d78e10` (`7f2a213e0d81`) and 11 searches and 80 events against published Red 0.17.0. The cases included 260 startup writes. Both comparisons checked the manual preview separately. The three headless startup cases retained the known difference when no size was available.
 
+The frozen Apple Silicon archive at `d46e2516` (terminal SHA-256 prefix `77db1683af26`) passed self-check, 22 keyboard checks, 63 replays and 1,159 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 288.299 seconds. The signed desktop passed strict verification and hidden AppKit checks. The benchmark took 1,904 ms for 100,000 moves and redraws with a guest active.
+
 ### Anchoring Kitty images to text cells inside tmux
 
 At `67b64514` (tree `044c3991`), explicitly setting `markdown_images = "kitty"` inside tmux anchors images to text cells in the pane. With focus events enabled, K1 resends visible images when the pane regains focus. This mode needs a Kitty-compatible terminal, true color and tmux passthrough. K1 leaves automatic detection and tmux settings unchanged.
@@ -265,6 +267,8 @@ The frozen terminal repeated all 47 groups against `27466a6789e8` with the same 
 | Helix clipboard | 38 | 315 grids and 135 effects | Three pairings also checked 15 frames, four OSC 52 writes and two saves |
 
 The Intel Mac terminal and desktop (`995fba7de0c5`, `09e1712b0876`) and Windows x64 console and GUI (`dfdc03092e71`, `7f26e9175e29`) passed static checks without execution.
+
+**Windows under Wine 8.** An offline guest ran the `dc09ead0` Windows pair and verified seven hashes three times. The checks covered the console, Helix, Lua, session ownership, ten runtime exports, seven filetype cases and cleanup across 26 folders. Both the frame (`45299fca9286`) and picture (`12d4b8984539`) passed verification. The starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. The 1,010-byte draft stayed intact. The run did not test native Windows or Insert register bindings specifically.
 
 ### Reporting the first POSIX shutdown signal
 
