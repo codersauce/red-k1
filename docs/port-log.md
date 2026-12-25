@@ -215,6 +215,8 @@ An earlier build before the last selection and storage changes passed 62 of 62 g
 
 Three new checks failed initially. The final build passed `make check`, 1,231 sanitizer tests and 14 process tests. The 31 [focused sanitizer checks](../tests/helix-clipboard.k1) included 32 replacement cycles.
 
+The final Mac development build also checked seven [Matchit](../tests/parity/matchit.py) cases for selecting around a match against `7f2a213e0d81`. It matched 42 screens directly, checked four #535 controls and verified 14 saves per editor.
+
 ### Clearing a pending Vim count on a text click
 
 At `80ffc9d6` (tree `f578e8e0`), pressing the mouse in document text clears an idle Normal-mode count. Hovering or pressing Escape while idle keeps the count. Double, triple and quadruple clicks depend on physical presses. After a single click, `x` deletes one character at the new position. A private Neovim 0.12.6 UI check confirmed that result after `2`, `3`, `4` and `3` followed by Escape.
@@ -243,6 +245,10 @@ Retrying `make bench` rebuilt the terminal (`488aae3d14af`), so the additional b
 The rebuilt terminal passed a separate self-check, 63 K1 replays and the full process suite. Of 653 methods, 650 passed and three skipped in 283.525 seconds. It repeated all 19 groups against `7f2a213e0d81` with the same cases, counts and controls as the original executable. Its digest matched `488aae3d14af` before and after these checks.
 
 Static checks verified x86-64 architecture and local signatures on the Intel Mac terminal (`b9a6cc390c5e`) and desktop (`9b7be3e3f6e2`). The Windows x64 console (`ad4ca1cd6983`) and GUI (`8dd6de1dc5b6`) passed subsystem, system DLL and resource checks. These checks did not run the applications.
+
+**Windows under Wine 8.** An offline guest verified seven checksums at each of three stages for the unchanged `80ffc9d6` Windows pair. The smoke test covered private console input, plugins, the desktop, ten runtime files, tools, seven filetype cases, Lua and cleanup across 26 folders. The host verified the 1072×634 frame (`14f17c7777a2`) and 160×168 picture (`837cefd433db`), including seams and transparency.
+
+Restarts reused `trial` with starting, previous and latest checkpoint generations of `1/1/2`, `2/3/4` and `4/4/5`. The 1,010-byte prepared draft stayed intact and `Trial` used a separate folder. This run did not exercise click counts specifically or native Windows.
 
 ### Keeping Helix paste counts and panel input separate
 
