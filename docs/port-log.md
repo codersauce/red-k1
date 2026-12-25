@@ -215,6 +215,8 @@ The final development run passed all 43 groups against `7f2a213e0d81`, covering 
 
 The frozen Apple Silicon archive at `f1e31935` (terminal SHA-256 prefix `ff25965fe2de`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,234 tests in each ordinary, optimized and sanitizer run. Of 653 process tests, 650 passed and three skipped in 284.285 seconds. Strict local signature verification and hidden AppKit checks passed, including settings recovery and a 1080×680 capture. The benchmark took 2,002 ms for 100,000 moves and redraws with QEMU and other validation active.
 
+Against the complete pinned terminal (`7f2a213e0d81`), the frozen archive passed all 43 groups. It repeated the same 151 text, 55 register, 72 paste, 43 typed and 49 view histories with the same counts and controls as in development. This rerun excluded the separate bare-CR and terminal clipboard provider checks.
+
 Static checks passed on the Intel Mac terminal (`8496cf8b7077`) and desktop (`fadc7f4f7519`) and the Windows x64 console (`e464f7708494`) and GUI (`b1434a143e3f`). These checks did not run the binaries.
 
 ### Copying a Helix register while keeping Select mode
