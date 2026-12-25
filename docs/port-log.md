@@ -216,6 +216,8 @@ The [Mac process comparison](../tests/parity/lsp_processes.py) checked whether a
 
 The revised K1 and isolated Rust results agreed in all three cases in the initial run and three strict repeats. The Mac development build passed `make check`, optimized self-check, 1,273 sanitizer tests and 76 process tests in 67.508 seconds.
 
+A separate Mac check used the `be6b7e21` development build, the [long-line driver](../tests/parity/long_lines.py) at `92bd4f67` and the additional `jump-target` case. Each comparison against `7f2a213e0d81` and published Red 0.17.0 matched 36 frames directly, with 11 independent controls and six saves. Against `01912d1f39a5`, all 47 matched directly and six saves matched. The primary checkout also passed `make check`.
+
 The ten output histories against the isolated Rust terminal again verified the expected document content and the order at requests and saves. Eight intermediate sequences of full-document updates differed.
 
 **Static builds.** At `be6b7e21`, both Intel Mac x86-64 builds passed local signature checks (terminal `e521394deefc`, desktop `a35a52e1232d`). The Windows x64 console (`7f25d0cc4c43`) and desktop (`493bc3ec4ab1`) passed subsystem, DLL and resource checks. The compiler warned that the Windows branch of `wait-for-drain` left its `waiting` argument unused.
