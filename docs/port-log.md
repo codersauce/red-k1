@@ -196,6 +196,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Reporting the first POSIX shutdown signal
+
+At `accef856` (tree `977761e0`), K1 retains the first close request when the shell and terminal send more than one signal. After saving recovery data and restoring the terminal, K1 reports the first signal to the parent.
+
+An isolated Mac helper tested all nine ordered pairs of SIGHUP, SIGINT and SIGTERM. It reported the first signal in three of nine cases before the change and all nine afterward. In 12 earlier private terminal trials with unsaved edits, recovery, terminal settings and the original file all passed their checks. Four mixed-signal trials at 0.5 ms spacing reported the second signal.
+
+The final Mac development run tested six mixed sequences twice at each spacing, 0.5 ms and 5 ms. All 24 trials reported the first signal and passed recovery and terminal restoration checks. K1 passed `make check` and 36 [terminal process tests](../tests/terminal_startup_test.py). These trials exercised K1. The [upstream review](#upstream-source-and-dependency-check) of PR #605 covered source only.
+
 ### Binding backward deletion in Vim Insert mode
 
 At `7ad138cb` (tree `596113af`), K1 accepts two new [Insert bindings](compatibility.md#vim-insert-bindings). The default key map stays unchanged. For example, these settings map Ctrl-W to delete the previous word and Ctrl-U to delete back to the indentation, then to the start of the line. The optional Ctrl-C entry returns to Normal mode.
@@ -234,6 +242,10 @@ The final Mac development run against `b18b8b7a7d6a` covered 125 histories with 
 | 65,536 copies of `猫` followed by two spaces | 4 | 1,163,322.75 | 1,169,500 |
 
 The revised lookup was faster for a short final word and slower on both long single-word inputs. Scratch arena usage did not increase in any pair. The test measured the lookup alone and excluded edits, layout, resident memory and typing latency.
+
+With the optional bindings disabled, the original Mac development change also passed 13 key suites against the [Rust driver with only the #597 change](#isolating-the-rust-insert-arrow-change) (`188bfc4561db`). These included 30,175 direct matches and 306 separate controls.
+
+**Apple Silicon archive.** The frozen `7ad138cb` terminal (`b1ac0593e9fd`) passed self-check, 22 keyboard checks, 63 replays and 1,123 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 294.846 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,869 ms for 100,000 moves and redraws with a guest, a Rust build and other checks active.
 
 ### Preparing a separate Rust build for Insert keys
 
