@@ -194,9 +194,15 @@ At `6aff307` (tree `c0434943`), reloading a file during a Git hunk check discard
 
 Only exit events for the bundled hunk reader and its dry run carry those identifiers. Navigation and the command that applies the patch do not carry them. The [ownership rules](architecture.md#memory-ownership) leave user plugin permissions and arguments unchanged. The [regression tests](../tests/plugin-process.k1) cover newer input, changes of pane or document, unrelated callbacks and the identities of queued processes.
 
-The first Mac candidate delivered the warning in 76 of 76 timing trials. The final isolated build used `161d663` with the six product and test files from `6aff307`. Its terminal (`87b48c26b13f`) delivered all 80 warnings. No patch ran, and every trial preserved the replacement bytes and Git index. It passed 45 focused sanitizer checks and the full 1,040-test sanitizer run. The process run had 30 passes and two skips.
+The first Mac candidate delivered the warning in 76 of 76 timing trials. The final isolated build used `161d663` with the six product and test files from `6aff307`. Its terminal (`87b48c26b13f`) delivered all 80 warnings. No trial applied a patch. Every trial preserved the replacement bytes and Git index. The build passed 45 focused sanitizer checks and the full 1,040-test sanitizer run. The process run had 30 passes and two skips.
 
 These trials verified cancellation on reload. The [earlier timeout](#keeping-the-edit-visible-after-a-scroll-or-jump) was untraced and its cause remains open.
+
+**Rejected Git ranges.** The isolated build passed 36 of 38 groups against the complete Rust `80d78e10` terminal. Five frames for rejected ranges lacked the `~` marker on row two in Rust. All five differences recurred against both that terminal and published Red 0.17.0.
+
+A separate timing probe saw the marker in all five K1 cases by the first sample, about 0.45 seconds after the command. Neither Rust terminal showed it then. Both showed it by about 5.1 seconds, including the final 60 ms wait.
+
+The test-only change at `00ae28a` calls the existing `first_sign` check in the [range driver](../tests/parity/git_range.py) before issuing those five invalid commands. With the same K1 executable, all five checks in three focused groups passed against each reference.
 
 ### Keeping the edit visible after a scroll or jump
 
