@@ -30,6 +30,83 @@
     assert(not b.data.dirty)
   }
 
+  fn(test-runtime) accepting-a-search-keeps-the-hit-selected-by-hand() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let t = a.install("targets.txt", "zero\none\none\none\n", :none).data.text.&
+    test-editor/keys(a, ["/", "o", "n", "e", "<Enter>", "g", "g", "/", "<Up>", "<C-g>"])
+    assert-equals(a.view().cursor, t.start(2))
+    test-editor/keys(a, ["<Up>", "<C-p>", "<Left>", "<Enter>"])
+    assert-equals(a.view().cursor, t.start(2))
+    a.key("n")
+    assert-equals(a.view().cursor, t.start(3))
+    test-editor/keys(a, ["?", "<Up>", "<C-t>", "<Enter>"])
+    assert-equals(a.view().cursor, t.start(1))
+    assert(a.backward)
+    test-editor/keys(a, ["g", "g", "/", "<Up>", "<C-g>", "<Esc>"])
+    assert-equals(a.view().cursor, 0)
+    assert(a.backward)
+  }
+
+  fn(test-runtime) changing-a-pattern-forgets-the-selected-hit() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let t = a.install("targets.txt", "start\none x\none y\none x\n", :none).data.text.&
+    test-editor/keys(a, ["/", "o", "n", "e", "<C-g>", " ", "x", "<Enter>"])
+    assert-equals(a.view().cursor, t.start(1))
+    test-editor/keys(a, ["g", "g", "/", "o", "n", "e", "<C-g>", "<BS>", "e", "<Enter>"])
+    assert-equals(a.view().cursor, t.start(1))
+  }
+
+  fn(test-runtime) a-manual-search-repeat-counts-hits-from-the-new-origin() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = "start\none a\nbetween\none b\none c\none d\nlast\n"
+    let t = a.install("targets.txt", original, :none).data.text.&
+    test-editor/keys(a, ["d", "/", "o", "n", "e", "<C-g>", "<Enter>"])
+    assert(t.matches("one b\none c\none d\nlast\n"))
+    test-editor/keys(a, ["/", "l", "a", "s", "t", "<Enter>", "g", "g", "."])
+    assert(t.matches("one d\nlast\n"))
+    test-editor/keys(a, ["u", "u"])
+    assert(t.matches(original))
+  }
+
+  fn(test-runtime) a-manual-hit-cannot-cross-a-document-change() {
+    for op in [false, true]: span[bool] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let t = a.install("targets.txt", "zero\none\none\n", :none).data.text.&
+      if op a.key("d")
+      test-editor/keys(a, ["/", "o", "n", "e", "<C-g>"])
+      a.begin-labeled(:user, "concurrent edit")
+      assert(a.edit(0, t.len(), "new\none\nnew\none\n"))
+      let _ = a.commit()
+      let cursor = a.view().cursor
+      test-editor/keys(a, ["<C-g>", "<Enter>"])
+      assert-equals(a.view().cursor, cursor)
+      assert(t.matches("new\none\nnew\none\n"))
+      assert(a.mode is :normal and a.search.pending.is-none())
+    }
+  }
+
+  fn(test-runtime) an-operator-match-stays-with-the-split-where-it-was-chosen() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = "zero\none\ntwo\none\n"
+    let t = a.install("targets.txt", original, :none).data.text.&
+    assert(a.split(true))
+    test-editor/keys(a, ["d", "/", "o", "n", "e", "<C-g>"])
+    let id = a.view().identity
+    // Model a focus change outside the prompt's own key handler.
+    a.focus = a.last-focus
+    assert(a.window-identity() != id)
+    let cursor = a.view().cursor
+    a.key("<Enter>")
+    assert-equals(a.view().cursor, cursor)
+    assert(t.matches(original))
+    assert-equals(a.msg, "buffer changed during operator search")
+  }
+
   fn(test-runtime) an-operator-cannot-move-or-edit-a-replacement-target() {
     let a = editor/new()
     defer editor/destroy(a)
@@ -86,6 +163,11 @@
         assert-equals(hits.before(start + 1), i + 1)
         assert-equals(hits.ended(start + 4), i)
         assert-equals(hits.ended(start + 5), i + 1)
+        assert-equals(hits.occurrence(0, start, false).!, i + 1)
+        assert-equals(hits.occurrence(0, start, true).!, n - i)
+        assert-equals(hits.occurrence(start, start, true).!, n)
+        assert-equals(hits.occurrence(start, start, false).!, n)
+        assert(hits.occurrence(start, start + 1, false).is-none())
       }
       assert-equals(hits.before(n * 9), n)
       assert-equals(hits.ended(n * 9), n)

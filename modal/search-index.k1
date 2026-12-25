@@ -110,6 +110,15 @@ ns for search-index {
     b.starts.as-size() + (b.first & u64/bitmask-low(byte % 64)).count-ones()
   }
 
+  // A search starts strictly beyond the original caret. The hit at
+  // the caret, if any, comes last after wrapping once.
+  fn occurrence(self, origin: size, target: size, backwards: bool): ?size {
+    let index = self.before(target)
+    if index >= self.count or self.start(index) != target return :none
+    let distance = if backwards self.before(origin) - index else index + 1 - self.before(origin + 1)
+    :some (if distance > 0 distance else distance + self.count)
+  }
+
   fn ended(self, byte: size): size {
     if self.blocks.is-empty() return match-index(self.ranges, byte + 1, fn hit. hit.to)
     if byte / 64 >= self.blocks.len() return self.count

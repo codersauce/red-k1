@@ -173,7 +173,7 @@ ns for app {
 
   fn preview-prompt(*self) {
     if not self.mode is :search return
-    if self.search.pending is :some op and not op.current(self) return
+    if not self.search.origin.current(self) return
     self.restore-search()
     if self.prompt.non-empty() and self.search-setting("incsearch") {
       self.seek-pattern(self.backward, 1, true, "")
@@ -214,8 +214,10 @@ ns for app {
     let n = c.matches.len()
     c.next = if previous (c.next - 1).max(0) else (c.next + 1).min(n)
     let text = if (c.next == n) c.original else c.matches.[c.next]
-    self.prompt = self.prompt-storage.store(text)
     self.prompt-at = if (c.next == n) c.cursor else text.len()
+    // An unchanged recall keeps a manually selected match.
+    if text == self.prompt return
+    self.prompt = self.prompt-storage.store(text)
     self.preview-prompt()
   }
 }

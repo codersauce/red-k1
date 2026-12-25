@@ -30,16 +30,14 @@ type search-results = {
   error: string
 }
 
-// The prompt can outlive a window or the revision on which its
-// operator started. No document or window pointer crosses that wait.
+// A prompt can outlive the window or the revision where it opened.
+// Keep identities, never document or window pointers, across that wait.
 type search-operator = { name: string, count: size, register: size, append: bool }
-type pending-search = {
-  window: size, document: size, generation: size, revision: size, op: search-operator
-}
+type search-origin = { window: size, document: size, generation: size, revision: size }
 type search-change = { op: search-operator, backwards: bool, pattern: string, tail: size }
 type search-result = { target: size, wrapped: bool }
 
-ns for pending-search {
+ns for search-origin {
   fn current(self, a: *app): bool {
     let b = a.active()
     self.window == a.view().identity and self.document == b.data.id and
@@ -48,7 +46,8 @@ ns for pending-search {
 }
 
 type search-state = {
-  pending: ?pending-search,
+  origin: search-origin,
+  pending: ?search-operator,
   previous: array[search-results, 6],
   serial: size,
   top: size,
@@ -63,7 +62,7 @@ type search-state = {
   auto-clear: either(u8) { off, armed, pending },
   generation: size,
   before: size,
-  preview: ?size,
+  preview: ?{ target: size, manual: bool },
   error: string,
   old-direction: bool
 }
@@ -142,32 +141,54 @@ ns for app {
     s.skip = w.skip
     s.left = w.left
     s.old-direction = self.backward
+    s.origin = .{
+      window = self.window-identity(), document = b.data.id, generation = b.generation, revision = b.data.revision
+    }
     s.pending = if self.op.is-empty() :none else :some .{
-      window = w.identity, document = b.data.id, generation = b.generation, revision = b.data.revision,
-      op = .{ name = self.op, count, register = self.vim.target, append = self.vim.append }
+      name = self.op, count, register = self.vim.target, append = self.vim.append
     }
     self.backward = backwards
     self.start-prompt(:search, "")
   }
 
-  fn finish-operator-search(*self, pending: pending-search, accepted: bool) {
-    let input = if self.prompt.is-empty() self.pattern else self.prompt
-    self.search.pending = :none
+  fn finish-file-search(*self, accepted: bool) {
+    let s = self.search.&
+    let operator = s.pending
+    let preview = s.preview
+    let input = if operator.is-some() and self.prompt.is-empty() self.pattern else self.prompt
+    s.pending = :none
     self.leave-prompt()
-    if not pending.current(self) {
-      self.backward = self.search.old-direction
-      self.notice("buffer changed during operator search")
+    if not s.origin.current(self) {
+      self.backward = s.old-direction
+      self.notice(if operator.is-some() "buffer changed during operator search" else "buffer changed during search")
       return
     }
     self.restore-search()
     if (not accepted) or input.is-empty() {
-      self.backward = self.search.old-direction
+      self.backward = s.old-direction
       return
+    }
+
+    let count = if operator is :some op op.count else 1
+    let backwards = self.backward
+    if preview is :some hit and hit.manual {
+      // Ctrl-G and Ctrl-T choose an occurrence. Dot needs its count,
+      // since the next edit can start on a different line.
+      if not self.search-setting("wrapscan") { backwards = hit.target < s.before }
+      let hits = self.matches-for(self.active(), input)
+      require hits.occurrence(s.before, hit.target, backwards) is :some n else {
+        self.backward = s.old-direction
+        self.notice("search match changed")
+        return
+      }
+      count = n
     }
     self.record-prompt(false, input)
     if self.prompt.non-empty() { self.pattern = self.pattern-storage.store(input) }
-    self.search.hidden = false
-    self.apply-search-operator(pending.op, self.pattern, self.backward)
+    if operator is :some op {
+      s.hidden = false
+      self.apply-search-operator(op | .{ count }, self.pattern, backwards)
+    } else self.seek-pattern(backwards, count, false, "CommitSearch")
   }
 
   fn apply-search-operator(*self, op: search-operator, query: string, backwards: bool) {
@@ -335,13 +356,14 @@ ns for app {
 
   fn seek-pattern(*self, backwards: bool, count: size, preview: bool, cause: string) {
     let editing = self.mode is :search
+    if editing and not self.search.origin.current(self) return
     let query = if editing self.prompt else self.pattern
     require self.next-match(query, backwards, count, preview) is :some found else { return }
     let w = self.view()
     let s = self.search.&
     let target = found.target
     if editing {
-      s.preview = :some target
+      s.preview = :some .{ target, manual = not preview }
       self.moved(target)
     } else {
       if cause == "CommitSearch" { self.jump(target) } else self.moved(target)

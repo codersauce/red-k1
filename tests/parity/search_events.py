@@ -109,16 +109,35 @@ def run(exe, reference, name):
         return json.loads(path.read_bytes())
 
 
-def compare(red, names):
-    callbacks = failed = 0
+def check_selected_match(old, new):
+    # Ctrl-G picked column 17. Enter in Red jumps back to 13 before
+    # the edit. K1 must stay at 17 and tell the plugin where x ran.
+    first, chosen = {"x": 13, "y": 0}, {"x": 17, "y": 0}
+    assert old[2] == {"event": "cursor:moved", "cause": "FindNext", "mode": "Search",
+                      "from": first, "to": chosen}
+    assert old[5] == {"event": "cursor:moved", "cause": "CommitSearch", "mode": "Normal",
+                      "from": chosen, "to": first}
+    assert old[6] == {"event": "buffer:changed"}
+    assert old[7] == {"event": "cursor:moved", "cause": "NotifyPlugins", "mode": "Normal",
+                      "from": {"x": 0, "y": 0}, "to": first}
+    assert new == [*old[:5], old[6], {**old[7], "to": chosen}, *old[8:]]
+
+
+def compare(red, names, strict=False):
+    callbacks = failed = controlled = 0
     for name in names:
         old = run(red, True, name)
         new = run(BINARY, False, name)
         assert old[0]["event"] == "editor:resize" and any(event["event"] == "buffer:changed" for event in old), (name, old)
-        if old != new:
+        if old != new and name == "preview" and not strict:
+            check_selected_match(old, new)
+            controlled += 1
+        elif old != new:
             print(name, "Red", old, "\nK1", new)
             failed += 1
         callbacks += len(old)
+    if controlled:
+        print(f"Checked {controlled} manual preview with a different commit and edit location.")
     print(f"{len(names)} searches, {callbacks} reference events, {failed} differences.")
     if failed:
         raise SystemExit(1)
@@ -128,5 +147,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="report the raw search preview callback sequence")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

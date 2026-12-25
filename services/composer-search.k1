@@ -39,7 +39,7 @@ ns for state {
     a.prompt-at = 0
     if (not accept) or a.pattern.is-empty() return
     if operator is :some pending {
-      if pending.current(a) a.apply-search-operator(pending.op, a.pattern, backwards)
+      if a.search.origin.current(a) a.apply-search-operator(pending, a.pattern, backwards)
     } else {
       let cursor = a.view().cursor
       if destination(a.text().contents(), a.pattern, cursor, backwards, self.find.count) is :some target {

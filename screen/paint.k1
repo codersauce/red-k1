@@ -25,7 +25,7 @@ fn visible-hits(a: *app, b: *item, cursor: size, lines: span[segment]): search-h
     }
   }
   let hits = a.search-hits(b)
-  let at = if a.mode is :search { a.search.preview ? -1 } else cursor
+  let at = if a.mode is :search { if a.search.preview is :some hit hit.target else -1 } else cursor
   let i = if at >= 0 hits.before(at) else hits.count
   .{ hits, current = if i < hits.count and hits.start(i) == at i else -1 }
 }

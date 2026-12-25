@@ -66,7 +66,7 @@ fn tips(width: size, room: size): span[string] {
 fn search-footer(a: *editor/app, find: draft-find, width: size): editor/bar-layout {
   if find.rejected return editor/pack-bar(width, "Invalid query", [editor/bar-action("Esc cancel", 0)])
   let count = find.count
-  let op = if a.search.pending is :some pending pending.op.name else ""
+  let op = if a.search.pending is :some pending pending.name else ""
   let repeat = if count > 1 "$count" else ""
   let prefix = "$repeat$op".concat(if a.backward "?" else "/")
   let room = (width - editor/display-cells(prefix)).max(0)

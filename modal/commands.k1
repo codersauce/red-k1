@@ -426,12 +426,9 @@ ns for app {
 
   fn accept-prompt(*self) {
     let mode = self.mode
-    if mode is :search and self.search.pending is :some op {
-      self.finish-operator-search(op, true)
-      return
-    }
+    if mode is :search { self.finish-file-search(true); return }
     let command = self.prompt.copied()
-    if mode is :command or mode is :search { self.record-prompt(mode is :command, command) }
+    if mode is :command { self.record-prompt(true, command) }
     let before = self.observe-input()
     self.leave-prompt()
     if mode is :command {
@@ -440,11 +437,6 @@ ns for app {
       if before is :some state self.notify-input(state, "EnterMode", local = false)
       if self.hx.enabled and self.hx-typed(command.trim-ascii-space()) return
       self.command(command)
-    } else {
-      self.restore-search()
-      if command.is-empty() { self.backward = self.search.old-direction; return }
-      self.pattern = self.pattern-storage.store(command)
-      self.seek-pattern(self.backward, 1, false, "CommitSearch")
     }
   }
 
@@ -471,12 +463,7 @@ ns for app {
     }
     if key is {
       "<Esc>" or "<C-c>" or "<C-[>" -> {
-        if self.mode is :search {
-          if self.search.pending is :some op { self.finish-operator-search(op, false); return }
-          self.restore-search()
-          self.backward = self.search.old-direction
-        }
-        self.leave-prompt()
+        if self.mode is :search { self.finish-file-search(false) } else self.leave-prompt()
       },
       "<Enter>" or "<C-j>" or "<C-m>" -> {
         if self.mode is :command and self.hold-command(text) return
