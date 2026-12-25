@@ -202,6 +202,27 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Cancelling a pending Vim count with Escape
+
+At `32ae2f69` (tree `fae34270`), type `2`, press Escape and type `dd` to delete one line. In Normal and Visual modes, unbound Ctrl-[ and Ctrl-C also cancel a count. Explicit bindings still receive their counts. While a Visual command waits for a character or text object, the first Escape cancels that argument and keeps the selection. A second Escape leaves Visual mode. Cancellation preserves the last change for dot.
+
+**Mac development probes.** The driver first corrected its expected gutter width from five cells to four. Each column below gives the number of histories with a cursor or file difference out of 37. K1 enabled `vim_register_prefix`. The two older Rust terminals kept their default quote-key behavior.
+
+| Terminal | Escape | Ctrl-[ | Ctrl-C |
+| --- | ---: | ---: | ---: |
+| Earlier K1 | 10 | 21 | 19 |
+| Complete Rust `7f2a213e0d81` and published Red 0.17.0, each | 14 | 22 | 22 |
+| Isolated Rust #621 terminal `62e3f5e31ed3` | 0 | 0 | 0 |
+| Revised K1 | 0 | 0 | 0 |
+
+After the first fix, 23 focused checks passed. All 114 histories matched saved bytes and cursor positions, but 15 of 1,900 screens differed. Twelve involved prompts for recording, replay or marks, and three involved Visual `f`. In private Neovim 0.12.6, pinned Rust and the isolated #621 terminal, typing `v2f`, Escape, then `lx` kept the selection long enough to delete `ab`.
+
+The corrected run matched 1,900 frames and 228 saves per editor. The expanded [permanent comparison](../tests/parity/escape_counts.py) matched 2,226 styled frames and 276 saves per editor in 138 histories against `62e3f5e31ed3`. Three [Visual Ctrl-C cases](../tests/parity/visual_keys.py) matched all 18 screens and six saves directly against that build. Against `7f2a213e0d81`, nine screens and three saves matched directly. All three separate Escape controls passed.
+
+An earlier wider run against the pinned terminal passed 78 of 83 groups, missing two mouse prefix groups and three Visual groups. The 22 focused mouse histories checked 192 direct frames, 112 independent frames, 36 matching saves and eight separate saves per editor. Two isolated Escape and click cases matched 28 frames and four saves directly. The 14 tree cases against the isolated terminal matched 26 writes and checked two deletions separately.
+
+The first sanitizer run passed 1,276 of 1,278 tests. Two older expectations covered count cancellation and pointer input. After checking motion and Escape separately, `make check` and all 1,279 sanitizer tests passed. The [original reference input](../tests/reference.json) stayed unchanged. The `a4cedb5a045f` key driver matched 1,391 of 1,393 editor states directly. Separate checks verified the pending state at Escape and the text, registers, undo and modified flag at `x`. Vim repeat covered 1,602 direct matches and 54 controls.
+
 ### Reporting a device code copy in the current Copilot dialog
 
 At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
@@ -990,7 +1011,7 @@ The frozen terminal (`193b138c8b73`) repeated all 33 groups against `7f2a213e0d8
 
 ### Clearing a pending Vim count on a text click
 
-At `80ffc9d6` (tree `f578e8e0`), pressing the mouse in document text clears an idle Normal-mode count. Hovering or pressing Escape while idle keeps the count. Double, triple and quadruple clicks depend on physical presses. After a single click, `x` deletes one character at the new position. A private Neovim 0.12.6 UI check confirmed that result after `2`, `3`, `4` and `3` followed by Escape.
+At `80ffc9d6` (tree `f578e8e0`), pressing the mouse in document text clears an idle Normal-mode count. At this revision, hovering or pressing Escape while idle kept the count. The [later Escape change](#cancelling-a-pending-vim-count-with-escape) updated the keyboard behavior. Double, triple and quadruple clicks depend on physical presses. After a single click, `x` deletes one character at the new position. A private Neovim 0.12.6 UI check confirmed that result after `2`, `3`, `4` and `3` followed by Escape.
 
 The initial [press test](../tests/text-mouse.k1) failed while the hover control passed. The Mac development build later passed 17 focused checks, `make check` and 1,227 sanitizer tests.
 
@@ -2941,6 +2962,8 @@ The Rust 1.99.1 release library tests for the isolated `cdd0a717` tree built wit
 This was a source review only. The configured registry still lacked the locked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `8afb7a30` and `61a8e0b5`. Ten tracked reports remained closed and only #551 was open. The editor comparison target stayed at `80d78e10`.
 
 **Isolated Rust checks for #621.** Starting with the [line ending comparison tree](#preparing-a-separate-rust-build-for-insert-keys) `01a155d6` on `80d78e10`, the trial applied the exact `src` diff from `0021e85f` and added three Rust tests and their register helpers. Two fresh copies produced tree `a36bff8e3bf5059f945dbd5810c517f5bd7581ce`.
+
+The [preparation script](../tests/parity/prepare_insert_reference.py) at `32ae2f69` uses `--escape-counts` to reproduce this isolated tree. The [Mac development comparison](#cancelling-a-pending-vim-count-with-escape) keeps results for the earlier terminals separate.
 
 The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin red` took 147 seconds and warned about unused `type_completion_in_block`. The filtered `editing` run took 165 seconds. Three tests passed and 511 were filtered out.
 
