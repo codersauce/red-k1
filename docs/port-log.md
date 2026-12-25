@@ -242,6 +242,22 @@ The frozen comparisons covered 16 drag histories, 35 checkpoints against the pan
 | `67bc731` | `34161712f012` | `517255a09724` |
 | `7c64a09` | `bc7746481fea` | `0047847fa81a` |
 
+**Debian terminal at `7c64a09`.** The guest reported `PROCESS_FAILED`. Of 631 process methods, 623 passed, seven skipped and one failed in two [drag-release subtests](../tests/session_test.py). In `agent`, the selection copied status text and the first letter of `Fixture`. In `agent-off`, release correctly made no copy, but the cursor moved two rows.
+
+The ordinary, optimized and sanitizer runs passed 1,050 tests each. The 22 keyboard checks passed. Package `f85fe448b54a` and the matching built and installed terminals (`8cd151ce4a4f`) passed verification. Each terminal passed 63 replays.
+
+Separate comparisons against complete Linux Rust `80d78e10` covered 11 picker histories with 174 direct screens, two controls and 22 saves per editor, and 12 label histories with 147 direct screens, nine controls and 24 saves per editor. Seven picker event histories checked nine callbacks. Manual copying matched 35 checkpoints and five writes per editor.
+
+In a fresh guest, a diagnostic varied when a local Agent turn finished relative to a drag. The installed executable stayed unchanged.
+
+| Turn completion | Text copied on release |
+| --- | --- |
+| Before the gesture or after it finished | `Fixture` |
+| Between mouse down and drag | `Changes` |
+| Between drag and mouse up | No copy |
+
+The first two of three ordinary focused retries failed. The third passed with the original test. The full guest result remains a failure.
+
 ### Opening a picker from a Vim binding
 
 At `15679b7` (tree `ba9009d2`), a mapped picker keeps filter input in the list and restores the opening mode when it closes. For example, this binding opens two choices. Enter sends the selected string to `picker:selected:823`.
