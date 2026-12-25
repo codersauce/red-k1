@@ -195,7 +195,8 @@ ns for app {
       remaining = remaining - 1
     }
     if count < 1 or remaining > 0 {
-      self.notice(if advance "invalid operator motion" else "not enough characters to replace")
+      if not advance self.notice("not enough characters to replace")
+      else if not self.vim.repeating self.notice("invalid operator motion")
       return
     }
     self.begin-labeled(:user, if advance "vim edit" else "replace chars")

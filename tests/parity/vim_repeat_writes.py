@@ -18,6 +18,7 @@ SAVE = ":w!\r"
 # the initial shift resets the preferred column before the next move.
 CASES = {
     "break-repeat": ("abc\ndef\n", ["r\r"], ["j."], "\nbc\n\nef\n"),
+    "break-short": ("abcd\nef\nghij\n", ["3r\r"], ["j.", "j."], "\nd\nef\n\nj\n"),
     "break-count": ("abc\ndef\n", ["2r\r"], ["j."], "\nc\n\nf\n"),
     "comment-bang": ("/// a b c d e f\nother\n", ["A!", ESC], ["j."],
                      "/// a b c d e\n/// f!\nother!\n"),
