@@ -344,6 +344,6 @@ ns for app {
     // An unanswered turn must leave the previous register untouched.
     if transcript-copy(layer, all) is :some text {
       self.panel-yank(layer, text, false, if all "conversation" else "answer")
-    } else self.show-copy(layer, "No answer to copy", :info)
+    } else self.show-panel-note(layer, "No answer to copy", :info)
   }
 }

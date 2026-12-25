@@ -134,6 +134,30 @@ for name, keys, copied in (
     add(name, BASIC, copied, steps=("g", *keys, "y"))
 
 
+def checked_notice(grid, case):
+    """Check the right-aligned count against this editor's verified register."""
+    rows, cursor, native, cells = grid
+    assert case.expected.isascii()
+    count = len(case.expected.splitlines())
+    if count == 1 and not case.lines:
+        label = f"Copied {len(case.expected)} characters"
+    else:
+        label = f"Copied {count} line" + ("s" if count != 1 else "")
+    text = f" {label} "
+    start = case.width - 1 - len(text)
+    assert start > 0 and rows[1][:case.width] == "─" * start + text + "─"
+    strip = [c for c in cells if c[0] == 2 and c[1] < case.width]
+    assert len(strip) == case.width
+    # Every cell in each of the two runs retains its exact style. Compare
+    # those styles too, even if one count is wider than the other.
+    for x, cell in enumerate(strip):
+        sample = strip[start] if start <= x < case.width - 1 else strip[0]
+        assert cell[1] == x and cell[2] == rows[1][x] and cell[3:] == sample[3:]
+    kept = [c for c in cells if c[0] != 2 or c[1] >= case.width]
+    return ([rows[0], rows[1][case.width:], *rows[2:]], cursor, native,
+            [strip[0][3:], strip[start][3:], *kept])
+
+
 def compare(red, names, strict, theme=None):
     direct = controlled = raw = changed = 0
     for name in names:
@@ -147,14 +171,32 @@ def compare(red, names, strict, theme=None):
             changed += reference.expected != case.expected
             for i, (left, right) in enumerate(zip(a, b, strict=True)):
                 diff = difference(left, right)
+                adjusted = (name in ORIGINAL_COPY and reference.expected.count("\n") != case.expected.count("\n")
+                            and i >= len(case.steps) - 1 and "Copied " in left[0][1][:case.width])
+                if adjusted:
+                    old = checked_notice(left, reference)
+                    new = checked_notice(right, case)
+                else:
+                    old, new = left, right
                 if name in ORIGINAL_COPY and i in (len(a) - 4, len(a) - 3):
-                    # Only the paste and its first save may differ. Compare
+                    # The paste and its first save can also differ. Compare
                     # the panel in full while the independently checked
                     # text occupies the adjacent file. Then compare undo.
                     width = case.width
-                    assert [s[:width] for s in left[0][:-2]] == [s[:width] for s in right[0][:-2]], name
-                    ink = lambda grid: [p for p in grid[3] if p[0] <= len(grid[0]) - 2 and p[1] < width]
-                    assert ink(left) == ink(right), (name, i)
+                    def panel(grid):
+                        labels = [s[:width] for s in grid[0][:-2]]
+                        colors = [p for p in grid[3] if p[0] <= len(labels) and p[1] < width]
+                        if adjusted:
+                            labels[1] = ""
+                            colors = [p for p in colors if p[0] != 2]
+                        return labels, colors
+                    assert panel(left) == panel(right), (name, i)
+                    if adjusted:
+                        assert old[3][:2] == new[3][:2]
+                    controlled += 1
+                    raw += diff is not None
+                elif adjusted:
+                    assert old == new, (name, i, diff)
                     controlled += 1
                     raw += diff is not None
                 else:

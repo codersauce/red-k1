@@ -75,7 +75,7 @@ fn copied-amount(text: string, linewise: bool): string {
 }
 
 ns for app {
-  fn show-copy(*self, layer: *view, text: string, tone: panel-tone) {
+  fn show-panel-note(*self, layer: *view, text: string, tone: panel-tone) {
     let fits = self.panel-copy.show(layer, text, tone)
     if fits and self.visible-workspace().is-none() self.say("")
     else self.notice(self.panel-copy.text)
@@ -85,11 +85,11 @@ ns for app {
     self.say("")
     self.default-register(text, linewise)
     if self.error {
-      self.show-copy(layer, self.msg, :failed)
+      self.show-panel-note(layer, self.msg, :failed)
       return
     }
     if self.clip.pending { self.clip.source-panel = layer.layer-sequence }
-    self.show-copy(layer, "Copied $what", :copied)
+    self.show-panel-note(layer, "Copied $what", :copied)
   }
 
   // The attached terminal may report a delivery failure after the redraw.
@@ -102,7 +102,7 @@ ns for app {
       if w.failed continue
       for layer in w.views {
         if layer.layer-sequence != source continue
-        self.show-copy(layer, messages/one-line(reason), :failed)
+        self.show-panel-note(layer, messages/one-line(reason), :failed)
         return true
       }
     }
