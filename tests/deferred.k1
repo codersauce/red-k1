@@ -9,11 +9,11 @@
     v.macro-depth = 1
     v.budget = 3
     let ticket = a.playback-ticket()
-    let input: span[editor/stroke] = [
-      .{ value = "i", paste = false },
-      .{ value = "雪".concat("λ"), paste = true },
-      .{ value = "<Esc>", paste = false },
-      .{ value = "x", paste = false }
+    let input: span[editor/replay-key] = [
+      .{ value = "i", paste = false, put = :none },
+      .{ value = "雪".concat("λ"), paste = true, put = :none },
+      .{ value = "<Esc>", paste = false, put = :none },
+      .{ value = "x", paste = false, put = :none }
     ]
     assert(a.pause-playback(:keys input, 0, 1))
     v.depth = 0
@@ -34,12 +34,58 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) shortening-the-tape-retires-its-last-clipboard-answer() {
+    let tape = editor/tape.0
+    defer tape.release()
+    tape.push(.{ value = "p", paste = false })
+    tape.save-put(editor/put-source.0 | .{ value = "first" })
+    tape.push(.{ value = "p", paste = false })
+    tape.save-put(editor/put-source.0 | .{ value = "discard" })
+    tape.keep-strokes(1)
+    tape.push(.{ value = "p", paste = false })
+    let copy = tape.snapshot()
+    assert-equals(copy.[0].put.!.value, "first")
+    assert(copy.[1].put.is-none())
+    tape.bytes = editor/TAPE_BYTES
+    tape.save-put(editor/put-source.0 | .{ value = "too much" })
+    assert(tape.truncated and tape.puts.is-empty() and tape.strokes.is-empty())
+  }
+
+  fn(test-runtime) pending-keys-keep-resolved-clipboard-text-without-reading-again() {
+    let before = lifetime/census/live
+    let a = test-vim-clipboard/fixture()
+    a.config = value/with-field(a.config, "vim_register_prefix", :bool true)
+    let v = a.vim.&
+    let scratch = mem/current-arena().mark()
+    v.depth = 1
+    v.macro-depth = 1
+    v.budget = 6
+    let ticket = a.playback-ticket()
+    let source = editor/put-source.0 | .{ value = "界".concat("λ") }
+    let keys: span[editor/replay-key] = [
+      .{ value = "\"", paste = false, put = :none },
+      .{ value = "+", paste = false, put = :none },
+      .{ value = "p", paste = false, put = :some source }
+    ]
+    assert(a.pause-playback(:keys keys, 0, 2))
+    v.depth = 0
+    v.macro-depth = 0
+    mem/current-arena().pop-to-mark(scratch)
+    a.complete-playback-step(ticket)
+    assert(a.resume-playback())
+    assert(a.text().matches("a界λ界λbc\nabc\n"))
+    assert(not a.clip.transfer.active())
+    assert(v.replay-put.is-none())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) failed-or-redirected-definitions-cannot-resume-a-delete() {
     let before = lifetime/census/live
     let a = editor/new()
     let b = a.install("", "zero\none\n", :none)
     let v = a.vim.&
-    let keys: span[editor/stroke] = [.{ value = "x", paste = false }]
+    let keys: span[editor/replay-key] = [.{ value = "x", paste = false, put = :none }]
     let prior: size = 0
     for i in 0.until(32) {
       let mark = mem/current-arena().mark()

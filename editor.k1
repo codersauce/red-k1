@@ -462,6 +462,9 @@ ns for app {
     self.count = 0
     self.op-count = 0
     self.vim.target = 0
+    self.vim.register-count = 0
+    self.vim.direct-prefix = false
+    self.vim.primary = false
     self.vim.register-prefix = '\0'
     self.vim.append = false
     self.op = ""

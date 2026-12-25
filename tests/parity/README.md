@@ -209,9 +209,12 @@ Use the [register put comparison](put_line_endings.py) with the [#609 changes](h
 python3 tests/parity/prepare_insert_reference.py --puts /path/to/red .cache/put-lines
 cargo build --locked --offline --release -p red --bin red --manifest-path .cache/put-lines/Cargo.toml
 python3 tests/parity/put_line_endings.py .cache/put-lines/target/release/red
+python3 tests/parity/named_puts.py .cache/put-lines/target/release/red
 ```
 
 Each history uses an in-memory clipboard and checks the file after writing and undoing. The tests keep LF and CRLF, mixed files, empty buffers and unterminated rows separate. With `--strict` every cell and byte must match. The ordinary run checks four differences independently. K1 highlights every selected row, shows a lone CR, repeats the whole Visual replacement and keeps the last CRLF together. A failure of the Rust library test `put_lines_get_the_line_ending_of_the_file` in this configuration concerns the unterminated last row. This comparison does not establish the result with newer Vimlet versions.
+
+[Named puts](named_puts.py) enable `vim_register_prefix` only in K1. The client sends distinct system and primary values. Check the sequence number and target of every read. An absent or empty answer must preserve the Visual selection, both saved files and the undo history. Use `--strict` to expose the raw differences. The [local tests](../vim-clipboard.k1) also check stale replies, clipboard settings and macro storage.
 
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 

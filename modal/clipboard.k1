@@ -129,7 +129,8 @@ ns for app {
 type put-kind = either(u8) { vim, direct, multiple }
 type vim-put = { after: bool, kind: put-kind, count: size }
 type clipboard-edit = either {
-  none, put(vim-put), register({ name: string, result: result[?string, string] })
+  none, put(vim-put), named-put({ put: vim-put, source: put-source }),
+  register({ name: string, result: result[?string, string] })
 }
 
 ns for app {
@@ -165,10 +166,7 @@ ns for app {
       else self.say("A clipboard operation is already pending")
       return
     }
-    self.refresh-clipboard-access()
-    let caps = c.capabilities
-    let primary = name == "*" and not caps.primary is :unavailable
-    if (if primary caps.primary is :write-only else caps.system-write-only) {
+    require self.register-clipboard(name) is :some target else {
       self.use-register(name, register-id(name))
       return
     }
@@ -176,7 +174,7 @@ ns for app {
     let source = if name is { "*" -> "*", "+" -> "+", _ -> "\"" }
     c.transfer = .0 | .{
       operation = :vim-register .{ name = source, multiple = self.owns-multi() },
-      target = if primary :primary else :system, owner = self.selection-owner(),
+      target, owner = self.selection-owner(),
       started = std/time/read-cpu-counter()
     }
     if not c.remote self.local-clipboard()
@@ -209,9 +207,70 @@ ns for app {
     self.apply-register(.{ text, lines = text.ends-with("\n"), block = false })
   }
 
+  // Insert and put consult the same client capabilities. A missing
+  // primary selection falls back to the system clipboard. A write-only
+  // selection does not grant access to either value.
+  fn register-clipboard(*self, name: string): ?clipboard/target {
+    self.refresh-clipboard-access()
+    let caps = self.clip.capabilities
+    if name == "*" and not caps.primary is :unavailable {
+      if caps.primary is :write-only return :none
+      return :some :primary
+    }
+    if caps.system-write-only :none else :some :system
+  }
+
+  fn request-named-put(*self, put: vim-put) {
+    let v = self.vim.&
+    if v.replay-put is :some source {
+      self.put-answer(put, source)
+      return
+    }
+    let name = if v.primary "*" else "+"
+    if self.clipboard-mode() == "none" { self.notice("the clipboard is disabled"); return }
+    let c = self.clip.&
+    let direct = v.direct-prefix and self.direct-command-input() and not v.repeating
+    let sync = value/yes(value/nested(self.config, "clipboard", "sync_on_paste"), true)
+    let available = not (c.pending or c.reading or c.proc.pid > 0 or c.receipt.owner.non-empty())
+    if direct and sync and available and (not self.prompt-buffer) and self.file-selection-active() {
+      if self.block-edit(self.active(), "Read-only buffer") return
+      if self.register-clipboard(name) is :some target {
+        c.transfer = .0 | .{
+          operation = :named-put .{ put, name }, target, owner = self.selection-owner(),
+          started = std/time/read-cpu-counter()
+        }
+        if not c.remote self.local-clipboard()
+        return
+      }
+    }
+    let local = v.registers.[38].&
+    if local.value.is-empty() { self.notice("nothing in register $name"); return }
+    self.put-answer(put, put-source/from(local))
+  }
+
+  fn named-source(*self, text: string): put-source {
+    // Reuse the shape of a local yank echoed by a plain-text client.
+    for id in [38, 0]: span[size] {
+      let reg = self.vim.registers.[id].&
+      if reg.value == text return put-source/from(reg)
+    }
+    put-source.0 | .{ value = text, lines = text.ends-with("\n") }
+  }
+
+  fn put-answer(*self, put: vim-put, source: put-source) {
+    let v = self.vim.&
+    if not v.repeating v.capture.keys.save-put(source)
+    if v.recording > 0 and v.depth == 0 v.draft.save-put(source)
+    // The named register supplied the text. A lower-case Visual put
+    // still writes the removed range through the ordinary yank policy.
+    v.target = 0
+    self.put-content(put, source)
+  }
+
   fn request-put(*self, put: vim-put) {
     let c = self.clip.&
     if c.transfer.active() { self.say("A clipboard operation is already pending"); return }
+    if self.vim.target == 38 and not put.kind is :multiple { self.request-named-put(put); return }
     let mode = self.clipboard-mode()
     let sync = value/yes(value/nested(self.config, "clipboard", "sync_on_paste"), true)
     let direct = c.dispatching and self.vim.target == 0 and self.vim.depth == 0 and not self.vim.repeating
@@ -237,6 +296,10 @@ ns for app {
   }
 
   fn apply-put(*self, put: vim-put) {
+    self.put-content(put, put-source/from(self.vim.registers.[self.vim.target].&))
+  }
+
+  fn put-content(*self, put: vim-put, source: put-source) {
     let before = self.paste-snapshot()
     defer { if before is :some text self.format-paste(text) }
     if put.kind is :multiple { self.multi-put(put.after); return }
@@ -245,7 +308,7 @@ ns for app {
     let keep = put.kind is :direct and self.visual()
     let anchor: ?doc/caret = if keep :some self.text().caret-at(self.view().anchor) else :none
     let revision = self.active().data.revision
-    self.put-register(put)
+    self.put-register(put, source)
     if self.active().data.revision == revision return
     if anchor is :some p { self.view().anchor = workspace/byte-for(self.text(), p.y, p.x) }
     if self.mode is :insert { self.vim.insertion.mapped-motion = true }
@@ -280,6 +343,19 @@ ns for app {
     if t.operation is :vim-register request {
       if request.multiple != self.owns-multi() { self.say("Paste destination changed"); return }
       self.edit-input(.{ value = request.name, paste = false }, :register .{ name = request.name, result })
+      return
+    }
+    if t.operation is :named-put request {
+      if self.owns-multi() { self.say("Paste destination changed"); return }
+      require result is :ok :some text else {
+        if result is :err why self.notice("clipboard read failed: $why")
+        else self.notice("nothing in register ${request.name}")
+        return
+      }
+      if text.is-empty() return
+      let key = if request.put.after "p" else "P"
+      let source = self.named-source(text)
+      self.edit-input(.{ value = key, paste = false }, :named-put .{ put = request.put, source })
       return
     }
     if t.operation is :vim put {

@@ -292,17 +292,22 @@ ns for app {
     self.commit-vim-edit()
   }
 
-  fn put-register(*self, put: vim-put) {
+  fn put-register(*self, put: vim-put, source: put-source) {
+    let reg = source
     let count = put.count
     let after = put.after
-    let original = self.vim.registers.[self.vim.target].&
-    if original.value.is-empty() and self.active().preview.is-some() return
+    let empty = reg.value.is-empty() and not reg.block
+    if empty and self.active().preview.is-some() return
     if self.block-edit(self.active(), "Read-only buffer") return
-    if original.value.is-empty() {
-      if self.vim.target != 0 self.say("Empty register")
+    if empty {
+      let id = self.vim.target
+      if id != 0 {
+        let name = if id == 39 "_" else REGISTERS.slice(id, id + 1)
+        if self.vim.append { name = name.to-ascii-upper() }
+        self.notice("nothing in register $name")
+      }
       return
     }
-    let reg = put-source/from(original)
     if self.mode is :lines { reg.block = false }
     let file: put-file = .{ document = self.active().data.&, checked = false, ending = :none }
     if not reg.prepare(file.&, count) {

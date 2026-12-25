@@ -29,7 +29,7 @@ ns for vim-change {
   fn take-last-key(*self, key: string): bool {
     require self.keys.strokes.last() is :some input else { return false }
     if input.paste or input.value != key return false
-    let _ = self.keys.strokes.pop()
+    self.keys.keep-strokes(self.keys.strokes.len - 1)
     true
   }
 

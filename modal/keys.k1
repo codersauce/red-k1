@@ -10,6 +10,30 @@ ns for app {
     self.count = 0
   }
 
+  // Counts on opposite sides of a register name multiply. Keep them
+  // separate until the command starts, including a mapped command.
+  fn finish-register-prefix(*self, key: string): bool {
+    let v = self.vim.&
+    let name = v.register-prefix
+    if name == '\0' return false
+    if key == "<Esc>" and self.mode is :normal {
+      self.reset-keys()
+      return true
+    }
+    if key != "\"" and missing-register(name) {
+      self.reset-keys()
+      self.notice("register $name is not supported")
+      return true
+    }
+    if key.len() == 1 and key.[0].is-ascii-digit() and (key != "0" or self.count > 0) return false
+    if v.register-count > 0 {
+      self.count = (v.register-count * self.count.max(1)).min(100000)
+    }
+    v.register-count = 0
+    v.register-prefix = '\0'
+    false
+  }
+
   fn normal-key(*self, key: string) {
     let w = self.view()
     let t = self.text()
@@ -141,12 +165,16 @@ ns for app {
     }
     if pending == "register" {
       let id = register-id(key)
-      if id >= 0 {
-        self.vim.target = id
+      if id >= 0 or (key.len() == 1 and missing-register(key.[0])) {
+        self.vim.target = id.max(0)
+        self.vim.primary = key == "*"
         self.vim.register-prefix = key.[0]
         self.vim.append = key != key.to-ascii-lower()
         self.pending = ""
-      } else self.reset-keys()
+      } else {
+        self.reset-keys()
+        self.notice("register must be a letter, a digit or one of \" - + * _")
+      }
       return
     }
     if pending == "q" or pending == "@" {
@@ -194,6 +222,9 @@ ns for app {
         // Red leaves the quote unbound. With register selection off, the
         // next key goes through the ordinary Normal-mode dispatcher.
         if value/yes(value/field(self.config, "vim_register_prefix"), false) {
+          self.vim.register-count = self.count
+          self.count = 0
+          self.vim.direct-prefix = self.direct-command-input() and not self.vim.repeating
           self.pending = "register"
           return
         }
@@ -326,6 +357,7 @@ ns for app {
       self.waiting-key(key, table)
       return
     }
+    if self.finish-register-prefix(key) return
     // Unbound Visual keys leave the message and count untouched. Give
     // user mappings and pending motions (such as fo) their usual chance.
     if self.unbound-file-key(key) {

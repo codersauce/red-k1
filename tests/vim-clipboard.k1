@@ -18,6 +18,179 @@
     assert(a.clip.transfer.operation is :vim _)
   }
 
+  fn named-request(a: *editor/app, key: string) {
+    let mark = mem/current-arena().mark()
+    a.event(:key key)
+    mem/current-arena().pop-to-mark(mark)
+    assert(a.clip.transfer.operation is :named-put _)
+  }
+
+  fn name-clipboard(a: *editor/app, name: string) {
+    a.config = value/with-field(a.config, "vim_register_prefix", :bool true)
+    a.event(:key "\"")
+    a.event(:key name)
+  }
+
+  fn(test-runtime) register-counts-multiply-and-missing-names-never-read-the-clipboard() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.event(:key "3")
+    name-clipboard(a, "+")
+    a.event(:key "2")
+    named-request(a, "p")
+    a.clipboard-reply(:ok :some "X")
+    assert(a.text().matches("aXXXXXXbc\nabc\n"))
+    a.event(:key "u")
+    for name in ["/", ":", ".", "%", "#", "="]: span[string] {
+      name-clipboard(a, name)
+      a.event(:key "p")
+      assert(not a.clip.transfer.active())
+      assert(a.msg.contains-string("not supported"))
+    }
+    let b = a.install("", "a\nb\nc\nd\ne\nf\n", :none)
+    test-editor/keys(a, ["2", "\"", "b", "2", "d", "d"])
+    assert(b.data.text.matches("e\nf\n"))
+    assert-equals(a.vim.registers.[2].value, "a\nb\nc\nd\n")
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) named-puts-borrow-only-the-requested-clipboard() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.set-register(0, "keep", false, false)
+    a.clip.capabilities.primary = :read-write
+    name-clipboard(a, "*")
+    a.event(:key "2")
+    named-request(a, "p")
+    assert(a.clip.transfer.target is :primary)
+    a.clipboard-reply(:ok :some "line\r\n")
+    assert(a.text().matches("abc\nline\nline\nabc\n"))
+    assert-equals(a.vim.registers.[0].value, "keep")
+    assert(a.vim.registers.[38].value.is-empty())
+    a.event(:key "u")
+    name-clipboard(a, "+")
+    named-request(a, "P")
+    assert(a.clip.transfer.target is :system)
+    a.clipboard-reply(:ok :some "λ")
+    assert(a.text().matches("λabc\nabc\n"))
+    a.event(:key "u")
+    assert(a.text().matches("abc\nabc\n"))
+  }
+
+  fn(test-runtime) named-puts-wait-for-the-same-target-and-do-not-fall-back-on-error() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.set-register(0, "old", false, false)
+    a.event(:key "v")
+    name-clipboard(a, "*")
+    named-request(a, "p")
+    assert(a.clip.transfer.target is :system)
+    a.clipboard-reply(:ok :some "")
+    assert(a.visual())
+    name-clipboard(a, "+")
+    named-request(a, "p")
+    a.clipboard-reply(:err "denied")
+    assert(a.msg.contains-string("denied") and a.visual())
+    name-clipboard(a, "+")
+    named-request(a, "p")
+    a.event(:key "l")
+    a.clipboard-reply(:ok :some "late")
+    assert(a.text().matches("abc\nabc\n"))
+    assert-equals(a.vim.registers.[0].value, "old")
+    assert(a.vim.registers.[38].value.is-empty())
+    assert(a.clip.take().is-none())
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) named-puts-replay-answers-in-memory-without-another-request() {
+    let baseline = lifetime/census/live
+    let a = fixture()
+    a.event(:key "q")
+    a.event(:key "m")
+    for text in ["X", "Y"]: span[string] {
+      name-clipboard(a, "+")
+      named-request(a, "p")
+      let mark = mem/current-arena().mark()
+      a.clipboard-reply(:ok :some text.copied())
+      mem/current-arena().pop-to-mark(mark)
+    }
+    a.event(:key "q")
+    assert-equals(a.vim.registers.[13].value, "\"+p\"+p")
+    assert(a.text().matches("aXYbc\nabc\n"))
+    a.event(:key "j")
+    a.event(:key "0")
+    a.event(:key ".")
+    assert(a.text().matches("aXYbc\naYbc\n"))
+    a.event(:key "u")
+    a.event(:key "0")
+    a.event(:key "@")
+    a.event(:key "m")
+    assert(a.text().matches("aXYbc\naXYbc\n"))
+    assert(not a.clip.transfer.active())
+    assert(a.clip.take().is-none())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) named-puts-remain-private-through-append-and-replacement() {
+    let baseline = lifetime/census/live
+    let a = fixture()
+    let live: size = 0
+    for i in 0.until(32) {
+      let scratch = mem/current-arena()
+      let mark = scratch.mark()
+      for reg in ["m", "M"]: span[string] {
+        a.event(:key "q")
+        a.event(:key reg)
+        name-clipboard(a, "+")
+        named-request(a, "p")
+        a.clipboard-reply(:ok :some (if (reg == "m") "X" else "Y"))
+        a.event(:key "q")
+      }
+      a.event(:key "u")
+      a.event(:key "u")
+      a.event(:key "0")
+      a.event(:key "@")
+      a.event(:key "m")
+      assert(a.text().matches("aXYbc\nabc\n"))
+      assert(not a.clip.transfer.active())
+      assert(a.vim.registers.[38].value.is-empty())
+      assert(a.vim.registers.[0].value.is-empty())
+      let index = workspace/snapshot-index-for(a, project = false)
+      let saved = workspace/navigation(a, :object [], index.&)
+      assert-equals(value/prop(value/nested(saved, "registers", "m"), "text"), "\"+p\"+p")
+      a.event(:key "u")
+      assert(not a.active().data.dirty)
+      scratch.pop-to-mark(mark)
+      if i == 1 { live = lifetime/census/live }
+      if i > 1 assert-equals(lifetime/census/live, live)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) named-puts-cannot-promote-a-replayed-prefix-or-write-only-client() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.config = value/with-field(a.config, "vim_register_prefix", :bool true)
+    a.set-register(1, "\"+", false, false)
+    a.event(:key "@")
+    a.event(:key "a")
+    a.event(:key "p")
+    assert(not a.clip.transfer.active())
+    a.clip.capabilities.system-write-only = true
+    name-clipboard(a, "+")
+    a.event(:key "p")
+    assert(not a.clip.transfer.active())
+    a.clip.capabilities.system-write-only = false
+    a.config = a.config.merge(config/parse("clipboard.sync_on_paste=false").!)
+    name-clipboard(a, "+")
+    a.event(:key "p")
+    assert(not a.clip.transfer.active())
+    assert(not a.active().data.dirty)
+  }
+
   fn(test-runtime) a-fresh-clipboard-value-replaces-the-default-register-only() {
     let a = fixture()
     defer editor/destroy(a)

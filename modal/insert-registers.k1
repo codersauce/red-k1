@@ -12,7 +12,7 @@ ns for register {
       // Recorded keys are stored in display notation. Insertion needs
       // their text, including literal control characters, without playback.
       let out = string-builder/new()
-      for s in keys {
+      for s in keys.strokes {
         let key = s.value
         if key.len() == 5 and key.starts-with("<C-") and key.ends-with(">") {
           out.write(terminal/codepoint((key.[3].as-u8() & 31).as-size()))
@@ -63,7 +63,7 @@ ns for app {
     self.vim.insertion.register = :none
     if not self.vim.repeating {
       let keys = self.vim.capture.keys.&
-      keys.strokes.len = self.mapping.capture-start.min(keys.strokes.len)
+      keys.keep-strokes(self.mapping.capture-start)
     }
   }
 
@@ -96,10 +96,8 @@ ns for app {
     if not self.owns-multi() self.vim.capture.begin-register(self.mapping.capture-start)
     let id = register-id(name)
     if id < 0 {
-      if name is {
-        "." or "%" or "#" or ":" or "/" or "=" -> self.notice("register $name is not supported"),
-        _ -> self.notice("register must be a letter, a digit or one of \" - + * _")
-      }
+      if name.len() == 1 and missing-register(name.[0]) self.notice("register $name is not supported")
+      else self.notice("register must be a letter, a digit or one of \" - + * _")
       return
     }
     if id == 38 or id == 0 {

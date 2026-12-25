@@ -116,8 +116,8 @@
     assert(view.row-text(25).contains-string("1 needs attention"))
     a.say("")
     a.play([
-      .{ value = ":", paste = false }, .{ value = "set number", paste = true },
-      .{ value = "<Enter>", paste = false }, .{ value = "x", paste = false }
+      .{ value = ":", paste = false, put = :none }, .{ value = "set number", paste = true, put = :none },
+      .{ value = "<Enter>", paste = false, put = :none }, .{ value = "x", paste = false, put = :none }
     ], 1)
     assert(a.error and a.message-style is :notice)
     assert(a.text().matches("same"))

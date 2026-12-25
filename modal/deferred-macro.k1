@@ -5,7 +5,7 @@ ns editor
 use std/json/json
 
 type instructions = either {
-  keys(span[stroke]),
+  keys(span[replay-key]),
   binding({ actions: span[json], level: size })
 }
 
@@ -39,11 +39,16 @@ ns for pending-play {
       :keys all -> {
         let keys = all.drop(skip)
         if keys.is-empty() return true
-        if not self.reserve(types/size[stroke] * keys.len()) return false
-        let copy: list[stroke] = list/new-in(a, keys.len())
+        if not self.reserve(types/size[replay-key] * keys.len()) return false
+        let copy: list[replay-key] = list/new-in(a, keys.len())
         for key in keys {
           if not self.reserve(key.value.len()) return false
-          copy.append-in(a, key | .{ value = key.value.copied-in(a) })
+          let saved = key | .{ value = key.value.copied-in(a) }
+          if key.put is :some source {
+            if not self.reserve(source.value.len()) return false
+            saved.put = :some (source | .{ value = source.value.copied-in(a) })
+          }
+          copy.append-in(a, saved)
         }
         :keys copy.as-span()
       },

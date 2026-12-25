@@ -241,7 +241,7 @@ ns for app {
     self.vim.clear-block()
     if self.vim.repeating return
     let keys = self.vim.capture.keys.&
-    keys.strokes.len = if changed self.mapping.capture-start.min(keys.strokes.len) else 0
+    keys.keep-strokes(if changed self.mapping.capture-start else 0)
     self.split-insert()
   }
 

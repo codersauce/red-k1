@@ -3,12 +3,35 @@ ns editor
 let REGISTERS: string = "\"abcdefghijklmnopqrstuvwxyz0123456789-+"
 
 type stroke = { value: string, paste: bool }
-type tape = { memory: lifetime/region, strokes: list[stroke], bytes: size, truncated: bool }
+
+// Only macro and dot playback carry a resolved put. Keep the answers
+// out of the register notation and the saved session.
+type replay-key = { value: string, paste: bool, put: ?put-source }
+type saved-put = { index: size, source: put-source }
+type recording = { strokes: span[stroke], puts: span[saved-put] }
+type tape = {
+  memory: lifetime/region, strokes: list[stroke], puts: list[saved-put], bytes: size, truncated: bool
+}
+
+ns for recording {
+  // Playback may overwrite the register that owns the original.
+  fn snapshot(self): span[replay-key] {
+    let copy: list[replay-key] = []
+    for s in self.strokes {
+      copy.append(.{ value = s.value.copied(), paste = s.paste, put = :none })
+    }
+    for p in self.puts {
+      copy.[p.index].put = :some (p.source | .{ value = p.source.value.copied() })
+    }
+    copy.as-span()
+  }
+}
+
 let REPLAY_LIMIT: size = 10000
 let TAPE_KEYS: size = 65536
 let TAPE_BYTES: size = 16 * 1024 * 1024
 type register-write = either(u8) { yank, remove, numbered, direct }
-type register-data = either { plain, final-cr, multi(span[string]), recording(span[stroke]) }
+type register-data = either { plain, final-cr, multi(span[string]), recording(recording) }
 type register = {
   storage: lifetime/bytes,
   details: lifetime/region,
@@ -27,18 +50,14 @@ ns for register {
     self.block = block
   }
 
-  fn playback(*self): span[stroke] {
-    // The macro itself can overwrite a register it is reading.
-    let keys: list[stroke] = []
-    if self.data is :recording original {
-      for key in original { keys.append(.{ value = key.value.copied(), paste = key.paste }) }
-      return keys.as-span()
-    }
+  fn playback(*self): span[replay-key] {
+    if self.data is :recording original return original.snapshot()
+    let keys: list[replay-key] = []
     let text = self.value
     if text.contains('<') and parse-macro(text) is :ok decoded {
       // Snapshot even plain letters. A stroke can overwrite the register
       // being replayed, including after restoration from a session.
-      for stroke in decoded { keys.append(.{ value = stroke.value.copied(), paste = false }) }
+      for stroke in decoded { keys.append(.{ value = stroke.value.copied(), paste = false, put = :none }) }
       return keys.as-span()
     }
     let i: size = 0
@@ -52,7 +71,7 @@ ns for register {
           else text.slice(i, scalar.end)
         }
       }
-      keys.append(.{ value = token.copied(), paste = false })
+      keys.append(.{ value = token.copied(), paste = false, put = :none })
       i = scalar.end
     }
     keys.as-span()
@@ -80,6 +99,10 @@ type vim = {
   registers: array[register, 40],
   target: size,
   register-prefix: char,
+  register-count: size,
+  direct-prefix: bool,
+  primary: bool,
+  replay-put: ?put-source,
   append: bool,
   depth: size,
   budget: size,
@@ -109,6 +132,7 @@ ns for vim {
 ns for tape {
   fn clear(*self) {
     self.strokes = .0
+    self.puts = .0
     self.memory.reset()
     self.bytes = 0
     self.truncated = false
@@ -131,12 +155,35 @@ ns for tape {
     self.bytes = self.bytes + s.value.len()
   }
 
-  // Replay can change the recording it is reading. Copy both strokes and bytes.
-  fn snapshot(*self): span[stroke] {
-    let copy: list[stroke] = []
-    for s in self.strokes { copy.append(.{ value = s.value.copied(), paste = s.paste }) }
-    copy.as-span()
+  // If a binding rewinds the capture, a replacement key at the
+  // same index must never inherit a discarded clipboard answer.
+  fn keep-strokes(*self, count: size) {
+    self.strokes.len = count.min(self.strokes.len)
+    while self.puts.last() is :some p {
+      if p.index < self.strokes.len break
+      let _ = self.puts.pop()
+    }
   }
+
+  fn save-put(*self, source: put-source) {
+    if self.truncated or self.strokes.is-empty() return
+    if self.bytes + source.value.len() > TAPE_BYTES {
+      self.clear()
+      self.truncated = true
+      return
+    }
+    let a = self.memory.space()
+    self.puts.append-in(a, .{
+      index = self.strokes.len - 1, source = source | .{ value = source.value.copied-in(a) }
+    })
+    self.bytes = self.bytes + source.value.len()
+  }
+
+  fn recording(*self): recording {
+    .{ strokes = self.strokes.as-span(), puts = self.puts.as-span() }
+  }
+
+  fn snapshot(*self): span[replay-key] { self.recording().snapshot() }
 }
 
 fn free-vim(v: *vim) {
@@ -154,6 +201,10 @@ fn letter(key: string): size {
   if key.len() != 1 return 0
   let ch = key.[0].to-ascii-lower().as-u8()
   if ch >= 97 and ch <= 122 ch.as-size() - 96 else 0
+}
+
+fn missing-register(name: char): bool {
+  if name is { '.' or '%' or '#' or ':' or '/' or '=' -> true, _ -> false }
 }
 
 fn register-id(key: string): size {
@@ -226,7 +277,7 @@ ns for app {
     if v.target == 38 self.copy-text(value) else self.sync-yank(v.registers.[0].value)
   }
 
-  fn play(*self, seq: span[stroke], count: size) {
+  fn play(*self, seq: span[replay-key], count: size) {
     let v = self.vim.&
     if seq.len() == 0 { self.say("Nothing to replay"); return }
     // Nested macros share the outer call’s limit so recursion cannot reset it.
@@ -234,7 +285,7 @@ ns for app {
     self.play-from(seq, 0, count)
   }
 
-  fn play-from(*self, seq: span[stroke], start: size, count: size) {
+  fn play-from(*self, seq: span[replay-key], start: size, count: size) {
     let v = self.vim.&
     if v.depth >= 20 {
       self.warn("Recursive macro stopped")
@@ -250,7 +301,11 @@ ns for app {
         v.budget = v.budget - 1
         let mark = mem/current-arena().mark()
         v.has-followup = outer or j + 1 < seq.len() or i + 1 < count
-        self.deliver(seq.[j])
+        let key = seq.[j]
+        let outer-put = v.replay-put
+        v.replay-put = key.put
+        self.deliver(.{ value = key.value, paste = key.paste })
+        v.replay-put = outer-put
         mem/current-arena().pop-to-mark(mark)
         if self.pause-playback(:keys seq, j + 1, count - i) return
       }
@@ -281,7 +336,7 @@ ns for app {
     self.set-register(id, notation.build(), false, false)
     let r = v.registers.[id].&
     r.details = tape.memory
-    r.data = :recording tape.strokes.as-span()
+    r.data = :recording tape.recording()
   }
 
   fn macro-key(*self, key: string, record: bool, count: size) {
@@ -293,7 +348,10 @@ ns for app {
       if v.depth > 0 return
       v.draft.clear()
       if key != key.to-ascii-lower() {
-        for s in r.playback() { v.draft.push(s) }
+        for s in r.playback() {
+          v.draft.push(.{ value = s.value, paste = s.paste })
+          if s.put is :some source v.draft.save-put(source)
+        }
       }
       v.recording = id
     } else {
@@ -313,8 +371,8 @@ ns for app {
   }
 
   fn deliver(*self, s: stroke) {
-    // A paste, dialog or change of input surface ends the one-key wait.
-    self.vim.register-prefix = '\0'
+    if s.paste and self.vim.register-prefix != '\0' self.reset-keys()
+    if self.vim.direct-prefix and (s.paste or not self.direct-command-input()) { self.vim.direct-prefix = false }
     let waiting = self.vim.insertion.register.is-some()
     defer { if waiting self.cancel-register() }
     if (not s.paste) and self.vim.depth == 0 self.panel-copy.dismiss()
@@ -402,7 +460,9 @@ ns for app {
       // Selection motions have already determined the range. Retain
       // only the operation (including its count) and any Insert input.
       let selected = self.visual() and (not self.hx.enabled) and self.pending.is-empty() and self.op.is-empty()
-      if (ready or selected) and self.count == 0 and v.target == 0 { v.capture.clear() }
+      if (ready or selected) and self.count == 0 and v.target == 0 and v.register-prefix == '\0' {
+        v.capture.clear()
+      }
       v.capture.keys.push(s)
     }
     self.edit-input(s, :none)
@@ -422,11 +482,13 @@ ns for app {
     let origin = if self.servers.non-empty() lsp/anchor/capture(self) else lsp/anchor.0
     let pending = self.clip.transfer.started
     if effect is :put put self.apply-put(put)
+    else if effect is :named-put answer self.put-answer(answer.put, answer.source)
     else if effect is :register reply self.receive-register(reply.name, reply.result)
     else if self.vim.insertion.register.is-some() self.register-key(s.value)
     else if s.paste self.apply-paste(s.value) else self.apply-key(s.value)
     if pending != self.clip.transfer.started and
-       (self.clip.transfer.operation is :vim _ or self.clip.transfer.operation is :vim-register _) return
+       (self.clip.transfer.operation is :vim _ or self.clip.transfer.operation is :named-put _ or
+        self.clip.transfer.operation is :vim-register _) return
     self.finish-pointer-command()
     // A search motion returns to its operator before the edit is published.
     if operator-search and before.is-some() and not self.mode is :search {

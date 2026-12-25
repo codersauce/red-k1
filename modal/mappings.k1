@@ -178,7 +178,7 @@ ns for app {
   fn omit-insert-binding(*self) {
     if self.vim.repeating or not self.mapping.running return
     let keys = self.vim.capture.keys.&
-    keys.strokes.len = self.mapping.capture-start.min(keys.strokes.len)
+    keys.keep-strokes(self.mapping.capture-start)
   }
 
   // Keep typed text on both sides of a save, but never replay the write.

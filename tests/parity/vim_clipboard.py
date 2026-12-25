@@ -212,11 +212,11 @@ def screen(rows, delta, directory, height=19):
     return tuple(rows[i] for i in range(height)), delta["cursor"], delta["cursor_state"]
 
 
-def trial(exe, reference, name, case=None, *, inspect=None):
+def trial(exe, reference, name, case=None, *, inspect=None, primary=None):
     case = case or CASES[name]
     flags = ["editing_model=vim", "formatting.on_save=false", "search.ignorecase=true",
              "search.smartcase=false", "clipboard.enabled=true", *case.flags]
-    values = {"system": case.clipboard, "primary": None}
+    values = {"system": case.clipboard, "primary": primary}
     frames, effects, saves = [], [], []
     with attached(exe, reference, case.original, flags, filename=case.filename) as (stream, hello, path):
         root = str(path.parent)
