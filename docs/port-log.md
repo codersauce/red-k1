@@ -202,6 +202,28 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping wrapped typing in view through Escape and undo
+
+At `c0c5ae65` (tree `26de0a13`), Insert mode uses available screen rows as text wraps. Escape reapplies the Normal-mode margin. On undo, K1 fits that margin and checks the preceding segment when a wide character wrapped early.
+
+The first [19×10 test](../tests/scroll.k1) found the cursor on zero-based row 4 where it expected 5. The revised check passed through 82 keys with two redraws per key, Escape and undo. In two 20×10 histories, undo initially showed the target one row too high.
+
+A temporary key driver on the isolated Rust tree `fae77dfc` used the actual terminal size. A second version with ten diagnostic lines produced identical JSON on all 36 traces. In the 20×10 window with 15 text columns, the cursor was at column 156. The restored offsets of 168 or 169 reduced to 150. Neither comparison terminal changed.
+
+**Regression during development.** The first offset change matched both wide cases but moved the cursor to row 0 after undo in an existing 38×14 case. The original terminal, published release and isolated wrapped-line terminal all showed row 11. The sanitizer run passed 1,265 of 1,266 tests. The failing assertion was at line 80 of `tests/scroll.k1`. Against `7f2a213e0d81`, 41 of 52 groups passed. All 11 failing groups involved wrapped jumps, with 15 differences after undo.
+
+The final Mac development build restored row 11 and passed 29 focused checks, optimized self-check, `make check` and 1,266 sanitizer tests. The same 52 groups then passed against `7f2a213e0d81`. These included the [previous 41-group comparison](#keeping-the-active-part-of-a-wrapped-line-visible) with the same counts. Six editor view groups checked 287 direct frames, two startup frames, five #535 controls and three saves. Five drag groups matched 109 screens and 66 saves in 34 histories.
+
+**Separate [typing and undo checks](../tests/parity/wrapped_insert.py).** The isolated terminal (`01912d1f39a5`) and the original pinned terminal ran the following comparisons. Each row covers 272 histories, 10,416 screen observations and 544 exact writes per editor. The matching screens include 104 checks of clipped file paths.
+
+| Rust reference | Endings | Matching screens | Raw differences |
+| --- | --- | ---: | ---: |
+| Isolated wrapped-line build | LF | 10,140 | 276 |
+| Isolated wrapped-line build | CRLF | 10,140 | 276 |
+| Original `7f2a213e0d81` | LF | 7,759 | 2,657 |
+
+For each line ending in the isolated comparison, the remaining 276 frames were checked against the exact styled first row before typing. The strict LF runs retained the 276 and 2,657 differences shown above. The same isolated terminal repeated 194 split histories with 4,467 screens and 388 writes per editor, plus 268 LF target histories with 1,066 direct matches, six controls and 536 writes per editor.
+
 ### Keeping the active part of a wrapped line visible
 
 At `39b2705c` (tree `2e50f9a9`), K1 checks whether the display row containing the cursor fits inside the scroll margin. Other parts of the same source line can already be visible while the edit target lies off screen. After a distant jump or a return to a smaller pane, K1 keeps preceding text visible when space permits. The Mac development build passed two new [scroll tests](../tests/scroll.k1), optimized self-check, `make check` and 1,264 sanitizer tests.
