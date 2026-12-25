@@ -234,7 +234,11 @@ The [replay driver](../tests/replay.py) at `4f102010` checks the original key se
 
 The same archive matched 2,226 styled screens and 276 saves per editor across 138 histories against the isolated #621 terminal (`62e3f5e31ed3`). In strict mode two mouse histories matched 28 screens and four saves, and the Visual Ctrl-C cases matched 18 screens and six saves. Fourteen tree histories checked 26 direct writes and two separate deletions.
 
-Static checks passed for the Windows x64 terminal (`cc3e4fd675f9`) and desktop (`0723b548e43b`) and the Intel Mac terminal (`a61d3b1a15a5`) and desktop (`cc908972cd14`). These checks did not run those binaries.
+**Separate Apple Silicon rebuild at `4f102010`.** The new terminal (`b92510c3af19`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,279 tests in each ordinary, optimized and sanitizer run. The process suite passed 681 with three skips in 354.206 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,967 ms for 100,000 moves and redraws with a Debian guest and other validation active.
+
+The verified rebuild repeated all four frozen groups against `62e3f5e31ed3`. The 138 Escape histories matched 2,226 frames and 276 saves per editor. Two strict mouse cases matched 28 frames and four saves. Fourteen tree cases checked 26 direct writes and two separate deletions. Three Visual Ctrl-C cases matched 18 frames and six saves directly.
+
+At `32ae2f69`, static checks passed for the Windows x64 terminal (`cc3e4fd675f9`) and desktop (`0723b548e43b`) and the Intel Mac terminal (`a61d3b1a15a5`) and desktop (`cc908972cd14`). These checks did not run those binaries.
 
 ### Reporting a device code copy in the current Copilot dialog
 
