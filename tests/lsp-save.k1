@@ -57,6 +57,104 @@
     assert-equals(lifetime/census/live, baseline)
   }
 
+  fn(test-runtime) retry-cannot-change-the-server-or-extend-the-save-deadline() {
+    let baseline = lifetime/census/live
+    let root = disk/temporary-directory("format-retry").!
+    defer { let _ = std/files/remove-dir(root) }
+    let path = "$root/file.rs"
+    defer { let _ = std/files/remove(path) }
+    let a = editor/new()
+    a.root = a.project-root.store(root)
+    a.state-dir = root
+    let b = a.install(path, "x👋yz\n", :none)
+    let spec = config/parse("command='cat'").!
+    let main = lsp/spawn("format", spec, root).!
+    let second = lsp/spawn("peer", spec, root).!
+    for s in [main, second]: span[*lsp/server] {
+      a.servers.append-in(a.registry.space(), s)
+      s.ready = true
+      s.sync = 1
+      s.capabilities = std/json/to-value(.{ documentFormattingProvider = true })
+    }
+    a.link-language(b, [.{ server = main, language = "rust" }, .{ server = second, language = "rust" }])
+    let inside: lsp/extent = .{ start = .{ line = 0, character = 2 }, end = .{ line = 0, character = 3 } }
+    let bad = std/json/to-value(.{ result = [.{ range = inside, newText = "wrong" }]: span[{
+      range: lsp/extent, newText: string
+    }] })
+    let done = std/json/to-value(.{ result = json:null })
+    let mark = mem/current-arena().mark()
+    let live: size = 0
+    for i in 0.until(24) {
+      assert(a.start-format-save(b, "", path, false))
+      let job = b.pending-save.!
+      let first = job.request
+      let started = job.started
+      assert(a.format-save-reply(main, first, bad))
+      mem/current-arena().pop-to-mark(mark)
+      assert(b.pending-save.is-some())
+      let next = b.pending-save.!.request
+      assert(next > first and job.retried)
+      assert-equals(job.started, started)
+      assert(not a.format-save-reply(main, first, done))
+      assert(not a.format-save-reply(second, next, done))
+      assert(disk/os/kind(path.to-c()) == -2)
+      assert(b.data.text.matches("x👋yz\n"))
+      a.cancel-format-save(b)
+      assert(not a.format-save-reply(main, next, done))
+      if i == 0 { live = lifetime/census/live }
+      assert-equals(lifetime/census/live, live)
+    }
+    // Naming even the current path makes this a Save As request.
+    assert(a.start-format-save(b, path, path, false))
+    assert(a.format-save-reply(main, b.pending-save.!.request, bad))
+    assert(b.pending-save.is-none() and disk/os/kind(path.to-c()) == -2)
+    assert(a.start-format-save(b, "", path, false))
+    assert(a.format-save-reply(main, b.pending-save.!.request, bad))
+    assert(a.format-save-reply(main, b.pending-save.!.request, bad))
+    assert(b.pending-save.is-none() and a.message-style is :warning and not a.error)
+    let warning = "! format-on-save unavailable; saved unformatted: invalid LSP formatting edits"
+    assert-equals(a.msg, "$warning: LSP protocol error: LSP position 0:2 splits a UTF-16 character")
+    assert-equals(disk/read(path, 64).!.content, "x👋yz\n")
+    main.failed = true
+    second.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) an-unformatted-save-has-a-bounded-transient-warning() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.saved-unformatted("line\nnext\t")
+    assert-equals(a.msg, "! format-on-save unavailable; saved unformatted: line next ")
+    assert(a.clock.transient-message != 0 and not a.error)
+    a.saved-unformatted(editor/repeated("👋", 5000))
+    assert-equals(std/utf8/count-code-points(a.msg), messages/SUMMARY_LIMIT + 2)
+    assert(a.msg.ends-with("👋"))
+    a.say("new message")
+    assert-equals(a.clock.transient-message, 0)
+  }
+
+  fn(test-runtime) malformed-save-batches-are-not-coordinate-retries() {
+    let good = lsp/extent.0
+    let valid = std/json/to-value(.{ range = good, newText = "valid" })
+    let invalid = std/json/to-value(.{
+      range = .{ start = .{ line = 5, character = 9 }, end = good.end }, newText = "wrong"
+    })
+    for malformed in [
+      std/json/to-value(.{ replace = good, newText = "wrong" }),
+      std/json/to-value(.{ range = good, newText = 1 }),
+      std/json/to-value(.{ range = good, newText = "wrong", annotationId = "review" }),
+      std/json/to-value(.{
+        range = .{ start = good.start, end = .{ line = 1, character = -1 } }, newText = ""
+      })
+    ]: span[json] {
+      let batch: span[json] = [invalid, valid, malformed]
+      assert(lsp/format-batch(std/json/to-value(.{ result = batch })) is :err _)
+    }
+    assert(lsp/format-batch(std/json/to-value(.{ id = 1 })) is :err _)
+    assert(lsp/format-batch(std/json/to-value(.{ result = json:null })) is :ok _)
+  }
+
   fn(test-runtime) a-rejected-save-as-releases-only-its-own-destination() {
     let before = lifetime/census/live
     let a = editor/new()

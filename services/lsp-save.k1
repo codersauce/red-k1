@@ -17,7 +17,8 @@ type format-save = {
   renaming: bool,
   target: attachment,
   close: bool,
-  writing: bool
+  writing: bool,
+  retried: bool
 }
 
 fn range-format-params(uri: string, range: extent, width: size, spaces: bool): string {
@@ -53,13 +54,31 @@ ns for attachment {
   }
 }
 
+// A server can compute valid TextEdit records against an obsolete
+// snapshot. Check the whole response before considering a range retry.
+fn format-batch(reply: std/json/json): result[span[std/json/json], string] {
+  require reply.get("result") is :some data else { return :err "Missing format result" }
+  if data is :null return :ok []
+  require data is :array edits else { return :err "Malformed edits" }
+  if edits.len() > EDIT_LIMIT return :err "Too many edits"
+  for edit in edits {
+    if edit.get("annotationId").is-some() return :err "Edit requires annotation review"
+    let range = value/field(edit, "range")
+    if position/read(value/field(range, "start")).is-none() or
+       position/read(value/field(range, "end")).is-none() return :err "Invalid LSP position"
+    require value/field(edit, "newText") is :str text else { return :err "Missing replacement text" }
+    if not std/utf8/is-valid(text.span-bytes()) return :err "Invalid UTF-8 replacement"
+  }
+  :ok edits
+}
+
 ns for format-save {
   fn issue(*self, b: *editor/item) {
     let doc = self.document(b)
     doc.publish(b.data.&, self.path)
     let params = format-params(doc.uri, self.shift, self.spaces)
     self.request = self.server.request("textDocument/formatting", params)
-    self.started = std/time/read-cpu-counter()
+    if not self.retried { self.started = std/time/read-cpu-counter() }
   }
 
   fn current(*self, b: *editor/item): bool {

@@ -106,9 +106,12 @@ ns for browser {
 }
 
 // The display may replace control codes, but y copies the original details.
-fn one-line(text: string): string {
+fn one-line(text: string): string { one-line-prefix(text, text.len()) }
+
+fn one-line-prefix(text: string, limit: size): string {
   let out = string-builder/new()
   for cp in std/utf8/code-points(text) {
+    if it-index >= limit break
     if unicode/is-control(cp.i()) out.write(" ")
     else std/utf8/write-codepoint(out.&, cp)
   }

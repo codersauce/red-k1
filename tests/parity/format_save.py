@@ -24,11 +24,15 @@ CASES = {
     "malformed": "out.py", "invalid": "out.py", "overlap": "out.py",
     "error": "out.py", "empty": "out.py", "null": "out.py",
     "saveas": "out.py", "enew": "out.py", "slow-shutdown": "out.py",
+    "retry-range": "", "retry-surrogate": "", "retry-reversed": "", "retry-overlap": "",
+    "retry-twice": "", "retry-two-overlaps": "", "retry-error": "", "retry-empty": "", "retry-all": "",
+    "completion-shape": "out.py", "broken-batch": "out.rs",
     "force-later": "out.py", "switch": "out.py", "settings": "out.py",
 }
 MAPPINGS = {
     "map-save": ("normal", "Save", ""),
     "map-insert": ("insert", "Save", ""),
+    "retry-insert": ("insert", "Save", ""),
     "map-new": ("normal", '{SaveAs="out.py"}', "out.py"),
     "map-new-insert": ("insert", '{SaveAs="out.py"}', "out.py"),
     "map-force": ("insert", "ForceSave", ""),
@@ -36,9 +40,15 @@ MAPPINGS = {
 }
 CASES.update({key: path for key, (_, _, path) in MAPPINGS.items()})
 UNFORMATTED = {"forced", "disabled", "unsupported", "plain", "error", "empty", "null",
-               "map-force", "map-force-new"}
+               "map-force", "map-force-new", "retry-twice", "retry-two-overlaps", "retry-error", "retry-empty"}
+BAD_EDITS = "invalid LSP formatting edits: LSP protocol error: "
+WARNINGS = {
+    "retry-error": "fixture failure",
+    "retry-twice": BAD_EDITS + "LSP position 0:9 is outside its line",
+    "retry-two-overlaps": BAD_EDITS + "LSP text edits overlap",
+}
 SERVERS = ("rust", "python")
-REJECT = {"malformed", "invalid", "overlap", "stale", "race"}
+REJECT = {"malformed", "invalid", "overlap", "stale", "race", "completion-shape", "broken-batch"}
 HELD = {"initialize", "hold", "stale", "cursor", "race", "repeat", "switch", "force-later"}
 
 
@@ -117,6 +127,8 @@ def run(exe, reference, root, case):
 
     try:
         ed.sees("xyz")
+        if case in WARNINGS:
+            ed.resize(245, 25)
         if not first:
             wait_for("didOpen", old)
         if case == "enew":
@@ -134,7 +146,7 @@ def run(exe, reference, root, case):
         if case in MAPPINGS:
             ed.send("\x1b[17~", frame=False)
         else:
-            command = {"write-quit": "wq", "forced": "w!", "saveas": "saveas"}.get(case, "w")
+            command = {"write-quit": "wq", "forced": "w!", "saveas": "saveas", "retry-all": "wa"}.get(case, "w")
             ed.send(":" + (command + " " + CASES[case]).rstrip() + "\r", frame=False)
         waited = None
         if case in HELD:
@@ -177,6 +189,14 @@ def run(exe, reference, root, case):
             # Do not undo or quit until it has seen the first save.
             wait_for("didSave", new)
         saved = (read(old), read(new))
+        if case in WARNINGS:
+            message = "! format-on-save unavailable; saved unformatted: " + WARNINGS[case]
+            ed.wait(lambda: ed.lines.get(ed.rows) == message)
+        if case.startswith("retry-"):
+            calls = [m for m in messages(root, "rust") if m.get("method") == "textDocument/formatting"]
+            assert len(calls) == 2 and calls[0]["id"] != calls[1]["id"], (case, calls)
+            assert calls[0]["params"] == calls[1]["params"], (case, calls)
+            assert sum(e[1] == "didSave" for e in events(root)) == 1
         if inserting:
             mode_after_redraw("INSERT")
             assert ed.native_cursor is not None, (case, ed.screen)
@@ -198,7 +218,7 @@ def run(exe, reference, root, case):
             # any file outside the private workspace.
             ed.send(":w!\r", frame=False)
             wait_for("didSave", old)
-        elif case != "write-quit" and case not in UNFORMATTED:
+        elif case != "write-quit" and (case not in UNFORMATTED or case.startswith("retry-")):
             ed.send("u", frame=False)
             settle(ed, 0.08)
             ed.send(":w!\r", frame=False)
@@ -228,7 +248,8 @@ def run(exe, reference, root, case):
             replacement = b"xyz"
         assert saved[1] == draft.replace(b"xyz", replacement), (case, saved)
         if case not in ("write-quit", "switch"):
-            assert final[1] == draft, (case, final)
+            undone = ORIGINAL if case.startswith("retry-") and case in UNFORMATTED else draft
+            assert final[1] == undone, (case, final)
     return waited, saved, final, list(events(root)), modes
 
 

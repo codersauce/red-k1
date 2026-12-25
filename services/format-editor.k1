@@ -48,11 +48,18 @@ ns for app {
     }
   }
 
+  fn saved-unformatted(*self, issue: string) {
+    let prefix = "format-on-save unavailable; saved unformatted: "
+    let detail = messages/one-line-prefix(issue, messages/SUMMARY_LIMIT - prefix.len())
+    self.routine-warning(prefix.concat(detail))
+    self.clock.transient-message = std/time/read-cpu-counter()
+  }
+
   fn finish-format(*self, b: *item, saving: bool, close: bool, path: string, issue: string) {
     if not saving { self.warn(issue); return }
     let target = if path == b.file.path "" else path
     if self.save(b, target, false) is :err reason { self.warn(reason); return }
-    if issue.non-empty() self.warn("format-on-save unavailable, saved unformatted: $issue")
+    if issue.non-empty() self.saved-unformatted(issue)
     // The child is released when polling returns. The completed
     // write must no longer defer its own quit in the meantime.
     if close {

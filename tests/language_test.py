@@ -31,6 +31,22 @@ class MatchingServersTest(unittest.TestCase):
         self.assertEqual(trial(BINARY, False, "save-second"), (4, 16, 1))
 
 
+class FormatRetryTest(unittest.TestCase):
+    def test_preserve_the_newer_edit_and_ignore_retired_request_ids(self):
+        from parity.format_retry import run
+
+        for case in ("change", "late", "force", "quit-file"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix="rk-retry-") as root:
+                run(BINARY, False, Path(root).resolve(), case)
+
+    def test_one_retry_before_write_or_cancel(self):
+        from parity.format_save import run
+
+        for case in ("retry-range", "retry-twice", "retry-insert", "broken-batch", "completion-shape"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix="rk-format-") as root:
+                run(BINARY, False, Path(root).resolve() / "test", case)
+
+
 class LanguageTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="red-k1-lsp-")

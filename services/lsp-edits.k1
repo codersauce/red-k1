@@ -2,6 +2,7 @@ ns lsp
 use std/json/json
 
 type(alias) patch = doc/patch
+let EDIT_LIMIT: size = 10000
 
 // The only change allowed while filtering a completion is replacing its
 // prefix. A secondary edit must be wholly before it or wholly after it.
@@ -68,7 +69,7 @@ fn order-patches(changes: *list[patch]) {
 // Validate the entire batch before opening an undo transaction. Back-to-front
 // application keeps every offset in the server's original coordinate system.
 fn validate(t: *doc/text, changes: *list[patch]): result[empty, string] {
-  if changes.len > 10000 return :err "Too many edits"
+  if changes.len > EDIT_LIMIT return :err "Too many edits"
   order-patches(changes)
   t.check-patches(changes.as-span(), disk/LIMIT)
 }
@@ -82,7 +83,7 @@ fn read-edits(
 ): result[empty, string] {
   if items is :null return :ok
   require items is :array edits else { return :err "Malformed edits" }
-  if edits.len() > 10000 return :err "Too many edits"
+  if edits.len() > EDIT_LIMIT return :err "Too many edits"
   for item in edits {
     if item.get("annotationId").is-some() return :err "Edit requires annotation review"
     patches.append(read-edit(t, item, change, false).try)
@@ -183,18 +184,24 @@ fn workspace-operations(result: json): result[span[workspace-operation], edit-pr
   :ok operations.as-span()
 }
 
+// A save may ask again for coordinates that no longer apply. Invalid
+// records and size limits instead cancel it without another request.
+type patch-failure = { message: string, coordinate: bool }
+fn bad-patch(message: string): patch-failure { .{ message, coordinate = false } }
+fn bad-coordinate(message: string): patch-failure { .{ message, coordinate = true } }
+
 // WorkspaceEdit batches contain TextEdit ranges. Unlike completion
 // insert/replace edits, both endpoints refer to this document version.
-fn workspace-location(t: *doc/text, raw: json): result[size, string] {
-  require position/read(raw) is :some p else { return :err "Invalid LSP position" }
+fn workspace-location(t: *doc/text, raw: json): result[size, patch-failure] {
+  require position/read(raw) is :some p else { return :err bad-patch("Invalid LSP position") }
   if p.byte(t) is :some at return :ok at
   require wire-line(t, p.line) is :some row else {
-    return :err "LSP position line ${p.line} is outside the document"
+    return :err bad-coordinate("LSP position line ${p.line} is outside the document")
   }
   if p.character <= unicode/utf16-length(t.slice(row.start, row.end)) {
-    return :err "LSP position ${p.line}:${p.character} splits a UTF-16 character"
+    return :err bad-coordinate("LSP position ${p.line}:${p.character} splits a UTF-16 character")
   }
-  :err "LSP position ${p.line}:${p.character} is outside its line"
+  :err bad-coordinate("LSP position ${p.line}:${p.character} is outside its line")
 }
 
 // Visit each touched line in order, retaining a slot for every original
@@ -237,7 +244,14 @@ fn workspace-offsets(t: *doc/text, edits: span[json]): span[size] {
 }
 
 fn workspace-patches(t: *doc/text, edits: span[json]): result[list[patch], string] {
-  if edits.len() > 10000 return :err "Too many edits"
+  if checked-patches(t, edits) is {
+    :ok changes -> :ok changes,
+    :err problem -> :err problem.message
+  }
+}
+
+fn checked-patches(t: *doc/text, edits: span[json]): result[list[patch], patch-failure] {
+  if edits.len() > EDIT_LIMIT return :err bad-patch("Too many edits")
   let patches: list[patch] = []
   // Reserve the result before the scratch mark. Each replacement
   // borrows its text from the original request, outside this mark.
@@ -250,12 +264,13 @@ fn workspace-patches(t: *doc/text, edits: span[json]): result[list[patch], strin
                 else workspace-location(t, value/nested(raw, "range", "start")).try
     let stop = if offsets.non-empty() and offsets.[index + 1] >= 0 offsets.[index + 1]
                else workspace-location(t, value/nested(raw, "range", "end")).try
-    if start > stop return :err "LSP text edit $it-index ends before it starts"
-    require value/field(raw, "newText") is :str text else { return :err "Missing replacement text" }
+    if start > stop return :err bad-coordinate("LSP text edit $it-index ends before it starts")
+    require value/field(raw, "newText") is :str text else { return :err bad-patch("Missing replacement text") }
     patches.append(.{ start, stop, text })
   }
   if validate(t, patches.&) is :err why {
-    return :err(if why == "Overlapping edits" { "LSP text edits overlap" } else why)
+    if why == "Overlapping edits" return :err bad-coordinate("LSP text edits overlap")
+    return :err bad-patch(why)
   }
   mem/current-arena().pop-to-mark(scratch)
   :ok patches

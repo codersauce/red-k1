@@ -57,7 +57,36 @@ def serve(root, case, server):
                 continue
             if count == 1 and case in ("hold", "stale", "cursor", "race", "repeat", "switch", "force-later"):
                 gate(root, "format", server)
-            if case == "error":
+            if count == 2 and case in (
+                "retry-change", "retry-file", "retry-repeat", "retry-force", "retry-late", "retry-quit",
+                "retry-malformed", "retry-focus", "retry-quit-file", "retry-quit-change",
+            ):
+                gate(root, "retry", server)
+            if case == "retry-late" and count == 2:
+                send({"id": first, "result": [change(2, 5, "retired")]})
+            if case.startswith("retry-") and count == 1:
+                first = message["id"]
+                if case in ("retry-overlap", "retry-two-overlaps"):
+                    reply["result"] = [change(2, 4, "wrong"), change(3, 5, "partial")]
+                elif case == "retry-reversed":
+                    reply["result"] = [change(4, 2, "wrong")]
+                elif case == "retry-surrogate":
+                    reply["result"] = [change(1, 2, "wrong")]
+                else:
+                    # No part of this batch may apply. The second edit
+                    # starts at the end of the typed draft and runs past it.
+                    reply["result"] = [change(2, 4, "wrong"), change(6, 9, "")]
+            elif case == "retry-twice":
+                reply["result"] = [change(6, 9, "wrong")]
+            elif case == "retry-two-overlaps":
+                reply["result"] = [change(2, 4, "a"), change(3, 5, "b")]
+            elif case == "retry-empty":
+                reply["result"] = []
+            elif case in ("completion-shape", "retry-malformed"):
+                reply["result"] = [{"replace": change(2, 5, "")["range"], "newText": "wrong"}]
+            elif case == "broken-batch":
+                reply["result"] = [change(6, 9, "wrong"), {"range": change(2, 5, "")["range"]}]
+            elif case in ("error", "retry-error"):
                 reply = {"id": message["id"], "error": {"code": -32603, "message": "fixture failure"}}
             elif case == "malformed":
                 reply["result"] = {"bad": True}

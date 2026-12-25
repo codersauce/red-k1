@@ -60,7 +60,7 @@ ns for app {
     let memory = lifetime/region.0
     let alloc = memory.space()
     let job = alloc.new(lsp/format-save.{
-      memory, server, renaming, target, shift, spaces, close, request = 0, writing = false,
+      memory, server, renaming, target, shift, spaces, close, request = 0, writing = false, retried = false,
       origin = .{ id = b.data.id, generation = b.generation, revision = b.data.revision },
       saved = b.save-generation, window = self.window-identity(),
       name = name.copied-in(alloc), path = path.copied-in(alloc),
@@ -126,17 +126,31 @@ ns for app {
         self.write-formatted(b, job, value/prop(err, "message"))
         return true
       }
-      let changes: list[lsp/patch] = []
-      let result = value/field(msg, "result")
-      if lsp/edits(b.data.text.&, result, changes.&) is :err reason {
-        self.cancel-format-save(b)
-        self.warn("Save cancelled. $reason")
-        return true
+      let edits = if lsp/format-batch(msg) is {
+        :ok batch -> batch,
+        :err reason -> {
+          self.cancel-format-save(b)
+          self.warn("Save cancelled. $reason")
+          return true
+        }
       }
-      if lsp/validate(b.data.text.&, changes.&) is :err reason {
-        self.cancel-format-save(b)
-        self.warn("Save cancelled. $reason")
-        return true
+      let changes = if lsp/checked-patches(b.data.text.&, edits) is {
+        :ok valid -> valid,
+        :err problem -> {
+          let reason = problem.message
+          // Even an explicit write to the current name is a Save As.
+          // Only a plain write may retry, on this same server and draft.
+          if job.name.non-empty() or job.renaming or not problem.coordinate {
+            self.cancel-format-save(b)
+            self.warn("Save cancelled. $reason")
+          } else if job.retried {
+            self.write-formatted(b, job, "invalid LSP formatting edits: LSP protocol error: $reason")
+          } else {
+            job.retried = true
+            job.issue(b)
+          }
+          return true
+        }
       }
       if changes.non-empty() {
         // A native save may keep Insert active. Place the formatter in
@@ -170,7 +184,7 @@ ns for app {
       return
     }
     b.drop-save()
-    if warning.non-empty() self.warn("format-on-save unavailable, saved unformatted: $warning")
+    if warning.non-empty() self.saved-unformatted(warning)
     if close self.request-quit(false)
   }
 }
