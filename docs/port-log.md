@@ -199,6 +199,26 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Returning to the source after following a hover link
+
+At `8e360640` (tree `4da78d73`), K1 requests Markdown documentation with plain text as a fallback and advertises `hoverActions`. It advertises `rust-analyzer.gotoLocation` for rust-analyzer and rust-glancer launched directly or through `rustup run`. A link uses the current buffer, including unsaved text. Ctrl-O returns to the original file and column.
+
+All eight initial probes lacked both hover capabilities. The final [initialization checks](../tests/parity/hover_initialize.py) ran 14 launches per reference with local stand-ins. Seven launches per reference advertised the navigation command.
+
+**Installed rust-analyzer.** The [live Mac check](../tests/parity/rust_import.py) used rust-analyzer 1.99.1 (`58cf8f9c`). An early sample at 0.46 seconds saw navigation only in K1 and an empty Rust view. That sample’s cause remains open. With more startup time, both Rust terminals followed `Widget` from line 4, column 9 of `main.rs` to line 2, column 12 of `symbols.rs`, then returned with Ctrl-O. K1 initially stayed in the target file.
+
+After restoring the return jump, four of five screens matched per reference. Removing a blank after the focused divider brought both comparisons to five of five. Both files stayed unchanged. An earlier auto-import run matched six of six screens and four saves per editor.
+
+**Cross-file fixtures.** A temporary driver sent input while Welcome was visible. Six requests to open public Red pages were rejected. That run was discarded. The [permanent driver](../tests/parity/hover_locations.py) waits for the editor before sending input.
+
+Each reference covered 12 jumps to new, already open or edited targets. Six histories matched entirely in strict mode, with 90 of 96 screens identical. The final checks retained those 90 matches and checked six #535 targets separately, with 18 requests and 24 saves per editor. In 24 invalid-position trials, the view and jump history stayed unchanged.
+
+The Mac development build passed 1,243 sanitizer tests and 50 process tests. Both comparison runs included the initialization and cross-file cases.
+
+- Against complete Rust `80d78e10` (`7f2a213e0d81`), all 52 groups passed. Ten debug histories covered 30 screens and 30 log checks, plus initialization, diagnostics and live timers. The 190 language histories covered 1,068 direct screens, six #535 controls, 203 requests and 78 saves per editor.
+- The same run checked 16 definition histories with 62 direct screens, two independent checks and 32 saves per editor. Thirteen replay cases checked the targets independently, with 26 Rust saves and 18 K1 saves.
+- Against published Red 0.17.0, all 16 groups passed. The 49 language histories covered 238 direct screens, three controls, 79 requests and six saves per editor.
+
 ### Choosing a visible command in hover documentation
 
 At `596024fb` (tree `954dc2da`), press `K` in Vim or Space then `k` in Helix to preview documentation. Press `K` again to focus the list. A number can bring an offscreen action into view. Read it and press Enter to confirm. Only a direct choice of a visible command can send a request, and only to the original server with the required capability. Navigation links keep their preview shortcuts.
