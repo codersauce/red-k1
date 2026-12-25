@@ -225,6 +225,10 @@ K1 passed `make check` and 1,205 sanitizer tests. Thirteen key suites against `1
 
 All four checkpoints matched. The final checkpoint recorded 87,736 bytes of peak scratch use and 3,641 retained frame bytes. The two series do not establish a general speed trend.
 
+**Apple Silicon archive.** The clean `1464279d` build (terminal SHA-256 prefix `6f7660802671`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,205 tests in each ordinary, optimized and sanitizer run. Of 653 process tests, 650 passed and three skipped in 286.220 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The separate archive benchmark took 2,683 ms for 100,000 moves and redraws with a guest and tests active.
+
+The same frozen terminal passed all 23 comparison groups against `7f2a213e0d81`. It repeated the five suites in the development table above with the same direct matches, separate controls and saves.
+
 ### Editing while Explore indexes a project
 
 The test-only change at `9e972eb4` checks input at two points during indexing. A [process test](../tests/explore_test.py) holds the real worker at the file listing with a Git fixture. It checks an edit, undo, redo and an explicit save. A [K1 pipe test](../tests/explore.k1) sends the first progress update before editing and checks that the pending disk snapshot leaves the edit intact.
