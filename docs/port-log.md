@@ -211,6 +211,12 @@ Separate private terminals running Vim 9.1 and Neovim 0.12.6 confirmed the selec
 
 The frozen Apple Silicon archive at `e76d582` (terminal SHA-256 prefix `dc1e5ac5dbab`) passed self-check, 22 keyboard checks, 63 replays and 1,109 tests in each ordinary, optimized and sanitizer run. Of 651 process tests, 648 passed and three skipped in 308.685 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,448 ms for 100,000 moves and redraws with emulation and other checks running.
 
+**Frozen search comparison.** Against the original complete Rust terminal (`7f2a213e0d81`), the first run passed 28 of 29 groups and 88 of 90 color checks. The two recorded frames matched partial queries, `/` in K1 on `wrapping.txt` and `/h` in Rust on `mapped.txt`. Five later traces per editor and file saw both intermediate frames. All 20 agreed at 150 and 400 ms. These observations leave the cause of the first two samples open.
+
+The [test-only change](../tests/parity/search_views.py) at `7e3fffa4` waits for the input frames and either the complete draft or a return to Normal mode. It keeps each input write intact and preserves the settling interval and color checks. The same binaries passed all 90 color checks and then all 29 groups on the original suite list.
+
+The rerun included 36 search histories, 45 event histories, 67 search edit cases, 90 color checks, 64 immediate search histories, 101 drafts, 46 expression cases and 18 file switches. Six large-file cases matched 54 screens and 12 saves per editor.
+
 Static checks verified the PE headers, DLLs and resources of the Windows x64 console (`54c3517bbdd7`) and GUI (`9fcf40b9efa7`). The Intel Mac terminal (`d0912d3b2944`) and desktop (`cb43950cf2a3`) also passed static checks. These checks did not launch the applications.
 
 ### Keeping an unchanged image in the terminal during refresh
