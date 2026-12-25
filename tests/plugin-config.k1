@@ -1,6 +1,41 @@
 #if k1/test ns test-plugin-config {
   use std/json/json
 
+  fn(test-runtime) user-options-preserve-siblings-without-inheriting-permissions() {
+    let data = config/loaded.0 | .{ effective = config/BUILTIN }
+    data.source = `
+      [plugin_config.git.signs]
+      add = "A"
+      delete = false
+      [plugin_config.git.commit_generation]
+      history_count = 2.5
+      [plugin_config."custom.name"]
+      flags = [true, false]
+      empty = {}
+      [plugin_permissions.git]
+      inherit_env = ["TEST_ONLY"]
+    `
+    data.apply-user(config/parse(data.source).!)
+    assert-equals(data.issues.len, 1)
+    assert-equals(data.issues.[0].code, "CFG102")
+    let problem = data.issues.[0].location
+    assert-equals(problem.line, 3)
+    assert(data.source.drop(problem.offset - 1).starts-with("delete = false"))
+    let cfg = value/field(data.effective, "plugin_config")
+    let signs = value/nested(cfg, "git", "signs")
+    assert-equals(value/prop(signs, "add"), "A")
+    assert-equals(value/prop(signs, "change"), "~")
+    assert-equals(value/prop(signs, "delete"), "_")
+    assert(value/nested(cfg, "barbecue", "enabled") is :bool true)
+    assert(config/at(cfg, ["git", "commit_generation", "history_count"]) is :float 2.5)
+    assert(value/nested(cfg, "custom.name", "empty") is :object fields and fields.is-empty())
+    assert-equals(value/elements(value/nested(cfg, "custom.name", "flags")).len(), 2)
+    let explicit = config/at(data.explicit, ["plugin_config", "git", "signs"])
+    assert(explicit.get("add").is-some() and explicit.get("delete").is-none() and explicit.get("change").is-none())
+    let permission = value/nested(data.effective, "plugin_permissions", "git")
+    assert(permission.get("process").is-none() and permission.get("inherit_env").is-some())
+  }
+
   fn(test-runtime) only-public-settings-reach-lua() {
     let a = editor/new()
     defer editor/destroy(a)

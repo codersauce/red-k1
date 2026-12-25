@@ -23,6 +23,8 @@ CASES = {
     "defaults": "",
     "synthetic": '[plugin_permissions.fake]\nprocess=["must-never-run"]\ninherit_env=["EXAMPLE"]',
     "plugin": '[plugin_config.git]\ncommit_context="test"\n[plugin_config.observe]\nlabel="砂"',
+    "partial": '[plugin_config.git.signs]\nadd="A"\n[plugin_config.lsp_symbols.icons.overrides]\nclass="C"',
+    "plugin-type": '[plugin_config.barbecue]\nenabled="yes"\nshow_directory=false\nextra=3',
     "custom": 'scrolloff=14\nmouse_scroll_lines=9\nshow_diagnostics=false',
     "explicit": 'log_file="trace.log"\n[diagnostics]\ngutter_signs=false',
     "no-files": "splash=false",
@@ -96,6 +98,21 @@ def live(exe, reference, home, name):
         settle(ed, 0.12)
         data = recorded("data")
         values = data["bulk"]["value"]
+        if name in ("plugin", "partial", "plugin-type"):
+            plugins = values["plugin_config"]
+            git = plugins["git"]
+            assert git["signs"]["change"] == "~" and git["signs_staged"]["change"] == "┃"
+            assert git["commit_generation"]["history_count"] == 20
+            assert plugins["barbecue"]["enabled"] is True
+            assert plugins["lsp_symbols"]["icons"]["enabled"] is True
+            if name == "plugin":
+                assert plugins["observe"]["label"] == "砂" and git["commit_context"] == "test"
+            if name == "partial":
+                assert git["signs"]["add"] == "A"
+                assert plugins["lsp_symbols"]["icons"]["overrides"] == {"class": "C"}
+            if name == "plugin-type":
+                assert plugins["barbecue"]["show_directory"] is False
+                assert plugins["barbecue"]["extra"] == 3
         keyed = data["keyed"]
         assert all(keyed[k] is None for k in PRIVATE)
         assert {k: keyed[k] for k in PUBLIC} == values

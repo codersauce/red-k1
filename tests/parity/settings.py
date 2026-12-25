@@ -129,6 +129,32 @@ OVERRIDES = [
     "keys.normal.F6={OpenLocation=[{path='d.txt',line=1,column=2},'unknown']}",
 ]
 
+# The older Rust location lookup can select a quoted value or comment.
+# Require the precise old position and K1's actual assignment key, as well
+# as the complete diagnostic, exit status and any other captured files.
+PLUGIN_INLINE = "[plugin_config]\nbarbecue={separator=42,show_file=false,other=10}\nx={}\ny=[1,2]\nz=false"
+INLINE = {
+    PLUGIN_INLINE: ("separator", ""),
+    'search = { ignorecase = 7 }': ("ignorecase", ""),
+    'search = { ignorecase = 7 } # "ignorecase"': ("ignorecase", ":1:31"),
+    'search = { ignorecase = "ignorecase" }': ("ignorecase", ":1:25"),
+}
+
+
+def check_location(doc, rust, k1):
+    key, old = INLINE[doc]
+    before, field, _ = doc.partition(key)
+    assert field == key
+    line = before.count("\n") + 1
+    col = len(before.split("\n")[-1].encode()) + 1
+    path = "<config>/config.toml"
+    original = f"{path}{old}: CFG102 error at "
+    position = f"{path}:{line}:{col}: CFG102 error at "
+    assert k1[0] == 1 and k1[1].startswith(position), k1
+    if rust != k1:
+        assert rust == (1, original + k1[1][len(position):], *k1[2:]), (rust, k1)
+
+
 DOCUMENTS = [
     "",
     "typo=42",
@@ -192,6 +218,17 @@ DOCUMENTS = [
     "[formatting]\nprovider='abc'",
     "[revide]\nfont_size=14",
     "[plugin_config.weird]\nname=true",
+    "plugin_config=3",
+    "[plugin_config]\nlsp_symbols=3",
+    "[plugin_config.lsp_symbols]\nicons=false",
+    '[plugin_config.lsp_symbols.icons]\nenabled="yes"\n[plugin_config.lsp_symbols.icons.overrides]\nstruct="S"',
+    '[plugin_config.git.signs]\nadd="A"\nchange=false\ndelete=2',
+    '[plugin_config.git]\nsigns=[]\n[plugin_config.git.commit_generation]\nhistory_count="3"',
+    "[plugin_config.git.commit_generation]\nhistory_count=3.5",
+    *INLINE,
+    'search = { "ignorecase" = 7 }',
+    '[plugin_config."other.plugin"]\n"arbitrary.key"={enabled=true, names=["x","y"]}',
+    "[plugin_config]",
     "show_diagnostics=false\nwrap=true\nediting_model='helix'",
     'theme="red-light.json"',
     '[languages.rust.formatter]\nname="Fmt"\ncommand="fmt"',
@@ -217,6 +254,11 @@ def scenarios():
     yield "[search]\nignorecase=true", ["search.smartcase=true"]
     yield "[formatting]\non_save=true", ["lsp.format_on_save=false"]
     yield "[keys.normal]\nx='MoveDown'", ["keys.normal.x=MoveUp"]
+    yield "[plugin_config.lsp_symbols.icons.overrides]\nstruct='S'", [
+        'plugin_config.lsp_symbols.icons.overrides.enum="enum-icon"',
+        "plugin_config.lsp_symbols.icons.enabled=false",
+    ]
+    yield "[plugin_config.git.signs]\nadd='A'", ["plugin_config.git.signs.change=X"]
 
 
 def shipped_settings():
@@ -240,7 +282,8 @@ def shipped_settings():
         yield None, [item]
 
 
-def compare(red, k1, group="all"):
+def compare(red, k1, group="all", strict=False):
+    positions = 0
     total = 0
     failures = 0
     if group == "themes":
@@ -262,6 +305,10 @@ def compare(red, k1, group="all"):
             left = invoke(red, args, True, doc)
             right = invoke(k1, args, False, doc)
             total += 1
+            if not strict and flag == "--check-config" and doc in INLINE and not overrides:
+                check_location(doc, left, right)
+                positions += left != right
+                continue
             if left == right:
                 continue
             failures += 1
@@ -277,7 +324,7 @@ def compare(red, k1, group="all"):
                         n=0,
                     )
                     print("".join(diff)[:590])
-    print(f"{total - failures}/{total} settings comparisons passed")
+    print(f"{total-failures-positions}/{total} identical settings reports, {positions} separate location checks")
     if failures:
         raise SystemExit(1)
 
@@ -287,5 +334,6 @@ if __name__ == "__main__":
     p.add_argument("red", type=Path)
     p.add_argument("--k1", type=Path, default=ROOT / "bin/red-k1")
     p.add_argument("--group", choices=["all", "files", "overrides", "themes", "catalog"], default="all")
+    p.add_argument("--strict", action="store_true", help="Also require the original inline diagnostic positions")
     args = p.parse_args()
-    compare(args.red.resolve(), args.k1.resolve(), args.group)
+    compare(args.red.resolve(), args.k1.resolve(), args.group, args.strict)

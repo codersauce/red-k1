@@ -1213,7 +1213,15 @@ Run `python3 tests/parity/plugin_watches.py .cache/reference/target/release/red`
 
 Run `python3 tests/parity/plugin_streams.py .cache/reference/target/release/red` to compare explicitly granted local helpers. The plugin validates each process ID against its own stream before replacing that random UUID in the recorded event. The driver checks line and raw output, nonzero and cancelled exits, two stop requests, and a 300-line burst. The offline fixture uses a mock process.
 
-Run `python3 tests/parity/plugin_config.py .cache/reference/target/release/red` to compare named reads, full settings and `red.configure` callbacks with synthetic permissions. The driver checks each executable and log path before comparing the remaining fields and styled grids. It checks the launch file count after opening files, tests both ways to resume a workspace and exercises the offline fixture. The bundled symbol picker runs its config callback at startup, including when the plugin settings omit its entry.
+Use a reference containing the configuration changes from [#589](https://github.com/codersauce/red/pull/589)
+for partial plugin settings. The [settings driver](settings.py) checks valid
+siblings, custom fields, type errors, nested tables and CLI overrides.
+It verifies four inline diagnostic positions separately. K1 points to
+the invalid key even when the same text appears in a value or comment.
+Use `--strict` to compare every location directly. A full configuration
+dump also needs the `copy_on_select` setting from [#578](https://github.com/codersauce/red/pull/578).
+
+Run `python3 tests/parity/plugin_config.py path/to/red` to compare named reads, full settings and `red.configure` callbacks with synthetic permissions. The driver checks each executable and log path before comparing the remaining fields and styled grids. It checks the launch file count after opening files, tests both ways to resume a workspace and exercises the offline fixture. The bundled symbol picker runs its config callback at startup, including when the plugin settings omit its entry.
 
 Run `python3 tests/parity/plugin_requests.py .cache/reference/target/release/red` for public request IDs across plugins. The driver compares immediate calls, callback handles, cancellation, activation hooks, delayed directory reads and reloads. A local language server holds a reference request until the test replaces the plugin, submits a broken replacement or keeps the original worker. The test checks the next request and the stored results after both server replies.
 

@@ -27,11 +27,18 @@ fn restricted-settings(cfg: json): json {
 
 fn unit(path: span[string]): bool {
   let name = path.[0]
-  if name == "agent" or name == "plugin_config" or name == "desktop" or name == "revide" return true
+  if name == "agent" or name == "desktop" or name == "revide" return true
   if path.len() == 2 return name == "plugins" or name == "plugin_permissions" or name == "languages"
   path.len() == 3 and ((name == "filetypes" and path.[1] == "preferences") or
                        (name == "lsp" and path.[1] == "servers") or
                        (name == "matchit" and path.[1] == "languages"))
+}
+
+fn setting-kind(v: json): string {
+  if v is {
+    :object _ -> "table", :array _ -> "array", :bool _ -> "boolean", :str _ -> "string",
+    :int _ or :uint _ -> "integer", :float _ -> "float", :null -> ""
+  }
 }
 
 fn available(file: string, base: string): bool {
@@ -120,6 +127,20 @@ ns for loaded {
       return :none
     }
     if path.[0] == "keys" return self.recover-keys(path, v)
+    if path.[0] == "plugin_config" {
+      // Only shipped defaults constrain a plugin's values. Accept any new
+      // subtree intact, including an explicitly empty table.
+      let previous = at(self.effective, path)
+      if previous is :null return :some v
+      let expected = setting-kind(previous)
+      let actual = setting-kind(v)
+      let numbers = (expected == "integer" or expected == "float") and (actual == "integer" or actual == "float")
+      if expected != actual and not numbers {
+        self.report("CFG102", path, "expected a $expected, found a $actual", "kept the previous valid value")
+        return :none
+      }
+      if not v is :object _ return :some v
+    }
     if v is :object _ and not unit(path) {
       let fields: list[entry] = []
       for item in sorted(v) {
@@ -147,9 +168,6 @@ ns for loaded {
     self.explicit = :object fields.as-span()
     // A custom server or permission replaces the entire entry. Inheriting
     // old arguments or a process allowlist here would grant unintended access.
-    if self.explicit.get("plugin_config").is-some() {
-      self.effective = without(self.effective, "plugin_config")
-    }
     for group in ["plugin_permissions", "lsp"]: span[string] {
       let server = group == "lsp"
       let path: span[string] = if server ["lsp", "servers"] else ["plugin_permissions"]
