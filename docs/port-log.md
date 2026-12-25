@@ -196,6 +196,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Anchoring Kitty images to text cells inside tmux
+
+At `67b64514` (tree `044c3991`), explicitly setting `markdown_images = "kitty"` inside tmux anchors images to text cells in the pane. With focus events enabled, K1 resends visible images when the pane regains focus. This mode needs a Kitty-compatible terminal, true color and tmux passthrough. K1 leaves automatic detection and tmux settings unchanged.
+
+K1 passed `make check`, 17 focused checks and 1,154 sanitizer tests. A separate comparison of the [K1 coordinate marks](../terminal/kitty-marks.k1) with the extracted Rust code covered all 88,209 row and column pairs and 297 end columns. All 827,442 bytes matched.
+
+**Rust library comparison only.** A temporary `80d78e10` tree used its original lockfile and render buffer, with the encoder, raster and `tmux_colors` code from `b711d802` unchanged. It included the frame implementation up to `EditorImages` and the frame tests. Imports were adapted and the tests supplied fixed flags for running inside and outside tmux.
+
+The command `cargo test --locked --offline -p red --release --lib --no-run -j3` built tree `715cba05fc5d5263cfe095bac56c0f520823b07f`. The library test executable had SHA-256 `d83e2680d3a5755fc450e0d0d91ddfd55badbc3dcbc9acab2cf512c09217a139`. All 26 selected tests passed in groups of 15, five, four and two, with 3,508 filtered out. This check did not build the complete newer editor or exercise automatic detection.
+
 ### Inserting a Vim register without leaving Insert mode
 
 At `dc09ead0` (tree `ef12a851`), the following [optional bindings](compatibility.md#vim-insert-bindings) let Ctrl-R wait for a register name and F12 insert register `a` directly. The pinned defaults stay unchanged.
@@ -225,11 +235,11 @@ A separate invocation without case arguments on that same development build pass
 
 The frozen terminal repeated all 47 groups against `27466a6789e8` with the same counts and controls for the 155 register and 125 deletion histories. Against the complete pinned terminal (`7f2a213e0d81`), the frozen run passed all 50 groups, including the entire Helix clipboard driver alongside the 49 earlier groups.
 
-| Frozen suite against the pinned terminal | Histories | Screen and event checks | Writes per editor |
-| --- | ---: | --- | ---: |
-| Vim Insert | 78 | 791 grids | 312 |
-| Vim clipboard | 126 | 1,539 grids and 118 callbacks | 252 |
-| Line registers | 18 | 197 direct screens and 19 controls | 36 including three raw differences |
+| Frozen suite against the pinned terminal | Histories | Screen and event checks | File and terminal checks |
+| --- | ---: | --- | --- |
+| Vim Insert | 78 | 791 grids | 312 writes per editor |
+| Vim clipboard | 126 | 1,539 grids and 118 callbacks | 252 writes per editor |
+| Line registers | 18 | 197 direct screens and 19 controls | 36 writes per editor including three raw differences |
 | Helix clipboard | 38 | 315 grids and 135 effects | Three pairings also checked 15 frames, four OSC 52 writes and two saves |
 
 The Intel Mac terminal and desktop (`995fba7de0c5`, `09e1712b0876`) and Windows x64 console and GUI (`dfdc03092e71`, `7f26e9175e29`) passed static checks without execution.
