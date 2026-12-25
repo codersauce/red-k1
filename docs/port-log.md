@@ -209,6 +209,10 @@ The expanded [settings driver](../tests/parity/settings.py) matched 418 of 422 r
 
 The [Lua plugin checks](../tests/parity/plugin_config.py) matched replies and screens for 16 live histories, including named and bulk reads and startup. The driver also checked two offline and two restore cases. K1 passed five focused sanitizer checks, 1,250 tests in the full sanitizer run and `make check`. The CLI, settings, UI and plugin process run passed 67 with one skip.
 
+The clean Apple Silicon archive at `43f0398b` (terminal SHA-256 prefix `5f178a0ec73a`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,250 tests in each ordinary, optimized and sanitizer run. The process suite passed 673 with three skips in 314.226 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks for native input, undo, wheel motion and caret position with a 1080×680 capture. The benchmark took 2,175 ms for 100,000 moves and redraws with a Linux guest active. Development work overlapped validation.
+
+The archived terminal stayed byte-identical through the rerun against the combined settings build (`089b7d4a57a8`). Of 422 reports, 418 matched directly and four passed separate location checks. All 632 catalog reports matched. The plugin settings comparison repeated 16 matching reply and screen histories, two offline trials and two restore trials.
+
 ### Checking tmux viewers before using Kitty image cells
 
 At `4a2a49b6` (tree `8077303f`), the standalone terminal starts with block characters inside tmux when `markdown_images = "auto"`. While an image is visible, a [read-only check](../terminal/tmux-viewers.k1) requires passthrough, a recognized terminal name for every viewer of the pane and exact RGB foreground and background support (`setrgbf` and `setrgbb`). The check allows 500 ms, 256 KiB of output, up to 32 viewers and up to 32 linked sessions. Uncertain results leave the image in blocks.
