@@ -202,6 +202,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Sending a Kitty image placement before its text cells
+
+At `d0741246` (tree `a3fa607a`), K1 sends the virtual Kitty image upload and placement before the changed text rows in the same synchronized terminal update. Cursor-based graphics still follow the rows. A new [private terminal check](../tests/terminal_viewers_test.py) failed in both explicit and automatic mode before the change, then passed in both. It verifies the upload, placement and all 128 cells bearing the image ID in the raw output.
+
+The optimized Mac development build passed self-check, `make check`, 28 focused sanitizer checks and eight viewer tests. In private tmux 3.8 split panes, explicit mode matched the 16×16 upload against both complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. The right pane started at column 50. The pane and outer stream each showed 128, 112, 128, 112 and 128 cells across five views. Cleanup passed. Each run also checked K1 automatic mode separately, including a same-size viewer.
+
+The full [terminal graphics comparison](../tests/parity/terminal_graphics.py) used only `7f2a213e0d81`. It covered three startup cases with two corrections, six saves, six exact undos and four cell sizes. Kitty matched 63 of 76 stages directly. The controls checked one split, two crops and ten tmux stages. iTerm2 matched 49 stages with one sizing control and Sixel matched 15 with 35 sizing controls. Twelve mode and shutdown cases matched directly, with a separate fallback check for an unconfirmed viewer. Three invalid images showed errors without sending pixels.
+
 ### Moving the Vim cursor while a completion menu is open
 
 At `a8c55cdf` (tree `c4239829`), the completion menu keeps its filter during Left, Right, Home and End. K1 accepts only a suggestion whose edit target is still current. If the cursor moves across existing text and the user types, the replacement range cannot expand to cover that text. Ctrl-Space requests a fresh list at the new position.
@@ -295,11 +303,15 @@ The archived Mac terminal repeated the explicit tmux 3.8 image comparison agains
 
 Static checks at `02cdc9f4` passed for the Intel Mac terminal (`4c2d85fa326a`) and desktop (`5ce8d658ae26`). The Windows x64 console (`f5193dec2624`) and desktop (`2f4699f2d780`) passed DLL, resource and subsystem checks. These checks did not launch the applications.
 
+**Windows under Wine 8.** The unchanged `02cdc9f4` Windows pair passed the offline console and desktop smoke tests. Seven hashes were verified three times. The host verified the 1072×634 frame (`1e8a71663996`) and checked corners, orientation, seams and transparency in the 160×168 picture (`465a70743a87`). Tool checks, seven filetype trials and Lua checks passed. Cleanup removed only folders 20, 21 and 24 of 26.
+
+Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. The recovery checks covered folder reuse, a 1,010-byte draft and names differing by case. The Wine test did not assess native Windows, tmux or graphics capability detection.
+
 **Debian 12 result at `02cdc9f4`.** The offline four-vCPU x86-64 QEMU guest verified 1,925 inputs. It passed the 128 MiB self-check, 22 keyboard checks and 1,258 tests in each ordinary, optimized and sanitizer run. The process suite, including the Git message test, passed 674 with seven skips in 668.615 seconds. The guest and host verified package `a34d7d2f0178`. The built and installed terminals matched (`beaf1187af23`) and passed 63 replays each. The guest reported `PROCESS_FAILED` during the automatic tmux comparison.
 
 **Placement order in tmux 3.3a.** In explicit mode, the right pane at column 50 received the same 16×16 RGBA image as complete Linux Rust `80d78e10`. Both the pane and outer stream passed the five views with 128, 112, 128, 112 and 128 cells. Refocus and cleanup also passed. Automatic mode passed the first five views. When the first compatible linked viewer joined, the [driver](../tests/parity/tmux_images.py) found placeholders before the placement command at line 105.
 
-Three diagnostic trials in a fresh Debian guest used the unchanged terminal and continued past that assertion to capture the stream. All nine captures showed complete ordered rows with the new image ID before its upload and placement. The rows included the repeated writes used by tmux 3.3a for combining marks. At this revision K1 sent changed text rows before graphics. On Mac with tmux 3.8 the same trace saw rows after placement in all three trials. The diagnostics inspected streams only. They do not establish physical display behavior or a successful automatic-mode rerun.
+Three diagnostic trials in a fresh Debian guest used the unchanged terminal and continued past that assertion to capture the stream. All nine captures showed complete ordered rows with the new image ID before its upload and placement. The rows included the repeated writes used by tmux 3.3a for combining marks. At this revision K1 sent changed text rows before graphics. On Mac with tmux 3.8 the same trace saw rows after placement in all three trials. The diagnostics inspected streams only. They do not establish physical display behavior or a successful automatic-mode rerun. The [subsequent ordering change](#sending-a-kitty-image-placement-before-its-text-cells) was checked separately on Mac.
 
 **Other comparisons on the original guest.** Later checks against the complete Linux Rust terminal passed despite the tmux failure.
 
