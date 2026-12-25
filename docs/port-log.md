@@ -2187,6 +2187,13 @@ The configured registry still lacked `detty` 0.2.0 at `c5a0879d`, `merman` 0.13.
 
 The 14:55:02–14:55:15 and 15:55:02–15:55:16 UTC rechecks on December 25 found main still at `c5a0879d`. The locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `c5a0879d`. Nine of the 11 tracked reports remained closed and #551 and #552 remained open. The comparison target stayed at `80d78e10`.
 
+The 16:55:04–16:55:14 UTC source check on December 25 found two newer commits. Verification at 16:55:48 UTC confirmed `a9907bfc` at the tip. The diff added 161 lines and removed 20 across three files. The Cargo files stayed unchanged.
+
+- [PR #613](https://github.com/codersauce/red/pull/613) (`fc366be3`) reports a language server open failure at startup and lets the direct or detached editor continue.
+- [PR #614](https://github.com/codersauce/red/pull/614) (`a9907bfc`) gives the worker its own timeout after the parent deadline.
+
+The 16:55:12–16:55:19 UTC locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` at `c5a0879d`. The 16:56:04 UTC check at `a9907bfc` also lacked `detty`. Only #551 and #552 remained open among the 11 reports. This review covered source only. The comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
