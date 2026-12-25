@@ -736,6 +736,8 @@ The command `cargo +1.99.1 build -p red --bin red --locked --release --offline -
 
 `Cargo.toml` and `Cargo.lock` matched the files at `1c0e8725`. At both revisions the locked check required `merman` 0.13.1. The registry still offered versions through 0.12.5. At `77c52609` it still offered Vimlet through 0.2.1 while the lock required 0.2.2. Only #551 and #552 remained open among the 11 tracked reports. The editor comparison target stayed at `80d78e10`.
 
+At 05:54:58–05:55:45 UTC on December 25, the source review found [PR #590](https://github.com/codersauce/red/pull/590) at `8af4e5f5`, one commit beyond `9521de7c`. It changed 16 files with 632 additions and 592 deletions. The changes covered preserving keystrokes and paste during startup, terminal queries, signals and images. Locked resolution still lacked Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at both `9521de7c` and `8af4e5f5`. Nine reports were closed. Only #551 and #552 remained open. The comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
