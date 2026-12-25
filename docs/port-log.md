@@ -194,6 +194,8 @@ The initial Mac development comparison against complete Rust `80d78e10` (`7f2a21
 
 K1 passed `make check`, 24 focused checks and 1,015 sanitizer tests. A separate filtered run of the compiled Rust `80d78e10` library passed 36 `prompt_buffer` examples and four panel examples.
 
+The wider Mac development run at `6b20c5e` passed all 17 groups against `7f2a213e0d81`. The [Vim Insert tests](../tests/parity/vim_insert_keys.py) covered 78 histories, 791 screens and 312 saves per editor. Other checks covered 88 [Agent draft frames](../tests/parity/agent_prompt.py), 109 [Lua composer screens](../tests/parity/lua_composer.py) with 26 replies and 25 history checks, seven panel search click cases, 26 Agent search screens and five Agent draft requests.
+
 ### Recalling a prompt without sending it
 
 At `c2491ca` (tree `0a2137b9`), pressing Up on the first visible line of a docked draft browses up to 50 distinct prompts from that panel. Down restores the unsent text and cursor. In Insert mode, Ctrl-R opens a literal history search with its own cursor. Up and Down preview matches. Enter accepts one as a single undoable edit. A second Enter sends it. In Normal mode, Ctrl-R still performs redo.
@@ -208,6 +210,8 @@ Before the final changes to restoration, disabled input and status display, the 
 - The [Agent driver](../tests/parity/agent_search.py) checked 26 screens, two local turns per editor and five draft requests. Recall and undo sent no additional requests.
 
 Against the complete Rust terminal, the final focused run covered 14 cases, 96 screens and 15 submissions per editor plus the extra keyboard control. It also repeated the Agent checks. K1 passed 1,013 sanitizer tests and 18 process tests.
+
+The frozen Apple Silicon archive at `c2491ca` (terminal SHA-256 prefix `6781c2a35bf7`) passed self-check, 22 keyboard checks, 63 replays and 1,013 tests in each ordinary, optimized and sanitizer run. The process suite passed 624 tests with three skips in 272.088 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,223 ms for 100,000 moves and redraws with guest and test activity underway.
 
 The Intel Mac and Windows x64 cross-builds at `c2491ca` passed static checks. The Mac terminal and desktop SHA-256 prefixes were `5c9948cbe798` and `eda4c684311b`. The Windows console and GUI prefixes were `b15bfa3352dd` and `a196f3234b5d`. These checks covered the binaries without launching them.
 
