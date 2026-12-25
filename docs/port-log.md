@@ -257,6 +257,12 @@ All four checkpoints matched. The final checkpoint recorded 87,736 bytes of peak
 
 The same frozen terminal passed all 23 comparison groups against `7f2a213e0d81`. It repeated the five suites in the development table above with the same direct matches, separate controls and saves.
 
+**Debian 12 terminal at `1464279d`.** A four-vCPU x86-64 QEMU guest with loopback only completed the full run at 14:21 UTC. The host and guest verified package `133aa3a2aea3` and the identical built and installed terminals (`4dd3e038a474`). The self-checks and 22 keyboard checks passed. Each executable passed 63 replays. Ordinary, optimized and sanitizer runs each passed 1,204 tests. The process suite passed 646 with seven skips in 603.791 seconds.
+
+Against complete Linux Rust `80d78e10`, the guest checked 19 block insertion histories with 267 direct screen matches. Separate checks covered six highlights, eight blocked-arrow frames, 12 click undos and 16 protected screens. No undo column needed a control. Eight of the 38 file checks per editor differed, with 16 extra Rust writes.
+
+All 15 window bar and five overlay screens matched. Two early search histories matched nine events. The private tmux 3.3a image check and [Explore project comparison](../tests/parity/explore_project.py) also passed.
+
 ### Editing while Explore indexes a project
 
 The test-only change at `9e972eb4` checks input at two points during indexing. A [process test](../tests/explore_test.py) holds the real worker at the file listing with a Git fixture. It checks an edit, undo, redo and an explicit save. A [K1 pipe test](../tests/explore.k1) sends the first progress update before editing and checks that the pending disk snapshot leaves the edit intact.
