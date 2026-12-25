@@ -43,12 +43,15 @@ fn fit(ref: markdown/image-ref, image: source, width: size, height: size, cell: 
   .{ cols, rows }
 }
 
-// Graphics transports use measured cell pixels and never enlarge a
-// source bitmap. The same raster covers every visible piece.
-fn raster(source, area: extent, cell: cell-size): extent {
+// Sixel displays each transmitted pixel directly. Other transports
+// can stretch the source bitmap to the destination cells themselves.
+fn raster(source, area: extent, cell: cell-size, mode): extent {
   if source.width <= 0 or source.height <= 0 return .0
-  let width = source.width.min((area.cols * cell.width).min(4096))
-  let height = source.height.min((area.rows * cell.height).min(4096))
+  let width = (area.cols * cell.width).min(4096).max(1)
+  let height = (area.rows * cell.height).min(4096).max(1)
+  if mode is :sixel return .{ cols = width, rows = height }
+  width = width.min(source.width)
+  height = height.min(source.height)
   if source.width * height > source.height * width {
     height = (source.height * width / source.width).max(1)
   } else {

@@ -55,15 +55,19 @@ ns for delivery {
     let mark = mem/current-arena().mark()
     defer mem/current-arena().pop-to-mark(mark)
     let box = item.area
+    let position = "${ESC}[${box.y + 1};${box.x + 1}H"
     let command = if image is :some source {
       let crop = crop-image(source, item.pixels)
-      if (item.mode is :sixel) sixel-image(crop) else iterm-image(crop, box)
+      if item.mode is :sixel {
+        return self.start() and emit(position) and sixel-transmit(crop, self.tmux)
+      }
+      iterm-image(crop, box)
     } else {
       kitty-place(item.id, item.part, box, item.pixels, size)
     }
     // A failed encoder must never end the editing session.
     if command.is-empty() return true
-    self.start() and emit("${ESC}[${box.y + 1};${box.x + 1}H") and emit(passthrough(self.tmux, command))
+    self.start() and emit(position) and emit(passthrough(self.tmux, command))
   }
 }
 
@@ -152,7 +156,7 @@ ns for graphics {
       let id = entry.id
       let draw = entry.draw
       let view = draw.view
-      let size = picture/raster(view.source, view.area, a.display.cell())
+      let size = picture/raster(view.source, view.area, a.display.cell(), view.mode)
       let prior = self.uploads.[id - 1].&
       let changed = prior.source != view.source.id or prior.width != size.cols or prior.height != size.rows or
                     prior.mode != view.mode

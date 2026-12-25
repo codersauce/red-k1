@@ -148,11 +148,18 @@ def remote_rasters(exe, reference, mode, server):
         return frames
 
 
-def check_graphics(red):
+def check_graphics(red, strict):
+    from terminal_graphics import check_sixel
+
     for mode in ("kitty", "iterm2", "sixel"):
         with pictures() as server:
             before = remote_rasters(red, True, mode, server)
             after = remote_rasters(BINARY, False, mode, server)
+            if mode == "sixel":
+                changes = check_sixel("remote", before, after, strict)
+                if changes:
+                    print(f"sixel positions matched, {changes} separately checked sizing changes")
+                    continue
             assert before == after, mode
             print(mode, "matched loading, delivery, reveal, hide and two resizes")
 
@@ -162,8 +169,9 @@ if __name__ == "__main__":
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--graphics", action="store_true", help="Compare standalone image payloads")
+    parser.add_argument("--strict", action="store_true", help="Require identical Sixel bytes with --graphics")
     args = parser.parse_args()
     if args.graphics:
-        check_graphics(args.red.resolve())
+        check_graphics(args.red.resolve(), args.strict)
     else:
         compare(args.red.resolve(), args.cases or CASES)

@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import io
+import json
 from contextlib import contextmanager
 import fcntl
 import os
@@ -230,18 +231,31 @@ def compare_kitty(red, strict):
         raise SystemExit(1)
 
 
-SIXEL = re.compile(rb"(\x1b\[\d+;\d+H)\x1bPq(.*?)\x1b\\", re.S)
+SIXEL = re.compile(rb"(\x1b\[\d+;\d+H)\x1bP((?:0;1;0)?q.*?)\x1b\\", re.S)
 ITERM = re.compile(rb"(\x1b\[\d+;\d+H)\x1b\]1337;File=([^:]+):([^\x07]+)\x07")
 DUET = "before\n![one](photo-16.png)\nbetween\n![two](photo-32.png)\nafter\n"
 DA_SIXEL = b"\x1b[?1;2;4c\x1b[6;20;10t"
 
 
+def sixel_payloads(data):
+    frames = SIXEL.findall(data)
+    assert len(frames) == data.count(b"\x1bPq") + data.count(b"\x1bP0;1;0q")
+    for _, body in frames:
+        if body.startswith(b"q#"):
+            assert body.endswith(b"$-")
+            continue
+        header = re.match(rb'0;1;0q"1;1;(\d+);(\d+)#', body)
+        assert header and body.endswith(b"$"), body[:45]
+        width, height = map(int, header.groups())
+        assert 1 <= width <= 4096 and 1 <= height <= 4096
+        assert body.count(b"-") == (height - 1) // 6
+    return frames
+
+
 def rasters(data, mode):
     data = unwrapped(data)
     if mode == "sixel":
-        frames = SIXEL.findall(data)
-        assert len(frames) == data.count(b"\x1bPq")
-        return frames
+        return sixel_payloads(data)
 
     # Encoders can choose different PNG filters and compression levels.
     from PIL import Image
@@ -266,8 +280,32 @@ def raster_trial(exe, reference, mode, text, steps, reply=b"", env=None):
         return stages
 
 
-def compare_rasters(red):
-    histories = {
+def sixel_fingerprint(stages):
+    # Separate complete frames, including frames without an upload.
+    # Sixel commands and cursor positions contain no newline or NUL.
+    data = b"\n".join(b"\0".join(pos + body for pos, body in frame) for frame in stages)
+    return hashlib.sha256(data).hexdigest()
+
+
+def check_sixel(name, rust, port, strict=False):
+    assert all(body.startswith(b'0;1;0q"1;1;') for stage in port for _, body in stage)
+    different = sum(a != b for a, b in zip(rust, port, strict=True))
+    if not different:
+        return 0
+    assert not strict, (name, different)
+    # Plain Pq builds leave the source at its original size. Require
+    # the exact same placements and verify BOTH complete payload streams
+    # against independent Rust captures. See README for their provenance.
+    for old, new in zip(rust, port, strict=True):
+        assert [p for p, _ in old] == [p for p, _ in new], name
+    expected = json.loads((HERE / "sixel.json").read_text())[name]
+    assert sixel_fingerprint(rust) == expected["80d78e10"], name
+    assert sixel_fingerprint(port) == expected["with_595"], name
+    return different
+
+
+def raster_histories():
+    return {
         "simple": (SOURCE, [b"l", b"j", b"j", b"k", b"gg"]),
         "resize": (SPLIT, RESIZES),
         "duet": (DUET, [b"j", b"V", b"\x1b", b"j", b"j", b"k", b"G", b"gg"]),
@@ -276,18 +314,24 @@ def compare_rasters(red):
         "tall": (LARGE, [b"j", b"j", b"V", b"\x1b", b"j", b"j", b"\x04", b"\x15", b"G", b"gg"]),
         "tmux": (SPLIT, [b"j", b"j", b"k", b"gg"], b"", {"TMUX": "fixture"}),
     }
+
+
+def compare_rasters(red, strict=False):
     for mode in ("iterm2", "sixel"):
-        count = 0
-        for name, args in histories.items():
+        count = corrected = 0
+        for name, args in raster_histories().items():
             rust = raster_trial(red, True, mode, *args)
             port = raster_trial(BINARY, False, mode, *args)
             assert len(port[0]) == (2 if name == "duet" else 1), (mode, name)
             if name == "resize":
                 assert all(len(frame) == 1 for frame in port)
-            for step, (left, right) in enumerate(zip(rust, port, strict=True)):
-                assert left == right, (mode, name, step, len(left), len(right))
-                count += 1
-        print(f"{count} {mode} stages matched including positions, crops, overlays and tmux.")
+            if mode == "sixel":
+                corrected += check_sixel(name, rust, port, strict)
+            else:
+                for step, (left, right) in enumerate(zip(rust, port, strict=True)):
+                    assert left == right, (mode, name, step, len(left), len(right))
+            count += len(port)
+        print(f"{count - corrected} {mode} stages matched, {corrected} separately checked sizing changes.")
 
 
 def protocol(exe, reference, mode, env, reply):
@@ -297,7 +341,7 @@ def protocol(exe, reference, mode, env, reply):
         assert (QUERY in data) == (mode != "off")
         assert (b"\x1bPtmux;" in first) == ("TMUX" in env)
     markers = {
-        "kitty": b"\x1b_Ga=t,", "iterm2": b"\x1b]1337;File=", "sixel": b"\x1bPq",
+        "kitty": b"\x1b_Ga=t,", "iterm2": b"\x1b]1337;File=", "sixel": b"\x1bPq" if b"\x1bPq" in data else b"\x1bP0;1;0q",
         "blocks": "▀".encode(), "label": b"[image:",
     }
     selected, = (name for name, marker in markers.items() if marker in data)
@@ -403,7 +447,7 @@ if __name__ == "__main__":
     if args.only in (None, "kitty"):
         compare_kitty(args.red.resolve(), args.strict)
     if args.only in (None, "raster"):
-        compare_rasters(args.red.resolve())
+        compare_rasters(args.red.resolve(), args.strict)
     if args.only in (None, "modes"):
         compare_protocols(args.red.resolve())
         compare_invalid(args.red.resolve())

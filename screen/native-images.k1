@@ -14,7 +14,7 @@ ns for frame {
     for image in self.graphics {
       let view = image.view
       if not view.mode is :native continue
-      let raster = picture/raster(view.source, view.area, cell)
+      let raster = picture/raster(view.source, view.area, cell, :native)
       for area in image.uncovered(self) {
         result.append(.{ view, area, pixels = image.pixels(raster, area), raster })
       }

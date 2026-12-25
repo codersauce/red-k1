@@ -26,46 +26,67 @@ fn sixel-line(out: *string-builder, line: buffer[u8]) {
   out.write("\$")
 }
 
-fn sixel-image(image: picture/image): string {
-  let width = image.width
-  let colors = buffer/allocate[u8](width * image.height)
-  let used: array[bool, 216] = .0
-  for i in 0.until(colors.len) {
-    let id = sixel-color(image.rgba, i * 4)
-    colors.[i] = id.low[u8]
-    used.[id] = true
+// Sixel uses six-pixel bands, one plane per color. Reuse the planes
+// across bands. Each call returns only the next part of a single DCS.
+type sixel = { image: picture/image, dots: buffer[u8], y: size }
+
+ns for sixel {
+  fn new(image: picture/image): sixel {
+    .{ image, dots = buffer/filled[u8](216 * image.width, 0), y = 0 }
   }
-  let out = string-builder/new()
-  out.write("${ESC}Pq")
-  for id in 0.until(216) {
-    if not used.[id] continue
-    out.write("#$id;2;${(id / 36) * 20};${(id / 6 % 6) * 20};${(id % 6) * 20}")
+
+  fn header(*self, out: *string-builder) {
+    let image = self.image
+    // Declare square pixels and the visible raster dimensions.
+    out.write("${ESC}P0;1;0q\"1;1;${image.width};${image.height}")
+    let used: array[bool, 216] = .0
+    for i in 0.until(image.width * image.height) {
+      used.[sixel-color(image.rgba, i * 4)] = true
+    }
+    for id in 0.until(216) {
+      if not used.[id] continue
+      out.write("#$id;2;${(id / 36) * 20};${(id / 6 % 6) * 20};${(id % 6) * 20}")
+    }
   }
-  // A byte in each color plane contains the six vertical dots at one
-  // column. Reuse one band of storage and clear only the planes touched.
-  let dots = buffer/filled[u8](216 * width, 0)
-  let y: size = 0
-  while y < image.height {
-    let band: array[bool, 216] = .0
-    for dy in 0.until((image.height - y).min(6)) {
+
+  fn done(*self): bool { self.y >= self.image.height }
+
+  fn band(*self): string {
+    let out = string-builder/new()
+    if self.y == 0 self.header(out.&)
+    let width = self.image.width
+    let used: array[bool, 216] = .0
+    for dy in 0.until((self.image.height - self.y).min(6)) {
       for x in 0.until(width) {
-        let id = colors.[(y + dy) * width + x].as-size()
-        band.[id] = true
+        let id = sixel-color(self.image.rgba, ((self.y + dy) * width + x) * 4)
+        used.[id] = true
         let at = id * width + x
-        dots.[at] = dots.[at] | (1u8 << dy)
+        self.dots.[at] = self.dots.[at] | (1u8 << dy)
       }
     }
     for id in 0.until(216) {
-      if not band.[id] continue
+      if not used.[id] continue
       out.write("#")
       id.print-to(out.&)
-      let line = dots.slice(id * width, (id + 1) * width)
+      let line = self.dots.slice(id * width, (id + 1) * width)
       sixel-line(out.&, line)
       line.fill(0)
     }
-    out.write("-")
-    y = y + 6
+    self.y = self.y + 6
+    // Advancing after the final band can scroll the terminal.
+    out.write(if self.done() "${ESC}\\" else "-")
+    out.build()
   }
-  out.write("${ESC}\\")
-  out.build()
+}
+
+fn sixel-transmit(image: picture/image, tmux: bool): bool {
+  let stream = sixel/new(image)
+  while not stream.done() {
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    let first = stream.y == 0
+    let data = stream.band()
+    if not emit(fragment(tmux, data, first, stream.done())) return false
+  }
+  true
 }

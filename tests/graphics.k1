@@ -141,11 +141,51 @@
     }
   }
 
+  fn(test-runtime) sixel-pixels-fill-the-cells-without-enlarging-other-transports() {
+    let source = picture/source.0 | .{ width = 16, height = 16 }
+    let area = picture/extent.{ cols = 20, rows = 5 }
+    let cell = picture/DEFAULT_CELL
+    let size = picture/raster(source, area, cell, :sixel)
+    assert-equals(size.cols, 200)
+    assert-equals(size.rows, 100)
+    for protocol in [:kitty, :iterm, :native]: span[picture/mode] {
+      let original = picture/raster(source, area, cell, protocol)
+      assert-equals(original.cols, 16)
+      assert-equals(original.rows, 16)
+    }
+    let large = picture/raster(source, .{ cols = 60, rows = 64 }, .{ width = 128, height = 256 }, :sixel)
+    assert-equals(large.cols, 4096)
+    assert-equals(large.rows, 4096)
+    assert(picture/within(large.cols, large.rows, picture/CACHE_BYTES / 4))
+    assert(not picture/fits(large.cols, large.rows))
+  }
+
+  fn(test-runtime) sixel-declares-a-single-pixel-and-stops-at-the-last-full-band() {
+    let pixel = terminal/sixel/new(.{ width = 1, height = 1, rgba = [255u8, 0, 0, 255] })
+    assert-equals(pixel.band(), "${ESC}P0;1;0q\"1;1;1;1#180;2;100;0;0#180@\$${ESC}\\")
+    assert(pixel.done())
+    let black = buffer/filled[u8](40 * 12 * 4, 0)
+    let pair = terminal/sixel/new(.{ width = 40, height = 12, rgba = black.as-span() })
+    let first = pair.band()
+    let last = pair.band()
+    assert(first.ends-with("#0!40~\$-"))
+    assert-equals(last, "#0!40~\$${ESC}\\")
+    assert(pair.done())
+    let a = terminal/fragment(true, first, true, false)
+    let b = terminal/fragment(true, last, false, true)
+    assert-equals(a.concat(b), terminal/passthrough(true, first.concat(last)))
+  }
+
   fn(test-runtime) sixel-runs-stop-at-255-and-next-band-starts-fresh() {
     let dots = buffer/filled[u8](258 * 7 * 4, 0)
     for i in 0.until(258) { dots.[i * 4] = 255 }
-    let encoded = terminal/sixel-image(.{ width = 258, height = 7, rgba = dots.as-span() })
+    let stream = terminal/sixel/new(.{ width = 258, height = 7, rgba = dots.as-span() })
+    let top = stream.band()
+    assert(not stream.done())
+    let encoded = top.concat(stream.band())
+    assert(stream.done())
     let palette = "#0;2;0;0;0#180;2;100;0;0"
-    assert-equals(encoded, "${terminal/ESC}Pq${palette}#0!255}!3}\$#180!255@!3@\$-#0!255@!3@\$-${terminal/ESC}\\")
+    let header = "${terminal/ESC}P0;1;0q\"1;1;258;7"
+    assert-equals(encoded, "${header}${palette}#0!255}!3}\$#180!255@!3@\$-#0!255@!3@\$${terminal/ESC}\\")
   }
 }

@@ -157,7 +157,9 @@ ns for cache {
 
   // The caller consumes the pixels before requesting another image.
   fn grid(*self, id: size, width: size, height: size): ?image {
-    if id == 0 or not fits(width, height) return :none
+    // Sampling can enlarge an already decoded source. A 4096-square
+    // Sixel grid fits exactly if it evicts the other samples.
+    if id == 0 or not within(width, height, CACHE_BYTES / 4) return :none
     for sample in self.samples {
       if sample.source == id and sample.pixels.width == width and sample.pixels.height == height {
         return :some sample.pixels

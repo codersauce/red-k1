@@ -179,6 +179,14 @@
       assert-equals(total, cache.sample-bytes)
       assert-equals(total, (bytes * i).min(picture/CACHE_BYTES))
     }
+    // A full-size Sixel raster retires every other sample.
+    let full = cache.reserve-sample(picture/CACHE_BYTES)
+    for grid in cache.samples { assert(grid.pixels.rgba.is-empty()) }
+    full.pixels.rgba = full.memory.space().alloc-buffer[u8](picture/CACHE_BYTES).as-span()
+    assert-equals(cache.sample-bytes, picture/CACHE_BYTES)
+    let _ = cache.reserve-sample(4)
+    assert(full.pixels.rgba.is-empty())
+    assert-equals(cache.sample-bytes, 4)
     cache.release()
     assert-equals(lifetime/census/live, before)
   }
