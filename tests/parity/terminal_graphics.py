@@ -80,12 +80,12 @@ class Screen:
 
 
 @contextmanager
-def terminal(exe, reference, mode, text=SOURCE, env=None, pixels=(0, 0)):
+def terminal(exe, reference, mode, text=SOURCE, env=None, pixels=(0, 0), *, extra=""):
     with tempfile.TemporaryDirectory(prefix="red-pixels-", dir="/tmp") as tmp:
         home = Path(tmp).resolve()
         cfg = home / "config" / ("red" if reference else "red-k1")
         cfg.mkdir(parents=True, mode=0o700)
-        settings = f'markdown_images="{mode}"\nkey_hints.enabled=false\n' + CONFIG
+        settings = f'markdown_images="{mode}"\nkey_hints.enabled=false\n' + extra + CONFIG
         (cfg / "config.toml").write_text(settings)
         (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"99.0.0"}')
         path = home / "photo.md"
@@ -162,8 +162,8 @@ def uploads(records):
     return images
 
 
-def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b""):
-    with terminal(exe, reference, mode, text, env) as screen:
+def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b"", extra=""):
+    with terminal(exe, reference, mode, text, env, extra=extra) as screen:
         initial = screen.receive(reply=reply, start=True)
         assert QUERY in unwrapped(initial)
         if env and "TMUX" in env:
@@ -171,7 +171,10 @@ def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b""):
         stages = [packets(initial)]
         # Scrolling off the image must remove its placement before gg
         # draws it again. A quiet PTY can still be waiting to repaint.
-        jumps = {b"G": b"\x1b_Ga=d,", b"gg": b"\x1b_Ga=p,"} if text == LARGE else {}
+        jumps = {}
+        if text == LARGE:
+            jumps = {b"G": b"\x1b_Ga=d,", b"gg": b"\x1b_Ga=p,",
+                     b"\x06": b"\x1b_Ga=d,", b"\x02": b"\x1b_Ga=p,"}
         for keys in steps:
             stages.append(packets(screen.step(keys, until=jumps.get(keys, b""))))
     return [*stages, packets(screen.shutdown)]
@@ -220,6 +223,8 @@ def compare_kitty(red, strict):
         "split": (SPLIT, [b":help\r", b"q", b":vsplit\r", b"\x17l", b"gg"]),
         "scroll": (LARGE, [b"2j", b"j", b"j", b"k", b"k", b"G", b"gg", b"j", b"G", b"gg"]),
         "overlay": (LARGE, [b":help\r", b"q", b"j", b"k"]),
+        "page": (LARGE, [b"\x0c", b"Q", b"\x06", b"\x02", b"\x0c", b"Q"],
+                 "kitty", None, b"", 'keys.normal.Q="Refresh"\n'),
     }
     total = corrected = crops = failed = 0
     for name, args in histories.items():
@@ -230,6 +235,13 @@ def compare_kitty(red, strict):
             for stage in port[1:-1]:
                 assert stage[0][1] == b"a=d,d=i,i=1,p=1,q=2"
                 assert uploads(stage) and stage[-1][1].startswith(b"a=p,")
+        if name == "page":
+            # Ctrl-L and a mapped Refresh both leave the resident image
+            # alone. A page down removes just the placement. A page up
+            # puts the same pixels back without a second upload.
+            assert port[3] == [(None, b"a=d,d=i,i=1,p=1,q=2")]
+            assert port[4] == [port[0][-1]] and port[4][0][1].startswith(b"a=p,")
+            assert not any(port[i] for i in (1, 2, 5, 6))
         if name == "large-tmux":
             # This 128×128 image needs more than one batch of 16 chunks.
             assert len(port[0]) > 16

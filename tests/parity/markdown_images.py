@@ -52,6 +52,7 @@ class Case:
     options: tuple = OFF
     writes: tuple = ()
     env: tuple = ()
+    hints: bool = False
 
 
 CASES = {
@@ -101,6 +102,9 @@ CASES = {
                            (*BLOCKS, "wrap=false")),
     "cache-pressure": Case(MANY, ((80, 54), "20G", "gg", "G"), BLOCKS),
     "picture": Case(ONE, WALK, BLOCKS),
+    "picture-hints": Case('<img src=b.png width=700 height=340>\nnotes\n',
+                          ((54, 18), "j", "g", ESC),
+                          (*BLOCKS, "scrolloff=0", "markdown_image_max_height=14"), hints=True),
     "two": Case("a\n![a](a.png)\n![b](a.png)\nb\n", WALK, BLOCKS),
     "errors": Case(LABELS, WALK, BLOCKS),
     "tag-pixels": Case(TAGS, WALK, BLOCKS),
@@ -168,7 +172,7 @@ def prepare(root, env):
 
 def run(exe, reference, case, *, wait_for=None):
     frames = []
-    options = [*case.options, "formatting.on_save=false", "key_hints.enabled=false"]
+    options = [*case.options, "formatting.on_save=false", f"key_hints.enabled={str(case.hints).lower()}"]
     with first_launch(exe, reference, name="example.md", options=options, content=case.text,
                       prepare=prepare, extra_env=dict(case.env)) as (ed, config):
         path = config.parents[1] / "example.md"
@@ -186,6 +190,8 @@ def run(exe, reference, case, *, wait_for=None):
                 resize_grid(ed, *step)
             elif step:
                 send_step(ed, step)
+            if case.hints and step == "g":
+                ed.sees("g · keymaps")
             if wait_for is not None:
                 wait_for(ed, case, step)
             if step == SAVE:
@@ -196,6 +202,12 @@ def run(exe, reference, case, *, wait_for=None):
                 settle(ed, 0.15)
                 frames.append((*grid(ed), styled_cells(ed)))
         assert next(writes, None) is None
+    if case.hints:
+        # The popup must actually cover some pixels and Escape must
+        # restore their colors, the cursor and every other cell.
+        before, popup, after = frames[-3:]
+        assert before == after
+        assert any(a[2] in "▄▀█" and a[2] != b[2] for a, b in zip(before[3], popup[3], strict=True))
     return frames
 
 

@@ -7,6 +7,18 @@
     a
   }
 
+  fn(test-runtime) refresh-preserves-the-current-display-cache-state() {
+    let a = session("keys.normal.F6='Refresh'")
+    defer editor/destroy(a)
+    for invalid in [false, true]: span[bool] {
+      a.refresh = invalid
+      a.key("<C-l>")
+      assert-equals(a.refresh, invalid)
+      a.key("<F6>")
+      assert-equals(a.refresh, invalid)
+    }
+  }
+
   fn(test-runtime) only-the-bound-action-receives-a-leading-count() {
     let a = session("keys.normal.F6={SetRelativeLineNumbers=true}\nkeys.normal.F7.l='Refresh'")
     defer editor/destroy(a)

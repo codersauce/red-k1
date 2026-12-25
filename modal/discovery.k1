@@ -48,7 +48,9 @@ ns for app {
       "NextOverlappingInlineComment" -> self.move-comment(:next-here),
       "PreviousOverlappingInlineComment" -> self.move-comment(:previous-here),
       "CompareFileOnDisk" -> self.compare-disk(),
-      "Refresh" -> { self.refresh = true },
+      // Input already schedules a frame. Invalidating the terminal here
+      // would delete and transmit unchanged Kitty images again.
+      "Refresh" -> {},
       "BufferText" -> self.labels.add(argument, self.cols, self.rows),
       "Print" -> self.notice(value/str(argument, "")),
       "PrintWarning" -> self.routine-warning(value/str(argument, "")),

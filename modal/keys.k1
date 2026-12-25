@@ -268,7 +268,6 @@ ns for app {
       "#" -> if value/yes(value/field(self.config, "vim_backward_word_search"), false) self.search-word(true, count),
       "n" -> self.find-match(self.backward, count, "RepeatSearch"),
       "N" -> self.find-match(not self.backward, count, "RepeatSearchOpposite"),
-      "<C-l>" -> { self.refresh = true },
       "<C-z>" -> { self.suspend = true },
       "<F1>" -> self.open-shortcuts(),
       _ -> {}
