@@ -214,6 +214,18 @@ The final optimized Mac development build passed all 24 repeated switches. The o
 
 The frozen Apple Silicon archive at `9df9c39` (terminal SHA-256 prefix `afe88d241e3c`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. The ordinary, optimized and sanitizer runs passed 1,102 tests each. Of 651 process tests, 648 passed and three skipped in 289.430 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks, including native input, wheel movement and a 1080×680 capture. The benchmark took 1,891 ms for 100,000 moves and redraws with a guest and other checks active.
 
+The unchanged `9df9c39` terminal (`afe88d241e3c`) passed all 39 groups against the complete Mac terminal (`7f2a213e0d81`). The earlier development comparison passed 29 of 29 groups with 85 multiple-cursor histories, 125 clipboard histories and 64 immediate search histories. Two cases excluded from that development run passed separately.
+
+| Frozen Mac suite | Results |
+| --- | --- |
+| [Cursor switches](../tests/parity/cursor_switch.py) | 18 switches and 65 events with three cursor readings each |
+| [Search events](../tests/parity/search_events.py) | 45 histories and 336 callback events |
+| [Search views](../tests/parity/search_views.py) | 90 settled screens |
+| [Plugin events](../tests/parity/plugin_events.py) | 12 histories |
+| [Immediate search frames](../tests/parity/search_frames.py) | 64 histories, 1,020 direct frames, ten controls and 128 saves per editor |
+| [Vim clipboard](../tests/parity/vim_clipboard.py) | 126 histories, 1,539 styled frames, 118 effects and 252 saves per editor. Includes five blank-line controls, two empty-paste controls and six separately checked selection frames. |
+| [Multiple-cursor writes](../tests/parity/multi_cursor_writes.py) | 86 histories, 749 grids and 172 saves per editor |
+
 The Windows x64 console (`e7a63d6d3aba`) and GUI (`e2b04e76093d`) and the Intel Mac terminal (`f0eee80fae4b`) and desktop (`50d4eb4e1762`) passed static checks without execution.
 
 ### Joining lines within the selected rows
