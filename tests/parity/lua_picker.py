@@ -359,6 +359,12 @@ def run(exe, reference, root, name):
                 ed.send(step, frame=False)
                 if step == OPEN:
                     ed.sees("Choose")
+                elif step == ESC:
+                    ed.wait(lambda: "Choose" not in ed.screen)
+                elif name == "queued-update" and step == "gam":
+                    # The query itself can be complete while the plugin
+                    # has published only the status for the first letters.
+                    ed.wait(lambda: ed.lines.get(20, "").endswith(" gam ┤"))
                 if step == ACTION and name == "rows-replaced":
                     ed.sees("Choice 21000")
             settle(ed, 0.15)

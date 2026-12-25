@@ -11,6 +11,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lua_host import with_plugin, BINARY, frame, difference, settle
 from lua_state import check_time
+from terminal_views import send_step
 
 TEXT = "first line\nsecond line\nthird line\n"
 DRAFT = "draft: π🌊\n\nsecond row\n"
@@ -156,7 +157,15 @@ def run(exe, reference, home, name):
             if step in DRAFTS:
                 draft = True
             done = draft and step in SUBMIT + CANCEL
-            ed.send(":Probe" + step + "\r" if host else step, frame=False)
+            send_step(ed, ":Probe" + step + "\r" if host else step)
+            # A redraw can show only the first letters or the previous
+            # split. Wait for the result of the complete key sequence.
+            if step == "iabc":
+                ed.wait(lambda: ed.lines.get(1) == "  1 abc")
+            elif name in ("source-write", "default") and step == QUIT:
+                ed.wait(lambda: ed.lines.get(1) == "  1 first line")
+            elif name == "target-change" and step == ":e other.txt\r":
+                ed.sees("other file")
             if host or done:
                 data = read(f"seen{len(replies)+1}")
                 if "state" in data:

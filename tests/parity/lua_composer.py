@@ -107,7 +107,7 @@ def run(exe, reference, root, case):
     with with_plugin(exe, reference, root, plugin, setup=prepare, options=options) as (ed, storage):
         ed.send(":Ready\r", frame=False)
         ed.sees("Listener ready")
-        for step in CASES[case]:
+        for index, step in enumerate(CASES[case]):
             if step in ("save-query", "save-other"):
                 key = number if step == "save-query" else 301
                 ed.send(":Remember\r" if key == number else ":Another\r", frame=False)
@@ -124,6 +124,10 @@ def run(exe, reference, root, case):
                 ed.resize(*step)
             else:
                 ed.send(step, frame=False)
+            # A cancellation can be in storage before its final message
+            # reaches the attached client. Keep both assertions.
+            if index + 1 == len(CASES[case]) or (case == "repeat" and step == ENTER):
+                ed.sees(f"Recorded {recorded + 1}")
             settle(ed, 0.18)
             if f"Recorded {recorded + 1}" in ed.lines.get(ed.rows, ""):
                 recorded += 1
