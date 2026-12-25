@@ -223,6 +223,47 @@
 }
 
 #if k1/test ns tests-explore {
+  fn(test-runtime) an-edit-after-index-progress-wins-over-the-pending-disk-snapshot() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = std/json/parse[std/json/json]("{\"lsp\":{\"enabled\":false}}").!
+    let b = a.install("lib.rs", "fn old() {}\n", :none)
+    // Use a real pipe. The worker cannot finish until this test sends
+    // the final batch, so the assertion never depends on typing speed.
+    let job = a.explore.scan.&
+    job.started = std/time/read-cpu-counter()
+    job.proc = child/start(["cat"]).!
+    let entry = explore/entry.0 | .{
+      name = "old", at = 3, definition = :some .{ at = 3, row = 0, kind = "fn", signature = "fn old()", annotation = "" }
+    }
+    let first = explore/batch.0 | .{ path = b.file.path, words = [entry], done = 1, total = 2 }
+    assert(job.proc.send(std/json/to-string(first).concat("\n")))
+    while job.done == 0 {
+      assert(std/time/elapsed-ms(job.started) < 10000)
+      let _ = a.poll-explore()
+      if job.done == 0 job.proc.wait-output(5)
+    }
+    assert-equals(a.msg, "Indexing project · 1/2")
+    assert(job.pending.best("old", "").is-some())
+    assert(a.explore.project.best("old", "").is-none())
+    test-editor/keys(a, ["w", "c", "i", "w", "l", "i", "v", "e", "<Esc>"])
+    assert(b.data.text.matches("fn live() {}\n"))
+    assert((not job.proc.done()) and not job.pending.complete)
+    let final = explore/batch.0 | .{ done = 2, total = 2, scanned = 2, complete = true }
+    assert(job.proc.send(std/json/to-string(final).concat("\n")))
+    job.proc.close-after-write = true
+    while job.proc.pid > 0 {
+      assert(std/time/elapsed-ms(job.started) < 10000)
+      let _ = a.poll-explore()
+      if job.proc.pid > 0 job.proc.wait-output(5)
+    }
+    assert(a.explore.project.best("old", "").is-none())
+    assert-equals(a.explore.project.best("live", "").!.target.at, 3)
+    assert(b.data.dirty)
+    a.key("u")
+    assert(b.data.text.matches("fn old() {}\n"))
+  }
+
   fn(test-runtime) explore-index-keeps-its-own-copy-and-discards-unfinished-scans() {
     let before = lifetime/census/live
     let state = explore/state.0

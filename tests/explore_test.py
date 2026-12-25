@@ -19,12 +19,12 @@ class ExploreTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
 
-    def start(self, name, content):
+    def start(self, name, content, *, env=None):
         path = self.root / name
         path.write_text(content)
         flags = ["-c", "lsp.enabled=false", "-c", "clipboard.enabled=false",
                  "-c", 'disabled_plugins=["barbecue","indent_guides","git"]']
-        ed = Editor(self.root, [*flags, path])
+        ed = Editor(self.root, [*flags, path], env)
         self.addCleanup(ed.close)
         ed.sees("NORMAL")
         return ed
@@ -118,6 +118,52 @@ class ExploreTest(unittest.TestCase):
         ed.quit()
         self.assertEqual(lib.read_text(), source)
         self.assertEqual((workspace / "main.rs").read_text(), code)
+
+    def test_input_and_undo_while_the_project_index_waits_for_files(self):
+        workspace = self.root / "work"
+        workspace.mkdir()
+        (workspace / "lib.rs").write_text("fn ask() { }\n")
+        original = "fn main() { ask(); }\n"
+        tools = self.root / "tools"
+        tools.mkdir()
+        # Hold only the index worker's file list. The assertion is that
+        # an edit reaches the screen before the worker is allowed to return.
+        git = tools / "git"
+        git.write_text("""#!/bin/sh
+case " $* " in
+  *" ls-files "*) ;;
+  *) exit 1 ;;
+esac
+here=${0%/*}
+printf '%s\\n' "$PWD" > "$here/started"
+while test -d "$here" && ! test -f "$here/release"; do sleep 0.02; done
+touch "$here/listed"
+printf 'main.rs\\000lib.rs\\000'
+""")
+        git.chmod(0o700)
+        ed = self.start("work/main.rs", original, env={"PATH": f"{tools}:/usr/bin:/bin"})
+        try:
+            ed.send(":explore index\r")
+            ed.sees("Indexing project.")
+            ed.wait(lambda: (tools / "started").is_file() and (tools / "started").read_text().strip() == str(workspace))
+            ed.send("I// unsaved ")
+            ed.sees("// unsaved fn main()")
+            ed.send("\x1b")
+            ed.sees("NORMAL")
+            ed.send("u")
+            ed.wait(lambda: "// unsaved" not in ed.screen)
+            ed.send("\x12")
+            ed.sees("// unsaved fn main()")
+            self.assertFalse((tools / "listed").exists())
+            self.assertEqual((workspace / "main.rs").read_text(), original)
+        finally:
+            (tools / "release").touch()
+        ed.wait(lambda: "Indexed 2 project files." in ed.screen, timeout=10)
+        self.assertTrue((tools / "listed").exists())
+        ed.sees("// unsaved fn main()")
+        ed.send(":w\r")
+        ed.wait(lambda: (workspace / "main.rs").read_text() == "// unsaved " + original)
+        ed.quit()
 
     def test_cancel_during_index_leaves_the_buffer_editable(self):
         workspace = self.root / "work"

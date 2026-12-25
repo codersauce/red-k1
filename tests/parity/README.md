@@ -528,6 +528,14 @@ Use `python3 tests/parity/explore.py .cache/reference/target/release/red` to com
 
 Use `python3 tests/parity/explore_project.py .cache/reference/target/release/red` for project and review indexing. Each session gets a fresh repository, two commits, an untracked source, ignored files and a directory with another call site. The test follows references in file order and checks the review summary against the parent commit.
 
+Two tests hold an index open while the editor accepts input, following
+[Rust’s progress check](https://github.com/codersauce/red/commit/c2b5feb05698905b442523b1010303bcf8f1d73f).
+The [terminal test](../explore_test.py) holds the file list until the edit,
+undo and redo reach the screen, then checks the disk before and after
+an explicit save. The [K1 test](../explore.k1) sends a progress message
+through a pipe, edits a definition and completes the index. It checks
+that the unsaved definition replaces the copy read from disk.
+
 Run `python3 tests/parity/plugin_json.py .cache/reference/target/release/red` to compare Lua types, complete re-encoded JSON strings and the first diagnostic line for malformed input. The cases check explicit nulls, empty containers, Unicode escapes, object key order, signed zero, large integers and decimal rounding. For sparse or cyclic tables and other invalid values, verify the plugin source path and line as well as the diagnostic.
 
 Run `python3 tests/parity/plugin_helpers.py .cache/reference/target/release/red` to compare Lua text helpers. The driver checks offline return values and helper calls, then compares the same commands on screen. It covers Unicode whitespace, contextual lowercase and UTF-8 offsets inside a scalar.
