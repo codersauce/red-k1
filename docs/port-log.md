@@ -347,7 +347,11 @@ The first four additional comparisons against complete Linux Rust `80d78e10` pas
 
 The separate full [key hint comparison](../tests/parity/key_hints.py) matched 105 of 107 screens, including 58 styled popups. In the `counts` case, K1 showed a popup where Rust showed a blank row after `2`, Space, `e` on row 18 and after `v`, Space on row 21. The cause remains open.
 
-The unchanged Debian terminal (`f27a33f3a613`) matched 35 of 36 screens in a counts-only repeat. This time the missing `z` appeared in the `2z` case. A separate timing probe for `2Qz` first observed the Rust menu after the sample, at 186.8 ms, and the K1 menu at 80.7 ms. Waiting for the actual menu gave 36 of 36 matches. These observations leave the original cause open.
+The unchanged Debian terminal (`f27a33f3a613`) matched 35 of 36 screens in a counts-only repeat. The single mismatch was a missing `z` menu after `2z`, a different case from the first run. A separate timing probe for `2Qz` first observed the Rust menu after the sample, at 186.8 ms, and the K1 menu at 80.7 ms. Waiting for the actual menu gave 36 of 36 matches. These observations leave the original cause open.
+
+The test-only change at `d7818296` waits for the exact nested menu title before checking its styling. It keeps the independent timing test and the 170 ms checks for absent or cancelled menus. In a fresh Debian guest, only `tests/parity/key_hints.py` changed (SHA-256 prefix `3c3a5e9cd1c2`). The original executable matched `f27a33f3a613` before and after. Three focused runs each matched 36 of 36 screens including 11 styled popups. The full key hint suite then matched 107 of 107 including 60 styled popups. The earlier combined guest run remains a failure.
+
+An earlier Mac development build matched 43 of 43 key hint screens including 14 styled popups against each of `7f2a213e0d81` and published Red 0.17.0. The `596024fb` development build matched all 107 including 60 styled popups against `7f2a213e0d81`.
 
 ### Keeping Helix paste counts and panel input separate
 
