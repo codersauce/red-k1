@@ -196,6 +196,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Editing while Explore indexes a project
+
+The test-only change at `9e972eb4` checks input at two points during indexing. A [process test](../tests/explore_test.py) holds the real worker at the file listing with a Git fixture. It checks an edit, undo, redo and an explicit save. A [K1 pipe test](../tests/explore.k1) sends the first progress update before editing and checks that the pending disk snapshot leaves the edit intact.
+
+Twelve focused tests passed in each optimized and sanitizer run. The frozen Mac terminal at `e0b3516e` (`38db14490649`) passed eight process tests and five focused repeats.
+
+The same terminal passed 42 of 42 comparison groups against complete Rust `80d78e10` (`7f2a213e0d81`). They covered 26 Explore position and screen checks, two direct and four independent name jumps, 12 saves per editor, and project and review cases. The color checks covered 152 cases and 772 styled screens.
+
 ### Keeping Visual Block insertions on their original rows
 
 At `e0b3516e` (tree `0bfed583c35d`), a multiline paste after `I`, `A` or `c` reaches the original block rows. Each copy uses its target row’s line ending. A successful arrow movement starts a new typing run. A blocked arrow keeps the insertion in one undo step.
@@ -252,6 +260,8 @@ The run also included three Insert indentation groups that required the #597 cha
 Sequential positions started at 1 and advanced by one per update. Distant positions alternated between 1 and `8 × target count − 1`. All final sums agreed. Updating the remaining targets together took less time for sequential positions and more for distant positions with 128 and 8,192 targets. A guest was active. The test excluded setup, document edits, rendering, cursor movement and input.
 
 **Apple Silicon archive.** The frozen `e0b3516e` terminal (`38db14490649`) passed self-check, 22 keyboard checks, 63 replays and 1,191 tests in each ordinary, optimized and sanitizer run. Of 652 process tests, 649 passed and three skipped in 312.438 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 3,106 ms for 100,000 moves and redraws with a Debian guest, builds and tests running.
+
+The frozen terminal used the unchanged comparison scripts in two separate runs. Against `7f2a213e0d81`, it passed 37 of 37 groups covering 327 LF histories. Against `4a008b1b5123`, it passed 70 of 70 groups covering 447 block insertions, 214 line ending histories and 24 indentation histories. Both runs repeated the corresponding development screen, control and disk-check counts.
 
 Static x64 checks passed for the Windows console (`5f21bb95f819`) and desktop (`ce5fd01c4d0a`), and for the Intel Mac terminal (`4fa36b52faee`) and desktop (`f105549caba5`). These checks did not launch those binaries.
 
