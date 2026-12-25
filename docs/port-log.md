@@ -382,6 +382,8 @@ Separate comparisons in the same guest with tmux 3.3a passed against two distinc
 
 Eight separate observations on the unchanged Mac terminal (`b92510c3af19`) showed “Loading diff” after 40–43 ms and the two required labels after 71–75 ms. The initial guest timeout remains unexplained. These were focused checks only.
 
+**Debian process-only retry at `4f102010`.** The same 8 GiB, four-vCPU setup used the original inputs, tests and deadlines. The terminal matched `6a38c8476e99` before and after. All 684 methods ran in 649.041 seconds. Of these, 677 passed, including both Git message methods, and seven skipped. The retry reported `PROCESS_SUITE_OK`. It did not repeat packaging. The earlier `PROCESS_FAILED` result and its unconfirmed cause remain on record.
+
 ### Reporting a device code copy in the current Copilot dialog
 
 At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
