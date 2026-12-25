@@ -305,18 +305,22 @@ class FirstRunTest(unittest.TestCase):
         self.assertFalse((self.root / "new.txt").exists())
 
     def test_small_windows_resize_without_leaking_welcome_keys(self):
+        from parity.terminal_views import resize_grid
+
         e = self.start()
-        e.resize(38, 14)
+        resize_grid(e, 38, 14)
         e.sees("Enter choose")
         e.send("j")
         e.sees("› See what’s new")
-        for cols, rows in ((36, 13), (35, 14), (35, 11)):
-            e.resize(cols, rows)
-            e.sees("Esc edit")
+        # All three compact layouts say "Esc edit". Even the last two
+        # widths match. Wait for the prompt on the new row before typing.
+        for cols, rows, prompt in ((36, 13, 6), (35, 14, 7), (35, 11, 5)):
+            resize_grid(e, cols, rows)
+            e.wait(lambda: "Esc edit" in e.lines.get(prompt, ""))
             e.send("xcit")
             self.assertFalse(self.prefs.exists())
             self.assertFalse((self.home / "config.toml").exists())
-        e.resize(108, 32)
+        resize_grid(e, 108, 32)
         e.sees("Take the guided tour")
         e.send("\r")
         e.sees("What’s new in Red")
