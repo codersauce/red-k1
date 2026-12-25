@@ -193,6 +193,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Isolating the Rust Insert arrow change
+
+The [comparison setup](../tests/parity/README.md) at `45fc1432` (tree `4a5d0333`) starts with complete Rust `80d78e10` and uses only the production changes from [PR #597](https://github.com/codersauce/red/commit/a84185303649cf6cde4c5dec94bf90ee68fa2f4e). The review checked every added and removed line in `src/editor.rs` and `src/editor/file_vim/apply.rs`. Only one existing context line needed translation to the earlier `insert_entry_cursor` assignment. The resulting diff added 23 lines and removed three. `Cargo.toml` and `Cargo.lock` stayed unchanged.
+
+Two locked offline Mac release builds used four jobs each.
+
+| Target | Build time | SHA-256 |
+| --- | ---: | --- |
+| `-p red --bin red` | 2 min 52 s | `0a3e1b7387a2a47727aea206d5f4a96fec8329e16cf53cedb9f74a120693897d` |
+| `-p red --example red_k1_oracle` using [the exact key driver](../tools/oracle.rs) | 2 min 10 s | `188bfc4561db7d8e6ae0963e8c329444f4f3453e9c6be6eadf1640f0ddada9bf` |
+
+The comparison build retained the pinned bindings and Vimlet version. Ctrl-U still produces literal input here. The [PR #591](https://github.com/codersauce/red/pull/591) behavior is outside this build. The editor inventory stays at `80d78e10`.
+
 ### Accepting the Vim search match shown in the preview
 
 At `e76d582` (tree `2ecf5b58`), Ctrl-G moves forward and Ctrl-T moves backward in a Vim `/` or `?` prompt. Enter accepts the displayed match, including for a pending deletion or change. Dot repeats the search edit by counting matches from its new starting position. Editing the pattern recalculates the preview. Escape restores the starting position. Switching panes or changing the document revision cancels the pending action.
