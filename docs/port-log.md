@@ -193,6 +193,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Running three Windows builds under Wine 8
+
+An offline x86-64 QEMU guest ran the unchanged Windows console and desktop pairs under Wine 8. For each pair, seven input hashes passed verification. The host verified the two exported images by digest and checked the picture pixels.
+
+| K1 revision | 1072×634 frame SHA-256 prefix | 160×168 picture SHA-256 prefix |
+| --- | --- | --- |
+| [`78e00dd`](#marking-pasted-text-before-terminal-startup-queries) | `d3fc2f1dea8d` | `0378cf2d5285` |
+| [`7f269d2`](#checking-permissions-before-moving-a-workspace-file) | `6ac8285f7760` | `2f277373b30a` |
+| [`e91ca03`](#restoring-the-terminal-when-an-output-reader-stalls) | `5a0e821dbdd9` | `bde90e6736c8` |
+
+Each run passed console, Ex, file, self-check, worker, export and tool checks, seven filetype reports and two Lua checks. The session checks covered cleanup across 26 folders, preservation of a 1,010-byte recovery draft and distinct names `trial` and `Trial`. The scope was Windows binaries under Wine. It excluded POSIX shutdown, `chmod` and native Windows execution.
+
 ### Checking the order of Vim clipboard data across multiple cursors
 
 The first 15 temporary Mac probes against each Rust reference matched 14 cases directly. All 15 matched the saved bytes and clipboard events. The test-only change at `2883936` added 11 permanent [Vim clipboard cases](../tests/parity/vim_clipboard.py), including ordered selections, skipped matches and pasting across two lines.
