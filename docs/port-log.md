@@ -193,6 +193,21 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Leaving the current Vim line intact when a motion is blocked
+
+At `e190491` (tree `1ab0d63e`), `dk` on the first line stops when the cursor cannot move up. The earlier K1 build deleted that line. On an empty line, `C` and `c$` enter Insert mode while preserving the previous yank and avoiding an empty clipboard write.
+
+The Mac development probes against complete Rust `80d78e10` (`7f2a213e0d81`) moved from 63 to 108 matches out of 108 vertical cases. Other operator checks went from 33 to 125 and then all 126. A set with a prior search went from 89 to 259 of 259. The first grouped run passed 17 of 18 groups. The remaining fixture expected the wrong capitalization on the first row. Only that expectation changed.
+
+The final checks ran against both the complete terminal and published Red 0.17.0. Each comparison covered the following.
+
+- The [operator checks](../tests/parity/vim_operator_edges.py) matched 1,937 styled frames and 312 saves per editor across 156 histories.
+- The [clipboard checks](../tests/parity/vim_clipboard.py) covered 106 cases, 1,261 frames, 112 clipboard events and 212 saves per editor, including independent controls. A strict sample of six cases retained 19 differences.
+
+The complete terminal also matched 365 screens and 110 saves per editor in 55 [Vim object histories](../tests/parity/vim_objects.py). K1 passed `make check` and 1,083 sanitizer tests. Thirteen key suites produced 29,143 direct matches and 116 independent checks.
+
+**Open cases.** A temporary backward-word comparison covered 1,785 histories. Direct matches rose from 8,559 to 11,616 of 11,985 key states. The remaining 369 differences involved caret positions on CRLF lines. Text matched throughout that probe. Other exploratory differences in prose movement and undo remain open.
+
 ### Running three Windows builds under Wine 8
 
 An offline x86-64 QEMU guest ran the unchanged Windows console and desktop pairs under Wine 8. For each pair, seven input hashes passed verification. The host verified the two exported images by digest and checked the picture pixels.
