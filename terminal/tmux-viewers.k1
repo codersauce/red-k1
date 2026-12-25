@@ -39,7 +39,9 @@ fn exact-viewers(report: string, pane: string): bool {
       let session = status.before
       if not session-id(session) return false
       let relay = status.after ? ""
-      if (relay != "on" and relay != "all") or sessions.len >= VIEWER_LIMIT return false
+      // tmux 3.3a formats the boolean option as 1 or 0. Newer
+      // versions report the choice name. Reject every other value.
+      if (relay != "on" and relay != "all" and relay != "1") or sessions.len >= VIEWER_LIMIT return false
       sessions.append(session)
     } else if line.starts-with("client ") {
       if terminal or sessions.is-empty() return false

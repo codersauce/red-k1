@@ -75,13 +75,23 @@ def close_viewer(proc, master):
     proc.wait(timeout=5)
 
 
+# A minimal Debian install may ship the entry without the compiler.
+XTERM = Path("/lib/terminfo/x/xterm-256color")
+
+
 def terminal_names(home, env):
     # Simulate the advertised names with the host's own xterm definition.
     # These are PTY clients, not evidence about a physical emulator.
+    dest = home / "terminfo"
+    env["TERMINFO"] = str(dest)
+    if not shutil.which("tic"):
+        (dest / "x").mkdir(parents=True)
+        for name in ("xterm-kitty", "xterm-ghostty"):
+            shutil.copyfile(XTERM, dest / "x" / name)
+        return
     source = home / "viewer.ti"
     source.write_text("xterm-kitty|local Kitty test,\n\tuse=xterm-256color,\n\n"
                       "xterm-ghostty|local Ghostty test,\n\tuse=xterm-256color,\n")
-    env["TERMINFO"] = str(home / "terminfo")
     subprocess.run([shutil.which("tic"), "-x", "-o", env["TERMINFO"], source], cwd=home, env=env,
                    timeout=6, check=True, capture_output=True)
 
@@ -278,8 +288,8 @@ if __name__ == "__main__":
     assert actual == original and offset == start
     print(f"Same 16×16 RGBA upload. Right pane starts at column {start + 1}.")
     print(f"{counts} cells verified in the pane and outer stream. Refocus and both cleanup commands checked.")
-    if shutil.which("tic"):
+    if shutil.which("tic") or XTERM.is_file():
         assert trial(tmux, BINARY, False, auto=True) == (actual, start, counts)
         print("Auto mode checked with one, two and mixed viewers, including a same-size attachment.")
     else:
-        print("Skipped automatic viewer changes because tic is unavailable.")
+        print("Skipped automatic viewer changes because neither tic nor a local xterm entry is available.")

@@ -63,7 +63,8 @@ class ViewerTest(unittest.TestCase):
     def test_fallback_does_not_trust_a_single_reply_or_incomplete_description(self):
         self.helper()
         for value in (b"", REPORT[:-4], REPORT.replace(b"xterm-kitty", b"vt100"),
-                      REPORT.replace(b" on\n", b" off\n"), REPORT.replace(b"setrgbb", b"missing"),
+                      REPORT.replace(b" on\n", b" off\n"), REPORT.replace(b" on\n", b" 0\n"),
+                      REPORT.replace(b" on\n", b" 01\n"), REPORT.replace(b"setrgbb", b"missing"),
                       REPORT.replace(b"rgb\nend\n", b"rgb\n" + b" " * (256 * 1024) + b"\nend\n")):
             with self.subTest(size=len(value)):
                 self.answer.write_bytes(value)
@@ -74,6 +75,18 @@ class ViewerTest(unittest.TestCase):
                     self.assertIn("▀".encode(), frame)
                     self.assertFalse(uploads(packets(frame + more + ed.step(b"j"))))
                 self.assertTrue(self.log.exists())
+
+    def test_numeric_passthrough_still_requires_a_complete_terminal_description(self):
+        self.helper()
+        numeric = REPORT.replace(b" on\n", b" 1\n")
+        self.answer.write_bytes(numeric)
+        with terminal(BINARY, False, "auto", env=self.env) as ed:
+            data = ed.receive(start=True, until=b"a=p,U=1")
+            self.assertEqual(len(uploads(packets(data))), 1)
+            self.answer.write_bytes(numeric.replace(b"setrgbb", b"missing"))
+            changed = ed.step(b"\x1b[O\x1b[I", until=b"a=d,d=I")
+            self.assertIn("▀".encode(), changed)
+            self.assertFalse(uploads(packets(changed)))
 
     def test_only_the_expected_read_only_requests_and_only_one_until_focus_changes(self):
         self.helper()

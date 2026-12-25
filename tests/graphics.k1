@@ -227,6 +227,17 @@
   let FG: string = " 210: setrgbf: (string) \\033[38;2\n"
   let BG: string = " 209: setrgbb: (string) \\033[48;2\n"
 
+  fn(test-runtime) old-tmux-booleans-cannot-override-an-uncertain-viewer() {
+    let info = "$FIRST$HEAD$FG${BG}end\n"
+    let numeric = "pane %1 \$0 1\n"
+    assert(terminal/exact-viewers("$numeric$info", "%1"))
+    for disabled in ["0", "01", "2", "-1", "true", "on 1", ""]: span[string] {
+      assert(not terminal/exact-viewers("pane %1 \$0 $disabled\n$info", "%1"))
+    }
+    assert(not terminal/exact-viewers("${numeric}pane %1 \$8 0\n$info", "%1"))
+    assert(not terminal/exact-viewers("$numeric$FIRST$HEAD${BG}end\n", "%1"))
+  }
+
   fn(test-runtime) require-both-colors-for-every-viewer-of-a-linked-pane() {
     let both = "$ACTIVE$LINKED$FIRST$SECOND"
     assert(terminal/exact-viewers("$both$OTHER$BG$FG$HEAD$FG${BG}end\n", "%1"))
