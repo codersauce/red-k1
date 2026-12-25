@@ -65,7 +65,7 @@ The [desktop drawing checks](../../docs/testing.md#compare-desktop-drawing) comp
 
 ## Compare every key with recovery state
 
-The original [per-key corpus](../reference.json) checks 734 events in 138 sequences. [The extended check](editor.py) adds [47 editing sequences](editing.json), [13 window sequences](windows.json) and [12 quote-key sequences](register-compat.json). All 1,263 steps run with the default bindings. The [live editor tests](../workspace_test.py) also check named and clipboard registers with `vim_register_prefix=true`. The pinned Rust binary supplies fresh expectations for the added inputs. It asks both editors for live schema 2 snapshots without closing the current insert or writing a recovery file. It also compares pending input, command prompt, viewport and rendered caret. Both drivers disable plugins, clipboard, AI, LSP and format-on-save.
+The original [per-key corpus](../reference.json) checks 734 events in 138 sequences. [The extended check](editor.py) adds [70 editing sequences](editing.json), [13 window sequences](windows.json) and [12 quote-key sequences](register-compat.json). All 1,393 steps run with the default bindings. For `2 Esc x`, the original Rust build retains a count and deletes two characters. The test checks the pending flag, document, undo range and both registers for a single deletion. Add `--strict` to report those two checkpoints as raw differences. The [live editor tests](../workspace_test.py) also check named and clipboard registers with `vim_register_prefix=true`. The pinned Rust binary supplies fresh expectations for the added inputs. It asks both editors for live schema 2 snapshots without closing the current insert or writing a recovery file. It also compares pending input, command prompt, viewport and rendered caret. Both drivers disable plugins, clipboard, AI, LSP and format-on-save.
 
 From the isolated Rust checkout, copy the current `tools/oracle.rs` from K1 to `examples/red_k1_oracle.rs` and build with `cargo build --locked --example red_k1_oracle`. From red-k1 run the following command.
 
@@ -196,6 +196,23 @@ can point at the carriage return in Rust. A separate trial moves to the last
 visible character and checks the next save. Use `--strict` to retain the raw
 difference. The standalone tests send bracketed paste packets for CRLF, LF
 and two cursors on different line endings.
+
+To check [Vim count cancellation](escape_counts.py), use a clone containing
+[0021e85f](https://github.com/codersauce/red/commit/0021e85f35f360334fed5e4f713ae0b8260dd7a5).
+The script applies the changes in three source files and copies the register helpers
+and three tests into the line-ending comparison. It verifies tree `a36bff8e`
+and the original Cargo files.
+
+```fish
+python3 tests/parity/prepare_insert_reference.py --escape-counts /path/to/red .cache/escape-counts
+cargo build --manifest-path .cache/escape-counts/Cargo.toml --locked --release -p red --bin red
+python3 tests/parity/escape_counts.py .cache/escape-counts/target/release/red
+```
+
+The runs enable `vim_register_prefix` in K1. They compare every styled
+grid and cursor and check saved bytes before and after undo. The three
+Ctrl-C cases in [visual_keys.py](visual_keys.py) use Escape as a control
+with the older host. Use `--strict` for direct comparisons with this build.
 
 For [block insertion](block_insert.py), add the one-line Backspace fix from
 [3d23e0d8](https://github.com/codersauce/red/commit/3d23e0d852a6859823ead110951f084b4c7bf5bf).

@@ -16,9 +16,10 @@ ns for app {
     let v = self.vim.&
     let name = v.register-prefix
     if name == '\0' return false
-    if key == "<Esc>" and self.mode is :normal {
+    if key == "<Esc>" {
       self.reset-keys()
-      return true
+      // Visual mode must still receive Escape to end the selection.
+      return self.mode is :normal
     }
     if key != "\"" and missing-register(name) {
       self.reset-keys()
@@ -50,8 +51,8 @@ ns for app {
     let prefix = commands/key-prefix(self)
     let binding: ?json = :none
     if prefix.non-empty() {
-      // A missing continuation consumes just the prefix, even for Esc.
-      // Keep the active selection and repeat count for the next motion.
+      // Missing continuations consume just the prefix. Escape has
+      // already cancelled its count before reaching the keymap.
       let label = setting-key(key)
       let outline = prefix == "Space" and label == "o" and self.active().syntax.lang == "markdown"
       binding = commands/continuations(self, prefix).get(label)
@@ -74,8 +75,13 @@ ns for app {
       }
     }
     if key == "<Esc>" or key == "<C-c>" {
-      // Red also keeps a count through an idle Escape in Normal mode.
-      if self.mode is :normal and self.op.is-empty() and pending.is-empty() and self.count > 0 return
+      // While a Visual command waits for a character or object, the
+      // first Escape cancels that command and keeps the selection.
+      if self.visual() and (find-prefix(pending).non-empty() or pending == "r" or
+                           pending == "i" or pending == "a" or pending == "register") {
+        self.reset-keys()
+        return
+      }
       if self.visual() self.anchor-table(w.cursor)
       self.normal()
       return
@@ -337,7 +343,8 @@ ns for app {
     bound is :object _ and not bindings/single(bound)
   }
 
-  fn apply-key(*self, key: string) {
+  fn apply-key(*self, input: string) {
+    let key = input
     if key == "<C-c>" and self.formatter.child.pid > 0 {
       self.formatter.destroy()
       self.writes.clear()
@@ -352,6 +359,10 @@ ns for app {
       return
     }
     if self.tree.focus { self.tree-key(key); return }
+    if (key == "<C-[>" or key == "<C-c>") and self.escape-alias(key) {
+      key = "<Esc>"
+      self.count = 0
+    }
     self.splash = false
     if (not self.mapping.running) and self.mapping.waiting is :some table {
       self.waiting-key(key, table)

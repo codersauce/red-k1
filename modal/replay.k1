@@ -371,6 +371,8 @@ ns for app {
   }
 
   fn deliver(*self, s: stroke) {
+    // Even when a popup consumes Escape, the next file edit is uncounted.
+    if (not s.paste) and (not self.hx.enabled) and s.value == "<Esc>" { self.count = 0 }
     if s.paste and self.vim.register-prefix != '\0' self.reset-keys()
     if self.vim.direct-prefix and (s.paste or not self.direct-command-input()) { self.vim.direct-prefix = false }
     let waiting = self.vim.insertion.register.is-some()

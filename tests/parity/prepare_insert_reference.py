@@ -13,6 +13,8 @@ ARROWS = "a84185303649cf6cde4c5dec94bf90ee68fa2f4e"
 SUGGESTIONS = "b6baa4b75f53fa90947f4a7a1bdc30d4e329d118"
 LINE_ENDINGS = "014e2811c7591f2aff7329597d815b2707f27fe0"
 PUTS = "4f83339081b69719cd04a04c08087f55ff052ca1"
+ESCAPE = "0021e85f35f360334fed5e4f713ae0b8260dd7a5"
+ESCAPE_TREE = "a36bff8e3bf5059f945dbd5810c517f5bd7581ce"
 TREE = "08127d7ee3a276f387bab2e6e4262cfe42c98071"
 SUGGESTIONS_TREE = "6cc004b5b146289e9da8b767fa7607d932ca4f92"
 LINE_ENDINGS_TREE = "01a155d6699fba780f43b4089046caab1215fd56"
@@ -37,9 +39,12 @@ def pinned_checkout(source, target):
     return git
 
 
-def prepare(source, target, after_suggestions=False, line_endings=False, block_joins=False, puts=False):
+def prepare(source, target, after_suggestions=False, line_endings=False,
+            block_joins=False, puts=False, escape_counts=False):
     block_joins = block_joins or puts
-    line_endings = line_endings or block_joins
+    if escape_counts and block_joins:
+        raise ValueError("The Escape comparison starts at --line-endings without --block-joins or --puts")
+    line_endings = line_endings or block_joins or escape_counts
     git = pinned_checkout(source, target)
 
     def apply(start, end, *paths, conflict=None):
@@ -100,6 +105,24 @@ def prepare(source, target, after_suggestions=False, line_endings=False, block_j
     actual = git("write-tree").decode().strip()
     if actual != expected:
         raise RuntimeError(f"Unexpected comparison tree {actual}, expected {expected}")
+    if escape_counts:
+        # The pinned test file lacks the register fixture used by these three tests.
+        patch = git("diff", "--no-color", "--no-ext-diff", ESCAPE + "^", ESCAPE, "--", "src")
+        git("apply", "--index", input=patch)
+        incoming = git("show", ESCAPE + ":tests/editing.rs")
+        start = incoming.index(b"async fn type_register_keys(")
+        helpers = incoming[start:incoming.index(b"#[tokio::test]", start)].rstrip()
+        first = incoming.index(b"/// The results are those of Neovim 0.12 for the same keys. ", start)
+        tests = incoming[first:incoming.index(b"/// The results are those of Neovim 0.12 for the same keys.\n", first)]
+        path = target / "tests/editing.rs"
+        path.write_bytes(b"\n\n".join((path.read_bytes().rstrip(), helpers, tests.rstrip())) + b"\n")
+        git("add", "--", "tests/editing.rs")
+        git("diff", "--check", BASE)
+        git("diff", "--exit-code", BASE, "--", "Cargo.toml", "Cargo.lock")
+        git("diff", "--exit-code", ESCAPE, "--", "src/editor/insert_keys.rs", "src/editor/file_vim/registers.rs")
+        actual = git("write-tree").decode().strip()
+        if actual != ESCAPE_TREE:
+            raise RuntimeError(f"Unexpected comparison tree {actual}, expected {ESCAPE_TREE}")
     print(f"Vim Insert comparison ready at {target} with tree {actual}")
 
 
@@ -115,5 +138,8 @@ if __name__ == "__main__":
                         help="include --line-endings and the CRLF Backspace hunk from 3d23e0d8")
     parser.add_argument("--puts", action="store_true",
                         help="include --block-joins and the register line ending changes from 4f833390")
+    parser.add_argument("--escape-counts", action="store_true",
+                        help="apply 0021e85f and its Escape tests on top of --line-endings")
     args = parser.parse_args()
-    prepare(args.source, args.target, args.after_suggestions, args.line_endings, args.block_joins, args.puts)
+    prepare(args.source, args.target, args.after_suggestions, args.line_endings,
+            args.block_joins, args.puts, args.escape_counts)

@@ -318,6 +318,19 @@ ns for app {
     key
   }
 
+  // Only an unbound Ctrl-[ or Ctrl-C in the Vim document is Escape.
+  // A waiting keymap owns its continuations, including explicit aliases.
+  fn escape-alias(*self, key: string): bool {
+    if self.hx.enabled or self.prompt-buffer or self.current-panel().is-some() return false
+    if (not self.mode is :normal) and not self.visual() return false
+    let label = setting-key(key)
+    if self.mapping.waiting is :some table return table.get(label).is-none()
+    let prefix = commands/key-prefix(self)
+    if prefix.non-empty() return commands/continuations(self, prefix).get(label).is-none()
+    if self.mode is :normal return value/field(commands/configured-keys(self), "normal").get(label).is-none()
+    self.unbound-visual-key(label)
+  }
+
   // The file operator parser consumes character arguments and counts
   // before Red looks up a key. Only an idle file key can be unbound.
   fn unbound-file-key(*self, key: string): bool {
@@ -341,7 +354,10 @@ ns for app {
     if key == "O" return true
     if key == "\"" return not value/yes(value/field(self.config, "vim_register_prefix"), false)
     if value/yes(value/field(self.config, "vim_extra_keys"), false) return false
-    let label = setting-key(key)
+    self.unbound-visual-key(setting-key(key))
+  }
+
+  fn unbound-visual-key(*self, label: string): bool {
     let keys = commands/configured-keys(self)
     if self.mode is :block and value/field(keys, "visual_block").get(label).is-some() return false
     if self.mode is :lines and value/field(keys, "visual_line").get(label).is-some() return false

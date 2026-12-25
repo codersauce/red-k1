@@ -63,10 +63,18 @@ def compare(red, names, strict):
         control = replace(case, steps=case.steps[1:])
         base, visible, correct = run(red, True, name, control)
         assert (visible, correct) == (actual, saved)
-        assert left[:len(prefix) + 1] == right[:len(prefix) + 1]
-        assert right[len(prefix) + 1:] == base[1:], name
-        direct += len(prefix) + 1
-        separate += len(base) - 1
+        if prefix == "3" + ESC:
+            # The older terminal retains the numeric hint after Escape.
+            # The corrected frame must equal the fresh, idle grid.
+            assert left[:2] == right[:2] and left[2] == left[1], name
+            assert right[2:] == base, name
+            direct += 2
+            separate += len(base)
+        else:
+            assert left[:len(prefix) + 1] == right[:len(prefix) + 1]
+            assert right[len(prefix) + 1:] == base[1:], name
+            direct += len(prefix) + 1
+            separate += len(base) - 1
         writes += 1 + (original == saved)
         independent += original != saved
     print(f"{len(names)} histories, {direct} direct screens and {separate} separate checks, "

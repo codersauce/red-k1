@@ -61,7 +61,7 @@ class Mouse:
     modifiers: str = ""
 
 
-NAMED_KEYS = {"<F12>": {"function": 12}, "<Up>": "up", "<Down>": "down", "<BS>": "backspace",
+NAMED_KEYS = {"<C-[>": {"character": "["}, "<F12>": {"function": 12}, "<Up>": "up", "<Down>": "down", "<BS>": "backspace",
               "<C-Up>": "up", "<C-Down>": "down", "<Left>": "left", "<Right>": "right",
               "<Home>": "home", "<End>": "end", "<Delete>": "delete", "<Tab>": "tab"}
 
@@ -75,7 +75,7 @@ def input_event(key, sequence, case):
         event = dict(kind="mouse", event=report)
     else:
         code = codes.get(key, {"character": ctrl.get(key, key)})
-        control = key in ctrl or key in ("<C-Up>", "<C-Down>")
+        control = key in ctrl or key in ("<C-[>", "<C-Up>", "<C-Down>")
         event = dict(kind="key", code=code, modifiers=["control"] if control else [])
     msg = dict(type="input", sequence=sequence, event=event)
     if case != "legacy":

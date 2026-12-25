@@ -7,6 +7,52 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) escape-aliases-clear-counts-between-operators-and-before-visual-edits() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    config-for(a, "vim_register_prefix=true\n")
+    let _ = a.install("", "ab\ncd\nef\n", :none)
+    for cancel in ["<Esc>", "<C-[>", "<C-c>"]: span[string] {
+      keys(a, ["2", "d", "3", cancel, "d", "d"])
+      assert(a.text().matches("cd\nef\n"))
+      keys(a, ["u", "v", "2", "\"", "a", cancel])
+      assert(a.mode is :normal and a.count == 0 and a.vim.register-prefix == '\0')
+      keys(a, ["j", "x"])
+      assert(a.text().matches("ab\nd\nef\n"))
+      keys(a, ["u", "g", "g", "2", "g", cancel, "x"])
+      assert(a.text().matches("b\ncd\nef\n"))
+      a.key("u")
+    }
+  }
+
+  fn(test-runtime) cancelling-a-visual-argument-keeps-the-original-range() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("", "abcdef\n", :none)
+    for prefix in ["f", "F", "t", "T", "i", "a", "r"]: span[string] {
+      keys(a, ["0", "v", "l", "3", prefix, "<Esc>"])
+      assert(a.mode is :visual and a.pending.is-empty() and a.count == 0)
+      keys(a, ["l", "x"])
+      assert(a.text().matches("def\n"))
+      a.key("u")
+      assert(a.text().matches("abcdef\n"))
+    }
+  }
+
+  fn(test-runtime) escape-cancels-a-count-before-a-binding-but-mapped-control-keys-keep-it() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    config-for(a, "[keys.normal]\nEsc='MoveDown'\nCtrl-c='MoveDown'\nQ.'Ctrl-['='MoveDown'\n")
+    let _ = a.install("", "one\ntwo\nthree\nfour\n", :none)
+    keys(a, ["2", "<Esc>"])
+    assert-equals(a.view().cursor, a.text().start(1))
+    keys(a, ["g", "g", "2", "<C-c>"])
+    assert-equals(a.view().cursor, a.text().start(2))
+    keys(a, ["g", "g", "2", "Q", "<C-[>"])
+    assert-equals(a.view().cursor, a.text().start(2))
+    assert(a.count == 0)
+  }
+
   fn(test-runtime) command-entry-honors-mode-specific-vetoes-and-whole-bindings() {
     let a = editor/new()
     defer editor/destroy(a)

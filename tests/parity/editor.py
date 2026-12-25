@@ -171,13 +171,37 @@ def check_visual_end(gaps, selected, *, reference=None):
     return True
 
 
-def compare(oracle, report):
+def cancelled_count(name, step, key, gaps):
+    """Check the entire one-character deletion, including the stored undo and both registers."""
+    if name != "cancel-count" or step not in (2, 3):
+        return False
+    if step == 2:
+        assert key == "<Esc>" and gaps == [{"path": ("pending",), "red": True, "k1": False}]
+        return True
+    assert key == "x"
+    source = "one two three\nfour five\nsix seven\n"
+    deleted = source[:2], source[:1]
+    kept = source[2:], source[1:]
+    buffer = ("session", "buffers", 0)
+    edit = (*buffer, "undo_history", "nodes", 0, "transaction", "edits", 0)
+    assert {g["path"]: (g["red"], g["k1"]) for g in gaps} == {
+        ("state", "text"): kept,
+        (*buffer, "contents"): kept,
+        (*edit, "old_text"): deleted,
+        (*edit, "range", "end", "character"): (2, 1),
+        ("session", "registers", '"', "text"): deleted,
+        ("session", "registers", "-", "text"): deleted,
+    }, gaps
+    return True
+
+
+def compare(oracle, report, *, strict=False):
     original = json.loads(CASES.read_bytes())
     if any("states" not in case for case in original):
         raise ValueError("Missing original key checkpoints")
     cases = original + json.loads(ADDITIONAL.read_bytes()) + json.loads(WINDOWS.read_bytes())
     cases.extend(json.loads(REGISTER_COMPAT.read_bytes()))
-    compare_cases(oracle, report, cases)
+    compare_cases(oracle, report, cases, correction=None if strict else cancelled_count)
 
 
 def compare_cases(oracle, report, cases, *, correction=None):
@@ -234,5 +258,6 @@ if __name__ == "__main__":
         "--strict-defaults", action="store_true",
         help="Retained for existing callers. Every comparison now uses the default key bindings.",
     )
+    parser.add_argument("--strict", action="store_true", help="Require the original count to survive Escape")
     args = parser.parse_args()
-    compare(args.oracle.resolve(), args.report)
+    compare(args.oracle.resolve(), args.report, strict=args.strict)

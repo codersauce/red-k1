@@ -352,7 +352,9 @@ fn footer(a: *app, f: *frame) {
       let key = if a.pending is {
         "mapping" -> "", "mark" -> "m", "mark-line" -> "'", "mark-byte" -> "`", "register" -> "\"", _ -> a.pending
       }
-      let count = if a.count > 0 "${a.count}" else ""
+      // Macro and mark prompts show only the key requesting a name.
+      let named = key == "@" or key == "q" or a.pending.starts-with("mark")
+      let count = if a.count > 0 and not named "${a.count}" else ""
       // A counted literal argument goes through both the count and
       // the waiting command. An operator retains its own prefix.
       let literal = if key is {
