@@ -209,6 +209,10 @@ The final Mac development run at `e91ca03` passed all 42 resize timings, 12 star
 
 K1 passed `make check` and 1,077 sanitizer tests. The [startup comparison](../tests/parity/terminal_startup.py) ran nine signal and three input cases against each of the original complete Mac terminal (`7f2a213e0d81`) and published Red 0.17.0. All 12 differences per reference were checked independently.
 
+The frozen Apple Silicon archive at `e91ca03` (terminal SHA-256 prefix `c5a54cd781d3`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs each passed 1,077 tests. The process suite passed 648 with three skips in 287.252 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,019 ms for 100,000 moves and redraws. A guest, a separate Rust comparison build and other checks overlapped parts of validation.
+
+Static checks verified the Windows x64 console (`582a00da65e3`) and GUI (`3a4e1fc3b2e0`) subsystems, DLLs and resources. The Intel Mac terminal (`c61482906461`) and desktop (`f01e5d7d6024`) passed header and signature checks. These checks did not launch the binaries.
+
 ### Keeping the cursor aligned with a complete displayed character
 
 At `cb5bea3` (tree `1dafbe33`), K1 uses the full grapheme, the sequence that forms a displayed character, to calculate columns and vertical edit targets. The [grid](../screen/grid.k1) clears any leftover cells when new text overlaps a glyph wider than two columns. The [accessibility test](../desktop/accessibility.k1) verifies that all four cells in one example point to the same starting text offset.
