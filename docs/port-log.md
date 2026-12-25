@@ -2598,6 +2598,10 @@ At 18:55:01–18:55:47 UTC on December 25, GitHub and local Git confirmed that R
 
 The `cargo tree --locked -p red` checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `851fa750` and `4c391cf5`. Ten reports were closed. Only #551 remained open.
 
+At 19:55:04–19:56:03 UTC on December 25, Rust Red’s main branch moved from `4c391cf5` to [`119a2d73`](https://github.com/codersauce/red/commit/119a2d73e5fb648f51fb914213ff77eeecd8c841). [PR #616](https://github.com/codersauce/red/pull/616) checks the actual cursor column against the proposed visible segments of a wrapped line when applying `scrolloff`. It added a movement test. Two files changed with 30 additions and three deletions. The Cargo files stayed unchanged.
+
+This check covered source only. The configured registry still lacked the locked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `4c391cf5` and `119a2d73`. Only #551 remained open among the 11 reports. The editor comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
