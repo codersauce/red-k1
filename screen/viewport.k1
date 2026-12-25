@@ -228,7 +228,8 @@ ns for viewport {
   }
 
   fn wrapped(
-    self, w: *window, t: *doc/text, requested: size, fallback: size, start: size, scrolloff: size
+    self, w: *window, t: *doc/text, requested: size, fallback: size,
+    start: size, scrolloff: size, insert: bool
   ): size {
     let lines = self.lines
     let cursor = self.cursor
@@ -268,7 +269,9 @@ ns for viewport {
     // brings the cursor onscreen, then fit the available margin.
     if margin > 0 and rows > height {
       let onscreen = requested.min(cursor).max(cursor + 1 - height)
-      if wrapped and w.reflow is :steady {
+      // Insert needs space around the visible continuation before the
+      // first character arrives, even when the source row already fits.
+      if wrapped and (not insert) and w.reflow is :steady {
         top = fit-source-margin(self, onscreen, requested, lines.[requested].column)
       } else if wrapped and w.reflow is :vertical prior and prior.row < row {
         top = self.fit-source(onscreen)

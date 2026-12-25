@@ -138,6 +138,7 @@ type settings = {
   ignorecase: bool,
   smartcase: bool,
   scrolloff: size,
+  split-view: bool,
   sidescroll: size,
   sidescrolloff: size,
   number: bool,

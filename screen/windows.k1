@@ -62,12 +62,27 @@ ns for app {
     let _ = self.window-identity()
     let w = self.view().*
     let a = self.alloc-pane(id, w)
-    let b = self.alloc-pane(id, window.0 | .{
+    let next = window.0 | .{
       jumps     = w.jumps,
       wrap      = w.wrap,
       markup    = w.markup,
       buffer-id = w.buffer-id
-    })
+    }
+    // Share the starting position only. The new leaf needs a fresh
+    // identity and must refit its own margins at the new dimensions.
+    if same-buffer and self.options.split-view {
+      next = next | .{
+        cursor      = w.cursor,
+        anchor      = w.cursor,
+        preferred   = w.preferred,
+        screen-goal = w.screen-goal,
+        top         = w.top,
+        skip        = w.skip,
+        left        = w.left,
+        crop        = w.crop
+      }
+    }
+    let b = self.alloc-pane(id, next)
     self.hx.trails.[a] = self.hx.trails.[id]
     self.hx.trails.[id] = .0
     self.panes.[id].first = a

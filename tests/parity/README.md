@@ -216,6 +216,20 @@ Each history uses an in-memory clipboard and checks the file after writing and u
 
 [Named puts](named_puts.py) enable `vim_register_prefix` only in K1. The client sends distinct system and primary values. Check the sequence number and target of every read. An absent or empty answer must preserve the Visual selection, both saved files and the undo history. Use `--strict` to expose the raw differences. The [local tests](../vim-clipboard.k1) also check stale replies, clipboard settings and macro storage.
 
+Use [the split comparison](split_views.py) to check both the original window behavior and the change in [#611](https://github.com/codersauce/red/pull/611). In a new clone, apply just the two source changes on the pinned dependencies. The source tree should be `2c02b85f6127dba25af05e8eb125f625e079d5d5`.
+
+```fish
+python3 tests/parity/split_views.py path/to/pinned/red --pinned
+git clone --local --no-hardlinks --no-checkout /path/to/red .cache/split-ref
+git -C .cache/split-ref checkout --detach 80d78e105c2412f0e28e207764455e62c98f24f0
+git -C .cache/split-ref diff --no-ext-diff --no-color 3578af636056824ff5521eca7e73c99938f57deb c5a0879daf22e4b3c18f811da40ad7f29aa85f8a -- src | git -C .cache/split-ref apply --index
+git -C .cache/split-ref write-tree
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/split-ref/Cargo.toml
+python3 tests/parity/split_views.py .cache/split-ref/target/release/red
+```
+
+The first run leaves the settings unchanged. The second enables `split_keep_view` in K1. Both compare styled screens, the position of an inserted character on disk and the full file after undo. The second also checks horizontal scrolling, wrapped continuations, and small viewports where two full margins cannot fit.
+
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 
 Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.

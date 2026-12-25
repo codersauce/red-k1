@@ -380,7 +380,7 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
       let space = if wrapping or cards.non-empty() requested else 0
       top = top.min((lines.len - height).max(space))
       if wrapping and height > 0 and id == a.focus and cards.is-empty() {
-        top = page.wrapped(w, t, requested, top, start, a.options.scrolloff)
+        top = page.wrapped(w, t, requested, top, start, a.page-margin(height), a.mode is :insert)
         // Scroll the final line's remaining continuations into view, but
         // never past the screen row containing the cursor.
         if row == rows - 1 {
@@ -418,7 +418,9 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   }
   let visible = (not independent) or
                 (cursor >= top and cursor < top + height and current.row == row and current.start <= w.cursor)
-  if visible and not fixed {
+  // Inactive panes keep their horizontal origin as well as their top row.
+  // Reveal the caret only in the pane that owns the input.
+  if visible and id == a.focus and not fixed {
     if current.table a.reveal-text(w, width, column, current.projection)
     else if current.clipped a.reveal-column(w, width, column)
     else { w.left = 0 }

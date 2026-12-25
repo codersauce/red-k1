@@ -24,7 +24,7 @@ def read(stream):
 
 
 @contextmanager
-def attached(exe, reference, text, options, *, filename="demo.txt"):
+def attached(exe, reference, text, options, *, filename="demo.txt", size=(96, 19)):
     with tempfile.TemporaryDirectory(prefix="cb-", dir="/tmp") as tmp:
         root = Path(tmp).resolve()
         env = dict(HOME=str(root), XDG_CONFIG_HOME=str(root / "cfg"),
@@ -43,7 +43,7 @@ def attached(exe, reference, text, options, *, filename="demo.txt"):
                 sock.settimeout(5)
                 sock.connect(str(endpoint / "test.sock"))
                 with sock.makefile("rwb") as stream:
-                    send(stream, dict(type="connect", columns=96, rows=19, protocol_version=5,
+                    send(stream, dict(type="connect", columns=size[0], rows=size[1], protocol_version=5,
                                       reconnect_token=(endpoint / "test.token").read_text(),
                                       last_revision=None, focused=True))
                     answer = read(stream)

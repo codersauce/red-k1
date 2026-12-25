@@ -350,6 +350,93 @@
     assert-equals(a.view().top, 0)
   }
 
+  fn(test-runtime) same-file-splits-keep-the-edit-target-and-start-independent-views() {
+    for vertical in [false, true]: span[bool] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = value/with-field(config/BUILTIN, "split_keep_view", :bool true)
+      a.options = config/settings(a.config)
+      a.surface-size(88, 23)
+      let src = source(200)
+      let b = a.install("split.txt", src, :none)
+      let t = b.data.text.&
+      test-editor/keys(a, ["1", "1", "9", "G", "5", "l"])
+      let _ = editor/paint(a)
+      let pos = t.start(118) + 5
+      let first = a.view().top
+      let id = a.window-identity()
+      assert-equals(a.view().cursor, pos)
+      assert(a.split(vertical))
+      assert(a.window-identity() != id)
+      assert-equals(a.view().cursor, pos)
+      assert-equals(a.view().top, first)
+      let _ = editor/paint(a)
+      test-editor/keys(a, ["i", "λ", "<Esc>"])
+      assert-equals(t.line(118), "line λ118")
+      a.key("u")
+      assert(t.matches(src))
+      test-editor/keys(a, ["g", "g", "<C-w>", "w"])
+      assert-equals(a.window-identity(), id)
+      assert-equals(a.view().cursor, pos)
+      let file = b.data.id
+      a.split-blank(vertical)
+      assert(a.view().buffer-id != file)
+      assert-equals(a.view().cursor, 0)
+      assert-equals(a.view().top, 0)
+    }
+  }
+
+  fn(test-runtime) only-the-focused-split-scrolls-sideways-during-an-edit() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.surface-size(96, 19)
+    a.options.split-view = true
+    a.options.wrap = false
+    let row = editor/repeated("abcdef", 40)
+    let b = a.install("", row, :none)
+    test-editor/keys(a, ["1", "2", "7", "l"])
+    let _ = editor/paint(a)
+    let left = a.view().left
+    assert(left > 0)
+    assert(a.split(true))
+    let old = a.last-focus
+    let _ = editor/paint(a)
+    assert(a.view().left > left)
+    assert-equals(a.panes.[old].view.left, left)
+    test-editor/keys(a, ["i", "λ", "<Esc>"])
+    let _ = editor/paint(a)
+    assert-equals(a.panes.[old].view.left, left)
+    assert(b.data.text.matches(row.take(127).concat("λ").concat(row.drop(127))))
+    a.key("u")
+    assert(b.data.text.matches(row))
+  }
+
+  fn(test-runtime) small-split-margins-stay-put-on-redraw() {
+    for wrap in [false, true]: span[bool] {
+      for height in [4, 9, 14, 19]: span[size] {
+        let a = editor/new()
+        defer editor/destroy(a)
+        a.surface-size(70, height)
+        let b = a.install("", source(200), :none)
+        a.view().wrap = :some wrap
+        a.options.scrolloff = 9
+        a.options.split-view = true
+        test-editor/keys(a, ["1", "0", "2", "G"])
+        let _ = editor/paint(a)
+        a.key("j")
+        let first = editor/paint(a)
+        let top = a.view().top
+        let y = first.cursor-y
+        for 0.until(4) {
+          let next = editor/paint(a)
+          assert-equals(a.view().top, top)
+          assert-equals(next.cursor-y, y)
+          assert-equals(b.data.text.row(a.view().cursor), 102)
+        }
+      }
+    }
+  }
+
   fn(test-runtime) split-refocus-restores-margin-and-keeps-the-count() {
     let a = editor/new()
     defer editor/destroy(a)

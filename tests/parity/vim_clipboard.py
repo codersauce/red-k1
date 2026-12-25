@@ -212,16 +212,16 @@ def screen(rows, delta, directory, height=19):
     return tuple(rows[i] for i in range(height)), delta["cursor"], delta["cursor_state"]
 
 
-def trial(exe, reference, name, case=None, *, inspect=None, primary=None):
+def trial(exe, reference, name, case=None, *, inspect=None, primary=None, size=(96, 19)):
     case = case or CASES[name]
     flags = ["editing_model=vim", "formatting.on_save=false", "search.ignorecase=true",
              "search.smartcase=false", "clipboard.enabled=true", *case.flags]
     values = {"system": case.clipboard, "primary": primary}
     frames, effects, saves = [], [], []
-    with attached(exe, reference, case.original, flags, filename=case.filename) as (stream, hello, path):
+    with attached(exe, reference, case.original, flags, filename=case.filename, size=size) as (stream, hello, path):
         root = str(path.parent)
         rows = {}
-        frames.append(screen(rows, hello["render"], root))
+        frames.append(screen(rows, hello["render"], root, size[1]))
         sequence = 0
         for step in (*case.steps, SAVE, "u", SAVE):
             if isinstance(step, str) and step.startswith("="):
@@ -236,7 +236,7 @@ def trial(exe, reference, name, case=None, *, inspect=None, primary=None):
                 while True:
                     msg = read(stream)
                     if msg["type"] == "render":
-                        visible = screen(rows, msg["delta"], root)
+                        visible = screen(rows, msg["delta"], root, size[1])
                         if msg["sequence"] == sequence:
                             frames.append(visible)
                             break

@@ -23,13 +23,18 @@ ns for app {
     true
   }
 
-  // On a short screen the two scrolloff margins can overlap. Red
-  // resolves that conflict once per command, before the next redraw.
+  // After a split the two margins can overlap. Reserve room for
+  // the cursor before fitting either edge, including on later redraws.
+  fn page-margin(*self, height: size): size {
+    if self.options.split-view self.options.scrolloff.min(((height - 1) / 2).max(0))
+    else self.options.scrolloff
+  }
+
   fn place-page(*self, row: size, first: size, height: size) {
     let w = self.view()
     let t = self.text()
     let last = t.rows() - 1
-    let margin = self.options.scrolloff.min(height - 1)
+    let margin = self.page-margin(height).min(height - 1)
     let top = first
     let above = margin.min(row)
     let below = margin.min(last - row)
