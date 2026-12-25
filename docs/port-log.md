@@ -212,6 +212,10 @@ The [updated driver](../tests/parity/paste_indent.py) opened the 79-byte content
 
 The rerun against `7f2a213e0d81` covered only paste indentation. It passed all 46 groups and 361 histories. The 4,069 screens included one separately checked notice and four selection controls. The driver checked 722 saves including 12 protected literals, plus 184 clipboard events.
 
+**Apple Silicon archive.** The frozen `6eda78cf` terminal (`5623a1794d9e`) passed self-check, 22 keyboard checks, 63 replays and 1,165 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 281.536 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,948 ms for 100,000 moves and redraws with a guest running.
+
+That same terminal passed all 83 groups against `b56635383b60`. The 214 line ending histories repeated the development counts. The 155 register histories matched 3,052 grids directly with 28 clipboard events and 310 writes per editor. The 125 backward deletion histories covered 2,156 direct matches, 17 controls, 250 writes per editor and six extra Rust writes. Three standalone pastes and three undos passed per editor. The `windows` CRLF case passed in strict mode.
+
 ### Starting a session at the terminal’s actual size
 
 At `d46e2516` (tree `fa59c49b`), the [session owner](../sessions/owner.k1) queries the controlling terminal’s dimensions, falling back to standard output if it cannot open the controlling terminal. An invalid or missing size leaves the 80×24 default. The Mac implementation uses an event-only descriptor for the size query. It reads no keystrokes, leaves terminal settings alone and does not launch `tput`.
@@ -231,6 +235,8 @@ The archived terminal (`77db1683af26`) passed 37 of 37 comparison groups against
 - The 51 searches covered 372 reference events, including startup with 260 writes both with and without a resize. The manual preview difference had its own control.
 - The [file event suite](../tests/parity/file_events.py) covered 78 cases, 680 file screens, 1,306 callbacks and ten saves. The plugin event suite checked 12 histories and their final screens.
 - The [headless size checks](../tests/parity/headless_size.py) covered three cases per editor and retained the difference when no terminal size was available.
+
+Static checks at `d46e2516` passed for the Windows x64 console and GUI (`8e808ca0d872`, `c55920ef78cf`) and the Intel Mac terminal and desktop (`44c04297a7eb`, `e3ff44a3b7bf`). These checks did not run the binaries.
 
 ### Anchoring Kitty images to text cells inside tmux
 
