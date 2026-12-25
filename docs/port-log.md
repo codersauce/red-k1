@@ -213,6 +213,13 @@ The frozen Mac terminal at `3816c65` (`272acaca7d01`) passed all 51 comparison g
 
 **Apple Silicon archive.** The terminal digest prefix stayed `272acaca7d01` before and after those 51 groups. Ordinary, optimized and sanitizer runs each passed 1,035 tests. The archive passed self-check, 22 keyboard checks and 63 replays. The process suite passed 625 with three skips in 279.487 seconds. Strict signature verification and the hidden AppKit test passed, including wheel input, the block caret and a 1080×680 capture. The benchmark took 2,113 ms for 100,000 moves and redraws with a guest and other checks active.
 
+The frozen `3816c65` Mac terminal also passed 39 of 39 groups against `7f2a213e0d81`.
+
+- The 68 [multiple-cursor histories](../tests/parity/multi_cursor_writes.py) matched 594 screens and 136 saves.
+- The 38 [window histories](../tests/parity/windows.py) matched 410 pane screens and cursor positions.
+- The 77 [scrolling histories](../tests/parity/scrolling.py) matched 971 screens and 24 saves, with three separate top-row checks.
+- The 38 [editor view histories](../tests/parity/editor_views.py) matched 287 screens and three saves. The driver also checked five #535 cursor positions and two startup frames separately.
+
 **Separate key checks.** Local tests used the same K1 code with only log and parity evidence changes through `60e0a2d`. The Rust key oracle (`a4cedb5a045f`) came from the complete locked `80d78e10` clone with three test examples added. Across four suites, 7,551 states matched directly and seven used separate controls.
 
 | Key suite | Direct matches | Separate controls |
@@ -292,6 +299,8 @@ Static checks at `da40faa` verified x86-64 architecture and local signatures for
 **Windows under Wine 8.** An offline guest with Symbola verified seven input hashes three times and ran the same `da40faa` console and GUI builds. The [Windows smoke test](../tests/windows_smoke.py) ran `--desktop-test`. The [Windows input check](../desktop/window-win.c) sent wheel messages to its own window. The Windows message handler ignored the Ctrl gesture. The [desktop bridge](../desktop/bridge.k1) verified the next two reports as +3 and −¼ ticks. This was synthetic input under Wine. Native Windows and physical devices remain unverified.
 
 Console, protected write, worker, filter, filetype, Lua, tool, export and cleanup checks passed. The recovery test preserved a prepared 1,010-byte draft and kept names differing by case separate. The host verified the 1072×634 frame (`8c589e8f4423`) and the 160×168 picture (`33eea2a9457e`), including orientation, seams, corner colors and transparency.
+
+**Debian x86-64 desktop.** The [GTK checks](../tests/linux_desktop.py) at `da40faa` ran under GTK 3.24.38 and Xvfb. Package `efb902689fae` passed verification. The built and installed desktop executables matched (`f6eb8fc8bbee`). Four hidden-window test calls passed the synthetic wheel check. The host verified three 1080×655 captures (`d507f565cd62`, `96c45fde2da2`, `e9e52f73a99e`) and checked the 160×168 picture region for orientation, seams, corner colors and transparency in both the built and installed versions.
 
 ### Copying fields from a Markdown reply table
 
@@ -382,7 +391,7 @@ The wider Mac development comparison at `cb7a375` passed all 29 groups against `
 
 At 00:55:00–00:55:10 UTC, Rust Red’s main branch remained at `1c0e8725`. Of the 11 [tracked reports](#rust-red-bugs), nine were closed and #551 and #552 remained open. The locked checks still needed Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at `1c0e8725`. The configured registry offered versions through 0.2.1 and 0.12.5 respectively. Comparisons continued against `80d78e10`.
 
-The 01:54:56–01:55:07 UTC recheck still found `1c0e8725` at the tip, the same registry limits and only #551 and #552 open among those 11 reports.
+The 01:54:56–01:55:07 and 02:54:57–02:55:20 UTC rechecks still found `1c0e8725` at the tip, the same registry limits and only #551 and #552 open among those 11 reports.
 
 ### Editing a multiline draft
 
