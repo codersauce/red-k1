@@ -228,6 +228,10 @@ All seven final groups passed against each of complete Rust `80d78e10` (`7f2a213
 
 Against the complete terminal, 125 of 134 plain-text theme trials initially matched. After correcting nine fallback colors, all 134 passed with three styled states and two writes each. K1 passed self-check, `make check`, 1,258 sanitizer tests and 20 offline process tests.
 
+The clean Apple Silicon archive at `02cdc9f4` (terminal SHA-256 prefix `7978bce9e92e`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,259 tests in each ordinary, optimized and sanitizer run. The process suite passed 678 with three skips in 333.254 seconds. The signed desktop passed strict verification and hidden AppKit checks, including native input and a 1080×680 capture. The benchmark took 2,036 ms for 100,000 moves and redraws with a Linux guest active. Other checks overlapped validation.
+
+The archived Mac terminal repeated the explicit tmux 3.8 image comparison against `7f2a213e0d81` with the same five view counts. The separate K1 automatic split cases and all seven viewer tests passed. This run covered Mac tmux 3.8 only.
+
 ### Waiting for a fresh choice at each Copilot prompt
 
 At `a582ed0a` (tree `cd8e242e`), each step of `:Copilot signin` uses the same [confirmation checks](../modal/confirmation.k1) as Agent prompts. After the choices appear, K1 waits 350 ms and lets queued input drain. A fresh key or click can then continue. If the explanation is clipped, enlarge the window. Escape cancels immediately.
