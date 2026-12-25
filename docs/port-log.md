@@ -214,6 +214,10 @@ A separate timing probe saw the marker in all five K1 cases by the first sample,
 
 The test-only change at `00ae28a` calls the existing `first_sign` check in the [range driver](../tests/parity/git_range.py) before issuing those five invalid commands. With the same K1 executable, all five checks in three focused groups passed against each reference.
 
+**Apple Silicon archive.** The frozen `6aff307` terminal (`2d571170a19a`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,040 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 281.624 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,467 ms for 100,000 moves and redraws while a guest and other tests ran.
+
+During verification, the only file temporarily updated was the comparison driver `git_range.py` from `00ae28a`. The broader comparison passed 37 of 38 groups. On the first 80×36 frame of `stack`, K1 showed a `~` beside `fresh();` and Rust did not. That group matched 44 of 45 grids, all 45 index checks and all five HEAD checks. The original driver was restored. The terminal executable stayed unchanged.
+
 ### Keeping the edit visible after a scroll or jump
 
 At `161d663` (tree `1e8d11206dd1`), a Vim scrolling binding consumes its count. Previously, pressing `2` then F6 followed by `i!` inserted two exclamation marks with eight bindings. The next edit now inserts one. A binding for `MoveLineToViewportBottom` places the current line on the last row allowed by the scroll margin. Jumps and undo use display cells to track the visible part of a wrapped line.
@@ -466,7 +470,7 @@ The wider Mac development comparison at `cb7a375` passed all 29 groups against `
 
 At 00:55:00–00:55:10 UTC, Rust Red’s main branch remained at `1c0e8725`. Of the 11 [tracked reports](#rust-red-bugs), nine were closed and #551 and #552 remained open. The locked checks still needed Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at `1c0e8725`. The configured registry offered versions through 0.2.1 and 0.12.5 respectively. Comparisons continued against `80d78e10`.
 
-The 01:54:56–01:55:07 and 02:54:57–02:55:20 UTC rechecks still found `1c0e8725` at the tip, the same registry limits and only #551 and #552 open among those 11 reports.
+The 01:54:56–01:55:07, 02:54:57–02:55:20 and 03:55:56–03:56:12 UTC rechecks still found `1c0e8725` at the tip, the same registry limits and only #551 and #552 open among those 11 reports.
 
 ### Editing a multiline draft
 
