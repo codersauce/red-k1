@@ -18,6 +18,35 @@ CASES["last"] = 38, 12, 3, 0, "$", 97
 CASES["middle"] = 38, 12, 3, 0, "55l", 55
 
 
+def edit_target(exe, reference, name, text, target, steps, options, width, height):
+    frames, files = [], []
+    with attached(exe, reference, text, options) as (stream, hello, path):
+        root = str(path.parent)
+        grid = {}
+        screen(grid, hello["render"], root)
+        send(stream, dict(type="resize", columns=width, rows=height))
+        reply = read(stream)
+        assert reply["type"] == "render" and reply["sequence"] == 0
+        screen(grid, reply["delta"], root, height)
+        seq = 0
+        for step in (*steps, "x", ":w\r", "u", ":w\r"):
+            for key in ([step] if step == "<F12>" else step):
+                seq += 1
+                send(stream, input_event(key, seq, "legacy"))
+                while True:
+                    reply = read(stream)
+                    assert reply["type"] == "render", (name, reply["type"])
+                    current = screen(grid, reply["delta"], root, height)
+                    if reply["sequence"] == seq:
+                        break
+            if step == ":w\r":
+                files.append(path.read_bytes())
+            elif step != "<F12>":
+                frames.append(current)
+    assert files == [(text[:target] + text[target + 1:]).encode(), text.encode()], (name, exe)
+    return frames
+
+
 def run(exe, reference, name, *, reveal=False):
     width, height, segments, margin, motion, offset = CASES[name]
     # 80 lines leave five columns for numbers. Leave a spare cell on
@@ -33,31 +62,7 @@ def run(exe, reference, name, *, reveal=False):
     elif reveal:
         steps.insert(1, "<F12>")
         options.append(f"keys.normal.F12={{ScrollLineDown={offset // (width - 5)}}}")
-    frames, files = [], []
-    with attached(exe, reference, text, options) as (stream, hello, path):
-        root = str(path.parent)
-        grid = {}
-        screen(grid, hello["render"], root)
-        send(stream, dict(type="resize", columns=width, rows=height + 2))
-        reply = read(stream)
-        assert reply["type"] == "render" and reply["sequence"] == 0
-        screen(grid, reply["delta"], root, height + 2)
-        seq = 0
-        for step in (*steps, "x", ":w\r", "u", ":w\r"):
-            for key in ([step] if step == "<F12>" else step):
-                seq += 1
-                send(stream, input_event(key, seq, "legacy"))
-                while True:
-                    reply = read(stream)
-                    assert reply["type"] == "render", (name, reply["type"])
-                    current = screen(grid, reply["delta"], root, height + 2)
-                    if reply["sequence"] == seq:
-                        break
-            if step == ":w\r":
-                files.append(path.read_bytes())
-            elif step != "<F12>":
-                frames.append(current)
-    assert files == [(text[:target] + text[target + 1:]).encode(), text.encode()], (name, exe)
+    frames = edit_target(exe, reference, name, text, target, steps, options, width, height + 2)
     lines, (x, y), _ = frames[1]
     assert lines[-2][0].split()[-1] == f"40:{offset + 1}"
     if not reference or reveal or motion == "3l":

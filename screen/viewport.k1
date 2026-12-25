@@ -121,9 +121,9 @@ fn fit-source-margin(view: viewport, start: size, anchor: size, skip: size): siz
       // the margin check. Select the continuation containing that column.
       while skip > 0 and index + 1 < rows.len() and rows.[index + 1].row == wanted and
             rows.[index + 1].column <= skip { index = index + 1 }
-      // Fit the logical line first. Its active continuation may sit
-      // one or more rows below this page. The final clamp reveals it.
-      if index <= cursor and rows.[(index + height - 1).min(rows.len() - 1)].row >= line { top = index }
+      // The first segment of a long row may fit without its cursor.
+      // Keep the current origin if applying the margin would hide it.
+      if index <= cursor and cursor < index + height { top = index }
     }
   }
   top.min(cursor).max(cursor + 1 - height)
@@ -280,8 +280,12 @@ ns for viewport {
       }
     }
     if far and lines.[cursor].column > 0 {
-      // The source line can be visible while the actual edit target
-      // is many screens away. Reveal that segment and backfill at EOF.
+      // After a long horizontal move or a split, reveal the active
+      // segment with as much of its own line above it as will fit.
+      if w.reflow is :steady and not insert {
+        let origin = self.page-origin(requested).max(cursor + 1 - height)
+        return fit-source-margin(self, origin, origin, lines.[origin].column)
+      }
       top = (cursor - (height - 1) / 2).max(0).min((lines.len() - height).max(0))
     } else if w.reflow is :edited and lines.[top].column > 0 {
       // Reflow after an edit restores the margin in screen rows, even

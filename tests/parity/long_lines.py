@@ -124,14 +124,36 @@ def run(exe, reference, home, name, steps=None):
         return frames, files
 
 
-# 2G$ leaves the reference's final Z off screen, yet x removes that byte.
-# Approach the same target from below to obtain a complete Rust frame
-# for the corrected viewport. Compare the original saves in both runs.
-CORRECTIONS = {
-    "jump": {5: 1, 6: 2},
-    "jump-edit": {2: 1, 5: 4, 6: 5},
-    "jump-edit-fast": {3: 4, 4: 5},
-}
+# The pinned terminal can leave the target of 2G$ off screen even
+# though x deletes the correct byte. From below, Rust reveals the right
+# byte two rows higher. Ctrl-Y exposes both preceding rows with styles.
+def jump_controls(red, home, name, expected):
+    follow = name == "jump"
+    scroll = "\x19\x19"
+    steps = ["G0kgkg$", scroll, "j"] if follow else ["G0kgkg$", *EDIT, scroll]
+    frames, saved = run(red, True, home, name, steps)
+    assert expected == saved and frames[1][1] == (32, 22)
+    assert frames[1][0][21][31] == "Z"
+    earlier = frames[2] if follow else frames[-1]
+
+    def reveal(index):
+        rows, (x, y), native, styled = frames[index]
+        amount = 2 if index == 1 else 1
+        height = len(rows) - 2
+        # Compare all rows exactly. Only the document moves. The two
+        # status rows keep their coordinates and the original save path.
+        shifted = earlier[0][2-amount:2] + rows[:height-amount] + rows[height:]
+        cells = [(r + amount - 2, *rest) for r, *rest in earlier[3] if 2 - amount < r <= 2]
+        cells.extend((r + amount, *rest) for r, *rest in styled if r <= height - amount)
+        cells.extend(cell for cell in styled if cell[0] > height)
+        return shifted, (x, y + amount), native, cells
+
+    if follow:
+        return {5: reveal(1), 6: frames[3]}
+    if name == "jump-edit":
+        return {i + 1: reveal(i) for i in range(1, 6)}
+    assert name == "jump-edit-fast"
+    return {i - 1: reveal(i) for i in range(2, 6)}
 
 
 def check_wheel(before, old, new, returned):
@@ -160,35 +182,36 @@ def check_wheel(before, old, new, returned):
     assert changed == ([(1, 4), (2, 4)] if returned else [(1, i) for i in range(4, 96)])
 
 
-def compare(red, cases):
+def compare(red, cases, strict=False):
     count = failures = saves = saved_differences = corrected = wheel = 0
     for name in cases:
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="rk-wrap-") as tmp:
             home = Path(tmp).resolve() / "home"
             original, expected = run(red, True, home, name)
             home.rename(home.with_name("rust"))
-            correction = CORRECTIONS.get(name, {})
-            if correction:
-                steps = ["G0kgkg$", *(["j"] if name == "jump" else EDIT)]
-                revealed, checked = run(red, True, home, name, steps)
-                assert expected == checked and revealed[1][1] == (32, 22)
-                assert revealed[1][0][21][31] == "Z"
-                home.rename(home.with_name("revealed"))
             port, actual = run(BINARY, False, home, name)
+            controls = {}
+            if not strict and name in ("jump", "jump-edit", "jump-edit-fast") and original != port:
+                home.rename(home.with_name("port"))
+                controls = jump_controls(red, home, name, expected)
             if expected != actual:
                 print(name, "saved bytes differ", [len(s) for s in expected], [len(s) for s in actual])
                 saved_differences += sum(x != y for x, y in zip(expected, actual, strict=True))
             saves += len(actual)
             for i, (a, b) in enumerate(zip(original, port, strict=True)):
-                if name in ("helix-wrap-scroll", "helix-wrap-replace", "helix-wrap-insert") and i in (2, 3, 4):
+                if not strict and name in ("helix-wrap-scroll", "helix-wrap-replace", "helix-wrap-insert") and i in (2, 3, 4):
                     check_wheel(original[1], a, b, i == 4)
                     wheel += 1
                     continue
-                if i in correction:
-                    assert a[1] == ((9, 1) if name == "jump" and i == 6 else (96, 24))
+                if i in controls and a != b:
+                    # An edit can expose the last segment with both trailing
+                    # rows still visible. A jump or undo can leave it hidden.
+                    if a[1] == (31, 22):
+                        assert name.startswith("jump-edit") and b[1] == (31, 23)
+                    else:
+                        assert a[1] == ((9, 1) if name == "jump" and i == 6 else (96, 24))
                     assert a[0][-2:] == b[0][-2:], (name, i)
-                    correct = revealed[correction[i]]
-                    assert b == correct, (name, i, difference(correct, b))
+                    assert b == controls[i], (name, i, difference(controls[i], b))
                     corrected += 1
                     continue
                 count += 1
@@ -205,5 +228,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES)
+    compare(args.red.resolve(), args.cases or CASES, args.strict)

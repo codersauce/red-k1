@@ -669,7 +669,7 @@ Run `python3 tests/parity/mouse_insert.py .cache/reference/target/release/red` t
 
 Run `python3 tests/parity/directory_buffers.py .cache/reference/target/release/red` for directory arguments, splits, reload and read-only commands. The driver checks the original filenames and file bytes after every step, including an escaped newline and a literal backslash. Add `--large` to check the final row and compare the files before and after navigating a folder with 50,001 entries. Run `python3 tests/parity/directory_restore.py .cache/reference/target/release/red` with tmux to exchange snapshots after changing, removing or replacing a directory. [The memory test](../directory-buffer.k1) checks the retained paths after scratch resets.
 
-Run `python3 tests/parity/long_lines.py .cache/reference/target/release/red` to compare wrapping around 16 KiB, screen motions, splits, mouse input, exact saves and undo. When a Vim jump leaves the edit target off screen in Rust, the driver also approaches the same byte from below and compares the full revealed grid. For the [Helix wheel discrepancy](https://github.com/codersauce/red/issues/536) it checks the pre-scroll selection and the exact replacement or insertion byte.
+Run `python3 tests/parity/long_lines.py .cache/reference/target/release/red` to compare wrapping around 16 KiB, screen motions, splits, mouse input, exact saves and undo. When a Vim jump leaves the edit target off screen in Rust, the driver also approaches the same byte from below. It uses two Ctrl-Y steps to get the preceding rows, aligns the cursor and compares every styled cell, including the fixed status rows. Use `--strict` to compare the unadjusted views. For the [Helix wheel discrepancy](https://github.com/codersauce/red/issues/536) it checks the pre-scroll selection and the exact replacement or insertion byte.
 
 Run `python3 tests/parity/prose.py .cache/editor-update/target/debug/examples/red_k1_oracle` for counted sentences and paragraphs, operators ending at `ge` or `gE`, and their undo and redo states. Run `python3 tests/parity/prose_writes.py .cache/editor-update/target/release/red` to check the live selection, pending keys, caret and saved files. The drivers verify the exact position differences for [#549](https://github.com/codersauce/red/issues/549) separately. Pass `--strict` for the original CR positions. [The K1 tests](../prose.k1) include a long-paragraph scratch allocation check.
 
@@ -721,6 +721,18 @@ receive actual progress, including reports that share a token.
 Run `python3 tests/parity/mapped_viewport.py .cache/editor-update/target/release/red` for scrolling from bindings. Type one character after a counted key and check the save and undo. When the reference leaves a line in place instead of moving it to the bottom, the test also uses a separate line-scroll binding to reach the expected row. Pass `--strict` to compare the original positions.
 
 Run `python3 tests/parity/wrapped_jumps.py .cache/editor-update/target/release/red` for 160 combinations of terminal size, line length and scroll margin. Two more cases use `$` and `55l` to move onto a continuation. They verify the next deletion and both saves before repeating the motion in a scrolled reference view. Pass `--strict` for the original cursor positions.
+
+For the newer cursor behavior, build an isolated terminal with the pinned dependencies. [The preparation script](prepare_cursor_reference.py) applies the line-ending changes above, the editor part of [#596](https://github.com/codersauce/red/pull/596), the two window changes from [#611](https://github.com/codersauce/red/pull/611) and [#616](https://github.com/codersauce/red/pull/616) with its movement test. It verifies tree `fae77dfc7106fa659121ed80211fe9f8e0a101cd` and both Cargo inputs. The cursor test depends on the earlier change to reveal an off-screen continuation.
+
+```sh
+python3 tests/parity/prepare_cursor_reference.py /path/to/red .cache/wrap-ref --wrapped
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/wrap-ref/Cargo.toml
+python3 tests/parity/wrapped_targets.py .cache/wrap-ref/target/release/red
+python3 tests/parity/wrapped_targets.py .cache/wrap-ref/target/release/red --crlf
+python3 tests/parity/long_lines.py .cache/wrap-ref/target/release/red jump jump-edit jump-edit-fast --strict
+```
+
+[The end-of-line checks](wrapped_targets.py) include 300 through 600 characters in steps of 20, then vary width, scroll margin, line length and character width. At each destination, the cursor must sit on `E`. The driver checks the exact deletion and undo on disk. In six histories the reference restores the first line number alone after undo. K1 must show the five letters previously visible on that line with the same styles, cursor and all other rows. Use `--strict` to see the original differences.
 
 Run `python3 tests/parity/scrolling.py .cache/reference/target/release/red` to compare Vim paging, line scrolling, jumps and the mouse wheel. Tests include custom scroll distances, zero wheel movement, wrapping, wide characters, scroll margins and split focus. A pending count must survive physical Page keys that have no default Vim binding.
 
