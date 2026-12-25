@@ -230,6 +230,12 @@ Before the final invocation ID change, a wider Mac development comparison passed
 
 The frozen Apple Silicon archive at `e248fa5` (terminal digest prefix `d4599d91db2e`) passed its self-check, 22 keyboard cases, 63 terminal replays and 1,000 tests per runtime configuration. The process suite took 273.245 seconds, with 624 passes and three skips. The signed AppKit build passed strict signature verification and a 1080 × 680 capture check. The benchmark completed 100,000 moves and redraws in 2,189 ms with a guest active.
 
+**Frozen Lua comparison.** The first run of `d4599d91db2e` against the complete Rust terminal (`7f2a213e0d81`) passed 79 of 82 groups. One frame showed only `a` after `iabc`. Two still showed the previous split after `:q`, and another showed the previous file after `:e other.txt`. The first of four unchanged repeats captured `ab`. The other three passed.
+
+After the [buffer driver](../tests/parity/lua_buffers.py) waited for the requested text or file view, four focused checks passed three times each. The next wider run passed 79 of 82 groups. A picker remained visible after Escape, a status line showed `ga` for `gam`, and a composer cancellation reached storage before the screen showed `Recorded`. Eight action repeats and six composer repeats passed unchanged.
+
+The test-only change at `ebcdd7c` also waits for [picker dismissal and status](../tests/parity/lua_picker.py) and the [composer message](../tests/parity/lua_composer.py). It retains the exact screen, callback, file and history checks. Twenty picker groups, seven composer groups and six paired picker repeats passed. Both executables stayed unchanged for the final **82 of 82** groups. The causes of the earlier differences remain open.
+
 ### Searching sent prompts and answers
 
 At `2049e9c` (tree `391a8ef4`), press Tab in a conversation to read the transcript. Search forward with `/` or backward with `?`. Matching is literal and case-sensitive across soft wraps. Results include sent prompts and answers. Queued prompts, plain logs and tool activity stay outside the search. The composer keeps its unsent draft.
