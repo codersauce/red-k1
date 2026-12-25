@@ -199,6 +199,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking plugin storage after removal and purge
+
+The test-only change at `0fabddb5` used the `592df8d6` Mac development build. The [RPC storage checks](../tests/parity/rpc_storage.py) installed two local plugins, gave each a marker file and stored distinct values, `31` and `72` or `first` and `second`. Ordinary removal and reinstallation retained both sets of data. Purging the first plugin in K1 removed only its marker and value.
+
+The two purge cases matched ten of 12 replies directly against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Two separate checks covered the values `31` and `first` from [#552](https://github.com/codersauce/red/issues/552). Strict comparison retained both differences. Against the isolated build with [PR #574](https://github.com/codersauce/red/pull/574), `--strict --expect-purged` matched all 12 replies and the complete storage run matched 133 of 133. K1 passed `make check`.
+
+The Rust build used only the `e38fde0e` changes in `src/plugin/package.rs` and `src/preferences.rs` over `80d78e10`. The first patch did not apply near a newer damaged-package test. Adjusting two unchanged context lines for the adjacent test preserved all 167 added lines and the single removal. The resulting tree was `375cc01eaf79141f07f2e994959ba7300e2c9c32`. The Mac command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 133 seconds. The terminal SHA-256 was `fe049adc3f47a143cb64024f3d4ef7c0ad99e4d02829146028b3abce0f28345f`.
+
+### Isolating the Rust configuration changes for picker icons
+
+A separate Mac build used only the `src/config.rs` changes from [PR #589](https://github.com/codersauce/red/pull/589) (`9521de7c`) over `80d78e10`. The patch applied cleanly with 286 additions and seven deletions. The original Cargo files stayed unchanged. Tree `69be09ebf4329195d42fa7943a7e0d3338ea79cd` built in 109 seconds with the same locked offline release command. The terminal SHA-256 was `5cfdb4d4e5d26d5f5617eee5853aecc5962cdb99d56e18d276d01ba38acb158d`.
+
+The first library filter used a plural module name and selected zero tests. On the Rust test executable (`e5ed1dbe7cd3`), the corrected filters `config::test::` and `config::config_override::tests::` passed 120 tests and excluded 3,392. The passing cases included the picker icon style and its parent table, plugin defaults and status comments. This check covers only the isolated Rust configuration changes. The editor comparison target stays at `80d78e10`.
+
 ### Reviewing a catalog release before approving native highlighting
 
 At `592df8d6` (tree `cb646886`), K1 starts on **Install without native highlighting** for a release with a native grammar. Earlier, the option for syntax highlighting asked for approval without opening a review. Both **Install with syntax highlighting** and **Inspect grammar digests** now show the source, commit and SHA-256 values. K1 checks the selected release again before installing and verifies the file bytes.
