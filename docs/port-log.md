@@ -219,6 +219,10 @@ The 12 states that moved to direct matches included undo fields and a selection 
 
 **Open results against the separate build.** Of 75 unresolved key states, 48 involved Insert arrows on CRLF lines, 16 involved restarting multiple cursors and 11 involved repeating an erase with dot. The JSON results for these three sets were byte-identical before and after `c347d208`.
 
+**Apple Silicon archive.** The frozen `c347d208` build (terminal SHA-256 prefix `7b7d973a85e2`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,210 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips in 287.117 seconds. The signed desktop passed strict verification and hidden AppKit checks for native wheel and keyboard input with a 1080×680 capture. The benchmark took 2,166 ms for 100,000 moves and redraws. An emulated guest and comparisons overlapped validation.
+
+The archived terminal passed all 17 groups against `6c4648e6c7a0`. The same 134 histories matched 1,770 frames directly and checked 28 independently. Each editor made 262 matching saves, six separately checked saves and 134 clipboard reads.
+
 ### Sending a ping to one ready language server
 
 At `4938c112` (tree `b05627dc`), setting `keys.normal.F6 = "DoPing"` sends one empty `workspace/symbol` query per press. A count repeats the action. K1 chooses the first ready server attached to the current file, then falls back to the first ready connection in startup order. It leaves pending lookups alone and never starts a server for a ping. With no ready connection it sends nothing.
