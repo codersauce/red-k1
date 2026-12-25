@@ -471,9 +471,23 @@ ns for app {
     }
   }
 
+  // A file reload can interrupt a hunk check before the plugin requests a
+  // warning or while it yields that warning. Discard every stale effect.
+  // The editor owns the cancellation notice for the original input only.
+  fn cancelled-hunk-check(*self, w: *worker) {
+    require w.scope is :git-check origin else { return }
+    if w.path != "builtin:git" or self.clock.last-input != origin.input return
+    let view = self.view()
+    if view.buffer-id == origin.document and view.public-id() == origin.window {
+      self.routine-warning(plugins/HUNK_CHANGED)
+    }
+  }
+
   fn flush-notice(*self, w: *worker, unchanged: bool) {
-    if w.staged.non-empty() and unchanged {
-      if w.staged-warning self.routine-warning(w.staged) else self.notice(w.staged)
+    if w.staged.non-empty() {
+      if not unchanged {
+        if w.staged-warning self.cancelled-hunk-check(w)
+      } else if w.staged-warning self.routine-warning(w.staged) else self.notice(w.staged)
     }
     w.set-text(w.staged.&, "")
   }
@@ -581,6 +595,7 @@ ns for app {
     else if w.ready {
       // An edit can overtake a yielded handler, e.g. Undo right after the
       // history view closes. Retire that event and keep the worker and queue.
+      self.cancelled-hunk-check(w)
       self.abandon-callback(w)
       return
     } else :err "Plugin command context changed"

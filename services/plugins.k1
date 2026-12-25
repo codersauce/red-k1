@@ -3,6 +3,7 @@
 ns plugins
 use std/json/json
 
+let HUNK_CHANGED: string = "Git target changed. Select the lines again."
 let MAX_WORKERS: size = 32
 let FRAME_LIMIT: size = 8 * 1024 * 1024
 let METHODS: span[string] = [
@@ -50,7 +51,7 @@ ns for timer {
 
 type scope = either(u8) {
   event, startup-resize, buffer-change, document, direct-command(size), conversation(u64), panel, picker, picker-input,
-  symbol-picker(size), git-navigation(size)
+  symbol-picker(size), git-navigation(size), git-check({ document: size, window: size, input: u64 })
 }
 
 ns for scope {

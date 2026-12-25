@@ -1,6 +1,49 @@
 #if k1/test ns test-plugin-process {
   use std/json/json
 
+  fn(test-runtime) a-reload-during-a-git-check-reports-only-the-cancellation() {
+    for phase in ["spawn", "warn", "staged", "input", "pane", "document", "ordinary"]: span[string] {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("work", "old", :none)
+      let w = plugins/new-worker("builtin:git", "git")
+      a.workers.append-in(a.registry.space(), w)
+      w.ready = true
+      w.child = child/start(["cat"]).!
+      let scope: plugins/scope = if phase == "ordinary" :event else :git-check .{
+        document = b.data.id, window = a.view().public-id(), input = a.clock.last-input
+      }
+      assert(a.enqueue-step(w, "{}", scope, 0, :none))
+      let warning = std/json/to-value(.{
+        kind = "execute", id = 1, method = "PrintWarning", args = ["stale content"]: span[string]
+      })
+      if phase == "staged" {
+        a.runtime-step(w, warning)
+        assert(w.staged-warning and w.staged == "stale content")
+      }
+      a.reconcile(b, "changed", :disk)
+      if phase == "input" { a.clock.last-input = a.clock.last-input + 1 }
+      if phase == "pane" { assert(a.split(true)) }
+      if phase == "document" { let _ = a.install("other", "fresh", :none) }
+      a.say("current result")
+      if phase == "spawn" {
+        let options = std/json/to-value(.{ command = "git", args = ["--version"]: span[string] })
+        a.runtime-step(w, std/json/to-value(.{
+          kind = "execute", id = 1, method = "SpawnProcess", args = [options]: span[json]
+        }))
+      } else if phase != "staged" a.runtime-step(w, warning)
+      if phase != "staged" { assert(w.child.outgoing.view().contains-string("\"abandon\":true")) }
+      a.runtime-step(w, :object [])
+      if phase == "spawn" or phase == "warn" or phase == "staged" {
+        assert-equals(a.msg, "! Git target changed. Select the lines again.")
+      } else { assert-equals(a.msg, "current result") }
+      assert(w.staged.is-empty() and w.processes.is-empty() and not w.failed)
+      assert(b.data.text.matches("changed"))
+    }
+  }
+
   fn(test-runtime) recent-output-yields-to-input-before-the-next-chunk() {
     let a = editor/new()
     defer editor/destroy(a)
@@ -28,13 +71,24 @@
     a.config = config/BUILTIN
     let _ = a.install("sample.txt", "", :none)
     let w = plugins/new-worker("builtin:git", "git")
+    let other = plugins/new-worker("fixture:git", "git")
+    let check = std/json/to-value(.{
+      command = "git", args = ["--version"]: span[string], check_git_hunk = true
+    })
+    assert(plugin-process/spawn(a, other, check) is :err why and why.starts-with("unknown field"))
+    other.destroy()
+    w.from-id = a.active().data.id
+    w.input-at-dispatch = 11
     // Hold a step while the job completes. The queued events must own
     // their contents when both the child and the tick have gone away.
     w.pending = 1
     let high: size = 0
     for pass in 0.until(12) {
       let mark = mem/current-arena().mark()
-      let options = std/json/to-value(.{ command = "git", args = ["--version"]: span[string] })
+      // A second read inherits the original input. The subsequent
+      // unmarked operation must go back to ordinary process events.
+      w.scope = if pass % 3 == 0 :event else :git-check .{ document = 8, window = 2, input = 7 }
+      let options = if pass % 3 == 2 config/without(check, "check_git_hunk") else check
       let id = plugin-process/spawn(a, w, options).!
       assert(id is :str token and token.len() == 36)
       let time = std/time/read-cpu-counter()
@@ -45,6 +99,13 @@
       assert(w.processes.is-empty())
       mem/current-arena().pop-to-mark(mark)
       assert-equals(w.inbox.len, 2)
+      assert(w.inbox.[0].scope is :event)
+      let exit = w.inbox.[1].scope
+      if pass % 3 == 0 {
+        assert(exit is :git-check c and c.input == 11 and c.document == w.from-id)
+      } else if pass % 3 == 1 {
+        assert(exit is :git-check c and c.input == 7 and c.window == 2 and c.document == 8)
+      } else { assert(exit is :event) }
       let first = std/json/parse[json](w.inbox.[0].data).!
       let last = std/json/parse[json](w.inbox.[1].data).!
       assert-equals(value/prop(first, "event"), value/prop(last, "event"))

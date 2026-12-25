@@ -16,6 +16,7 @@ type job = {
   memory: lifetime/region,
   id: string,
   navigation: size,
+  on-exit: plugins/scope,
   child: child/process,
   raw: bool,
   moved: bool,
@@ -82,7 +83,17 @@ fn optional-text(v: json): result[string, string] {
   if v is { :str s -> :ok s, :null -> :ok "", _ -> :err value/mismatch(v, "a string") }
 }
 
-fn spawn(a: *app, w: *worker, options: json): result[json, string] {
+fn spawn(a: *app, w: *worker, raw-options: json): result[json, string] {
+  // Only the bundled hunk reader and dry run have this private marker.
+  // Carry the original input through chained checks, never into git apply.
+  let options = raw-options
+  let on-exit: plugins/scope = :event
+  if w.path == "builtin:git" and value/yes(value/field(options, "check_git_hunk"), false) {
+    options = config/without(options, "check_git_hunk")
+    on-exit = if w.scope is :git-check _ w.scope else :git-check .{
+      document = w.from-id, window = a.view().public-id(), input = w.input-at-dispatch
+    }
+  }
   require options is :object fields else { return :err "SpawnProcess requires process options" }
   let keys: span[string] = ["command", "args", "cwd", "stdin", "env", "raw_output"]
   for field in fields {
@@ -120,7 +131,7 @@ fn spawn(a: *app, w: *worker, options: json): result[json, string] {
   let memory = lifetime/region.0
   let id = token.copied-in(memory.space())
   let navigation = if w.scope is :git-navigation sequence sequence else 0
-  w.processes.append-in(w.memory.space(), .0 | .{ memory, id, navigation, child = proc, raw = bytes })
+  w.processes.append-in(w.memory.space(), .0 | .{ memory, id, navigation, on-exit, child = proc, raw = bytes })
   :ok :str token
 }
 
@@ -160,6 +171,12 @@ ns for job {
 }
 
 fn deliver(a: *app, w: *worker, id: string, kind: string, field: string, item: json): bool {
+  deliver-in(a, w, id, kind, field, item, :event)
+}
+
+fn deliver-in(
+  a: *app, w: *worker, id: string, kind: string, field: string, item: json, scope: plugins/scope
+): bool {
   let event: json = :object [
     .{ key = "plugin_name", value = :str w.name },
     .{ key = "process_id", value = :str id },
@@ -170,7 +187,7 @@ fn deliver(a: *app, w: *worker, id: string, kind: string, field: string, item: j
   if data.len() > plugins/FRAME_LIMIT - 256 {
     return deliver(a, w, id, "error", "message", :str "Process output too large for a plugin event")
   }
-  a.enqueue-step(w, data, :event, 0, :none)
+  a.enqueue-step(w, data, scope, 0, :none)
 }
 
 // Pause at a full worker mailbox. Keep the undelivered bytes in the pipe
@@ -224,7 +241,7 @@ ns for job {
     if not self.error.drain(a, w, self.id, "stderr", self.stderr.&, self.raw, p.fds.[2] < 0) return false
     if (not p.done()) or w.inbox.len >= MAX_EVENTS return false
     let code: json = if self.killed :null else :int p.status.as-size()
-    deliver(a, w, self.id, "exit", "code", code)
+    deliver-in(a, w, self.id, "exit", "code", code, self.on-exit)
   }
 }
 

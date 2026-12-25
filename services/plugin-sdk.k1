@@ -581,7 +581,7 @@ fn input-key(owner: *app, w: *worker, token: string, paste: bool): string {
     if paste return ""
     require w.choice.key(owner, w, token) is :some accept else { return "" }
     if accept and w.choice.git-reset is :some target and not owner.git-reset-current(w, target) {
-      owner.routine-warning("Git target changed. Select the lines again.")
+      owner.routine-warning(plugins/HUNK_CHANGED)
       return finish-input(w, true, "")
     }
     return finish-input(w, not accept, "")

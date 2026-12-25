@@ -163,10 +163,10 @@ local function current(target, require_selection, resume)
     end)
 end
 
-local function run(args, input, resume)
+local function run(args, input, checking, resume)
     local id = red.process.spawn {
         command = git.program, cwd = red.util.text(red.state.root, "."),
-        args = args, stdin = input, raw_output = true,
+        args = args, stdin = input, raw_output = true, check_git_hunk = checking or nil,
     }
     local output, failed = "", false
     red.on("process:" .. id, function(_, event)
@@ -176,14 +176,15 @@ local function run(args, input, resume)
     end)
 end
 
-local function diff(action, path, text, resume, failed)
+local function diff(action, path, text, resume, navigation_failed)
     local args = commands.hunk_diff_args(action, path)
     if text then args = {"diff", "--no-index", "--no-ext-diff", "--unified=3", "--", path, "-"} end
     table.insert(args, 1, "--literal-pathspecs")
     table.insert(args, 3, "--no-textconv")
-    run(args, text, function(code, output)
+    -- Navigation already has its own request and cancellation handling.
+    run(args, text, navigation_failed == nil, function(code, output)
         if code ~= 0 and not (text and code == 1) then
-            if failed then return failed() end
+            if navigation_failed then return navigation_failed() end
             return warn("Could not read the selected Git changes")
         end
         resume(output)
@@ -201,12 +202,12 @@ local function apply(target, action, part, read, original)
     local input = part .. "\n"
     local check = commands.apply_hunk_args(action)
     table.insert(check, "--check")
-    run(check, input, function(code)
+    run(check, input, true, function(code)
         if code ~= 0 then return rejected(target) end
         read(function(latest)
             if latest ~= original then return warn("Git changes moved. Select the lines again.") end
             current(target, action ~= "reset", function()
-                run(commands.apply_hunk_args(action), input, function(result)
+                run(commands.apply_hunk_args(action), input, false, function(result)
                     if result ~= 0 then rejected(target) end
                     git.force_refresh()
                 end)
