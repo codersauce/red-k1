@@ -202,6 +202,32 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping the active part of a wrapped line visible
+
+At `39b2705c` (tree `2e50f9a9`), K1 checks whether the display row containing the cursor fits inside the scroll margin. Other parts of the same source line can already be visible while the edit target lies off screen. After a distant jump or a return to a smaller pane, K1 keeps preceding text visible when space permits. The Mac development build passed two new [scroll tests](../tests/scroll.k1), optimized self-check, `make check` and 1,264 sanitizer tests.
+
+**Isolated comparison.** The [preparation script](../tests/parity/prepare_cursor_reference.py) with `--wrapped` reproduced tree `fae77dfc` from a new clone. Its default mode still produced `f60f61b4`. Both Cargo files stayed unchanged. The following checks used the [separate wrapped-line terminal](#upstream-source-and-dependency-check) (`01912d1f39a5`).
+
+In the first LF run at `d0741246`, 803 of 1,072 frames matched directly. The 269 differences affected 99 of 268 histories. All 536 writes per editor matched. The initial viewport change reduced this to six first-row differences after undo.
+
+The final development [target checks](../tests/parity/wrapped_targets.py) repeated all 268 histories with LF and then CRLF. Each run matched 1,066 frames directly, checked six first rows independently and verified 536 writes per editor. Before every `x`, the cursor was on the visible `E`. The six controls verified the five letters in `short` against the earlier text, preserving the cursor, styles and all other rows.
+
+| Additional checks against `01912d1f39a5` | Histories | Styled screens | Writes per editor |
+| --- | ---: | ---: | ---: |
+| Splits and margins | 194 | 4,467 | 388 |
+| Selected long lines, strict | 10 | 67 | 8 |
+| Last and middle wrapped jumps, strict | 2 | 8 | 4 |
+
+Nine further split histories at 96×19, 60×15 and 40×10 went from three display differences to none. All 18 writes per editor matched throughout, including undo.
+
+**Open exploratory cases.** In 96 wider Vim split histories, the number with differing displays fell from 19 to five. The differing frames fell from 194 of 1,968 to 36. Saved files matched. Insertion and undo in narrow panes need further checks. A separate earlier Helix probe found 92 differing frames across 49 of 96 histories. The final Vim change did not establish the Helix result.
+
+**Earlier comparisons against the pinned terminal.** Before the final margin adjustment, the Mac build passed 57 of 57 groups against `7f2a213e0d81`. An earlier grouping of 41 gave the same counts.
+
+- Forty [long-line histories](../tests/parity/long_lines.py) checked 250 direct frames, 11 viewport controls, nine Helix wheel controls and 26 saves per editor. For an offscreen target, the control approached the same byte from below and used Ctrl-Y twice to align the top rows before comparing every styled cell.
+- The 162 wrapped jumps matched 806 frames directly with two revealed targets, 324 saves per editor and four extra control saves.
+- The 77 scrolling histories matched 971 frames directly with three top-row checks and 24 saves per editor.
+
 ### Sending a Kitty image placement before its text cells
 
 At `d0741246` (tree `a3fa607a`), K1 sends the virtual Kitty image upload and placement before the changed text rows in the same synchronized terminal update. Cursor-based graphics still follow the rows. A new [private terminal check](../tests/terminal_viewers_test.py) failed in both explicit and automatic mode before the change, then passed in both. It verifies the upload, placement and all 128 cells bearing the image ID in the raw output.
@@ -2681,6 +2707,8 @@ The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin r
 Neither trial tested the complete upstream revision at `119a2d73`.
 
 **Third isolated Rust trial.** Starting with the [line ending tree](#counting-word-endings-across-blank-lines) `f60f61b4` on `80d78e10`, the Mac comparison added `src/editor.rs` changes from #596, the `src/editor.rs` and `src/window.rs` changes from #611, then #616 including `tests/movement.rs`. The resulting tree was `fae77dfc7106fa659121ed80211fe9f8e0a101cd`. The full diff against the pin had 118 additions and 96 deletions. The Cargo manifest and lockfile stayed unchanged.
+
+The [`--wrapped` preparation](../tests/parity/prepare_cursor_reference.py) at `39b2705c` independently reproduced this tree. The [K1 development results](#keeping-the-active-part-of-a-wrapped-line-visible) keep comparisons with this terminal separate from the original pin.
 
 The same locked offline release build took 122 seconds. The exact movement test passed with 147 tests filtered out. The comparison target stayed at `80d78e10`.
 
