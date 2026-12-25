@@ -229,6 +229,11 @@ ns for viewport {
     let wrapped = lines.len() > source-count
     let distance = row - t.row((w.top + w.skip).min(t.len()))
     let far = distance > 0 and distance < height and cursor - requested >= 2 * height
+    if w.reflow is :tracked and w.skip == 0 {
+      // An external edit moves the viewed text and the caret together.
+      // Check the margin once, after the last replacement in the batch.
+      return fit-source-margin(self | .{ margin = scrolloff }, requested, requested, 0)
+    }
     if w.page is :numbered {
       // Red searches one more screen for the target line. A farther
       // jump starts with the target itself, before applying scrolloff.

@@ -139,7 +139,7 @@ ns for app {
       self.warn("Language server limit reached")
       return :none
     }
-    if lsp/spawn(lang, spec, route.root) is {
+    if lsp/start-server(lang, spec, route.root, :some self.root) is {
       :ok server -> {
         self.servers.append-in(self.registry.space(), server)
         if explicit or self.extra-language-commands() self.say("Starting ${server.command}")
@@ -275,6 +275,7 @@ ns for app {
     let method = value/prop(msg, "method")
     if method.non-empty() {
       if msg.get("id").is-some() {
+        if method == "workspace/applyEdit" { self.server-edit-request(s, msg); return }
         if method == "workspace/diagnostic/refresh" {
           for b in self.buffers {
             if b.language.source(s.started) is :some owner owner.queue-diagnostics()
@@ -364,14 +365,16 @@ ns for app {
     self.language-result(b, s, request, result)
   }
 
-  fn publish-language(*self, b: *item): bool {
+  fn publish-language(*self, b: *item): bool { self.synchronize-language(b, false) }
+
+  fn synchronize-language(*self, b: *item, edited: bool): bool {
     if b.language.server.is-none() return false
     if b.data.text.len() > LSP_DOCUMENT_BYTES {
       b.language.close()
       self.warn("LSP suspended above 8 MiB")
       return true
     }
-    b.language.publish(b.data.&, b.file.path)
+    b.language.publish-update(b.data.&, b.file.path, [], edited)
     b.publish-paste-format()
     b.language.poll-diagnostics()
     for other in b.language.companions { other.poll-diagnostics() }

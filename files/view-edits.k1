@@ -16,7 +16,7 @@ ns for app {
     defer mem/current-arena().pop-to-mark(mark)
     let positions: list[edit-target] = []
     let t = b.data.text.&
-    if (not self.hx.enabled) and from != to {
+    if (not self.hx.enabled) and (from != to or scope is :all) {
       let edit: doc/delta = .{ at = from, removed = to - from, inserted = text.len() }
       let map: ?line-diff/cursor-map = :none
       for slot in self.windows() {
@@ -24,8 +24,15 @@ ns for app {
         let w = self.panes.[slot].view.&
         if w.buffer-id != b.data.id continue
         let top = w.top + w.skip
-        if (top < from or top >= to) and (w.cursor < from or w.cursor >= to) continue
-        if map.is-none() { map = :some line-diff/offsets(t.slice(from, to), text) }
+        if from == to {
+          // The old first visible character follows an insertion exactly
+          // at its byte. The cursor can be anywhere on this page.
+          if top != from continue
+          map = :some :single edit
+        } else {
+          if (top < from or top >= to) and (w.cursor < from or w.cursor >= to) continue
+          if map.is-none() { map = :some line-diff/offsets(t.slice(from, to), text) }
+        }
         positions.append(.{
           slot, wrapped = w.skip != 0, line-end = w.preferred is :line-end,
           cursor = follow-position(map.!, edit, w.cursor),
@@ -46,7 +53,7 @@ ns for app {
       let first = t.row(target.top).min(row)
       w.top = t.start(first)
       w.skip = if target.wrapped (target.top - w.top).min(t.line(first).len()) else 0
-      w.reflow = :steady
+      w.reflow = if target.slot == self.focus :tracked else :steady
     }
   }
 }

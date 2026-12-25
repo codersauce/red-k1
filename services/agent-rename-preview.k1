@@ -42,18 +42,6 @@ ns for binding {
   }
 }
 
-fn rename-location(t: *doc/text, raw: json): result[size, failure] {
-  require lsp/position/read(raw) is :some p else { return :err protocol("Invalid LSP position") }
-  if p.byte(t) is :some value return :ok value
-  require lsp/wire-line(t, p.line) is :some row else {
-    return :err protocol("LSP position line ${p.line} is outside the document")
-  }
-  if p.character <= unicode/utf16-length(t.slice(row.start, row.end)) {
-    return :err protocol("LSP position ${p.line}:${p.character} splits a UTF-16 character")
-  }
-  :err protocol("LSP position ${p.line}:${p.character} is outside its line")
-}
-
 ns for working-file {
   fn apply(*self, version: json, changes: json): result[empty, failure] {
     if (not version is :null) and (self.binding.version == 0 or value/number(version, -1) != self.binding.version) {
@@ -62,19 +50,12 @@ ns for working-file {
     require changes is :array edits else { return :err protocol("Malformed edits") }
     let t = doc/text/new(self.content)
     defer t.destroy()
-    let patches: list[lsp/patch] = []
-    for raw in edits {
-      let range = value/field(raw, "range")
-      let start = rename-location(t.&, value/field(range, "start")).try
-      let stop = rename-location(t.&, value/field(range, "end")).try
-      if start > stop return :err protocol("LSP text edit $it-index ends before it starts")
-      require value/field(raw, "newText") is :str text else { return :err protocol("Missing replacement text") }
-      if text.contains-string("\0") return :err failed("rename cannot insert NUL bytes")
-      patches.append(.{ start, stop, text })
+    let patches = if lsp/workspace-patches(t.&, edits) is {
+      :ok result -> result,
+      :err why -> return :err protocol(why)
     }
-    if lsp/validate(t.&, patches.&) is :err why {
-      if why == "Overlapping edits" return :err protocol("LSP text edits overlap")
-      return :err protocol(why)
+    for change in patches {
+      if change.text.contains-string("\0") return :err failed("rename cannot insert NUL bytes")
     }
     let next = lsp/patched(self.content, patches.as-span())
     if next == self.content return :ok

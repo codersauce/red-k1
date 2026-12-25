@@ -6,6 +6,44 @@ use std/json/json
 type patch-plan = { buffer-id: size, changes: list[lsp/patch] }
 
 ns for app {
+  fn prepare-server-edit(*self, s: *lsp/server, params: json): result[empty, string] {
+    require s.ready and (not s.failed) and (not s.child.ended) and (not s.child.failed) and
+            s.workspace is :some scope and has-server(self.servers.as-span(), s) else {
+      return :err "LSP workspace edit cannot be applied because its originating server is unavailable"
+    }
+    require params.get("edit") is :some edit and edit is :object _ else {
+      return :err "workspace/applyEdit request is missing edit"
+    }
+    let operations = workspace-edit/decode(scope.root, edit).try
+    let plan = workspace-edit/plan.0 | .{ workspace = scope, producer = s.started }
+    defer plan.close()
+    if plan.prepare(self, operations) is :err why {
+      let message = "invalid LSP workspace edit: LSP protocol error: $why"
+      self.notice(message)
+      return :err message
+    }
+    if plan.publish() is :err why {
+      let message = "LSP resource operation failed: $why"
+      self.notice(message)
+      return :err message
+    }
+    let label = value/str(value/field(params, "label"), "language server edit")
+    plan.apply(self, label)
+    :ok
+  }
+
+  fn server-edit-request(*self, s: *lsp/server, msg: json) {
+    let id = value/field(msg, "id")
+    let answer = if id is :str _ or id is :int _ or id is :uint _ {
+      self.prepare-server-edit(s, value/field(msg, "params"))
+    } else result[empty, string]:err "Invalid workspace request id"
+    let why: ?string = :none
+    if answer is :err message { why = :some message }
+    let applied = why.is-none()
+    let result = std/json/to-string(.{ applied, failureReason = why })
+    s.send("{\"jsonrpc\":\"2.0\",\"id\":${std/json/to-string(id)},\"result\":$result}")
+  }
+
   fn plan-document(
     *self,
     producer: u64,
@@ -67,15 +105,22 @@ ns for app {
   }
 
   fn apply-server-edits(*self, b: *item, changes: span[lsp/patch], label: string) {
+    self.apply-server-batches(b, [changes], label)
+  }
+
+  fn apply-server-batches(*self, b: *item, batches: span[span[lsp/patch]], label: string) {
     let active = b.data.id == self.view().buffer-id
     // A window follows replacements in byte space. A hidden document
     // resumes at its stored row and grapheme column instead.
     let hidden: ?doc/caret = if active :none else :some b.data.text.caret-at(b.cursor)
     b.data.begin(if active self.view().cursor else b.cursor, :lsp)
     if label.non-empty() { b.data.pending.label = label.copied-in(b.data.editing.space()) }
-    for i in 0.until(changes.len()) {
-      let patch = changes.[changes.len() - 1 - i]
-      self.replace-in-views(b, patch.start, patch.stop, patch.text, :all)
+    // A batch uses pre-edit coordinates. The next batch addresses its result.
+    for changes in batches {
+      for i in 0.until(changes.len()) {
+        let patch = changes.[changes.len() - 1 - i]
+        self.replace-in-views(b, patch.start, patch.stop, patch.text, :all)
+      }
     }
     if hidden is :some at {
       b.cursor = workspace/byte-for(b.data.text.&, at.y, at.x)

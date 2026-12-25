@@ -10,6 +10,24 @@ let DIRECTORY: i32 = 4
   fn(extern("fdopendir")) dir-stream(fd: i32): ptr
 }
 
+// Neither a language server nor an Agent may edit project control files.
+// Apply the same rule to both ends of a rename, including nested metadata.
+fn vcs-directory(part: string): bool {
+  let name = part.to-ascii-lower()
+  name == ".git" or name == ".hg" or name == ".jj" or name == ".svn"
+}
+
+fn protected-workspace-path(relative: string): bool {
+  let vscode = false
+  for piece in relative.split("/") {
+    let name = piece.to-ascii-lower()
+    if vcs-directory(name) or name == ".ssh" or name == ".red" or name == "red.toml" or
+       name.starts-with(".env") or (vscode and (name == "tasks.json" or name == "launch.json")) return true
+    vscode = name == ".vscode"
+  }
+  false
+}
+
 fn valid-relative(name: string): bool {
   if name.is-empty() or name.starts-with("/") or name.contains-string("\0") or name.ends-with("/") return false
   #if params.windows { if name.contains('\\') or name.contains(':') return false }

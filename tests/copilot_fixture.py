@@ -45,6 +45,10 @@ def main():
                     {"section": "telemetry.telemetryLevel"}, {"section": "other"}, {},
                 ]})
                 send(method="didChangeStatus", params={"message": "Fixture ready"})
+                if mode == "write-probe":
+                    target = (log.parent / "unrequested.txt").as_uri()
+                    request = {"documentChanges": [{"kind": "create", "uri": target}]}
+                    send(id="write", method="workspace/applyEdit", params={"edit": request})
                 if mode == "prompts":
                     for serial in ("first", 41):
                         send(id=serial, method="window/showMessageRequest", params={

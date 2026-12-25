@@ -60,7 +60,7 @@ ns for walk {
     defer folder.destroy()
     if not folder.load(root, relative, parent) { self.truncated = true; return }
     while std/files/dir-next(handle) is :some entry {
-      if entry == "." or entry == ".." or metadata(entry) continue
+      if entry == "." or entry == ".." or disk/vcs-directory(entry) continue
       self.visited = self.visited + 1
       if self.visited > 65536 or std/time/elapsed-ms(self.started) >= 5000 {
         self.truncated = true

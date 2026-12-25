@@ -42,6 +42,10 @@ fn variant(name: string, options: span[string]): result[empty, string] {
   :err "unknown variant `$name`, expected ${expected(options)}"
 }
 
+fn wrong-type(v: json, expected: string): string {
+  if (v is :null) "invalid type: null, expected $expected" else mismatch(v, expected)
+}
+
 fn mismatch(v: json, kind: string): string {
   let actual = if v is {
     :str s -> "string ${quote(s)}",

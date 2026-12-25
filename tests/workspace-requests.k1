@@ -1,0 +1,263 @@
+#if k1/test ns workspace-edit-tests {
+  use workspace-edit/plan
+  use workspace-edit/journal
+  use file-op/workspace
+  use std/files
+
+  fn setup(root: string): plan { plan.0 | .{ workspace = workspace/open(root).!, producer = 73 } }
+
+  fn entry(path: string, content: string): disk/stamp {
+    let _ = files/write-entire-file(path, content).!
+    disk/read(path, 4096).!.info
+  }
+
+  fn(test-runtime) decode-only-local-filenames-and-approved-annotations() {
+    use workspace-edit/document-path
+    assert-equals(document-path("/tmp", "file://localhost/tmp/a%20b%23c").!, "/tmp/a b#c")
+    for uri in [
+      "https://example.invalid/a", "file://other/tmp/a", "file:///tmp/%00", "file:///tmp/a%",
+      "file:///tmp/%at", "file:///tmp/a?", "file:///tmp/a#b", "file:///tmp/%FF", "file:///tmp/dir/.."
+    ]: span[string] {
+      assert(document-path("/tmp", uri) is :err _)
+    }
+    let note = std/json/to-value(.{ changeAnnotations = .{ item = .{ needsConfirmation = true } } })
+    assert(workspace-edit/decode("/tmp", note) is :err _)
+    let options = std/json/to-value(.{ changeAnnotations = .{ item = .{ needsConfirmation = 1 } } })
+    assert(workspace-edit/decode("/tmp", options) is :err _)
+    let create = std/json/to-value(.{ kind = "create", uri = "file:///tmp/a" })
+    let batch = std/json/to-value(.{ documentChanges = [create]: span[std/json/json] })
+    assert(lsp/text-operations(batch) is :err :resource)
+    assert(workspace-edit/decode("/tmp", batch).!.[0] is :resource _)
+  }
+
+  #if (not params.windows) ns unix {
+    fn(extern("symlink")) make-link(target: *u8, name: *u8): i32
+    fn(extern("link")) hard-link(target: *u8, name: *u8): i32
+
+    fn(test-runtime) rollback-restores-moves-and-overwrites-in-reverse-order() {
+      let root = disk/temporary-directory("red-lsp-moves").!
+      defer { let _ = files/remove-dir(root).! }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let path = "$root/original"
+      let dest = "$root/second"
+      let fresh = "$root/third"
+      let one = entry(path, "original\n")
+      let two = entry(dest, "previous\n")
+      defer { let _ = files/remove(path); let _ = files/remove(dest); let _ = files/remove(fresh) }
+      let batch = setup(root)
+      defer batch.close()
+      let src = batch.resolve(a, path).!
+      let target = batch.resolve(a, dest).!
+      let late = batch.resolve(a, fresh).!
+      let _ = batch.place(target, :some src, std/json/to-value(.{ overwrite = true })).!
+      let _ = batch.place(src, :none, :null).!
+      let _ = batch.remove(target, :null).!
+      let _ = batch.place(late, :none, :null).!
+      let _ = batch.check().!
+      let changes = journal.0
+      for op in batch.resources.as-span().take(3) { assert(changes.apply(op)) }
+      assert-equals(disk/read(path, 100).!.content, "")
+      assert(disk/os/kind(dest.to-c()) == -2)
+      let other = entry(fresh, "independent\n")
+      assert(not changes.apply(batch.resources.[3]))
+      assert(changes.rollback())
+      assert(disk/same(one, disk/read(path, 100).!.info))
+      assert(disk/same(two, disk/read(dest, 100).!.info))
+      assert(disk/unchanged(other, disk/read(fresh, 100).!.info))
+      assert-equals(disk/read(path, 100).!.content, "original\n")
+      assert-equals(disk/read(dest, 100).!.content, "previous\n")
+    }
+
+    fn(test-runtime) rollback-never-overwrites-a-new-occupant() {
+      let root = disk/temporary-directory("red-lsp-race").!
+      defer { let _ = files/remove-dir(root).! }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let name = "$root/a"
+      let dest = "$root/b"
+      let snapshot = entry(name, "mine")
+      defer { let _ = files/remove(name); let _ = files/remove(dest) }
+      let batch = setup(root)
+      defer batch.close()
+      let src = batch.resolve(a, name).!
+      let target = batch.resolve(a, dest).!
+      let changes = journal.0
+      assert(changes.move(src.slot.&, target.slot.&))
+      let fresh = entry(name, "new owner")
+      assert(not changes.rollback())
+      assert(disk/unchanged(fresh, disk/read(name, 100).!.info))
+      assert(disk/same(snapshot, disk/read(dest, 100).!.info))
+    }
+
+    fn(test-runtime) both-projects-limit-the-scope-and-only-the-original-directory-qualifies() {
+      let root = disk/temporary-directory("red-lsp-root").!
+      defer { let _ = files/remove-dir(root).! }
+      let narrow = "$root/inner"
+      let sibling = "$root/inner-other"
+      let _ = files/make-dir(narrow).!
+      defer { let _ = files/remove-dir(narrow).! }
+      assert-equals(lsp/edit-scope(root, narrow).!.root, narrow)
+      assert-equals(lsp/edit-scope(narrow, root).!.root, narrow)
+      assert(lsp/edit-scope(narrow, sibling).is-none())
+      let a = editor/new()
+      defer editor/destroy(a)
+      let batch = setup(narrow)
+      defer batch.close()
+      let target = batch.resolve(a, "$narrow/new").!
+      let _ = batch.place(target, :none, :null).!
+      let _ = files/rename(narrow, sibling).!
+      defer { let _ = files/remove-dir(sibling).! }
+      let _ = files/make-dir(narrow).!
+      assert(batch.publish() is :err _)
+      assert(disk/os/kind("$narrow/new".to-c()) == -2)
+      assert(disk/os/kind("$sibling/new".to-c()) == -2)
+    }
+
+    fn(test-runtime) a-link-above-the-root-cannot-forward-authority-to-the-same-inode() {
+      let temp = disk/temporary-directory("red-lsp-parent").!
+      defer { let _ = files/remove-dir(temp).! }
+      let parent = "$temp/parent"
+      let root = "$parent/project"
+      let moved = "$temp/moved"
+      let _ = files/make-dir(parent).!
+      let _ = files/make-dir(root).!
+      let a = editor/new()
+      defer editor/destroy(a)
+      let batch = setup(root)
+      defer batch.close()
+      let dest = batch.resolve(a, "$root/new").!
+      let _ = batch.place(dest, :none, :null).!
+      let _ = files/rename(parent, moved).!
+      defer {
+        let _ = files/remove(parent)
+        let _ = files/remove("$moved/project/new")
+        let _ = files/remove-dir("$moved/project").!
+        let _ = files/remove-dir(moved).!
+      }
+      assert-equals(make-link(moved.to-c(), parent.to-c()), 0)
+      assert(batch.workspace.identity.current(root))
+      assert(batch.publish() is :err _)
+      assert(disk/os/kind("$moved/project/new".to-c()) == -2)
+    }
+
+    fn(test-runtime) one-inode-cannot-represent-two-edit-targets() {
+      let root = disk/temporary-directory("red-lsp-names").!
+      defer { let _ = files/remove-dir(root).! }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let path = "$root/main"
+      let alias = "$root/other"
+      let prior = entry(path, "untouched")
+      assert-equals(hard-link(path.to-c(), alias.to-c()), 0)
+      defer { let _ = files/remove(alias); let _ = files/remove(path) }
+      let batch = setup(root)
+      defer batch.close()
+      let _ = batch.resolve(a, path).!
+      assert(batch.resolve(a, alias) is :err _)
+      let _ = a.install(path, "untouched", :some disk/read(path, 100).!.info)
+      let other = setup(root)
+      defer other.close()
+      assert(other.resolve(a, alias) is :err _)
+      assert(disk/same(prior, disk/read(path, 100).!.info))
+    }
+
+    fn(test-runtime) same-bytes-under-another-inode-cancel-the-transaction() {
+      let root = disk/temporary-directory("red-lsp-change").!
+      defer { let _ = files/remove-dir(root).! }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let name = "$root/file"
+      let _ = entry(name, "copy")
+      let batch = setup(root)
+      defer batch.close()
+      let original = batch.resolve(a, name).!
+      let _ = batch.remove(original, :null).!
+      let _ = files/rename(name, "$root/old").!
+      let fresh = entry(name, "copy")
+      defer { let _ = files/remove(name); let _ = files/remove("$root/old") }
+      assert(batch.publish() is :err _)
+      assert(disk/unchanged(fresh, disk/read(name, 100).!.info))
+    }
+
+    fn(test-runtime) preparation-releases-its-document-and-parent-on-every-failure() {
+      let root = disk/temporary-directory("red-lsp-unwind").!
+      defer { let _ = files/remove-dir(root).! }
+      let path = "$root/source"
+      let _ = entry(path, "a🌊b\n")
+      defer { let _ = files/remove(path) }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let before = lifetime/census/live
+      for i in 0.until(32) {
+        let mark = mem/current-arena().mark()
+        defer mem/current-arena().pop-to-mark(mark)
+        let batch = setup(root)
+        let range = lsp/extent.{ start = .{ line = 0, character = 1 }, end = .{ line = 0, character = 3 } }
+        let change = std/json/to-value(.{ range, newText = "replacement $i" })
+        let effect = workspace-edit/document-request.{ path, version = :null, edits = [change] }
+        let _ = batch.change(a, effect).!
+        assert(batch.change(a, effect | .{ version = :int 9 }) is :err _)
+        assert-equals(batch.parents.len, 1)
+        let fd = batch.parents.[0].fd
+        assert(disk/identify(fd).is-ok())
+        batch.close()
+        assert(disk/identify(fd) is :err _)
+        assert-equals(lifetime/census/live, before)
+      }
+      assert-equals(disk/read(path, 100).!.content, "a🌊b\n")
+    }
+
+    fn(test-runtime) an-edit-cannot-follow-an-old-instance-or-a-newer-generation() {
+      let root = disk/temporary-directory("red-lsp-origin").!
+      defer { let _ = files/remove-dir(root).! }
+      let path = "$root/input"
+      let info = entry(path, "original")
+      defer { let _ = files/remove(path) }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install(path, "original", :some info)
+      let batch = setup(root)
+      defer batch.close()
+      let src = batch.resolve(a, path).!
+      let dest = batch.resolve(a, "$root/new").!
+      let _ = batch.place(dest, :some src, :null).!
+      b.generation = b.generation + 1
+      assert(batch.publish() is :err _)
+      let old = lsp/server.0 | .{ ready = true, workspace = :some batch.workspace, started = 73 }
+      let request = std/json/to-value(.{ edit = .{ documentChanges = [
+        std/json/to-value(.{ kind = "create", uri = lsp/uri("$root/new") })
+      ]: span[std/json/json] } })
+      assert(a.prepare-server-edit(old.&, request) is :err _)
+      assert(disk/os/kind("$root/new".to-c()) == -2)
+      assert(disk/unchanged(info, disk/read(path, 100).!.info))
+    }
+
+    fn(test-runtime) stale-targets-and-replaced-directories-block-the-whole-request() {
+      let root = disk/temporary-directory("red-lsp-replace").!
+      defer { let _ = files/remove-dir(root).! }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let dir = "$root/prior"
+      let next = "$root/next"
+      let _ = files/make-dir(dir).!
+      let name = "$dir/file"
+      let original = entry(name, "unchanged")
+      let batch = setup(root)
+      defer batch.close()
+      let src = batch.resolve(a, name).!
+      let to = batch.resolve(a, "$root/later").!
+      let _ = batch.place(to, :some src, :null).!
+      let _ = files/rename(dir, next).!
+      defer { let _ = files/remove("$next/file"); let _ = files/remove-dir(next) }
+      assert-equals(make-link(next.to-c(), dir.to-c()), 0)
+      defer { let _ = files/remove(dir) }
+      assert(batch.publish() is :err _)
+      assert(disk/unchanged(original, disk/read("$next/file", 100).!.info))
+      assert(disk/os/kind("$root/later".to-c()) == -2)
+      let other = setup(root)
+      defer other.close()
+      assert(other.resolve(a, name) is :err _)
+    }
+  }
+}

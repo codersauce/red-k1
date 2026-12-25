@@ -9,7 +9,7 @@ fn invalid-params(method: string, reason: string): rpc-error {
 }
 
 fn wrong-type(v: json, expected: string): string {
-  if (v is :null) "invalid type: null, expected $expected" else value/mismatch(v, expected)
+  value/wrong-type(v, expected)
 }
 
 // Nested request fields also accept arrays in declaration order.

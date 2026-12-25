@@ -1,0 +1,95 @@
+// Decode the request before inspecting any file. Serialization and
+// protocol errors go to the requester. Validation failures also appear
+// in the editor, with the affected document and reason.
+ns workspace-edit
+use std/json/json
+
+type file-request = { kind: string, path: string, source: string, options: json }
+type document-request = { path: string, version: json, edits: span[json] }
+type operation = either(u8) { document(document-request), resource(file-request) }
+
+fn hex(c: char): bool {
+  c.is-ascii-digit() or (c >= 'A' and c <= 'F') or (c >= 'a' and c <= 'f')
+}
+
+fn document-path(root: string, raw: string): result[string, string] {
+  if (not raw.starts-with("file://")) or raw.len() > 3 * 4096 + 16 or raw.contains('?') or raw.contains('#') {
+    return :err "LSP protocol error: unsupported LSP document URI: $raw"
+  }
+  let encoded = raw.drop(7)
+  if encoded.starts-with("localhost/") { encoded = encoded.drop(9) }
+  if not encoded.starts-with("/") return :err "LSP protocol error: unsupported LSP document URI authority: $raw"
+  for c in encoded {
+    if c == '%' and (it-index + 2 >= encoded.len() or (not hex(encoded.[it-index + 1])) or
+                     not hex(encoded.[it-index + 2])) {
+      return :err "LSP protocol error: invalid percent escape in LSP document URI: $raw"
+    }
+  }
+  let path = std/url/percent/decode(encoded)
+  if path.len() > 4096 or path.ends-with("/") or path.ends-with("/.") or path.ends-with("/..") or
+     path.contains-string("\0") or not std/utf8/is-valid(path.span-bytes()) {
+    return :err "LSP protocol error: Invalid LSP file name"
+  }
+  #if params.windows {
+    if path.len() >= 4 and path.[2] == ':' and path.[3] == '/' { path = path.drop(1) }
+  }
+  require disk/lexical(root, path) is :some normalized else { return :err "LSP protocol error: Invalid workspace path" }
+  :ok normalized
+}
+
+fn wrong-type(v: json, expected: string): string {
+  "JSON error: ${value/wrong-type(v, expected)}"
+}
+
+fn file-path(root: string, op: json, key: string): result[string, string] {
+  require value/field(op, key) is :str uri else {
+    return :err "LSP protocol error: LSP resource operation is missing $key"
+  }
+  document-path(root, uri)
+}
+
+fn decode-resource(root: string, op: json): result[file-request, string] {
+  let kind = value/prop(op, "kind")
+  let shape = if kind is {
+    "create" -> "CreateFileOptions",
+    "rename" -> "RenameFileOptions",
+    "delete" -> "DeleteFileOptions",
+    _ -> return :err "LSP protocol error: unsupported LSP workspace resource operation: $kind"
+  }
+  let source = if kind == "rename" file-path(root, op, "oldUri").try else ""
+  let path = file-path(root, op, if kind == "rename" { "newUri" } else "uri").try
+  let options = value/field(op, "options")
+  if op.get("options").is-some() {
+    if not options is :object _ return :err wrong-type(options, "struct $shape")
+    for key in ["overwrite", "ignoreIfExists", "ignoreIfNotExists", "recursive"]: span[string] {
+      if options.get(key) is :some v and not v is :bool _ return :err wrong-type(v, "a boolean")
+    }
+  }
+  :ok .{ kind, path, source, options }
+}
+
+fn decode(root: string, edit: json): result[span[operation], string] {
+  let operations = if lsp/workspace-operations(edit) is {
+    :ok list -> list,
+    :err reason -> return :err "LSP protocol error: ${reason.message()}"
+  }
+  let result: list[operation] = []
+  let count: size = 0
+  for op in operations {
+    if op is {
+      :document change -> {
+        require change.edits is :array edits else { return :err wrong-type(change.edits, "a sequence") }
+        count = count + edits.len()
+        if count > 10000 return :err "LSP protocol error: Too many workspace edits"
+        for entry in edits {
+          require entry.get("newText") is :some text else { return :err "JSON error: missing field `newText`" }
+          if not text is :str _ return :err wrong-type(text, "a string")
+        }
+        let path = document-path(root, change.uri).try
+        result.append(:document .{ path, version = change.version, edits })
+      },
+      :resource file -> result.append(:resource decode-resource(root, file).try)
+    }
+  }
+  :ok result.as-span()
+}

@@ -1,0 +1,80 @@
+// Plan file names and contents together. An open document keeps its
+// identity, version and undo history across every rename in the request.
+ns workspace-edit
+use std/json/json
+use editor/app
+
+ns for plan {
+  fn discard(*self, file: *entry) {
+    if file.current is :some old and old.counted {
+      let bytes = if old.batches.is-empty() old.original.len() else old.working.len()
+      self.bytes = self.bytes - bytes
+      old.working.destroy()
+    }
+    file.current = :none
+    file.changed = true
+  }
+
+  fn remove(*self, file: *entry, options: json): result[empty, string] {
+    if value/yes(value/field(options, "recursive"), false) {
+      return :err "LSP recursive delete is not supported: ${file.path}"
+    }
+    require file.current is :some d else {
+      if value/yes(value/field(options, "ignoreIfNotExists"), false) return :ok
+      return :err "LSP delete target does not exist: ${file.path}"
+    }
+    if d.buffer is :some b {
+      let prefix = if b.data.dirty "unsaved " else ""
+      return :err "LSP delete would remove an ${prefix}open buffer: ${file.path}"
+    }
+    self.discard(file)
+    self.resources.append(.{ from = :some file, to = :none })
+    :ok
+  }
+
+  fn place(*self, dest: *entry, from: ?*entry, options: json): result[empty, string] {
+    if dest.current is :some prior {
+      let kind = if from.is-some() "rename" else "create"
+      if not value/yes(value/field(options, "overwrite"), false) {
+        if value/yes(value/field(options, "ignoreIfExists"), false) return :ok
+        return :err "LSP $kind target already exists: ${dest.path}"
+      }
+      if prior.buffer.is-some() return :err "LSP $kind would overwrite an open buffer: ${dest.path}"
+    }
+    self.discard(dest)
+    if from is :some source {
+      dest.current = source.current
+      source.current = :none
+      source.changed = true
+    } else { dest.current = :some self.allocate(:none, :none).try }
+    self.resources.append(.{ from, to = :some dest })
+    :ok
+  }
+
+  fn file-change(*self, a: *app, op: file-request): result[empty, string] {
+    #if params.windows { return :err "Workspace file operations need directory-relative access" }
+    if op.kind == "rename" {
+      let from = self.resolve(a, op.source).try
+      if from.current.is-none() or (from.slot.expected.is-none() and not from.changed) {
+        return :err "LSP rename source does not exist on disk: ${from.path}"
+      }
+      let to = self.resolve(a, op.path).try
+      if from.path == to.path return :ok
+      return self.place(to, :some from, op.options)
+    }
+    let file = self.resolve(a, op.path).try
+    if op.kind == "delete" self.remove(file, op.options) else self.place(file, :none, op.options)
+  }
+
+  fn prepare(*self, a: *app, operations: span[operation]): result[empty, string] {
+    if operations.len() > MAX_OPERATIONS return :err "LSP workspace edit exceeds $MAX_OPERATIONS operations"
+    if not anchored(self.workspace) return :err CHANGED
+    for op in operations {
+      if op is {
+        :document change -> { let _ = self.change(a, change).try },
+        :resource file -> { let _ = self.file-change(a, file).try }
+      }
+    }
+    :ok
+  }
+}

@@ -278,6 +278,18 @@ class CopilotTest(unittest.TestCase):
         self.assertFalse(self.log.exists())
         self.assertFalse(json.loads((self.cfg.parent / "preferences.json").read_text())["copilot_setup_hint_seen"])
 
+    def test_completion_service_has_no_workspace_write_capability(self):
+        e = self.start(mode="write-probe")
+        e.send(":Copilot enable\r")
+        workspace = self.expect(e, "initialize")["capabilities"]["workspace"]
+        self.assertFalse(workspace["applyEdit"])
+        self.assertNotIn("workspaceEdit", workspace)
+        e.wait(lambda: any(item.get("id") == "write" for item in self.records()))
+        result = next(item["result"] for item in self.records() if item.get("id") == "write")
+        self.assertFalse(result["applied"])
+        self.assertFalse((self.root / "unrequested.txt").exists())
+        e.quit()
+
     def test_requests_keep_ids_and_payloads_and_decline_external_side_effects(self):
         e = self.start(mode="prompts")
         e.send(":Copilot enable\r")

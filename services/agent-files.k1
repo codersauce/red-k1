@@ -16,11 +16,6 @@ fn normalize(root: string, path: string): result[string, failure] {
   :ok normalized
 }
 
-fn metadata(part: string): bool {
-  let name = part.to-ascii-lower()
-  name == ".git" or name == ".hg" or name == ".jj" or name == ".svn"
-}
-
 fn check-file(root: string, path: string, sensitive: bool): result[file-target, failure] {
   check-path(root, path, sensitive, false)
 }
@@ -35,7 +30,7 @@ fn check-path(root: string, path: string, sensitive: bool, directory: bool): res
   let current = root
   let kind: i32 = 1
   for part in name.split("/") {
-    if metadata(part) return :err failed("editor tool path is inside version-control metadata")
+    if disk/vcs-directory(part) return :err failed("editor tool path is inside version-control metadata")
     if kind == -2 continue
     current = if current.ends-with("/") "$current$part" else "$current/$part"
     kind = disk/os/kind(current.to-c())

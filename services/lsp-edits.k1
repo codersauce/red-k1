@@ -138,31 +138,81 @@ ns for edit-problem {
   }
 }
 
+type workspace-operation = either(u8) { document(text-operation), resource(json) }
+
 fn text-operations(result: json): result[span[text-operation], edit-problem] {
+  let text: list[text-operation] = []
+  for op in workspace-operations(result).try {
+    require op is :document edit else { return :err :resource }
+    text.append(edit)
+  }
+  :ok text.as-span()
+}
+
+fn workspace-operations(result: json): result[span[workspace-operation], edit-problem] {
   let changes = value/field(result, "changes")
   let ordered = value/field(result, "documentChanges")
   if (not changes is :null) and not ordered is :null return :err :mixed
-  if value/field(result, "changeAnnotations") is :object notes {
+  let annotations = value/field(result, "changeAnnotations")
+  if not annotations is :null {
+    require annotations is :object notes else { return :err :confirmation }
     for note in notes {
-      if value/yes(value/field(note.value, "needsConfirmation"), false) return :err :confirmation
+      if not note.value is :object _ return :err :confirmation
+      if note.value.get("needsConfirmation") is :some flag and value/yes(flag, true) return :err :confirmation
     }
   }
-  let operations: list[text-operation] = []
+  let operations: list[workspace-operation] = []
   if not changes is :null {
     require changes is :object files else { return :err :changes }
-    for entry in files { operations.append(.{ uri = entry.key, version = :null, edits = entry.value }) }
-    operations.sort-by(fn item. item.uri)
+    let documents: list[text-operation] = []
+    for entry in files { documents.append(.{ uri = entry.key, version = :null, edits = entry.value }) }
+    documents.sort-by(fn item. item.uri)
+    for change in documents { operations.append(:document change) }
   } else if not ordered is :null {
     require ordered is :array files else { return :err :documents }
     for edit in files {
-      if edit.get("kind").is-some() return :err :resource
+      if edit.get("kind").is-some() {
+        operations.append(:resource edit)
+        continue
+      }
       let text = value/field(edit, "textDocument")
-      operations.append(.{
+      operations.append(:document .{
         uri = value/prop(text, "uri"), version = value/field(text, "version"), edits = value/field(edit, "edits")
       })
     }
   }
   :ok operations.as-span()
+}
+
+// WorkspaceEdit batches contain TextEdit ranges. Unlike completion
+// insert/replace edits, both endpoints refer to this document version.
+fn workspace-location(t: *doc/text, raw: json): result[size, string] {
+  require position/read(raw) is :some p else { return :err "Invalid LSP position" }
+  if p.byte(t) is :some at return :ok at
+  require wire-line(t, p.line) is :some row else {
+    return :err "LSP position line ${p.line} is outside the document"
+  }
+  if p.character <= unicode/utf16-length(t.slice(row.start, row.end)) {
+    return :err "LSP position ${p.line}:${p.character} splits a UTF-16 character"
+  }
+  :err "LSP position ${p.line}:${p.character} is outside its line"
+}
+
+fn workspace-patches(t: *doc/text, edits: span[json]): result[list[patch], string] {
+  if edits.len() > 10000 return :err "Too many edits"
+  let patches: list[patch] = []
+  for raw in edits {
+    let range = value/field(raw, "range")
+    let start = workspace-location(t, value/field(range, "start")).try
+    let stop = workspace-location(t, value/field(range, "end")).try
+    if start > stop return :err "LSP text edit $it-index ends before it starts"
+    require value/field(raw, "newText") is :str text else { return :err "Missing replacement text" }
+    patches.append(.{ start, stop, text })
+  }
+  if validate(t, patches.&) is :err why {
+    return :err(if why == "Overlapping edits" { "LSP text edits overlap" } else why)
+  }
+  :ok patches
 }
 
 fn patched(text: string, changes: span[patch]): string {

@@ -4,7 +4,7 @@ ns plugin-value
 use std/json/json
 
 fn mismatch(data: json, expected: string): string {
-  if (data is :null) "invalid type: null, expected $expected" else value/mismatch(data, expected)
+  value/wrong-type(data, expected)
 }
 
 fn integer(data: json, kind: string): result[empty, string] {

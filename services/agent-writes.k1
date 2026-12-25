@@ -5,14 +5,8 @@ use std/json/json
 // Reading a sensitive file and editing a control file are different
 // grants. Even an opted-in provider cannot change editor configuration.
 fn writable(file: file-target): result[empty, failure] {
-  let vscode = false
-  for piece in file.relative.split("/") {
-    let name = piece.to-ascii-lower()
-    if metadata(name) or name == ".ssh" or name == ".red" or name == "red.toml" or
-       name.starts-with(".env") or (vscode and (name == "tasks.json" or name == "launch.json")) {
-      return :err failed("editor tool cannot write protected control or secret path ${file.relative}")
-    }
-    vscode = name == ".vscode"
+  if disk/protected-workspace-path(file.relative) {
+    return :err failed("editor tool cannot write protected control or secret path ${file.relative}")
   }
   :ok
 }

@@ -1,0 +1,198 @@
+// File operations are relative to the directories opened during preflight.
+// Each move needs an empty destination. Keep replaced or deleted entries
+// under private temporary names until the whole operation list succeeds.
+ns workspace-edit
+use file-op/folder
+
+// A rename and a symlink can leave the same inode reachable through a
+// different path. Verify each ancestor from / before publishing anything.
+fn anchored(ws: file-op/workspace): bool {
+  #if params.windows ws.identity.current(ws.root) else {
+    if not ws.root.starts-with("/") return false
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    let fd = disk/beneath("/", ws.root.drop(1), disk/DIRECTORY)
+    if fd < 0 return false
+    defer { let _ = disk/os/close(fd) }
+    require disk/identify(fd) is :ok id else { return false }
+    id.device == ws.identity.device and id.inode == ws.identity.inode
+  }
+}
+
+type slot = { parent: *folder, leaf: string, expected: ?disk/stamp }
+
+ns for slot {
+  fn attached(*self): bool { anchored(self.parent.workspace) and self.parent.current() }
+
+  fn open(*self): i32 {
+    #if params.windows {
+      disk/os/open(self.parent.path(self.leaf).to-c(), 0)
+    } else {
+      disk/os/open-at(self.parent.fd, self.leaf.to-c(), 0)
+    }
+  }
+
+  fn read(*self): result[?disk/stamp, string] {
+    let fd = self.open()
+    if fd == -2 return :ok :none
+    if fd < 0 return :err "Cannot open workspace file: ${self.leaf}"
+    defer { let _ = disk/os/close(fd) }
+    let info = disk/stamp.0
+    if disk/os/stat-fd(fd, info.&) < 0 return :err CHANGED
+    :ok :some info
+  }
+
+  fn current(*self): bool {
+    require self.read() is :ok now else { return false }
+    if self.expected is :some prior return now is :some present and disk/unchanged(prior, present)
+    now.is-none()
+  }
+}
+
+type resource = { from: ?*entry, to: ?*entry }
+
+type step = { from: ?*slot, to: *slot, moved: disk/stamp }
+type journal = { performed: list[step], held: list[*slot], uncertain: bool }
+
+#if (not params.windows) ns for slot {
+  fn remove(*self): bool {
+    if self.expected.is-none() or not self.current() return false
+    if disk/unix/unlink-at(self.parent.fd, self.leaf.to-c(), 0) != 0 return false
+    self.expected = :none
+    true
+  }
+
+  fn move-to(*self, dest: *slot): bool {
+    require self.expected is :some original and dest.expected.is-none() and self.current() else { return false }
+    // Do not resolve the path again during rollback. The original
+    // parent can have been renamed while this request was in progress.
+    if file-op/unix/rename(self.parent.fd, self.leaf.to-c(), dest.parent.fd, dest.leaf.to-c(),
+                           file-op/unix/EXCLUSIVE) != 0 return false
+    self.expected = :none
+    dest.expected = :some original
+    // A rename updates ctime, but must retain the inode and mtime.
+    require dest.read() is :ok :some latest and disk/same(original, latest) and
+            original.bytes == latest.bytes and original.mt == latest.mt and original.mn == latest.mn and
+            original.readonly == latest.readonly else { return false }
+    dest.expected = :some latest
+    true
+  }
+
+  fn mode(*self): ?i32 {
+    let fd = self.open()
+    if fd < 0 return :none
+    defer { let _ = disk/os/close(fd) }
+    let key = disk/identity.0
+    let mode = disk/os/identify(fd, key.device.&, key.inode.&)
+    if mode < 0 return :none
+    :some mode
+  }
+}
+
+#if (not params.windows) ns for journal {
+  fn move(*self, prior: *slot, next: *slot): bool {
+    require prior.expected is :some moved and prior.attached() and next.parent.current() else {
+      return false
+    }
+    let ok = prior.move-to(next)
+    // A rename can succeed even if the verification read fails. Record
+    // that step as well. Never reverse it onto a competing writer's path.
+    if prior.expected.is-none() self.performed.append(.{ from = :some prior, to = next, moved })
+    ok
+  }
+
+  fn reserve(*self, dest: *slot): bool {
+    if dest.expected.is-none() return true
+    let saved = mem/current-arena().new(slot.{
+      parent = dest.parent, expected = :none, leaf = ".red-lsp-${doc/transaction-id()}.tmp"
+    })
+    if not self.move(dest, saved) return false
+    self.held.append(saved)
+    true
+  }
+
+  fn create(*self, dest: *slot, mode: ?i32): bool {
+    if not dest.attached() return false
+    let fd = disk/os/open-at(dest.parent.fd, dest.leaf.to-c(), if mode.is-some() disk/unix/NEW_PRIVATE else 2)
+    if fd < 0 return false
+    defer { let _ = disk/os/close(fd) }
+    let key = disk/identity.0
+    let initial = disk/os/identify(fd, key.device.&, key.inode.&)
+    let desired = mode ? (initial & 420)
+    let valid = initial >= 0 and (initial == desired or disk/unix/set-mode(fd, desired.as-size().low[u32]) == 0)
+    let info = disk/stamp.0
+    if disk/os/stat-fd(fd, info.&) < 0 or info.bytes != 0 {
+      self.uncertain = true
+      return false
+    }
+    dest.expected = :some info
+    self.performed.append(.{ from = :none, to = dest, moved = info })
+    valid and dest.current()
+  }
+
+  fn apply(*self, op: resource): bool {
+    if op.to is :some file {
+      let to = file.slot.&
+      let mode: ?i32 = :none
+      if to.expected.is-some() and op.from.is-none() {
+        mode = to.mode()
+        if mode.is-none() return false
+      }
+      if not self.reserve(to) return false
+      if op.from is :some source return self.move(source.slot.&, to)
+      return self.create(to, mode)
+    }
+    self.reserve(op.from.!.slot.&)
+  }
+
+  fn rollback(*self): bool {
+    let restored = not self.uncertain
+    for i in 0.until(self.performed.len) {
+      let undo = self.performed.[self.performed.len - i - 1]
+      require undo.to.expected is :some info and disk/same(info, undo.moved) else {
+        restored = false
+        continue
+      }
+      let ok = if undo.from is :some original { undo.to.move-to(original) } else undo.to.remove()
+      if not ok { restored = false }
+    }
+    restored
+  }
+}
+
+ns for plan {
+  fn directory(*self, name: string): result[*folder, string] {
+    let parent = file-op/parent(name)
+    for dir in self.parents { if dir.name == parent return :ok dir }
+    require folder/open(self.workspace, parent) is :some handle else {
+      return :err "LSP resource parent directory does not exist: ${self.workspace.absolute(parent)}"
+    }
+    let result = mem/current-arena().new(handle)
+    self.parents.append(result)
+    :ok result
+  }
+
+  fn publish(*self): result[empty, string] {
+    let _ = self.check().try
+    if self.resources.is-empty() return :ok
+    #if params.windows {
+      :err "Workspace file operations need directory-relative access"
+    } else {
+      let changes = journal.0
+      for op in self.resources {
+        if not changes.apply(op) {
+          if not changes.rollback() return :err "Workspace changed during rollback. Check the affected files"
+          return :err "Workspace file operation failed"
+        }
+      }
+      if self.check() is :err reason {
+        if not changes.rollback() return :err "Workspace changed during rollback. Check the affected files"
+        return :err reason
+      }
+      for saved in changes.held {
+        if (not saved.attached()) or (not saved.remove()) { self.retained = :some saved.parent.path(saved.leaf) }
+      }
+      :ok
+    }
+  }
+}

@@ -73,6 +73,7 @@ type server = {
   owner: lifetime/region,
   memory: lifetime/region,
   versions: list[version],
+  workspace: ?file-op/workspace,
   lang: string,
   root: string,
   settings: string,
@@ -122,11 +123,25 @@ type attachment = {
   paste: ?editor/paste-format
 }
 
+// Only platforms that can pin directories and publish without replacing
+// a competing file may advertise the full ordered operation list.
+let WORKSPACE_EDIT: json = #if params.windows {
+  std/json/to-value(.{ documentChanges = false, failureHandling = "textOnlyTransactional" })
+} else {
+  std/json/to-value(.{
+    documentChanges = true, failureHandling = "transactional",
+    resourceOperations = ["create", "rename", "delete"]: span[string]
+  })
+}
+
 let CAPABILITIES: json = std/json/to-value(
   .{
     window       = .{ workDoneProgress = true },
     general      = .{ positionEncodings = ["utf-16"]: span[string] },
-    workspace    = .{ applyEdit = false, workspaceFolders = true, configuration = true },
+    workspace    = .{
+      applyEdit = true, workspaceFolders = true, configuration = true,
+      workspaceEdit = WORKSPACE_EDIT
+    },
     textDocument = .{
       // Keep a diagnostic and its related locations together. Otherwise
       // clangd emits notes as extra diagnostics and repeats them inline.
@@ -175,6 +190,24 @@ fn defaults(lang: string): span[string] {
 }
 
 fn spawn(lang: string, config: json, root: string): result[*server, string] {
+  start-server(lang, config, root, :none)
+}
+
+// A marker above the editor's project must not grant a server access to
+// neighboring projects. A nested server stays within its own root too.
+fn edit-scope(project: string, root: string): ?file-op/workspace {
+  let base = if root == project root
+             else if provider-path/relative(project, root) is :some relative {
+               if disk/protected-workspace-path(relative) return :none
+               root
+             } else if provider-path/relative(root, project).is-some() project
+             else return :none
+  require base.non-empty() and file-op/workspace/open(base) is :ok ws and ws.root == base else { return :none }
+  :some ws
+}
+
+fn start-server(lang: string, config: json, root: string, project: ?string): result[*server, string] {
+  let scope = if project is :some path edit-scope(path, root) else :none
   let name = value/prop(config, "command")
   let args: list[string] = []
   if name.non-empty() {
@@ -210,6 +243,14 @@ fn spawn(lang: string, config: json, root: string): result[*server, string] {
   srv.started = std/time/read-cpu-counter()
   let label = value/str(value/field(config, "workspace_name"), disk/basename(root))
   let params = client-params(uri(root), label, value/field(config, "initialization_options"))
+  if scope is :some ws {
+    srv.workspace = :some(ws | .{ root = ws.root.copied-in(a) })
+  } else {
+    // Copilot shares the transport but never receives editor write authority.
+    let passive = std/json/to-value(.{ applyEdit = false, workspaceFolders = true, configuration = true })
+    let capabilities = value/with-field(CAPABILITIES, "workspace", passive)
+    params = value/with-field(params, "capabilities", capabilities)
+  }
   let _ = srv.request("initialize", std/json/to-string(params))
   :ok srv
 }
@@ -493,9 +534,13 @@ ns for attachment {
   // The server numbers notifications. A transaction can contain several
   // document revisions but still deliver a single ordered change batch.
   fn publish-changes(*self, d: *doc/document, path: string, changes: span[change]) {
+    self.publish-update(d, path, changes, false)
+  }
+
+  fn publish-update(*self, d: *doc/document, path: string, changes: span[change], edited: bool) {
     for other in self.companions {
       let batch = if other.revision == self.revision changes else []
-      other.publish-changes(d, path, batch)
+      other.publish-update(d, path, batch, edited)
       // A companion may finish initialization before the primary.
       if self.uri.is-empty() and other.uri.non-empty() { self.uri = other.uri.copied-in(self.identity.space()) }
     }
@@ -504,15 +549,22 @@ ns for attachment {
     if self.version > 0 and self.revision == d.revision and not self.save-pending return
     let text = d.text.contents()
     let version = self.version + 1
-    if self.version == 0 {
+    let opening = self.version == 0
+    if opening {
       if self.uri.is-empty() { self.uri = uri(path).copied-in(self.identity.space()) }
       let id = if self.language-id.is-empty() srv.language-id else self.language-id
       let doc = .{ uri = self.uri, languageId = id, version, text }
       srv.notify("textDocument/didOpen", std/json/to-string(.{ textDocument = doc }))
-    } else if self.revision != d.revision and srv.sync > 0 {
+    }
+    // A workspace edit can open a changed document under a new URI.
+    // Red reports its final contents at open, then advances the version
+    // once for the edit. Incremental servers already have the final text.
+    if srv.sync > 0 and (if opening edited else self.revision != d.revision) {
+      if opening { version = version + 1 }
       self.queue-diagnostics()
       let doc = .{ uri = self.uri, version }
       let updates = if srv.sync != 2 std/json/to-string([.{ text }]: span[{ text: string }])
+                    else if opening "[]"
                     else if changes.non-empty() std/json/to-string(changes)
                     else std/json/to-string([difference(self.mirror, text)]: span[change])
       srv.notify("textDocument/didChange", "{\"textDocument\":${std/json/to-string(doc)},\"contentChanges\":$updates}")

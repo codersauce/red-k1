@@ -103,7 +103,7 @@ def capabilities(dump, rust):
     # A log must describe its own client. Advertising a feature changes
     # what a server may request, so compare the full object to the wire below.
     advertised = params["capabilities"]
-    assert advertised["workspace"]["applyEdit"] is rust
+    assert advertised["workspace"]["applyEdit"] is True
     assert advertised["window"]["workDoneProgress"] is True
     assert advertised.get("experimental") == ({"hoverActions": True} if rust else None)
     return params, json.loads(server)

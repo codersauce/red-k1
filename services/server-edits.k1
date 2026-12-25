@@ -1,0 +1,223 @@
+// A server request has one workspace and one lifetime. Each path names
+// the document it would contain after the preceding operations. Nothing
+// is installed in the editor until every range and file has been checked.
+ns workspace-edit
+use editor/app
+use editor/item
+use file-op/workspace
+
+let MAX_OPERATIONS: size = 1024
+let MAX_BYTES: size = 64 * 1024 * 1024
+let CHANGED: string = "LSP workspace changed while preparing edits"
+
+type draft = {
+  buffer: ?*item, revision: size, generation: size, version: size,
+  source: ?*slot, counted: bool, original: string, working: doc/text, batches: list[span[lsp/patch]]
+}
+
+type entry = {
+  path: string, slot, current: ?*draft, changed: bool
+}
+
+type plan = {
+  workspace, producer: u64, entries: list[*entry], documents: list[*draft],
+  parents: list[*file-op/folder], resources: list[resource], retained: ?string,
+  bytes: size
+}
+
+ns for draft {
+  fn valid(*self): bool {
+    require self.buffer is :some b else { return true }
+    b.generation == self.generation and b.data.revision == self.revision and not b.conflict
+  }
+}
+
+ns for plan {
+  fn close(*self) {
+    for doc in self.documents { doc.working.destroy() }
+    for dir in self.parents { dir.close() }
+    self.* = .0
+  }
+
+  fn charge(*self, size: size): result[empty, string] {
+    self.bytes = self.bytes + size
+    if self.bytes > MAX_BYTES return :err "LSP workspace edit exceeds $MAX_BYTES total bytes"
+    :ok
+  }
+
+  fn allocate(*self, buffer: ?*item, source: ?*slot): result[*draft, string] {
+    let d = mem/current-arena().new(draft.0 | .{ buffer, source })
+    if buffer is :some b {
+      let _ = self.charge(b.data.text.len()).try
+      d.original = b.data.text.contents()
+      d.counted = true
+      d.generation = b.generation
+      d.revision = b.data.revision
+      if b.language.source(self.producer) is :some att {
+        if att.version > 0 and att.revision == d.revision { d.version = att.version }
+      }
+    }
+    self.documents.append(d)
+    :ok d
+  }
+
+  // A file can be moved several times before a text operation refers to
+  // it. Read the original entry through its pinned parent, at most once.
+  fn load(*self, file: *entry, d: *draft): result[empty, string] {
+    if d.counted return :ok
+    if d.source is :some src {
+      if not src.attached() return :err CHANGED
+      let fd = src.open()
+      if fd < 0 return :err CHANGED
+      defer { let _ = disk/os/close(fd) }
+      let image = disk/read-handle(fd, disk/WORKSPACE_LIMIT).try
+      if not disk/unchanged(src.expected.!, image.info) return :err CHANGED
+      if not std/utf8/is-valid(image.content.span-bytes()) {
+        return :err "LSP workspace edit targets non-UTF-8 file ${file.path}"
+      }
+      let _ = self.charge(image.content.len()).try
+      d.original = image.content
+    }
+    d.counted = true
+    :ok
+  }
+
+  fn resolve(*self, a: *app, path: string): result[*entry, string] {
+    let ws = self.workspace
+    require ws.local(path) is :some name and disk/valid-relative(name) else {
+      return :err "LSP workspace path is outside ${ws.root}: $path"
+    }
+    if disk/protected-workspace-path(name) or agent/sensitive(path) {
+      return :err "LSP workspace edit targets a protected control or secret path: $path"
+    }
+    for file in self.entries { if file.path == path return :ok file }
+    let parent = self.directory(name).try
+    let place = slot.{ parent, leaf = disk/basename(name), expected = :none }
+    let prior = place.read().try
+    place.expected = prior
+    if prior is :some info {
+      for file in self.entries {
+        if file.slot.expected is :some other and disk/same(info, other) return :err "Multiple names for one workspace file"
+      }
+    }
+    let found: ?*item = :none
+    for b in a.buffers {
+      if b.file.path == path {
+        if found.is-some() return :err "Duplicate open document"
+        found = :some b
+      } else if b.file.present and prior is :some stamp and disk/same(b.file.info, stamp) {
+        return :err "Workspace path aliases an open buffer"
+      }
+    }
+    let file = mem/current-arena().new(entry.{ path, slot = place, current = :none, changed = false })
+    if found is :some b {
+      if b.conflict or b.readonly or b.pending-save.is-some() or b.scratch.is-some() or
+         b.directory.is-some() or b.preview.is-some() return :err "A target document is busy or read-only"
+      if b.data.recording and not (a.mode is :insert and a.active().data.id == b.data.id) {
+        return :err "A target document has an unfinished edit"
+      }
+      if b.file.present != prior.is-some() or (prior is :some info and not disk/unchanged(info, b.file.info)) {
+        return :err CHANGED
+      }
+      file.current = :some self.allocate(found, :none).try
+    } else if prior is :some stamp {
+      #if params.windows {
+        return :err "Unopened workspace edits require relative file handles"
+      } else {
+        if stamp.bytes > disk/WORKSPACE_LIMIT return :err "Workspace file exceeds the edit budget"
+        let _ = self.charge(stamp.bytes).try
+        file.current = :some self.allocate(:none, :some file.slot.&).try
+      }
+    }
+    self.entries.append(file)
+    :ok file
+  }
+
+  fn change(*self, a: *app, op: document-request): result[empty, string] {
+    let file = self.resolve(a, op.path).try
+    require file.current is :some d else {
+      let why = if file.changed "deleted" else "missing"
+      return :err "LSP workspace edit targets $why file ${file.path}"
+    }
+    let _ = self.load(file, d).try
+    if (not op.version is :null) and (d.version == 0 or value/number(op.version, -1) != d.version) {
+      return :err "LSP workspace edit version is stale for ${file.path}"
+    }
+    let edits = op.edits
+    if edits.is-empty() return :ok
+    if d.batches.is-empty() {
+      d.working = doc/text/new(d.original)
+    }
+    let t = d.working.&
+    let patches = lsp/workspace-patches(t, edits).try
+    let changed = false
+    for i in 0.until(patches.len) {
+      let patch = patches.[patches.len - 1 - i]
+      if t.matches-range(patch.start, patch.stop, patch.text) continue
+      changed = true
+      let _ = self.charge(patch.text.len() - (patch.stop - patch.start)).try
+      let scalar = t.scalar-offset(patch.start)
+      let removed = t.scalar-offset(patch.stop) - scalar
+      t.replace-raw(patch.start, patch.stop, patch.text, scalar, removed)
+    }
+    if changed { d.batches.append(patches.as-span()) }
+    else if d.batches.is-empty() t.destroy()
+    :ok
+  }
+
+  fn check(*self): result[empty, string] {
+    let ws = self.workspace
+    if not anchored(ws) return :err CHANGED
+    for dir in self.parents { if not dir.current() return :err CHANGED }
+    for file in self.entries {
+      if not file.slot.current() return :err CHANGED
+      if file.current is :some d and not d.valid() return :err CHANGED
+    }
+    :ok
+  }
+
+  // Every operation has been prepared. No callbacks or waits occur
+  // between validation and the last undo transaction.
+  fn apply(*self, a: *app, label: string) {
+    let opened: size = 0
+    let modified: list[{ buffer: *item, edited: bool }] = []
+    if self.resources.non-empty() {
+      a.tree-paths.invalidate()
+      a.file-indexes.invalidate(a.root)
+    }
+    self.entries.sort-by(fn file. file.path)
+    for file in self.entries {
+      require file.current is :some d else { continue }
+      if d.buffer is :some b and file.changed and file.slot.expected is :some latest {
+        b.file.info = latest
+        b.missing = false
+        if file.path != b.file.path {
+          b.excluded-alias = b.excluded-alias or not provider-path/original(a.root, file.path, a.config)
+          a.rebind(b, file.path)
+          if d.batches.is-empty() modified.append(.{ buffer = b, edited = false })
+        }
+      }
+      if d.batches.is-empty() continue
+      let b = if d.buffer is {
+        :some owner -> owner,
+        :none -> {
+          opened = opened + 1
+          a.register-buffer(a.allocate-buffer-id(), file.path, d.original, file.slot.expected)
+        }
+      }
+      let active = a.view().buffer-id == b.data.id
+      let paused = active and a.pause-typing(false)
+      a.apply-server-batches(b, d.batches.as-span(), label)
+      a.resume-typing(paused)
+      if d.buffer.is-none() a.attach-language(b, false)
+      modified.append(.{ buffer = b, edited = true })
+    }
+    for change in modified { let _ = a.synchronize-language(change.buffer, change.edited) }
+    if self.retained is :some path {
+      a.warn("LSP edit applied. Could not remove backup $path")
+    } else if opened > 0 {
+      let s = if opened == 1 { "" } else "s"
+      a.notice("LSP edit opened $opened unsaved buffer$s")
+    }
+  }
+}

@@ -59,7 +59,7 @@ ns for reload {
       }
     }
     if not lsp/available(route) return :ok :none
-    let server = lsp/spawn(route.server, route.spec, route.root).try
+    let server = lsp/start-server(route.server, route.spec, route.root, :some a.root).try
     self.servers.append(server)
     self.created.append(server)
     :ok :some server
