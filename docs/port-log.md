@@ -205,6 +205,12 @@ The [indentation driver](../tests/parity/insert_indentation.py) compared 24 hist
 
 A separate eight-history subset against each of the original complete Rust terminal (`7f2a213e0d81`) and published Red 0.17.0 covered 60 direct frames, 40 independent frames, 16 saves per editor and ten extra Rust writes.
 
+**Per-key checks.** All 1,904 states in 280 [Insert arrow histories](../tests/parity/insert_arrows.py) matched the separate Rust key driver (`188bfc4561db`). Strict comparison with the original driver (`a4cedb5a045f`) matched 1,401 of 1,904. Omitting the blocked movement in 122 independent inputs accounted for 488 more states. Fifteen differences remained across three tab-indentation histories.
+
+Before a final variable rename, the 13 key suites against `188bfc4561db` matched 30,175 states directly and verified 306 through controls. K1 passed `make check` and 1,114 sanitizer tests.
+
+**Terminal checks.** An earlier Mac development build passed 12 of 14 groups against `0a3e1b7387a2`. The old CRLF test expected a difference even when the grids matched. After the driver accepted identical grids directly, the same binary passed both focused groups and then all 14. The 140 histories matched 980 grids and 280 saves per editor.
+
 ### Isolating the Rust Insert arrow change
 
 The [comparison setup](../tests/parity/README.md) at `45fc1432` (tree `4a5d0333`) starts with complete Rust `80d78e10` and uses only the production changes from [PR #597](https://github.com/codersauce/red/commit/a84185303649cf6cde4c5dec94bf90ee68fa2f4e). The review checked every added and removed line in `src/editor.rs` and `src/editor/file_vim/apply.rs`. Only one existing context line needed translation to the earlier `insert_entry_cursor` assignment. The resulting diff added 23 lines and removed three. `Cargo.toml` and `Cargo.lock` stayed unchanged.
