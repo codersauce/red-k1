@@ -193,6 +193,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Preserving the bottom edge of a cropped image
+
+At `2c40666` (tree `f7dcabd0`), K1 [calculates the two visible edges](../screen/graphics.k1) before taking their difference. Rounding each row’s height first could discard the last pixels. In a 128-pixel image displayed over 15 rows, pressing `j` moved the crop start to pixel 8. The visible height increased from 112 to 120 pixels, reaching the bottom. In a 16-pixel image the start stayed at pixel 1 and the visible height increased from 14 to 15.
+
+An isolated helper compared K1’s `pixels` calculation with the unmodified `KittySourceRect` and `kitty_source_rect` definitions from Rust `49ded77d`. For images spanning 1 through 64 rows it tested every nonempty consecutive range at 16 pixel heights from 1 through 4,096. All 732,160 pairs of offsets and heights matched. The Mac development build passed `make check` and 1,080 sanitizer tests.
+
+A separate `80d78e10` build combined the [Sixel changes from #595](#sizing-sixel-images-to-the-terminal-grid) with the new crop calculation. The Rust change covered one source file with 30 additions and 19 deletions and retained the original lockfile. The terminal digest prefix was `e14e1bf434bb`. The separate scene checker built from `tools/native_images.rs` had prefix `11a98522471f`.
+
 ### Sizing Sixel images to the terminal grid
 
 At `49ed430` (tree `1d5e03e6`), the [Sixel encoder](../terminal/sixel.k1) sends images at their display size in bands of up to six pixel rows. It replaces the earlier `Pq` header with explicit image dimensions and stops after the final band without advancing the display. The Mac development checks covered a default 160×160 image, a 500×240 image and a 495×234 image for measured 9×18 cells. K1 passed 19 focused sanitizer checks and 1,079 tests in the full sanitizer run.
