@@ -308,6 +308,10 @@ Against `93ae8cfd8fdb`, the frozen terminal passed all four timing checks and si
 
 Against complete Rust `80d78e10` (`7f2a213e0d81`), the same frozen terminal passed 35 manual checkpoints with five writes per editor. It repeated all [146 workspace requests](#applying-edits-requested-by-a-language-server) with the same 136 direct cases, ten controls, 379 frames, 364 directory snapshots per editor and 226 document messages.
 
+**Debian terminal at `08e89a1`.** A separate full guest run verified 1,868 inputs. The built and installed terminal digests matched (`f2818fb6f200`, package `52555c0f64f2`). The installed self-check and 22 keyboard checks passed. Each executable passed 63 replays. The ordinary, optimized and sanitizer runs each passed 1,062 tests. The process suite passed 634 with seven skips in 585.056 seconds.
+
+All three focused drag methods passed three times each. Against the complete Linux Rust `80d78e10` terminal, manual copying matched 35 checkpoints and five writes per editor. The 136 direct workspace requests and ten independent controls covered 379 frames, 364 directory snapshots per editor and 226 document notifications. This was a newer K1 build than the [failed Debian run at `7c64a09`](#copying-a-selection-on-release-in-a-text-panel).
+
 ### Applying edits requested by a language server
 
 At `c9dfed2` (tree `f4049f25`), an enabled workspace language server can send [`workspace/applyEdit`](compatibility.md#server-edits) without a keypress. K1 rejects these requests from the Copilot completion service. Targets must lie within both the editor project and the requesting server’s workspace.
