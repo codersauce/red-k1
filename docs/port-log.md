@@ -202,6 +202,37 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping saves in order when a language server falls behind
+
+At `32d61d0d` (tree `d55a77ed`), each language server has its own [output queue](../services/lsp-output.k1). The queue records the lengths and document IDs of the last 1,024 frames. Beyond 512 frames or 8 MiB, a new full-document update can replace a wholly unwritten copy of the same document. The search can pass other full snapshots. A save, request, incremental edit or any other kind of frame stops it.
+
+Above 1,024 pending frames or 64 MiB, the queue has one second to make progress. A write resets the timer. The hard limit on pending encoded output per server rose from 32 MiB to 128 MiB. Other child processes keep their 32 MiB limit. The limits measure queued bytes. Resident memory was outside this check. Unix shutdown now waits for writable pipes within the same 1,250 ms deadline.
+
+**Development probes.** The first temporary probe used the wrong second insertion position. The corrected sequence used `0i`, a reader paused for 1.46 seconds, 1,500 typed keys and a save, then four more keys and a second save. The earlier K1 build stopped the full-text receiver. The original Rust terminal kept it active through version 514 without a save marker. The [isolated #612 client](#upstream-source-and-dependency-check) and an early K1 correction both retained saves at versions 1,501 and 1,505 and restored the original text at 1,507.
+
+With a 3,145,725-byte file, 30 edits and four further edits triggered the early candidate’s 16 MiB stall threshold. Raising that allowance kept the reader active. Two immediate quits still missed the final undo update on the wire, taking about 1.277 and 1.281 seconds. After adding the writable-pipe wait, two diagnostic runs took 0.314 and 0.291 seconds and both delivered version 37, shutdown and exit. These samples preceded the final warning cleanup.
+
+**Mac development comparisons.** The [output driver](../tests/parity/lsp_output.py) checked document bytes, ordering and process lifetimes. The large case verified saved versions 31, 35, 36 and 37 before immediate shutdown. Other cases included a ping at version 1,501, a blocked reader and a responsive peer.
+
+- Against the isolated client (`df2a7387c6f9`), all ten workflows passed. Eight sequences of full-document updates differed. No incremental version was missing. Three incremental cases also passed in strict mode.
+- Against complete Rust `80d78e10` (`7f2a213e0d81`), all ten completed. Six stopped-process outcomes needed separate checks and four full snapshot sequences differed.
+- Published Red 0.17.0 passed the ordinary and paused-reader cases. Its first save with a stopped reader exceeded 20 seconds. In three separate 2.5-second probes, the file grew from 4,279 to 5,779 bytes only after that reader resumed. K1 and the isolated client had already written 5,779 bytes by then. All original files were restored.
+
+The earlier blocked-peer case against `7f2a213e0d81` timed out opening Messages. Three unchanged repeats passed, but later waits still missed the title. Two raw captures showed a partial update beginning at column seven while the reader decoded only column one. A full redraw before checking the dialog passed three focused repeats. The original cause remains open.
+
+K1 passed optimized self-check, 72 process tests in 70.439 seconds and 1,272 sanitizer tests. After adding a 2,048-step [queue test](../tests/lsp-output.k1), nine focused checks, all 1,273 sanitizer tests and `make check` passed. The tests also covered a wrap around the frame history and 256 alternating replacements without capacity growth.
+
+The final implementation before the additional test passed 59 of 59 groups against the complete pinned terminal.
+
+| Suite | Results |
+| --- | --- |
+| Format on save | 47 histories and 343 reference messages |
+| Multiple servers | 22 histories, 43 attachments, 232 messages, six format requests and 44 saves per editor |
+| Ping | Seven histories, 52 screens, 14 requests and 14 saves per editor. Recipient choices matched. |
+| Hover jumps | 12 histories, 90 direct screens, six controls, 18 requests and 24 saves per editor |
+| Completion resolution | 43 histories, 363 direct screens, 12 controls, 124 saves per editor, 84 matching requests and four additional K1 requests |
+| Workspace edits | 136 direct cases, ten independent controls, 379 frames, 364 directory snapshots per editor and 226 notifications |
+
 ### Returning to a wrapped selection in a Helix pane
 
 At `64641195` (tree `b14c8653`), refocusing a wrapped Helix pane reveals its own selection without moving the other pane. Undo preserves the horizontal offset in display columns. Two new [scroll tests](../tests/scroll.k1) initially found the cursor on row 4 instead of 7 and a restored byte offset of zero instead of 126. The Mac development build passed all 31 scroll tests, optimized self-check, `make check` and 1,268 sanitizer tests.
@@ -2817,6 +2848,8 @@ Locked checks still lacked `detty` 0.2.0 at both commits, `merman` 0.13.1 at `62
 **Isolated Mac client trial for [PR #612](https://github.com/codersauce/red/pull/612).** A separate build changed only `src/lsp/client.rs` on `80d78e10`. It included that file’s changes from #576, only `RealLspClient::end` from #580, only the 20 MB test timeout change from #599 and all changes from #612. The stderr watcher and manager stayed unchanged.
 
 The combined diff added 550 lines and removed 88. A check with `git diff --minimal` verified all 492 additions and 87 deletions from #612. Tree `cdd0a717cba5b76c5ed8005227b57a5209af1df3` kept the original Cargo inputs. The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 114 seconds. The terminal build warned that `end` was unused. Red 0.17.0 had SHA-256 `df2a7387c6f97b41d10da8bcf257cab70c57d37ee905872cd6f8524c10e17bd5`. The comparison pin stayed at `80d78e10`.
+
+The [client preparation script](../tests/parity/prepare_lsp_reference.py) at `32d61d0d` reproduced the exact tree in a fresh clone. The client file matched byte for byte. The [K1 output checks](#keeping-saves-in-order-when-a-language-server-falls-behind) compare this executable with the complete pinned terminal and release separately.
 
 The Rust 1.99.1 release library tests for the isolated `cdd0a717` tree built with `--locked --offline -j4 --no-run` in 172 seconds. The test executable had SHA-256 `d2eae0602708e8eb4d7a18f2e5fa2991c0e9256cd6a7e43f5976e4068817db7d`. In a temporary home, a single-threaded run passed all 19 selected client tests in 11.65 seconds, with 3,496 filtered out. They covered full-text updates, requests, queue boundaries, busy and stalled readers, process groups and helper lifetimes. These were Rust-only checks.
 
