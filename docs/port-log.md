@@ -211,6 +211,17 @@ The final Mac development build passed 25 of 25 groups against the complete term
 
 A separate `--check-config` comparison supplied 21 inputs through both files and overrides against each of the complete terminal and the release. Each reference gave 30 direct matches. The 12 remaining file cases independently checked `CFG201` paths, the set of messages and the column of each K1 key.
 
+**Wider Mac development rerun.** After the notice color and printing changes the same build passed 34 of 34 regrouped comparisons against `7f2a213e0d81` and nine of nine against the release. The mapped count totals above stayed the same.
+
+| Additional checks | Complete pinned terminal | Published Red 0.17.0 |
+| --- | --- | --- |
+| RPC storage | 131 direct replies and two purge controls | 35 direct replies and two purge controls |
+| RPC messages | 75 replies and 94 screens, all direct | 37 replies and 52 screens, all direct |
+| Completion histories | 53 histories, 445 screens including 85 fallback checks and 153 saves | Four histories, 34 screens and 12 saves |
+| Completion commands | 22 commands and 25 separately checked differences | Two commands and two separately checked differences |
+
+The [Agent history driver](../tests/parity/agent_history.py) separately passed all five groups against the complete terminal, covering 17 cases with 122 matching frames, two corrected previews and 57 replies. K1 passed two selective revert process tests and one process test covering RPC, picker and storage behavior.
+
 ### Keeping Tab actions visible in a narrow hover
 
 At `7ee04348` (tree `57746dab`), the hover footer gives selection, Tab actions and scrolling priority over the longer F1 label. At widths of 53 through 61 columns, shortening “F1 shortcuts” to “F1” leaves room for “Tab actions.”
