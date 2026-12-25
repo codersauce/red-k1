@@ -64,50 +64,6 @@ ns for transcript-line {
   }
 }
 
-// Only Markdown prose folds a line ending into a space. Resolve soft
-// breaks before parsing links and emphasis, which can span several lines.
-// Code, list items, quote markers and tables keep their own boundaries.
-fn transcript-markdown(source: string): string {
-  if not source.contains('\n') return source
-  let out = string-builder/new()
-  let join = false
-  let fence = ""
-  for raw in source.split("\n") {
-    let line = if raw.ends-with("\r") raw.drop-right(1) else raw
-    let trimmed = line.drop-while(fn c. c == ' ' or c == '\t')
-    if fence.non-empty() {
-      if trimmed.starts-with(fence) { fence = "" }
-      out.write("\n")
-      out.write(line)
-      continue
-    }
-    let block = trimmed.is-empty() or trimmed.starts-with("#") or trimmed.starts-with(">") or
-      trimmed.starts-with("- ") or trimmed.starts-with("+ ") or trimmed.starts-with("* ") or
-      trimmed.starts-with("---") or trimmed.starts-with("***") or trimmed.starts-with("___") or
-      trimmed.starts-with("===") or trimmed.starts-with("<") or trimmed.contains('|') or
-      trimmed.drop-while(fn c. c.is-ascii-digit()).starts-with(". ")
-    if trimmed.starts-with("```") or trimmed.starts-with("~~~") {
-      let ch = trimmed.[0]
-      fence = trimmed.take-while(fn[ch] c. c == ch)
-      block = true
-    }
-    let hard = line.ends-with("  ") or line.ends-with("\\")
-    if join and not block {
-      out.write(" ")
-      line = trimmed
-    } else if out.peek().non-empty() { out.write("\n") }
-    if (not block) and line.ends-with("\\") {
-      let stop = line.len()
-      while stop > 0 and line.[stop - 1] == '\\' { stop = stop - 1 }
-      hard = (line.len() - stop) % 2 == 1
-      if hard { line = line.drop-right(1) }
-    }
-    out.write(if block line else unicode/trim-end(line))
-    join = (not block) and not hard
-  }
-  out.build()
-}
-
 fn panel-lines(
   blocks: span[json], width: size, stream: bool, syntax: span[plugins/panel-code]
 ): span[transcript-line] {
@@ -139,7 +95,6 @@ fn panel-lines(
     }
     let format = value/prop(block, "format")
     if format == "code" or (format == "markdown" and (kind == "text" or kind == "agent")) {
-      if format == "markdown" { text = transcript-markdown(text.drop-while(fn c. c == ' ')) }
       let rows: list[text-panel/row] = []
       let links: list[text-panel/link] = []
       let code: ?span[highlight/run] = :none
@@ -147,12 +102,14 @@ fn panel-lines(
         while next < syntax.len() and syntax.[next].index < it-index { next = next + 1 }
         code = :some(if next < syntax.len() and syntax.[next].index == it-index syntax.[next].runs else [])
       }
-      let base: size = 0
-      for part in text.split("\n") {
-        if code.is-some() { text-panel/append-code(rows.&, part, base, (width - 2).max(1)) }
-        else text-panel/append-body(rows.&, links.&, part, base, (width - 2).max(1), true, :some book.&)
-        base = base + part.len() + 1
-      }
+      let room = (width - 2).max(1)
+      if code.is-some() {
+        let base: size = 0
+        for part in text.split("\n") {
+          text-panel/append-code(rows.&, part, base, room)
+          base = base + part.len() + 1
+        }
+      } else text-panel/append-markdown(rows.&, links.&, text, room, book.&)
       for row in rows {
         let content = string-builder/new()
         if row.list-marker() content.write(row.marker)

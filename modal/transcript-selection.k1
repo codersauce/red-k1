@@ -46,7 +46,7 @@ ns for reading-range {
       }
       // Prompt borders and headings carry no selectable characters.
       if row.style is :top or row.style is :bottom or row.style is :heading continue
-      if row.rich is :some rich and rich.rule continue
+      if row.rich is :some rich and rich.decoration() continue
       if row.soft-space out.write(" ")
       else if not row.wrapped out.write("\n")
     }

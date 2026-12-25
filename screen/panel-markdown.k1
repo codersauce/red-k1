@@ -1,0 +1,159 @@
+// Read fenced blocks before joining soft prose lines. Decoration stays
+// outside the editable text, so searching and copying see only code.
+ns text-panel
+
+type code-fence = { marks: string, name: string, leading: size, depth: size }
+
+fn strip-cr(line: string): string { if line.ends-with("\r") line.drop-right(1) else line }
+
+fn unquote(raw: string, limit: size): { text: string, depth: size } {
+  let text = raw
+  let depth: size = 0
+  while depth < limit {
+    let rest = text.drop-while(fn c. c == ' ')
+    if text.len() - rest.len() > 3 or not rest.starts-with(">") break
+    text = rest.drop(1)
+    if text.starts-with(" ") { text = text.drop(1) }
+    depth = depth + 1
+  }
+  .{ text, depth }
+}
+
+fn opening(raw: string, standalone: bool): ?code-fence {
+  let quote = unquote(raw, raw.len())
+  let text = quote.text
+  let trimmed = text.drop-while(fn c. c == ' ')
+  let leading = text.len() - trimmed.len()
+  if leading >= 4 or trimmed.starts-with("\t") {
+    if not standalone return :none
+    return :some .{ marks = "", name = "", leading = 4, depth = quote.depth }
+  }
+  if not (trimmed.starts-with("```") or trimmed.starts-with("~~~")) return :none
+  let first = trimmed.[0]
+  let marks = trimmed.take-while(fn[first] c. c == first)
+  let info = trimmed.drop(marks.len()).trim-ascii-space()
+  if first == '`' and info.contains('`') return :none
+  let name = info.take-while(fn c. c != ',' and not c.is-ascii-space())
+  :some .{ marks, name, leading, depth = quote.depth }
+}
+
+fn gap(lines: *list[row]) {
+  if lines.is-empty() return
+  let last = lines.[lines.len - 1]
+  if last.cells.non-empty() or last.marker.non-empty() or last.rule lines.append(.0)
+}
+
+ns for code-fence {
+  fn body(self, lines: *list[row], text: string, width: size) {
+    let first = lines.len
+    let indent = (self.depth + 1) * 2
+    append-code(lines, text, 0, (width - indent).max(1))
+    for i in first.until(lines.len) {
+      let line = lines.[i].&
+      line.fence = :source
+      line.marker = "│ "
+      line.indent = indent
+    }
+  }
+
+  fn render(self, lines: *list[row], parts: span[string], at: size, width: size): size {
+    gap(lines)
+    let indent = self.depth * 2
+    let tag = if self.name.is-empty() "code" else self.name
+    for part in unicode/breaks/wrap("┌─ $tag", (width - indent).max(1)) {
+      lines.append(.0 | .{ fence = :edge, indent, marker = part.text })
+    }
+    let i = at
+    let indented = self.marks.is-empty()
+    if not indented { i = i + 1 }
+    let blanks: size = 0
+    while i < parts.len() {
+      let item = unquote(strip-cr(parts.[i]), self.depth)
+      if item.depth != self.depth break
+      let trimmed = item.text.drop-while(fn c. c == ' ')
+      let spaces = item.text.len() - trimmed.len()
+      let line = item.text.drop(spaces.min(self.leading))
+      if indented {
+        if trimmed.is-empty() { blanks = blanks + 1; i = i + 1; continue }
+        if spaces < 4 {
+          if not trimmed.starts-with("\t") break
+          line = trimmed.drop(1)
+        }
+        for 0.until(blanks) { self.body(lines, "", width) }
+        blanks = 0
+      } else if spaces <= 3 and trimmed.starts-with(self.marks) {
+        let c = self.marks.[0]
+        if trimmed.drop-while(fn[c] b. b == c).trim-ascii-space().is-empty() {
+          i = i + 1
+          break
+        }
+      }
+      // split keeps the sentinel after the final newline of an open block.
+      if i + 1 < parts.len() or item.text.non-empty() self.body(lines, line, width)
+      i = i + 1
+    }
+    lines.append(.0 | .{ fence = :edge, indent, marker = "└─" })
+    i
+  }
+}
+
+// An unescaped trailing backslash or two spaces is a hard break.
+// A single soft break separates two words, even inside a link or emphasis.
+fn prose-part(source: string): { text: string, hard: bool } {
+  if source.ends-with("\\") {
+    let stop = source.len()
+    while stop > 0 and source.[stop - 1] == '\\' { stop = stop - 1 }
+    if (source.len() - stop) % 2 == 1 return .{ text = source.drop-right(1), hard = true }
+  }
+  .{ text = unicode/trim-end(source), hard = source.ends-with("  ") }
+}
+
+fn starts-block(trimmed: string): bool {
+  trimmed.is-empty() or trimmed.starts-with("#") or trimmed.starts-with(">") or
+    trimmed.starts-with("- ") or trimmed.starts-with("+ ") or trimmed.starts-with("* ") or
+    trimmed.starts-with("---") or trimmed.starts-with("***") or trimmed.starts-with("___") or
+    trimmed.starts-with("===") or trimmed.starts-with("<") or trimmed.contains('|') or
+    trimmed.drop-while(fn c. c.is-ascii-digit()).starts-with(". ") or
+    trimmed.starts-with("```") or trimmed.starts-with("~~~")
+}
+
+fn append-markdown(
+  lines: *list[row], links: *list[link], source: string, width: size, book: *panel-links/index
+) {
+  let parts = source.split("\n").to-list()
+  let i: size = 0
+  let separate = false
+  while i < parts.len {
+    let line = strip-cr(parts.[i])
+    let trimmed = line.drop-while(fn c. c == ' ' or c == '\t')
+    if trimmed.is-empty() {
+      separate = true
+      i = i + 1
+      continue
+    }
+    if opening(line, separate or lines.is-empty()) is :some fence {
+      i = fence.render(lines, parts.as-span(), i, width)
+      separate = true
+      continue
+    }
+    if separate gap(lines)
+    separate = false
+    i = i + 1
+    let text = trimmed
+    if not starts-block(trimmed) {
+      let part = prose-part(trimmed)
+      let body = string-builder/new()
+      body.write(part.text)
+      while (not part.hard) and i < parts.len {
+        let next = strip-cr(parts.[i]).drop-while(fn c. c == ' ' or c == '\t')
+        if starts-block(next) break
+        part = prose-part(next)
+        body.write(" ")
+        body.write(part.text)
+        i = i + 1
+      }
+      text = body.build()
+    }
+    append-body(lines, links, text, 0, width, true, :some book)
+  }
+}

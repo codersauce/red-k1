@@ -1,0 +1,50 @@
+#if k1/test ns test-panel-markdown {
+  use std/json/json
+
+  fn layout(text: string, width: size): editor/transcript-geometry {
+    let reply = std/json/to-value(.{ kind = "agent", format = "markdown", text })
+    let lines = editor/panel-lines([reply], width, false, [])
+    editor/transcript-geometry.0 | .{ lines }
+  }
+
+  // Select from the first through the last real character. Test
+  // navigation and copy against the very same rows that are drawn.
+  fn selected(body: editor/transcript-geometry): string {
+    let first = body.locate(0).!
+    let last = body.locate(1 << 28).!
+    let selection = editor/reading-range.{
+      first = first.row, last = last.row, start = 0,
+      stop = body.lines.[last.row].content.len(), linewise = false
+    }
+    selection.text(body.lines)
+  }
+
+  fn(test-runtime) copying-a-fence-omits-its-border-and-preserves-empty-lines-and-spaces() {
+    let code = "\tlet x = 32;\n\n  [name](src/app.rs) 👋"
+    let expected = "    let x = 32;\n\n  [name](src/app.rs) 👋"
+    for width in 8.until(96) {
+      let mark = mem/current-arena().mark()
+      let body = layout("```rust,ignore\n$code\n```", width)
+      assert-equals(selected(body), expected)
+      for row in body.lines { assert(row.links.is-empty()) }
+      assert(editor/transcript-matches(body.lines, "rust").is-empty())
+      assert-equals(editor/transcript-matches(body.lines, "32;").len(), 1)
+      let start = body.locate(0).!
+      assert-equals(start.column, 3)
+      let letter = body.locate(4).!
+      assert-equals(body.offset-at(letter.row, letter.column), 4)
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn(test-runtime) only-a-matching-fence-ends-code-and-restores-markdown() {
+    let body = layout("start\n````\n```\n~~~~\n```` more\n`````\n[after](src/lib.rs)", 48)
+    assert-equals(selected(body), "start\n\n```\n~~~~\n```` more\n\nafter")
+    let last = body.lines.[body.lines.len() - 1]
+    assert-equals(last.links.len(), 1)
+    assert-equals(last.links.[0].target, "src/lib.rs")
+    let plain = std/json/to-value(.{ kind = "text", format = "plain", text = "```\nx\n```" })
+    let rows = editor/panel-lines([plain], 30, false, [])
+    assert-equals(rows.[0].content, "```")
+  }
+}

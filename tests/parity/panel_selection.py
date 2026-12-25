@@ -33,6 +33,7 @@ class Case(NamedTuple):
     composer: bool = False
     load: str = "Seed"
     kind: str = "text"
+    width: int = 42
 
 
 def drag(x, y, to_x, to_y):
@@ -129,7 +130,8 @@ def trial(exe, rust, root, case, theme=None):
     options = [f"theme={theme}.json"] if theme else []
     frames = []
     path = root / "work/sample.txt"
-    with with_plugin(exe, rust, root, PLUGIN + extra, content=ORIGINAL, options=options) as (ed, _):
+    plugin = PLUGIN.replace("width=42", f"width={case.width}")
+    with with_plugin(exe, rust, root, plugin + extra, content=ORIGINAL, options=options) as (ed, _):
         resize_grid(ed, 132, 25)
         # A cancelled selection must preserve the previous register.
         for step in ("yw", ":PanelCompose\r" if case.composer else ":PanelOpen\r", f":Panel{case.load}\r", ":PanelFocus\r"):

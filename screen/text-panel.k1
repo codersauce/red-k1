@@ -1,7 +1,9 @@
 ns text-panel
 use editor/display-cells
 
+type code-part = either(u8) { none, source, edge }
 type row = {
+  fence: code-part,
   cells: span[markdown/glyph], indent: size, marker: string, heading: bool,
   quote: bool, rule: bool, wrapped: bool, soft-space: bool, links: span[panel-links/segment]
 }
@@ -124,7 +126,11 @@ fn scoped(f: *screen/frame, name: string, base: screen/override-color, backgroun
 ns for row {
   // List labels are selectable. Heading and quote prefixes decorate
   // the line without adding characters to a saved cursor offset.
-  fn list-marker(self): bool { self.marker.non-empty() and (not self.heading) and not self.quote }
+  fn list-marker(self): bool {
+    self.fence is :none and self.marker.non-empty() and (not self.heading) and not self.quote
+  }
+
+  fn decoration(self): bool { self.rule or self.fence is :edge }
 
   fn paint(self, f: *screen/frame, x: size, y: size, width: size) {
     if self.rule {
@@ -133,7 +139,15 @@ ns for row {
     }
     let base = screen/override-color.{ fg = f.rgb(if self.quote :surface-secondary else :surface-text), bg = f.rgb(:paper) }
     let plain = if self.heading scoped(f, "heading.1.markdown", base, false) else base
-    if self.marker.non-empty() {
+    if not self.fence is :none {
+      let inset = self.indent - (if (self.fence is :source) 2 else 0)
+      let left: size = 0
+      while left < inset and left < width {
+        let _ = f.label(x + left, y, width - left, "│ ", :surface-secondary, :paper, false)
+        left = left + 2
+      }
+      if inset < width { let _ = f.label(x + inset, y, width - inset, self.marker, :surface-muted, :paper, false) }
+    } else if self.marker.non-empty() {
       let ink = if self.heading or self.quote plain else base | .{ fg = f.rgb(:surface-accent) }
       editor/plugin-span(f, x, y, width, self.marker, .{ ink, face = .0 | .{ bold = not self.quote } })
     }
