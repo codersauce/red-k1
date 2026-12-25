@@ -221,6 +221,19 @@ Before the final settings assertion and an additional K1 unit test, the same K1 
 
 The clean Apple Silicon archive at `a74076d0` (terminal SHA-256 prefix `683c9dd38fb1`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,245 tests in each ordinary, optimized and sanitizer run. The process suite passed 659 with three skips in 303.340 seconds. Strict signature verification and hidden AppKit checks passed, including native input and a 1080×680 capture. The benchmark took 1,961 ms for 100,000 moves and redraws with a guest and unrelated checks active.
 
+The frozen `683c9dd38fb1` terminal passed all 33 groups against complete Rust `80d78e10` (`7f2a213e0d81`).
+
+| Suite | Cases | Results |
+| --- | ---: | --- |
+| Definition failures | 8 | 29 styled screens and 11 requests |
+| Server startup | 10 | 20 writes per editor and two draft repairs |
+| Messages | 50 | 392 screens and three register saves |
+| Multiple servers | 22 | 43 attachments, 232 messages, six formatting requests and 44 writes per editor |
+| RPC messages | 8 | 75 replies and 94 screens |
+| Output | 4 | Two stalled-reader cases checked separately |
+| Ping | 7 | 52 screens, 14 empty queries and 14 saves per editor. One request sequence chose a different eligible server. |
+| Hover initialization | 14 | Seven launches advertised navigation |
+
 Static checks at `a74076d0` verified the Windows x64 console (`692a03b199bd`) and GUI (`70ce1e0c5669`) subsystems, system DLLs and resources. The Intel Mac terminal (`9d51d65280c7`) and app (`d216837b1d92`) passed architecture and local signature checks. These checks did not launch the applications.
 
 ### Giving the Lua authoring worker its own deadline
