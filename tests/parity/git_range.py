@@ -7,7 +7,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_sign_colors import SignChecks
-from git_dashboard import BINARY, first_launch, git, settle, prepare, working_files, SOURCE, BASE
+from git_dashboard import BINARY, first_launch, first_sign, git, settle, prepare, working_files, SOURCE, BASE
 from terminal_views import grid, styled_cells
 
 DIFF, NEXT, BACK = ":GitDiff HEAD\r", "\t", ":q\r"
@@ -146,6 +146,10 @@ def run(exe, reference, home, case):
         ed.sees("WELCOME TO RED")
         ed.send("q", frame=False)
         ed.wait(lambda: "Take the guided tour" not in ed.screen)
+        if case in REJECTED:
+            # These errors leave the file in view. Let the first asynchronous
+            # gutter update finish before the command starts its notice timer.
+            first_sign(ed)
         files = working_files(home)
         index = git(home, ed.env, "ls-files", "--stage", "-z")
         head = git(home, ed.env, "rev-parse", "HEAD")
