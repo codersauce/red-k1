@@ -193,6 +193,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping an unchanged image in the terminal during refresh
+
+With a 128×128 PNG in Kitty, Ctrl-L and `Q` mapped to `Refresh` each sent the following output per refresh in the Mac development check.
+
+| Terminal | Total bytes | Image packets | Image uploads |
+| --- | ---: | ---: | ---: |
+| K1 `48a5932` | 90,414 | 24 | 1 |
+| K1 `971b5fc` (tree `61e623e3683d`) | 22 | 0 | 0 |
+| Complete Rust `80d78e10` and published Red 0.17.0, each | 6 | 0 | 0 |
+
+Ctrl-F removes only the placement. Ctrl-B restores it without another upload. Resizing still deletes, uploads and places the image. After correcting the [test](../tests/parity/terminal_graphics.py) to expect `None` for an absent prefix, the old executable failed the new check again.
+
+The revised build matched 72 of 76 Kitty stages directly against each Rust reference, with one split and three separate crop checks. The remaining [graphics counts](#checking-search-highlights-before-the-next-redraw) matched the `9df9c39` run. Five more image cases including the keymap overlay covered 42 direct screens, two controls and four exact saves per editor.
+
+All four focused groups against `7f2a213e0d81` passed. Four count histories matched 64 screens and eight saves, one label history matched 13 screens and two saves, and the key hint checks matched 36 frames including 32 styled popups. K1 passed `make check`, nine focused tests and 1,104 sanitizer tests.
+
 ### Keeping the first text row visible when paging through Markdown
 
 At `48a5932` (tree `b30ccfa061cf`), Ctrl-F and Ctrl-B apply the scroll margin to the displayed height of pictures, tables and diagrams. The `H` motion fits that margin to the available screen. The first [regression test](../tests/scroll.k1) found row 13 at the top where it expected row 16, as in the [earlier image comparison](#checking-search-highlights-before-the-next-redraw).
