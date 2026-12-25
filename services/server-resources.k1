@@ -52,7 +52,6 @@ ns for plan {
   }
 
   fn file-change(*self, a: *app, op: file-request): result[empty, string] {
-    #if params.windows { return :err "Workspace file operations need directory-relative access" }
     if op.kind == "rename" {
       let from = self.resolve(a, op.source).try
       if from.current.is-none() or (from.slot.expected.is-none() and not from.changed) {
@@ -72,7 +71,10 @@ ns for plan {
     for op in operations {
       if op is {
         :document change -> { let _ = self.change(a, change).try },
-        :resource file -> { let _ = self.file-change(a, file).try }
+        :resource file -> {
+          #if params.windows { return :err "Workspace file operations need directory-relative access" }
+          else { let _ = self.file-change(a, file).try }
+        }
       }
     }
     :ok
