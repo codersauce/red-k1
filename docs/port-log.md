@@ -188,6 +188,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping a copy tied to the selected reply
+
+At `08e89a1` (tree `9ffc7cf8`), K1 cancels a drag if a new turn summary moves the reply under the pointer. After the drag finishes, K1 follows the reply by its unique block ID and checks the selected bytes. If the ID is missing or duplicated, or the selected text has changed, K1 clears the highlight so the user can select the text again.
+
+A new [selection test](../tests/transcript-selection.k1) initially failed when the text under the mouse press changed before the drag began. The Mac development build passed 1,063 sanitizer tests, including checks for changed text, missing or duplicate IDs and a completed selection carried through 32 shifts. Three focused process methods passed three times each.
+
+Manual copy checks used both the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0. They covered mouse and keyboard selection followed by `y` or Enter. The separate [panel build](#copying-a-selection-on-release-in-a-text-panel) (`93ae8cfd8fdb`) and K1 each made 20 in-memory writes across 16 ordinary histories.
+
+The first strict [refresh comparison](../tests/parity/drag_copy.py) stopped when a row moved. After increasing the test terminal from 96×20 to 96×28, three runs against the panel build passed. Each checked four release timings. Two matched directly and K1 blocked two copies during a shift. Six later explicit copies per run used independent checks. The eight raw differences remained visible. These Mac results are separate from the [earlier Debian drag failure](#copying-a-selection-on-release-in-a-text-panel).
+
 ### Applying edits requested by a language server
 
 At `c9dfed2` (tree `f4049f25`), an enabled workspace language server can send [`workspace/applyEdit`](compatibility.md#server-edits) without a keypress. K1 rejects these requests from the Copilot completion service. Targets must lie within both the editor project and the requesting server’s workspace.
