@@ -199,6 +199,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking that picker icon settings take effect
+
+At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
+
+Against the [isolated #589 configuration build](#isolating-the-rust-configuration-changes-for-picker-icons) (`5cfdb4d4e5d2`), the Mac development run initially matched 21 of 27 cases. Fixes to hidden columns and blank icon colors brought it to 27 of 27. The expanded run first passed 17 of 19 groups. The driver was also checking an unrelated diagnostic from an intentionally inactive grammar. It now verifies the effective options before installing the inert fixture.
+
+All 19 groups then passed. They covered 26 theme screens and configuration states, 20 buffer screens in four histories, 16 plugin status screens, 12 Lua screens, 28 Helix diagnostics screens, 12 package screens, nine configuration checks, 32 command grids and eight catalog screens after four independent controls. K1 passed `make check`, 1,248 sanitizer tests and 44 process checks with one skip.
+
+**Settings comparisons.** The configuration-only build initially matched 257 of 390 broader reports. Differences included `clipboard.copy_on_select`. A separate comparison started from `80d78e10`, applied the `b8d11d27` changes to `default_config.toml`, `src/clipboard.rs` and `src/config.rs`, then applied the `src/config.rs` changes from #589. This added 297 lines and removed eight, producing tree `6fbe865aec8442b5e3ad0ed94cf4e49b6a6de89e`.
+
+The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 114 seconds. The terminal SHA-256 was `089b7d4a57a82d7107876c1852d04f6e596d5b84e0ca0a54c2d30a1148abc6de`. Against this settings build, 389 of 390 broader reports and 610 of 632 catalog reports matched. All 23 outstanding results were under `plugin_config`. The main comparison target remains `80d78e10`.
+
 ### Checking plugin storage after removal and purge
 
 The test-only change at `0fabddb5` used the `592df8d6` Mac development build. The [RPC storage checks](../tests/parity/rpc_storage.py) installed two local plugins, gave each a marker file and stored distinct values, `31` and `72` or `first` and `second`. Ordinary removal and reinstallation retained both sets of data. Purging the first plugin in K1 removed only its marker and value.
@@ -238,6 +250,8 @@ At `bf6fe1a9` (tree `b8660402`), a `PluginManagerSelect` binding can open instal
 The Mac development [page comparisons](../tests/parity/package_pages.py) used isolated settings, inert files and a local catalog fixture. The first run passed three of eight histories. Changes to the warning symbol and availability text brought the expanded run to seven of 12. Four icon settings were rejected as command-line flags and one notice color differed. With the settings in a file and the notice color corrected, all 12 histories matched 39 styled screens against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Those histories left both trust and configuration unchanged.
 
 **Icon settings limit.** The `ascii`, `unicode`, `none` and `uncolored` cases checked fallback rendering. They did not verify four icon styles. With real newlines in each editor’s configuration file, `--check-config` reported `CFG101` on both K1 `bf6fe1a9` and Rust `80d78e10`. Their schemas rejected the parent table `[picker.icons]` even though the shipped default configuration included it. The requested fields were ignored. The later Rust source at `9521de7c` ([PR #589](https://github.com/codersauce/red/pull/589)) includes the parent table.
+
+The [later picker icon tests](#checking-that-picker-icon-settings-take-effect) check the effective values explicitly. The fallback limitation above remains part of the earlier result.
 
 The first process run passed 48 of 49 checks. One still showed `Updating`. In three repeats per input path, a press alone showed the result while a click including release missed it. Escape and a `:file` draft were checked separately. After the correction, both click paths showed the result and focus stayed in place after Escape and while typing the command. Each case passed three repeats.
 
@@ -281,6 +295,8 @@ The frozen `683c9dd38fb1` terminal passed all 33 groups against complete Rust `8
 | Hover initialization | 14 | Seven launches advertised navigation |
 
 Static checks at `a74076d0` verified the Windows x64 console (`692a03b199bd`) and GUI (`70ce1e0c5669`) subsystems, system DLLs and resources. The Intel Mac terminal (`9d51d65280c7`) and app (`d216837b1d92`) passed architecture and local signature checks. These checks did not launch the applications.
+
+**Windows under Wine 8.** The unchanged Windows pair passed an offline run with seven hashes verified three times. The blocked worker exited with status 124. The console, Lua, session owner, Helix, desktop, seven filetype cases, script and tool checks and 26-folder cleanup passed. The recovery checks recorded starting, previous and latest generations of `1/1/2`, `2/3/4` and `4/4/5`. They preserved the 1,010-byte draft and kept `trial` and `Trial` distinct. The host verified the 1072×634 frame (`ec1d637d9ca7`) and 160×168 picture pixels (`e683a8084629`). This run did not test language server startup specifically or native Windows.
 
 The frozen Apple Silicon archive at `bf6fe1a9` (terminal SHA-256 prefix `cbc5c3d1e217`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,248 tests in each ordinary, optimized and sanitizer run. The process suite passed 662 with three skips in 305.047 seconds. The benchmark took 1,944 ms for 100,000 moves and redraws while a guest and other checks ran.
 
