@@ -57,10 +57,9 @@ fn walk(root: string, purpose, visit: some fn item -> bool): bool {
     if (not filter.hidden) and name.starts-with(".") continue
     let path = join(parent.absolute, name)
     let kind = disk/os/kind(path.to-c())
-    if kind < 0 {
-      if not purpose is :content _ return false
-      continue
-    }
+    // A child can disappear between reading its name and asking for
+    // its kind. Only an inaccessible root invalidates the entire walk.
+    if kind < 0 continue
     // The path picker lists aliases without traversing them. Content
     // search follows links only on explicit request. The target can
     // be outside the project, but results keep the in-project alias.
@@ -79,11 +78,14 @@ fn walk(root: string, purpose, visit: some fn item -> bool): bool {
     if kind == 1 {
       if files/dir-open(path) is {
         :ok child -> {
+          if (not filter.ignored) and not rules.enter(logical) {
+            files/dir-close(child)
+            continue
+          }
           descend = true
-          if not filter.ignored rules.enter(logical)
           current = :some scratch.new(folder.{ parent = current, mark, absolute = path, relative, handle = child })
         },
-        :err _ -> if not purpose is :content _ return false
+        :err _ -> continue
       }
     }
   }

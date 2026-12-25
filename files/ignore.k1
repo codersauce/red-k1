@@ -60,6 +60,11 @@ ns for file {
   }
 }
 
+// A user-facing walk can consult a local linked checkout. Agent scans
+// keep the stricter rule that every read stays inside the workspace.
+type repository-rules = either(u8) { none, local, contained }
+type load-result = either(u8) { loaded, incomplete, outside }
+
 type layer = {
   parent: ?*layer, prefix: size, remaining: size, repository: bool, in-repository: bool,
   custom: file, local: file, git: file, exclude: file
@@ -73,7 +78,7 @@ ns for layer {
     self.exclude.destroy()
   }
 
-  fn load(*self, root: string, relative: string, parent: ?*layer): bool {
+  fn load(*self, root: string, relative: string, parent: ?*layer, lists: repository-rules): load-result {
     self.parent = parent
     self.remaining = RULE_LIMIT
     if parent is :some above {
@@ -82,13 +87,25 @@ ns for layer {
     }
     let dir = if relative.is-empty() "" else "$relative/"
     self.prefix = dir.len()
-    let vcs = disk/os/kind("$root/$dir.git".to-c())
+    let marker = directory/join(root, "$dir.git")
+    let vcs = disk/os/kind(marker.to-c())
+    let store: ?string = :none
+    if lists is :local and vcs != -2 {
+      // Check before reading any rules in a nested checkout. Resolve
+      // its gitdir from the checkout, then commondir from that gitdir.
+      let checkout = if relative.is-empty() root else directory/join(root, relative)
+      require git-access/location(checkout, marker, vcs) is :some repo else { return :outside }
+      store = git-access/shared(repo)
+      if store.is-none() return :outside
+    }
     self.repository = vcs >= 0 or disk/os/kind("$root/$dir.jj".to-c()) >= 0
     self.in-repository = self.in-repository or self.repository
-    if not self.local.load(root, "$dir.ignore", self.remaining.&) return false
-    if self.in-repository and not self.git.load(root, "$dir.gitignore", self.remaining.&) return false
-    if vcs == 1 and not self.exclude.load(root, "$dir.git/info/exclude", self.remaining.&) return false
-    true
+    if not self.local.load(root, "$dir.ignore", self.remaining.&) return :incomplete
+    if self.in-repository and not self.git.load(root, "$dir.gitignore", self.remaining.&) return :incomplete
+    if lists is :contained and vcs == 1 and
+       not self.exclude.load(root, "$dir.git/info/exclude", self.remaining.&) return :incomplete
+    if store is :some shared and not self.exclude.load(shared, "info/exclude", self.remaining.&) return :incomplete
+    :loaded
   }
 
   fn ignored(*self, path: string, directory: bool): bool { self.decision(path, directory) ? false }

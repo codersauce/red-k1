@@ -30,32 +30,47 @@ fn global-file(): ?string {
   :some(excludes-file("$config/git/config", home) ? "$config/git/ignore")
 }
 
-type parents = { leaf: ?*layer, global: file, content: bool }
+type parents = { leaf: ?*layer, global: file, content: bool, excludes: bool }
 
 ns for parents {
   fn load(*self, absolute: string) {
+    // Explicitly opening a checkout still shows the local files even
+    // when its repository is unavailable. Never read its exclude list.
+    self.excludes = git-access/permits(absolute)
     let chain: list[string] = []
+    let stop = local-path/root-width(absolute, params.windows)
     let current = absolute
     while current.starts-with("/") {
       chain.append(current)
-      if current == "/" break
+      if current.len() <= stop break
       current = std/files/dir-of(current)
     }
     chain.reverse()
-    for dir in chain { self.enter(dir) }
+    for dir in chain {
+      // A pointer may have changed since the initial check.
+      if not self.enter(dir) {
+        self.excludes = false
+        let _ = self.enter(dir)
+      }
+    }
     if self.leaf is :some folder and folder.in-repository and global-file() is :some path and
-       disk/read(path, 256 * 1024) is :ok data and std/utf8/is-valid(data.content.span-bytes()) {
+       local-path/allowed(absolute, path, params.windows) and disk/read(path, 256 * 1024) is :ok data and
+       std/utf8/is-valid(data.content.span-bytes()) {
       let _ = self.global.compile(data.content, folder.remaining.&)
     }
   }
 
   // The parent links must remain stable even when the chain grows.
-  fn enter(*self, dir: string) {
+  fn enter(*self, dir: string): bool {
     let folder = mem/current-arena().new(layer.0)
-    let _ = folder.load(dir, "", self.leaf)
+    // A bad pattern leaves earlier rules in effect. A foreign checkout
+    // stays visible as a directory, but the walk must not descend.
+    let source: repository-rules = if self.excludes :local else :none
+    if folder.load(dir, "", self.leaf, source) is :outside return false
     if self.content { let _ = folder.custom.load(dir, ".rgignore", folder.remaining.&) }
     folder.prefix = if (dir == "/") 1 else dir.len() + 1
     self.leaf = :some folder
+    true
   }
 
   fn leave(*self) {

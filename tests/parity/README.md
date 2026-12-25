@@ -880,6 +880,28 @@ Run `python3 tests/parity/blood.py .cache/editor-update/target/release/red` to c
 
 Run `python3 tests/parity/shortcut_help.py .cache/editor-update/target/release/red` for keyboard help in Normal, Insert, Visual and Find in Files. Switch between active shortcuts and the read-only catalog, page through the list, filter by context and return to the same draft. The [lifetime test](../content-search.k1) replaces a picker while shortcut help is open.
 
+The [worktree checks](worktree_excludes.py) use the directory, filename
+and content APIs twice in each workspace. They compare the ordinary
+checkout, linked metadata, relative pointers, a separate Git directory
+and doubled-slash paths in Unix temporary folders. The [standalone
+workers](../worktree_excludes_test.py) also check explicit inclusion of
+ignored files and an unreadable child directory.
+
+Prepare the [workspace walk reference](prepare_walk_reference.py) from
+a local clone containing `61a8e0b5`. It includes the earlier handling of
+walk errors from `9521de7c` in `workspace_paths.rs` and checks tree
+`1ffcdaa7` without changing the lockfile.
+
+```fish
+python3 tests/parity/prepare_walk_reference.py /path/to/red .cache/walk-reference
+cargo build --manifest-path .cache/walk-reference/Cargo.toml --locked --release -p red --bin red
+python3 tests/parity/worktree_excludes.py .cache/walk-reference/target/release/red
+```
+
+For relative or separate metadata, verify the file set with Git and
+an equivalent absolute worktree. Pass `--strict` to see the direct
+differences before those controls.
+
 Run `python3 tests/parity/workspace_paths.py .cache/reference/target/release/red` to compare the path search results a live Lua plugin saves and reads back. Check every ranked match, parent, Unicode highlight and styled screen. Separate cases cover the 48-match limit, hidden paths, symlinks, replacing a failed index, saving files and invalidating the cache. The [lifetime tests](../path-search.k1) also reload a plugin with an outstanding request.
 
 Run `python3 tests/parity/lua_timers.py .cache/reference/target/release/red` to compare timer IDs, simulated time, debounced callbacks and deferred replies before and after reload. The [live version](lua_timer_live.py) checks registration order, cancellation, a burst of 160 callbacks, ID shape and the monotonic clock. It compares the results stored by the plugin and the final screen. The `latest` case in [Git status](git_status.py) holds the first process open and verifies that a newer request stops it.
