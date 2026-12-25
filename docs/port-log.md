@@ -238,6 +238,8 @@ After the 57-group run, a second comparison passed 47 of 47 groups against the s
 | Editor views | 38 | 287 | Two startup frames and five #535 controls | 3 |
 | Mouse scrolling | 34 | 109 | — | 66 |
 
+**Apple Silicon archive.** The clean `39b2705c` build passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,264 tests in each ordinary, optimized and sanitizer run. The terminal digest matched `7ca36d2f540d` before and after validation. The process suite passed 679 with three skips in 342.002 seconds. The signed desktop passed strict verification and hidden AppKit checks for text input, selection and wheel movement with a 1080×680 capture. The benchmark took 2,705 ms for 100,000 moves and redraws. A Debian guest, terminal tests and cross-builds overlapped validation.
+
 ### Sending a Kitty image placement before its text cells
 
 At `d0741246` (tree `a3fa607a`), K1 sends the virtual Kitty image upload and placement before the changed text rows in the same synchronized terminal update. Cursor-based graphics still follow the rows. A new [private terminal check](../tests/terminal_viewers_test.py) failed in both explicit and automatic mode before the change, then passed in both. It verifies the upload, placement and all 128 cells bearing the image ID in the raw output.
