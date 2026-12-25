@@ -229,6 +229,8 @@ The wider optimized Mac development run against `7f2a213e0d81` passed 104 of 104
 | [Wrapped jumps](../tests/parity/wrapped_jumps.py) | 162 | 806 | 2 | 324 |
 | [Wrapping](../tests/parity/markdown_wrap.py) | 41 | 450 | 12 | 32 |
 
+The frozen Apple Silicon archive at `48a5932` (terminal SHA-256 prefix `cb761ae61e37`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. The ordinary, optimized and sanitizer runs each passed 1,103 tests. Of 651 process tests, 648 passed and three skipped in 278.905 seconds. Strict verification of the ad hoc signature and hidden AppKit checks passed, including wheel input and a 1080×680 capture. The benchmark took 1,902 ms for 100,000 moves and redraws with a guest and other checks active.
+
 ### Checking search highlights before the next redraw
 
 At `9df9c39` (tree `ce88cd72`), the bundled `cool_search` plugin clears the previous highlight on an ordinary Normal-mode cursor move or entry into Insert mode. A counted search such as `2n` keeps the latest match highlighted. A disabled or replaced plugin keeps its own behavior. The [frame driver](../tests/parity/search_frames.py) checks the first reply to each key.
