@@ -188,6 +188,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Applying edits requested by a language server
+
+At `c9dfed2` (tree `f4049f25`), an enabled workspace language server can send [`workspace/applyEdit`](compatibility.md#server-edits) without a keypress. The Copilot completion service cannot send these edits. Targets must lie within both the editor project and the requesting server’s workspace.
+
+- **Text edits stay in memory.** On macOS and Linux, K1 opens additional targets as unsaved buffers and keeps focus in the current window. Use `:ls` to see them, `:bn` to visit them and `u` in each buffer to undo its part of the request. Windows accepts only text edits to open files.
+- **File operations change disk immediately.** On macOS and Linux, a server can create, rename, replace or delete regular files in existing directories. It can rename an open file but cannot overwrite or delete an open buffer. Editor undo does not reverse file operations.
+- **Operations run in order.** A document edited before and after two renames keeps its version and one text undo step. Reusing its old name for a new file starts a separate document. K1 checks the request first and tries to reverse completed moves if a file operation fails. A competing change can prevent restoration.
+
+The Mac development [workspace comparisons](../tests/parity/workspace_requests.py) passed 15 of 15 groups against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run covered 136 direct requests and ten independent controls, 379 frames, 364 directory snapshots per editor and 226 document messages. All ten controls differed in an earlier strict sample. K1 passed 1,061 sanitizer tests and 22 process tests.
+
 ### Showing prompt feedback inside the panel
 
 An earlier Mac development comparison passed 61 of 70 groups against the separate panel build (`93ae8cfd8fdb`). At `3036dff` (tree `30401bcc`), K1 displays “No prompt selected” or “Prompt loaded, nothing sent” inside the panel where the action started. All eight focused turn groups passed. K1 also passed 12 focused sanitizer checks and the [conversation undo check](../tests/conversation_test.py).
