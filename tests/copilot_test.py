@@ -304,7 +304,8 @@ class CopilotTest(unittest.TestCase):
         def answers():
             return {v["id"]: v["result"] for v in self.records() if "result" in v}
 
-        e.wait(lambda: "first" in answers() and 41 in answers())
+        # Prompt replies can arrive before either of the requests we decline.
+        e.wait(lambda: {"first", 41, "open", "edit", "settings"} <= answers().keys())
         result = answers()
         self.assertEqual(result["first"], {"title": "Two", "extra": 2})
         self.assertIsNone(result[41])
