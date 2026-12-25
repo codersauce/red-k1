@@ -264,6 +264,13 @@ The frozen Mac terminal passed all 53 groups against the complete Rust `80d78e10
 
 The same Windows binaries passed console and desktop smoke tests under Wine 8 in an offline guest with a local font. All seven hashes matched on three checks. The tool and recovery checks covered cleanup across 26 folders, a prepared 1,010-byte draft and separate `trial` and `Trial` sessions. The host verified both exports, including the 1072 × 634 frame and 160 × 168 picture. This run covered neither transcript search on Windows nor native Windows execution.
 
+**Frozen Debian terminal at `2049e9c`.** The guest verified 1,825 inputs, package `2f8db779b4bb` and matching built and installed terminals (`86f7e338114e`). Both self-checks passed, including the 128 MiB limit. The run passed 22 keyboard cases and 995 tests per runtime configuration. The process suite took 601.786 seconds, with 618 passes and seven skips. Both executables passed all 63 replays.
+
+The additional Linux comparisons used the complete Rust `80d78e10` terminal.
+
+- Twelve transcript search histories matched 146 screens directly. Two more cases checked 22 screens independently. Each editor made 28 saves, plus two additional Rust control saves. The pointer tests covered seven cases with four separate controls. Four themes matched 12 screens.
+- Five Git marker cases covered seven views and 23 cells, including 13 placement checks. The startup comparisons covered a disabled plugin and an attached terminal. From the first visible file text, the first marker appeared at 5.068 seconds in Rust and 1.202 seconds in K1.
+
 ### Checking what Lua receives from a partial selection
 
 An earlier development run passed 75 of 77 Lua groups. Two differences reflected existing K1 behavior, also seen on the preceding build. When a block covers only the first cell of `🌊`, the excerpt contains one space for that cell. Hidden control characters appear as dots.
