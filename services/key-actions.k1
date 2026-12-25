@@ -99,12 +99,13 @@ fn location(v: json): bool {
 fn single(v: json): bool {
   if v is :str name {
     // Later Vim Insert actions are available through explicit bindings.
-    if name == "DeletePreviousWord" or name == "DeleteToLineStart" return true
+    if name == "DeletePreviousWord" or name == "DeleteToLineStart" or name == "InsertRegister" return true
     return value/prop(ACTIONS, canonical(name)) == "unit"
   }
   require v is :object fields and fields.len() == 1 else { return false }
   let field = fields.[0]
   let name = canonical(field.key)
+  if name == "InsertFromRegister" return argument("char", field.value)
   if name == "InsertText" {
     let content = value/field(field.value, "content")
     let segments = value/field(content, "multi_cursor_segments")

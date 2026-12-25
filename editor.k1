@@ -462,6 +462,7 @@ ns for app {
     self.count = 0
     self.op-count = 0
     self.vim.target = 0
+    self.vim.register-prefix = '\0'
     self.vim.append = false
     self.op = ""
     self.pending = ""

@@ -1,0 +1,262 @@
+// In Insert mode a register is literal input. Only the document applies
+// an edit. The register and the clipboard may change before dot runs.
+ns editor
+
+type register-value = { text: string, lines: bool, block: bool }
+type saved-insertion = { start: size, end: size, value: register-value }
+
+ns for register {
+  fn insert-value(*self): register-value {
+    let text = if self.block self.block-text() else self.value
+    if self.data is :recording keys {
+      // Recorded keys are stored in display notation. Insertion needs
+      // their text, including literal control characters, without playback.
+      let out = string-builder/new()
+      for s in keys {
+        let key = s.value
+        if key.len() == 5 and key.starts-with("<C-") and key.ends-with(">") {
+          out.write(terminal/codepoint((key.[3].as-u8() & 31).as-size()))
+        } else out.write(if key is {
+          "<Esc>" -> terminal/codepoint(27), "<BS>" -> terminal/codepoint(8), "<Tab>" -> "\t", "<Enter>" -> "\n",
+          _ -> key
+        })
+      }
+      text = out.build()
+    }
+    .{ text, lines = self.lines, block = self.block }
+  }
+}
+
+ns for vim-change {
+  // Reserve the slot before an asynchronous read. If the caret moves,
+  // the rejected reply leaves a no-op in its original place on repeat.
+  fn begin-register(*self, start: size) {
+    let keys = self.keys.&
+    if keys.truncated or keys.strokes.is-empty() return
+    if self.registers.len >= TAPE_KEYS { keys.truncated = true; return }
+    self.registers.append-in(keys.memory.space(), .{ start, end = keys.strokes.len, value = .0 })
+  }
+
+  // Resolved bytes share the tape's arena and budget. A macro still
+  // records the original keys separately and cannot initiate a read.
+  fn save-register(*self, value: register-value) {
+    let keys = self.keys.&
+    if keys.truncated or self.registers.is-empty() return
+    if keys.bytes + value.text.len() > TAPE_BYTES { keys.truncated = true; return }
+    let slot = self.registers.[self.registers.len - 1].&
+    slot.value = value | .{ text = value.text.copied-in(keys.memory.space()) }
+    keys.bytes = keys.bytes + value.text.len()
+  }
+}
+
+ns for app {
+  fn await-register(*self) {
+    if self.hx.enabled or (not self.mode is :insert) or self.prompt-buffer or not self.file-selection-active() return
+    self.completion.close()
+    self.vim.insertion.register = :some .{ owner = self.selection-owner(), direct = self.direct-command-input() }
+  }
+
+  // Remove the unresolved prefix from dot too. Otherwise a cancelled
+  // request can consume the next ordinary letter as a register name.
+  fn cancel-register(*self) {
+    if self.vim.insertion.register.is-none() return
+    self.vim.insertion.register = :none
+    if not self.vim.repeating {
+      let keys = self.vim.capture.keys.&
+      keys.strokes.len = self.mapping.capture-start.min(keys.strokes.len)
+    }
+  }
+
+  fn register-key(*self, key: string) {
+    if key == "<C-r>" or key == "<C-o>" or key == "<C-p>" return
+    let name = key
+    if not literal(key) {
+      // AltGr can supply a printable name on international keyboards.
+      require terminal/split-key(key) is :some k and k.control and k.alt and
+        std/utf8/count-code-points(k.name) == 1 else { self.cancel-register(); return }
+      name = k.name
+    }
+    let direct = self.vim.insertion.register.!.direct and self.direct-command-input()
+    self.vim.insertion.register = :none
+    self.insert-register(name, direct)
+  }
+
+  fn insert-register(*self, name: string, direct: bool) {
+    if self.hx.enabled or (not self.mode is :insert) or self.prompt-buffer or not self.file-selection-active() return
+    if self.block-edit(self.active(), "Buffer is read-only") return
+    self.completion.close()
+    if self.vim.repeating {
+      let last = self.vim.last.&
+      if last.next-register >= last.registers.len return
+      let value = last.registers.[last.next-register].value
+      last.next-register = last.next-register + 1
+      self.apply-register(value)
+      return
+    }
+    if not self.owns-multi() self.vim.capture.begin-register(self.mapping.capture-start)
+    let id = register-id(name)
+    if id < 0 {
+      if name is {
+        "." or "%" or "#" or ":" or "/" or "=" -> self.notice("register $name is not supported"),
+        _ -> self.notice("register must be a letter, a digit or one of \" - + * _")
+      }
+      return
+    }
+    if id == 38 or id == 0 {
+      self.request-register(name, direct)
+      return
+    }
+    self.use-register(name, id)
+  }
+
+  fn use-register(*self, name: string, id: size) {
+    let r = self.vim.registers.[id].&
+    if id == 39 or r.value.is-empty() {
+      self.notice("nothing in register $name")
+      return
+    }
+    if self.current-multi() and r.data is :multi segments {
+      self.insert-segments(segments)
+      return
+    }
+    self.apply-register(r.insert-value())
+  }
+
+  fn insert-segments(*self, values: span[string]) {
+    let targets: list[multi-target] = []
+    for range in self.active().selected.ranges {
+      let value: ?string = if it-index < values.len() :some values.[it-index] else :none
+      targets.append(.{ index = it-index, range, value })
+    }
+    self.multi-apply(targets.&, :type-text)
+  }
+
+  fn apply-register(*self, value: register-value) {
+    let multi = self.owns-multi()
+    if value.text.is-empty() return
+    let t = self.text()
+    let row = t.row(self.view().cursor)
+    let ending = if (not value.block) and not multi t.newline(row) else "\n"
+    let text = unicode/normalize-newlines(value.text, ending)
+    if multi {
+      if value.block and self.active().selected.ranges.non-empty() {
+        let rows: list[string] = []
+        for line in text.split("\n") {
+          rows.append(line)
+          if rows.len >= self.active().selected.ranges.len break
+        }
+        self.insert-segments(rows.as-span())
+      } else self.multi-input(text, false)
+      return
+    }
+    let revision = self.active().data.revision
+    self.begin-labeled(:user, "insert")
+    defer {
+      if (not self.vim.repeating) and self.active().data.revision != revision {
+        self.vim.capture.save-register(value | .{ text })
+      }
+    }
+    if not (value.lines or value.block) {
+      if self.snippet-input(text, true) return
+      self.type-text(text)
+      if text.contains('\n') { self.vim.block = :none; self.reveal-insert-position() }
+      return
+    }
+    // Whole rows and rectangles relocate the caret without starting
+    // a new run of typing for Ctrl-W and Ctrl-U.
+    let previous = self.vim.insertion
+    let copies = previous.count.max(1)
+    if value.lines {
+      if text.len() > (disk/LIMIT - t.len()) / copies { self.warn("Paste exceeds size limit"); return }
+      let at = t.start(row)
+      let lines = repeated(text, copies)
+      if not self.edit(at, at, lines) return
+      self.moved(at + lines.len())
+    } else if not self.insert-register-block(text, copies) {
+      self.warn("Paste exceeds size limit")
+      return
+    }
+    self.vim.block = :none
+    self.vim.insertion = previous | .{ entry = t.caret-at(self.view().cursor) }
+    self.reveal-insert-position()
+  }
+}
+
+// Only tabs can split across the insertion column. If a wide grapheme
+// crosses it, keep the whole grapheme to the left of the inserted row.
+fn register-slot(t: *doc/text, row: size, column: size, tabs: unicode/stops): block-row {
+  let line = t.line(row)
+  let pos = unicode/at-column(line, column, tabs)
+  let col = unicode/column(line, pos, tabs)
+  let at = t.start(row) + pos
+  if col < column and pos < line.len() {
+    if line.[pos] == '\t' {
+      return .0 | .{ from = at, to = at + 1, before = column - col, after = tabs.next(col) - column }
+    }
+    at = t.start(row) + unicode/next(line, pos, col, tabs).end
+  }
+  .0 | .{ from = at, to = at, before = if pos == line.len() column - col else 0 }
+}
+
+ns for app {
+  fn insert-register-block(*self, text: string, copies: size): bool {
+    let t = self.text()
+    let tabs = self.indent-options().tabs()
+    let start = block-edge(t, self.view().cursor, tabs)
+    let ending = t.newline(start.row)
+    let last = (t.rows() - 1).max(start.row)
+    let plan = block-put.0 | .{ remaining = disk/LIMIT - t.len(), extra = string-builder/new() }
+    let width: size = 0
+    let height: size = 1
+    for c in text { if c == '\n' { height = height + 1 } }
+    if height == 1 and text.len() > plan.remaining / copies return false
+    for line in text.split("\n") { width = width.max(unicode/column(line, line.len(), 1)) }
+
+    // A counted block starts the next copy at the previous end. Those
+    // two fragments share one target, so plan one patch for that row.
+    let column = start.col
+    let rest = text
+    let bottom = start.row + (height - 1) * copies
+    let at: size = 0
+    let shift: size = 0
+    for row in start.row.until(bottom + 1) {
+      let part = rest.split-once("\n")
+      let piece = if height == 1 repeated(text, copies) else part.before
+      let padding = (width - unicode/column(piece, piece.len(), 1)).max(0)
+      let next-column = column
+      if part.after is :some tail { rest = tail }
+      else if row < bottom {
+        let p: size = 0
+        while p < piece.len() {
+          let g = unicode/next(piece, p, next-column, tabs)
+          next-column = next-column + g.cells
+          p = g.end
+        }
+        let first = text.split-once("\n")
+        piece = piece.concat(first.before)
+        padding = padding + width - unicode/column(first.before, first.before.len(), 1)
+        rest = first.after.!
+      }
+      if row <= last {
+        let r = register-slot(t, row, column, tabs)
+        if r.to > r.from or r.to < t.end(row) { r.after = r.after + padding }
+        if not plan.add(r, piece, 0) return false
+        at = r.from + shift + r.before + piece.len()
+        shift = shift + plan.edits.[plan.edits.len - 1].text.len() - (r.to - r.from)
+      } else {
+        plan.remaining = plan.remaining - ending.len() - column - piece.len()
+        if plan.remaining < 0 return false
+        plan.extra.write(ending)
+        plan.extra.write(spaces(column))
+        plan.extra.write(piece)
+        at = t.end(last) + shift + plan.extra.peek().len()
+      }
+      column = next-column
+    }
+    plan.finish(t.end(last))
+    if t.check-patches(plan.edits.as-span(), disk/LIMIT) is :err _ return false
+    self.edit-backwards(plan.edits.as-span())
+    self.moved(at)
+    true
+  }
+}

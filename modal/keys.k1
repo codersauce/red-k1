@@ -143,6 +143,7 @@ ns for app {
       let id = register-id(key)
       if id >= 0 {
         self.vim.target = id
+        self.vim.register-prefix = key.[0]
         self.vim.append = key != key.to-ascii-lower()
         self.pending = ""
       } else self.reset-keys()
@@ -479,6 +480,7 @@ ns for app {
         if k != "<Enter>" and k != "<C-s>" and (not self.mode is :agent) self.key(k)
       },
       :mouse m -> {
+        if m.button != 35 self.cancel-register()
         completion/before-input(self)
         if self.blocked-input.is-empty() and self.mapping.waiting.is-none() and commands/key-prefix(self).is-empty() self.click(m)
       },

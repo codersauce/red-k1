@@ -6,10 +6,15 @@ type visual-extent = { shape: mode, rows: size, columns: size, includes-break: b
 // Some operations need a resolved value in addition to the keystrokes.
 // All retained strings share the tape's lifetime.
 type repeat-action = either { keys, number(number-change), search(search-change), substitute(substitute-command) }
-type vim-change = { keys: tape, extent: visual-extent, action: repeat-action, input-start: size }
+type vim-change = {
+  keys: tape, extent: visual-extent, action: repeat-action, input-start: size,
+  registers: list[saved-insertion], next-register: size
+}
 
 ns for vim-change {
   fn clear(*self) {
+    self.registers = .0
+    self.next-register = 0
     self.keys.clear()
     self.input-start = 0
     self.extent = .0
@@ -30,7 +35,18 @@ ns for vim-change {
   fn inserted(*self): string {
     if self.keys.truncated return ""
     let out = string-builder/new()
-    for s in self.keys.strokes.as-span().drop(self.input-start) {
+    let next: size = 0
+    for s in self.keys.strokes.as-span() {
+      if it-index < self.input-start continue
+      let resolved = false
+      while next < self.registers.len and self.registers.[next].start <= it-index {
+        let saved = self.registers.[next]
+        resolved = true
+        if saved.end > it-index + 1 break
+        if (not saved.value.lines) and not saved.value.block out.write(saved.value.text)
+        next = next + 1
+      }
+      if resolved continue
       if s.paste or literal(s.value) out.write(s.value)
       else if s.value == "<BS>" {
         let text = out.peek()
@@ -123,6 +139,7 @@ ns for app {
       w.cursor = extent.endpoint(self.text(), w.cursor, self.indent-options().tabs())
       self.mode = extent.shape
     }
+    v.last.next-register = 0
     v.repeating = true
     defer {
       if selected and self.visual() self.normal()

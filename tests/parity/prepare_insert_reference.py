@@ -8,10 +8,12 @@ BASE = "80d78e105c2412f0e28e207764455e62c98f24f0"
 REGISTERS = "0479d2da87d19033b1a8225046432ae74315c951"
 KEYS = "e377d27e2185ad91443a099c45ab6e2e5c562bc5"
 ARROWS = "a84185303649cf6cde4c5dec94bf90ee68fa2f4e"
+SUGGESTIONS = "b6baa4b75f53fa90947f4a7a1bdc30d4e329d118"
 TREE = "08127d7ee3a276f387bab2e6e4262cfe42c98071"
+SUGGESTIONS_TREE = "6cc004b5b146289e9da8b767fa7607d932ca4f92"
 
 
-def prepare(source, target):
+def prepare(source, target, after_suggestions=False):
     # Never check out or apply patches in the source or an existing path.
     source = source.resolve(strict=True)
     target = target.absolute()
@@ -53,20 +55,25 @@ def prepare(source, target):
           conflict="src/editor/file_vim.rs")
     apply(KEYS + "^", KEYS, "src", "default_config.toml")
     apply(ARROWS + "^", ARROWS, "src", "default_config.toml")
+    if after_suggestions:
+        apply(SUGGESTIONS + "^", SUGGESTIONS, "src")
     git("diff", "--exit-code")
     git("diff", "--check", BASE)
     git("diff", "--exit-code", BASE, "--", "Cargo.toml", "Cargo.lock")
-    git("diff", "--exit-code", ARROWS, "--", "src/editor/insert_keys.rs",
+    git("diff", "--exit-code", SUGGESTIONS if after_suggestions else ARROWS, "--", "src/editor/insert_keys.rs",
         "src/editor/insert_keys/tests.rs", "src/editor/file_vim/insertion.rs")
     actual = git("write-tree").decode().strip()
-    if actual != TREE:
-        raise RuntimeError(f"Unexpected comparison tree {actual}, expected {TREE}")
+    expected = SUGGESTIONS_TREE if after_suggestions else TREE
+    if actual != expected:
+        raise RuntimeError(f"Unexpected comparison tree {actual}, expected {expected}")
     print(f"Vim Insert comparison ready at {target} with tree {actual}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="local Red clone containing all four commits")
+    parser.add_argument("source", type=Path, help="local Red clone containing the requested commits")
     parser.add_argument("target", type=Path, help="new directory for the comparison only")
+    parser.add_argument("--after-suggestions", action="store_true",
+                        help="also apply the Insert repeat fix from b6baa4b7")
     args = parser.parse_args()
-    prepare(args.source, args.target)
+    prepare(args.source, args.target, args.after_suggestions)

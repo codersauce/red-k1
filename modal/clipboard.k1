@@ -128,8 +128,87 @@ ns for app {
 // keymap, record a second macro key or reuse a different selection.
 type put-kind = either(u8) { vim, direct, multiple }
 type vim-put = { after: bool, kind: put-kind, count: size }
+type clipboard-edit = either {
+  none, put(vim-put), register({ name: string, result: result[?string, string] })
+}
 
 ns for app {
+  fn refresh-clipboard-access(*self) {
+    let c = self.clip.&
+    if c.remote return
+    c.capabilities = clipboard/local(self.config)
+    if c.desktop {
+      let reads = value/yes(value/nested(self.config, "clipboard", "sync_on_paste"), true)
+      c.capabilities.system-write-only = not reads
+      #if k1/platform-linux { c.capabilities.primary = if reads :read-write else :write-only }
+      else { c.capabilities.primary = :unavailable }
+    }
+  }
+
+  // An Insert binding can request a clipboard value on a direct press.
+  // A macro, synthetic prefix or delayed command can only read local data.
+  fn request-register(*self, name: string, direct: bool) {
+    let c = self.clip.&
+    let explicit = name != "\""
+    let disabled = self.clipboard-mode() == "none"
+    if explicit and disabled {
+      self.notice("the clipboard is disabled")
+      return
+    }
+    if (not direct) or disabled or
+       not value/yes(value/nested(self.config, "clipboard", "sync_on_paste"), true) {
+      self.use-register(name, register-id(name))
+      return
+    }
+    if c.transfer.active() or c.proc.pid > 0 or c.reading or c.receipt.owner.non-empty() or c.pending {
+      if not explicit self.use-register(name, 0)
+      else self.say("A clipboard operation is already pending")
+      return
+    }
+    self.refresh-clipboard-access()
+    let caps = c.capabilities
+    let primary = name == "*" and not caps.primary is :unavailable
+    if (if primary caps.primary is :write-only else caps.system-write-only) {
+      self.use-register(name, register-id(name))
+      return
+    }
+    // Only these three static spellings may survive the input frame.
+    let source = if name is { "*" -> "*", "+" -> "+", _ -> "\"" }
+    c.transfer = .0 | .{
+      operation = :vim-register .{ name = source, multiple = self.owns-multi() },
+      target = if primary :primary else :system, owner = self.selection-owner(),
+      started = std/time/read-cpu-counter()
+    }
+    if not c.remote self.local-clipboard()
+  }
+
+  fn receive-register(*self, name: string, reply: result[?string, string]) {
+    let v = self.vim.&
+    if name == "\"" {
+      if reply is :ok :some text {
+        if v.registers.[0].value != text self.set-register(0, text, false, false)
+        if text.is-empty() return
+      }
+      self.use-register(name, 0)
+      if reply is :err why self.paste-warning(why)
+      return
+    }
+    require reply is :ok :some text else {
+      if reply is :err why self.notice("clipboard read failed: $why")
+      else self.notice("nothing in register $name")
+      return
+    }
+    // Native returns plain text. A matching local yank still knows
+    // about rectangular rows and simultaneous selections.
+    for id in [38, 0]: span[size] {
+      if text.non-empty() and v.registers.[id].value == text {
+        self.use-register(name, id)
+        return
+      }
+    }
+    self.apply-register(.{ text, lines = text.ends-with("\n"), block = false })
+  }
+
   fn request-put(*self, put: vim-put) {
     let c = self.clip.&
     if c.transfer.active() { self.say("A clipboard operation is already pending"); return }
@@ -198,6 +277,11 @@ ns for app {
       self.say("Paste destination changed")
       return
     }
+    if t.operation is :vim-register request {
+      if request.multiple != self.owns-multi() { self.say("Paste destination changed"); return }
+      self.edit-input(.{ value = request.name, paste = false }, :register .{ name = request.name, result })
+      return
+    }
     if t.operation is :vim put {
       if (put.kind is :multiple) != self.owns-multi() { self.say("Paste destination changed"); return }
       if result is :ok :some text {
@@ -209,7 +293,7 @@ ns for app {
         if self.vim.registers.[0].value != text self.set-register(0, text, false, false)
       }
       let key = if put.after "p" else "P"
-      self.edit-input(.{ value = key, paste = false }, :some put)
+      self.edit-input(.{ value = key, paste = false }, :put put)
       if result is :err why self.paste-warning(why)
       return
     }

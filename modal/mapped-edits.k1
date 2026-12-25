@@ -165,6 +165,8 @@ ns for app {
           self.operate("d", between(self.view().cursor, self.sideways(true, count)))
         } else self.edit-at-cursor(:delete)
       },
+      "InsertRegister" -> self.await-register(),
+      "InsertFromRegister" -> self.insert-register(value/str(argument, ""), self.direct-command-input()),
       "DeletePreviousWord" or "DeleteToLineStart" -> self.erase-insert(name == "DeletePreviousWord"),
       "DeletePreviousChar" -> self.edit-at-cursor(:backspace),
       "DeleteWord" -> self.edit-at-cursor(:word),

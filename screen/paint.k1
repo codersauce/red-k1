@@ -344,6 +344,8 @@ fn footer(a: *app, f: *frame) {
     f.bar = true
   } else if f.rows > 1 {
     let waiting = commands/key-prefix(a)
+    if a.mode is :insert and a.vim.insertion.register.is-some() { waiting = "Ctrl-r" }
+    if a.vim.register-prefix != '\0' { waiting = "\"${a.vim.register-prefix}" }
     if waiting.is-empty() and not a.hx.enabled {
       let key = if a.pending is {
         "mapping" -> "", "mark" -> "m", "mark-line" -> "'", "mark-byte" -> "`", "register" -> "\"", _ -> a.pending

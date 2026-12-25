@@ -25,7 +25,8 @@ fn inserted-part(old: string, new: string): string {
 
 type insertion = {
   entry: doc/caret, count: size, open: bool, resumed: bool, direct: bool, mapped-motion: bool,
-  boundary: doc/caret, edited: bool, moved: bool, fixed: bool
+  boundary: doc/caret, edited: bool, moved: bool, fixed: bool,
+  register: ?{ owner: selection-owner, direct: bool }
 }
 
 ns for insertion {

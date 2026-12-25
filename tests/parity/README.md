@@ -142,6 +142,16 @@ python3 tests/parity/insert_backwards.py .cache/insert-reference/target/release/
 
 The driver binds Ctrl-W, Ctrl-U and Ctrl-C explicitly for both terminals. It checks every key, two writes and undo. The blocked-arrow checks use a second run without the ineffective key. A one-cell accented prefix checks the column after a keycap. Use `--strict` to see those differences.
 
+For [Insert registers](insert_registers.py), prepare a fresh target with the [repeat fix](https://github.com/codersauce/red/commit/b6baa4b75f53fa90947f4a7a1bdc30d4e329d118). The script verifies tree `6cc004b5`. The earlier tree `08127d7e` still differs on counts and arrow movement around line and block registers.
+
+```fish
+python3 tests/parity/prepare_insert_reference.py --after-suggestions /path/to/red .cache/insert-repeat
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/insert-repeat/Cargo.toml
+python3 tests/parity/insert_registers.py .cache/insert-repeat/target/release/red
+```
+
+Both terminals get explicit Ctrl-R bindings. K1 also enables `vim_register_prefix` so the same Normal keys can fill a named register. The driver compares every styled screen, clipboard event and file before and after undo. The client answers clipboard requests in memory.
+
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 
 Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.

@@ -45,15 +45,7 @@ ns for app {
       self.say("A clipboard operation is already pending")
       return
     }
-    if not c.remote {
-      c.capabilities = clipboard/local(self.config)
-      if c.desktop {
-        let reads = value/yes(value/nested(self.config, "clipboard", "sync_on_paste"), true)
-        c.capabilities.system-write-only = not reads
-        #if k1/platform-linux { c.capabilities.primary = if reads :read-write else :write-only }
-        else { c.capabilities.primary = :unavailable }
-      }
-    }
+    self.refresh-clipboard-access()
     let target: clipboard/target = if name == "*" :primary else :system
     let t = c.transfer.&
     t.* = .0 | .{

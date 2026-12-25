@@ -4,6 +4,8 @@ let REGISTERS: string = "\"abcdefghijklmnopqrstuvwxyz0123456789-+"
 
 type stroke = { value: string, paste: bool }
 type tape = { memory: lifetime/region, strokes: list[stroke], bytes: size, truncated: bool }
+let TAPE_KEYS: size = 65536
+let TAPE_BYTES: size = 16 * 1024 * 1024
 type register-write = either(u8) { yank, remove, numbered, direct }
 type register-data = either { plain, final-cr, multi(span[string]), recording(span[stroke]) }
 type register = {
@@ -82,6 +84,7 @@ type vim = {
   macro-memory: lifetime/bytes,
   registers: array[register, 40],
   target: size,
+  register-prefix: char,
   append: bool,
   depth: size,
   budget: size,
@@ -123,7 +126,7 @@ ns for tape {
 
   fn push(*self, s: stroke) {
     if self.truncated return
-    if self.strokes.len >= 65536 or self.bytes + s.value.len() > 16 * 1024 * 1024 {
+    if self.strokes.len >= TAPE_KEYS or self.bytes + s.value.len() > TAPE_BYTES {
       self.clear()
       self.truncated = true
       return
@@ -314,6 +317,10 @@ ns for app {
   }
 
   fn deliver(*self, s: stroke) {
+    // A paste, dialog or change of input surface ends the one-key wait.
+    self.vim.register-prefix = '\0'
+    let waiting = self.vim.insertion.register.is-some()
+    defer { if waiting self.cancel-register() }
     if (not s.paste) and self.vim.depth == 0 self.panel-copy.dismiss()
     if self.resolving.pending.is-some() completion/before-input(self)
     // A pasted escape and a recorded macro cannot release this guard.
@@ -378,6 +385,13 @@ ns for app {
     if self.dialog-worker() is :some w { self.dialog-input(w, s); return }
     let panel = self.mode is :normal or (self.visual() and self.focused-composer().is-some())
     if panel and self.view-input(s.value, s.paste) return
+    if (not s.paste) and self.vim.insertion.register is :some request and self.mode is :insert and not self.tree.focus {
+      // The name itself advances the input clock. The eventual clipboard
+      // response must still match the clock at the name key.
+      let place = request.owner | .{ input = self.clock.last-input }
+      if not place.current(self) return
+    } else if waiting self.cancel-register()
+    waiting = false
     let v = self.vim.&
     let ready = (self.mode is :normal) and self.op.is-empty() and self.pending.is-empty()
     if v.depth == 0 and v.recording > 0 {
@@ -398,7 +412,7 @@ ns for app {
     self.edit-input(s, :none)
   }
 
-  fn edit-input(*self, s: stroke, paste: ?vim-put) {
+  fn edit-input(*self, s: stroke, effect: clipboard-edit) {
     let id = self.view().buffer-id
     let revision = self.active().data.revision
     let before = self.observe-input()
@@ -410,9 +424,13 @@ ns for app {
       before = :none
     }
     let origin = if self.servers.non-empty() lsp/anchor/capture(self) else lsp/anchor.0
-    if paste is :some put self.apply-put(put)
+    let pending = self.clip.transfer.started
+    if effect is :put put self.apply-put(put)
+    else if effect is :register reply self.receive-register(reply.name, reply.result)
+    else if self.vim.insertion.register.is-some() self.register-key(s.value)
     else if s.paste self.apply-paste(s.value) else self.apply-key(s.value)
-    if self.clip.transfer.operation is :vim _ return
+    if pending != self.clip.transfer.started and
+       (self.clip.transfer.operation is :vim _ or self.clip.transfer.operation is :vim-register _) return
     self.finish-pointer-command()
     // A search motion returns to its operator before the edit is published.
     if operator-search and before.is-some() and not self.mode is :search {

@@ -142,18 +142,27 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 
 ### Vim Insert bindings
 
-K1 keeps the defaults from the pinned editor. To use the newer word and line deletion commands, add these entries under `[keys.insert]` in your settings. The last entry also lets Ctrl-C finish the insertion.
+K1 keeps the defaults from the pinned editor. Add any of these bindings under `[keys.insert]` to use newer Vim commands. Ctrl-C finishes the insertion.
 
 ```toml
 [keys.insert]
 Ctrl-w = "DeletePreviousWord"
 Ctrl-u = "DeleteToLineStart"
+Ctrl-r = "InsertRegister"
+F12 = { InsertFromRegister = "a" }
 Ctrl-c = { EnterMode = "Normal" }
 ```
 
 Ctrl-W deletes the previous word and any spaces after it. Ctrl-U deletes back to the indentation, then to the start of the line. Both stop once at the start of the insertion. Press again to delete older text. At the start of a line, either command joins it to the preceding line.
 
 Try `iabc def`, press Ctrl-W and type `X`. Escape leaves `abc X`. Undo restores `abc def`. A second undo restores the original text. Each cursor keeps its own insertion boundary. A blocked arrow preserves the count for the current change. See the [input and undo checks](../tests/parity/insert_backwards.py).
+
+Ctrl-R waits for one register name. Escape cancels that wait and leaves you in Insert mode. F12 in this example inserts register `a` directly. To try it without a named register, yank a word with `yiw`, move to another line, press `i`, then Ctrl-R and `0`. Dot repeats the inserted text even if a later yank changes the register.
+
+- Character registers insert literal text. Whole lines go above the current line. Blocks start at the caret’s display column, splitting tabs into spaces when needed. With several cursors, each gets its own block row.
+- `+` asks for the system clipboard. `*` asks for the primary selection and uses the system clipboard when the client lacks a primary selection. K1 requires clipboard access and `clipboard.sync_on_paste` for external reads, even if a client advertises read access. This keeps the setting consistent across session clients and the local terminal. A late reply cannot follow a changed edit target. Macros cannot request new clipboard contents.
+
+See the [register comparison](../tests/parity/insert_registers.py) and [input lifetime tests](../tests/insert-registers.k1).
 
 ### Inspecting editor state
 

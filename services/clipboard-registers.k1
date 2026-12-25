@@ -22,7 +22,8 @@ fn local(config: json): capabilities {
 }
 
 type operation = either(u8) {
-  idle, vim(editor/vim-put), yank, yank-primary, delete, change, before, after, replace, insert,
+  idle, vim(editor/vim-put), vim-register({ name: string, multiple: bool }),
+  yank, yank-primary, delete, change, before, after, replace, insert,
   query, repeat-search(bool), check-history(bool), write-history(bool),
   play-macro, record-macro
 }

@@ -67,7 +67,7 @@ NAMED_KEYS = {"<F12>": {"function": 12}, "<Up>": "up", "<Down>": "down", "<BS>":
 
 
 def input_event(key, sequence, case):
-    ctrl = {"\x03": "c", "\x07": "g", "\x0e": "n", "\x10": "p", "\x12": "r",
+    ctrl = {"\x03": "c", "\x07": "g", "\x0e": "n", "\x0f": "o", "\x10": "p", "\x12": "r",
             "\x14": "t", "\x15": "u", "\x16": "v", "\x17": "w"}
     codes = {"\r": "enter", "\x1b": "escape", **NAMED_KEYS}
     if isinstance(key, Mouse):

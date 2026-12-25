@@ -1,0 +1,343 @@
+#if k1/test ns test-insert-registers {
+  use test-editor/keys
+
+  fn editing(text: string): *editor/app {
+    let a = editor/new()
+    a.explicit = config/parse("[keys.insert]\nCtrl-r='InsertRegister'\nF12={InsertFromRegister='a'}\nCtrl-w='DeletePreviousWord'\nCtrl-u='DeleteToLineStart'\n").!
+    a.config = config/BUILTIN.merge(a.explicit)
+    let _ = a.install("example.txt", text, :none)
+    a.layout()
+    a
+  }
+
+  fn(test-runtime) a-register-key-inserts-control-characters-literally-and-undoes-with-the-word() {
+    let a = editing("word\n")
+    defer editor/destroy(a)
+    let raw = "a\tb${terminal/codepoint(27)}c${terminal/codepoint(23)}d"
+    a.set-register(1, raw, false, false)
+    keys(a, ["i", "x", "<C-r>", "<C-o>", "A", "!", "<Esc>"])
+    assert(a.text().matches("x$raw!word\n"))
+    a.key("u")
+    assert(a.text().matches("word\n"))
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) a-register-name-takes-one-key-before-an-insert-binding() {
+    for cancel in ["<Esc>", "<BS>", "<F12>", "<Left>", "<Tab>", "<C-u>"]: span[string] {
+      let a = editing("abc\n")
+      defer editor/destroy(a)
+      a.set-register(1, "missing", false, false)
+      keys(a, ["i", "<C-r>", cancel, "a", "<Esc>"])
+      assert(a.text().matches("aabc\n"))
+    }
+  }
+
+  fn(test-runtime) an-insert-register-does-not-survive-a-paste-or-changed-document() {
+    let a = editing("word\n")
+    defer editor/destroy(a)
+    a.set-register(1, "wrong", false, false)
+    keys(a, ["i", "<C-r>"])
+    a.paste("abc")
+    keys(a, ["a", "<C-r>"])
+    assert(a.edit(0, 0, "!"))
+    a.key("a")
+    assert(a.text().matches("!abcaword\n"))
+  }
+
+  fn(test-runtime) a-direct-register-mapping-and-dot-retain-the-first-value() {
+    let a = editing("aa\nbb\n")
+    defer editor/destroy(a)
+    a.set-register(1, "old", false, false)
+    keys(a, ["i", "<F12>", "!", "<Esc>"])
+    a.set-register(1, "new", false, false)
+    keys(a, ["j", "0", "."])
+    assert(a.text().matches("old!aa\nold!bb\n"))
+    a.key("u")
+    assert(a.text().matches("old!aa\nbb\n"))
+  }
+
+  fn(test-runtime) a-count-repeats-the-inserted-text-and-skips-an-empty-register() {
+    let a = editing("row\n")
+    defer editor/destroy(a)
+    a.set-register(1, "あ", false, false)
+    keys(a, ["3", "i", "<C-r>", "a", "<C-r>", "b", "!", "<Esc>"])
+    assert(a.text().matches("あ!あ!あ!row\n"))
+  }
+
+  fn(test-runtime) a-line-register-goes-above-the-original-row-and-keeps-its-ending() {
+    let a = editing("aa\r\nkey\r\n")
+    defer editor/destroy(a)
+    a.set-register(12, "one\n two\n", true, false)
+    keys(a, ["j", "l", "2", "i", "<C-r>", "l", "!", "<Esc>"])
+    assert(a.text().matches("aa\r\none\r\n two\r\none\r\n two\r\n!!key\r\n"))
+    a.key("u")
+    assert(a.text().matches("aa\r\nkey\r\n"))
+  }
+
+  fn(test-runtime) register-blocks-split-tabs-and-preserve-wide-characters() {
+    let a = editing("xy\n\tz\n猫!\n")
+    defer editor/destroy(a)
+    a.set-register(2, "a\nbb\nc\n", false, true)
+    keys(a, ["l", "i", "<C-r>", "b", "!", "<Esc>"])
+    assert(a.text().matches("xa y\n bb   z\n猫c! !\n"))
+    a.key("u")
+    assert(a.text().matches("xy\n\tz\n猫!\n"))
+  }
+
+  fn(test-runtime) a-counted-register-block-continues-at-its-last-caret() {
+    let a = editing("first\n")
+    defer editor/destroy(a)
+    a.set-register(2, "a\nbb\n", false, true)
+    keys(a, ["l", "2", "i", "<C-r>", "b", "!", "<Esc>"])
+    assert(a.text().matches("fa irst\n bba\n   bb!!\n"))
+    a.key("u")
+    assert(a.text().matches("first\n"))
+  }
+
+  fn(test-runtime) a-multi-register-restores-segments-with-embedded-breaks() {
+    let a = editing("one\none\none\n")
+    defer editor/destroy(a)
+    a.set-multi-register(1, ["α\nβ", "γ"])
+    keys(a, ["<C-n>", "<C-n>", "i", "<C-r>", "a", "!", "<Esc>"])
+    assert(a.text().matches("α\nβ!one\nγ!one\none\n"))
+    a.key("u")
+    assert(a.text().matches("one\none\none\n"))
+  }
+
+  fn attached(): *editor/app {
+    let a = editing("one\ntwo\n")
+    a.clip.remote = true
+    a.clip.capabilities = .{ primary = :read-write, system-write-only = false, acknowledge = true }
+    a
+  }
+
+  fn press(a: *editor/app, key: string) {
+    let mark = mem/current-arena().mark()
+    a.event(:key key.copied())
+    mem/current-arena().pop-to-mark(mark)
+  }
+
+  fn(test-runtime) the-requested-register-uses-the-available-clipboard-and-repeat-keeps-its-text() {
+    let before = lifetime/census/live
+    for choice in ["+", "*", "fallback", "\""]: span[string] {
+      let a = attached()
+      if choice == "fallback" { a.clip.capabilities.primary = :unavailable }
+      press(a, "i")
+      press(a, "<C-r>")
+      press(a, if (choice == "fallback") "*" else choice)
+      assert(a.clip.transfer.active())
+      assert((a.clip.transfer.target is :primary) == (choice == "*"))
+      let answer = mem/current-arena().mark()
+      a.clipboard-reply(:ok :some "first".copied())
+      mem/current-arena().pop-to-mark(answer)
+      assert(not a.clip.transfer.active())
+      press(a, "<Esc>")
+      a.set-register(0, "later", false, false)
+      keys(a, ["j", "0"])
+      press(a, ".")
+      assert(not a.clip.transfer.active())
+      assert(a.text().matches("firstone\nfirsttwo\n"))
+      a.key("u")
+      assert(a.text().matches("firstone\ntwo\n"))
+      editor/destroy(a)
+    }
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-late-register-cannot-follow-a-move-or-displace-the-next-value-on-repeat() {
+    let a = attached()
+    defer editor/destroy(a)
+    press(a, "i")
+    press(a, "<C-r>")
+    press(a, "+")
+    assert(a.clip.transfer.active())
+    press(a, "X")
+    a.clipboard-reply(:ok :some "wrong")
+    assert(a.text().matches("Xone\ntwo\n"))
+    assert(not a.clip.transfer.active())
+    a.set-register(1, "!", false, false)
+    keys(a, ["<C-r>", "a", "<Esc>", "j", "0", "."])
+    assert(a.text().matches("X!one\nX!two\n"))
+  }
+
+  fn(test-runtime) a-register-reply-never-overwrites-the-next-owner-or-the-local-register() {
+    for change in ["split", "move", "edit", "mode"]: span[string] {
+      let a = attached()
+      defer editor/destroy(a)
+      a.set-register(0, "local", false, false)
+      press(a, "i")
+      press(a, "<C-r>")
+      press(a, "\"")
+      assert(a.clip.transfer.active())
+      if change is {
+        "split" -> assert(a.split(true)),
+        "move" -> { press(a, "<Right>"); press(a, "<Left>") },
+        "edit" -> assert(a.edit(0, 0, "!")),
+        _ -> press(a, "<Esc>")
+      }
+      let revision = a.active().data.revision
+      a.clipboard-reply(:ok :some "late")
+      assert-equals(a.msg, "Paste destination changed")
+      assert-equals(a.active().data.revision, revision)
+      assert-equals(a.vim.registers.[0].value, "local")
+      assert(not a.clip.transfer.active())
+    }
+  }
+
+  fn(test-runtime) synthetic-or-write-only-input-has-no-clipboard-read-authority() {
+    let a = attached()
+    defer editor/destroy(a)
+    press(a, "i")
+    a.key("<C-r>")
+    press(a, "+")
+    assert(not a.clip.transfer.active())
+    press(a, "<C-r>")
+    a.event(:repeat "*")
+    assert(not a.clip.transfer.active())
+    a.clip.capabilities.system-write-only = true
+    press(a, "<C-r>")
+    press(a, "+")
+    assert(not a.clip.transfer.active())
+    a.clip.capabilities.primary = :write-only
+    press(a, "<C-r>")
+    press(a, "*")
+    assert(not a.clip.transfer.active())
+    assert(a.text().matches("one\ntwo\n"))
+  }
+
+  fn(test-runtime) empty-text-and-stale-shape-have-distinct-clipboard-results() {
+    let a = attached()
+    defer editor/destroy(a)
+    a.set-register(0, "X\nYZ\n", false, true)
+    press(a, "i")
+    press(a, "<C-r>")
+    press(a, "+")
+    a.clipboard-reply(:ok :some "")
+    assert(a.text().matches("one\ntwo\n"))
+    press(a, "<C-r>")
+    press(a, "+")
+    a.clipboard-reply(:ok :some "A\nB\n")
+    assert(a.text().matches("A\nB\none\ntwo\n"))
+    press(a, "<C-r>")
+    press(a, "+")
+    a.clipboard-reply(:ok :some "X\nYZ\n")
+    assert(a.text().matches("A\nB\nX one\nYZtwo\n"))
+    keys(a, ["<Esc>", "u"])
+    assert(a.text().matches("one\ntwo\n"))
+  }
+
+  fn(test-runtime) a-register-stops-at-the-same-place-after-an-insert-arrow() {
+    let a = editing("first\nhello world\n")
+    defer editor/destroy(a)
+    a.set-register(2, "a\nbc\n", false, true)
+    keys(a, ["l", "i", "<C-r>", "b", "<Right>", "x", "<C-u>", "Z", "<Esc>"])
+    assert(a.text().matches("fa irst\nhbceZllo world\n"))
+  }
+
+  fn(test-runtime) each-cursor-can-delete-just-its-inserted-block-row() {
+    let a = editing("one two\none two\n")
+    defer editor/destroy(a)
+    a.set-register(2, "X\nYZ\n", false, true)
+    keys(a, ["<C-n>", "<C-n>", "a", "<C-r>", "b"])
+    assert(a.text().matches("oneX two\noneYZ two\n"))
+    a.key("<C-w>")
+    assert(a.text().matches("one two\none two\n"))
+    a.key("<C-w>")
+    assert(a.text().matches(" two\n two\n"))
+  }
+
+  fn(test-runtime) inserted-characters-replace-a-snippet-field-without-expanding-tabs() {
+    let a = editing("")
+    defer editor/destroy(a)
+    a.set-register(1, "new\tvalue", false, false)
+    test-vim-snippets/example(a, "call(\${1:name})\$0")
+    keys(a, ["<C-r>", "a"])
+    assert(a.text().matches("call(new\tvalue)foo\n"))
+  }
+
+  fn(test-runtime) an-unbound-control-r-keeps-the-pinned-default() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let _ = a.install("example.txt", "abc\n", :none)
+    a.set-register(1, "missing", false, false)
+    keys(a, ["i", "<C-r>", "a", "<Esc>"])
+    assert(a.text().matches("raabc\n"))
+  }
+
+  fn(test-runtime) an-altgr-letter-can-name-a-register() {
+    let a = editing("abc\n")
+    defer editor/destroy(a)
+    a.set-register(1, "name", false, false)
+    keys(a, ["i", "<C-r>", "<C-A-a>", "<Esc>"])
+    assert(a.text().matches("nameabc\n"))
+  }
+
+  fn(test-runtime) a-recorded-insert-cannot-ask-for-another-clipboard-read() {
+    let a = attached()
+    defer editor/destroy(a)
+    for key in ["q", "q", "i", "<C-r>", "\""]: span[string] { press(a, key) }
+    assert(a.clip.transfer.active())
+    a.clipboard-reply(:ok :some "first")
+    for key in ["<Esc>", "q", "j", "0", "@", "q"]: span[string] { press(a, key) }
+    assert(not a.clip.transfer.active())
+    assert(a.text().matches("firstone\nfirsttwo\n"))
+  }
+
+  fn(test-runtime) a-lost-clipboard-read-cannot-erase-or-insert-into-a-different-selection-set() {
+    let a = attached()
+    defer editor/destroy(a)
+    keys(a, ["<C-n>", "a"])
+    assert(a.owns-multi())
+    press(a, "<C-r>")
+    press(a, "+")
+    assert(a.clip.transfer.active())
+    a.clear-multi()
+    a.clipboard-reply(:ok :some "late")
+    assert(a.text().matches("one\ntwo\n"))
+    assert(not a.clip.transfer.active())
+  }
+
+  fn(test-runtime) the-insert-limit-is-checked-before-writing-a-counted-row() {
+    let a = editing("original\n")
+    defer editor/destroy(a)
+    a.set-register(1, editor/spaces(1024).concat("\n"), true, false)
+    keys(a, ["i"])
+    a.vim.insertion.count = 100000
+    keys(a, ["<C-r>", "a"])
+    assert(a.error and a.text().matches("original\n"))
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) replay-data-is-bounded-and-released-with-each-change() {
+    let before = lifetime/census/live
+    let a = editing("abc\n")
+    a.set-register(1, "abc", false, false)
+    for 0.until(32) {
+      keys(a, ["i", "<C-r>", "a", "<Esc>"])
+      assert-equals(a.vim.last.registers.len, 1)
+      assert-equals(a.vim.last.registers.[0].value.text, "abc")
+      assert(a.vim.capture.registers.is-empty())
+    }
+    keys(a, ["i", "<C-r>"])
+    a.vim.capture.keys.bytes = editor/TAPE_BYTES - 2
+    a.key("a")
+    assert(a.vim.capture.keys.truncated)
+    keys(a, ["<Esc>", "i", "x", "<Esc>"])
+    assert(a.vim.last.registers.is-empty())
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) releasing-the-mouse-cancels-the-prefix-for-typing-and-for-dot() {
+    let a = editing("one\ntwo\n")
+    defer editor/destroy(a)
+    a.set-register(1, "wrong", false, false)
+    keys(a, ["i", "<C-r>"])
+    a.event(:mouse .{ button = 0, x = 4, y = 0, release = true })
+    keys(a, ["a", "<Esc>"])
+    assert(a.text().matches("aone\ntwo\n"))
+    keys(a, ["j", "0", "."])
+    assert(a.text().matches("aone\natwo\n"))
+  }
+}
