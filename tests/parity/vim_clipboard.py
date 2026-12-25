@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from clipboard_session import attached, input_event, read, respond, send
+from clipboard_session import Mouse, attached, input_event, read, respond, send
 from welcome import BINARY
 
 PAIR = "\x0e\x0e"
@@ -21,7 +21,7 @@ class Paste:
 
 @dataclass(frozen=True)
 class Case:
-    steps: tuple[str | Paste, ...]
+    steps: tuple[str | Paste | Mouse, ...]
     saved: str
     original: str = TEXT
     undone: str | None = None
@@ -176,7 +176,7 @@ def trial(exe, reference, name, case=None):
             if isinstance(step, str) and step.startswith("="):
                 values["system"] = step[1:]
                 continue
-            for key in ([step] if isinstance(step, Paste) or step == "<F12>" else step):
+            for key in ([step] if isinstance(step, (Paste, Mouse)) or step == "<F12>" else step):
                 sequence += 1
                 if isinstance(key, Paste):
                     send(stream, dict(type="input", sequence=sequence, event=dict(kind="paste", text=key.text)))

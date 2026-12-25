@@ -42,6 +42,79 @@
 }
 
 #if k1/test ns test-text-mouse {
+  fn(test-runtime) escape-after-typing-at-a-click-lands-on-the-last-letter() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let b = a.install("", "abcdef\n", :none)
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["5", "l", "i"])
+    let press = terminal/mouse.{ button = 0, release = false, x = 6, y = 0 }
+    a.event(:mouse press)
+    a.event(:mouse(press | .{ release = true }))
+    test-editor/keys(a, ["X", "<Esc>"])
+    assert-equals(a.view().cursor, 2)
+    a.key("x")
+    assert(b.data.text.matches("abcdef\n"))
+    a.key("u")
+    assert(b.data.text.matches("abXcdef\n"))
+  }
+
+  fn(test-runtime) clicking-in-insert-keeps-navigation-and-a-separate-undo-target() {
+    for key in ["<Left>", "<Right>", "<Delete>", ""]: span[string] {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      let b = a.install("", "abcdef\n", :none)
+      let _ = editor/paint(a)
+      test-editor/keys(a, ["i", "Q"])
+      let down = terminal/mouse.{ button = 0, release = false, x = 6, y = 0 }
+      a.event(:mouse down)
+      a.event(:mouse(down | .{ release = true }))
+      if key.non-empty() a.key(key)
+      test-editor/keys(a, ["M", "<Esc>"])
+      let expected = if key is {
+        "<Left>" -> "QMabcdef\n", "<Right>" -> "QabMcdef\n", "<Delete>" -> "QaMcdef\n", _ -> "QaMbcdef\n"
+      }
+      assert(b.data.text.matches(expected))
+      a.key("u")
+      assert(b.data.text.matches("Qabcdef\n"))
+      a.key("u")
+      assert(b.data.text.matches("abcdef\n"))
+    }
+  }
+
+  fn(test-runtime) escape-after-mouse-insert-return-keeps-the-live-edit-target() {
+    for command in ["d", "x", "c", "y", "<Esc>"]: span[string] {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      let b = a.install("", "abcdef\n", :none)
+      let _ = editor/paint(a)
+      a.key("i")
+      a.event(:mouse .{ button = 0, x = 5, y = 0, release = false })
+      a.event(:mouse .{ button = 0, x = 7, y = 0, release = true })
+      assert(a.mode is :visual)
+      a.key(command)
+      assert(a.mode is :insert)
+      a.key("<Esc>")
+      assert-equals(a.view().cursor, if command == "<Esc>" 3 else 1)
+      a.key("x")
+      let expected = if command is { "y" -> "acdef\n", "<Esc>" -> "abcef\n", _ -> "af\n" }
+      assert(b.data.text.matches(expected))
+      a.key("u")
+      if command != "y" and command != "<Esc>" {
+        assert(b.data.text.matches("aef\n"))
+        a.key("u")
+      }
+      assert(b.data.text.matches("abcdef\n"))
+    }
+  }
+
   fn(test-runtime) insertion-after-a-pointer-selection-belongs-to-the-same-document-and-window() {
     let baseline = lifetime/census/live
     for leave in ["<Esc>", "d", "c", "switch", "split"]: span[string] {

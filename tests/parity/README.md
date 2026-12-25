@@ -473,6 +473,8 @@ Run `python3 tests/parity/window_bars.py .cache/reference/target/release/red` to
 
 Run `python3 tests/parity/mouse_selection.py .cache/reference/target/release/red` for Vim mouse selection. Compare the styled screen, cursor, pasted selection and file after undo. Save-time formatting is disabled here so spaces at the selection boundary survive the write. [Interruptions](../text-mouse.k1) cover changes of focus, window size and document revision.
 
+Run `python3 tests/parity/mouse_clipboard.py .cache/editor-update/target/release/red` for the exact clipboard requests, styled cells, written bytes and undo after pointer gestures. The client keeps the clipboard in memory. Check the next `x` after returning to Insert, and compare a mapped arrow with immediate Escape. Four CRLF cases also replay the press on the last visible letter. Use `--strict` to see the raw differences in the press and position reports.
+
 Run `python3 tests/parity/mouse_scroll.py .cache/reference/target/release/red` to check pointer capture in Vim and Helix. Cross a divider, hold the pointer outside the window, release, reconnect, delete and undo. Compare settled rows and saved bytes because the owners publish intermediate frames on different schedules. The [timer test](../text-mouse.k1) advances 32 times without sleeping and checks that focus loss, resize, release and disconnect stop the selection.
 
 Run `python3 tests/parity/mouse_insert.py .cache/reference/target/release/red` to start a selection while typing. Check Insert-mode return after Escape, yank, delete and change, including a drag to the end of the last line. Save after typing and after each undo. Delete commits before typing resumes. Change and replacement text share a transaction.

@@ -2,6 +2,7 @@
 
 import base64
 from contextlib import contextmanager
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import socket
@@ -52,11 +53,23 @@ def attached(exe, reference, text, options, *, filename="demo.txt"):
                     assert read(stream)["type"] == "stopped"
 
 
+@dataclass(frozen=True)
+class Mouse:
+    kind: str
+    column: int
+    row: int
+    modifiers: str = ""
+
+
 def input_event(key, sequence, case):
     ctrl = {"\x0e": "n", "\x12": "r", "\x16": "v"}
     codes = {"\r": "enter", "\x1b": "escape", "<F12>": {"function": 12}}
-    code = codes.get(key, {"character": ctrl.get(key, key)})
-    event = dict(kind="key", code=code, modifiers=["control"] if key in ctrl else [])
+    if isinstance(key, Mouse):
+        report = dict(kind={key.kind: "Left"}, column=key.column, row=key.row, modifiers=key.modifiers)
+        event = dict(kind="mouse", event=report)
+    else:
+        code = codes.get(key, {"character": ctrl.get(key, key)})
+        event = dict(kind="key", code=code, modifiers=["control"] if key in ctrl else [])
     msg = dict(type="input", sequence=sequence, event=event)
     if case != "legacy":
         primary = {"write-only": "write_only", "unavailable": "unavailable"}.get(case, "read_write")

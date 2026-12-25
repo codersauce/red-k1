@@ -91,9 +91,11 @@ ns for app {
     let owned = selection.owns(self.view())
     if owned and self.visual() return
     self.mouse-selection = .0
-    // A change already opened its insertion transaction. Deletion has
-    // committed, so subsequent typing starts a separate undo group.
-    if owned and selection.insert and self.mode is :normal { self.start-insert(self.view().cursor) }
+    if (not owned) or not selection.insert return
+    // A mouse selection returns directly to Insert. Escape without
+    // typing keeps this entry point. Change already owns an undo group.
+    if self.mode is :normal { self.enter-insert(self.view().cursor, direct = true) }
+    else if self.mode is :insert { self.vim.insertion.direct = true }
   }
 
   fn count-click(*self, m: terminal/mouse): size {
