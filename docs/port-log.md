@@ -196,6 +196,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping the first input while a Lua listener registers
+
+At `1f5f445e` (tree `e25614f09739`), K1 retains early input for the initial configured Lua worker, window and document generation. After registration, the bounded queue accepts input only for declared listeners. Before dispatch, K1 [checks the subscription and the original view](architecture.md#memory-ownership) again. A stale startup observation can record an event in the plugin’s shared settings but cannot edit the document, move the cursor or write workspace history.
+
+Two new [sanitizer tests](../tests/plugin-changes.k1) failed before the change. An intermediate Mac development build passed 25 of 28 checks, missing three existing prompt tests. All 28 passed after checking the initial view and again after adding the identity and generation checks. All 33 plugin process tests passed.
+
+The Mac development comparison passed 25 of 25 groups against complete Rust `80d78e10` (`7f2a213e0d81`). It covered 12 plugin event histories, 16 request histories with 54 styled screens, 35 reload histories with 148 grids and 86 snapshots, and 51 searches with 372 reference callbacks including one manual preview control.
+
 ### Repeating a multiple-cursor edit at the next Vim cursor
 
 At `4360c6c3` (tree `4ac99177c9b3`), dot after a multiple-cursor `i` or `a` repeats the literal text and accepted edits at the new cursor. Keys that did nothing stay ignored. Repeating an Insert register uses the original text. Repeating `p` or `P` uses the current local register. Neither reads the system clipboard.
@@ -300,7 +308,9 @@ The extra comparisons used the complete Linux Rust `80d78e10` terminal.
 - Only the bare launch differed in the three headless cases per editor. Rust reported operating system error 2 and exited with status 1. K1 exited with status 0. Only Rust queried `tput` for columns and lines in the fixture that supplied it.
 - Under tmux 3.3a, the K1 placeholder count failed at line 91 of [tmux_images.py](../tests/parity/tmux_images.py). A separate Kitty stream test matched 68 of 76 stages directly, with one split, two crop and five tmux controls. Three private RPC clipboard checks passed.
 
-The early-edit discrepancy remains open.
+**Focused early-edit diagnostics.** Two repeats on the same Debian executable (`7cb43d122cbd`) again missed `EnterSearch`. The first timing probe lacked the `time` import. The corrected probe recorded six immediate misses in K1 and six successful callbacks in Rust. Two K1 trials each at 25 and 80 ms also missed the event. Both 250 ms trials received it. The initial wrapper itself failed on an unset `rc`.
+
+A later trace alongside the three tmux repeats recorded four immediate K1 misses and all four Rust callbacks. Both K1 trials delayed by 250 ms received the event. At the first immediate key no startup write had completed. The two delayed trials had reached 35 and 36 writes. The timing observations do not establish the original cause. The [later listener change](#keeping-the-first-input-while-a-lua-listener-registers) was checked separately on Mac.
 
 **Focused tmux rerun.** With the unchanged Debian executable (`7cb43d122cbd`), tmux 3.3a produced 384 occurrences of the placeholder in the raw stream for 128 displayed cells in the first frame. The counts held in two trials with a 180 ms wait and with 600 and 800 ms quiet intervals. The outer stream wrote each base character, backed up and repainted after the first combining mark, then repeated the backspace and repaint for the second mark. The pane contained each complete cell once.
 
