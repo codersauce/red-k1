@@ -269,6 +269,10 @@ The archived terminal (`77db1683af26`) passed 37 of 37 comparison groups against
 
 Static checks at `d46e2516` passed for the Windows x64 console and GUI (`8e808ca0d872`, `c55920ef78cf`) and the Intel Mac terminal and desktop (`44c04297a7eb`, `e3ff44a3b7bf`). These checks did not run the binaries.
 
+**Debian 12 terminal at `d46e2516`.** The four-vCPU x86-64 QEMU guest with loopback only reported `PROCESS_FAILED` during additional comparisons. The process suite itself passed 645 tests with seven skips out of 652 in 586.348 seconds.
+
+The ordinary, optimized and sanitizer runs each passed 1,158 tests. Both self-checks and all 22 keyboard checks passed. The host verified the exported package (`1894e73bdf73`) and the identical built and installed terminals (`7cb43d122cbd`). Each passed 63 replays. The highest listed glibc symbol version was `GLIBC_2.34`.
+
 ### Anchoring Kitty images to text cells inside tmux
 
 At `67b64514` (tree `044c3991`), explicitly setting `markdown_images = "kitty"` inside tmux anchors images to text cells in the pane. With focus events enabled, K1 resends visible images when the pane regains focus. This mode needs a Kitty-compatible terminal, true color and tmux passthrough. K1 leaves automatic detection and tmux settings unchanged.
