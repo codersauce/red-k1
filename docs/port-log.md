@@ -210,6 +210,8 @@ The Mac development build passed `make check`, 15 focused tests in both ordinary
 
 All 22 comparison groups passed against complete Rust `80d78e10` (`7f2a213e0d81`), including 136 direct workspace requests and ten controls, 379 screens, 364 file checks per editor and 226 document notifications. Both that terminal and published Red 0.17.0 matched 22 file probes, including seven accepted requests, and 12 UTF-16 batches with 31 frames and 31 directory snapshots per editor.
 
+Static checks at `7f269d2` verified the subsystems, resources and DLLs for the Windows x64 console (`c0a26d22a811`) and GUI (`fbf2335d1391`). The Intel Mac terminal (`945dde78050c`) and desktop (`f390a99e7702`) passed header and signature checks. These checks did not launch the applications.
+
 ### Adding several Vim cursors with one count
 
 On four equal lines, pressing `2` then Ctrl-Down now adds two cursors below the original one. Before `cc9022d` (tree `7d12774b`), both that sequence and its F7 mapping added only one. Rows too short for the requested column stay untouched. The [K1 cases](../tests/vim-multi.k1) also cover an insertion point after the final newline. Tab followed by Ctrl-N can still select the word on the last visible line.
@@ -230,7 +232,12 @@ The wider comparison passed all 24 groups against complete Rust `80d78e10` (`7f2
 
 **Separate Mac archive comparison.** At `07a300c`, the archive passed the check and build steps. Its terminal (`24b81db047d0`) passed all 20 comparison groups against the complete Rust terminal. This run grouped the same 22 file cases, 12 dense edit histories and 146 workspace requests differently.
 
-**First Debian 12 run.** The x86-64 run at `07a300c` used 1,873 exported inputs. The ordinary suite passed 1,068 of 1,069 tests and reported `NORMAL_FAILED`. After a file permission change, the mode check in [workspace-requests.k1](../tests/workspace-requests.k1) at line 313 stopped with `opt.get on None`. The cause remains open.
+**First Debian 12 run.** The x86-64 run at `07a300c` used 1,873 exported inputs. Both the ordinary and optimized suites passed 1,068 of 1,069 tests. The same [workspace test](../tests/workspace-requests.k1) stopped with `opt.get on None` at two different permission checks.
+
+- The ordinary run reported `NORMAL_FAILED` at line 313 after `publish()`.
+- The optimized run reported `OPT_FAILED` at line 324 after `rollback()`.
+
+Neither run recorded the timing of the permission changes. The [equal-timestamp experiment](#checking-permissions-before-moving-a-workspace-file) could account for both outcomes. Their original cause remains open.
 
 ### Marking pasted text before terminal startup queries
 
