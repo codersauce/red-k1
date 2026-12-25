@@ -206,6 +206,8 @@ Before the final test changes, each `--strict` run matched 1,285 frames directly
 
 A separate terminal probe expected one undo to restore a file after multiple edits. That cleanup check failed. The repeat checked saved bytes through every undo in all 17 scenarios, plus eight separate cases per reference. These exploratory runs remain outside the comparison totals.
 
+The frozen Mac terminal at `3816c65` (`272acaca7d01`) passed all 51 comparison groups against `7f2a213e0d81`. It repeated the 91 mouse clipboard histories with the same controls and all 87 [pointer histories](#reporting-the-caret-for-rectangular-selections-on-macos). The 89 [Vim clipboard histories](../tests/parity/vim_clipboard.py) checked 1,020 styled frames, 91 clipboard events and 178 saves.
+
 ### Reporting the caret for rectangular selections on macOS
 
 At `b056d83` (tree `bcfee327d19c`), K1 reports `VisualBlock` mode and the active caret to AppKit. A single continuous range across a rectangle would include text outside the selection and a line number. The [K1 test](../desktop/accessibility.k1) checks the caret in a fresh file and after three earlier selections.
@@ -272,6 +274,10 @@ In a separate source export, a [test-only Rust probe](../tools/revide_wheel.rs) 
 The frozen Apple Silicon archive at `da40faa` (terminal SHA-256 prefix `5b7ff4395730`) passed self-check, 22 keyboard checks, 63 replays and 1,031 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 273.680 seconds. The desktop passed strict signature verification. Its hidden AppKit `--desktop-test` checked wheel magnitude and fractional scrolling through the native event handler and captured a 1080×680 PNG. The benchmark took 2,236 ms for 100,000 moves and redraws while a guest and other checks ran.
 
 Static checks at `da40faa` verified x86-64 architecture and local signatures for the Intel Mac terminal (`1ef2e69c398f`) and desktop (`227ded26364b`). The Windows x64 console (`932b36a13885`) and GUI (`f10df73a7b80`) passed subsystem, resource and DLL checks. These checks did not launch the binaries.
+
+**Windows under Wine 8.** An offline guest with Symbola verified seven input hashes three times and ran the same `da40faa` console and GUI builds. The [Windows smoke test](../tests/windows_smoke.py) ran `--desktop-test`. The [Windows input check](../desktop/window-win.c) sent wheel messages to its own window. The [desktop bridge](../desktop/bridge.k1) ignored the Ctrl gesture and received the next two reports as +3 and −¼ ticks. This was synthetic input under Wine. Native Windows and physical devices remain unverified.
+
+Console, protected write, worker, filter, filetype, Lua, tool, export and cleanup checks passed. The recovery test preserved a prepared 1,010-byte draft and kept names differing by case separate. The host verified the 1072×634 frame (`8c589e8f4423`) and the 160×168 picture (`33eea2a9457e`), including orientation, seams, corner colors and transparency.
 
 ### Copying fields from a Markdown reply table
 
