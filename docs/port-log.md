@@ -276,6 +276,15 @@ After the [buffer driver](../tests/parity/lua_buffers.py) waited for the request
 
 The test-only change at `ebcdd7c` also waits for [picker dismissal and status](../tests/parity/lua_picker.py) and the [composer message](../tests/parity/lua_composer.py). It retains the exact screen, callback, file and history checks. Twenty picker groups, seven composer groups and six paired picker repeats passed. Both executables stayed unchanged for the final **82 of 82** groups. The causes of the earlier differences remain open.
 
+**Debian 12 terminal.** A headless QEMU guest with loopback verified 1,828 source inputs from `e248fa5`. Both self-checks and 22 keyboard checks passed. Ordinary, optimized and sanitizer runs passed 999 tests each. Of 627 process tests, 620 passed and seven skipped in 544.123 seconds. The guest and host verified the package (`dc61da098f74`). The built and installed terminals were byte-identical (`475abb139df8`) and passed 63 replays each.
+
+The guest completed the following comparisons against the full Linux Rust `80d78e10` terminal (`3618bfeba7cc`).
+
+- Of 14 Lua command histories, 11 matched directly and three checked protected outcomes separately. Each editor made 28 verified saves.
+- Five [Lua read histories](../tests/parity/lua_reads.py) covered 17 matching screens, eight live replies and two offline fixtures. Separate checks covered two #550 block highlights and two #548 control screens.
+- Three [Lua context cases](../tests/parity/lua_context.py) yielded two identical replies and two identical styled screens. The driver separately checked one #548 marker and one #550 block context.
+- [Agent search](../tests/parity/agent_search.py) matched 18 visible screens and cursors with two local turns per editor.
+
 ### Searching sent prompts and answers
 
 At `2049e9c` (tree `391a8ef4`), press Tab in a conversation to read the transcript. Search forward with `/` or backward with `?`. Matching is literal and case-sensitive across soft wraps. Results include sent prompts and answers. Queued prompts, plain logs and tool activity stay outside the search. The composer keeps its unsent draft.
