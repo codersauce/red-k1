@@ -84,12 +84,21 @@ def timed(ed):
 
 def counts(ed):
     # Host key groups and editing operators have different cancellation rules.
-    for command in ["2g", "2 ", "2" + WINDOW, "2d", "2z", "2[", "2Qz", "2 h", "2 e",
-                    "vg", "v ", "Vg"]:
+    groups = {
+        "2g": "g", "2 ": "Space", "2" + WINDOW: "Ctrl-w", "2d": None, "2z": "z", "2[": "[",
+        "2Qz": "Q z", "2 h": "Space h", "2 e": "Space e", "vg": "g", "v ": "Space", "Vg": "g",
+    }
+    for command, title in groups.items():
         for key in (command, ESC, "j"):
             ed.send(key, frame=False)
-            settle(ed, 0.17)
-            yield (command, key), menu_grid(ed, BOX)
+            visible = key == command and title is not None
+            if visible:
+                # The nested menu can arrive after its parent. The timing
+                # case above independently checks the configured delay.
+                ed.sees(f"{title} · keymaps")
+            else:
+                settle(ed, 0.17)
+            yield (command, key), snapshot(ed, visible)
         if not ed.lines[ed.rows - 1].startswith(" NORMAL "):
             ed.send(ESC, frame=False)
             settle(ed)
