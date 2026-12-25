@@ -260,6 +260,22 @@ results in the [port log](../docs/port-log.md).
   The hint menu and the actual command used the same table. No region
   stayed allocated for a finished wait.
 
+## 2026-12-25 · Terminal settings and output at 2c40666
+
+- **Keep the mode on the handle.** K1’s `opaque[128, 8]` gives each
+  [POSIX terminal](../terminal/tty.k1) aligned storage for the attributes
+  saved on entry. The [adapter](../native/posix.c) checks the size and
+  alignment of `struct termios` at compile time. Resuming after suspension
+  takes a fresh snapshot, so the editor can restore changes the shell
+  made while it was stopped.
+- **Separate display cleanup from ordinary writes.** In K1 v2026.12.02
+  the POSIX writer retries `EINTR`. That can put a stopped editor right
+  back into a write that has no reader. [Terminal output](../terminal/device.k1)
+  now checks for shutdown between writes. Only reset sequences can
+  use the remaining space. Applying the mode immediately also avoids
+  waiting for a reader before the first frame. The [tests](../tests/terminal_test.py)
+  cover a stopped reader, a slow one that resumes and suspension.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
@@ -303,6 +319,7 @@ results in the [port log](../docs/port-log.md).
 | e248fa5 | 132,302 | 4,500 |
 | d706b65 | 134,168 | 4,500 |
 | 2a7787d | 134,804 | 4,547 |
+| 2c40666 | 137,088 | 4,608 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -390,6 +407,8 @@ Count physical lines, including comments, blanks and tests. Use
 | d706b65 | Desktop | 249 ms | 267 ms |
 | 2a7787d | Terminal | 256 ms | 270 ms |
 | 2a7787d | Desktop | 253 ms | 266 ms |
+| 2c40666 | Terminal | 259 ms | 270 ms |
+| 2c40666 | Desktop | 262 ms | 278 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -525,6 +544,16 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | 2a7787d | `./tools/k1 check .` | 6.63 s | 0.23 s | 0.23 s |
 | 2a7787d | `./tools/k1 build .` | 6.82 s | 0.76 s | 0.77 s |
 | 2a7787d | `./tools/k1 build . --optimize` | 12.69 s | 2.63 s | 4.18 s |
+| 2c40666 | `./tools/k1 check .` | 6.25 s | 0.23 s | 0.23 s |
+| 2c40666 | `./tools/k1 build .` | 6.60 s | 0.74 s | 0.75 s |
+| 2c40666 | `./tools/k1 build . --optimize` | 12.82 s | 2.76 s | 4.29 s |
+
+At `2c40666`, the optimized edits took 7.18, 4.29 and 4.28 s. All six
+edited binaries printed the expected version. Uncached checks excluded
+6.201 s of terminal setup and 6.661 s of desktop setup. No guest or
+parallel K1 build ran. The one-minute load average rose from 7.15 to 10.25.
+This run includes the POSIX terminal change and other edits, so it cannot
+isolate the effect of dropping the libuv dependency.
 
 At `2a7787d`, the optimized edits took 7.04, 4.18 and 4.16 s. All six
 edited binaries reported their new version. Uncached checks excluded
