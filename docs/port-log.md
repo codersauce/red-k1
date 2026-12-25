@@ -212,6 +212,18 @@ Before the final refactor, all 98 positions were also checked by deleting with `
 
 **Frozen Mac comparison.** The `161d663` terminal (`f36e895749d0`) passed all 77 groups against `7f2a213e0d81`, with the earlier counts for the seven sets of scripts. The separate `make verify` run stopped at a Git reset timeout. Of 628 process tests, 624 passed, three skipped and one timed out.
 
+**Mac retry.** The timed-out test passed 12 of 12 isolated repeats. The separate `make -o build verify sanitize desktop bench` run kept both the original executable (`f36e895749d0`) and tests unchanged. It passed self-check, 22 keyboard checks, 63 replays and 1,039 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 285.885 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,074 ms for 100,000 moves and redraws with a guest and diagnostics running.
+
+**Git reset notices remain under investigation.** Every diagnostic trial preserved the file and index. The warning did not always appear.
+
+| Mac diagnostic at `161d663` | Notices seen | File and index preserved |
+| --- | ---: | ---: |
+| Original frozen executable | 35 of 36 | 36 of 36 |
+| Same executable with a temporary Git wrapper logging commands | 61 of 64 | 64 of 64 |
+| Separate build tracing callbacks | 65 of 72 | 72 of 72 |
+
+The wrapper recorded no `git apply` without `--check`. In the traced build, seven missed notices coincided with a revision change. Two occurred when requesting a warning, four when returning with a staged warning and one when starting the next process. The original timeout had no trace, so its cause remains open.
+
 ### Keeping the next Vim edit on target after dragging in Insert mode
 
 Start with `abcdef`, press `i`, drag across `bcd` and press `d`. The file now reads `aef`. At `3816c65` (tree `02e11752`), Escape keeps the cursor on `e`, so the next `x` leaves `af`. The earlier K1 build left `ef`. A [focused test](../tests/text-mouse.k1) first found the cursor at offset zero instead of one.
