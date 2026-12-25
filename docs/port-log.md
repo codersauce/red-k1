@@ -188,6 +188,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Waiting for a second key in Vim
+
+At `2a7787d` (tree `91b10851`), `SetWaitingKey` looks up the next key in the table supplied by the binding. For example, the following setting makes F12 followed by `x` move the cursor right.
+
+```toml
+keys.normal.F12 = { SetWaitingKey = { x = "MoveRight" } }
+```
+
+An unmatched key ends the wait without running its usual action. A nested binding can open another menu. The configuration check rejects a bare action where the next-key table belongs. A [reload test](../tests/key-hints.k1) checked that K1 releases the waiting state over 48 cycles.
+
+The first 35 histories against Rust `80d78e10` matched 149 screens and 29 of 70 saves. The final Mac development [comparison](../tests/parity/mapped_waiting.py) ran 66 histories against each of the complete Rust terminal (`7f2a213e0d81`) and published Red 0.17.0.
+
+- Each run matched 989 screens and 127 saves per editor directly. Another 37 screens and five saves per editor used separate checks with a letter as the macro prefix, a paste without a pending shortcut or a regular nested movement in Insert mode.
+- In earlier strict runs of five cases per reference, 42 screens matched and 37 differed. Five saves matched and five differed.
+
+The wider development run passed all 45 groups against the complete terminal. Separate [key hint checks](../tests/parity/key_hints.py) matched 107 screens including 60 styled popups against that terminal, and seven screens including six styled popups against the release. K1 passed `make check` and 1,044 sanitizer tests. The CLI and macro plugin process checks had 49 passes and one skip.
+
 ### Keeping a Vim count with its binding
 
 At `d57bcd8` (tree `558d59cd`), a resolved binding consumes the count even when its action takes no count. A count repeats a whole sequence, including any repetition inside it. For example, with F6 bound to a vertical split, `2` then F6 creates two new panes. The next `i!` inserts one exclamation mark. Moving a divider requires an active resize.
