@@ -1,0 +1,72 @@
+"""Prepare the isolated Vim Insert comparison from a local Rust Red clone."""
+
+import argparse
+from pathlib import Path
+import subprocess
+
+BASE = "80d78e105c2412f0e28e207764455e62c98f24f0"
+REGISTERS = "0479d2da87d19033b1a8225046432ae74315c951"
+KEYS = "e377d27e2185ad91443a099c45ab6e2e5c562bc5"
+ARROWS = "a84185303649cf6cde4c5dec94bf90ee68fa2f4e"
+TREE = "08127d7ee3a276f387bab2e6e4262cfe42c98071"
+
+
+def prepare(source, target):
+    # Never check out or apply patches in the source or an existing path.
+    source = source.resolve(strict=True)
+    target = target.absolute()
+    target.mkdir(mode=0o700)
+    subprocess.run(["git", "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout",
+                    "--", source, target], check=True)
+
+    def git(*args, **options):
+        return subprocess.check_output(["git", *args], cwd=target, **options)
+
+    git("checkout", "--quiet", "--detach", BASE)
+    print(target.resolve(), git("rev-parse", "HEAD").decode().strip())
+
+    def apply(start, end, *paths, conflict=None):
+        patch = git("diff", "--no-color", "--no-ext-diff", start, end, "--", *paths)
+        try:
+            git("apply", "--3way", input=patch, stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as error:
+            pending = git("diff", "--name-only", "--diff-filter=U").decode().splitlines()
+            if not conflict or pending != [conflict]:
+                raise RuntimeError(error.stderr.decode()) from error
+            path = target / conflict
+            left, both = path.read_text().split("<<<<<<< ours\n")
+            _, right = both.split("=======\n")
+            incoming, tail = right.split(">>>>>>> theirs\n")
+            if conflict == "src/editor.rs":
+                # Keep the renamed line-ending helper. The pinned source
+                # has no users of the adjacent rope line-length helper.
+                incoming = incoming[incoming.index("/// Rewrites the line feeds"):]
+            else:
+                # Block insertion uses TextPosition. The old host has no
+                # case-transform or block-range methods needing these imports.
+                incoming = incoming.replace("CaseTransform, ", "").replace("use std::ops::Range;\n", "")
+            path.write_text(left + incoming + tail)
+            git("add", "--", conflict)
+
+    apply(REGISTERS + "^", REGISTERS, "src", "default_config.toml", conflict="src/editor.rs")
+    apply(REGISTERS, KEYS + "^", "src/editor/file_vim.rs", "src/editor/file_vim/apply.rs",
+          conflict="src/editor/file_vim.rs")
+    apply(KEYS + "^", KEYS, "src", "default_config.toml")
+    apply(ARROWS + "^", ARROWS, "src", "default_config.toml")
+    git("diff", "--exit-code")
+    git("diff", "--check", BASE)
+    git("diff", "--exit-code", BASE, "--", "Cargo.toml", "Cargo.lock")
+    git("diff", "--exit-code", ARROWS, "--", "src/editor/insert_keys.rs",
+        "src/editor/insert_keys/tests.rs", "src/editor/file_vim/insertion.rs")
+    actual = git("write-tree").decode().strip()
+    if actual != TREE:
+        raise RuntimeError(f"Unexpected comparison tree {actual}, expected {TREE}")
+    print(f"Vim Insert comparison ready at {target} with tree {actual}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="local Red clone containing all four commits")
+    parser.add_argument("target", type=Path, help="new directory for the comparison only")
+    args = parser.parse_args()
+    prepare(args.source, args.target)

@@ -97,7 +97,11 @@ fn location(v: json): bool {
 }
 
 fn single(v: json): bool {
-  if v is :str name return value/prop(ACTIONS, canonical(name)) == "unit"
+  if v is :str name {
+    // Later Vim Insert actions are available through explicit bindings.
+    if name == "DeletePreviousWord" or name == "DeleteToLineStart" return true
+    return value/prop(ACTIONS, canonical(name)) == "unit"
+  }
   require v is :object fields and fields.len() == 1 else { return false }
   let field = fields.[0]
   let name = canonical(field.key)

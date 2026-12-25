@@ -175,14 +175,17 @@ fn default-cause(m: mode, prefix: string, s: stroke): string {
 }
 
 ns for app {
+  fn omit-insert-binding(*self) {
+    if self.vim.repeating or not self.mapping.running return
+    let keys = self.vim.capture.keys.&
+    keys.strokes.len = self.mapping.capture-start.min(keys.strokes.len)
+  }
+
   // Keep typed text on both sides of a save, but never replay the write.
   // A refused Save As can become an overwrite after another buffer closes.
   fn allow-file-command(*self): bool {
     if self.vim.repeating return false
-    if self.mapping.running and self.mode is :insert and not self.hx.enabled {
-      let keys = self.vim.capture.keys.&
-      keys.strokes.len = self.mapping.capture-start.min(keys.strokes.len)
-    }
+    if self.mode is :insert and not self.hx.enabled { self.omit-insert-binding() }
     true
   }
 

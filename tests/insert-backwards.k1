@@ -1,0 +1,114 @@
+#if k1/test ns test-insert-backwards {
+  use test-editor/keys
+
+  fn editing(text: string): *editor/app {
+    let a = editor/new()
+    a.explicit = config/parse("[keys.insert]\nCtrl-w='DeletePreviousWord'\nCtrl-u='DeleteToLineStart'\n").!
+    a.config = config/BUILTIN.merge(a.explicit)
+    let _ = a.install("example.txt", text, :none)
+    a
+  }
+
+  fn(test-runtime) the-last-word-includes-trailing-spaces-and-whole-graphemes() {
+    for pair in [
+      ["", "     "], ["one ", "écho  "], ["one", "…“” "], ["one。", "猫猫"],
+      ["ab漢字", "かな"], ["あ", "カタ"], ["ab", "한국"], ["foo", "👍🏽👩‍👧"],
+      ["foo ", "ab12_"], ["¢", "az"], ["", "a²³"], ["a", "⁰⁴"], ["x", "⠊⠙"], ["abc", "□□"]
+    ]: span[array[string, 2]] {
+      let prefix = pair.[0]
+      assert-equals(editor/prior-insert-word(prefix.concat(pair.[1])), prefix.len())
+    }
+  }
+
+  fn(test-runtime) deleting-an-insertion-then-an-older-word-takes-two-undo-steps() {
+    let a = editing("foo bar baz\n")
+    defer editor/destroy(a)
+    keys(a, ["8", "l", "i", "a", "b", "<C-w>", "<C-w>", "X", "<Esc>"])
+    assert(a.text().matches("foo Xbaz\n"))
+    a.key("u")
+    assert(a.text().matches("foo bar baz\n"))
+    a.key("u")
+    assert(a.text().matches("foo bar abbaz\n"))
+    a.key("u")
+    assert(a.text().matches("foo bar baz\n"))
+    assert(not a.active().data.dirty)
+  }
+
+  fn(test-runtime) erasing-after-an-arrow-keeps-the-insertion-boundary() {
+    let a = editing("keep this\n")
+    defer editor/destroy(a)
+    keys(a, ["A", " ", "f", "o", "o", "<Left>", "x", "<C-u>", "X", "<Esc>"])
+    assert(a.text().matches("keep thisXo\n"))
+    a.key("u")
+    assert(a.text().matches("keep this foxo\n"))
+  }
+
+  fn(test-runtime) a-line-start-deletion-removes-one-complete-separator() {
+    for key in ["<C-w>", "<C-u>"]: span[string] {
+      let a = editing("one two\r\nthree\r\n")
+      defer editor/destroy(a)
+      keys(a, ["j", "i", key, "!", "<Esc>"])
+      assert(a.text().matches("one two!three\r\n"))
+      assert-equals(a.view().cursor, 7)
+      a.key("u")
+      assert(a.text().matches("one two\r\nthree\r\n"))
+    }
+  }
+
+  fn(test-runtime) a-missed-deletion-cannot-remove-text-when-dot-runs-elsewhere() {
+    for key in ["<C-w>", "<C-u>"]: span[string] {
+      let a = editing("first line\nmiddle banana\n")
+      defer editor/destroy(a)
+      keys(a, ["i", key, "X", "<Esc>", "j", "\$", "."])
+      assert(a.text().matches("Xfirst line\nmiddle bananXa\n"))
+      a.key("u")
+      assert(a.text().matches("Xfirst line\nmiddle banana\n"))
+    }
+  }
+
+  fn(test-runtime) a-count-and-dot-never-resurrect-the-erased-part() {
+    let a = editing("foo\nbar\n")
+    defer editor/destroy(a)
+    keys(a, ["3", "i", "a", "b", " ", "<C-w>", "X", "<Esc>", "j", "0", "."])
+    assert(a.text().matches("XXXfoo\nXXXbar\n"))
+    a.key("u")
+    assert(a.text().matches("XXXfoo\nbar\n"))
+  }
+
+  fn(test-runtime) a-backwards-deletion-respects-the-selected-snippet-field() {
+    let a = editing("")
+    defer editor/destroy(a)
+    test-vim-snippets/example(a, "call(\${1:name})\$0")
+    a.key("<C-w>")
+    assert(a.text().matches("call()foo\n"))
+    a.key("X")
+    assert(a.text().matches("call(X)foo\n"))
+  }
+
+  fn(test-runtime) each-cursor-stops-at-the-beginning-of-its-own-text() {
+    let before = lifetime/census/live
+    let a = editing("one two\none two\none two\n")
+    keys(a, ["<C-n>", "<C-n>", "a", "É", "猫", "<C-w>"])
+    assert(a.text().matches("oneÉ two\noneÉ two\none two\n"))
+    a.key("<C-w>")
+    assert(a.text().matches("one two\none two\none two\n"))
+    a.key("<C-w>")
+    assert(a.text().matches(" two\n two\none two\n"))
+    keys(a, ["X", "<Esc>", "u"])
+    assert(a.text().matches("one two\none two\none two\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-long-pasted-word-is-removed-in-one-edit() {
+    let a = editing("keep\n")
+    defer editor/destroy(a)
+    a.key("A")
+    a.paste(editor/repeated("猫", 12000))
+    a.key("<C-w>")
+    assert(a.text().matches("keep\n"))
+    assert-equals(a.active().data.pending.changes.len, 1)
+    keys(a, ["<Esc>", "u"])
+    assert-equals(a.text().len(), 36005)
+  }
+}

@@ -677,6 +677,9 @@ ns for app {
     let edit = syntax/replacing(t, from, to, insert.len())
     let shift = b.syntax.can-shift(b.data.&, from, to, insert)
     require b.data.replace(revision, from, to, insert) is :some d else { return false }
+    if self.mode is :insert and (not self.hx.enabled) and self.view().buffer-id == b.data.id {
+      self.vim.insertion.note-edit()
+    }
     b.syntax.update(t, revision, edit, shift)
     self.track(b, [d], b.data.pending.&, undo = false)
     self.reports.track(b, d)

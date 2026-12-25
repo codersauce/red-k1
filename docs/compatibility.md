@@ -71,7 +71,7 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 - **Lua filetype rules.** A matching `[[filetypes.rules]]` callback can inspect `path`, `contents` (up to 100 lines and 16 KiB), and the first 16 regex captures. Return `true` to use the rule’s filetype or a valid filetype string to override it. Other results and runtime failures fall through. The editor evaluates rules off the input thread. Each receives a fresh Lua environment without file, process, network, module or editor access. A batch has a 2 MiB request limit and a 1.5 second deadline.
 - **Line endings.** LF starts a new row. CRLF stays together. A lone CR remains visible inside the row. Opening a line with `o` or pressing Enter inserts LF, so files can have mixed endings. Language servers count a lone CR as a line break. K1 translates between those positions and editor bytes.
 - **[Insert arrows](../tests/parity/insert_indentation.py).** An arrow that cannot move leaves the insertion in one undo step. Dot repeats the whole insertion, as in Vim and Neovim. Moving inside a new line keeps its indentation. Moving off the line removes untouched padding. K1 keeps whitespace you type or paste, including the first line of a longer paste. In the Rust comparisons, a blocked arrow could shorten the repeat and leaving Insert could erase pasted spaces.
-- **Default keys.** Escape preserves an idle Normal-mode count. In Vim file Insert mode, an unbound modified character inserts its text at each cursor. For example, Ctrl-W types `w`. Ctrl-C types `c` when no active command handles it. Use Escape to leave Insert mode. Custom mappings take precedence.
+- **Default keys.** Escape preserves an idle Normal-mode count. In Vim file Insert mode, an unbound modified character inserts its text at each cursor. For example, Ctrl-W types `w`. Ctrl-C types `c` when no active command handles it. Use Escape to leave Insert mode. [Custom Insert mappings](#vim-insert-bindings) take precedence.
 - **[Modified letters](../tests/parity/shifted_shortcuts.py).** In Vim, `Ctrl-Shift-p` and `Alt-x` open Commands. `Ctrl-p` opens Find Files. The K1 terminal keeps Shift for shortcuts even when the terminal supplies an alternate uppercase character. For an unbound modified letter in Insert mode, K1 keeps the supplied case. With only Shift and a lowercase ASCII key code, K1 treats the key as uppercase. In Vim Normal mode, Shift-X deletes the previous character even when the terminal omits the uppercase alternate. The `keys` inspector follows the Rust report format and can show the shifted character without a separate Shift flag.
 - **[Messages and status line](../tests/parity/vim_routes.py).** In Vim Normal mode, press `Space m` for Messages or `Space s` for Statusline Layout. Escape closes either view. Your Normal mappings take precedence.
 - **[Modified arrows](../tests/parity/vim_modified_moves.py).** After a Vim operator, Ctrl-Left supplies a one-character left motion. With no operator, Ctrl-Left and Ctrl-Right do nothing by default. Set `vim_extra_keys = true` to move by words in Normal and Insert mode.
@@ -139,6 +139,21 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 - **Release notes.** `:changelog` and `:whats-new` open the bundled [Red K1 changelog](../CHANGELOG.md). Tab switches between highlights and details. By default the open panel requests the matching release from `fcoury/red-k1` on GitHub. Set `fetch_release_notes = false` to keep the panel offline. A failed request leaves the bundled content available.
 - **Updates.** `red-k1 update --check` looks for the latest stable K1 release. `:update` runs the updater in a child process and retains the outcome in `:jobs`. This preview ships without a trusted release key or a standalone installation receipt. An ordinary source build cannot replace itself. Desktop packages need their own installer. See [update verification](testing.md#verify-an-update-offline).
 - **Distribution.** Local packages ran on Apple Silicon macOS and Debian x86-64 under QEMU. Intel Mac binaries passed architecture and signature checks only. Windows x86-64 builds use MinGW. The terminal ZIP and desktop installer ran in a disposable Wine profile. Native Intel Mac and Windows validation, release signing and notarization remain open. See [builds and checks](testing.md#cross-build-for-intel-macs-and-windows).
+
+### Vim Insert bindings
+
+K1 keeps the defaults from the pinned editor. To use the newer word and line deletion commands, add these entries under `[keys.insert]` in your settings. The last entry also lets Ctrl-C finish the insertion.
+
+```toml
+[keys.insert]
+Ctrl-w = "DeletePreviousWord"
+Ctrl-u = "DeleteToLineStart"
+Ctrl-c = { EnterMode = "Normal" }
+```
+
+Ctrl-W deletes the previous word and any spaces after it. Ctrl-U deletes back to the indentation, then to the start of the line. Both stop once at the start of the insertion. Press again to delete older text. At the start of a line, either command joins it to the preceding line.
+
+Try `iabc def`, press Ctrl-W and type `X`. Escape leaves `abc X`. Undo restores `abc def`. A second undo restores the original text. Each cursor keeps its own insertion boundary. A blocked arrow preserves the count for the current change. See the [input and undo checks](../tests/parity/insert_backwards.py).
 
 ### Inspecting editor state
 

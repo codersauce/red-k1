@@ -23,6 +23,24 @@ fn inserted-part(old: string, new: string): string {
   new.slice(left, new.len() - right)
 }
 
+type insertion = {
+  entry: doc/caret, count: size, open: bool, resumed: bool, direct: bool, mapped-motion: bool,
+  boundary: doc/caret, edited: bool, moved: bool, fixed: bool
+}
+
+ns for insertion {
+  // Deletion stops once where typing began. Typing farther right of
+  // that point keeps the original stop, even after an arrow move.
+  fn note-edit(*self) {
+    if self.moved and not self.fixed {
+      if self.edited and self.entry.x > self.boundary.x { self.fixed = true }
+      else { self.boundary = self.entry }
+    }
+    self.moved = false
+    self.edited = true
+  }
+}
+
 ns for app {
   fn start-insert(*self, at: size) {
     self.enter-insert(at, direct = false)
@@ -35,7 +53,8 @@ ns for app {
     self.vim.block = :none
     self.mode = :insert
     self.moved(at)
-    self.vim.insertion = .0 | .{ direct, entry = self.text().caret-at(self.view().cursor) }
+    let entry = self.text().caret-at(self.view().cursor)
+    self.vim.insertion = .0 | .{ direct, entry, boundary = entry }
   }
 
   fn type-text(*self, value: string) {
@@ -67,7 +86,13 @@ ns for app {
     self.vim.insertion = .0
     let repeats = insertion.count - 1
     if repeats > 0 {
-      let typed = if self.vim.repeating self.vim.last.inserted() else self.vim.capture.inserted()
+      // A backwards edit can take back a whole word or a line break.
+      // Repeat only the text still between the entry and the caret.
+      let typed = if insertion.fixed {
+        let entry = insertion.entry
+        let start = grapheme-at(text, entry.y, entry.x)
+        text.slice(start.min(original), original)
+      } else if self.vim.repeating self.vim.last.inserted() else self.vim.capture.inserted()
       let unit = if insertion.open "\n".concat(typed) else typed
       if typed.non-empty() and repeats <= (disk/LIMIT - text.len()) / unit.len() {
         self.type-text(repeated(unit, repeats))
@@ -120,7 +145,10 @@ ns for app {
       self.moved(start + indent.len())
     }
     self.adjust-indent(row + (if below 1 else 0), false)
-    self.vim.insertion.entry = self.text().caret-at(self.view().cursor)
+    let entry = self.text().caret-at(self.view().cursor)
+    self.vim.insertion.entry = entry
+    self.vim.insertion.boundary = entry | .{ x = 0 }
+    self.vim.insertion.edited = false
   }
 
   fn insert-whitespace(*self, tab: bool) {
@@ -134,8 +162,7 @@ ns for app {
     if record and mapped {
       // A binding can span several physical keys. Dot repeats the bytes
       // inserted here even if the next tab stop has a different width.
-      let tape = capture.keys.&
-      tape.strokes.len = self.mapping.capture-start.min(tape.strokes.len)
+      self.omit-insert-binding()
     }
     // A tab can only rewrite the whitespace before the cursor. Enter
     // can also trim or reindent the rest of the current line.
@@ -154,12 +181,18 @@ ns for app {
     let t = self.text()
     let at = self.view().cursor
     let version = self.active().data.revision
+    let row = t.row(at)
+    let join = backspace and at > 0 and at == t.start(row)
     if not backspace {
       if self.edit(at, next-byte(t, at), "") self.moved(after-cluster(t, at))
     } else if self.vim.repeating {
       let start = prev-byte(t, at)
       if self.edit(start, at, "") self.moved(after-cluster(t, start))
     } else self.edit-tab(true)
+    if join and version != self.active().data.revision {
+      let input = self.vim.insertion.&
+      if (not input.fixed) and input.boundary.y == row { input.boundary = t.caret-at(self.view().cursor) }
+    }
     // A missed deletion at the start or end of the buffer must not
     // become a real deletion when dot runs at a different position.
     if (not self.vim.repeating) and version == self.active().data.revision {
@@ -221,12 +254,16 @@ ns for app {
     else { end = doc/map-anchor(from, self.clear-generated-indent()) }
     let _ = b.data.commit(end)
     if captured self.split-insert()
-    self.resume-insert(t.caret-at(w.cursor), false)
+    self.begin-labeled(:user, "insert")
+    self.vim.insertion = self.vim.insertion | .{
+      entry = t.caret-at(w.cursor), count = 0, open = false, resumed = true,
+      direct = false, mapped-motion = false, moved = true
+    }
   }
 
   fn resume-insert(*self, entry: doc/caret, mapped: bool) {
     self.begin-labeled(:user, "insert")
-    self.vim.insertion = .0 | .{ entry, resumed = true, mapped-motion = mapped }
+    self.vim.insertion = .0 | .{ entry, boundary = entry, resumed = true, mapped-motion = mapped }
   }
 
   // The trailing Insert row appears only when the caret reaches it.

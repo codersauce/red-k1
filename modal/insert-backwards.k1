@@ -1,0 +1,142 @@
+// Word and line deletions in a Vim Insert binding.
+ns editor
+
+type insert-word = either(u8) {
+  space, keyword, punctuation, emoji, superscript, subscript, braille, hiragana, katakana, han, hangul
+}
+
+// Classify the first scalar of the complete grapheme. Vim considers
+// adjacent Han, Hiragana, Katakana and Hangul runs separate words.
+fn insert-class(cp: i32): insert-word {
+  if unicode/whitespace(cp) return :space
+  if cp < 256 return if keyword-char(cp) :keyword else :punctuation
+  if cp >= 0x2070 and cp <= 0x207f return :superscript
+  if cp >= 0x2080 and cp <= 0x2094 return :subscript
+  if cp >= 0x2800 and cp <= 0x28ff return :braille
+  if (cp >= 0x2000 and cp <= 0x206f) or (cp >= 0x20a0 and cp <= 0x2998) or
+     (cp >= 0x2e00 and cp <= 0x2e7f) or (cp >= 0x3001 and cp <= 0x3020) or
+     (cp >= 0xfe30 and cp <= 0xfe6b) or (cp >= 0xff00 and cp <= 0xff0f) or
+     (cp >= 0xff1a and cp <= 0xff20) or (cp >= 0xff3b and cp <= 0xff40) or
+     (cp >= 0xff5b and cp <= 0xff65) return :punctuation
+  if cp >= 0x3040 and cp <= 0x309f return :hiragana
+  if cp >= 0x30a0 and cp <= 0x30ff return :katakana
+  if (cp >= 0x3300 and cp <= 0x9fff) or (cp >= 0xf900 and cp <= 0xfaff) or
+     (cp >= 0x20000 and cp <= 0x3ffff) return :han
+  if cp >= 0xac00 and cp <= 0xd7a3 return :hangul
+  if cp >= 0x1f000 and cp <= 0x1faff return :emoji
+  :keyword
+}
+
+// Most words end close to the cursor. Limit the backwards scan so
+// a single long word still takes just one full pass over the line.
+fn prior-insert-word(text: string): size {
+  let edge = text.len()
+  let word: insert-word = :space
+  let limit = (edge - 64).max(0)
+  while edge > limit {
+    let c = text.[edge - 1].as-u8()
+    if c >= 128 break
+    if edge > 1 and text.[edge - 2].as-u8() >= 128 {
+      // A prepend character can share a grapheme with this ASCII byte.
+      let left = unicode/scalar-start(text, edge - 1)
+      if unicode/next(text, left, 0, 1).end >= edge break
+    }
+    let kind = insert-class(c.as[i32])
+    if (not word is :space) and kind != word return edge
+    word = kind
+    edge = edge - 1
+  }
+  if edge == 0 return 0
+  scan-last-word(text)
+}
+
+// Keep the start of the final non-space run. One forward pass avoids
+// rescanning a long Unicode word for each preceding grapheme.
+fn scan-last-word(text: string): size {
+  let start: size = 0
+  let at: size = 0
+  let prior: insert-word = :space
+  while at < text.len() {
+    let cp = unicode/decode(text, at).value
+    let kind = insert-class(cp)
+    if (not kind is :space) and kind != prior { start = at }
+    prior = kind
+    if cp < 128 and (at + 1 == text.len() or text.[at + 1].as-u8() < 128) { at = at + 1 }
+    else { at = unicode/next(text, at, 0, 1).end }
+  }
+  start
+}
+
+fn erase-target(t: *doc/text, at: size, word: bool, stop: size): size {
+  let row = t.row(at)
+  let start = t.start(row)
+  if at == start return prev-byte(t, at)
+  let before = t.slice(start, at)
+  let offset = if word prior-insert-word(before) else {
+    let n = before.take-while(fn c. c == ' ' or c == '\t').len()
+    if n < before.len() n else 0
+  }
+  let target = start + offset
+  if stop < at target.max(stop) else target
+}
+
+ns for app {
+  fn erase-insert(*self, word: bool) {
+    if (not self.mode is :insert) or self.hx.enabled return
+    let b = self.active()
+    if self.block-edit(b, "Buffer is read-only") return
+    self.completion.close()
+    let at = self.view().cursor
+    let t = self.text()
+    // An interactive deletion owns an undo step. During dot the
+    // enclosing repeat owns the entire change, including deletions.
+    if not self.vim.repeating {
+      let _ = b.data.commit(at)
+      self.begin-labeled(:user, "insert")
+    }
+    if self.active-snippet() and self.snippet.replace {
+      let _ = self.snippet-input("<BS>", false)
+      return
+    }
+    let multi = self.owns-multi()
+    if multi and b.selected.ranges.non-empty() {
+      let targets: list[multi-target] = []
+      let typed = self.multi.typed.as-span()
+      for r in b.selected.ranges {
+        let end = r.lo()
+        let start = if it-index < typed.len() end - typed.[it-index] else end
+        let from = erase-target(t, end, word, start)
+        targets.append(.{ index = it-index, range = .{ anchor = from, head = end }, value = :some "" })
+      }
+      self.multi-apply(targets.&, :backspace)
+      return
+    }
+    let boundary = self.vim.insertion.boundary
+    let stop = if boundary.y == t.row(at) grapheme-at(t, boundary.y, boundary.x) else 0
+    let target = erase-target(t, at, word, stop)
+    // A miss at the start of a file must stay harmless when dot runs
+    // at a different cursor. Keep the surrounding typed text.
+    if target == at { self.omit-insert-binding(); return }
+    let entry = self.vim.insertion.entry
+    let older = target < grapheme-at(t, entry.y, entry.x)
+    let join = at == t.start(t.row(at))
+    if self.edit(target, at, "") {
+      self.moved(after-cluster(t, target))
+      // Enter can retire all secondary cursors without ending the
+      // insertion. Escape still commits at the surviving cursor.
+      if multi { self.multi.revision = b.data.revision }
+      let cursor = t.caret-at(self.view().cursor)
+      let input = self.vim.insertion.&
+      input.fixed = true
+      input.moved = false
+      if (cursor.y == boundary.y and cursor.x < boundary.x) or (self.vim.repeating and join) {
+        input.boundary = cursor
+      }
+      if older {
+        input.entry = cursor
+        input.count = 1
+        self.vim.block = :none
+      }
+    }
+  }
+}

@@ -58,7 +58,7 @@ ns for multi-edit {
 
   // Coincident cursors still have distinct heads while selecting. After
   // deletion or typing, keep a single insertion point for the next key.
-  fn collapse(*self, t: *doc/text, lines: span[directed]) {
+  fn collapse(*self, t: *doc/text, lines: span[directed], typed: *list[size]) {
     let n: size = 0
     let previous: size = -1
     let active = self.primary
@@ -70,10 +70,31 @@ ns for multi-edit {
         self.ranges.[n] = r
         n = n + 1
       }
+      // If two cursors meet, keep the last one's insertion boundary.
+      if typed.non-empty() { typed.[n - 1] = typed.[it-index] }
       if it-index == active { self.primary = n - 1 }
       previous = key
     }
     self.ranges.len = n
+    if typed.non-empty() { typed.len = n }
+  }
+}
+
+ns for multi {
+  // Retain only byte counts. The edit plan sorts its targets for
+  // publication, while these counts follow selection order.
+  fn track-typing(*self, cursors: span[directed], targets: span[multi-target]) {
+    if self.typed.len != cursors.len() {
+      self.typed.clear()
+      self.memory.reserve(self.typed.&, cursors.len())
+      for _ in cursors { self.typed.append-in(self.memory.space(), 0) }
+    }
+    for part in targets {
+      let i = part.index
+      let removed = (cursors.[i].lo() - part.range.lo()).max(0)
+      let added = if part.value is :some text text.len() else 0
+      self.typed.[i] = (self.typed.[i] - removed).max(0) + added
+    }
   }
 }
 
@@ -109,9 +130,13 @@ ns for app {
     // row was visible already. Only reveal a pre-existing extra row.
     let reveal = operation is :change and s.active().lo() == t.len()
     let insert = operation is :type-text or operation is :backspace or operation is :change
-    if insert or operation is :delete or operation is :discard { plan.collapse(t, []) }
+    self.multi.matches = .0
+    if operation is :type-text or operation is :backspace {
+      self.multi.track-typing(s.ranges.as-span(), targets.as-span())
+    } else self.multi.typed.clear()
+    if insert or operation is :delete or operation is :discard { plan.collapse(t, [], self.multi.typed.&) }
     else if operation is :lines and not self.multi-collapsed() {
-      plan.collapse(t, s.ranges.as-span())
+      plan.collapse(t, s.ranges.as-span(), self.multi.typed.&)
     }
     self.begin-labeled(:user, operation.label())
     // The plan already maps every endpoint. Avoid rebasing the whole
@@ -120,7 +145,6 @@ ns for app {
     self.edit-backwards(plan.edits.as-span())
     s.restore(.{ ranges = plan.ranges, primary = plan.primary })
     self.multi.revision = self.active().data.revision
-    self.multi.matches = .0
     self.multi.extending = extending and operation is :select
     self.mode = if insert :insert else :normal
     if reveal self.multi-cursor() else self.hx-cursor()
@@ -168,6 +192,7 @@ ns for app {
   }
 
   fn multi-collapse(*self, key: string) {
+    self.multi.typed.clear()
     let s = self.active().selected.&
     if key == "y" self.multi-yank()
     else {

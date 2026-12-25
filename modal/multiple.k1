@@ -5,7 +5,7 @@ use doc/directed
 // to exactly one revision and one window, even across a split.
 type multi = {
   id: size, window: size, generation: size, revision: size,
-  memory: lifetime/region, matches: occurrences, extending: bool
+  memory: lifetime/region, matches: occurrences, extending: bool, typed: list[size]
 }
 
 fn collapsed(at: size): directed { .{ anchor = at, head = at } }

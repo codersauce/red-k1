@@ -132,6 +132,16 @@ git diff --exit-code -- Cargo.toml Cargo.lock
 
 Label this as a comparison against `80d78e10` with the two production changes from `a8418530`. The newer Insert bindings and Vimlet release need separate tests.
 
+For the newer Vim Insert actions, prepare a separate Rust comparison from a local clone containing the [register changes](https://github.com/codersauce/red/commit/0479d2da87d19033b1a8225046432ae74315c951), [Insert keys](https://github.com/codersauce/red/commit/e377d27e2185ad91443a099c45ab6e2e5c562bc5) and the arrow fix. The [preparation script](prepare_insert_reference.py) creates a new checkout, applies those source changes and the intervening block-insertion helpers, and verifies the resulting tree. It keeps the lockfile at `80d78e10` with Vimlet 0.2.1. This isolates Insert behavior. It leaves the newer full editor and block completion integration unverified.
+
+```fish
+python3 tests/parity/prepare_insert_reference.py /path/to/red .cache/insert-reference
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/insert-reference/Cargo.toml
+python3 tests/parity/insert_backwards.py .cache/insert-reference/target/release/red
+```
+
+The driver binds Ctrl-W, Ctrl-U and Ctrl-C explicitly for both terminals. It checks every key, two writes and undo. The blocked-arrow checks use a second run without the ineffective key. A one-cell accented prefix checks the column after a keycap. Use `--strict` to see those differences.
+
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 
 Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.
