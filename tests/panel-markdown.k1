@@ -82,4 +82,39 @@
     let actual = layout("Try /home/file, a/b and <src/name.rs>.", 88)
     assert-equals(actual.lines.[0].links.len(), 3)
   }
+
+  fn(test-runtime) named-references-and-numeric-scalars-use-the-existing-grapheme-boundaries() {
+    assert-equals(markdown/CHARACTER_NAMES.len(), 2125)
+    let previous = ""
+    for pair in markdown/CHARACTER_NAMES {
+      let parts = pair.split-once("=")
+      let name = parts.before
+      assert(previous.compare(name) is :less)
+      let match = markdown/visible-reference("$name;end").!
+      assert-equals(match.used, name.len() + 1)
+      assert-equals(match.text, parts.after.!)
+      previous = name
+    }
+    assert(markdown/visible-reference("#x0000041;").is-none())
+    assert(markdown/visible-reference("definitely_unknown;").is-none())
+    assert-equals(markdown/visible-reference("#0;").!.text, "�")
+    assert-equals(markdown/visible-reference("#xD800;").!.text, "�")
+    let body = layout("e&#769; &#x1f30a; &nLt;&nGt; &amp;lt;", 14)
+    assert-equals(selected(body), "é 🌊 ≪⃒≫⃒ &lt;")
+    let point = body.locate(1).!
+    assert-equals(body.offset-at(point.row, point.column), 1)
+    let expanded = layout(editor/repeated("&nGt;", 256), 20)
+    assert-equals(selected(expanded), editor/repeated("≫⃒", 256))
+  }
+
+  fn(test-runtime) markup-escapes-do-not-create-links-from-punctuation() {
+    let body = layout("\\*literal\\* or \\_word\\_ [one &amp; two](docs/test.md)", 80)
+    assert-equals(selected(body), "*literal* or _word_ one & two")
+    assert-equals(body.lines.[0].links.len(), 1)
+    assert-equals(body.lines.[0].links.[0].target, "docs/test.md")
+    let code = layout("`&amp;` ok &amp; `&#65;`", 40)
+    assert-equals(selected(code), "&amp; ok & &#65;")
+    let explicit = layout("[one\\_two](src/item.txt)", 40)
+    assert-equals(explicit.lines.[0].links.[0].target, "src/item.txt")
+  }
 }

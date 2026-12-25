@@ -70,6 +70,26 @@ class PanelLinkTest(unittest.TestCase):
             ed.wait(lambda: "ZA雪BCD" not in ed.screen and "A雪BCD" in ed.screen)
             self.assertEqual((work / FILE).read_bytes(), BODY.encode())
 
+    def test_visible_name_opens_the_full_escaped_file_path(self):
+        for spelling in (r"data\_points/note.txt", r"data_points\/note.txt", "data_points/note.txt"):
+            with self.subTest(spelling), tempfile.TemporaryDirectory(prefix="rk-name-", dir="/tmp") as tmp:
+                home = Path(tmp).resolve() / "home"
+                with with_plugin(BINARY, False, home, plugin(Case("Open source " + spelling)),
+                                 content=SAMPLE) as (ed, _):
+                    work = home / "work"
+                    target = work / "data_points/note.txt"
+                    target.parent.mkdir()
+                    target.write_text(BODY)
+                    resize_grid(ed, 132, 25)
+                    self.focus(ed)
+                    ed.sees("data_points/note.txt")
+                    send_step(ed, "]l")
+                    ed.wait(lambda: ed.cursor == (14, 3))
+                    send_step(ed, "\r")
+                    ed.sees("A雪BCD")
+                    self.assertEqual(target.read_text(), BODY)
+                    self.assertEqual((work / "sample.txt").read_text(), SAMPLE)
+
     def test_open_suffix_requires_a_unique_match(self):
         with self.fixture("other.txt:2:5") as (ed, work):
             (work / "sub").mkdir()

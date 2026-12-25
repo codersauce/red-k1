@@ -77,11 +77,14 @@ fn append-inline(
   }
   let index = markdown/index.0 | .{ links = found.as-span() }
   let tabs = unicode/stops/fixed(4)
-  let rich = if markup markdown/present-line(index.&, body, first, tabs, true, :none, true, false) else :none
+  let rich = if markup and reader.is-some() markdown/panel-line(index.&, body, first, tabs)
+             else if markup markdown/present-line(index.&, body, first, tabs, true, :none, true, false)
+             else :none
   let line = rich ? {
     let raw = markdown/inline-line.0 | .{ first, text = body, tabs }
     raw.whole()
   }
+  if reader is :some book book.visible-paths(line.glyphs.as-span())
   if task {
     for i in 0.until(line.glyphs.len.min(2)) { line.glyphs.[i].style = :muted }
   }

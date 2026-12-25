@@ -2,7 +2,7 @@
 // Detect locations before wrapping. Never interpret text as a panel action.
 ns panel-links
 
-type source = { id: size, start: size, end: size, target: string }
+type source = { id: size, start: size, end: size, target: string, automatic: bool }
 type segment = { id: size, left: size, right: size, target: string }
 type index = { serial: size, labels: list[source], next: size }
 
@@ -52,10 +52,10 @@ fn html-tag(inner: string): bool {
 }
 
 ns for index {
-  fn add(*self, start: size, end: size, target: string) {
+  fn add(*self, start: size, end: size, target: string, automatic: bool) {
     if end <= start return
     self.serial = self.serial + 1
-    self.labels.append(.{ id = self.serial, start, end, target })
+    self.labels.append(.{ id = self.serial, start, end, target, automatic })
   }
 
   fn paths(*self, text: string, base: size) {
@@ -96,7 +96,7 @@ ns for index {
       let end = i
       while end > start and trailing(text.[end - 1]) { end = end - 1 }
       let target = text.slice(start, end)
-      if source-path(target) self.add(base + start, base + end, target)
+      if source-path(target) self.add(base + start, base + end, target, true)
     }
   }
 
@@ -107,10 +107,41 @@ ns for index {
     for ref in explicit {
       if ref.start < at continue
       self.paths(text.slice(at - base, ref.start - base), at)
-      if (not ref.image) and allowed(ref.target) self.add(ref.label-start, ref.label-end, ref.target)
+      if (not ref.image) and allowed(ref.target) self.add(ref.label-start, ref.label-end, ref.target, false)
       at = ref.end
     }
     self.paths(text.drop(at - base), at)
+  }
+
+  // A Markdown escape can hide a backslash in the middle of a name.
+  // Reconstruct the entire visible token, never just the suffix after
+  // the escape. Explicit links already have a separate destination.
+  fn visible-paths(*self, cells: span[markdown/glyph]) {
+    let at: size = 0
+    let kept: size = 0
+    for item in self.labels.as-span() {
+      let target = item.target
+      if item.automatic and (target.contains('\\') or target.contains('&')) {
+        while at < cells.len() and cells.[at].at < item.start { at = at + 1 }
+        let name = string-builder/with-capacity(target.len())
+        while at < cells.len() and cells.[at].at < item.end {
+          name.write(cells.[at].text)
+          at = at + 1
+        }
+        let visible = name.build()
+        if visible != target {
+          // Encoded punctuation must not produce a new absolute path,
+          // URL, parent traversal or plugin action.
+          if (not source-path(visible)) or visible.starts-with("~") or visible.starts-with("\\") continue
+          let path = if markdown/source-address(visible) is :some address address.path else visible
+          if file-op/relative(path) is :err _ continue
+          target = visible
+        }
+      }
+      self.labels.[kept] = item | .{ target }
+      kept = kept + 1
+    }
+    self.labels.len = kept
   }
 
   // The labels and their targets borrow the current layout. Only their

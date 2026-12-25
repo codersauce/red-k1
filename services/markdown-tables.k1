@@ -33,9 +33,8 @@ fn escapable(c: char): bool {
 }
 
 fn content(data: *index, text: string, first: size): line {
-  let result = line.0
   let body = text.trim-ascii-space()
-  if body.is-empty() return result
+  if body.is-empty() return .0
   let start = first + text.take-while(fn c. c.is-ascii-space()).len()
   let styles = buffer/filled(body.len(), ink:plain)
   link-ink(data, start, styles)
@@ -45,50 +44,7 @@ fn content(data: *index, text: string, first: size): line {
   }
   delimiters(body, false, styles, :some faces)
 
-  // Put adjacent pieces back together before measuring graphemes.
-  // Markup can separate a base letter from its combining accent.
-  let bytes = string-builder/with-capacity(body.len())
-  let offsets = buffer/allocate[size](body.len())
-  let i: size = 0
-  while i < body.len() {
-    if styles.[i] is :hidden { i = i + 1; continue }
-    let code = styles.[i] is :code
-    let c = body.[i]
-    if c == '&' and (not code) and entity(body.drop(i + 1)) is :some ref {
-      for b in ref.text {
-        offsets.[bytes.peek().len()] = i
-        bytes.write-char(b)
-      }
-      i = i + 1 + ref.used
-      continue
-    }
-    if c == '\\' and i + 1 < body.len() and
-       (body.[i + 1] == '|' or ((not code) and escapable(body.[i + 1]))) {
-      i = i + 1
-    }
-    offsets.[bytes.peek().len()] = i
-    bytes.write-char(if body.[i] == '\t' ' ' else body.[i])
-    i = i + 1
-  }
-  let visible = bytes.build()
-  i = 0
-  while i < visible.len() {
-    let g = unicode/next(visible, i, result.width, 1)
-    let face = screen/face.0
-    let style = ink:plain
-    for j in i.until(g.end) {
-      let at = offsets.[j]
-      if styles.[at] is :code { style = :code }
-      if faces.[at].underline { face.underline = true }
-      if faces.[at].bold { face.bold = true }
-      if faces.[at].italic { face.italic = true }
-    }
-    let label = if g.printable visible.slice(i, g.end) else "·"
-    result.add(start + offsets.[i], label, g.cells, style)
-    result.glyphs.[result.glyphs.len - 1].face = face
-    i = g.end
-  }
-  result
+  visible-line(body, start, styles.as-span(), faces.as-span())
 }
 
 ns for index {

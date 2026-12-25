@@ -87,6 +87,28 @@ add("list-links", "- item\n- [x] done\n\n1. numbered\n\n[label](example.txt)",
 add("list-check-first", "- [x] first\n- [ ] next", "• ☑ first", steps=("V", "y"), lines=True)
 add("list-check-search", "- [x] first\n- [ ] next", "next", steps=("/next", "\r", "v", "$", "y"))
 add("list-reflow", NESTED, COPIED, 25, steps=("v", "G", (94, 32), "y"))
+add("entity-escaped", "Press <kbd>Ctrl&lt;&#47;kbd> then [real](f.txt).", "Press <kbd>Ctrl</kbd> then real.")
+add("entity-amp", "one &amp; &quot;hi&quot; &lt;tag&gt; &apos;ok&apos;", "one & \"hi\" <tag> 'ok'")
+add("entity-numeric", "A &#x96EA; &#127754; B", "A 雪 🌊 B")
+add("entity-paired", "[[ref]] &amp; `&amp;` and **e&#769;**", "[[ref]] & &amp; and é")
+add("entity-slash", "\\*plain\\* and \\&amp; \\[word\\]", "*plain* and &amp; [word]")
+add("entity-code", "`&lt;` &gt; `&#65;`", "&lt; > &#65;")
+add("entity-combine", "e&#769;cho and &#x65;&#x301;ry", "écho and éry")
+add("entity-path", "A [one &amp; two](src/a.txt)", "A one & two")
+add("entity-named", "&copy; &reg; &mdash; &hellip; &trade;", "© ® — … ™")
+add("entity-invalid", "Bounds &zz; and &#xD800;", "Bounds &zz; and �")
+add("entity-entities", "&#x2A;&#x2A;literal&#x2A;&#x2A;", "**literal**")
+add("entity-inline", "a_b x_y **A &lt; B**", "a_b x_y A < B")
+add("entity-nbsp", "A&nbsp;B", "A B")
+add("entity-quotes", "&lt;tag attr=&quot;A&quot;&gt;", "<tag attr=\"A\">")
+add("entity-tab", "x\t&amp; y", "x & y")
+add("entity-growth", "&nGt; &nLt; &nGt;", "≫⃒ ≪⃒ ≫⃒")
+add("entity-high", "a&Afr; &NotEqualTilde; &CounterClockwiseContourIntegral;", "a𝔄 ≂̸ ∳")
+add("entity-amp-once", "&amp;lt; &amp;#x41; &amp;amp;", "&lt; &#x41; &amp;")
+add("entity-literal-frame", "```txt\n&amp; \\* \\|\n```", "&amp; \\* \\|")
+add("entity-search", "it is &#x96EA; time", "雪 time", steps=("/雪", "\r", "v", "$", "y"))
+add("entity-wrap", "one &amp; two &lt;word&gt; &quot;three&quot;", "one & two <word> \"three\"", width=20)
+
 # Keep the original cursor stops for closing tags. Encoding the first
 # two characters of the tag as entities yields the same visible label
 # without offering its slash to the reference's path detector.
