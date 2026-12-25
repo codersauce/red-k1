@@ -108,7 +108,7 @@ ns for palette {
     let menu = next.picker-colors(colors, canvas)
     next.dialog-colors(colors, bg, light, tones, menu)
     next.explore-colors(value/field(theme, "colors"), canvas, menu)
-    next.surface-colors(colors, canvas, menu)
+    next.surface-colors(colors, canvas, menu, tones)
     next.history-colors(theme, light)
     next.brackets = bracket-colors/read(colors)
     let pair = next.brackets.over(channels(next.rgb.[role:text.enum-value().as-size()]), bg)
@@ -332,7 +332,7 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
   for name in ["red.json", "red-light.json"]: span[string] {
     let light = p.load(name, assets/bundled("themes/$name").!).!
     let roles: span[role] = [
-      :surface-text, :surface-muted, :surface-accent, :surface-secondary,
+      :surface-text, :surface-muted, :surface-accent, :surface-secondary, :surface-success, :surface-error,
       :brand-key, :brand-dot, :brand-paper, :brand-muted, :brand-rule, :dialog-action-key,
       :explore, :explore-text, :explore-muted, :explore-border, :explore-header,
       :explore-header-text, :explore-trail, :explore-follow, :explore-follow-text,
@@ -399,7 +399,7 @@ ns for palette {
     self.set-color(card.edge, edge.contrast(bg, 4.5))
   }
 
-  fn surface-colors(*self, colors: json, canvas: editor-canvas, menu: menu-colors) {
+  fn surface-colors(*self, colors: json, canvas: editor-canvas, menu: menu-colors, tones: feedback) {
     // Preserve alpha until each role is blended with the panel surface.
     let paper = canvas.base
     let light = canvas.light()
@@ -414,6 +414,8 @@ ns for palette {
     self.set-color(:surface-secondary, detail)
     self.set-color(:surface-muted, muted)
     self.set-color(:surface-accent, accent)
+    self.set-color(:surface-success, tones.success.readable(paper, 4.5))
+    self.set-color(:surface-error, tones.error.readable(paper, 4.5))
     let action = swatch(colors, ["list.activeSelectionBackground", "quickInputList.focusBackground", "editor.selectionBackground"], paper)
     let link = action.contrast(paper, 3.0)
     self.set-color(:action-bg, link)

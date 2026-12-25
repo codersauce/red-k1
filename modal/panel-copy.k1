@@ -1,0 +1,111 @@
+// Keep one short confirmation independent of the panel's stream. A
+// replacement panel has a new sequence even if it reuses the same name.
+ns editor
+use plugins/view
+
+type panel-tone = either(u8) { copied, info, failed }
+
+type panel-copy = {
+  sequence: size, started: u64, timeout: u64,
+  storage: lifetime/bytes, text: string, tone: panel-tone
+}
+
+ns for panel-copy {
+  fn clear(*self) {
+    self.storage.release()
+    self.* = .0
+  }
+
+  fn dismiss(*self) {
+    if self.started != 0 { self.timeout = 1000 }
+  }
+
+  fn poll(*self): bool {
+    if self.started == 0 or std/time/elapsed-ms(self.started) < self.timeout return false
+    self.clear()
+    true
+  }
+
+  fn show(*self, layer: *view, text: string, tone: panel-tone): bool {
+    self.sequence = layer.layer-sequence
+    self.text = self.storage.store(text)
+    self.started = std/time/read-cpu-counter()
+    self.timeout = 3000
+    self.tone = tone
+    let box = layer.dock.box
+    if (not layer.visible) or box.width < 4 or box.height == 0 return false
+    let bounds = transcript-layout(layer)
+    let row = copy-row(layer, bounds) ? -1
+    row >= box.y and row < box.y + box.height and display-cells(text) <= box.width - copy-padding(layer)
+  }
+
+  fn draw(*self, layer: *view, f: *screen/frame, bounds: transcript-geometry) {
+    if self.started == 0 or self.sequence != layer.layer-sequence return
+    require copy-row(layer, bounds) is :some y else { return }
+    let box = layer.dock.box
+    if y < box.y or y >= box.y + box.height return
+    let label = elide-right(self.text, box.width - copy-padding(layer))
+    let shown = if layer.status.is-empty() " $label " else label
+    let start = box.width - 2 - display-cells(shown)
+    if start < 0 return
+    if layer.status.non-empty() and display-cells(layer.status) + 2 > start {
+      f.fill(box.x + 1, y, box.width - 2, :paper)
+    }
+    let role: screen/role = if self.tone is {
+      :failed -> :surface-error, :copied -> :surface-success, :info -> :surface-accent
+    }
+    let _ = f.label(box.x + 1 + start, y, box.width - 2 - start, shown, role, :paper, self.tone is :info)
+  }
+}
+
+fn copy-row(layer: *view, bounds: transcript-geometry): ?size {
+  if layer.status.non-empty() return :some (bounds.top - 1)
+  if layer.composer.area.is-some() and bounds.rows > 0 return :some bounds.top
+  if bounds.heading > 0 :some (layer.dock.box.y + bounds.heading - 1) else :none
+}
+
+fn copy-padding(layer: *view): size { if layer.status.is-empty() 4 else 2 }
+
+fn copied-amount(text: string, linewise: bool): string {
+  let lines: size = if text.ends-with("\n") 0 else 1
+  for c in text { if c == '\n' { lines = lines + 1 } }
+  if linewise or lines > 1 return if (lines <= 1) "1 line" else "$lines lines"
+  let n = unicode/grapheme-index(text, text.len())
+  if n == 1 "1 character" else "$n characters"
+}
+
+ns for app {
+  fn show-copy(*self, layer: *view, text: string, tone: panel-tone) {
+    let fits = self.panel-copy.show(layer, text, tone)
+    if fits and self.visible-workspace().is-none() self.say("")
+    else self.notice(self.panel-copy.text)
+  }
+
+  fn panel-yank(*self, layer: *view, text: string, linewise: bool, what: string) {
+    self.say("")
+    self.default-register(text, linewise)
+    if self.error {
+      self.show-copy(layer, self.msg, :failed)
+      return
+    }
+    if self.clip.pending { self.clip.source-panel = layer.layer-sequence }
+    self.show-copy(layer, "Copied $what", :copied)
+  }
+
+  // The attached terminal may report a delivery failure after the redraw.
+  // Only replace a confirmation owned by the same live panel.
+  fn panel-copy-failed(*self, reason: string): bool {
+    let source = self.clip.source-panel
+    self.clip.source-panel = 0
+    if source == 0 return false
+    for w in self.workers {
+      if w.failed continue
+      for layer in w.views {
+        if layer.layer-sequence != source continue
+        self.show-copy(layer, messages/one-line(reason), :failed)
+        return true
+      }
+    }
+    false
+  }
+}

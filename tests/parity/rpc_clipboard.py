@@ -52,7 +52,15 @@ class Client:
                                reconnect_token=token, last_revision=None, focused=True))
         hello = read(self.stream)
         assert hello["type"] == "connected"
-        self.rows = {row["row"]: row["text"] for row in hello["render"]["lines"]}
+        self.rows = {}
+        self.spans = {}
+        self.update(hello["render"])
+
+    def update(self, frame):
+        for row in frame["lines"]:
+            self.rows[row["row"]] = row["text"]
+            self.spans[row["row"]] = row["spans"]
+        self.cursor = frame["cursor"], frame["cursor_state"]
 
     def exchange(self, msg):
         send(self.stream, msg)
@@ -67,7 +75,7 @@ class Client:
                     self.chunks.clear()
                 continue
             assert response["type"] == "render", response["type"]
-            self.rows.update({row["row"]: row["text"] for row in response["delta"]["lines"]})
+            self.update(response["delta"])
             if response["sequence"] == msg.get("sequence", 0):
                 return
 

@@ -1,4 +1,4 @@
-"""Check explicit selection copies using an in-memory v5 clipboard."""
+"""Check panel selections, write timing and delivery feedback on an in-memory v5 clipboard."""
 
 import argparse
 from contextlib import contextmanager
@@ -25,14 +25,14 @@ def wait_text(client, text):
 
 
 @contextmanager
-def panel(exe, rust, root, *, enabled=True, sync=True, compose=False):
+def panel(exe, rust, root, *, enabled=True, sync=True, compose=False, auto=None, width=42, theme=None):
     cfg = root / ("cfg/red" if rust else "cfg/red-k1")
     state = root / "state"
     env = dict(HOME=str(root), XDG_CONFIG_HOME=str(root / "cfg"), XDG_STATE_HOME=str(state),
                PATH="/usr/bin:/bin", TERM="xterm-256color")
     cfg.mkdir(parents=True)
     (root / "demo.txt").write_text("one\ntwo\n")
-    (cfg / "observe.lua").write_text(PLUGIN)
+    (cfg / "observe.lua").write_text(PLUGIN.replace("width=42", f"width={width}"))
     (cfg / "config.toml").write_text("[plugins]\nobserve=" + json.dumps(str(cfg / "observe.lua")))
     (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"0.17.0"}\n')
     endpoint = cfg / "run" if rust else state / "red-k1/run"
@@ -40,6 +40,10 @@ def panel(exe, rust, root, *, enabled=True, sync=True, compose=False):
         "key_hints.enabled=false", "clipboard.backend=osc52", "clipboard.enabled=" + str(enabled).lower(),
         "clipboard.sync_on_yank=" + str(sync).lower(), "clipboard.sync_on_paste=false",
     ]
+    if auto is not None:
+        flags.append("clipboard.copy_on_select=" + str(auto).lower())
+    if theme:
+        flags.append("theme=" + theme)
     args = [v for flag in flags for v in ("-c", flag)]
     with owner(exe, root, env, "clip", endpoint, *args):
         client = Client(endpoint)
@@ -63,10 +67,11 @@ def button(client, kind, x, y):
     client.exchange(dict(type="input", sequence=client.sequence, event=dict(kind="mouse", event=event)))
 
 
-def run(exe, rust, root, mode):
+def run(exe, rust, root, mode, *, manual=False):
     enabled = mode != "disabled"
     sync = mode != "private"
-    with panel(exe, rust, root, enabled=enabled, sync=sync, compose=mode == "composer") as c:
+    auto = None if (not manual) or rust else False
+    with panel(exe, rust, root, enabled=enabled, sync=sync, compose=mode == "composer", auto=auto) as c:
         count = 0
 
         def expect(*values):
@@ -95,29 +100,32 @@ def run(exe, rust, root, mode):
         button(c, "Down", 1, 2)
         button(c, "Drag", 5, 2)
         expect("fir", lines)
+        automatic = () if manual else ("first",)
         button(c, "Up", 5, 2)
+        expect("fir", lines, *automatic)
         button(c, "Up", 5, 2)
-        expect("fir", lines)
+        expect("fir", lines, *automatic)
         c.keys("y")
-        expect("fir", lines, "first")
+        expect("fir", lines, *automatic, "first")
         return count, c.copies
 
 
-def compare(red):
+def compare(red, manual):
     n = writes = 0
     for mode in ("panel", "composer", "disabled", "private"):
         with tempfile.TemporaryDirectory(prefix="rk-panel-clip-", dir="/tmp") as tmp:
             root = Path(tmp).resolve()
-            expected = run(red, True, root / "reference", mode)
-            actual = run(BINARY, False, root / "port", mode)
+            expected = run(red, True, root / "reference", mode, manual=manual)
+            actual = run(BINARY, False, root / "port", mode, manual=manual)
             assert expected == actual
             n += actual[0]
             writes += len(actual[1])
-    print(f"{n} clipboard checkpoints and {writes} explicit writes per editor.")
+    print(f"{n} clipboard checkpoints and {writes} writes per editor.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
+    parser.add_argument("--before-copy-on-select", action="store_true", help="disable automatic copies in K1 for older references")
     args = parser.parse_args()
-    compare(args.red.resolve())
+    compare(args.red.resolve(), args.before_copy_on_select)

@@ -8,9 +8,9 @@ import subprocess
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-# Runtime data includes fixes for early symbol input and Git message ownership.
-# The executable used for behavioral comparisons can have an older revision.
-RUNTIME_REVISION = "ee5bda74f80426cba47ed888e749e0e5b62fd7ff"
+# Runtime data includes the text panel copy setting. The executable used
+# for general behavioral comparisons can have an older revision.
+RUNTIME_REVISION = "b8d11d27f76b15bf9477843f8f9a5b08bd7a41ce"
 INPUTS = (
     "themes",
     "plugins",

@@ -96,7 +96,8 @@ CASES = {
     "drag-more": Case(BASIC, (*drag(3, 3, 9, 4), "y"), "irst\nπ and 🌊"),
     "drag-adjust": Case(BASIC, (*drag(2, 3, 5, 3), "l", "y"), "first"),
     "drag-enter": Case(BASIC, (*drag(2, 3, 5, 3), "\r"), "firs", composer=True),
-    "drag-cancel": Case(BASIC, (*drag(2, 3, 5, 3), ESC), "one"),
+    # Release already copied this selection. Escape only clears the highlight.
+    "drag-cancel": Case(BASIC, (*drag(2, 3, 5, 3), ESC), "firs"),
     "press": Case(BASIC, (pointer(3, 3), pointer(3, 3, release=True), "y"), "one"),
     "beyond": Case(BASIC, (*drag(5, 5, 2, 1), "y"), "first\nπ and 🌊\nthir"),
     "retrace": Case(BASIC, (pointer(3, 3), pointer(6, 4, 32), pointer(3, 3, 32),
@@ -133,7 +134,7 @@ def trial(exe, rust, root, case, theme=None):
     plugin = PLUGIN.replace("width=42", f"width={case.width}")
     with with_plugin(exe, rust, root, plugin + extra, content=ORIGINAL, options=options) as (ed, _):
         resize_grid(ed, 132, 25)
-        # A cancelled selection must preserve the previous register.
+        # Keyboard cancellation keeps this seed. A completed drag replaces it.
         for step in ("yw", ":PanelCompose\r" if case.composer else ":PanelOpen\r", f":Panel{case.load}\r", ":PanelFocus\r"):
             send_step(ed, step)
             settle(ed, .12)

@@ -268,6 +268,113 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) dragging-copies-once-and-leaves-the-same-range-for-yank() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.clip.remote = true
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 30)
+    let layer = open(a, connect(a, "output"), "alpha beta\nline two")
+    let start = terminal/mouse.0 | .{ x = layer.dock.box.x + 1, y = layer.dock.box.y + 2 }
+    let end = start | .{ x = start.x + 6 }
+    for setting in ["", "copy_on_select=false", "enabled=false", "sync_on_yank=false", "backend='none'"]: span[string] {
+      a.config = config/BUILTIN.merge(config/parse("[clipboard]\n$setting").!)
+      a.default-register("seed", false)
+      let _ = a.clip.take()
+      a.event(:mouse start)
+      a.event(:mouse (start | .{ release = true }))
+      assert(a.clip.take().is-none())
+      a.event(:mouse start)
+      a.event(:mouse (end | .{ button = 32 }))
+      assert(a.clip.take().is-none())
+      assert-equals(a.vim.registers.[0].value, "seed")
+      let head = layer.transcript-column
+      a.event(:mouse (end | .{ release = true }))
+      let expected: ?string = if setting.is-empty() :some "alpha b" else :none
+      assert-equals(a.clip.take(), expected)
+      assert-equals(a.vim.registers.[0].value, if (setting == "copy_on_select=false") "seed" else "alpha b")
+      assert-equals(layer.transcript-column, head)
+      assert(layer.transcript-selection.is-some())
+      a.event(:mouse (end | .{ release = true }))
+      assert(a.clip.take().is-none())
+      a.key("y")
+      assert(layer.transcript-selection.is-none())
+      assert-equals(a.vim.registers.[0].value, "alpha b")
+      if setting.is-empty() or setting == "copy_on_select=false" {
+        assert-equals(a.clip.take().!, "alpha b")
+      } else assert(a.clip.take().is-none())
+    }
+    assert(a.text().matches("original\n"))
+  }
+
+  fn(test-runtime) a-release-cannot-copy-replaced-or-keyboard-selected-text() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.clip.remote = true
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 30)
+    let w = connect(a, "output")
+    let layer = open(a, w, "alpha beta\nline two")
+    let start = terminal/mouse.0 | .{ x = layer.dock.box.x + 1, y = layer.dock.box.y + 2 }
+    let end = start | .{ x = start.x + 4 }
+    for reason in ["focus", "keyboard", "changed", "append"]: span[string] {
+      update(a, w, "alpha beta\nline two")
+      a.event(:mouse start)
+      if reason == "keyboard" {
+        a.key("v")
+        a.key("l")
+      } else a.event(:mouse (end | .{ button = 32 }))
+      if reason == "focus" { a.event(:focus false); a.event(:focus true) }
+      if reason == "changed" update(a, w, "other text\nline two")
+      if reason == "append" update(a, w, "alpha beta\nline two\nnew")
+      a.event(:mouse (end | .{ release = true }))
+      if reason == "append" { assert-equals(a.clip.take(), :some "alpha") }
+      else assert(a.clip.take().is-none())
+    }
+  }
+
+  fn(test-runtime) a-failed-write-can-correct-only-the-panel-that-sent-it() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.clip.remote = true
+    a.config = config/BUILTIN
+    let _ = a.install("notes.txt", "original\n", :none)
+    a.surface-size(120, 30)
+    let worker = connect(a, "output")
+    let layer = open(a, worker, "🌊é")
+    assert-equals(editor/copied-amount("é", false), "1 character")
+    assert-equals(editor/copied-amount("🌊é", false), "2 characters")
+    assert-equals(editor/copied-amount("text\n", true), "1 line")
+    assert-equals(editor/copied-amount("text\n\n", true), "2 lines")
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.panel-yank(layer, "🌊é", false, "2 characters")
+      assert-equals(a.clip.take().!, "🌊é")
+      assert-equals(a.panel-copy.timeout, 3000)
+      a.panel-copy.dismiss()
+      assert-equals(a.panel-copy.timeout, 1000)
+      assert(a.panel-copy-failed("delivery\nfailed $i"))
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(a.panel-copy.text, "delivery failed $i")
+      assert(a.panel-copy.tone is :failed)
+      assert(not a.panel-copy-failed("duplicate"))
+    }
+    a.panel-yank(layer, "one", false, "answer")
+    let _ = a.clip.take()
+    a.default-register("from file", false)
+    let _ = a.clip.take()
+    assert(not a.panel-copy-failed("file failure"))
+    assert-equals(a.panel-copy.text, "Copied answer")
+    a.panel-yank(layer, "two", false, "answer")
+    let _ = a.clip.take()
+    let _ = open(a, worker, "replacement")
+    assert(not a.panel-copy-failed("old panel failure"))
+    a.panel-copy.timeout = 0
+    assert(a.panel-copy.poll() and not a.panel-copy.poll())
+    assert-equals(a.panel-copy.storage.owner.reserved(), 0)
+  }
+
   fn(test-runtime) pointer-release-cannot-retarget-a-new-panel-with-the-same-name() {
     let a = editor/new()
     defer editor/destroy(a)

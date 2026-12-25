@@ -110,6 +110,23 @@ fn paint-selected-span(f: *frame, y: size, left: size, right: size) {
 }
 
 ns for app {
+  fn cancel-panel-press(*self) {
+    for w in self.workers {
+      for layer in w.views { layer.transcript-press = :none }
+    }
+  }
+
+  // Consume just the mouse press. Leave the selection and its cursor
+  // intact for an explicit yank, Enter, adjustment or cancellation.
+  fn copy-drag(*self, layer: *view, anchor: size) {
+    if self.unfocused or not value/yes(value/nested(self.config, "clipboard", "copy_on_select"), true) return
+    require layer.transcript-selection is :some selected and selected.anchor == anchor and not selected.linewise else { return }
+    let bounds = transcript-layout(layer)
+    require bounds.highlight(layer) is :some range else { return }
+    let text = range.text(bounds.lines)
+    if text.non-empty() self.panel-yank(layer, text, false, copied-amount(text, false))
+  }
+
   fn transcript-select(*self, layer: *view, key: string): bool {
     if key == "v" or key == "V" {
       let linewise = key == "V"
@@ -140,7 +157,7 @@ ns for app {
       let row = bounds.lines.[range.first]
       layer.transcript-column = row.column-at(range.start)
     }
-    if text.non-empty() self.default-register(text, range.linewise)
+    if text.non-empty() self.panel-yank(layer, text, range.linewise, copied-amount(text, range.linewise))
     true
   }
 }

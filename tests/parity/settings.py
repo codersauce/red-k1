@@ -105,6 +105,8 @@ OVERRIDES = [
     "statusline.left=['mode', 'filename']",
     "commenting.languages.rust=// %s",
     "clipboard.max_bytes=262145",
+    "clipboard.copy_on_select=false",
+    "clipboard.copy_on_select=42",
     "languages.rust.grammar.builtin=rust",
     "languages.blood.grammar.builtin=blood",
     "languages.blood.lsp.command=missing-blood-server",
@@ -232,7 +234,7 @@ def shipped_settings():
             yield f"{key}={literal}"
 
     fragments = list(walk(document))
-    assert len(fragments) == 157
+    assert len(fragments) == 158 and document["clipboard"]["copy_on_select"] is True
     for item in fragments:
         yield item, []
         yield None, [item]

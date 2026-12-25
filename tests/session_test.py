@@ -140,6 +140,13 @@ class DetachTest(unittest.TestCase):
         self.assertEqual(result["type"], "error")
         self.verify_unapplied_cut()
 
+    def test_drag_copies_to_the_attached_client_once_and_preserves_agent_input(self):
+        from parity.drag_copy import check
+
+        for name in ("agent", "agent-off", "private", "disabled", "duplicate", "failure", "tiny"):
+            with self.subTest(name=name):
+                check(BINARY, False, self.root / name, name)
+
     def test_timed_out_clipboard_write_does_not_edit(self):
         stream, client = self.pending_cut()
         # The owner permits up to three seconds for a provider response.

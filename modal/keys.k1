@@ -482,7 +482,7 @@ ns for app {
       :problem msg -> self.warn(msg),
       :appearance light -> self.appearance(light),
       :focus focused -> {
-        if not focused self.cancel-resize()
+        if not focused { self.cancel-resize(); self.cancel-panel-press() }
         self.unfocused = not focused
         self.refresh = true
       },

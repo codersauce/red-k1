@@ -58,8 +58,7 @@ ns for app {
       let value = if answer transcript-text(blocks, index + 1, false) else :some prompt
       self.cancel-picker()
       require value is :some text else { self.notice("selected turn text is no longer available"); return }
-      self.default-register(text, false)
-      self.notice(if answer "answer copied" else "prompt copied")
+      self.panel-yank(layer, text, false, if answer "answer" else "prompt")
       return
     }
     let input = layer.composer.&

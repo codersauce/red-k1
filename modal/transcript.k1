@@ -341,8 +341,9 @@ fn transcript-text(blocks: span[std/json/json], turn: size, all: bool): ?string 
 
 ns for app {
   fn copy-transcript(*self, layer: *plugins/view, all: bool) {
-    // The panel handles this key locally. No status row is published and
-    // an unanswered turn leaves the previous register untouched.
-    if transcript-copy(layer, all) is :some text self.default-register(text, false)
+    // An unanswered turn must leave the previous register untouched.
+    if transcript-copy(layer, all) is :some text {
+      self.panel-yank(layer, text, false, if all "conversation" else "answer")
+    } else self.show-copy(layer, "No answer to copy", :info)
   }
 }

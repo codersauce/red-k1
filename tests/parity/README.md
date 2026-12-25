@@ -33,7 +33,7 @@ python3 tests/parity/inventory.py .cache/editor-update --current --by-area --rep
 cargo build --manifest-path .cache/editor-update/Cargo.toml --locked --release -p red --bin red
 ```
 
-The runtime has its own [source revision](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff).
+The runtime has its own [source revision](https://github.com/codersauce/red/commit/b8d11d27f76b15bf9477843f8f9a5b08bd7a41ce).
 The importer reads the Git object in that clone, leaving files in the
 checkout untouched. Use `--revision` to review a different commit explicitly.
 The two Git modules and the Document Symbols script and test changed since
@@ -824,8 +824,8 @@ python3 tests/parity/settings.py .cache/editor-update/target/release/red --group
 ```
 
 - The parser accepts 237 unit actions and one alias from the 396 public actions in the pinned enum. The other 51 enum variants are internal. This checks spelling and deserialization. Dispatch needs separate coverage.
-- The main comparison exercises 356 launches with strict overrides, user-file recovery, disabled plugins, missing tools, invalid themes and language definitions. It checks both output streams and exit status.
-- The catalog compares all 157 shipped settings from a user file and from `-c`, with both `--check-config` and `--print-config`. The theme comparison reads the resolved JSON of all 134 bundled themes.
+- The main comparison exercises 390 launches with strict overrides, user-file recovery, disabled plugins, missing tools, invalid themes and language definitions. It checks both output streams and exit status.
+- The catalog compares all 158 shipped settings from a user file and from `-c`, with both `--check-config` and `--print-config`. The theme comparison reads the resolved JSON of all 134 bundled themes.
 - Red serializes hash-map keys in a different order between invocations. Compare the actual TOML and JSON values and the stable precedence comments. A theme error still leaves the effective TOML on stdout.
 
 ## Compare Agent prompts and conversations
@@ -1079,7 +1079,10 @@ Run `python3 tests/parity/panel_link_dispatch.py .cache/editor-update/target/rel
 
 Run `python3 tests/parity/panel_annotations.py .cache/editor-update/target/release/red` to follow [annotation links](panel_annotations.py) from a local provider. Validate the ID, URL and turn against the editor replies. Check the active file, a different file, resizing and expired links. One case independently restores the intended source position after dismissal. Use `expired --strict` to see its raw difference. The `jump` and `jump-light` cases in [Agent activity](agent_activity.py) check the styling and activation of action rows.
 
-Run `python3 tests/parity/panel_clipboard.py .cache/editor-update/target/release/red` for the [in-memory clipboard client](panel_clipboard.py). It checks explicit copies, clicks, repeated releases and both clipboard settings. No desktop clipboard is involved.
+Use a reference containing [the panel copy change](https://github.com/codersauce/red/pull/578) for these checks. The older `80d78e10` build lacks `clipboard.copy_on_select` and the panel confirmation, so its default configuration and post-copy frames differ.
+
+- Run `python3 tests/parity/panel_clipboard.py path/to/red` to compare explicit copies, clicks, repeated releases and clipboard settings. Add `--before-copy-on-select` with an older reference to exercise manual copying with automatic release disabled in K1.
+- Run `python3 tests/parity/drag_copy.py path/to/red` for the [Agent and text panel checks](drag_copy.py). These use a local provider and an in-memory clipboard. Confirm the text sent on release, opt-out, timeout, visible failure and untouched draft. Add `--themes` to check the confirmation and error colors in all 134 bundled themes.
 
 All 32 owner snapshots compare the unsent text and grapheme cursor along with the rest of the report. The [restore test](../panel_draft_test.py) checks that reopening an empty panel restores its saved prompt and that a newer edit wins. [Draft lifetime tests](../panel-drafts.k1) cover ownership, stale instances, malformed data and repeated restores. [Panel lifetime checks](../plugin-panels.k1) exercise repeated replacement and a rejected action update.
 

@@ -170,6 +170,7 @@ type app = {
   last-shell: shell-words/history,
   jobs: list[*shell-job],
   messages: messages/store,
+  panel-copy,
   browser: messages/browser,
   updater: update/controller,
   formatter: formatter/job,
@@ -348,6 +349,7 @@ fn destroy(a: *app) {
   a.inline-history.destroy()
   a.shortcuts.close()
   a.comparison.close()
+  a.panel-copy.clear()
   a.mapping.storage.release()
   a.mapping.clear-wait()
   close-shell(a.shell.&)

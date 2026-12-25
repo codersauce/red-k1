@@ -48,6 +48,7 @@ ns for app {
     defer self.reconcile-previews()
     let changed = self.browser.open and time/elapsed-ms(self.browser.refreshed) >= 500
     if self.poll-history() { changed = true }
+    if self.panel-copy.poll() { changed = true }
     let clock = self.clock.&
     // The foreground message and unread history entry have independent
     // lifetimes. A later command replaces the foreground timer with its text.

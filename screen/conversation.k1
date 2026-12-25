@@ -117,6 +117,7 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
     }
     composer/draw-panel-footer(f, layer, bounds)
   }
+  a.panel-copy.draw(layer, f, bounds)
   if (not focused) and layer.focused and editing {
     f.hide = true
     if layer.region is :transcript and transcript.is-empty() and visible > 0 and layer.composer.area.is-none() {

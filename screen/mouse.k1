@@ -8,7 +8,10 @@ ns for app {
   fn click(*self, m: terminal/mouse) {
     defer { if m.release { self.drag = :none } }
     if m.button & (64 | 2) == 66 return
-    if m.button & (64 | 32 | 3) == 0 and not m.release { self.drag = :none }
+    if m.button & (64 | 32 | 3) == 0 and not m.release {
+      self.drag = :none
+      self.cancel-panel-press()
+    }
     let continuing = (m.release or m.button & 32 != 0) and m.button & 3 == 0
     if continuing and self.drag is :some drag {
       // A drag can reveal source under the pointer. Resolve the
@@ -245,7 +248,11 @@ ns for app {
     if m.button & 3 == 0 and (m.release or m.button & 32 != 0) {
       if self.input-target() is :some target and target.layer.transcript-press is :some anchor {
         let layer = target.layer
-        if m.release { layer.transcript-press = :none; return true }
+        if m.release {
+          layer.transcript-press = :none
+          self.copy-drag(layer, anchor)
+          return true
+        }
         transcript-drag(layer, m, anchor)
         return true
       }

@@ -6,7 +6,7 @@ Run `make verify` to build the optimized terminal binary and run both K1 test co
 
 | Check | Evidence |
 |---|---|
-| [Settings and startup](../tests/parity/README.md#check-settings-and-recovery) | 89 startup comparisons, 125 editor help invocations, 356 settings and recovery cases, 628 checks across the 157 shipped settings and 134 resolved themes |
+| [Settings and startup](../tests/parity/README.md#check-settings-and-recovery) | 89 startup comparisons, 125 editor help invocations, 390 settings and recovery cases, 632 checks across the 158 shipped settings with the panel copy update and 134 resolved themes |
 | [Offline self-check](../services/self-check.k1) | Editing, text, regex, TOML, 15 grammars, 134 embedded themes and the activation hooks of all 13 bundled plugins. Tests place broken overrides in both user and runtime paths. |
 | [Keyboard protocols](../tests/key_protocol.py) | 22 Red cases for legacy input, Kitty and xterm negotiation, fragmented CSI and OSC, repeats and releases |
 | [18 editor replays](../tests/red-k1-pty.json), [21 indentation replays](../tests/indent-pty.json), [12 tab replays](../tests/tabs-pty.json) and [12 command replays](../tests/ex-pty.json) | Real key bytes, process exit, exact saved content and restored terminal modes for Red 0.16.3 and red-k1 |
@@ -104,7 +104,7 @@ The CLI tests cover exit status, arguments, UTF-8, modules, lockfiles, test attr
 
 ## Compare plugin runs
 
-The plugin sources are pinned at [ee5bda74](https://github.com/codersauce/red/commit/ee5bda74f80426cba47ed888e749e0e5b62fd7ff).
+The runtime files are pinned at [b8d11d27](https://github.com/codersauce/red/commit/b8d11d27f76b15bf9477843f8f9a5b08bd7a41ce).
 Use a local Red clone containing that commit. It can stay checked out at
 the older editor revision. The [runtime check](../tests/parity/runtime_source.py)
 uses the Rust host to check and run the pinned Lua files as loose plugins,

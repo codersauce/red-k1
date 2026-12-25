@@ -14,6 +14,7 @@ type state = {
   destination: lifetime/bytes,
   surface: string,
   copy: string,
+  source-panel: size,
   pending: bool,
   remote: bool,
   desktop: bool,

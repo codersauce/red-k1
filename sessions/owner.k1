@@ -46,6 +46,8 @@ ns for owner {
     self.agent-offer = 0
     self.editor.chat.presented(0)
     self.editor.end-gesture()
+    self.editor.cancel-panel-press()
+    self.editor.clip.source-panel = 0
     self.clipboard-sequence = :none
     self.editor.clip.transfer.clear()
     self.editor.hx.playback.cancel()
@@ -210,7 +212,11 @@ ns for owner {
       },
       "focus" -> self.editor.event(:focus value/yes(value/field(msg, "focused"), true)),
       "heartbeat" -> {},
-      "clipboard_result" -> self.editor.say(value/prop(msg, "message").take(4096)),
+      "clipboard_result" -> {
+        let message = value/prop(msg, "message")
+        let reason = message.take(unicode/floor(message, 4096))
+        if not self.editor.panel-copy-failed(reason) self.editor.say(reason)
+      },
       "detach" -> { s.end("{\"type\":\"detached\"}"); self.disconnect(); return },
       "stop" -> { self.stop(s); return },
       _ -> {

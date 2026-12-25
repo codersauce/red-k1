@@ -26,6 +26,7 @@ ns for app {
       self.messages.notice(:warning, self.msg, "")
       return
     }
+    self.clip.source-panel = 0
     self.clip.copy = self.clip.storage.store(text)
     self.clip.pending = true
   }
@@ -92,11 +93,16 @@ ns for app {
     if (not c.remote) and c.take() is :some text {
       #if params.desktop {
         if c.desktop {
-          if desktop/os/copy(text.data-ptr(), text.len(), 0) == 0 self.warn("Native clipboard unavailable")
+          if desktop/os/copy(text.data-ptr(), text.len(), 0) == 0 {
+            if not self.panel-copy-failed("Native clipboard unavailable") self.warn("Native clipboard unavailable")
+          }
           return true
         }
       }
-      if c.deliver(self.config, text) is :err msg { self.warn(msg); return true }
+      if c.deliver(self.config, text) is :err msg {
+        if not self.panel-copy-failed(msg) self.warn(msg)
+        return true
+      }
     }
     if c.transfer.active() and (not c.remote) and std/time/elapsed-ms(c.transfer.started) > 3000 {
       c.proc.destroy()
@@ -107,7 +113,9 @@ ns for app {
     require c.poll(3000) is :some result else { return false }
     if c.receipt.owner.non-empty() self.finish-rpc-copy(result)
     else if c.transfer.active() self.clipboard-reply(result)
-    else if result is :err reason self.warn(reason)
+    else if result is :err reason {
+      if c.reading or not self.panel-copy-failed(reason) self.warn(reason)
+    }
     else if result is :ok :some text {
       if not self.paste-current() self.warn("Paste destination changed")
       else self.paste(text)
