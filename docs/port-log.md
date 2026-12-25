@@ -247,6 +247,8 @@ With the optional bindings disabled, the original Mac development change also pa
 
 **Apple Silicon archive.** The frozen `7ad138cb` terminal (`b1ac0593e9fd`) passed self-check, 22 keyboard checks, 63 replays and 1,123 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 294.846 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,869 ms for 100,000 moves and redraws with a guest, a Rust build and other checks active.
 
+The frozen Mac terminal (`b1ac0593e9fd`) passed all 13 groups against `b18b8b7a7d6a`. The 125 histories repeated the 2,156 direct frames, 17 independent checks, 250 saves per editor and six extra Rust writes.
+
 ### Preparing a separate Rust build for Insert keys
 
 The offline Mac comparison started with `80d78e10` and its original locked dependencies, including Vimlet 0.2.1. The source and `default_config.toml` changes came from [PR #573](https://github.com/codersauce/red/pull/573) (`0479d2da`), [PR #591](https://github.com/codersauce/red/pull/591) (`e377d27e`) and [PR #597](https://github.com/codersauce/red/pull/597) (`a8418530`). For block support the build also included intervening changes to `file_vim.rs` and `file_vim/apply.rs` through the parent of `e377d27e`.
@@ -259,6 +261,10 @@ Two context adjustments retained the renamed `with_line_ending` and compatible i
 The compiler warned that `type_completion_in_block` was unused. These checks leave broader block editing and suggestions unverified. The main editor comparison stays at `80d78e10`.
 
 The [preparation script](../tests/parity/prepare_insert_reference.py) reproduced the exact diff and Git tree `08127d7e` in a second fresh checkout.
+
+**Second comparison build.** Applying only the unmodified [PR #601](https://github.com/codersauce/red/pull/601) patch (`b6baa4b7`) to that tree produced `6cc004b5b146289e9da8b767fa7607d932ca4f92`. Relative to `80d78e10`, this build changed 26 files with 3,095 additions and 198 deletions. It kept the original lockfile.
+
+The same locked offline terminal command took 2 minutes 30 seconds on Mac and produced SHA-256 `27466a6789e852af5f4414e86f8e3ae2bd2f1c6150d07ce62ba99ab9f8495faf`. The compiler again warned about unused `type_completion_in_block`. The 78 existing typed cases without register input passed against K1 `7ad138cb`.
 
 ### Keeping a blocked Insert arrow in the same undo step
 
