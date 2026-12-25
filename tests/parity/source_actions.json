@@ -474,67 +474,124 @@
   "tests/editing.rs:file_dot_survives_undo_and_a_failed_mark_target": [
     {"file": null, "initial": "abc def", "keys": ["x", "u", "d", "`", "z", ".", "w", "m", "a", "0", "d", "`", "a"], "checks": [[2, {"text": "abc def"}], [6, {"text": "bc def"}], [13, {"text": "def"}]]}
   ],
+  "tests/editing.rs:vim_parity_counted_word_operators_stop_at_blank_line_boundaries": [
+    {"file": null, "initial": "alpha beta\n\nnext line", "keys": ["w", "d", "2", "w"], "checks": [[4, {"text": "alpha \nnext line"}], [4, {"x": 5, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha beta\n\nnext line", "keys": ["w", "2", "d", "w"], "checks": [[4, {"text": "alpha \nnext line"}], [4, {"x": 5, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha beta\n\nnext line", "keys": ["w", "d", "3", "w"], "checks": [[4, {"text": "alpha line"}], [4, {"x": 6, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "\n    next line", "keys": ["d", "w"], "checks": [[2, {"text": "    next line"}], [2, {"x": 4, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "\n    next line", "keys": ["c", "w", "X", "<Esc>"], "checks": [[4, {"text": "X\n    next line"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha beta\n\nnext line", "keys": ["w", "y", "2", "w", "p"], "checks": [[5, {"text": "alpha bbeta\neta\n\nnext line"}], [5, {"x": 7, "y": 0}], [5, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_big_word_operators_and_text_objects_match_neovim": [
+    {"file": null, "initial": "foo.bar baz", "keys": ["d", "W"], "checks": [[2, {"text": "baz"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar baz qux", "keys": ["d", "2", "W"], "checks": [[3, {"text": "qux"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar baz", "keys": ["c", "W", "X", "<Esc>"], "checks": [[4, {"text": "X baz"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar baz", "keys": ["y", "W", "p"], "checks": [[3, {"text": "ffoo.bar oo.bar baz"}], [3, {"x": 8, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar baz", "keys": ["d", "i", "W"], "checks": [[3, {"text": " baz"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar baz", "keys": ["d", "a", "W"], "checks": [[3, {"text": "baz"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "α.β γδ", "keys": ["d", "W"], "checks": [[2, {"text": "γδ"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "foo.bar\n\n baz qux", "keys": ["d", "2", "W"], "checks": [[3, {"text": " baz qux"}], [3, {"x": 1, "y": 0}], [3, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_character_operators_accept_horizontal_motions_and_counts": [
+    {"file": null, "initial": "alpha", "keys": ["d", "l"], "checks": [[2, {"text": "lpha"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["l", "d", "h"], "checks": [[3, {"text": "lpha"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["d", "2", "l"], "checks": [[3, {"text": "pha"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["d", "9", "9", "l"], "checks": [[4, {"text": ""}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["3", "l", "d", "9", "9", "h"], "checks": [[6, {"text": "ha"}], [6, {"x": 0, "y": 0}], [6, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["c", "l", "X", "<Esc>"], "checks": [[4, {"text": "Xlpha"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["y", "l", "p"], "checks": [[3, {"text": "aalpha"}], [3, {"x": 1, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "αβγ", "keys": ["d", "l"], "checks": [[2, {"text": "βγ"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "αβγ", "keys": ["l", "d", "h"], "checks": [[3, {"text": "βγ"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "αβγ", "keys": ["d", "2", "l"], "checks": [[3, {"text": "γ"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_end_word_operators_include_the_final_buffer_character": [
+    {"file": null, "initial": "alpha beta", "keys": ["d", "e"], "checks": [[2, {"text": " beta"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["$", "d", "e"], "checks": [[3, {"text": "alph"}], [3, {"x": 3, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["$", "d", "E"], "checks": [[3, {"text": "alph"}], [3, {"x": 3, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "x", "keys": ["d", "e"], "checks": [[2, {"text": ""}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["$", "c", "e", "X", "<Esc>"], "checks": [[5, {"text": "alphX"}], [5, {"x": 4, "y": 0}], [5, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_parity_linewise_operators_accept_file_boundary_motions": [
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["d", "G"], "checks": [[2, {"text": ""}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["j", "d", "G"], "checks": [[3, {"text": "one"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["j", "d", "g", "g"], "checks": [[4, {"text": "three"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour", "keys": ["2", "d", "G"], "checks": [[3, {"text": "three\nfour"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour", "keys": ["d", "2", "G"], "checks": [[3, {"text": "three\nfour"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree\nfour", "keys": ["j", "j", "d", "2", "g", "g"], "checks": [[6, {"text": "one\nfour"}], [6, {"x": 0, "y": 1}], [6, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["y", "G", "p"], "checks": [[3, {"text": "one\none\ntwo\nthree\ntwo\nthree"}], [3, {"x": 0, "y": 1}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["c", "G", "X", "<Esc>"], "checks": [[4, {"text": "X"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]}
+  ],
   "tests/editing.rs:vim_parity_operators_accept_previous_word_end_g_motions": [
-    {"file": null, "initial": "alpha beta gamma", "keys": ["w", "d", "g", "e"], "checks": [[4, {"text": "alpheta gamma"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha.beta gamma", "keys": ["w", "d", "g", "E"], "checks": [[4, {"text": "beta gamma"}], [4, {"mode": "Normal"}]]}
+    {"file": null, "initial": "alpha beta gamma", "keys": ["w", "d", "g", "e"], "checks": [[4, {"text": "alpheta gamma"}], [4, {"x": 4, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha.beta gamma", "keys": ["w", "d", "g", "E"], "checks": [[4, {"text": "beta gamma"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]}
   ],
   "tests/editing.rs:vim_parity_charwise_paste_places_the_cursor_on_the_last_inserted_grapheme": [
-    {"file": null, "initial": "alpha beta", "keys": ["y", "w", "p"], "checks": [[3, {"text": "aalpha lpha beta"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha beta\nnext line", "keys": ["w", "y", "w", "p"], "checks": [[4, {"text": "alpha bbetaeta\nnext line"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha", "keys": ["y", "l", "p"], "checks": [[3, {"text": "aalpha"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "αβ γδ", "keys": ["y", "w", "p"], "checks": [[3, {"text": "ααβ β γδ"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "ábc next", "keys": ["y", "w", "p"], "checks": [[3, {"text": "áábc bc next"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha beta", "keys": ["y", "w", "P"], "checks": [[3, {"text": "alpha alpha beta"}], [3, {"mode": "Normal"}]]}
+    {"file": null, "initial": "alpha beta", "keys": ["y", "w", "p"], "checks": [[3, {"text": "aalpha lpha beta"}], [3, {"x": 6, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha beta\nnext line", "keys": ["w", "y", "w", "p"], "checks": [[4, {"text": "alpha bbetaeta\nnext line"}], [4, {"x": 10, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha", "keys": ["y", "l", "p"], "checks": [[3, {"text": "aalpha"}], [3, {"x": 1, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "αβ γδ", "keys": ["y", "w", "p"], "checks": [[3, {"text": "ααβ β γδ"}], [3, {"x": 3, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "ábc next", "keys": ["y", "w", "p"], "checks": [[3, {"text": "áábc bc next"}], [3, {"x": 4, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha beta", "keys": ["y", "w", "P"], "checks": [[3, {"text": "alpha alpha beta"}], [3, {"x": 5, "y": 0}], [3, {"mode": "Normal"}]]}
   ],
   "tests/editing.rs:vim_parity_paragraph_operators_preserve_exclusive_and_linewise_ranges": [
-    {"file": null, "initial": "alpha\n\nbeta", "keys": ["d", "}"], "checks": [[2, {"text": "\nbeta"}], [2, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha\n\nbeta", "keys": ["2", "l", "d", "}"], "checks": [[4, {"text": "al\n\nbeta"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha\n\nbeta\n\ngamma", "keys": ["d", "2", "}"], "checks": [[3, {"text": "\ngamma"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha\n\nbeta\n\ngamma", "keys": ["2", "d", "}"], "checks": [[3, {"text": "\ngamma"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha\n   \nbeta\n\ngamma", "keys": ["d", "}"], "checks": [[2, {"text": "\ngamma"}], [2, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha\nbeta", "keys": ["d", "}"], "checks": [[2, {"text": ""}], [2, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha\n\nbeta", "keys": ["y", "}", "p"], "checks": [[3, {"text": "alpha\nalpha\n\nbeta"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "alpha\n\nbeta", "keys": ["v", "}", "x"], "checks": [[3, {"text": "beta"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one\n\ntwo\n\nthree", "keys": ["G", "d", "{"], "checks": [[3, {"text": "one\n\ntwo\nthree"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one\n\ntwo\n\nthree", "keys": ["d", "}", "."], "checks": [[3, {"text": "\nthree"}], [3, {"mode": "Normal"}]]}
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["d", "}"], "checks": [[2, {"text": "\nbeta"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["2", "l", "d", "}"], "checks": [[4, {"text": "al\n\nbeta"}], [4, {"x": 1, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\ngamma", "keys": ["d", "2", "}"], "checks": [[3, {"text": "\ngamma"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta\n\ngamma", "keys": ["2", "d", "}"], "checks": [[3, {"text": "\ngamma"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n   \nbeta\n\ngamma", "keys": ["d", "}"], "checks": [[2, {"text": "\ngamma"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\nbeta", "keys": ["d", "}"], "checks": [[2, {"text": ""}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["y", "}", "p"], "checks": [[3, {"text": "alpha\nalpha\n\nbeta"}], [3, {"x": 0, "y": 1}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "alpha\n\nbeta", "keys": ["v", "}", "x"], "checks": [[3, {"text": "beta"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\ntwo\n\nthree", "keys": ["G", "d", "{"], "checks": [[3, {"text": "one\n\ntwo\nthree"}], [3, {"x": 0, "y": 3}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\ntwo\n\nthree", "keys": ["d", "}", "."], "checks": [[3, {"text": "\nthree"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]}
   ],
   "tests/editing.rs:vim_parity_sentence_operators_and_objects_preserve_sentence_whitespace": [
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", ")"], "checks": [[2, {"text": "Two! Three? End"}], [2, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", ")"], "checks": [[3, {"text": "Three? End"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["2", "d", ")"], "checks": [[3, {"text": "Three? End"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": [")", "d", "("], "checks": [[3, {"text": "Two! Three? End"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "i", "s"], "checks": [[3, {"text": "  Two! Three? End"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "a", "s"], "checks": [[3, {"text": "Two! Three? End"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", "i", "s"], "checks": [[4, {"text": "Two! Three? End"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "3", "i", "s"], "checks": [[4, {"text": " Three? End"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", "a", "s"], "checks": [[4, {"text": "Three? End"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["4", "l", "d", "i", "s"], "checks": [[5, {"text": "One.Two! Three? End"}], [5, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["4", "l", "d", "a", "s"], "checks": [[5, {"text": "One. Three? End"}], [5, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "i", "s", "x"], "checks": [[4, {"text": "  Two! Three? End"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "a", "s", "x"], "checks": [[4, {"text": "Two! Three? End"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "2", "i", "s", "x"], "checks": [[5, {"text": "Two! Three? End"}], [5, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One. Two! Last", "keys": ["v", ")", "x"], "checks": [[3, {"text": "wo! Last"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.)\"  Two!", "keys": ["d", "i", "s"], "checks": [[3, {"text": "  Two!"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.\nTwo", "keys": ["d", "i", "s"], "checks": [[3, {"text": "Two"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.\n\nTwo", "keys": ["d", "2", "a", "s"], "checks": [[4, {"text": "Two"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "Olá! 👨‍👩‍👧 élan. Fim", "keys": ["d", "a", "s"], "checks": [[3, {"text": "👨‍👩‍👧 élan. Fim"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "a", "s", "."], "checks": [[4, {"text": "Three? End"}], [4, {"mode": "Normal"}]]}
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", ")"], "checks": [[2, {"text": "Two! Three? End"}], [2, {"x": 0, "y": 0}], [2, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", ")"], "checks": [[3, {"text": "Three? End"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["2", "d", ")"], "checks": [[3, {"text": "Three? End"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": [")", "d", "("], "checks": [[3, {"text": "Two! Three? End"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "i", "s"], "checks": [[3, {"text": "  Two! Three? End"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "a", "s"], "checks": [[3, {"text": "Two! Three? End"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", "i", "s"], "checks": [[4, {"text": "Two! Three? End"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "3", "i", "s"], "checks": [[4, {"text": " Three? End"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "2", "a", "s"], "checks": [[4, {"text": "Three? End"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["4", "l", "d", "i", "s"], "checks": [[5, {"text": "One.Two! Three? End"}], [5, {"x": 4, "y": 0}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["4", "l", "d", "a", "s"], "checks": [[5, {"text": "One. Three? End"}], [5, {"x": 4, "y": 0}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "i", "s", "x"], "checks": [[4, {"text": "  Two! Three? End"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "a", "s", "x"], "checks": [[4, {"text": "Two! Three? End"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["v", "2", "i", "s", "x"], "checks": [[5, {"text": "Two! Three? End"}], [5, {"x": 0, "y": 0}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One. Two! Last", "keys": ["v", ")", "x"], "checks": [[3, {"text": "wo! Last"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.)\"  Two!", "keys": ["d", "i", "s"], "checks": [[3, {"text": "  Two!"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.\nTwo", "keys": ["d", "i", "s"], "checks": [[3, {"text": "Two"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.\n\nTwo", "keys": ["d", "2", "a", "s"], "checks": [[4, {"text": "Two"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "Olá! 👨‍👩‍👧 élan. Fim", "keys": ["d", "a", "s"], "checks": [[3, {"text": "👨‍👩‍👧 élan. Fim"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "One.  Two! Three? End", "keys": ["d", "a", "s", "."], "checks": [[4, {"text": "Three? End"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]}
   ],
   "tests/editing.rs:sentence_changes_remain_one_undoable_transaction": [
     {"file": null, "initial": "One.  Two!", "keys": ["c", "i", "s", "n", "e", "w", "<Esc>", "u"], "checks": [[7, {"text": "new  Two!"}], [8, {"text": "One.  Two!"}], [8, {"mode": "Normal"}]]}
   ],
   "tests/editing.rs:vim_parity_paragraph_text_objects_preserve_inner_blank_line_semantics": [
-    {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["d", "i", "p"], "checks": [[3, {"text": "\nnext paragraph"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["d", "a", "p"], "checks": [[3, {"text": "next paragraph"}], [3, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one\n\nsecond line\nsecond end\n\nthird", "keys": ["j", "j", "d", "i", "p"], "checks": [[5, {"text": "one\n\n\nthird"}], [5, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one\n\nsecond line\nsecond end\n\nthird", "keys": ["j", "j", "d", "a", "p"], "checks": [[5, {"text": "one\n\nthird"}], [5, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one\n\n\nnext", "keys": ["j", "d", "i", "p"], "checks": [[4, {"text": "one\nnext"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one\n\n\nnext", "keys": ["j", "d", "a", "p"], "checks": [[4, {"text": "one"}], [4, {"mode": "Normal"}]]},
-    {"file": null, "initial": "one\nsecond", "keys": ["d", "i", "p"], "checks": [[3, {"text": ""}], [3, {"mode": "Normal"}]]}
+    {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["d", "i", "p"], "checks": [[3, {"text": "\nnext paragraph"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["d", "a", "p"], "checks": [[3, {"text": "next paragraph"}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\nsecond line\nsecond end\n\nthird", "keys": ["j", "j", "d", "i", "p"], "checks": [[5, {"text": "one\n\n\nthird"}], [5, {"x": 0, "y": 2}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\nsecond line\nsecond end\n\nthird", "keys": ["j", "j", "d", "a", "p"], "checks": [[5, {"text": "one\n\nthird"}], [5, {"x": 0, "y": 2}], [5, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\n\nnext", "keys": ["j", "d", "i", "p"], "checks": [[4, {"text": "one\nnext"}], [4, {"x": 0, "y": 1}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\n\n\nnext", "keys": ["j", "d", "a", "p"], "checks": [[4, {"text": "one"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
+    {"file": null, "initial": "one\nsecond", "keys": ["d", "i", "p"], "checks": [[3, {"text": ""}], [3, {"x": 0, "y": 0}], [3, {"mode": "Normal"}]]}
   ],
   "tests/editing.rs:vim_parity_visual_big_word_and_paragraph_objects_match_operator_objects": [
     {"file": null, "initial": "foo.bar baz", "keys": ["v", "i", "W", "x"], "checks": [[4, {"text": " baz"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]},
     {"file": null, "initial": "one paragraph\nstill one\n\nnext paragraph", "keys": ["v", "i", "p", "x"], "checks": [[4, {"text": "\nnext paragraph"}], [4, {"x": 0, "y": 0}], [4, {"mode": "Normal"}]]}
+  ],
+  "tests/editing.rs:vim_operator_motions_cover_line_edges_backward_words_and_vertical_lines": [
+    {"file": null, "initial": "one two three", "keys": ["w", "d", "$"], "checks": [[3, {"text": "one "}]]},
+    {"file": null, "initial": "one two three", "keys": ["w", "d", "b"], "checks": [[3, {"text": "two three"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["d", "j"], "checks": [[2, {"text": "three"}]]},
+    {"file": null, "initial": "one\ntwo\nthree", "keys": ["j", "d", "k"], "checks": [[3, {"text": "three"}]]},
+    {"file": null, "initial": "one two three", "keys": ["c", "w", "X", "<Esc>"], "checks": [[4, {"text": "X two three"}]]},
+    {"file": null, "initial": "one two three four", "keys": ["c", "2", "w", "X", "<Esc>"], "checks": [[5, {"text": "X three four"}]]},
+    {"file": null, "initial": "one two", "keys": ["w", "c", "w", "X", "<Esc>"], "checks": [[5, {"text": "one X"}]]},
+    {"file": null, "initial": "  one\n    two\nthree", "keys": ["c", "j", "X", "<Esc>"], "checks": [[4, {"text": "  X\nthree"}]]}
   ],
   "tests/editing.rs:vim_parity_default_character_search_repeat_honors_counts": [
     {"file": null, "initial": "foo.bar.baz", "keys": ["f", ".", ";"], "checks": [[3, {"text": "foo.bar.baz"}], [3, {"x": 7, "y": 0}], [3, {"mode": "Normal"}]]},

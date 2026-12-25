@@ -75,9 +75,17 @@ python3 tests/parity/editor.py .cache/reference/target/debug/examples/red_k1_ora
 
 The reference harness draws the initial viewport before the first key. Without this step a motion that only displays a warning can save the temporary gutter width from startup. The check requires the original states to match before comparing extended data. It accounts for temporary paths, capture times, distinct generated transaction IDs, unordered marks and omitted fields with their schema defaults. It verifies UUID uniqueness within each snapshot. Differences in content, order of edits, transaction boundaries, labels, saved revisions, marks, registers, jumps and split state fail the command. Each difference in the report identifies the case, key number and field. A match covers these scenarios only.
 
-[Mixed editor actions](source_actions.json) extracts inputs and assertions from 210 test functions in [editing.rs](https://github.com/codersauce/red/blob/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c/tests/editing.rs) and [movement.rs](https://github.com/codersauce/red/blob/a9af0d1feee8557da3e30a3a2dbe9032c2eae77c/tests/movement.rs). Each entry names its source function. A missing path (`file: null`) creates a scratch buffer. Strings are key presses and an object with an `action` sends the named editor action directly. Each `checks` entry pairs a one-based step with the fields expected by the original test.
+[Mixed editor actions](source_actions.json) contains inputs and assertions from 216 test functions in [editing.rs](https://github.com/codersauce/red/blob/80d78e105c2412f0e28e207764455e62c98f24f0/tests/editing.rs) and [movement.rs](https://github.com/codersauce/red/blob/80d78e105c2412f0e28e207764455e62c98f24f0/tests/movement.rs). Each entry names its source function. A missing path (`file: null`) creates a scratch buffer. Strings are key presses and an object with an `action` sends the named editor action directly. Each `checks` entry pairs a one-based step with the fields expected by the original test.
 
-Rebuild [the driver](../../tools/oracle.rs), then run `python3 tests/parity/source_actions.py .cache/editor-update/target/debug/examples/red_k1_oracle --report .cache/action-states.json`. The driver first checks the 986 transcribed fields against Rust, then compares complete states across 1,802 steps. These 374 histories cover portable portions of the source tests. They exclude setup that needs a real service or a mocked clipboard. Pass `--strict` to include two Insert caret positions and two CRLF endpoints where K1 displays the actual edit target.
+Rebuild [the driver](../../tools/oracle.rs), then run `python3 tests/parity/source_actions.py .cache/editor-update/target/debug/examples/red_k1_oracle --report .cache/action-states.json`. The driver first checks the 1,232 transcribed fields against Rust, then compares complete states across 1,953 steps. These 419 histories cover portable portions of the source tests. They exclude setup that needs a real service or a mocked clipboard. Pass `--strict` to include two Visual marks, two Insert caret positions and two CRLF endpoints where K1 displays the actual edit target.
+
+Run `python3 tests/parity/vim_operator_edges.py .cache/editor-update/target/release/red`
+to check 278 Vim histories through the attached editors. The driver reuses
+94 of the shared examples. Ten more reproduce the test-specific binding
+of `D` to `DeleteToLineEnd`. The others cover missing targets and edits
+at file, paragraph and word boundaries. Check the screen after every
+key and the file after saving and undoing. Five cases save once more
+after a second undo to check both changes.
 
 Run `python3 tests/parity/vim_joins.py path/to/red` to check ordinary joins, Ex and mapped commands, the next edit when a new grapheme forms, and undo. The test keeps clipboard access off. It checks three cases separately.
 

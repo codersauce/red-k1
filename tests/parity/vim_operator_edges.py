@@ -1,11 +1,13 @@
 """Compare Vim motion failures and successful edits in isolated protocol v5 sessions."""
 
 import argparse
+from dataclasses import replace
+import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vim_clipboard import BINARY, Case, trial
+from vim_clipboard import BINARY, SAVE, Case, trial
 
 FLAGS = ("clipboard.enabled=false", "completion.auto_trigger=false")
 CASES = {}
@@ -65,18 +67,69 @@ for name, source, steps, saved in (
     add(name, source, steps, saved)
 
 
+# Exercise the portable Rust examples through the configured editor too.
+# Its status, selection colors, actual saves and undo history are observable.
+CURSORS = {}
+for source, histories in json.loads(Path(__file__).with_name("source_actions.json").read_bytes()).items():
+    path, function = source.split(":")
+    if path != "tests/editing.rs" or not function.startswith(("vim_parity_", "vim_operator_motions_")):
+        continue
+    for number, example in enumerate(histories, 1):
+        name = f"source-{function}-{number}"
+        actions = example["keys"]
+        assert all(key == "<Esc>" or len(key) == 1 for key in actions)
+        keys = "".join("\x1b" if key == "<Esc>" else key for key in actions)
+        final = {k: v for step, fields in example["checks"] if step == len(actions) for k, v in fields.items()}
+        CASES[name] = Case((keys,), final["text"], example["initial"], flags=FLAGS)
+        if "x" in final:
+            CURSORS[name] = [4 + final["x"], final["y"]]
+
+# These two upstream tests use line_end_delete_key_config. The ordinary
+# keymap can bind D to diagnostics, so confine the change to these runs.
+LINE_END = (*FLAGS, "keys.normal.D={DeleteToLineEnd=1}")
+for original, keys, saved in (
+    ("one two\nthree four\nfive", "w2D", "one \nfive"),
+    ("one two\nthree four\nfive", "w2CX\x1b", "one X\nfive"),
+    ("  one two\nnext", "SX\x1b", "  X\nnext"),
+    ("one two", "w2sX\x1b", "one Xo"),
+    ("one two", "wX", "onetwo"),
+    ("one two", "wY$p", "one twotwo"),
+    ("abc", "xp", "bac"),
+    ("abc", "xuU", "bc"),
+    ("one two\nthree four", "wCX\x1bjw.", "one X\nthree X"),
+    ("one two\nthree four", "wDjw.", "one \nthree "),
+):
+    CASES["shortcut-" + keys.replace("\x1b", "-esc-")] = Case((keys,), saved, original, flags=LINE_END)
+
+# Check the intermediate file after one undo, then undo to the original.
+INTERMEDIATE = {
+    "d}.": "\ntwo\n\nthree",
+    "das.": "Two! Three? End",
+    "xp": "bc",
+    "wCX\x1bjw.": "one X\nthree four",
+    "wDjw.": "one \nthree four",
+}
+
+
 def compare(red, names):
-    total = 0
+    total = checks = 0
     for name in names:
         case = CASES[name]
+        expected = [case.saved.encode(), case.original.encode()]
+        if len(case.steps) == 1 and case.steps[0] in INTERMEDIATE:
+            expected.insert(1, INTERMEDIATE[case.steps[0]].encode())
+            case = replace(case, steps=(*case.steps, SAVE, "u"))
         original, events, stored = trial(red, True, name, case)
         frames, effects, saves = trial(BINARY, False, name, case)
         assert not events and not effects, name
-        assert saves == stored == [case.saved.encode(), case.original.encode()], (name, stored, saves)
+        assert saves == stored == expected, (name, stored, saves, expected)
+        checks += len(saves)
+        if name in CURSORS:
+            assert original[len(case.steps[0])][1] == CURSORS[name], name
         for i, (a, b) in enumerate(zip(original, frames, strict=True)):
             assert a == b, (name, i, a[1], b[1], a[0][-1][0].strip(), b[0][-1][0].strip())
             total += 1
-    print(f"{len(names)} operator histories, {total} styled frames and {2 * len(names)} saves per editor.")
+    print(f"{len(names)} operator histories, {total} styled frames and {checks} saves per editor.")
 
 
 if __name__ == "__main__":
