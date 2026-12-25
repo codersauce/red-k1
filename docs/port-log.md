@@ -200,6 +200,17 @@ The expanded [count comparisons](../tests/parity/mapped_counts.py) covered 138 h
 
 The frozen Apple Silicon archive at `d57bcd8` (terminal SHA-256 prefix `0440caf0d0cc`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,043 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 279.351 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,339 ms for 100,000 moves and redraws while a guest and comparisons ran.
 
+**Frozen Mac comparisons.** The terminal digest stayed `0440caf0d0cc` throughout the separate run against `7f2a213e0d81`. All 120 groups passed across 939 histories. The save counts are per editor.
+
+| Suite | Histories | Matching screens | Separate screens | Matching saves | Separate saves |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Counts](../tests/parity/mapped_counts.py) | 138 | 2,996 | 0 | 276 | 0 |
+| [Positions](../tests/parity/mapped_positions.py) | 146 | 816 | 3 | 289 | 3 |
+| [Input](../tests/parity/mapped_input.py) | 188 | 1,036 | 72 | 541 | 23 |
+| [Selection](../tests/parity/mapped_selection.py) | 295 | 2,231 | 56 | 872 | 13 |
+| [Navigation](../tests/parity/mapped_navigation.py) | 172 | 1,190 | 24 | 344 | 0 |
+| **Total** | **939** | **8,269** | **155** | **2,322** | **39** |
+
 Static checks passed for the Intel Mac terminal (`e615211442fb`) and desktop (`e8e0e698a90c`), and for the Windows x64 console (`5f048b6d22ca`) and GUI (`5b1a8db1d3cd`). These checks did not launch the applications.
 
 ### Reporting a Git check cancelled by a file reload
