@@ -180,6 +180,16 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
+## 25 December 2026
+
+### Replacing text with line breaks in Vim
+
+At `02ff03e` (tree `515f1ba4`), typing `2r` then Enter in Normal mode replaces two characters with one line feed and moves the cursor to the start of the new line. In Visual mode, `r` then Enter inserts a line feed for each selected character or rectangular cell. Existing line endings stay intact. The exact revision passed `make check` and 15 focused sanitizer tests.
+
+The Mac development build also included pending composer changes. It ran 22 new [replacement](../tests/parity/vim_transform.py), [block](../tests/parity/vim_block_cells.py) and [repeat](../tests/parity/vim_repeat_writes.py) histories against each of the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0. Each comparison matched 115 styled screens and all 48 saves per editor, including a repeat and an independent undo of each edit.
+
+One more screen needed a separate [#550](https://github.com/codersauce/red/issues/550) check. In a block spanning `a🌊z` and a row with a tab between `b` and `Q`, the editors highlighted the final `z` differently. Both replaced it. The test checks the highlighted display columns independently.
+
 ## 24 December 2026
 
 ### Unstaging the hunk under the cursor in Vim and Helix
