@@ -185,6 +185,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Showing character references and following displayed file paths
+
+At `e43564d` (tree `0f1bd0bf`), Markdown replies decode named and numeric character references. For example, `&#x96EA;` displays as 雪 in prose and stays literal inside code. For an automatic file link with escaped punctuation, K1 checks the full displayed filename. An explicit Markdown link keeps its own destination.
+
+The [generator](../tools/html_entities.py) uses Python’s `html.entities` table. All **2,125 names** matched the pinned `pulldown-cmark` 0.13.6 table in an offline comparison. The [generated JSON](../services/html-entities.json) has 2,127 lines including the opening and closing brackets. The installed editor uses the embedded table.
+
+The initial Mac development run passed 20 of 21 [character reference cases](../tests/parity/panel_markdown.py). One escape sequence differed in color. After the correction, all 21 passed against each of the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0, with 170 matching screens and 42 saves per editor in each run.
+
+The complete Rust comparison also passed 11 related groups. The 92 [Markdown table histories in source files](../tests/parity/markdown_tables.py) covered 630 matching screens, 39 separate checks and 40 saves per editor. K1 passed 12 focused checks, 27 process tests and 1,022 sanitizer tests.
+
 ### Copying lists and following links in quoted replies
 
 At `1357f30` (tree `ec16f3c4`), selections keep the displayed list numbers, indentation, task boxes and link labels. The quotation bars stay on screen. In a reply containing `<em>src/main.rs</em>`, the next-link command `]l` can visit the file path and skips the closing tag.
@@ -197,6 +207,8 @@ The initial Mac development run passed 29 of 31 cases. The two differences conce
 The [K1 reflow test](../tests/panel-markdown.k1) checked the copied text and link target across 74 widths from 16 through 89 columns. The build passed 14 focused checks and 1,020 sanitizer tests. Twelve related comparison groups passed against the complete Rust terminal.
 
 The frozen Apple Silicon archive at `1357f30` (terminal SHA-256 prefix `615912e8cad8`) passed self-check, 22 keyboard checks, 63 replays and 1,020 tests per configuration across ordinary, optimized and sanitizer runs. The process suite passed 624 with three skips in 264.338 seconds. Signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,406 ms for 100,000 moves and redraws with guest and validation work running.
+
+The same archive passed all 12 comparison groups against `7f2a213e0d81`. It repeated the 57 shared histories and the five separate tag checks.
 
 ### Selecting code in a Markdown reply
 
