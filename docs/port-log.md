@@ -192,7 +192,7 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 At `67bc731` (tree `ff96e875`), a `BufferText` binding draws a label for one frame. Coordinates start at zero, so column 1 places the first character in the second cell. A negative column clips text at the left edge. Labels in one action list appear together even after a cursor movement. The command row stays clear. Drawing leaves the document, selection and undo history unchanged.
 
-Earlier Mac development runs of 25 and then 76 cases found four histories with screen differences against both Rust references. All saves matched. The final [label comparison](../tests/parity/mapped_labels.py) covered 61 named histories against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0.
+The first 25 exploratory cases on Mac used only complete Rust `80d78e10` (`7f2a213e0d81`). The expanded 76 cases included those 25 and ran against both that terminal and published Red 0.17.0. Four histories showed screen differences. All saves matched. The final [label comparison](../tests/parity/mapped_labels.py) separately covered 61 named histories against both references.
 
 - Each run matched 782 frames directly and 11 through controls that drew shorter adjacent spans or placed labels before moving. All 122 saves per editor matched.
 - The seven-case strict sample matched 80 frames and differed on 11 against each reference. All 14 saves matched.
