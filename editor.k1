@@ -560,6 +560,9 @@ ns for app {
   fn track(*self, b: *item, deltas: span[doc/delta], tx: *doc/transaction, undo: bool) {
     b.filetype-cache.reply = :none
     b.check-filetype = true
+    if self.vim.block is :some plan and plan.document == b.data.id {
+      if undo or not tx.origin is :user { self.vim.clear-block() }
+    }
     self.notes.track(b, deltas)
     for d in deltas {
       // New input tracks just the latest change. Replay visits the full
@@ -579,6 +582,7 @@ ns for app {
       let t = b.data.text.&
       if row >= t.starts.len or d.at <= t.end(row) { b.generated-indent = :none }
     }
+    if self.vim.block.is-some() self.vim.track-block(id, d)
     self.inline-history.track(id, d)
     for draft in self.drafts { let _ = draft.at.track(id, d) }
     b.cursor = doc/map-anchor(b.cursor, d)

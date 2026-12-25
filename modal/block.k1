@@ -8,9 +8,112 @@ type block-insert = {
   document: size,
   first: size,
   last: size,
+  rows: size,
   origin: size,
   at: size,
-  column: block-column
+  following: size,
+  column: block-column,
+  sites: block-sites
+}
+
+type block-site = { at: size, padding: size, tail: size }
+type block-sites = {
+  memory: lifetime/region, held: bool, lost-tab: bool, items: list[block-site],
+  pivot: size, shift: size
+}
+
+ns for block-sites {
+  fn get(*self, index: size): block-site {
+    let target = self.items.[index]
+    if index < self.pivot target else target | .{ at = target.at + self.shift }
+  }
+
+  // The targets are ordered. As in the document's line index, shift
+  // the entire suffix together until the caret crosses a target.
+  fn track(*self, d: doc/delta) {
+    while self.pivot > 0 and self.items.[self.pivot - 1].at >= d.at {
+      self.pivot = self.pivot - 1
+      let site = self.items.[self.pivot].&
+      site.at = site.at - self.shift
+    }
+    while self.pivot < self.items.len {
+      let site = self.items.[self.pivot].&
+      let at = site.at + self.shift
+      if at >= d.at + d.removed break
+      // A replaced tab is no longer a valid split point, even if the
+      // next character in the document happens to be another tab.
+      if at >= d.at and site.tail > 0 { self.lost-tab = true }
+      site.at = at.min(d.at)
+      self.pivot = self.pivot + 1
+    }
+    self.shift = self.shift + d.inserted - d.removed
+  }
+}
+
+ns for vim {
+  fn clear-block(*self) {
+    if self.block is :some held {
+      let storage = held.sites.memory
+      storage.release()
+    }
+    self.block = :none
+  }
+
+  // A motion into the other rows can edit a target before Escape. Save
+  // their original positions and tab padding only on this uncommon path.
+  fn move-in-block(*self, t: *doc/text, at: size, tabs: unicode/stops) {
+    require self.block is :some pending and pending.column is :display _ else { return }
+    let plan = pending
+    plan.at = at
+    plan.following = t.len() - at
+    let rows = plan.targets(t)
+    if (not plan.sites.held) and t.row(at) >= rows.start {
+      plan.sites.held = true
+      for row in rows.start.until(rows.stop) {
+        if plan.site(t, row, tabs) is :some site {
+          plan.sites.items.append-in(plan.sites.memory.space(), site)
+        }
+      }
+    }
+    self.block = :some plan
+  }
+
+  fn track-block(*self, id: size, edit: doc/delta) {
+    require self.block is :some held and held.document == id and held.sites.held else { return }
+    let plan = held
+    plan.sites.track(edit)
+    self.block = :some plan
+  }
+}
+
+ns for block-insert {
+  // Until the caret reaches another target, edits can only shift the
+  // remaining rows together. Include every line of a multiline paste.
+  fn targets(*self, t: *doc/text): { start: size, stop: size } {
+    let shift = t.starts.len - self.rows
+    .{ start = (self.first + shift + 1).max(0), stop = (self.last + shift + 1).min(t.rows()) }
+  }
+
+  fn site(*self, t: *doc/text, row: size, tabs: unicode/stops): ?block-site {
+    let line = t.line(row)
+    let padding: size = 0
+    let tail: size = 0
+    let relative = if self.column is {
+      :grapheme x -> unicode/grapheme-byte(line, x),
+      :display dest -> {
+        let byte = unicode/at-column(line, dest.cell, tabs)
+        let col = unicode/column(line, byte, tabs)
+        padding = dest.cell - col
+        if byte == line.len() and padding > 0 and not dest.append return :none
+        // Only split tabs. Keep a wide glyph whole after any padding.
+        if padding > 0 and byte < line.len() and line.[byte] == '\t' {
+          tail = tabs.next(col) - dest.cell
+        }
+        byte
+      }
+    }
+    :some .{ at = t.start(row) + relative, padding, tail }
+  }
 }
 
 // The right edge is exclusive. Both endpoints include the entire
@@ -155,8 +258,11 @@ ns for app {
         document = self.view().buffer-id,
         first,
         last,
+        sites = .0,
+        rows = t.starts.len,
         origin,
-        at       = insert-at,
+        at = insert-at,
+        following = t.len() - insert-at,
         column   = :display .{ cell = if op == "A" shape.right else shape.left, append = op == "A" }
       }
     } else {
@@ -168,36 +274,53 @@ ns for app {
   fn finish-block(*self): ?size {
     let plan = self.vim.block.try
     self.vim.block = :none
+    defer plan.sites.memory.release()
     if plan.document != self.view().buffer-id return :none
     let t = self.text()
     let pos = self.view().cursor
     let origin: ?size = if plan.column is :grapheme _ :none else :some plan.origin
-    if pos <= plan.at or t.row(pos) != plan.first or not t.is-boundary(plan.at) return origin
-    let ins = t.slice(plan.at, pos).copied()
+    if pos <= plan.at or not t.is-boundary(plan.at) return origin
+    // An unrelated jump can leave pre-existing text between the last
+    // insertion and the current cursor. Never copy it into other rows.
+    if plan.sites.lost-tab or t.len() - pos < plan.following {
+      self.warn("Block insertion target changed")
+      return origin
+    }
+    if plan.column is :grapheme _ and (t.starts.len != plan.rows or t.row(pos) != plan.first) return origin
+    let rows = plan.targets(t)
+    let count = if plan.sites.held plan.sites.items.len else rows.stop - rows.start
+    if count <= 0 return origin
+    let entered = t.slice(plan.at, pos).copied()
+    let multiline = entered.contains('\n')
+    let lf: ?string = :none
+    let crlf: ?string = :none
     let tabs = self.indent-options().tabs()
-    let remaining = (if self.prompt-buffer composer/LIMIT else disk/LIMIT) - t.len()
+    let limit = if self.prompt-buffer composer/LIMIT else disk/LIMIT
+    let remaining = limit - t.len()
     let insertions: list[doc/patch] = []
-    for row in (plan.first + 1).until((plan.last + 1).min(t.rows())) {
-      let line = t.line(row)
-      let pad: size = 0
-      let tail: size = 0
-      let rel = if plan.column is {
-        :grapheme x -> unicode/grapheme-byte(line, x),
-        :display dest -> {
-          let byte = unicode/at-column(line, dest.cell, tabs)
-          let col = unicode/column(line, byte, tabs)
-          pad = dest.cell - col
-          if byte == line.len() and pad > 0 and not dest.append continue
-          // Only a tab splits around the insertion. A wide glyph
-          // stays whole, with padding before the inserted text.
-          if pad > 0 and byte < line.len() and line.[byte] == '\t' {
-            tail = tabs.next(col) - dest.cell
-          }
-          byte
+    for i in 0.until(count) {
+      let site = if plan.sites.held plan.sites.get(i) else {
+        require plan.site(t, rows.start + i, tabs) is :some target else { continue }
+        target
+      }
+      let at = site.at
+      let pad = site.padding
+      let tail = site.tail
+      if tail > 0 and (at >= t.len() or t.byte-at(at) != 9) {
+        self.warn("Block insertion target changed")
+        return origin
+      }
+      let stop = if tail > 0 at + 1 else at
+      let ins = entered
+      if multiline {
+        if t.newline(t.row(at)) == "\r\n" {
+          if crlf.is-none() { crlf = :some unicode/normalize-newlines(entered, "\r\n") }
+          ins = crlf.!
+        } else {
+          if lf.is-none() { lf = :some unicode/normalize-newlines(entered, "\n") }
+          ins = lf.!
         }
       }
-      let at = t.start(row) + rel
-      let stop = if tail > 0 at + 1 else at
       remaining = remaining - pad - ins.len() - tail + (stop - at)
       if remaining < 0 {
         self.warn("Block insertion exceeds the document size limit")
@@ -205,6 +328,10 @@ ns for app {
       }
       let text = if pad > 0 spaces(pad).concat(ins).concat(spaces(tail)) else ins
       insertions.append(.{ start = at, stop, text })
+    }
+    if t.check-patches(insertions.as-span(), limit) is :err reason {
+      self.warn(reason)
+      return origin
     }
     self.edit-backwards(insertions.as-span())
     origin

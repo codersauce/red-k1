@@ -171,7 +171,7 @@ ns for app {
     if not (value.lines or value.block) {
       if self.snippet-input(text, true) return
       self.type-text(text)
-      if text.contains('\n') { self.vim.block = :none; self.reveal-insert-position() }
+      if text.contains('\n') { self.vim.clear-block(); self.reveal-insert-position() }
       return
     }
     // Whole rows and rectangles relocate the caret without starting
@@ -188,7 +188,7 @@ ns for app {
       self.warn("Paste exceeds size limit")
       return
     }
-    self.vim.block = :none
+    self.vim.clear-block()
     self.vim.insertion = previous | .{ entry = t.caret-at(self.view().cursor) }
     self.reveal-insert-position()
   }

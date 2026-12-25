@@ -144,6 +144,16 @@ ns for app {
     let from-insert = self.mode is :insert or (count > 1 and self.mouse-selection.owns(w) and self.mouse-selection.insert)
     let continuing = from-insert and self.owns-multi() and count == 1 and m.button == 0
     if continuing { self.active().selected.destroy() }
+    let leaves-block = self.mode is :insert and self.vim.block.is-some()
+    if leaves-block {
+      // A click picks one new insertion point. The text between the
+      // old origin and this point was never typed into the rectangle.
+      self.vim.clear-block()
+      if not self.vim.repeating {
+        self.vim.capture.clear()
+        if self.active().data.pending.changes.non-empty() self.vim.last.clear()
+      }
+    }
     self.mouse-selection = .0
     let extend = m.button & (4 | 8) != 0
     let from = w.cursor
@@ -161,7 +171,10 @@ ns for app {
     let insert = self.mode is :insert
     if insert and not continuing { let _ = self.active().data.commit(w.cursor) }
     self.moved(at)
-    if insert self.begin(:user)
+    if insert and leaves-block {
+      self.resume-insert(self.text().caret-at(w.cursor), false)
+      if not self.vim.repeating self.restart-insert-capture()
+    } else if insert self.begin(:user)
     if count == 2 and on-row {
       if self.active().directory is :some folder {
         self.end-gesture()

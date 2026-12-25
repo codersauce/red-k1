@@ -51,7 +51,7 @@ ns for app {
     if self.block-edit(self.active(), "Buffer is read-only") return
     self.anchor-table(at)
     if direct self.begin-labeled(:user, "insert") else self.begin(:user)
-    self.vim.block = :none
+    self.vim.clear-block()
     self.mode = :insert
     self.moved(at)
     let entry = self.text().caret-at(self.view().cursor)
@@ -200,6 +200,10 @@ ns for app {
       let start = prev-byte(t, at)
       if self.edit(start, at, "") self.moved(after-cluster(t, start))
     } else self.edit-tab(true)
+    if self.vim.block is :some plan and plan.column is :display _ and version != self.active().data.revision {
+      let end = self.view().cursor
+      self.vim.block = :some (plan | .{ at = plan.at.min(end), following = t.len() - end })
+    }
     if join and version != self.active().data.revision {
       let input = self.vim.insertion.&
       if (not input.fixed) and input.boundary.y == row { input.boundary = t.caret-at(self.view().cursor) }
@@ -234,6 +238,7 @@ ns for app {
   // under the caret. Retain only the typed part for dot-repeat.
   fn commit-mapped-insert(*self, source: *item, cursor: size) {
     let changed = source.data.commit(cursor)
+    self.vim.clear-block()
     if self.vim.repeating return
     let keys = self.vim.capture.keys.&
     keys.strokes.len = if changed self.mapping.capture-start.min(keys.strokes.len) else 0
@@ -270,6 +275,9 @@ ns for app {
     else { end = doc/map-anchor(from, self.clear-generated-indent()) }
     let _ = b.data.commit(end)
     if captured self.split-insert()
+    // A movement starts a new run. Never copy the characters the
+    // cursor crossed to the remaining rows of a Visual Block.
+    if self.vim.block.is-some() self.vim.move-in-block(t, w.cursor, self.indent-options().tabs())
     self.begin-labeled(:user, "insert")
     self.vim.insertion = self.vim.insertion | .{
       entry = t.caret-at(w.cursor), count = 0, open = false, resumed = true,

@@ -47,7 +47,7 @@ ns for app {
                  else b.data.pending.before-location
     let entry = self.vim.insertion.entry
     b.generated-indent = :none
-    self.vim.block = :none
+    self.vim.clear-block()
     self.commit-mapped-insert(b, after)
     self.undo(redo)
     let t = self.text()
@@ -133,8 +133,8 @@ ns for app {
       self.begin-transaction(:user, "insert block", remember = false)
       self.start-insert(first)
       self.vim.block = :some .{
-        document = w.buffer-id, first = row, last, origin = first, at = first,
-        column = :grapheme t.caret-at(first).x
+        document = w.buffer-id, first = row, last, rows = t.starts.len, origin = first, at = first, sites = .0,
+        following = t.len() - first, column = :grapheme t.caret-at(first).x
       }
       return
     }

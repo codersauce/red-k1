@@ -38,7 +38,7 @@ ns for app {
   fn leave-file-insert(*self, source: *item, cursor: size) {
     source.generated-indent = :none
     self.commit-mapped-insert(source, cursor)
-    self.vim.block = :none
+    self.vim.clear-block()
     if not self.block-edit(self.active(), "Buffer is read-only") { self.mode = :insert }
   }
 

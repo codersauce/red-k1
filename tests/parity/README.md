@@ -176,6 +176,25 @@ visible character and checks the next save. Use `--strict` to retain the raw
 difference. The standalone tests send bracketed paste packets for CRLF, LF
 and two cursors on different line endings.
 
+For [block insertion](block_insert.py), add the one-line Backspace fix from
+[3d23e0d8](https://github.com/codersauce/red/commit/3d23e0d852a6859823ead110951f084b4c7bf5bf).
+The preparation script applies that hunk to the same line-ending reference
+and checks the resulting tree. The build keeps Vimlet 0.2.1.
+
+```fish
+python3 tests/parity/prepare_insert_reference.py --block-joins /path/to/red .cache/insert-block
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/insert-block/Cargo.toml
+python3 tests/parity/block_insert.py .cache/insert-block/target/release/red
+```
+
+The 447 histories include 36 clicks and three cases that remove a tab
+before Escape. Check the file after each write attempt and after undo.
+In one raw run Escape can leave Rust in Insert mode, so a colon becomes
+text. The test also checks the mode and uses a fresh single-cursor edit
+to verify which bytes K1 should retain. Use `--strict` to compare raw
+outcomes. The 327 cases whose names do not start with `crlf-`, `mixed-`
+or `inverse-` also run against the pinned terminal and 0.17.0.
+
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 
 Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.

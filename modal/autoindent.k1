@@ -93,9 +93,10 @@ ns for app {
     } else if prefix.trim-ascii-space().non-empty() {
       right = right.drop-while(fn c. c == ' ' or c == '\t')
     }
-    let replacement = if pair "$left\n$prefix\n$prefix$right" else "$left\n$prefix$right"
+    let ending = if self.vim.block is :some plan and plan.column is :display _ t.newline(row) else "\n"
+    let replacement = if pair "$left$ending$prefix$ending$prefix$right" else "$left$ending$prefix$right"
     if self.edit(start, end, replacement) {
-      self.moved(start + left.len() + 1 + prefix.len())
+      self.moved(start + left.len() + ending.len() + prefix.len())
       self.adjust-indent(row + 1, false)
       if pair self.adjust-indent(row + 2, false)
     }

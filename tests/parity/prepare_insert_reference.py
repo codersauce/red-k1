@@ -2,9 +2,11 @@
 
 import argparse
 from pathlib import Path
+import re
 import subprocess
 
 BASE = "80d78e105c2412f0e28e207764455e62c98f24f0"
+JOIN = "3d23e0d852a6859823ead110951f084b4c7bf5bf"
 REGISTERS = "0479d2da87d19033b1a8225046432ae74315c951"
 KEYS = "e377d27e2185ad91443a099c45ab6e2e5c562bc5"
 ARROWS = "a84185303649cf6cde4c5dec94bf90ee68fa2f4e"
@@ -13,9 +15,11 @@ LINE_ENDINGS = "014e2811c7591f2aff7329597d815b2707f27fe0"
 TREE = "08127d7ee3a276f387bab2e6e4262cfe42c98071"
 SUGGESTIONS_TREE = "6cc004b5b146289e9da8b767fa7607d932ca4f92"
 LINE_ENDINGS_TREE = "01a155d6699fba780f43b4089046caab1215fd56"
+JOIN_TREE = "735c8420a402cea3e3e8e352cedc63cebd024735"
 
 
-def prepare(source, target, after_suggestions=False, line_endings=False):
+def prepare(source, target, after_suggestions=False, line_endings=False, block_joins=False):
+    line_endings = line_endings or block_joins
     # Never check out or apply patches in the source or an existing path.
     source = source.resolve(strict=True)
     target = target.absolute()
@@ -64,6 +68,16 @@ def prepare(source, target, after_suggestions=False, line_endings=False):
     if line_endings:
         apply(LINE_ENDINGS + "^", LINE_ENDINGS, "src")
         expected, tip = LINE_ENDINGS_TREE, LINE_ENDINGS
+    if block_joins:
+        # Bring over only the Backspace hunk. The rest of #572 needs
+        # block APIs introduced after the pinned Vimlet dependency.
+        changes = git("diff", "--no-color", "--no-ext-diff", "-U3", JOIN + "^", JOIN, "--", "src/editor.rs")
+        header, *hunks = re.split(rb"(?m)(?=^@@ -)", changes)
+        join, = [h for h in hunks if b"+                    let previous_line = trim_line_ending(&previous_line);" in h]
+        if join.count(b"\n-") != 1 or join.count(b"\n+") != 1:
+            raise RuntimeError("Expected one changed line in the Backspace hunk")
+        git("apply", "--index", input=header + join)
+        expected = JOIN_TREE
     git("diff", "--exit-code")
     git("diff", "--check", BASE)
     git("diff", "--exit-code", BASE, "--", "Cargo.toml", "Cargo.lock")
@@ -83,5 +97,7 @@ if __name__ == "__main__":
                         help="also apply the Insert repeat fix from b6baa4b7")
     parser.add_argument("--line-endings", action="store_true",
                         help="include both the Insert repeat fix and the CRLF changes from 014e2811")
+    parser.add_argument("--block-joins", action="store_true",
+                        help="include --line-endings and the CRLF Backspace hunk from 3d23e0d8")
     args = parser.parse_args()
-    prepare(args.source, args.target, args.after_suggestions, args.line_endings)
+    prepare(args.source, args.target, args.after_suggestions, args.line_endings, args.block_joins)

@@ -146,6 +146,7 @@ ns for tape {
 }
 
 fn free-vim(v: *vim) {
+  v.clear-block()
   v.capture.keys.release()
   v.last.keys.release()
   v.draft.release()

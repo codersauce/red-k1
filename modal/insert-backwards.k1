@@ -139,7 +139,7 @@ ns for app {
       if older {
         input.entry = cursor
         input.count = 1
-        self.vim.block = :none
+        self.vim.clear-block()
       }
     }
   }

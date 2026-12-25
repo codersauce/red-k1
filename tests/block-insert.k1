@@ -1,0 +1,156 @@
+#if k1/test ns test-block-insert {
+  use test-editor/keys
+  use test-insert-endings/edit
+
+  fn(test-runtime) a-paste-follows-the-original-block-rows-and-their-own-endings() {
+    let original = "one x\none y\r\none z\nlast\n"
+    let a = edit(original)
+    defer editor/destroy(a)
+    keys(a, ["<C-v>", "2", "j", "I"])
+    let mark = mem/current-arena().mark()
+    a.paste("α\r\n  p2\n雪")
+    mem/current-arena().pop-to-mark(mark)
+    assert(not a.vim.block.!.sites.held)
+    keys(a, ["!", "<Esc>"])
+    let saved = "α\n  p2\n雪!one x\nα\r\n  p2\r\n雪!one y\r\nα\n  p2\n雪!one z\nlast\n"
+    assert(a.text().matches(saved))
+    assert(a.vim.block.is-none())
+    assert-equals(a.view().cursor, 0)
+    keys(a, ["u"])
+    assert(a.text().matches(original))
+    keys(a, ["<C-r>"])
+    assert(a.text().matches(saved))
+  }
+
+  fn(test-runtime) block-enter-and-backspace-use-the-whole-crlf() {
+    let a = edit("one\r\none\r\nlast\r\n")
+    defer editor/destroy(a)
+    keys(a, ["<C-v>", "j", "I", "q", "<Enter>"])
+    assert(a.text().matches("q\r\none\r\none\r\nlast\r\n"))
+    keys(a, ["<BS>", "x", "<Esc>"])
+    assert(a.text().matches("qxone\r\nqxone\r\nlast\r\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("one\r\none\r\nlast\r\n"))
+  }
+
+  fn(test-runtime) a-move-cannot-copy-existing-text-into-the-other-rows() {
+    let a = edit("one two\none two\nlast\n")
+    defer editor/destroy(a)
+    keys(a, ["l", "<C-v>", "j", "I", "x", "<Right>", "r", "<Esc>"])
+    assert(a.text().matches("oxnre two\norne two\nlast\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("oxne two\none two\nlast\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("one two\none two\nlast\n"))
+  }
+
+  fn(test-runtime) a-blocked-arrow-preserves-the-full-insertion-and-its-undo() {
+    let a = edit("abcd\na123\nb234\nrest\n")
+    defer editor/destroy(a)
+    keys(a, ["l", "<C-v>", "2", "j", "I", "x", "<Up>", "u", "<Esc>"])
+    assert(a.text().matches("axubcd\naxu123\nbxu234\nrest\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("abcd\na123\nb234\nrest\n"))
+  }
+
+  fn(test-runtime) entering-a-short-row-keeps-the-initial-padding-and-the-next-undo-point() {
+    let a = edit("abc\n\nnext")
+    defer editor/destroy(a)
+    keys(a, ["l", "<C-v>", "j", "A", "x", "<Down>", "z", "<Esc>"])
+    assert(a.text().matches("abxc\nz  z\nnext"))
+    keys(a, ["u"])
+    assert(a.text().matches("abxc\n\nnext"))
+  }
+
+  fn(test-runtime) a-paste-into-a-skipped-row-keeps-the-target-after-it() {
+    let a = edit("abcd\nx\n\nuvwx\nrest\n")
+    defer editor/destroy(a)
+    keys(a, ["2", "l", "<C-v>", "3", "j", "I", "A", "<Down>", "<Home>"])
+    a.paste("p1\n  p2\np3")
+    keys(a, ["<Esc>"])
+    assert(a.text().matches("abAcd\np1\n  p2\np3x\n\nuvp1\n  p2\np3wx\nrest\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("abAcd\nx\n\nuvwx\nrest\n"))
+  }
+
+  fn(test-runtime) shifted-block-targets-follow-the-same-boundaries-as-individual-marks() {
+    let tracked = editor/block-sites.0
+    let simple: list[size] = []
+    for i in 0.until(128) {
+      simple.append(i * 7)
+      tracked.items.append(.{ at = i * 7, padding = i % 3, tail = 0 })
+    }
+    let length: size = 900
+    for i in 0.until(1024) {
+      let at = if i % 4 == 0 simple.[(i * 7) % simple.len] else (i * 23) % (length + 1)
+      let d = doc/delta.{ at, removed = (i % 9).min(length - at), inserted = (i * 11) % 13 }
+      length = length + d.inserted - d.removed
+      tracked.track(d)
+      for index in 0.until(simple.len) {
+        simple.[index] = doc/map-anchor(simple.[index], d)
+        let site = tracked.get(index)
+        assert-equals(site.at, simple.[index])
+        assert-equals(site.padding, index % 3)
+      }
+    }
+  }
+
+  fn(test-runtime) editing-a-split-tab-never-replaces-the-next-character() {
+    let a = edit("abc\n\t\tend\nrest\n")
+    defer editor/destroy(a)
+    keys(a, ["<C-v>", "2", "j", "A", "<Down>", "<Home>", "<Delete>", "Q", "<Esc>"])
+    assert(a.text().matches("abc\nQ\tend\nrest\n"))
+    assert-equals(a.msg, "Block insertion target changed")
+  }
+
+  fn(test-runtime) an-unrelated-caret-jump-is-not-inserted-text() {
+    let original = "abc\ndef\nghi\n"
+    let a = edit(original)
+    defer editor/destroy(a)
+    keys(a, ["<C-v>", "j", "I"])
+    a.moved(6)
+    keys(a, ["<Esc>"])
+    assert(a.text().matches(original))
+    assert-equals(a.msg, "Block insertion target changed")
+  }
+
+  fn(test-runtime) a-click-ends-block-typing-and-dot-only-remembers-the-new-value() {
+    let a = edit("alpha\nbeta\ngamma\nfinal\n")
+    defer editor/destroy(a)
+    let _ = editor/paint(a)
+    keys(a, ["<C-v>", "j", "I", "x"])
+    let _ = editor/paint(a)
+    let click = terminal/mouse.{ button = 0, release = false, x = 5, y = 3 }
+    a.event(:mouse click)
+    a.event(:mouse (click | .{ release = true }))
+    assert(a.mode is :insert and a.vim.block.is-none())
+    keys(a, ["Q", "<Esc>"])
+    assert(a.text().matches("xalpha\nbeta\ngamma\nfQinal\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("xalpha\nbeta\ngamma\nfinal\n"))
+    keys(a, ["2", "G", "0", "."])
+    assert(a.text().matches("xalpha\nQbeta\ngamma\nfinal\n"))
+  }
+
+  fn(test-runtime) a-rectangle-releases-positions-on-exit-or-interruption() {
+    let baseline = lifetime/census/live
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let a = edit("abc\n\td\n🙂fgh\nend")
+      keys(a, ["l", "<C-v>", "2", "j", "A", "x", "<Down>"])
+      assert(a.vim.block.!.sites.held)
+      assert-equals(a.vim.block.!.sites.items.len, 2)
+      if i % 3 == 0 {
+        keys(a, ["z", "<Esc>"])
+        assert(a.vim.block.is-none())
+      } else if i % 3 == 1 {
+        a.set-register(1, "A\nB", false, false)
+        keys(a, ["<C-r>", "a"])
+        assert(a.vim.block.is-none())
+      }
+      editor/destroy(a)
+      assert-equals(lifetime/census/live, baseline)
+    }
+  }
+}
