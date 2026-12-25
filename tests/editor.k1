@@ -1115,6 +1115,28 @@
     assert(b.data.text.matches(text))
   }
 
+  fn(test-runtime) counted-word-changes-count-ends-across-empty-lines() {
+    for cmd in ["w", "W"]: span[string] {
+      for nl in ["\n", "\r\n"]: span[string] {
+        let a = editor/new()
+        defer editor/destroy(a)
+        let src = "first$nl$nl\tsecond third"
+        let b = a.install("", src, :none)
+        keys(a, ["c", "2", cmd, "X", "<Esc>"])
+        assert(b.data.text.matches("X third"))
+        assert-equals(a.vim.registers.[0].value, src.drop-right(6))
+        keys(a, ["u", "3", "c", cmd, "Y", "<Esc>"])
+        assert(b.data.text.matches("Y"))
+        assert-equals(a.vim.registers.[0].value, src)
+        keys(a, ["u", "4", "l", "c", "2", cmd, "Z", "<Esc>"])
+        assert(b.data.text.matches("firsZ third"))
+        a.key("u")
+        assert(b.data.text.matches(src))
+        assert(not b.data.dirty)
+      }
+    }
+  }
+
   fn(test-runtime) word-objects-use-the-first-scalar-of-each-grapheme() {
     let a = editor/new()
     defer editor/destroy(a)

@@ -99,6 +99,19 @@ Run `python3 tests/parity/visual_reflow.py .cache/editor-update/target/release/r
 
 [Visual restoration](visual_restore.py) compares forward, reversed and rectangular ranges after commenting and joining. Run `python3 tests/parity/visual_restore.py .cache/editor-update/target/release/red` to check both `J` and `gJ`, with and without an earlier selection. Four additional workflows delete a restored wide block and verify all three saved states, including both undos. The `--strict` option includes the short highlights in [Red #550](https://github.com/codersauce/red/issues/550).
 
+[Additional motion examples](motion_sources.py) exercise Vim word and character motions, changes, escaped quotes and text objects. They cover LF and CRLF, a combining mark, emoji, and long ASCII and multibyte prefixes. The comparison reports horizontal offsets in screen cells, including the skipped part of the first wrapped line.
+
+To isolate [the end-of-line changes from #572](https://github.com/codersauce/red/pull/572), prepare a fresh checkout with the pinned dependencies. The script verifies the exact tree, `f60f61b409367bbb8a00cad1e2dab7253dbdaec8`, before adding the test driver. Only the buffer byte-column change and 36 editor hunks that introduce or use the line-ending helpers are present.
+
+```fish
+python3 tests/parity/prepare_cursor_reference.py /path/to/red .cache/line-ref
+cp tools/oracle.rs .cache/line-ref/examples/red_k1_oracle.rs
+cargo build --locked --offline --release -p red --bin red --example red_k1_oracle --manifest-path .cache/line-ref/Cargo.toml
+python3 tests/parity/motion_sources.py .cache/line-ref/target/release/examples/red_k1_oracle --report .cache/motion-cursor.json
+```
+
+With the original `80d78e10` driver, the same command exposes the earlier CRLF cursor differences, including the results of `$x` and undo. Keep the two reports separate. [The live operator checks](vim_operator_edges.py) also write and undo counted changes over empty and whitespace-only rows.
+
 Run `python3 tests/parity/movement.py .cache/reference/target/debug/examples/red_k1_oracle --report .cache/movement-gaps.json` to compare 936 more Vim histories. This uses the same per-key state and recovery comparison. Supply group names such as `paragraph`, `sent-jumps`, `combined-find`, `match`, `percentage`, `line-put`, `after-page` or `last-page` before `--report` to narrow a run. Three `crlf-word` checkpoints verify the corrected column in the editor and both session records. The report retains the original values. Use `--strict` to require the exact Rust columns as well.
 
 Rebuild the reference driver from [tools/oracle.rs](../../tools/oracle.rs) before running [Vim search](vim_search.py). Its inputs mix physical keys and named actions. The comparison includes each search preview, the committed target, registers, the jump list, dot and undo. The `--strict` switch includes eight old cursor coordinates that K1 checks separately.

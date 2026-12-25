@@ -159,8 +159,11 @@ ns for app {
         if pos == t.len() and self.op != "c" return :none
         let big = key == "W"
         if self.op == "c" and not class(t, pos, big) is :space {
-          let final = if count == 1 pos else self.word(key, count - 1)
-          return :some between(pos, word-stop(t, final, big))
+          // cw counts word ends. Empty rows stop w, but have no word
+          // end of their own. The current character may be the first.
+          let at-end = class(t, next-byte(t, pos), big) != class(t, pos, big)
+          let final = self.word(if big "E" else "e", if at-end count - 1 else count)
+          return :some between(pos, next-byte(t, final))
         }
         // Only the last word in a count stops at the end of its
         // line. On an empty line the separator is the entire target.

@@ -67,6 +67,19 @@ for name, source, steps, saved in (
     add(name, source, steps, saved)
 
 
+# A change counts word ends, including the one beneath the cursor.
+# A blank row can stop w but cannot end a word for cw.
+for ending, nl in (("lf", "\n"), ("crlf", "\r\n")):
+    for gap, rows in (("single", nl), ("twice", nl * 2), ("spaces", " \t" + nl)):
+        for label, initial, start, before in (("first", "first", "", ""), ("end", "first", "4l", "firs"),
+                                               ("one", "λ", "", ""), ("mark", "é", "", "")):
+            source = initial + nl + rows + "\tsecond third"
+            for move in ("w", "W"):
+                for pattern, tail in (("c2", " third"), ("2c", " third"), ("c3", "")):
+                    add(f"change-end-{ending}-{gap}-{label}-{pattern}{move}", source,
+                        (start + pattern + move, "X"), before + "X" + tail)
+
+
 # Exercise the portable Rust examples through the configured editor too.
 # Its status, selection colors, actual saves and undo history are observable.
 CURSORS = {}

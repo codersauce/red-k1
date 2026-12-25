@@ -20,9 +20,7 @@ JOIN_TREE = "735c8420a402cea3e3e8e352cedc63cebd024735"
 PUT_TREE = "8b73851dfa3820d7f0042a236fc983e5676c5784"
 
 
-def prepare(source, target, after_suggestions=False, line_endings=False, block_joins=False, puts=False):
-    block_joins = block_joins or puts
-    line_endings = line_endings or block_joins
+def pinned_checkout(source, target):
     # Never check out or apply patches in the source or an existing path.
     source = source.resolve(strict=True)
     target = target.absolute()
@@ -35,6 +33,14 @@ def prepare(source, target, after_suggestions=False, line_endings=False, block_j
 
     git("checkout", "--quiet", "--detach", BASE)
     print(target.resolve(), git("rev-parse", "HEAD").decode().strip())
+
+    return git
+
+
+def prepare(source, target, after_suggestions=False, line_endings=False, block_joins=False, puts=False):
+    block_joins = block_joins or puts
+    line_endings = line_endings or block_joins
+    git = pinned_checkout(source, target)
 
     def apply(start, end, *paths, conflict=None):
         patch = git("diff", "--no-color", "--no-ext-diff", start, end, "--", *paths)
