@@ -267,6 +267,8 @@ Sequential positions started at 1 and advanced by one per update. Distant positi
 
 The frozen terminal used the unchanged comparison scripts in two separate runs. Against `7f2a213e0d81`, it passed 37 of 37 groups covering 327 LF histories. Against `4a008b1b5123`, it passed 70 of 70 groups covering 447 block insertions, 214 line ending histories and 24 indentation histories. Both runs repeated the corresponding development screen, control and disk-check counts.
 
+In a separate six-suite run against `7f2a213e0d81`, the same archive passed 42 of 42 groups. The four suites in the earlier development table repeated their block and repeat results with the same controls. The [mouse Insert checks](../tests/parity/mouse_insert.py) matched 87 screens and 39 saves per editor in 12 histories. The [mouse selection checks](../tests/parity/mouse_selection.py) matched 187 screens and 82 saves per editor in 41 histories.
+
 Static x64 checks passed for the Windows console (`5f21bb95f819`) and desktop (`ce5fd01c4d0a`), and for the Intel Mac terminal (`4fa36b52faee`) and desktop (`f105549caba5`). These checks did not launch those binaries.
 
 ### Keeping the first input while a Lua listener registers
