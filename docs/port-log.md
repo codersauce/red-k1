@@ -205,6 +205,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Opening an Inline Assist discussion as an Agent draft
+
+At `ece59556` (tree `72f4e9c5aec7`), press `A` on a pending or applied Inline Assist result to prepare a draft in the built-in Agent pane. K1 keeps any existing draft by default. A confirmed replacement can be undone. Keys queued before the pane opens cannot submit the new draft. Review the text and press Enter to send it. Linking later Agent edits back to the original Inline Assist entry remains open.
+
+The Mac development tests used a [local recording fixture](../tests/parity/inline_handoff.py). The first setup had Agent disabled. A separate check confirmed that the enabled setup reached the built-in pane. Earlier K1 trials opened an empty pane or reported that the action was unavailable. The first 12 cases matched the pinned terminal after the driver switched to Normal mode before Ctrl-R for redo. In Insert mode Ctrl-R opens history search. The click test initially left the choice open. Both choices later passed.
+
+An early three-case run passed two cases. A wider draft pushed the heading out of the Rust pane. The driver now waits for the visible result and still compares the full submitted prompt, including its reason and diff. Both focused cases passed.
+
+The final Mac development run passed 26 of 26 groups against complete Rust `80d78e10` (`7f2a213e0d81`). These included the earlier 20 pending, applied and disabled groups plus six draft transfer groups. The six transfer groups also passed against published Red 0.17.0.
+
+Each reference covered 22 transfer histories. The driver compared submissions except for the generated request ID, checked for premature turns and verified that the original files remained unchanged. The separate dialog comparison checked ten screens and cursor positions per reference, including eight styled replacement dialogs at 96×26 and 55×18. K1 passed 1,287 sanitizer tests. No live provider was used.
+
 ### Reviewing pending Inline Assist edits
 
 At `60fbc4aa` (tree `57dc2fea`), set `agent.auto_apply_inline_edits = false` for manual review. A wider proposal or a result received after hiding the prompt also waits for review. Enter or `v` opens the diff. Press `a` there to apply one unsaved change, `d` to decline or Escape to go back. The optional `inline_context_preview` panel keeps the earlier `a` and `s` choices for applying or applying and saving.
@@ -223,7 +235,7 @@ Before the last path comparison change, all 20 groups passed against the complet
 
 An earlier run against published Red 0.17.0 passed seven of eight pending groups before the driver controlled the directory names. The final pending-only comparison passed all eight groups against each Rust reference with the same 32 histories, 140 frames and 32 writes per editor. Three additional path cases per reference matched ten frames directly and checked two path labels independently, with three writes per editor.
 
-Five earlier focused checks covered six guards and 32 resize cycles. Updating three old panel expectations brought the assist and history run from 26 of 29 to 29 of 29. The earlier [optional review driver](../tests/parity/inline_review.py) checked two turns and four exact saves. K1 passed `make check` and 1,285 sanitizer tests. The `A` check covered only the unavailable action. No trial used a live provider or transferred work to an active Agent.
+Five earlier focused checks covered six guards and 32 resize cycles. Updating three old panel expectations brought the assist and history run from 26 of 29 to 29 of 29. The earlier [optional review driver](../tests/parity/inline_review.py) checked two turns and four exact saves. K1 passed `make check` and 1,285 sanitizer tests. The `A` check covered only the unavailable action. No trial used a live provider or transferred work to an active Agent. The [later draft transfer checks](#opening-an-inline-assist-discussion-as-an-agent-draft) used a local recorder with the built-in pane enabled.
 
 The clean Apple Silicon archive at `60fbc4aa` (terminal SHA-256 prefix `bd388bc3f8fd`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,285 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 346.127 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks for input, wheel movement, undo and delayed paste with a 1080×680 capture. The benchmark took 2,042 ms for 100,000 moves and redraws with a guest and local checks active.
 
