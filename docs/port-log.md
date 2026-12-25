@@ -213,6 +213,16 @@ The earlier K1 build rejected the new binding arguments. The [separate Rust buil
 
 A wider exploratory sweep improved from 318 to 356 matches out of 366 after accounting for deleted text in counted insertions. The raw results retained two blocked-arrow differences and eight CRLF differences.
 
+The first [binding comparison](../tests/parity/insert_backwards.py) against `b18b8b7a7d6a` passed 12 of 13 groups across 121 histories. An independent one-cell prefix checked the cursor beside a keycap and brought the result to 13 of 13. Strict comparison matched 2,106 of 2,115 frames. The keycap case matched both saves. Two blocked-arrow cases with counts differed on the first save.
+
+In 16 earlier private Mac terminal trials, Ctrl-W and Ctrl-U arrived as raw input or CSI u sequences. Cases used Escape or Ctrl-C, with or without `界猫`. The fixture initially expected one undo after typing. Both editors needed two. All 16 trials then matched every frame and 40 saves per editor.
+
+Separate checks against the original complete terminal (`7f2a213e0d81`) passed all 26 groups for default behavior, covering 78 Insert histories, 126 clipboard histories and 86 multiple-cursor histories.
+
+When a deletion finds nothing at the start of the file, K1 leaves it out of the change recorded for dot. This preserves the surrounding typed text when replaying elsewhere. The [repeat probes](../tests/insert-backwards.k1) improved from four of 12 to all 12.
+
+The final Mac development run against `b18b8b7a7d6a` covered 125 histories with 2,156 direct frames, 17 independent frames, 250 saves per editor and six extra Rust writes. All 78 source examples passed again. K1 passed 48 focused checks and 1,123 sanitizer tests.
+
 ### Preparing a separate Rust build for Insert keys
 
 The offline Mac comparison started with `80d78e10` and its original locked dependencies, including Vimlet 0.2.1. The source and `default_config.toml` changes came from [PR #573](https://github.com/codersauce/red/pull/573) (`0479d2da`), [PR #591](https://github.com/codersauce/red/pull/591) (`e377d27e`) and [PR #597](https://github.com/codersauce/red/pull/597) (`a8418530`). For block support the build also included intervening changes to `file_vim.rs` and `file_vim/apply.rs` through the parent of `e377d27e`.
