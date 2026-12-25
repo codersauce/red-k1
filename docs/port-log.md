@@ -3042,6 +3042,10 @@ The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin r
 
 The [preview preparation script](../tests/parity/prepare_preview_reference.py) at `eb84d451` verifies tree `c7703702`. A separate locked offline cross-build for `x86_64-unknown-linux-gnu` used the same tree, the original `80d78e10` Cargo files and three jobs. It took 140 seconds and produced an ELF terminal with SHA-256 `72ea4cbfef0fc9df229e7adb04da9573d0908bd1260500c24a3d718860bb6e82`. This step covered compilation only.
 
+**Separate Rust workspace search trial for #617.** Two checks verified tree `1ffcdaa76d66748af4568eb93f37ac40b53f49da`. This trial covered 11 files, including the #589 change in `workspace_paths.rs` and selected `61a8e0b5` changes to workspace search, utilities, local paths, directory traversal and inline context. It excluded Flare and the complete newer Rust editor.
+
+The locked offline Mac build used Rust 1.99.1 and three jobs and took 147 seconds. The terminal SHA-256 was `a5eea4c4dae9595e08eae569efc3db2e3d400708aa100fe55ff4f48aec11c73d` and stayed unchanged after eight selected library tests passed with 3,510 filtered out.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
