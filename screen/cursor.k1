@@ -165,7 +165,7 @@ fn terminal-cursor(a: *editor/app, f: *frame) {
     // It has no separate terminal glyph to style, and Red keeps the native
     // cursor hidden throughout block-cursor modes.
     f.hide = true
-    if cell.tail return
+    if cell.tail() return
     let ink = if f.palette is :some palette palette.caret-ink.over(fill)
               else channels(f.rgb(:under-caret))
     f.caret-ink = ink.contrast(fill, 4.5).decimal()

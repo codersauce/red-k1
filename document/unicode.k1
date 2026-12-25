@@ -67,19 +67,20 @@ fn next[policy: tab-policy](text: string, at: size, column: size, tabs: policy):
   if first.value < 128 and (first.end == text.len() or text.[first.end].as-u8() < 128) {
     return .{ end = first.end, cells = 1, printable = true }
   }
-  let width = proc/width(first.value).max(0)
   let state: i32 = 0
   let previous = first
   while previous.end < text.len() {
     let cp = decode(text, previous.end)
     if proc/boundary(previous.value, cp.value, state.&) break
-    if cp.value == 0xFE0F or cp.value == 0x20E3 or (cp.value >= 0x1F1E6 and cp.value <= 0x1F1FF) {
-      width = 2
-    }
-    width = width.max(proc/width(cp.value))
     previous = cp
   }
-  .{ end = previous.end, cells = width.max(1).as-size(), printable = width > 0 }
+  // A grapheme's width can differ from every component width. Reuse
+  // the display rules for ligatures, variation selectors and joined emoji.
+  let width = if previous.end == first.end {
+    // Keep a visible marker for lone separators and invisible scalars.
+    if proc/width(first.value) <= 0 0 else metrics/scalar-width(first.value)
+  } else metrics/run-width(text.slice(at, previous.end))
+  .{ end = previous.end, cells = width.max(1), printable = width > 0 }
 }
 
 fn previous(text: string, at: size): size {

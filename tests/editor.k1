@@ -387,6 +387,23 @@
     assert-equals(right.area.y, 6)
   }
 
+  fn(test-runtime) vertical-motion-uses-the-complete-cluster-before-the-cursor() {
+    for example in [
+      .{ prefix = "a1️⃣", saved = "ABCxE" }, .{ prefix = "é1️⃣", saved = "ABCxE" },
+      .{ prefix = "a2⃣", saved = "ABxDE" }, .{ prefix = "a👩‍❤", saved = "ABCDx" },
+      .{ prefix = "aहि", saved = "ABCxE" }, .{ prefix = "a→️", saved = "ABxDE" }
+    ]: span[{ prefix: string, saved: string }] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let first = "${example.prefix}bc\n"
+      let b = a.install("widths", "${first}ABCDE\n", :none)
+      keys(a, ["l", "l", "j", "r", "x"])
+      assert(b.data.text.matches("$first${example.saved}\n"))
+      a.key("u")
+      assert(not b.data.dirty)
+    }
+  }
+
   fn(test-runtime) vertical-motion-keeps-cell-inside-wide-grapheme() {
     let a = editor/new()
     defer editor/destroy(a)

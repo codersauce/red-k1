@@ -225,8 +225,7 @@ type cell = {
   text: string,
   fg: role,
   bg: role,
-  wide: bool,
-  tail: bool,
+  width: u16, // zero for a continuation cell
   bold: bool,
   italic: bool,
   underline: bool,
@@ -235,6 +234,8 @@ type cell = {
 }
 
 ns for cell {
+  fn tail(self): bool { self.width == 0 }
+
   fn same-face(self, other: cell): bool {
     self.bold == other.bold and self.italic == other.italic and self.underline == other.underline
   }
@@ -391,7 +392,7 @@ fn color(role, light: bool): string {
   }
 }
 
-fn blank(bg: role): cell { .0 | .{ text = " ", fg = :text, bg } }
+fn blank(bg: role): cell { .0 | .{ text = " ", fg = :text, bg, width = 1 } }
 
 ns for frame {
   fn new(cols: size, rows: size, light: bool): frame {
@@ -401,17 +402,26 @@ ns for frame {
   fn put(*self, x: size, y: size, s: string, width: size, fg: role, bg: role, bold: bool) {
     if x < 0 or y < 0 or x >= self.cols or y >= self.rows return
     let at = y * self.cols + x
-    let wide = width == 2 and x + 1 < self.cols
-    let before = self.cells.[at]
-    if before.tail and x > 0 { self.cells.[at - 1] = blank(before.bg) }
-    if before.wide { self.cells.[at + 1] = blank(before.bg) }
-    if wide {
-      let old = self.cells.[at + 1]
-      if old.wide { self.cells.[at + 2] = blank(old.bg) }
-      self.cells.[at + 1] = blank(bg) | .{ tail = true }
+    if width == 1 and self.cells.[at].width == 1 {
+      self.cells.[at] = .0 | .{ text = s, fg, bg, width = 1, bold }
+      return
     }
-    let text = if width == 2 and not wide " " else s
-    self.cells.[at] = .0 | .{ text, fg, bg, wide, bold }
+    let fits = width > 0 and width <= self.cols - x and width <= 65535
+    let count: size = if fits width else 1
+    // Clear the parts of earlier glyphs left outside the new run.
+    // Either edge can land halfway through a different glyph.
+    if self.cells.[at].tail() {
+      let first = at
+      while first > y * self.cols and self.cells.[first].tail() { first = first - 1 }
+      for i in first.until(at) { self.cells.[i] = blank(self.cells.[i].bg) }
+    }
+    let stop = at + count
+    while stop < (y + 1) * self.cols and self.cells.[stop].tail() {
+      self.cells.[stop] = blank(self.cells.[stop].bg)
+      stop = stop + 1
+    }
+    self.cells.[at] = .0 | .{ text = if fits s else " ", fg, bg, width = count.low[u16], bold }
+    for i in 1.until(count) { self.cells.[at + i] = .0 | .{ text = " ", fg = :text, bg } }
   }
 
   // File icons and plugin segments can supply their own RGB color. Keep
@@ -471,7 +481,7 @@ ns for frame {
     let out = string-builder/new()
     for x in 0.until(self.cols) {
       let c = self.cells.[row * self.cols + x]
-      if not c.tail out.write(c.text)
+      if not c.tail() out.write(c.text)
     }
     out.build()
   }
@@ -488,7 +498,7 @@ ns for frame {
     let previous = cell.0
     for x in 0.until(self.cols) {
       let c = self.cells.[y * self.cols + x]
-      if c.tail continue
+      if c.tail() continue
       if x == 0 or not self.same-run(c, previous) {
         out.write(terminal/ESC)
         out.write("[0")
@@ -603,10 +613,23 @@ ns for cache {
   }
 }
 
+fn(test-runtime) a-wide-cluster-owns-every-cell-until-overwritten() {
+  let f = frame/new(10, 1, false)
+  let source = "aᄀ가bᄀ가"
+  assert-equals(f.label(0, 0, 10, source, :text, :paper, false), 10)
+  assert-equals(f.row-text(0), source)
+  f.put(3, 0, "ᄀ가", 4, :text, :paper, false)
+  assert-equals(f.row-text(0), "a  ᄀ가   ")
+  f.put(6, 0, "Z", 1, :text, :paper, false)
+  assert-equals(f.row-text(0), "a     Z   ")
+  assert-equals(f.label(7, 0, 3, "ᄀ가", :text, :paper, false), 0)
+  assert-equals(f.row-text(0), "a     Z   ")
+}
+
 fn(test-runtime) wide-overwrite-and-control-safety() {
   let f = frame/new(8, 1, false)
   let _ = f.label(0, 0, 8, "界👨‍👩‍👧‍👦", :text, :paper, false)
-  assert(f.cells.[3].tail)
+  assert(f.cells.[3].tail())
   let _ = f.label(1, 0, 7, "é${terminal/ESC}", :text, :paper, false)
   assert-equals(f.row-text(0), " é·     ")
   assert(not f.row-text(0).contains-string(terminal/ESC))

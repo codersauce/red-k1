@@ -78,10 +78,7 @@ fn width(text: string): size {
 // even for a zero-width glyph so hit testing and highlights stay aligned.
 fn glyph(text: string, at: size): unicode/cluster {
   let cluster = unicode/next(text, at, 0, 1)
-  if not cluster.printable return cluster | .{ cells = 0 }
-  if cluster.end == at + 1 return cluster
-  let cells = width(text.slice(at, cluster.end))
-  cluster | .{ cells, printable = cells > 0 }
+  if cluster.printable cluster else cluster | .{ cells = 0 }
 }
 
 // A horizontal scroll into the second cell of a wide glyph skips the

@@ -107,7 +107,7 @@
       let start = x
       let c = f.cells.[y * f.cols + x]
       let text = c.text
-      x = x + (if c.wide 2 else 1)
+      x = x + c.width.as-size().max(1)
       // Keep non-ASCII graphemes at explicit cell offsets. A fallback
       // font can have a different advance from the active monospace font.
       if c.text.len() == 1 {

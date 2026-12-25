@@ -77,7 +77,7 @@ ns for app {
           out.write("\n")
           for col in 0.until(f.cols) {
             let cell = f.cells.[i * f.cols + col]
-            out.write(if (cell.tail or cell.text == " ") "·" else cell.text)
+            out.write(if (cell.tail() or cell.text == " ") "·" else cell.text)
           }
         }
       },

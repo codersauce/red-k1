@@ -198,7 +198,7 @@ fn mark-path(f: *frame, x: size, y: size, width: size, path: string, query: stri
   let ink = screen/channels(base).contrast(screen/channels(bg), 4.5).decimal()
   for col in x.until((x + width).min(f.cols)) {
     let cell = f.cells.[f.cols * y + col].&
-    if cell.tail continue
+    if cell.tail() continue
     let hit = false
     for _ in std/utf8/code-points(cell.text) {
       if scalar / 64 != block {
@@ -210,7 +210,7 @@ fn mark-path(f: *frame, x: size, y: size, width: size, path: string, query: stri
     }
     if hit {
       if f.foreground(cell.*) == ink { cell.bold = true }
-      f.tint(col, y, if cell.wide 2 else 1, ink)
+      f.tint(col, y, cell.width.as-size(), ink)
     }
   }
 }

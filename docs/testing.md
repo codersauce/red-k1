@@ -11,6 +11,7 @@ Run `make verify` to build the optimized terminal binary and run both K1 test co
 | [Keyboard protocols](../tests/key_protocol.py) | 22 Red cases for legacy input, Kitty and xterm negotiation, fragmented CSI and OSC, repeats and releases |
 | [18 editor replays](../tests/red-k1-pty.json), [21 indentation replays](../tests/indent-pty.json), [12 tab replays](../tests/tabs-pty.json) and [12 command replays](../tests/ex-pty.json) | Real key bytes, process exit, exact saved content and restored terminal modes for Red 0.16.3 and red-k1 |
 | [Indentation queries](../tests/indent.json) | 25 fixture decisions using the same Tree-sitter and Python rules as interactive editing |
+| [Vim display columns](../tests/parity/vim_columns.py) | Cursor positions, styled rows, vertical edits, exact saves and undo across composed characters. For keycaps, a one-cell accented prefix provides an independent check. Use `--strict` for the original ASCII-prefix differences. |
 | [Per-key reference states](../tests/reference.json) | 138 sequences and 734 checkpoints for text, dirty flag, mode, grapheme cursor, windows and selection. Each result must match the Rust trace directly. |
 | [Helix conformance](../tests/felix.k1) | 240 Red scenarios and 5,556 keys across eight [unchanged fixture suites](../tests/felix/). Checks directed selections, content, registers, prompts, shell results and undo after each event. |
 | [Helix reference](../tests/select-change.json) | Red's 17-step change of two matches, buffer switch, undo and redo, including directed selection ranges |
