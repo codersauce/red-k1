@@ -216,6 +216,8 @@ The final optimized development build passed seven of seven groups against each 
 
 K1 passed 30 focused checks, `make check` and 1,094 sanitizer tests. The 13 key suites initially flagged 195 additional selection-end checks, including 162 for put commands. The final run matched 30,102 states directly and verified 311 separately.
 
+The frozen Apple Silicon archive at `e29d6a8` (terminal SHA-256 prefix `f41226bd83a5`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. The ordinary, optimized and sanitizer runs each passed 1,094 tests. The process suite passed 648 with three skips in 278.047 seconds. Strict signature verification and hidden AppKit checks passed with wheel and text input and a 1080×680 capture. The benchmark took 2,126 ms for 100,000 moves and redraws with a Debian guest active.
+
 ### Editing the last sentence and placing the cursor after a linewise paste
 
 At `6236e2f` (tree `e0b54d99`), Vim’s forward sentence and paragraph operators include the final displayed character or trailing newline when they reach the end of the file. A blocked backward motion at the start leaves the text intact. The [operator tests](../tests/prose.k1) check the register, undo and redo as well as the text.
