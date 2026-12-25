@@ -318,6 +318,12 @@ Static checks verified x86-64 architecture and local signatures on the Intel Mac
 
 Restarts reused `trial` with starting, previous and latest checkpoint generations of `1/1/2`, `2/3/4` and `4/4/5`. The 1,010-byte prepared draft stayed intact and `Trial` used a separate folder. This run did not exercise click counts specifically or native Windows.
 
+**First Debian 12 guest at `80ffc9d6`.** The offline QEMU run reported `KEY_HINTS_FAILED` and `PROCESS_FAILED` after the additional key hint comparison. The process suite itself passed 646 with seven skips out of 653 in 573.860 seconds.
+
+The guest verified 1,911 inputs and passed the normal, 128 MiB and installed self-checks, 22 keyboard checks and 1,226 tests in each ordinary, optimized and sanitizer run. The host verified package `b50647b80534` and terminal `f27a33f3a613`. The built and installed terminals each passed 63 replays.
+
+The first four comparisons against complete Linux Rust `80d78e10` repeated the Mac results for Helix paste, tree counts, mouse counts and mouse selection. The full [key hint comparison](../tests/parity/key_hints.py) matched 105 of 107 screens, including 58 styled popups. In the `counts` case, K1 showed a popup where Rust showed a blank row after `2`, Space, `e` on row 18 and after `v`, Space on row 21. The cause remains open.
+
 ### Keeping Helix paste counts and panel input separate
 
 At `56aa9c7c` (tree `79728eeb`), digits on either side of Space or Ctrl-W continue one Helix count. Type `2`, Space, `3` and paste a single character to insert 23 copies. Escape cancels the pending count. Digits typed in a row panel belong to that panel. After leaving NeoTree, Vim’s `x` deletes one character and a Helix paste starts without the panel count.
