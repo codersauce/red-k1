@@ -212,6 +212,10 @@ The command `cargo test --locked --offline -p red --release --lib --no-run -j3` 
 
 The iTerm2 comparison had 49 direct matches and one control. Sixel had 15 direct matches and 35 controls. Other checks covered three startup cases with two corrections, four cell sizes, 13 modes and three invalid images. The tests examined terminal data without a physical display.
 
+**Apple Silicon archive.** The frozen `67b64514` terminal (`6506f20d4608`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,154 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 287.749 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,223 ms for 100,000 moves and redraws while a guest and other checks ran.
+
+The frozen terminal repeated the private tmux test once per Rust reference, including refocus. The full terminal graphics rerun against `7f2a213e0d81` gave the same counts and controls as in development. These checks used captured streams. Physical terminal behavior remains unverified.
+
 ### Inserting a Vim register without leaving Insert mode
 
 At `dc09ead0` (tree `ef12a851`), the following [optional bindings](compatibility.md#vim-insert-bindings) let Ctrl-R wait for a register name and F12 insert register `a` directly. The pinned defaults stay unchanged.
