@@ -81,10 +81,12 @@ ns for app {
     self.say("")
     if self.pending == "window" {
       self.reset-keys()
+      layer.motion-count = 0
       if key != "c" and key != "q" and self.current-panel() is :some p { self.panel-key(p, key) }
       return true
     }
     if self.command-key(key, :normal) {
+      layer.motion-count = 0
       self.count = 0
       self.start-prompt(:command, "")
       return true
@@ -95,10 +97,15 @@ ns for app {
 
   fn row-key(*self, target: view-target, key: string): bool {
     let layer = target.layer
+    // A row panel owns its digits. Leaving it with Esc, a click or
+    // a worker reply must not count the next delete in the document.
+    if key == "<Esc>" or key == "q" or key == "<C-e>" { layer.motion-count = 0 }
     if key == "<Esc>" { layer.focused = false; return true }
     if key == "<C-e>" and layer.id == "neotree" { self.command("NeoTree"); return true }
-    if key.len() == 1 and key.[0].is-ascii-digit() and (key != "0" or self.count > 0) {
-      self.count = (self.count * 10 + key.[0].as-u8().as-size() - 48).min(100000)
+    if key.len() == 1 and key.[0].is-ascii-digit() and (key != "0" or layer.motion-count > 0) {
+      if not self.hx.enabled {
+        layer.motion-count = (layer.motion-count * 10 + key.[0].as-u8().as-size() - 48).min(100000)
+      }
       return true
     }
     let action = if key is {

@@ -34,6 +34,43 @@
     assert-equals(lifetime/census/live, baseline)
   }
 
+  fn(test-runtime) count-in-a-row-panel-never-reaches-the-file() {
+    for helix in [false, true]: span[bool] {
+      for leave in ["<Esc>", "q", "<C-w>", "mouse"]: span[string] {
+        let a = editor/new()
+        defer editor/destroy(a)
+        a.hx.enabled = helix
+        a.config = config/BUILTIN
+        let b = a.install("a.txt", "012345\n", :none)
+        let w = plugins/new-worker("fixture:count", "count")
+        w.ready = true
+        a.workers.append-in(a.registry.space(), w)
+        let p = w.surface-for(:panel, "tree", 0).!
+        p.focused = true
+        p.visible = true
+        a.key("3")
+        if (leave == "mouse") {
+          p.focused = false
+          a.focus-panel-control("tree")
+          assert-equals(p.motion-count, 0)
+          p.focused = false
+        }
+        else a.key(leave)
+        if leave == "<C-w>" { a.key("l"); p.focused = false }
+        assert-equals(a.count, 0)
+        if helix {
+          a.paste("Q")
+          assert(b.data.text.matches("Q012345\n"))
+        } else {
+          a.key("x")
+          assert(b.data.text.matches("12345\n"))
+        }
+        a.key("u")
+        assert(not b.data.dirty)
+      }
+    }
+  }
+
   fn(test-runtime) search-keeps-its-own-undo-and-identifies-late-pastes() {
     let baseline = lifetime/census/live
     let a = editor/new()

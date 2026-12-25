@@ -475,6 +475,10 @@ K1 snapshot in a fresh Rust profile and checks the original remains intact.
 
 Run `python3 tests/parity/vim_clipboard.py .cache/editor-update/target/release/red` to compare an attached Vim client with an in-memory clipboard. Check the order and contents of reads and writes, selection colors, saves and undo. An empty reply must preserve a Visual selection. A missing or refused reply can fall back to a local register. The driver separately verifies the two empty-paste controls and the full extent of multiline selections. Use `--strict` to show the raw differences.
 
+[Helix paste](helix_paste.py) checks counts during Space, window, view, match and bracket prefixes. It compares every styled screen, the following movement and the exact file before and after undo. The client checks that only the explicit clipboard commands send the two selected fragments.
+
+[Tree counts](tree_counts.py) waits for each owner to publish the file before sending input to NeoTree. It checks Escape, closing the tree, a row movement and returning with Ctrl-W. The pinned Vim owner can carry a digit into the file. The driver checks both saved versions and undo. Use `--strict` to report those deletes or the lingering indicators in [the panel comparison](neotree.py).
+
 Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red` for multi-selection clipboard commands. In-memory clients supply system and primary text, reject writes, simulate external copies and exercise legacy attachments. A private PTY compares both editors with their own clients and the K1 client with the Rust owner. Each OSC 52 check includes the destination, Base64 payload and final byte. The in-memory provider also checks clipboard searches, nested macros, invalid notation and their read and write order. The [Felix harness](../felix.k1) follows Rust’s special register-copy token for F12. A separate session sends an ordinary F12 event. The test checks decoded fragments, ordering, terminal frames, saved bytes and undo without reading or writing a desktop clipboard.
 
 Run `python3 tests/parity/helix_typed.py .cache/editor-update/target/release/red`

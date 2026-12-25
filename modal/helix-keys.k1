@@ -76,6 +76,15 @@ ns for app {
     (key == " " or key == "<C-w>")
   }
 
+  // Host keymaps and file motions share the same decimal count.
+  // Keep a leading zero available as a binding and ignore excess digits.
+  fn hx-count-digit(*self, key: string): bool {
+    if key.len() != 1 or (not key.[0].is-ascii-digit()) or (key == "0" and self.count == 0) return false
+    let n = self.count * 10 + key.[0].as-u8().as-size() - 48
+    if n <= 100000000 { self.count = n }
+    true
+  }
+
   fn hx-dispatch(*self, key: string): bool {
     if self.hx.labels.len > 0 { self.hx-label-input(key); return true }
     if (self.mode is :select-query) { self.hx-query(hx-file-key(key)); return true }
@@ -115,11 +124,9 @@ ns for app {
     let digit = key.len() == 1 and key.[0] >= '0' and key.[0] <= '9'
     if key != "j" and key != "k" and key != "<Up>" and key != "<Down>" and key != "g" and
        key != "<C-u>" and key != "<C-d>" and not digit { self.hx.goals.clear() }
-    if self.hx.waiting.is-empty() and digit and (key != "0" or self.count > 0) and (self.pending.is-empty() or self.pending == "g" or self.pending == "hx-object") {
-      let n = self.count * 10 + key.[0].as-u8().as-size() - 48
-      if n <= 100000000 { self.count = n }
-      return true
-    }
+    // A digit supplied to a character search or replacement is its
+    // argument. View, bracket, goto and match prefixes accept counts.
+    if self.hx.waiting.is-empty() and digit and self.hx-count-digit(key) return true
     if self.hx.waiting.non-empty() {
       self.hx-receive(key)
       return true
@@ -269,7 +276,7 @@ ns for app {
       "<Esc>" -> { self.mode = :normal },
       "<C-c>" -> self.hx-comments("auto"),
       "z" -> { self.pending = "z"; return true },
-      "Z" -> { self.hx.sticky = true },
+      "Z" -> { self.hx.sticky = true; return true },
       "[" or "]" -> { self.pending = if (key == "[") "[" else "]"; return true },
       ">" or "<" -> self.hx-indent-lines(key == ">", count),
       "J" or "<A-J>" -> self.hx-join(key == "<A-J>"),
@@ -313,6 +320,7 @@ ns for app {
     let table = commands/continuations(self, prefix)
     let name = setting-key(key)
     let binding = value/field(table, name)
+    if (binding is :null or self.count > 0) and self.hx-count-digit(key) return true
     if binding is :object _ and not bindings/single(binding) {
       let next = "$prefix ${commands/display-key(name)}"
       self.pending = self.mapping.storage.store(next)

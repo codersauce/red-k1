@@ -12,6 +12,43 @@
     a
   }
 
+  fn(test-runtime) a-bracketed-paste-consumes-the-whole-count-from-the-helix-prefix() {
+    for prefix in [" ", "<C-w>", "g", "z", "Z", "m", "[", "]"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      a.hx.enabled = true
+      let b = a.install("count.txt", "abc\n", :none)
+      test-editor/keys(a, ["2", prefix, "3"])
+      assert-equals(a.count, 23)
+      a.paste("λ")
+      assert(b.data.text.matches(editor/repeated("λ", 23).concat("abc\n")))
+      assert(a.pending.is-empty() and a.count == 0 and not a.hx.sticky)
+      a.key("l")
+      assert-equals(a.view().cursor, 46)
+      a.key("u")
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) cancelled-or-excessive-prefix-counts-cannot-affect-the-next-paste() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.hx.enabled = true
+    let b = a.install("", "012345\n", :none)
+    test-editor/keys(a, ["2", " ", "w", "3", "<Esc>"])
+    assert(a.count == 0 and a.pending.is-empty())
+    a.paste("X")
+    assert(b.data.text.matches("X012345\n"))
+    a.key("u")
+    test-editor/keys(a, ["1", "<C-w>", "0", "0", "0", "0", "0", "0", "0", "0", "9"])
+    assert-equals(a.count, 100000000)
+    a.paste("λ")
+    assert(not b.data.dirty)
+    assert(a.count == 0 and a.pending.is-empty())
+  }
+
   fn(test-runtime) stale-or-denied-delivery-never-starts-a-transaction() {
     let a = fixture()
     defer editor/destroy(a)

@@ -182,7 +182,7 @@ def setup(root, env, case):
         (root / "other-name-that-is-a-very-long-one-indeed").mkdir()
 
 
-def run(exe, reference, case, home):
+def run(exe, reference, case, home, *, steps=None):
     options = ["key_hints.enabled=false", "completion.auto_trigger=false"]
     extra = {
         "helix": "editing_model=helix",
@@ -209,7 +209,7 @@ def run(exe, reference, case, home):
         ed.send("q")
         ed.wait(lambda: "Take the guided tour" not in ed.screen)
         first_open = True
-        for step in ["", *CASES[case]]:
+        for step in ["", *(CASES[case] if steps is None else steps)]:
             if isinstance(step, tuple):
                 ed.resize(*step)
             elif step == "ADD":
@@ -272,8 +272,8 @@ def run(exe, reference, case, home):
     return frames
 
 
-def compare(red, cases):
-    total = failed = 0
+def compare(red, cases, strict=False):
+    total = failed = separate = 0
     for case in cases:
         with tempfile.TemporaryDirectory(prefix="rk-neo-", dir="/tmp") as tmp:
             # The root name is a visible tree label. Each editor receives
@@ -282,12 +282,28 @@ def compare(red, cases):
             before = run(red, True, case, home)
             home.rename(home.with_name("reference"))
             after = run(BINARY, False, case, home)
+            # Digits typed in the tree must not count a document action.
+            # Verify the original indicator, then compare every cell and
+            # the cursor after leaving via the same uncounted navigation.
+            if not strict and case in ("repeat", "endcount"):
+                count, start = ("3412", 7) if case == "repeat" else ("33", 4)
+                if before[start:] != after[start:]:
+                    home.rename(home.with_name("candidate"))
+                    steps = [step.lstrip("0123456789") for step in CASES[case]]
+                    control = run(red, True, case, home, steps=steps)
+                    for index in range(start, len(before)):
+                        assert before[index][0][-1].strip() == count, case
+                        assert not control[index][0][-1].strip(), case
+                        assert control[index] == after[index], (case, index)
+                        separate += 1
+                    before, after = before[:start], after[:start]
             for i, (a, b) in enumerate(zip(before, after, strict=True)):
                 total += 1
                 if diff := difference(a, b):
                     print(case, i, diff)
                     failed += 1
-    print(f"{total-failed}/{total} styled NeoTree frames, {len(cases)} unchanged Git indexes.")
+    print(f"{total-failed}/{total} styled NeoTree frames, {separate} separate count checks, "
+          f"{len(cases)} unchanged Git indexes.")
     return failed == 0
 
 
@@ -295,6 +311,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
+    parser.add_argument("--strict", action="store_true", help="Require identical counts after panel exit")
     args = parser.parse_args()
-    if not compare(args.red.resolve(), args.cases or CASES):
+    if not compare(args.red.resolve(), args.cases or CASES, args.strict):
         raise SystemExit(1)

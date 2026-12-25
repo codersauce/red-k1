@@ -131,6 +131,9 @@ ns for app {
     if inserting { self.hx-commit(); self.hx-begin() }
     self.reset-keys()
     self.hx.waiting = ""
+    self.hx.sticky = false
+    self.hx.slot = ""
+    self.hx.labels.clear()
     self.hx.register-prompt = ""
   }
 }

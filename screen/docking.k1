@@ -176,7 +176,13 @@ ns for app {
   // text cursor. Keyboard focus also enters the scrollback above.
   fn focus-panel-control(*self, id: string) {
     self.unzoom()
-    for p in self.panels() { p.focused.* = p.visible.* and p.id == id }
+    for p in self.panels() {
+      let focus = p.visible.* and p.id == id
+      if focus and (not p.focused.*) and p.layer is :some layer and not layer.shows-text() {
+        layer.motion-count = 0
+      }
+      p.focused.* = focus
+    }
     // Follow-ups still refer to the selection behind a focused draft.
     if self.visual() and self.focused-composer().is-some() self.reset-keys()
     else self.normal()
