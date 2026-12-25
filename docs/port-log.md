@@ -204,7 +204,13 @@ An earlier Mac development build passed all 32 related comparison groups against
 
 A separate locked Rust library test binary (`fe8ff933767b`) passed 56 of 57 selected tests with a temporary directory outside `/private/var`. The same binary passed all 57 with `TMPDIR` under `/var/folders`.
 
+**Apple Silicon archive at `c9dfed2`.** The terminal (`7493f0dfefa2`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,061 tests in each ordinary, optimized and sanitizer run. The process suite passed 636 with three skips in 275.979 seconds. The signed desktop passed hidden AppKit checks for pointer input, drafts, typing and selection with a 1080×680 capture. A guest and other checks ran during testing. The benchmark took 2,210 ms for 100,000 moves and redraws with the Wine guest active.
+
+The archived terminal passed all 17 groups against `7f2a213e0d81`. The same 146 histories covered 136 direct requests and ten independent controls, with 379 frames, 364 directory snapshots per editor and 226 document messages.
+
 **Windows dispatch.** The Windows build at `c9dfed2` stopped on an unreachable branch. At `976eb6e`, the [dispatcher](../services/server-resources.k1) rejects unsupported file operations before entering the filesystem handler. Ten focused Mac sanitizer tests passed. Static checks passed for the Windows x64 console and GUI (`6e552e9d7599`, `38673d7743bd`) and Intel Mac terminal and desktop (`068c3495ec2c`, `317a1727a73f`).
+
+The `976eb6e` Windows pair passed the standard offline Wine 8 smoke test after verification of seven hashes. It covered console and Helix input, Lua, tool selection, Lua filetype detection, cleanup across 26 folders, a prepared 1,010-byte draft and separate names `trial` and `Trial`. The host verified the frame (`1f25794506c4`) and picture pixels (`65faefcecf05`). This run did not exercise server edit requests or native Windows.
 
 ### Showing prompt feedback inside the panel
 
