@@ -213,6 +213,8 @@ Against the complete Rust terminal, the final focused run covered 14 cases, 96 s
 
 The frozen Apple Silicon archive at `c2491ca` (terminal SHA-256 prefix `6781c2a35bf7`) passed self-check, 22 keyboard checks, 63 replays and 1,013 tests in each ordinary, optimized and sanitizer run. The process suite passed 624 tests with three skips in 272.088 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,223 ms for 100,000 moves and redraws with guest and test activity underway.
 
+That archive passed all 19 groups against the complete locked Rust terminal (`7f2a213e0d81`). The 56 history cases repeated the 388 screen checks, including eight keyboard controls, and 59 callbacks per editor plus one extra Rust callback. The four original click differences remained. The local Agent checks covered 26 search screens, five draft requests and 88 prompt frames. The Lua composer checks covered 109 screens, 26 replies and 25 history checks.
+
 The Intel Mac and Windows x64 cross-builds at `c2491ca` passed static checks. The Mac terminal and desktop SHA-256 prefixes were `5c9948cbe798` and `eda4c684311b`. The Windows console and GUI prefixes were `b15bfa3352dd` and `a196f3234b5d`. These checks covered the binaries without launching them.
 
 ### Repeating a Vim replacement on a shorter row
