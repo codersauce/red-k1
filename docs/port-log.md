@@ -212,6 +212,10 @@ The frozen terminal repeated all 13 groups against `7f2a213e0d81`. The seven pin
 
 The Windows x64 console (`d04a2065c0ae`) and desktop (`6e3797c1584c`), and the Intel Mac terminal (`bb4e8659d417`) and desktop (`2d6e5c5caf03`), passed static checks without execution.
 
+**Windows under Wine 8.** The unchanged `4938c112` Windows pair passed the full offline smoke test. The host verified the 1072×634 frame (`a1d5c2f9dfa1`) and checked colors, transparency and seams in the 160×168 picture (`0003ecc54dc6`). Ten export checks, tool checks, seven filetype cases, Lua checks and cleanup across 26 folders passed.
+
+The recovery checks verified reuse of the clean folder, preservation of a 1,010-byte draft and distinct names differing by case. Starting, previous and latest generations were `1/1/2`, `2/3/4` and `4/4/5` across three restarts. The run did not exercise `DoPing` specifically or native Windows.
+
 ### Checking Vim operators against Rust examples
 
 The test-only change at `37135504` used K1 code from `1464279d`. An initial pass over 100 examples from 13 tables in the pinned Rust `tests/editing.rs` matched 1,140 grids and 200 disk checks. The [source examples](../tests/parity/source_actions.json) gained 45 default-key histories and new cursor checks on 45 existing histories. Four other existing histories already checked the final cursor.
