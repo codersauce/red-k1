@@ -322,6 +322,16 @@ Static checks at `4a2a49b6` verified the Windows x64 console (`08c0ec8f83ab`) an
 
 The same guest passed runtime and tool checks, Lua filetype detection, seven language trials and cleanup across 26 folders. The starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. The names `trial` and `Trial` stayed distinct. This run did not exercise native Windows or tmux on Windows.
 
+**First Debian 12 terminal run at `4a2a49b6`.** The offline four-vCPU x86-64 QEMU guest reported `PROCESS_FAILED`. In 645.618 seconds, 668 process tests passed, seven skipped and one failed. The [inactive Git message test](../tests/git_message_test.py) stopped in the `hidden-submit` case at line 121 of [git_message_owner.py](../tests/parity/git_message_owner.py). It saw the success notice and verified the commit subject and parent. The original wait expired with the staged marker `┃` still visible beside `fresh();` on row two. Twelve repeats on the unchanged Mac archive passed. The cause of the guest failure remains open.
+
+The guest verified 1,921 Git inputs. Both standalone self-checks including the 128 MiB run passed, along with 22 keyboard checks and 1,248 tests in each ordinary, optimized and sanitizer run. The guest and host verified package `aeaea1361c20`. The host extracted a byte-identical terminal (`3099ea6df99e`). The built and installed executables each passed 63 replays.
+
+The additional comparisons against complete Linux Rust `80d78e10` passed within the following scope.
+
+- Ten local language server startup cases checked 20 explicit writes per editor and two recovered drafts.
+- Eight package cases matched 27 styled screens. Four catalog cases matched 21 styled screens after seven default checks. Ten of 12 RPC storage replies matched directly, with two separate purge checks.
+- In explicit Kitty mode under tmux 3.3a, the 16×16 upload matched. The right pane started at column 50. Both the pane and outer stream passed the five checks for 128, 112, 128, 112 and 128 cells, plus refocus and cleanup. The automatic viewer change stage was skipped because `tic` was unavailable.
+
 ### Checking that picker icon settings take effect
 
 At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
