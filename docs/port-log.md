@@ -273,6 +273,14 @@ Static checks at `d46e2516` passed for the Windows x64 console and GUI (`8e808ca
 
 The ordinary, optimized and sanitizer runs each passed 1,158 tests. Both self-checks and all 22 keyboard checks passed. The host verified the exported package (`1894e73bdf73`) and the identical built and installed terminals (`7cb43d122cbd`). Each passed 63 replays. The highest listed glibc symbol version was `GLIBC_2.34`.
 
+The extra comparisons used the complete Linux Rust `80d78e10` terminal.
+
+- Ten search histories produced 71 reference callbacks. Both early-edit cases with 260 startup writes lacked `EnterSearch` in K1. The resize behavior matched. A repeat with an inherited 96×26 terminal covered five histories and 31 callbacks, with one early-edit miss.
+- Only the bare launch differed in the three headless cases per editor. Rust reported operating system error 2 and exited with status 1. K1 exited with status 0. Only Rust queried `tput` for columns and lines in the fixture that supplied it.
+- Under tmux 3.3a, the K1 placeholder count failed at line 91 of [tmux_images.py](../tests/parity/tmux_images.py). A separate Kitty stream test matched 68 of 76 stages directly, with one split, two crop and five tmux controls. Three private RPC clipboard checks passed.
+
+The causes of the early-edit and placeholder discrepancies remain open.
+
 ### Anchoring Kitty images to text cells inside tmux
 
 At `67b64514` (tree `044c3991`), explicitly setting `markdown_images = "kitty"` inside tmux anchors images to text cells in the pane. With focus events enabled, K1 resends visible images when the pane regains focus. This mode needs a Kitty-compatible terminal, true color and tmux passthrough. K1 leaves automatic detection and tmux settings unchanged.
