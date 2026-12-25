@@ -42,7 +42,7 @@ The [inventory tool](../tests/parity/inventory.py) selects the catalog and [its 
 
 **The complete Rust terminal at `80d78e10` now builds for Apple Silicon and Linux x86-64.** The locked offline builds produced [two Mac terminal executables](#which-complete-mac-terminal-ran-each-comparison), [Mac Revide `946a8776be80`](#building-revide-at-80d78e10) and the [Linux terminal `3618bfeba7cc`](#building-the-complete-linux-terminal-at-80d78e10). Earlier results labeled “isolated Rust” used reduced terminal builds. The inventory retains those results at their original scope.
 
-The [bundled runtime files](#showing-the-document-symbols-filter-before-results-arrive) have a separate source revision, `ee5bda74`. Four shipped assets changed relative to the editor reference. The tests for those files used updated scripts on existing Rust hosts.
+The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in-a-text-panel). Its 199 exported assets match [the earlier runtime at `ee5bda74`](#showing-the-document-symbols-filter-before-results-arrive). Four differ from the editor reference. The new panel copy setting and confirmations use a separate comparison build. The editor inventory remains at `80d78e10`.
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
@@ -187,6 +187,14 @@ The 291 records at `0f50446` include all 17 earlier records unchanged. The 142 d
 Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directly and 43 corrections passed separate checks. At `08bc618`, 79 groups passed for comments, reflow, mapped edits, positions and repeat. At `a41be45`, 28 groups passed for inline prompts, clipboard, configuration, Agent and annotations.
 
 ## 25 December 2026
+
+### Copying a selection on release in a text panel
+
+At `7c64a09` (tree `e44d44b8`), releasing the left mouse button after a drag in a text panel copies the selection to the default register. K1 also requests a system copy when both `clipboard.enabled` and `clipboard.sync_on_yank` are on. The selection stays active. Set `clipboard.copy_on_select = false` to wait for an explicit copy. Plain clicks, keyboard selections and drags in a document do not trigger automatic copying.
+
+The [runtime source](https://github.com/codersauce/red/commit/b8d11d27f76b15bf9477843f8f9a5b08bd7a41ce) moved to `b8d11d27`. The only new setting in `default_config.toml` and normalized `settings.json` was `copy_on_select`, enabled by default. All 199 exported assets remained byte-identical to `ee5bda74`.
+
+The Mac development comparisons here used only the [separate panel build](#upstream-source-and-dependency-check) (`93ae8cfd8fdb`). The initial [selection check](../tests/parity/panel_selection.py) matched 31 of 37 screens. Six “No answer” notices were missing. The corrected run passed 73 histories with 660 matching frames and 146 saves per editor. In the first [notice color check](../tests/parity/drag_copy.py), 124 of 268 screens differed. All 268 matched after the change across 134 themes.
 
 ### Opening a picker from a Vim binding
 
@@ -583,6 +591,8 @@ At 00:55:00–00:55:10 UTC, Rust Red’s main branch remained at `1c0e8725`. Of 
 The 01:54:56–01:55:07, 02:54:57–02:55:20 and 03:55:56–03:56:12 UTC rechecks still found `1c0e8725` at the tip, the same registry limits and only #551 and #552 open among those 11 reports.
 
 **Separate panel build.** At 04:36 UTC, an isolated Mac build (`93ae8cfd8fdb`) used a clean `80d78e10` archive with the code and configuration from [PR #578](https://github.com/codersauce/red/pull/578) (`b8d11d27`). It omitted the documentation changes and a test relocation in `window.rs`. The one conflict resolution kept the pinned plugin imports and added `TextPanelNotice` and `TextPanelYank`. The lockfile stayed byte-identical. This build was separate from the complete pinned Rust terminal.
+
+The command `cargo +1.99.1 build -p red --bin red --locked --release --offline -j 4` took 5 minutes 5 seconds. The separate test build initially stopped because `focus_panel` took different arguments. Removing only the width argument from the test allowed all 21 selected tests to pass, with 3,508 filtered out.
 
 **Later source review.** At 04:54:59–04:55:52 UTC, main had advanced three commits and 70 changed files from `1c0e8725` to `9521de7c`.
 
