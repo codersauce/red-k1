@@ -1662,6 +1662,10 @@ The 11:55:04–11:56:08 UTC source review on December 25 covered a Linux glibc 2
 
 The configured registry still lacked the locked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` at `b711d802` and `014e2811`. Only #551 and #552 remained open among the 11 tracked reports. The editor comparison target stayed at `80d78e10`.
 
+The 12:55:02–12:55:48 UTC source review on December 25 found [PR #608](https://github.com/codersauce/red/pull/608) at `c2b5feb0`, one commit after `014e2811`. The Rust Explore tests now pause indexing after a progress update to check that input works while indexing is incomplete. The 200 ms assertion was removed. Only two files changed. The Cargo manifest and lockfile stayed unchanged.
+
+The `cargo tree --locked` checks still lacked `detty` 0.2.0 at `c2b5feb0`, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Of the 11 tracked reports, nine were closed and #551 and #552 remained open. This was a source review only. The editor comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
