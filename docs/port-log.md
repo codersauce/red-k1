@@ -193,6 +193,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Restoring a Visual selection after formatting
+
+At `e29d6a8` (tree `7627689d`), Vim’s `gv` restores the original columns within the rows formatted by `gq`. A whole-line edit ends before the next untouched row. For example, select the lines `one` and `two` above `KEEP`, format with `gq`, restore with `gv` and delete. The [selection check](../tests/reflow.k1) verifies that `KEEP` survives, including after undo and redo.
+
+Two new reflow tests failed before the change. For an interior range, the undo record now includes the complete LF or CRLF boundary. At the end of the document, the last line ending stays outside the replacement, preserving even a final lone CR. Further [restoration checks](../tests/visual-restore.k1) cover dot-repeat, saved session marks and macro playback.
+
+In the Mac development macro fixture both editors landed on line two after two undos. The saved bytes were checked for LF and CRLF before the driver added `gg` to return to the first line.
+
 ### Editing the last sentence and placing the cursor after a linewise paste
 
 At `6236e2f` (tree `e0b54d99`), Vim’s forward sentence and paragraph operators include the final displayed character or trailing newline when they reach the end of the file. A blocked backward motion at the start leaves the text intact. The [operator tests](../tests/prose.k1) check the register, undo and redo as well as the text.
@@ -341,6 +349,8 @@ Against the complete Linux Rust `80d78e10` terminal, nine signal and three input
 All 80 empty pseudo-terminals tested in raw mode stayed blocked after 13,824 bytes. With the editor running, four methods repeated five times produced 20 observations. In 11 the queue became writable again during the first 50 ms check. Those 11 needed one refill and the other nine needed none. All 20 then passed without reaching 4 MiB.
 
 The test-only change at `a597ec5` allows up to eight attempts to fill the queue. The 4 MiB total limit and requirement for 50 uninterrupted milliseconds without write space remain unchanged. Five rounds of six focused tests passed on each of the Mac (`c5a54cd781d3`) and Debian (`77e7cb6b28f4`) terminals with only `terminal_test.py` changed.
+
+**Debian process-only retry.** After the five focused rounds, a fresh four-vCPU guest with the original setup ran the full process suite with only `tests/terminal_test.py` from `a597ec5` (file digest prefix `efaf0276d3da`). The terminal matched `77e7cb6b28f4` before and after. With the original deadlines, 644 tests passed including the CLI self-check, and seven skipped in 575.941 seconds. Build and package results belong to the first run. The retry did not establish the original causes of the two output assertions or the self-check timeout.
 
 ### Keeping the cursor aligned with a complete displayed character
 
