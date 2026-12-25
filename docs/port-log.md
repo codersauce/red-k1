@@ -196,6 +196,8 @@ The first Mac development run passed 17 of 22 [workspace file cases](../tests/pa
 
 The wider comparison passed all 24 groups against complete Rust `80d78e10` (`7f2a213e0d81`), covering those 22 cases, 12 dense edit histories and 146 workspace requests. A separate run passed all 22 file cases against published Red 0.17.0. K1 passed 15 workspace tests, 1,070 sanitizer tests and 16 process tests.
 
+**Separate Mac archive comparison.** At `07a300c`, the archive passed the check and build steps. Its terminal (`24b81db047d0`) passed all 20 comparison groups against the complete Rust terminal. This run grouped the same 22 file cases, 12 dense edit histories and 146 workspace requests differently.
+
 ### Marking pasted text before terminal startup queries
 
 In a terminal simulation, a paste of `dd` reached Vim before the editor enabled paste markers. Vim deleted the line, so the saved file was empty. At `78e00dd` (tree `2daa8fd5`), K1 enables bracketed paste before asking about keyboard and image support. The test now saves `ddone` followed by a newline. Without markers, the editor cannot distinguish a paste from typing.
@@ -213,6 +215,10 @@ Against the complete terminal, the [graphics checks](../tests/parity/terminal_gr
 The unchanged test and executable passed 16 of 16 isolated repeats. In a separate probe, eight ordinary trials and eight that confirmed Normal mode reached line 1, column 4. Eight trials with queued frames and eight with Escape immediately followed by `gg` stayed in Insert at line 3, column 11.
 
 The [test-only change](../tests/markdown_test.py) at `5d96348` waits for the edited heading in Insert and then for Normal mode before sending `gg03l`. On the same executable, 18 focused checks and 22 Markdown tests passed. The original cause remains open.
+
+**Mac retry.** The verified copy of the 1,872-file archive used only `tests/markdown_test.py` from `5d96348` in place of the original test. The terminal digest stayed unchanged (`0aabc2acc2fd`). The process suite passed 642 with three skips in 285.486 seconds, and all 1,068 sanitizer tests passed.
+
+The desktop build initially stopped because the copied PCRE2 CMake cache still named the original absolute directory. After setting aside only that copied cache, the desktop built and passed strict signature verification and hidden AppKit checks for wheel movement, drafts and input with a 1080×680 capture. The benchmark took 2,063 ms for 100,000 moves and redraws between guest runs.
 
 Static checks passed on the `78e00dd` Intel Mac terminal and desktop (`0ed7b04f378d`, `526301b6e37c`) and Windows x64 console and GUI (`84267efdf5ea`, `534dfd3c9d06`). These checks did not launch the applications.
 
