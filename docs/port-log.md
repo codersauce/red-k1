@@ -3060,6 +3060,15 @@ The locked offline Mac build used Rust 1.99.1 and three jobs and took 147 second
 
 A separate Linux x86-64 cross-build of the same tree used three jobs and took 153 seconds. The terminal SHA-256 was `61d6fb713836377f20dd1664b44a086566046268d72a09fb47d58e75c69bfde9`. Only static checks were recorded at this step.
 
+**December 25 source check at 22:55:03–22:55:41 UTC.** Rust Red advanced four commits from `61a8e0b5` to [`ade8aea4`](https://github.com/codersauce/red/commit/ade8aea4a5795a7b9b4381c095f9305e54b77aba). The diff added 1,882 lines and removed 64 across 22 files. The root Cargo files stayed unchanged.
+
+- [PR #619](https://github.com/codersauce/red/pull/619) (`98d2961a`) covered the `:blood` effect and theme.
+- [PR #622](https://github.com/codersauce/red/pull/622) (`1fee481a`) changed Claude Code trust handling for linked worktrees.
+- [PR #624](https://github.com/codersauce/red/pull/624) (`566d90c9`) changed picture reuse timing in the Felix benchmark.
+- [PR #625](https://github.com/codersauce/red/pull/625) (`ade8aea4`) changed Git test timing.
+
+The configured registry still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `61a8e0b5` and `ade8aea4`. Ten tracked reports were closed. Only #551 remained open. This review covered source only. The comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
