@@ -226,6 +226,12 @@ The unchanged `9df9c39` terminal (`afe88d241e3c`) passed all 39 groups against t
 | [Vim clipboard](../tests/parity/vim_clipboard.py) | 126 histories, 1,539 styled frames, 118 effects and 252 saves per editor. Includes five blank-line controls, two empty-paste controls and six separately checked selection frames. |
 | [Multiple-cursor writes](../tests/parity/multi_cursor_writes.py) | 86 histories, 749 grids and 172 saves per editor |
 
+**Image checks on the same Mac archive.** Against `7f2a213e0d81`, the [terminal graphics comparison](../tests/parity/terminal_graphics.py) covered three startup cases with two corrections, six saves, six undos and four cell sizes. Kitty matched 64 of 68 stages directly, with one split and three crops checked separately. The iTerm2 results included 49 matches and one separate sizing check. Sixel had 15 matches and 35 sizing checks. Thirteen mode and shutdown checks passed. Three invalid images displayed error labels and transmitted no pixels.
+
+The initial Markdown image comparison passed 12 of 13 groups. All 130 [remote image screens](../tests/parity/markdown_remote.py) matched with 21 saves. Of 587 [image screens](../tests/parity/markdown_images.py), 573 matched directly, 12 had separate top-row checks and two differed. All 16 saves per editor matched.
+
+Both differences came from the `tall-page` case. The second Ctrl-F put row 13 at the top instead of row 16. After `G` then Ctrl-B, the top row was 30 instead of 27. Both results repeated in three cycles on `2c40666` and `9df9c39` against the complete Rust terminal and published Red 0.17.0. Among the earlier revisions checked, `3816c65` matched and `161d663` reproduced the differences.
+
 The Windows x64 console (`e7a63d6d3aba`) and GUI (`e2b04e76093d`) and the Intel Mac terminal (`f0eee80fae4b`) and desktop (`50d4eb4e1762`) passed static checks without execution.
 
 ### Joining lines within the selected rows
