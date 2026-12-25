@@ -582,6 +582,16 @@ At 00:55:00–00:55:10 UTC, Rust Red’s main branch remained at `1c0e8725`. Of 
 
 The 01:54:56–01:55:07, 02:54:57–02:55:20 and 03:55:56–03:56:12 UTC rechecks still found `1c0e8725` at the tip, the same registry limits and only #551 and #552 open among those 11 reports.
 
+**Separate panel build.** At 04:36 UTC, an isolated Mac build (`93ae8cfd8fdb`) used a clean `80d78e10` archive with the code and configuration from [PR #578](https://github.com/codersauce/red/pull/578) (`b8d11d27`). It omitted the documentation changes and a test relocation in `window.rs`. The one conflict resolution kept the pinned plugin imports and added `TextPanelNotice` and `TextPanelYank`. The lockfile stayed byte-identical. This build was separate from the complete pinned Rust terminal.
+
+**Later source review.** At 04:54:59–04:55:52 UTC, main had advanced three commits and 70 changed files from `1c0e8725` to `9521de7c`.
+
+- [PR #586](https://github.com/codersauce/red/pull/586) (`fde925bf`) added image paste in the Agent.
+- [PR #588](https://github.com/codersauce/red/pull/588) (`3e11bc81`) changed startup, plugins, signals and accents.
+- [PR #589](https://github.com/codersauce/red/pull/589) (`9521de7c`) changed pickers, settings and session recovery.
+
+`Cargo.toml` and `Cargo.lock` matched the files at `1c0e8725`. At both revisions the locked check required `merman` 0.13.1. The registry still offered versions through 0.12.5. At `77c52609` it still offered Vimlet through 0.2.1 while the lock required 0.2.2. Only #551 and #552 remained open among the 11 tracked reports. The editor comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
