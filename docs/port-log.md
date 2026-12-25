@@ -203,7 +203,9 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 At `bf6fe1a9` (tree `b8660402`), a `PluginManagerSelect` binding can open installed actions, a custom source, an availability notice, catalog retry or a loaded release. `PluginManagerTrustConsent` opens the review for an installed pack. The [confirmation dialog](../tests/plugin-dialog.k1) starts on **Back**. Approval requires visible choices and a fresh key or click after the 350 ms delay. K1 checks the package identity and SHA-256 values again before saving trust.
 
-The Mac development [page comparisons](../tests/parity/package_pages.py) used isolated settings, inert files and a local catalog fixture. The first run passed three of eight histories. Changes to the warning symbol and availability text brought the expanded run to seven of 12. Four icon settings were rejected as command-line flags and one notice color differed. After moving the icon settings into the fixture file and correcting the color, all 12 histories matched 39 styled screens against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Those histories left both trust and configuration unchanged.
+The Mac development [page comparisons](../tests/parity/package_pages.py) used isolated settings, inert files and a local catalog fixture. The first run passed three of eight histories. Changes to the warning symbol and availability text brought the expanded run to seven of 12. Four icon settings were rejected as command-line flags and one notice color differed. With the settings in a file and the notice color corrected, all 12 histories matched 39 styled screens against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Those histories left both trust and configuration unchanged.
+
+**Icon settings limit.** The `ascii`, `unicode`, `none` and `uncolored` cases checked fallback rendering. They did not verify four icon styles. With real newlines in each editor’s configuration file, `--check-config` reported `CFG101` on both K1 `bf6fe1a9` and Rust `80d78e10`. Their schemas rejected the parent table `[picker.icons]` even though the shipped default configuration included it. The requested fields were ignored. The later Rust source at `9521de7c` ([PR #589](https://github.com/codersauce/red/pull/589)) includes the parent table.
 
 The first process run passed 48 of 49 checks. One still showed `Updating`. In three repeats per input path, a press alone showed the result while a click including release missed it. Escape and a `:file` draft were checked separately. After the correction, both click paths showed the result and focus stayed in place after Escape and while typing the command. Each case passed three repeats.
 
@@ -247,6 +249,8 @@ The frozen `683c9dd38fb1` terminal passed all 33 groups against complete Rust `8
 | Hover initialization | 14 | Seven launches advertised navigation |
 
 Static checks at `a74076d0` verified the Windows x64 console (`692a03b199bd`) and GUI (`70ce1e0c5669`) subsystems, system DLLs and resources. The Intel Mac terminal (`9d51d65280c7`) and app (`d216837b1d92`) passed architecture and local signature checks. These checks did not launch the applications.
+
+The frozen Apple Silicon archive at `bf6fe1a9` (terminal SHA-256 prefix `cbc5c3d1e217`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,248 tests in each ordinary, optimized and sanitizer run. The process suite passed 662 with three skips in 305.047 seconds. The benchmark took 1,944 ms for 100,000 moves and redraws while a guest and other checks ran.
 
 ### Giving the Lua authoring worker its own deadline
 
@@ -1818,7 +1822,7 @@ The private protocol v5 client recorded 20 in-memory writes per editor across 16
 
 The [clipboard comparison](../tests/parity/panel_clipboard.py) covered 35 checkpoints for explicit copies and drag releases. It recorded six writes per editor against the separate build. With automatic copy disabled in K1, the manual comparison against `80d78e10` recorded five writes per editor.
 
-All 632 checks across 158 settings passed against the separate build. Each setting ran through both configuration sources and both report commands. Other comparisons covered 232 overrides, 158 file settings and 134 themes. K1 passed 1,050 sanitizer tests before the last test addition and 24 focused checks afterward.
+All 632 report comparisons across 158 settings passed against the separate build. Each setting ran through both configuration sources and both report commands. Matching reports can include the same rejection or fallback. They do not establish that every setting took effect. See the [picker icon checks](#opening-a-language-pack-review-from-a-binding). Other comparisons covered 232 overrides, 158 file settings and 134 themes. K1 passed 1,050 sanitizer tests before the last test addition and 24 focused checks afterward.
 
 **Apple Silicon archive.** The frozen `7c64a09` terminal (`2ec3ab336620`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,051 tests in each ordinary, optimized and sanitizer run. The process suite passed 628 with three skips in 272.651 seconds. The desktop passed strict signature verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,116 ms for 100,000 moves and redraws with a guest active.
 
@@ -6187,7 +6191,7 @@ After Save As and a switch to another file, the editor rejected a delayed edit w
 
 An early Mac development run passed 34 of 38 groups and matched 868 of 877 ordinary language screens. The four failing groups involved hint colors, a code action list stuck on loading after filtering, Rename help capitalization and the contrast of selected completion details.
 
-At `ef8dc28`, a frozen Apple Silicon build passed all 33 [language comparison groups](../tests/parity/helix_language.py) against the isolated Rust `8d4f5bb0` terminal. Across 162 histories, 921 screens matched directly, along with 161 requests and 68 saves. Six [Rust #535](https://github.com/codersauce/red/issues/535) cursor corrections were verified separately. Cases covered light mode, ASCII and Unicode icons, icons and colors disabled separately, and code actions with the prompt at the top.
+At `ef8dc28`, a frozen Apple Silicon build passed all 33 [language comparison groups](../tests/parity/helix_language.py) against the isolated Rust `8d4f5bb0` terminal. Across 162 histories, 921 screens matched directly, along with 161 requests and 68 saves. Six [Rust #535](https://github.com/codersauce/red/issues/535) cursor corrections were verified separately. Cases covered light mode and code actions with the prompt at the top. Four fixtures requested ASCII icons, Unicode icons, disabled icons or disabled icon colors through `[picker.icons]`. The checks established matching screens only. They did not verify whether each requested option took effect.
 
 An earlier development build passed 71 sanitizer checks and matched 442 Helix completion screens with 79 requests and 65 saves, plus 117 Vim completion screens.
 
