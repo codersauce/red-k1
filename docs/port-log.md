@@ -241,6 +241,8 @@ The frozen terminal passed 44 of 44 comparison groups against `7f2a213e0d81`. Th
 
 The Intel Mac terminal (`aff00cdc00c0`) and desktop (`2da9867476ce`) and the Windows x64 console (`02a1267a893e`) and GUI (`5888b4f8639b`) passed static checks without execution.
 
+The unchanged Windows pair at `6236e2f` later passed the offline Wine 8 smoke tests. These covered the private console, a Helix shell pipe, workers, session authentication, desktop captures, tools, 26 cleanup folders and prepared split and draft recovery with 1,010 bytes. All seven inputs and ten export hashes were checked. The host verified the 1072×634 frame (`5fa980dec9c0`) and checked colors, row seams, orientation and transparency in the 160×168 picture (`28ab2a949609`). This run did not test native Windows or line joins specifically.
+
 ### Leaving the current Vim line intact when a motion is blocked
 
 At `e190491` (tree `1ab0d63e`), `dk` on the first line stops when the cursor cannot move up. The earlier K1 build deleted that line. On an empty line, `C` and `c$` enter Insert mode while preserving the previous yank and avoiding an empty clipboard write.
