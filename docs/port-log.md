@@ -199,6 +199,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Opening a language pack review from a binding
+
+At `bf6fe1a9` (tree `b8660402`), a `PluginManagerSelect` binding can open installed actions, a custom source, an availability notice, catalog retry or a loaded release. `PluginManagerTrustConsent` opens the review for an installed pack. The [confirmation dialog](../tests/plugin-dialog.k1) starts on **Back**. Approval requires visible choices and a fresh key or click after the 350 ms delay. K1 checks the package identity and SHA-256 values again before saving trust.
+
+The Mac development [page comparisons](../tests/parity/package_pages.py) used isolated settings, inert files and a local catalog fixture. The first run passed three of eight histories. Changes to the warning symbol and availability text brought the expanded run to seven of 12. Four icon settings were rejected as command-line flags and one notice color differed. After moving the icon settings into the fixture file and correcting the color, all 12 histories matched 39 styled screens against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Those histories left both trust and configuration unchanged.
+
+The first process run passed 48 of 49 checks. One still showed `Updating`. In three repeats per input path, a press alone showed the result while a click including release missed it. Escape and a `:file` draft were checked separately. After the correction, both click paths showed the result and focus stayed in place after Escape and while typing the command. Each case passed three repeats.
+
+An intermediate run against the complete terminal matched 29 CLI reports and 55 setup screens. It also checked a local install, disable, enable and removal, ten plugin CLI results, nine tool records and eight approval records.
+
+After the final wording and initial selection changes, K1 passed `make check`, 1,248 sanitizer tests and all 49 package, tool and server process tests. The [package tests](../tests/package_test.py) covered a changed manifest, a changed inert file, approval of the displayed digest and a stale catalog result.
+
 ### Checking modified Helix keys at one and two carets
 
 The test-only change at `5ccf3afe` used the `a74076d0` Mac development build. The [modified-key cases](../tests/parity/helix_typed.py) include Alt-minus, Alt-Shift-C, Ctrl-I and Alt-(. They distinguish Ctrl-I from Tab using CSI u. The [K1 checks](../tests/helix.k1) also verify five directed selections, including which end stays active after language-specific edits.
