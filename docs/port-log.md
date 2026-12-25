@@ -224,6 +224,8 @@ The final Mac development build restored row 11 and passed 29 focused checks, op
 
 For each line ending in the isolated comparison, the remaining 276 frames were checked against the exact styled first row before typing. The strict LF runs retained the 276 and 2,657 differences shown above. The same isolated terminal repeated 194 split histories with 4,467 screens and 388 writes per editor, plus 268 LF target histories with 1,066 direct matches, six controls and 536 writes per editor.
 
+The clean Apple Silicon archive at `c0c5ae65` (terminal SHA-256 prefix `a0887af2b37a`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,266 tests in each ordinary, optimized and sanitizer run. The process suite passed 679 with three skips in 329.458 seconds. Strict signature verification and hidden AppKit checks passed with text input, selection, wheel movement and a 1080×680 capture. The benchmark took 1,995 ms for 100,000 moves and redraws. Offline guest work and a Rust build overlapped validation.
+
 ### Keeping the active part of a wrapped line visible
 
 At `39b2705c` (tree `2e50f9a9`), K1 checks whether the display row containing the cursor fits inside the scroll margin. Other parts of the same source line can already be visible while the edit target lies off screen. After a distant jump or a return to a smaller pane, K1 keeps preceding text visible when space permits. The Mac development build passed two new [scroll tests](../tests/scroll.k1), optimized self-check, `make check` and 1,264 sanitizer tests.
@@ -2779,6 +2781,10 @@ The same locked offline release build took 122 seconds. The exact movement test 
 **December 25 source check at 20:55:09–20:56:02 UTC.** Rust Red advanced one commit from `119a2d73` to [`8afb7a30`](https://github.com/codersauce/red/commit/8afb7a307b29a633782d17abb68a08834c92ac5b). [PR #612](https://github.com/codersauce/red/pull/612) changed only `src/lsp/client.rs`, with 492 additions and 87 deletions. The changes track each writer’s backlog, govern replacement of full-document updates and handle Unix process sessions and cleanup. The Cargo files stayed unchanged.
 
 Locked checks still lacked `detty` 0.2.0 at both commits, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Only #551 remained open among the 11 tracked reports. This review covered source only. The editor comparison target stayed at `80d78e10`.
+
+**Isolated Mac client trial for [PR #612](https://github.com/codersauce/red/pull/612).** A separate build changed only `src/lsp/client.rs` on `80d78e10`. It included that file’s changes from #576, only `RealLspClient::end` from #580, only the 20 MB test timeout change from #599 and all changes from #612. The stderr watcher and manager stayed unchanged.
+
+The combined diff added 550 lines and removed 88. A check with `git diff --minimal` verified all 492 additions and 87 deletions from #612. Tree `cdd0a717cba5b76c5ed8005227b57a5209af1df3` kept the original Cargo inputs. The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 114 seconds. The terminal build warned that `end` was unused. Red 0.17.0 had SHA-256 `df2a7387c6f97b41d10da8bcf257cab70c57d37ee905872cd6f8524c10e17bd5`. The comparison pin stayed at `80d78e10`.
 
 ### Editing a multiline draft
 
