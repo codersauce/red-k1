@@ -217,6 +217,8 @@ An early fixture compared two spellings of the temporary directory. The driver n
 
 K1 passed `make check` and 1,283 sanitizer tests. The process run passed 24 with one platform skip for an invalid filename. A wider development run passed 30 of 30 groups against `7f2a213e0d81` before the final unreadable-child change.
 
+The final `bc8e6b70` Mac development build repeated the same 30 groups against `7f2a213e0d81`. All 30 passed with the unreadable-child change included.
+
 ### Checking a path before opening an automatic preview
 
 At `eb84d451` (tree `64ec4ab9`), K1 checks a supplied path before resolving it or reading metadata. It skips picker previews on other network shares and leaves blocked Markdown images as text. On Windows, an image on the document’s own share can use a relative path. Explicit network image paths remain restricted even on the same share. Opening a file directly with `:e` remains available.
@@ -356,6 +358,12 @@ The package copy and tar export also ran out of space. No package was exported a
 **Separate Debian retry with 8 GiB.** The four-vCPU guest used the same cpio image (`e3522a157a29`), 1,933 source files, tests and deadlines. Guest memory increased from 4 to 8 GiB. The built executable still matched `e59b5666587c`. Both self-checks including the 128 MiB run, 22 keyboard checks and 1,272 tests in each ordinary, optimized and sanitizer run passed. The process suite passed 676 with seven skips in 678.017 seconds.
 
 The host verified the exported package (`c7f63bda3d9a`) and terminal digests. The installed executable was byte-identical and passed self-check. The built and installed terminals each passed 63 replays. The retry reported `PROCESS_SUITE_OK` and `GUEST_DONE`. The earlier 4 GiB run remains a failure and the cause of its sanitizer bus error remains open.
+
+The same guest verified all three Linux Rust executable hashes and ran separate comparisons.
+
+- Against the isolated language client (`08cba36c621e`), all three scenarios used a separate session. The helper survived only normal exit. All ten output workflows matched the required final state. Eight intermediate full-text sequences differed. No process outcome needed an independent control.
+- Against the wrapped-line terminal (`20eb764bc744`), nine target histories checked 33 frames directly and three first rows separately, with 18 writes per editor. Five Insert histories matched 285 frames including two clipped-path checks, plus eight first-row controls and ten saves per editor. Seven splits matched 145 frames directly with four controls and 14 saves per editor.
+- Against complete Rust `80d78e10` (`3618bfeba7cc`), 26 split and margin histories matched 699 styled screens and 52 writes per editor.
 
 ### Keeping saves in order when a language server falls behind
 
