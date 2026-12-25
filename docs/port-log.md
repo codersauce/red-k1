@@ -198,6 +198,8 @@ The first Mac development run passed 43 of 44 cases. Searching for `eV` crossed 
 
 The complete Rust run also covered 78 other Markdown histories with 643 matching screens and 156 saves per editor, five tag cases with 60 control screens and ten saves per editor plus ten extra Rust saves, and seven click cases. K1 passed 23 focused checks and 1,029 sanitizer tests. Seven separately selected Rust library tests for selection passed.
 
+The `d706b65` terminal and desktop cross-builds passed static checks for Intel Mac (`c8804192ccd8`, `f38c64050700`) and Windows x64 (`9fb0b950fe65`, `d426646e359a`). These checks did not run the applications.
+
 **Layout time and scratch space.** An optimized Mac helper compared the development code just before reserving space for lists with the final code at `d706b65`. All 645 K1 inputs outside the tests matched the final revision. Each width used 11 alternating pairs of processes. Each process ran one warm-up batch and five measured batches of four layouts each. The times below are medians of the process medians, in microseconds per layout.
 
 | Tables in one reply | Width in columns | Before (µs) | After (µs) | Peak bytes reserved before | Peak bytes reserved after |
@@ -277,6 +279,10 @@ The same frozen terminal passed all 40 comparison groups against the complete Ru
 | Vim Insert | 78 histories, 791 screens and 312 saves per editor. |
 | Draft search | 94 histories with 314 direct matches, 46 typed controls and 168 separately checked query bars. Each editor made 94 submissions, with ten extra Rust controls. The raw inputs retained 188 screen differences. |
 | Command entry | 52 histories, 238 styled screens and six saves per editor. |
+
+**Debian terminal at `6b20c5e`.** The QEMU guest verified 1,836 inputs. Both self-checks, 22 keyboard checks and 1,014 tests per configuration passed. Of 627 process tests, 620 passed and seven skipped in 543.700 seconds. The guest and host verified the package (`5ba7997ff0ab`). The built and installed terminals were identical (`9d90ff902fea`) and each passed 63 replays.
+
+Against the complete Linux Rust `80d78e10` terminal (`3618bfeba7cc`), 22 prompt history cases matched 141 screens and 23 submissions per editor with one extra Rust keyboard control. Four raw click differences remained. Agent search checked 26 transcript screens across two local turns per editor and five draft screens with five explicit local submissions. Vim repeat matched all 18 screens and eight saves.
 
 ### Recalling a prompt without sending it
 
