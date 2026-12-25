@@ -221,10 +221,13 @@ fn preserve(a: *app, snapshot: *?view-state, memory: *lifetime/region, limit: si
 
 ns for view-state {
   fn capture(a: *app, initial: bool): view-state {
+    // Reserve the identity before a command can assign it to this same
+    // pane and make an outstanding read look like a window switch.
+    let window = a.window-identity()
     let v = a.view()
     let b = a.active()
     .{
-      window = v.identity, document = v.buffer-id, generation = b.generation, revision = b.data.revision,
+      window, document = v.buffer-id, generation = b.generation, revision = b.data.revision,
       area = v.area, cursor = v.cursor, preferred = v.preferred, top = v.top, left = v.left, skip = v.skip,
       initial, saved = :none
     }

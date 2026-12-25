@@ -25,6 +25,10 @@ fn append-joined(out: *string-builder, source: string, style: join-style) {
   out.write(tail)
 }
 
+fn find-prefix(key: string): string {
+  if key is { "f" -> "f", "F" -> "F", "t" -> "t", "T" -> "T", _ -> "" }
+}
+
 fn find-char(t: *doc/text, p: size, dir: string, key: string, count: size, repeat-op: bool): ?size {
   let forward = dir == "f" or dir == "t"
   let till = dir == "t" or dir == "T"
@@ -165,7 +169,7 @@ ns for app {
   }
 
   fn extras(*self, key: string, count: size): bool {
-    let dir = if key is { "f" -> "f", "F" -> "F", "t" -> "t", "T" -> "T", _ -> "" }
+    let dir = find-prefix(key)
     if dir.non-empty() { self.pending = dir; return true }
     if key == ";" or key == "," {
       self.repeat-find(key == ",", count)

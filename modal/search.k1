@@ -60,6 +60,7 @@ type search-state = {
   term: string,
   nocase: bool,
   hidden: bool,
+  auto-clear: either(u8) { off, armed, pending },
   generation: size,
   before: size,
   preview: ?size,
@@ -267,21 +268,33 @@ ns for app {
   }
 
   fn clear-search(*self) {
+    if not self.search.hidden self.clear-search-command()
+  }
+
+  // An explicit :noh publishes an event even when the highlight is
+  // already hidden. A listener clearing it again must not recurse.
+  fn clear-search-command(*self) {
     let s = self.search.&
-    if s.hidden return
     s.hidden = true
+    s.auto-clear = :off
     s.generation = s.generation + 1
     self.plugin-event("search:cleared", std/json/to-string(.{ term = self.pattern }))
   }
 
   fn find-match(*self, backwards: bool, count: size, cause: string) {
+    // Report a pending viewport change before the first repeat. A
+    // delayed clear for it must not erase a later matching highlight.
+    let repeated = count > 1 and self.mode is :normal
+    if repeated self.sync-search-resize()
     // Repeat and Find record an origin even when the search fails.
     // Accepting a new prompt records one only on a successful match.
     for i in 0.until(count.min(65535)) {
       let mark = mem/current-arena().mark()
       if i > 0 self.say("")
       if not self.mode is :search { self.view().jumps.remember(self.location-here()) }
+      let before = if repeated self.observe-input() else :none
       self.seek-pattern(backwards, 1, false, cause)
+      if before is :some state { self.notify-input(state, cause, local = true) }
       mem/current-arena().pop-to-mark(mark)
     }
   }
@@ -333,6 +346,7 @@ ns for app {
     } else {
       if cause == "CommitSearch" { self.jump(target) } else self.moved(target)
       s.hidden = false
+      s.auto-clear = :off
       s.generation = s.generation + 1
       self.plugin-event("search:highlighted", std/json/to-string(.{
         term      = self.pattern,

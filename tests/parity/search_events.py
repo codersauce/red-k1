@@ -66,6 +66,16 @@ CASES = {
     "cancel-operator": ["d/", "one", "\x1b", "x"],
     "word-then-operator": ["*", "d/", "one", "\r"],
     "typed-repeat": ["/one\r", "gg", "0", "c/", "\r", "X", "\x1b"],
+    "pending-replace": ["/one\r", "r", "Z"],
+    "pending-find": ["/one\r", "f", "e", "x"],
+    "pending-format": ["/one\r", "gq", "\x1b", "x"],
+    "pending-match": ["/one\r", "%", "x"],
+    "pending-repeat": ["/one\r", ".", "x"],
+    "pending-undo": ["/one\r", "u", "x"],
+    "case-toggle": ["*", "0", "n", "~"],
+    "manual-repeat": ["l", "/one\r", "2n", "x"],
+    "explicit": ["/one\r", ":noh\r", "x"],
+    "explicit-twice": ["l", "*", "0", ":noh\r", ":nohlsearch\r", "x"],
     "insert": ["*", "i", "X", "\x1b"],
 }
 

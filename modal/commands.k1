@@ -299,7 +299,7 @@ ns for app {
         if arg.is-empty() self.begin-picker(:recovery, "")
         else if self.recover(arg) is :err reason self.warn(reason)
       },
-      "noh" or "nohlsearch" -> { self.clear-search() },
+      "noh" or "nohlsearch" -> { self.clear-search-command() },
       "version" -> self.say("red-k1 ${release/VERSION}"),
       "update" -> self.start-update(),
       "jobs" -> self.open-messages(true, 0),

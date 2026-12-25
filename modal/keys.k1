@@ -95,7 +95,7 @@ ns for app {
       self.window-command(key)
       return
     }
-    if pending == "f" or pending == "F" or pending == "t" or pending == "T" {
+    if find-prefix(pending).non-empty() {
       self.find-key(key, pending, count); return
     }
     if pending.starts-with("mark") { self.mark-key(key, pending); return }

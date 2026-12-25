@@ -91,6 +91,14 @@ ns for app {
     self.notify-input(self.motion-origin(self.input-state()), "NotifyPlugins", local = false)
   }
 
+  fn sync-search-resize(*self) {
+    require self.observed.resize is :some initial else { return }
+    self.observed.resize = :none
+    if initial.id == self.view().buffer-id and initial.revision == self.active().data.revision {
+      self.notify-input(initial, "NotifyPlugins", local = false)
+    }
+  }
+
   // Search can move the cursor between a resize and the next input
   // batch. Publish from the original position once the batch finishes.
   fn notify-after-resize(*self, before: event-state, after: event-state, cause: string): bool {
@@ -116,13 +124,29 @@ ns for app {
     if (not after.mode is :normal) or search-motion(cause) return false
     let editing = after.revision != before.revision
     let moved = before.point.x != after.point.x or before.point.y != after.point.y or before.top != after.top
-    if not (editing or moved or cause == "MoveToTop" or cause == "MoveToBottom") return false
+    // Some Vim commands reach the host before the next motion. A find
+    // or replacement can be waiting for its character at this point.
+    let action = if editing or self.pending == "r" or find-prefix(self.pending).non-empty() {
+      "NotifyPlugins"
+    } else if moved {
+      cause
+    } else if cause is {
+      "Undo" or "Redo" or "RepeatCharSearch" or "RepeatCharSearchOpposite" or "JoinLines" -> "NotifyPlugins",
+      "MoveToTop" or "MoveToBottom" or "MoveUp" or "MoveDown" or
+      "MatchitForward" or "MatchitBackward" or "RepeatLastChange" or "JoinLinesKeepSpaces" or
+      "StartUppercaseOperator" or "StartLowercaseOperator" or "StartToggleCaseOperator" or
+      "StartFormatOperator" or "StartCommentOperator" -> cause,
+      _ -> return false
+    }
     self.observed.resize = :none
-    self.publish-input(initial, after, if editing "NotifyPlugins" else cause)
+    self.publish-input(initial, after, action)
     true
   }
 
   fn notify-input(*self, before: event-state, cause: string, local: bool) {
+    // A deferred resize can publish a motion before the mode change.
+    // Send both callbacks before clearing the highlight once.
+    defer { if (self.search.auto-clear is :pending) self.clear-search() }
     // Macros and mappings publish their inner actions. Skip the outer key.
     if local and before.serial != self.input-events return
     if local and (self.mode is :command) and not (before.mode is :command) { self.sync-plugin-cursor() }
@@ -131,10 +155,13 @@ ns for app {
     if local and cause == "SearchInput" and self.mode is :search return
     let after = self.input-state()
     if local and before.mode is :normal and self.notify-after-resize(before, after, cause) return
-    // A Vim history edit restores a recorded caret with the buffer.
-    // A separate motion here would also clear a live search highlight.
+    // A Vim history or case edit moves its caret as part of the edit.
+    // A separate motion would clear a live search highlight.
     if local and before.mode is :normal and after.mode is :normal and before.id == after.id and
-       before.revision != after.revision and (cause == "Undo" or cause == "Redo") return
+       before.revision != after.revision {
+      if cause == "Undo" or cause == "Redo" return
+      if cause == "ToggleCharCase" and not self.mapping.running return
+    }
     // Felix owns its local selection movements. Rust publishes host
     // viewport and edit changes separately from that selection stream.
     if local and self.hx.enabled and before.id == after.id and
@@ -177,6 +204,20 @@ ns for app {
         window_id     = self.view().public-id(),
         lsp_character = lsp/locate(self.text(), self.view().cursor).character
       }))
+    }
+    // The embedded listener can finish after the next edit retires
+    // this cursor snapshot. Schedule its clear on the input frame.
+    if not self.search.auto-clear is :armed return
+    let event = if from != to and to == "Insert" {
+      "mode:changed"
+    } else if changed and to == "Normal" and cause != "CommitSearch" and not search-motion(cause) {
+      "cursor:moved"
+    } else return
+    for w in self.workers {
+      if w.path == "builtin:cool_search" and w.subscribed(event) {
+        self.search.auto-clear = :pending
+        return
+      }
     }
   }
 }

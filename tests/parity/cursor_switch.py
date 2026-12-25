@@ -117,6 +117,9 @@ def compare(red, names):
             before = run(red, True, root, name)
             root.rename(root.with_name("reference"))
             after = run(BINARY, False, root, name)
+            assert len(before) == len(after), (
+                name, [m["event"]["cause"] for m in before], [m["event"]["cause"] for m in after],
+            )
             for a, b in zip(before, after, strict=True):
                 assert a == b, (name, a, b)
                 count += 1

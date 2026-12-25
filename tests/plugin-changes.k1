@@ -1,6 +1,46 @@
 #if k1/test ns test-plugin-changes {
   use std/json/json
 
+  fn(test-runtime) a-delayed-bundled-search-listener-clears-on-the-input-frame() {
+    let baseline = lifetime/census/live
+    for stock in [true, false]: span[bool] {
+      let mark = mem/current-arena().mark()
+      let a = editor/new()
+      a.config = config/BUILTIN
+      let b = a.install("demo.txt", "foo bar foo bar", :none)
+      a.layout()
+      let path = if stock "builtin:cool_search" else "/custom/cool_search.lua"
+      let w = plugins/new-worker(path, "cool_search")
+      a.workers.append-in(a.registry.space(), w)
+      w.ready = true
+      w.pending = 1
+      for event in ["mode:changed", "cursor:moved", "search:highlighted", "search:cleared"]: span[string] {
+        w.events.append-in(w.memory.space(), event)
+      }
+      test-editor/keys(a, ["w", "*"])
+      assert(not a.search.hidden)
+      let first = a.search.generation
+      a.key("0")
+      assert-equals(a.search.hidden, stock)
+      test-editor/keys(a, ["<C-n>", "n", "<Esc>", "n"])
+      assert(not a.search.hidden)
+      assert-equals(a.view().cursor, 12)
+      assert(a.search.generation > first)
+      a.key("i")
+      assert-equals(a.search.hidden, stock)
+      assert(b.data.text.matches("foo bar foo bar"))
+      let cleared: size = 0
+      for i in 0.until(w.inbox.len) {
+        let event = std/json/parse[json](w.inbox.[i].&.message()).!
+        if value/prop(event, "event") == "search:cleared" { cleared = cleared + 1 }
+      }
+      assert-equals(cleared, if stock 2 else 0)
+      editor/destroy(a)
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(lifetime/census/live, baseline)
+    }
+  }
+
   fn(test-runtime) queued-resizes-expire-if-the-worker-never-subscribes() {
     let baseline = lifetime/census/live
     let a = editor/new()
@@ -63,6 +103,34 @@
     a.key("u")
     assert-equals(b.data.revision, 513)
     assert(b.data.text.matches("🌊ábc\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) the-first-direct-command-cannot-retire-an-earlier-cursor-event() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("first.txt", "π🌊abc\n", :none)
+    a.layout()
+    let w = plugins/new-worker("fixture:observer", "observe")
+    w.ready = true
+    w.pending = 1
+    w.events.append-in(w.memory.space(), "cursor:moved")
+    a.workers.append-in(a.registry.space(), w)
+    a.key("l")
+    assert-equals(w.inbox.len, 1)
+    let event = w.inbox.[0].snapshot.!
+    let call = w.direct-call(a)
+    assert(event.current(a))
+    assert-equals(event.cursor, "π".len())
+    assert-equals(a.view().public-id(), 0)
+    w.settle-input(call, false)
+    // A real revision change still invalidates the pending read.
+    a.begin(:user)
+    assert(a.edit(0, 0, "z"))
+    assert(a.commit())
+    assert(not event.can-deliver(a))
+    assert(b.data.text.matches("zπ🌊abc\n"))
     editor/destroy(a)
     assert-equals(lifetime/census/live, live)
   }

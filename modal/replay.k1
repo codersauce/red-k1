@@ -404,6 +404,11 @@ ns for app {
     let before = self.observe-input()
     let operator-search = self.mode is :search and self.search.pending.is-some()
     let prefix = self.pending
+    // The character after f, t or r belongs to that command. For
+    // example, fe must not report a second MoveToNextWordEnd action.
+    if self.mode is :normal and self.op.is-empty() and (prefix == "r" or find-prefix(prefix).non-empty()) {
+      before = :none
+    }
     let origin = if self.servers.non-empty() lsp/anchor/capture(self) else lsp/anchor.0
     if paste is :some put self.apply-put(put)
     else if s.paste self.apply-paste(s.value) else self.apply-key(s.value)
