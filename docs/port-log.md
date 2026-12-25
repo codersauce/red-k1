@@ -205,6 +205,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking Git directory pointers before automatic discovery
+
+At `621f8b84` (tree `b941d6bf`), K1 checks the spelling of repository paths before following `.git` and `commondir` pointers. It accepts local paths and the project’s own Windows share. A pointer to a different share, an invalid or oversized pointer or a search starting inside a nested bare repository can leave automatic Git commands idle. K1 repeats the directory check before allowing a plugin process to run Git. A local `HEAD` can still provide the branch label. Explore can fall back to local files.
+
+The checks cover directory discovery. They cannot identify a network filesystem mounted as a local disk and do not restrict arbitrary arguments chosen by an authorized plugin. The tests used simulated paths, disposable local directories and a Git recorder. No remote share was accessed.
+
+An early build hid the local branch label when it declined the common directory. That case was corrected. Another fixture initially assumed that Git ran in a child directory. The recorded `-C` argument and the reference lookup showed that it used the enclosing checkout. A separate test now starts in the child. The first fixture also used an unsupported `pcall`, which was removed.
+
+The Mac development [path comparison](../tests/parity/git_locations.py) covered seven paired branch and status cases against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run added six K1 rejection checks. The [process tests](../tests/git_locations_test.py) covered status, local indexing and Helix navigation. Another case changed a pointer after an allowed plugin call. Nine early focused checks, 32 process tests, `make check` and 1,281 sanitizer tests passed.
+
 ### Cancelling a pending Vim count with Escape
 
 At `32ae2f69` (tree `fae34270`), type `2`, press Escape and type `dd` to delete one line. In Normal and Visual modes, unbound Ctrl-[ and Ctrl-C also cancel a count. Explicit bindings still receive their counts. While a Visual command waits for a character or text object, the first Escape cancels that argument and keeps the selection. A second Escape leaves Visual mode. Cancellation preserves the last change for dot.
