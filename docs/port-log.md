@@ -193,6 +193,18 @@ The new focused K1 and hidden AppKit checks both failed before the change and pa
 
 Separate offline test modules exercised embedded Revide and AccessKit at 100×30 using Rust `80d78e10` and the 0.17.0 release source (`4da31e70`). Each ran eight histories in fresh processes, covering the four block scenarios, Escape, character and line selections, and command entry. The files stayed identical. These checks did not launch a native Rust window or assess spoken output.
 
+The frozen Apple Silicon archive at `b056d83` (terminal SHA-256 prefix `dfab1dcbd7e0`) passed self-check, 22 keyboard checks, 63 replays and 1,032 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 281.786 seconds. Strict signature verification and the hidden AppKit test passed, including the `VisualBlock` caret check and a 1080×680 PNG. The benchmark took 2,040 ms for 100,000 moves and redraws with a guest and other checks active.
+
+The archived terminal passed all 23 pointer comparison groups against complete Rust `80d78e10` (`7f2a213e0d81`).
+
+| Pointer checks | Histories | Matching styled screens | Matching saves |
+| --- | ---: | ---: | ---: |
+| [Selection](../tests/parity/mouse_selection.py) | 41 | 187 | 82 |
+| [Insert mode](../tests/parity/mouse_insert.py) | 12 | 87 | 39 |
+| [Scrolling during a drag](../tests/parity/mouse_scroll.py) | 34 | 109 | 66 |
+
+A separate locked offline Rust release run passed 27 filtered tests in `editing`. The `mouse_selection_` filter picked 26 tests and `test_undo_insert_text_action` picked one.
+
 ### Checking line endings after a mapped block insertion
 
 The first Mac comparison stopped in `mapped_positions-17` at step two of `extra-block-ends-0`. Complete Rust `80d78e10` (`7f2a213e0d81`) and the frozen K1 `da40faa` terminal (`5b7ff4395730`) displayed the same two rows. Rust wrote 13 bytes, including an extra carriage return on each row. K1 preserved the original CRLF pairs and wrote 11 bytes. Published Red 0.17.0 split the rows at the carriage returns. Undo restored the same seven bytes in all three editors.
