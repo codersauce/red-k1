@@ -1,0 +1,171 @@
+// Only the foreground terminal can inspect the viewers of its pane. No
+// command goes through a shell and no terminal descriptions leave this poll.
+ns terminal
+use std/time
+
+let VIEWER_LIMIT: size = 32
+let VIEWER_BYTES: size = 256 * 1024
+let VIEWER_WAIT_MS: u64 = 500
+let VIEWER_REFRESH_MS: u64 = 2000
+
+type viewer = { tty: string, term: string, found: bool, foreground: bool, background: bool }
+
+fn kitty-terminal(term: string): bool {
+  if term is {
+    "xterm-kitty" or "kitty" or "xterm-ghostty" or "ghostty" or "wezterm" or "wezterm-256color" -> true,
+    _ -> false
+  }
+}
+
+fn session-id(name: string): bool {
+  name.starts-with("\$") and number(name.drop(1), -1) >= 0
+}
+
+// A linked window can appear in several sessions. Match complete TTY
+// names so that a result for /dev/pts/10 never authorizes /dev/pts/1.
+fn exact-viewers(report: string, pane: string): bool {
+  if report.len() > VIEWER_BYTES or not report.ends-with("\nend\n") return false
+  if report.contains('\0') or not std/utf8/is-valid(report.span-bytes()) return false
+  let sessions: list[string] = []
+  let viewers: list[viewer] = []
+  let terminal = false
+  let active: size = -1
+  for line in report.split("\n") {
+    if line.starts-with("pane ") {
+      if terminal or viewers.non-empty() return false
+      let item = line.drop(5).split-once(" ")
+      if item.before != pane return false
+      let status = (item.after ? "").split-once(" ")
+      let session = status.before
+      if not session-id(session) return false
+      let relay = status.after ? ""
+      if (relay != "on" and relay != "all") or sessions.len >= VIEWER_LIMIT return false
+      sessions.append(session)
+    } else if line.starts-with("client ") {
+      if terminal or sessions.is-empty() return false
+      let item = line.drop(7).split-once(" ")
+      let session = item.before
+      if not session-id(session) return false
+      if sessions.as-span().find-index(fn[session] id. id == session).is-none() continue
+      require item.after is :some fields else { return false }
+      let info = fields.split-once(" ")
+      require info.after is :some term else { return false }
+      let tty = info.before
+      // Control clients without a terminal do not render a pane.
+      if tty.is-empty() continue
+      if viewers.len >= VIEWER_LIMIT or not kitty-terminal(term) return false
+      if (not tty.starts-with("/dev/")) or tty.len() > 256 or tty.contains(',') return false
+      viewers.append(.{ tty, term, found = false, foreground = false, background = false })
+    } else if line.starts-with("Terminal ") {
+      terminal = true
+      active = -1
+      let name = line.split-once(": ").after ? ""
+      let info = name.split-once(" for ")
+      let tty = (info.after ? "").split-once(",").before
+      for client in viewers {
+        if client.tty != tty continue
+        if client.found or info.before != client.term return false
+        active = it-index
+        viewers.[active].found = true
+        break
+      }
+    } else if (not terminal) and line.non-empty() { return false }
+    else if active >= 0 {
+      let spec = line.trim-ascii-space().split-once(": ")
+      if number(spec.before, -1) < 0 continue
+      let value = spec.after ? ""
+      if value.starts-with("setrgbf: ") {
+        if viewers.[active].foreground or not value.starts-with("setrgbf: (string) ") return false
+        viewers.[active].foreground = true
+      } else if value.starts-with("setrgbb: ") {
+        if viewers.[active].background or not value.starts-with("setrgbb: (string) ") return false
+        viewers.[active].background = true
+      }
+    }
+  }
+  for client in viewers {
+    if not (client.found and client.foreground and client.background) return false
+  }
+  viewers.non-empty()
+}
+
+type viewer-check = {
+  proc: child/process, pane: size, started: u64, visible: bool, checked: bool, activity: bool
+}
+
+ns for viewer-check {
+  fn invalidate(*self, display: *picture/display) {
+    self.proc.destroy()
+    self.visible = false
+    self.checked = false
+    self.activity = false
+    display.tmux-kitty = false
+  }
+
+  fn begin(*self) {
+    self.checked = true
+    self.activity = false
+    self.started = time/read-cpu-counter()
+    let pane = std/sys/env("TMUX_PANE") ? ""
+    if not pane.starts-with("%") return
+    self.pane = number(pane.drop(1), -1)
+    if self.pane < 0 or pane != "%${self.pane}" return
+    let fields = (std/sys/env("TMUX") ? "").split(",").to-list()
+    if fields.len != 3 or not fields.[0].starts-with("/") return
+    if number(fields.[1], -1) <= 0 or number(fields.[2], -1) < 0 return
+    let path = std/sys/env("PATH") ? ""
+    if path.len() > 8192 return
+    for dir in path.split(":") {
+      if not dir.starts-with("/") continue
+      let tool = "$dir/tmux"
+      if (not std/files/is-executable(tool)) or not diagnostics/regular-file(tool) continue
+      // -N refuses to create a server. The filter contains only a numeric
+      // pane ID. -T asks for terminal descriptions, not command history.
+      let args: span[string] = [
+        tool, "-N", "-S", fields.[0], "-f", "/dev/null",
+        "list-panes", "-a", "-f", "#{==:#{pane_id},$pane}", "-F",
+        "pane #{pane_id} #{session_id} #{allow-passthrough}", ";",
+        "list-clients", "-F", "client #{session_id} #{client_tty} #{client_termname}", ";",
+        "show-messages", "-T", ";", "display-message", "-p", "end"
+      ]
+      let env: span[string] = ["LC_ALL=C", "PATH=/usr/bin:/bin", "TERM=xterm-256color"]
+      require child/spawn(args, "/", :some env) is :ok proc else { return }
+      self.proc = proc
+      self.proc.queue-limit = VIEWER_BYTES
+      self.proc.error-limit = 8192
+      self.proc.close-after-write = true
+      return
+    }
+  }
+
+  fn painted(*self, a: *editor/app, f: *screen/frame) {
+    let auto = (not params.windows) and a.display.hints.tmux and (not a.unfocused) and
+               value/prop(a.config, "markdown_images") == "auto"
+    if auto and (f.picture-inks.non-empty() or f.graphics.non-empty()) { self.visible = true }
+    else if self.visible self.invalidate(a.display.&)
+  }
+
+  fn poll(*self, display: *picture/display): bool {
+    if not self.visible return false
+    let proc = self.proc.&
+    if proc.pid == 0 {
+      // An additional viewer can attach without a focus or size event.
+      // Coalesce real input, with no recurring timer on a quiet terminal.
+      if self.checked and not self.activity return false
+      let interval = if self.checked VIEWER_REFRESH_MS else VIEWER_WAIT_MS
+      if self.started != 0 and time/elapsed-ms(self.started) < interval return false
+      self.begin()
+    }
+    let exact = false
+    if proc.pid > 0 and time/elapsed-ms(self.started) < VIEWER_WAIT_MS {
+      proc.pump()
+      if (not proc.failed) and not proc.done() return false
+      exact = (not proc.failed) and proc.status == 0 and proc.errors.is-empty() and
+              exact-viewers(proc.incoming.view(), "%${self.pane}")
+    }
+    proc.destroy()
+    let changed = display.tmux-kitty != exact
+    display.tmux-kitty = exact
+    changed
+  }
+}

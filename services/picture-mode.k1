@@ -5,7 +5,7 @@ ns picture
 type mode = either(u8) { label, blocks, kitty, iterm, sixel, native }
 type hints = { preferred: mode, truecolor: bool, tmux: bool, kitty: bool }
 type probe = { kitty: bool, sixel: bool, cell: cell-size }
-type display = { hints, probe, native: bool }
+type display = { hints, probe, native: bool, tmux-kitty: bool }
 
 ns for hints {
   fn read(get: some fn string -> ?string): hints {
@@ -37,6 +37,8 @@ ns for display {
     if requested == "kitty" return :kitty
     if requested == "iterm2" return :iterm
     if requested == "sixel" return :sixel
+    // One terminal reply cannot describe the other viewers of a tmux pane.
+    if self.hints.tmux return if self.tmux-kitty :kitty else :blocks
     if self.probe.kitty return :kitty
     if self.hints.preferred is :kitty or self.hints.preferred is :iterm return self.hints.preferred
     if self.probe.sixel or self.hints.preferred is :sixel return :sixel

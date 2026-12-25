@@ -235,9 +235,19 @@ def compare_kitty(red, strict):
     total = corrected = crops = tmux = failed = 0
     for name, args in histories.items():
         rust = kitty_trial(red, True, *args)
-        frames = [] if name == "large-tmux" else None
+        frames = [] if name in ("large-tmux", "tmux") else None
         port = kitty_trial(BINARY, False, *args, frames=frames)
-        assert uploads(port[0]), name
+        if name == "tmux":
+            # The fixture advertises tmux but has neither a real pane nor
+            # a list of viewers. Check both complete histories separately.
+            text, steps, _, env, reply = args
+            blocks = []
+            forced = kitty_trial(BINARY, False, text, steps, "halfblocks", env, reply, frames=blocks)
+            assert port == forced and frames == blocks
+            assert "▀".encode() in frames[0] and not any(uploads(stage) for stage in port)
+            assert uploads(rust[0]) and rust == kitty_trial(red, True, text, steps, "kitty", env, reply)
+        else:
+            assert uploads(port[0]), name
         if name == "resize":
             for stage in port[1:-1]:
                 assert stage[0][1] == b"a=d,d=i,i=1,p=1,q=2"
@@ -264,11 +274,7 @@ def compare_kitty(red, strict):
             total += 1
             if left == right:
                 continue
-            if not strict and name == "large-tmux":
-                tmux += 1
-                continue
-            if not strict and name == "tmux" and step == len(port) - 1:
-                assert left == [(None, b"a=d,d=A,q=2")] and right == [(None, b"a=d,d=I,i=1,q=2")]
+            if not strict and name in ("large-tmux", "tmux"):
                 tmux += 1
                 continue
             if not strict and name in KITTY_CROPS and step == 1:
@@ -418,7 +424,7 @@ def protocol(exe, reference, mode, env, reply):
     return selected, packets(screen.shutdown)
 
 
-def compare_protocols(red):
+def compare_protocols(red, strict=False):
     cases = [
         ("iterm2", {"TERM_PROGRAM": "iTerm2"}, b""),
         ("iterm2", {"TERM_PROGRAM": "vscode"}, b""),
@@ -434,12 +440,18 @@ def compare_protocols(red):
         ("label", {}, b""),
         ("label", {"TERM": "xterm-kitty"}, b"", "off"),
     ]
+    uncertain = 0
     for expected, env, reply, *override in cases:
         mode = override[0] if override else "auto"
         rust = protocol(red, True, mode, env, reply)
         port = protocol(BINARY, False, mode, env, reply)
-        assert rust == port and port[0] == expected, (mode, env, expected, rust[0], port[0])
-    print(f"{len(cases)} choices and shutdown sequences matched.")
+        if "TMUX" in env and reply and not strict:
+            assert rust == ("sixel", [])
+            assert port == ("blocks", []) == protocol(BINARY, False, "halfblocks", env, reply)
+            uncertain += 1
+        else:
+            assert rust == port and port[0] == expected, (mode, env, expected, rust[0], port[0])
+    print(f"{len(cases)-uncertain} matching choices and shutdown sequences, {uncertain} unconfirmed tmux fallback.")
 
 
 def compare_invalid(red):
@@ -519,5 +531,5 @@ if __name__ == "__main__":
     if args.only in (None, "raster"):
         compare_rasters(args.red.resolve(), args.strict)
     if args.only in (None, "modes"):
-        compare_protocols(args.red.resolve())
+        compare_protocols(args.red.resolve(), args.strict)
         compare_invalid(args.red.resolve())

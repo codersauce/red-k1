@@ -142,7 +142,7 @@ ns for graphics {
   }
 
   fn present(*self, a: *editor/app, f: *screen/frame, cache: *screen/cache, input: bool): bool {
-    let cells = a.display.hints.tmux and value/prop(a.config, "markdown_images") == "kitty"
+    let cells = a.display.hints.tmux and (a.display.choose(value/prop(a.config, "markdown_images")) is :kitty)
     if f.graphics.is-empty() and self.previous.is-empty() and (cells or self.virtual.slots.is-empty()) {
       let text = cache.update(f, a.refresh, input)
       return text.is-empty() or emit(text)

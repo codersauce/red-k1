@@ -22,6 +22,8 @@ fn run(a: *editor/app): i32 {
   }
   let graphics = terminal/graphics.0
   defer { if device.active graphics.leave(a.display) }
+  let viewers = terminal/viewer-check.0
+  defer viewers.proc.destroy()
   let cache = screen/cache.0
   defer cache.clear()
   let scratch = arena/init(2 * arena/mb)
@@ -50,6 +52,7 @@ fn run(a: *editor/app): i32 {
       a.checkpoint-all()
       graphics.leave(a.display)
       terminal/leave(device.&)
+      viewers.invalidate(a.display.&)
       terminal/os/stop-self()
       if not terminal/enter(device.&) return 1
       a.refresh = true
@@ -57,7 +60,11 @@ fn run(a: *editor/app): i32 {
     }
 
     if signal == 3 or time/elapsed-ms(check) >= 400 {
-      if terminal/measure(device.&) { redraw = true; a.refresh = true }
+      if terminal/measure(device.&) {
+        viewers.invalidate(a.display.&)
+        redraw = true
+        a.refresh = true
+      }
       check = time/read-cpu-counter()
     }
     terminal/update-protocol(device.&, "")
@@ -66,6 +73,7 @@ fn run(a: *editor/app): i32 {
       a.display.probe = decoder.images.answer
       redraw = true
     }
+    if viewers.poll(a.display.&) { redraw = true; a.refresh = true }
     if waiting and (decoder.images.measured or not decoder.images.listening()) { waiting = false }
     let background = a.tick()
     if a.quit break
@@ -75,6 +83,7 @@ fn run(a: *editor/app): i32 {
       a.surface-size(device.cols, device.rows)
       let frame = editor/paint(a)
       screen/terminal-cursor(a, frame.&)
+      viewers.painted(a, frame.&)
       if not graphics.present(a, frame.&, cache.&, redraw) {
         // A stop can interrupt a write. Follow the usual shutdown
         // order even when the last frame could not be delivered.
@@ -97,6 +106,7 @@ fn run(a: *editor/app): i32 {
     if not queued {
       let delay: i32 = if decoder.escape-wait() 25 else a.wait-ms()
       if waiting { delay = delay.min(decoder.images.remaining-ms()) }
+      if viewers.proc.pid > 0 or (viewers.visible and not viewers.checked) { delay = delay.min(10) }
       let n = terminal/read-editor(device.&, input.data-ptr(), 8192, delay)
       if n < 0 {
         a.checkpoint-all()
@@ -117,9 +127,16 @@ fn run(a: *editor/app): i32 {
       }
       if not event is :ignore {
         waiting = false
-        if event is :focus true {
-          graphics.virtual.refocus()
-          terminal/query-appearance()
+        if event is :focus focused {
+          // Leave blocks in tmux's saved grid for the next attaching client.
+          viewers.invalidate(a.display.&)
+          if focused {
+            graphics.virtual.refocus()
+            terminal/query-appearance()
+          }
+        }
+        if viewers.visible and (event is :key _ or event is :paste _ or event is :mouse _) {
+          viewers.activity = true
         }
         a.event(event)
         redraw = true

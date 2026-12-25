@@ -1,4 +1,4 @@
-"""Check forced Kitty graphics inside an actual, disposable tmux split."""
+"""Check automatic and forced graphics inside a disposable tmux split."""
 
 import argparse
 import fcntl
@@ -50,12 +50,144 @@ def check_view(stream, number, top, *, outer):
         assert stream.count(cells(y, 16)) == 1, (outer, top, y)
 
 
-def trial(tmux, binary, reference):
+def viewer(base, env, home, name, term):
+    master, slave = pty.openpty()
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 26, 96, 960, 520))
+    try:
+        proc = subprocess.Popen([*base, "attach", "-t", name], env={**env, "TERM": term}, cwd=home,
+                                stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
+    finally:
+        os.close(slave)
+    return proc, master
+
+
+def close_viewer(proc, master):
+    deadline = time.monotonic() + 5
+    while proc.poll() is None and time.monotonic() < deadline:
+        if select.select([master], [], [], .05)[0]:
+            try:
+                os.read(master, 65536)
+            except OSError:
+                break
+    os.close(master)
+    if proc.poll() is None:
+        proc.terminate()
+    proc.wait(timeout=5)
+
+
+def terminal_names(home, env):
+    # Simulate the advertised names with the host's own xterm definition.
+    # These are PTY clients, not evidence about a physical emulator.
+    source = home / "viewer.ti"
+    source.write_text("xterm-kitty|local Kitty test,\n\tuse=xterm-256color,\n\n"
+                      "xterm-ghostty|local Ghostty test,\n\tuse=xterm-256color,\n")
+    env["TERMINFO"] = str(home / "terminfo")
+    subprocess.run([shutil.which("tic"), "-x", "-o", env["TERMINFO"], source], cwd=home, env=env,
+                   timeout=6, check=True, capture_output=True)
+
+
+def check_redraws(stream, number):
+    # Detaching a peer can make tmux redraw the pane again after the
+    # placement. Check every row of each redraw, including its image ID.
+    placement = b"_Ga=p,U=1,i=%d,c=16,r=8,q=2" % number
+    assert stream.count(placement) == 1
+    before, after = stream.split(placement)
+    assert PLACEHOLDER not in before
+    overtyped = PLACEHOLDER + b"\b" in after
+    cells = overtyped_row if overtyped else row
+    copies, extra = divmod(after.count(PLACEHOLDER), 128 * (3 if overtyped else 1))
+    assert not extra and copies in (1, 2), (copies, extra)
+    start = 0
+    for _ in range(copies):
+        for y in range(8):
+            text = cells(y, 16)
+            at = after.index(text, start)
+            assert b"38;2;" + color(number) in after[start:at]
+            start = at + len(text)
+
+
+def change_viewers(run, base, env, home, master, pane, images, number):
+    run("new-session", "-d", "-s", "linked", "-t", "fixture")
+    for term in ("xterm-ghostty", "xterm-256color", None):
+        run("select-pane", "-t", "fixture:0.0")
+        away = capture(master, b"_Ga=d," if term else b"")
+        if term:
+            removed = [body for _, body in packets(away) if body.startswith(b"a=d,")]
+            assert removed == [b"a=d,d=I,i=%d,q=2" % number], removed
+        unfocused = run("capture-pane", "-p", "-e", "-t", pane)
+        assert PLACEHOLDER not in unfocused and "▀".encode() in unfocused
+        peer = None
+        if term:
+            peer = viewer(base, env, home, "linked", term)
+            assert PLACEHOLDER not in capture(peer[1])
+            row = run("list-clients", "-t", "linked", "-F", "#{client_tty} #{client_termname}")
+            tty, name = row.decode().strip().split()
+            assert term == name
+        try:
+            run("select-pane", "-t", pane)
+            mixed = term == "xterm-256color"
+            event = b"" if mixed else b"_Ga=p,U=1,"
+            stream = capture(master, event)
+            if mixed:
+                # Observe beyond the coalescing interval and query deadline.
+                time.sleep(1.1)
+                stream += capture(master)
+            items = packets(stream)
+            grid = run("capture-pane", "-p", "-e", "-t", pane)
+            if mixed:
+                assert not uploads(items) and PLACEHOLDER not in grid and PLACEHOLDER not in stream
+                assert "▀".encode() in grid
+            else:
+                assert uploads(items) == images
+                number = placement_id(items[-1], 16, 8)
+                check_redraws(stream, number)
+                check_view(grid, number, 0, outer=False)
+            if peer:
+                other = capture(peer[1])
+                if mixed:
+                    assert not uploads(packets(other)) and PLACEHOLDER not in other
+                else:
+                    assert uploads(packets(other)) == images
+                    check_redraws(other, number)
+        finally:
+            if peer:
+                run("detach-client", "-t", tty)
+                close_viewer(*peer)
+    return number
+
+
+def join_focused(run, base, env, home, master, pane, images, number):
+    # A same-size attachment can replay the grid without sending the
+    # editor a focus or size event. Recheck on the next interaction.
+    peer = viewer(base, env, home, "linked", "xterm-256color")
+    try:
+        initial = capture(peer[1])
+        assert not uploads(packets(initial))
+        run("send-keys", "-t", pane, "l")
+        stream = capture(master, b"_Ga=d,")
+        # tmux may position its cursor just before forwarding the delete.
+        assert [body for _, body in packets(stream)] == [b"a=d,d=I,i=%d,q=2" % number]
+        grid = run("capture-pane", "-p", "-e", "-t", pane)
+        assert PLACEHOLDER not in grid and "▀".encode() in grid
+        assert not uploads(packets(capture(peer[1])))
+    finally:
+        run("detach-client", "-s", "linked")
+        close_viewer(*peer)
+    run("send-keys", "-t", pane, "h")
+    items = packets(capture(master, b"_Ga=p,U=1,"))
+    assert uploads(items) == images
+    number = placement_id(items[-1], 16, 8)
+    check_view(run("capture-pane", "-p", "-e", "-t", pane), number, 0, outer=False)
+    return number
+
+
+def trial(tmux, binary, reference, auto=False):
     with tempfile.TemporaryDirectory(prefix="red-mux-", dir="/tmp") as tmp:
         home = Path(tmp).resolve()
         cfg = home / "config" / ("red" if reference else "red-k1")
         cfg.mkdir(mode=0o700, parents=True)
-        (cfg / "config.toml").write_text('markdown_images="kitty"\nkey_hints.enabled=false\n' + CONFIG)
+        mode = "auto" if auto else "kitty"
+        (cfg / "config.toml").write_text(f'markdown_images="{mode}"\nkey_hints.enabled=false\n' + CONFIG)
         (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"99.0.0"}')
         path = home / "photo.md"
         path.write_text(SOURCE)
@@ -63,23 +195,24 @@ def trial(tmux, binary, reference):
         env = dict(HOME=str(home), PATH="/usr/bin:/bin", SHELL="/bin/sh", TERM="xterm-256color",
                    XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"),
                    XDG_DATA_HOME=str(home / "data"), XDG_STATE_HOME=str(home / "state"))
+        if auto:
+            env["PATH"] = f"{Path(tmux).parent}:/usr/bin:/bin"
+            terminal_names(home, env)
         socket = home / "tmux.sock"
         base = [tmux, "-u", "-f", "/dev/null", "-S", str(socket)]
 
         def run(*args):
             return subprocess.check_output([*base, *args], cwd=home, env=env, timeout=6, stderr=subprocess.PIPE)
 
-        master, slave = pty.openpty()
         client = None
         try:
-            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 26, 96, 960, 520))
             run("new-session", "-d", "-s", "fixture", "-x", "96", "-y", "26", "/bin/sleep", "60")
             run("set", "-g", "status", "off")
             run("set", "-g", "allow-passthrough", "on")
             run("set", "-g", "focus-events", "on")
-            run("set", "-as", "terminal-features", ",xterm-256color:RGB")
-            client = subprocess.Popen([*base, "attach", "-t", "fixture"], env=env, cwd=home,
-                                      stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
+            names = ",xterm-kitty:RGB,xterm-ghostty:RGB" if auto else ",xterm-256color:RGB"
+            run("set", "-as", "terminal-features", names)
+            client, master = viewer(base, env, home, "fixture", "xterm-kitty" if auto else "xterm-256color")
             capture(master)
             pane = run("split-window", "-h", "-P", "-F", "#{pane_id}", "-t", "fixture", "-c",
                        str(home), str(binary), path.name).decode().strip()
@@ -108,7 +241,10 @@ def trial(tmux, binary, reference):
                 check_view(grid, number, top, outer=False)
                 check_view(data, number, top, outer=True)
                 results.append((8 - top) * 16)
-            if not reference:
+            if auto:
+                number = change_viewers(run, base, env, home, master, pane, images, number)
+                number = join_focused(run, base, env, home, master, pane, images, number)
+            elif not reference:
                 run("select-pane", "-t", "fixture:0.0")
                 away = capture(master)
                 assert not uploads(packets(away))
@@ -127,9 +263,7 @@ def trial(tmux, binary, reference):
             if socket.exists():
                 run("kill-server")
             if client is not None:
-                client.wait(timeout=6)
-            os.close(master)
-            os.close(slave)
+                close_viewer(client, master)
 
 
 if __name__ == "__main__":
@@ -144,3 +278,8 @@ if __name__ == "__main__":
     assert actual == original and offset == start
     print(f"Same 16×16 RGBA upload. Right pane starts at column {start + 1}.")
     print(f"{counts} cells verified in the pane and outer stream. Refocus and both cleanup commands checked.")
+    if shutil.which("tic"):
+        assert trial(tmux, BINARY, False, auto=True) == (actual, start, counts)
+        print("Auto mode checked with one, two and mixed viewers, including a same-size attachment.")
+    else:
+        print("Skipped automatic viewer changes because tic is unavailable.")

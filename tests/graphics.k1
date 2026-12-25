@@ -60,8 +60,10 @@
     })
     assert(d.choose("auto") is :blocks)
     d.probe.sixel = true
-    assert(d.choose("auto") is :sixel)
+    assert(d.choose("auto") is :blocks)
     d.probe.kitty = true
+    assert(d.choose("auto") is :blocks)
+    d.tmux-kitty = true
     assert(d.choose("auto") is :kitty)
     assert(d.choose("off") is :label)
     assert(d.choose("iterm2") is :iterm)
@@ -212,5 +214,37 @@
     let palette = "#0;2;0;0;0#180;2;100;0;0"
     let header = "${terminal/ESC}P0;1;0q\"1;1;258;7"
     assert-equals(encoded, "${header}${palette}#0!255}!3}\$#180!255@!3@\$-#0!255@!3@\$${terminal/ESC}\\")
+  }
+}
+
+#if k1/test ns test-graphics {
+  let ACTIVE: string = "pane %1 \$0 on\n"
+  let LINKED: string = "pane %1 \$8 all\n"
+  let FIRST: string = "client \$0 /dev/pts/1 xterm-kitty\n"
+  let SECOND: string = "client \$8 /dev/pts/10 xterm-ghostty\n"
+  let HEAD: string = "Terminal 0: xterm-kitty for /dev/pts/1, flags=0x20:\n"
+  let OTHER: string = "Terminal 1: xterm-ghostty for /dev/pts/10, flags=0x20:\n"
+  let FG: string = " 210: setrgbf: (string) \\033[38;2\n"
+  let BG: string = " 209: setrgbb: (string) \\033[48;2\n"
+
+  fn(test-runtime) require-both-colors-for-every-viewer-of-a-linked-pane() {
+    let both = "$ACTIVE$LINKED$FIRST$SECOND"
+    assert(terminal/exact-viewers("$both$OTHER$BG$FG$HEAD$FG${BG}end\n", "%1"))
+    let one = "$ACTIVE$FIRST$SECOND"
+    assert(terminal/exact-viewers("$one$HEAD$FG$BG${OTHER}end\n", "%1"))
+    let control = "client \$0  \n"
+    assert(terminal/exact-viewers("$one$control$HEAD$FG${BG}end\n", "%1"))
+    for report in [
+      "", "end\n", both, "$both$HEAD$FG$BG$OTHER${FG}end\n",
+      "$both$HEAD$FG$BG$OTHER${BG}end\n", "$both$HEAD$FG${BG}end\n",
+      "$one$OTHER$FG${BG}end\n", "$one$HEAD$FG$BG$HEAD$FG${BG}end\n",
+      "$ACTIVE$control$HEAD$FG${BG}end\n", "$ACTIVE${HEAD}end\n",
+      "pane %1 \$0 off\n$FIRST$HEAD$FG${BG}end\n",
+      "pane %2 \$0 on\n$FIRST$HEAD$FG${BG}end\n",
+      "$ACTIVE${FIRST}client \$0 /dev/pts/2 unknown\n$HEAD$FG${BG}end\n",
+      "$one$HEAD${FG} 209: setrgbb: [missing]\nend\n",
+      "$one$HEAD$FG${BG}end", "$one$HEAD$FG${BG}end\nnoise\n",
+      "$one$HEAD$FG$BG${FG}end\n", "${one}unknown viewer\n$HEAD$FG${BG}end\n"
+    ]: span[string] { assert(not terminal/exact-viewers(report, "%1")) }
   }
 }
