@@ -196,6 +196,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Sending a ping to one ready language server
+
+At `4938c112` (tree `b05627dc`), setting `keys.normal.F6 = "DoPing"` sends one empty `workspace/symbol` query per press. A count repeats the action. K1 chooses the first ready server attached to the current file, then falls back to the first ready connection in startup order. It leaves pending lookups alone and never starts a server for a ping. With no ready connection it sends nothing.
+
+The earlier K1 build reported “Unsupported mapped action” on F6. Both [focused tests](../tests/lsp-ping.k1) failed before the change and passed afterward. The first [Mac comparison](../tests/parity/lsp_ping.py) included a generated directory name and missed all seven cases. After correcting the fixture, six of seven matched against each reference. Counts of three, two and one sent only three queries in total before the count fix and all six afterward.
+
+The final Mac development runs covered seven histories against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run matched 52 styled screens and checked 14 empty queries and 14 saves per editor. The choice between eligible servers differed once against the complete terminal and never against the release in these runs.
+
+All 13 groups in the wider comparison against the complete terminal passed. Alongside the seven ping histories, 22 multiple-server histories covered 43 attachments, 232 document messages, six formatting requests and 44 saves per editor. The 18 Lua language histories covered 56 screens and 51 request messages. K1 passed `make check` and 1,207 sanitizer tests before a final comment change, then 39 focused checks afterward.
+
 ### Checking Vim operators against Rust examples
 
 The test-only change at `37135504` used K1 code from `1464279d`. An initial pass over 100 examples from 13 tables in the pinned Rust `tests/editing.rs` matched 1,140 grids and 200 disk checks. The [source examples](../tests/parity/source_actions.json) gained 45 default-key histories and new cursor checks on 45 existing histories. Four other existing histories already checked the final cursor.
