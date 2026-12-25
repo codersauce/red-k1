@@ -1,0 +1,91 @@
+// Source indentation decides nesting. The rendered marker determines
+// the indentation of wrapped and nested text on screen.
+ns text-panel
+
+type item-prefix = { delimiter: char, number: size, span: size }
+
+fn list-item(trimmed: string): ?item-prefix {
+  let digits = trimmed.take-while(fn c. c.is-ascii-digit())
+  let n = digits.len()
+  if n > 9 or n == trimmed.len() return :none
+  let c = trimmed.[n]
+  if n == 0 {
+    if c != '-' and c != '+' and c != '*' return :none
+  } else if c != '.' and c != ')' return :none
+  let rest = trimmed.drop(n + 1)
+  let padding = rest.take-while(fn c. c == ' ' or c == '\t').len()
+  if padding == 0 and rest.non-empty() return :none
+  let number: size = 0
+  for digit in digits { number = number * 10 + digit.as-u8().as-size() - 48 }
+  :some .{ delimiter = c, number, span = n + 1 + padding }
+}
+
+type level = { delimiter: char, from: size, content: size, width: size, next: size, group: size }
+type gap-candidate = { row: size, group: size }
+type list-flow = { levels: list[level], loose: list[bool], candidates: list[gap-candidate] }
+
+ns for list-flow {
+  fn inside(*self, leading: size): bool {
+    self.levels.non-empty() and leading >= self.levels.[self.levels.len - 1].content
+  }
+
+  fn prefix(*self, lines: *list[row], item: item-prefix, leading: size, separate: bool): string {
+    while self.levels.non-empty() and self.levels.[self.levels.len - 1].from > leading {
+      self.levels.len = self.levels.len - 1
+    }
+    let sibling = self.levels.non-empty() and not self.inside(leading)
+    if sibling and self.levels.[self.levels.len - 1].delimiter != item.delimiter {
+      self.levels.len = self.levels.len - 1
+      sibling = false
+    }
+    if not sibling {
+      let from: size = 0
+      if self.levels.non-empty() { from = self.levels.[self.levels.len - 1].content }
+      else gap(lines)
+      self.levels.append(.{
+        delimiter = item.delimiter, from, content = 0, width = 0, next = item.number, group = self.loose.len
+      })
+      self.loose.append(false)
+    }
+    let at = self.levels.len - 1
+    let current = self.levels.[at].&
+    if sibling {
+      if separate { self.loose.[current.group] = true }
+      else self.candidates.append(.{ row = lines.len, group = current.group })
+    }
+    let pad = if at > 0 self.levels.[at - 1].width else 0
+    let marker = "• "
+    if item.delimiter == '.' or item.delimiter == ')' {
+      let number = current.next
+      marker = "$number. "
+      current.next = current.next + 1
+    }
+    current.width = pad + display-cells(marker)
+    current.content = leading + item.span
+    editor/spaces(pad).concat(marker)
+  }
+
+  fn continuation(*self, leading: size, separate: bool): string {
+    if self.levels.is-empty() return ""
+    if separate and not self.inside(leading) { self.levels.clear(); return "" }
+    let top = self.levels.[self.levels.len - 1]
+    if separate { self.loose.[top.group] = true }
+    editor/spaces(top.width)
+  }
+
+  // A blank line before a later sibling also separates earlier items
+  // in the same list. Expand at most once, after resolving all groups.
+  fn finish(*self, rows: *list[row]) {
+    if self.candidates.is-empty() or not self.loose.as-span().contains(true) return
+    let output: list[row] = []
+    let i: size = 0
+    for line in rows.as-span() {
+      if i < self.candidates.len and self.candidates.[i].row == it-index {
+        if self.loose.[self.candidates.[i].group] gap(output.&)
+        i = i + 1
+      }
+      output.append(line)
+    }
+    rows.* = output
+  }
+}

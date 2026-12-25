@@ -40,6 +40,17 @@ fn trailing(c: char): bool {
     c == '}' or c == '>' or c == '\'' or c == '"' or c.as-u8() == 96
 }
 
+// Raw inline tags are displayed as text. In particular the slash in
+// a closing tag is not the start of an absolute path. Angle-bracketed
+// destinations with path separators and source locations remain valid.
+fn html-tag(inner: string): bool {
+  let closing = inner.starts-with("/")
+  let tag = if closing inner.drop(1) else inner
+  if tag.is-empty() or not tag.[0].is-ascii-letter() return false
+  let tail = tag.drop-while(fn c. c.is-ascii-letter() or c.is-ascii-digit() or c == '-')
+  tail.is-empty() or tail == "/" or tail.[0].is-ascii-space()
+}
+
 ns for index {
   fn add(*self, start: size, end: size, target: string) {
     if end <= start return
@@ -49,6 +60,24 @@ ns for index {
 
   fn paths(*self, text: string, base: size) {
     if not (text.contains('/') or text.contains('\\') or text.contains(':') or text.contains('#')) return
+    let left: size = 0
+    let opening: ?size = :none
+    if text.contains('<') {
+      for c in text {
+        if c == '<' { opening = :some it-index }
+        else if c == '>' and opening is :some start {
+          if html-tag(text.slice(start + 1, it-index)) {
+            self.file-words(text.slice(left, start), base + left)
+            left = it-index + 1
+          }
+          opening = :none
+        }
+      }
+    }
+    self.file-words(text.drop(left), base + left)
+  }
+
+  fn file-words(*self, text: string, base: size) {
     let i: size = 0
     while i < text.len() {
       let c = unicode/decode(text, i)

@@ -51,6 +51,7 @@ ns for code-fence {
     for i in first.until(lines.len) {
       let line = lines.[i].&
       line.fence = :source
+      line.rail = self.depth * 2
       line.marker = "│ "
       line.indent = indent
     }
@@ -61,7 +62,7 @@ ns for code-fence {
     let indent = self.depth * 2
     let tag = if self.name.is-empty() "code" else self.name
     for part in unicode/breaks/wrap("┌─ $tag", (width - indent).max(1)) {
-      lines.append(.0 | .{ fence = :edge, indent, marker = part.text })
+      lines.append(.0 | .{ fence = :edge, indent, rail = indent, marker = part.text })
     }
     let i = at
     let indented = self.marks.is-empty()
@@ -92,7 +93,7 @@ ns for code-fence {
       if i + 1 < parts.len() or item.text.non-empty() self.body(lines, line, width)
       i = i + 1
     }
-    lines.append(.0 | .{ fence = :edge, indent, marker = "└─" })
+    lines.append(.0 | .{ fence = :edge, indent, rail = indent, marker = "└─" })
     i
   }
 }
@@ -108,52 +109,124 @@ fn prose-part(source: string): { text: string, hard: bool } {
   .{ text = unicode/trim-end(source), hard = source.ends-with("  ") }
 }
 
-fn starts-block(trimmed: string): bool {
-  trimmed.is-empty() or trimmed.starts-with("#") or trimmed.starts-with(">") or
-    trimmed.starts-with("- ") or trimmed.starts-with("+ ") or trimmed.starts-with("* ") or
-    trimmed.starts-with("---") or trimmed.starts-with("***") or trimmed.starts-with("___") or
-    trimmed.starts-with("===") or trimmed.starts-with("<") or trimmed.contains('|') or
-    trimmed.drop-while(fn c. c.is-ascii-digit()).starts-with(". ") or
-    trimmed.starts-with("```") or trimmed.starts-with("~~~")
+fn heading-text(text: string): ?string {
+  let hashes = text.take-while(fn c. c == '#').len()
+  if hashes == 0 or hashes > 6 return :none
+  let after = text.drop(hashes)
+  if after.non-empty() and not after.[0].is-ascii-space() return :none
+  let title = after.trim-ascii-space()
+  let end = title.drop-right-while(fn c. c == '#')
+  if end.is-empty() or end.ends-with(" ") return :some unicode/trim-end(end)
+  :some title
+}
+
+fn horizontal(text: string): bool {
+  if text.len() < 3 return false
+  let c = text.[0]
+  if c != '-' and c != '*' and c != '_' return false
+  let n: size = 0
+  for b in text {
+    if b == c { n = n + 1 }
+    else if not b.is-ascii-space() return false
+  }
+  n >= 3
+}
+
+fn paragraph(
+  parts: span[string], i: *size, source: string, depth: size, lists: *list-flow
+): string {
+  let part = prose-part(source)
+  if part.hard or i.* >= parts.len() return part.text
+  let body = string-builder/new()
+  body.write(part.text)
+  while (not part.hard) and i.* < parts.len() {
+    let raw = strip-cr(parts.[i.*])
+    let quote = unquote(raw, raw.len())
+    let next = quote.text.drop-while(fn c. c == ' ' or c == '\t')
+    if quote.depth > depth or next.is-empty() or next.contains('|') or
+       horizontal(next) or heading-text(next).is-some() or opening(raw, false).is-some() break
+    if list-item(next) is :some prefix {
+      // Only a list starting at 1 may interrupt a paragraph. Existing
+      // ordered siblings may be numbered arbitrarily in the source.
+      let deeper = lists.inside(quote.text.len() - next.len())
+      if (prefix.delimiter != '.' and prefix.delimiter != ')') or prefix.number == 1 or
+         (lists.levels.non-empty() and not deeper) break
+    }
+    part = prose-part(next)
+    body.write(" ")
+    body.write(part.text)
+    i.* = i.* + 1
+  }
+  body.build()
 }
 
 fn append-markdown(
   lines: *list[row], links: *list[link], source: string, width: size, book: *panel-links/index
 ) {
   let parts = source.split("\n").to-list()
+  let lists = list-flow.0
+  let depth: size = 0
   let i: size = 0
   let separate = false
   while i < parts.len {
     let line = strip-cr(parts.[i])
-    let trimmed = line.drop-while(fn c. c == ' ' or c == '\t')
+    let quote = unquote(line, line.len())
+    let trimmed = quote.text.drop-while(fn c. c == ' ' or c == '\t')
     if trimmed.is-empty() {
-      separate = true
+      if quote.depth == 0 { separate = true }
       i = i + 1
       continue
     }
-    if opening(line, separate or lines.is-empty()) is :some fence {
+    let leading = quote.text.len() - trimmed.len()
+    if depth != quote.depth {
+      if depth == 0 or quote.depth == 0 { separate = true }
+      lists.levels.clear()
+      depth = quote.depth
+    }
+    let standalone = (separate or lines.is-empty()) and not lists.inside(leading)
+    if opening(line, standalone) is :some fence {
       i = fence.render(lines, parts.as-span(), i, width)
+      separate = true
+      lists.levels.clear()
+      continue
+    }
+    i = i + 1
+    let rail = depth * 2
+    if separate gap(lines)
+    if horizontal(trimmed) {
+      gap(lines)
+      lines.append(.0 | .{ rule = true, rail })
+      lists.levels.clear()
       separate = true
       continue
     }
-    if separate gap(lines)
-    separate = false
-    i = i + 1
-    let text = trimmed
-    if not starts-block(trimmed) {
-      let part = prose-part(trimmed)
-      let body = string-builder/new()
-      body.write(part.text)
-      while (not part.hard) and i < parts.len {
-        let next = strip-cr(parts.[i]).drop-while(fn c. c == ' ' or c == '\t')
-        if starts-block(next) break
-        part = prose-part(next)
-        body.write(" ")
-        body.write(part.text)
-        i = i + 1
-      }
-      text = body.build()
+    if heading-text(trimmed) is :some title {
+      gap(lines)
+      let marker = if title.is-empty() "▍" else "▍ "
+      let prefix = row.0 | .{ marker, heading = true, rail }
+      append-inline(lines, links, title, 0, width, true, :some book, prefix, false)
+      lists.levels.clear()
+      separate = true
+      continue
     }
-    append-body(lines, links, text, 0, width, true, :some book)
+    let text = trimmed
+    let marker = ""
+    let task = false
+    if list-item(trimmed) is :some item {
+      marker = lists.prefix(lines, item, leading, separate)
+      text = text.drop(item.span)
+      if (text.len() == 3 or (text.len() > 3 and text.[3].is-ascii-space())) and
+         (text.starts-with("[ ]") or text.starts-with("[x]") or text.starts-with("[X]")) {
+        task = true
+        let box = if (text.[1] == ' ') "☐" else "☑"
+        text = box.concat(text.drop(3))
+      }
+    } else { marker = lists.continuation(leading, separate) }
+    if not text.contains('|') {
+      text = paragraph(parts.as-span(), i.&, text, depth, lists.&)
+    }
+    append-inline(lines, links, text, 0, width, true, :some book, .0 | .{ marker, rail }, task)
+    separate = false
   }
+  lists.finish(lines)
 }

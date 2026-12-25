@@ -47,4 +47,39 @@
     let rows = editor/panel-lines([plain], 30, false, [])
     assert-equals(rows.[0].content, "```")
   }
+
+  fn(test-runtime) list-text-and-logical-links-survive-reflow-without-quote-decoration() {
+    let source = "> - one\n>   - [x] [done](src/done.rs)\n>   - [ ] next\n> - end"
+    for width in 16.until(90) {
+      let mark = mem/current-arena().mark()
+      let body = layout(source, width)
+      assert-equals(selected(body), "• one\n  • ☑ done\n  • ☐ next\n• end")
+      let count: size = 0
+      for row in body.lines {
+        for part in row.links {
+          assert-equals(part.target, "src/done.rs")
+          assert-equals(part.id, 1)
+          assert-equals(row.link-at(row.start() + part.left).!.id, 1)
+          count = count + part.right - part.left
+        }
+      }
+      assert-equals(count, 4)
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn(test-runtime) only-the-current-list-acquires-loose-spacing() {
+    let source = "- a\n- b\n\n- c\n\n8) first\n2) second\n3) third"
+    assert-equals(selected(layout(source, 30)), "• a\n\n• b\n\n• c\n\n8. first\n9. second\n10. third")
+  }
+
+  fn(test-runtime) inline-tags-are-not-paths-but-their-content-can-still-link() {
+    let body = layout("Press <kbd>Ctrl</kbd> then <em>src/main.rs</em> ![alt](img.png).", 88)
+    let links = body.lines.[0].links
+    assert-equals(links.len(), 1)
+    assert-equals(links.[0].target, "src/main.rs")
+    assert-equals(selected(body), "Press <kbd>Ctrl</kbd> then <em>src/main.rs</em> alt.")
+    let actual = layout("Try /home/file, a/b and <src/name.rs>.", 88)
+    assert-equals(actual.lines.[0].links.len(), 3)
+  }
 }

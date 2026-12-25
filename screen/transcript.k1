@@ -14,7 +14,7 @@ type transcript-line = {
 
 ns for transcript-line {
   fn start(self): size {
-    if self.rich is :some row { return if row.list-marker() 1 else row.indent + 1 }
+    if self.rich is :some row { return if row.list-marker() row.rail + 1 else row.indent + 1 }
     if (self.style is :prompt) 3 else 1
   }
 
