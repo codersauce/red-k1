@@ -62,6 +62,8 @@ for line in sys.stdin:
     msg = json.loads(line)
     record(msg)
     method = msg.get("method")
+    if method and method == OPTIONS.get("wait_for_release_at"):
+        wait_for_release()
     params = msg.get("params", {})
     # A failed transfer can leave two provider threads. Route subsequent
     # replies by the request, even if it addressed the older thread.

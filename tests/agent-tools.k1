@@ -213,29 +213,46 @@
   fn(test-runtime) late-command-replies-require-the-same-live-instance-and-grant() {
     let before = lifetime/census/live
     let a = editor/new()
-    let config = std/json/to-value(.{ agent = .{ plugin_commands = ["sample/Count"]: span[string] } })
+    let config = std/json/to-value(.{ agent = .{ native_codex = false, plugin_commands = ["sample/Count"]: span[string] } })
     a.config = config
+    a.root = disk/canonical(".").!
+    let chat = a.chat.&
+    chat.root = a.root
+    chat.root-id = disk/identify-root(a.root).!
+    chat.thread = "session"
+    chat.turn = "turn"
+    chat.stage = :working
     let old = plugins/new-worker("sample.lua", "sample")
     old.ready = true
     old.generation = 4
     a.workers.append-in(a.registry.space(), old)
-    let job = agent-tools/job.0 | .{ name = "plugin_command", origin = .0 | .{ instance = old.instance } }
+    let job = agent-tools/job.0 | .{
+      thread = chat.thread, turn = chat.turn, name = "plugin_command",
+      origin = .0 | .{ instance = old.instance }
+    }
     assert(job.child.incoming.append(std/json/to-string(.{
       command = "Count", owner = "sample", result = 3, generation = 4
     })))
-    assert(job.output(a, false).is-ok())
-    a.config = :object []
-    assert(job.output(a, false) is :err _)
+    assert(job.output(a, chat, false).is-ok())
+    let id = chat.root-id
+    chat.root-id = .0
+    assert(job.output(a, chat, false) is :err stale and stale.message == "Agent workspace or permissions changed")
+    chat.root-id = id
+    chat.turn = "another"
+    assert(job.output(a, chat, false) is :err retired and retired.code == "cancelled")
+    chat.turn = job.turn
+    a.config = std/json/to-value(.{ agent = .{ native_codex = false } })
+    assert(job.output(a, chat, false) is :err _)
     a.config = config
     let replacement = plugins/new-worker("sample.lua", "sample")
     replacement.ready = true
     replacement.generation = 5
     old.failed = true
     a.workers.append-in(a.registry.space(), replacement)
-    assert(job.output(a, false) is :err _)
+    assert(job.output(a, chat, false) is :err _)
     replacement.generation = 4
     // A recycled numeric ID alone cannot authorize another process.
-    assert(job.output(a, false) is :err _)
+    assert(job.output(a, chat, false) is :err _)
     job.child.incoming.destroy()
     editor/destroy(a)
     assert-equals(lifetime/census/live, before)

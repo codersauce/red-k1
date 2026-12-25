@@ -38,7 +38,8 @@ ns for job {
     if self.origin.path.is-empty() :null else std/json/to-value(.{ path = self.origin.path })
   }
 
-  fn output(*self, a: *editor/app, timed-out: bool): result[json, failure] {
+  fn output(*self, a: *editor/app, connection: *session, timed-out: bool): result[json, failure] {
+    let _ = authorize-turn(a, connection, self.thread, self.turn).try
     let plugin = self.origin.directory.non-empty()
     if timed-out or (plugin and self.child.status == author/EXPIRED) {
       let message = if plugin "plugin worker timed out"

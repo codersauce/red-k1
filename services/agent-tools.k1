@@ -128,9 +128,17 @@ fn active-turn(a: *app, connection: *conversation/session, thread: string, turn:
   :ok
 }
 
+// Recheck the saved grant at tool boundaries. The dialog also tests
+// active-turn while it is visible, without reading preferences each frame.
+fn authorize-turn(a: *app, connection: *conversation/session, thread: string, turn: string): result[empty, failure] {
+  let _ = active-turn(a, connection, thread, turn).try
+  if not connection.has-trust() return :err failed("Workspace is not trusted")
+  :ok
+}
+
 fn authorize(a: *app, connection: *conversation/session, params: json, name: string, args: json): result[operation, failure] {
   if std/json/to-string(args).len() > LIMIT return :err limit("tool arguments exceed the limit")
-  let _ = active-turn(a, connection, value/prop(params, "threadId"), value/prop(params, "turnId")).try
+  let _ = authorize-turn(a, connection, value/prop(params, "threadId"), value/prop(params, "turnId")).try
   require resolve(name) is :some op else {
     return :err .{ code = "unsupported", message = "unsupported editor tool" }
   }

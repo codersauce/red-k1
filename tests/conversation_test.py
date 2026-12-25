@@ -218,6 +218,184 @@ enabled_codex_features = ["apps", "orchestrator_mcp"]
         self.assertFalse(self.events.exists())
         self.assertNotIn("native_codex_workspaces", json.loads(self.prefs.read_text()))
 
+    def pending_workspace(self, *, gate=None, native=True):
+        # Keep the helper, its log and the profile independent of the
+        # directory under review. The two copies have identical content.
+        work = self.root / "project"
+        other = self.root / "other"
+        for folder in (work, other):
+            folder.mkdir()
+            shutil.copyfile(self.file, folder / "demo.txt")
+        if gate:
+            (self.root / "runtime-policy.json").write_text(json.dumps({"wait_for_release_at": gate}))
+        env = {"HOME": str(self.root), "XDG_CONFIG_HOME": str(self.root / "config"),
+               "XDG_STATE_HOME": str(self.root / "state"), "XDG_CACHE_HOME": str(self.root / "cache"),
+               "XDG_DATA_HOME": str(self.root / "data")}
+        ed = Editor(work, [
+            "-c", f'agent.command="{self.provider}"', "-c", f"agent.native_codex={str(native).lower()}",
+            "-c", "lsp.enabled=false", "-c", "updates.mode=off", "-c", "clipboard.enabled=false", "demo.txt",
+        ], env=env, fresh=True)
+        self.addCleanup(ed.close)
+        ed.sees("NORMAL")
+        if native:
+            self.begin(ed, "check local draft")
+            ed.sees("Trust this workspace?")
+            self.assertFalse(self.events.exists())
+            ed.pump_for(0.48)
+        return ed, work, other
+
+    def stale_consent(self, replacement):
+        ed, work, other = self.pending_workspace()
+        work.rename(self.root / "previous")
+        if replacement == "new":
+            other.rename(work)
+        elif replacement == "link":
+            work.symlink_to(other, target_is_directory=True)
+        ed.send("\x1b[C\r", frame=False)
+        ed.sees("Retry the saved prompt")
+        ed.sees("check local draft")
+        self.assertNotIn("native_codex_workspaces", json.loads(self.prefs.read_text()))
+        self.assertFalse(self.events.exists())
+        self.assertEqual(json.loads(self.prefs.read_text())["unrelated"], "preserved")
+
+    def test_directory_replacement_expires_workspace_consent(self):
+        self.stale_consent("new")
+
+    def test_missing_directory_expires_workspace_consent(self):
+        self.stale_consent("gone")
+
+    def test_redirected_directory_expires_workspace_consent(self):
+        self.stale_consent("link")
+
+    def check_replacement_during_startup(self, gate):
+        ed, work, other = self.pending_workspace(gate=gate)
+        ed.send("\x1b[C\r", frame=False)
+        ed.wait(lambda: self.calls(gate))
+        self.assertEqual(json.loads(self.prefs.read_text())["native_codex_workspaces"], [str(work)])
+        work.rename(self.root / "previous")
+        other.rename(work)
+        (self.root / "release").touch()
+        ed.sees("Retry the saved prompt")
+        ed.sees("check local draft")
+        self.assertEqual(len(self.calls("thread/start")), int(gate == "thread/start"))
+        self.assertFalse(self.calls())
+
+    def test_confirmation_cannot_start_a_thread_after_directory_replacement(self):
+        self.check_replacement_during_startup("configRequirements/read")
+
+    def test_confirmation_cannot_send_a_turn_after_directory_replacement(self):
+        self.check_replacement_during_startup("thread/start")
+
+    def revoke_workspace(self, work):
+        values = json.loads(self.prefs.read_text())
+        self.assertEqual(values["native_codex_workspaces"], [str(work)])
+        values["native_codex_workspaces"] = []
+        self.prefs.write_text(json.dumps(values))
+
+    def test_revoke_trust_before_thread_start(self):
+        gate = "configRequirements/read"
+        ed, work, _ = self.pending_workspace(gate=gate)
+        ed.send("\x1b[C\r", frame=False)
+        ed.wait(lambda: self.calls(gate))
+        self.revoke_workspace(work)
+        (self.root / "release").touch()
+        ed.sees("Retry the saved prompt")
+        ed.sees("check local draft")
+        self.assertFalse(self.calls("thread/start"))
+        self.assertFalse(self.calls())
+        self.assertEqual(json.loads(self.prefs.read_text())["native_codex_workspaces"], [])
+
+    def test_revoke_trust_between_turns(self):
+        ed, work, _ = self.pending_workspace()
+        ed.send("\x1b[C\r", frame=False)
+        ed.sees("Fixture answer 1.")
+        self.revoke_workspace(work)
+        ed.send("second prompt\r", frame=False)
+        ed.sees("Retry the saved prompt")
+        ed.sees("second prompt")
+        self.assertEqual([call["input"][0]["text"] for call in self.calls()], ["check local draft"])
+        self.assertEqual(json.loads(self.prefs.read_text())["native_codex_workspaces"], [])
+        ed.send("\r", frame=False)
+        ed.sees("Trust this workspace?")
+        self.assertEqual(len(self.calls()), 1)
+        ed.pump_for(0.48)
+        ed.send("\x1b[C\r", frame=False)
+        ed.wait(lambda: len(self.calls()) == 2)
+        self.assertEqual(self.calls()[-1]["input"][0]["text"], "second prompt")
+        self.assertEqual(json.loads(self.prefs.read_text())["native_codex_workspaces"], [str(work)])
+
+    def check_native_tools(self, change):
+        from agent_tools_test import replies, request
+
+        ed, work, other = self.pending_workspace(gate="turn/start")
+        for folder, marker in ((work, "original"), (other, "replacement")):
+            (folder / "unopened.txt").write_text(marker)
+        tools = [request("read_file", path="unopened.txt"), request("create_directory", path="from-agent")]
+        (self.root / "tool-calls.json").write_text(json.dumps(tools))
+        ed.send("\x1b[C\r", frame=False)
+        ed.wait(lambda: self.calls())
+        previous = self.root / "previous"
+        if change == "revoke":
+            self.revoke_workspace(work)
+        elif change == "move":
+            work.rename(previous)
+            other.rename(work)
+        (self.root / "release").touch()
+        ed.sees("Fixture answer 1.")
+        results = [msg["result"] for msg in replies(self.root)]
+        self.assertEqual(len(results), 2)
+        self.assertFalse((previous / "from-agent").exists())
+        if change is None:
+            self.assertTrue(all(result["success"] for result in results))
+            self.assertEqual(results[0]["contentItems"][0]["text"]["content"], "original")
+            self.assertTrue((work / "from-agent").is_dir())
+            return
+        self.assertFalse((work / "from-agent").exists())
+        reason = "Workspace is not trusted" if change == "revoke" else "Agent workspace or permissions changed"
+        for result in results:
+            self.assertFalse(result["success"])
+            self.assertEqual(result["contentItems"][0]["text"]["error"]["message"], reason)
+
+    def test_native_tools_use_the_approved_workspace(self):
+        self.check_native_tools(None)
+
+    def test_revoked_workspace_cannot_answer_new_tools_on_a_running_turn(self):
+        self.check_native_tools("revoke")
+
+    def test_replaced_workspace_cannot_answer_new_tools_on_a_running_turn(self):
+        self.check_native_tools("move")
+
+    def test_revoke_trust_before_transferring_session_history(self):
+        gate = "thread/start"
+        (self.root / "runtime-policy.json").write_text(json.dumps({"wait_for_release_at": gate}))
+        ed = self.start(native=True)
+        ed.send(":AgentSessions\r", frame=False)
+        ed.sees("Cafe notes")
+        ed.send("\r", frame=False)
+        ed.sees("Trust this workspace?")
+        ed.pump_for(0.48)
+        ed.send("\x1b[C\r", frame=False)
+        ed.wait(lambda: self.calls(gate))
+        self.revoke_workspace(self.root)
+        (self.root / "release").touch()
+        ed.sees("Could not switch Agent sessions")
+        ed.sees("Workspace is not trusted")
+        self.assertFalse(self.calls("thread/inject_items"))
+        self.assertFalse(self.calls())
+
+    def test_queued_followup_stays_local_if_the_workspace_changes(self):
+        ed, work, other = self.pending_workspace(native=False)
+        self.begin(ed, "hold")
+        ed.sees("Thinking")
+        ed.send("second prompt\r", frame=False)
+        ed.sees("1 queued")
+        work.rename(self.root / "previous")
+        other.rename(work)
+        (self.root / "release").touch()
+        ed.sees("Retry the saved prompt")
+        ed.sees("second prompt")
+        self.assertEqual([call["input"][0]["text"] for call in self.calls()], ["hold"])
+
     def test_pending_prompt_loses_access_when_ignored_before_dispatch(self):
         ed = self.start()
         self.begin(ed, "hold")

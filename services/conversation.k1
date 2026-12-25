@@ -158,14 +158,37 @@ ns for session {
     :ok self.sequence
   }
 
+  fn has-trust(*self): bool {
+    (not self.native) or preferences/trusts-native(self.root)
+  }
+
   fn request(*self, method: string, params: json, next: stage): result[empty, string] {
+    // Trust can change during the handshake or between turns. Check it
+    // at dispatch without blocking interruption, cleanup or metadata.
+    if next is :start or next is :inject or next is :sending {
+      if not self.has-trust() return :err "Workspace is not trusted"
+      if not self.root-id.current(self.root) return :err "Workspace changed"
+    }
     self.expected = self.dispatch(method, params).try
     self.stage = next
     self.started = std/time/read-cpu-counter()
     :ok
   }
 
+  // Capture the directory before presenting a trust decision. A provider
+  // already used for model metadata stays bound to its original directory.
+  fn bind-workspace(*self, a: *app): result[empty, string] {
+    require a.root == self.root and disk/resolve(".") is :ok cwd and cwd == self.root else {
+      return :err "Workspace changed"
+    }
+    if self.child.pid == 0 { self.root-id = disk/identify-root(self.root).try }
+    else if not self.root-id.current(self.root) return :err "Workspace changed"
+    :ok
+  }
+
   fn connect(*self, a: *app): result[empty, string] {
+    // A metadata request can open the transport before the first prompt.
+    if not self.stage is :trust { let _ = self.bind-workspace(a).try }
     if a.root != self.root or disk/canonical(self.root).try != self.root return :err "Workspace changed"
     if value/yes(value/field(a.config, "disable_ai"), false) or self.native != native(a.config) {
       return :err "Agent permissions changed"
@@ -176,7 +199,7 @@ ns for session {
     }
     let args = agent/read-policy(a.config).arguments(settings).try
     let env = child/environment(value/field(settings, "env"), fn text. text).try
-    self.root-id = disk/identify-root(self.root).try
+    if not self.root-id.current(self.root) return :err "Workspace changed"
     self.child = child/spawn(args, self.root, env).try
     self.request("initialize", std/json/to-value(.{
       capabilities = .{ experimentalApi = true },
@@ -211,11 +234,12 @@ ns for session {
   }
 
   fn open-thread(*self, a: *app) {
+    if self.bind-workspace(a) is :err why { self.fail(a, why); return }
     self.started = std/time/read-cpu-counter()
     self.trust = .0 | .{ offered = self.started }
     self.stage = :trust
     self.publish(a)
-    if self.native and not preferences/trusts-native(self.root) return
+    if not self.has-trust() return
     if self.prepare-thread(a) is :err why self.fail(a, why)
   }
 
@@ -223,12 +247,16 @@ ns for session {
     if not self.stage is :trust return
     if not allow { self.fail(a, "Native Codex cancelled. No prompt was sent."); return }
     if a.root != self.root { self.fail(a, "Workspace changed"); return }
-    if preferences/trust-native(self.root) is :err why { self.fail(a, why); return }
+    if (not native(a.config)) or value/yes(value/field(a.config, "disable_ai"), false) {
+      self.fail(a, "Agent permissions changed")
+      return
+    }
+    if preferences/trust-native(self.root, self.root-id) is :err why { self.fail(a, why); return }
     if self.prepare-thread(a) is :err why self.fail(a, why)
   }
 
   fn prepare-thread(*self, a: *app): result[empty, string] {
-    if self.native and not preferences/trusts-native(self.root) return :err "Workspace is not trusted"
+    if not self.has-trust() return :err "Workspace is not trusted"
     if self.child.pid == 0 return self.connect(a)
     if self.restoring.active() return self.restoring.read(self, "")
     self.read-config()
@@ -243,6 +271,7 @@ ns for session {
     if a.root != self.root or self.native != native(a.config) or value/yes(value/field(a.config, "disable_ai"), false) {
       return :err "Agent workspace or permissions changed"
     }
+    if not self.root-id.current(self.root) return :err "Workspace changed"
     let fields = std/json/to-value(.{
       threadId = self.thread,
       input = [
@@ -608,7 +637,7 @@ ns for session {
         let limit: u64 = if job.origin.rename.is-some() 20000 else agent-tools/JOB_SECONDS.u() * 1000
         let timeout = std/time/elapsed-ms(job.started) > limit
         if not (job.child.failed or job.child.done() or timeout) continue
-        let _ = agent-tools/respond(self, job.id, job.name, job.arguments(), job.output(a, timeout)).try
+        let _ = agent-tools/respond(self, job.id, job.name, job.arguments(), job.output(a, self, timeout)).try
       }
       job.close()
       self.tool-jobs.remove(index)

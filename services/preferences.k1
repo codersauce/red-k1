@@ -217,12 +217,14 @@ fn trusts-native(root: string): bool {
   false
 }
 
-fn trust-native(root: string): result[empty, string] {
-  if disk/canonical(root).try != root return :err "Workspace path changed"
+fn trust-native(root: string, expected: disk/identity): result[empty, string] {
+  if not expected.current(root) return :err "Workspace changed"
   let dir = config/prepare-directory().try
   let lock = writer-lock(dir).try
   defer { let _ = disk/os/close(lock) }
   let current = read(dir).try
+  // Another writer may have held the lock while the path changed.
+  if disk/canonical(root).try != root or not expected.current(root) return :err "Workspace changed"
   let field = value/field(current, "native_codex_workspaces")
   if (not field is :null) and not field is :array _ return :err "Invalid workspace trust list"
   let trusted = list/from-span(value/elements(field))
