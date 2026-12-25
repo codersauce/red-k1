@@ -20,21 +20,39 @@ ns for queue {
 
   fn append(*self, data: string): bool { self.append-bounded(data, LIMIT) }
 
-  fn append-bounded(*self, data: string, limit: size): bool {
+  fn make-room(*self, extra: size) {
     let remain = self.data.len - self.head
-    if remain + data.len() > limit return false
-    if remain == 0 and self.data.cap() > 65536 and data.len() < self.data.cap() / 4 {
-      self.destroy()
-    } else if self.head > 0 and (remain == 0 or self.head > self.data.len / 2 or
-                               self.data.len + data.len() > self.data.cap()) {
+    if self.head > 0 and (remain == 0 or self.head > self.data.len / 2 or
+                          self.data.len + extra > self.data.cap()) {
       if remain > 0 mem/move(self.data.data-ptr(), self.data.data-ptr().add-bytes(self.head), remain)
       self.data.len = remain
       self.head = 0
     }
-    if data.non-empty() {
-      self.storage.reserve(self.data.&, self.data.len + data.len())
-      self.data.append-span-in(self.storage.space(), data.span-bytes())
-    }
+    self.storage.reserve(self.data.&, self.data.len + extra)
+  }
+
+  fn append-bounded(*self, data: string, limit: size): bool {
+    let remain = self.data.len - self.head
+    if remain + data.len() > limit return false
+    if remain == 0 and self.data.cap() > 65536 and data.len() < self.data.cap() / 4 { self.destroy() }
+    self.make-room(data.len())
+    if data.non-empty() self.data.append-span-in(self.storage.space(), data.span-bytes())
+    true
+  }
+
+  // Positions refer to the unwritten suffix. The replacement must come
+  // from another owner because growing the queue invalidates its views.
+  fn replace(*self, start: size, length: size, data: string, limit: size): bool {
+    let pending = self.data.len - self.head
+    if start < 0 or length < 0 or start > pending or length > pending - start return false
+    let extra = data.len() - length
+    if extra > limit - pending return false
+    if extra > 0 self.make-room(extra)
+    let at = self.data.data-ptr().add-bytes(self.head + start)
+    let rest = pending - start - length
+    if extra != 0 and rest > 0 mem/move(at.add-bytes(data.len()), at.add-bytes(length), rest)
+    if data.non-empty() mem/copy(at, data.data-ptr(), data.len())
+    self.data.len = self.data.len + extra
     true
   }
 
@@ -172,8 +190,10 @@ ns for process {
 
   fn limit(*self): size { if self.queue-limit == 0 LIMIT else self.queue-limit }
 
+  fn writable(*self): bool { self.pid > 0 and self.fds.[0] >= 0 }
+
   fn send(*self, text: string): bool {
-    self.pid > 0 and self.fds.[0] >= 0 and self.outgoing.append-bounded(text, self.limit())
+    self.writable() and self.outgoing.append-bounded(text, self.limit())
   }
 
   fn stderr(*self): string {

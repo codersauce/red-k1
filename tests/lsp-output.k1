@@ -6,9 +6,9 @@
     let first: size = 73
     let rest: size = 103
     let pending = first
-    state.submitted(0, first, memory)
+    state.submitted(0, .{ length = first, document = 0 }, memory)
     for 1.until(lsp/OUTPUT_WINDOW) {
-      state.submitted(pending, rest, memory)
+      state.submitted(pending, .{ length = rest, document = 0 }, memory)
       pending = pending + rest
     }
     assert-equals(state.bytes, pending)
@@ -16,7 +16,7 @@
     assert(state.blocked.is-none())
     // Keep just the trailing byte of the first frame on the pipe.
     pending = pending - first + 1
-    state.submitted(pending, rest, memory)
+    state.submitted(pending, .{ length = rest, document = 0 }, memory)
     pending = pending + rest
     assert-equals(state.bytes, lsp/OUTPUT_WINDOW * rest)
     state.observe(pending, pending)
@@ -30,13 +30,13 @@
     let capacity = lifetime/census/reserved(memory)
     let used = memory.used-bytes()
     for i in 0.until(40 * lsp/OUTPUT_WINDOW) {
-      state.submitted(pending, 4 + i % 130, memory)
+      state.submitted(pending, .{ length = 4 + i % 130, document = 0 }, memory)
     }
-    assert-equals(state.sizes.len, lsp/OUTPUT_WINDOW)
+    assert-equals(state.frames.len, lsp/OUTPUT_WINDOW)
     assert-equals(memory.used-bytes(), used)
     assert-equals(lifetime/census/reserved(memory), capacity)
-    state.submitted(0, 90, memory)
-    assert-equals(state.sizes.len, 1)
+    state.submitted(0, .{ length = 90, document = 0 }, memory)
+    assert-equals(state.frames.len, 1)
     assert-equals(state.bytes, 90)
   }
 
@@ -54,5 +54,138 @@
     state.blocked = :some 0
     state.observe(pending - 1, pending - 1)
     assert(state.stalled)
+  }
+
+  fn(test-runtime) a-save-or-request-separates-full-text-replacements() {
+    let memory = lifetime/create(4096)
+    defer lifetime/release(memory)
+    let state = lsp/delivery.0
+    let out = child/queue.0
+    defer out.destroy()
+    let limit: size = 4096
+    for 0.until(lsp/WRITER_SLOTS) { assert(state.enqueue(out.&, ".", 1, limit, memory)) }
+    let prefix = editor/repeated(".", lsp/WRITER_SLOTS)
+    assert(state.enqueue(out.&, "old", 1, limit, memory))
+    assert(state.enqueue(out.&, "other", 2, limit, memory))
+    assert(state.enqueue(out.&, "longer", 1, limit, memory))
+    assert-equals(out.view(), prefix.concat("longerother"))
+    assert(state.enqueue(out.&, "A", 1, limit, memory))
+    assert-equals(out.view(), prefix.concat("Aother"))
+    assert(state.enqueue(out.&, "save", 0, limit, memory))
+    assert(state.enqueue(out.&, "next", 1, limit, memory))
+    assert(state.enqueue(out.&, "hover", 0, limit, memory))
+    assert(state.enqueue(out.&, "delta", 0, limit, memory))
+    assert(state.enqueue(out.&, "v4", 1, limit, memory))
+    assert(state.enqueue(out.&, "v5", 1, limit, memory))
+    assert-equals(out.view(), prefix.concat("Aothersavenexthoverdeltav5"))
+    assert-equals(state.bytes, out.view().len())
+    let bytes = state.bytes
+    assert(not state.enqueue(out.&, "won't fit", 1, bytes, memory))
+    assert-equals(state.bytes, bytes)
+    assert-equals(out.view(), prefix.concat("Aothersavenexthoverdeltav5"))
+  }
+
+  fn(test-runtime) a-partially-sent-frame-cannot-be-replaced() {
+    let memory = lifetime/create(4096)
+    defer lifetime/release(memory)
+    let state = lsp/delivery.0
+    let out = child/queue.0
+    defer out.destroy()
+    for 0.until(lsp/WRITER_SLOTS) { assert(state.enqueue(out.&, "x", 0, 4096, memory)) }
+    assert(state.enqueue(out.&, "first", 7, 4096, memory))
+    let before = out.view().len()
+    out.consume(lsp/WRITER_SLOTS + 1)
+    state.observe(before, out.view().len())
+    assert-equals(state.count, 1)
+    assert(state.enqueue(out.&, "second", 7, 4096, memory))
+    assert-equals(out.view(), "irstsecond")
+    assert-equals(state.bytes, 11)
+    assert-equals(state.count, 2)
+    state.observe(10, 6)
+    out.consume(4)
+    assert-equals(out.view(), "second")
+    assert-equals(state.count, 1)
+    assert-equals(state.bytes, 6)
+  }
+
+  fn(test-runtime) full-snapshots-stay-bounded-through-compaction-and-ring-wrap() {
+    let initial = lifetime/census/live
+    let memory = lifetime/create(4096)
+    let state = lsp/delivery.0
+    let out = child/queue.0
+    let n = lsp/WRITER_SLOTS
+    let limit: size = 16384
+    for 0.until(n) { assert(state.enqueue(out.&, "z", 0, limit, memory)) }
+    for 0.until(3 * lsp/OUTPUT_WINDOW) {
+      out.consume(1)
+      state.observe(n, n - 1)
+      assert(state.enqueue(out.&, "z", 0, limit, memory))
+    }
+    assert-equals(state.count, n)
+    assert(state.enqueue(out.&, "a", 7, limit, memory))
+    assert(state.enqueue(out.&, "keep", 11, limit, memory))
+    let big = editor/repeated("abcdef", 1500)
+    assert(state.enqueue(out.&, big, 7, limit, memory))
+    let used = memory.used-bytes()
+    let reserved = out.data.cap()
+    for 0.until(256) {
+      assert(state.enqueue(out.&, "z", 7, limit, memory))
+      assert(out.view().ends-with("zkeep"))
+      assert(state.enqueue(out.&, big, 7, limit, memory))
+      assert-equals(state.bytes, n + big.len() + 4)
+      assert-equals(state.count, n + 2)
+      assert-equals(out.data.cap(), reserved)
+      assert-equals(memory.used-bytes(), used)
+    }
+    assert-equals(out.view(), editor/repeated("z", n).concat(big).concat("keep"))
+    out.destroy()
+    lifetime/release(memory)
+    assert-equals(lifetime/census/live, initial)
+  }
+
+  fn(test-runtime) a-byte-heavy-writer-keeps-its-first-snapshot-and-counts-escaped-bytes() {
+    let memory = lifetime/create(4096)
+    defer lifetime/release(memory)
+    let state = lsp/delivery.0
+    let first = lsp/COALESCE_BYTES + 37
+    state.submitted(0, .{ length = first, document = 1 }, memory)
+    assert(state.waiting(first, 1).is-none())
+    state.submitted(first, .{ length = 42, document = 1 }, memory)
+    let at = state.waiting(first + 42, 1).!
+    assert-equals(at.start, first)
+    assert-equals(at.index, 1)
+    state.observe(first + 42, lsp/COALESCE_BYTES)
+    assert(state.waiting(lsp/COALESCE_BYTES, 1).is-none())
+    let q = child/queue.0
+    defer q.destroy()
+    let raw = value/quote("\n\"")
+    let payload = lsp/frame(raw)
+    assert(not q.append-bounded(payload, payload.len() - 1))
+    assert(q.append-bounded(payload, payload.len()))
+    assert(not q.replace(1, payload.len(), "x", payload.len()))
+    assert(not q.replace(0, 0, "x", payload.len()))
+    assert-equals(q.view(), payload)
+    assert-equals(lsp/OUTPUT_LIMIT, 128 * 1024 * 1024)
+  }
+
+  fn(test-runtime) replacing-a-frame-with-a-consumed-prefix-matches-a-fresh-copy() {
+    let out = child/queue.0
+    defer out.destroy()
+    let limit: size = 4096
+    let body = editor/repeated("0123456789abcdef", 201)
+    assert(out.append-bounded(body, limit))
+    for i in 0.until(2048) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      out.consume((i * 13 % 129).min(out.view().len()))
+      let previous = out.view().copied()
+      let start = (i * 83) % (previous.len() + 1)
+      let removed = (i * 11) % (previous.len() - start + 1)
+      let replacement = body.take(i * 67 % body.len())
+      let expected = previous.take(start).concat(replacement).concat(previous.drop(start + removed))
+      let ok = out.replace(start, removed, replacement, limit)
+      assert-equals(ok, expected.len() <= limit)
+      assert-equals(out.view(), if ok expected else previous)
+    }
   }
 }

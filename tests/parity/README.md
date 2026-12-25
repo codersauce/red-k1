@@ -458,7 +458,18 @@ reports differences in which eligible server Rust chooses. It also
 compares the screen, edits, saves and undo with both declaration orders
 and with language services disabled.
 
-Run `python3 tests/parity/lsp_output.py .cache/editor-update/target/release/red` on macOS or Linux to send 1,500 ordinary keystrokes through full document synchronization. The local readers consume immediately, pause for 180 ms, or stop until the editor warns. Compare every received version, both saves, undo, shutdown and the behavior of a healthy second reader. Use `--strict` to expose the stopped process lifetime difference.
+Run `python3 tests/parity/lsp_output.py .cache/editor-update/target/release/red` on macOS or Linux with the pinned reference. A local server checks the exact text at every received version and save. One case holds two saves in the queue. Another asks for workspace symbols between edits, so the first text must reach the server before the request. Incremental edits must arrive without gaps. The large case edits a 3,145,725-byte file, saves twice, undoes both changes and quits with writes in flight. Keep the 0.17.0 release to the `normal pause` cases because a stopped reader can block its save.
+
+To repeat the newer client comparison, use [the isolated preparation script](prepare_lsp_reference.py). It changes only `src/lsp/client.rs` on the pinned dependencies. It includes the handshake change from #576, the client’s `end` method from #580, the test timeout from #599 and [the complete #612 client change](https://github.com/codersauce/red/pull/612). The full manager and stderr watcher stay outside this comparison. The terminal build can warn that `end` is unused.
+
+```fish
+python3 tests/parity/prepare_lsp_reference.py /path/to/red .cache/lsp-ref
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/lsp-ref/Cargo.toml
+python3 tests/parity/lsp_output.py .cache/lsp-ref/target/release/red --updated
+python3 tests/parity/lsp_output.py .cache/lsp-ref/target/release/red incremental blocked blocked-peer --updated --strict
+```
+
+A paused reader can resume with a newer full snapshot. The exact number of intermediate full versions depends on when the pipe fills. The driver reports different sequences and checks the old client's behavior separately when it announces a failure but keeps writing. `--strict` also requires identical intermediate versions and process outcomes. Both client builds must preserve the document bytes, including the first undo and the final restoration.
 
 Run `python3 tests/parity/format_retry.py .cache/editor-update/target/release/red` to hold the second reply to a format-on-save request. Check that the same document, formatting options and original bytes survive the first invalid response. Compare the saved file and the live draft after typing, another write, a competing disk update or a change of focus. The fixture also sends a late reply to the first request and checks that a failed save cancels a deferred quit.
 

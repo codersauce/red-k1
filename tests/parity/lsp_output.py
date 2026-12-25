@@ -10,28 +10,36 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from format_save import BINARY, Editor, OFFLINE
-from lsp_output_fixture import KEYS, ORIGINAL
+from lsp_ping import PING
+from lsp_output_fixture import BARRIER, EXTRA, INCREMENTAL, WAIT, sample
 
 SERVER = Path(__file__).resolve().parents[1] / "lsp_output_fixture.py"
 CASES = {"normal": ("read",), "pause": ("burst",), "stalled": ("stall",),
-         "companion": ("stall", "read")}
+         "companion": ("stall", "read"), "barrier": ("barrier",),
+         "large": ("large",), "request": ("request",), "incremental": ("delta",),
+         "blocked": ("halt",), "blocked-peer": ("halt", "delta")}
 
 
-def run(exe, reference, case):
+def run(exe, reference, case, *, legacy=False):
     with tempfile.TemporaryDirectory(prefix="rk-flow-", dir="/tmp") as folder:
         root = Path(folder).resolve()
         cfg = root / ("config/red" if reference else "config/red-k1")
         cfg.mkdir(parents=True)
         (cfg / "preferences.json").write_text('{"welcome_completed":true,"last_seen_version":"99.0.0"}')
         src = root / "sample.rs"
-        src.write_bytes(ORIGINAL.encode())
         services = dict(zip(("rust", "peer"), CASES[case]))
+        mode = services["rust"]
+        keys, original = sample(mode)
+        last = len(keys) + 1
+        src.write_bytes(original.encode())
         flags = [*OFFLINE, "lsp.enabled=true", "formatting.on_save=false",
                  "completion.auto_trigger=false", "key_hints.enabled=false"]
+        if mode == "request":
+            flags.append('keys.normal.F6="DoPing"')
         settings = []
-        for name, mode in services.items():
+        for name, reader in services.items():
             prefix = f"lsp.servers.{name}"
-            args = ["-B", str(SERVER), mode, name]
+            args = ["-B", str(SERVER), reader, name]
             settings.extend([f"[{prefix}]", f"command={json.dumps(sys.executable)}",
                              f"args={json.dumps(args)}", 'file_extensions=["rs"]',
                              f'language_id="{name}"'])
@@ -50,16 +58,31 @@ def run(exe, reference, case):
             ed.sees("let x = 1;")
             assert "WELCOME TO RED" not in ed.screen
             started = time.monotonic()
-            ed.send("i" + KEYS + "\x1b[27u:w!\r", frame=False)
-            ed.wait(lambda: src.read_bytes() == (KEYS + ORIGINAL).encode(), timeout=20)
+            first = PING if mode == "request" else ":w!\r"
+            ed.send("i" + keys + "\x1b[27u" + first, frame=False)
+            if mode != "request":
+                ed.wait(lambda: src.read_bytes() == (keys + original).encode(), timeout=20)
+            if mode in BARRIER:
+                ed.send("0i" + EXTRA + "\x1b[27u:w!\r", frame=False)
+                ed.wait(lambda: src.read_bytes() == (EXTRA + keys + original).encode(), timeout=10)
             written = time.monotonic() - started
-            reading = [n for n in services if services[n] != "stall"]
-            if reading:
-                ed.wait(lambda: all(f"saved {len(KEYS) + 1}" in records(n) for n in reading), timeout=12)
-            caught_up = time.monotonic() - started
-            if "stall" in services.values():
+
+            # The old client stopped a blocked reader even when a newer
+            # full snapshot could replace older ones. Incremental changes
+            # cannot be collapsed in either build.
+            waits = mode in WAIT
+            stopped = mode == "halt" or (legacy and waits and mode != "large")
+            if stopped:
+                if "peer" in services:
+                    ed.wait(lambda: f"saved {last}" in records("peer"), timeout=12)
                 ed.resize(210, 36)
+                ed.wait(lambda: " NORMAL " in ed.lines.get(ed.rows - 1, ""))
                 ed.send(":messages\r", frame=False)
+                # Rust can patch the middle of a row (column seven in
+                # the paired-server fixture). Ask for a full redraw of
+                # the open dialog before checking its actual contents.
+                ed.wait(lambda: b"Messages" in ed.raw or "Messages" in ed.screen, timeout=8)
+                ed.resize(206, 35)
                 ed.wait(lambda: "Messages" in ed.screen and "stopped" in ed.screen, timeout=8)
                 assert "Language server rust:" in ed.screen, ed.screen
                 pid = int(records("rust")[0].split()[1])
@@ -71,45 +94,87 @@ def run(exe, reference, case):
                         return True
                     return False
 
-                if not reference:
-                    ed.wait(gone, timeout=5)
-                (root / "release").touch()
-                if reference:
+                if legacy:
+                    (root / "release").touch()
                     ed.wait(lambda: "change 500" in records("rust"), timeout=5)
                     size, = [int(line.split()[1]) for line in records("rust") if line.startswith("released ")]
-                    assert size < 499 * len(ORIGINAL)
+                    assert size < 499 * len(original)
                     print("released", size, "bytes in pipe, read through version 500", flush=True)
                 else:
+                    ed.wait(gone, timeout=5)
                     assert records("rust")[1:] == ["opened"], records("rust")
                 ed.send("\x1b[27u")
-                # Direct terminals may clear the dialog with partial rows.
                 ed.resize(196, 34)
                 ed.wait(lambda: " NORMAL " in ed.lines.get(ed.rows - 1, "") and "Messages" not in ed.screen)
+            elif waits:
+                ed.pump_for(1.25)
+                assert records("rust")[1:] == ["opened"]
+                (root / "release").touch()
+
+            active = [n for n in services if n != "rust" or not stopped]
+            versions = [] if mode == "request" else [last]
+
+            def saved():
+                return all([row for row in records(n) if row.startswith("saved ")]
+                           == [f"saved {version}" for version in versions] for n in active)
+
+            if mode in BARRIER:
+                versions.append(last + len(EXTRA))
+                ed.wait(saved, timeout=24 if mode == "large" else 12)
+                ed.send("u:w!\r", frame=False)
+                ed.wait(lambda: src.read_bytes() == (keys + original).encode(), timeout=10)
+                versions.append(versions[-1] + 1)
+            if mode != "large":
+                ed.wait(saved, timeout=12)
+            caught_up = time.monotonic() - started
             ed.send("u:w!\r", frame=False)
-            ed.wait(lambda: src.read_bytes() == ORIGINAL.encode(), timeout=8)
-            if reading:
-                ed.wait(lambda: all(f"saved {len(KEYS) + 2}" in records(n) for n in reading), timeout=8)
+            ed.wait(lambda: src.read_bytes() == original.encode(), timeout=8)
+            versions.append(versions[-1] + 1)
+            # Quit with the large saves still in flight. The original
+            # deadline must cover their delivery and the shutdown reply.
+            if mode != "large":
+                ed.wait(saved, timeout=8)
             ed.quit()
-            for name in reading:
-                assert records(name)[-2:] == ["shutdown", "exit"], records(name)
+            assert saved()
+            skipped = {}
+            for name in active:
+                log = records(name)
+                if mode == "request":
+                    assert [row for row in log if row.startswith("asked ")] == [f"asked {last}"]
+                assert log[-2:] == ["shutdown", "exit"], log[-4:]
+                gaps = [row for row in log if row.startswith("gap ")]
+                skipped[name] = gaps
+                if services[name] in INCREMENTAL:
+                    assert not gaps
+                elif services[name] in WAIT and not legacy:
+                    assert gaps and any(int(row.split()[2]) == last for row in gaps)
             print(case, "reference" if reference else "port", round(written, 4),
-                  round(caught_up, 4), {n: records(n)[-3:] for n in services}, flush=True)
-            return {n: records(n)[1:] for n in reading}
+                  round(caught_up, 4), {n: versions for n in active}, flush=True)
+            return versions, skipped
         finally:
             (root / "release").touch()
             ed.close()
 
 
-def compare(red, cases, strict):
-    differences = 0
+def compare(red, cases, strict, updated=False):
+    differences = schedules = 0
     for case in cases:
-        expected = run(red, True, case)
-        actual = run(BINARY, False, case)
-        assert expected == actual, (case, expected, actual)
-        if "stall" in CASES[case]:
+        legacy = not updated
+        old, readers = run(red, True, case, legacy=legacy)
+        actual, active = run(BINARY, False, case)
+        assert old == actual
+        if legacy and CASES[case][0] in WAIT and case != "large":
+            assert readers.keys() == active.keys() - {"rust"}
             differences += 1
-    print(f"{len(cases)} write and undo runs, {differences} separate stalled-process checks.")
-    if strict and differences:
+        else:
+            assert readers.keys() == active.keys()
+        for name in readers:
+            if readers[name] != active[name]:
+                schedules += 1
+                print(case, name, "full-snapshot gaps", readers[name][:4], active[name][:4])
+    print(f"{len(cases)} write and undo runs, {differences} separate process checks, "
+          f"{schedules} different full-snapshot sequences.")
+    if strict and (differences or schedules):
         raise SystemExit(1)
 
 
@@ -117,6 +182,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
-    parser.add_argument("--strict", action="store_true", help="Fail when stopped process lifetimes differ")
+    parser.add_argument("--strict", action="store_true", help="Require identical intermediate versions and process lifetimes")
+    parser.add_argument("--updated", action="store_true", help="Use the isolated #612 client")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES, args.strict)
+    compare(args.red.resolve(), args.cases or CASES, args.strict, args.updated)

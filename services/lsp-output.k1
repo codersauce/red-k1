@@ -1,36 +1,85 @@
-// A slow server must not stop the editor from accepting input. The child
-// pipe owns the bytes. Remember only the sizes of recent frames to tell
-// whether older messages still occupy that pipe after a partial write.
+// Keep the language server off the input path. The child owns one
+// nonblocking pipe. Frame boundaries tell us which complete snapshots
+// can still be replaced before the writer reaches them.
 ns lsp
 use std/time
 
-// Rust has 512 writer slots and a 512-message backlog. Here they
-// share a nonblocking pipe, so count the two stages together.
-let OUTPUT_WINDOW: size = 1024
-let BACKLOG_BYTES: size = 16 * 1024 * 1024
+let WRITER_SLOTS: size = 512
+let OUTPUT_WINDOW: size = 2 * WRITER_SLOTS
+// Coalesce early in the single byte queue, before full snapshots crowd
+// out a save. Allow another window during the no-progress grace period.
+// These sizes count encoded bytes, including headers and JSON escaping.
+let COALESCE_BYTES: size = 8 * 1024 * 1024
+let BACKLOG_BYTES: size = 64 * 1024 * 1024
+let OUTPUT_LIMIT: size = 2 * BACKLOG_BYTES
 let STALL_MS: u64 = 1000
 
+// Only a whole-document change carries the document ID. Every other
+// message is an ordering boundary, including incremental edits and saves.
+type queued-frame = { length: size, document: size }
+
 type delivery = {
-  sizes: list[i32], next: size, bytes: size,
+  frames: list[queued-frame], next: size, count: size, bytes: size,
   blocked: ?u64, moved: bool, stalled: bool
 }
 
 ns for delivery {
-  fn submitted(*self, pending: size, added: size, memory: *arena) {
+  // The oldest frame stays counted until its final byte is written.
+  fn consume(*self, remaining: size) {
+    while self.count > 0 {
+      let oldest = (self.next + OUTPUT_WINDOW - self.count) % OUTPUT_WINDOW
+      let length = self.frames.[oldest].length
+      if remaining > self.bytes - length break
+      self.bytes = self.bytes - length
+      self.count = self.count - 1
+    }
+  }
+
+  fn submitted(*self, pending: size, added: queued-frame, memory: *arena) {
     if pending == 0 {
-      self.sizes.clear()
+      self.frames.clear()
+      self.count = 0
       self.bytes = 0
       self.next = 0
       self.blocked = :none
     }
-    if self.sizes.len < OUTPUT_WINDOW {
-      self.sizes.append-in(memory, added.low[i32])
-    } else {
-      self.bytes = self.bytes - self.sizes.[self.next].as-size()
-      self.sizes.[self.next] = added.low[i32]
-      self.next = (self.next + 1) % OUTPUT_WINDOW
+    if self.count == OUTPUT_WINDOW { self.bytes = self.bytes - self.frames.[self.next].length }
+    else { self.count = self.count + 1 }
+    if self.next == self.frames.len { self.frames.append-in(memory, added) }
+    else { self.frames.[self.next] = added }
+    self.next = (self.next + 1) % OUTPUT_WINDOW
+    self.bytes = self.bytes + added.length
+  }
+
+  // Keep the writer's prefix intact. A newer snapshot may cross other
+  // full snapshots, but never a request that might depend on its text.
+  fn waiting(*self, pending: size, document: size): ?{ index: size, start: size } {
+    if document == 0 return :none
+    let start = pending
+    for i in 0.until(self.count) {
+      let index = (self.next + OUTPUT_WINDOW - 1 - i) % OUTPUT_WINDOW
+      let frame = self.frames.[index]
+      start = start - frame.length
+      if start < 0 or frame.document == 0 break
+      if self.count - i <= WRITER_SLOTS and start < COALESCE_BYTES break
+      if frame.document == document return :some .{ index, start }
     }
-    self.bytes = self.bytes + added
+    :none
+  }
+
+  fn enqueue(*self, q: *child/queue, data: string, document: size, limit: size, memory: *arena): bool {
+    let pending = q.view().len()
+    let added = queued-frame.{ length = data.len(), document }
+    if self.waiting(pending, document) is :some earlier {
+      let prior = self.frames.[earlier.index].&
+      if not q.replace(earlier.start, prior.length, data, limit) return false
+      self.bytes = self.bytes - prior.length + added.length
+      prior.* = added
+      return true
+    }
+    if not q.append-bounded(data, limit) return false
+    self.submitted(pending, added, memory)
+    true
   }
 
   // Give a full queue one second without progress. Never wait inside the
@@ -38,6 +87,7 @@ ns for delivery {
   fn observe(*self, before: size, remaining: size) {
     if self.stalled return
     self.moved = remaining < before
+    if self.moved self.consume(remaining)
     if self.moved or remaining <= self.bytes.min(BACKLOG_BYTES) {
       self.blocked = :none
     } else if self.blocked is :some since {

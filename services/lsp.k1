@@ -290,16 +290,16 @@ fn start-server(lang: string, config: json, root: string, project: ?string): res
 }
 
 ns for server {
-  fn send(*self, message: string) {
+  fn send(*self, message: string) { self.enqueue(message, 0) }
+
+  fn enqueue(*self, message: string, document: size) {
     if self.failed return
-    let payload = frame(message)
-    let pending = self.child.outgoing.view().len()
-    if not self.child.send(payload) {
-      self.delivery.stalled = pending + payload.len() > self.child.limit()
+    if not self.child.writable() { self.failed = true; return }
+    let out = self.child.outgoing.&
+    if not self.delivery.enqueue(out, frame(message), document, OUTPUT_LIMIT, self.memory.space()) {
+      self.delivery.stalled = true
       self.failed = true
-      return
     }
-    self.delivery.submitted(pending, payload.len(), self.memory.space())
   }
 
   fn pump(*self) {
@@ -316,8 +316,10 @@ ns for server {
     self.serial
   }
 
-  fn notify(*self, method: string, params: string) {
-    self.send("{\"jsonrpc\":\"2.0\",\"method\":${value/quote(method)},\"params\":$params}")
+  fn notify(*self, method: string, params: string) { self.notification(method, params, 0) }
+
+  fn notification(*self, method: string, params: string, document: size) {
+    self.enqueue("{\"jsonrpc\":\"2.0\",\"method\":${value/quote(method)},\"params\":$params}", document)
   }
 
   fn cancel(*self) {
@@ -389,6 +391,27 @@ fn acknowledged(s: *server, id: size): bool {
   false
 }
 
+// Large synchronized saves can leave many pipe writes before shutdown.
+// Wait only for a pipe that can make progress. Sleeping on every chunk
+// would use up the shared deadline even with a healthy reader.
+fn wait-for-drain(waiting: span[closing]) {
+  #if not params.windows {
+    let mark = mem/current-arena().mark()
+    defer mem/current-arena().pop-to-mark(mark)
+    let fds: list[std/posix/pollfd] = []
+    for job in waiting {
+      let p = job.server.child.&
+      if p.ended or p.failed or p.fds.[0] < 0 or p.outgoing.view().is-empty() continue
+      fds.append(.{ fd = p.fds.[0], events = std/posix/POLLOUT, revents = 0 })
+    }
+    if fds.non-empty() {
+      let _ = std/posix/poll(fds.data-ptr(), fds.len.u(), 2)
+      return
+    }
+  }
+  std/thread/sleep-ms(2)
+}
+
 // Give all servers the same one-second response window. A stopped or
 // silent server must not delay sending shutdown to the remaining ones.
 fn shutdown-all(servers: span[*server]) {
@@ -414,7 +437,7 @@ fn shutdown-all(servers: span[*server]) {
       }
     }
     if not active break
-    std/thread/sleep-ms(2)
+    wait-for-drain(waiting.as-span())
   }
   for s in servers {
     s.child.destroy()
@@ -601,7 +624,8 @@ ns for attachment {
                     else if opening "[]"
                     else if changes.non-empty() std/json/to-string(changes)
                     else std/json/to-string([difference(self.mirror, text)]: span[change])
-      srv.notify("textDocument/didChange", "{\"textDocument\":${std/json/to-string(doc)},\"contentChanges\":$updates}")
+      let params = "{\"textDocument\":${std/json/to-string(doc)},\"contentChanges\":$updates}"
+      srv.notification("textDocument/didChange", params, if srv.sync == 2 0 else d.id)
     }
     if self.version == 0 or self.revision != d.revision { self.version = version }
     self.revision = d.revision
