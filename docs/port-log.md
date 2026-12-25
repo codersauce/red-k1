@@ -188,6 +188,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Resolving many language edits on one line
+
+At `08f3856` (tree `e6725ac1`), K1 groups UTF-16 range endpoints by line and [scans each affected line once](../services/lsp-edits.k1) to find byte offsets. The Agent rename preview shares this lookup. Insertions at the same position keep their request order. If a range is invalid, the error identifies the first bad range in the original request.
+
+The [K1 tests](../tests/workspace-requests.k1) compared 512 endpoints with individual lookups and checked 512 insertions at the two ends of a replacement. The Mac development build passed 26 focused checks and 1,066 sanitizer tests.
+
+All 12 [dense edit histories](../tests/parity/workspace_ranges.py) matched against both complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run covered 31 frames and 31 directory snapshots per editor. The 18 development groups against the complete terminal all passed, including these 12 cases, the earlier 146 workspace requests, 192 Agent replies and 43 rename messages.
+
 ### Keeping a copy tied to the selected reply
 
 At `08e89a1` (tree `9ffc7cf8`), K1 cancels a drag if a new turn summary moves the reply under the pointer. After the drag finishes, K1 follows the reply by its unique block ID and checks the selected bytes. If the ID is missing or duplicated, or the selected text has changed, K1 clears the highlight so the user can select the text again.
@@ -197,6 +205,8 @@ A new [selection test](../tests/transcript-selection.k1) initially failed when t
 Manual copy checks used both the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0. They covered mouse and keyboard selection followed by `y` or Enter. The separate [panel build](#copying-a-selection-on-release-in-a-text-panel) (`93ae8cfd8fdb`) and K1 each made 20 in-memory writes across 16 ordinary histories.
 
 The first strict [refresh comparison](../tests/parity/drag_copy.py) stopped when a row moved. After increasing the test terminal from 96×20 to 96×28, three runs against the panel build passed. Each checked four release timings. Two matched directly and K1 blocked two copies during a shift. Six later explicit copies per run used independent checks. The eight raw differences remained visible. These Mac results are separate from the [earlier Debian drag failure](#copying-a-selection-on-release-in-a-text-panel).
+
+**Apple Silicon archive.** The frozen `08e89a1` terminal (`4658f642b247`) passed self-check, 22 keyboard checks, 63 replays and 1,063 tests in each ordinary, optimized and sanitizer run. The process suite passed 638 with three skips in 277.849 seconds. The signed desktop passed strict verification and hidden AppKit checks including pointer and draft input with a 1080×680 capture. The benchmark took 2,336 ms for 100,000 moves and redraws with a guest and other checks running.
 
 ### Applying edits requested by a language server
 
