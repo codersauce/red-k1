@@ -204,6 +204,10 @@ Two new [sanitizer tests](../tests/plugin-changes.k1) failed before the change. 
 
 The Mac development comparison passed 25 of 25 groups against complete Rust `80d78e10` (`7f2a213e0d81`). It covered 12 plugin event histories, 16 request histories with 54 styled screens, 35 reload histories with 148 grids and 86 snapshots, and 51 searches with 372 reference callbacks including one manual preview control.
 
+**Separate startup probe.** All 12 development trials with five million or 15 million loop iterations timed out across the earlier K1 build, the candidate and Rust. All 18 trials at 100,000, 400,000 and 700,000 iterations passed. These trials do not establish a cause for the earlier missed events.
+
+The frozen Apple Silicon archive at `1f5f445e` (terminal SHA-256 prefix `238f43233440`) passed self-check, 22 keyboard checks, 63 replays and 1,180 tests in each ordinary, optimized and sanitizer run. Of 652 process tests, 649 passed and three skipped in 301.684 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,045 ms for 100,000 moves and redraws while a guest and other checks ran.
+
 ### Repeating a multiple-cursor edit at the next Vim cursor
 
 At `4360c6c3` (tree `4ac99177c9b3`), dot after a multiple-cursor `i` or `a` repeats the literal text and accepted edits at the new cursor. Keys that did nothing stay ignored. Repeating an Insert register uses the original text. Repeating `p` or `P` uses the current local register. Neither reads the system clipboard.
