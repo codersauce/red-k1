@@ -213,6 +213,13 @@ An earlier 11-group run against the original terminal included 41 mouse selectio
 
 In `test_git_actions_keep_unrelated_changes_on_disk_and_in_the_index`, the `hunk-mode-reset` case restored the original text on disk and on screen. The `~` marker remained on row two after the ten-second wait at line 226 of [git_selected_lines.py](../tests/parity/git_selected_lines.py). The run stopped before the final index assertion. The same case passed all 12 isolated repeats with the unchanged terminal and tests, including the index, disk contents and `0755` mode. The original cause remains open.
 
+**Frozen Mac comparisons before the rebuild.** The original terminal (`e6f58ba562aa`) passed 19 of 19 groups against complete Rust `80d78e10` (`7f2a213e0d81`).
+
+- The 22 mouse count histories checked 194 direct frames, 110 independent frames, 36 matching writes and eight independent writes per editor.
+- The 41 mouse selection histories matched all 187 screens and 82 saves per editor.
+- Ten key hint cases matched 64 screens including 46 styled popups.
+- The 14 tree count histories matched 23 saves and verified five deletion outcomes separately per editor.
+
 **Mac process retry.** The original terminal (`e6f58ba562aa`) ran the same 653 methods with unchanged tests and deadlines. It passed 650 with three skips in 281.846 seconds. The initial marker timeout remains unexplained. All 1,227 sanitizer tests passed, as did strict signature verification and hidden AppKit checks with a 1080×680 capture.
 
 Retrying `make bench` rebuilt the terminal (`488aae3d14af`), so the additional byte-equality check against the original binary failed. The rebuilt terminal took 1,963 ms for 100,000 moves and redraws with QEMU and other tests active. The process retry and benchmark used different executables.
