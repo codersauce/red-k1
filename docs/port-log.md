@@ -210,6 +210,12 @@ The final [event comparisons](../tests/parity/search_events.py) covered 51 searc
 
 The frozen Apple Silicon archive at `d46e2516` (terminal SHA-256 prefix `77db1683af26`) passed self-check, 22 keyboard checks, 63 replays and 1,159 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 288.299 seconds. The signed desktop passed strict verification and hidden AppKit checks. The benchmark took 1,904 ms for 100,000 moves and redraws with a guest active.
 
+The archived terminal (`77db1683af26`) passed 37 of 37 comparison groups against `7f2a213e0d81`.
+
+- The 51 searches covered 372 reference events, including startup with 260 writes both with and without a resize. The manual preview difference had its own control.
+- The [file event suite](../tests/parity/file_events.py) covered 78 cases, 680 file screens, 1,306 callbacks and ten saves. The plugin event suite checked 12 histories and their final screens.
+- The [headless size checks](../tests/parity/headless_size.py) covered three cases per editor and retained the difference when no terminal size was available.
+
 ### Anchoring Kitty images to text cells inside tmux
 
 At `67b64514` (tree `044c3991`), explicitly setting `markdown_images = "kitty"` inside tmux anchors images to text cells in the pane. With focus events enabled, K1 resends visible images when the pane regains focus. This mode needs a Kitty-compatible terminal, true color and tmux passthrough. K1 leaves automatic detection and tmux settings unchanged.
