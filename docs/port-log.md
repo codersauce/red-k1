@@ -185,6 +185,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Accumulating fractional scrolls in a desktop window
+
+At `da40faa` (tree `24a3d8e6`), each window keeps its own fractional wheel movement. K1 applies `mouse_scroll_lines` once per whole tick. Precise scrolling on macOS uses the current text row height. A single event can emit at most 64 ticks in either direction.
+
+The original Mac adapter scrolled on each of three synthetic −25-point inputs at a row height of 20 points. A three-tick wheel event scrolled only once. With three lines per tick, the [expected counts](../tests/revide-wheel.json) for the three point inputs are now `0, 0, -1`. The wheel event gives `3`.
+
+The updated adapter delivered signed amounts and heights for ten synthetic Core Graphics samples. The final hidden AppKit check ignored Command-wheel, verified movement at three and four lines per tick and left a pending paste intact during partial input. Before the last modifier check, K1 passed `make check`, 1,031 sanitizer tests and two separate desktop tests.
+
+The unmodified Revide `80d78e10` source passed five input tests and 14 accessibility and grid tests. The locked Rust 1.99.1 release test build with `--no-run` took 117.36 seconds. Cargo warned about future compatibility of `block` 0.1.6.
+
+In a separate source export, a [test-only Rust probe](../tools/revide_wheel.rs) reproduced the fixture exactly across 11 sequences and 79 counts. The reference executables stayed unchanged. These [scrolling checks](testing.md#compare-desktop-scrolling) use synthetic input. Physical mouse and trackpad behavior remains unverified.
+
 ### Copying fields from a Markdown reply table
 
 At `d706b65` (tree `1f6f694c`), copying a complete row rejoins wrapped text within each field and keeps empty fields in place with tabs. A partial selection copies only the highlighted fragments. If a word cannot fit in a column, the panel stacks labels above values. A header without data still shows the labels. Inline code keeps repeated spaces, including spaces inside a quoted argument.
@@ -204,7 +216,7 @@ The same Mac archive passed 28 of 28 groups against `7f2a213e0d81`. The driver s
 
 The `d706b65` terminal and desktop cross-builds passed static checks for Intel Mac (`c8804192ccd8`, `f38c64050700`) and Windows x64 (`9fb0b950fe65`, `d426646e359a`). The Intel Mac checks were static only.
 
-An offline Wine 8 guest ran those Windows binaries and repeated all seven checksum checks. Keyboard, Helix, shell, file and tool checks passed, along with ten exports, seven file associations and Lua filetype checks. Session tests covered 26 cleanup folders, recovery of a prepared 1,010-byte draft and names that differed by case. The host verified the 1072×634 frame (`3a5ad5411547`) and 160×168 picture (`bca9a0ddd72b`). This run covered neither native Windows nor wheel input.
+An offline Wine 8 guest ran those Windows binaries and repeated all seven checksum checks. Keyboard, Helix, shell, file and tool checks passed, along with ten exports, seven file associations and Lua filetype checks. Session tests covered 26 cleanup folders, preservation of a prepared 1,010-byte recovery draft and names that differed by case. The host verified the 1072×634 frame (`3a5ad5411547`) and 160×168 picture (`bca9a0ddd72b`). This run covered neither native Windows nor wheel input.
 
 **Layout time and scratch space.** An optimized Mac helper compared the development code just before reserving space for lists with the final code at `d706b65`. All 645 K1 inputs outside the tests matched the final revision. Each width used 11 alternating pairs of processes. Each process ran one warm-up batch and five measured batches of four layouts each. The times below are medians of the process medians, in microseconds per layout.
 
