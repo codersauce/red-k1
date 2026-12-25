@@ -199,6 +199,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping the Helix selection when the clipboard returns no text
+
+At `f1e31935` (tree `8a203844`), a missing clipboard value or an empty string leaves the document and selections intact. A suspended macro stops before its next key. When a file ends in a bare carriage return, a linewise paste after it preserves that byte and inserts the document’s line ending before the new row.
+
+In 192 exploratory Mac cases against complete Rust `80d78e10` (`7f2a213e0d81`), eight edited files differed before the changes and 16 afterward. Every undo restored both original files. In an earlier empty-text Space-p case the cursor positions were line 1, columns 2 and 1. Across the 38 fixture traces per reference, only nine frames in that case differed.
+
+The Mac development checks ran separately against the complete terminal and published Red 0.17.0, with a private in-memory clipboard. The figures below are per reference. Strict comparison retained differences in both scripts against both references.
+
+- The [clipboard text driver](../tests/parity/helix_clipboard_text.py) covered 151 histories with LF, CRLF and unterminated files. It matched 2,870 screens directly and checked 226 using 25 additional Rust runs with no clipboard value. Of 302 saves per editor, 16 differed.
+- Twelve separate `--bare` histories checked 24 saves per editor, including eight differences.
+- The [multiple-selection driver](../tests/parity/helix_clipboard.py) checked 38 cases with 306 direct frames, nine no-value controls and 135 clipboard effects. Across three client and owner pairings the private terminal checks covered 15 frames, four OSC 52 writes and two saves.
+
+The final development run passed all 43 groups against `7f2a213e0d81`, covering 151 clipboard histories, 55 register copies, 72 paste cases, 43 typed cases and 49 view histories. K1 passed `make check`, 22 focused sanitizer checks and the full 1,234-test sanitizer run.
+
 ### Copying a Helix register while keeping Select mode
 
 At `ece91b55` (tree `a3fb4d65`), press Space then `?`, choose `copy_between_registers` and enter two register names. For example, `ab` copies all fragments from `a` to `b`. K1 captures the source when the first key arrives. Escape cancels either prompt. The command palette keeps Select mode active through cancellation and copying.
@@ -218,6 +232,8 @@ Three new checks failed initially. The final build passed `make check`, 1,231 sa
 The final Mac development build also checked seven [Matchit](../tests/parity/matchit.py) cases for selecting around a match against `7f2a213e0d81`. It matched 42 screens directly, checked four #535 controls and verified 14 saves per editor.
 
 The frozen Apple Silicon archive at `ece91b55` (terminal SHA-256 prefix `193b138c8b73`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs passed 1,231 tests each. Of 653 process tests, 650 passed and three skipped in 283.513 seconds. Strict local signature verification and all hidden AppKit checks passed, including a 1080×680 capture. The benchmark took 2,209 ms for 100,000 moves and redraws with QEMU and comparisons active.
+
+The frozen terminal (`193b138c8b73`) repeated all 33 groups against `7f2a213e0d81`. The five suites matched the development counts and retained the same separate controls.
 
 ### Clearing a pending Vim count on a text click
 
