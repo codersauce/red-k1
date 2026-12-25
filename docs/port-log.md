@@ -196,6 +196,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking Vim operators against Rust examples
+
+The test-only change at `37135504` used K1 code from `1464279d`. An initial pass over 100 examples from 13 tables in the pinned Rust `tests/editing.rs` matched 1,140 grids and 200 disk checks. The expanded [source examples](../tests/parity/source_actions.json) added 45 default-key histories and cursor checks to 45 of 47 existing cases under review.
+
+The JSON now covers 216 Rust functions, 419 histories, 933 checks and 1,232 expected fields. Against the Rust key driver (`a4cedb5a045f`), the complete state comparison matched 1,947 of 1,953 steps directly. The six independent checks remained byte-identical to the earlier report.
+
+The [live operator driver](../tests/parity/vim_operator_edges.py) used 94 shared examples with 86 cursor expectations and ten additional cases with the source tests’ `DeleteToLineEnd` binding. These 104 histories matched 1,211 frames and 213 writes per editor against `7f2a213e0d81`. Five cases checked a second undo.
+
+All 35 groups of the full operator comparison passed on the Mac development build against each of complete Rust `80d78e10` and published Red 0.17.0. Each run covered 278 histories, 3,358 styled frames and 561 writes per editor. The frozen Mac terminal (`6f7660802671`) repeated the same counts against `7f2a213e0d81`.
+
+Five key suites for source actions, Vim keys, repeat, movement and prose recorded 20,500 direct matches and 123 independent controls with `a4cedb5a045f`. Those totals include the expanded source examples.
+
 ### Matching a plugin label’s click target to its displayed columns
 
 In a Mac test, a C1 control character in a plugin window bar shifted a click at column 10 from the `leaf` segment to `first`. At `1464279d` (tree `59762c3fcc24`), K1 removes controls from plugin bars, overlays and truncation markers before measuring their width. Nonbreaking spaces still occupy a column. The source view keeps visible markers for otherwise hidden edit targets. These were synthetic display checks.
