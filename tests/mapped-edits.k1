@@ -5,6 +5,45 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) an-unavailable-comment-action-preserves-the-next-visual-target() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = "alpha\nbeta\ngamma\n"
+    let b = a.install("words.txt", original, :none)
+    let map = config/parse("keys.visual_line.F6={ToggleCommentLines=2}\nclipboard.enabled=false").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+    test-editor/keys(a, ["V", "j", "<F6>"])
+    assert(a.mode is :lines)
+    assert-equals(a.msg, "no comment syntax configured for text")
+    assert(not b.data.dirty)
+    a.key("x")
+    assert(b.data.text.matches("gamma\n"))
+    a.key("u")
+    assert(b.data.text.matches(original))
+    test-editor/keys(a, ["g", "g", "V", "j", "g", "c"])
+    assert(a.mode is :normal)
+    assert(a.msg.is-empty())
+    assert(b.data.text.matches(original))
+  }
+
+  fn(test-runtime) a-mapped-range-excludes-its-end-line-only-once() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let original = "alpha beta gamma delta\n\nthird\n"
+    let b = a.install("words.txt", original, :none)
+    let range = "{start={line=0,character=0},end={line=2,character=0}}"
+    let map = config/parse("keys.visual.F6={FormatTextRange=$range}\ncommenting.text_width=13").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+    test-editor/keys(a, ["v", "j", "<F6>"])
+    assert(a.mode is :visual)
+    assert(b.data.text.matches("alpha beta\ngamma delta\n\nthird\n"))
+    assert-equals(a.view().cursor, a.text().start(2))
+    test-editor/keys(a, ["<Esc>", "u"])
+    assert(b.data.text.matches(original))
+  }
+
   fn(test-runtime) a-missing-definition-stops-the-binding-but-keeps-jumps-usable() {
     let a = editor/new()
     defer editor/destroy(a)

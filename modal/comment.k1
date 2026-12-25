@@ -90,11 +90,10 @@ ns for app {
     let lang = b.language-id()
     require self.comment-format() is :some format else {
       let name = if lang.is-empty() "unnamed buffer" else lang
-      if self.visual() self.normal() else self.notice("no comment syntax configured for $name")
+      self.notice("no comment syntax configured for $name")
       return :none
     }
     require parse-comment(format) is :some style else {
-      self.normal()
       self.notice("invalid comment syntax configured for $lang: expected exactly one %s placeholder")
       return :none
     }
@@ -105,6 +104,7 @@ ns for app {
     let t = self.text()
     if self.block-edit(self.active(), "Buffer is read-only") return
     require self.required-comment() is :some style else { return }
+    if first > last return
     let remove = true
     let common: ?string = :none
     for row in first.until(last + 1) {
@@ -114,7 +114,9 @@ ns for app {
       if not style.marked(line) { remove = false }
       if common.is-none() or indent < common.!.len() { common = :some line.take(indent) }
     }
-    require common is :some indent else { self.normal(); return }
+    // The caller owns any mode change. A custom Visual binding can
+    // leave the selection active even when no line needs an edit.
+    require common is :some indent else { return }
     let patches: list[doc/patch] = []
     for row in first.until(last + 1) {
       let line = t.line(row)

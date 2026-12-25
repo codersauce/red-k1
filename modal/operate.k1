@@ -102,6 +102,9 @@ ns for app {
         let head = t.caret-at(self.view().cursor)
         self.comment(first, last)
         if self.visual() {
+          // The built-in gc binding ends with EnterMode Normal. That
+          // second action also retires a routine comment notice.
+          if self.message-style is :notice and not self.vim.repeating self.say("")
           if not self.vim.repeating self.remember-area(self.view().anchor, workspace/byte-for(t, head.y, head.x))
           self.enter-normal()
         }

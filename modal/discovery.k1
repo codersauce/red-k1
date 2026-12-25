@@ -145,9 +145,11 @@ ns for app {
         let row = range.end.row
         let exclusive = row > first and range.end.scalar == 0
         let last = (if exclusive row - 1 else row).min(bottom)
-        if first <= last {
-          if name == "ToggleCommentRange" self.comment(first, last)
-          else self.format-range(first, last)
+        if name == "ToggleCommentRange" self.comment(first, last)
+        else if first <= last {
+          // The mapping has already resolved its exclusive end. Only
+          // FormatSelection also infers a boundary from an empty last row.
+          self.format-rows(first, last, self.format-width(), false)
         }
       },
       "ToggleCommentLines" -> {
