@@ -210,6 +210,8 @@ The final [wrapped jump tests](../tests/parity/wrapped_jumps.py) covered four te
 
 Before the final refactor, all 98 positions were also checked by deleting with `x`, saving, undoing and saving again. K1 and both Rust terminals wrote identical bytes in that check.
 
+**Frozen Mac comparison.** The `161d663` terminal (`f36e895749d0`) passed all 77 groups against `7f2a213e0d81`, with the earlier counts for the seven sets of scripts. The separate `make verify` run stopped at a Git reset timeout. Of 628 process tests, 624 passed, three skipped and one timed out.
+
 ### Keeping the next Vim edit on target after dragging in Insert mode
 
 Start with `abcdef`, press `i`, drag across `bcd` and press `d`. The file now reads `aef`. At `3816c65` (tree `02e11752`), Escape keeps the cursor on `e`, so the next `x` leaves `af`. The earlier K1 build left `ef`. A [focused test](../tests/text-mouse.k1) first found the cursor at offset zero instead of one.
@@ -250,6 +252,19 @@ The frozen `3816c65` Mac terminal also passed 39 of 39 groups against `7f2a213e0
 | [Movement](../tests/parity/movement.py) | 3,520 | 3 |
 | [Source actions](../tests/parity/source_actions.py) | 1,798 | 4 |
 | [Editor](../tests/parity/editor.py) | 1,263 | 0 |
+
+**Debian x86-64 terminal.** A loopback-only QEMU guest verified the source changes across 1,849 inputs at `3816c65`. It passed both self-checks, 22 keyboard checks and 1,034 tests in each ordinary, optimized and sanitizer run. The process suite passed 621 with seven skips in 555.880 seconds. Package `4ef939f99e2a` passed host verification. The built and installed executables matched (`2577dc6bf23e`) and each passed 63 replays.
+
+The guest completed all four comparisons against the complete Linux Rust `80d78e10` terminal (`3618bfeba7cc`).
+
+| Histories | Screens | Saves per editor |
+| --- | --- | --- |
+| 91 pointer histories | 1,271 direct, 39 from four repeated gestures and 36 separate column checks | 182 |
+| 6 Insert histories | 44 direct | 20 |
+| 8 position cases | 37 direct and 3 separate | 13 direct and 3 separate |
+| 4 register histories | 28 direct | 12 |
+
+The pointer checks recorded 118 clipboard requests in memory.
 
 ### Reporting the caret for rectangular selections on macOS
 
