@@ -2761,6 +2761,10 @@ The same locked offline release build took 122 seconds. The exact movement test 
 | Preserved release build | `01912d1f39a5cde96fa821b5e90ec3c9553cef04476e3f6dc9e922ef8a458122` |
 | Separate `red` executable after the test build | `2bbce36e8d0ee291f0f3fbb9d0b12b234fb29da08edb4e1b2326733d4f1e1b5d` |
 
+**December 25 source check at 20:55:09–20:56:02 UTC.** Rust Red advanced one commit from `119a2d73` to [`8afb7a30`](https://github.com/codersauce/red/commit/8afb7a307b29a633782d17abb68a08834c92ac5b). [PR #612](https://github.com/codersauce/red/pull/612) changed only `src/lsp/client.rs`, with 492 additions and 87 deletions. The changes track each writer’s backlog, govern replacement of full-document updates and handle Unix process sessions and cleanup. The Cargo files stayed unchanged.
+
+Locked checks still lacked `detty` 0.2.0 at both commits, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Only #551 remained open among the 11 tracked reports. This review covered source only. The editor comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
