@@ -209,6 +209,12 @@ Two of the first 12 join tests failed. A combined-character check also found the
 
 The final [join driver](../tests/parity/vim_joins.py) ran 167 histories against each of the complete Rust terminal and published Red 0.17.0. Each run checked 1,983 direct frames, 84 paired frames, 36 single-join controls, 40 marker frames and 334 K1 saves. A seven-case strict sample retained four join differences and three marker differences.
 
+The separate Mac development comparison against the complete Rust terminal passed 31 of 31 groups. It covered 152 mapped edits with 894 screens and 304 saves, ten binding histories with 62 screens and 20 saves, and 87 Ex screens. The 26 repeat histories covered 225 screens and 104 saves, including #535 and a short-change control. The 60 Visual restore histories checked 516 screens and 124 saves, including six #550 controls. Five Insert histories matched 52 screens and 20 saves per editor.
+
+**Apple Silicon archive.** The frozen `059071a` terminal (`92538048abe5`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,100 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 278.391 seconds. Strict signature verification and hidden AppKit checks passed with wheel and text input and a 1080×680 capture. The benchmark took 1,961 ms for 100,000 moves and redraws with a guest active.
+
+The frozen rerun passed 19 of 19 groups against `7f2a213e0d81`. It repeated all 167 join histories with the same screen, control and save counts.
+
 ### Restoring a Visual selection after formatting
 
 At `e29d6a8` (tree `7627689d`), Vim’s `gv` restores the original columns within the rows formatted by `gq`. A whole-line edit ends before the next untouched row. For example, select the lines `one` and `two` above `KEEP`, format with `gq`, restore with `gv` and delete. The [selection check](../tests/reflow.k1) verifies that `KEEP` survives, including after undo and redo.
