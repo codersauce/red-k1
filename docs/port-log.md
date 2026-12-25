@@ -193,6 +193,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking search highlights before the next redraw
+
+At `9df9c39` (tree `ce88cd72`), the bundled `cool_search` plugin clears the previous highlight on an ordinary Normal-mode cursor move or entry into Insert mode. A counted search such as `2n` keeps the latest match highlighted. A disabled or replaced plugin keeps its own behavior. The [frame driver](../tests/parity/search_frames.py) checks the first reply to each key.
+
+The first Mac development comparisons against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0 matched 18 of 28 immediate screen sequences and all 56 saves per editor. Subsequent runs matched 27 and then all 28 sequences, covering 452 frames per reference.
+
+The first change to the bundled listener passed 90 settled screen checks but missed two of 35 [event histories](../tests/parity/search_events.py). A typed repeat produced an extra clear, and events arrived in a different order on entry to Insert. Checks for pending input, explicit clearing and disabled or custom listeners initially passed seven of eight cases. The `fe` case sent an incorrect word-end indication. Both initial explicit `:noh` probes missed notifications.
+
+Before the final identity check, both references covered 64 histories with 1,020 direct frames, ten controls and 128 saves per editor. All ten control frames differed in the raw comparison. Another 26 multiple-cursor clipboard histories covered 372 frames, 26 events and 52 saves per editor. The focused run passed 28 process tests. The listener checks covered 45 histories with 336 reference events and 90 settled screens.
+
 ### Joining lines within the selected rows
 
 At `059071a` (tree `10be7c65`), a count on a Visual join applies once within the selected rows. A successful join returns to Normal mode, including when a function key invokes it. If joining or deleting text forms one combined character, the next edit starts after that character.
