@@ -196,7 +196,11 @@ Both new [scroll tests](../tests/scroll.k1) failed before the change. All 21 foc
 
 The [mapped viewport checks](../tests/parity/mapped_viewport.py) ran against complete Rust `80d78e10` (`7f2a213e0d81`) on the final Mac development build and against published Red 0.17.0 on an earlier candidate. Each run covered 81 histories, 549 direct screen matches, 48 separately checked screens and 162 writes per editor. Eight extra Rust runs used a separate line-scroll binding to check the intended bottom position.
 
-The final development comparison against the complete terminal passed 33 groups. These included 77 [scrolling histories](../tests/parity/scrolling.py) with 971 direct screen matches, three separate first-row checks and 24 saves.
+An earlier run passed 31 of 32 groups with seven differing frames after `H`, `M` or `L`. A separate run passed 18 of 21 mapped groups, with differences in wrapped paging and an expectation for a count prefix. All 13 focused groups then passed.
+
+Two broader development runs passed 42 of 44 groups and 40 of 43 groups. The first missed horizontal insertion and history cases. The second missed line, remap and horizontal cases. Each of the five passed three unchanged repeats. Delaying driver reads by 220 ms reproduced four misses covering line movement, remapping, horizontal scrolling and Insert followed by undo and `X`. All four passed using the existing waits for replies. The original causes remain open. The horizontal mapping checks also verify modes and writes after edits.
+
+The final development comparison against the complete terminal passed 33 of 33 groups. These included 77 [scrolling histories](../tests/parity/scrolling.py) with 971 direct screen matches, three separate first-row checks and 24 saves. A separate run passed 23 of 23 groups for windows, editor views, mouse scrolling and history. The broader runs were not repeated as a single suite.
 
 **Jumps on wrapped lines.** In the initial protocol v5 checks, 26 of 160 histories matched the expected positions across three steps. After all 160 matched, adding edits exposed 16 differences on undo screens even though all saved bytes matched.
 
