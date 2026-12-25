@@ -205,6 +205,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Applying repository exclusions in file and text searches
+
+At `bc8e6b70` (tree `79124880`), K1 uses `info/exclude` in directory listings, the file picker, filename searches and content searches. It resolves a relative `gitdir` from the checkout and a relative `commondir` from the Git directory. Without `commondir` it uses that Git directory directly.
+
+An unreadable child directory no longer hides matches in its siblings. An explicitly selected unreadable root still reports an error. With ignore filtering on, a nested checkout pointing to another share stays selectable as a directory. Opening it directly can show its local files. The Agent scan retains its existing workspace boundary.
+
+The [Mac development comparison](../tests/parity/worktree_excludes.py) ran directory, filename and content queries twice per editor across 21 local layouts. Sixteen matched the [isolated workspace build](#upstream-source-and-dependency-check) directly. Five used independent checks with Git and an equivalent Rust checkout. The strict run retained those five differences.
+
+An early fixture compared two spellings of the temporary directory. The driver now resolves the directory first. Another path contained an unintended match in the folder name. The final cases used `one`, `a/b/one` and the root. The [worker tests](../tests/worktree_excludes_test.py) allowed entry into a directory without permission to list it and verified that the worker avoided a blocking read on a named pipe.
+
+K1 passed `make check` and 1,283 sanitizer tests. The process run passed 24 with one platform skip for an invalid filename. A wider development run passed 30 of 30 groups against `7f2a213e0d81` before the final unreadable-child change.
+
 ### Checking a path before opening an automatic preview
 
 At `eb84d451` (tree `64ec4ab9`), K1 checks a supplied path before resolving it or reading metadata. It skips picker previews on other network shares and leaves blocked Markdown images as text. On Windows, an image on the document’s own share can use a relative path. Explicit network image paths remain restricted even on the same share. Opening a file directly with `:e` remains available.
@@ -3042,9 +3054,11 @@ The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin r
 
 The [preview preparation script](../tests/parity/prepare_preview_reference.py) at `eb84d451` verifies tree `c7703702`. A separate locked offline cross-build for `x86_64-unknown-linux-gnu` used the same tree, the original `80d78e10` Cargo files and three jobs. It took 140 seconds and produced an ELF terminal with SHA-256 `72ea4cbfef0fc9df229e7adb04da9573d0908bd1260500c24a3d718860bb6e82`. This step covered compilation only.
 
-**Separate Rust workspace search trial for #617.** Two checks verified tree `1ffcdaa76d66748af4568eb93f37ac40b53f49da`. This trial covered 11 files, including the #589 change in `workspace_paths.rs` and selected `61a8e0b5` changes to workspace search, utilities, local paths, directory traversal and inline context. It excluded Flare and the complete newer Rust editor.
+**Separate Rust workspace search trial for #617.** The [workspace preparation script](../tests/parity/prepare_walk_reference.py) reproduces the isolated source. Two checks verified tree `1ffcdaa76d66748af4568eb93f37ac40b53f49da`. This trial covered 11 files, including the #589 change in `workspace_paths.rs` and selected `61a8e0b5` changes to workspace search, utilities, local paths, directory traversal and inline context. It excluded Flare and the complete newer Rust editor.
 
 The locked offline Mac build used Rust 1.99.1 and three jobs and took 147 seconds. The terminal SHA-256 was `a5eea4c4dae9595e08eae569efc3db2e3d400708aa100fe55ff4f48aec11c73d` and stayed unchanged after eight selected library tests passed with 3,510 filtered out.
+
+A separate Linux x86-64 cross-build of the same tree used three jobs and took 153 seconds. The terminal SHA-256 was `61d6fb713836377f20dd1664b44a086566046268d72a09fb47d58e75c69bfde9`. Only static checks were recorded at this step.
 
 ### Editing a multiline draft
 
