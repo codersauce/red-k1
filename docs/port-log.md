@@ -221,6 +221,19 @@ K1 passed 24 focused tests, `make check` and 1,147 sanitizer tests.
 
 A separate invocation without case arguments on that same development build passed 38 cases with 315 grids and 135 clipboard effects. Three client and owner pairings checked 15 terminal frames, four OSC 52 writes and two saves. These results are separate from the 49 groups.
 
+**Apple Silicon archive.** The frozen `dc09ead0` build (terminal SHA-256 prefix `038264fe1822`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,147 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 298.487 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,180 ms for 100,000 moves and redraws with a guest and other checks running.
+
+The frozen terminal repeated all 47 groups against `27466a6789e8` with the same counts and controls for the 155 register and 125 deletion histories. Against the complete pinned terminal (`7f2a213e0d81`), the frozen run passed all 50 groups, including the entire Helix clipboard driver alongside the 49 earlier groups.
+
+| Frozen suite against the pinned terminal | Histories | Screen and event checks | Writes per editor |
+| --- | ---: | --- | ---: |
+| Vim Insert | 78 | 791 grids | 312 |
+| Vim clipboard | 126 | 1,539 grids and 118 callbacks | 252 |
+| Line registers | 18 | 197 direct screens and 19 controls | 36 including three raw differences |
+| Helix clipboard | 38 | 315 grids and 135 effects | Three pairings also checked 15 frames, four OSC 52 writes and two saves |
+
+The Intel Mac terminal and desktop (`995fba7de0c5`, `09e1712b0876`) and Windows x64 console and GUI (`dfdc03092e71`, `7f26e9175e29`) passed static checks without execution.
+
 ### Reporting the first POSIX shutdown signal
 
 At `accef856` (tree `977761e0`), K1 retains the first close request when the shell and terminal send more than one signal. After saving recovery data and restoring the terminal, K1 reports the first signal to the parent.
