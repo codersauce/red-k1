@@ -212,6 +212,10 @@ The final Mac development comparison passed all 54 groups against `7f2a213e0d81`
 | [Text objects](../tests/parity/vim_objects.py) | 55 | 365 | 110 | |
 | [Prose](../tests/parity/prose_writes.py) | 74 | 538 | 148 | Frame count includes 33 CRLF controls |
 
+The frozen Apple Silicon archive at `6236e2f` (terminal SHA-256 prefix `df2350f32de7`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,088 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 282.642 seconds. Strict signature verification and hidden AppKit checks passed with wheel and text input and a 1080×680 capture. The benchmark took 2,045 ms for 100,000 moves and redraws with a guest and other checks running.
+
+The Intel Mac terminal (`aff00cdc00c0`) and desktop (`2da9867476ce`) and the Windows x64 console (`02a1267a893e`) and GUI (`5888b4f8639b`) passed static checks without execution.
+
 ### Leaving the current Vim line intact when a motion is blocked
 
 At `e190491` (tree `1ab0d63e`), `dk` on the first line stops when the cursor cannot move up. The earlier K1 build deleted that line. On an empty line, `C` and `c$` enter Insert mode while preserving the previous yank and avoiding an empty clipboard write.
