@@ -200,7 +200,11 @@ The complete Rust run also covered 78 other Markdown histories with 643 matching
 
 The frozen Apple Silicon archive at `d706b65` (terminal SHA-256 prefix `c929bc9a75f7`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs each passed 1,029 tests. The process suite passed 625 with three skips in 274.603 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,055 ms for 100,000 moves and redraws with overlapping builds and guest activity.
 
-The `d706b65` terminal and desktop cross-builds passed static checks for Intel Mac (`c8804192ccd8`, `f38c64050700`) and Windows x64 (`9fb0b950fe65`, `d426646e359a`). These checks did not run the applications.
+The same Mac archive passed 28 of 28 groups against `7f2a213e0d81`. The driver split the earlier 23 groups differently. The histories, screen and save counts, and separate checks remained the same.
+
+The `d706b65` terminal and desktop cross-builds passed static checks for Intel Mac (`c8804192ccd8`, `f38c64050700`) and Windows x64 (`9fb0b950fe65`, `d426646e359a`). The Intel Mac checks were static only.
+
+An offline Wine 8 guest ran those Windows binaries and repeated all seven checksum checks. Keyboard, Helix, shell, file and tool checks passed, along with ten exports, seven file associations and Lua filetype checks. Session tests covered 26 cleanup folders, recovery of a prepared 1,010-byte draft and names that differed by case. The host verified the 1072×634 frame (`3a5ad5411547`) and 160×168 picture (`bca9a0ddd72b`). This run covered neither native Windows nor wheel input.
 
 **Layout time and scratch space.** An optimized Mac helper compared the development code just before reserving space for lists with the final code at `d706b65`. All 645 K1 inputs outside the tests matched the final revision. Each width used 11 alternating pairs of processes. Each process ran one warm-up batch and five measured batches of four layouts each. The times below are medians of the process medians, in microseconds per layout.
 
