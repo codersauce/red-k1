@@ -230,7 +230,7 @@ The clean Apple Silicon archive at `a8c55cdf` (terminal SHA-256 prefix `ffdc9746
 | Inline suggestions | 16 menu histories with 62 styled screens, six command histories with 42 screens | Provider counts checked at each step |
 | Ordinary completion | 117 of 117 screens | |
 | Command acceptance | 53 histories and 445 screens including 85 fallbacks | 153 saves, 22 commands and 25 separately checked differences |
-| Completion resolution | 43 histories, 363 direct screens and 12 controls | 124 writes per editor, 84 matching requests, four extra K1 requests and nine separately checked differences |
+| Completion resolution | 43 histories, 363 direct screens and 12 controls | 124 writes per editor, 84 matching requests, four extra K1 requests and no unresolved differences |
 | Helix completion | 442 screens | 79 requests and 65 saves |
 | Vim multiple-cursor completion | 30 histories and 472 screens | 156 saves |
 
