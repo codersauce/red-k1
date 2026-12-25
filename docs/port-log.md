@@ -188,6 +188,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping a Vim count with its binding
+
+At `d57bcd8` (tree `558d59cd`), a resolved binding consumes the count even when its action takes no count. A count repeats a whole sequence, including any repetition inside it. For example, with F6 bound to a vertical split, `2` then F6 creates two new panes. The next `i!` inserts one exclamation mark. Moving a divider requires an active resize.
+
+The initial Mac comparison at `161d663` against complete Rust `80d78e10` (`7f2a213e0d81`) matched 62 of 130 cases. The 68 differences included 46 file differences, with 41 extra insertions. All three new [unit tests](../tests/binding-counts.k1) failed before the change and passed afterward. An early candidate matched all 130 cases against both the complete Rust terminal and published Red 0.17.0.
+
+The final Mac development build included the Git warning changes at `6aff307`. It passed `make check`, 1,043 sanitizer tests and 63 comparison groups against the complete terminal. The per-key checks recorded 7,551 direct matches and seven separate controls.
+
+The expanded [count comparisons](../tests/parity/mapped_counts.py) covered 138 histories against each Rust reference. Each run matched 2,996 styled frames and 276 saves per editor. The checks covered pane movements, action lists, notices, saves, the next edit and undo. A temporary profile let the driver check which theme changes persisted after a preview.
+
 ### Reporting a Git check cancelled by a file reload
 
 At `6aff307` (tree `c0434943`), reloading a file during a Git hunk check discards the outdated callback and its effects. The editor can still show “Git target changed. Select the lines again.” It does so only if the original pane, document and last input still match.
