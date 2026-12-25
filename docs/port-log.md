@@ -188,6 +188,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Opening a picker from a Vim binding
+
+At `15679b7` (tree `ba9009d2`), a mapped picker keeps filter input in the list and restores the opening mode when it closes. For example, this binding opens two choices. Enter sends the selected string to `picker:selected:823`.
+
+```toml
+keys.normal.F12 = { OpenPicker = ["Choose", ["alpha", "beta"], 823] }
+```
+
+The list displays tabs and line breaks as escapes. A [Lua subscriber](../tests/parity/mapped_picker_events.py) receives the original string. The event checks also cover selection changes, cancellation and recalled queries.
+
+In the first 68 Mac development histories, 29 pairs of saved files differed. The next check matched the file bytes, followed by a run matching 1,052 screens. The expanded [picker comparisons](../tests/parity/mapped_pickers.py) ran against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each covered 146 histories, 2,289 direct screen matches, two separately checked screens and 292 saves per editor including undo. A separate 13 histories checked 17 subscriber events per editor against each reference.
+
+Before the final settings change, all 48 groups passed, including 77 Lua and 58 RPC histories. K1 passed 1,048 sanitizer tests. Two settings cases then needed missing defaults. After the correction, all 228 [overrides](../tests/parity/settings.py) matched against each reference. K1 passed `make check` and 13 focused checks. All 17 mapped groups passed against the complete terminal.
+
+### Checking local Helix change motions
+
+The scope and test update at `6f7bc39` used the frozen Mac `67bc731` build. The [six direct motions](../tests/plugin_git_test.py) left the checkout filter idle and preserved the cursor, file and index. The checks also covered stopping a macro and navigating ordinary changes. All nine [Helix comparison groups](../tests/parity/helix_changes.py) passed against complete Rust `80d78e10`, with 52 histories, 340 styled screens and 109 saves per editor.
+
 ### Showing temporary labels on the triggering frame
 
 At `67bc731` (tree `ff96e875`), a `BufferText` binding draws a label for one frame. Coordinates start at zero, so column 1 places the first character in the second cell. A negative column clips text at the left edge. Labels in one action list appear together even after a cursor movement. The command row stays clear. Drawing leaves the document, selection and undo history unchanged.
