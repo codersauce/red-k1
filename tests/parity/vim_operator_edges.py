@@ -40,6 +40,14 @@ for action in ("d", "c", "y"):
                        ("repeat", "n"), ("reverse", "N"), ("unset", "'Z"), ("bar", "|")):
         add(f"blocked-{action}-{label}", "word\n", (action, key), "word\n")
 
+for kind, forward, backward in (("sentence", ")", "("), ("paragraph", "}", "{")):
+    for op in ("d", "c", "y"):
+        add(f"blocked-{op}-{kind}", "one.\nTwo!\n", (op, backward), "one.\nTwo!\n")
+    for op in ("d", "c"):
+        add(f"trailing-{op}-{kind}", "one two\nmore\n", ("w", op, forward), "one ")
+        add(f"counted-{op}-{kind}", "one.\nTwo!\n", (op, "2", forward), "")
+        add(f"final-{op}-{kind}", "end", ("$", op, forward), "en")
+
 for name, source, steps, saved in (
     ("space", "á🌊b", ("d2 ",), "b"),
     ("backspace", "á🌊b", ("l", "d", "<BS>"), "🌊b"),

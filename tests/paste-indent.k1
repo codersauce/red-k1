@@ -21,6 +21,59 @@
     check("fn run() {\n$tail", pasted, "fn run() {\n$expected$tail")
   }
 
+  fn bind-paste(a: *editor/app) {
+    let map = config/parse("keys.normal.Q=\"Paste\"\nkeys.normal.F12=\"Paste\"\nclipboard.enabled=false").!
+    a.explicit = map
+    a.config = config/BUILTIN.merge(map)
+  }
+
+  fn(test-runtime) a-blank-line-put-at-eof-restores-the-same-column-on-redo() {
+    for key in ["p", "Q", "<F12>"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let t = a.install("line.txt", "\n  abc", :none).data.text.&
+      bind-paste(a)
+      test-editor/keys(a, ["y", "y", "G", key])
+      let direct = key == "<F12>"
+      let expected: size = if direct 3 else 1
+      assert-equals(a.view().cursor, expected)
+      test-editor/keys(a, ["u", "<C-r>"])
+      assert(t.matches("\n  abc\n"))
+      assert-equals(a.view().cursor, expected)
+      a.key("x")
+      assert(t.matches(if direct "\n  bc\n" else "\n abc\n"))
+      test-editor/keys(a, ["u", "u"])
+      assert(t.matches("\n  abc"))
+    }
+  }
+
+  fn(test-runtime) a-blank-crlf-register-adds-a-complete-separator() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let t = a.install("line.txt", "\r\nabc", :none).data.text.&
+    bind-paste(a)
+    test-editor/keys(a, ["y", "y", "G", "p"])
+    assert(t.matches("\r\nabc\r\n"))
+    assert-equals(a.view().cursor, 2)
+    a.key("x")
+    assert(t.matches("\r\nbc\r\n"))
+    test-editor/keys(a, ["u", "u"])
+    assert(t.matches("\r\nabc"))
+  }
+
+  fn(test-runtime) direct-linewise-paste-finds-the-first-nonblank() {
+    for indent in ["  ", "\t ", " "]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let t = a.install("line.txt", "${indent}abc\nxyz", :none).data.text.&
+      bind-paste(a)
+      test-editor/keys(a, ["y", "y", "G", "<F12>"])
+      assert-equals(a.view().cursor, t.start(2) + indent.len())
+      a.key("x")
+      assert(t.matches("${indent}abc\nxyz\n${indent}bc"))
+    }
+  }
+
   fn(test-runtime) visual-line-paste-follows-the-reindented-text-in-both-directions() {
     let body = "            go();\n        }\n    }\n    x();\n    y();\n}\n"
     let source = "fn update() {\n    if ready() {\n        if again() {\n$body"

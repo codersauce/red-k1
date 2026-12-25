@@ -35,6 +35,23 @@ def cases():
         for start, op, obj in product(starts, ("d", "v", "c", "y", "d2", "d3", "2d2"), ("is", "as", "ip", "ap")):
             keys = [*start, *op, *obj, *TAIL.get(op, []), "u", "<C-r>"]
             yield dict(id=f"prose-{label}-{start}{op}{obj}", initial=text, keys=keys)
+    # Reuse the register before undo. A characterwise range and a
+    # whole-row range may remove the same bytes but paste differently.
+    for label, text, start in (
+        ("final", "one two\nmore\n", "w"),
+        ("no-eol", "one two\nmore", "w"),
+        ("single", "a. b", ""),
+        ("cluster", "a. é", ""),
+        ("empty", "", ""),
+        ("newline", "\n", ""),
+        ("indent", "\n  more", "G"),
+        ("gap", "one.\n\ntwo\n", ""),
+        ("last-gap", "word\n\n", ""),
+        ("crlf", "one\r\ntwo\r\n", "j"),
+    ):
+        for op, motion in product(("d", "c", "y"), (")", "(", "}", "{", "2)", "2}")):
+            keys = [*start, op, *motion, *TAIL.get(op, []), "u", "<C-r>"]
+            yield dict(id=f"boundary-{label}-{op}{motion}", initial=text, keys=keys)
     for label, (text, starts) in WORDS.items():
         for start, end, op in product(starts, ("ge", "gE"), ("d", "c", "y", "d2", "2d", "gu", "gU")):
             suffix = {"y": ["p"], "c": ["T", "<Esc>"]}.get(op, [])

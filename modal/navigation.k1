@@ -105,7 +105,15 @@ ns for app {
     for 0.until(count) {
       let from = self.location-here()
       let at = if section paragraph(t, from.byte, forward, steps) else sentence(t, from.byte, forward, steps)
-      if editing { self.destination(at, false, false, numbered = true); return }
+      if editing {
+        // Forward prose motions include the final grapheme or trailing
+        // newline. Other stops use the exclusive column-zero rule.
+        let inclusive = forward and (at == t.len() or
+          (at < t.end(t.row(at)) and next-byte(t, at) == t.len()))
+        if at == from.byte and not inclusive self.resolve-target(:none)
+        else self.destination(at, inclusive, false, numbered = true)
+        return
+      }
       self.moved(at)
       if self.view().cursor == from.byte break
       self.view().jumps.remember(from)

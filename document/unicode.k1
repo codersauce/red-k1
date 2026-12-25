@@ -134,6 +134,12 @@ fn leading-bytes(text: string): size {
   first
 }
 
+// A first-nonblank motion on an all-white row stays at column zero.
+fn first-nonblank(text: string): size {
+  let first = leading-bytes(text)
+  if first == text.len() 0 else first
+}
+
 fn trim-end(text: string): string {
   let end = text.len()
   while end > 0 {

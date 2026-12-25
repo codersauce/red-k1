@@ -128,6 +128,19 @@ CASES = {
 }
 
 
+# A printable Paste mapping follows Vim's column-zero put. A function
+# key invokes the action directly. Delete once to expose its destination.
+for key in ("p", "Q", "<F12>"):
+    for label, source, pasted, direct, vim in (
+        ("indent", "  foo\nbar", "  foo\nbar\n  foo", "  foo\nbar\n  oo", "  foo\nbar\n foo"),
+        ("blank", "\n  bar", "\n  bar\n", "\n  ar\n", "\n bar\n"),
+        ("spaces", "  \nbar", "  \nbar\n  ", "  \nbar\n ", "  \nbar\n "),
+    ):
+        CASES[f"line-{label}-{key}"] = Case(
+            ("yyG", key, "x"), direct if key == "<F12>" else vim, source, pasted,
+            reads=0, writes=(), flags=("clipboard.enabled=false", 'keys.normal.F12="Paste"', 'keys.normal.Q="Paste"'),
+        )
+
 # Bind the action by itself, without an implicit mode change. Compare
 # both directions of the in-memory clipboard protocol before saving.
 BLOCK_SOURCE = "abc\nABC\n"

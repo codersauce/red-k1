@@ -1,4 +1,33 @@
 #if k1/test ns test-prose {
+  fn(test-runtime) a-forward-operator-keeps-the-final-separator-in-its-register() {
+    for motion in [")", "}"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let text = "one two\nmore\n"
+      let b = a.install("words", text, :none)
+      test-editor/keys(a, ["w", "d", motion])
+      assert(b.data.text.matches("one "))
+      assert-equals(a.vim.registers.[0].value, "two\nmore\n")
+      assert(not a.vim.registers.[0].lines)
+      a.key("u")
+      assert(b.data.text.matches(text))
+      a.key("<C-r>")
+      assert(b.data.text.matches("one "))
+    }
+  }
+
+  fn(test-runtime) a-blocked-backward-sentence-or-paragraph-keeps-normal-mode() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("text", "one. two", :none)
+    for motion in ["(", "{"]: span[string] {
+      test-editor/keys(a, ["c", motion])
+      assert(a.mode is :normal)
+      assert-equals(a.msg, "invalid operator motion")
+      assert(not b.data.dirty)
+    }
+  }
+
   fn(test-runtime) a-counted-inner-sentence-includes-the-gap-before-the-next-sentence() {
     let t = doc/text/new("One.)\"  Two!  Three?")
     defer t.destroy()

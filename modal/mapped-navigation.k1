@@ -36,8 +36,7 @@ ns for app {
         let row = t.row(cursor)
         let line = t.line(row)
         let at = if name == "MoveToFirstLineChar" {
-          let first = unicode/leading-bytes(line)
-          if (first == line.len()) 0 else first
+          unicode/first-nonblank(line)
         } else {
           let body = unicode/trim-end(line)
           unicode/previous(line, if (body.is-empty()) line.len() else body.len())

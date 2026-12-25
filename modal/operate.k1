@@ -257,7 +257,11 @@ ns for app {
       if self.edit(lines.at, lines.at, lines.text) {
         let direct = put.kind is :direct
         let first = t.row(if direct lines.cursor else lines.at)
-        self.place-put(put, first, lines.cursor, if direct reg.value else lines.text, true)
+        // Pasting a blank line at EOF can add just a separator.
+        // Resolve the visible row before choosing a column.
+        let visible = t.row(lines.cursor).min(t.rows() - 1)
+        let cursor = t.start(visible) + (if direct unicode/first-nonblank(t.line(visible)) else 0)
+        self.place-put(put, first, cursor, if direct reg.value else lines.text, true)
       }
       if began self.commit-vim-edit()
       return
