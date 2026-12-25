@@ -195,6 +195,8 @@ The initial Mac development run passed 20 of 21 [character reference cases](../t
 
 The complete Rust comparison also passed 11 related groups. The 92 [Markdown table histories in source files](../tests/parity/markdown_tables.py) covered 630 matching screens, 39 separate checks and 40 saves per editor. K1 passed 12 focused checks, 27 process tests and 1,022 sanitizer tests.
 
+The frozen Apple Silicon archive at `e43564d` (terminal SHA-256 prefix `1f6064e8ebbe`) passed self-check, 22 keyboard checks, 63 replays and 1,022 tests in each ordinary, optimized and sanitizer run. Of 628 process tests, 625 passed and three skipped in 265.633 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,347 ms for 100,000 moves and redraws with a guest and other checks running.
+
 ### Copying lists and following links in quoted replies
 
 At `1357f30` (tree `ec16f3c4`), selections keep the displayed list numbers, indentation, task boxes and link labels. The quotation bars stay on screen. In a reply containing `<em>src/main.rs</em>`, the next-link command `]l` can visit the file path and skips the closing tag.
