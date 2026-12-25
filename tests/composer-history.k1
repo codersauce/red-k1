@@ -1,0 +1,110 @@
+#if k1/test ns test-composer-history {
+  use composer/state
+  use std/json/json
+
+  fn input(draft: *state, keys: span[string]) {
+    for key in keys {
+      let mark = mem/current-arena().mark()
+      if not draft.panel-input(key, false, 32) assert(draft.key(key, false, 32) is :editing)
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn(test-runtime) the-query-preview-and-selection-are-separate-from-the-undo-tree() {
+    let draft = state.0
+    defer draft.close()
+    draft.begin(1, "new 🌊 idea", [:str "old note", :str "test\nold plan", :str "old note"])
+    let a = draft.area.!
+    let d = a.active().data.&
+    input(draft.&, ["<Left>", "<Left>"])
+    let pos = a.view().cursor
+    let version = d.revision
+    input(draft.&, ["<C-r>", "o", "l", "d", "<Up>"])
+    assert-equals(draft.reverse.status(), "2/2 matches")
+    let preview = draft.panel-layout(32)
+    assert-equals(preview.lines.[1].text, "↳ old plan")
+    assert(a.text().matches("new 🌊 idea"))
+    assert-equals(a.view().cursor, pos)
+    assert-equals(d.revision, version)
+    input(draft.&, ["<C-g>"])
+    assert(not draft.reverse.open)
+    assert-equals(d.revision, version)
+    input(draft.&, ["<C-r>", "p", "l", "a", "n", "<Enter>"])
+    assert(a.text().matches("test\nold plan"))
+    input(draft.&, ["<C-z>"])
+    assert(a.text().matches("new 🌊 idea"))
+    assert-equals(a.view().cursor, pos)
+  }
+
+  fn(test-runtime) new-history-invalidates-the-old-choice-and-preserves-the-editor() {
+    let draft = state.0
+    defer draft.close()
+    draft.begin(1, "original", [:str "old choice"])
+    let a = draft.area.!
+    input(draft.&, ["<C-r>", "c", "h"])
+    assert-equals(draft.reverse.status(), "1/1 matches")
+    draft.set-history([:str "new choice"])
+    input(draft.&, ["<Enter>"])
+    assert(draft.reverse.open)
+    assert-equals(draft.reverse.status(), "history changed")
+    assert(a.text().matches("original"))
+    input(draft.&, ["<C-r>", "<Enter>"])
+    assert(a.text().matches("new choice"))
+    input(draft.&, ["<C-r>", "<Up>"])
+    draft.set-history([])
+    input(draft.&, ["<Enter>", "<Esc>"])
+    assert(a.text().matches("new choice"))
+  }
+
+  fn(test-runtime) restore-cannot-replace-an-active-history-query-in-an-empty-prompt() {
+    let draft = state.0
+    defer draft.close()
+    draft.begin(1, "", [:str "previous"])
+    input(draft.&, ["<C-r>", "p"])
+    draft.restore("stale", 3)
+    assert(draft.area.!.text().matches(""))
+    assert-equals(draft.reverse.query.text, "p")
+    input(draft.&, ["<Esc>"])
+    assert(draft.area.!.text().matches(""))
+  }
+
+  fn(test-runtime) invalid-pastes-cannot-accept-a-previous-result() {
+    let draft = state.0
+    defer draft.close()
+    draft.begin(1, "original", [:str "match"])
+    for invalid in ["a\0z", editor/repeated("z", composer/LIMIT)]: span[string] {
+      input(draft.&, ["<C-r>", "m"])
+      assert(draft.panel-input(invalid, true, 32))
+      input(draft.&, ["<Enter>"])
+      assert(draft.reverse.rejected)
+      assert(draft.area.!.text().matches("original"))
+      input(draft.&, ["<Esc>"])
+    }
+  }
+
+  fn(test-runtime) browsing-stops-at-fifty-unique-entries-and-releases-replaced-prompts() {
+    let live = lifetime/census/live
+    let draft = state.0
+    let items: list[json] = [:str " ", :str "note 0"]
+    for i in 0.until(52) { items.append(:str "note $i") }
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      draft.begin(i + 1, "draft", items.as-span())
+      assert-equals(draft.history.len(), 50)
+      input(draft.&, ["<Left>", "<Up>", "<Up>", "<Down>", "<Down>"])
+      assert-equals(draft.area.!.view().cursor, 4)
+      draft.remember("note 8")
+      assert-equals(draft.history.[0], "note 8")
+      assert-equals(draft.history.[1], "note 0")
+      input(draft.&, ["<C-r>", "n"])
+      assert-equals(draft.reverse.total, 50)
+      for 0.until(55) { input(draft.&, ["<Up>"]) }
+      assert-equals(draft.reverse.entry(draft.history).!, "note 49")
+      draft.clear()
+      assert(not draft.reverse.open)
+      draft.close()
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(lifetime/census/live, live)
+    }
+  }
+}

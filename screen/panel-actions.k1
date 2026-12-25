@@ -37,6 +37,7 @@ fn panel-mode(layer: *view): string {
     require layer.transcript-selection is :some mark else { return "SCROLLBACK NORMAL" }
     return if mark.linewise "SCROLLBACK VISUAL LINE" else "SCROLLBACK VISUAL"
   }
+  if layer.composer.reverse.open return "REVERSE SEARCH"
   let draft = layer.composer.area.!
   if draft.mode is :search return "SEARCH"
   if draft.visual() return "VISUAL"
@@ -144,7 +145,9 @@ fn draw-panel-footer(f: *screen/frame, layer: *view, bounds: editor/transcript-g
     let label = if layer.top == 0 "↑ history" else if bounds.offset == 0 "↓ more" else "↑↓ more"
     items.append(editor/bar-action(label, 2))
   }
-  let status = if layer.composer.status.non-empty() layer.composer.status else layer.hint
+  let status = if layer.composer.status.non-empty() layer.composer.status
+               else if layer.composer.reverse.open layer.composer.reverse.status()
+               else layer.hint
   let layout = editor/status-bar(width, mode, mode, items.as-span(), status)
   editor/draw-surface-bar(f, x, y, width, layout)
 }

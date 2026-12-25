@@ -20,6 +20,7 @@ fn text-panel(
     "SetTextPanelComposerHistory" -> layer.composer.set-history(value/elements(second)),
     "SetTextPanelComposerState" -> {
       layer.disabled = not value/yes(second, true)
+      if layer.disabled layer.composer.reverse.close()
       layer.hint = layer.hint-storage.store(value/str(third, ""))
     },
     "ClearTextPanelComposer" -> layer.composer.clear(),

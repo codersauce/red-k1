@@ -125,9 +125,9 @@ ns for app {
       return
     }
     let pane-key = (not paste) and (key == "<Tab>" or key == "<S-Tab>" or key == "<C-c>" or key == "<C-w>")
+    let width = (layer.dock.box.width - 4).max(1)
     if (not pane-key) and (not layer.disabled) and layer.region is :prompt and
-       layer.composer.area is :some draft and draft.mode is :search {
-      let _ = layer.composer.key(key, paste, (layer.dock.box.width - 4).max(1))
+       layer.composer.panel-input(key, paste, width) {
       self.panel-notice(w, layer, "composer_input")
       return
     }
@@ -219,7 +219,7 @@ ns for app {
     if layer.disabled or not layer.region is :prompt return
     require layer.composer.area is :some draft else { return }
     self.say("")
-    if layer.composer.key(key, paste, (layer.dock.box.width - 4).max(1)) is {
+    if layer.composer.key(key, paste, width) is {
       :cancel -> {
         focus-transcript(layer, false)
         self.panel-notice(w, layer, "composer_blur")
@@ -228,6 +228,7 @@ ns for app {
         let text = draft.text().contents()
         let message = panel-event(layer, "submit", :some text)
         if not self.send-prompt(w, text, message) return
+        layer.composer.remember(text)
         layer.composer.clear()
         layer.scrollback-held = false
         layer.top = 0
@@ -282,6 +283,7 @@ fn transcript-updated(layer: *view, cursor: ?size) {
 }
 
 fn focus-transcript(layer: *view, initialize: bool) {
+  layer.composer.reverse.close()
   cancel-transcript-search(layer)
   layer.transcript-selection = :none
   layer.transcript-press = :none

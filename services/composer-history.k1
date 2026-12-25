@@ -1,0 +1,150 @@
+// Docked prompts browse the history supplied by their owner. The search
+// field and its preview never become draft text until the user accepts.
+ns composer
+use document/literal-search
+
+let HISTORY_LABEL: string = "Search prompts: "
+
+type reverse-search = {
+  open: bool,
+  rejected: bool,
+  refreshed: bool,
+  query: editor/text-field,
+  storage: lifetime/bytes,
+  hits: array[u8, 50],
+  total: size,
+  selected: size
+}
+
+ns for reverse-search {
+  fn close(*self) {
+    self.storage.release()
+    self.* = .0
+  }
+
+  // The prompt owns the strings. Rebuild their indices on every new
+  // publication and let the user select a match from that version.
+  fn filter(*self, history: span[string]) {
+    let term = self.query.text
+    self.selected = 0
+    self.refreshed = false
+    self.total = 0
+    let scan = literal-search/new(term)
+    for entry in history {
+      let found = term.is-empty()
+      if not found {
+        scan.matched = 0
+        for c in entry {
+          if scan.accept(c, false) { found = true; break }
+        }
+      }
+      if found {
+        self.hits.[self.total] = it-index.low[u8]
+        self.total = self.total + 1
+      }
+    }
+    if self.total > 0 and term.non-empty() { self.selected = 1 }
+  }
+
+  fn refresh(*self, history: span[string]) {
+    if not self.open return
+    // The pending Enter belongs to this search even if its match
+    // disappears. Returning to the draft would turn it into Send.
+    self.filter(history)
+    self.selected = 0
+    self.refreshed = true
+  }
+
+  fn entry(*self, history: span[string]): ?string {
+    if self.selected == 0 or self.rejected return :none
+    :some history.[self.hits.[self.selected - 1].as-size()]
+  }
+
+  fn status(*self): string {
+    if self.rejected return "Invalid query"
+    let selected = self.selected
+    let total = self.total
+    if selected > 0 return "$selected/$total matches"
+    if self.refreshed return "history changed"
+    if self.query.text.is-empty() "type to search" else "no match"
+  }
+
+  fn edit(*self, history: span[string], key: string, paste: bool) {
+    if self.rejected return
+    let q = self.query.&
+    let old = q.text
+    if paste or editor/literal(key) {
+      let text = if paste unicode/normalize-newlines(key, " ") else key
+      if text.contains-string("\0") or text.len() + old.len() > LIMIT {
+        self.rejected = true
+        return
+      }
+      if text.non-empty() q.replace(q.at, q.at, text)
+    } else if key is {
+      "<BS>" or "<Home>" or "<End>" or "<Left>" or "<Right>" or "<Delete>" -> {
+        if key == "<Delete>" and q.at == old.len() return
+        let _ = q.handle(.{ value = key, paste = false })
+      },
+      _ -> {}
+    }
+    if old != q.text {
+      q.text = self.storage.store(q.text)
+      self.filter(history)
+    }
+  }
+
+  fn preview(*self, history: span[string], width: size): layout {
+    let text = HISTORY_LABEL.concat(self.query.text)
+    if self.entry(history) is :some entry {
+      let line = entry
+      for row in entry.split("\n") {
+        if row.contains-string(self.query.text) { line = row; break }
+      }
+      text = "$text\n↳ $line"
+    }
+    wrap-text(text, HISTORY_LABEL.len() + self.query.at, width)
+  }
+}
+
+ns for state {
+  fn panel-layout(*self, width: size): layout {
+    if self.reverse.open return self.reverse.preview(self.history, width)
+    wrap(self.area.!, width)
+  }
+
+  fn panel-input(*self, key: string, paste: bool, width: size): bool {
+    require self.area is :some a else { return false }
+    if a.mode is :search { let _ = self.key(key, paste, width); return true }
+    if not a.mode is :insert return false
+    let s = self.reverse.&
+    if s.open {
+      if paste s.edit(self.history, key, true)
+      else if key is {
+        "<Esc>" or "<C-g>" -> s.close(),
+        "<Enter>" -> {
+          if s.entry(self.history) is :some text { let _ = self.reuse(text) }
+        },
+        "<Up>" or "<C-r>" -> { s.selected = (s.selected + 1).min(s.total) },
+        "<Down>" -> { if s.selected > 1 { s.selected = s.selected - 1 } },
+        _ -> s.edit(self.history, key, false)
+      }
+      return true
+    }
+    if paste return false
+    if key == "<C-r>" {
+      self.status = ""
+      s.open = true
+      s.filter(self.history)
+      return true
+    }
+    if key == "<Up>" and (self.index > 0 or wrap(a, width).row == 0) {
+      self.recall(a, true)
+      return true
+    }
+    if key == "<Down>" and self.index > 0 {
+      self.recall(a, false)
+      return true
+    }
+    false
+  }
+}

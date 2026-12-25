@@ -330,7 +330,10 @@ ns for app {
           let at = line.start + unicode/at-column(line.text, x, 1)
           layer.region = :prompt
           layer.composer.goal = :none
-          if draft.mode is :insert { draft.moved(at) } else draft.start-insert(at)
+          if layer.composer.reverse.open {
+            let field = layer.composer.reverse.query.&
+            field.at = (at - composer/HISTORY_LABEL.len()).max(0).min(field.text.len())
+          } else if draft.mode is :insert { draft.moved(at) } else draft.start-insert(at)
           if not w.rpc { self.panel-notice(w, layer, "composer_focus") }
           return true
         }

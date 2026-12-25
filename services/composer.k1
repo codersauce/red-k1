@@ -10,6 +10,8 @@ type decision = either(u8) { editing, submit, cancel }
 type state = {
   area: ?*editor/app,
   find: draft-find,
+  reverse: reverse-search,
+  original-at: size,
   identity: string,
   cleared: bool,
   event-id: ?size,
@@ -46,8 +48,11 @@ fn rows(text: string, width: size): span[unicode/breaks/row] {
 type layout = { lines: span[unicode/breaks/row], row: size, col: size }
 
 fn wrap(a: *editor/app, width: size): layout {
-  let lines = rows(a.text().contents(), width)
-  let cursor = a.view().cursor
+  wrap-text(a.text().contents(), a.view().cursor, width)
+}
+
+fn wrap-text(text: string, cursor: size, width: size): layout {
+  let lines = rows(text, width)
   let row: size = 0
   for part in lines { if part.start <= cursor { row = it-index } }
   let line = lines.[row]
@@ -93,6 +98,7 @@ fn local-key(a: *editor/app, key: string): bool {
 ns for state {
   fn close(*self) {
     if self.area is :some a editor/destroy(a)
+    self.reverse.close()
     self.history-memory.release()
     self.scratch.release()
     self.* = .0
@@ -129,12 +135,23 @@ ns for state {
       if clean.trim-ascii-space().is-empty() or choices.as-span().contains(clean) continue
       let alloc = memory.space()
       choices.append-in(alloc, clean.copied-in(alloc))
-      if choices.len == 50 break
+      if choices.len == self.reverse.hits.len() break
     }
+    self.scratch.release()
+    self.original = ""
     self.history-memory.release()
     self.history-memory = memory
     self.history = choices.as-span()
+    self.reverse.refresh(self.history)
     self.index = 0
+  }
+
+  // A submitted entry remains available to this panel. Editors, undo
+  // trees and registers still start fresh after every submission.
+  fn remember(*self, text: string) {
+    let entries: list[json] = [:str text]
+    for item in self.history { entries.append(:str item) }
+    self.set-history(entries.as-span())
   }
 
   fn clear(*self) {
@@ -144,6 +161,7 @@ ns for state {
     let id = a.active().data.id
     editor/destroy(a)
     self.install(id, "")
+    self.reverse.close()
     self.cleared = true
     self.index = 0
     self.original = ""
@@ -157,7 +175,8 @@ ns for state {
   fn restore(*self, text: string, cursor: size) {
     require self.area is :some a else { return }
     let d = a.active().data.&
-    if self.cleared or d.revision != 0 or d.text.len() != 0 or text.is-empty() return
+    if self.cleared or self.reverse.open or a.mode is :search return
+    if d.revision != 0 or d.text.len() != 0 or text.is-empty() return
     let id = d.id
     editor/destroy(a)
     self.install(id, text)
@@ -168,10 +187,15 @@ ns for state {
   fn recall(*self, a: *editor/app, previous: bool) {
     if previous and self.index == self.history.len() return
     if (not previous) and self.index == 0 return
-    if self.index == 0 { self.original = self.scratch.store(a.text().contents()) }
+    if self.index == 0 {
+      self.original = self.scratch.store(a.text().contents())
+      self.original-at = a.view().cursor
+    }
+    self.status = ""
     self.index = self.index + (if previous 1 else -1)
     let text = if self.index == 0 self.original else self.history.[self.index - 1]
     let _ = self.replace-draft(a, text)
+    if self.index == 0 a.moved(self.original-at)
     if (a.mode is :insert) a.begin(:user)
   }
 
@@ -190,6 +214,7 @@ ns for state {
 
   fn reuse(*self, text: string): bool {
     require self.area is :some a and text.len() <= LIMIT else { return false }
+    self.reverse.close()
     if a.mode is :search { self.finish-search(a, false) }
     a.reset-keys()
     a.mode = :insert

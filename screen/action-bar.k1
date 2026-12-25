@@ -121,7 +121,9 @@ fn layout-bar(width: size, mode: string, short: string, items: span[bar-item], s
     if next == suffix break
     suffix = next
   }
-  let padding = if show-help (width - display-cells(text) - suffix.len()).max(0) else 0
+  // Padding belongs to the help shortcut. Without it the rest of a
+  // clipped validation row keeps the caller's original surface style.
+  let padding = if suffix.non-empty() (width - display-cells(text) - suffix.len()).max(0) else 0
   .{ text = "$text${spaces(padding)}$suffix", shown, suffix, caption, labels }
 }
 

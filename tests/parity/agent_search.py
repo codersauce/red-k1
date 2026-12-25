@@ -19,6 +19,14 @@ STEPS = (
 )
 
 
+RECALL = (
+    ("Left", "› " + DRAFT), ("Up", "› " + NEXT), ("Down", "› " + DRAFT),
+    ("C-r", "Search prompts:"), ("review", "↳ " + FIRST),
+    ("Enter", "› " + FIRST), ("C-z", "› " + DRAFT),
+    ("!", "› " + DRAFT[:-1] + "!" + DRAFT[-1]),
+)
+
+
 def run(exe, reference):
     snapshots = []
     with terminal(exe, reference, setup=setup(False)) as (root, view, send, tmux):
@@ -47,10 +55,17 @@ def run(exe, reference):
                 lines, caret = view()
             visible = visible_cells(tmux("capture-pane", "-ep", "-t", "prompt:0"), root)
             snapshots.append((lines, caret, visible))
+        assert "› " + DRAFT in "\n".join(lines)
+        for key, text in RECALL:
+            send(key)
+            if key == "Left":
+                time.sleep(.12)
+            lines, caret = wait(view, text)
+            visible = visible_cells(tmux("capture-pane", "-ep", "-t", "prompt:0"), root)
+            snapshots.append((lines, caret, visible))
         assert len(messages(root, "thread/start")) == 1
         calls = messages(root, "turn/start")
         assert [entry["input"][0]["text"] for entry in calls] == [FIRST, NEXT]
-        assert "› " + DRAFT in "\n".join(lines)
     return snapshots
 
 
@@ -98,7 +113,7 @@ def draft(exe, reference, name):
 def compare(red):
     old = run(red, True)
     new = run(BINARY, False)
-    for (key, _), a, b in zip(STEPS, old, new, strict=True):
+    for (key, _), a, b in zip(STEPS + RECALL, old, new, strict=True):
         assert a == b, (key, a[:2], b[:2])
     print(f"{len(new)} Agent search screens with visible styles and cursor, two local turns per editor.")
     for name in DRAFTS:

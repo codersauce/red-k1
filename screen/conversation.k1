@@ -96,7 +96,7 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
     let scroll = (layout.row + 1 - rows).max(0)
     let base: role = if layer.disabled :surface-muted else :surface-text
     for i in 0.until(rows) { f.fill-styled(x + 3, top + 1 + i, line-width, base, :paper) }
-    if draft.text().len() == 0 {
+    if draft.text().len() == 0 and not layer.composer.reverse.open {
       let _ = f.label(x + 1, top + 1, 2, "›", rail, :paper, focused)
       let hint = value/prop(label, "placeholder")
       let placeholder = hint.concat(spaces((line-width - display-cells(hint)).max(0)))
@@ -164,7 +164,7 @@ type transcript-geometry = {
 fn transcript-layout(layer: *view): transcript-geometry {
   let area = layer.dock.compact ? layer.dock.box
   let width = (area.width - 4).max(1)
-  let prompt = if layer.composer.area is :some draft composer/wrap(draft, width) else composer/layout.0
+  let prompt = if layer.composer.area.is-some() layer.composer.panel-layout(width) else composer/layout.0
   let has-title = value/field(layer.options.data, "title") is :str _
   let buttons = value/elements(value/field(layer.options.data, "header_actions"))
   let heading: size = if has-title or buttons.find-index(fn item. value/yes(value/field(item, "show_in_header"), true)).is-some() 2 else 0
