@@ -654,6 +654,15 @@ The compiler warned that `type_completion_in_block` was unused. All 29 selected 
 
 **Block join comparison build.** At `e0b3516e`, the preparation script’s `--block-joins` option added just the one-line Backspace change from [PR #572](https://github.com/codersauce/red/commit/3d23e0d852a6859823ead110951f084b4c7bf5bf) to the #606 comparison tree. The script independently reproduced tree `735c8420a402cea3e3e8e352cedc63cebd024735` with the same Cargo files and Vimlet 0.2.1. The command `cargo build --locked --offline --release -p red --bin red -j4` took 122 seconds. It produced the same unused-method warning and a terminal with SHA-256 `4a008b1b512375cdb1b06057af47ceafa3071c6521b853312990eec983d038ab`.
 
+**Register put comparison build.** The [`--puts` preparation](../tests/parity/prepare_insert_reference.py) at `c347d208` added the `src` changes from [PR #609](https://github.com/codersauce/red/commit/4f83339081b69719cd04a04c08087f55ff052ca1) to the block join tree `735c8420`. It omitted an adjacent unused helper and kept the pinned Cargo manifests and Vimlet 0.2.1. The script reproduced Git tree `8b73851dfa3820d7f0042a236fc983e5676c5784`.
+
+| Locked offline Mac release build | SHA-256 |
+| --- | --- |
+| Terminal | `6c4648e6c7a0ff26b679c9be4337d7e51ba496a51b10ca7ea7dcb208a84cda8a` |
+| Library tests | `af6524da959bb7d2ef3be57882f546a1c1577a53ae39c166cdcf0ac8bb8d3765` |
+
+The `insert_keys` filter passed 34 tests, failed one and excluded 3,515. In this configuration, `put_lines_get_the_line_ending_of_the_file` found an extra carriage return at the end of an unterminated file. The result applies only to this isolated build with the pinned dependency.
+
 ### Keeping a blocked Insert arrow in the same undo step
 
 At `45fc1432`, an arrow that cannot move the cursor leaves the insertion in one undo step. Dot repeats the whole insertion. Moving within a new line keeps its indentation. Leaving the line removes untouched automatic padding. Whitespace typed or pasted by the user stays in place.
