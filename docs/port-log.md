@@ -196,6 +196,37 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping Visual Block insertions on their original rows
+
+At `e0b3516e` (tree `0bfed583c35d`), a multiline paste after `I`, `A` or `c` reaches the original block rows. Each copy uses its target row’s line ending. A successful arrow movement starts a new typing run. A blocked arrow keeps the insertion in one undo step.
+
+A click ends the block operation and starts a separate undo step for subsequent typing. If an edit removes a tab needed for a later copy, K1 keeps the direct edit and cancels the remaining copies. This leaves the character that moved into the tab’s place intact.
+
+**Development probes on Mac.** Before target tracking, a comparison with `b56635383b60` found 141 first-save differences and 15 undo differences in 204 histories. The first multiline change left five differences across the same number of cases. Tracking the target rows left three CRLF join differences. A separate 168-case probe went from 89 first-save differences to 15, comprising 12 blocked Up movements and three CRLF joins.
+
+In 36 later click cases, all first saves differed before cancellation on click. Afterward, all first saves and caret positions matched. Twelve undo outcomes needed separate checks.
+
+**Final Mac development comparisons.** The [block driver](../tests/parity/block_insert.py) checked the file after each write attempt, including failed attempts, and after undo. The LF subset ran independently against both older references. The table gives counts per reference.
+
+| Check | [Block join build](#preparing-a-separate-rust-build-for-insert-keys) `4a008b1b5123` | Complete `7f2a213e0d81` and published 0.17.0, each |
+| --- | ---: | ---: |
+| Histories | 447 | 327 |
+| Direct screen matches | 7,125 | 5,219 |
+| Independent highlight checks | 96 | 96 |
+| Blocked-arrow frames | 48 | 72 |
+| Click and undo frames | 72 | 72 |
+| Undo status column checks | 32 | 0 |
+| Protected edit frames | 16 | 16 |
+| Disk checks per editor | 894 | 654 |
+| Raw file differences | 27 | 33 |
+| Extra Rust writes | 90 | 78 |
+
+Six CRLF joins differed before the one-line Rust Backspace change and matched with it. An earlier highlight control omitted the letter after a tab. Correcting it took a focused run from 45 of 51 to all 51 cases. Strict comparison against `4a008b1b5123` matched 316 of 447 histories. All 74 groups passed with controls, including 214 Insert line ending histories with 2,972 direct frames, 24 position controls, 428 writes per editor, 18 extra Rust writes and 42 clipboard reads.
+
+Against each older reference, the first run passed 23 of 32 groups. Nine focused cases checked undo with an explicit Left and Right movement after a blocked Up. The final runs passed all 37 groups per reference.
+
+K1 passed `make check`, 1,191 sanitizer tests and 11 [focused block tests](../tests/block-insert.k1) including 32 ownership cycles and 131,072 individual mark checks. Thirteen key suites against `188bfc4561db` matched 30,175 states directly and verified 306 separately.
+
 ### Keeping the first input while a Lua listener registers
 
 At `1f5f445e` (tree `e25614f09739`), K1 retains early input for the initial configured Lua worker, window and document generation. After registration, the bounded queue accepts input only for declared listeners. Before dispatch, K1 [checks the subscription and the original view](architecture.md#memory-ownership) again. A stale startup observation can record an event in the plugin’s shared settings but cannot edit the document, move the cursor or write workspace history.
@@ -207,6 +238,8 @@ The Mac development comparison passed 25 of 25 groups against complete Rust `80d
 **Separate startup probe.** All 12 development trials with five million or 15 million loop iterations timed out across the earlier K1 build, the candidate and Rust. All 18 trials at 100,000, 400,000 and 700,000 iterations passed. These trials do not establish a cause for the earlier missed events.
 
 The frozen Apple Silicon archive at `1f5f445e` (terminal SHA-256 prefix `238f43233440`) passed self-check, 22 keyboard checks, 63 replays and 1,180 tests in each ordinary, optimized and sanitizer run. Of 652 process tests, 649 passed and three skipped in 301.684 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,045 ms for 100,000 moves and redraws while a guest and other checks ran.
+
+The frozen Mac terminal (`238f43233440`) passed all 20 groups against `7f2a213e0d81`. The same histories from the 25 development groups retained their event, snapshot, request and search control counts.
 
 ### Repeating a multiple-cursor edit at the next Vim cursor
 
@@ -470,6 +503,8 @@ The locked Rust library test build for tree `6cc004b5` produced SHA-256 `4fb7a30
 | `-p red --lib --no-run` | 2 min 40 s | `36b24ecb7eb25012d6ec4b8e7a15b51f0a8d24f64dd79767e1a1b250d56171c8` |
 
 The compiler warned that `type_completion_in_block` was unused. All 29 selected `editor::insert_keys::tests::` tests passed, with 3,515 filtered out. One early helper used the preceding terminal (`27466a6789e8`). The final trials used `b56635383b60`. The scope is the isolated Insert changes. The main editor reference stays at `80d78e10`.
+
+**Block join comparison build.** At `e0b3516e`, the preparation script’s `--block-joins` option added just the one-line Backspace change from [PR #572](https://github.com/codersauce/red/commit/3d23e0d852a6859823ead110951f084b4c7bf5bf) to the #606 comparison tree. The script independently reproduced tree `735c8420a402cea3e3e8e352cedc63cebd024735` with the same Cargo files and Vimlet 0.2.1. The command `cargo build --locked --offline --release -p red --bin red -j4` took 122 seconds. It produced the same unused-method warning and a terminal with SHA-256 `4a008b1b512375cdb1b06057af47ceafa3071c6521b853312990eec983d038ab`.
 
 ### Keeping a blocked Insert arrow in the same undo step
 
