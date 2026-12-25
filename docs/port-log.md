@@ -218,6 +218,21 @@ Against `7f2a213e0d81`, all nine pointer groups passed. Twelve Insert histories 
 
 The clean Apple Silicon archive at `4360c6c3` (terminal SHA-256 prefix `cd4b2aeb5a4f`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,178 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 282.699 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks, including multiple cursors and a 1080×680 capture. The benchmark took 1,950 ms for 100,000 moves and redraws. A guest and other checks overlapped parts of validation.
 
+The frozen terminal (`cd4b2aeb5a4f`) passed all 81 groups against the complete pinned Rust terminal (`7f2a213e0d81`).
+
+| Suite | Screen and event checks | Saves per editor |
+| --- | --- | --- |
+| Multiple-cursor repeat | 244 histories, 4,982 direct matches and 216 controls | 488 including 36 differing saves, plus 64 extra Rust writes |
+| Multiple-cursor writes | 86 histories and 749 screens | 172 |
+| Vim repeat | 58 histories and 492 screens including controls | 232 |
+| Multiple-cursor completion | 30 histories and 472 screens | 156 |
+| Vim clipboard | 126 histories, 1,539 screens and 118 clipboard events | 252 |
+| Line registers | 197 direct matches, 19 controls and 18 clipboard writes | 36 including three differing saves |
+| Mouse input in Insert | 12 histories and 87 screens | 39 |
+| Mouse selection | 41 histories and 187 screens | 82 |
+
+Against the separate `b56635383b60` build, the frozen terminal passed 24 of 24 groups covering 61 register histories, 16 backward deletions and 60 line ending histories.
+
 ### Choosing a line ending for each Vim Insert paste
 
 At `6eda78cf` (tree `68c57c2e`), each cursor uses the target row’s line ending when pasting in Insert mode. An unterminated final row takes the preceding row’s ending. The [K1 checks](../tests/insert-endings.k1) cover registers, repeat and undo. Plain `o`, `O` and Enter still insert LF as in the pinned editor, so these commands can introduce mixed endings.
