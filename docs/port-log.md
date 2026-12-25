@@ -208,6 +208,12 @@ Adding only the corresponding tests, the locked offline build of the two test ta
 
 K1 passed `make check` and 1,221 sanitizer tests. Results against the pinned Rust key driver (`a4cedb5a045f`) stayed unchanged. The editor suite matched 1,393 states, source actions matched 1,947 with six separate checks and movement matched 3,520 with three separate checks.
 
+**Separate exploratory split checks.** Starting at line 119, column 6, K1’s default opened a split at line 1, column 1. The #611 reference kept the original location. After capping the margins, all 122 cases in the initial comparison matched with the option enabled.
+
+Longer lines exposed display differences outside the 194 permanent histories. In 108 trials with 96 long lines and 12 controls, all file bytes matched. The number of histories with different displays fell from 83 to 35 after adjusting horizontal scrolling in inactive panes, then to 29 after fitting the Insert cursor. A separate 60-case probe with one long row and controls went from 29 to 18 differing histories. Open cases include the first frame after returning focus and targets hidden after a counted motion.
+
+The earlier [wrapped jumps](../tests/parity/wrapped_jumps.py) comparison against the original terminal covered a different set of 162 histories. It matched 806 screens directly, with two separate controls, 324 writes per editor and four extra Rust writes.
+
 ### Counting Vim puts from named registers
 
 At `d3c02a25` (tree `cdc565f5`), named register prefixes remain opt-in through `vim_register_prefix = true`. Counts on the two sides of the register name multiply. In an eight-line file, `2"b2dd` now deletes four lines into register `b`. The earlier K1 build deleted all eight.
