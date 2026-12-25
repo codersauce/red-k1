@@ -236,6 +236,8 @@ All 22 comparison groups passed against complete Rust `80d78e10` (`7f2a213e0d81`
 
 The frozen Apple Silicon archive at `7f269d2` (terminal SHA-256 prefix `67d11a837ae3`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. The ordinary, optimized and sanitizer runs each passed 1,073 tests. Of 646 process tests, 643 passed and three skipped in 281.169 seconds. Strict signature verification and hidden AppKit checks passed, including two carets and a 1080×680 capture. The benchmark took 2,302 ms for 100,000 moves and redraws with a guest and comparisons running.
 
+The frozen terminal (`67d11a837ae3`) passed 31 of 31 groups against the original complete Rust terminal (`7f2a213e0d81`). The 80 multiple-cursor histories matched 699 styled screens and 160 saves per editor. The run repeated 22 file probes, 12 range histories and 136 direct workspace requests plus ten controls. Those requests covered 379 screens, 364 directory snapshots per editor and 226 notifications.
+
 Static checks at `7f269d2` verified the subsystems, resources and DLLs for the Windows x64 console (`c0a26d22a811`) and GUI (`fbf2335d1391`). The Intel Mac terminal (`945dde78050c`) and desktop (`f390a99e7702`) passed header and signature checks. These checks did not launch the applications.
 
 ### Adding several Vim cursors with one count
@@ -247,6 +249,8 @@ The Mac development checks used the complete Rust `80d78e10` terminal (`7f2a213e
 The permanent [multiple-cursor suite](../tests/parity/multi_cursor.py) initially found six remaining differences on rows of uneven length. Its final run matched 1,143 of 1,143 states. A separate [file comparison](../tests/parity/multi_cursor_writes.py) against published Red 0.17.0 on macOS matched 218 screens and 50 saves per editor across 25 histories. K1 passed `make check` and 1,073 sanitizer tests.
 
 The final Mac development run passed all 17 groups against `7f2a213e0d81`. The 80 multiple-cursor write histories matched 699 styled screens and 160 saves per editor. Another 30 [Vim completion histories](../tests/parity/vim_multi_completion.py) matched 472 screens and 156 saves per editor.
+
+**Separate Rust tests.** At `80d78e10`, 15 filtered `multi_selection` library tests and all 70 locked `multi_cursor` integration tests (`8452c17d6d52`) passed without using the system clipboard. Cargo reproduced the [previously recorded Mac executable](#which-complete-mac-terminal-ran-each-comparison) `ebb6601deaa3`. The archived original `7f2a213e0d81` stayed available for comparisons.
 
 ### Explaining a rejected workspace file operation
 
@@ -874,6 +878,8 @@ The command `cargo +1.99.1 build -p red --bin red --locked --release --offline -
 At 05:54:58–05:55:45 UTC on December 25, the source review found [PR #590](https://github.com/codersauce/red/pull/590) at `8af4e5f5`, one commit beyond `9521de7c`. It changed 16 files with 632 additions and 592 deletions. The changes covered preserving keystrokes and paste during startup, terminal queries, signals and images. Locked resolution still lacked Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at both `9521de7c` and `8af4e5f5`. Nine reports were closed. Only #551 and #552 remained open. The comparison target stayed at `80d78e10`.
 
 At 06:09 UTC, a separate dependency check for `8af4e5f5` found no `detty` package in the configured Cargo registry. That revision requires exactly 0.1.0.
+
+At 06:55:03–06:55:46 UTC on December 25, a source review found two more commits after `8af4e5f5`. [PR #593](https://github.com/codersauce/red/pull/593) (`dcd769fe`) addressed terminal shutdown when output blocks. [PR #595](https://github.com/codersauce/red/pull/595) (`49ded77d`) changed Sixel image proportions. The lockfile stayed unchanged. The `cargo tree --locked` checks still lacked `merman` 0.13.1 at `8af4e5f5` and `49ded77d`, and Vimlet 0.2.2 at `77c52609`. Of the 11 tracked reports, only #551 and #552 remained open. The comparison target stayed at `80d78e10`.
 
 ### Editing a multiline draft
 
