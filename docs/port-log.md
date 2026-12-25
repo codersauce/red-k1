@@ -223,6 +223,10 @@ The frozen rerun used only `8eb1f412f6c3` as its Rust reference. All 439 plugin 
 
 Static checks at `f7eeb810` verified the x86-64 architecture and local signatures of the Intel Mac terminal (`8e82763a103d`) and app (`644af32dfeb1`). The Windows x64 console (`6ce315745e9e`) and desktop (`43bc4438c0f4`) passed resource and subsystem checks. These checks did not launch the applications.
 
+**Windows worker under Wine 8.** The offline QEMU guest verified seven input hashes three times and ran the same Windows pair. With its input pipe held open and a one-second deadline, the blocked worker exited with status 124 before the test’s 15-second limit.
+
+The console, Helix, file, plugin, session owner, desktop, tool, filetype, Lua and 26-folder cleanup checks passed. The starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. Recovery preserved the 1,010-byte draft and kept `Trial` separate from `trial`. The host verified the 1072×634 frame (`c3a1c8b1daf0`) and the 160×168 picture (`a86f86372e57`), including pixel checks. Native Windows remains untested.
+
 ### Isolating Rust startup and worker timeout changes
 
 An Apple Silicon trial applied the unmodified diff from `c5a0879d` through `a9907bfc` ([PR #613](https://github.com/codersauce/red/pull/613) and [PR #614](https://github.com/codersauce/red/pull/614)) to `80d78e10` with `git apply --index`. Only `src/editor.rs`, `src/plugin/author/worker.rs` and `tests/lua_plugins.rs` changed. The resulting tree was `27ebd35590c79fb76a724df90fd8b5186e28b1e0`. The Cargo files stayed unchanged.
