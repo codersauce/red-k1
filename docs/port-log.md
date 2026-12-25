@@ -223,6 +223,8 @@ An earlier wider run against the pinned terminal passed 78 of 83 groups, missing
 
 The first sanitizer run passed 1,276 of 1,278 tests. Two older expectations covered count cancellation and pointer input. After checking motion and Escape separately, `make check` and all 1,279 sanitizer tests passed. The [original reference input](../tests/reference.json) stayed unchanged. The `a4cedb5a045f` key driver matched 1,391 of 1,393 editor states directly. Separate checks verified the pending state at Escape and the text, registers, undo and modified flag at `x`. Vim repeat covered 1,602 direct matches and 54 controls.
 
+The unchanged Mac development terminal repeated the wider run with updated mouse Escape and older Visual Ctrl-C controls. The job list was byte-identical to the 78-of-83 attempt. All 83 groups passed against `7f2a213e0d81`, covering 30 mapped count, five mouse, three tree, 31 Visual key and 14 waiting-key groups. The separate rerun against `62e3f5e31ed3` again matched 2,226 frames and 276 saves per editor across 138 histories.
+
 ### Reporting a device code copy in the current Copilot dialog
 
 At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
