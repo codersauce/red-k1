@@ -193,6 +193,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking permissions before moving a workspace file
+
+At `7f269d2` (tree `e98c0c50`), the editor’s [64-byte file record](../files/disk.k1) includes permission bits. K1 checks them before moving a file or reversing a move, even when the observed change time (`ctime`) matches.
+
+A [Mac test](../tests/workspace-requests.k1) used disposable files and gave the earlier snapshot the same change time as the later one. It tried both a move and a rollback for each permission change.
+
+| Permissions | Before the change | At `7f269d2` |
+| --- | --- | --- |
+| `0600` to `0400` | Both operations moved the file and reported failure. | Both refused before moving the file. |
+| `0600` to `0640` | Both moved the file and reported success. | Both refused before moving the file. |
+
+All four final checks preserved the original bytes `before`. This experiment gives a possible explanation for the [earlier Debian failure](#explaining-a-rejected-workspace-file-operation). It does not establish that the original timestamps matched.
+
+The Mac development build passed `make check`, 15 focused tests in both ordinary and optimized modes, and 1,073 sanitizer tests. The process run passed 53 with one skip.
+
+All 22 comparison groups passed against complete Rust `80d78e10` (`7f2a213e0d81`), including 136 direct workspace requests and ten controls, 379 screens, 364 file checks per editor and 226 document notifications. Both that terminal and published Red 0.17.0 matched 22 file probes, including seven accepted requests, and 12 UTF-16 batches with 31 frames and 31 directory snapshots per editor.
+
 ### Adding several Vim cursors with one count
 
 On four equal lines, pressing `2` then Ctrl-Down now adds two cursors below the original one. Before `cc9022d` (tree `7d12774b`), both that sequence and its F7 mapping added only one. Rows too short for the requested column stay untouched. The [K1 cases](../tests/vim-multi.k1) also cover an insertion point after the final newline. Tab followed by Ctrl-N can still select the word on the last visible line.
