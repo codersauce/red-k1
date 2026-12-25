@@ -199,6 +199,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Choosing a visible command in hover documentation
+
+At `596024fb` (tree `954dc2da`), press `K` in Vim or Space then `k` in Helix to preview documentation. Press `K` again to focus the list. A number can bring an offscreen action into view. Read it and press Enter to confirm. Only a direct choice of a visible command can send a request, and only to the original server with the required capability. Navigation links keep their preview shortcuts.
+
+Two new [K1 tests](../tests/hover.k1) failed before the change. Four focused tests passed after it. A fifth test initially assumed the selected item stayed visible after resizing to four columns. All five passed after correcting that expectation. The checks included 16 cycles retaining command arguments. K1 passed `make check`, 1,240 sanitizer tests and three process tests.
+
+Sixteen new [hover histories](../tests/parity/helix_language.py) checked valid commands, malformed inputs and cancellation over 80 screens and 34 requests. The Mac development comparisons had separate scopes. The additional screens below used #535 cursor controls.
+
+| Run | Groups | Histories | Direct screens | Separate screens | Requests | Saves per editor |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earlier run including actions and diagnostics | 21 | 101 | 570 | 6 | 105 | 36 |
+| Final run against complete Rust `80d78e10` (`7f2a213e0d81`) | 10 | 49 | 238 | 3 | 79 | 6 |
+| Separate published Red 0.17.0 run | 7 | 25 | 131 | 1 | 48 | 2 |
+
 ### Retrying formatting once on a plain write
 
 At `fe741798` (tree `17f2dc4f`), a plain write can retry formatting once if a language server returns overlapping ranges, points outside the draft or positions that split a UTF-16 character. The retry uses the same server and the original deadline. If the ranges are invalid again, K1 saves the unformatted draft and shows a short warning. Naming a destination explicitly, even the current file, cancels the write on invalid ranges. A malformed edit cannot trigger the fallback. Newer edits and competing disk changes can also cancel the write.
@@ -262,6 +276,8 @@ The frozen Apple Silicon archive at `f1e31935` (terminal SHA-256 prefix `ff25965
 Against the complete pinned terminal (`7f2a213e0d81`), the frozen archive passed all 43 groups. It repeated the same 151 text, 55 register, 72 paste, 43 typed and 49 view histories with the same counts and controls as in development. This rerun excluded the separate bare-CR and terminal clipboard provider checks.
 
 Static checks passed on the Intel Mac terminal (`8496cf8b7077`) and desktop (`fadc7f4f7519`) and the Windows x64 console (`e464f7708494`) and GUI (`b1434a143e3f`). These checks did not run the binaries.
+
+**Windows under Wine 8.** A guest without a network adapter verified seven hashes three times and ran the unchanged `f1e31935` Windows pair. The host checked the 1072×634 frame (`e821fe4dd076`) and 160×168 picture (`b7a13748291d`), including seams, orientation and opacity. Ten runtime checks, tools, filetype detection including Lua and 26-folder cleanup passed. The starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. The 1,010-byte draft and names differing by case stayed distinct. These checks did not cover clipboard interoperability or native Windows.
 
 ### Copying a Helix register while keeping Select mode
 
@@ -330,6 +346,8 @@ The first four additional comparisons against complete Linux Rust `80d78e10` pas
 - Mouse selection matched all 187 screens and 82 saves per editor.
 
 The separate full [key hint comparison](../tests/parity/key_hints.py) matched 105 of 107 screens, including 58 styled popups. In the `counts` case, K1 showed a popup where Rust showed a blank row after `2`, Space, `e` on row 18 and after `v`, Space on row 21. The cause remains open.
+
+The unchanged Debian terminal (`f27a33f3a613`) matched 35 of 36 screens in a counts-only repeat. This time the missing `z` appeared in the `2z` case. A separate timing probe for `2Qz` first observed the Rust menu after the sample, at 186.8 ms, and the K1 menu at 80.7 ms. Waiting for the actual menu gave 36 of 36 matches. These observations leave the original cause open.
 
 ### Keeping Helix paste counts and panel input separate
 
