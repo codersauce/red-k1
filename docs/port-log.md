@@ -205,6 +205,26 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Reviewing pending Inline Assist edits
+
+At `60fbc4aa` (tree `57dc2fea`), set `agent.auto_apply_inline_edits = false` for manual review. A wider proposal or a result received after hiding the prompt also waits for review. Enter or `v` opens the diff. Press `a` there to apply one unsaved change, `d` to decline or Escape to go back. The optional `inline_context_preview` panel keeps the earlier `a` and `s` choices for applying or applying and saving.
+
+K1 shows the literal target path and checks the pane, file, revision, original text and pending edit before changing the buffer. A wider proposal must contain the cursor target and supply the original lines exactly. A selected range cannot expand.
+
+The first Mac development [pending review check](../tests/parity/inline_pending.py) reached the old panel. Subsequent checks covered wrapping, path styling, resize and target validation. The first wider run passed 19 of 20 groups against `7f2a213e0d81`. One case missed the final Normal-mode check. Four paired histories passed three unchanged repeats each. The driver now also waits for the popup to close. The original cause remains open.
+
+Before the last path comparison change, all 20 groups passed against the complete pinned terminal. Each comparison used a local fixture.
+
+| Suite | Groups | Histories | Styled screens | Writes per editor |
+| --- | ---: | ---: | ---: | --- |
+| Pending review | 8 | 32 | 140 | 32 explicit copies |
+| [Already applied](../tests/parity/inline_applied.py) | 6 | 22 | 54 | None |
+| [Disabled](../tests/parity/inline_disabled.py) | 6 | 24 | 90 | 48 saves |
+
+An earlier run against published Red 0.17.0 passed seven of eight pending groups before the driver controlled the directory names. The final pending-only comparison passed all eight groups against each Rust reference with the same 32 histories, 140 frames and 32 writes per editor. Three additional path cases per reference matched ten frames directly and checked two path labels independently, with three writes per editor.
+
+Five earlier focused checks covered six guards and 32 resize cycles. Updating three old panel expectations brought the assist and history run from 26 of 29 to 29 of 29. The earlier [optional review driver](../tests/parity/inline_review.py) checked two turns and four exact saves. K1 passed `make check` and 1,285 sanitizer tests. The `A` check covered only the unavailable action. No trial used a live provider or transferred work to an active Agent.
+
 ### Rechecking the approved directory during an Agent session
 
 At `bcb9dd0d` (tree `37eab02c1563`), K1 checks the identity of the workspace directory before saving a trust decision. The session checks it again during setup, history transfer, follow-up turns, editor tool calls and delivery of worker results. Native Codex requests also require a current workspace grant. Between sessions, saved grants still use the canonical path.
