@@ -173,13 +173,19 @@ class Editor:
         fd = os.open(os.ttyname(self.slave), os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
         try:
             total = 0
-            for size in (4096, 16, 1):
-                while total < 4 << 20:
-                    try:
-                        total += os.write(fd, b"X" * size)
-                    except BlockingIOError:
-                        break
-            assert total < 4 << 20 and not select.select([], [fd], [], 0.05)[1]
+            # The kernel can move queued output after the first EAGAIN,
+            # even with no reader. Fill again if the slave becomes writable.
+            for _ in range(8):
+                for size in (4096, 16, 1):
+                    while total < 4 << 20:
+                        try:
+                            total += os.write(fd, b"X" * size)
+                        except BlockingIOError:
+                            break
+                assert total < 4 << 20, f"PTY accepted {total} bytes with no reader"
+                if not select.select([], [fd], [], 0.05)[1]:
+                    return
+            raise AssertionError(f"PTY still writable after {total} bytes")
         finally:
             os.close(fd)
 
