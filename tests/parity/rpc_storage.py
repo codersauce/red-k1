@@ -69,7 +69,7 @@ CASES = {
 }
 
 
-def run(exe, reference, root, name):
+def run(exe, reference, root, name, *, expect_purged=False):
     cfg = root / ("config/red" if reference else "config/red-k1")
     cfg.mkdir(parents=True)
     env = dict(HOME=str(root), XDG_CONFIG_HOME=str(root / "config"), XDG_STATE_HOME=str(root / "state"),
@@ -154,21 +154,24 @@ lsp_symbols={}
         assert replies[1]["result"] == 17
     if name.startswith("purge"):
         first, second = (step[2]["value"] for step in steps[:2])
-        assert [r["result"] for r in replies[2:]] == [first, second, first if reference else None, second]
+        # Normal removal preserves both values. Only older Rust builds also
+        # return the first value after an explicit purge and reinstall.
+        retained = first if reference and not expect_purged else None
+        assert [r["result"] for r in replies[2:]] == [first, second, retained, second], replies
         assert not markers[0].exists() and markers[1].read_text() == "local marker"
     return replies
 
 
-def compare(red, names, strict):
+def compare(red, names, strict, *, expect_purged=False):
     failures = count = corrected = 0
     for name in names:
         with tempfile.TemporaryDirectory(prefix="rk-store-", dir="/tmp") as tmp:
             root = Path(tmp).resolve()
-            expected = run(red, True, root / "original", name)
+            expected = run(red, True, root / "original", name, expect_purged=expect_purged)
             actual = run(BINARY, False, root / "port", name)
             for i, (a, b) in enumerate(zip(expected, actual, strict=True)):
                 count += 1
-                if name.startswith("purge") and i == len(expected) - 2 and not strict:
+                if name.startswith("purge") and i == len(expected) - 2 and not strict and not expect_purged:
                     # #552. Require both observed values above and the exact
                     # response envelope here. Only the removed key differs.
                     assert b == {**a, "result": None}, (a, b)
@@ -187,6 +190,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("cases", nargs="*")
-    parser.add_argument("--strict", action="store_true", help="Require the retained Rust values after purge.")
+    parser.add_argument("--strict", action="store_true", help="Require identical replies, including purge results.")
+    parser.add_argument("--expect-purged", action="store_true", help="Require the Rust fix from #574.")
     args = parser.parse_args()
-    compare(args.red.resolve(), args.cases or CASES, args.strict)
+    compare(args.red.resolve(), args.cases or CASES, args.strict, expect_purged=args.expect_purged)
