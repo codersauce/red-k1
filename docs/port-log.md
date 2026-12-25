@@ -185,6 +185,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Reporting the caret for rectangular selections on macOS
+
+At `b056d83` (tree `bcfee327d19c`), K1 reports `VisualBlock` mode and the active caret to AppKit. A single continuous range across a rectangle would include text outside the selection and a line number. The [K1 test](../desktop/accessibility.k1) checks the caret in a fresh file and after three earlier selections.
+
+The new focused K1 and hidden AppKit checks both failed before the change and passed afterward. The Mac development build passed `make check`, desktop checks and build, five focused sanitizer tests including two wheel cases, strict signature verification and a hidden AppKit check with a 1080×680 capture.
+
+Separate offline test modules exercised embedded Revide and AccessKit at 100×30 using Rust `80d78e10` and the 0.17.0 release source (`4da31e70`). Each ran eight histories in fresh processes, covering the four block scenarios, Escape, character and line selections, and command entry. The files stayed identical. These checks did not launch a native Rust window or assess spoken output.
+
 ### Checking line endings after a mapped block insertion
 
 The first Mac comparison stopped in `mapped_positions-17` at step two of `extra-block-ends-0`. Complete Rust `80d78e10` (`7f2a213e0d81`) and the frozen K1 `da40faa` terminal (`5b7ff4395730`) displayed the same two rows. Rust wrote 13 bytes, including an extra carriage return on each row. K1 preserved the original CRLF pairs and wrote 11 bytes. Published Red 0.17.0 split the rows at the carriage returns. Undo restored the same seven bytes in all three editors.
