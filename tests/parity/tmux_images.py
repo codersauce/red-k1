@@ -16,7 +16,7 @@ import termios
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kitty_cells import PLACEHOLDER, color, placement_id, row
+from kitty_cells import MARKS, PLACEHOLDER, color, placement_id, row
 from terminal_graphics import BINARY, CONFIG, HERE, SOURCE, packets, uploads
 
 
@@ -29,6 +29,25 @@ def capture(fd, until=b""):
         elif until in out:
             return bytes(out)
     raise AssertionError(("tmux output did not settle", until, bytes(out[-120:])))
+
+
+def overtyped_row(y, width):
+    # tmux 3.3a prints the base, then backs up and redraws the cell
+    # after each of Kitty's two combining marks.
+    first = PLACEHOLDER + chr(MARKS[y]).encode()
+    return b"".join(PLACEHOLDER + b"\b" + first + b"\b" + first + chr(MARKS[x]).encode()
+                    for x in range(width))
+
+
+def check_view(stream, number, top, *, outer):
+    repaint = outer and PLACEHOLDER + b"\b" in stream
+    expected = (8 - top) * 16 * (3 if repaint else 1)
+    actual = stream.count(PLACEHOLDER)
+    assert actual == expected, (outer, top, actual, expected)
+    assert b"38;2;" + color(number) in stream
+    cells = overtyped_row if repaint else row
+    for y in range(top, 8):
+        assert stream.count(cells(y, 16)) == 1, (outer, top, y)
 
 
 def trial(tmux, binary, reference):
@@ -86,13 +105,9 @@ def trial(tmux, binary, reference):
                     continue
                 if key:
                     assert not packets(data)
-                count = (8 - top) * 16
-                for stream in (data, grid):
-                    assert stream.count(PLACEHOLDER) == count
-                    assert b"38;2;" + color(number) in stream
-                    for y in range(top, 8):
-                        assert stream.count(row(y, 16)) == 1, (key, y)
-                results.append(count)
+                check_view(grid, number, top, outer=False)
+                check_view(data, number, top, outer=True)
+                results.append((8 - top) * 16)
             if not reference:
                 run("select-pane", "-t", "fixture:0.0")
                 away = capture(master)
