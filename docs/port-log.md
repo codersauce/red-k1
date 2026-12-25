@@ -193,6 +193,25 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Editing the last sentence and placing the cursor after a linewise paste
+
+At `6236e2f` (tree `e0b54d99`), Vim’s forward sentence and paragraph operators include the final displayed character or trailing newline when they reach the end of the file. A blocked backward motion at the start leaves the text intact. The [operator tests](../tests/prose.k1) check the register, undo and redo as well as the text.
+
+After a linewise paste, `p` and a printable key such as `Q` mapped to `Paste` place the cursor in column one. With F12 mapped to the same action, the cursor goes to the first nonblank character or column one on a blank line. Pasting an empty line below a final line with no newline adds the missing separator. The [paste tests](../tests/paste-indent.k1) check the visible destination.
+
+A temporary key comparison covered 1,920 histories and 12,702 key states. Matches rose from 10,299 to 12,699 after the operator changes, then to all 12,702 after the blank-line correction. An initial live run against complete Rust `80d78e10` matched 54 of 96 histories. The revised Mac development build matched all 96 against both that terminal and published Red 0.17.0.
+
+Separate linewise trials against each reference matched 60 LF cases and retained 12 CRLF file differences. The 27 new permanent histories matched 327 frames and 54 saves per editor against each reference. K1 passed `make check` and 1,088 sanitizer tests. The 13 key suites yielded 30,235 direct matches and 116 independent controls.
+
+The final Mac development comparison passed all 54 groups against `7f2a213e0d81`.
+
+| Suite | Histories | Frames | Saves per editor | Additional checks |
+| --- | ---: | ---: | ---: | --- |
+| [Vim clipboard](../tests/parity/vim_clipboard.py) | 115 | 1,378 | 230 | 112 clipboard effects, with separate controls retained |
+| [Operator boundaries](../tests/parity/vim_operator_edges.py) | 174 | 2,147 | 348 | |
+| [Text objects](../tests/parity/vim_objects.py) | 55 | 365 | 110 | |
+| [Prose](../tests/parity/prose_writes.py) | 74 | 538 | 148 | Frame count includes 33 CRLF controls |
+
 ### Leaving the current Vim line intact when a motion is blocked
 
 At `e190491` (tree `1ab0d63e`), `dk` on the first line stops when the cursor cannot move up. The earlier K1 build deleted that line. On an empty line, `C` and `c$` enter Insert mode while preserving the previous yank and avoiding an empty clipboard write.
