@@ -208,6 +208,10 @@ The complete terminal also matched 365 screens and 110 saves per editor in 55 [V
 
 **Open cases.** A temporary backward-word comparison covered 1,785 histories. Direct matches rose from 8,559 to 11,616 of 11,985 key states. The remaining 369 differences involved caret positions on CRLF lines. Text matched throughout that probe. Other exploratory differences in prose movement and undo remain open.
 
+The frozen Apple Silicon archive at `e190491` (terminal SHA-256 prefix `a8fbee5dda5d`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,083 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 280.528 seconds. Strict signature verification and hidden AppKit checks passed with wheel and text input and a 1080×680 capture. The benchmark took 2,539 ms for 100,000 moves and redraws with a Debian guest and other checks active.
+
+The same terminal passed all 33 groups against `7f2a213e0d81`. The 106 clipboard histories repeated the earlier controls across 1,261 frames, 112 clipboard events and 212 saves per editor. The 156 operator histories matched 1,937 frames and 312 saves per editor. The 55 object histories matched 365 frames and 110 saves per editor.
+
 ### Running three Windows builds under Wine 8
 
 An offline x86-64 QEMU guest ran the unchanged Windows console and desktop pairs under Wine 8. For each pair, seven input hashes passed verification. The host verified the two exported images by digest and checked the picture pixels.
@@ -251,6 +255,8 @@ The separate build also matched five loopback stages per protocol in strict mode
 In a separate Rust-only run, 72 filtered unit tests passed. These covered 43 Markdown image tests, 19 `unicode_utils` tests and ten `render_buffer` tests.
 
 The frozen Apple Silicon archive at `2c40666` (terminal SHA-256 prefix `8f93ff4125fa`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,080 tests in each ordinary, optimized and sanitizer run. Of 651 process tests, 648 passed and three skipped in 276.785 seconds. The signed desktop passed hidden AppKit checks with a 1080×680 capture. The benchmark took 1,886 ms for 100,000 moves and redraws with a guest active.
+
+The frozen terminal (`8f93ff4125fa`) matched 67 of 68 Kitty stages directly against `e14e1bf434bb` and checked one split separately. It passed all 50 iTerm2 and 50 Sixel stages in strict mode, along with three strict loopback graphics checks. Against the separate scene checker (`11a98522471f`), 232 of 242 frames matched directly and ten split layouts passed separate checks. The scene run covered 227 image pieces across 28 histories before GPU rendering.
 
 ### Sizing Sixel images to the terminal grid
 
@@ -1044,7 +1050,7 @@ At 07:55:01–07:55:50 UTC on December 25, main had advanced four commits and 13
 - [PR #596](https://github.com/codersauce/red/pull/596) (`95317fb3`) changed comments and Copilot behavior.
 - [PR #587](https://github.com/codersauce/red/pull/587) (`9ca8e4c1`) changed terminal handling.
 - [PR #591](https://github.com/codersauce/red/pull/591) (`e377d27e`) changed Insert mode.
-- [PR #592](https://github.com/codersauce/red/pull/592) (`627a57d8`) changed pictures and the API.
+- [PR #592](https://github.com/codersauce/red/pull/592) (`627a57d8`) added `update.picture` to `agent:activity` in plugin API 0.25.0.
 
 The `cargo tree --locked` checks still lacked `merman` 0.13.1 at `627a57d8` and `49ded77d`, and Vimlet 0.2.2 at `77c52609`. Only #551 and #552 remained open among the 11 reports. The editor comparison target stayed at `80d78e10`.
 
