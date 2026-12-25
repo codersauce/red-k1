@@ -193,6 +193,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping the cursor aligned with a complete displayed character
+
+At `cb5bea3` (tree `1dafbe33`), K1 uses the full grapheme, the sequence that forms a displayed character, to calculate columns and vertical edit targets. The [grid](../screen/grid.k1) clears any leftover cells when new text overlaps a glyph wider than two columns. The [accessibility test](../desktop/accessibility.k1) verifies that all four cells in one example point to the same starting text offset.
+
+The earlier 228-case exploration now matched **2,103 of 2,103 states**. A separate 328-history sweep went from 1,545 to 1,799 matches out of 1,804. Five keycap states retained intentional differences.
+
+The first Mac sanitizer run passed 1,076 of 1,077 tests. After restoring the visible marker for the Unicode line separator U+2028, `make check` and all 1,077 sanitizer tests passed. Three initial invocations omitted `--oracle`. After correction, 13 suites against `a4cedb5a045f` yielded 29,143 direct matches and 116 independent controls.
+
+The [column comparisons](../tests/parity/vim_columns.py) covered 51 histories against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run checked 570 frames directly and 76 frames through six histories using a one-cell accented prefix. There were 102 saves per editor and 12 additional control saves. Strict comparison retained 56 frame differences and four save differences.
+
+Before the final shortcut for a single display cell, both references covered 86 multiple-cursor histories with 749 grids and 172 saves per editor. The complete terminal also covered 12 typing histories with 72 matching frames, 60 separate checks and 48 saves per editor.
+
 ### Finding a complete match after a partial emoji
 
 At `da4c8be` (tree `314ba9c4`), Vim’s next-occurrence search skips a match that cuts through a displayed character while still considering overlapping matches. For example, replacing both complete occurrences of `👩👩` in `👩👩 👨‍👩👩👩` with `X` leaves `X 👨‍👩X`. The joined emoji stays intact.
@@ -201,7 +213,7 @@ The Mac development build passed `make check` and 1,075 sanitizer tests. Six [fi
 
 The permanent [multiple-cursor checks](../tests/parity/multi_cursor.py) matched all 1,397 states against the Rust key oracle (`a4cedb5a045f`). A temporary sweep of 576 cases matched 5,856 of 5,856 states.
 
-**Open cursor differences.** A separate 228-case exploration improved from 1,526 to 1,916 matching states out of 2,103. The remaining 187 differences affected horizontal caret positions across four kinds of input. The text matched throughout.
+**Cursor differences at `da4c8be`.** A separate 228-case exploration improved from 1,526 to 1,916 matching states out of 2,103. The remaining 187 differences affected horizontal caret positions across four kinds of input. The text matched throughout. The [later column checks](#keeping-the-cursor-aligned-with-a-complete-displayed-character) repeated these cases.
 
 **Time to scan one line.** An optimized Mac helper compared `7f269d2` with `da4c8be` over 17 alternating pairs. The document and compiled literal were ready before each measurement. Each backward search started at the end of the initial selection and scanned one line for the last match. The times are median microseconds per scan. Paired savings are the median of the earlier time minus the revised time within each pair.
 
