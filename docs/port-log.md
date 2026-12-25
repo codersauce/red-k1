@@ -286,6 +286,10 @@ The archived terminal (`77db1683af26`) passed 37 of 37 comparison groups against
 
 Static checks at `d46e2516` passed for the Windows x64 console and GUI (`8e808ca0d872`, `c55920ef78cf`) and the Intel Mac terminal and desktop (`44c04297a7eb`, `e3ff44a3b7bf`). These checks did not run the binaries.
 
+**Windows under Wine 8.** The unchanged Windows pair passed the standard offline smoke test after verification of seven hashes. Coverage included the private console, Helix filters, workers, 19 plugin tests, a 131,333-byte tool check and recovery and cleanup across 26 folders. Three restarts of `trial` recorded starting, previous and latest generations of `1/1/2`, `2/3/4` and `4/4/5`. The prepared 1,010-byte draft stayed intact and `Trial` used its own folder.
+
+The host verified the 1072×634 frame (`0e28330f5e71`) and 160×168 picture (`0969d52c291c`), including colors, seams and transparency. The run did not exercise Windows terminal sizing or native Windows.
+
 **Debian 12 terminal at `d46e2516`.** The four-vCPU x86-64 QEMU guest with loopback only reported `PROCESS_FAILED` during additional comparisons. The process suite itself passed 645 tests with seven skips out of 652 in 586.348 seconds.
 
 The ordinary, optimized and sanitizer runs each passed 1,158 tests. Both self-checks and all 22 keyboard checks passed. The host verified the exported package (`1894e73bdf73`) and the identical built and installed terminals (`7cb43d122cbd`). Each passed 63 replays. The highest listed glibc symbol version was `GLIBC_2.34`.
@@ -296,7 +300,13 @@ The extra comparisons used the complete Linux Rust `80d78e10` terminal.
 - Only the bare launch differed in the three headless cases per editor. Rust reported operating system error 2 and exited with status 1. K1 exited with status 0. Only Rust queried `tput` for columns and lines in the fixture that supplied it.
 - Under tmux 3.3a, the K1 placeholder count failed at line 91 of [tmux_images.py](../tests/parity/tmux_images.py). A separate Kitty stream test matched 68 of 76 stages directly, with one split, two crop and five tmux controls. Three private RPC clipboard checks passed.
 
-The causes of the early-edit and placeholder discrepancies remain open.
+The early-edit discrepancy remains open.
+
+**Focused tmux rerun.** With the unchanged Debian executable (`7cb43d122cbd`), tmux 3.3a produced 384 occurrences of the placeholder in the raw stream for 128 displayed cells in the first frame. The counts held in two trials with a 180 ms wait and with 600 and 800 ms quiet intervals. The outer stream wrote each base character, backed up and repainted after the first combining mark, then repeated the backspace and repaint for the second mark. The pane contained each complete cell once.
+
+Two diagnostic trials completed. The [test-only driver](../tests/parity/tmux_images.py) at `2e21bd28` then passed three of three runs against the complete Linux Rust terminal. Only the driver changed. It verifies the byte sequence for each repaint and the complete final grid. These checks covered the image comparison only. The original guest result remains `PROCESS_FAILED`.
+
+Separate Mac runs with tmux 3.8 used the archived terminal `77db1683af26` against both complete Rust `80d78e10` and published Red 0.17.0. The right pane began at column 50. The five views contained 128, 112, 128, 112 and 128 cells. Refocus and cleanup passed. The driver accepted six synthetic inputs and rejected 36 damaged ones. These checks used private terminal streams without a physical display.
 
 ### Anchoring Kitty images to text cells inside tmux
 
