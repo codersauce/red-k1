@@ -186,8 +186,9 @@ ns for app {
         }
       }
     } else if self.mode is :picker and self.chooser.turn.confirming {
-      help.surface = REPLACE_TITLE
-      help.confirm-actions(REPLACE_LABELS, reuse-layout(self).limit > 0)
+      let discussion = self.chooser.turn.discussion.non-empty()
+      help.surface = if discussion DISCUSSION_TITLE else REPLACE_TITLE
+      help.confirm-actions(if discussion DISCUSSION_LABELS else REPLACE_LABELS, reuse-layout(self).limit > 0)
     } else if self.mode is :picker and (self.chooser.bindings.non-empty() or self.chooser.files.enabled or
                self.chooser.text-list() or self.chooser.kind is :turns or
                self.chooser.rpc-instance.non-empty() or self.chooser.kind is :packs) {

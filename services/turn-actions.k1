@@ -4,7 +4,7 @@ ns picker
 
 type turn-target = {
   instance: string, panel: string, sequence: size, prompt: string,
-  confirming: bool, draft: string, revision: size
+  confirming: bool, draft: string, revision: size, discussion: string, root: string
 }
 
 ns for turn-target {

@@ -61,6 +61,21 @@ def main():
                     "featureRequirements": {"hooks": Path("hooks").exists()}
                 }
             }
+        # A single process can answer both the ephemeral edit and the
+        # conversation. Only the handoff fixture permits a second thread.
+        elif name == "thread/start" and not p.get("ephemeral") and Path("handoff").exists():
+            assert p["approvalPolicy"] == "never" and p["sandbox"] == "read-only"
+            assert p["environments"] == []
+            result = {"thread": {"id": "conversation"}}
+        elif name == "turn/start" and p.get("threadId") == "conversation":
+            assert Path("handoff").exists()
+            assert p["environments"] == [] and p["sandboxPolicy"]["type"] == "readOnly"
+            send(id_=req["id"], result={"turn": {"id": "explicit"}})
+            send("item/agentMessage/delta", {"threadId": "conversation", "turnId": "explicit",
+                                             "delta": "Discussion received."})
+            send("turn/completed", {"threadId": "conversation",
+                                    "turn": {"id": "explicit", "status": "completed", "items": []}})
+            continue
         elif name == "thread/start":
             assert p["ephemeral"] and p["environments"] == []
             assert p["approvalPolicy"] == "never" and p["sandbox"] == "read-only"

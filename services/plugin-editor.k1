@@ -678,7 +678,7 @@ ns for app {
     // Registration has no visible rows yet. Like an empty callback,
     // it needs no frame until the next update or editor action.
     let method = value/prop(result, "method")
-    let redraw = w.activating or w.staged.non-empty() or w.opening is :composer or w.ticket != 0 or
+    let redraw = w.activating or w.staged.non-empty() or w.opening is :composer or w.opening is :discussion _ or w.ticket != 0 or
                  (method.non-empty() and method != "CreateOverlay")
     self.runtime-step(w, result)
     redraw or w.failed
@@ -871,6 +871,16 @@ ns for app {
       if not w.failed {
         if w.opening is {
           :composer -> self.finish-opening(w),
+          :discussion token -> {
+            if w.pending == 0 and w.inbox.is-empty() {
+              // In particular, never forward a queued Enter to a draft
+              // that the user has not yet had a chance to read.
+              w.opening = :idle
+              w.early-input.release()
+              self.finish-discussion(w, token)
+              changed = true
+            }
+          },
           :hunk jump -> { if self.finish-hunk(w, jump) { changed = true } },
           :picker or :document-symbols -> {
             self.finish-picker-opening(w)

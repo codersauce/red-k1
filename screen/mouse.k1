@@ -49,6 +49,10 @@ ns for app {
       self.shortcut-click(m)
       return
     }
+    if self.mode is :picker and self.chooser.turn.confirming {
+      if reuse-layout(self).clicked(m) is :some key self.confirm-reuse(key)
+      return
+    }
     if self.rename.open return
     if self.hover.open() { self.hover-click(m); return }
     for w in self.workers {

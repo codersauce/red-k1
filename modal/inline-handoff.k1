@@ -1,0 +1,102 @@
+// An inline result can prepare a draft only in the built-in Agent pane.
+// Opening the pane and submitting the draft are separate user actions.
+ns editor
+
+let DISCUSSION_TITLE: string = "Replace unsent Agent draft?"
+let DISCUSSION_LABELS: span[string] = ["Load discussion", "Keep draft"]
+let DISCUSSION_MESSAGE: string = "The inline discussion will replace the draft as one undoable edit. Nothing will be sent."
+
+ns for app {
+  fn discuss-inline(*self) {
+    let r = self.assist.&
+    if self.vim.depth != 0 { self.warn("Open the discussion directly"); return }
+    if r.history-id.is-empty() or self.inline-history.find-turn(r.history-id).is-none() {
+      self.notice("inline discussion is no longer available")
+      return
+    }
+    let unavailable = "Agent is unavailable; the inline discussion remains in history"
+    if r.disabled or self.plugin-path("agent") != :some "builtin:agent" {
+      self.notice(unavailable)
+      return
+    }
+    if self.command-worker("AgentOpen") is :some owner and owner.path != "builtin:agent" {
+      self.notice(unavailable)
+      return
+    }
+    if self.begin-agent-prompt("AgentOpen") {
+      for w in self.workers {
+        if w.path != "builtin:agent" or w.failed or not w.opening is :composer continue
+        let token = self.lua-requests.next()
+        w.opening = :discussion token
+        r.transfer = token
+        self.inline-form = .0
+        self.normal()
+        return
+      }
+    }
+    self.notice(unavailable)
+  }
+
+  fn finish-discussion(*self, w: *plugins/worker, token: size) {
+    let r = self.assist.&
+    let history = self.inline-history.&
+    require r.transfer == token and token != 0 and w.path == "builtin:agent" else { return }
+    r.transfer = 0
+    require self.mode is :normal and self.view().identity == r.window and self.root == r.root and
+            self.active().data.id == r.id and (not value/yes(value/field(self.config, "disable_ai"), false)) and
+            self.input-target() is :some target and target.worker.as[ptr] == w.as[ptr] and
+            target.layer.id == "agent-conversation" and (not target.layer.disabled) and
+            target.layer.composer.area is :some draft else {
+      self.notice("Agent is unavailable; the inline discussion remains in history")
+      return
+    }
+    require inline-log/for-agent(history.current(self), r.discussion, r.history-id, self.root) is :some message else {
+      self.warn("inline discussion is no longer available")
+      return
+    }
+    if message.len() > composer/LIMIT { self.warn("Inline discussion exceeds 128 KiB"); return }
+    let layer = target.layer
+    let input = layer.composer.&
+    let doc = draft.active().data.&
+    history.retire-card(r.history-id)
+    r.destroy()
+    if doc.text.len() == 0 or doc.text.matches(message) {
+      self.load-discussion(layer, message)
+      return
+    }
+    self.begin-picker(:turns, "")
+    let p = self.chooser.&
+    let alloc = p.results.space()
+    p.turn = .0 | .{
+      instance = w.instance.copied-in(alloc), panel = layer.id.copied-in(alloc),
+      sequence = layer.layer-sequence, confirming = true, draft = input.identity.copied-in(alloc),
+      revision = doc.revision, discussion = message.copied-in(alloc), root = self.root.copied-in(alloc)
+    }
+  }
+
+  fn load-discussion(*self, layer: *plugins/view, text: string) {
+    if not layer.composer.reuse(text) { self.warn("could not load the inline discussion"); return }
+    layer.region = :prompt
+    self.notice("inline discussion loaded in Agent; review and send when ready")
+  }
+
+  fn replace-discussion(*self, accept: bool) {
+    let t = self.chooser.turn.&
+    if not accept {
+      self.cancel-picker()
+      self.notice("current draft kept; inline discussion remains in history")
+      return
+    }
+    require self.root == t.root and (not value/yes(value/field(self.config, "disable_ai"), false)) and
+            t.resolve(self) is :some layer and layer.id == "agent-conversation" and (not layer.disabled) and
+            layer.composer.identity == t.draft and layer.composer.area is :some draft and
+            draft.active().data.revision == t.revision else {
+      self.cancel-picker()
+      self.notice("composer draft changed; keep the current draft and try again")
+      return
+    }
+    let message = t.discussion.copied()
+    self.cancel-picker()
+    self.load-discussion(layer, message)
+  }
+}

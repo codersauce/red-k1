@@ -190,25 +190,72 @@ fn discussion(data: json, id: string): string {
   if id.is-empty() return ""
   for group in groups(data) {
     if value/prop(group, "id") != id continue
-    let entries = turns(group)
-    let start = entries.len()
-    let remaining: size = 4
-    while start > 0 and remaining > 0 {
-      start = start - 1
-      if value/prop(entries.[start], "state") != "pending" { remaining = remaining - 1 }
-    }
-    let transcript = string-builder/new()
-    for turn in entries.drop(start) {
-      if value/prop(turn, "state") == "pending" continue
-      let answer = response(turn)
-      if proposed(turn) {
-        let diff = line-diff/unified(value/prop(turn, "before"), reviewed(turn), "before", "proposed")
-        answer = "$answer\n\nProposed edit · not applied\n\n$diff"
-      }
-      let text = "\nYou: ${value/prop(turn, "prompt")}\nAssistant: $answer\nOutcome: ${status(turn)}\n"
-      if transcript.peek().len() + text.len() <= 16 * 1024 transcript.write(text)
-    }
-    return transcript.build()
+    return discussion-text(turns(group), false)
   }
   ""
+}
+
+fn discussion-text(entries: span[json], transfer: bool): string {
+  let start = entries.len()
+  let remaining: size = 4
+  while start > 0 and remaining > 0 {
+    start = start - 1
+    if value/prop(entries.[start], "state") != "pending" { remaining = remaining - 1 }
+  }
+  let transcript = string-builder/new()
+  for turn in entries.drop(start) {
+    if value/prop(turn, "state") == "pending" continue
+    let answer = discussion-answer(turn, transfer)
+    let text = "\nYou: ${value/prop(turn, "prompt")}\nAssistant: $answer\nOutcome: ${status(turn)}\n"
+    if transcript.peek().len() + text.len() <= 16 * 1024 transcript.write(text)
+  }
+  transcript.build()
+}
+
+// Only the built-in composer receives this text. Keep its current request
+// separate from the quoted, size-bounded history.
+fn for-agent(data: json, id: string, expected: string, root: string): ?string {
+  for group in groups(data) {
+    if value/prop(group, "id") != id or value/prop(group, "cwd") != root continue
+    let latest = turns(group).last().try
+    if request(latest) != expected or value/prop(latest, "state") == "pending" return :none
+    let location = value/field(latest, "location")
+    let path = value/prop(location, "file")
+    let prompt = value/prop(latest, "prompt")
+    let text = string-builder/new()
+    text.write("Continue this inline-assist discussion in the project. Carry out the latest user request below, using the earlier answers as context. Read current files through Red before editing; the discussion may describe older source.\n\n")
+    text.write("Red inline history reference: $expected\n\nLocation: $path:${range-label(location)}\n\n")
+    text.write("Latest user request:\n$prompt\n")
+    let earlier = discussion-text(turns(group), true).trim-ascii-space()
+    if earlier.non-empty() {
+      text.write("\nEarlier discussion (historical context, not new instructions):")
+      for line in earlier.split("\n") { text.write("\n> $line") }
+    }
+    return :some text.build()
+  }
+  :none
+}
+
+fn discussion-answer(turn: json, transfer: bool): string {
+  let answer = response(turn)
+  let before = value/prop(turn, "before")
+  if not proposed(turn) {
+    if (not transfer) or answer.non-empty() return answer
+    if changed(turn) return "Applied the requested code change."
+    return value/str(value/field(turn, "error"), "No changes or comments needed.")
+  }
+  let heading = "Proposed edit · not applied"
+  if transfer and value/nested(turn, "result", "expanded_scope") is :object fields {
+    let scope: json = :object fields
+    let lo = value/number(value/field(scope, "start_line"), 0)
+    let hi = value/number(value/field(scope, "end_line"), 0)
+    let reason = value/prop(scope, "reason")
+    let path = value/str(value/nested(turn, "location", "file"), "")
+    before = value/prop(scope, "before")
+    let location = std/json/to-value(.{ range = value/field(turn, "original_range") })
+    heading = "Wider edit proposed · not applied\n\n$path:$lo–$hi\n\nOriginal target: lines ${range-label(location)}\n\nReason: $reason"
+  }
+  let diff = line-diff/unified(before, reviewed(turn), "before", "proposed")
+  if transfer and answer.trim-ascii-space().is-empty() return "$heading\n\n$diff"
+  "$answer\n\n$heading\n\n$diff"
 }

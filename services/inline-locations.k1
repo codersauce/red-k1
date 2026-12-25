@@ -131,6 +131,12 @@ ns for store {
     value/with-field(original, "conversations", :array result.as-span())
   }
 
+  fn retire-card(*self, id: string) {
+    for card in self.live-cards {
+      if card.id == id { self.live-cards.remove(it-index); break }
+    }
+  }
+
   // Reacquire each live request after a history rewrite. A cancelled
   // retry, a forgotten group or a later turn replaces its prior card.
   fn attach-cards(*self, held: *map[string, bool]) {

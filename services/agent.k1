@@ -20,6 +20,7 @@ type request = {
   last-line: size,
   expansion: ?expansion,
   history-id: string,
+  transfer: size,
   discussion: string,
   prior: string,
   provider: string,

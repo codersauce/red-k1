@@ -123,7 +123,7 @@ ns for app {
           r.history-id = pending.copied-in(r.memory.space())
         }
       },
-      "A" -> self.notice("Agent is unavailable; the inline discussion remains in history"),
+      "A" -> self.discuss-inline(),
       _ -> {}
     }
   }
@@ -142,10 +142,8 @@ ns for app {
       return
     }
     if key == "A" {
-      if not self.begin-agent-prompt("Agent") {
-        self.notice("Agent is unavailable; the inline discussion remains in history")
-        return
-      }
+      self.discuss-inline()
+      return
     }
     let scope = r.scope.copied()
     let group = r.discussion.copied()

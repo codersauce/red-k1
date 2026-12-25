@@ -1,0 +1,79 @@
+#if k1/test ns test-inline-handoff {
+  fn discussion(a: *editor/app, w: *plugins/worker, id: size) {
+    a.inline-form = .0
+    a.assist.root = a.root
+    a.assist.transfer = id
+    a.finish-discussion(w, id)
+  }
+
+  fn panel(a: *editor/app, text: string): *plugins/view {
+    let w = plugins/new-worker("builtin:agent", "agent")
+    w.ready = true
+    a.workers.append-in(a.registry.space(), w)
+    let p = w.surface-for(:panel, "agent-conversation", 0).!
+    a.order-layer(p)
+    p.text-panel = true
+    p.region = :prompt
+    p.focused = true
+    p.composer.begin(a.allocate-buffer-id(), text, [])
+    p
+  }
+
+  fn(test-runtime) replacement-consent-cannot-follow-a-changed-draft-or-a-different-pane() {
+    let before = lifetime/census/live
+    for why in ["hidden", "retired", "modified", "new", "cancel", "paste", "accept"]: span[string] {
+      let a = test-inline-apply/manual()
+      let p = panel(a, "pending")
+      let w = a.workers.[0]
+      let mark = mem/current-arena().mark()
+      discussion(a, w, 11)
+      mem/current-arena().pop-to-mark(mark)
+      assert(a.chooser.turn.confirming and not a.chooser.decision.accept)
+      assert(a.chooser.turn.discussion.contains-string("Latest user request:\nrewrite"))
+      if why is {
+        "hidden" -> { p.visible = false },
+        "retired" -> a.order-layer(p),
+        "modified" -> { let _ = p.composer.key("!", false, 60) },
+        "new" -> p.composer.clear(),
+        "paste" -> a.paste("y\n"),
+        _ -> {}
+      }
+      a.key(if why == "cancel" or why == "paste" { "<Enter>" } else "y")
+      let t = p.composer.area.!.text()
+      if why is {
+        "accept" -> {
+          assert(t.contents().contains-string("Earlier discussion"))
+          let _ = p.composer.key("<C-z>", false, 60)
+          assert(t.matches("pending"))
+        },
+        "new" -> assert(t.len() == 0),
+        "modified" -> assert(t.matches("pending!")),
+        _ -> assert(t.matches("pending"))
+      }
+      assert(a.text().matches("red\nsecond\n") and a.chat.current.is-none())
+      editor/destroy(a)
+      assert-equals(lifetime/census/live, before)
+    }
+  }
+
+  fn(test-runtime) delayed-agent-open-rechecks-the-request-and-owner() {
+    for cause in ["id", "worker", "window", "policy"]: span[string] {
+      let a = test-inline-apply/manual()
+      defer editor/destroy(a)
+      let p = panel(a, "")
+      let w = a.workers.[0]
+      a.inline-form = .0
+      a.assist.root = a.root
+      a.assist.transfer = 5
+      if cause is {
+        "worker" -> { w.path = "other.lua" },
+        "window" -> { a.assist.window = 0 },
+        "policy" -> { a.config = config/BUILTIN.merge(config/parse("disable_ai=true").!) },
+        _ -> { a.assist.transfer = 6 }
+      }
+      a.finish-discussion(w, 5)
+      assert(p.composer.area.!.text().len() == 0)
+      assert(a.chat.current.is-none())
+    }
+  }
+}

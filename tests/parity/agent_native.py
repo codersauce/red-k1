@@ -30,13 +30,13 @@ def normalize(line):
     return re.sub(r"^ Worked for (?:<1|\d+)s +(?=│)", lambda m: " Worked for Ns".ljust(len(m[0])), line)
 
 
-def dialog_styles(tmux):
+def dialog_styles(tmux, title="Agent approval"):
     """Decode tmux's true-color runs and keep the complete dialog rectangle."""
     raw = tmux("capture-pane", "-p", "-e", "-t", "prompt:0")
     colors = []
     inside = False
     for plain, cells in tmux_rows(raw):
-        if "╭" in plain and "Agent approval" in plain:
+        if "╭" in plain and title in plain:
             start = plain.index("╭")
             inside = True
         if not inside:

@@ -33,10 +33,7 @@ ns for app {
       let draft = inline-log/draft/new(self.assist.&, self.active().file.path, self.prompt)
       self.drafts.append-in(self.registry.space(), draft)
     }
-    let cards = self.inline-history.live-cards.&
-    for card in cards.* {
-      if card.id == self.assist.history-id { cards.remove(it-index); break }
-    }
+    self.inline-history.retire-card(self.assist.history-id)
     self.inline-form = .0
     self.prompt = self.prompt-storage.store("")
     self.prompt-at = 0

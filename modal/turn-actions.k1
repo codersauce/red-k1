@@ -5,6 +5,9 @@ let REPLACE_LABELS: span[string] = ["Replace draft", "Keep draft"]
 let REPLACE_MESSAGE: string = "The composer already contains an unsent draft. Replacing it is one undoable edit; nothing will be sent."
 
 fn reuse-layout(a: *app): confirmation-layout {
+  if a.chooser.turn.discussion.non-empty() {
+    return binary-choice(a.cols, confirmation-height(a), DISCUSSION_TITLE, DISCUSSION_MESSAGE, [], DISCUSSION_LABELS, a.chooser.decision.accept)
+  }
   binary-choice(a.cols, confirmation-height(a), REPLACE_TITLE, REPLACE_MESSAGE, [], REPLACE_LABELS, a.chooser.decision.accept)
 }
 
@@ -96,6 +99,7 @@ ns for app {
   fn confirm-reuse(*self, key: string) {
     let limit = if (key == "<Down>") reuse-layout(self).limit else 0
     require self.chooser.decision.select(key, limit) is :some replace else { return }
+    if self.chooser.turn.discussion.non-empty() { self.replace-discussion(replace); return }
     if replace self.turn-action("reuse-prompt")
     else {
       self.cancel-picker()

@@ -130,7 +130,7 @@ ns for packet {
 // surface. A worker owns exactly one such queue.
 type hunk-jump = { origin: lsp/anchor, sequence: size, ticket: size, started: u64, destination: ?size }
 type opening = either(u8) {
-  idle, composer, tree, picker, document-symbols, hunk(hunk-jump), lua({ sequence: size, start: lsp/anchor, finished: bool })
+  idle, composer, discussion(size), tree, picker, document-symbols, hunk(hunk-jump), lua({ sequence: size, start: lsp/anchor, finished: bool })
 }
 
 fn git-motion(command: string): bool { command == "GitHunkNext" or command == "GitHunkPrevious" }
@@ -579,6 +579,7 @@ ns for worker {
     // Reserve input on the worker that actually receives the command.
     // A model search belongs to a picker, while sessions use the pane.
     if self.path == "builtin:agent" {
+      if command == "AgentOpen" and self.opening is :discussion _ return
       if command is {
         "AgentModel" -> { self.opening = :picker },
         "Agent" or "AgentPrompt" or "AgentOpen" or "AgentStart" or "AgentNew" or "AgentToggle" or "AgentSessions" -> {
