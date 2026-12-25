@@ -46,6 +46,7 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `d475e82b` | 6,308 | 3,003 | 3,301 | 4 |
 | `d902d9e` | 6,308 | 2,854 | 3,450 | 4 |
 | `60e0a2d` | 6,308 | 2,750 | 3,554 | 4 |
 | `c41e45e` | 6,308 | 2,669 | 3,635 | 4 |
@@ -61,13 +62,13 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `d902d9e`, 104 new partial records brought the total to 2,144. They cover 33 editor actions and 71 Rust test counterparts. All 2,040 records from `ac6bf31` stayed unchanged. The 2,799 distinct test references resolved in 438 file revisions across 87 commits.
+At `d475e82b`, 149 new individual records brought the total to 2,293. They cover 75 multiple-cursor entries, 43 Markdown image entries and 31 search entries. All 2,144 earlier records stayed unchanged. The 3,031 distinct test references resolved in 467 file revisions across 91 commits. Five scope tests and `make check` passed.
 
-**Coverage by area at `d902d9e`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Overall, partial checks cover 1,718 of 1,807 entries outside the Rust tests and 1,136 of 4,501 Rust tests. No entry has full verification. The four blocked entries cover native Intel Mac and Windows execution. Both inventories still fail `--accept`.
+**Coverage by area at `d475e82b`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,738 of 1,807 entries outside the Rust tests and 1,265 of 4,501 Rust tests. The 3,301 unverified entries consist of 3,236 Rust tests, 64 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 363 | 84 | 0 | 447 |
+| Editor actions | 383 | 64 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
 | Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
@@ -78,7 +79,9 @@ At `d902d9e`, 104 new partial records brought the total to 2,144. They cover 33 
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
 | Workflows | 22 | 1 | 0 | 23 |
-| Rust tests | 1,136 | 3,365 | 0 | 4,501 |
+| Rust tests | 1,265 | 3,236 | 0 | 4,501 |
+
+At `d902d9e`, 104 new partial records brought the total to 2,144. They covered 33 editor actions and 71 Rust test counterparts. All 2,040 records from `ac6bf31` stayed unchanged. The 2,799 distinct test references resolved in 438 file revisions across 87 commits. Partial checks covered 1,718 of 1,807 entries outside the Rust tests and 1,136 of 4,501 Rust tests.
 
 At `ac6bf31`, two references to the [panel clipboard checks](../tests/parity/panel_clipboard.py) were updated to point to the assertion helper. Both retained the tested revision `b793e3b` and its original results.
 
