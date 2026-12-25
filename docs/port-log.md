@@ -202,6 +202,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Requesting a suggestion in a focused Insert view
+
+At `8275160d` (tree `b509fe61`), `:Copilot complete` enters Insert mode and requests a suggestion. A `RequestInlineCompletion` binding requires a focused Insert view. K1 rejects stale replies. An unknown command such as `:Copilot request` shows usage and sends no text. Before the fix, the regression test saw a suggestion for that command.
+
+Existing text keeps its syntax colors. Suggestions use italics and the theme’s `editorGhostText.foreground`, falling back to the comment or placeholder color. Ctrl-L accepts the suggestion. Escape dismisses it and keeps the next edit at the intended file position.
+
+The Mac development tests used a local provider without live authorization. Early probes checked 16 commands and 14 keys against both Rust references, including the resulting mode and recorded calls. Three of six command groups initially differed on styling. After the color change and before the caret fix, eight of 12 temporary layouts differed on the position after Escape and seven differed on saved bytes. All 12 matched after the correction.
+
+All seven final groups passed against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0.
+
+- Six [command and binding histories](../tests/parity/copilot_commands.py) matched 42 styled screens.
+- Twelve [preview histories](../tests/parity/copilot_preview.py) matched 36 styled screens and 25 exact writes per editor, including deletion and undo.
+- The [offline device flow](../tests/parity/copilot.py) repeated the 12 sign-in and status screens and the protocol v5 checks.
+
+Against the complete terminal, 125 of 134 plain-text theme trials initially matched. After correcting nine fallback colors, all 134 passed with three styled states and two writes each. K1 passed self-check, `make check`, 1,258 sanitizer tests and 20 offline process tests.
+
 ### Waiting for a fresh choice at each Copilot prompt
 
 At `a582ed0a` (tree `cd8e242e`), each step of `:Copilot signin` uses the same [confirmation checks](../modal/confirmation.k1) as Agent prompts. After the choices appear, K1 waits 350 ms and lets queued input drain. A fresh key or click can then continue. If the explanation is clipped, enlarge the window. Escape cancels immediately.
