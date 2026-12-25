@@ -46,6 +46,7 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `7a8e72e3` | 6,308 | 3,112 | 3,192 | 4 |
 | `d475e82b` | 6,308 | 3,003 | 3,301 | 4 |
 | `d902d9e` | 6,308 | 2,854 | 3,450 | 4 |
 | `60e0a2d` | 6,308 | 2,750 | 3,554 | 4 |
@@ -62,13 +63,13 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `d475e82b`, 149 new individual records brought the total to 2,293. They cover 75 multiple-cursor entries, 43 Markdown image entries and 31 search entries. All 2,144 earlier records stayed unchanged. The 3,031 distinct test references resolved in 467 file revisions across 91 commits. Five scope tests and `make check` passed.
+At `7a8e72e3`, 109 new partial records brought the total to 2,402. They cover 11 editor actions, 40 Rust integration tests and 58 tests in Rust source files. All 2,293 earlier records stayed unchanged. The 3,209 distinct test references resolved in 512 file revisions across 100 commits.
 
-**Coverage by area at `d475e82b`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,738 of 1,807 entries outside the Rust tests and 1,265 of 4,501 Rust tests. The 3,301 unverified entries consist of 3,236 Rust tests, 64 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
+**Coverage by area at `7a8e72e3`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,749 of 1,807 entries outside the Rust tests and 1,363 of 4,501 Rust tests. The 3,192 unverified entries consist of 3,138 Rust tests, 53 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 383 | 64 | 0 | 447 |
+| Editor actions | 394 | 53 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
 | Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
@@ -79,7 +80,9 @@ At `d475e82b`, 149 new individual records brought the total to 2,293. They cover
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
 | Workflows | 22 | 1 | 0 | 23 |
-| Rust tests | 1,265 | 3,236 | 0 | 4,501 |
+| Rust tests | 1,363 | 3,138 | 0 | 4,501 |
+
+At `d475e82b`, 149 new individual records brought the total to 2,293. They covered 75 multiple-cursor entries, 43 Markdown image entries and 31 search entries. All 2,144 earlier records stayed unchanged. The 3,031 distinct test references resolved in 467 file revisions across 91 commits. Five scope tests and `make check` passed. Partial checks covered 1,738 of 1,807 entries outside the Rust tests and 1,265 of 4,501 Rust tests.
 
 At `d902d9e`, 104 new partial records brought the total to 2,144. They covered 33 editor actions and 71 Rust test counterparts. All 2,040 records from `ac6bf31` stayed unchanged. The 2,799 distinct test references resolved in 438 file revisions across 87 commits. Partial checks covered 1,718 of 1,807 entries outside the Rust tests and 1,136 of 4,501 Rust tests.
 
@@ -221,6 +224,10 @@ The final Mac development comparisons ran separately against complete Rust `80d7
 The tree input driver initially timed out without a heartbeat, then passed 12 histories. A later trial found an unchanged file where an edit was expected, with similar cursor coordinates. The driver now waits for the file caret to be visible. The focused checks passed 24 times before the final comparisons. K1 passed `make check` and 1,225 sanitizer tests.
 
 Earlier runs passed 20 Helix view and window groups. Six invocations of the [clipboard driver](../tests/parity/helix_clipboard.py) rejected case arguments before testing. Running the complete script separately against each Rust reference checked 38 histories, 315 screens and 135 clipboard effects. Three client and owner pairings covered 15 terminal frames, four OSC 52 writes and two saves. These checks used private terminals and an in-memory clipboard.
+
+**Apple Silicon archive.** The frozen `56aa9c7c` terminal (`367bb2c6af7d`) passed 22 keyboard checks, 63 replays and 1,225 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips in 287.955 seconds. Strict signature verification and hidden AppKit checks passed, including wheel and native input and a 1080×680 capture. The benchmark took 2,213 ms for 100,000 moves and redraws with a guest active. Other checks overlapped validation.
+
+The archive passed all 15 groups against `7f2a213e0d81`. The 72 Helix paste histories matched 957 screens and 144 saves per editor. The 14 tree histories repeated 23 matching saves and five independent deletion checks.
 
 ### Counting word endings across blank lines
 
