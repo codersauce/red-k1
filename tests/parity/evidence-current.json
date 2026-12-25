@@ -200,6 +200,22 @@
       "tests/workspace_requests_test.py#test_fresh_updates_advance_the_origin_version_before_the_next_request"
     ]
   },
+  "action/ApplyResolvedCompletion": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Resolved Vim and Helix completions against local servers and checked saved text, undo and the exact command recipient. Tested late edits and changed ranges. A typed suffix cannot authorize an extra command in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/completion_commands.py#assert not observer[\"commands\"]",
+      "tests/parity/completion_commands.py#assert files[-1] == SOURCE.encode()",
+      "tests/completion-resolve.k1#resolving-cannot-substitute-another-name-range-or-insertion",
+      "tests/completion-resolve.k1#document-window-revision-and-source-own-an-import",
+      "tests/completion-resolve.k1#punctuation-precedes-the-next-key-and-a-late-edit-is-ignored"
+    ]
+  },
   "action/BalanceWindows": {
     "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
     "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
@@ -414,6 +430,21 @@
       "tests/parity/mapped_registers.py#def run("
     ]
   },
+  "action/ClearDiagnostics": {
+    "k1": "b474837916178ce06585b0c377df0d7f65811fcf",
+    "note": "Bound a row repaint on a document with live diagnostics. Checked repeated, off-screen and other-file rows, unchanged reports, undo and a clipped-row comparison with an ordinary refresh.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/diagnostic-refresh.k1#repainting-a-row-keeps-both-the-report-and-the-edit",
+      "tests/parity/diagnostics.py#keys.normal.F6=",
+      "tests/parity/diagnostics.py#keys.normal.F7=",
+      "tests/parity/diagnostics.py#keys.normal.F8="
+    ]
+  },
   "action/ClearInlineComments": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Checked a sample comment at its anchor and the active replacement and clear keys. Sample text varies. Separate Vim and Helix runs followed the advertised shortcut and checked the file, including undo for the reference edit.",
@@ -592,6 +623,22 @@
       "tests/parity/mapped_registers.py#capture(setup",
       "tests/parity/mapped_registers.py#capture(\":registers",
       "tests/parity/mapped_registers.py#saves.append"
+    ]
+  },
+  "action/CompleteLspFormatSave": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Held the second formatting reply through a write and quit. Verified successful publication before exit, and preserved the live draft and external file on conflict or a newer edit. Checked didSave counts, actual file bytes and recovery to a separate destination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_retry.py#\"quit-change\"",
+      "tests/parity/format_retry.py#\"quit-file\"",
+      "tests/parity/format_retry.py#quit after an unsuccessful save",
+      "tests/parity/format_retry.py#assert source.read_bytes() == disk",
+      "tests/language_test.py#test_format_on_save_and_wait_before_quit"
     ]
   },
   "action/ConfigDiagnostics": {
@@ -1168,6 +1215,23 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/ExecuteLspCommand": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Selected a displayed hover command by number or Enter in Vim and Helix. Checked the method, command and nested arguments on a local server. Closing the card or receiving a malformed entry did not run a command. Separate checks covered code actions and a command with a text edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#HOVER_ARGS =",
+      "tests/parity/helix_language.py#if case in HOVER_COMMANDS:",
+      "tests/parity/helix_language.py#assert commands == expected",
+      "tests/parity/helix_language.py#if case in (\"action-command\", \"action-both\")",
+      "tests/hover.k1#focus-alone-cannot-run-an-unpainted-hover-command",
+      "tests/hover.k1#a-count-stays-local-until-the-numbered-command-is-visible"
+    ]
+  },
   "action/ExitLearnLesson": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "K1 process tests cover starting Essentials, restarting, returning to the hub and using both learn next and tutorial next during practice. They verify progress and the unsaved project.",
@@ -1468,6 +1532,23 @@
       "tests/parity/helix_completion.py#\"cancel-typed\":",
       "tests/parity/helix_completion.py#assert requested == sent",
       "tests/helix-completion.k1#navigating-candidates-preserves-history-and-releases-both-window-previews"
+    ]
+  },
+  "action/FelixCopyBetweenRegisters": {
+    "k1": "ece91b55c60a92175f705ccf4c2b453224b9d544",
+    "note": "Opened the real Helix palette with Space and ?, pasted copy_between_registers and copied a to b. Checked the destination, confirmation, subsequent paste and undo. The in-memory client also covers system and primary clipboard replies, explicit cancellation and ten protected destinations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_register_copy.py#COPY = Paste(\"copy_between_registers\")",
+      "tests/parity/helix_register_copy.py#for dest in (\"b\", \"a\"",
+      "tests/parity/helix_register_copy.py#def compare(red, names, strict):",
+      "tests/helix-clipboard.k1#copy-takes-a-snapshot-before-the-destination-key",
+      "tests/helix-clipboard.k1#copying-a-missing-clipboard-preserves-the-other-register",
+      "tests/workspace_test.py#test_helix_register_copy_requires_an_explicit_binding"
     ]
   },
   "action/FelixDocumentDiagnostics": {
@@ -2345,6 +2426,21 @@
       "tests/parity/helix_help.py#def run("
     ]
   },
+  "action/LanguageTool": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Changed a reviewed language tool before confirmation, tried invalid profile metadata and checked the saved selection and retry. Separate tests use a delayed Enter, keyboard and pointer choices in narrow setup dialogs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_tools_picker_cancel_stale_choice_and_retry",
+      "tests/language_tools_test.py#test_invalid_profiles_never_hide_the_manifest",
+      "tests/language_tools_test.py#test_setup_hint_click_advanced_and_stale_candidate",
+      "tests/language_tools_test.py#test_setup_footer_clicks_follow_the_wrapped_actions"
+    ]
+  },
   "action/ListBuffers": {
     "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
     "note": "Compared the buffer list, selection by name or number, alternate, next and previous buffer, new unnamed buffer, rename, delete and repeated joins. Checked visible rows, errors and cursor after the commands and absence of a write to the new name.",
@@ -2443,6 +2539,22 @@
     "tests": [
       "tests/parity/vim_bindings.py#def bind(",
       "tests/parity/vim_bindings.py#\"previous-pair\""
+    ]
+  },
+  "action/MatchitSelectAround": {
+    "k1": "ece91b55c60a92175f705ccf4c2b453224b9d544",
+    "note": "Bound F6 in Normal and Visual mode and compared the enclosing range, next edit and undo for seven cases. Four cursor cells have independent expectations. The remaining styled grids and the saved bytes match the pinned terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/matchit.py#around-inner",
+      "tests/parity/matchit.py#around-directive",
+      "tests/parity/matchit.py#around-crossing",
+      "tests/parity/matchit.py#def check_cursor(",
+      "tests/matchit.k1#around-uses-character-count-when-different-pairs-cross"
     ]
   },
   "action/MaximizeWindow": {
@@ -3849,6 +3961,19 @@
       "tests/parity/release_notes.py#\"outside\""
     ]
   },
+  "action/PackageDecision": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Checked the local installation decision with inert grammar files. Approval starts on the safe option for new or changed bytes. Checked cancellation, revalidation of changed input and the prior trust file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_package_review_defaults_to_skipping_new_and_changed_native_code",
+      "tests/language_tools_test.py#test_native_source_change_between_review_and_install"
+    ]
+  },
   "action/PageDown": {
     "k1": "161d6637773ed885e92cfa086ee53773de70b253",
     "note": "Vim in Mac comparison sessions. Compared direct and counted actions, a clipped horizontal line and wrapping. Verified where the next edit landed and restored the original file.",
@@ -3985,6 +4110,149 @@
       "tests/parity/helix_routes.py#def git_route(",
       "tests/parity/helix_routes.py#def check_guard(",
       "tests/parity/helix_routes.py#def compare(red, names, strict)"
+    ]
+  },
+  "action/PluginManagerAction": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Opened the language pack manager from the command line in an isolated session. Cancelled input, installed a local package, disabled it, enabled it and removed it without a working catalog. Also checked the completion of a background install while typing a command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_packs.py#def open_manager():",
+      "tests/parity/language_packs.py#ed.sees(\"Add custom source\")",
+      "tests/parity/language_packs.py#verify(None)",
+      "tests/package_test.py#test_finished_install_does_not_replace_a_new_command"
+    ]
+  },
+  "action/PluginManagerCatalogConsent": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Displayed the repository, commit and grammar SHA-256 values through the inspection option and a configured review action. Compared the dialog, narrow reflow, scrolling and Back after checking the distinct defaults. K1 starts without native highlighting and requires separate approval.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/catalog_review.py#def check_selection():",
+      "tests/parity/catalog_review.py#ed.sees(\"Approve and install\")",
+      "tests/parity/catalog_review.py#for digest in DIGESTS.values():",
+      "tests/parity/catalog_review.py#resize_grid(ed, 53, 17)",
+      "tests/package_test.py#test_catalog_review_checks_the_chosen_release_and_actual_bytes"
+    ]
+  },
+  "action/PluginManagerCatalogInstall": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Opened a release from a loaded catalog by ID. Changed the release or resolved commit and checked refusal before installation. Checked a stale native confirmation separately. These checks use a transfer fixture and compare the release used for review against the new catalog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_mapped_catalog_page_only_uses_the_loaded_release",
+      "tests/package_test.py#test_manager_rejects_changed_release_after_choosing",
+      "tests/package_test.py#test_catalog_review_declines_a_changed_release_or_wrong_grammar"
+    ]
+  },
+  "action/PluginManagerCatalogLoaded": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Loaded a catalog from a local transfer fixture and installed its archive. Checked the install record, active language, license and subsequent removal. A separate default installation kept the native grammar inactive.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_installs_catalog_and_reloads_the_language",
+      "tests/package_test.py#test_catalog_update_fails_closed_on_bad_archives",
+      "tests/package_test.py#test_catalog_default_installs_without_native_trust"
+    ]
+  },
+  "action/PluginManagerFinished": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Opened the language pack manager from the command line in an isolated session. Cancelled input, installed a local package, disabled it, enabled it and removed it without a working catalog. Also checked the completion of a background install while typing a command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_packs.py#def open_manager():",
+      "tests/parity/language_packs.py#ed.sees(\"Add custom source\")",
+      "tests/parity/language_packs.py#verify(None)",
+      "tests/package_test.py#test_finished_install_does_not_replace_a_new_command"
+    ]
+  },
+  "action/PluginManagerInstall": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Opened the language pack manager from the command line in an isolated session. Cancelled input, installed a local package, disabled it, enabled it and removed it without a working catalog. Also checked the completion of a background install while typing a command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_packs.py#def open_manager():",
+      "tests/parity/language_packs.py#ed.sees(\"Add custom source\")",
+      "tests/parity/language_packs.py#verify(None)",
+      "tests/package_test.py#test_finished_install_does_not_replace_a_new_command"
+    ]
+  },
+  "action/PluginManagerSelect": {
+    "k1": "bf6fe1a953a63c02abc30521c6706257c9dab1cd",
+    "note": "Opened installed package actions, the custom source field, catalog retry, availability and native review from mapped keys. Verified Back and a deliberate click on a wrapped approval. Changed grammar or manifest bytes cancelled the decision. Four icon configurations were ignored in these original comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/package_pages.py#def check_files():",
+      "tests/parity/package_pages.py#ed.sees(DIGEST)",
+      "tests/parity/package_pages.py#PluginManagerTrustConsent",
+      "tests/package_test.py#test_manager_confirmation_only_covers_the_displayed_grammar",
+      "tests/package_test.py#test_review_rejects_a_replaced_manifest_even_if_the_grammar_is_unchanged",
+      "tests/package_test.py#test_review_click_approves_only_the_displayed_file",
+      "tests/plugin-dialog.k1#grammar-review-needs-a-visible-choice-and-a-fresh-press"
+    ]
+  },
+  "action/PluginManagerTrustConfirmed": {
+    "k1": "bf6fe1a953a63c02abc30521c6706257c9dab1cd",
+    "note": "Opened installed package actions, the custom source field, catalog retry, availability and native review from mapped keys. Verified Back and a deliberate click on a wrapped approval. Changed grammar or manifest bytes cancelled the decision. Four icon configurations were ignored in these original comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/package_pages.py#def check_files():",
+      "tests/parity/package_pages.py#ed.sees(DIGEST)",
+      "tests/parity/package_pages.py#PluginManagerTrustConsent",
+      "tests/package_test.py#test_manager_confirmation_only_covers_the_displayed_grammar",
+      "tests/package_test.py#test_review_rejects_a_replaced_manifest_even_if_the_grammar_is_unchanged",
+      "tests/package_test.py#test_review_click_approves_only_the_displayed_file",
+      "tests/plugin-dialog.k1#grammar-review-needs-a-visible-choice-and-a-fresh-press"
+    ]
+  },
+  "action/PluginManagerTrustConsent": {
+    "k1": "bf6fe1a953a63c02abc30521c6706257c9dab1cd",
+    "note": "Opened installed package actions, the custom source field, catalog retry, availability and native review from mapped keys. Verified Back and a deliberate click on a wrapped approval. Changed grammar or manifest bytes cancelled the decision. Four icon configurations were ignored in these original comparisons.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/package_pages.py#def check_files():",
+      "tests/parity/package_pages.py#ed.sees(DIGEST)",
+      "tests/parity/package_pages.py#PluginManagerTrustConsent",
+      "tests/package_test.py#test_manager_confirmation_only_covers_the_displayed_grammar",
+      "tests/package_test.py#test_review_rejects_a_replaced_manifest_even_if_the_grammar_is_unchanged",
+      "tests/package_test.py#test_review_click_approves_only_the_displayed_file",
+      "tests/plugin-dialog.k1#grammar-review-needs-a-visible-choice-and-a-fresh-press"
     ]
   },
   "action/PluginStatus": {
@@ -4672,6 +4940,21 @@
       "tests/parity/vim_bindings.py#\"restore\""
     ]
   },
+  "action/RestoreLspFormatSave": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Held a provisional Save As open and checked the original document identity after the write was refused. Covered cancellation, late replies, malformed edits, an external race and the next explicit save.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"completion-shape\"",
+      "tests/parity/format_save.py#wait_for(\"didOpen\", old, 2)",
+      "tests/parity/format_save.py#\"race\"",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
+    ]
+  },
   "action/ResumeTutorial": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "The Mac drivers compared nine quick-tour and 22 guided progress samples with both references. K1 separately checked progress through a restart, mapped shortcuts, restored project state and refusal to write from the practice view. These are selected lesson paths.",
@@ -4688,6 +4971,21 @@
       "tests/first_run_test.py#test_guided_tour_exercises_every_lesson_and_restores_unsaved_work"
     ]
   },
+  "action/RetryLspFormatSave": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Replied with ranges beyond a typed draft, overlapping edits, a reversed range and a split surrogate. Ordinary saves retried. Save As kept the original target on a rejected edit. Checked the new request ID, matching options, 24 cancellation cycles, the original deadline and unformatted fallback after another invalid reply.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"retry-range\"",
+      "tests/parity/format_save.py#\"retry-two-overlaps\"",
+      "tests/parity/format_save.py#calls[0][\"params\"] == calls[1][\"params\"]",
+      "tests/lsp-save.k1#retry-cannot-change-the-server-or-extend-the-save-deadline"
+    ]
+  },
   "action/ReuseTextPanelPrompt": {
     "k1": "b793e3b5ea45a7af711a055bf8cf8bd4ad1c01b0",
     "note": "Exercised reuse into a draft, default and explicit confirmation, undo and redo. Submission was a separate input.",
@@ -4702,6 +5000,21 @@
       "tests/parity/lua_transcript.py#\"turn-reuse-undo\":",
       "tests/parity/lua_transcript.py#\"turn-reuse-redo\":",
       "tests/parity/lua_transcript.py#\"turn-reuse-submit\":"
+    ]
+  },
+  "action/RevertTransaction": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Used the bundled Agent history picker to revert the earlier of two insertions and undo the revert. Verified the later edit survived. Separately checked transaction IDs, inactive branches and refusal on overlap in the document history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/plugin_test.py#test_workspace_history_selective_revert_via_bundled_agent",
+      "tests/plugin_test.py#test_repopulating_history_previews_the_edit_that_will_be_reverted",
+      "services/edit-history.k1#selective-revert-preserves-unrelated-edits",
+      "services/edit-history.k1#document-history-rejects-inactive-branches"
     ]
   },
   "action/RunShell": {
@@ -5264,6 +5577,20 @@
       "tests/parity/helix_language.py#\"diag-line-vim\":",
       "tests/parity/diagnostics.py#MESSAGES =",
       "tests/parity/diagnostics.py#CASES ="
+    ]
+  },
+  "action/ShowProgress": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Replayed counted progress bindings with a numeric token, a string of digits, an empty token and work-done values. Compared styled screens, subsequent input, saves, undo, typed configuration and printed fields.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#mapped-progress-shows-only-string-tokens-until-the-next-key",
+      "tests/parity/mapped_counts.py#add(f\"progress-{tag}\"",
+      "tests/parity/settings.py#ShowProgress={token=\"unknown\""
     ]
   },
   "action/SignatureHelp": {
@@ -16805,6 +17132,85 @@
       "tests/parity/helix_open_lines.py#\"comment-different\":"
     ]
   },
+  "tests-src/src/config.rs:2984/independent_invalid_values_do_not_hide_valid_siblings": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Combined a zero tab width, an unknown search key and a malformed agent command with valid search and wrap preferences. Checked three locations, surviving fields, later override and disabled agent support. Inline diagnostics separately check the exact assignment even when a value or comment repeats its name.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_recovered_settings_and_diagnostics_preserve_locations",
+      "tests/cli_test.py#self.assertIn(\"disable_ai = true\", output)",
+      "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
+      "tests/parity/settings.py#def check_location(",
+      "tests/parity/settings.py#PLUGIN_INLINE ="
+    ]
+  },
+  "tests-src/src/config.rs:3012/valid_configuration_sections_merge_once_without_losing_defaults_or_overrides": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Compared effective settings from partial plugin tables, newly defined fields, a nested symbol icon map and ordered command-line overrides. Checked that user values win and unrelated built-in defaults survive. Compared named and bulk reads and startup callbacks in local Lua sessions using the reference with the two settings changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_effective_toml_and_cli_precedence",
+      "tests/parity/settings.py#plugin_config.lsp_symbols.icons.overrides.enum",
+      "tests/parity/settings.py#plugin_config.git.signs.change=X",
+      "tests/parity/settings.py#[plugin_config.weird]",
+      "tests/parity/plugin_config.py#if name in (\"plugin\", \"partial\", \"plugin-type\")",
+      "tests/parity/plugin_config.py#assert git[\"commit_generation\"][\"history_count\"] == 20",
+      "tests/parity/plugin_config.py#assert {k: keyed[k] for k in PUBLIC} == values"
+    ]
+  },
+  "tests-src/src/config.rs:3052/bulk_configuration_falls_back_for_unknown_and_invalid_sibling_settings": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Combined a zero tab width, an unknown search key and a malformed agent command with valid search and wrap preferences. Checked three locations, surviving fields, later override and disabled agent support. Inline diagnostics separately check the exact assignment even when a value or comment repeats its name.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_recovered_settings_and_diagnostics_preserve_locations",
+      "tests/cli_test.py#self.assertIn(\"disable_ai = true\", output)",
+      "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
+      "tests/parity/settings.py#def check_location(",
+      "tests/parity/settings.py#PLUGIN_INLINE ="
+    ]
+  },
+  "tests-src/src/config.rs:3079/bulk_configuration_never_bypasses_capability_or_dynamic_entry_validation": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Replaced the Git permission entry with an environment-only declaration. Checked that ordinary plugin options still merge and the old process allowlist stays absent. Separate malformed process permission and missing plugin reports used temporary configuration files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/plugin-config.k1#user-options-preserve-siblings-without-inheriting-permissions",
+      "tests/plugin-config.k1#permission.get(\"process\").is-none()",
+      "tests/parity/settings.py#[plugin_permissions.git]",
+      "tests/parity/settings.py#[plugins]"
+    ]
+  },
+  "tests-src/src/config.rs:3162/malformed_user_config_uses_fail_closed_profile": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Malformed TOML prevented a local provider stand-in from running. Checked the restricted configuration and diagnostic, including a later command override.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_bad_document_disables_service_startup",
+      "tests/cli_test.py#self.assertIn(\"CFG002\", bad.stderr)",
+      "tests/parity/settings.py#\"wrap=[\""
+    ]
+  },
   "tests-src/src/config.rs:3190/invalid_action_sequence_is_rejected_as_one_unit": {
     "k1": "1023f1ccb37f6aac2973057daa0ccebf8bae2022",
     "note": "K1 verified malformed bindings, arrays rejected together, default preservation, valid sibling dispatch, quoted and dotted keys, and byte columns inside nested inline tables. Multiline examples in strings did not displace the diagnostic.",
@@ -16817,6 +17223,50 @@
       "tests/cli_test.py#test_invalid_group_members_leave_valid_bindings_and_precise_locations",
       "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
       "tests/cli_test.py#test_valid_key_in_a_partial_group_still_moves_the_cursor"
+    ]
+  },
+  "tests-src/src/config.rs:3221/invalid_capability_entries_fail_closed": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Replaced the Git permission entry with an environment-only declaration. Checked that ordinary plugin options still merge and the old process allowlist stays absent. Separate malformed process permission and missing plugin reports used temporary configuration files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/plugin-config.k1#user-options-preserve-siblings-without-inheriting-permissions",
+      "tests/plugin-config.k1#permission.get(\"process\").is-none()",
+      "tests/parity/settings.py#[plugin_permissions.git]",
+      "tests/parity/settings.py#[plugins]"
+    ]
+  },
+  "tests-src/src/config.rs:3269/loading_never_rewrites_user_config": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Checked unchanged input files during configuration reads and CLI overrides. The status editor checks comments, CRLF, permissions, symlink targets and recovery from invalid TOML.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_picker_icons_are_applied_and_each_override_is_checked",
+      "tests/cli_test.py#self.assertEqual(config.read_text(), source)",
+      "tests/settings_ui_test.py#test_stable_symlink_permissions_crlf_and_unrelated_comments",
+      "tests/settings_ui_test.py#test_bad_file_is_unchanged_and_the_preview_can_be_cancelled"
+    ]
+  },
+  "tests-src/src/config.rs:3296/strict_override_identifies_its_index": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Rejected an invalid intermediate override at its position, even before a later valid value. Compared exit status and diagnostics with the settings reference.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_override_checks_each_layer_before_combining",
+      "tests/cli_test.py#test_errors_include_override_position_and_suggestion",
+      "tests/parity/settings.py#\"wrap=2\", \"wrap=true\""
     ]
   },
   "tests-src/src/config.rs:3311/diagnostic_paths_quote_dynamic_keys": {
@@ -16845,6 +17295,104 @@
       "tests/cli_test.py#test_invalid_group_members_leave_valid_bindings_and_precise_locations",
       "tests/cli_test.py#test_locations_ignore_examples_inside_strings_and_follow_nested_tables",
       "tests/cli_test.py#test_valid_key_in_a_partial_group_still_moves_the_cursor"
+    ]
+  },
+  "tests-src/src/config.rs:3414/update_statusline_config_preserves_unrelated_settings_and_comments": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Checked unchanged input files during configuration reads and CLI overrides. The status editor checks comments, CRLF, permissions, symlink targets and recovery from invalid TOML.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_picker_icons_are_applied_and_each_override_is_checked",
+      "tests/cli_test.py#self.assertEqual(config.read_text(), source)",
+      "tests/settings_ui_test.py#test_stable_symlink_permissions_crlf_and_unrelated_comments",
+      "tests/settings_ui_test.py#test_bad_file_is_unchanged_and_the_preview_can_be_cancelled"
+    ]
+  },
+  "tests-src/src/config.rs:3680/config_overrides_replace_scalars_and_merge_nested_tables": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Compared effective settings from partial plugin tables, newly defined fields, a nested symbol icon map and ordered command-line overrides. Checked that user values win and unrelated built-in defaults survive. Compared named and bulk reads and startup callbacks in local Lua sessions using the reference with the two settings changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_effective_toml_and_cli_precedence",
+      "tests/parity/settings.py#plugin_config.lsp_symbols.icons.overrides.enum",
+      "tests/parity/settings.py#plugin_config.git.signs.change=X",
+      "tests/parity/settings.py#[plugin_config.weird]",
+      "tests/parity/plugin_config.py#if name in (\"plugin\", \"partial\", \"plugin-type\")",
+      "tests/parity/plugin_config.py#assert git[\"commit_generation\"][\"history_count\"] == 20",
+      "tests/parity/plugin_config.py#assert {k: keyed[k] for k in PUBLIC} == values"
+    ]
+  },
+  "tests-src/src/config.rs:3754/later_config_overrides_win": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Compared effective settings from partial plugin tables, newly defined fields, a nested symbol icon map and ordered command-line overrides. Checked that user values win and unrelated built-in defaults survive. Compared named and bulk reads and startup callbacks in local Lua sessions using the reference with the two settings changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_effective_toml_and_cli_precedence",
+      "tests/parity/settings.py#plugin_config.lsp_symbols.icons.overrides.enum",
+      "tests/parity/settings.py#plugin_config.git.signs.change=X",
+      "tests/parity/settings.py#[plugin_config.weird]",
+      "tests/parity/plugin_config.py#if name in (\"plugin\", \"partial\", \"plugin-type\")",
+      "tests/parity/plugin_config.py#assert git[\"commit_generation\"][\"history_count\"] == 20",
+      "tests/parity/plugin_config.py#assert {k: keyed[k] for k in PUBLIC} == values"
+    ]
+  },
+  "tests-src/src/config.rs:3772/config_override_errors_include_override_index": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Rejected an invalid intermediate override at its position, even before a later valid value. Compared exit status and diagnostics with the settings reference.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_override_checks_each_layer_before_combining",
+      "tests/cli_test.py#test_errors_include_override_position_and_suggestion",
+      "tests/parity/settings.py#\"wrap=2\", \"wrap=true\""
+    ]
+  },
+  "tests-src/src/config.rs:3790/user_config_is_layered_over_bundled_defaults": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Compared effective settings from partial plugin tables, newly defined fields, a nested symbol icon map and ordered command-line overrides. Checked that user values win and unrelated built-in defaults survive. Compared named and bulk reads and startup callbacks in local Lua sessions using the reference with the two settings changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_effective_toml_and_cli_precedence",
+      "tests/parity/settings.py#plugin_config.lsp_symbols.icons.overrides.enum",
+      "tests/parity/settings.py#plugin_config.git.signs.change=X",
+      "tests/parity/settings.py#[plugin_config.weird]",
+      "tests/parity/plugin_config.py#if name in (\"plugin\", \"partial\", \"plugin-type\")",
+      "tests/parity/plugin_config.py#assert git[\"commit_generation\"][\"history_count\"] == 20",
+      "tests/parity/plugin_config.py#assert {k: keyed[k] for k in PUBLIC} == values"
+    ]
+  },
+  "tests-src/src/config.rs:4174/picker_icon_config_parses_all_styles_and_defaults_to_color": {
+    "k1": "83e1b23cac489dba2552c807cf999ba7fe72d619",
+    "note": "Compared the four picker styles with color enabled and disabled, including hidden glyph columns, against the isolated configuration change. Verified the effective table and rejected unknown styles, misspelled fields and wrong color types.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_picker_icons_are_applied_and_each_override_is_checked",
+      "tests/cli_test.py#tomllib.loads(report.stdout)",
+      "tests/parity/command_views.py#for style in (\"ascii\", \"unicode\", \"nerd_font\", \"none\")",
+      "tests/parity/package_pages.py#actual = tomllib.loads(result.stdout)[\"picker\"][\"icons\"]"
     ]
   },
   "tests-src/src/config.rs:4763/user_config_controls_completion_sources_and_triggering": {
@@ -16916,6 +17464,39 @@
       "tests/parity/vim_agent_keys.py#ed.send(CLOSE",
       "tests/parity/vim_agent_keys.py#Conversation view cle",
       "tests/parity/vim_agent_keys.py#for letter in \"acmnsw\":"
+    ]
+  },
+  "tests-src/src/config.rs:5036/plugin_permissions_accept_process_and_environment_allowlists": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Replaced the Git permission entry with an environment-only declaration. Checked that ordinary plugin options still merge and the old process allowlist stays absent. Separate malformed process permission and missing plugin reports used temporary configuration files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/plugin-config.k1#user-options-preserve-siblings-without-inheriting-permissions",
+      "tests/plugin-config.k1#permission.get(\"process\").is-none()",
+      "tests/parity/settings.py#[plugin_permissions.git]",
+      "tests/parity/settings.py#[plugins]"
+    ]
+  },
+  "tests-src/src/config.rs:5060/plugin_config_accepts_nested_settings_and_cli_overrides": {
+    "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
+    "note": "Compared effective settings from partial plugin tables, newly defined fields, a nested symbol icon map and ordered command-line overrides. Checked that user values win and unrelated built-in defaults survive. Compared named and bulk reads and startup callbacks in local Lua sessions using the reference with the two settings changes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/cli_test.py#test_effective_toml_and_cli_precedence",
+      "tests/parity/settings.py#plugin_config.lsp_symbols.icons.overrides.enum",
+      "tests/parity/settings.py#plugin_config.git.signs.change=X",
+      "tests/parity/settings.py#[plugin_config.weird]",
+      "tests/parity/plugin_config.py#if name in (\"plugin\", \"partial\", \"plugin-type\")",
+      "tests/parity/plugin_config.py#assert git[\"commit_generation\"][\"history_count\"] == 20",
+      "tests/parity/plugin_config.py#assert {k: keyed[k] for k in PUBLIC} == values"
     ]
   },
   "tests-src/src/config.rs:5088/test_lsp_config_accepts_additional_servers": {
@@ -17781,6 +18362,117 @@
       "tests/first_run_test.py#test_guided_tour_exercises_every_lesson_and_restores_unsaved_work"
     ]
   },
+  "tests-src/src/editor.rs:32363/language_pack_picker_keeps_custom_sources_separate_from_curated_entries": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Tested a catalog upgrade and a separate local pack with the same ID. Checked that the local version has a custom label, the available pack remains separate and the replacement warning stays readable after shrinking to 34 columns.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_distinguishes_catalog_upgrades_from_local_id_collisions",
+      "tests/package_test.py#ed.resize(34, 16)",
+      "tests/package_test.py#ed.sees(\"Replaces custom install\")"
+    ]
+  },
+  "tests-src/src/editor.rs:32383/language_pack_picker_accepts_a_supported_prior_host_api": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Presented two local releases. A prior API version reached the platform check and reported its missing artifact. An incompatible API produced a different explanation. Both kept the custom source option without installing a package.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_unavailable_target_and_prior_api",
+      "tests/package_test.py#test_manager_reports_unavailable_api_without_installing"
+    ]
+  },
+  "tests-src/src/editor.rs:32399/language_pack_picker_keeps_api_incompatible_catalog_entries_recoverable": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Presented two local releases. A prior API version reached the platform check and reported its missing artifact. An incompatible API produced a different explanation. Both kept the custom source option without installing a package.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_unavailable_target_and_prior_api",
+      "tests/package_test.py#test_manager_reports_unavailable_api_without_installing"
+    ]
+  },
+  "tests-src/src/editor.rs:32420/language_pack_picker_keeps_unsupported_targets_recoverable": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Presented two local releases. A prior API version reached the platform check and reported its missing artifact. An incompatible API produced a different explanation. Both kept the custom source option without installing a package.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_unavailable_target_and_prior_api",
+      "tests/package_test.py#test_manager_reports_unavailable_api_without_installing"
+    ]
+  },
+  "tests-src/src/editor.rs:32440/catalog_install_action_binds_the_artifact_shown_for_consent": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Opened a release from a loaded catalog by ID. Changed the release or resolved commit and checked refusal before installation. Checked a stale native confirmation separately. These checks use a transfer fixture and compare the release used for review against the new catalog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_mapped_catalog_page_only_uses_the_loaded_release",
+      "tests/package_test.py#test_manager_rejects_changed_release_after_choosing",
+      "tests/package_test.py#test_catalog_review_declines_a_changed_release_or_wrong_grammar"
+    ]
+  },
+  "tests-src/src/editor.rs:32472/native_grammar_consent_shows_the_exact_confirmed_digest_and_source": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Displayed the repository, commit and grammar SHA-256 values through the inspection option and a configured review action. Compared the dialog, narrow reflow, scrolling and Back after checking the distinct defaults. K1 starts without native highlighting and requires separate approval.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/catalog_review.py#def check_selection():",
+      "tests/parity/catalog_review.py#ed.sees(\"Approve and install\")",
+      "tests/parity/catalog_review.py#for digest in DIGESTS.values():",
+      "tests/parity/catalog_review.py#resize_grid(ed, 53, 17)",
+      "tests/package_test.py#test_catalog_review_checks_the_chosen_release_and_actual_bytes"
+    ]
+  },
+  "tests-src/src/editor.rs:32521/language_pack_picker_reports_catalog_updates_for_installed_packages": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Tested a catalog upgrade and a separate local pack with the same ID. Checked that the local version has a custom label, the available pack remains separate and the replacement warning stays readable after shrinking to 34 columns.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_distinguishes_catalog_upgrades_from_local_id_collisions",
+      "tests/package_test.py#ed.resize(34, 16)",
+      "tests/package_test.py#ed.sees(\"Replaces custom install\")"
+    ]
+  },
+  "tests-src/src/editor.rs:32565/language_pack_picker_does_not_label_a_custom_id_collision_as_officially_installed": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Tested a catalog upgrade and a separate local pack with the same ID. Checked that the local version has a custom label, the available pack remains separate and the replacement warning stays readable after shrinking to 34 columns.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_distinguishes_catalog_upgrades_from_local_id_collisions",
+      "tests/package_test.py#ed.resize(34, 16)",
+      "tests/package_test.py#ed.sees(\"Replaces custom install\")"
+    ]
+  },
   "tests-src/src/editor.rs:32749/agent_context_includes_visual_selection_and_intersecting_diagnostics": {
     "k1": "167e75c98203e76230f365b33f033586aaaf1c0c",
     "note": "On Mac, the Lua context check covered selected text, the diagnostic cutoff, the first and last included line and a twenty-note limit. A local Agent recorder checked the Visual excerpt and unsaved text. No live provider.",
@@ -17954,6 +18646,21 @@
       "tests/plugin-requests.k1#committed-command-waits-for-its-own-registration-once",
       "tests/plugin-requests.k1#pending-enter-cannot-move-to-another-worker-or-a-changed-target",
       "tests/plugin-requests.k1#startup-does-not-delay-builtins-or-claim-unknown-commands"
+    ]
+  },
+  "tests-src/src/editor.rs:34863/plugins_colon_command_opens_the_language_pack_manager": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Opened the language pack manager from the command line in an isolated session. Cancelled input, installed a local package, disabled it, enabled it and removed it without a working catalog. Also checked the completion of a background install while typing a command.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/language_packs.py#def open_manager():",
+      "tests/parity/language_packs.py#ed.sees(\"Add custom source\")",
+      "tests/parity/language_packs.py#verify(None)",
+      "tests/package_test.py#test_finished_install_does_not_replace_a_new_command"
     ]
   },
   "tests-src/src/editor.rs:35004/quit_all_and_exit_commands_follow_vim": {
@@ -18203,6 +18910,77 @@
       "tests/parity/helix_language.py#\"limited\":",
       "tests/parity/helix_language.py#\"limited-vim\":",
       "tests/mapped-edits.k1#a-missing-definition-stops-the-binding-but-keeps-jumps-usable"
+    ]
+  },
+  "tests-src/src/editor.rs:36657/lsp_progress_burst_does_not_delay_a_queued_hover_response": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Delivered 12 work reports and a queued hover in the same poll. K1 opened the card, limited the burst to 64 incoming messages and left the last update queued.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#a-burst-yields-to-input-and-does-not-block-a-queued-hover",
+      "tests/lsp-progress.k1#assert-equals(tick.received, 64)"
+    ]
+  },
+  "tests-src/src/editor.rs:36704/lsp_progress_without_a_visual_listener_does_not_redraw": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Fed a burst to a server without a progress listener. K1 handled a queued hover immediately, then consumed 64 of 65 reports without requesting a redraw. The final report remained available for the next tick.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#a-burst-yields-to-input-and-does-not-block-a-queued-hover",
+      "tests/lsp-progress.k1#assert-equals(tick.received, 64)",
+      "tests/lsp-progress.k1#assert-equals(value/prop(data, \"message\"), \"update 64\")"
+    ]
+  },
+  "tests-src/src/editor.rs:36732/lsp_progress_drain_keeps_a_bounded_fairness_budget": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Fed a burst to a server without a progress listener. K1 handled a queued hover immediately, then consumed 64 of 65 reports without requesting a redraw. The final report remained available for the next tick.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#a-burst-yields-to-input-and-does-not-block-a-queued-hover",
+      "tests/lsp-progress.k1#assert-equals(tick.received, 64)",
+      "tests/lsp-progress.k1#assert-equals(value/prop(data, \"message\"), \"update 64\")"
+    ]
+  },
+  "tests-src/src/editor.rs:36797/lsp_progress_reports_coalesce_without_losing_independent_task_boundaries": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Checked work-done event ordering at the plugin boundary. Numeric 7, text \"7\" and a second client retained distinct reports across 32 rounds. Begin and end survived coalescing and message memory reuse. Notification views need separate coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#reports-coalesce-by-client-and-token-before-end-and-survive-message-scratch",
+      "tests/lsp-progress.k1#push(other.&, :int 7, \"report\", \"other\")",
+      "tests/lsp-progress.k1#assert-equals(w.inbox.len, expected.len())"
+    ]
+  },
+  "tests-src/src/editor.rs:38080/rpc_config_and_storage_are_owner_scoped_bounded_and_persistent": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Replayed two plugin identities, a restart, deletion and isolated settings. Checked serialized size limits on plain, escaped and UTF-8 values, plus rejected owner overrides. K1 stores plugin data in separate files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_storage.py#\"owners\":",
+      "tests/parity/rpc_storage.py#\"config\":",
+      "tests/parity/rpc_storage.py#\"bounds\":",
+      "tests/parity/rpc_storage.py#\"utf8\":",
+      "tests/plugin-storage.k1#rpc-config-counts-serialized-bytes-and-never-accepts-an-owner"
     ]
   },
   "tests-src/src/editor.rs:38300/rpc_text_panels_are_owned_and_disposed_by_connection": {
@@ -19021,6 +19799,127 @@
       "tests/helix_lsp_fixture.py#could not locate Cargo workspace"
     ]
   },
+  "tests-src/src/editor.rs:44224/hover_focus_navigates_to_unsaved_utf16_target_and_jumps_back": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Followed a local link or a type to a separate file with an emoji before the destination. Exercised unopened, open and edited buffers, both jump directions, replacement, undo and exact disk bytes in Vim and Helix. Checked six Vim entry cursor positions independently. Also followed a type in a temporary project with rust-analyzer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/hover_locations.py#at(target, \"1:3\"",
+      "tests/parity/hover_locations.py#assert target.read_bytes() == before.encode()",
+      "tests/parity/hover_locations.py#def check_cursor(",
+      "tests/parity/rust_import.py#def hover_jumps(",
+      "tests/parity/rust_import.py#assert target.read_bytes() == TYPES"
+    ]
+  },
+  "tests-src/src/editor.rs:44284/empty_hover_array_is_ignored": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Compared a live response carrying an empty contents array. The in-memory card also stays closed on whitespace.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"hover-blank\"",
+      "tests/helix_lsp_fixture.py#return dict(contents=[])",
+      "tests/hover.k1#assert(not h.open())"
+    ]
+  },
+  "tests-src/src/editor.rs:44302/markdown_hover_response_opens_a_rendered_dialog": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Opened Markdown hover cards in temporary sessions. Compared styled cells for headings, a Rust block, emphasis, a local link, lists and a quote, plus the document after dismissal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"hover-code\"",
+      "tests/parity/helix_language.py#\"hover-list-vim\"",
+      "tests/parity/helix_language.py#\"hover-light\"",
+      "tests/helix_lsp_fixture.py#if case == \"hover-code\"",
+      "tests/helix_lsp_fixture.py#if case == \"hover-list\""
+    ]
+  },
+  "tests-src/src/editor.rs:44367/legacy_language_hover_uses_a_safe_markdown_fence": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Replayed the legacy array and literal plaintext formats. Checked that code containing three backticks gets a longer fence and that plaintext preserves emphasis markers.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/hover.k1#documentation-keeps-legacy-fences-and-plaintext-separate",
+      "tests/hover.k1#assert(not raw.markup)",
+      "tests/parity/helix_language.py#\"hover-legacy\"",
+      "tests/parity/helix_language.py#\"hover-plain\""
+    ]
+  },
+  "tests-src/src/editor.rs:44385/plaintext_hover_is_not_interpreted_as_markdown": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Replayed the legacy array and literal plaintext formats. Checked that code containing three backticks gets a longer fence and that plaintext preserves emphasis markers.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/hover.k1#documentation-keeps-legacy-fences-and-plaintext-separate",
+      "tests/hover.k1#assert(not raw.markup)",
+      "tests/parity/helix_language.py#\"hover-legacy\"",
+      "tests/parity/helix_language.py#\"hover-plain\""
+    ]
+  },
+  "tests-src/src/editor.rs:44433/save_trims_trailing_whitespace_before_external_formatting": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Ran a local formatter on a temporary document with trailing spaces. Checked its exact input and arguments, manual undo, fallback on failure, and writes while an external process was pending.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/formatter_test.py#test_local_formatter_receives_trimmed_input_and_literal_arguments",
+      "tests/formatter_test.py#test_manual_format_is_unsaved_and_undoable",
+      "tests/formatter_test.py#test_failed_formatter_reports_the_unformatted_save",
+      "tests/formatter_test.py#test_user_edit_cancels_pending_write_and_quit"
+    ]
+  },
+  "tests-src/src/editor.rs:44484/external_formatter_is_undoable_and_runs_before_save_by_default": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Ran a local formatter on a temporary document with trailing spaces. Checked its exact input and arguments, manual undo, fallback on failure, and writes while an external process was pending.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/formatter_test.py#test_local_formatter_receives_trimmed_input_and_literal_arguments",
+      "tests/formatter_test.py#test_manual_format_is_unsaved_and_undoable",
+      "tests/formatter_test.py#test_failed_formatter_reports_the_unformatted_save",
+      "tests/formatter_test.py#test_user_edit_cancels_pending_write_and_quit"
+    ]
+  },
+  "tests-src/src/editor.rs:44572/failing_external_formatter_saves_unformatted_without_lsp_fallback": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Ran a local formatter on a temporary document with trailing spaces. Checked its exact input and arguments, manual undo, fallback on failure, and writes while an external process was pending.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/formatter_test.py#test_local_formatter_receives_trimmed_input_and_literal_arguments",
+      "tests/formatter_test.py#test_manual_format_is_unsaved_and_undoable",
+      "tests/formatter_test.py#test_failed_formatter_reports_the_unformatted_save",
+      "tests/formatter_test.py#test_user_edit_cancels_pending_write_and_quit"
+    ]
+  },
   "tests-src/src/editor.rs:44740/diagnostic_navigation_orders_utf16_positions_without_wrapping": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "Compared diagnostic steps, boundary warnings, line details and the searchable picker in the two modes. Checked gutters, long messages and terminal resize independently from the navigation histories.",
@@ -19073,6 +19972,18 @@
       "tests/parity/helix_language.py#\"edited\":",
       "tests/parity/helix_language.py#\"rename-no-server\":",
       "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "tests-src/src/editor.rs:45449/stale_paste_formatting_response_is_silently_rejected": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Exercised cancellation on stale, malformed or detached paste-format replies. Scope covers buffer and revision checks and the edit visible at the next undo step.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/format-paste.k1#reject-stale-malformed-and-detached-paste-replies"
     ]
   },
   "tests-src/src/editor.rs:45596/code_action_response_opens_picker_with_safe_embedded_edit": {
@@ -19260,6 +20171,21 @@
       "tests/parity/format_save.py#assert saved[1] == other"
     ]
   },
+  "tests-src/src/editor.rs:47073/format_on_save_retries_one_response_computed_before_whitespace_cleanup": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Replied with ranges beyond a typed draft, overlapping edits, a reversed range and a split surrogate. Ordinary saves retried. Save As kept the original target on a rejected edit. Checked the new request ID, matching options, 24 cancellation cycles, the original deadline and unformatted fallback after another invalid reply.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"retry-range\"",
+      "tests/parity/format_save.py#\"retry-two-overlaps\"",
+      "tests/parity/format_save.py#calls[0][\"params\"] == calls[1][\"params\"]",
+      "tests/lsp-save.k1#retry-cannot-change-the-server-or-extend-the-save-deadline"
+    ]
+  },
   "tests-src/src/editor.rs:47125/format_on_save_can_create_a_named_unsaved_file_after_applying_edits": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "Compared save and Save As through local servers in Rust and Python, tracking destination URIs and messages through delayed initialization, repeated writes, a new document and shutdown. Checked source, destination and undo bytes.",
@@ -19294,6 +20220,22 @@
       "tests/parity/format_save.py#\"enew\":",
       "tests/parity/format_save.py#def events(",
       "tests/parity/format_save.py#def run("
+    ]
+  },
+  "tests-src/src/editor.rs:47552/wq_quits_after_delayed_format_save_completes": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Held the second formatting reply through a write and quit. Verified successful publication before exit, and preserved the live draft and external file on conflict or a newer edit. Checked didSave counts, actual file bytes and recovery to a separate destination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_retry.py#\"quit-change\"",
+      "tests/parity/format_retry.py#\"quit-file\"",
+      "tests/parity/format_retry.py#quit after an unsuccessful save",
+      "tests/parity/format_retry.py#assert source.read_bytes() == disk",
+      "tests/language_test.py#test_format_on_save_and_wait_before_quit"
     ]
   },
   "tests-src/src/editor.rs:47606/forced_write_all_overwrites_files_changed_on_disk": {
@@ -19339,6 +20281,22 @@
       "tests/parity/write_all.py#\"quit-stale\"",
       "tests/parity/write_all.py#\"retained.txt\"",
       "tests/parity/write_all.py#\"undo.txt\""
+    ]
+  },
+  "tests-src/src/editor.rs:47690/wq_stays_open_when_delayed_format_save_fails": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Held the second formatting reply through a write and quit. Verified successful publication before exit, and preserved the live draft and external file on conflict or a newer edit. Checked didSave counts, actual file bytes and recovery to a separate destination.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_retry.py#\"quit-change\"",
+      "tests/parity/format_retry.py#\"quit-file\"",
+      "tests/parity/format_retry.py#quit after an unsuccessful save",
+      "tests/parity/format_retry.py#assert source.read_bytes() == disk",
+      "tests/language_test.py#test_format_on_save_and_wait_before_quit"
     ]
   },
   "tests-src/src/editor.rs:47757/first_save_as_uses_the_target_formatter_after_delayed_initialize": {
@@ -19426,6 +20384,21 @@
       "tests/parity/format_save.py#\"malformed\":",
       "tests/parity/format_save.py#wait_for(\"didOpen\", old, 2)",
       "tests/parity/format_save.py#assert saved[1] == other"
+    ]
+  },
+  "tests-src/src/editor.rs:48350/formatted_save_as_write_failure_restores_the_original_file_identity": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Held a provisional Save As open and checked the original document identity after the write was refused. Covered cancellation, late replies, malformed edits, an external race and the next explicit save.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#\"completion-shape\"",
+      "tests/parity/format_save.py#wait_for(\"didOpen\", old, 2)",
+      "tests/parity/format_save.py#\"race\"",
+      "tests/lsp-save.k1#a-rejected-save-as-releases-only-its-own-destination"
     ]
   },
   "tests-src/src/editor.rs:48409/no_server_does_not_leave_manual_format_code_action_or_rename_pending": {
@@ -20166,6 +21139,23 @@
       "tests/parity/helix_clipboard.py#def terminal("
     ]
   },
+  "tests-src/src/editor/felix.rs:3180/command_palette_copies_registers_without_a_default_binding": {
+    "k1": "ece91b55c60a92175f705ccf4c2b453224b9d544",
+    "note": "Opened the real Helix palette with Space and ?, pasted copy_between_registers and copied a to b. Checked the destination, confirmation, subsequent paste and undo. The in-memory client also covers system and primary clipboard replies, explicit cancellation and ten protected destinations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_register_copy.py#COPY = Paste(\"copy_between_registers\")",
+      "tests/parity/helix_register_copy.py#for dest in (\"b\", \"a\"",
+      "tests/parity/helix_register_copy.py#def compare(red, names, strict):",
+      "tests/helix-clipboard.k1#copy-takes-a-snapshot-before-the-destination-key",
+      "tests/helix-clipboard.k1#copying-a-missing-clipboard-preserves-the-other-register",
+      "tests/workspace_test.py#test_helix_register_copy_requires_an_explicit_binding"
+    ]
+  },
   "tests-src/src/editor/felix.rs:3213/clipboard_search_history_preserves_external_changes_and_the_last_search_slot": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Used in-memory clients to compare 315 screens and 135 ordered effects, including changing clipboard contents, refusals and replay. A private terminal recorded four OSC 52 writes and two saves across three client and owner combinations. No host clipboard was used.",
@@ -20215,6 +21205,20 @@
       "tests/parity/helix_clipboard.py#\"resume\":",
       "tests/parity/helix_clipboard.py#\"self-reference\":",
       "tests/parity/helix_clipboard.py#def terminal("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3370/clipboard_replace_repeats_external_text_with_document_line_endings": {
+    "k1": "f1e319358baed3bdcd55bdf97d72a4524e8f7f2d",
+    "note": "Replaced two selected words using a count and external clipboard text in LF and CRLF documents. Checked normalized endings, two copies at each selection, exact saved bytes and undo. Empty strings and bare CR have separate expectations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_clipboard_text.py#\"replace\": \"2 R\"",
+      "tests/parity/helix_clipboard_text.py#value = clip.replace",
+      "tests/parity/helix_clipboard_text.py#saved = expected(keys, clip, end)"
     ]
   },
   "tests-src/src/editor/felix.rs:3403/explicit_clipboard_preserves_fragments_and_bracketed_paste_edits_all_ranges": {
@@ -20298,6 +21302,47 @@
       "tests/parity/helix_routes.py#no visible response"
     ]
   },
+  "tests-src/src/editor/felix.rs:3645/change_two_matches_matches_reference_at_every_key": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Replayed the pinned 17-key select and change trace. Compared the document, primary index, both endpoints of every range, insert state and unnamed register after each key, including undo and redo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/helix.k1#change-two-matches-reference()",
+      "tests/helix.k1#assert-equals(trace.len(), 17)",
+      "tests/helix.k1#assert-equals(t.scalar-offset(r.head)"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3654/motions_match_reference_at_every_key": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Replayed 137 Helix motions scenarios covering 4,044 input events in the K1 editor. Checked the state fields captured after each event. The motions fixture matches the pinned Rust file byte for byte.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance(\"motions\", 137, 4044)",
+      "tests/felix.k1#let got = std/json/to-string(state(a, f.key, f.value))"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3664/registers_match_reference_at_every_key": {
+    "k1": "ece91b55c60a92175f705ccf4c2b453224b9d544",
+    "note": "Replayed the 16 Helix register scenarios and their 366 input events through the K1 editor. The fixture token invokes the same copy action as the command palette. Physical F12 remains opt-in.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance-registers()",
+      "tests/felix.k1#FelixCopyBetweenRegisters",
+      "tests/parity/helix_register_copy.py#\"cancel-source\""
+    ]
+  },
   "tests-src/src/editor/felix.rs:3669/felix_native_highlights_select_utf16_ranges_and_discard_stale_responses": {
     "k1": "655a329ae91b9773f364f8ccae19ce4f46d9c928",
     "note": "Exercised document highlights, edits, navigation choices, moving while a reply was held and reusing a window. The 167 terminal histories included 162 requests and 68 saves. Six cursor differences were checked separately.",
@@ -20331,6 +21376,69 @@
       "tests/parity/helix_language.py#\"edited\":",
       "tests/parity/helix_language.py#\"rename-no-server\":",
       "tests/parity/helix_language.py#\"action-no-server\":"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3795/felix_native_comments_match_reference_at_every_key": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Replayed 8 Helix comments scenarios covering 62 input events in the K1 editor. Checked the state fields captured after each event. The comments fixture matches the pinned Rust file byte for byte.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance(\"comments\", 8, 62)",
+      "tests/felix.k1#let got = std/json/to-string(state(a, f.key, f.value))"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3800/unbound_modified_keys_insert_their_character_in_insert_mode": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared the modified minus, uppercase C, Ctrl-i and opening parenthesis from the Rust test at one and two carets. Other inputs exercised Unicode, punctuation and combined modifiers. Compared the saved text and undo against both terminals. Checked redo separately in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_typed.py#\"modified-pair\"",
+      "tests/parity/helix_typed.py#\"modified-carets\"",
+      "tests/parity/helix_typed.py#encoded(\"i\", 5)",
+      "tests/parity/helix_typed.py#assert [value.encode() for value in expected] == saved",
+      "tests/helix.k1#unbound-modified-characters-insert-at-every-helix-caret"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3828/helix_typed_commands_edit_the_selections": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared sort order, reverse and case folding, numeric and named jumps, earlier and later history, and reflow on selected text. Checked bytes after the command or following deletion and after undo. Includes two reflow cases with separate display expectations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_typed.py#\"reverse\":",
+      "tests/parity/helix_typed.py#\"fold\":",
+      "tests/parity/helix_typed.py#\"numeric\":",
+      "tests/parity/helix_typed.py#\"older\":",
+      "tests/parity/helix_typed.py#\"newer\":",
+      "tests/parity/helix_typed.py#def check_bytes(",
+      "tests/parity/helix_reflow.py#example(\"one\", PROSE, 9",
+      "tests/parity/helix_reflow.py#def check_marker("
+    ]
+  },
+  "tests-src/src/editor/felix.rs:3856/helix_language_edits_match_helix": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Checked the text and both ends of the active range after indenting a Markdown line, deleting an empty pair, two unmatched function movements and appending a blank TypeScript line. The terminal suite compares indentation and undo separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/helix.k1#language-edits-keep-the-direction-of-the-primary-range",
+      "tests/helix.k1#assert-equals(selection.anchor, c.anchor)",
+      "tests/helix.k1#assert-equals(selection.head, c.head)",
+      "tests/parity/helix_indent.py#def compare(red, cases):"
     ]
   },
   "tests-src/src/editor/felix.rs:3893/leaving_an_opened_blank_line_restores_its_indent_like_helix": {
@@ -20414,6 +21522,21 @@
       "tests/parity/query_injections.py#paired-divs",
       "tests/parity/query_injections.py#helix-combined-2",
       "tests/parity/helix_structure.py#def trial"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4085/shell_matches_reference_at_every_key": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Replayed 10 Helix shell scenarios covering 99 input events in the K1 editor. Checked the state fields captured after each event. The shell fixture matches the pinned Rust file byte for byte. Two stderr submissions assert both the captured fields and the K1 outcome that keeps error text out of the file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance(\"shell\", 10, 99)",
+      "tests/felix.k1#let got = std/json/to-string(state(a, f.key, f.value))",
+      "tests/felix.k1#fn filter-expected(",
+      "tests/felix.k1#shell-nonzero-stderr"
     ]
   },
   "tests-src/src/editor/felix.rs:4095/navigation_diagnostics_convert_utf16_and_select_in_motion_order": {
@@ -20680,6 +21803,32 @@
       "tests/parity/helix_jumps.py#\"mixed\""
     ]
   },
+  "tests-src/src/editor/felix.rs:4878/increments_match_helix": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Replayed 10 Helix increments scenarios covering 85 input events in the K1 editor. Checked the state fields captured after each event. The increments fixture matches the pinned Rust file byte for byte.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance(\"increments\", 10, 85)",
+      "tests/felix.k1#let got = std/json/to-string(state(a, f.key, f.value))"
+    ]
+  },
+  "tests-src/src/editor/felix.rs:4883/navigation_matches_helix": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Replayed 9 Helix navigation scenarios covering 104 input events in the K1 editor. Checked the state fields captured after each event. The navigation fixture matches the pinned Rust file byte for byte.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/felix.k1#conformance(\"navigation\", 9, 104)",
+      "tests/felix.k1#let got = std/json/to-string(state(a, f.key, f.value))"
+    ]
+  },
   "tests-src/src/editor/filetype_tests.rs:133/a_late_result_cannot_reclassify_a_renamed_or_edited_buffer": {
     "k1": "a63fa3f707d58e4bd55d73206b4ee49e1d59353d",
     "note": "Exercised edits, manual syntax and automatic detection in five paired histories with 45 styled screens and ten saves. K1 separately checked stale replies and rejected settings reloads without losing the draft. Tool selection is checked separately.",
@@ -20777,6 +21926,36 @@
       "tests/parity/tool_selection.py#\"modeline\":",
       "tests/parity/tool_selection.py#\"manual-off\":",
       "tests/parity/tool_selection.py#def run("
+    ]
+  },
+  "tests-src/src/editor/hover.rs:267/hover_type_targets_accept_single_locations_and_distinct_selection_ranges": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Checked type locations and selection ranges in repeated card lifetimes, including duplicate targets, a reversed range and a non-file URI. Compared live navigation in the same row and in a second file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/hover.k1#type-links-own-paths-deduplicate-locations-and-release-on-dismissal",
+      "tests/hover.k1#targetSelectionRange = range",
+      "tests/parity/helix_language.py#\"hover-same-row-vim\"",
+      "tests/parity/hover_locations.py#\"textDocument/typeDefinition\""
+    ]
+  },
+  "tests-src/src/editor/hover.rs:285/hover_type_request_waits_for_focus_and_does_not_reopen_closed_hover": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Accepted focus while a hover was pending. Compared the request order and subsequent screens when a type reply reached a closed card.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"hover-early-focus\"",
+      "tests/parity/helix_language.py#\"hover-late-types\"",
+      "tests/parity/helix_language.py#\"hover-no-types\"",
+      "tests/helix_lsp_fixture.py#case == \"hold-types\""
     ]
   },
   "tests-src/src/editor/inline_comments/tests.rs:1325/inline_annotation_range_survives_whole_target_replacement_and_undo": {
@@ -23223,6 +24402,18 @@
       "tests/parity/messages.py#\"ends\""
     ]
   },
+  "tests-src/src/editor/notifications.rs:1170/failed_save_remains_one_issue_until_the_buffer_is_saved": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Replaced one save failure in place 32 times and added a separate document issue. Checked counts, newest details and selective resolution after discard and successful recovery.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/messages.k1#save-failures-follow-the-document-until-write-or-discard"
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1291/issues_coalesce_and_resolve_without_losing_job_output": {
     "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
     "note": "Replaced a record at capacity, resolved a plugin issue, dismissed one and reopened history. Checked retained Jobs output and filters separately on the Mac archive.",
@@ -23238,6 +24429,20 @@
       "tests/parity/messages.py#\"jobs\""
     ]
   },
+  "tests-src/src/editor/notifications.rs:1324/rpc_issues_require_a_remedy_and_cannot_resolve_another_plugins_issue": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Compared issue publication and resolution from two plugin identities, including crossed resolution attempts, re-publication, missing remedies and invalid parameters. Checked RPC results and message screens.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_messages.py#(ALPHA, PUBLISH, ALERT), (ZULU, RESOLVE, KEY)",
+      "tests/parity/rpc_messages.py#\"invalid-issues\":",
+      "tests/parity/rpc_messages.py#\"invalid-resolve\":"
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1557/foreground_command_result_leads_while_retained_error_stays_visible_in_badge": {
     "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
     "note": "The frozen Mac archive and complete locked Rust host checked the full write result alongside an unread failure badge after a rejected definition, including independent later edit targets and undo.",
@@ -23250,6 +24455,20 @@
       "tests/parity/definition_history.py#\"error-waiting\":",
       "tests/parity/definition_history.py#ed.saved(file, badge=",
       "tests/terminal_test.py#def saved(self, path, *, badge="
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:1602/resurfaced_lsp_error_shows_its_source_and_age": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Replaced repeated server request errors and checked that an expired report keeps its old details. Compared definition error messages, data, repeat counts and which tool opens from the browser.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/messages.k1#repeated-server-errors-retain-only-active-report-ids",
+      "tests/parity/definition_messages.py#\"3 occurrences\"",
+      "tests/parity/definition_messages.py#\"i language tools\""
     ]
   },
   "tests-src/src/editor/notifications.rs:1767/ordinary_command_errors_are_transient_and_messages_is_discoverable": {
@@ -23327,6 +24546,25 @@
       "tests/parity/messages.py#\"tiny\"",
       "tests/parity/messages.py#\"narrow\"",
       "tests/parity/messages.py#\"resize\""
+    ]
+  },
+  "tests-src/src/editor/notifications.rs:998/language_tool_actions_resolve_the_failed_pack_server": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Compared missing and denied Rust commands, an immediate exit, a refused initialization and a repair. Inspected the error and the selected language tool, then verified didOpen for the unsaved draft, explicit writes, undo and unchanged settings. Separate local pack sessions checked mapped tool, setup and server pages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lsp_startup.py#\"missing\", \"denied\", \"exit\", \"reject\", \"repair\"",
+      "tests/parity/lsp_startup.py#\"i language tools\"",
+      "tests/parity/lsp_startup.py#assert opened[\"params\"][\"textDocument\"][\"text\"].encode() == DRAFT",
+      "tests/parity/language_tool_setup.py#keys.normal.F7={PluginManagerSelect",
+      "tests/parity/language_tool_setup.py#\"status command\"",
+      "tests/parity/language_tool_setup.py#\"install command\"",
+      "tests/parity/language_tool_setup.py#\"update command\"",
+      "tests/messages.k1#startup-problems-outlive-transient-errors-until-the-matching-server-recovers"
     ]
   },
   "tests-src/src/editor/rendering.rs:5824/git_porcelain_changes_are_grouped_for_the_statusline": {
@@ -24559,6 +25797,110 @@
       "tests/parity/cli_reports.py#ENVIRONMENTS ="
     ]
   },
+  "tests-src/src/language_tools/tests.rs:119/stale_offers_and_invalid_metadata_preserve_the_current_selection": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Changed a reviewed language tool before confirmation, tried invalid profile metadata and checked the saved selection and retry. Separate tests use a delayed Enter, keyboard and pointer choices in narrow setup dialogs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_tools_picker_cancel_stale_choice_and_retry",
+      "tests/language_tools_test.py#test_invalid_profiles_never_hide_the_manifest",
+      "tests/language_tools_test.py#test_setup_hint_click_advanced_and_stale_candidate",
+      "tests/language_tools_test.py#test_setup_footer_clicks_follow_the_wrapped_actions"
+    ]
+  },
+  "tests-src/src/language_tools/tests.rs:151/project_choice_rolls_back_and_never_replaces_user_or_other_project_routes": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Checked project-local profile choices, dependency order, a missing optional companion, repair and rollback. The local compiler and lint servers recorded distinct hover and definition recipients and both got the changed document versions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_profile_dependency_order_and_project_selection",
+      "tests/language_tools_test.py#test_missing_optional_companion_keeps_primary_usable",
+      "tests/language_tools_test.py#test_managed_upgrade_repair_and_rollback",
+      "tests/language_tools_test.py#test_project_and_explicit_override",
+      "tests/companion_servers_test.py#test_dispatch_and_diagnostics",
+      "tests/companion_servers_test.py#self.assertFalse(requests(\"lint\", \"hover\"))"
+    ]
+  },
+  "tests-src/src/language_tools/tests.rs:210/rust_default_and_explicit_glancer_have_different_requirements": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Compared Rust tool inspection and project selection. The local Rust Glancer fixture checked the component command, selected nightly toolchain and unchanged configuration with a separate stable installation.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_rust_glancer_explicit_configuration_preserves_options_and_repairs_only_its_toolchain",
+      "tests/language_tools_test.py#component add rust-src --toolchain nightly-x86_64-unknown-linux-gnu",
+      "tests/parity/language_tool_setup.py#def status_checks("
+    ]
+  },
+  "tests-src/src/language_tools/tests.rs:258/alternative_and_companion_apply_only_to_selected_project_and_can_be_disabled": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Checked project-local profile choices, dependency order, a missing optional companion, repair and rollback. The local compiler and lint servers recorded distinct hover and definition recipients and both got the changed document versions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_profile_dependency_order_and_project_selection",
+      "tests/language_tools_test.py#test_missing_optional_companion_keeps_primary_usable",
+      "tests/language_tools_test.py#test_managed_upgrade_repair_and_rollback",
+      "tests/language_tools_test.py#test_project_and_explicit_override",
+      "tests/companion_servers_test.py#test_dispatch_and_diagnostics",
+      "tests/companion_servers_test.py#self.assertFalse(requests(\"lint\", \"hover\"))"
+    ]
+  },
+  "tests-src/src/language_tools/tests.rs:389/quick_enable_rejects_replaced_bytes_and_publishes_only_the_reviewed_candidate": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Changed a reviewed language tool before confirmation, tried invalid profile metadata and checked the saved selection and retry. Separate tests use a delayed Enter, keyboard and pointer choices in narrow setup dialogs.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_tools_test.py#test_tools_picker_cancel_stale_choice_and_retry",
+      "tests/language_tools_test.py#test_invalid_profiles_never_hide_the_manifest",
+      "tests/language_tools_test.py#test_setup_hint_click_advanced_and_stale_candidate",
+      "tests/language_tools_test.py#test_setup_footer_clicks_follow_the_wrapped_actions"
+    ]
+  },
+  "tests-src/src/language_tools/tests.rs:5/version_order_matches_editor_fixtures": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Ran the shared six-case version fixture with its declared version schemes. The K1 fixture matched the pinned Rust input file byte for byte.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "services/language-tools.k1#compares-shared-language-tool-versions()"
+    ]
+  },
+  "tests-src/src/language_tools_cli.rs:252/only_an_explicit_yes_confirms": {
+    "k1": "a74076d0a110f0eeb21b5fa3df9e09bc718c34e4",
+    "note": "Compared nine terminal choices with a local tool fixture. Checked approval only for explicit affirmative replies, including case, whitespace, cancellation, empty input and end of input.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/package_terminal.py#replies = [b",
+      "tests/parity/package_terminal.py#assert status == 1 and b\"Cancelled\" in output",
+      "tests/language_tools_test.py#test_terminal_tool_selection_accepts_only_an_explicit_yes"
+    ]
+  },
   "tests-src/src/learn.rs:452/lesson_requires_a_real_edit_and_restoring_undo": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "The four Essentials lessons matched at 31 Mac checkpoints, including edits, undo, redo, applying a palette command, F1, completed lesson IDs, two saves and scratch cleanup. K1 also returned to an unsaved split.",
@@ -24602,6 +25944,22 @@
       "tests/parity/learn.py#assert len(ids) == 4",
       "tests/parity/learn.py#practice.txt",
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
+    ]
+  },
+  "tests-src/src/lsp/capabilities.rs:446/prefers_markdown_hover_content_with_plaintext_fallback": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Recorded initialization on 14 private launchers. Checked the ordered Markdown and plaintext formats, the hover action flag and the local navigation command for seven recognized Rust server invocations. Included indirect and similarly named tools.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/hover_initialize.py#\"indirect\":",
+      "tests/parity/hover_initialize.py#\"leading\":",
+      "tests/parity/hover_initialize.py#assert hover == dict",
+      "tests/parity/hover_initialize.py#assert extra == expected",
+      "tests/hover.k1#navigation-follows-the-launched-rust-server-only"
     ]
   },
   "tests-src/src/lsp/capabilities.rs:482/advertises_only_supported_workspace_edit_capabilities": {
@@ -24667,6 +26025,22 @@
       "tests/parity/lsp_output.py#records(\"rust\")[1:]",
       "tests/lsp-output.k1#only-unwritten-frames-count-toward-the-stall-window",
       "tests/lsp-output.k1#progress-restarts-the-grace-period-for-a-large-write"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:2594/initialize_advertises_hover_navigation_only_to_compatible_rust_servers": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Recorded initialization on 14 private launchers. Checked the ordered Markdown and plaintext formats, the hover action flag and the local navigation command for seven recognized Rust server invocations. Included indirect and similarly named tools.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/hover_initialize.py#\"indirect\":",
+      "tests/parity/hover_initialize.py#\"leading\":",
+      "tests/parity/hover_initialize.py#assert hover == dict",
+      "tests/parity/hover_initialize.py#assert extra == expected",
+      "tests/hover.k1#navigation-follows-the-launched-rust-server-only"
     ]
   },
   "tests-src/src/lsp/client.rs:4116/test_calculate_changes_roundtrip": {
@@ -25158,6 +26532,32 @@
       "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
     ]
   },
+  "tests-src/src/lsp/types.rs:134/progress_params_preserve_raw_value_and_add_plugin_fields": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Compared the original nested percentage with a numeric plugin field and checked the client, workspace, token and cancellation flag. An opaque string value keeps its token without work-done fields.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#progress-keeps-the-token-client-and-nested-work-done-fields",
+      "tests/lsp-progress.k1#progress-with-an-opaque-value-keeps-the-token-and-omits-work-done-fields"
+    ]
+  },
+  "tests-src/src/lsp/types.rs:163/progress_params_ignore_non_work_done_values": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Compared the original nested percentage with a numeric plugin field and checked the client, workspace, token and cancellation flag. An opaque string value keeps its token without work-done fields.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#progress-keeps-the-token-client-and-nested-work-done-fields",
+      "tests/lsp-progress.k1#progress-with-an-opaque-value-keeps-the-token-and-omits-work-done-fields"
+    ]
+  },
   "tests-src/src/lsp/workspace_edit.rs:1386/prepares_unicode_edits_for_open_and_unopened_documents": {
     "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
     "note": "Compared a hidden UTF-8 file, an open buffer and edits during a dirty insertion. Checked focus, the unsaved-buffer notice, server messages, both files and independent undo. Does not check every history label.",
@@ -25573,6 +26973,182 @@
       "tests/markdown_test.py#test_fenced_yank_preserves_a_carriage_return_at_eof"
     ]
   },
+  "tests-src/src/matchit.rs:1021/rust_percent_motion_matches_methods_with_lifetimes": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared percent motions on a Rust method with a lifetime, a manual Rust override, a loop label and a quoted closing brace. In memory, checked forward, backward, unmatched and enclosing ranges 32 times with escaped quotes and comments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/matchit.py#\"rust-life\":",
+      "tests/parity/matchit.py#\"rust-label\":",
+      "tests/parity/matchit.py#\"rust-override\":",
+      "tests/matchit.k1#quoted-delimiters-and-rust-lifetimes-have-distinct-rules",
+      "tests/matchit.k1#assert-equals(around.range.to, closed + 1)"
+    ]
+  },
+  "tests-src/src/matchit.rs:1048/rust_percent_motion_preserves_quoted_literals": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared percent motions on a Rust method with a lifetime, a manual Rust override, a loop label and a quoted closing brace. In memory, checked forward, backward, unmatched and enclosing ranges 32 times with escaped quotes and comments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/matchit.py#\"rust-life\":",
+      "tests/parity/matchit.py#\"rust-label\":",
+      "tests/parity/matchit.py#\"rust-override\":",
+      "tests/matchit.k1#quoted-delimiters-and-rust-lifetimes-have-distinct-rules",
+      "tests/matchit.k1#assert-equals(around.range.to, closed + 1)"
+    ]
+  },
+  "tests-src/src/matchit.rs:1077/non_rust_percent_motion_preserves_single_quoted_strings": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared non-Rust percent motion and the following deletion on a quoted passage crossing a line boundary. Separate controls place escaped quotes or comment openers before a delimiter.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/matchit.py#\"quote-lines\":",
+      "tests/parity/matchit.py#\"escaped\":",
+      "tests/parity/matchit.py#\"comment-in-string\":"
+    ]
+  },
+  "tests-src/src/matchit.rs:1096/rust_lifetimes_preserve_unmatched_and_around_motions": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared percent motions on a Rust method with a lifetime, a manual Rust override, a loop label and a quoted closing brace. In memory, checked forward, backward, unmatched and enclosing ranges 32 times with escaped quotes and comments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/matchit.py#\"rust-life\":",
+      "tests/parity/matchit.py#\"rust-label\":",
+      "tests/parity/matchit.py#\"rust-override\":",
+      "tests/matchit.k1#quoted-delimiters-and-rust-lifetimes-have-distinct-rules",
+      "tests/matchit.k1#assert-equals(around.range.to, closed + 1)"
+    ]
+  },
+  "tests-src/src/matchit.rs:1119/rust_loop_labels_do_not_hide_matching_braces": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared percent motions on a Rust method with a lifetime, a manual Rust override, a loop label and a quoted closing brace. In memory, checked forward, backward, unmatched and enclosing ranges 32 times with escaped quotes and comments.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/matchit.py#\"rust-life\":",
+      "tests/parity/matchit.py#\"rust-label\":",
+      "tests/parity/matchit.py#\"rust-override\":",
+      "tests/matchit.k1#quoted-delimiters-and-rust-lifetimes-have-distinct-rules",
+      "tests/matchit.k1#assert-equals(around.range.to, closed + 1)"
+    ]
+  },
+  "tests-src/src/matchit.rs:853/configured_brackets_match_nested_pairs_in_both_directions": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared source decoration with the cursor on and off nested brackets, across lines, quoted closers and comment text, Rust lifetime syntax and configured Unicode delimiters. The completion checks distinguish suppressed decoration while a filter has no hits from the later visible pair.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#\"pairs\":",
+      "tests/parity/syntax_views.py#\"quoted\":",
+      "tests/parity/syntax_views.py#\"lifetime\":",
+      "tests/parity/syntax_views.py#\"custom\":",
+      "tests/parity/bracket_filter.py#\"round\":",
+      "tests/parity/bracket_filter.py#\"curly\":",
+      "tests/source-render.k1#a-hidden-completion-filter-still-suppresses-bracket-decoration"
+    ]
+  },
+  "tests-src/src/matchit.rs:879/bracket_matching_ignores_strings_and_comments": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared source decoration with the cursor on and off nested brackets, across lines, quoted closers and comment text, Rust lifetime syntax and configured Unicode delimiters. The completion checks distinguish suppressed decoration while a filter has no hits from the later visible pair.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#\"pairs\":",
+      "tests/parity/syntax_views.py#\"quoted\":",
+      "tests/parity/syntax_views.py#\"lifetime\":",
+      "tests/parity/syntax_views.py#\"custom\":",
+      "tests/parity/bracket_filter.py#\"round\":",
+      "tests/parity/bracket_filter.py#\"curly\":",
+      "tests/source-render.k1#a-hidden-completion-filter-still-suppresses-bracket-decoration"
+    ]
+  },
+  "tests-src/src/matchit.rs:906/bracket_matching_requires_a_delimiter_under_the_cursor": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared source decoration with the cursor on and off nested brackets, across lines, quoted closers and comment text, Rust lifetime syntax and configured Unicode delimiters. The completion checks distinguish suppressed decoration while a filter has no hits from the later visible pair.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#\"pairs\":",
+      "tests/parity/syntax_views.py#\"quoted\":",
+      "tests/parity/syntax_views.py#\"lifetime\":",
+      "tests/parity/syntax_views.py#\"custom\":",
+      "tests/parity/bracket_filter.py#\"round\":",
+      "tests/parity/bracket_filter.py#\"curly\":",
+      "tests/source-render.k1#a-hidden-completion-filter-still-suppresses-bracket-decoration"
+    ]
+  },
+  "tests-src/src/matchit.rs:950/bracket_matching_rebuilds_after_the_buffer_changes": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Checked visible endpoints with a Rust lifetime, edited the closing delimiter, undid the edit and switched from Rust to text and back without changing the bytes. Repeated the lookup from the closing position.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/source-render.k1#bracket-cache-expires-on-edit-undo-and-language-change",
+      "tests/source-render.k1#assert-equals(brackets/visible(a, b).!.last, 0)"
+    ]
+  },
+  "tests-src/src/matchit.rs:979/rust_lifetimes_do_not_hide_later_matching_brackets": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Compared source decoration with the cursor on and off nested brackets, across lines, quoted closers and comment text, Rust lifetime syntax and configured Unicode delimiters. The completion checks distinguish suppressed decoration while a filter has no hits from the later visible pair.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/syntax_views.py#\"pairs\":",
+      "tests/parity/syntax_views.py#\"quoted\":",
+      "tests/parity/syntax_views.py#\"lifetime\":",
+      "tests/parity/syntax_views.py#\"custom\":",
+      "tests/parity/bracket_filter.py#\"round\":",
+      "tests/parity/bracket_filter.py#\"curly\":",
+      "tests/source-render.k1#a-hidden-completion-filter-still-suppresses-bracket-decoration"
+    ]
+  },
+  "tests-src/src/matchit.rs:998/changing_language_rebuilds_the_bracket_cache_without_an_edit": {
+    "k1": "5ccf3afe75f03a7d0ff19e04821f68882a5bea53",
+    "note": "Checked visible endpoints with a Rust lifetime, edited the closing delimiter, undid the edit and switched from Rust to text and back without changing the bytes. Repeated the lookup from the closing position.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/source-render.k1#bracket-cache-expires-on-edit-undo-and-language-change",
+      "tests/source-render.k1#assert-equals(brackets/visible(a, b).!.last, 0)"
+    ]
+  },
   "tests-src/src/notification/tests.rs:108/acknowledgement_hides_an_error_without_deleting_it": {
     "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
     "note": "Replaced a record at capacity, resolved a plugin issue, dismissed one and reopened history. Checked retained Jobs output and filters separately on the Mac archive.",
@@ -25602,6 +27178,20 @@
       "tests/messages.k1#repeated-server-errors-retain-only-active-report-ids"
     ]
   },
+  "tests-src/src/notification/tests.rs:293/numeric_and_text_progress_tokens_are_distinct": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Checked work-done event ordering at the plugin boundary. Numeric 7, text \"7\" and a second client retained distinct reports across 32 rounds. Begin and end survived coalescing and message memory reuse. Notification views need separate coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-progress.k1#reports-coalesce-by-client-and-token-before-end-and-survive-message-scratch",
+      "tests/lsp-progress.k1#push(other.&, :int 7, \"report\", \"other\")",
+      "tests/lsp-progress.k1#assert-equals(w.inbox.len, expected.len())"
+    ]
+  },
   "tests-src/src/notification/tests.rs:94/expiry_removes_a_notice_from_active_messages_but_not_history": {
     "k1": "945e650f3caf6e16bf05a0429b9dec635a5ed0ab",
     "note": "The frozen Mac archive and complete locked Rust host exercised expiry for a transient LSP failure. The summary expired, the badge survived, and a new request showed one active and two retained records. This covers the server notice path only.",
@@ -25614,6 +27204,19 @@
       "tests/parity/definition_messages.py#\"again\":",
       "tests/parity/definition_messages.py#[1 missed · :messages]",
       "tests/messages.k1#repeated-server-errors-retain-only-active-report-ids"
+    ]
+  },
+  "tests-src/src/plugin/catalog.rs:340/filters_by_red_api_and_host_target": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Presented two local releases. A prior API version reached the platform check and reported its missing artifact. An incompatible API produced a different explanation. Both kept the custom source option without installing a package.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_unavailable_target_and_prior_api",
+      "tests/package_test.py#test_manager_reports_unavailable_api_without_installing"
     ]
   },
   "tests-src/src/plugin/document_symbols.rs:135/uses_half_open_utf16_ranges_and_preserves_ancestry": {
@@ -25648,6 +27251,77 @@
       "tests/parity/trash_records.py#\"latest\":",
       "tests/file-trash.k1#unrelated-trash-records-cannot-redirect-or-stop-a-restore",
       "tests/plugin_files_test.py#test_private_trash_survives_a_restore_collision"
+    ]
+  },
+  "tests-src/src/plugin/package.rs:2684/catalog_archive_installs_as_an_independent_language_package": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Loaded a catalog from a local transfer fixture and installed its archive. Checked the install record, active language, license and subsequent removal. A separate default installation kept the native grammar inactive.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_manager_installs_catalog_and_reloads_the_language",
+      "tests/package_test.py#test_catalog_update_fails_closed_on_bad_archives",
+      "tests/package_test.py#test_catalog_default_installs_without_native_trust"
+    ]
+  },
+  "tests-src/src/plugin/package.rs:2719/catalog_package_install_revalidates_caller_supplied_metadata": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Opened a release from a loaded catalog by ID. Changed the release or resolved commit and checked refusal before installation. Checked a stale native confirmation separately. These checks use a transfer fixture and compare the release used for review against the new catalog.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_mapped_catalog_page_only_uses_the_loaded_release",
+      "tests/package_test.py#test_manager_rejects_changed_release_after_choosing",
+      "tests/package_test.py#test_catalog_review_declines_a_changed_release_or_wrong_grammar"
+    ]
+  },
+  "tests-src/src/plugin/package.rs:2735/catalog_archive_accepts_uppercase_grammar_digests": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Installed a local catalog archive whose grammar digest was uppercase. Compared the exact saved grammar file and confirmed that no native trust record appeared.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_catalog_matches_uppercase_grammar_hash_without_granting_trust",
+      "tests/package_test.py#hexdigest().upper()"
+    ]
+  },
+  "tests-src/src/plugin/package.rs:2763/catalog_archive_rejects_mismatched_grammar_without_replacing_installation": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Checked a wrong grammar digest, absolute and parent paths, a link, collisions with the license and install record, a wrong size and a wrong archive hash. Failed updates left the prior install record in place and no trust or staging files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_catalog_update_fails_closed_on_bad_archives",
+      "tests/package_test.py#dict(bad_path=str(self.root / \"absolute\"))",
+      "tests/package_test.py#dict(grammar=b\"mismatch\", wrong_grammar=True)",
+      "tests/package_test.py#self.assertEqual(record.read_bytes(), original)"
+    ]
+  },
+  "tests-src/src/plugin/package.rs:2789/catalog_archive_paths_reject_escape_and_absolute_components": {
+    "k1": "592df8d6fdfc337462910709dcb040669610b72b",
+    "note": "Checked a wrong grammar digest, absolute and parent paths, a link, collisions with the license and install record, a wrong size and a wrong archive hash. Failed updates left the prior install record in place and no trust or staging files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/package_test.py#test_catalog_update_fails_closed_on_bad_archives",
+      "tests/package_test.py#dict(bad_path=str(self.root / \"absolute\"))",
+      "tests/package_test.py#dict(grammar=b\"mismatch\", wrong_grammar=True)",
+      "tests/package_test.py#self.assertEqual(record.read_bytes(), original)"
     ]
   },
   "tests-src/src/plugin/package.rs:3425/installed_grammar_approval_is_bound_to_the_confirmed_digest": {
@@ -27204,6 +28878,36 @@
       "tests/pending-history.k1#local-picker-recall-last-one-hundred-and-retains-its-own-strings"
     ]
   },
+  "tests-src/src/preferences.rs:1285/plugin_storage_persists_by_plugin_and_key": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Replayed two plugin identities, a restart, deletion and isolated settings. Checked serialized size limits on plain, escaped and UTF-8 values, plus rejected owner overrides. K1 stores plugin data in separate files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/rpc_storage.py#\"owners\":",
+      "tests/parity/rpc_storage.py#\"config\":",
+      "tests/parity/rpc_storage.py#\"bounds\":",
+      "tests/parity/rpc_storage.py#\"utf8\":",
+      "tests/plugin-storage.k1#rpc-config-counts-serialized-bytes-and-never-accepts-an-owner"
+    ]
+  },
+  "tests-src/src/preferences.rs:1426/plugin_storage_batch_preserves_order_and_unrelated_values": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Checked 64 ordered writes per round, read-your-writes behavior and owner isolation. Only the first 16 persisted after a worker error or cancellation. The next replacement still succeeded. K1 uses owner-specific files.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/plugin-storage.k1#only-the-serviced-prefix-survives-an-error-or-cancellation",
+      "tests/plugin-storage.k1#assert(a.flush-writes(w, 16))",
+      "tests/plugin-storage.k1#assert-equals(w.writes.memory.reserved(), 0)"
+    ]
+  },
   "tests-src/src/preferences.rs:1641/preferences_that_are_not_text_get_replaced": {
     "k1": "93ad9165a0b798300b30829c2ab92d5e2711db9d",
     "note": "K1 kept a malformed profile byte for byte, including invalid UTF-8, and rejected a symlink without changing its target. Compared incomplete JSON and a complete replacement written while the window was open. The incomplete profile is a strict difference.",
@@ -28241,6 +29945,66 @@
       "tests/parity/completion_server.py#menu_grid(ed)"
     ]
   },
+  "tests-src/src/ui/hover_info.rs:1017/hover_navigation_opens_a_utf16_location_locally": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Followed a local link or a type to a separate file with an emoji before the destination. Exercised unopened, open and edited buffers, both jump directions, replacement, undo and exact disk bytes in Vim and Helix. Checked six Vim entry cursor positions independently. Also followed a type in a temporary project with rust-analyzer.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/hover_locations.py#at(target, \"1:3\"",
+      "tests/parity/hover_locations.py#assert target.read_bytes() == before.encode()",
+      "tests/parity/hover_locations.py#def check_cursor(",
+      "tests/parity/rust_import.py#def hover_jumps(",
+      "tests/parity/rust_import.py#assert target.read_bytes() == TYPES"
+    ]
+  },
+  "tests-src/src/ui/hover_info.rs:1074/hover_footer_reserves_an_interior_row_without_overwriting_content_or_border": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Compared focused card controls, numbered choices, help and keyboard navigation. Checked that the header and separator leave code and blank lines in the expected order.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"hover-shortcuts\"",
+      "tests/parity/helix_language.py#\"hover-type-shortcuts\"",
+      "tests/parity/helix_language.py#\"hover-number\"",
+      "tests/hover.k1#leading-empty-lines-stay-hidden-when-the-card-gains-focus"
+    ]
+  },
+  "tests-src/src/ui/hover_info.rs:1153/tall_hover_uses_space_above_and_scrolls": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Scrolled a 25-paragraph card with the keyboard and pointer and compared styled frames and focus. These runs exercise scrolling only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"hover-scroll\"",
+      "tests/parity/helix_language.py#\"hover-wheel\"",
+      "tests/helix_lsp_fixture.py#for i in range(25)"
+    ]
+  },
+  "tests-src/src/ui/hover_info.rs:1175/resize_reflows_instead_of_closing_hover": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Painted a focused card at widths 98, 29 and 98 in 24 cycles. Checked that content survived, the box stayed inside its pane and dismissal released owned storage. Compared narrow and wrapped live cards separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/hover.k1#for width in [98, 29, 98]",
+      "tests/hover.k1#assert(h.layout.box.x + h.layout.box.width <= width)",
+      "tests/parity/helix_language.py#\"hover-narrow\"",
+      "tests/parity/helix_language.py#\"hover-wrap\""
+    ]
+  },
   "tests-src/src/ui/hover_info.rs:816/inline_comment_hover_stays_inside_its_source_window_and_reanchors_on_resize": {
     "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
     "note": "A local provider returned editor-issued annotation links. Verified IDs and source panes, open and dismissed notes and two resizes. 21 views matched directly and 7 through an independent dismissal order. No cross-restart link claim.",
@@ -28257,6 +30021,22 @@
       "tests/parity/panel_annotations.py#\"get_editor_state\"",
       "tests/parity/panel_annotations.py#\"Inline comment\"",
       "tests/conversation_fixture.py#link annotation"
+    ]
+  },
+  "tests-src/src/ui/hover_info.rs:864/markdown_hover_renders_semantics_and_syntax_styles": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Opened Markdown hover cards in temporary sessions. Compared styled cells for headings, a Rust block, emphasis, a local link, lists and a quote, plus the document after dismissal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"hover-code\"",
+      "tests/parity/helix_language.py#\"hover-list-vim\"",
+      "tests/parity/helix_language.py#\"hover-light\"",
+      "tests/helix_lsp_fixture.py#if case == \"hover-code\"",
+      "tests/helix_lsp_fixture.py#if case == \"hover-list\""
     ]
   },
   "tests-src/src/ui/inline_assist.rs:1065/inline_prompt_recall_preserves_the_unsent_draft": {
@@ -33388,6 +35168,20 @@
       "tests/parity/mapped_saves.py#disk.append"
     ]
   },
+  "tests-tests/tests/editing.rs:4962/wall_preserves_external_changes_while_saving_other_modified_buffers": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Modified two files and changed one externally while a formatter was pending. Checked that the competing bytes survive, the other file saves and a refused quit preserves the draft.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/write_all.py#\"conflict-quit\"",
+      "tests/parity/write_all.py#assert final == (left, right)",
+      "tests/parity/write_all.py#assert snapshot.read_bytes() == expected"
+    ]
+  },
   "tests-tests/tests/editing.rs:5061/forced_write_with_a_filename_overwrites_only_the_requested_destination": {
     "k1": "de156360a30d8c76bfeea59a198f738cbafb15c4",
     "note": "Mapped writes in multiple modes, with a new or occupied destination and one or more source buffers. Verified the sources, other open buffers and destination bytes after every input. Includes one separately checked reload cursor across 487 snapshots.",
@@ -34709,6 +36503,21 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:8467/selective_revert_accepts_adjacent_insertions_from_one_insert_transaction": {
+    "k1": "9462f21eedd53a231c4fc48a6fd97a07b9dd0567",
+    "note": "Used the bundled Agent history picker to revert the earlier of two insertions and undo the revert. Verified the later edit survived. Separately checked transaction IDs, inactive branches and refusal on overlap in the document history.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/plugin_test.py#test_workspace_history_selective_revert_via_bundled_agent",
+      "tests/plugin_test.py#test_repopulating_history_previews_the_edit_that_will_be_reverted",
+      "services/edit-history.k1#selective-revert-preserves-unrelated-edits",
+      "services/edit-history.k1#document-history-rejects-inactive-branches"
+    ]
+  },
   "tests-tests/tests/editing.rs:8524/test_undo_does_not_create_new_undo_entries": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 3 steps from this function. Compared editor and recovery state after each key or action.",
@@ -35209,6 +37018,21 @@
       "tests/agent_language_test.py#test_reopening_a_target_requires_another_preview"
     ]
   },
+  "tests-tests/tests/lsp_lazy.rs:126/hover_opens_active_lsp_buffer_and_reuses_the_pending_request": {
+    "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
+    "note": "Held a hover reply on an active document. Compared request sequences, repeated invocation, focus before the reply, and pointer or key input that leaves the original location.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/helix_language.py#\"hover-repeated\"",
+      "tests/parity/helix_language.py#\"hover-early-focus-vim\"",
+      "tests/parity/helix_language.py#\"hover-late\"",
+      "tests/parity/helix_language.py#actual = requests(root)"
+    ]
+  },
   "tests-tests/tests/lsp_lazy.rs:1276/agent_lsp_rejects_unsafe_or_invalid_edits_before_mutation": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "Used a local Agent stand-in and language server for status, hidden targets and rename preparation, preview and apply. Checked ownership, overlapping edits, outside paths, versions, disk changes, focus, and undo per file. Kept real providers disabled.",
@@ -35502,6 +37326,38 @@
       "tests/parity/workspace_requests.py#\"typed-move\":",
       "tests/parity/workspace_requests.py#\"inc-rename\":",
       "tests/workspace_requests_test.py#test_open_rename_rebinds_the_server_and_undo_only_changes_text"
+    ]
+  },
+  "tests-tests/tests/lsp_save.rs:37/did_save_follows_successful_save_and_save_as_but_not_failed_writes": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Compared save and Save As notifications on temporary language documents. Checked that a competing writer keeps the original file and that a failed write produces no didSave. Verified the retained draft through another path.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#wait_for(\"didSave\", new)",
+      "tests/parity/format_save.py#\"new-language\"",
+      "tests/parity/format_retry.py#source.write_bytes(EXTERNAL)",
+      "tests/parity/format_retry.py#assert copy.read_bytes() == draft",
+      "tests/parity/format_retry.py#len(calls(\"didSave\"))"
+    ]
+  },
+  "tests-tests/tests/lsp_save.rs:63/externally_modified_file_is_preserved_and_not_reported_to_lsp": {
+    "k1": "fe741798bfa80223a903e6426b5b80ced1350681",
+    "note": "Compared save and Save As notifications on temporary language documents. Checked that a competing writer keeps the original file and that a failed write produces no didSave. Verified the retained draft through another path.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/format_save.py#wait_for(\"didSave\", new)",
+      "tests/parity/format_save.py#\"new-language\"",
+      "tests/parity/format_retry.py#source.write_bytes(EXTERNAL)",
+      "tests/parity/format_retry.py#assert copy.read_bytes() == draft",
+      "tests/parity/format_retry.py#len(calls(\"didSave\"))"
     ]
   },
   "tests-tests/tests/lsp_save.rs:96/did_save_contains_the_final_formatted_text": {
