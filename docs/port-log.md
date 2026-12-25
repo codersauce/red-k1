@@ -190,13 +190,21 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ### Applying edits requested by a language server
 
-At `c9dfed2` (tree `f4049f25`), an enabled workspace language server can send [`workspace/applyEdit`](compatibility.md#server-edits) without a keypress. The Copilot completion service cannot send these edits. Targets must lie within both the editor project and the requesting server’s workspace.
+At `c9dfed2` (tree `f4049f25`), an enabled workspace language server can send [`workspace/applyEdit`](compatibility.md#server-edits) without a keypress. K1 rejects these requests from the Copilot completion service. Targets must lie within both the editor project and the requesting server’s workspace.
 
 - **Text edits stay in memory.** On macOS and Linux, K1 opens additional targets as unsaved buffers and keeps focus in the current window. Use `:ls` to see them, `:bn` to visit them and `u` in each buffer to undo its part of the request. Windows accepts only text edits to open files.
 - **File operations change disk immediately.** On macOS and Linux, a server can create, rename, replace or delete regular files in existing directories. It can rename an open file but cannot overwrite or delete an open buffer. Editor undo does not reverse file operations.
 - **Operations run in order.** A document edited before and after two renames keeps its version and one text undo step. Reusing its old name for a new file starts a separate document. K1 checks the request first and tries to reverse completed moves if a file operation fails. A competing change can prevent restoration.
 
 The Mac development [workspace comparisons](../tests/parity/workspace_requests.py) passed 15 of 15 groups against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run covered 136 direct requests and ten independent controls, 379 frames, 364 directory snapshots per editor and 226 document messages. All ten controls differed in an earlier strict sample. K1 passed 1,061 sanitizer tests and 22 process tests.
+
+**Path checks.** A new [K1 test](../tests/workspace-requests.k1) initially failed when an ancestor directory became a symbolic link but the underlying file identity stayed the same. K1 now checks each component from the filesystem root without following links. The test passed. A separate check verified that 32 failed preparations released their file and directory handles.
+
+An earlier Mac development build passed all 32 related comparison groups against `7f2a213e0d81`. They covered 22 multi-server histories, 35 format-on-save cases, 18 reloads, 47 paste cases, 16 jump histories, 53 completion commands, Agent language requests and debug reports.
+
+A separate locked Rust library test binary (`fe8ff933767b`) passed 56 of 57 selected tests with a temporary directory outside `/private/var`. The same binary passed all 57 with `TMPDIR` under `/var/folders`.
+
+**Windows dispatch.** The Windows build at `c9dfed2` stopped on an unreachable branch. At `976eb6e`, the [dispatcher](../services/server-resources.k1) rejects unsupported file operations before entering the filesystem handler. Ten focused Mac sanitizer tests passed. Static checks passed for the Windows x64 console and GUI (`6e552e9d7599`, `38673d7743bd`) and Intel Mac terminal and desktop (`068c3495ec2c`, `317a1727a73f`).
 
 ### Showing prompt feedback inside the panel
 
