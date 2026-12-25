@@ -202,6 +202,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Moving the Vim cursor while a completion menu is open
+
+At `a8c55cdf` (tree `c4239829`), the completion menu keeps its filter during Left, Right, Home and End. K1 accepts only a suggestion whose edit target is still current. If the cursor moves across existing text and the user types, the replacement range cannot expand to cover that text. Ctrl-Space requests a fresh list at the new position.
+
+The first 28-history probe found cursor offsets after Escape and refresh across the movement families. After the position fix, only the case deliberately preserving the untouched suffix differed. In the expanded Mac development comparison, 36 of 37 histories initially matched against both complete Rust `80d78e10` and published Red 0.17.0. The `edge-extend` case involved a blocked Right and the undo boundary. It passed against the [isolated #597 build](#isolating-the-rust-insert-arrow-change).
+
+The final [movement checks](../tests/parity/completion_motion.py) covered 37 histories per reference with 87 direct screen matches, eight cancellation controls and 103 K1 writes in each run.
+
+| Rust reference | Original writes | Extra cancellation writes |
+| --- | ---: | ---: |
+| Complete `7f2a213e0d81` | 112 | 27 |
+| Published Red 0.17.0 | 112 | 27 |
+| Isolated #597 terminal `0a3e1b7387a2` | 111 | 24 |
+
+In the three-case strict sample against each older reference, two histories differed on screens and three on files. An earlier wider run against `7f2a213e0d81` passed 62 of 78 groups. All 50 groups outside Insert arrows passed. Of 28 Insert arrow groups, 12 passed. A separate comparison against `0a3e1b7387a2` passed 20 of 20 groups with 140 arrow histories, 980 screens and 280 writes per editor.
+
+The first `make check` caught a missing test-only guard around an allocation count. After correction, `make check` and 1,262 sanitizer tests passed. Two focused checks included 24 cycles of 12 moves each.
+
 ### Giving the visible completion menu priority
 
 At `9f7e76ba` (tree `a05aa89c`), the default `completion.inline_mode = "popup_first"` gives a visible completion menu priority over inline suggestions. Tab and Enter choose a menu item. Ctrl-E dismisses the menu and can reveal an inline suggestion that is still current. A menu with no matches leaves the suggestion available. Automatic requests and `didShow` notifications wait while the menu is visible. An explicit inline request replaces the menu.
@@ -226,6 +244,8 @@ The complete terminal run also checked 117 ordinary completion screens and the f
 The [K1 lifetime test](../tests/copilot.k1) checked 32 cycles with a stable live arena count after warm-up and full release on teardown. K1 passed 15 focused checks, 1,260 sanitizer tests, self-check and `make check`. The comparison covers `popup_first` only.
 
 The frozen Apple Silicon archive at `9f7e76ba` (terminal SHA-256 prefix `e6073e20b8b0`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard protocol checks, 63 replays and 1,260 tests in each ordinary, optimized and sanitizer run. The process suite passed 678 with three skips in 338.849 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,877 ms for 100,000 moves and redraws with a guest active. Development checks overlapped validation.
+
+The frozen Mac terminal (`e6073e20b8b0`) passed all 46 groups against `7f2a213e0d81`. All nine suites repeated the development counts and independent controls.
 
 ### Reading tmux 3.3a’s numeric passthrough flag
 
@@ -2601,6 +2621,10 @@ The `cargo tree --locked -p red` checks still lacked Vimlet 0.2.2 at `77c52609`,
 At 19:55:04–19:56:03 UTC on December 25, Rust Red’s main branch moved from `4c391cf5` to [`119a2d73`](https://github.com/codersauce/red/commit/119a2d73e5fb648f51fb914213ff77eeecd8c841). [PR #616](https://github.com/codersauce/red/pull/616) checks the actual cursor column against the proposed visible segments of a wrapped line when applying `scrolloff`. It added a movement test. Two files changed with 30 additions and three deletions. The Cargo files stayed unchanged.
 
 This check covered source only. The configured registry still lacked the locked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `4c391cf5` and `119a2d73`. Only #551 remained open among the 11 reports. The editor comparison target stayed at `80d78e10`.
+
+**First isolated Rust trial for #616.** On complete `80d78e10`, only the `editor.rs` and `movement.rs` changes from `119a2d73` were applied. Reducing the patch context to two lines accommodated a missing documentation comment while keeping all 33 changed lines identical. The resulting Git tree was `98ba11ed07885494a49dd321b6c2950a31abdd9b`.
+
+The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 1 minute 56 seconds. The preserved Red 0.17.0 terminal had SHA-256 `693b9f5f94f2741164227e570f44d2470a47dd02c6bbb4006457d30f99dcd288`. A separate `--test movement` run selected only `scrolloff_keeps_the_cursor_row_of_a_long_wrapped_line_visible`. It failed for length 300 at line 2423, with 147 tests filtered out. The result applies only to this isolated combination and leaves the complete `119a2d73` revision untested.
 
 ### Editing a multiline draft
 
