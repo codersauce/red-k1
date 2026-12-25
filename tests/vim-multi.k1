@@ -206,6 +206,18 @@
     assert-equals(b.data.current, 0)
   }
 
+  fn(test-runtime) vim-puts-convert-only-newlines-inside-each-piece() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("words", "foo foo foo\r\n", :none)
+    a.set-multi-register(0, ["A\nB", "X\rY\nZ"])
+    test-editor/keys(a, [N, N, N, "p"])
+    assert(b.data.text.matches("A\r\nB X\rY\r\nZ foo\r\n"))
+    assert-equals(a.vim.registers.[0].value, "A\nB\nX\rY\nZ")
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
   fn(test-runtime) the-unnamed-register-survives-black-hole-delete-and-short-block-paste() {
     let a = editor/new()
     defer editor/destroy(a)

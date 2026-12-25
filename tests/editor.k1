@@ -156,6 +156,55 @@
     }
   }
 
+  fn(test-runtime) vim-puts-use-the-file-ending-and-keep-register-bytes() {
+    for ending in ["\n", "\r\n"]: span[string] {
+      let other = if (ending == "\n") "\r\n" else "\n"
+      let source = "one${ending}end"
+      let lines = "a${other}b${other}"
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("", source, :none)
+      a.set-register(0, lines, true, false)
+      keys(a, ["G", "2", "p"])
+      assert(b.data.text.matches("${source}${ending}a${ending}b${ending}a${ending}b"))
+      assert-equals(a.vim.registers.[0].value, lines)
+      keys(a, ["u", "g", "g", "v", "P"])
+      assert(b.data.text.matches("${ending}a${ending}b${ending}ne${ending}end"))
+      keys(a, ["u", "G", "V", "P"])
+      assert(b.data.text.matches("one${ending}a${ending}b"))
+      a.key("u")
+      a.set-register(0, "a\rb${other}c", false, false)
+      keys(a, ["g", "g", "p"])
+      assert(b.data.text.matches("oa\rb${ending}cne${ending}end"))
+      a.key("u")
+      a.set-register(0, "a\nb\nc\n", false, true)
+      keys(a, ["G", "0", "p"])
+      assert(b.data.text.matches("one${ending}eand${ending} b${ending} c"))
+      a.key("u")
+      assert(b.data.text.matches(source))
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) vim-puts-check-the-last-save-after-deleting-rows() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "a\r\nb\nc\n", :none)
+    keys(a, ["d", "d", "p"])
+    assert(b.data.text.matches("b\na\r\nc\n"))
+    a.key("u")
+    b.data.mark-saved("b\nc\n")
+    a.set-register(0, "a\r\n", true, false)
+    a.key("P")
+    assert(b.data.text.matches("a\nb\nc\n"))
+    keys(a, ["u", "d", "G"])
+    a.set-register(0, "a\r\nb", false, false)
+    a.key("p")
+    assert(b.data.text.matches("a\nb"))
+    a.key("u")
+    assert(b.data.text.matches(""))
+  }
+
   fn(test-runtime) whole-line-replacements-preserve-crlf-and-unterminated-eof() {
     for key in ["p", "P"]: span[string] {
       let a = editor/new()

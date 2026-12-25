@@ -49,6 +49,30 @@ ns for source-lines {
   }
 }
 
+ns for document {
+  // Include the saved bytes. A delete can temporarily remove the last
+  // CRLF in a mixed file, or even empty a file before a put.
+  fn uniform-ending(*self, fallback: string): ?string {
+    let ending = ""
+    let t = self.text.&
+    for row in 0.until(t.starts.len - 1) {
+      let next = t.newline(row)
+      if ending.non-empty() and ending != next return :none
+      ending = next
+    }
+    if self.dirty or self.recording {
+      let rows = source-lines.0 | .{ source = self.saved }
+      while rows.next() is :some line {
+        if not line.ends-with("\n") break
+        let next = if line.ends-with("\r\n") "\r\n" else "\n"
+        if ending.non-empty() and ending != next return :none
+        ending = next
+      }
+    }
+    :some (if ending.is-empty() fallback else ending)
+  }
+}
+
 fn last-lines(s: string, count: size): string {
   let n = count
   // A trailing separator belongs to the last line.

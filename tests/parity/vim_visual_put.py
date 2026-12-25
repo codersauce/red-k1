@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from editor import check_visual_end, compare_cases
-from vim_objects import compare
+from vim_objects import check_write_size, compare
 
 BLOCK = "\x16"
 SOURCE = "dog 🐈\nfrog two\nroses are red\nviolets\nblue\ncloud\n"
@@ -62,7 +62,40 @@ for op in "pP":
     ENDINGS[f"put-empty-line-chars-{op}"] = ("dog\n\n", "dog\n\ndog\n")
 
 
+CRLF = {}
+for position, prefix, tail in (
+    ("chars", "dog\r\n", "ra\r\ncadabra\r\n"),
+    ("last", "dog\r\nabra\r\n", "adabra\r\n"),
+):
+    for key in "pP":
+        CRLF[f"crlf-line-{position}-{key}"] = tuple(
+            (prefix + nl + "dog\r\n" + tail).encode() for nl in ("\n", "\r\n")
+        )
+
+
+def check_size(name, step, old, new):
+    return check_write_size(CASES, CRLF, name, step, old, new)
+
+
 def visual_end(name, step, key, gaps):
+    # Older builds add just LF before a linewise register. Undo keeps
+    # that edit in history. Redo restores both the bytes and the mark.
+    case = name.removeprefix("put-")
+    if gaps and case in CRLF and key in ("p", "P", "u", "<C-r>"):
+        original, fixed = CRLF[case]
+        inserted = "\ndog\r\n"
+        expected = {
+            ("session", "buffers", 0, "undo_history", "nodes", 0, "transaction", "edits", 0, "new_text"):
+                (inserted, "\r" + inserted),
+        }
+        if key != "u":
+            text = original.decode(), fixed.decode()
+            end = text[0].index(inserted) + len(inserted)
+            expected[("session", "buffers", 0, "contents")] = text
+            expected[("state", "text")] = text
+            expected[("session", "special_marks", 2, "char_index")] = (end, end + 1)
+        assert {g["path"]: (g["red"], g["k1"]) for g in gaps} == expected, (name, step, gaps)
+        return True
     if name not in ENDINGS or key not in ("p", "P", "u", "<C-r>"):
         return False
     before, after = ENDINGS[name]
@@ -84,7 +117,7 @@ if __name__ == "__main__":
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--oracle", action="store_true", help="Use the per-key reference instead of live Red")
     parser.add_argument("--report", type=Path)
-    parser.add_argument("--strict", action="store_true", help="Include raw Visual end marks with --oracle")
+    parser.add_argument("--strict", action="store_true", help="Require identical line endings and raw Visual end marks")
     args = parser.parse_args()
     names = args.cases or CASES
     if args.oracle:
@@ -94,4 +127,6 @@ if __name__ == "__main__":
         # These two cases replace two spaces with the same two spaces.
         unchanged = {"spaces-letters-char-p", "spaces-letters-char-P"}
         compare(args.red.resolve(), names, CASES, unchanged=unchanged,
+                correction=None if args.strict else check_size, correction_label="CRLF byte counts",
+                expected_edits=None if args.strict else CRLF,
                 launch=lambda name: dict(wait_for_edit=name not in unchanged))

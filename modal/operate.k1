@@ -15,11 +15,77 @@ fn repeated(s: string, count: size): string {
   out.build()
 }
 
+// Resolve at most once across all pieces of a multi-cursor register.
+type put-file = { document: *doc/document, checked: bool, ending: ?string }
+
+// Keep put text separate from the register. It can borrow the original
+// bytes or use event scratch for a different line ending.
+type put-source = { value: string, lines: bool, block: bool, final-cr: bool }
+
+ns for put-source {
+  fn from(reg: *register): put-source {
+    let value = if reg.block reg.block-text() else reg.value
+    .{ value, lines = reg.lines, block = reg.block, final-cr = reg.data is :final-cr }
+  }
+
+  // A linewise yank of an unterminated row may have appended LF to
+  // literal CR. In that case the CR still belongs to the text.
+  fn crlf(self, line: string, end: size): bool {
+    line.ends-with("\r\n") and not (self.final-cr and end == self.value.len())
+  }
+
+  fn without-separator(self, text: string): string {
+    text.drop-right(if text.ends-with("\r\n") and (not self.final-cr) 2 else 1)
+  }
+
+  fn prepare(*self, file: *put-file, count: size): bool {
+    let text = self.value
+    if count <= 0 or text.len() > disk/LIMIT / count return false
+    if self.block or not text.contains('\n') return true
+    let rows = doc/source-lines.0 | .{ source = text }
+    let first = ""
+    let lf: size = 0
+    let crlf: size = 0
+    while rows.next() is :some line {
+      if not line.ends-with("\n") break
+      if self.crlf(line, rows.start) { crlf = crlf + 1 }
+      else { lf = lf + 1 }
+      if first.is-empty() { first = if crlf == 1 "\r\n" else "\n" }
+    }
+    // A matching first row rules out conversion even in a mixed file.
+    if not file.checked {
+      let t = file.document.text.&
+      if (lf == 0 or crlf == 0) and t.starts.len > 1 and t.newline(0) == first return true
+      file.ending = file.document.uniform-ending(first)
+      file.checked = true
+    }
+    require file.ending is :some ending else { return true }
+    let growth = if (ending == "\n") 0 - crlf else lf
+    if growth == 0 return true
+    let length = text.len() + growth
+    if length > disk/LIMIT / count return false
+    self.convert(ending, length)
+    true
+  }
+
+  fn convert(*self, ending: string, length: size) {
+    let out = string-builder/with-capacity(length)
+    let rows = doc/source-lines.0 | .{ source = self.value }
+    while rows.next() is :some line {
+      if not line.ends-with("\n") { out.write(line); break }
+      out.write(line.drop-right(if self.crlf(line, rows.start) 2 else 1))
+      out.write(ending)
+    }
+    self.value = out.build()
+    if ending == "\r\n" { self.final-cr = false }
+  }
+}
+
 type line-put = { at: size, cursor: size, text: string }
 
 // A linewise paste after an unterminated last row moves the separator
 // in front of the register. Leave the pasted last row unterminated too.
-fn put-lines(t: *doc/text, row: size, reg: *register, count: size, after: bool): ?line-put {
+fn put-lines(t: *doc/text, row: size, reg: put-source, count: size, after: bool): ?line-put {
   let value = reg.value
   let nl = t.newline(row)
   let line = if value.ends-with("\n") value else value.concat(nl)
@@ -181,11 +247,11 @@ ns for app {
     self.commit-vim-edit()
   }
 
-  fn put-selection(*self, reg: *register, put: vim-put) {
+  fn put-selection(*self, reg: put-source, put: vim-put) {
     let after = put.after
     let t = self.text()
     let area = self.selection()
-    let text = repeated(if reg.block reg.block-text() else reg.value, put.count)
+    let text = repeated(reg.value, put.count)
     let cursor = area.from
     if area.lines {
       // A whole-line replacement inherits the destination's final
@@ -198,8 +264,9 @@ ns for app {
       let body = text.drop-while(fn c. c == ' ' or c == '\t')
       cursor = cursor + text.len() - body.len()
     } else if reg.lines {
-      text = "\n".concat(text)
-      cursor = cursor + 1
+      let ending = self.active().data.uniform-ending("\n") ? "\n"
+      text = ending.concat(text)
+      cursor = cursor + ending.len()
     } else if not text.contains('\n') {
       cursor = cursor + unicode/previous(text, text.len())
     }
@@ -228,18 +295,21 @@ ns for app {
   fn put-register(*self, put: vim-put) {
     let count = put.count
     let after = put.after
-    let reg = self.vim.registers.[self.vim.target].&
-    if reg.value.is-empty() and self.active().preview.is-some() return
+    let original = self.vim.registers.[self.vim.target].&
+    if original.value.is-empty() and self.active().preview.is-some() return
     if self.block-edit(self.active(), "Read-only buffer") return
-    if reg.value.is-empty() {
+    if original.value.is-empty() {
       if self.vim.target != 0 self.say("Empty register")
       return
     }
-    if count > disk/LIMIT / reg.value.len() {
+    let reg = put-source/from(original)
+    if self.mode is :lines { reg.block = false }
+    let file: put-file = .{ document = self.active().data.&, checked = false, ending = :none }
+    if not reg.prepare(file.&, count) {
       self.warn("Paste exceeds size limit")
       return
     }
-    if self.mode is :block or (reg.block and not self.mode is :lines) {
+    if self.mode is :block or reg.block {
       self.put-block(reg, put)
       return
     }

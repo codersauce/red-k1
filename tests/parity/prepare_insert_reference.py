@@ -12,13 +12,16 @@ KEYS = "e377d27e2185ad91443a099c45ab6e2e5c562bc5"
 ARROWS = "a84185303649cf6cde4c5dec94bf90ee68fa2f4e"
 SUGGESTIONS = "b6baa4b75f53fa90947f4a7a1bdc30d4e329d118"
 LINE_ENDINGS = "014e2811c7591f2aff7329597d815b2707f27fe0"
+PUTS = "4f83339081b69719cd04a04c08087f55ff052ca1"
 TREE = "08127d7ee3a276f387bab2e6e4262cfe42c98071"
 SUGGESTIONS_TREE = "6cc004b5b146289e9da8b767fa7607d932ca4f92"
 LINE_ENDINGS_TREE = "01a155d6699fba780f43b4089046caab1215fd56"
 JOIN_TREE = "735c8420a402cea3e3e8e352cedc63cebd024735"
+PUT_TREE = "8b73851dfa3820d7f0042a236fc983e5676c5784"
 
 
-def prepare(source, target, after_suggestions=False, line_endings=False, block_joins=False):
+def prepare(source, target, after_suggestions=False, line_endings=False, block_joins=False, puts=False):
+    block_joins = block_joins or puts
     line_endings = line_endings or block_joins
     # Never check out or apply patches in the source or an existing path.
     source = source.resolve(strict=True)
@@ -46,9 +49,10 @@ def prepare(source, target, after_suggestions=False, line_endings=False, block_j
             _, right = both.split("=======\n")
             incoming, tail = right.split(">>>>>>> theirs\n")
             if conflict == "src/editor.rs":
-                # Keep the renamed line-ending helper. The pinned source
+                # Keep just the new line-ending helpers. The pinned source
                 # has no users of the adjacent rope line-length helper.
-                incoming = incoming[incoming.index("/// Rewrites the line feeds"):]
+                marker = "/// `text` with `ending`" if end == PUTS else "/// Rewrites the line feeds"
+                incoming = incoming[incoming.index(marker):]
             else:
                 # Block insertion uses TextPosition. The old host has no
                 # case-transform or block-range methods needing these imports.
@@ -78,6 +82,10 @@ def prepare(source, target, after_suggestions=False, line_endings=False, block_j
             raise RuntimeError("Expected one changed line in the Backspace hunk")
         git("apply", "--index", input=header + join)
         expected = JOIN_TREE
+    if puts:
+        apply(PUTS + "^", PUTS, "src", conflict="src/editor.rs")
+        expected, tip = PUT_TREE, PUTS
+        git("diff", "--exit-code", tip, "--", "src/editor/file_vim/apply.rs")
     git("diff", "--exit-code")
     git("diff", "--check", BASE)
     git("diff", "--exit-code", BASE, "--", "Cargo.toml", "Cargo.lock")
@@ -99,5 +107,7 @@ if __name__ == "__main__":
                         help="include both the Insert repeat fix and the CRLF changes from 014e2811")
     parser.add_argument("--block-joins", action="store_true",
                         help="include --line-endings and the CRLF Backspace hunk from 3d23e0d8")
+    parser.add_argument("--puts", action="store_true",
+                        help="include --block-joins and the register line ending changes from 4f833390")
     args = parser.parse_args()
-    prepare(args.source, args.target, args.after_suggestions, args.line_endings, args.block_joins)
+    prepare(args.source, args.target, args.after_suggestions, args.line_endings, args.block_joins, args.puts)

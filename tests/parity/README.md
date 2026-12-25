@@ -203,6 +203,16 @@ to verify which bytes K1 should retain. Use `--strict` to compare raw
 outcomes. The 327 cases whose names do not start with `crlf-`, `mixed-`
 or `inverse-` also run against the pinned terminal and 0.17.0.
 
+Use the [register put comparison](put_line_endings.py) with the [#609 changes](https://github.com/codersauce/red/pull/609). The preparation includes `--block-joins` and retains Vimlet 0.2.1. It checks the exact source tree, including the put application code, before the build.
+
+```fish
+python3 tests/parity/prepare_insert_reference.py --puts /path/to/red .cache/put-lines
+cargo build --locked --offline --release -p red --bin red --manifest-path .cache/put-lines/Cargo.toml
+python3 tests/parity/put_line_endings.py .cache/put-lines/target/release/red
+```
+
+Each history uses an in-memory clipboard and checks the file after writing and undoing. The tests keep LF and CRLF, mixed files, empty buffers and unterminated rows separate. With `--strict` every cell and byte must match. The ordinary run checks four differences independently. K1 highlights every selected row, shows a lone CR, repeats the whole Visual replacement and keeps the last CRLF together. A failure of the Rust library test `put_lines_get_the_line_ending_of_the_file` in this configuration concerns the unterminated last row. This comparison does not establish the result with newer Vimlet versions.
+
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 
 Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.

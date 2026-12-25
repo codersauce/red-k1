@@ -307,15 +307,27 @@ ns for app {
   }
 
   fn multi-put(*self, after: bool) {
-    let reg = self.vim.registers.[0].&
-    if reg.value.is-empty() return
+    let original = self.vim.registers.[0].&
+    if original.value.is-empty() return
+    let reg = put-source/from(original)
+    let file: put-file = .{ document = self.active().data.&, checked = false, ending = :none }
+    if not reg.prepare(file.&, 1) {
+      self.warn("Paste exceeds size limit")
+      return
+    }
     let t = self.text()
     let s = self.active().selected.&
     let selecting = not self.multi-collapsed()
     let pieces: list[string] = []
-    if reg.data is :multi values pieces.append-span(values)
-    else if reg.block {
-      for row in reg.value.split("\n") { pieces.append(row) }
+    if original.data is :multi values {
+      for value in values {
+        if pieces.len == s.ranges.len break
+        let part = put-source.0 | .{ value }
+        if not part.prepare(file.&, 1) { self.warn("Paste exceeds size limit"); return }
+        pieces.append(part.value)
+      }
+    } else if reg.block {
+      for row in original.value.split("\n") { pieces.append(row) }
     }
     let targets: list[multi-target] = []
     for r in s.ranges {

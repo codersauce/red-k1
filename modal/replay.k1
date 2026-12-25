@@ -27,12 +27,6 @@ ns for register {
     self.block = block
   }
 
-  // When the source ended in a literal CR, only the appended LF
-  // belongs to the linewise separator. The payload looks like CRLF.
-  fn without-separator(*self, text: string): string {
-    text.drop-right(if text.ends-with("\r\n") and (not self.data is :final-cr) 2 else 1)
-  }
-
   fn playback(*self): span[stroke] {
     // The macro itself can overwrite a register it is reading.
     let keys: list[stroke] = []

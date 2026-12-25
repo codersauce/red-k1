@@ -257,7 +257,7 @@ ns for app {
         let at = t.start(row) + offset
         let target = block-row.0 | .{ from = at, to = at }
         if not plan.add(target, line, gap) { self.warn("Paste exceeds size limit"); return }
-      } else if not plan.extend(column, line, terminate = true) { self.warn("Paste exceeds size limit"); return }
+      } else if not plan.extend(column, line, "\n", terminate = true) { self.warn("Paste exceeds size limit"); return }
       row = row + 1
     }
     plan.finish(if missing > 0 t.len() else t.start(final))

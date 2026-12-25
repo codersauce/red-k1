@@ -26,13 +26,13 @@ ns for block-put {
     true
   }
 
-  fn extend(*self, column: size, text: string, terminate: bool): bool {
-    self.remaining = self.remaining - 1 - column - text.len()
+  fn extend(*self, column: size, text: string, ending: string, terminate: bool): bool {
+    self.remaining = self.remaining - ending.len() - column - text.len()
     if self.remaining < 0 return false
-    if not terminate self.extra.write("\n")
+    if not terminate self.extra.write(ending)
     self.extra.write(spaces(column))
     self.extra.write(text)
-    if terminate self.extra.write("\n")
+    if terminate self.extra.write(ending)
     true
   }
 
@@ -47,7 +47,7 @@ ns for block-put {
 }
 
 ns for app {
-  fn put-block(*self, reg: *register, put: vim-put) {
+  fn put-block(*self, reg: put-source, put: vim-put) {
     let count = put.count
     // In the direct editor action both directions place full lines
     // below the block. PasteBefore still preserves the source register.
@@ -81,8 +81,9 @@ ns for app {
       if not after plan.edits.append(insertion)
     }
     let value = if reg.block or reg.lines "" else repeated(reg.value, count)
-    let rows: ?string = if reg.block :some reg.block-text() else :none
+    let rows: ?string = if reg.block :some reg.value else :none
     let row = first
+    let ending = ""
     while row < end or rows.is-some() {
       let text = value
       if rows is :some rest {
@@ -91,7 +92,8 @@ ns for app {
         rows = next.after
       }
       if row >= t.starts.len {
-        if not plan.extend(column, text, terminate = false) { self.warn("Paste exceeds size limit"); return }
+        if ending.is-empty() { ending = self.active().data.uniform-ending("\n") ? "\n" }
+        if not plan.extend(column, text, ending, terminate = false) { self.warn("Paste exceeds size limit"); return }
       } else {
         let r = block-row.0
         let pad: size = 0

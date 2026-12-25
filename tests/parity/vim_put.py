@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vim_objects import compare
+from vim_objects import check_write_size, compare
 
 VERTICAL, HORIZONTAL, NEXT = ("\x17" + key for key in "vsw")
 LINES = "".join(f"   row {i:03}\n" for i in range(1, 101))
@@ -51,19 +51,7 @@ for op in "pP":
 
 
 def check_size(name, step, old, new):
-    if name not in EXPECTED or step != len(CASES[name][1]) or old == new:
-        return False
-    original, fixed = EXPECTED[name]
-    rows = old[0].copy()
-    size = f"{len(original)}B written"
-    assert rows[-1].endswith(size)
-    rows[-1] = rows[-1].removesuffix(size) + f"{len(fixed)}B written"
-    assert rows == new[0] and old[1:3] == new[1:3]
-    for a, b in zip(old[3], new[3], strict=True):
-        assert a[:2] == b[:2] and a[3:] == b[3:]
-        if a[2] != b[2]:
-            assert a[0] == len(rows) and b[2] == rows[-1][a[1]]
-    return True
+    return check_write_size(CASES, EXPECTED, name, step, old, new)
 
 
 if __name__ == "__main__":

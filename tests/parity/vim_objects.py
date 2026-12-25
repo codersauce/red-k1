@@ -155,6 +155,22 @@ def run(exe, reference, home, name, case, changed=True, helix=False, *, filename
     return views, writes
 
 
+def check_write_size(cases, edits, name, step, old, new):
+    if name not in edits or step != len(cases[name][1]) or old == new:
+        return False
+    original, fixed = edits[name]
+    rows = old[0].copy()
+    size = f"{len(original)}B written"
+    assert rows[-1].endswith(size)
+    rows[-1] = rows[-1].removesuffix(size) + f"{len(fixed)}B written"
+    assert rows == new[0] and old[1:3] == new[1:3]
+    for a, b in zip(old[3], new[3], strict=True):
+        assert a[:2] == b[:2] and a[3:] == b[3:]
+        if a[2] != b[2]:
+            assert a[0] == len(rows) and b[2] == rows[-1][a[1]]
+    return True
+
+
 def compare(red, names, cases=CASES, unchanged=(), helix=(), launch=None, correction=None,
             correction_label="Vim cursor corrections (#535)", expected_edits=None, controls=None):
     total = saved = mismatches = different = corrected = separate = 0
