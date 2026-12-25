@@ -353,6 +353,13 @@ class LanguageTest(unittest.TestCase):
                 self.assertEqual([method for method, _ in calls], ["textDocument/definition"])
                 self.assertEqual("LSP destinations" in "\n".join(frames[1][1][0]), case == "choices")
 
+    def test_hover_actions_keep_their_arguments_and_explicit_selection(self):
+        from parity.helix_language import trial
+
+        for case in ("enter", "direct-vim", "cancel", "args-vim"):
+            with self.subTest(case=case):
+                trial(BINARY, False, "hover-command-" + case)
+
     def test_diagnostics_hover_and_definition(self):
         e, _ = self.fixture()
         e.wait(lambda: e.lines.get(2, "").startswith(""))

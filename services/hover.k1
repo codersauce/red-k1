@@ -9,6 +9,24 @@ type phase = either { closed, waiting, preview, loading, focused }
 type target = { path: string, line: size, column: size }
 type action = either { visit(target), command(json) }
 type choice = { label: string, action }
+
+type command-link = { title: string, command: string, tooltip: ?string, arguments: ?span[json] }
+type command-group = { title: ?string, commands: span[command-link] }
+
+// Numbered actions share one list. Dropping one malformed entry could
+// give its key to another command. Decode the list before retaining it.
+fn commands(data: json): ?span[command-group] {
+  if data is :null return :some []
+  require std/json/from-value[span[command-group]](data) is :ok groups else { return :none }
+  for group in groups {
+    for item in group.commands {
+      if item.title.trim-ascii-space().is-empty() or item.command.trim-ascii-space().is-empty() or
+         item.command.contains('\0') return :none
+    }
+  }
+  :some groups
+}
+
 type state = {
   memory: lifetime/region,
   flow: lifetime/region,
@@ -105,22 +123,22 @@ ns for state {
     let data = if result is :array items value/arg(items, 0) else result
     let doc = document(value/field(data, "contents"))
     if doc.text.trim-ascii-space().is-empty() return false
+    require commands(value/field(data, "actions")) is :some groups else { return false }
     let a = self.memory.space()
     // Keep the same input bound as the editor's other information
     // panels. A remote server can return a much larger JSON envelope.
     self.source = messages/bounded(doc.text, CARD_LIMIT).copied-in(a)
     self.markup = doc.markup
-    for group in value/elements(value/field(data, "actions")) {
-      let title = value/prop(group, "title").trim-ascii-space()
-      for entry in value/elements(value/field(group, "commands")) {
+    for group in groups {
+      let title = (group.title ? "").trim-ascii-space()
+      for entry in group.commands {
         if self.choices.len >= 1000 break
-        let name = value/prop(entry, "command")
-        let text = value/prop(entry, "title")
-        if name.is-empty() or text.is-empty() continue
-        let args = value/elements(value/field(entry, "arguments"))
+        let name = entry.command
+        let text = entry.title
+        let args = entry.arguments ? []
         if name == "rust-analyzer.gotoLocation" {
           require location(value/arg(args, 0)) is :some dest else { continue }
-          let note = value/prop(entry, "tooltip")
+          let note = entry.tooltip ? ""
           let suffix = if note.non-empty() and note != text " ($note)" else ""
           self.visit(dest, "Go to $text$suffix")
         } else if not name.starts-with("rust-analyzer.") {

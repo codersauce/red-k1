@@ -11,6 +11,137 @@
     assert(not h.open())
   }
 
+  fn(test-runtime) one-malformed-entry-invalidates-the-action-list() {
+    let doc = std/json/to-value(.{ title = "Useful", command = "local.inspect" })
+    let h = hover/state.0
+    defer h.close()
+    for bad in [
+      std/json/to-value(.{ title = "Inspect", command = "local.first", arguments = 42 }),
+      std/json/to-value(.{ title = "Inspect", command = "", arguments = std/json/json:null }),
+      std/json/to-value(.{ title = "  ", command = "local.first" }),
+      std/json/to-value(.{ title = "Inspect", command = "  " }),
+      std/json/to-value(.{ title = "Inspect", command = "local.\0other" }),
+      std/json/to-value(.{ command = "local.first" }),
+      std/json/to-value(.{ title = "Inspect", command = "local.first", tooltip = 1 })
+    ]: span[std/json/json] {
+      let group = std/json/to-value(.{ commands = [doc, bad, doc]: span[std/json/json] })
+      let response = std/json/to-value(.{ contents = "Details", actions = [group]: span[std/json/json] })
+      assert(not h.receive(response))
+      assert((not h.open()) and h.choices.is-empty())
+      h.close()
+    }
+  }
+
+  fn servers(a: *editor/app): { owner: *lsp/server, peer: *lsp/server } {
+    a.config = config/BUILTIN
+    let path = "${a.root}/hover.rs"
+    let b = a.install(path, "alpha\nbeta\ngamma\n", :none)
+    let spec = config/parse("command='cat'").!
+    let s = lsp/spawn("rust", spec, a.root).!
+    let peer = lsp/spawn("lint", spec, a.root).!
+    let provider = std/json/to-value(.{ commands = ["local.inspect"]: span[string] })
+    let caps = std/json/to-value(.{ hoverProvider = true, executeCommandProvider = provider })
+    for server in [peer, s]: span[*lsp/server] {
+      a.servers.append-in(a.registry.space(), server)
+      server.ready = true
+      server.sync = 1
+    }
+    peer.capabilities = std/json/to-value(.{ executeCommandProvider = provider })
+    s.capabilities = caps
+    a.link-language(b, [.{ server = peer, language = "lint" }, .{ server = s, language = "rust" }])
+    .{ owner = s, peer }
+  }
+
+  fn(test-runtime) focus-alone-cannot-run-an-unpainted-hover-command() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let pair = servers(a)
+    let s = pair.owner
+    let other = pair.peer.serial
+    for pass in 0.until(16) {
+      a.event(:key "K")
+      let mark = mem/current-arena().mark()
+      let link = std/json/to-value(.{
+        title = "Inspect", command = "local.inspect", arguments = ["arg-$pass"]: span[string]
+      })
+      let group = std/json/to-value(.{ commands = [link]: span[std/json/json] })
+      let reply = std/json/to-value(.{ result = .{ contents = "Details", actions = [group]: span[std/json/json] } })
+      assert(a.hover-response(s, a.hover.request, reply))
+      mem/current-arena().pop-to-mark(mark)
+      let first = s.serial
+      a.event(:key "K")
+      a.event(:key "<Enter>")
+      assert-equals(s.serial, first)
+      assert(a.hover.open())
+      let f = screen/frame/new(64, 14, false)
+      a.hover.paint(f.&, .{ x = 0, y = 0, width = 64, height = 13 }, a.config)
+      a.key("<Enter>")
+      a.event(:repeat "<Enter>")
+      assert-equals(s.serial, first)
+      a.event(:key "<Enter>")
+      assert-equals(s.serial, first + 1)
+      assert(s.child.outgoing.view().contains-string("arg-$pass"))
+      assert(not a.hover.open())
+      mem/current-arena().pop-to-mark(mark)
+    }
+    assert-equals(pair.peer.serial, other)
+    pair.peer.failed = true
+    s.failed = true
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) a-count-stays-local-until-the-numbered-command-is-visible() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let pair = servers(a)
+    let s = pair.owner
+    let peer = pair.peer
+    let other = peer.serial
+    let links: list[std/json/json] = []
+    for n in 0.until(10) {
+      links.append(std/json/to-value(.{ title = "Inspect $n", command = "local.inspect" }))
+    }
+    let group = std/json/to-value(.{ commands = links.as-span() })
+    let reply = std/json/to-value(.{ result = .{ contents = "Options", actions = [group]: span[std/json/json] } })
+    a.event(:key "K")
+    assert(a.hover-response(s, a.hover.request, reply))
+    let request = s.serial
+    a.event(:key "2")
+    a.event(:key "j")
+    assert-equals(a.view().cursor, 11)
+    assert-equals(s.serial, request)
+    let f = screen/frame/new(64, 8, false)
+    let area = editor/rect.{ x = 0, y = 0, width = 64, height = 7 }
+    a.event(:key "K")
+    assert(a.hover-response(s, a.hover.request, reply))
+    a.event(:key "K")
+    a.hover.paint(f.&, area, a.config)
+    let before = s.serial
+    a.event(:key "9")
+    assert-equals(a.hover.selected, 8)
+    a.event(:key "<Enter>")
+    assert-equals(s.serial, before)
+    a.hover.paint(f.&, area, a.config)
+    assert(a.hover.action-visible(8))
+    a.hover.paint(f.&, area | .{ width = 4 }, a.config)
+    a.event(:key "<Enter>")
+    assert-equals(s.serial, before)
+    a.hover.paint(f.&, area, a.config)
+    a.event(:key "<Enter>")
+    assert-equals(s.serial, before + 1)
+    s.capabilities = std/json/to-value(.{ hoverProvider = true })
+    a.event(:key "K")
+    assert(a.hover-response(s, a.hover.request, reply))
+    a.event(:key "K")
+    a.hover.paint(f.&, area, a.config)
+    a.event(:key "1")
+    assert-equals(s.serial, before + 2)
+    assert-equals(peer.serial, other)
+    peer.failed = true
+    s.failed = true
+  }
+
   fn(test-runtime) type-links-own-paths-deduplicate-locations-and-release-on-dismissal() {
     let baseline = lifetime/census/live
     let h = hover/state.0

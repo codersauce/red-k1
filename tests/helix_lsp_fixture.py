@@ -73,6 +73,17 @@ def reply(method, params, case):
         edits = [dict(range=span(0, start, start + 3), newText=params["newName"]) for start in (5, 11)]
         return {"changes": {uri: edits}}
     if method == "hover":
+        if case.startswith("hover-command"):
+            first = dict(title="Inspect", command="local.fixture",
+                         arguments=[{"item": "λ", "list": [3, 4, 5]}, None, False, "🌊"])
+            second = dict(title="Next", command="local.fixture")
+            if case == "hover-command-args":
+                second["arguments"] = {"invalid": True}
+            if case == "hover-command-title":
+                del first["title"]
+            return dict(contents="Symbol information", actions=[dict(title=" Group ", commands=[
+                first, dict(title="Unsupported", command="rust-analyzer.unsupported"), second,
+            ])])
         if case == "hover-links":
             dest = dict(uri=uri, range=span(0, 11, 14))
             return dict(contents="Follow the symbol.", actions=[dict(commands=[

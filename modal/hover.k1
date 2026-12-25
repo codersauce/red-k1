@@ -102,7 +102,15 @@ ns for app {
     // command. Navigation links are resolved locally in UTF-16 coordinates.
     if h.choices.[index].action is {
       :command params -> {
-        let _ = s.request("workspace/executeCommand", std/json/to-string(params))
+        if (not self.direct-command-input()) or self.vim.repeating return
+        if not h.action-visible(index) {
+          h.selected = index
+          h.choose(0)
+          return
+        }
+        if lsp/capability(s.capabilities, "executeCommandProvider") {
+          let _ = s.request("workspace/executeCommand", std/json/to-string(params))
+        }
         h.close()
       },
       :visit dest -> {
@@ -144,7 +152,16 @@ ns for app {
     }
     if key.len() == 1 and key.[0] >= '1' and key.[0] <= '9' {
       let index = key.[0].as-u8().as-size() - 49
-      if index < h.choices.len { self.open-hover-action(index); return true }
+      if index < h.choices.len {
+        // Local links keep their preview shortcut. A hidden server
+        // action cannot claim the count in a motion like 2j.
+        if h.phase is :preview and h.choices.[index].action is :command _ {
+          h.close()
+          return false
+        }
+        self.open-hover-action(index)
+        return true
+      }
     }
     if h.phase is :preview {
       // A preview never consumes a motion or the start of a command.

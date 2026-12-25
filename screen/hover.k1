@@ -14,7 +14,9 @@ type row = {
   location: ?{ first: size, end: size },
   spans: span[highlight/run]
 }
-type layout = { lines: list[row], phase, rule-width: size, width: size, height: size, limit: size, box: rect }
+type layout = {
+  lines: list[row], phase, rule-width: size, width: size, top: size, height: size, limit: size, box: rect
+}
 
 ns for layout {
   fn add(*self, text: string, markup: bool, action: ?size, code: bool, base: size, spans: span[highlight/run]) {
@@ -101,6 +103,16 @@ ns for layout {
 }
 
 ns for state {
+  // A queued key can follow a focus or scroll event before the next
+  // frame. Use the last painted rows, not the requested scroll position.
+  fn action-visible(*self, index: size): bool {
+    let l = self.layout.&
+    for line in l.lines.as-span().drop(l.top).take(l.height) {
+      if line.action is :some action and action == index return true
+    }
+    false
+  }
+
   fn shift(*self, amount: size) {
     let limit = (self.layout.lines.len - self.layout.height).max(0)
     self.scroll = (self.scroll + amount).max(0).min(limit)
@@ -112,7 +124,10 @@ ns for state {
     self.selected = (self.selected + delta + count) % count
     for line in self.layout.lines {
       if line.action is :some index and index == self.selected {
-        self.scroll = self.scroll.min(it-index).max(it-index + 1 - self.layout.height).max(0)
+        // With no room to draw, keep the selection on the first row
+        // to show when the viewport grows again.
+        let height = self.layout.height.max(1)
+        self.scroll = self.scroll.min(it-index).max(it-index + 1 - height).max(0)
         break
       }
     }
@@ -149,6 +164,7 @@ ns for state {
   }
 
   fn paint(*self, f: *frame, view: rect, cfg: std/json/json) {
+    self.layout.height = 0
     if view.width < 5 or view.height < 4 return
     let diagnostics = self.details.non-empty()
     let limit = if diagnostics view.width - 2 else (view.width - 2).min(if self.review.is-some() or self.markup and
@@ -172,6 +188,7 @@ ns for state {
     l.box = box
     l.height = box.height - 2 - footer
     self.shift(0)
+    l.top = self.scroll
     let max = l.lines.len - l.height
     let label = if self.review.is-some() "Inline changes" else "Hover"
     let title = if max > 0 "$label · ${self.scroll + 1}/${max + 1}" else label
@@ -180,7 +197,7 @@ ns for state {
     if self.phase is :loading {
       let _ = f.label(box.x + box.width - 17, box.y, 16, " Finding types… ", :hint, :dialog, false)
     }
-    for line in l.lines.as-span().drop(self.scroll).take(l.height) {
+    for line in l.lines.as-span().drop(l.top).take(l.height) {
       let chosen = if line.action is :some index index == self.selected else false
       draw-line(f, box.x + 1, box.y + 1 + it-index, if line.rule l.rule-width else l.width, line, chosen)
     }

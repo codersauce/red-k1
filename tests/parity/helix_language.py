@@ -204,6 +204,21 @@ SIGNATURE = {
 CASES.update({f"sig-{name}": case for name, case in SIGNATURE.items()})
 
 
+HOVER_ARGS = [{"item": "λ", "list": [3, 4, 5]}, None, False, "🌊"]
+HOVER_COMMANDS = {}
+for suffix, show in (("", " k"), ("-vim", "K")):
+    for test, suffix_keys, args in (
+        ("enter", ["K", "\r"], HOVER_ARGS), ("number", ["K", "1"], HOVER_ARGS),
+        ("next", ["K", "j", "\r"], []), ("direct", ["K", "2"], []),
+        ("close", ["K", ESC], None), ("cancel", [ESC], None),
+        ("title", ["1", ESC], None), ("args", ["1", ESC], None),
+    ):
+        name = "hover-command-" + test + suffix
+        behavior = "hover-command-" + test
+        CASES[name] = behavior, ["4l", show, *suffix_keys, ESC]
+        HOVER_COMMANDS[name] = args
+
+
 def records(root):
     path = root / "server.log"
     if not path.exists():
@@ -328,6 +343,12 @@ def trial(exe, reference, case):
             assert actual[0][1]["position"] == {"line": 0, "character": 5}
         if case.startswith("action-nested-"):
             assert [method for method, _ in actual] == ["textDocument/codeAction"]
+        if case in HOVER_COMMANDS:
+            commands = [m["params"] for m in records(root) if m.get("method") == "workspace/executeCommand"]
+            args = HOVER_COMMANDS[case]
+            expected = [] if args is None else [dict(command="local.fixture", arguments=args)]
+            assert commands == expected, (case, commands)
+            actual.extend(("workspace/executeCommand", entry) for entry in commands)
         if case.startswith("action"):
             commands = [("workspace/executeCommand", msg["params"]) for msg in records(root)
                         if msg.get("method") == "workspace/executeCommand"]
