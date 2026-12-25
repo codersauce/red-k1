@@ -2628,6 +2628,15 @@ This check covered source only. The configured registry still lacked the locked 
 
 The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 1 minute 56 seconds. The preserved Red 0.17.0 terminal had SHA-256 `693b9f5f94f2741164227e570f44d2470a47dd02c6bbb4006457d30f99dcd288`. A separate `--test movement` run selected only `scrolloff_keeps_the_cursor_row_of_a_long_wrapped_line_visible`. It failed for length 300 at line 2423, with 147 tests filtered out. The result applies only to this isolated combination and leaves the complete `119a2d73` revision untested.
 
+**Separate prerequisite check.** A second trial added only the `src/editor.rs` change from [PR #596](https://github.com/codersauce/red/pull/596) (`95317fb3`) to the pinned source before applying the same #616 changes. The combined diff added 56 lines and removed 24, with the original Cargo files intact. The resulting tree was `cf9b16e95a7dd7207a7e33b5685bf9b0bb9eb64c`. The same locked offline Mac build command took 1 minute 58 seconds. The exact movement test passed with 147 others filtered out.
+
+| Rust terminal for the combined trial | SHA-256 |
+| --- | --- |
+| Preserved release build | `e1e8aebbdf44705731e29d6d2df20cbd6a19de2adc4e893b332be327bf36cf64` |
+| Separate `red` executable after the test build | `164cb398e6bbb118a3a6a7461587c2e653775af27548fb88117263700d6203f7` |
+
+Neither trial tested the complete upstream revision at `119a2d73`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
