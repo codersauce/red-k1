@@ -517,6 +517,10 @@ env RED_K1_ESCAPE_DATA="$escapes/reference" ./tools/k1 test . --sanitize -- test
 
 Short-window cases in [scrolling.py](scrolling.py) compare separate downward and upward motions around overlapping scroll margins. In a 15×6 terminal the top row can lose the word `first`. The test requires the word to remain visible and checks the saved deletion and undo. Add `--strict` to count all missing text as a difference.
 
+Run `python3 tests/parity/mapped_viewport.py .cache/editor-update/target/release/red` for scrolling from bindings. Type one character after a counted key and check the save and undo. When the reference leaves a line in place instead of moving it to the bottom, the test also uses a separate line-scroll binding to reach the expected row. Pass `--strict` to compare the original positions.
+
+Run `python3 tests/parity/wrapped_jumps.py .cache/editor-update/target/release/red` for 160 combinations of terminal size, line length and scroll margin. Two more cases use `$` and `55l` to move onto a continuation. They verify the next deletion and both saves before repeating the motion in a scrolled reference view. Pass `--strict` for the original cursor positions.
+
 Run `python3 tests/parity/scrolling.py .cache/reference/target/release/red` to compare Vim paging, line scrolling, jumps and the mouse wheel. Tests include custom scroll distances, zero wheel movement, wrapping, wide characters, scroll margins and split focus. A pending count must survive physical Page keys that have no default Vim binding.
 
 Run `python3 tests/parity/helix_wheel.py .cache/reference/target/release/red` for Helix wheel input before and after a selection exists. Compare the viewport, clicks, multiple ranges, Insert, replacement, saves and undo. For [Rust #536](https://github.com/codersauce/red/issues/536), the test takes the true selection and status from the preceding Rust frame. It checks the corrected cells separately while requiring the same file bytes for every edit.

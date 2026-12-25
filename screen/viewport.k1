@@ -10,6 +10,21 @@ ns for window {
     if self.crop.id == self.buffer-id and self.crop.top == self.top and self.skip == 0 self.crop.offset else 0
   }
 
+  fn skipped-cells(*self, b: *item): size {
+    if self.skip == 0 return 0
+    let t = b.data.text.&
+    unicode/column(t.line(t.row(self.top)), self.skip, b.indentation.tabs())
+  }
+
+  // A numbered jump carries the previous continuation's display column.
+  // The new line may use different byte widths or tab stops.
+  fn set-source-top(*self, b: *item, first: size, cells: size) {
+    let t = b.data.text.&
+    self.top = t.start(first)
+    self.skip = if cells == 0 0 else unicode/at-column(t.line(first), cells, b.indentation.tabs())
+    self.crop = .0
+  }
+
   fn set-first-row(*self, t: *doc/text, part: segment) {
     self.top = t.start(part.row)
     self.skip = part.start - self.top
@@ -85,9 +100,12 @@ fn fit-numbered(rows: span[segment], cursor: size, start: size, height: size): s
 // Prefer the current page while the caret fits the visible margins.
 // Otherwise apply scrolloff in source lines. The display can contain
 // soft wraps, projected blocks or pictures between two such lines.
-fn fit-source-margin(
-  rows: span[segment], cursor: size, start: size, height: size, margin: size, last: size, anchor: size
-): size {
+fn fit-source-margin(view: viewport, start: size, anchor: size, skip: size): size {
+  let rows = view.lines
+  let cursor = view.cursor
+  let height = view.height
+  let margin = view.margin
+  let last = view.last
   let top = start
   let first = rows.[top].row
   let end = rows.[(top + height - 1).min(rows.len() - 1)].row
@@ -98,9 +116,11 @@ fn fit-source-margin(
     let wanted = if line < first + margin line - margin.min(line)
                  else (line + margin.min(last - line) + 1 - height).max(first)
     if wanted != first {
-      // If the second adjustment returns to a wrapped line, preserve
-      // its original continuation. Never carry the offset to a new line.
       let index = if rows.[anchor].row == wanted anchor else match-index(rows, wanted, fn part. part.row)
+      // A restored source origin carries its horizontal offset through
+      // the margin check. Select the continuation containing that column.
+      while skip > 0 and index + 1 < rows.len() and rows.[index + 1].row == wanted and
+            rows.[index + 1].column <= skip { index = index + 1 }
       // Fit the logical line first. Its active continuation may sit
       // one or more rows below this page. The final clamp reveals it.
       if index <= cursor and rows.[(index + height - 1).min(rows.len() - 1)].row >= line { top = index }
@@ -112,18 +132,16 @@ fn fit-source-margin(
 // The editor settles the old page before moving. It then checks the
 // requested line and the view after scrolloff. These two positions can
 // differ when a soft wrap takes a row or both margins overlap.
-fn fit-vertical(
-  rows: span[segment], cursor: size, start: size, height: size, margin: size, last: size,
-  prior: { row: size, top: size }
-): ?size {
+fn fit-vertical(view: viewport, start: size, prior: { row: size, top: size }): ?size {
+  let rows = view.lines
   let before = match-index(rows, prior.row, fn part. part.row)
   let page = if rows.[start].row == prior.top start else match-index(rows, prior.top, fn part. part.row)
   if before >= rows.len() or page >= rows.len() or rows.[page].row != prior.top or
      rows.[before].row != prior.row return :none
-  let top = fit-source-margin(rows, before, page, height, margin, last, page)
-  top = top.min(cursor).max(cursor + 1 - height)
+  let top = fit-source-margin(view | .{ cursor = before }, page, page, 0)
+  top = top.min(view.cursor).max(view.cursor + 1 - view.height)
   let anchor = top
-  for 0.until(2) { top = fit-source-margin(rows, cursor, top, height, margin, last, anchor) }
+  for 0.until(2) { top = fit-source-margin(view, top, anchor, 0) }
   :some top
 }
 
@@ -151,7 +169,7 @@ ns for viewport {
   }
 
   fn fit-source(self, top: size): size {
-    fit-source-margin(self.lines, self.cursor, top, self.height, self.margin, self.last, top)
+    fit-source-margin(self, top, top, 0)
   }
 
   fn projected(
@@ -211,14 +229,23 @@ ns for viewport {
     let wrapped = lines.len() > source-count
     let distance = row - t.row((w.top + w.skip).min(t.len()))
     let far = distance > 0 and distance < height and cursor - requested >= 2 * height
-    // A page-sized slice of one long line may start partway
-    // through it. Keep the visible segment chosen above in that case.
-    let resolve = (height <= 2 * scrolloff or wrapped) and
-                  lines.[0].start == t.start(start) and not far
+    if w.page is :numbered {
+      // Red searches one more screen for the target line. A farther
+      // jump starts with the target itself, before applying scrolloff.
+      let first = cursor
+      while first > 0 and lines.[first - 1].row == row { first = first - 1 }
+      let origin = if cursor - requested >= height * 2 first else requested
+      let visible = origin.min(cursor).max(cursor + 1 - height)
+      return fit-source-margin(self | .{ margin = scrolloff }, visible, visible, 0)
+    }
+    // A page-sized slice of one long line may start partway through it.
+    // An upward step can still use the previous visible page when the
+    // requested top margin spans more than a screen.
+    let resolve = (height <= 2 * scrolloff or wrapped) and lines.[0].start == t.start(start)
     if resolve and w.reflow is :vertical prior and scrolloff > 0 and w.page is :free and
-       (row - prior.row).abs() == 1 {
+       (row - prior.row).abs() == 1 and not (far and prior.row < row) {
       let gap = scrolloff.min(height - 1)
-      if fit-vertical(lines, cursor, requested, height, gap, rows - 1, prior) is :some fitted {
+      if fit-vertical(self | .{ margin = gap }, requested, prior) is :some fitted {
         w.keep-page(height, :placed)
         return fitted
       }
@@ -228,7 +255,9 @@ ns for viewport {
     // brings the cursor onscreen, then fit the available margin.
     if margin > 0 and rows > height {
       let onscreen = requested.min(cursor).max(cursor + 1 - height)
-      if w.reflow is :vertical prior and prior.row < row and wrapped {
+      if wrapped and w.reflow is :steady {
+        top = fit-source-margin(self, onscreen, requested, lines.[requested].column)
+      } else if wrapped and w.reflow is :vertical prior and prior.row < row {
         top = self.fit-source(onscreen)
       } else {
         top = self.fit(onscreen, true)

@@ -8,7 +8,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
 from mapped_files import F6, ESC
-from terminal_views import difference, grid, styled_cells
+from terminal_views import difference, grid, send_step, styled_cells
 from welcome import BINARY, first_launch
 
 INITIAL = b"abc\ndef\n"
@@ -37,7 +37,7 @@ def run(binary, ref, root, name, *, finish=False):
 
         def step(keys, *, capture=False):
             if keys:
-                ed.send(keys, frame=False)
+                send_step(ed, keys)
                 settle(ed, 0.13)
             if capture:
                 frames.append((*grid(ed), styled_cells(ed)))

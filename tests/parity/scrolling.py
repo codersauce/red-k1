@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from helix_language import settle
-from terminal_views import difference, grid, styled_cells, visible_first_row
+from terminal_views import difference, grid, resize_grid, send_step, styled_cells, visible_first_row
 from welcome import BINARY, first_launch
 
 UP = "\x19"
@@ -163,9 +163,9 @@ def run(exe, reference, name):
         frames = []
         for step in CASES[name]:
             if isinstance(step, tuple):
-                ed.resize(*step)
+                resize_grid(ed, *step)
             else:
-                ed.send(step, frame=False)
+                send_step(ed, step)
             settle(ed, 0.3 if plugins else 0.15)
             frames.append((*grid(ed), styled_cells(ed)))
         if name == "half":

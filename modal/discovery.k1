@@ -104,9 +104,6 @@ ns for app {
       "OpenLatestInlineCompletion" -> self.last-inline(),
       "ReloadLanguages" -> self.reload-languages(),
       "ExploreCommand" -> self.explore-command(value/str(argument, "")),
-      "MoveLineToViewportCenter" or "ScrollViewLeft" or "ScrollViewRight" or
-      "ScrollViewHalfPageLeft" or "ScrollViewHalfPageRight" or
-      "ScrollCursorToViewStart" or "ScrollCursorToViewEnd" -> self.scroll-view(name),
       "FelixChangedFiles" -> self.begin-picker(:changed, ""),
       "ToggleWrap" -> self.set-wrap(not (self.view().wrap ? self.options.wrap)),
       "SetWrap" -> self.set-wrap(value/yes(argument, true)),

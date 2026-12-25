@@ -83,7 +83,7 @@ type window = {
   page-height: size,
   page: page-lock,
   reflow: either(u8) {
-    steady, resized, origin-removed, edited, word,
+    steady, resized, origin-removed, edited, word, bottom, viewport-motion,
     table({ at: size, screen: size }),
     vertical({ row: size, top: size })
   },
@@ -724,6 +724,9 @@ ns for app {
   fn undo(*self, redo: bool) {
     let b = self.active()
     if self.block-edit(b, "Buffer is read-only") return
+    let skipped = if (not self.hx.enabled) and (self.view().wrap ? self.options.wrap) {
+      self.view().skipped-cells(b)
+    } else 0
     if self.replay-document(b, redo) is {
       :some at -> {
         // A prompt restores the recorded insertion boundary, including
@@ -740,9 +743,9 @@ ns for app {
         if not self.hx.enabled {
           let w = self.view()
           let t = b.data.text.&
-          let top = t.start(at.top.min(t.row(w.cursor)).max(0))
-          if top != w.top { w.skip = 0 }
-          w.top = top
+          let first = at.top.min(t.row(w.cursor)).max(0)
+          if skipped > 0 w.set-source-top(b, first, skipped)
+          else if w.top != t.start(first) { w.top = t.start(first); w.skip = 0 }
           w.reflow = if redo and b.markdown.images.non-empty() :edited else :steady
         }
         if b.conflict and not b.data.dirty { let _ = self.poll-file(b) }

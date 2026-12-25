@@ -11,6 +11,9 @@ ns for app {
       "HalfPageUp" or "HalfPageDown" -> self.half-page(name == "HalfPageDown", count),
       "PageUp" or "PageDown" -> self.full-page(name == "PageDown", count.max(1)),
       "ScrollUp" or "ScrollDown" -> self.wheel(name == "ScrollDown"),
+      "MoveLineToViewportCenter" or "MoveLineToViewportBottom" or
+      "ScrollViewLeft" or "ScrollViewRight" or "ScrollViewHalfPageLeft" or "ScrollViewHalfPageRight" or
+      "ScrollCursorToViewStart" or "ScrollCursorToViewEnd" -> self.scroll-view(name, self.count.max(1)),
       "MoveToViewportTop" or "MoveToViewportMiddle" or "MoveToViewportBottom" -> {
         self.move-in-view(name, count.max(1))
       },
@@ -71,6 +74,7 @@ ns for app {
   // end of the file where ordinary scrolling stops at the last page.
   fn center-destination(*self) {
     self.layout()
+    let cells = self.view().skipped-cells(self.active())
     let view = measure(self, self.focus)
     let height = view.height.max(1)
     let t = self.text()
@@ -84,10 +88,8 @@ ns for app {
       return
     }
     if clipped { first = first.min((t.rows() - height).max(0)) }
-    w.top = t.start(first)
-    w.skip = 0
-    w.crop = .0
-    if blocks or has-picture(view.lines) or self.active().markdown.tables.non-empty() {
+    w.set-source-top(self.active(), first, if clipped 0 else cells)
+    if (not clipped) or has-picture(view.lines) or self.active().markdown.tables.non-empty() {
       w.keep-page(height, :numbered)
     } else { w.page = :free }
   }
@@ -115,10 +117,9 @@ ns for app {
       let rows = content-lines(self, w, self.active(), view.width, true, first, target + 1, w.cursor)
       if has-picture(rows.as-span()) and rows.len > height * 2 { first = target }
     }
-    w.top = t.start(first)
-    w.skip = 0
-    w.crop = .0
-    w.page = :free
+    let wrapped = w.wrap ? self.options.wrap
+    w.set-source-top(self.active(), first, if wrapped w.skipped-cells(self.active()) else 0)
+    if wrapped w.keep-page(height, :numbered) else { w.page = :free }
   }
 
   // H and L count distinct source lines. M targets the middle display
@@ -139,6 +140,8 @@ ns for app {
     self.view().page = :free
     let from = self.location-here()
     self.moved(first-text(self.text(), target))
+    // H, M and L reveal the destination with a screen-row margin.
+    self.view().reflow = :viewport-motion
     if from.byte != self.view().cursor { self.view().jumps.remember(from) }
   }
 

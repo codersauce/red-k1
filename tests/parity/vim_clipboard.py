@@ -153,12 +153,12 @@ def reveal_paste(red, name, case, frames, events, saves):
     frames[3] = visible[5]
 
 
-def screen(rows, delta, directory):
+def screen(rows, delta, directory, height=19):
     for line in delta["lines"]:
         text = line["text"].replace(directory, "#" * len(directory))
         styles = tuple(span["style"] for span in line["spans"] for _ in span["text"])
         rows[line["row"]] = text, styles
-    return tuple(rows[i] for i in range(19)), delta["cursor"], delta["cursor_state"]
+    return tuple(rows[i] for i in range(height)), delta["cursor"], delta["cursor_state"]
 
 
 def trial(exe, reference, name, case=None):

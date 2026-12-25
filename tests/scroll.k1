@@ -5,6 +5,97 @@
     text.build()
   }
 
+  fn(test-runtime) mapped-view-actions-consume-the-count-before-the-next-edit() {
+    for name in [
+      "MoveLineToViewportCenter", "MoveLineToViewportBottom", "ScrollViewLeft", "ScrollViewRight",
+      "ScrollViewHalfPageLeft", "ScrollViewHalfPageRight", "ScrollCursorToViewStart", "ScrollCursorToViewEnd"
+    ]: span[string] {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let a = editor/new()
+      defer editor/destroy(a)
+      let binding = config/parse("keys.normal.F6='$name'").!
+      a.explicit = binding
+      a.config = config/BUILTIN.merge(binding)
+      let b = a.install("", "abcdef\n", :none)
+      test-editor/keys(a, ["2", "<F6>", "i", "!", "<Esc>"])
+      assert(b.data.text.matches("!abcdef\n"))
+      a.key("u")
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) bottom-placement-follows-the-caret-across-wrapped-rows() {
+    for wrapped in [false, true]: span[bool] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.config = config/BUILTIN
+      a.surface-size(32, 10)
+      let text = editor/repeated("   abcdefghijklmnopqrstuvwxyz  0123456789\n", 50)
+      let b = a.install("", text, :none)
+      let w = a.view()
+      w.wrap = :some wrapped
+      for margin in [0, 2]: span[size] {
+        a.options.scrolloff = margin
+        test-editor/keys(a, ["2", "5", "G", "3", "4", "l"])
+        let at = w.cursor
+        a.mapped-action(:str "MoveLineToViewportBottom", 0)
+        let grid = editor/paint(a)
+        let view = editor/measure(a, a.focus)
+        assert-equals(view.cursor-line, view.height - 1 - margin)
+        assert-equals(grid.cursor-y, view.y + view.cursor-line)
+        assert-equals(w.cursor, at)
+        assert-equals(b.data.text.row(at), 24)
+      }
+      test-editor/keys(a, ["g", "g", "0"])
+      a.mapped-action(:str "MoveLineToViewportBottom", 0)
+      let _ = editor/paint(a)
+      assert-equals(w.top, 0)
+      assert-equals(w.skip, 0)
+      assert(not b.data.dirty)
+    }
+  }
+
+  fn(test-runtime) a-numbered-jump-and-undo-preserve-the-wrapped-edit-target() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.options.scrolloff = 3
+    a.surface-size(38, 14)
+    let line = "abcde".concat(editor/repeated("w", 126)).concat("\n")
+    let original = editor/repeated(line, 80)
+    let t = a.install("rows.txt", original, :none).data.text.&
+    let w = a.view()
+    w.wrap = :some true
+    test-editor/keys(a, ["4", "0", "G", "3", "l", "z", "z"])
+    let initial = editor/paint(a)
+    assert-equals(initial.cursor-y, 0)
+    assert-equals(w.cursor, t.start(39) + 3)
+    a.key("x")
+    let changed = editor/paint(a)
+    assert-equals(changed.cursor-y, 3)
+    assert(t.line(39).starts-with("abce"))
+    a.key("u")
+    let restored = editor/paint(a)
+    assert-equals(restored.cursor-y, 11)
+    assert-equals(w.cursor, t.start(39) + 3)
+    assert(t.matches(original))
+  }
+
+  fn(test-runtime) continuation-offsets-follow-cells-across-different-encodings() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "abcde\n水é字hello\n", :none)
+    let w = a.view()
+    w.wrap = :some true
+    w.skip = 3
+    w.set-source-top(b, 1, w.skipped-cells(b))
+    assert-equals(w.skip, "水é".len())
+    assert-equals(w.skipped-cells(b), 3)
+    w.set-source-top(b, 0, w.skipped-cells(b))
+    assert-equals(w.skip, 3)
+  }
+
   fn(test-runtime) vim-line-jumps-use-graphemes-and-vertical-steps-use-cells() {
     let a = editor/new()
     defer editor/destroy(a)

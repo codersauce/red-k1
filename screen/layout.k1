@@ -360,7 +360,13 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
   let page: viewport = .{ lines = lines.as-span(), cursor, height, margin, last = rows - 1 }
   // A jump can deliberately center a line near EOF. Keep that origin
   // while bounding ordinary downward scrolling by the last full page.
-  if (not independent) and height > 0 and (pictures or ((tables or blocks) and not a.hx.enabled)) {
+  if (not independent) and height > 0 and w.reflow is :bottom {
+    // Count displayed rows, including wrapped continuations. Leave
+    // space below the caret only for rows that actually exist.
+    let below = a.options.scrolloff.min((height - 1) / 2).min(lines.len - cursor - 1)
+    top = (cursor + 1 - height + below).max(0)
+    w.keep-page(height, :placed)
+  } else if (not independent) and height > 0 and (pictures or ((tables or blocks) and not a.hx.enabled)) {
     // When horizontal scrolling hides the target, reveal its line
     // before fitting the vertical margin in a projected document.
     if blocks and (not wrapping) and (column < w.left or column >= w.left + width) { top = cursor }
