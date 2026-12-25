@@ -193,6 +193,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Finding a complete match after a partial emoji
+
+At `da4c8be` (tree `314ba9c4`), Vim’s next-occurrence search skips a match that cuts through a displayed character while still considering overlapping matches. For example, replacing both complete occurrences of `👩👩` in `👩👩 👨‍👩👩👩` with `X` leaves `X 👨‍👩X`. The joined emoji stays intact.
+
+The Mac development build passed `make check` and 1,075 sanitizer tests. Six [file histories](../tests/parity/multi_cursor_writes.py) covered joined emoji, flags, accents, skin tones and search order. They matched 50 screens and 12 saves per editor against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0.
+
+The permanent [multiple-cursor checks](../tests/parity/multi_cursor.py) matched all 1,397 states against the Rust key oracle (`a4cedb5a045f`). A temporary sweep of 576 cases matched 5,856 of 5,856 states.
+
+**Open cursor differences.** A separate 228-case exploration improved from 1,526 to 1,916 matching states out of 2,103. The remaining 187 differences affected horizontal caret positions across four kinds of input. The text matched throughout.
+
 ### Checking permissions before moving a workspace file
 
 At `7f269d2` (tree `e98c0c50`), the editor’s [64-byte file record](../files/disk.k1) includes permission bits. K1 checks them before moving a file or reversing a move, even when the observed change time (`ctime`) matches.
@@ -209,6 +219,8 @@ All four final checks preserved the original bytes `before`. This experiment giv
 The Mac development build passed `make check`, 15 focused tests in both ordinary and optimized modes, and 1,073 sanitizer tests. The process run passed 53 with one skip.
 
 All 22 comparison groups passed against complete Rust `80d78e10` (`7f2a213e0d81`), including 136 direct workspace requests and ten controls, 379 screens, 364 file checks per editor and 226 document notifications. Both that terminal and published Red 0.17.0 matched 22 file probes, including seven accepted requests, and 12 UTF-16 batches with 31 frames and 31 directory snapshots per editor.
+
+The frozen Apple Silicon archive at `7f269d2` (terminal SHA-256 prefix `67d11a837ae3`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. The ordinary, optimized and sanitizer runs each passed 1,073 tests. Of 646 process tests, 643 passed and three skipped in 281.169 seconds. Strict signature verification and hidden AppKit checks passed, including two carets and a 1080×680 capture. The benchmark took 2,302 ms for 100,000 moves and redraws with a guest and comparisons running.
 
 Static checks at `7f269d2` verified the subsystems, resources and DLLs for the Windows x64 console (`c0a26d22a811`) and GUI (`fbf2335d1391`). The Intel Mac terminal (`945dde78050c`) and desktop (`f390a99e7702`) passed header and signature checks. These checks did not launch the applications.
 
