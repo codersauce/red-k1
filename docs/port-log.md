@@ -214,6 +214,10 @@ Before a final variable rename, the 13 key suites against `188bfc4561db` matched
 
 **Terminal checks.** An earlier Mac development build passed 12 of 14 groups against `0a3e1b7387a2`. The old CRLF test expected a difference even when the grids matched. After the driver accepted identical grids directly, the same binary passed both focused groups and then all 14. The 140 histories matched 980 grids and 280 saves per editor.
 
+The frozen Apple Silicon archive at `45fc1432` (terminal SHA-256 prefix `a46692a96d28`) passed self-check, 22 keyboard checks, 63 replays and 1,114 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 280.173 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,041 ms for 100,000 moves and redraws with a guest and other checks running.
+
+The unchanged frozen terminal passed 17 of 17 groups against the separate Rust build (`0a3e1b7387a2`). The 24 indentation histories covered 276 direct frames, 40 independent checks, 48 saves per editor and ten extra Rust writes. The 140 Insert arrow histories matched 980 frames and 280 saves per editor.
+
 ### Isolating the Rust Insert arrow change
 
 The [comparison setup](../tests/parity/README.md) at `45fc1432` (tree `4a5d0333`) starts with complete Rust `80d78e10` and uses only the production changes from [PR #597](https://github.com/codersauce/red/commit/a84185303649cf6cde4c5dec94bf90ee68fa2f4e). The review checked every added and removed line in `src/editor.rs` and `src/editor/file_vim/apply.rs`. Only one existing context line needed translation to the earlier `insert_entry_cursor` assignment. The resulting diff added 23 lines and removed three. `Cargo.toml` and `Cargo.lock` stayed unchanged.
