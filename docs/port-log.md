@@ -294,6 +294,18 @@ The `d706b65` terminal and desktop cross-builds passed static checks for Intel M
 
 An offline Wine 8 guest ran those Windows binaries and repeated all seven checksum checks. Keyboard, Helix, shell, file and tool checks passed, along with ten exports, seven file associations and Lua filetype checks. Session tests covered 26 cleanup folders, preservation of a prepared 1,010-byte recovery draft and names that differed by case. The host verified the 1072×634 frame (`3a5ad5411547`) and 160×168 picture (`bca9a0ddd72b`). This run covered neither native Windows nor wheel input.
 
+**Debian 12 terminal at `d706b65`.** An x86-64 QEMU guest with loopback only verified the source changes across 1,846 tracked inputs. Both self-checks, 22 keyboard checks and 1,028 tests in each ordinary, optimized and sanitizer run passed. The process suite took 543.083 seconds with 621 passes and seven skips. Zsh was unavailable, one case required Finder and five required the Mac terminal.
+
+The guest and host verified package `f847a5a264ab`. The built and installed executables matched (`0914884d4723`) and passed 63 replays each. The terminal comparisons against complete Linux Rust `80d78e10` (`3618bfeba7cc`) covered the following.
+
+| Cases | Screen checks | Saves per editor | Additional checks |
+| --- | --- | ---: | --- |
+| 14 panel selections | 117 styled matches | 28 | |
+| 2 inline tag histories | 24 controls | 4 | 4 extra Rust saves and 24 raw screen differences |
+| 18 tables | 164 direct matches and 8 separate checks | 36 | 4 differing copied selections and 8 raw screen differences |
+| 5 literal selections | 45 controls | 10 | 10 extra Rust saves and 45 raw screen differences |
+| 3 panel links | 24 matches | 2 | No warnings |
+
 **Layout time and scratch space.** An optimized Mac helper compared the development code just before reserving space for lists with the final code at `d706b65`. All 645 K1 inputs outside the tests matched the final revision. Each width used 11 alternating pairs of processes. Each process ran one warm-up batch and five measured batches of four layouts each. The times below are medians of the process medians, in microseconds per layout.
 
 | Tables in one reply | Width in columns | Before (µs) | After (µs) | Peak bytes reserved before | Peak bytes reserved after |
