@@ -117,7 +117,20 @@ Run `python3 tests/parity/undo_branches.py .cache/editor-update/target/release/r
 
 Run `python3 tests/parity/vim_repeat.py .cache/reference/target/debug/examples/red_k1_oracle` to compare 197 Vim histories after each key. These cover forward and backward Visual selections, counted changes, Insert motion, autoindent, repeat and undo. The [#535](https://github.com/codersauce/red/issues/535) checks isolate the painted column after shifting. A blocked Backspace at the start of the file must finish in Normal mode. Compare every other field, including the session and the edit position.
 
-Use [Insert arrows](insert_arrows.py) with the same reference driver and `--oracle` for 280 histories. It checks the actual line, grapheme and undo position at each step. Run it again with the terminal executable and no flag to inspect 140 histories, including typed text, saved files and undo. Both commands accept `--strict` to compare the extra CR positions reported by the reference.
+Use [Insert arrows](insert_arrows.py) with `--oracle` for 280 histories and without it for 140 terminal histories. The first comparison checks the complete editor state after each key. The second checks the screen, file and undo. For both, compare with a reference that includes [the Insert arrow fix](https://github.com/codersauce/red/commit/a84185303649cf6cde4c5dec94bf90ee68fa2f4e). The original executable at `80d78e10` split an insertion when a key could not move. Keep its raw `--strict` result separate.
+
+Run `python3 tests/parity/insert_indentation.py path/to/red` with the same fixed terminal. Check the first write and undo for generated indentation, typed or pasted whitespace, an unterminated last line and dot. The independent cases use ordinary typing or omit the blocked arrow. Pass `--strict` to see their raw differences. The older terminals can exit during these trials. Their safe subset uses the case names `typed typed-move typed-enter spaces tab multiline dot dot-append`.
+
+To isolate the fix, use a separate clean checkout of `80d78e10` that also contains the later commit. The two revisions use different names for the existing cursor bookkeeping after an arrow. Translate only that context line. Review the resulting diff and check that the lockfile is unchanged before building the terminal and the [per-key driver](../../tools/oracle.rs).
+
+```fish
+git diff a8418530^ a8418530 -- src/editor.rs src/editor/file_vim/apply.rs | sed 's/self\.insertion_cursor_moved();/self.insert_entry_cursor = Some(self.cursor_snapshot());/' | git apply
+git diff --check
+git diff --stat
+git diff --exit-code -- Cargo.toml Cargo.lock
+```
+
+Label this as a comparison against `80d78e10` with the two production changes from `a8418530`. The newer Insert bindings and Vimlet release need separate tests.
 
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 

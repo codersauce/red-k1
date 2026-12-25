@@ -14,11 +14,10 @@ ns for app {
         // A physical Insert splits its undo step at an arrow. A direct
         // EnterMode sequence can still be positioning its first edit.
         let split = not self.vim.insertion.direct
-        if split self.begin-insert-motion(action-key(name))
         if name == "MoveLeft" or name == "MoveRight" self.moved(self.sideways(name == "MoveRight", 1))
         else self.vertical(if (name == "MoveDown") 1 else -1)
         if split {
-          self.end-insert-motion()
+          self.end-insert-motion(action-key(name), cursor)
           self.reset-keys()
           return true
         }
@@ -94,7 +93,7 @@ ns for app {
       self.vim.insertion.mapped-motion = true
       let b = self.active()
       if b.data.recording and b.generated-indent is :some row and t.row(self.view().cursor) != row {
-        self.clear-generated-indent()
+        let _ = self.clear-generated-indent()
       }
     }
     self.reset-keys()

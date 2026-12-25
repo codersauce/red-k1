@@ -572,6 +572,12 @@ ns for app {
 
   fn track-delta(*self, b: *item, d: doc/delta, selection: doc/delta, last: bool) {
     let id = b.data.id
+    // Only untouched indentation belongs to the editor. A change at
+    // or before that line can replace its spaces or shift the row.
+    if b.generated-indent is :some row {
+      let t = b.data.text.&
+      if row >= t.starts.len or d.at <= t.end(row) { b.generated-indent = :none }
+    }
     self.inline-history.track(id, d)
     for draft in self.drafts { let _ = draft.at.track(id, d) }
     b.cursor = doc/map-anchor(b.cursor, d)

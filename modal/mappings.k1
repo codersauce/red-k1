@@ -456,12 +456,11 @@ ns for app {
     m.prefix = ""
     self.pending = ""
     m.running = true
-    // Split the insert transaction at the physical key. A remapped
-    // Home or End still starts a new undo step at its destination.
+    // A remapped Home or End splits the insertion only if it moves.
     let action = value/str(bound, "")
     m.vim-command = file-key(key) and vim-binding(bound)
     let edge = self.mode is :insert and (action == "MoveToLineStart" or action == "MoveToLineEnd")
-    if edge self.begin-insert-motion(key)
+    let from = self.view().cursor
     // A counted direct edit repeats the whole binding with separate undo
     // steps. ChangeCurrentLines consumes the prefix as one range instead.
     if self.count > 0 and repeats-binding(bound, m.vim-command) {
@@ -473,7 +472,7 @@ ns for app {
     // A resolved binding consumes its prefix even when the action has
     // no count parameter. Operators already kept their own count.
     self.count = 0
-    if edge self.end-insert-motion()
+    if edge self.end-insert-motion(key, from)
     self.finish-binding()
   }
 

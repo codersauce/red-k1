@@ -180,7 +180,6 @@ ns for app {
         self.reindent-paste(row, text)
       }
       if single {
-        b.generated-indent = :none
         self.reindent-key(text)
         self.update-completion(text)
       }

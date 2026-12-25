@@ -54,13 +54,18 @@ ns for app {
     if focused and (not typed) and first-text(t, row) > start { b.generated-indent = :some row }
   }
 
-  fn clear-generated-indent(*self) {
+  // The live cursor follows the edit. Callers also need the delta to
+  // update a cursor they saved for the undo record.
+  fn clear-generated-indent(*self): doc/delta {
     let b = self.active()
-    require b.generated-indent is :some row else { return }
+    require b.generated-indent is :some row else { return .0 }
     b.generated-indent = :none
     let t = b.data.text.&
-    if row >= t.starts.len or first-text(t, row) != t.end(row) return
-    let _ = self.edit(t.start(row), t.end(row), "")
+    if row >= t.starts.len or first-text(t, row) != t.end(row) return .0
+    let start = t.start(row)
+    let end = t.end(row)
+    if start == end or not self.edit(start, end, "") return .0
+    .{ at = start, removed = end - start, inserted = 0 }
   }
 
   fn insert-line(*self) {
@@ -69,7 +74,7 @@ ns for app {
     let w = self.view()
     let row = t.row(w.cursor)
     let prefix = self.new-prefix(row, w.cursor, false)
-    self.clear-generated-indent()
+    let _ = self.clear-generated-indent()
     let at = w.cursor
     let start = t.start(row)
     let end = t.end(row)

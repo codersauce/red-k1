@@ -103,11 +103,93 @@
     assert(not b.data.dirty)
   }
 
+  fn(test-runtime) opening-a-line-only-discards-whitespace-the-editor-generated() {
+    for paste in [false, true]: span[bool] {
+      for leave in ["<Esc>", "<Up>", "<Enter>"]: span[string] {
+        let a = editor/new()
+        defer editor/destroy(a)
+        let initial = "    foo bar\nbelow\n"
+        let t = a.install("test.txt", initial, :none).data.text.&
+        a.key("o")
+        if paste { a.paste("  ") } else keys(a, [" ", " "])
+        a.key(leave)
+        if a.mode is :insert { a.key("<Esc>") }
+        assert-equals(t.line(1), "      ")
+        a.key("u")
+        assert(t.matches(initial))
+      }
+    }
+  }
+
+  fn(test-runtime) a-trailing-open-line-restores-the-caret-at-the-last-indent-column() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let t = a.install("test.txt", "    foo", :none).data.text.&
+    keys(a, ["o", "<Right>", "<Esc>"])
+    assert(t.matches("    foo\n"))
+    assert-equals(a.view().cursor, 3)
+    keys(a, ["r", "X"])
+    assert(t.matches("   Xfoo\n"))
+    keys(a, ["u", "u"])
+    assert(t.matches("    foo"))
+  }
+
+  fn(test-runtime) a-blocked-arrow-keeps-the-whole-change-for-dot() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let t = a.install("test.txt", "    foo bar\nbelow\n", :none).data.text.&
+    keys(a, ["o", "a", "b", "<Right>", "X", "<Esc>", "."])
+    assert(t.matches("    foo bar\n    abX\n    abX\nbelow\n"))
+    a.key("u")
+    assert(t.matches("    foo bar\n    abX\nbelow\n"))
+  }
+
+  fn(test-runtime) leaving-generated-indentation-keeps-cleanup-in-the-opening-undo-step() {
+    let source = "    foo bar\nbelow\n"
+    for key in ["<Left>", "<Right>", "<Home>", "<Up>", "<Down>"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("test.txt", source, :none)
+      let t = b.data.text.&
+      keys(a, ["5", "l", "o", key, "<Esc>"])
+      assert(not b.data.recording)
+      let kept = key == "<Left>" or key == "<Home>"
+      assert-equals(t.line(1), if kept "    " else "")
+      let pos = t.caret-at(a.view().cursor)
+      assert-equals(pos.y, if key == "<Up>" 0 else if key == "<Down>" 2 else 1)
+      assert-equals(pos.x, if key == "<Left>" 2 else if pos.y == 1 0 else 3)
+      let written = t.contents().copied()
+      a.key("u")
+      assert(t.matches(source) and not b.data.dirty)
+      a.key("<C-r>")
+      assert(t.matches(written))
+      assert-equals(t.row(a.view().cursor), 1)
+    }
+  }
+
+  fn(test-runtime) an-arrow-that-stays-put-does-not-split-a-typed-change() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let source = "    foo bar\nbelow\n"
+    let t = a.install("test.txt", source, :none).data.text.&
+    keys(a, ["5", "l", "o", "a", "b", "<Right>", "X", "<Esc>"])
+    assert(t.matches("    foo bar\n    abX\nbelow\n"))
+    a.key("u")
+    assert(t.matches(source))
+    assert-equals(a.view().cursor, 5)
+    a.key("<C-r>")
+    assert(t.matches("    foo bar\n    abX\nbelow\n"))
+  }
+
   fn(test-runtime) undo-from-a-trailing-insertion-restores-column-zero() {
     let a = editor/new()
     defer editor/destroy(a)
     let b = a.install("test.txt", "abcd", :none)
     keys(a, ["o", "<Right>", "Z", "<Esc>", "u"])
+    assert(b.data.text.matches("abcd"))
+    assert(not b.data.dirty)
+    assert-equals(a.view().cursor, 0)
+    keys(a, ["o", "<Up>", "<Down>", "Z", "<Esc>", "u"])
     assert(b.data.text.matches("abcd\n"))
     assert-equals(a.view().cursor, 0)
     a.key("u")

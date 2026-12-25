@@ -62,7 +62,8 @@ class Mouse:
 
 
 NAMED_KEYS = {"<F12>": {"function": 12}, "<Up>": "up", "<Down>": "down", "<BS>": "backspace",
-              "<C-Up>": "up", "<C-Down>": "down", "<Left>": "left", "<Right>": "right"}
+              "<C-Up>": "up", "<C-Down>": "down", "<Left>": "left", "<Right>": "right",
+              "<Home>": "home", "<End>": "end", "<Delete>": "delete"}
 
 
 def input_event(key, sequence, case):

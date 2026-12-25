@@ -48,7 +48,7 @@ UNDO = {
 
 
 def visible_target(name, step, key, gaps):
-    if name not in UNDO or key != "u":
+    if not gaps or name not in UNDO or key != "u":
         return False
     column = UNDO[name]
     paths = {("session", "buffers", 0, "cursor_x"), ("session", "window_layout", "root", "cx"), ("state", "x")}
@@ -59,7 +59,7 @@ def visible_target(name, step, key, gaps):
 
 
 def visible_column(name, index, rust, port):
-    if name not in UNDO or index not in (5, 6):
+    if rust == port or name not in UNDO or index not in (5, 6):
         return False
     return check_last_column(name, index, SOURCES["crlf"], UNDO[name], rust, port)
 
