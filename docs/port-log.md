@@ -200,6 +200,14 @@ The first 25 exploratory cases on Mac used only complete Rust `80d78e10` (`7f2a2
 
 The wider development comparison passed 37 groups against the complete terminal. K1 passed `make check` and 1,046 sanitizer tests. The [redraw test](../tests/plugin-overlays.k1) ran 32 cycles.
 
+The frozen Apple Silicon terminal at `67bc731` (`21f9c4aa6a7b`) passed all 51 comparison groups against `7f2a213e0d81`. Its digest stayed unchanged. The run repeated the 61 label histories, 66 [waiting-key histories](#waiting-for-a-second-key-in-vim) and 138 [count histories](#keeping-a-vim-count-with-its-binding) with the same controls as in development.
+
+- All 64 key hint screens matched, including 46 styled popups.
+- [Lua decorations](../tests/parity/lua_decorations.py) matched 173 screens across 38 workflows. [Gutter signs](../tests/parity/lua_gutter.py) matched 103 across 26.
+- [Lua surfaces](../tests/parity/lua_surfaces.py) covered 193 styled screens and 35 active buffer and window layout checks.
+
+The Intel Mac terminal and desktop (`5f759e5716e9`, `b6ef27d64d2f`) and Windows x64 console and GUI (`756b84e1d4a1`, `77d001afc094`) passed static checks without execution.
+
 ### Waiting for a second key in Vim
 
 At `2a7787d` (tree `91b10851`), `SetWaitingKey` looks up the next key in the table supplied by the binding. For example, the following setting makes F12 followed by `x` move the cursor right.
