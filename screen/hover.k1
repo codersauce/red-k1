@@ -63,6 +63,9 @@ ns for layout {
       }
       if h.choices.non-empty() view.lines.append(.0 | .{ rule = true })
     }
+    // The action list and divider are outside the Markdown document.
+    // Ignore leading blanks in the body whether or not the list is open.
+    let first = view.lines.len
     let fence = ""
     let language = ""
     let code = string-builder/new()
@@ -82,7 +85,7 @@ ns for layout {
         continue
       }
       if line.is-empty() {
-        space = view.lines.non-empty()
+        space = view.lines.len > first
         continue
       }
       if space { view.lines.append(.0); space = false }

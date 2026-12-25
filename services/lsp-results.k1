@@ -67,6 +67,17 @@ ns for app {
     if result.get("children") is :some children self.location(children, uri, depth + 1)
   }
 
+  // Hover links and definitions both address a live document in UTF-16.
+  // Validate the target before switching panes or updating either jump list.
+  fn open-language-location(*self, from: place, target: hover/target): result[size, string] {
+    let path = disk/canonical(target.path).try
+    let point: file-position = :language .{ line = target.line, character = target.column }
+    let visit = self.open-resolved(target.path, path, :none, :existing-file, :some point).try
+    self.finish-location(from, visit.at)
+    self.refresh-diagnostics()
+    :ok visit.at
+  }
+
   // Vim follows the first definition in server order. Only the Helix
   // destination handler offers a choice when a definition has several hits.
   fn jump-definition(*self, result: json, ticket: size, steps: span[lsp/history-step]) {
@@ -78,17 +89,10 @@ ns for app {
       return
     }
     let from = self.location-here()
-    let point: file-position = :language .{ line = target.line, character = target.column }
-    let path = if disk/canonical(target.path) is {
-      :ok resolved -> resolved,
+    let at = if self.open-language-location(from, target) is {
+      :ok byte -> byte,
       :err why -> { self.warn(why); return }
     }
-    let at = if self.open-resolved(target.path, path, :none, :existing-file, :some point) is {
-      :ok visit -> visit.at,
-      :err why -> { self.warn(why); return }
-    }
-    self.finish-location(from, at)
-    self.refresh-diagnostics()
     let exact = self.view().cursor == at
     if not self.follow-jumps(steps) return
     let p = self.vim.waiting.&

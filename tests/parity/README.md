@@ -449,6 +449,8 @@ Run `python3 tests/parity/format_reload.py .cache/editor-update/target/release/r
 
 Run `python3 tests/parity/format_save.py .cache/editor-update/target/release/red` to compare Save As, regular saves and undo. For mapped writes during Insert, compare the line, caret and status after the save and again after Escape. The [local fixture](../lsp_save_fixture.py) holds initialization or formatting until the driver has checked both paths. Compare each server's document versions, URIs relative to its private root, formatting options, text changes and saves. Check a competing destination, stale and malformed replies, and a delayed shutdown. [Lifetime tests](../lsp-save.k1) release scratch before the reply and repeat rejection and cancellation.
 
+[Hover initialization](hover_initialize.py) records the client capabilities sent to private servers. The test uses local stand-ins for rust-analyzer, rust-glancer and rustup and runs no installer. [Hover locations](hover_locations.py) follows a link or type definition into a new, open or edited file, checks a UTF-16 target after an emoji and travels back and forward. The next edit and undo verify the return column. Pass `--strict` to include the six Vim cursor comparisons tracked under [#535](https://github.com/codersauce/red/issues/535).
+
 The [hover cases](helix_language.py) check the numbered and selected commands, nested JSON arguments, omitted arguments, malformed lists and cancellation in Vim and Helix. The local server only records requests. [K1 tests](../hover.k1) also check ownership and which rows have been drawn before a command can run.
 
 Run `python3 tests/parity/helix_language.py .cache/editor-update/target/release/red` for Helix document highlights, range and document formatting, rename prompts, code actions, document and workspace diagnostics, error filtering, diagnostic navigation, line details, language-server jumps, signature help and hover cards. The code-action fixture holds a reply until both editors display the same loading frame and records the selected command without running it. The default command checks exercise the Rust spellings with K1-only language commands disabled. After Vim jumps, three hover frames and three diagnostic frames check the approved cursor correction for [Rust #535](https://github.com/codersauce/red/issues/535) separately. The follow-up edits, saves and undo must still match. The local server checks UTF-16 positions, returns multiple destinations and holds replies across edits and window changes. The driver compares request parameters, source and preview styles, cursors, file bytes and undo in both editors. Use the case names as extra arguments to narrow the comparison.
@@ -1150,6 +1152,7 @@ For an installed Rust toolchain with rust-analyzer and the Rust sources, run the
 
 ```fish
 python3 tests/parity/rust_import.py .cache/editor-update/target/release/red --rust-analyzer (rustup which rust-analyzer)
+python3 tests/parity/rust_import.py .cache/editor-update/target/release/red --rust-analyzer (rustup which rust-analyzer) --hover
 ```
 
 ## Compare themes and appearance

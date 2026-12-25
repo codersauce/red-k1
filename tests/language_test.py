@@ -353,6 +353,21 @@ class LanguageTest(unittest.TestCase):
                 self.assertEqual([method for method, _ in calls], ["textDocument/definition"])
                 self.assertEqual("LSP destinations" in "\n".join(frames[1][1][0]), case == "choices")
 
+    @unittest.skipIf(sys.platform == "win32", "Uses temporary POSIX server launchers")
+    def test_navigation_capability_depends_on_the_server_executable(self):
+        from parity.hover_initialize import trial
+
+        for name in ("direct", "wrapper", "run", "indirect"):
+            with self.subTest(name=name):
+                trial(BINARY, False, name)
+
+    def test_hover_returns_to_the_exact_source_position(self):
+        from parity.hover_locations import run
+
+        for case in ("vim-link-new", "vim-type-dirty", "helix-link-dirty"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix="rk-hover-") as home:
+                run(BINARY, False, Path(home).resolve() / "project", case)
+
     def test_hover_actions_keep_their_arguments_and_explicit_selection(self):
         from parity.helix_language import trial
 

@@ -72,6 +72,16 @@ def reply(method, params, case):
     if method == "rename":
         edits = [dict(range=span(0, start, start + 3), newText=params["newName"]) for start in (5, 11)]
         return {"changes": {uri: edits}}
+    if case in ("hover-link-file", "hover-type-file") and method in ("hover", "typeDefinition"):
+        location = dict(uri=(Path.cwd() / "target.rs").as_uri(), range=span(0, 3, 7))
+        if method == "typeDefinition":
+            return [location]
+        result = dict(contents="Target information")
+        if case == "hover-link-file":
+            result["actions"] = [dict(commands=[
+                dict(command="rust-analyzer.gotoLocation", title="Type", arguments=[location]),
+            ])]
+        return result
     if method == "hover":
         if case.startswith("hover-command"):
             first = dict(title="Inspect", command="local.fixture",

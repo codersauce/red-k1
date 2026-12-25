@@ -137,6 +137,7 @@ let WORKSPACE_EDIT: json = #if params.windows {
 let CAPABILITIES: json = std/json/to-value(
   .{
     window       = .{ workDoneProgress = true },
+    experimental = .{ hoverActions = true },
     general      = .{ positionEncodings = ["utf-16"]: span[string] },
     workspace    = .{
       applyEdit = true, workspaceFolders = true, configuration = true,
@@ -147,6 +148,7 @@ let CAPABILITIES: json = std/json/to-value(
       // clangd emits notes as extra diagnostics and repeats them inline.
       publishDiagnostics = .{ versionSupport = true, relatedInformation = true },
       synchronization    = .{ didSave = true },
+      hover              = .{ dynamicRegistration = false, contentFormat = ["markdown", "plaintext"]: span[string] },
       inlayHint          = .{ dynamicRegistration = false },
       completion         = .{ completionItem = .{
         snippetSupport = true,
@@ -158,16 +160,38 @@ let CAPABILITIES: json = std/json/to-value(
   }
 )
 
-// The capability report uses the same request shape with a placeholder
-// workspace and no configuration-derived initialization options.
-fn client-params(project: string, label: string, options: json): json {
+fn tool-name(path: string, windows: bool): string {
+  if not windows return disk/basename(path)
+  disk/basename(path.map(fn c. if (c == '\\') '/' else c)).to-ascii-lower()
+}
+
+// Only the executable slot identifies a server. For rustup run, skip
+// its toolchain and flags, never a command belonging to another wrapper.
+fn rust-navigation(args: span[string], windows: bool): bool {
+  if args.is-empty() return false
+  let name = tool-name(args.[0], windows)
+  if name == "rustup" or name == "rustup.exe" {
+    if args.len() < 4 or args.[1] != "run" return false
+    let i: size = 2
+    while i < args.len() and args.[i] == "--install" { i = i + 1 }
+    i = i + 1
+    while i < args.len() and (args.[i] == "--install" or args.[i] == "--") { i = i + 1 }
+    if i >= args.len() return false
+    name = tool-name(args.[i], windows)
+  }
+  name == "rust-analyzer" or name == "rust-analyzer.exe" or name == "rust-glancer" or name == "rust-glancer.exe"
+}
+
+// The diagnostic report has no launch arguments or configuration-derived
+// options. It describes the generic client before server-specific additions.
+fn client-params(project: string, label: string, options: json, capabilities: json): json {
   std/json/to-value(.{
     processId             = disk/os/pid(),
     rootUri               = project,
     clientInfo            = .{ name = "red-k1", version = "0.1.0" },
     workspaceFolders      = [.{ uri = project, name = label }]: span[{ uri: string, name: string }],
     initializationOptions = options,
-    capabilities          = CAPABILITIES
+    capabilities
   })
 }
 
@@ -242,16 +266,21 @@ fn start-server(lang: string, config: json, root: string, project: ?string): res
   srv.child = process
   srv.started = std/time/read-cpu-counter()
   let label = value/str(value/field(config, "workspace_name"), disk/basename(root))
-  let params = client-params(uri(root), label, value/field(config, "initialization_options"))
+  let caps = CAPABILITIES
+  if project.is-some() and rust-navigation(args.as-span(), params.windows) {
+    let links = std/json/to-value(.{ commands = ["rust-analyzer.gotoLocation"]: span[string] })
+    let extra = value/with-field(value/field(caps, "experimental"), "commands", links)
+    caps = value/with-field(caps, "experimental", extra)
+  }
   if scope is :some ws {
     srv.workspace = :some(ws | .{ root = ws.root.copied-in(a) })
   } else {
     // Copilot shares the transport but never receives editor write authority.
     let passive = std/json/to-value(.{ applyEdit = false, workspaceFolders = true, configuration = true })
-    let capabilities = value/with-field(CAPABILITIES, "workspace", passive)
-    params = value/with-field(params, "capabilities", capabilities)
+    caps = value/with-field(caps, "workspace", passive)
   }
-  let _ = srv.request("initialize", std/json/to-string(params))
+  let init = client-params(uri(root), label, value/field(config, "initialization_options"), caps)
+  let _ = srv.request("initialize", std/json/to-string(init))
   :ok srv
 }
 

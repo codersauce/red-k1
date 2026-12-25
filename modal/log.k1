@@ -100,7 +100,7 @@ ns for app {
       },
       "di" -> out.write(std/json/to-string-pretty(self.diagnostic-dump(), 2)),
       "dc" -> {
-        let params = lsp/client-params("workspace-uri", "red-k1", :null)
+        let params = lsp/client-params("workspace-uri", "red-k1", :null, lsp/CAPABILITIES)
         out.writeln("client: ${std/json/to-string-pretty(params, 2)}")
         out.write("server: ${std/json/to-string-pretty(self.server-dump(), 2)}")
       },

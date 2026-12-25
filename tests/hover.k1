@@ -1,4 +1,46 @@
 #if k1/test ns test-hover {
+  fn(test-runtime) navigation-follows-the-launched-rust-server-only() {
+    assert(lsp/rust-navigation(["rust-analyzer"], false))
+    assert(lsp/rust-navigation(["/bin/rust-glancer.exe", "lsp"], false))
+    assert(lsp/rust-navigation(["C:\\Bin\\Rust-Analyzer.EXE"], true))
+    assert(lsp/rust-navigation(["RUSTUP.EXE", "run", "stable", "--", "C:\\Rust-Glancer.EXE"], true))
+    assert(lsp/rust-navigation(["rustup", "run", "--install", "stable", "rust-analyzer"], false))
+    assert(not lsp/rust-navigation(["Rust-Analyzer.EXE"], false))
+    assert(not lsp/rust-navigation(["C:\\Bin\\rust-analyzer"], false))
+    assert(not lsp/rust-navigation(["other", "rust-glancer", "lsp"], false))
+    assert(not lsp/rust-navigation(["rustup", "run", "stable", "other", "rust-analyzer"], false))
+    assert(not lsp/rust-navigation(["rustup", "run", "--install", "--install"], false))
+    assert(not lsp/rust-navigation(["rustup", "run", "stable", "--"], false))
+  }
+
+  fn(test-runtime) reject-missing-and-invalid-language-targets-before-switching() {
+    let root = disk/temporary-directory("hover").!
+    defer { let _ = std/files/remove-dir(root) }
+    let path = "$root/destination.txt"
+    defer { let _ = std/files/remove(path) }
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.root = a.project-root.store(root)
+    let _ = a.install("$root/source.txt", "value\n", :none)
+    a.key("l")
+    let from = a.location-here()
+    let target = hover/target.{ path, line = 0, column = 1 }
+    assert(a.open-language-location(from, target) is :err _)
+    assert-equals(disk/os/kind(path.to-c()), -2)
+    let _ = std/files/write-entire-file(path, "🌊 Type\n").!
+    for i in 0.until(24) {
+      let mark = mem/current-arena().mark()
+      let line = i % 2
+      assert(a.open-language-location(from, target | .{ line }) is :err _)
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(a.buffers.len, 1)
+      assert-equals(a.active().data.id, from.id)
+      assert-equals(a.view().cursor, from.byte)
+      assert-equals(a.view().jumps.len, 0)
+    }
+    assert-equals(disk/read(path, 64).!.content, "🌊 Type\n")
+  }
+
   fn(test-runtime) documentation-keeps-legacy-fences-and-plaintext-separate() {
     let value = std/json/to-value(.{ language = "rust metadata", value = "let sample = \"```\";" })
     let text = hover/marked(value)
@@ -140,6 +182,23 @@
     assert-equals(peer.serial, other)
     peer.failed = true
     s.failed = true
+  }
+
+  fn(test-runtime) leading-empty-lines-stay-hidden-when-the-card-gains-focus() {
+    let h = hover/state.0
+    defer h.close()
+    h.source = "\n\n```rust\nlet found: Widget\n```\n\nSecond paragraph"
+    h.markup = true
+    h.visit(.{ path = "target.rs", line = 1, column = 0 }, "Go to Widget")
+    h.phase = :preview
+    let before = hover/layout/build(h.&, 70)
+    assert-equals(before.lines.len, 3)
+    assert(before.lines.[0].code)
+    h.phase = :focused
+    let after = hover/layout/build(h.&, 70)
+    assert-equals(after.lines.len, 5)
+    assert(after.lines.[1].rule and after.lines.[2].code)
+    assert(after.lines.[3].text.cells.is-empty())
   }
 
   fn(test-runtime) type-links-own-paths-deduplicate-locations-and-release-on-dismissal() {

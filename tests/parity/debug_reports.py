@@ -105,7 +105,10 @@ def capabilities(dump, rust):
     advertised = params["capabilities"]
     assert advertised["workspace"]["applyEdit"] is True
     assert advertised["window"]["workDoneProgress"] is True
-    assert advertised.get("experimental") == ({"hoverActions": True} if rust else None)
+    assert advertised.get("experimental") == {"hoverActions": True}
+    assert advertised["textDocument"]["hover"] == {
+        "dynamicRegistration": False, "contentFormat": ["markdown", "plaintext"],
+    }
     return params, json.loads(server)
 
 

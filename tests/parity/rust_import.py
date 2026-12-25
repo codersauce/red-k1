@@ -1,4 +1,4 @@
-"""Apply and undo an import supplied by an installed rust-analyzer."""
+"""Check auto-imports or follow a type from hover with an installed rust-analyzer."""
 
 import argparse
 import errno
@@ -19,10 +19,34 @@ IMPORTED = "use crate::symbols::GalacticWidget;\n\n" + SOURCE.replace("Gala", "G
 SYMBOLS = b"pub struct GalacticWidget;\n"
 
 
-def run(exe, ref, analyzer):
+HOVER = "mod symbols;\n\nfn main() {\n    let found = symbols::Widget;\n    let _ = found;\n    let _ = missing;\n}\n"
+TYPES = b"/// A small example.\npub struct Widget;\n"
+
+
+def hover_jumps(ed, source):
+    target = source.with_name("symbols.rs")
+    ed.wait(lambda: "cannot find value" in ed.lines.get(6, ""), timeout=32)
+    # Diagnostics can arrive before the analyzer finishes indexing the
+    # local type. Allow startup to settle before requesting a single card.
+    settle(ed, 2)
+    frames = []
+    for key, marker in (("3j08l", "4:9"), ("K", "navigate (1)"), ("K", "Go to Widget"),
+                        ("\r", "2:12"), ("\x0f", "4:9")):
+        ed.send(key, frame=False)
+        ed.wait(lambda: marker in ed.screen, timeout=12)
+        settle(ed, .15)
+        frames.append(saved_grid(ed, source))
+    for i, name, cursor in ((0, source.name, (13, 4)), (3, target.name, (16, 2)), (4, source.name, (13, 4))):
+        rows, actual, _, _ = frames[i]
+        assert name in rows[-2] and actual == cursor, (name, actual, rows[-2])
+    assert target.read_bytes() == TYPES and source.read_bytes() == HOVER.encode()
+    return frames
+
+
+def run(exe, ref, analyzer, hover=False):
     tmp = tempfile.TemporaryDirectory(prefix="rk-import-", dir="/tmp")
     try:
-        return trial(exe, ref, analyzer, Path(tmp.name).resolve() / "work")
+        return trial(exe, ref, analyzer, Path(tmp.name).resolve() / "work", hover)
     finally:
         # A checker leaving the workspace can create its last output
         # while the owner exits. Only retry for our own temporary tree.
@@ -37,12 +61,12 @@ def run(exe, ref, analyzer):
                 time.sleep(.1)
 
 
-def trial(exe, ref, analyzer, home):
+def trial(exe, ref, analyzer, home, hover=False):
     def setup(root, env):
         (root / "Cargo.toml").write_text(
             '[package]\nname = "completion-trial"\nversion = "0.1.0"\nedition = "2021"\n'
         )
-        (root / "src/symbols.rs").write_bytes(SYMBOLS)
+        (root / "src/symbols.rs").write_bytes(TYPES if hover else SYMBOLS)
         env.update(
             PATH=str(analyzer.parent) + os.pathsep + env["PATH"],
             CARGO_HOME=str(root / ".cargo"), CARGO_NET_OFFLINE="true",
@@ -54,7 +78,8 @@ def trial(exe, ref, analyzer, home):
         "lsp.servers.rust.command=" + json.dumps(str(analyzer)), "lsp.servers.rust.args=[]",
     ]
     frames = []
-    with first_launch(exe, ref, home=home, content=SOURCE, name="src/main.rs", options=opts, prepare=setup) as (ed, cfg):
+    text = HOVER if hover else SOURCE
+    with first_launch(exe, ref, home=home, content=text, name="src/main.rs", options=opts, prepare=setup) as (ed, cfg):
         source = cfg.parents[1] / "src/main.rs"
 
         def capture():
@@ -63,6 +88,8 @@ def trial(exe, ref, analyzer, home):
 
         ed.send("q", frame=False)
         ed.wait(lambda: "Take the guided tour" not in ed.screen)
+        if hover:
+            return hover_jumps(ed, source)
         ed.wait(lambda: "cannot find value" in ed.lines.get(4, ""), timeout=32)
         ed.send("3j$i", frame=False)
         ed.sees("INSERT")
@@ -107,18 +134,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     parser.add_argument("--rust-analyzer", type=Path, required=True, help="installed binary next to rustc and cargo")
+    parser.add_argument("--hover", action="store_true", help="Check a type link, return jump and both files")
     args = parser.parse_args()
     tool = args.rust_analyzer.absolute()
     for program in (tool, tool.with_name("rustc"), tool.with_name("cargo")):
         if not os.access(program, os.X_OK):
             parser.error(f"missing local executable {program}")
-    expected = run(args.red.resolve(), True, tool)
-    actual = run(BINARY, False, tool)
+    expected = run(args.red.resolve(), True, tool, args.hover)
+    actual = run(BINARY, False, tool, args.hover)
     errors = 0
     for index, (old, new) in enumerate(zip(expected, actual, strict=True)):
         if message := difference(old, new):
             print(index, message)
             errors += 1
-    print(f"{len(actual)-errors}/{len(actual)} rust-analyzer grids matched, four saves per editor.")
+    files = "both files unchanged" if args.hover else "four saves per editor"
+    print(f"{len(actual)-errors}/{len(actual)} rust-analyzer grids matched, {files}.")
     if errors:
         raise SystemExit(1)
