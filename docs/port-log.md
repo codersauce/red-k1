@@ -222,6 +222,8 @@ The focused comparisons against complete Rust `80d78e10` (`7f2a213e0d81`) covere
 
 The clean Apple Silicon archive at `bcb9dd0d` (terminal SHA-256 prefix `bb70081988de`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard protocol checks, 63 replays and 1,283 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 350.828 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks for synthetic wheel movement, draft input, delayed paste, keys and undo with a 1080×680 capture. The benchmark took 2,318 ms for 100,000 moves and redraws with a Debian guest and other local checks active.
 
+Separate static checks verified the Intel Mac terminal (`362846bbfbd1`) and app (`25a8ff035eae`) and the Windows x64 console (`dc2ce9df4f87`) and GUI (`1952b7f458d6`). The checks covered binary formats, imports, Windows resources and the Intel desktop build. They did not launch those applications.
+
 ### Preserving an unsaved draft when an update is unavailable
 
 The test-only change at `83484beb` checked `:update` and F6 bound to `UpdateRed` on disposable, unmanaged copies of the editor. Both commands refused the update while leaving the draft editable. The [offline driver](../tests/parity/update_action.py) verified undo, the original file bytes, unchanged executable hashes and the absence of extra installation files. It contacted no server, downloaded nothing and installed no update.
