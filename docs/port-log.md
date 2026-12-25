@@ -2919,6 +2919,15 @@ The [client preparation script](../tests/parity/prepare_lsp_reference.py) at `32
 
 The Rust 1.99.1 release library tests for the isolated `cdd0a717` tree built with `--locked --offline -j4 --no-run` in 172 seconds. The test executable had SHA-256 `d2eae0602708e8eb4d7a18f2e5fa2991c0e9256cd6a7e43f5976e4068817db7d`. In a temporary home, a single-threaded run passed all 19 selected client tests in 11.65 seconds, with 3,496 filtered out. They covered full-text updates, requests, queue boundaries, busy and stalled readers, process groups and helper lifetimes. These were Rust-only checks.
 
+**December 25 source check at 21:55:02–21:55:42 UTC.** Rust Red advanced four commits from `8afb7a30` to [`61a8e0b5`](https://github.com/codersauce/red/commit/61a8e0b5108a30ae9fd3c14fa4b2c0a3cb29c937). The diff added 4,443 lines and removed 303 across 65 files. The root Cargo files stayed unchanged.
+
+- [PR #618](https://github.com/codersauce/red/pull/618) (`e139aa0c`) changed Flare model selection and retries.
+- [PR #621](https://github.com/codersauce/red/pull/621) (`0021e85f`) changed Escape and count handling.
+- [PR #620](https://github.com/codersauce/red/pull/620) (`5c9ac417`) added six Revide effects.
+- [PR #617](https://github.com/codersauce/red/pull/617) (`61a8e0b5`) limited automatic browsing to local and project shares.
+
+This was a source review only. The configured registry still lacked the locked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `8afb7a30` and `61a8e0b5`. Ten tracked reports remained closed and only #551 was open. The editor comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
