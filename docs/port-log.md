@@ -199,6 +199,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping a draft editable when a language server fails to start
+
+At `a74076d0` (tree `dc85aba4`), K1 keeps a failure report for each server and workspace root. Open `:messages` for the command path, operating system error or server refusal. When K1 recognizes the language pack, press `i` to inspect the matching tool. After repairing the command, use `:languages reload`. The replacement server receives the unsaved draft. A successful handshake clears only its own report. A rejected initialization ends that batch. Optional discovery and setup stay unchanged.
+
+In both direct terminals and attached sessions, editing, saving and undo already worked with a missing executable, denied execution or a server exiting with status 1. Earlier K1 builds showed the path and error number without a corresponding `:LspStatus` entry, or a generic failure for rejected initialization.
+
+The first [Mac startup driver](../tests/parity/lsp_startup.py) missed all eight cases. It sampled incomplete rows or typed into a still-open tool filter. Waiting for a full redraw and the expected focus brought the same eight cases to eight matches.
+
+The expanded development run passed all ten histories against each of the original complete Rust terminal (`7f2a213e0d81`), the [isolated #613 and #614 build](#isolating-rust-startup-and-worker-timeout-changes) (`2dcb18c617e9`) and published Red 0.17.0. Each run checked 20 explicit writes per editor and two recovered drafts. The `didOpen` text matched the unsaved bytes and the settings file remained unchanged. None of these probes reproduced an exit of the Rust editor.
+
+Before the final settings assertion and an additional K1 unit test, the same K1 implementation passed 33 of 33 groups against the complete pinned terminal. The run included the ten startup cases, definition errors, messages, multiple servers, RPC, ping, hover initialization and four output cases with two independent stalled-reader checks. The setup comparison matched 29 CLI reports and 55 styled screens. K1 passed 71 process tests and 1,244 sanitizer tests at that stage, then 25 focused sanitizer tests after the test additions.
+
 ### Giving the Lua authoring worker its own deadline
 
 At `f7eeb810` (tree `0b46de90`), the [worker](../services/plugin-supervisor.k1) starts its own timer before reading standard input. The parent allows 15 seconds for a command-line fixture and 30 seconds for an Agent job. The worker deadline adds five seconds to each limit. If that deadline expires, the worker exits with status 124 even if the parent cannot stop it.
