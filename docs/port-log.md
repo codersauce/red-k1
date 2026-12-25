@@ -196,6 +196,27 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Inserting a Vim register without leaving Insert mode
+
+At `dc09ead0` (tree `ef12a851`), the following [optional bindings](compatibility.md#vim-insert-bindings) let Ctrl-R wait for a register name and F12 insert register `a` directly. The pinned defaults stay unchanged.
+
+```toml
+[keys.insert]
+Ctrl-r = "InsertRegister"
+F12 = { InsertFromRegister = "a" }
+```
+
+Escape cancels the wait and keeps Insert mode active. Character registers insert literal text. Whole lines go above the current line. Blocks start at the cursor’s display column. Dot repeats the inserted text even after a new yank. The [input tests](../tests/insert-registers.k1) cover delayed clipboard replies and mouse input during repeat.
+
+The [preparation script](../tests/parity/prepare_insert_reference.py) reproduced both [comparison trees](#preparing-a-separate-rust-build-for-insert-keys), using `--after-suggestions` for `6cc004b5`. The first temporary run matched 35 of 38 register outcomes from that Rust source. After correcting the literal-text fixture and the insertion boundary, all 38 matched.
+
+An earlier run of 152 histories against `b18b8b7a7d6a` differed in ten cases involving arrows after line or block insertion. Those ten matched the later comparison build (`27466a6789e8`). The final Mac development run passed all 47 groups against that later build.
+
+- The [155 register histories](../tests/parity/insert_registers.py) matched 3,052 grids directly and checked 28 clipboard events and 310 saves per editor.
+- The [125 deletion histories](../tests/parity/insert_backwards.py) covered 2,156 direct matches, 17 independent frames, 250 saves per editor and six extra Rust writes.
+
+K1 passed 24 focused tests, `make check` and 1,147 sanitizer tests.
+
 ### Reporting the first POSIX shutdown signal
 
 At `accef856` (tree `977761e0`), K1 retains the first close request when the shell and terminal send more than one signal. After saving recovery data and restoring the terminal, K1 reports the first signal to the parent.
