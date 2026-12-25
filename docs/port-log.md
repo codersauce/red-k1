@@ -201,6 +201,8 @@ The Mac development checks used the complete Rust `80d78e10` terminal (`7f2a213e
 
 The permanent [multiple-cursor suite](../tests/parity/multi_cursor.py) initially found six remaining differences on rows of uneven length. Its final run matched 1,143 of 1,143 states. A separate [file comparison](../tests/parity/multi_cursor_writes.py) against published Red 0.17.0 on macOS matched 218 screens and 50 saves per editor across 25 histories. K1 passed `make check` and 1,073 sanitizer tests.
 
+The final Mac development run passed all 17 groups against `7f2a213e0d81`. The 80 multiple-cursor write histories matched 699 styled screens and 160 saves per editor. Another 30 [Vim completion histories](../tests/parity/vim_multi_completion.py) matched 472 screens and 156 saves per editor.
+
 ### Explaining a rejected workspace file operation
 
 At `07a300c` (tree `d0c1d1a1`), K1 identifies a symbolic link in a workspace path without following it. It also reports when a target is not a regular file or exceeds the file size limit.
@@ -210,6 +212,8 @@ The first Mac development run passed 17 of 22 [workspace file cases](../tests/pa
 The wider comparison passed all 24 groups against complete Rust `80d78e10` (`7f2a213e0d81`), covering those 22 cases, 12 dense edit histories and 146 workspace requests. A separate run passed all 22 file cases against published Red 0.17.0. K1 passed 15 workspace tests, 1,070 sanitizer tests and 16 process tests.
 
 **Separate Mac archive comparison.** At `07a300c`, the archive passed the check and build steps. Its terminal (`24b81db047d0`) passed all 20 comparison groups against the complete Rust terminal. This run grouped the same 22 file cases, 12 dense edit histories and 146 workspace requests differently.
+
+**First Debian 12 run.** The x86-64 run at `07a300c` used 1,873 exported inputs. The ordinary suite passed 1,068 of 1,069 tests and reported `NORMAL_FAILED`. After a file permission change, the mode check in [workspace-requests.k1](../tests/workspace-requests.k1) at line 313 stopped with `opt.get on None`. The cause remains open.
 
 ### Marking pasted text before terminal startup queries
 
