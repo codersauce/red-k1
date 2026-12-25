@@ -199,6 +199,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping Tab actions visible in a narrow hover
+
+At `7ee04348` (tree `57746dab`), the hover footer gives selection, Tab actions and scrolling priority over the longer F1 label. At widths of 53 through 61 columns, shortening “F1 shortcuts” to “F1” leaves room for “Tab actions.”
+
+A shorter absolute project path reproduced the six earlier Debian footer differences on Mac. In 17 Vim probes for a type link to a new file, the paths to the project directory ranged from 29 to 45 ASCII bytes. The resulting footers spanned 52 to 68 columns. The original build differed at all nine widths from 53 through 61 and matched at the other eight. A new [test](../tests/hover.k1) failed at 53 before the change. The revised build matched frame two, requests and saved bytes in all 17 probes against `7f2a213e0d81`.
+
+The Mac development build passed all 20 groups against complete Rust `80d78e10` and all 14 regrouped comparisons against published Red 0.17.0. Counts per reference were as follows.
+
+- Fourteen initializations included seven navigation advertisements.
+- Twelve file jumps matched 90 screens directly, with six independent cursor checks, 18 requests and 24 saves per editor.
+- Forty-nine language hover cases matched 238 screens directly, with three #535 controls, 79 requests and six saves per editor.
+
+K1 passed nine focused hover tests, self-check, `make check` and 1,252 sanitizer tests.
+
 ### Repainting visible diagnostics from live reports
 
 At `b4748379` (tree `14971f37`), a binding for `ClearDiagnostics` uses the next scheduled frame to repaint visible rows from current reports. K1 keeps the reports, cache and undo history. The [regression test](../tests/diagnostic-refresh.k1) first failed on an unsupported-action notice and passed after the change. The Mac development build passed 22 focused checks, `make check`, 1,251 sanitizer tests and self-check.
@@ -426,7 +440,7 @@ The same frozen `8e360640` terminal passed all 52 groups against the complete pi
 
 The guest matched all 14 hover initializations including seven that advertised navigation, all 40 screens and 17 requests across eight hover command cases, and 43 key hint screens including 14 styled popups. The 12 cross-file jumps matched 84 of 90 direct frames, with another six cursor checks verified independently. All 18 requests and 24 saves per editor matched.
 
-The six direct differences occurred in focused type hovers for new, open and edited files in both modes. Rust showed Tab actions and F1. K1 hid Tab actions and showed F1 shortcuts with a `+1` indicator. The cause remains open.
+The six direct differences occurred in focused type hovers for new, open and edited files in both modes. Rust showed Tab actions and F1. K1 hid Tab actions and showed F1 shortcuts with a `+1` indicator. A [later Mac development check](#keeping-tab-actions-visible-in-a-narrow-hover) reproduced the six differences by shortening the project path. This earlier Debian run remains a failure.
 
 ### Choosing a visible command in hover documentation
 
