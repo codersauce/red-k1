@@ -231,6 +231,8 @@ The wider optimized Mac development run against `7f2a213e0d81` passed 104 of 104
 
 The frozen Apple Silicon archive at `48a5932` (terminal SHA-256 prefix `cb761ae61e37`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. The ordinary, optimized and sanitizer runs each passed 1,103 tests. Of 651 process tests, 648 passed and three skipped in 278.905 seconds. Strict verification of the ad hoc signature and hidden AppKit checks passed, including wheel input and a 1080×680 capture. The benchmark took 1,902 ms for 100,000 moves and redraws with a guest and other checks active.
 
+The frozen terminal passed 14 of 14 focused groups against `7f2a213e0d81`. This subset covered 244 matching image screens, three image controls and six saves, ten table screens, 131 block screens with two saves, and 643 scrolling screens with three separate checks and 24 saves.
+
 ### Checking search highlights before the next redraw
 
 At `9df9c39` (tree `ce88cd72`), the bundled `cool_search` plugin clears the previous highlight on an ordinary Normal-mode cursor move or entry into Insert mode. A counted search such as `2n` keeps the latest match highlighted. A disabled or replaced plugin keeps its own behavior. The [frame driver](../tests/parity/search_frames.py) checks the first reply to each key.
@@ -293,6 +295,14 @@ The separate Mac development comparison against the complete Rust terminal passe
 **Apple Silicon archive.** The frozen `059071a` terminal (`92538048abe5`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,100 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 278.391 seconds. Strict signature verification and hidden AppKit checks passed with wheel and text input and a 1080×680 capture. The benchmark took 1,961 ms for 100,000 moves and redraws with a guest active.
 
 The frozen rerun passed 19 of 19 groups against `7f2a213e0d81`. It repeated all 167 join histories with the same screen, control and save counts.
+
+**Debian 12 terminal at `059071a`.** A four-vCPU QEMU guest without a network adapter verified 1,879 archived inputs. Ordinary, optimized and sanitizer runs passed 1,099 tests each. Of 651 process tests, 644 passed and seven skipped in 585.054 seconds. The guest passed 22 keyboard checks, the normal and 128 MiB self-checks and the installed self-check. The guest and host verified package `d67ff5bfa188`. The built and installed terminals matched (`7900d300c413`) and each passed 63 replays.
+
+The additional comparisons used the complete Linux Rust `80d78e10` terminal.
+
+- The 167 join histories checked 1,983 direct frames, 84 paired frames, 36 single-join controls, 40 marker frames and 334 K1 saves.
+- All 21 Visual reflow histories retained raw differences. The driver matched 194 screens directly and 189 against fresh selections, with 42 K1 saves.
+- Fifteen clipboard histories covered 211 frames including three separately checked selection frames, 20 clipboard effects and 30 saves per editor.
 
 ### Restoring a Visual selection after formatting
 
