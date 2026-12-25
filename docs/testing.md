@@ -173,6 +173,8 @@ python3 tests/parity/workspace_requests.py .cache/editor-update/target/release/r
 
 The first command checks replies, document versions, the first three styled rows, cursor and status line. It compares file bytes at the reply, after saving and after applicable undo steps. The second command reports raw differences, including a rename between two edits, a range after a lone CR and a stale cursor highlight. The ordinary run checks these cases separately against the expected bytes and equivalent input sequences. A strict difference exits with a failure status.
 
+Run `python3 tests/parity/workspace_ranges.py .cache/editor-update/target/release/red` to check dense UTF-16 edits, including reverse order, many insertions at one position, CRLF, split surrogates and a failure after a valid batch. This test verifies the notification contents, saved bytes and undo separately.
+
 Use [the K1 tests](../tests/workspace-requests.k1) for directory replacement, hard links and rollback under a competing writer. The [process tests](../tests/workspace_requests_test.py) exercise real server messages, including typing between updates. No live account or external service is needed.
 
 ## Check live language servers

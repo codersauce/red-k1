@@ -74,9 +74,7 @@ fn apply-edits(t: *doc/text, rows: span[json]): result[string, failure] {
   }
   // An insertion at the left edge precedes a replacement there. Two
   // insertions at the same point have no unambiguous order on this wire.
-  edits.as-buffer().sort-with(fn (a, b) {
-    if a.start != b.start a.start.compare(b.start) else a.stop.compare(b.stop)
-  })
+  lsp/order-patches(edits.&)
   let previous: size = 0
   let last-start: size = -1
   for patch in edits {

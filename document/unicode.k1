@@ -197,16 +197,25 @@ fn utf16-length(text: string): size {
   n
 }
 
-// A split surrogate, out-of-range index, or malformed text is never clamped.
-fn from-utf16(text: string, wanted: size): ?size {
-  let i: size = 0
-  let n: size = 0
-  while n < wanted and i < text.len() {
-    let cp = decode(text, i)
-    n = n + units(cp.value)
-    i = cp.end
+// Sorted UTF-16 positions reuse the last scalar boundary. A split
+// surrogate fails at that position. The next offset can still refer
+// to the complete scalar just consumed.
+type utf16-cursor = { byte: size, column: size }
+
+ns for utf16-cursor {
+  fn seek(*self, text: string, wanted: size): ?size {
+    while self.column < wanted and self.byte < text.len() {
+      let cp = decode(text, self.byte)
+      self.column = self.column + units(cp.value)
+      self.byte = cp.end
+    }
+    if self.column == wanted :some self.byte else :none
   }
-  if n == wanted :some i else :none
+}
+
+fn from-utf16(text: string, wanted: size): ?size {
+  let cursor = utf16-cursor.0
+  cursor.seek(text, wanted)
 }
 
 fn(test-runtime) mixed-units() {

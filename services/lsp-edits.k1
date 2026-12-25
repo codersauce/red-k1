@@ -56,21 +56,20 @@ fn parse-edit(t: *doc/text, item: json): result[patch, string] {
   read-edit(t, item, :none, true)
 }
 
+// Rust preserves wire order among insertions at the same position.
+// The pinned core sort is stable. An insertion at a replacement's
+// start sorts first, so reverse application leaves it before that text.
+fn order-patches(changes: *list[patch]) {
+  changes.as-buffer().sort-with(fn (a, b) {
+    if a.start != b.start a.start.compare(b.start) else a.stop.compare(b.stop)
+  })
+}
+
 // Validate the entire batch before opening an undo transaction. Back-to-front
 // application keeps every offset in the server's original coordinate system.
 fn validate(t: *doc/text, changes: *list[patch]): result[empty, string] {
   if changes.len > 10000 return :err "Too many edits"
-  for i in 1.until(changes.len) {
-    let v = changes.[i]
-    let j = i
-    while j > 0 {
-      let previous = changes.[j - 1]
-      if previous.start < v.start or (previous.start == v.start and previous.stop <= v.stop) break
-      changes.[j] = changes.[j - 1]
-      j = j - 1
-    }
-    changes.[j] = v
-  }
+  order-patches(changes)
   t.check-patches(changes.as-span(), disk/LIMIT)
 }
 
@@ -198,13 +197,59 @@ fn workspace-location(t: *doc/text, raw: json): result[size, string] {
   :err "LSP position ${p.line}:${p.character} is outside its line"
 }
 
+// Visit each touched line in order, retaining a slot for every original
+// endpoint. A failed lookup gets its diagnostic below in request order.
+fn workspace-offsets(t: *doc/text, edits: span[json]): span[size] {
+  let offsets = buffer/filled[size](edits.len() * 2, -1)
+  let scratch = mem/current-arena().mark()
+  defer mem/current-arena().pop-to-mark(scratch)
+  let points = buffer/allocate[{ pos: position, slot: size }](offsets.len)
+  for edit in edits {
+    let range = value/field(edit, "range")
+    let index = it-index * 2
+    for name in ["start", "end"]: span[string] {
+      let pos = position/read(value/field(range, name)) ? position.{ line = -1, character = 0 }
+      points.[index + it-index] = .{ pos, slot = index + it-index }
+    }
+  }
+  points.sort-with(fn (a, b) {
+    if a.pos.line != b.pos.line a.pos.line.compare(b.pos.line) else a.pos.character.compare(b.pos.character)
+  })
+  let row: size = -1
+  let start: size = -1
+  let line = ""
+  let cursor = unicode/utf16-cursor.0
+  for point in points {
+    if point.pos.line != row {
+      row = point.pos.line
+      start = -1
+      if wire-line(t, row) is :some range {
+        start = range.start
+        line = t.slice(start, range.end)
+        cursor = .0
+      }
+    }
+    if start >= 0 and cursor.seek(line, point.pos.character) is :some byte {
+      offsets.[point.slot] = start + byte
+    }
+  }
+  offsets.as-span()
+}
+
 fn workspace-patches(t: *doc/text, edits: span[json]): result[list[patch], string] {
   if edits.len() > 10000 return :err "Too many edits"
   let patches: list[patch] = []
+  // Reserve the result before the scratch mark. Each replacement
+  // borrows its text from the original request, outside this mark.
+  patches.reserve(edits.len())
+  let scratch = mem/current-arena().mark()
+  let offsets: span[size] = if edits.len() > 1 workspace-offsets(t, edits) else []
   for raw in edits {
-    let range = value/field(raw, "range")
-    let start = workspace-location(t, value/field(range, "start")).try
-    let stop = workspace-location(t, value/field(range, "end")).try
+    let index = it-index * 2
+    let start = if offsets.non-empty() and offsets.[index] >= 0 offsets.[index]
+                else workspace-location(t, value/nested(raw, "range", "start")).try
+    let stop = if offsets.non-empty() and offsets.[index + 1] >= 0 offsets.[index + 1]
+               else workspace-location(t, value/nested(raw, "range", "end")).try
     if start > stop return :err "LSP text edit $it-index ends before it starts"
     require value/field(raw, "newText") is :str text else { return :err "Missing replacement text" }
     patches.append(.{ start, stop, text })
@@ -212,6 +257,7 @@ fn workspace-patches(t: *doc/text, edits: span[json]): result[list[patch], strin
   if validate(t, patches.&) is :err why {
     return :err(if why == "Overlapping edits" { "LSP text edits overlap" } else why)
   }
+  mem/current-arena().pop-to-mark(scratch)
   :ok patches
 }
 

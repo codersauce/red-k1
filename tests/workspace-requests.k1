@@ -11,6 +11,68 @@
     disk/read(path, 4096).!.info
   }
 
+  fn change(first: lsp/position, last: lsp/position, text: string): std/json/json {
+    std/json/to-value(.{ range = .{ start = first, end = last }, newText = text })
+  }
+
+  fn(test-runtime) sorted-endpoints-match-individual-positions-including-invalid-and-split-scalars() {
+    let data = "a🌊é\r\n😃漢字\rb́😁\n\r\n🍋\n"
+    let t = doc/text/new(data)
+    defer t.destroy()
+    for pass in 0.until(2) {
+      if pass == 1 {
+        // Leave the gap between a letter and its combining mark.
+        let start = data.index-of-string("b́").! + 1
+        t.replace-raw(start, start, "", t.scalar-offset(start), 0)
+      }
+      let inputs: list[std/json/json] = []
+      let expected: list[size] = []
+      for i in 0.until(128) {
+        let a: lsp/position = .{ line = (i * 3) % 8, character = (i * 7 / 8) % 8 }
+        let b: lsp/position = .{ line = (127 - i) % 8, character = 7 - i / 16 }
+        inputs.append(change(a, b, "x"))
+        expected.append(a.byte(t.&) ? -1)
+        expected.append(b.byte(t.&) ? -1)
+      }
+      let offsets = lsp/workspace-offsets(t.&, inputs.as-span())
+      assert-equals(offsets.len(), expected.len)
+      for byte in offsets { assert-equals(byte, expected.[it-index]) }
+    }
+  }
+
+  fn(test-runtime) sort-preserves-wire-order-for-coincident-insertions-at-both-edges() {
+    let t = doc/text/new("a🌊yz")
+    defer t.destroy()
+    let left: lsp/position = .{ line = 0, character = 1 }
+    let right: lsp/position = .{ line = 0, character = 3 }
+    let edits: list[std/json/json] = [change(left, right, "!")]
+    let prefix = string-builder/new()
+    let suffix = string-builder/new()
+    for n in 0.until(512) {
+      let side = if n % 2 == 0 left else right
+      edits.append(change(side, side, "$n."))
+      if n % 2 == 0 prefix.write("$n.") else suffix.write("$n.")
+    }
+    let patches = lsp/workspace-patches(t.&, edits.as-span()).!
+    let later = buffer/filled[u8](16 * 1024, 7)
+    assert-equals(later.[0], 7)
+    let text = lsp/patched(t.contents(), patches.as-span())
+    assert-equals(text, "a${prefix.build()}!${suffix.build()}yz")
+  }
+
+  fn(test-runtime) sorting-never-hides-the-first-invalid-range() {
+    let t = doc/text/new("a🌊b\n")
+    defer t.destroy()
+    let beyond: lsp/position = .{ line = 88, character = 4 }
+    let split: lsp/position = .{ line = 0, character = 2 }
+    let outer = change(beyond, beyond, "")
+    let inner = change(split, split, "")
+    require lsp/workspace-patches(t.&, [outer, inner]) is :err first else { crash("accepted missing line") }
+    assert-equals(first, "LSP position line 88 is outside the document")
+    require lsp/workspace-patches(t.&, [inner, outer]) is :err second else { crash("accepted split scalar") }
+    assert-equals(second, "LSP position 0:2 splits a UTF-16 character")
+  }
+
   fn(test-runtime) decode-only-local-filenames-and-approved-annotations() {
     use workspace-edit/document-path
     assert-equals(document-path("/tmp", "file://localhost/tmp/a%20b%23c").!, "/tmp/a b#c")
