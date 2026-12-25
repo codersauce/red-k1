@@ -365,6 +365,15 @@ Separate comparisons in the same guest with tmux 3.3a passed against two distinc
 - Against complete Rust `80d78e10` (`3618bfeba7cc`), the offline Copilot account checks covered eight phases and three commands per setup. Disabled, limited and terminal copying yielded zero, zero and four writes per editor. The driver also matched 12 styled screens and checked paired protocol v5 sessions for consent, telemetry, UTF-16 positions, displayed suggestions and explicit requests.
 - Against the isolated #621 terminal (`2ee63a55953c`), 138 Escape histories matched 2,226 styled screens and 276 writes per editor. The strict mouse cases at columns 0 and 6 matched 28 frames and four writes directly. The three Visual mode checks matched 18 frames and six saves in strict mode. Fourteen tree histories matched 26 saves with two deletion outcomes checked separately per editor.
 
+**Git-only follow-up.** The unchanged Debian terminal (`6a38c8476e99`) passed both [original Git message methods](../tests/git_message_test.py) in three runs taking 14.314, 13.148 and 13.263 seconds. A separate diagnostic added timestamps without changing the four-second wait. Five `closed-submit` trials each passed five grid checks and verified the working files, HEAD and index.
+
+| Time from opening the Git view | Trial 1 | Trial 2 | Trial 3 | Trial 4 | Trial 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First “Loading diff” (ms) | 968 | 1,065 | 972 | 987 | 988 |
+| Both “Staged” and “Hunk 1 of 1” visible (ms) | 1,225 | 1,331 | 1,214 | 1,235 | 1,244 |
+
+Eight separate observations on the unchanged Mac terminal (`b92510c3af19`) showed “Loading diff” after 40–43 ms and the two required labels after 71–75 ms. The initial guest timeout remains unexplained. These were focused checks only.
+
 ### Reporting a device code copy in the current Copilot dialog
 
 At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
