@@ -3,8 +3,8 @@ ns terminal
 // Negotiate without holding up the first frame or competing for stdin.
 fn protocol(d: *device, selection: string) {
   if d.protocol == selection return
-  if d.protocol == "kitty" { let _ = emit("${ESC}[<1u") }
-  if d.protocol == "xterm" { let _ = emit("${ESC}[>4m") }
+  if d.protocol == "kitty" { restore("${ESC}[<1u") }
+  if d.protocol == "xterm" { restore("${ESC}[>4m") }
   if selection == "kitty" { let _ = emit("${ESC}[>1u") }
   if selection == "xterm" { let _ = emit("${ESC}[>4;2m") }
   d.protocol = selection

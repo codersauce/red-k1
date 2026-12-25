@@ -58,12 +58,14 @@ def existing_user(root):
 class Editor:
     """Read successive frames and retain rows that did not change."""
 
-    def __init__(self, root, args, env=None, *, fresh=False, binary=BINARY, pass_fds=()):
+    def __init__(self, root, args, env=None, *, fresh=False, binary=BINARY, pass_fds=(), stalled=False):
         if not fresh and "--attach" not in args:
             existing_user(root)
         self.master, self.slave = pty.openpty()
         self.before = termios.tcgetattr(self.slave)
         self.resize(96, 26)
+        if stalled:
+            self.fill_output()
         self.env = {
             "HOME": str(root),
             "XDG_CONFIG_HOME": str(root / "config"),
@@ -165,6 +167,30 @@ class Editor:
         os.write(self.master, data.encode() if isinstance(data, str) else data)
         if frame:
             self.wait(lambda: self.frames > count or self.proc.poll() is not None)
+
+    def fill_output(self):
+        """Fill the PTY without changing the editor's blocking descriptor."""
+        fd = os.open(os.ttyname(self.slave), os.O_WRONLY | os.O_NONBLOCK | os.O_NOCTTY)
+        try:
+            total = 0
+            for size in (4096, 16, 1):
+                while total < 4 << 20:
+                    try:
+                        total += os.write(fd, b"X" * size)
+                    except BlockingIOError:
+                        break
+            assert total < 4 << 20 and not select.select([], [fd], [], 0.05)[1]
+        finally:
+            os.close(fd)
+
+    def stall_output(self, key):
+        self.pump_for(0.05)
+        self.fill_output()
+        # An idle redraw may block before the next key is consumed.
+        # Either way, keep the reader stopped until the test resumes it.
+        self.send(key, frame=False)
+        assert not select.select([], [self.slave], [], 0.05)[1]
+        assert self.proc.poll() is None
 
     def sees(self, s):
         self.wait(lambda: s in self.screen)
@@ -515,6 +541,40 @@ class EditorTest(unittest.TestCase):
         self.assertEqual((self.root / "restored.txt").read_text(), "🟢 initial\n")
         self.assertFalse(checkpoint.exists())
 
+    def test_tty_mode_does_not_wait_for_a_reader_at_startup(self):
+        e = Editor(self.root, ["sample.txt"], stalled=True)
+        self.addCleanup(e.close)
+        deadline = time.monotonic() + 5
+        while termios.tcgetattr(e.slave)[3] & (termios.ICANON | termios.ECHO):
+            self.assertIsNone(e.proc.poll())
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.01)
+        e.proc.terminate()
+        self.assertEqual(e.proc.wait(timeout=5), -signal.SIGTERM)
+        e.check_modes()
+        self.assertEqual(self.file.read_bytes(), b"initial\n")
+
+    def test_termination_during_a_large_redraw_needs_no_reader(self):
+        e = self.start()
+        e.sees("NORMAL")
+        e.resize(640, 420)
+        e.proc.terminate()
+        self.assertEqual(e.proc.wait(timeout=5), -signal.SIGTERM)
+        e.check_modes()
+        self.assertEqual(self.file.read_bytes(), b"initial\n")
+
+    def test_a_slow_reader_can_resume_without_losing_the_edit(self):
+        e = self.start()
+        e.sees("NORMAL")
+        e.stall_output("i")
+        e.sees("INSERT")
+        e.send("Z")
+        e.sees("Zinitial")
+        e.send("\x1b", frame=False)
+        e.sees("NORMAL")
+        e.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), b"Zinitial\n")
+
     def test_termination_recovers_last_keystroke(self):
         e = self.start()
         e.send("iwork ")
@@ -537,8 +597,19 @@ class EditorTest(unittest.TestCase):
         e = self.start()
         e.send("\x1a", frame=False)
         e.wait(lambda: b"\x1b[?1049l" in e.raw)
-        time.sleep(0.05)
+        deadline = time.monotonic() + 5
+        while True:
+            pid, status = os.waitpid(e.proc.pid, os.WUNTRACED | os.WNOHANG)
+            if pid:
+                self.assertTrue(os.WIFSTOPPED(status))
+                break
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.01)
         e.check_modes()
+        # A shell can change its settings while the editor is stopped.
+        # On exit restore the mode in effect at resume.
+        e.before[3] ^= termios.ECHONL
+        termios.tcsetattr(e.slave, termios.TCSANOW, e.before)
         e.proc.send_signal(signal.SIGCONT)
         e.wait(lambda: e.raw.count(b"\x1b[?1049h") == 2)
         e.quit()

@@ -76,6 +76,10 @@ fn run(a: *editor/app): i32 {
       let frame = editor/paint(a)
       screen/terminal-cursor(a, frame.&)
       if not graphics.present(a, frame.&, cache.&, redraw) {
+        // A stop can interrupt a write. Follow the usual shutdown
+        // order even when the last frame could not be delivered.
+        graphics.leave(a.display)
+        terminal/leave(device.&)
         a.checkpoint-all()
         return 1
       }

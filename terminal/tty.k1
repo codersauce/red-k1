@@ -1,50 +1,33 @@
-// libuv configures POSIX terminals. A Windows console needs both console
-// handles and their original modes restored together.
+// A terminal owns its saved mode until leave. Only the macOS fallback
+// opens an extra descriptor. Ordinary stdin belongs to the caller.
 #if (not params.windows) ns tty {
-  use uv/libuv
-  type(alias) handle = libuv/tty
+  type attributes = opaque[128, 8]
+  type handle = { input: i32, saved: attributes }
+
+  ns(lib("rk")) os {
+    fn(extern("rk_tty_size")) dimensions(fd: i32, w: *i32, height: *i32)
+    fn(extern("rk_tty_enter")) enter(fd: i32, saved: *attributes): i32
+    fn(extern("rk_tty_leave")) leave(fd: i32, saved: *attributes)
+    #if k1/platform-macos fn(extern("rk_reopen_output_tty")) reopen-output(): i32
+    #if k1/platform-macos fn(extern("rk_same_foreground_tty")) same-foreground(fd: i32): i32
+  }
 
   fn init(h: *handle): bool {
-    libuv/tty_init(libuv/default_loop(), h.as(), 0, 1) == 0
+    h.input = 0
+    std/posix/isatty(h.input) != 0
   }
 
-  #if k1/platform-macos ns(lib("rk")) os {
-    fn(extern("rk_reopen_output_tty")) reopen-output(): i32
-    fn(extern("rk_same_foreground_tty")) same-foreground(fd: i32): i32
+  fn dimensions(h: *handle, w: *i32, height: *i32) { os/dimensions(h.input, w, height) }
+
+  fn enter(h: *handle): bool {
+    #if k1/platform-macos { if h.input != 0 and os/same-foreground(h.input) == 0 return false }
+    os/enter(h.input, h.saved.&) == 0
   }
 
-  // libuv may keep the supplied descriptor or open another one. Read
-  // from the handle it owns, and close only our extra copy here.
-  #if k1/platform-macos fn input-from-output(h: *handle): ?i32 {
-    let fd = os/reopen-output()
-    if fd < 0 return :none
-    if libuv/tty_init(libuv/default_loop(), h.as(), fd, 1) != 0 {
-      let _ = disk/os/close(fd)
-      return :none
-    }
-    let input: i32 = -1
-    let rc = libuv/fileno(h.narrow[*libuv/handle].as(), input.&.as())
-    if input != fd { let _ = disk/os/close(fd) }
-    if rc != 0 or os/same-foreground(input) == 0 { close(h); return :none }
-    :some input
-  }
-
-  fn dimensions(h: *handle, w: *i32, height: *i32) {
-    let _ = libuv/tty_get_winsize(h.as(), w.as(), height.as())
-  }
-
-  fn enter(h: *handle): bool { libuv/tty_set_mode(h.as(), :UV_TTY_MODE_IO) == 0 }
-
-  fn leave(h: *handle) {
-    let _ = libuv/tty_set_mode(h.as(), :UV_TTY_MODE_NORMAL)
-    let _ = libuv/tty_reset_mode()
-  }
-
-  fn closed(_handle: ?*libuv/handle) {}
+  fn leave(h: *handle) { os/leave(h.input, h.saved.&) }
 
   fn close(h: *handle) {
-    libuv/close(h.narrow[*libuv/handle].as(), closed.&)
-    let _ = libuv/run(libuv/default_loop(), :UV_RUN_NOWAIT)
+    if h.input > 0 { let _ = disk/os/close(h.input); h.input = 0 }
   }
 }
 

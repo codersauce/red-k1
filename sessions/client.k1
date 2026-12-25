@@ -121,7 +121,10 @@ fn attached(s: *stream, token: string, reference: bool): result[empty, string] {
         }
         value/field(msg, "delta")
       } else continue
-      if not terminal/emit(display(delta, d.cols, d.rows)) return :err "Terminal write failed"
+      if not terminal/emit(display(delta, d.cols, d.rows)) {
+        #if (not params.windows) { if terminal/os/stopping() != 0 return :ok }
+        return :err "Terminal write failed"
+      }
     }
     if s.failed return :err "Session connection closed"
     if time/elapsed-ms(s.activity) >= 15000 return :err "Session stopped responding"

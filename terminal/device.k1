@@ -8,6 +8,8 @@ ns(lib("rk")) os {
   fn(extern("rk_signals")) setup-signals()
   fn(extern("rk_signal")) take-signal(): i32
   #if (not params.windows) fn(extern("rk_finish_signal")) finish-signal()
+  #if (not params.windows) fn(extern("rk_stopping")) stopping(): i32
+  #if (not params.windows) fn(extern("rk_terminal_write")) write(data: ptr, length: size, restoring: i32): size
   fn(extern("rk_suspend")) stop-self()
   #if k1/platform-macos fn(extern("rk_input_from")) read-from(fd: i32, data: ptr, capacity: size, timeout-ms: i32): i32
   fn(extern("rk_input")) read(data: ptr, capacity: size, timeout-ms: i32): i32
@@ -15,7 +17,6 @@ ns(lib("rk")) os {
 
 type device = {
   tty: tty/handle,
-  input: i32,
   active: bool,
   alternate: bool,
   automatic: bool,
@@ -25,8 +26,20 @@ type device = {
   rows: size
 }
 
-fn emit(text: string): bool {
-  fd/write-all(.{ raw = 1 }, text.span-bytes()).is-ok()
+fn emit(text: string): bool { output(text, false) }
+
+fn restore(text: string) { let _ = output(text, true) }
+
+fn output(text: string, _restoring: bool): bool {
+  #if params.windows fd/write-all(.{ raw = 1 }, text.span-bytes()).is-ok() else {
+    let sent: size = 0
+    while sent < text.len() {
+      let n = os/write(text.data-ptr().add-bytes(sent), text.len() - sent, if _restoring 1 else 0)
+      if n <= 0 return false
+      sent = sent + n
+    }
+    true
+  }
 }
 
 fn measure(d: *device): bool {
@@ -42,7 +55,7 @@ fn measure(d: *device): bool {
 }
 
 fn init(d: *device): bool {
-  if std/posix/isatty(0) == 0 or std/posix/isatty(1) == 0 return false
+  if std/posix/isatty(1) == 0 return false
   if not tty/init(d.tty.&) return false
   os/setup-signals()
   true
@@ -53,8 +66,9 @@ fn init(d: *device): bool {
 fn init-editor(d: *device): bool {
   #if k1/platform-macos {
     if std/posix/isatty(0) == 0 {
-      require tty/input-from-output(d.tty.&) is :some input else { return false }
-      d.input = input
+      let input = tty/os/reopen-output()
+      if input < 0 return false
+      d.tty.input = input
       os/setup-signals()
       return true
     }
@@ -63,7 +77,7 @@ fn init-editor(d: *device): bool {
 }
 
 fn read-editor(_device: *device, bytes: ptr, capacity: size, delay: i32): i32 {
-  #if k1/platform-macos { os/read-from(_device.input, bytes, capacity, delay) }
+  #if k1/platform-macos { os/read-from(_device.tty.input, bytes, capacity, delay) }
   else { os/read(bytes, capacity, delay) }
 }
 
@@ -74,7 +88,6 @@ fn query-appearance() {
 fn enter(d: *device): bool { enter-with(d, "auto", true) }
 
 fn enter-with(d: *device, requested: string, alternate: bool): bool {
-  #if k1/platform-macos { if d.input != 0 and tty/os/same-foreground(d.input) == 0 return false }
   if not tty/enter(d.tty.&) return false
   d.active = true
   let _ = measure(d)
@@ -94,8 +107,8 @@ fn enter-with(d: *device, requested: string, alternate: bool): bool {
 fn leave(d: *device) {
   if not d.active return
   protocol(d, "legacy")
-  #if not params.windows { if d.alternate { let _ = emit("${ESC}[?2031l") } }
-  if d.alternate { let _ = emit("${ESC}[0m${ESC}]112${ESC}\\${ESC}[0 q${ESC}[?25h${ESC}[?1006l${ESC}[?1002l${ESC}[?1004l${ESC}[?2004l${ESC}[?7h${ESC}[?1049l") }
+  #if not params.windows { if d.alternate { restore("${ESC}[?2031l") } }
+  if d.alternate { restore("${ESC}[0m${ESC}]112${ESC}\\${ESC}[0 q${ESC}[?25h${ESC}[?1006l${ESC}[?1002l${ESC}[?1004l${ESC}[?2004l${ESC}[?7h${ESC}[?1049l") }
   tty/leave(d.tty.&)
   d.active = false
 }

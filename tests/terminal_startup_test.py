@@ -1,5 +1,6 @@
 """Keep early keystrokes, paste and shutdown in private PTYs."""
 
+import json
 import signal
 import unittest
 
@@ -42,6 +43,24 @@ class TerminalStartupTest(unittest.TestCase):
                 self.assertEqual(path.read_bytes(), expected)
                 previous = expected
             e.quit()
+
+    def test_stop_does_not_need_a_terminal_reader(self):
+        with editor(BINARY, False) as (e, path):
+            e.sees("NORMAL")
+            e.send("i", frame=False)
+            e.sees("INSERT")
+            e.send("Z", frame=False)
+            e.sees("Zone")
+            e.stall_output("\x1b")
+            e.proc.send_signal(signal.SIGTERM)
+            self.assertEqual(e.proc.wait(timeout=5), -signal.SIGTERM)
+            e.check_modes()
+            self.assertEqual(path.read_bytes(), SOURCE)
+            self.assertTrue(any(
+                b.get("contents") == "Zone\n" and b.get("dirty")
+                for snapshot in path.parent.rglob("latest.json")
+                for b in json.loads(snapshot.read_text())["buffers"]
+            ))
 
     def test_each_signal_returns_the_terminal_and_preserves_dirty_text(self):
         for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):

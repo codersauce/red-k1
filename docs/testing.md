@@ -58,7 +58,7 @@ The [local tests](../tests/terminal_input_test.py) also check suspend and
 resume, the original input bytes, foreground ownership, an unrelated terminal,
 redirected output, key inspection, scripts and detached launch.
 
-Run `python3 tests/parity/terminal_startup.py /path/to/red` in a Unix checkout for the [private terminal comparison](../tests/parity/terminal_startup.py). It sends input at the first terminal query and checks all three stop signals while starting, after the first frame and after an edit. The pinned Rust build predates the [shutdown](https://github.com/codersauce/red/pull/588) and [startup](https://github.com/codersauce/red/pull/590) fixes. Use `--strict` to report every difference. The [K1 process tests](../tests/terminal_startup_test.py) also split a bracketed paste across the first frame and check both undo steps.
+Run `python3 tests/parity/terminal_startup.py /path/to/red` in a Unix checkout for the [private terminal comparison](../tests/parity/terminal_startup.py). It sends input at the first terminal query and checks all three stop signals while starting, after the first frame and after an edit. The pinned Rust build predates the [shutdown](https://github.com/codersauce/red/pull/588) and [startup](https://github.com/codersauce/red/pull/590) fixes. Use `--strict` to report every difference. The [K1 process tests](../tests/terminal_startup_test.py) also split a bracketed paste across the first frame and check both undo steps. To check [shutdown with a stalled reader](https://github.com/codersauce/red/pull/593), the [terminal tests](../tests/terminal_test.py) fill a private terminal before launch, interrupt a large redraw and resume a slow reader. The [attachment test](../tests/session_test.py) reconnects to the same owner and checks the draft before saving.
 
 ## Check both session clients
 
@@ -299,7 +299,7 @@ make windows
 Red carries a [Windows patch](../packaging/k1-windows.patch) for K1 v2026.12.02. Stock K1 at that revision has no Windows target. The [build driver](../tools/windows.py) keeps a separate compiler checkout for each patch digest. It runs the compiler and module setup on macOS. Use `--llvm-root .cache/windows/k1` to reuse the verified LLVM archive from a build made before compiler checkouts were versioned.
 
 - **Compiler.** `--target intel64-windows` selects LLVM’s `x86_64-w64-windows-gnu` target. Clang and LLD link the application against MinGW-w64 libraries and a separate `libk1rt-windows.a`. [Win32 runtime hooks](../native/windows/runtime.c) supply arena memory, heap allocation and console I/O.
-- **Editor.** [`-Dwindows`](../build.k1) selects the Win32 adapters and omits libuv. Adding `-Ddesktop` builds the [native window](../desktop/window-win.c) with the same K1 editor. The patch covers only part of the standard library. For example, `std/watch` is unavailable. [Plugin watches](../services/plugin-watch.k1) poll [Win32 file metadata](../native/windows/files.c) directly.
+- **Editor.** [`-Dwindows`](../build.k1) selects the Win32 adapters. Adding `-Ddesktop` builds the [native window](../desktop/window-win.c) with the same K1 editor. The patch covers only part of the standard library. For example, `std/watch` is unavailable. [Plugin watches](../services/plugin-watch.k1) poll [Win32 file metadata](../native/windows/files.c) directly.
 
 ### Check the Windows programs
 

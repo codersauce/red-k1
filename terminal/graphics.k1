@@ -76,7 +76,7 @@ ns for graphics {
 
   fn leave(*self, display: picture/display) {
     if display.hints.kitty or display.probe.kitty or self.previous.find-index(fn p. p.mode is :kitty).is-some() {
-      let _ = emit(passthrough(display.hints.tmux, "${ESC}_Ga=d,d=A,q=2${ESC}\\"))
+      restore(passthrough(display.hints.tmux, "${ESC}_Ga=d,d=A,q=2${ESC}\\"))
     }
     self.release()
   }

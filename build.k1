@@ -37,7 +37,7 @@ fn module(build: k1/build-config): k1/module {
     }
   }
   .0 | .{
-    depend       = if params.windows [] else ["uv"],
+    depend       = [],
     link-args,
     submodules   = [.{ dir = "document", depend = [] }],
     link,

@@ -8,7 +8,7 @@ The original editor, test inputs, Lua examples, logo and themed presentation der
 | [K1](https://github.com/kolemannix/k1) and core support routines | v2026.12.02 | [K1](licenses/k1.txt), [musl](licenses/musl.txt), [Ryu](licenses/ryu.txt), [libbacktrace](licenses/libbacktrace.txt) |
 | Leaf Markdown frontmatter and pie charts | Adapted through [Red’s Markdown renderer](https://github.com/codersauce/red/blob/705bf1bd203f49d99aeedd9468bad19a1ffa54bd/src/editor/markdown_frontmatter.rs) | [MIT](licenses/leaf-MIT.txt) |
 | [Skim matching algorithm](https://github.com/lotabout/fuzzy-matcher) | K1 port of fuzzy-matcher 0.3.7 scoring | [MIT](licenses/fuzzy-matcher.txt) |
-| [libuv](https://github.com/libuv/libuv) | K1's vendored 1.52.1 | [libuv](licenses/libuv.txt), [additional notices](licenses/libuv-extra.txt) |
+| [libuv](https://github.com/libuv/libuv) | K1's vendored 1.52.1, used by earlier POSIX builds | [libuv](licenses/libuv.txt), [additional notices](licenses/libuv-extra.txt) |
 | [unicode-linebreak](https://github.com/axelf4/unicode-linebreak) | 0.1.5, repacked Unicode 15 line break tables | [Apache 2.0](licenses/unicode-linebreak.txt) |
 | [utf8proc](https://github.com/JuliaStrings/utf8proc) | v2.12.0 | [utf8proc and Unicode data](licenses/utf8proc.md) |
 | [tomlc17](https://github.com/cktan/tomlc17) | 93f6a3e | [tomlc17](licenses/tomlc17.txt) |

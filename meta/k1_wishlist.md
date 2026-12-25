@@ -80,6 +80,14 @@ toolchain upgrades and remove requests once Red can use the replacement.
 
 ## Std Gaps
 
+- **Support immediate terminal mode changes on POSIX.** K1 v2026.12.02's
+  libuv adapter waits for output to drain when changing modes. Offer
+  a save, raw mode and restore API that can use `TCSANOW` and keep pending
+  input. This would replace the [termios bindings](../native/posix.c)
+  used by the [terminal handle](../terminal/tty.k1). Verify with a
+  [full private terminal](../tests/terminal_test.py) at startup and exit,
+  then suspend and resume with modified shell settings.
+
 - **Ship a Win64 runtime with K1.** Replace [Red’s runtime hooks](../native/windows/runtime.c)
   for virtual memory, heap allocation and binary standard streams. Exercise
   arena growth and reset on Windows and preserve CRLF bytes through stdout.

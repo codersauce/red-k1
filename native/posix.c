@@ -15,6 +15,7 @@
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <termios.h>
 #include <unistd.h>
 
 static volatile sig_atomic_t stop, resize, suspend_editor;
@@ -41,6 +42,28 @@ int rk_signal(void) {
     if (resize) { resize = 0; return 3; }
     return 0;
 }
+int rk_stopping(void) { return stop != 0; }
+
+/* A terminal write can be interrupted by a stop request. Unlike a
+ * regular file write it must not blindly resume the unfinished frame.
+ * During cleanup, try the terminal reset sequences only if the terminal
+ * still takes output. Leave the shell's descriptor flags untouched. */
+int64_t rk_terminal_write(const void *data, size_t bytes, int restoring) {
+    for (;;) {
+        if (stop) {
+            /* A signal can arrive while preparing a large redraw, even
+             * before the first write. Readiness does not promise room
+             * for an entire frame, or even a complete reset sequence. */
+            if (!restoring) return -1;
+            bytes = 1;
+            struct pollfd out = {.fd = STDOUT_FILENO, .events = POLLOUT};
+            if (poll(&out, 1, 0) <= 0 || !(out.revents & POLLOUT)) return -1;
+        }
+        ssize_t n = write(STDOUT_FILENO, data, bytes);
+        if (n < 0 && errno == EINTR && !stop) continue;
+        return n;
+    }
+}
 /* Run in ordinary process context after editor cleanup. The parent
    should observe the original signal even when Red caught it first. */
 void rk_finish_signal(void) {
@@ -51,6 +74,39 @@ void rk_finish_signal(void) {
 }
 
 void rk_suspend(void) { raise(SIGSTOP); }
+
+/* The editor keeps the saved attributes with its terminal handle. */
+_Static_assert(sizeof(struct termios) <= 128 && _Alignof(struct termios) <= 8,
+               "tty/attributes storage");
+
+void rk_tty_size(int fd, int *cols, int *rows) {
+    struct winsize size;
+    if (ioctl(fd, TIOCGWINSZ, &size) == 0) {
+        *cols = size.ws_col;
+        *rows = size.ws_row;
+    }
+}
+
+/* Waiting for pending output can block both startup and shutdown.
+ * TCSANOW keeps queued keystrokes and does not require a reader. */
+static int tty_mode(int fd, const struct termios *mode) {
+    int rc;
+    do rc = tcsetattr(fd, TCSANOW, mode); while (rc && errno == EINTR);
+    return rc;
+}
+
+int rk_tty_enter(int fd, struct termios *saved) {
+    int rc;
+    do rc = tcgetattr(fd, saved); while (rc && errno == EINTR);
+    if (rc) return rc;
+    struct termios raw = *saved;
+    cfmakeraw(&raw);
+    return tty_mode(fd, &raw);
+}
+
+void rk_tty_leave(int fd, const struct termios *saved) {
+    tty_mode(fd, saved);
+}
 
 void rk_cell_size(uint16_t *width, uint16_t *height) {
     struct winsize size;

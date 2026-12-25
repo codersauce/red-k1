@@ -1103,6 +1103,26 @@ end}
                     subprocess.run([BINARY, "--stop", "refactor"], env=self.env, cwd=self.root,
                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
 
+    def test_a_blocked_client_can_exit_and_leave_the_draft_with_its_owner(self):
+        owner = self.owner()
+        with closing(Editor(self.root, ["--attach", "test"])) as e:
+            e.sees("NORMAL")
+            e.send("iwork ")
+            e.sees("work abc")
+            e.send("\x1b", frame=False)
+            e.sees("NORMAL")
+            e.stall_output("0")
+            e.proc.send_signal(signal.SIGTERM)
+            self.assertEqual(e.proc.wait(timeout=5), 0)
+            e.check_modes()
+        self.assertIsNone(owner.poll())
+        self.assertEqual(self.file.read_bytes(), b"abc\n")
+        with closing(Editor(self.root, ["--attach", "test"])) as second:
+            second.sees("work abc")
+            second.sees("[+]")
+            second.quit(":wq\r")
+        self.assertEqual(self.file.read_bytes(), b"work abc\n")
+
     def test_actual_detach_and_reattach(self):
         def stop():
             subprocess.run(
