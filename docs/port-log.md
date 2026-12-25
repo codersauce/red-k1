@@ -211,6 +211,8 @@ The expanded development run passed all ten histories against each of the origin
 
 Before the final settings assertion and an additional K1 unit test, the same K1 implementation passed 33 of 33 groups against the complete pinned terminal. The run included the ten startup cases, definition errors, messages, multiple servers, RPC, ping, hover initialization and four output cases with two independent stalled-reader checks. The setup comparison matched 29 CLI reports and 55 styled screens. K1 passed 71 process tests and 1,244 sanitizer tests at that stage, then 25 focused sanitizer tests after the test additions.
 
+Static checks at `a74076d0` verified the Windows x64 console (`692a03b199bd`) and GUI (`70ce1e0c5669`) subsystems, system DLLs and resources. The Intel Mac terminal (`9d51d65280c7`) and app (`d216837b1d92`) passed architecture and local signature checks. These checks did not launch the applications.
+
 ### Giving the Lua authoring worker its own deadline
 
 At `f7eeb810` (tree `0b46de90`), the [worker](../services/plugin-supervisor.k1) starts its own timer before reading standard input. The parent allows 15 seconds for a command-line fixture and 30 seconds for an Agent job. The worker deadline adds five seconds to each limit. If that deadline expires, the worker exits with status 124 even if the parent cannot stop it.
