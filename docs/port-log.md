@@ -301,6 +301,12 @@ The verified rebuild repeated all four frozen groups against `62e3f5e31ed3`. The
 
 At `32ae2f69`, static checks passed for the Windows x64 terminal (`cc3e4fd675f9`) and desktop (`0723b548e43b`) and the Intel Mac terminal (`a61d3b1a15a5`) and desktop (`cc908972cd14`). These checks did not run those binaries.
 
+**Windows under Wine 8 at `32ae2f69`.** The unchanged Windows pair passed the offline smoke test. Seven input hashes were verified three times. The host verified the 1072×634 frame (`c853626fe728`) and the digest and pixels of the 160×168 picture (`2de1b1a9bfb3`). The checks covered ten exports, 17 Git and two Symbols plugin tests, a 131,333-byte tool, seven language cases, Lua, invalid configuration and cleanup across 26 folders.
+
+Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. Recovery verified folder reuse, a preserved 1,010-byte draft and distinct `trial` and `Trial` names. This run did not test Windows-specific Escape behavior or native Windows.
+
+**First Debian launch at `4f102010`.** The wrapper stopped after checking the hashes and before starting the build. BusyBox `df` could not find a mount point for `/`. The next launch omitted that disk usage query.
+
 ### Reporting a device code copy in the current Copilot dialog
 
 At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
