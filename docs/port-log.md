@@ -272,6 +272,10 @@ The archive also repeated the following checks against the separate wrapped-line
 
 Static checks at `39b2705c` verified x86-64 architecture and local signatures for the Intel Mac terminal (`fd9b1b500e8e`) and desktop (`f012ed8df5cc`). The Windows x64 console (`f071f2654728`) and desktop (`44cabd74544e`) passed DLL, resource and subsystem checks. These checks did not launch the binaries.
 
+**Windows under Wine 8.** The unchanged pair passed the offline smoke test with seven hashes checked three times. The host verified the 1072×634 frame (`ffd624c7b3b8`) and checked the 160×168 picture (`fb5419239118`) for corner colors, orientation, seams and a transparent center. Tool checks, Lua and seven filetype cases passed. Cleanup removed only folders 20, 21 and 24 of 26.
+
+The starting, previous and latest generations across three restarts were `1/1/2`, `2/3/4` and `4/4/5`. The run verified clean folder reuse, preservation of a 1,010-byte draft and distinct names `trial` and `Trial`. It did not exercise wrapped edit targets specifically or native Windows.
+
 ### Sending a Kitty image placement before its text cells
 
 At `d0741246` (tree `a3fa607a`), K1 sends the virtual Kitty image upload and placement before the changed text rows in the same synchronized terminal update. Cursor-based graphics still follow the rows. A new [private terminal check](../tests/terminal_viewers_test.py) failed in both explicit and automatic mode before the change, then passed in both. It verifies the upload, placement and all 128 cells bearing the image ID in the raw output.
