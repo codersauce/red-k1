@@ -225,6 +225,8 @@ The complete terminal run also checked 117 ordinary completion screens and the f
 
 The [K1 lifetime test](../tests/copilot.k1) checked 32 cycles with a stable live arena count after warm-up and full release on teardown. K1 passed 15 focused checks, 1,260 sanitizer tests, self-check and `make check`. The comparison covers `popup_first` only.
 
+The frozen Apple Silicon archive at `9f7e76ba` (terminal SHA-256 prefix `e6073e20b8b0`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard protocol checks, 63 replays and 1,260 tests in each ordinary, optimized and sanitizer run. The process suite passed 678 with three skips in 338.849 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,877 ms for 100,000 moves and redraws with a guest active. Development checks overlapped validation.
+
 ### Reading tmux 3.3a’s numeric passthrough flag
 
 At `02cdc9f4` (tree `74287575`), K1’s [read-only viewer check](../terminal/tmux-viewers.k1) recognizes `1` as well as `on` and `all` for passthrough. Other values keep images in block mode. The terminal name, viewer and RGB checks still apply.
