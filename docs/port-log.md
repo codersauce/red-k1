@@ -202,6 +202,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Reporting a device code copy in the current Copilot dialog
+
+At `5d3e4cf9` (tree `40c549fe`), K1 tracks each attempt to copy a device code in the current dialog. The native clipboard can confirm a completed write. A terminal or attached client may confirm only that a request was sent. If copying fails, press `c` to retry while the code is current. A failed sign-in attempt retires its code. **Try again** requests a new one.
+
+The Mac development terminal (`f21c5459b98d`) used a [local provider and private terminal](../tests/parity/copilot_account.py) against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each clipboard setup covered eight phases including the moving wait indicator and retry. The checks verified the initial sign-in, continuation and second sign-in. No live provider was involved and the document and file stayed unchanged.
+
+| Clipboard setup | Synthetic OSC 52 writes per editor |
+| --- | ---: |
+| Disabled | 0 |
+| Four-byte limit | 0 |
+| Terminal | 4 |
+
+The [separate Copilot comparison](../tests/parity/copilot.py) checked 12 styled screens and two protocol v5 sessions per reference. The wider run passed all 40 groups against the complete terminal. Four menu groups covered 16 histories, two command groups matched 42 styled screens in six histories, and three preview groups matched 36 styled screens and 25 saves per editor in 12 histories. The other 31 groups comprised 26 Vim clipboard and five RPC groups.
+
+An assertion for a completed helper read initially failed. Resetting the read state cleared it. Before the test added a pipe write, 26 focused checks passed. The process runs passed 23 Copilot and RPC checks and 47 session checks. The final build passed `make check` and 1,276 sanitizer tests.
+
 ### Starting each language server in a separate Unix session
 
 At `be6b7e21` (tree `6dad5311`), K1 requests `POSIX_SPAWN_SETSID` where available for language servers only. The server gets a separate session and process group. Ordinary workers keep their own process groups. The Windows adapter’s function signature changed while its private job handling stayed the same.
