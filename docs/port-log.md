@@ -239,6 +239,10 @@ The Mac development build passed all 20 groups against complete Rust `80d78e10` 
 
 K1 passed nine focused hover tests, self-check, `make check` and 1,252 sanitizer tests.
 
+The clean Apple Silicon archive at `7ee04348` (terminal SHA-256 prefix `a80c77800d32`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,252 tests in each ordinary, optimized and sanitizer run. The process suite passed 673 with three skips in 338.691 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with native input and a 1080×680 capture. The benchmark took 1,965 ms for 100,000 moves and redraws with a Linux guest active. Cross-build work and development overlapped validation.
+
+The frozen terminal passed all 21 groups against `7f2a213e0d81`. The 20 hover groups repeated the development counts. The [diagnostics group](#repainting-visible-diagnostics-from-live-reports) matched all 49 screens and verified one clipped row separately.
+
 ### Repainting visible diagnostics from live reports
 
 At `b4748379` (tree `14971f37`), a binding for `ClearDiagnostics` uses the next scheduled frame to repaint visible rows from current reports. K1 keeps the reports, cache and undo history. The [regression test](../tests/diagnostic-refresh.k1) first failed on an unsupported-action notice and passed after the change. The Mac development build passed 22 focused checks, `make check`, 1,251 sanitizer tests and self-check.
