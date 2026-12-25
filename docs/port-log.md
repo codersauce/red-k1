@@ -228,6 +228,8 @@ At `1ab6ffa5`, that branch explicitly discards the unused argument without chang
 
 The unchanged archive matched the isolated Rust client (`df2a7387c6f9`) in all three strict process and session checks. Against the original complete `7f2a213e0d81` terminal, all three outcomes repeated those in the table above. Ten output workflows against the isolated client retained the same controls and eight different intermediate full-text sequences.
 
+**Windows under Wine 8.** An offline Debian QEMU guest verified seven input hashes three times and ran the unchanged `1ab6ffa5` Windows pair (`a512a844edb0`, `d653a4a8fb3c`). File operations, worker deadlines, console input, Ex commands, Helix, Lua, the authenticated owner and recovery passed. The desktop checks exercised native input, wheel movement and saves under Wine. The host verified the 1072×634 PNG (`b20515f0367a`) and the 160×168 picture pixels (`676bbd69021d`). The run did not test native Windows or language server sessions specifically.
+
 ### Keeping saves in order when a language server falls behind
 
 At `32d61d0d` (tree `d55a77ed`), each language server has its own [output queue](../services/lsp-output.k1). The queue records the lengths and document IDs of the last 1,024 frames. Beyond 512 frames or 8 MiB, a new full-document update can replace a wholly unwritten copy of the same document. The search can pass other full snapshots. A save, request, incremental edit or any other kind of frame stops it.
