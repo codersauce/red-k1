@@ -356,6 +356,15 @@ The same locked offline terminal command took 2 minutes 30 seconds on Mac and pr
 
 The locked Rust library test build for tree `6cc004b5` produced SHA-256 `4fb7a3010baa51372af1a1d398f890a365c2a054dd0737248279a27a3799c52c` and the same unused-code warning. All 26 tests selected by `editor::insert_keys::tests::` passed, with 3,515 others filtered out.
 
+**Line ending comparison build.** At `6eda78cf`, the [preparation script](../tests/parity/prepare_insert_reference.py) with `--line-endings` added five editor changes from [PR #606](https://github.com/codersauce/red/commit/014e2811c7591f2aff7329597d815b2707f27fe0) to `6cc004b5`. Two runs produced tree `01a155d6699fba780f43b4089046caab1215fd56`. Both Mac release builds used the original `80d78e10` lockfile offline.
+
+| Rust target | Build time | SHA-256 |
+| --- | ---: | --- |
+| `-p red --bin red` | 2 min 12 s | `b56635383b60cb779bc6ec8489f1e4cc2039ef5db0b3ce2d152166c8e883bc58` |
+| `-p red --lib --no-run` | 2 min 40 s | `36b24ecb7eb25012d6ec4b8e7a15b51f0a8d24f64dd79767e1a1b250d56171c8` |
+
+The compiler warned that `type_completion_in_block` was unused. All 29 selected `editor::insert_keys::tests::` tests passed, with 3,515 filtered out. One early helper used the preceding terminal (`27466a6789e8`). The final trials used `b56635383b60`. The scope is the isolated Insert changes. The main editor reference stays at `80d78e10`.
+
 ### Keeping a blocked Insert arrow in the same undo step
 
 At `45fc1432`, an arrow that cannot move the cursor leaves the insertion in one undo step. Dot repeats the whole insertion. Moving within a new line keeps its indentation. Leaving the line removes untouched automatic padding. Whitespace typed or pasted by the user stays in place.
