@@ -188,6 +188,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Reporting a Git check cancelled by a file reload
+
+At `6aff307` (tree `c0434943`), reloading a file during a Git hunk check discards the outdated callback and its effects. The editor can still show “Git target changed. Select the lines again.” It does so only if the original pane, document and last input still match.
+
+Only exit events for the bundled hunk reader and its dry run carry those identifiers. Navigation and the command that applies the patch do not carry them. The [ownership rules](architecture.md#memory-ownership) leave user plugin permissions and arguments unchanged. The [regression tests](../tests/plugin-process.k1) cover newer input, changes of pane or document, unrelated callbacks and the identities of queued processes.
+
+The first Mac candidate delivered the warning in 76 of 76 timing trials. The final isolated build used `161d663` with the six product and test files from `6aff307`. Its terminal (`87b48c26b13f`) delivered all 80 warnings. No patch ran, and every trial preserved the replacement bytes and Git index. It passed 45 focused sanitizer checks and the full 1,040-test sanitizer run. The process run had 30 passes and two skips.
+
+These trials verified cancellation on reload. The [earlier timeout](#keeping-the-edit-visible-after-a-scroll-or-jump) was untraced and its cause remains open.
+
 ### Keeping the edit visible after a scroll or jump
 
 At `161d663` (tree `1e8d11206dd1`), a Vim scrolling binding consumes its count. Previously, pressing `2` then F6 followed by `i!` inserted two exclamation marks with eight bindings. The next edit now inserts one. A binding for `MoveLineToViewportBottom` places the current line on the last row allowed by the scroll margin. Jumps and undo use display cells to track the visible part of a wrapped line.
