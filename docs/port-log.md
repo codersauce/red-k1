@@ -199,6 +199,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Copying a Helix register while keeping Select mode
+
+At `ece91b55` (tree `a3fb4d65`), press Space then `?`, choose `copy_between_registers` and enter two register names. For example, `ab` copies all fragments from `a` to `b`. K1 captures the source when the first key arrives. Escape cancels either prompt. The command palette keeps Select mode active through cancellation and copying.
+
+With clipboard access enabled, `+` selects the system clipboard and `*` selects the primary selection. A clipboard write holds the captured text until the provider replies. An unavailable source leaves the destination intact and keeps input in the prompt until Escape. A cancelled copy releases its temporary storage.
+
+In the file `abcd`, type `vl`, open and cancel the palette, then type `ld`. The earlier build left `abd`. The revised build left `d`, matching both Rust references.
+
+The [Mac development comparison](../tests/parity/helix_register_copy.py) used a private session and an in-memory clipboard. Each run against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0 covered 55 histories with 1,074 direct matches and 80 separately checked screens in ten protected cases. Each editor made 110 saves. Additional Rust cancellation controls made 20 saves per reference. Strict comparison retained differences against both.
+
+The final development run passed 33 of 33 groups against the complete terminal. These included six register copy groups, 72 paste histories with 957 screens, two clipboard effects and 144 saves per editor, 162 command views, 64 key hint screens including 46 styled popups, and 146 mapped picker histories with 2,289 direct frames, two controls and 292 saves per editor.
+
+An earlier build before the last selection and storage changes passed 62 of 62 groups against the complete terminal. A standalone clipboard run against each reference checked 38 histories with 315 screens and 135 effects. Private terminal checks across three client and owner pairings covered 15 frames, four OSC 52 writes and two saves.
+
+Three new checks failed initially. The final build passed `make check`, 1,231 sanitizer tests and 14 process tests. The 31 [focused sanitizer checks](../tests/helix-clipboard.k1) included 32 replacement cycles.
+
 ### Clearing a pending Vim count on a text click
 
 At `80ffc9d6` (tree `f578e8e0`), pressing the mouse in document text clears an idle Normal-mode count. Hovering or pressing Escape while idle keeps the count. Double, triple and quadruple clicks depend on physical presses. After a single click, `x` deletes one character at the new position. A private Neovim 0.12.6 UI check confirmed that result after `2`, `3`, `4` and `3` followed by Escape.
