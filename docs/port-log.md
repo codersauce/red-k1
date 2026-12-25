@@ -194,7 +194,13 @@ At `7c64a09` (tree `e44d44b8`), releasing the left mouse button after a drag in 
 
 The [runtime source](https://github.com/codersauce/red/commit/b8d11d27f76b15bf9477843f8f9a5b08bd7a41ce) moved to `b8d11d27`. The only new setting in `default_config.toml` and normalized `settings.json` was `copy_on_select`, enabled by default. All 199 exported assets remained byte-identical to `ee5bda74`.
 
-The Mac development comparisons here used only the [separate panel build](#upstream-source-and-dependency-check) (`93ae8cfd8fdb`). The initial [selection check](../tests/parity/panel_selection.py) matched 31 of 37 screens. Six “No answer” notices were missing. The corrected run passed 73 histories with 660 matching frames and 146 saves per editor. In the first [notice color check](../tests/parity/drag_copy.py), 124 of 268 screens differed. All 268 matched after the change across 134 themes.
+The Mac development checks for automatic copy used the [separate panel build](#upstream-source-and-dependency-check) (`93ae8cfd8fdb`). The initial [selection check](../tests/parity/panel_selection.py) matched 31 of 37 screens. Six “No answer” notices were missing. The corrected run passed 73 histories with 660 matching frames and 146 saves per editor. In the first [notice color check](../tests/parity/drag_copy.py), 124 of 268 screens differed. All 268 matched after the change across 134 themes, with both success and failure colors checked in every theme.
+
+The private protocol v5 client recorded 20 in-memory writes per editor across 16 histories. The checks included an Agent view with a local stand-in, preserving a draft, opting out, delivery failure and timeout. In a narrow panel, the fallback notice initially had the expected text but appeared dim. Its styling passed after correction.
+
+The [clipboard comparison](../tests/parity/panel_clipboard.py) covered 35 checkpoints for explicit copies and drag releases. It recorded six writes per editor against the separate build. With automatic copy disabled in K1, the manual comparison against `80d78e10` recorded five writes per editor.
+
+All 632 checks across 158 settings passed against the separate build. Each setting ran through both configuration sources and both report commands. Other comparisons covered 232 overrides, 158 file settings and 134 themes. K1 passed 1,050 sanitizer tests before the last test addition and 24 focused checks afterward.
 
 ### Opening a picker from a Vim binding
 
@@ -266,6 +272,10 @@ The wider development run passed all 45 groups against the complete terminal. Se
 The frozen Apple Silicon terminal at `2a7787d` (`80f03078d89f`) passed all 35 comparison groups against `7f2a213e0d81`. These included the 66 waiting-key histories and the 138 [count histories](#keeping-a-vim-count-with-its-binding). The executable digest stayed unchanged.
 
 That Mac archive also passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,044 tests in each ordinary, optimized and sanitizer run. The process suite passed 626 with three skips in 269.566 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. A guest ran during testing. The benchmark took 2,240 ms for 100,000 moves and redraws with Wine active.
+
+**Debian terminal at `2a7787d`.** The guest verified 1,854 source inputs and passed 1,043 tests in each ordinary, optimized and sanitizer run. The process suite passed 622 with seven skips in 592.697 seconds. All 22 keyboard checks passed. The built and installed terminals matched (`cb5fccf6a745`, package `2c98fb4fc48f`) and each passed 63 replays.
+
+Against complete Linux Rust `80d78e10`, 14 count histories matched 284 screens and 28 saves per editor. The 16 waiting-key histories matched 217 screens and 27 saves directly, with 37 screens and five saves checked separately. The remaining checks covered three key hint screens, 13 Git range screens and index checks, six HEAD checks and six Git marker checks.
 
 ### Keeping a Vim count with its binding
 
