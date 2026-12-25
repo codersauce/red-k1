@@ -193,6 +193,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping a blocked Insert arrow in the same undo step
+
+At `45fc1432`, an arrow that cannot move the cursor leaves the insertion in one undo step. Dot repeats the whole insertion. Moving within a new line keeps its indentation. Leaving the line removes untouched automatic padding. Whitespace typed or pasted by the user stays in place.
+
+Two new regression tests failed initially. The next run passed ten of 11 focused cases. An older test expected Right to move when it was already blocked. The [revised tests](../tests/insert-arrows.k1) keep the real-movement case and check one-step undo when the cursor cannot move.
+
+The first extended Mac development run found ten differences in 65 histories. In an end-of-file case, `rX` initially replaced the first space where it should have replaced the fourth. One of three new checks for whitespace, end-of-file behavior and dot passed initially. All 20 focused checks later passed.
+
+The [indentation driver](../tests/parity/insert_indentation.py) compared 24 histories with the [separate Rust build](#isolating-the-rust-insert-arrow-change) (`0a3e1b7387a2`). It checked 276 frames directly and 40 independently, with 48 saves per editor and ten extra Rust writes. Strict comparison matched 299 of 316 frames and found five first-save differences. All undo states were checked. In private terminals, Vim 9.1 and Neovim 0.12.6 both repeated the whole change.
+
+A separate eight-history subset against each of the original complete Rust terminal (`7f2a213e0d81`) and published Red 0.17.0 covered 60 direct frames, 40 independent frames, 16 saves per editor and ten extra Rust writes.
+
 ### Isolating the Rust Insert arrow change
 
 The [comparison setup](../tests/parity/README.md) at `45fc1432` (tree `4a5d0333`) starts with complete Rust `80d78e10` and uses only the production changes from [PR #597](https://github.com/codersauce/red/commit/a84185303649cf6cde4c5dec94bf90ee68fa2f4e). The review checked every added and removed line in `src/editor.rs` and `src/editor/file_vim/apply.rs`. Only one existing context line needed translation to the earlier `insert_entry_cursor` assignment. The resulting diff added 23 lines and removed three. `Cargo.toml` and `Cargo.lock` stayed unchanged.
