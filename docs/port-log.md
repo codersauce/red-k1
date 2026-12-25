@@ -198,6 +198,10 @@ The final Mac development build included the Git warning changes at `6aff307`. I
 
 The expanded [count comparisons](../tests/parity/mapped_counts.py) covered 138 histories against each Rust reference. Each run matched 2,996 styled frames and 276 saves per editor. The checks covered pane movements, action lists, notices, saves, the next edit and undo. A temporary profile let the driver check which theme changes persisted after a preview.
 
+The frozen Apple Silicon archive at `d57bcd8` (terminal SHA-256 prefix `0440caf0d0cc`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,043 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 279.351 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,339 ms for 100,000 moves and redraws while a guest and comparisons ran.
+
+Static checks passed for the Intel Mac terminal (`e615211442fb`) and desktop (`e8e0e698a90c`), and for the Windows x64 console (`5f048b6d22ca`) and GUI (`5b1a8db1d3cd`). These checks did not launch the applications.
+
 ### Reporting a Git check cancelled by a file reload
 
 At `6aff307` (tree `c0434943`), reloading a file during a Git hunk check discards the outdated callback and its effects. The editor can still show “Git target changed. Select the lines again.” It does so only if the original pane, document and last input still match.
@@ -217,6 +221,17 @@ The test-only change at `00ae28a` calls the existing `first_sign` check in the [
 **Apple Silicon archive.** The frozen `6aff307` terminal (`2d571170a19a`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,040 tests in each ordinary, optimized and sanitizer run. The process suite passed 625 with three skips in 281.624 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,467 ms for 100,000 moves and redraws while a guest and other tests ran.
 
 During verification, the only file temporarily updated was the comparison driver `git_range.py` from `00ae28a`. The broader comparison passed 37 of 38 groups. On the first 80×36 frame of `stack`, K1 showed a `~` beside `fresh();` and Rust did not. That group matched 44 of 45 grids, all 45 index checks and all five HEAD checks. The original driver was restored. The terminal executable stayed unchanged.
+
+**First resize.** A Mac diagnostic on the unchanged archive resized the terminal before opening the comparison. Neither editor showed the marker at 180 ms in any of four histories. The following times show when the probe first observed it.
+
+| History | Rust (seconds) | K1 (seconds) |
+| --- | ---: | ---: |
+| `stack` | 5.008 | 0.202 |
+| `shorter` | 5.044 | 0.200 |
+| `fallback` | 5.047 | 0.215 |
+| `narrow` | 5.038 | 0.208 |
+
+At `c0b15e9`, the driver waits for the first Git marker after a leading resize. The focused run on those four histories and the five rejected ranges matched all 38 grids, 38 index checks and nine HEAD checks.
 
 ### Keeping the edit visible after a scroll or jump
 
