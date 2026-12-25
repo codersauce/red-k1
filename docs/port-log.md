@@ -203,6 +203,12 @@ Opening a split returns Vim to Normal mode. To test a focus change while a promp
 
 The first full sanitizer run passed 1,108 of 1,109 tests. An old expectation used byte offset 5 while the selected hit was at offset 7. The [updated check](../tests/editor.k1) verifies `x` and undo at offset 7 and retains the `N` and original position checks. All 21 focused checks and all 1,109 sanitizer tests then passed.
 
+The final Mac development [search comparison](../tests/parity/search_history.py) covered 36 histories against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run checked 762 frames directly and 165 with independent controls, with 72 saves per editor and 34 extra Rust writes. The event check verified nine Rust events and eight K1 events per reference.
+
+Before the refactor, strict comparison matched 782 of 927 frames. All 17 manually chosen cases differed on the first save. Undo matched in all 36 histories. The final build passed eight additional groups against the complete terminal, including 45 [large-file search screens](../tests/parity/search_large.py) and ten saves.
+
+Separate private terminals running Vim 9.1 and Neovim 0.12.6 confirmed the selected targets through saved bytes. Each ran six cases covering forward and reverse search, a previous match, two advances and the `d/` and `d?` operators.
+
 ### Keeping an unchanged image in the terminal during refresh
 
 With a 128×128 PNG in Kitty, Ctrl-L and `Q` mapped to `Refresh` each sent the following output per refresh in the Mac development check.
