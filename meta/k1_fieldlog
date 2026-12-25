@@ -322,6 +322,20 @@ results in the [port log](../docs/port-log.md).
   reset scratch between keys and check live regions over 32 cycles,
   including same-slot copies, cancellation and teardown.
 
+## 2026-12-25 · Keeping a decision valid across a worker request
+
+- **Pass a value across the process boundary.** At `592df8d6`, the
+  [installed grammar review](../modal/packages.k1) builds a list of
+  language names, resolved files and hashes in event scratch. It shows
+  the full hashes but retains just a [digest of the reviewed inputs](../services/package-install.k1)
+  in the serialized action. The worker reads the package again and
+  rejects a changed manifest or grammar before recording approval.
+- **Copy the selection before closing its picker.** A K1 JSON string can
+  borrow the bytes being parsed. The editor copies the selected payload
+  into event scratch before closing the picker and releasing its arena.
+  The [package tests](../tests/package_test.py) check both the cancelled
+  review and the operation that outlives it.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
@@ -369,6 +383,7 @@ results in the [port log](../docs/port-log.md).
 | accef85 | 138,304 | 4,613 |
 | 1464279d | 140,741 | 4,627 |
 | ece91b55 | 141,875 | 4,627 |
+| 592df8d6 | 142,695 | 4,663 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -464,6 +479,8 @@ Count physical lines, including comments, blanks and tests. Use
 | 1464279d | Desktop | 259 ms | 273 ms |
 | ece91b55 | Terminal | 262 ms | 280 ms |
 | ece91b55 | Desktop | 253 ms | 275 ms |
+| 592df8d6 | Terminal | 257 ms | 276 ms |
+| 592df8d6 | Desktop | 256 ms | 276 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -611,6 +628,15 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | ece91b55 | `./tools/k1 check .` | 6.71 s | 0.23 s | 0.23 s |
 | ece91b55 | `./tools/k1 build .` | 6.70 s | 0.77 s | 0.76 s |
 | ece91b55 | `./tools/k1 build . --optimize` | 12.70 s | 2.68 s | 4.24 s |
+| 592df8d6 | `./tools/k1 check .` | 6.76 s | 0.24 s | 0.24 s |
+| 592df8d6 | `./tools/k1 build .` | 6.62 s | 0.75 s | 0.77 s |
+| 592df8d6 | `./tools/k1 build . --optimize` | 12.48 s | 2.65 s | 4.18 s |
+
+At `592df8d6`, the optimized edits took 6.81, 4.18 and 4.13 s.
+All six edited binaries reported their expected versions. Uncached
+checks excluded 5.963 s of terminal setup and 6.455 s of desktop setup.
+No guest or parallel K1 build ran. The one-minute load average went
+from 9.26 to 9.29. The later picker icon change is outside this sample.
 
 At `ece91b55`, the optimized edit runs took 6.94, 4.24 and 4.23 s.
 All six edited binaries printed the expected version. Uncached checks
