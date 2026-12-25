@@ -202,6 +202,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Starting each language server in a separate Unix session
+
+At `be6b7e21` (tree `6dad5311`), K1 requests `POSIX_SPAWN_SETSID` where available for language servers only. The server gets a separate session and process group. Ordinary workers keep their own process groups. The Windows adapter’s function signature changed while its private job handling stayed the same.
+
+The [Mac process comparison](../tests/parity/lsp_processes.py) checked whether a local helper could answer after three types of server exit. The fixture released all surviving helpers.
+
+| Build | Server group and session | Normal exit | Blocked shutdown | Incomplete initialization |
+| --- | --- | --- | --- | --- |
+| Earlier K1 | Own group, shared session | Helper answered | Helper stopped | Helper stopped |
+| K1 `be6b7e21` and isolated Rust `df2a7387c6f9` | Own group and session | Helper answered | Helper stopped | Helper stopped |
+| Complete Rust `7f2a213e0d81` | Shared group and session | Helper answered | Helper answered | Helper answered |
+
+The revised K1 and isolated Rust results agreed in all three cases in the initial run and three strict repeats. The Mac development build passed `make check`, optimized self-check, 1,273 sanitizer tests and 76 process tests in 67.508 seconds.
+
+The ten output histories against the isolated Rust terminal again verified the expected document content and the order at requests and saves. Eight intermediate sequences of full-document updates differed.
+
 ### Keeping saves in order when a language server falls behind
 
 At `32d61d0d` (tree `d55a77ed`), each language server has its own [output queue](../services/lsp-output.k1). The queue records the lengths and document IDs of the last 1,024 frames. Beyond 512 frames or 8 MiB, a new full-document update can replace a wholly unwritten copy of the same document. The search can pass other full snapshots. A save, request, incremental edit or any other kind of frame stops it.
@@ -2849,7 +2865,9 @@ Locked checks still lacked `detty` 0.2.0 at both commits, `merman` 0.13.1 at `62
 
 The combined diff added 550 lines and removed 88. A check with `git diff --minimal` verified all 492 additions and 87 deletions from #612. Tree `cdd0a717cba5b76c5ed8005227b57a5209af1df3` kept the original Cargo inputs. The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 114 seconds. The terminal build warned that `end` was unused. Red 0.17.0 had SHA-256 `df2a7387c6f97b41d10da8bcf257cab70c57d37ee905872cd6f8524c10e17bd5`. The comparison pin stayed at `80d78e10`.
 
-The [client preparation script](../tests/parity/prepare_lsp_reference.py) at `32d61d0d` reproduced the exact tree in a fresh clone. The client file matched byte for byte. The [K1 output checks](#keeping-saves-in-order-when-a-language-server-falls-behind) compare this executable with the complete pinned terminal and release separately.
+The [client preparation script](../tests/parity/prepare_lsp_reference.py) at `32d61d0d` reproduced the exact tree in a fresh clone. The client file matched byte for byte. The [K1 output checks](#keeping-saves-in-order-when-a-language-server-falls-behind) compare K1 separately with this executable, the complete pinned terminal and the release.
+
+**Linux cross-build.** The same script reproduced `cdd0a717` in a fresh clone. The locked offline x86-64 release build used four jobs and the earlier Debian wrappers. It took 184 seconds and warned about the unused `end` method. The ELF terminal had SHA-256 `08cba36c621ef93fa324d88b215cc5422450fdafdd2fe3463b52e6df387b2f32`. This step covered compilation only.
 
 The Rust 1.99.1 release library tests for the isolated `cdd0a717` tree built with `--locked --offline -j4 --no-run` in 172 seconds. The test executable had SHA-256 `d2eae0602708e8eb4d7a18f2e5fa2991c0e9256cd6a7e43f5976e4068817db7d`. In a temporary home, a single-threaded run passed all 19 selected client tests in 11.65 seconds, with 3,496 filtered out. They covered full-text updates, requests, queue boundaries, busy and stalled readers, process groups and helper lifetimes. These were Rust-only checks.
 
