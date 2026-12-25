@@ -223,6 +223,18 @@ When a deletion finds nothing at the start of the file, K1 leaves it out of the 
 
 The final Mac development run against `b18b8b7a7d6a` covered 125 histories with 2,156 direct frames, 17 independent frames, 250 saves per editor and six extra Rust writes. All 78 source examples passed again. K1 passed 48 focused checks and 1,123 sanitizer tests.
 
+**Looking up the previous word.** The [K1 helper](../modal/insert-backwards.k1) checks up to 64 bytes near the cursor before falling back to a forward scan. All 82,944 comparisons with the original forward scan agreed. An optimized Mac test ran 11 alternating pairs with a guest and other checks active. Within each loop, calls alternated between the complete input and one byte less.
+
+| Full input | Calls per round | Original median (ns/call) | Revised median (ns/call) |
+| --- | ---: | ---: | ---: |
+| `this is a sample` followed by two spaces | 50,000 | 21.84 | 12.53 |
+| 262,144 copies of `x` | 5 | 297,075 | 355,750 |
+| Same run of `x`, a space, `sample` and two spaces | 5 | 268,116.6 | 16.6 |
+| 65,536 copies of `猫`, a space, `sample` and two spaces | 5 | 1,144,616.6 | 41.6 |
+| 65,536 copies of `猫` followed by two spaces | 4 | 1,163,322.75 | 1,169,500 |
+
+The revised lookup was faster for a short final word and slower on both long single-word inputs. Scratch arena usage did not increase in any pair. The test measured the lookup alone and excluded edits, layout, resident memory and typing latency.
+
 ### Preparing a separate Rust build for Insert keys
 
 The offline Mac comparison started with `80d78e10` and its original locked dependencies, including Vimlet 0.2.1. The source and `default_config.toml` changes came from [PR #573](https://github.com/codersauce/red/pull/573) (`0479d2da`), [PR #591](https://github.com/codersauce/red/pull/591) (`e377d27e`) and [PR #597](https://github.com/codersauce/red/pull/597) (`a8418530`). For block support the build also included intervening changes to `file_vim.rs` and `file_vim/apply.rs` through the parent of `e377d27e`.
