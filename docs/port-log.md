@@ -265,6 +265,23 @@ Sequential positions started at 1 and advanced by one per update. Distant positi
 
 **Apple Silicon archive.** The frozen `e0b3516e` terminal (`38db14490649`) passed self-check, 22 keyboard checks, 63 replays and 1,191 tests in each ordinary, optimized and sanitizer run. Of 652 process tests, 649 passed and three skipped in 312.438 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 3,106 ms for 100,000 moves and redraws with a Debian guest, builds and tests running.
 
+**Separate redraw comparison.** The Apple Silicon archives at `1f5f445e` and `e0b3516e` each ran 100,000 moves and redraws without a guest, competing builds or other tests. After one warm-up pair, nine measured pairs alternated execution order. The one-minute load average went from 5.00 to 4.70. The 3,106 ms result above came from a separate run under load.
+
+| Pair | `1f5f445e` (ms) | `e0b3516e` (ms) | Newer minus earlier (ms) |
+| ---: | ---: | ---: | ---: |
+| 1 | 1902 | 1924 | +22 |
+| 2 | 1899 | 1899 | 0 |
+| 3 | 1886 | 1895 | +9 |
+| 4 | 1916 | 1917 | +1 |
+| 5 | 1895 | 1896 | +1 |
+| 6 | 1907 | 1896 | −11 |
+| 7 | 1894 | 1906 | +12 |
+| 8 | 1893 | 1890 | −3 |
+| 9 | 1897 | 1893 | −4 |
+| **Median** | **1897** | **1896** | **+1** |
+
+The final column takes the median of the nine paired changes. All four memory checkpoints matched. At frame 76,000 the peak scratch use was 87,736 bytes and the retained frame used 3,641 bytes. These timings show no consistent speed change.
+
 The frozen terminal used the unchanged comparison scripts in two separate runs. Against `7f2a213e0d81`, it passed 37 of 37 groups covering 327 LF histories. Against `4a008b1b5123`, it passed 70 of 70 groups covering 447 block insertions, 214 line ending histories and 24 indentation histories. Both runs repeated the corresponding development screen, control and disk-check counts.
 
 In a separate six-suite run against `7f2a213e0d81`, the same archive passed 42 of 42 groups. The four suites in the earlier development table repeated their block and repeat results with the same controls. The [mouse Insert checks](../tests/parity/mouse_insert.py) matched 87 screens and 39 saves per editor in 12 histories. The [mouse selection checks](../tests/parity/mouse_selection.py) matched 187 screens and 82 saves per editor in 41 histories.
