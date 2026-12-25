@@ -239,6 +239,8 @@ Before a final test-only formatting change, K1 passed `make check`, 42 focused c
 
 The helper was slower for one edit in the shortest sample and faster in every measured multi-edit pair. It excluded I/O and document changes. These timings do not measure a complete save.
 
+**Apple Silicon archive.** The clean `fe741798` build (terminal SHA-256 prefix `cfe43d3cec28`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 K1 replays and 1,237 tests in each ordinary, optimized and sanitizer run. Of 655 process tests, 652 passed and three skipped in 285.999 seconds. Strict signature verification and all hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,048 ms for 100,000 moves and redraws with QEMU and other checks active.
+
 ### Keeping the Helix selection when the clipboard returns no text
 
 At `f1e31935` (tree `8a203844`), a missing clipboard value or an empty string leaves the document and selections intact. A suspended macro stops before its next key. When a file ends in a bare carriage return, a linewise paste after it preserves that byte and inserts the document’s line ending before the new row.
