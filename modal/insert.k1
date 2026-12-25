@@ -291,7 +291,13 @@ ns for app {
       "<Enter>" or "<Tab>" -> self.insert-whitespace(key == "<Tab>"),
       "<Up>" -> self.insert-vertical(-1),
       "<Down>" -> self.insert-vertical(1),
-      "<Left>" or "<Right>" -> self.moved(self.sideways(key == "<Right>", 1)),
+      "<Left>" or "<Right>" -> {
+        let right = key == "<Right>"
+        // The draft is one editable field. Insert arrows cross its
+        // hard breaks, while ordinary file motion stops at the edge.
+        if self.prompt-buffer self.moved(if right next-byte(t, w.cursor) else prev-byte(t, w.cursor))
+        else self.moved(self.sideways(right, 1))
+      },
       "<Home>" -> self.moved(t.start(row)),
       "<End>" -> self.moved(t.end(row)),
       "<C-Left>" or "<C-Right>" -> self.moved(self.word(key, 1)),

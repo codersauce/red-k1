@@ -10,6 +10,46 @@
     }
   }
 
+  fn(test-runtime) only-drafts-cross-a-hard-break-with-insert-arrows() {
+    let text = "one\n🌊é\n"
+    let draft = state.0
+    defer draft.close()
+    draft.begin(1, text, [])
+    let a = draft.area.!
+    a.moved(4)
+    input(draft.&, ["<Left>"])
+    assert-equals(a.view().cursor, 3)
+    input(draft.&, ["<Right>", "<Right>"])
+    assert-equals(a.view().cursor, 8)
+    input(draft.&, ["<Right>", "<Right>"])
+    assert-equals(a.view().cursor, text.len())
+    input(draft.&, ["<Left>", "<Left>"])
+    assert-equals(a.view().cursor, 8)
+    let file = editor/new()
+    defer editor/destroy(file)
+    let _ = file.install("note.txt", text, :none)
+    test-editor/keys(file, ["j", "i", "<Left>"])
+    assert-equals(file.view().cursor, 4)
+    test-editor/keys(file, ["<Esc>", "k", "A", "<Right>"])
+    assert-equals(file.view().cursor, 3)
+  }
+
+  fn(test-runtime) newline-shortcuts-stay-in-the-panel-and-undo-in-one-step() {
+    let draft = state.0
+    defer draft.close()
+    for key in ["<C-j>", "<A-Enter>", "<S-Enter>"]: span[string] {
+      draft.begin(1, "one two", [])
+      let a = draft.area.!
+      a.moved(4)
+      assert(draft.panel-input(key, false, 32))
+      assert(a.text().matches("one \ntwo"))
+      assert-equals(a.view().cursor, 5)
+      input(draft.&, ["<C-z>"])
+      assert(a.text().matches("one two"))
+      assert-equals(a.view().cursor, 4)
+    }
+  }
+
   fn(test-runtime) the-query-preview-and-selection-are-separate-from-the-undo-tree() {
     let draft = state.0
     defer draft.close()

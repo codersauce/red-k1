@@ -131,6 +131,12 @@ ns for state {
       return true
     }
     if paste return false
+    // A draft owns its newline keys even if the panel offers an Alt
+    // shortcut or global plugin command on the same keystroke.
+    if key == "<A-Enter>" or key == "<S-Enter>" or key == "<C-j>" {
+      let _ = self.key(key, false, width)
+      return true
+    }
     if key == "<C-r>" {
       self.status = ""
       s.open = true
