@@ -26784,7 +26784,7 @@
       "tests/parity/panel_selection.py#\"drag\":",
       "tests/parity/panel_selection.py#\"drag-adjust\":",
       "tests/parity/panel_clipboard.py#button(c, \"Drag\"",
-      "tests/parity/panel_clipboard.py#expect(\"fir\", lines, \"first\")"
+      "tests/parity/panel_clipboard.py#def expect(*values):"
     ]
   },
   "tests-tests/tests/editing.rs:1064/mouse_selection_clamps_blank_space_below_eof_to_the_source_line_end": {
@@ -26815,7 +26815,7 @@
       "tests/parity/panel_selection.py#\"drag\":",
       "tests/parity/panel_selection.py#\"drag-adjust\":",
       "tests/parity/panel_clipboard.py#button(c, \"Drag\"",
-      "tests/parity/panel_clipboard.py#expect(\"fir\", lines, \"first\")"
+      "tests/parity/panel_clipboard.py#def expect(*values):"
     ]
   },
   "tests-tests/tests/editing.rs:1078/mouse_selection_drag_past_a_line_end_includes_its_newline": {
