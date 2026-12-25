@@ -270,6 +270,62 @@
       assert-equals(disk/read(path, 100).!.content, "a🌊b\n")
     }
 
+    fn(test-runtime) a-text-only-request-rechecks-the-unopened-file-before-adding-a-buffer() {
+      let root = disk/temporary-directory("red-lsp-hidden").!
+      defer { let _ = files/remove-dir(root).! }
+      let path = "$root/other"
+      let a = editor/new()
+      defer editor/destroy(a)
+      let active = a.install("$root/original", "preserved", :none)
+      let _ = entry(path, "abc")
+      defer { let _ = files/remove(path) }
+      let batch = setup(root)
+      defer batch.close()
+      let patch = change(.0, .{ line = 0, character = 3 }, "proposed")
+      let _ = batch.change(a, .{ path, version = :null, edits = [patch] }).!
+      let _ = entry(path, "other writer")
+      assert(batch.publish() is :err _)
+      assert-equals(a.buffers.len, 1)
+      assert-equals(a.active().data.id, active.data.id)
+      assert(a.text().matches("preserved"))
+      assert-equals(disk/read(path, 100).!.content, "other writer")
+    }
+
+    fn(test-runtime) a-permission-change-cancels-a-move-and-protects-a-later-writer-on-rollback() {
+      let root = disk/temporary-directory("red-lsp-mode").!
+      defer { let _ = files/remove-dir(root).! }
+      let a = editor/new()
+      defer editor/destroy(a)
+      let name = "$root/source"
+      let dest = "$root/target"
+      let _ = entry(name, "before")
+      defer { let _ = files/remove(name); let _ = files/remove(dest) }
+      let first = setup(root)
+      defer first.close()
+      let src = first.resolve(a, name).!
+      let to = first.resolve(a, dest).!
+      let _ = first.place(to, :some src, :null).!
+      let fd = src.slot.open()
+      assert(fd >= 0)
+      defer { let _ = disk/os/close(fd) }
+      assert-equals(disk/unix/set-mode(fd, 256), 0)
+      assert(first.publish() is :err _)
+      assert-equals(src.slot.mode().!, 256)
+      assert(disk/os/kind(dest.to-c()) == -2)
+
+      let second = setup(root)
+      defer second.close()
+      let here = second.resolve(a, name).!
+      let there = second.resolve(a, dest).!
+      let changes = journal.0
+      assert(changes.move(here.slot.&, there.slot.&))
+      assert-equals(disk/unix/set-mode(fd, 384), 0)
+      assert(not changes.rollback())
+      assert-equals(there.slot.mode().!, 384)
+      assert-equals(disk/read(dest, 100).!.content, "before")
+      assert(disk/os/kind(name.to-c()) == -2)
+    }
+
     fn(test-runtime) an-edit-cannot-follow-an-old-instance-or-a-newer-generation() {
       let root = disk/temporary-directory("red-lsp-origin").!
       defer { let _ = files/remove-dir(root).! }

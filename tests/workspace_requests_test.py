@@ -105,6 +105,21 @@ class WorkspaceRequestsTest(unittest.TestCase):
                 self.assertEqual(data["files"][0], data["files"][1])
                 self.assertEqual(set(data["files"][0]), {START, "other.txt"})
 
+    def test_failed_file_operations_identify_the_rejected_component(self):
+        from parity.workspace_files import trial
+
+        for name, reason in [
+            ("ancestor", "contains a symlink: ~/project/nested/inside"),
+            ("symlink", "contains a symlink: ~/project/new.txt"),
+            ("fifo", "not a regular file: ~/project/new.txt"),
+            ("directory", "not a regular file: ~/project/new.txt"),
+            ("large", "exceeds 16777216 bytes: ~/project/new.txt"),
+        ]:
+            with self.subTest(case=name):
+                applied, message = trial(BINARY, False, name)
+                self.assertFalse(applied)
+                self.assertIn(reason, message)
+
     def test_protocol_rejects_links_and_protected_names_before_mutating_a_batch(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
             home = Path(tmp).resolve()

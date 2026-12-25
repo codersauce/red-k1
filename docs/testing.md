@@ -177,6 +177,8 @@ The first command checks replies, document versions, the first three styled rows
 
 Run `python3 tests/parity/workspace_ranges.py .cache/editor-update/target/release/red` to check dense UTF-16 edits, including reverse order, many insertions at one position, CRLF, split surrogates and a failure after a valid batch. This test verifies the notification contents, saved bytes and undo separately.
 
+Run `python3 tests/parity/workspace_files.py .cache/editor-update/target/release/red` on macOS or Linux to compare file identity, permissions, symlinks, a named pipe, invalid text and the aggregate edit budget. The [file checks](../tests/parity/workspace_files.py) use temporary projects and also verify the rejection reason.
+
 Use [the K1 tests](../tests/workspace-requests.k1) for directory replacement, hard links and rollback under a competing writer. The [process tests](../tests/workspace_requests_test.py) exercise real server messages, including typing between updates. No live account or external service is needed.
 
 ## Check live language servers

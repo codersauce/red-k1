@@ -19,6 +19,28 @@ fn anchored(ws: file-op/workspace): bool {
   }
 }
 
+// Diagnose a rejected component relative to its parent. Only test for a
+// link after the no-follow open failed. Never follow it to learn the type.
+#if (not params.windows) fn is-link(fd: i32, name: string): bool {
+  let byte: u8 = 0
+  file-op/unix/read-link(fd, name.to-c(), byte.&.as[ptr], 1) >= 0
+}
+
+#if (not params.windows) fn linked-parent(ws: file-op/workspace, parent: string): ?string {
+  let fd = disk/beneath(ws.root, "", disk/DIRECTORY)
+  if fd < 0 return :none
+  defer { let _ = disk/os/close(fd) }
+  let path = ws.root
+  for part in parent.split("/") {
+    let next = disk/os/open-at(fd, part.to-c(), disk/DIRECTORY)
+    path = directory/join(path, part)
+    if next < 0 return if is-link(fd, part) :some path else :none
+    let _ = disk/os/close(fd)
+    fd = next
+  }
+  :none
+}
+
 type slot = { parent: *folder, leaf: string, expected: ?disk/stamp }
 
 ns for slot {
@@ -35,7 +57,15 @@ ns for slot {
   fn read(*self): result[?disk/stamp, string] {
     let fd = self.open()
     if fd == -2 return :ok :none
-    if fd < 0 return :err "Cannot open workspace file: ${self.leaf}"
+    if fd < 0 {
+      let path = self.parent.path(self.leaf)
+      #if (not params.windows) {
+        if is-link(self.parent.fd, self.leaf) return :err "LSP workspace path contains a symlink: $path"
+        // rk_fstat returns -EINVAL for a directory, FIFO or device.
+        if fd == -22 return :err "LSP workspace path is not a regular file: $path"
+      }
+      return :err "Cannot open workspace file: $path"
+    }
     defer { let _ = disk/os/close(fd) }
     let info = disk/stamp.0
     if disk/os/stat-fd(fd, info.&) < 0 return :err CHANGED
@@ -165,6 +195,11 @@ ns for plan {
     let parent = file-op/parent(name)
     for dir in self.parents { if dir.name == parent return :ok dir }
     require folder/open(self.workspace, parent) is :some handle else {
+      #if (not params.windows) {
+        if linked-parent(self.workspace, parent) is :some path {
+          return :err "LSP workspace path contains a symlink: $path"
+        }
+      }
       return :err "LSP resource parent directory does not exist: ${self.workspace.absolute(parent)}"
     }
     let result = mem/current-arena().new(handle)

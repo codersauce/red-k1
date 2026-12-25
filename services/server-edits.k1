@@ -124,7 +124,9 @@ ns for plan {
       #if params.windows {
         return :err "Unopened workspace edits require relative file handles"
       } else {
-        if stamp.bytes > disk/WORKSPACE_LIMIT return :err "Workspace file exceeds the edit budget"
+        if stamp.bytes > disk/WORKSPACE_LIMIT {
+          return :err "LSP workspace file exceeds ${disk/WORKSPACE_LIMIT} bytes: $path"
+        }
         let _ = self.charge(stamp.bytes).try
         file.current = :some self.allocate(:none, :some file.slot.&).try
       }
