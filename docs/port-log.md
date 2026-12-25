@@ -235,6 +235,8 @@ The separate build also matched five loopback stages per protocol in strict mode
 
 In a separate Rust-only run, 72 filtered unit tests passed. These covered 43 Markdown image tests, 19 `unicode_utils` tests and ten `render_buffer` tests.
 
+The frozen Apple Silicon archive at `2c40666` (terminal SHA-256 prefix `8f93ff4125fa`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,080 tests in each ordinary, optimized and sanitizer run. Of 651 process tests, 648 passed and three skipped in 276.785 seconds. The signed desktop passed hidden AppKit checks with a 1080×680 capture. The benchmark took 1,886 ms for 100,000 moves and redraws with a guest active.
+
 ### Sizing Sixel images to the terminal grid
 
 At `49ed430` (tree `1d5e03e6`), the [Sixel encoder](../terminal/sixel.k1) sends images at their display size in bands of up to six pixel rows. It replaces the earlier `Pq` header with explicit image dimensions and stops after the final band without advancing the display. The Mac development checks covered a default 160×160 image, a 500×240 image and a 495×234 image for measured 9×18 cells. K1 passed 19 focused sanitizer checks and 1,079 tests in the full sanitizer run.
@@ -254,6 +256,8 @@ At `49ed430` (tree `1d5e03e6`), the [Sixel encoder](../terminal/sixel.k1) sends 
 | 4096×3840 of 4096×4096 | 76,677,120 | 203,948,032 | 745,914 | `8a05cc29a785` |
 
 These are whole-process samples. They do not isolate the encoder’s contribution or measure latency or physical display behavior.
+
+The frozen `49ed430` Mac terminal (`ea7983626c28`) separately matched all 50 Sixel and 50 iTerm2 stages in strict mode against `840870e50860`. The HTTP loopback test matched five stages per protocol.
 
 ### Restoring the terminal when an output reader stalls
 
@@ -1019,6 +1023,15 @@ At 05:54:58–05:55:45 UTC on December 25, the source review found [PR #590](htt
 At 06:09 UTC, a separate dependency check for `8af4e5f5` found no `detty` package in the configured Cargo registry. That revision requires exactly 0.1.0.
 
 At 06:55:03–06:55:46 UTC on December 25, a source review found two more commits after `8af4e5f5`. [PR #593](https://github.com/codersauce/red/pull/593) (`dcd769fe`) addressed terminal shutdown when output blocks. [PR #595](https://github.com/codersauce/red/pull/595) (`49ded77d`) changed Sixel image proportions. The lockfile stayed unchanged. The `cargo tree --locked` checks still lacked `merman` 0.13.1 at `8af4e5f5` and `49ded77d`, and Vimlet 0.2.2 at `77c52609`. Of the 11 tracked reports, only #551 and #552 remained open. The comparison target stayed at `80d78e10`.
+
+At 07:55:01–07:55:50 UTC on December 25, main had advanced four commits and 139 changed files beyond `49ded77d`. The source review covered the following.
+
+- [PR #596](https://github.com/codersauce/red/pull/596) (`95317fb3`) changed comments and Copilot behavior.
+- [PR #587](https://github.com/codersauce/red/pull/587) (`9ca8e4c1`) changed terminal handling.
+- [PR #591](https://github.com/codersauce/red/pull/591) (`e377d27e`) changed Insert mode.
+- [PR #592](https://github.com/codersauce/red/pull/592) (`627a57d8`) changed pictures and the API.
+
+The `cargo tree --locked` checks still lacked `merman` 0.13.1 at `627a57d8` and `49ded77d`, and Vimlet 0.2.2 at `77c52609`. Only #551 and #552 remained open among the 11 reports. The editor comparison target stayed at `80d78e10`.
 
 ### Editing a multiline draft
 
