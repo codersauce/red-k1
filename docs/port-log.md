@@ -202,6 +202,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Returning to a wrapped selection in a Helix pane
+
+At `64641195` (tree `b14c8653`), refocusing a wrapped Helix pane reveals its own selection without moving the other pane. Undo preserves the horizontal offset in display columns. Two new [scroll tests](../tests/scroll.k1) initially found the cursor on row 4 instead of 7 and a restored byte offset of zero instead of 126. The Mac development build passed all 31 scroll tests, optimized self-check, `make check` and 1,268 sanitizer tests.
+
+**With `split_keep_view = true`.** Against the [combined scrolling build](#upstream-source-and-dependency-check) (`01912d1f39a5`), 192 [wrapped split histories](../tests/parity/wrapped_splits.py) matched 4,020 frames directly. Twelve Vim first-row controls in three cases brought the total to 4,032 frames. All 384 writes per editor matched. The earlier 194 split histories also matched 4,467 screens and 388 writes per editor.
+
+The exploratory Helix subset initially differed on 92 of 2,064 frames in 49 of 96 histories. An intermediate change reduced this to 20 frames in five histories. The final comparison in that subset had no differences.
+
+**With the default setting.** Against each of the complete Rust terminal (`7f2a213e0d81`) and published Red 0.17.0, 18 of 96 Helix histories still differed on 26 of 2,064 frames. All 192 writes per editor matched. One frame at 60×15 still differed against `e1e8aebbdf44`, the isolated build with the #596 and #616 changes. The separate 26 pinned split histories matched 699 screens and 52 writes per editor against each older reference.
+
+**Other Helix comparisons.** A launcher naming a missing `helix_selection` module ran no cases. The corrected development run passed 33 of 33 groups against `7f2a213e0d81`.
+
+- The view suite checked 436 direct screens, 52 separate #548 marker controls and six saves per editor.
+- Twelve history workflows checked 102 control screens, 12 corrected commands and 24 exact saves per editor.
+- Wheel input matched 258 screens directly with 68 controls and 80 saves per editor. The 88 pane cases matched 1,024 screens and 172 saves per editor.
+
+The standalone clipboard run covered 38 cases with 306 direct matches, nine no-value checks and 135 ordered effects. Three client and owner pairings checked 15 terminal frames, four private OSC 52 writes and two saves.
+
 ### Keeping wrapped typing in view through Escape and undo
 
 At `c0c5ae65` (tree `26de0a13`), Insert mode uses available screen rows as text wraps. Escape reapplies the Normal-mode margin. On undo, K1 fits that margin and checks the preceding segment when a wide character wrapped early.
@@ -249,6 +267,8 @@ The final development [target checks](../tests/parity/wrapped_targets.py) repeat
 Nine further split histories at 96×19, 60×15 and 40×10 went from three display differences to none. All 18 writes per editor matched throughout, including undo.
 
 **Open exploratory cases.** In 96 wider Vim split histories, the number with differing displays fell from 19 to five. The differing frames fell from 194 of 1,968 to 36. Saved files matched. Insertion and undo in narrow panes need further checks. A separate earlier Helix probe found 92 differing frames across 49 of 96 histories. The final Vim change did not establish the Helix result.
+
+The [later Helix split checks](#returning-to-a-wrapped-selection-in-a-helix-pane) repeated the 96 histories and distinguished the opt-in result from the remaining default-setting differences.
 
 **Earlier comparisons against the pinned terminal.** Before the final margin adjustment, the Mac build passed 57 of 57 groups against `7f2a213e0d81`. An earlier grouping of 41 gave the same counts.
 
