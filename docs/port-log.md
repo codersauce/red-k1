@@ -248,6 +248,8 @@ The archive also repeated the following checks against the separate wrapped-line
 - All 194 split histories matched 4,467 styled screens and 388 saves per editor.
 - Ten strict long-line histories matched 67 screens and eight saves per editor. The last and middle jump cases in strict mode matched eight screens and four saves per editor.
 
+Static checks at `39b2705c` verified x86-64 architecture and local signatures for the Intel Mac terminal (`fd9b1b500e8e`) and desktop (`f012ed8df5cc`). The Windows x64 console (`f071f2654728`) and desktop (`44cabd74544e`) passed DLL, resource and subsystem checks. These checks did not launch the binaries.
+
 ### Sending a Kitty image placement before its text cells
 
 At `d0741246` (tree `a3fa607a`), K1 sends the virtual Kitty image upload and placement before the changed text rows in the same synchronized terminal update. Cursor-based graphics still follow the rows. A new [private terminal check](../tests/terminal_viewers_test.py) failed in both explicit and automatic mode before the change, then passed in both. It verifies the upload, placement and all 128 cells bearing the image ID in the raw output.
