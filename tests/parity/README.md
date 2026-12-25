@@ -477,6 +477,8 @@ Run `python3 tests/parity/vim_clipboard.py .cache/editor-update/target/release/r
 
 [Helix paste](helix_paste.py) checks counts during Space, window, view, match and bracket prefixes. It compares every styled screen, the following movement and the exact file before and after undo. The client checks that only the explicit clipboard commands send the two selected fragments.
 
+[Helix register copy](helix_register_copy.py) drives `copy_between_registers` through the palette in a private session. Check the source and destination prompts, selection extension after the dialog, exact clipboard messages and saved bytes before and after undo. For missing or rejected sources, compare the protected result with an explicit cancellation. Add `--strict` to require identical screens throughout. The in-memory client never touches the desktop clipboard.
+
 [Mouse counts](mouse_counts.py) sends a single press and release after a numeric prefix. K1 should perform the next edit once at the new position. Check the mode and both saved files against genuine multiple clicks and an independent single click without digits. Add `--strict` to expose differences from the reference.
 
 [Tree counts](tree_counts.py) waits for each owner to publish the file before sending input to NeoTree. It checks Escape, closing the tree, a row movement and returning with Ctrl-W. The pinned Vim owner can carry a digit into the file. The driver checks both saved versions and undo. Use `--strict` to report those deletes or the lingering indicators in [the panel comparison](neotree.py).

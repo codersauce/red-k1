@@ -116,6 +116,122 @@
 }
 
 #if k1/test ns test-helix-clipboard {
+  fn(test-runtime) copy-takes-a-snapshot-before-the-destination-key() {
+    let baseline = lifetime/census/live
+    let a = fixture()
+    let live: size = 0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.hx.store("λ", ["a", "bb"])
+      a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+      a.event(:key "λ")
+      a.hx.store("λ", ["changed"])
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(a.hx.register-prompt, "Copy into register")
+      a.event(:key "λ")
+      assert-equals(a.msg, "yanked 2 values from register λ to λ")
+      assert-equals(string/join(a.hx.stored("λ"), "/"), "a/bb")
+      a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+      a.event(:key ".")
+      a.event(:key "<Esc>")
+      assert(a.hx.register-prompt.is-empty())
+      if i == 0 { live = lifetime/census/live }
+      assert-equals(lifetime/census/live, live)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) copying-to-a-clipboard-waits-for-the-write-acknowledgement() {
+    let a = fixture()
+    defer editor/destroy(a)
+    let initial = a.active().data.revision
+    let joined = string/join(["a", "bb"], clipboard/SEPARATOR)
+    a.clip.system.replace(["prior"])
+    for refuse in [true, false]: span[bool] {
+      let mark = mem/current-arena().mark()
+      a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+      a.event(:key ".")
+      a.event(:key "+")
+      mem/current-arena().pop-to-mark(mark)
+      assert(a.clip.transfer.writing())
+      assert-equals(a.clip.transfer.text(), joined)
+      assert-equals(a.clip.system.values.[0], "prior")
+      if refuse {
+        a.clipboard-reply(:err "denied")
+        assert-equals(a.msg, "Clipboard write failed: denied")
+      } else {
+        a.clipboard-reply(:ok :none)
+        assert-equals(a.msg, "yanked 2 values from register . to +")
+        assert-equals(a.clip.system.values.len, 2)
+      }
+    }
+    a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+    a.event(:key "+")
+    a.clipboard-reply(:ok :some joined)
+    a.event(:key "b")
+    assert-equals(a.hx.stored("b").len(), 2)
+    assert-equals(a.msg, "yanked 2 values from register + to b")
+    assert-equals(a.active().data.revision, initial)
+  }
+
+  fn(test-runtime) copying-a-missing-clipboard-preserves-the-other-register() {
+    let a = fixture()
+    defer editor/destroy(a)
+    a.hx.store("d", ["keep"])
+    for answer in [:none, :some ""]: span[?string] {
+      for destination in ["d", "*"]: span[string] {
+        a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+        a.event(:key "+")
+        assert(a.clip.transfer.active() and not a.clip.transfer.writing())
+        a.clipboard-reply(:ok answer)
+        a.event(:key destination)
+        assert(not a.clip.transfer.active())
+        assert-equals(a.hx.stored("d").[0], "keep")
+        assert(not a.active().data.dirty)
+        a.event(:key "<Esc>")
+      }
+    }
+    a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+    a.event(:key "*")
+    a.clipboard-reply(:err "denied")
+    a.event(:key "d")
+    assert(not a.active().data.dirty)
+    a.event(:key "<Esc>")
+    a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+    a.event(:key "+")
+    a.event(:key "l")
+    a.clipboard-reply(:ok :some "must not replace d")
+    assert(a.hx.register-prompt.is-empty())
+    assert-equals(a.hx.stored("d").[0], "keep")
+  }
+
+  fn(test-runtime) failed-copy-does-not-hand-the-next-register-to-the-document() {
+    let a = fixture()
+    defer editor/destroy(a)
+    for source in ["x", "\"", "λ"]: span[string] {
+      a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+      a.event(:key source)
+      assert(a.blocked-input.non-empty())
+      a.event(:key "d")
+      a.event(:paste "must not insert")
+      assert(not a.active().data.dirty)
+      a.event(:key "<Esc>")
+      assert(a.blocked-input.is-empty())
+    }
+    // A synthetic name cannot grant a clipboard operation.
+    a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+    a.key("+")
+    assert(not a.clip.transfer.active())
+    a.event(:key "<Esc>")
+    a.mapped-action(:str "FelixCopyBetweenRegisters", 0)
+    a.event(:key ".")
+    a.key("*")
+    assert(not a.clip.transfer.active())
+    assert(a.error)
+  }
+
   fn(test-runtime) history-uses-a-fresh-read-before-each-write() {
     let a = fixture()
     defer editor/destroy(a)

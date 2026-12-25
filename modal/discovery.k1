@@ -195,7 +195,7 @@ ns for app {
       "Quit" -> self.request-quit(value/yes(argument, false)),
       "FelixSymbolHighlights" -> self.request-language(:highlights, ""),
       "FelixFormatRange" -> self.request-language(:range-format, ""),
-      "FelixCopyBetweenRegisters" -> { self.hx.register-prompt = "Copy from register" },
+      "FelixCopyBetweenRegisters" -> self.hx-begin-copy(),
       _ -> { return self.window-action(name, argument) }
     }
     true

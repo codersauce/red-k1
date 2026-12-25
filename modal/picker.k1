@@ -4,6 +4,7 @@ ns editor
 // that pane visible while the filter owns the keys.
 fn pane-mode(a: *app): mode {
   if a.mode is :picker and a.chooser.kind is :mapped return a.chooser.mapped.origin
+  if a.mode is :picker and a.chooser.kind is :commands and a.prompts.resume-select return :visual
   a.mode
 }
 
@@ -163,7 +164,7 @@ ns for app {
       let colon = (spec.colon ? "").copied()
       let action = std/json/parse[std/json/json](std/json/to-string(spec.action)).!
       p.close()
-      self.normal()
+      self.leave-prompt()
       self.execute-discovered(action, colon)
       return
     }
@@ -269,7 +270,7 @@ ns for app {
     let insert = self.chooser.insert
     self.chooser.close()
     if insert { self.mode = :insert; self.clamp(true) }
-    else self.normal()
+    else self.leave-prompt()
   }
 
   fn picker-key(*self, key: string) {

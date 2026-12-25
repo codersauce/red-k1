@@ -18,9 +18,15 @@ ns for slot {
 }
 
 ns for helix {
+  fn clear-copy(*self) {
+    self.copy-source.memory.release()
+    self.copy-source = .0
+  }
+
   fn release-registers(*self) {
     for i in 0.until(self.slots.len) { self.slots.[i].memory.release() }
     self.reg.memory.release()
+    self.clear-copy()
     self.slot-storage.release()
     self.search-storage.release()
   }
@@ -30,7 +36,11 @@ ns for helix {
   }
 
   fn storage(*self, name: string, create: bool): ?*slot {
-    if name == "\"" return :some self.reg.&
+    if name == "\"" {
+      if create { self.reg.name = "\"" }
+      if self.reg.name.is-empty() return :none
+      return :some self.reg.&
+    }
     for i in 0.until(self.slots.len) {
       if self.slots.[i].name == name return :some self.slots.[i].&
     }
@@ -62,7 +72,7 @@ ns for helix {
 
   fn register-previews(*self): span[slot] {
     let entries: list[slot] = []
-    if self.reg.values.non-empty() entries.append(self.reg | .{ name = "\"" })
+    if self.reg.name.non-empty() entries.append(self.reg)
     let history: ?slot = :none
     for entry in self.slots {
       if entry.name == "/" { history = :some entry }
@@ -78,7 +88,15 @@ ns for helix {
 
 ns for app {
   fn hx-values(*self, name: string): span[string] {
-    if name == "%" return [self.active().file.path]
+    if name == "%" {
+      let path = self.active().file.path
+      if path.is-empty() return ["[scratch]"]
+      if path.starts-with("${self.root}/") return [display-name(self.root, path)]
+      if std/sys/env("HOME") is :some home and home.non-empty() and path.starts-with("$home/") {
+        return ["~${path.drop(home.len())}"]
+      }
+      return [path]
+    }
     if name == "_" return []
     if name == "." or name == "#" {
       let result: list[string] = []
@@ -93,27 +111,70 @@ ns for app {
 }
 
 ns for app {
+  fn hx-begin-copy(*self) {
+    if not self.hx.enabled return
+    let _ = self.hx-set()
+    self.hx.clear-copy()
+    self.hx.register-prompt = "Copy from register"
+  }
+
+  // The destination is a later event. Freeze both the name and the
+  // fragments now, including selection text and clipboard replies.
+  fn hx-copy-source(*self, name: string, values: span[string]) {
+    let source = self.hx.copy-source.&
+    source.replace(values)
+    source.name = name.copied-in(source.memory.space())
+    self.hx.register-prompt = "Copy into register"
+  }
+
+  fn hx-copied(*self, source: *slot, dest: string) {
+    let n = source.values.len
+    let plural = if n == 1 "" else "s"
+    self.notice("yanked $n value$plural from register ${source.name} to $dest")
+  }
+
+  fn hx-copy-destination(*self, name: string) {
+    let h = self.hx.&
+    defer h.clear-copy()
+    if name.is-empty() return
+    if name == "#" or name == "." or name == "%" {
+      self.notice("Register $name does not support writing")
+      return
+    }
+    let source = h.copy-source.&
+    if name == "+" or name == "*" {
+      self.hx-transfer(name, :copy-into, 1, source.values.as-span())
+      return
+    }
+    self.hx-copied(source, name)
+    if name == "_" return
+    // The pending copy already owns each fragment. Only the destination
+    // name belongs to the register table, even on a self-copy.
+    let target = h.storage(name, true).!
+    target.memory.release()
+    target.* = source.* | .{ name = target.name }
+    source.* = .0
+  }
+
   fn hx-register-key(*self, key: string) {
     let h = self.hx.&
     let name = hx-argument(key)
     let request = h.register-prompt
     h.register-prompt = ""
+    if request == "Copy into register" { self.hx-copy-destination(name); return }
     if name.is-empty() return
     if request is {
       "Select register" -> { h.slot = h.slot-storage.store(name) },
       "Copy from register" -> {
-        if name != "_" and name != "#" and name != "." and name != "%" and
-           h.storage(name, false).is-none() { self.warn("Register $name is empty"); return }
-        h.copy-source = h.source-storage.store(name)
-        h.register-prompt = "Copy into register"
-      },
-      "Copy into register" -> {
-        if name == "#" or name == "." or name == "%" {
-          self.warn("Register $name does not support writing")
-          return
-        }
-        h.store(name, self.hx-values(h.copy-source))
-        h.copy-source = ""
+        if name == "+" or name == "*" {
+          self.hx-clipboard(name, :copy-from, 1)
+        } else if name != "_" and name != "#" and name != "." and name != "%" and
+                  h.storage(name, false).is-none() {
+          // A physical destination can already be queued. A failed
+          // scripted command must also stop its own replay.
+          if self.direct-command-input() self.hold-input("Esc to resume · Register is empty")
+          else self.refuse-command("register $name is empty")
+        } else self.hx-copy-source(name, self.hx-values(name))
       },
       "Insert register" -> {
         if name == "+" or name == "*" self.hx-clipboard(name, :insert, 1)
@@ -135,5 +196,6 @@ ns for app {
     self.hx.slot = ""
     self.hx.labels.clear()
     self.hx.register-prompt = ""
+    self.hx.clear-copy()
   }
 }

@@ -26,7 +26,7 @@ type operation = either(u8) {
   vim-register({ name: string, multiple: bool }),
   yank, yank-primary, delete, change, before, after, replace, insert,
   query, repeat-search(bool), check-history(bool), write-history(bool),
-  play-macro, record-macro
+  play-macro, record-macro, copy-from, copy-into
 }
 type transfer = {
   operation,
@@ -42,7 +42,8 @@ ns for transfer {
 
   fn writing(*self): bool {
     self.operation is :yank or self.operation is :yank-primary or self.operation is :delete or
-    self.operation is :change or self.operation is :write-history _ or self.operation is :record-macro
+    self.operation is :change or self.operation is :write-history _ or self.operation is :record-macro or
+    self.operation is :copy-into
   }
 
   fn text(*self): string { string/join(self.fragments.values.as-span(), SEPARATOR) }

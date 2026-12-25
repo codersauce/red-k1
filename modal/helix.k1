@@ -11,7 +11,6 @@ type helix = {
   slot-storage: lifetime/bytes,
   search-storage: lifetime/bytes,
   recording-storage: lifetime/bytes,
-  source-storage: lifetime/bytes,
   waiting-storage: lifetime/bytes,
   trails: array[trail, 63],
   pairs: list[pair],
@@ -26,7 +25,7 @@ type helix = {
   repeating: bool,
   more: bool,
   last: hx-insert-history,
-  copy-source: string,
+  copy-source: slot,
   sticky: bool,
   labels: list[directed],
   group: size,
@@ -93,7 +92,6 @@ ns for helix {
     self.release-registers()
     self.close-query()
     self.recording-storage.release()
-    self.source-storage.release()
     self.waiting-storage.release()
     self.motion-memory.release()
     self.memory.release()

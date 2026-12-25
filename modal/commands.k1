@@ -397,17 +397,18 @@ ns for app {
     if mode is :command and not self.hx.enabled { self.view().preferred = :unset }
     self.prompts.cycle.clear()
     self.prompts.skip = false
-    self.prompts.resume-select = self.hx.enabled and mode is :command and self.mode is :visual
+    let commands = mode is :command or (mode is :picker and self.chooser.kind is :commands)
+    self.prompts.resume-select = self.hx.enabled and commands and self.mode is :visual
     self.reset-keys()
     self.mode = mode
     self.prompt = self.prompt-storage.store(initial)
     self.prompt-at = initial.len()
   }
 
-  // Helix keeps its directed selections while the command line has focus.
+  // Both the command line and the palette suspend Helix Select mode.
   fn leave-prompt(*self) {
     self.prompts.registration.clear()
-    let select = self.mode is :command and self.prompts.resume-select
+    let select = (self.mode is :command or self.mode is :picker) and self.prompts.resume-select
     self.prompts.resume-select = false
     self.normal()
     if select { self.mode = :visual }

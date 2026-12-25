@@ -32,9 +32,24 @@ ns for app {
     self.hx-transfer(name, op, count, [])
   }
 
+  // A failed source read leaves a destination key in the input stream.
+  // Never let that key start a deletion or enter Insert in the document.
+  fn hx-copy-unavailable(*self) {
+    self.hx.playback.cancel()
+    self.hold-input("Esc to resume · No clipboard text to copy")
+  }
+
   fn hx-transfer(*self, name: string, op: clipboard/operation, count: size, supplied: span[string]) {
     self.hx.slot = ""
     self.reset-keys()
+    if op is :copy-from or op is :copy-into {
+      let direct = self.direct-command-input()
+      if (not direct) or self.clipboard-mode() == "none" {
+        if (op is :copy-from) self.hx-copy-unavailable()
+        else self.refuse-command(if direct "Clipboard is disabled" else "Clipboard copy requires a direct key")
+        return
+      }
+    }
     if not value/yes(value/nested(self.config, "clipboard", "enabled"), true) {
       self.hx.playback.cancel()
       self.notice("Clipboard is disabled")
@@ -42,7 +57,8 @@ ns for app {
     }
     let c = self.clip.&
     if c.transfer.active() or c.receipt.owner.non-empty() {
-      self.say("A clipboard operation is already pending")
+      if (op is :copy-from) self.hx-copy-unavailable()
+      else self.say("A clipboard operation is already pending")
       return
     }
     self.refresh-clipboard-access()
@@ -59,7 +75,7 @@ ns for app {
     }
     if t.writing() {
       let source = self.hx-set()
-      let values: span[string] = if supplied.non-empty() supplied
+      let values: span[string] = if (supplied.non-empty() or op is :copy-into) supplied
         else if (op is :yank-primary) [hx-fragment(self.text(), source.active())]
         else self.hx-values(".")
       let size = (values.len() - 1).max(0) * clipboard/SEPARATOR.len()
@@ -68,7 +84,10 @@ ns for app {
         self.clipboard-reply(:err "clipboard write exceeds 1 MiB")
         return
       }
-      t.fragments.replace(values)
+      if op is :copy-into {
+        t.fragments = self.hx.copy-source
+        self.hx.copy-source = .0
+      } else t.fragments.replace(values)
       if c.remote and not c.capabilities.acknowledge {
         // Older protocol 5 clients only accept the deferred write effect.
         self.copy-text(t.text())
@@ -89,6 +108,7 @@ ns for app {
   fn hx-register-reply(*self, t: *clipboard/transfer, result: result[?string, string]) {
     let c = self.clip.&
     require result is :ok value else {
+      if t.operation is :copy-from { self.hx-copy-unavailable(); return }
       self.hx.playback.cancel()
       let action = if t.writing() {
         if (t.target is :primary) "Primary clipboard write" else "Clipboard write"
@@ -103,7 +123,9 @@ ns for app {
       saved.memory.release()
       saved.* = t.fragments
       t.fragments = .0
-      if t.operation is :record-macro {
+      if t.operation is :copy-into {
+        self.hx-copied(saved, name)
+      } else if t.operation is :record-macro {
         self.notice("Recorded to register [$name]")
       } else if t.operation is :write-history selected {
         if selected { self.hx.last-search = self.hx.search-storage.store(name) }
@@ -114,6 +136,12 @@ ns for app {
     let write-only = if (t.target is :primary) c.capabilities.primary is :write-only
                      else c.capabilities.system-write-only
     let fragments = c.fragments(t.target, value, write-only)
+    if t.operation is :copy-from {
+      if fragments.is-empty() or (fragments.len() == 1 and fragments.[0].is-empty()) {
+        self.hx-copy-unavailable()
+      } else self.hx-copy-source(name, fragments)
+      return
+    }
     if t.operation is :play-macro {
       self.hx-start-macro(name, fragments, t.count)
       return
