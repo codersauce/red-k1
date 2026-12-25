@@ -290,6 +290,10 @@ The frozen terminal digest was verified twice. All 11 path histories matched 28 
 
 The Intel Mac terminal and app (`83c701d60b6c`, `840bfdd0fbb9`) and the Windows x64 console and desktop (`7ecbbf37db17`, `4400f1d70637`) passed static checks without execution.
 
+**Windows under Wine 8.** An offline four-vCPU guest with 8 GiB of memory ran the same `eb84d451` Windows pair and verified seven hashes three times. The private smoke test covered protected saves, recovery, console Ex commands, Helix, Lua, plugins, session ownership and synthetic desktop input. The host checked the 1072×634 frame (`bb1cfdd1a829`) and 160×168 picture pixels (`480756410fc7`).
+
+The run also passed ten runtime export checks, seven filetype cases, bounded callbacks, language pack checks and cleanup across 26 folders. The starting, previous and latest generations were `1/1/2`, `2/3/4` and `4/4/5`. Recovery verified folder reuse, a preserved 1,010-byte draft and distinct `trial` and `Trial` names. The run did not exercise native Windows, network shares or the preview path checks specifically.
+
 ### Checking Git directory pointers before automatic discovery
 
 At `621f8b84` (tree `b941d6bf`), K1 checks the spelling of repository paths before following `.git` and `commondir` pointers. It accepts local paths and the project’s own Windows share. A pointer to a different share, an invalid or oversized pointer or a search starting inside a nested bare repository can leave automatic Git commands idle. K1 repeats the directory check before allowing a plugin process to run Git. A local `HEAD` can still provide the branch label. Explore can fall back to local files.
