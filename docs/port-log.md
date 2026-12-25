@@ -198,6 +198,14 @@ The [mapped viewport checks](../tests/parity/mapped_viewport.py) ran against com
 
 The final development comparison against the complete terminal passed 33 groups. These included 77 [scrolling histories](../tests/parity/scrolling.py) with 971 direct screen matches, three separate first-row checks and 24 saves.
 
+**Jumps on wrapped lines.** In the initial protocol v5 checks, 26 of 160 histories matched the expected positions across three steps. After all 160 matched, adding edits exposed 16 differences on undo screens even though all saved bytes matched.
+
+The final [wrapped jump tests](../tests/parity/wrapped_jumps.py) covered four terminal sizes, ten line lengths and four margins, plus two edit targets. Against each of the complete Rust terminal and published release, the 162 histories matched 806 frames directly and two more after scrolling the reference to reveal the target. Each editor made 324 verified writes. Each Rust reference made four extra writes. Before the last paging change, a strict run of the two targets matched six of eight frames and all four writes per editor.
+
+**Variable line lengths.** A separate exploration checked text and cursor position at 15 steps in each of 144 histories. It did not compare styles. Differences fell from 1,012 at `3816c65` to 98 in the final development comparison. All K1 edit targets were visible. Independent checks accounted for 78 corrected displays. The other 20 viewport differences remain open.
+
+Before the final refactor, all 98 positions were also checked by deleting with `x`, saving, undoing and saving again. K1 and both Rust terminals wrote identical bytes in that check.
+
 ### Keeping the next Vim edit on target after dragging in Insert mode
 
 Start with `abcdef`, press `i`, drag across `bcd` and press `d`. The file now reads `aef`. At `3816c65` (tree `02e11752`), Escape keeps the cursor on `e`, so the next `x` leaves `af`. The earlier K1 build left `ef`. A [focused test](../tests/text-mouse.k1) first found the cursor at offset zero instead of one.
