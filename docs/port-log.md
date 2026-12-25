@@ -197,6 +197,8 @@ Before the final changes to restoration, disabled input and status display, the 
 
 Against the complete Rust terminal, the final focused run covered 14 cases, 96 screens and 15 submissions per editor plus the extra keyboard control. It also repeated the Agent checks. K1 passed 1,013 sanitizer tests and 18 process tests.
 
+The Intel Mac and Windows x64 cross-builds at `c2491ca` passed static checks. The Mac terminal and desktop SHA-256 prefixes were `5c9948cbe798` and `eda4c684311b`. The Windows console and GUI prefixes were `b15bfa3352dd` and `a196f3234b5d`. These checks covered the binaries without launching them.
+
 ### Repeating a Vim replacement on a shorter row
 
 An earlier Mac development run for draft search passed 68 of 69 groups against the complete Rust `80d78e10` terminal (`7f2a213e0d81`). K1 showed an extra warning in `replace-count`. All 32 saves in that group matched.
@@ -204,6 +206,8 @@ An earlier Mac development run for draft search passed 68 of 69 groups against t
 At `486e022` (tree `c9a7e098`), a direct replacement still warns if it extends past the row. Dot silently skips that row and remembers the count. In the [new test](../tests/vim-repeat.k1), `3r` then Enter replaces three characters on the first row. Dot leaves `ef` intact and the next dot replaces the first three characters of `ghij`. Two undos restore the original file.
 
 The exact revision passed `make check`, self-check and 12 focused sanitizer tests. A Mac development build that also included pending history changes matched all 129 [repeat screens](../tests/parity/vim_repeat_writes.py) and all 54 saves per editor against each of the complete Rust terminal and published Red 0.17.0.
+
+The subsequent Mac run used the development executable and comparison scripts from `486e022` itself. All 69 groups passed against `7f2a213e0d81`, including the new `break-short` case.
 
 ### Using command bindings and searching an unsent draft
 
