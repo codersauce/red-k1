@@ -193,6 +193,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking the order of Vim clipboard data across multiple cursors
+
+The first 15 temporary Mac probes against each Rust reference matched 14 cases directly. All 15 matched the saved bytes and clipboard events. The test-only change at `2883936` added 11 permanent [Vim clipboard cases](../tests/parity/vim_clipboard.py), including ordered selections, skipped matches and pasting across two lines.
+
+The `2c40666` development build ran 100 histories against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run checked 1,183 styled frames, 109 clipboard effects and 200 saves per editor. These totals include two empty-paste controls and six separately checked selection frames. The clipboard stayed in memory.
+
+In strict mode, `multi-two-lines` differed on one highlight frame out of 12. The single read and both saves matched. K1 passed `make check` and 27 sanitizer tests.
+
 ### Preserving the bottom edge of a cropped image
 
 At `2c40666` (tree `f7dcabd0`), K1 [calculates the two visible edges](../screen/graphics.k1) before taking their difference. Rounding each row’s height first could discard the last pixels. In a 128-pixel image displayed over 15 rows, pressing `j` moved the crop start to pixel 8. The visible height increased from 112 to 120 pixels, reaching the bottom. In a 16-pixel image the start stayed at pixel 1 and the visible height increased from 14 to 15.
@@ -212,6 +220,8 @@ A separate `80d78e10` build combined the [Sixel changes from #595](#sizing-sixel
 | Sixel | 15 direct and 35 separate hash checks | 50 strict matches |
 
 The separate build also matched five loopback stages per protocol in strict mode. These results cover scene data and terminal streams. Physical displays remain untested.
+
+In a separate Rust-only run, 72 filtered unit tests passed. These covered 43 Markdown image tests, 19 `unicode_utils` tests and ten `render_buffer` tests.
 
 ### Sizing Sixel images to the terminal grid
 
@@ -347,7 +357,7 @@ The permanent [multiple-cursor suite](../tests/parity/multi_cursor.py) initially
 
 The final Mac development run passed all 17 groups against `7f2a213e0d81`. The 80 multiple-cursor write histories matched 699 styled screens and 160 saves per editor. Another 30 [Vim completion histories](../tests/parity/vim_multi_completion.py) matched 472 screens and 156 saves per editor.
 
-**Separate Rust tests.** At `80d78e10`, 15 filtered `multi_selection` library tests and all 70 locked `multi_cursor` integration tests (`8452c17d6d52`) passed without using the system clipboard. Cargo reproduced the [previously recorded Mac executable](#which-complete-mac-terminal-ran-each-comparison) `ebb6601deaa3`. The archived original `7f2a213e0d81` stayed available for comparisons.
+**Separate Rust tests.** At `80d78e10`, 15 filtered `multi_selection` library tests passed. The locked `multi_cursor` integration target (`8452c17d6d52`) passed 70 tests, comprising 42 multiple-cursor cases and 28 shared harness tests. Neither run used the system clipboard. Cargo reproduced the [previously recorded Mac executable](#which-complete-mac-terminal-ran-each-comparison) `ebb6601deaa3`. The archived original `7f2a213e0d81` stayed available for comparisons.
 
 ### Explaining a rejected workspace file operation
 
