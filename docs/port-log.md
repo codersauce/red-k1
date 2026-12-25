@@ -213,6 +213,10 @@ Sixteen new [hover histories](../tests/parity/helix_language.py) checked valid c
 | Final run against complete Rust `80d78e10` (`7f2a213e0d81`) | 10 | 49 | 238 | 3 | 79 | 6 |
 | Separate published Red 0.17.0 run | 7 | 25 | 131 | 1 | 48 | 2 |
 
+The same Mac development executable passed another 22 groups against `7f2a213e0d81`. The 92 [Matchit histories](../tests/parity/matchit.py) matched 563 grids directly, with four separate #535 controls and 184 saves per editor. The 13 [bracket filter histories](../tests/parity/bracket_filter.py) matched 140 grids and 26 saves per editor.
+
+**Apple Silicon archive.** The frozen `596024fb` build (terminal SHA-256 prefix `f770bb735920`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 K1 replays and 1,240 tests in each ordinary, optimized and sanitizer run. Of 656 process tests, 653 passed and three skipped in 284.977 seconds. Strict signature verification and hidden AppKit checks passed, including settings recovery and a 1080×680 capture. The benchmark took 1,956 ms for 100,000 moves and redraws with QEMU and comparisons running.
+
 ### Retrying formatting once on a plain write
 
 At `fe741798` (tree `17f2dc4f`), a plain write can retry formatting once if a language server returns overlapping ranges, points outside the draft or positions that split a UTF-16 character. The retry uses the same server and the original deadline. If the ranges are invalid again, K1 saves the unformatted draft and shows a short warning. Naming a destination explicitly, even the current file, cancels the write on invalid ranges. A malformed edit cannot trigger the fallback. Newer edits and competing disk changes can also cancel the write.
