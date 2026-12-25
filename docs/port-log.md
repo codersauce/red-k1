@@ -277,6 +277,10 @@ The unchanged archived terminal (`c51ea6d80865`) passed 34 of 34 groups against 
 
 The `9462f21e` Windows x64 console (`3b704e9a61ad`) and GUI (`5f1bb9d53a54`) passed subsystem, DLL and resource checks. The Intel Mac terminal (`f5da122f2fd7`) and desktop (`f43e5e0b5440`) also passed static checks. These checks did not run the applications.
 
+**Windows under Wine 8.** The offline guest verified seven hashes three times and ran the unchanged Windows pair. The standard smoke test passed, including the blocked worker, private console and pipe, Lua, authenticated session owner, desktop, seven language cases and tools. Recovery recorded starting, previous and latest generations of `2/2/3`, `3/4/5` and `5/5/6`. The checks covered preservation of a 1,010-byte draft, distinct `trial` and `Trial` folders and cleanup across 26 folders.
+
+The host verified the exported 1072×634 frame (`26b3d19ad87d`) and 160×168 picture (`874be2995dc7`) with the pixel checks. This run did not cover the progress action specifically or native Windows.
+
 ### Keeping Tab actions visible in a narrow hover
 
 At `7ee04348` (tree `57746dab`), the hover footer gives selection, Tab actions and scrolling priority over the longer F1 label. At widths of 53 through 61 columns, shortening “F1 shortcuts” to “F1” leaves room for “Tab actions.”
