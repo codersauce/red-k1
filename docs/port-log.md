@@ -199,6 +199,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking tmux viewers before using Kitty image cells
+
+At `4a2a49b6` (tree `8077303f`), the standalone terminal starts with block characters inside tmux when `markdown_images = "auto"`. While an image is visible, a [read-only check](../terminal/tmux-viewers.k1) requires passthrough, a recognized terminal name for every viewer of the pane and exact RGB foreground and background support (`setrgbf` and `setrgbb`). The check allows 500 ms, 256 KiB of output, up to 32 viewers and up to 32 linked sessions. Uncertain results leave the image in blocks.
+
+When tmux sends focus events, K1 restores blocks on focus loss and checks again on return. It also checks after resize and resume. Input can trigger a follow-up at most once every two seconds. There is no idle polling. A viewer joining at the same size may see tmux’s cached grid until the next check. K1 leaves the user’s tmux settings unchanged.
+
+**Development observations.** An early peer saw 256 cells from two image IDs. A same-size attachment without a focus change retained the image cells through movement before the input check was added. Three traces also showed that tmux could send a cursor sequence before the exact image deletion command. After a missing marker and an undo row mismatch, the [process driver](../tests/terminal_viewers_test.py) waited for the helper process ID and the file contents.
+
+Eight later saved streams captured the return to one viewer. Each showed one upload and one placement with the same ID and two complete redraws of 128 cells. The offline check accepted all eight streams and rejected 24 damaged samples. The temporary tracing script raised `NameError` after saving each stream, so these runs count only as recorded data checks.
+
+**Private tmux 3.8 trials on Mac.** In explicit mode the [split-pane comparison](../tests/parity/tmux_images.py) matched the decoded 16×16 RGBA bytes against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. The right pane started in column 50. Both K1 modes checked placement, scrolling and cleanup over five views with 128, 112, 128, 112 and 128 cells. The automatic cases used K1 alone with linked Kitty and Ghostty stand-ins, then a mixed set of viewers, attachment while focused and restoration. These were simulated clients.
+
+K1 passed `make check`, 1,249 sanitizer tests and 19 process tests including six helper checks. Three resize repeats also passed. In seven trials the editor entered Insert while the child was still sleeping. From the helper’s marker timestamp to observed exit, the interval ranged from 329.8 to 363.1 ms with a median of 355 ms. The measurement excluded startup and an earlier trial that read the process ID too soon.
+
 ### Checking that picker icon settings take effect
 
 At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
