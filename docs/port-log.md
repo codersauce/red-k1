@@ -242,6 +242,16 @@ The frozen Apple Silicon archive at `e29d6a8` (terminal SHA-256 prefix `f41226bd
 
 The frozen terminal (`f41226bd83a5`) passed 41 of 41 groups against `7f2a213e0d81`. It regrouped the earlier 44 development groups into the same five suites and 466 histories. The counts and controls stayed the same, including fresh selections for all 21 Visual reflow cases.
 
+**Debian 12 at `e29d6a8`.** The four-vCPU guest reported `PROCESS_FAILED` solely because of an additional Kitty comparison. The process suite itself passed 644 tests with seven skips in 577.746 seconds. The guest verified 1,878 inputs. Both self-checks, including the 128 MiB run, passed along with 22 keyboard checks and 1,093 tests per configuration across ordinary, optimized and sanitizer runs. The host verified package `0970c80ecd57` and the matching built and installed terminal (`7ebc960e9874`). Both passed 63 replays and the installed terminal passed self-check.
+
+Separate checks against the complete Linux Rust `80d78e10` terminal covered these cases.
+
+- The 21 Visual reflow histories matched 194 screens directly and 189 through fresh selections, with 42 K1 saves.
+- Fourteen operator histories matched 167 frames and 28 saves per editor. Eleven clipboard histories checked 141 frames, two clipboard effects and 22 saves per editor.
+- The Sixel probe covered 50 stages with 35 separate controls. Kitty matched 62 of 68 stages directly and checked one split and three crops separately.
+
+Two Kitty scroll steps differed in packet count. At step six Rust sent zero packets and K1 sent one. At step seven Rust sent two and K1 sent one. Neither editor uploaded an image in either step. The cause remains open.
+
 ### Editing the last sentence and placing the cursor after a linewise paste
 
 At `6236e2f` (tree `e0b54d99`), Vim’s forward sentence and paragraph operators include the final displayed character or trailing newline when they reach the end of the file. A blocked backward motion at the start leaves the text intact. The [operator tests](../tests/prose.k1) check the register, undo and redo as well as the text.
