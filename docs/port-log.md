@@ -411,6 +411,10 @@ The helper was slower for one edit in the shortest sample and faster in every me
 
 The frozen terminal repeated all 35 groups against `7f2a213e0d81` with the same results as the development build. The 47 format-on-save cases matched 343 document messages, ten retries matched 62, 18 reloads matched 124 and 25 two-file writes matched 222.
 
+**Debian 12 terminal at `fe741798`.** The offline four-vCPU x86-64 QEMU guest verified 1,914 inputs. All self-checks and 22 keyboard checks passed, as did 1,236 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with seven skips in 617.309 seconds. The guest and host verified package `31e67dbe9565` and the identical built and installed terminals (`a1bb76e06f70`). Both passed 63 replays.
+
+Separate comparisons against complete Linux Rust `80d78e10` checked ten held retries with 62 document messages, 18 formatting cases with 142 reference messages and four reloads during save with 25 document messages. Twelve UTF-16 batches matched 31 styled frames and 31 directory snapshots per editor.
+
 ### Keeping the Helix selection when the clipboard returns no text
 
 At `f1e31935` (tree `8a203844`), a missing clipboard value or an empty string leaves the document and selections intact. A suspended macro stops before its next key. When a file ends in a bare carriage return, a linewise paste after it preserves that byte and inserts the document’s line ending before the new row.
