@@ -199,6 +199,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Checking modified Helix keys at one and two carets
+
+The test-only change at `5ccf3afe` used the `a74076d0` Mac development build. The [modified-key cases](../tests/parity/helix_typed.py) include Alt-minus, Alt-Shift-C, Ctrl-I and Alt-(. They distinguish Ctrl-I from Tab using CSI u. The [K1 checks](../tests/helix.k1) also verify five directed selections, including which end stays active after language-specific edits.
+
+Against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0, 24 histories matched 145 styled screens and 48 saves per editor. The 24 were part of a wider 32-group run against the pinned terminal. Its 67 typing histories matched 397 screens and 134 saves per editor. The 36 reflow histories matched 170 frames directly with ten visible controls and 72 saves per editor. Another 49 cases checked indentation and undo.
+
+All eight Felix files and the separate `change-two-matches` fixture matched the pinned source byte for byte. The [Felix checks](../tests/felix.k1) keep explicit K1 expectations for two submissions involving standard error. The test update passed `make check` and 1,247 sanitizer tests.
+
 ### Keeping a draft editable when a language server fails to start
 
 At `a74076d0` (tree `dc85aba4`), K1 keeps a failure report for each server and workspace root. Open `:messages` for the command path, operating system error or server refusal. When K1 recognizes the language pack, press `i` to inspect the matching tool. After repairing the command, use `:languages reload`. The replacement server receives the unsaved draft. A successful handshake clears only its own report. A rejected initialization ends that batch. Optional discovery and setup stay unchanged.
