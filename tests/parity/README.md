@@ -503,7 +503,10 @@ Run `python3 tests/parity/helix_clipboard.py .cache/reference/target/release/red
 
 Run `python3 tests/parity/helix_typed.py .cache/editor-update/target/release/red`
 for sorting selected fragments, numeric jumps, history navigation, command
-errors, edits and undo. Use `helix_history_steps.py` with the same binary
+errors, edits and undo. The modified-key cases use CSI u to distinguish
+Ctrl-i from Tab. They compare punctuation, Unicode and automatic pairs
+at one or two carets, then check saved bytes before and after undo.
+Use `helix_history_steps.py` with the same binary
 to check counted history navigation against separate single steps. The
 driver checks both saved results and each undo. Add `--strict` to require
 identical results from the counted commands themselves.

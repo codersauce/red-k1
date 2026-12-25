@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_dashboard import settle
 from terminal_views import difference, grid, saved_grid, styled_cells
+from vim_insert_keys import encoded
 from welcome import BINARY, first_launch
 
 ESC = "\x1b"
@@ -79,6 +80,21 @@ CASES = {
     "invalid-lat": Case(INITIAL, (*EDITS, ":lat -1"), TWO, ONE),
 }
 
+# CSI u can distinguish Ctrl-i from a physical Tab. Unbound modified
+# characters retain the text sent by the client, including letter case.
+PAIR = encoded("-", 3) + encoded("C", 4) + encoded("i", 5) + encoded("(", 3)
+CASES["modified-pair"] = Case("x\n", ("a", PAIR, ESC), "x-Ci()\n")
+CASES["modified-pair-type"] = Case("x\n", ("aQ", PAIR + "Z", ESC), "xQ-Ci(Z)\n")
+CASES["modified-carets"] = Case("x\nx\n", ("C", "a", PAIR, ESC), "x-Ci()\nx-Ci()\n")
+for modifier in range(2, 9):
+    for name, chars in (("lower", "apt"), ("upper", "APT"), ("other", "!λ ")):
+        # Shift alone uppercases ASCII. Ctrl-Space is a completion request.
+        value = "APT" if modifier == 2 and name == "lower" else chars
+        if modifier == 5 and name == "other":
+            value = "!λ"
+        steps = ("aQ", encoded(chars, modifier) + "Z", ESC)
+        CASES[f"modified-{modifier}-{name}"] = Case("x\n", steps, f"xQ{value}Z\n")
+
 
 def run(exe, reference, case):
     def prepare(root, _env):
@@ -90,7 +106,7 @@ def run(exe, reference, case):
                       options=options) as (ed, cfg):
         path = cfg.parents[1] / "input.txt"
         ed.send("q")
-        ed.sees("NOR")
+        ed.wait(lambda: " NOR " in ed.lines.get(ed.rows - 1, "") and "WELCOME TO RED" not in ed.screen)
         frames = []
         saved = []
         for step in (*case.steps, ":w!", "u", ":w!"):

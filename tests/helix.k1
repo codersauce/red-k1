@@ -74,6 +74,45 @@
     }
   }
 
+  fn(test-runtime) unbound-modified-characters-insert-at-every-helix-caret() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.hx.enabled = true
+    let source = "x\nx\n"
+    let b = a.install("modified.txt", source, :none)
+    test-editor/keys(a, ["C", "a", "<A-->", "<A-S-C>", "<C-i>", "<A-(>", "<Esc>"])
+    let changed = "x-Ci()\nx-Ci()\n"
+    assert(b.data.text.matches(changed))
+    assert-equals(a.hx-set().ranges.len, 2)
+    a.key("u")
+    assert(b.data.text.matches(source))
+    a.key("U")
+    assert(b.data.text.matches(changed))
+  }
+
+  fn(test-runtime) language-edits-keep-the-direction-of-the-primary-range() {
+    let cases: span[{ file: string, text: string, keys: span[string], after: string, anchor: size, head: size }] = [
+      .{ file = "a.md", text = "a\n", keys = [">"], after = "  a\n", anchor = 2, head = 3 },
+      .{ file = "a.md", text = "#\n", keys = ["i", "(", "<BS>", "<Esc>"], after = "#\n", anchor = 0, head = 1 },
+      .{ file = "a.md", text = "ab\n", keys = ["[", "f"], after = "ab\n", anchor = 1, head = 0 },
+      .{ file = "a.md", text = "abc\n", keys = ["l", "v", "h", "[", "f"], after = "abc\n", anchor = 2, head = 3 },
+      .{ file = "a.ts", text = "a;\n\nb\n", keys = ["g", "l", "a", "<Enter>", "<Esc>"],
+         after = "a;\n\n\nb\n", anchor = 1, head = 3 }
+    ]
+    for c in cases {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.hx.enabled = true
+      let b = a.install(c.file, c.text, :none)
+      a.layout()
+      test-editor/keys(a, c.keys)
+      let selection = a.hx-set().active()
+      assert-equals(b.data.text.contents(), c.after)
+      assert-equals(selection.anchor, c.anchor)
+      assert-equals(selection.head, c.head)
+    }
+  }
+
   fn(test-runtime) change-two-matches-reference() {
     let a = editor/new()
     defer editor/destroy(a)
