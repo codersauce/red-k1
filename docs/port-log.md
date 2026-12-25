@@ -219,6 +219,10 @@ K1 passed `make check` and 1,283 sanitizer tests. The process run passed 24 with
 
 The final `bc8e6b70` Mac development build repeated the same 30 groups against `7f2a213e0d81`. All 30 passed with the unreadable-child change included.
 
+The clean Apple Silicon archive at `bc8e6b70` (terminal SHA-256 prefix `5777a43ca8b5`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,283 tests in each ordinary, optimized and sanitizer run. The process suite passed 688 with three skips in 337.666 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,898 ms for 100,000 moves and redraws with a guest active.
+
+The unchanged frozen terminal repeated all 21 workspace scenarios against the isolated Rust tree `1ffcdaa7`. Sixteen matched directly and five passed independent checks.
+
 ### Checking a path before opening an automatic preview
 
 At `eb84d451` (tree `64ec4ab9`), K1 checks a supplied path before resolving it or reading metadata. It skips picker previews on other network shares and leaves blocked Markdown images as text. On Windows, an image on the document’s own share can use a relative path. Explicit network image paths remain restricted even on the same share. Opening a file directly with `:e` remains available.
