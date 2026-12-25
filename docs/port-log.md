@@ -228,6 +228,8 @@ The clean Apple Silicon archive at `c0c5ae65` (terminal SHA-256 prefix `a0887af2
 
 Against the isolated wrapped-line terminal (`01912d1f39a5`), the frozen `a0887af2b37a` build repeated 272 histories per line ending. Each run matched 10,140 frames including the 104 clipped-path checks, verified 276 first rows independently and matched 544 writes per editor. The 194 split histories and 268 LF target histories also repeated the development counts.
 
+The same frozen `c0c5ae65` terminal also passed all 52 groups against the original `7f2a213e0d81` terminal. It repeated the development scope and counts, including all 24 wrapped-jump groups.
+
 ### Keeping the active part of a wrapped line visible
 
 At `39b2705c` (tree `2e50f9a9`), K1 checks whether the display row containing the cursor fits inside the scroll margin. Other parts of the same source line can already be visible while the edit target lies off screen. After a distant jump or a return to a smaller pane, K1 keeps preceding text visible when space permits. The Mac development build passed two new [scroll tests](../tests/scroll.k1), optimized self-check, `make check` and 1,264 sanitizer tests.
@@ -2772,6 +2774,8 @@ Neither trial tested the complete upstream revision at `119a2d73`.
 **Third isolated Rust trial.** Starting with the [line ending tree](#counting-word-endings-across-blank-lines) `f60f61b4` on `80d78e10`, the Mac comparison added `src/editor.rs` changes from #596, the `src/editor.rs` and `src/window.rs` changes from #611, then #616 including `tests/movement.rs`. The resulting tree was `fae77dfc7106fa659121ed80211fe9f8e0a101cd`. The full diff against the pin had 118 additions and 96 deletions. The Cargo manifest and lockfile stayed unchanged.
 
 The [`--wrapped` preparation](../tests/parity/prepare_cursor_reference.py) at `39b2705c` independently reproduced this tree. The [K1 development results](#keeping-the-active-part-of-a-wrapped-line-visible) keep comparisons with this terminal separate from the original pin.
+
+**Separate Linux cross-build.** The script reproduced `fae77dfc` in a fresh clone with the pinned `80d78e10` dependencies. Using the earlier Debian system library wrappers, `cargo +1.99.1 build -p red --bin red --locked --release --offline --target x86_64-unknown-linux-gnu -j 4` took 161 seconds. The ELF executable had SHA-256 `20eb764bc7441419b0ed965c84c97d47603f7045edd92796ace04e71b849d846`. This step only built the executable.
 
 The same locked offline release build took 122 seconds. The exact movement test passed with 147 tests filtered out. The comparison target stayed at `80d78e10`.
 
