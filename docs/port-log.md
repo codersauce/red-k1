@@ -196,6 +196,8 @@ The initial Mac development run passed 29 of 31 cases. The two differences conce
 
 The [K1 reflow test](../tests/panel-markdown.k1) checked the copied text and link target across 74 widths from 16 through 89 columns. The build passed 14 focused checks and 1,020 sanitizer tests. Twelve related comparison groups passed against the complete Rust terminal.
 
+The frozen Apple Silicon archive at `1357f30` (terminal SHA-256 prefix `615912e8cad8`) passed self-check, 22 keyboard checks, 63 replays and 1,020 tests per configuration across ordinary, optimized and sanitizer runs. The process suite passed 624 with three skips in 264.338 seconds. Signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,406 ms for 100,000 moves and redraws with guest and validation work running.
+
 ### Selecting code in a Markdown reply
 
 At `cb7a375` (tree `a6182fbc`), Visual selection in a reply copies the displayed code with its indentation and internal blank lines. A long line still copies as one line when the panel wraps it. The language label and frame stay outside the selection and the searchable text. Copying the entire reply keeps the original Markdown.
