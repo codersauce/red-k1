@@ -206,6 +206,12 @@ The [paste comparison](../tests/parity/insert_line_endings.py) passed all 27 gro
 
 **Open file differences at this revision.** Across 184 exploratory pairs, the number of differing saves fell from 118 to 49. Of these, 38 involved opening lines or inserting newlines, nine involved rectangular selections and two involved dot-repeat with multiple cursors.
 
+**Paste indentation against the original terminal.** An earlier Mac development comparison against `7f2a213e0d81` passed 90 of 91 groups. The `windows` CRLF fixture in `paste_indent-22` differed on the saved byte count and write notice. Both complete Rust `80d78e10` and published Red 0.17.0 wrote 76 bytes on repeat. K1 wrote 79. Undo matched exactly.
+
+The [updated driver](../tests/parity/paste_indent.py) opened the 79-byte content in a separate Rust session and verified the matching notice and two extra writes. Strict mode retains the difference on the older builds. The same case matched directly in strict mode against `b56635383b60`.
+
+The rerun against `7f2a213e0d81` covered only paste indentation. It passed all 46 groups and 361 histories. The 4,069 screens included one separately checked notice and four selection controls. The driver checked 722 saves including 12 protected literals, plus 184 clipboard events.
+
 ### Starting a session at the terminal’s actual size
 
 At `d46e2516` (tree `fa59c49b`), the [session owner](../sessions/owner.k1) queries the controlling terminal’s dimensions, falling back to standard output if it cannot open the controlling terminal. An invalid or missing size leaves the 80×24 default. The Mac implementation uses an event-only descriptor for the size query. It reads no keystrokes, leaves terminal settings alone and does not launch `tput`.
