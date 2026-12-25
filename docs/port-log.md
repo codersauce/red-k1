@@ -46,6 +46,7 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `53583ed6` | 6,308 | 3,316 | 2,988 | 4 |
 | `d6f096c1` | 6,308 | 3,235 | 3,069 | 4 |
 | `7a8e72e3` | 6,308 | 3,112 | 3,192 | 4 |
 | `d475e82b` | 6,308 | 3,003 | 3,301 | 4 |
@@ -64,13 +65,13 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `d6f096c1`, 123 new partial records brought the total to 2,525. They cover 21 editor actions and 102 Rust tests. All 2,402 earlier records stayed unchanged. The 3,478 distinct test references resolved in 578 file revisions across 112 commits. Five scope tests and `make check` passed. Both area reports matched their inventory totals and the historical catalogs reconciled.
+At `53583ed6`, 81 new individual partial records brought the total to 2,606. They cover 76 Rust tests and five editor actions. Two existing references now point to the shared part of the [cursor preparation function](../tests/parity/prepare_cursor_reference.py) signature. Both retain the results at `fa3ef7f0`. The other 2,523 earlier records stayed unchanged. All 3,569 distinct test references resolved in 604 file revisions across 117 commits. Five scope tests passed.
 
-**Coverage by area at `d6f096c1`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,770 of 1,807 entries outside the Rust tests and 1,465 of 4,501 Rust tests. The 3,069 unverified entries consist of 3,036 Rust tests, 32 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
+**Coverage by area at `53583ed6`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,775 of 1,807 entries outside the Rust tests and 1,541 of 4,501 Rust tests. The 2,988 unverified entries consist of 2,960 Rust tests, 27 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 415 | 32 | 0 | 447 |
+| Editor actions | 420 | 27 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
 | Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
@@ -81,7 +82,9 @@ At `d6f096c1`, 123 new partial records brought the total to 2,525. They cover 21
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
 | Workflows | 22 | 1 | 0 | 23 |
-| Rust tests | 1,465 | 3,036 | 0 | 4,501 |
+| Rust tests | 1,541 | 2,960 | 0 | 4,501 |
+
+At `d6f096c1`, 123 new partial records brought the total to 2,525. They covered 21 editor actions and 102 Rust tests. All 2,402 earlier records stayed unchanged. The 3,478 distinct test references resolved in 578 file revisions across 112 commits. Five scope tests and `make check` passed. Both area reports matched their inventory totals and the historical catalogs reconciled. Partial checks covered 1,770 of 1,807 entries outside the Rust tests and 1,465 of 4,501 Rust tests.
 
 At `7a8e72e3`, 109 new partial records brought the total to 2,402. They covered 11 editor actions, 40 Rust integration tests and 58 tests in Rust source files. All 2,293 earlier records stayed unchanged. The 3,209 distinct test references resolved in 512 file revisions across 100 commits. Partial checks covered 1,749 of 1,807 entries outside the Rust tests and 1,363 of 4,501 Rust tests.
 
