@@ -1,0 +1,68 @@
+// Git reads a .git pointer before it runs any subcommand. A linked
+// worktree can have a second pointer to the shared repository.
+ns git-access
+
+let BLOCKED: string = "Cannot verify that this Git repository is local to this computer or project share"
+
+fn pointer(base: string, path: string, prefix: string): ?string {
+  require disk/read(path, 8192) is :ok file else { return :none }
+  let line = file.content.trim-ascii-space()
+  if (not line.starts-with(prefix)) or not std/utf8/is-valid(line.span-bytes()) return :none
+  let target = line.drop(prefix.len()).trim-ascii-space()
+  if target.contains('\r') or target.contains('\n') return :none
+  local-path/join(base, target)
+}
+
+fn shared(dir: string): ?string {
+  let file = directory/join(dir, "commondir")
+  if disk/os/kind(file.to-c()) is {
+    -2 -> :some dir,
+    0 -> pointer(dir, file, ""),
+    _ -> :none
+  }
+}
+
+// Reading a branch label only needs the private HEAD. Shared metadata
+// is checked separately before a status scan or Git invocation.
+fn location(root: string, marker: string, kind: i32): ?string {
+  if kind is {
+    1 -> :some marker,
+    0 -> pointer(root, marker, "gitdir:"),
+    _ -> :none
+  }
+}
+
+fn directory-at(root: string): ?string {
+  let marker = directory/join(root, ".git")
+  location(root, marker, disk/os/kind(marker.to-c()))
+}
+
+// Git can ignore an invalid marker and search farther up. Check every
+// possible ancestor, including bare repositories nested inside projects.
+fn permits(path: string): bool {
+  require disk/resolve(if path.is-empty() "." else path) is :ok absolute else { return false }
+  let stop = local-path/root-width(absolute, params.windows)
+  let dir = absolute
+  let checkout = false
+  loop {
+    let marker = directory/join(dir, ".git")
+    let kind = disk/os/kind(marker.to-c())
+    if kind != -2 {
+      require location(dir, marker, kind) is :some repo and shared(repo).is-some() else { return false }
+      checkout = true
+    } else if disk/os/kind(directory/join(dir, "HEAD").to-c()) >= 0 and
+              (disk/os/kind(directory/join(dir, "commondir").to-c()) >= 0 or
+               disk/os/kind(directory/join(dir, "objects").to-c()) >= 0) {
+      if (not checkout) or shared(dir).is-none() return false
+    }
+    if dir.len() <= stop break
+    dir = std/files/dir-of(dir)
+  }
+  true
+}
+
+fn program(command: string): bool {
+  let name = disk/basename(file-op/display(command))
+  let parts = name.split-once(".")
+  parts.before.equals-ignore-ascii-case("git") and not (parts.after ? "").contains('.')
+}

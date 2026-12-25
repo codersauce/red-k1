@@ -866,6 +866,15 @@ Run `python3 tests/parity/workspace_paths.py .cache/reference/target/release/red
 
 Run `python3 tests/parity/lua_timers.py .cache/reference/target/release/red` to compare timer IDs, simulated time, debounced callbacks and deferred replies before and after reload. The [live version](lua_timer_live.py) checks registration order, cancellation, a burst of 160 callbacks, ID shape and the monotonic clock. It compares the results stored by the plugin and the final screen. The `latest` case in [Git status](git_status.py) holds the first process open and verifies that a newer request stops it.
 
+Run [git_locations.py](git_locations.py) with the reference terminal to
+check the displayed branch and the directory of Git status calls. A recorder
+stands in for Git. Seven cases use local directories in both editors. Six
+K1 checks exercise rejected worktree or shared repository pointers with
+disposable files. The paths with doubled slashes name temporary directories
+on Unix. The [Windows spelling checks](../local-path.k1) use strings only.
+[Process tests](../git_locations_test.py) also check the status worker,
+Explore’s local fallback and Helix navigation in a nested directory.
+
 Run `python3 tests/parity/git_status.py .cache/editor-update/target/release/red` to compare `workspace.git_status` and `workspace.cancel_git_status` from a live Lua plugin. The checks cover nested and linked checkouts, a retargeted symlink, ignored paths, directory precedence, 1,200 changed files, Git failures, edits, cancellation and out-of-order replies. Request IDs are local to each run. Each callback checks its own ID. [The process tests](../plugin_git_test.py) also reload the plugin during a blocked scan and check that the old process exits.
 
 Run `python3 tests/parity/changed_files.py .cache/reference/target/release/red` for Helix **Space g**. Both sessions get fresh repositories at the same absolute path because the fuzzy filter can match directory names. Check the styled grid, both cursors, Git index entries and working files after every input. Cases include renames, staged and deleted paths, selection beyond 500 hits, a delayed scan after Escape, a failing Git command, preview paging, invalid UTF-8, an edit followed by save and undo, and the jump back. Only the phase of the busy spinner is normalized.

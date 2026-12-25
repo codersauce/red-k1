@@ -173,6 +173,37 @@ red.command {{name="Report", run=function(ctx) ctx.ui.message("Current {label}")
         self.assertEqual(other.read_text(), program("different"))
         ed.quit()
 
+    def test_git_grant_is_checked_again_at_each_launch(self):
+        target = self.root / "work"
+        repo = self.root / "metadata"
+        repo.mkdir()
+        pointer = target / ".git"
+        pointer.write_text("gitdir: ../metadata\n")
+        tool = self.root / "git"
+        tool.write_text('#!/bin/sh\nprintf "called\\n" >> "$0.calls"\n')
+        tool.chmod(0o700)
+        body = """
+red.command {
+    name = "Probe",
+    run = function()
+        red.process.spawn {command = PROGRAM, cwd = "work"}
+        red.ui.message("Started local Git")
+    end
+}
+"""
+        ed = self.start(body.replace("PROGRAM", json.dumps(str(tool))), grant=(str(tool),))
+        log = self.root / "git.calls"
+        ed.send(":Probe\r")
+        ed.sees("Started local Git")
+        ed.wait(log.exists)
+        (repo / "commondir").write_text(f"/{self.root}\n")
+        ed.resize(220, 28)
+        ed.send(":Probe\r")
+        ed.sees("stopped for this session")
+        ed.sees("Cannot verify that this Git repository is local")
+        ed.quit()
+        self.assertEqual(log.read_text(), "called\n")
+
     def test_reject_program_without_launching_it(self):
         ed = self.launch('open("denied", "w").close()', grant=("git",))
         ed.sees("stopped for this session")

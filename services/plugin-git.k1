@@ -58,6 +58,7 @@ type request = {
 
 fn start(a: *app, w: *worker, id: size, path: string): result[json, string] {
   if w.git-requests.len >= 16 return :err "Too many pending Git status requests"
+  if not local-path/allowed(a.root, path, params.windows) return :err git-access/BLOCKED
   let args: span[string] = [std/sys/exe-path(), "--git-status-worker", path]
   let helper = child/spawn(args, a.root, :some plugins/environment()).try
   w.git-requests.append-in(w.memory.space(), .0 | .{ id, helper, started = time/read-cpu-counter() })

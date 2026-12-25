@@ -117,6 +117,10 @@ fn spawn(a: *app, w: *worker, raw-options: json): result[json, string] {
   require raw is :bool bytes else { return :err value/mismatch(raw, "a boolean") }
   let dir = optional-text(value/field(options, "cwd")).try
   if dir.contains-string("\0") return :err "Invalid process directory"
+  if git-access/program(command) {
+    if dir.non-empty() and not local-path/allowed(a.root, dir, params.windows) return :err git-access/BLOCKED
+    if not git-access/permits(dir) return :err git-access/BLOCKED
+  }
   let input = optional-text(value/field(options, "stdin")).try
   if input.len() > INPUT_LIMIT return :err "plugin `${w.name}` process stdin exceeds $INPUT_LIMIT bytes"
   if w.processes.len >= MAX_ACTIVE {

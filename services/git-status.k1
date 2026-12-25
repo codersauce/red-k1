@@ -47,6 +47,7 @@ fn scan(root: string, ignored: bool): result[child/process, string] {
 
 // Background readers must not lock the index or run a repository's fsmonitor.
 fn start-status(root: string, options: span[string]): result[child/process, string] {
+  if not git-access/permits(root) return :err git-access/BLOCKED
   let args: list[string] = [
     "git", "-C", root, "-c", "core.fsmonitor=false", "status", "--porcelain=v1"
   ]

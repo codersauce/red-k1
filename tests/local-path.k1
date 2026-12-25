@@ -1,0 +1,48 @@
+#if k1/test ns test-local-path {
+  // Compare path syntax without opening shares or requiring a Windows host.
+  fn(test-runtime) automatic-paths-check-the-share-before-resolving-it() {
+    for local in ["src/a", "../sibling", "/work/tree", "C:\\a", "/C:/work", "δ.txt"]: span[string] {
+      assert(local-path/allowed("/root", local, false))
+      assert(local-path/allowed("/C:/work", local, true))
+    }
+    for other in [
+      "//server", "//server/", "//server//file", "//other/share/a", "//server/second/a",
+      "//server/shares/a", "\\\\server\\second\\a", "/\\server/second/a", "\\/other/share/a",
+      "//?/UNC/other/share/a", "//?/C:a", "//?/pipe/a", "\\\\.\\pipe\\a", "\\??\\C:\\a",
+      "//./UNC/server/share/a", "//?/Volume{1}/a", "//C:/work", "a\0b", ""
+    ]: span[string] {
+      assert(not local-path/allowed("/C:/work", other, true))
+      assert(not local-path/allowed("//server/share/project", other, true))
+      assert(not local-path/allowed("/work", other, false))
+    }
+    for base in [
+      "//server/share/work", "\\\\SERVER\\SHARE\\work", "\\\\?\\unc\\Server\\Share\\work"
+    ]: span[string] {
+      for own in [
+        "//SERVER/Share", "\\/server/share/a", "\\\\server\\SHARE\\x",
+        "//?/UNC/server/share/a", "\\\\?\\unc\\server\\share\\b"
+      ]: span[string] {
+        assert(local-path/allowed(base, own, true))
+        assert(not local-path/allowed("/C:/work", own, true))
+        assert(not local-path/allowed(base, own, false))
+      }
+      assert(local-path/allowed(base, "//?/C:/a", true))
+      assert(local-path/allowed(base, "\\\\?\\D:\\b", true))
+      assert(local-path/allowed(base, "../one", true))
+    }
+    assert-equals(local-path/plain("//?/UNC/server/share/a").!, "//server/share/a")
+    assert-equals(local-path/plain("\\\\?\\C:\\work").!, "C:/work")
+    assert-equals(local-path/root-width("//server/share/folder", true), "//server/share".len())
+    assert-equals(local-path/root-width("/C:/folder", true), 3)
+    assert-equals(local-path/root-width("/tmp/folder", false), 1)
+  }
+
+  fn(test-runtime) git-programs-are-checked-after-resolving-a-plugin-grant() {
+    for name in ["git", "/usr/bin/git", "GIT", "tools/git.exe", "C:\\bin\\Git.EXE"]: span[string] {
+      assert(git-access/program(name))
+    }
+    for name in ["git-lfs", "github", ".git", "/git/tools", "git.wrapper.sh"]: span[string] {
+      assert(not git-access/program(name))
+    }
+  }
+}

@@ -47,13 +47,15 @@ fn checkout-crlf(text: string, eol: string, config: string): bool {
 }
 
 fn head-contents(path: string): result[string, string] {
+  let folder = std/files/dir-of(path)
+  if not git-access/permits(folder) return :err git-access/BLOCKED
   let name = disk/basename(path)
   let env = list/from-span(plugins/environment())
   env.append("GIT_TERMINAL_PROMPT=0")
   env.append("GIT_NO_LAZY_FETCH=1")
   env.append("GIT_ALLOW_PROTOCOL=")
   let reader = revision-reader.{
-    dir = std/files/dir-of(path), env = env.as-span(), started = std/time/read-cpu-counter()
+    dir = folder, env = env.as-span(), started = std/time/read-cpu-counter()
   }
   let attrs = reader.start([
     "check-attr", "-z", "filter", "text", "eol", "working-tree-encoding", "ident", "--", name

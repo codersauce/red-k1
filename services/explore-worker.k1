@@ -160,14 +160,16 @@ fn worker(review: bool, base: string): i32 {
   let files = paths.0
   let progress = batch.0
   progress.scip = scip-present()
+  let local = git-access/permits(root)
   if review {
+    if not local { eprintln(git-access/BLOCKED); return 1 }
     if base.starts-with("-") { eprintln("Invalid review base"); return 1 }
     if git(["rev-parse", "--is-inside-work-tree"]).is-none() { eprintln("not a git repository"); return 1 }
     let range = "${review-base(base)}...HEAD"
     files.review(range)
     progress.summary = diff-summary(range)
     progress.changed = files.items.len
-  } else if git(["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."]) is :some output {
+  } else if local and git(["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."]) is :some output {
     files.ingest(output)
   } else files.walk("", 0)
   files.items.sort()

@@ -18,10 +18,11 @@ fn stop-git(job: *git-job) {
 
 fn git-root(path: string): ?string {
   let dir = path
+  let stop = local-path/root-width(dir, params.windows)
   while dir.starts-with("/") {
-    let kind = disk/os/kind("$dir/.git".to-c())
+    let kind = disk/os/kind(directory/join(dir, ".git").to-c())
     if kind == 0 or kind == 1 return :some dir
-    if dir == "/" break
+    if dir.len() <= stop break
     dir = std/files/dir-of(dir)
   }
   :none
@@ -43,6 +44,7 @@ ns for app {
       self.warn("No Git repository here")
       return
     }
+    if not git-access/permits(root) { self.warn(git-access/BLOCKED); return }
     let target = if file.non-empty() display-name(root, file) else ""
     if action != "status" and target.is-empty() {
       self.warn("Open a file first")

@@ -13,27 +13,15 @@ fn checkout(path: string): ?string {
     dir = target
   }
   require disk/resolve(dir) is :ok absolute else { return :none }
+  if not git-access/permits(absolute) return :none
   editor/git-root(absolute)
-}
-
-fn git-directory(base: string, path: string): ?string {
-  if path.is-empty() or path.contains-string("\0") return :none
-  let name = if path.starts-with("/") path else "$base/$path"
-  if disk/resolve(name) is :ok resolved :some resolved else :none
 }
 
 // Include both worktree-local files and the shared store behind a .git
 // pointer. A detached HEAD needs no further reference lookup.
 fn git-metadata(root: string): ?span[string] {
-  let dir = "$root/.git"
-  if disk/os/kind(dir.to-c()) == 0 {
-    require disk/read(dir, 8192) is :ok file and file.content.starts-with("gitdir:") else { return :none }
-    dir = git-directory(root, file.content.drop(7).trim-ascii-space()).try
-  }
-  let shared = dir
-  if disk/read("$dir/commondir", 8192) is :ok file {
-    shared = git-directory(dir, file.content.trim-ascii-space()).try
-  }
+  let dir = git-access/directory-at(root).try
+  let shared = git-access/shared(dir).try
   let paths: list[string] = [
     "$dir/index", "$dir/HEAD", "$shared/config", "$shared/packed-refs", "$shared/info/exclude"
   ]

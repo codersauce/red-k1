@@ -56,14 +56,7 @@ fn compact-branch(name: string): string {
 
 fn branch-name(root: string): string {
   if root.is-empty() return ""
-  let dir = "$root/.git"
-  if disk/os/kind(dir.to-c()) == 0 {
-    require disk/read(dir, 8192) is :ok pointer else { return "" }
-    if not pointer.content.starts-with("gitdir:") return ""
-    let target = pointer.content.drop(7).trim-ascii-space()
-    if target.is-empty() or target.contains-string("\0") return ""
-    dir = if target.starts-with("/") target else "$root/$target"
-  }
+  require git-access/directory-at(root) is :some dir else { return "" }
   require disk/read("$dir/HEAD", 4096) is :ok head else { return "" }
   let text = head.content.trim-ascii-space()
   if not std/utf8/is-valid(text.span-bytes()) return ""

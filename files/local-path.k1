@@ -1,0 +1,59 @@
+// Paths inferred from project data must be checked before resolving them.
+// A file the user explicitly opened already supplies its own base directory.
+ns local-path
+
+fn drive(path: string): bool {
+  path.len() >= 3 and path.[0].is-ascii-letter() and path.[1] == ':' and path.[2] == '/'
+}
+
+// Use forward slashes, as the Win32 adapter does for resolved paths.
+// Normalize extended drives and UNC names, but never devices or pipes.
+fn plain(path: string): ?string {
+  let text = file-op/display(path)
+  if text.starts-with("/??/") or text.starts-with("//./") return :none
+  if not text.starts-with("//?/") return :some text
+  let rest = text.drop(4)
+  if drive(rest) return :some rest
+  if rest.len() > 4 and rest.take(4).equals-ignore-ascii-case("UNC/") return :some "//${rest.drop(4)}"
+  :none
+}
+
+fn share(path: string): ?string {
+  if not path.starts-with("//") return :none
+  let parts = path.drop(2).split-once("/")
+  let folder = parts.after.try.split-once("/").before
+  for part in [parts.before, folder]: span[string] {
+    if part.is-empty() or part == "." or part == ".." or part.contains('?') or part.contains(':') return :none
+  }
+  :some path.take(3 + parts.before.len() + folder.len())
+}
+
+fn allowed(base: string, path: string, windows: bool): bool {
+  if path.is-empty() or path.contains('\0') return false
+  if path.[0] != '/' and path.[0] != '\\' return true
+  let text = file-op/display(path)
+  if text.starts-with("/??/") return false
+  if not text.starts-with("//") return true
+  if not windows return false
+  require plain(text) is :some name else { return false }
+  if drive(name) return true
+  require share(name) is :some target and plain(base) is :some root and
+          share(root) is :some own else { return false }
+  target.equals-ignore-ascii-case(own)
+}
+
+fn join(base: string, path: string): ?string {
+  if not allowed(base, path, params.windows) return :none
+  #if params.windows { return :some directory/absolute(base, plain(path).try) }
+  else :some directory/absolute(base, path)
+}
+
+// Stop ancestor walks at /, /C: or the project share. Probing a server
+// name by itself is a different operation from inspecting a checkout.
+fn root-width(path: string, windows: bool): size {
+  if windows {
+    if path.starts-with("//") return (share(path) ? path).len()
+    if path.len() >= 3 and path.[0] == '/' and path.[2] == ':' return 3
+  }
+  1
+}
