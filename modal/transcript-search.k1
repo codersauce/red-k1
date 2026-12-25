@@ -36,6 +36,22 @@ fn transcript-matches(lines: span[transcript-line], term: string): span[pattern/
       cell = cell + unicode/grapheme-index(line.content, line.content.len()) + (if line.soft-space 1 else 0)
       continue
     }
+    if line.rich is :some rich and rich.grid is :some grid {
+      // The gaps are not cursor positions. Search still needs a
+      // separator so the last letter of one field cannot touch the
+      // first letter of another.
+      let field: size = 1
+      for glyph in rich.cells {
+        if field < grid.fragments.len() and glyph.at == grid.fragments.[field].first {
+          matcher.feed("\t", cell)
+          field = field + 1
+        }
+        matcher.feed(glyph.text, cell)
+        cell = cell + 1
+      }
+      matcher.scan.matched = 0
+      continue
+    }
     let i: size = 0
     while i < line.content.len() {
       let end = unicode/next(line.content, i, 0, 1).end
@@ -88,7 +104,7 @@ ns for transcript-geometry {
                 else (next + step) % hits.len()
     require self.locate(hits.[index].from) is :some target else { return }
     let line = self.lines.[target.row]
-    let byte = unicode/at-column(line.content, target.column - line.start(), 1)
+    let byte = line.byte-at(target.column)
     let point = reading-point.{ lines = self.lines, row = target.row, byte }
     layer.transcript-goal = :none
     layer.transcript-initialized = true

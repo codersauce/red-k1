@@ -42,6 +42,7 @@ ns for reader-highlights {
       }
       if self.next == self.hits.len() return
       let glyph = unicode/next(row.content, i, 0, 1)
+      if row.rich is :some rich and rich.grid.is-some() { col = x + row.column-at(i) }
       if self.hits.[self.next].from <= self.offset and col < f.cols {
         let c = f.cells.[y * f.cols + col]
         let base = screen/override-color.{ fg = f.foreground(c), bg = f.background(c) }

@@ -40,7 +40,7 @@ fn opening(raw: string, standalone: bool): ?code-fence {
 fn gap(lines: *list[row]) {
   if lines.is-empty() return
   let last = lines.[lines.len - 1]
-  if last.cells.non-empty() or last.marker.non-empty() or last.rule lines.append(.0)
+  if last.cells.non-empty() or last.marker.non-empty() or last.rule or last.grid.is-some() lines.append(.0)
 }
 
 ns for code-fence {
@@ -143,7 +143,7 @@ fn paragraph(
     let raw = strip-cr(parts.[i.*])
     let quote = unquote(raw, raw.len())
     let next = quote.text.drop-while(fn c. c == ' ' or c == '\t')
-    if quote.depth > depth or next.is-empty() or next.contains('|') or
+    if quote.depth > depth or next.is-empty() or
        horizontal(next) or heading-text(next).is-some() or opening(raw, false).is-some() break
     if list-item(next) is :some prefix {
       // Only a list starting at 1 may interrupt a paragraph. Existing
@@ -190,6 +190,12 @@ fn append-markdown(
       lists.levels.clear()
       continue
     }
+    if trimmed.contains('|') and reply-table(lines, parts.as-span(), i, depth, width, book) is :some end {
+      i = end
+      lists.levels.clear()
+      separate = true
+      continue
+    }
     i = i + 1
     let rail = depth * 2
     if separate gap(lines)
@@ -222,9 +228,7 @@ fn append-markdown(
         text = box.concat(text.drop(3))
       }
     } else { marker = lists.continuation(leading, separate) }
-    if not text.contains('|') {
-      text = paragraph(parts.as-span(), i.&, text, depth, lists.&)
-    }
+    text = paragraph(parts.as-span(), i.&, text, depth, lists.&)
     append-inline(lines, links, text, 0, width, true, :some book, .0 | .{ marker, rail }, task)
     separate = false
   }

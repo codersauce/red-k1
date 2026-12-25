@@ -3,7 +3,7 @@ use editor/display-cells
 
 type code-part = either(u8) { none, source, edge }
 type row = {
-  fence: code-part, rail: size,
+  fence: code-part, rail: size, grid: ?*grid-row,
   cells: span[markdown/glyph], indent: size, marker: string, heading: bool,
   quote: bool, rule: bool, wrapped: bool, soft-space: bool, links: span[panel-links/segment]
 }
@@ -59,15 +59,63 @@ fn append-body(
   append-inline(lines, links, text.drop(skip), base + skip, width, markup, reader, prefix, false)
 }
 
-fn append-inline(
-  lines: *list[row], links: *list[link], body: string, first: size, width: size,
-  markup: bool, reader: ?*panel-links/index, prefix: row, task: bool
-) {
+// Markdown lays out ordinary whitespace between words. Keep literal
+// spaces inside code, including when a reply quotes a command. Only
+// matching one-space padding on a nonblank code span is syntax.
+fn inline-spacing(line: *markdown/line): size {
+  let glyphs = line.glyphs.&
+  let write: size = 0
+  let width: size = 0
+  let natural: size = 0
+  let space = false
+  let i: size = 0
+  while i < glyphs.len {
+    let cell = glyphs.[i]
+    if cell.style is :code {
+      let start = i
+      let blank = true
+      while i < glyphs.len and glyphs.[i].style is :code {
+        if glyphs.[i].text != " " { blank = false }
+        i = i + 1
+      }
+      let end = i
+      if (not blank) and glyphs.[start].text == " " and glyphs.[end - 1].text == " " {
+        start = start + 1
+        end = end - 1
+      }
+      for k in start.until(end) {
+        let part = glyphs.[k]
+        glyphs.[write] = part | .{ column = width }
+        write = write + 1
+        width = width + part.width
+        natural = natural + part.width
+      }
+      space = false
+      continue
+    }
+    i = i + 1
+    natural = natural + cell.width
+    let separator = cell.text == " " or cell.text.is-empty()
+    if separator and (write == 0 or space) continue
+    if separator { cell.text = " "; cell.width = 1 }
+    space = separator
+    glyphs.[write] = cell | .{ column = width }
+    width = width + cell.width
+    write = write + 1
+  }
+  if space { write = write - 1; width = width - 1 }
+  glyphs.len = write
+  line.width = width
+  natural
+}
+
+fn inline-content(
+  body: string, first: size, markup: bool, reader: ?*panel-links/index, found: *list[markdown/link]
+): markdown/line {
   let names = std/map/new[string, string]()
-  let found: list[markdown/link] = []
   if markup {
     let source = markdown/link-source.0 | .{ start = first, end = first + body.len() }
-    markdown/line-links(body, source, [], names.&, found.&, mem/current-arena())
+    markdown/line-links(body, source, [], names.&, found, mem/current-arena())
   }
   if reader is :some book {
     book.collect(body, first, found.as-span())
@@ -85,6 +133,16 @@ fn append-inline(
     raw.whole()
   }
   if reader is :some book book.visible-paths(line.glyphs.as-span())
+  line
+}
+
+fn append-inline(
+  lines: *list[row], links: *list[link], body: string, first: size, width: size,
+  markup: bool, reader: ?*panel-links/index, prefix: row, task: bool
+) {
+  let found: list[markdown/link] = []
+  let line = inline-content(body, first, markup, reader, found.&)
+  if reader.is-some() { let _ = inline-spacing(line.&) }
   if task {
     for i in 0.until(line.glyphs.len.min(2)) { line.glyphs.[i].style = :muted }
   }
@@ -128,7 +186,10 @@ fn append-inline(
     if reader is :some book { entry.links = book.rich(cells, if entry.list-marker() indent - entry.rail else 0) }
     lines.append(entry)
     begin = stop
-    while begin < glyphs.len() and glyphs.[begin].text == " " { begin = begin + 1 }
+    if soft-space and glyphs.[stop].style is :code { begin = begin + 1 }
+    else {
+      while begin < glyphs.len() and glyphs.[begin].text == " " { begin = begin + 1 }
+    }
   }
 }
 
@@ -144,7 +205,7 @@ ns for row {
   // List labels are selectable. Heading and quote prefixes decorate
   // the line without adding characters to a saved cursor offset.
   fn list-marker(self): bool {
-    self.fence is :none and self.marker.non-empty() and (not self.heading) and not self.quote
+    self.fence is :none and self.marker.non-empty() and (not self.rule) and (not self.heading) and not self.quote
   }
 
   fn decoration(self): bool { self.rule or self.fence is :edge or (self.heading and self.cells.is-empty()) }
@@ -157,7 +218,8 @@ ns for row {
     }
     if left >= width return
     if self.rule {
-      for i in left.until(width) { f.put(x + i, y, "─", 1, :surface-muted, :paper, false) }
+      if self.marker.non-empty() { let _ = f.label(x + left, y, width - left, self.marker, :surface-muted, :paper, false) }
+      else { for i in left.until(width) { f.put(x + i, y, "─", 1, :surface-muted, :paper, false) } }
       return
     }
     let quoted = self.quote or (self.rail > 0 and self.fence is :none and not self.heading)
@@ -169,13 +231,18 @@ ns for row {
       let ink = if self.heading or self.quote plain else base | .{ fg = f.rgb(:surface-accent) }
       editor/plugin-span(f, x + left, y, width - left, self.marker, .{ ink, face = .0 | .{ bold = not self.quote } })
     }
+    if self.grid is :some grid {
+      for gap in grid.gaps { let _ = f.label(x + gap, y, width - gap, "  ", :surface-muted, :paper, false) }
+    }
     let col = self.indent
     for cell in self.cells {
+      if self.grid.is-some() { col = cell.column }
       if col + cell.width > width break
       let ink = if cell.style is {
         :link -> scoped(f, "markup.underline.link.markdown", plain, false),
         :code -> scoped(f, "markup.raw.block.markdown", plain, true),
         :muted -> base | .{ fg = f.rgb(:surface-muted) },
+        :strike -> scoped(f, "markup.strikethrough.markdown", base | .{ fg = f.rgb(:surface-secondary) }, false),
         _ -> plain
       }
       let face = screen/face.0 | .{

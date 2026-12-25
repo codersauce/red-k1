@@ -117,4 +117,106 @@
     let explicit = layout("[one\\_two](src/item.txt)", 40)
     assert-equals(explicit.lines.[0].links.[0].target, "src/item.txt")
   }
+
+  let SAMPLE_GRID: string = "Name | Notes\n---|---\nabc | one two three\nxyz | second item"
+  let COPIED_GRID: string = "Name\tNotes\nabc\tone two three\nxyz\tsecond item"
+
+  fn(test-runtime) complete-table-rows-keep-each-field-together-through-wrapping() {
+    for width in 16.until(126) {
+      let mark = mem/current-arena().mark()
+      let body = layout(SAMPLE_GRID, width)
+      assert-equals(selected(body), COPIED_GRID)
+      assert-equals(body.lines.[0].content, "NameNotes")
+      assert(editor/transcript-matches(body.lines, "eN").is-empty())
+      let hits = editor/transcript-matches(body.lines, "Notes")
+      assert-equals(hits.len(), 1)
+      let header = body.locate(hits.[0].from).!
+      assert-equals(header.column, 9)
+      let n: size = 0
+      for row in body.lines {
+        for glyph in row.rich.!.cells {
+          let pos = body.locate(n).!
+          assert-equals(pos.column, glyph.column + 1)
+          assert-equals(body.offset-at(pos.row, pos.column), n)
+          n = n + 1
+        }
+      }
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn(test-runtime) selecting-a-fragment-does-not-copy-the-rest-of-the-table() {
+    let body = layout(SAMPLE_GRID, 20)
+    let first = editor/reading-range.{ first = 2, last = 2, start = 0, stop = 10, linewise = false }
+    assert-equals(first.text(body.lines), "abc\tone two")
+    let tail = first | .{ first = 3, last = 3, stop = 5 }
+    assert-equals(tail.text(body.lines), "three")
+    let spanning = first | .{ last = 3, stop = 5 }
+    assert-equals(spanning.text(body.lines), "abc\tone two three")
+    let header = body.lines.[0]
+    assert-equals(header.byte-at(6), 3)
+    assert-equals(header.byte-at(7), 4)
+  }
+
+  fn(test-runtime) blank-middle-and-edge-fields-remain-in-their-original-columns() {
+    let body = layout("A | B | C\n-- | -- | --\none || three\n|left|right||\n||mid|last|", 44)
+    assert-equals(selected(body), "A\tB\tC\none\t\tthree\nleft\tright\t\n\tmid\tlast")
+    let part = editor/reading-range.{ first = 2, last = 2, start = 2, stop = 5, linewise = false }
+    assert-equals(part.text(body.lines), "e\t\tth")
+    let one = part | .{ start = 3, stop = 8 }
+    assert-equals(one.text(body.lines), "three")
+  }
+
+  fn(test-runtime) long-words-force-labelled-records-with-no-selection-on-the-dividers() {
+    let source = "Name | LongestWordSpan\n---|---\none | alpha beta gamma delta\nzero | 3"
+    let body = layout(source, 23)
+    assert-equals(selected(body), "Name\none\nLongestWordSpan\nalpha beta gamma delta\nName\nzero\nLongestWordSpan\n3")
+    let value = body.locate(4).!
+    assert-equals(value.column, 3)
+    let again = layout(source, 43)
+    assert-equals(selected(again), "Name\tLongestWordSpan\none\talpha beta gamma delta\nzero\t3")
+  }
+
+  fn(test-runtime) excessive-implicit-fields-display-as-source-without-partial-registration() {
+    let header = editor/repeated("item|", 128)
+    let rule = editor/repeated("--|", 128)
+    let short = editor/repeated("\nlink/to/note|1", 128)
+    let source = "$header\n$rule$short"
+    let body = layout(source, 48)
+    assert-equals(selected(body), source)
+    for line in body.lines {
+      assert(line.rich.!.grid.is-none())
+      assert(line.links.is-empty())
+    }
+  }
+
+  fn(test-runtime) headers-without-values-and-code-spaces-stay-readable() {
+    let empty = "Before\n\nName|Value\n---|---\n\nAfter"
+    assert-equals(selected(layout(empty, 14)), "Before\n\nName\nValue\n\nAfter")
+    assert-equals(selected(layout(empty, 38)), "Before\n\nName\tValue\n\nAfter")
+    assert-equals(selected(layout("two   plain   words", 42)), "two plain words")
+    let line = "echo \"a   b\""
+    assert-equals(selected(layout("Run `$line` now", 42)), "Run $line now")
+    let table = "Key | Command\n---|---\nA | `$line`"
+    assert-equals(selected(layout(table, 42)), "Key\tCommand\nA\t$line")
+  }
+
+  fn(test-runtime) a-run-of-small-tables-preserves-every-field-and-restores-scratch() {
+    let table = "Id | Name | Note\n---|---|---\n42 | alpha bravo | checked\n\n"
+    let reply = editor/repeated(table, 128)
+    let body = editor/repeated("Id\tName\tNote\n42\talpha bravo\tchecked\n\n", 128).drop-right(2)
+    let scratch = arena/init(262144)
+    mem/push-arena(scratch)
+    let reserve: size = 0
+    for i in 0.until(20) {
+      let mark = scratch.mark()
+      let current = layout(reply, 42)
+      assert-equals(selected(current), body)
+      if i == 0 { reserve = lifetime/census/reserved(scratch) }
+      assert-equals(lifetime/census/reserved(scratch), reserve)
+      scratch.pop-to-mark(mark)
+    }
+    let _ = mem/pop-arena()
+    scratch.release()
+  }
 }

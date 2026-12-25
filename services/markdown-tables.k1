@@ -119,7 +119,12 @@ fn fit(preferred: buffer[size], width: size, wrap: bool): buffer[size] {
 }
 
 fn fit-minimum(preferred: buffer[size], width: size, minimum: size): buffer[size] {
-  let budget = width - preferred.len * 3 - 1
+  fit-columns(preferred, width - preferred.len * 3 - 1, minimum, [])
+}
+
+// Cap the widest columns first. A transcript grid can protect its
+// longest words while the editable view uses a common minimum.
+fn fit-columns(preferred: buffer[size], budget: size, minimum: size, floors: span[size]): buffer[size] {
   let low = minimum
   let high = minimum
   let total: size = 0
@@ -128,18 +133,22 @@ fn fit-minimum(preferred: buffer[size], width: size, minimum: size): buffer[size
   while low < high {
     let mid = low + (high - low + 1) / 2
     let needed: size = 0
-    for n in preferred.as-span() { needed = needed + n.min(mid) }
+    for n in preferred.as-span() {
+      let floor = if floors.is-empty() minimum else floors.[it-index]
+      needed = needed + n.min(mid).max(floor)
+    }
     if needed <= budget { low = mid } else { high = mid - 1 }
   }
   let result = buffer/allocate[size](preferred.len)
   let spare = budget
   for n in preferred.as-span() {
-    result.[it-index] = n.min(low)
-    spare = spare - n.min(low)
+    let floor = if floors.is-empty() minimum else floors.[it-index]
+    result.[it-index] = n.min(low).max(floor)
+    spare = spare - result.[it-index]
   }
   for n in preferred.as-span() {
     if spare <= 0 break
-    if n > low { result.[it-index] = low + 1; spare = spare - 1 }
+    if n > low and result.[it-index] == low { result.[it-index] = low + 1; spare = spare - 1 }
   }
   result
 }

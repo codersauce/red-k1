@@ -24,8 +24,8 @@ ns for transcript-geometry {
     }
     let a = self.lines.[first]
     let b = self.lines.[last]
-    let start = unicode/at-column(a.content, (from.column - a.start()).max(0), 1)
-    let end = unicode/at-column(b.content, (to.column - b.start()).max(0), 1)
+    let start = a.byte-at(from.column)
+    let end = b.byte-at(to.column)
     let stop = if end >= b.content.len() end + (if b.soft-space 1 else 0)
                else unicode/next(b.content, end, 0, 1).end
     :some .{ first, last, start, stop, linewise = false }
@@ -35,11 +35,23 @@ ns for transcript-geometry {
 ns for reading-range {
   fn text(self, lines: span[transcript-line]): string {
     let out = string-builder/new()
+    let resume = self.first
     for index in self.first.until(self.last + 1) {
+      if index < resume continue
       let row = lines.[index]
       let start = if index == self.first self.start else 0
       let stop = if index == self.last self.stop else row.content.len()
-      out.write(row.content.slice(start, stop.min(row.content.len())))
+      if row.rich is :some rich and rich.grid is :some grid {
+        let final = index + grid.height - 1
+        if grid.part == 0 and start == 0 and
+           (final < self.last or (final == self.last and self.stop >= lines.[final].content.len())) {
+          grid.copy-row(out.&)
+          resume = final + 1
+          if final < self.last out.write("\n")
+          continue
+        }
+        grid.copy-range(out.&, row.content, start, stop)
+      } else out.write(row.content.slice(start, stop.min(row.content.len())))
       if index == self.last {
         if row.soft-space and self.stop > row.content.len() out.write(" ")
         break
@@ -58,20 +70,42 @@ ns for reading-range {
     if index < self.first or index > self.last or row.content.is-empty() return
     let from = if index == self.first self.start else 0
     let stop = if index == self.last self.stop else row.content.len()
-    let left = x + row.start() + unicode/column(row.content, from, 1)
-    let right = x + row.start() + unicode/column(row.content, stop.min(row.content.len()), 1)
-    let prior = screen/override-color.0
-    let ink: size = 0
-    for col in left.until(right.min(f.cols)) {
-      let c = f.cells.[y * f.cols + col].&
-      let base = screen/override-color.{ fg = f.foreground(c.*), bg = f.background(c.*) }
-      if ink == 0 or prior.fg != base.fg or prior.bg != base.bg {
-        let selected = panel-selection(f, base, true)
-        ink = f.ink-index(selected.fg, selected.bg)
-        prior = base
+    if row.rich is :some rich and rich.grid.is-some() {
+      // Paint only selected runs, skipping the gaps and alignment
+      // padding between fields even when the entire row is selected.
+      let left: size = 0
+      let right: size = 0
+      for cell in rich.cells {
+        if cell.at >= stop break
+        if cell.at < from continue
+        let at = x + cell.column + 1
+        if at != right {
+          if right > left paint-selected-span(f, y, left, right)
+          left = at
+        }
+        right = at + cell.width
       }
-      c.ink = ink
+      if right > left paint-selected-span(f, y, left, right)
+      return
     }
+    let left = x + row.column-at(from)
+    let right = x + row.column-at(stop.min(row.content.len()))
+    paint-selected-span(f, y, left, right)
+  }
+}
+
+fn paint-selected-span(f: *frame, y: size, left: size, right: size) {
+  let prior = screen/override-color.0
+  let ink: size = 0
+  for col in left.until(right.min(f.cols)) {
+    let c = f.cells.[y * f.cols + col].&
+    let base = screen/override-color.{ fg = f.foreground(c.*), bg = f.background(c.*) }
+    if ink == 0 or prior.fg != base.fg or prior.bg != base.bg {
+      let selected = panel-selection(f, base, true)
+      ink = f.ink-index(selected.fg, selected.bg)
+      prior = base
+    }
+    c.ink = ink
   }
 }
 
@@ -104,7 +138,7 @@ ns for app {
     } else {
       layer.transcript-row = :some range.first
       let row = bounds.lines.[range.first]
-      layer.transcript-column = row.start() + unicode/column(row.content, range.start, 1)
+      layer.transcript-column = row.column-at(range.start)
     }
     if text.non-empty() self.default-register(text, range.linewise)
     true

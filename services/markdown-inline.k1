@@ -398,6 +398,11 @@ ns for inline-line {
   fn emit(self, pos: *inline-position, end: size, column: size, width: size, inset: size, clip: bool): line {
     let result = line.0 | .{ width = column }
     let stop = end.min(self.text.len())
+    // A whole plain line has at most one glyph per input byte. Avoid
+    // growing a fresh list for each short field in a panel table.
+    if (not clip) and self.styles.is-empty() {
+      result.glyphs.reserve((stop - pos.byte).max(0).min(256))
+    }
     while pos.byte < stop {
       let at = pos.byte
       let x = inset + result.width - column

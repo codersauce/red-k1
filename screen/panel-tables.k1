@@ -1,0 +1,285 @@
+// A table can wrap within columns or fall back to labelled records.
+// Both forms borrow the same inline text, spans and link IDs for a frame.
+ns text-panel
+
+type table-cell = { line: markdown/line, preferred: size, links: span[panel-links/segment] }
+type field-slice = { column: size, first: size, end: size }
+type grid-row = {
+  fields: span[table-cell], fragments: span[field-slice], gaps: span[size],
+  part: size, height: size
+}
+
+ns for grid-row {
+  // Only a selection covering every wrapped fragment owns the full
+  // source row. Join whole cells once, preserving even empty fields.
+  fn copy-row(*self, out: *string-builder) {
+    for field in self.fields {
+      if it-index > 0 out.write("\t")
+      for glyph in field.line.glyphs { out.write(glyph.text) }
+    }
+  }
+
+  fn copy-range(*self, out: *string-builder, text: string, start: size, end: size) {
+    let previous: ?size = :none
+    for fragment in self.fragments {
+      let from = start.max(fragment.first)
+      let to = end.min(fragment.end)
+      if to <= from continue
+      if previous is :some col {
+        for col.until(fragment.column) { out.write("\t") }
+      }
+      out.write(text.slice(from, to))
+      previous = :some fragment.column
+    }
+  }
+}
+
+fn alignment(label: string): ?markdown/alignment {
+  let left = label.starts-with(":")
+  let right = label.ends-with(":")
+  let rest = label.drop(if left 1 else 0)
+  if rest.is-empty() return :none
+  if right { rest = rest.drop-right(1) }
+  if rest.is-empty() return :none
+  for c in rest { if c != '-' return :none }
+  :some (if left and right :center else if right :right else :left)
+}
+
+fn table-source(line: string, depth: size): ?string {
+  let quote = unquote(strip-cr(line), depth)
+  if quote.depth != depth return :none
+  :some quote.text.trim-ascii-space()
+}
+
+fn table-cell-for(raw: string, heading: bool, book: *panel-links/index): table-cell {
+  let body = raw.trim-ascii-space()
+  if body.is-empty() return .0
+  // A pipe must be escaped even in inline code inside a table cell.
+  if body.contains-string("\\|") { body = value/replace(body, "\\|", "|") }
+  let scratch: list[markdown/link] = []
+  let serial = book.serial
+  let line = inline-content(body, 0, true, :some book, scratch.&)
+  let preferred = inline-spacing(line.&)
+  if heading {
+    // Red uses just the text of each header as its label, including
+    // when it appears above a value in the narrow layout.
+    book.serial = serial
+    for i in 0.until(line.glyphs.len) { line.glyphs.[i].style = :plain }
+    return .{ line, preferred, links = [] }
+  }
+  .{ line, preferred, links = book.rich(line.glyphs.as-span(), 0) }
+}
+
+fn table-widths(cells: span[table-cell], count: size, available: size): ?buffer[size] {
+  let budget = available - (count - 1) * 2
+  if budget < count * 6 return :none
+  let preferred = buffer/filled[size](count, 6)
+  let minimum = buffer/filled[size](count, 6)
+  for cell in cells {
+    let column = it-index % count
+    preferred.[column] = preferred.[column].max(cell.preferred)
+    let word: size = 0
+    for glyph in cell.line.glyphs {
+      if glyph.text == " " { word = 0 }
+      else {
+        word = word + glyph.width
+        minimum.[column] = minimum.[column].max(word)
+      }
+    }
+  }
+  let need: size = 0
+  for min in minimum.as-span() { need = need + min }
+  if need > budget return :none
+  :some markdown/fit-columns(preferred, budget, 6, minimum.as-span())
+}
+
+// Each fragment can borrow a subrange of a link which spans several
+// rows. Keep the original ID and only adjust its painted columns.
+fn piece-links(
+  output: *list[panel-links/segment], cell: table-cell, part: markdown/piece, left: size
+) {
+  if part.glyphs.is-empty() return
+  let start = part.glyphs.[0].column
+  let end = start + part.width
+  for link in cell.links {
+    if link.left >= end break
+    if link.right <= start continue
+    output.append(link | .{
+      left = left + link.left.max(start) - start,
+      right = left + link.right.min(end) - start
+    })
+  }
+}
+
+fn grid-line(
+  output: *list[row], fields: span[table-cell], widths: span[size], align: span[markdown/alignment],
+  gaps: span[size], rail: size, heading: bool
+) {
+  let wrapped = list/new[span[markdown/piece]](fields.len())
+  let height: size = 1
+  for field in fields {
+    let parts = markdown/pieces(field.line, widths.[it-index])
+    height = height.max(parts.len())
+    wrapped.append(parts)
+  }
+  for part in 0.until(height) {
+    let count: size = 0
+    for parts in wrapped {
+      if part < parts.len() { count = count + parts.[part].glyphs.len() }
+    }
+    let glyphs = list/new[markdown/glyph](count)
+    let fragments = list/new[field-slice](fields.len().min(count))
+    let links: list[panel-links/segment] = []
+    let byte: size = 0
+    let col = rail
+    for field in fields {
+      let n = it-index
+      let room = widths.[n]
+      if part < wrapped.[n].len() {
+        let piece = wrapped.[n].[part]
+        let pad = room - piece.width
+        let shift = if align.[n] is { :left -> 0, :center -> pad / 2, :right -> pad }
+        let x = col + shift
+        piece-links(links.&, field, piece, x)
+        let first = byte
+        for glyph in piece.glyphs {
+          glyphs.append(glyph | .{ column = x, at = byte })
+          byte = byte + glyph.text.len()
+          x = x + glyph.width
+        }
+        if byte > first { fragments.append(.{ column = n, first, end = byte }) }
+      }
+      col = col + room + 2
+    }
+    let indent = if glyphs.is-empty() rail else glyphs.[0].column
+    for i in 0.until(links.len) {
+      let link = links.[i].&
+      link.left = link.left - indent
+      link.right = link.right - indent
+    }
+    let grid = mem/current-arena().new(grid-row.{ fields, fragments = fragments.as-span(), gaps, part, height })
+    output.append(.0 | .{ cells = glyphs.as-span(), links = links.as-span(), heading, rail, indent, grid = :some grid })
+  }
+}
+
+fn record-field(output: *list[row], field: table-cell, rail: size, width: size, heading: bool) {
+  let indent = rail + (if heading 0 else 2)
+  let parts = markdown/pieces(field.line, (width - indent).max(1))
+  if parts.is-empty() {
+    if not heading {
+      let line = markdown/line.0
+      line.add(0, "—", 1, :muted)
+      output.append(.0 | .{ cells = line.glyphs.as-span(), indent, rail })
+    }
+    return
+  }
+  for piece in parts {
+    let links: list[panel-links/segment] = []
+    piece-links(links.&, field, piece, 0)
+    let wrapped = it-index + 1 < parts.len()
+    output.append(.0 | .{
+      cells = piece.glyphs, links = links.as-span(), indent, rail, heading, wrapped,
+      soft-space = wrapped and piece.separator.is-some()
+    })
+  }
+}
+
+// Reserve the estimated first layout once. Several short tables in
+// one message must still grow geometrically, just like appended prose.
+fn reserve-rows(output: *list[row], extra: size) {
+  let needed = output.len + extra
+  if needed > output.cap() output.reserve(needed.max(2 * output.cap()))
+}
+
+fn show-table(
+  output: *list[row], fields: span[table-cell], align: span[markdown/alignment], rail: size, width: size
+) {
+  gap(output)
+  let count = align.len()
+  let rows = fields.len() / count
+  if table-widths(fields, count, width - rail) is :some sizes {
+    let gaps: list[size] = []
+    let divider = string-builder/new()
+    let x = rail
+    for n in sizes.as-span() {
+      if it-index > 0 {
+        gaps.append(x)
+        divider.write("  ")
+        x = x + 2
+      }
+      divider.write(editor/repeated("━", n))
+      x = x + n
+    }
+    reserve-rows(output, rows + 1)
+    for r in 0.until(rows) {
+      grid-line(output, fields.slice(r * count, (r + 1) * count), sizes.as-span(), align, gaps.as-span(), rail, r == 0)
+      if r == 0 { output.append(.0 | .{ marker = divider.build(), rule = true, rail }) }
+    }
+  } else if rows == 1 {
+    // A header without data still conveys the column names.
+    for field in fields { record-field(output, field, rail, width, true) }
+  } else {
+    reserve-rows(output, (rows - 1) * 2 * count + rows - 2)
+    for r in 1.until(rows) {
+      if r > 1 { output.append(.0 | .{ rule = true, rail }) }
+      for n in 0.until(count) {
+        let value = fields.[r * count + n]
+        if fields.[n].line.width == 0 and value.line.width == 0 continue
+        record-field(output, fields.[n], rail, width, true)
+        record-field(output, value, rail, width, false)
+      }
+    }
+  }
+}
+
+// A short data row can implicitly add many empty fields. Check the
+// projected size before allocating rows or registering any links.
+fn reply-table(
+  lines: *list[row], parts: span[string], start: size, depth: size, width: size, book: *panel-links/index
+): ?size {
+  if start + 1 >= parts.len() or not parts.[start + 1].contains('-') return :none
+  let divider = table-source(parts.[start + 1], depth).try
+  if not divider.contains('|') return :none
+  let bounds = markdown/split-cells(divider)
+  let count = bounds.len()
+  if count == 0 return :none
+  let align = list/new[markdown/alignment](count)
+  for cell in bounds {
+    let label = divider.slice(cell.first, cell.end).trim-ascii-space()
+    let how = alignment(label).try
+    align.append(how)
+  }
+  let header = table-source(parts.[start], depth).try
+  if markdown/split-cells(header).len() != count return :none
+  let end = start + 2
+  while end < parts.len() {
+    require table-source(parts.[end], depth) is :some text else { break }
+    if text.is-empty() or text == "|" or heading-text(text).is-some() or list-item(text).is-some() or
+       opening(text, false).is-some() or horizontal(text) break
+    end = end + 1
+  }
+  let rows = end - start - 1
+  if count > 16384 / rows or header.len() > markdown/LIMIT / rows {
+    // Fall back as a unit. A ragged table with an enormous header
+    // must neither multiply its labels nor reparse every later row.
+    gap(lines)
+    for part in parts.slice(start, end) {
+      append-code(lines, strip-cr(part), 0, width.max(1))
+    }
+    return :some end
+  }
+  let cells = list/new[table-cell](count * (end - start - 1))
+  for i in start.until(end) {
+    if i == start + 1 continue
+    let source = table-source(parts.[i], depth).!
+    let ranges = markdown/split-cells(source)
+    for n in 0.until(count) {
+      if n < ranges.len() {
+        let r = ranges.[n]
+        cells.append(table-cell-for(source.slice(r.first, r.end), i == start, book))
+      } else cells.append(.0)
+    }
+  }
+  show-table(lines, cells.as-span(), align.as-span(), depth * 2, width)
+  :some end
+}

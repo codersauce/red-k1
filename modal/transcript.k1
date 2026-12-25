@@ -26,13 +26,12 @@ ns for reading-point {
   fn text(self): string { self.lines.[self.row].content }
 
   fn column(self): size {
-    self.lines.[self.row].start() + unicode/column(self.text(), self.byte, 1)
+    self.lines.[self.row].column-at(self.byte)
   }
 
   fn at-column(*self, goal: size) {
     let text = self.text()
-    let x = (goal - self.lines.[self.row].start()).max(0)
-    self.byte = unicode/at-column(text, x, 1).min(unicode/previous(text, text.len()))
+    self.byte = self.lines.[self.row].byte-at(goal).min(unicode/previous(text, text.len()))
   }
 
   // Count all rendered rows, including dividers. Only the destination

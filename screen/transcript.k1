@@ -18,6 +18,32 @@ ns for transcript-line {
     if (self.style is :prompt) 3 else 1
   }
 
+  // A table's spacing is paint only. Map a click in a gap to the
+  // nearest displayed glyph, with ties going to the one on the left.
+  fn column-at(self, byte: size): size {
+    if self.rich is :some row and row.grid.is-some() and row.cells.non-empty() {
+      let n = match-index(row.cells, byte, fn c. c.at)
+      if n < row.cells.len() return row.cells.[n].column + 1
+      let last = row.cells.[n - 1]
+      return last.column + last.width + 1
+    }
+    self.start() + unicode/column(self.content, byte, 1)
+  }
+
+  fn byte-at(self, column: size): size {
+    if self.rich is :some row and row.grid.is-some() and row.cells.non-empty() {
+      let col = column - 1
+      let n = match-index(row.cells, col, fn c. c.column)
+      if n == 0 return 0
+      let left = row.cells.[n - 1]
+      if n == row.cells.len() return left.at
+      let right = row.cells.[n]
+      if col - (left.column + left.width - 1) <= right.column - col return left.at
+      return right.at
+    }
+    unicode/at-column(self.content, (column - self.start()).max(0), 1)
+  }
+
   // A wrap at whitespace keeps that separator as a zero-cell position.
   // It can be reached horizontally but has no mouse hit target.
   fn last-byte(self): size {
@@ -110,8 +136,11 @@ fn panel-lines(
           base = base + part.len() + 1
         }
       } else text-panel/append-markdown(rows.&, links.&, text, room, book.&)
+      // Reserve once for a large response. Keep geometric growth when
+      // the transcript is a sequence of many small messages.
+      if rows.len > output.cap() { output.reserve(output.len + rows.len) }
       for row in rows {
-        let content = string-builder/new()
+        let content = string-builder/with-capacity(row.cells.len())
         if row.list-marker() content.write(row.marker)
         for cell in row.cells { content.write(cell.text) }
         output.append(.0 | .{
@@ -230,8 +259,7 @@ ns for transcript-geometry {
     let offset: size = 0
     for line in self.lines {
       if it-index == row {
-        let col = (column - line.start()).max(0)
-        let at = unicode/at-column(line.content, col, 1).min(line.last-byte())
+        let at = line.byte-at(column).min(line.last-byte())
         return offset + unicode/grapheme-index(line.content, at)
       }
       offset = offset + unicode/grapheme-index(line.content, line.content.len()) + (if line.soft-space 1 else 0)
@@ -248,7 +276,7 @@ ns for transcript-geometry {
       let length = unicode/grapheme-index(text, text.len())
       let extent = length + (if line.soft-space 1 else 0)
       let byte = unicode/grapheme-byte(text, left.min(extent - 1))
-      last = :some .{ row = it-index, column = line.start() + unicode/column(text, byte, 1) }
+      last = :some .{ row = it-index, column = line.column-at(byte) }
       if left < extent break
       left = left - extent
     }

@@ -128,9 +128,8 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
     if layer.region is :transcript and layer.transcript-row is :some current and current >= offset and current < offset + visible and
        current < transcript.len() {
       let row = transcript.[current]
-      let start = row.start()
-      let at = unicode/at-column(row.content, (layer.transcript-column - start).max(0), 1)
-      f.cursor-x = x + (start + unicode/column(row.content, at.min(row.last-byte()), 1)).min(width - 2)
+      let at = row.byte-at(layer.transcript-column).min(row.last-byte())
+      f.cursor-x = x + row.column-at(at).min(width - 2)
       f.cursor-y = y + bounds.heading + current - offset
       f.hide = false
       f.bar = false
