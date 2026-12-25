@@ -188,6 +188,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Explaining a rejected workspace file operation
+
+At `07a300c` (tree `d0c1d1a1`), K1 identifies a symbolic link in a workspace path without following it. It also reports when a target is not a regular file or exceeds the file size limit.
+
+The first Mac development run passed 17 of 22 [workspace file cases](../tests/parity/workspace_files.py). Five rejection messages differed. After the change all 22 passed. The driver checked the outcomes independently in temporary projects, including file identity, permissions, saved bytes, undo and reasons for rejection.
+
+The wider comparison passed all 24 groups against complete Rust `80d78e10` (`7f2a213e0d81`), covering those 22 cases, 12 dense edit histories and 146 workspace requests. A separate run passed all 22 file cases against published Red 0.17.0. K1 passed 15 workspace tests, 1,070 sanitizer tests and 16 process tests.
+
 ### Marking pasted text before terminal startup queries
 
 In a terminal simulation, a paste of `dd` reached Vim before the editor enabled paste markers. Vim deleted the line, so the saved file was empty. At `78e00dd` (tree `2daa8fd5`), K1 enables bracketed paste before asking about keyboard and image support. The test now saves `ddone` followed by a newline. Without markers, the editor cannot distinguish a paste from typing.
@@ -199,6 +207,12 @@ The Mac development [process checks](../tests/terminal_startup_test.py) included
 The [paired startup checks](../tests/parity/terminal_startup.py) used complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. All nine signal checks and three input histories per reference had separately verified differences. K1 passed 77 process tests including a signaled session owner, 1,068 sanitizer tests, 22 keyboard checks and five Mac input tests.
 
 Against the complete terminal, the [graphics checks](../tests/parity/terminal_graphics.py) covered three startup cases with two corrections, four cell-size cases, 59 matching Kitty stages and one separate split layout. They also matched 50 stages each for iTerm2 and Sixel, checked 13 protocol choices and verified three invalid-image fallbacks.
+
+**First Mac archive run.** The frozen `78e00dd` terminal (`0aabc2acc2fd8cfc`) passed self-check, 22 keyboard checks, 63 replays and 1,068 tests each in ordinary and optimized mode. The process suite took 284.267 seconds. Of 645 tests, 641 passed, three skipped and one timed out. The Markdown Ctrl-O test stopped before the heading jump. The editor was in Insert mode with `# Newgg03l` in the document.
+
+The unchanged test and executable passed 16 of 16 isolated repeats. In a separate probe, eight ordinary trials and eight that confirmed Normal mode reached line 1, column 4. Eight trials with queued frames and eight with Escape immediately followed by `gg` stayed in Insert at line 3, column 11.
+
+The [test-only change](../tests/markdown_test.py) at `5d96348` waits for the edited heading in Insert and then for Normal mode before sending `gg03l`. On the same executable, 18 focused checks and 22 Markdown tests passed. The original cause remains open.
 
 Static checks passed on the `78e00dd` Intel Mac terminal and desktop (`0ed7b04f378d`, `526301b6e37c`) and Windows x64 console and GUI (`84267efdf5ea`, `534dfd3c9d06`). These checks did not launch the applications.
 
