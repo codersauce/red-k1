@@ -206,6 +206,12 @@ The process run passed 37 checks with one skip. The final Mac development build 
 
 The frozen Apple Silicon archive at `1a2ac5c` (terminal SHA-256 prefix `587e12675b56`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs each passed 1,007 tests. The process suite passed 624 with three skips in 264.723 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,333 ms for 100,000 moves and redraws while a guest and comparisons were active.
 
+That same archive passed 26 of 26 groups against the complete Rust terminal (`7f2a213e0d81`).
+
+- Across 94 draft searches, 314 screens matched directly and 46 matched after typing the equivalent command in Rust. The driver separately checked 168 query bars, 94 callbacks per editor and ten additional typed controls. The raw comparison retained 188 differences.
+- All 52 command-entry histories passed with 238 styled screens and six saves per editor.
+- Agent search matched 18 transcript screens. The local fixture received the five expected draft requests and none before submission.
+
 ### Replacing text with line breaks in Vim
 
 At `02ff03e` (tree `515f1ba4`), typing `2r` then Enter in Normal mode replaces two characters with one line feed and moves the cursor to the start of the new line. In Visual mode, `r` then Enter inserts a line feed for each selected character or rectangular cell. Existing line endings stay intact. The exact revision passed `make check` and 15 focused sanitizer tests.
