@@ -9331,7 +9331,9 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `32ae2f69` took **0.23 seconds to check and 0.79 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `ece59556` took **0.23 seconds to check and 0.78 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+
+At `ece59556`, first runs including setup took 6.54 seconds to check, 6.87 seconds to build and 15.05 seconds to build with optimization. All six edited executables printed the expected versions. No guest or parallel K1 build ran during the December 25 sample at 23:57–23:58 UTC recorded in `0f0363cb`. The one-minute load average rose from 5.17 to 21.53. This sample cannot establish a speed trend.
 
 At `32ae2f69`, first runs including setup took 7.47 seconds to check, 7.05 seconds to build and 12.96 seconds to build with optimization. All six edited executables printed the expected versions. No guest or parallel K1 build ran during the sample recorded at `d7928773`. The one-minute load average went from 4.07 to 11.71.
 
@@ -9373,6 +9375,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `ece59556` | 0.23 s | 0.78 s | 5.06 s |
 | K1 `32ae2f69` | 0.23 s | 0.79 s | 4.40 s |
 | K1 `d0741246` | 0.24 s | 0.79 s | 4.58 s |
 | K1 `592df8d6` | 0.24 s | 0.77 s | 4.18 s |
@@ -9422,7 +9425,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `32ae2f69`, checking took 0.23 seconds, building took 0.80 seconds and an optimized build took 2.67 seconds. The three optimized version edits took 7.06, 4.40 and 4.30 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `ece59556`, checking took 0.23 seconds, building took 0.76 seconds and an optimized build took 3.08 seconds. The three optimized version edits took 7.93, 5.06 and 4.40 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -9433,6 +9436,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
+
+At `ece59556`, the uncached checks excluded 6.812 seconds for terminal setup and 7.141 seconds for desktop setup. With test code included, the median checks took 287 ms and 307 ms respectively.
 
 At `32ae2f69`, the uncached checks excluded 6.253 seconds for terminal setup and 7.177 seconds for desktop setup. With test code included, the median checks took 283 ms and 287 ms respectively.
 
@@ -9490,6 +9495,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `ece59556` | 145,089 | 4,672 | 267 ms | 269 ms |
 | `32ae2f69` | 144,223 | 4,672 | 261 ms | 268 ms |
 | `d0741246` | 143,468 | 4,663 | 265 ms | 265 ms |
 | `592df8d6` | 142,695 | 4,663 | 257 ms | 256 ms |
