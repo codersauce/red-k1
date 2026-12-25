@@ -46,6 +46,7 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 
 | K1 revision | Editor entries | Partial | Unverified | Blocked |
 | --- | ---: | ---: | ---: | ---: |
+| `d6f096c1` | 6,308 | 3,235 | 3,069 | 4 |
 | `7a8e72e3` | 6,308 | 3,112 | 3,192 | 4 |
 | `d475e82b` | 6,308 | 3,003 | 3,301 | 4 |
 | `d902d9e` | 6,308 | 2,854 | 3,450 | 4 |
@@ -63,13 +64,13 @@ The runtime now uses [Rust source `b8d11d27`](#copying-a-selection-on-release-in
 | `99387d1` | 6,308 | 781 | 5,523 | 4 |
 | `a5f31cd` | 6,308 | 684 | 5,620 | 4 |
 
-At `7a8e72e3`, 109 new partial records brought the total to 2,402. They cover 11 editor actions, 40 Rust integration tests and 58 tests in Rust source files. All 2,293 earlier records stayed unchanged. The 3,209 distinct test references resolved in 512 file revisions across 100 commits.
+At `d6f096c1`, 123 new partial records brought the total to 2,525. They cover 21 editor actions and 102 Rust tests. All 2,402 earlier records stayed unchanged. The 3,478 distinct test references resolved in 578 file revisions across 112 commits. Five scope tests and `make check` passed. Both area reports matched their inventory totals and the historical catalogs reconciled.
 
-**Coverage by area at `7a8e72e3`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,749 of 1,807 entries outside the Rust tests and 1,363 of 4,501 Rust tests. The 3,192 unverified entries consist of 3,138 Rust tests, 53 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
+**Coverage by area at `d6f096c1`.** All 264 Vim bindings and 109 Helix bindings have partial evidence. Partial checks cover 1,770 of 1,807 entries outside the Rust tests and 1,465 of 4,501 Rust tests. The 3,069 unverified entries consist of 3,036 Rust tests, 32 editor actions and one workflow. The four blocked entries cover native Intel Mac and Windows execution. No entry has full verification. Both inventories still fail `--accept`.
 
 | Area | Partial | Unverified | Blocked | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Editor actions | 394 | 53 | 0 | 447 |
+| Editor actions | 415 | 32 | 0 | 447 |
 | CLI | 65 | 0 | 0 | 65 |
 | Ex commands | 95 | 0 | 0 | 95 |
 | Helix bindings | 109 | 0 | 0 | 109 |
@@ -80,7 +81,9 @@ At `7a8e72e3`, 109 new partial records brought the total to 2,402. They cover 11
 | Syntax queries | 62 | 0 | 0 | 62 |
 | Terminal and desktop builds | 4 | 0 | 4 | 8 |
 | Workflows | 22 | 1 | 0 | 23 |
-| Rust tests | 1,363 | 3,138 | 0 | 4,501 |
+| Rust tests | 1,465 | 3,036 | 0 | 4,501 |
+
+At `7a8e72e3`, 109 new partial records brought the total to 2,402. They covered 11 editor actions, 40 Rust integration tests and 58 tests in Rust source files. All 2,293 earlier records stayed unchanged. The 3,209 distinct test references resolved in 512 file revisions across 100 commits. Partial checks covered 1,749 of 1,807 entries outside the Rust tests and 1,363 of 4,501 Rust tests.
 
 At `d475e82b`, 149 new individual records brought the total to 2,293. They covered 75 multiple-cursor entries, 43 Markdown image entries and 31 search entries. All 2,144 earlier records stayed unchanged. The 3,031 distinct test references resolved in 467 file revisions across 91 commits. Five scope tests and `make check` passed. Partial checks covered 1,738 of 1,807 entries outside the Rust tests and 1,265 of 4,501 Rust tests.
 
@@ -2481,6 +2484,10 @@ The 16:55:12–16:55:19 UTC locked checks still lacked Vimlet 0.2.2 at `77c52609
 Local Git verification at 17:55:42 UTC confirmed two commits beyond `a9907bfc`, touching 13 files with 261 additions and 45 deletions. [PR #574](https://github.com/codersauce/red/pull/574) (`e38fde0e`) fixed storage cleanup during plugin purge in `src/plugin/package.rs` and `src/preferences.rs`, adding 167 lines and removing one. [PR #615](https://github.com/codersauce/red/pull/615) (`851fa750`) updated the README, images and Markdown documentation. The Cargo files stayed unchanged.
 
 The 17:55:10–17:55:54 UTC locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at both `a9907bfc` and `851fa750`. This review covered source only. The comparison target stayed at `80d78e10`.
+
+At 18:55:01–18:55:47 UTC on December 25, GitHub and local Git confirmed that Rust Red had advanced from `851fa750` to [`4c391cf5`](https://github.com/codersauce/red/commit/4c391cf558ed862b0ac9ca6bf0ee135ad5e84dc6) ([PR #599](https://github.com/codersauce/red/pull/599)). The diff added 13,168 lines and removed 85 across 60 files. The Cargo files stayed unchanged. The source review covered the Rust Flare guide, Alt-G, consent, undo, context and key handling. It did not change K1 behavior or the comparison target at `80d78e10`.
+
+The `cargo tree --locked -p red` checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `851fa750` and `4c391cf5`. Ten reports were closed. Only #551 remained open.
 
 ### Editing a multiline draft
 
