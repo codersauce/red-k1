@@ -7,6 +7,21 @@ use plugins/view
 // retain the draft identity and resolve the target again before use.
 type composer-target = { title: string, input: *composer/state, panel: ?*view }
 
+// An unfinished motion owns its argument, even if that character normally
+// opens the command line. The transcript and draft keep independent modes.
+fn panel-command-mode(layer: *view): ?mode {
+  if layer.region is :transcript {
+    if layer.query.editing or not layer.reader-prefix is :idle return :none
+    if layer.transcript-selection is :some selection {
+      return :some (if selection.linewise :lines else :visual)
+    }
+  } else if layer.region is :prompt and (not layer.disabled) and layer.composer.area is :some draft {
+    if draft.pending.non-empty() or draft.op.non-empty() or draft.count != 0 return :none
+    return :some draft.mode
+  }
+  :some :normal
+}
+
 ns for app {
   fn focused-composer(*self): ?composer-target {
     if self.dialog-worker() is :some w {
@@ -109,7 +124,19 @@ ns for app {
       if not layer.focused { layer.transcript-selection = :none }
       return
     }
+    let pane-key = (not paste) and (key == "<Tab>" or key == "<S-Tab>" or key == "<C-c>" or key == "<C-w>")
+    if (not pane-key) and (not layer.disabled) and layer.region is :prompt and
+       layer.composer.area is :some draft and draft.mode is :search {
+      let _ = layer.composer.key(key, paste, (layer.dock.box.width - 4).max(1))
+      self.panel-notice(w, layer, "composer_input")
+      return
+    }
     if not paste {
+      if panel-command-mode(layer) is :some m and self.command-key(key, m) {
+        layer.motion-count = 0
+        self.start-prompt(:command, "")
+        return
+      }
       if key == "<C-c>" or key == "<C-w>" {
         layer.motion-count = 0
         layer.reader-prefix = :idle
@@ -148,7 +175,6 @@ ns for app {
           return
         }
       }
-      if key == ":" and ((not layer.region is :prompt) or (layer.composer.area is :some draft and draft.mode is :normal)) { self.start-prompt(:command, ""); return }
       if key == "<Tab>" or key == "<S-Tab>" {
         if layer.region is :prompt or layer.disabled or layer.composer.area.is-none() {
           focus-transcript(layer, true)

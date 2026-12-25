@@ -34,6 +34,40 @@ fn setting-key(k: string): string {
   result.build()
 }
 
+// Panel navigation may yield to a configured command key. A key with
+// any other action stays local, including a mixed sequence.
+fn command-entry(binding: json): bool {
+  if binding is :array items {
+    if bindings/repeated(items) {
+      return value/number(items.[0], 0) > 0 and command-entry(items.[1])
+    }
+    for item in items { if value/prop(item, "EnterMode") != "Command" return false }
+    return items.non-empty()
+  }
+  value/prop(binding, "EnterMode") == "Command"
+}
+
+fn command-mapping(keys: json, m: mode, label: string): ?json {
+  if m is :lines or m is :block {
+    let name = if (m is :lines) "visual_line" else "visual_block"
+    if value/field(keys, name).get(label) is :some own return :some own
+  }
+  if m is :visual or m is :lines or m is :block {
+    if value/field(keys, "visual").get(label) is :some visual return :some visual
+  }
+  value/field(keys, "normal").get(label)
+}
+
+ns for app {
+  fn command-key(*self, key: string, m: mode): bool {
+    if not (m is :normal or m is :visual or m is :lines or m is :block) return false
+    let keys = commands/configured-keys(self)
+    let label = setting-key(key)
+    if label == " " and command-mapping(keys, m, "Space") is :some bound return command-entry(bound)
+    command-entry(command-mapping(keys, m, label) ? :null)
+  }
+}
+
 // Red gives Vimlet character and navigation keys. A function-key
 // binding runs the editor action directly, without a Vim mode transition.
 fn file-key(key: string): bool {

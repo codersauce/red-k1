@@ -54,12 +54,58 @@ def run(exe, reference):
     return snapshots
 
 
+DRAFTS = {
+    "move": (("/two", "Enter"), "one !two one two"),
+    "erase": (("d/two", "Enter"), "!two one two"),
+    "cancel": (("?two", "Escape"), "!one two one two"),
+    "visual": (("v", "Enter", "Escape"), "!one two one two"),
+    "undo": (("d/two", "Enter", "u"), "!one two one two"),
+}
+
+
+def draft(exe, reference, name):
+    steps, expected = DRAFTS[name]
+    with terminal(exe, reference, setup=setup(False)) as (root, view, send, tmux):
+        send(" A")
+        wait(view, "What should the agent do?")
+        send("one two one two")
+        wait(view, "one two one two")
+        send("Escape")
+        wait(view, "NORMAL ·")
+        send("0")
+        for key in steps:
+            send(key)
+            if key == "v":
+                wait(view, "VISUAL ·")
+            elif key.endswith("two"):
+                wait(view, "READ · Enter send" if reference else key + " · Enter find")
+        wait(view, "NORMAL ·")
+        assert not messages(root, "turn/start")
+        # Mark the destination in Insert. Editing and confirming a query
+        # must leave this draft available until an explicit submission.
+        send("i!")
+        lines, caret = wait(view, "INSERT ·", expected)
+        visible = visible_cells(tmux("capture-pane", "-ep", "-t", "prompt:0"), root)
+        assert not messages(root, "turn/start")
+        send("Enter")
+        wait(view, "Fixture answer 1.", "Ask a follow-up", absent=("Working…", "Starting agent…"))
+        calls = messages(root, "turn/start")
+        assert [entry["input"][0]["text"] for entry in calls] == [expected], (name, calls)
+        assert len(messages(root, "thread/start")) == 1
+        return lines, caret, visible
+
+
 def compare(red):
     old = run(red, True)
     new = run(BINARY, False)
     for (key, _), a, b in zip(STEPS, old, new, strict=True):
         assert a == b, (key, a[:2], b[:2])
     print(f"{len(new)} Agent search screens with visible styles and cursor, two local turns per editor.")
+    for name in DRAFTS:
+        a = draft(red, True, name)
+        b = draft(BINARY, False, name)
+        assert a == b, (name, a[:2], b[:2])
+    print(f"{len(DRAFTS)} draft screens and exact local requests per editor, none before submission.")
 
 
 if __name__ == "__main__":

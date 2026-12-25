@@ -61,9 +61,36 @@ fn tips(width: size, room: size): span[string] {
   result.as-span()
 }
 
+// Keep the pending search visible until Enter. Both composers use the
+// same footer, including when the query supplies a delete or change.
+fn search-footer(a: *editor/app, find: draft-find, width: size): editor/bar-layout {
+  if find.rejected return editor/pack-bar(width, "Invalid query", [editor/bar-action("Esc cancel", 0)])
+  let count = find.count
+  let op = if a.search.pending is :some pending pending.op.name else ""
+  let repeat = if count > 1 "$count" else ""
+  let prefix = "$repeat$op".concat(if a.backward "?" else "/")
+  let room = (width - editor/display-cells(prefix)).max(0)
+  let reserve = if room >= 40 27 else if room >= 16 12 else 0
+  let cap = room - reserve
+  let line = if editor/display-cells(a.prompt) <= cap a.prompt
+             else if cap > 1 "…".concat(editor/title-tail(a.prompt, cap - 1))
+             else editor/title-tail(a.prompt, cap)
+  let label = prefix.concat(line)
+  let actions: span[editor/bar-item] = [
+    .{ label = "Enter find", compact = "↵ find", priority = 0 },
+    .{ label = "Esc cancel", compact = "Esc", priority = 0 }
+  ]
+  let full = editor/pack-bar(width, label, actions)
+  if full.caption.non-empty() return full
+  let compact = editor/layout-bar(width, label, label, actions, "", false)
+  if compact.caption.non-empty() return compact
+  .{ text = label, caption = label, suffix = "", shown = .0, labels = .0 }
+}
+
 ns for state {
   fn footer(*self, width: size): editor/bar-layout {
     let a = self.area.!
+    if a.mode is :search return search-footer(a, self.find, width)
     let normal = a.mode is :normal
     let mode = if normal "NORMAL" else if a.visual() "VISUAL" else "INSERT"
     let items: list[editor/bar-item] = []

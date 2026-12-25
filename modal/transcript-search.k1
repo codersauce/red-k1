@@ -1,41 +1,24 @@
 // Search rendered user and agent messages. Match UTF-8 literally but keep
 // the resulting positions in the same graphemes as selection and copying.
 ns editor
+use document/literal-search
 use plugins/view
 use plugins/reading-origin
 
+// A match can cross a soft wrap or start within a combined grapheme.
+// Remember the rendered cell for each of the last term.len() bytes.
 type transcript-matcher = {
-  term: string, prefix: buffer[size], offsets: buffer[size],
-  head: size, matched: size, hits: list[pattern/hit]
+  scan: literal-search/matcher, offsets: buffer[size], head: size, hits: list[pattern/hit]
 }
 
 ns for transcript-matcher {
-  // A word may cross a soft wrap. A prefix table and a ring of cell
-  // offsets let us continue without materializing the entire transcript.
-  fn new(term: string): transcript-matcher {
-    let prefix = buffer/allocate[size](term.len())
-    prefix.[0] = 0
-    for i in 1.until(term.len()) {
-      let k = prefix.[i - 1]
-      while k > 0 and term.[k] != term.[i] { k = prefix.[k - 1] }
-      prefix.[i] = if term.[k] == term.[i] k + 1 else k
-    }
-    .{ term, prefix, offsets = buffer/allocate[size](term.len()), head = 0, matched = 0, hits = [] }
-  }
-
   fn feed(*self, bytes: string, cell: size) {
     for c in bytes {
       self.offsets.[self.head] = cell
       self.head = self.head + 1
-      if self.head == self.term.len() { self.head = 0 }
-      while self.matched > 0 and self.term.[self.matched] != c {
-        self.matched = self.prefix.[self.matched - 1]
-      }
-      if self.term.[self.matched] != c continue
-      self.matched = self.matched + 1
-      if self.matched == self.term.len() {
+      if self.head == self.offsets.len { self.head = 0 }
+      if self.scan.accept(c, false) {
         self.hits.append(.{ from = self.offsets.[self.head], to = cell + 1 })
-        self.matched = 0
       }
     }
   }
@@ -43,11 +26,13 @@ ns for transcript-matcher {
 
 fn transcript-matches(lines: span[transcript-line], term: string): span[pattern/hit] {
   if term.is-empty() return []
-  let matcher = transcript-matcher/new(term)
+  let matcher = transcript-matcher.{
+    scan = literal-search/new(term), offsets = buffer/allocate[size](term.len()), head = 0, hits = []
+  }
   let cell: size = 0
   for line in lines {
     if not line.searchable {
-      matcher.matched = 0
+      matcher.scan.matched = 0
       cell = cell + unicode/grapheme-index(line.content, line.content.len()) + (if line.soft-space 1 else 0)
       continue
     }
@@ -62,7 +47,7 @@ fn transcript-matches(lines: span[transcript-line], term: string): span[pattern/
       matcher.feed(" ", cell)
       cell = cell + 1
     }
-    if not line.wrapped { matcher.matched = 0 }
+    if not line.wrapped { matcher.scan.matched = 0 }
   }
   matcher.hits.as-span()
 }

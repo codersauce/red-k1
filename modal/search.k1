@@ -287,6 +287,10 @@ ns for app {
   }
 
   fn next-match(*self, query: string, backwards: bool, count: size, preview: bool): ?search-result {
+    if self.prompt-buffer {
+      let target = composer/destination(self.text().contents(), query, self.view().cursor, backwards, count).try
+      return :some .{ target, wrapped = false }
+    }
     if query.is-empty() {
       if (not preview) and not self.mode is :search { self.routine-warning("no previous search") }
       return :none

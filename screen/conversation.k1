@@ -59,7 +59,8 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
   let top = bounds.top
   let editing = a.mode is :normal or a.visual()
   let composer-visible = rows > 0 and layer.composer.area.is-some()
-  let focused = composer-visible and layer.focused and layer.region is :prompt and editing
+  // Command entry takes the cursor but retains the draft's focus styling.
+  let focused = composer-visible and layer.focused and layer.region is :prompt and (editing or a.mode is :command)
   let rail: role = if focused :surface-accent else :surface-muted
   let rule = repeated("─", width)
   if bounds.heading > 0 and box.height > 1 { let _ = f.label(x, y + 1, width, rule, :surface-muted, :paper, false) }
@@ -108,7 +109,7 @@ fn draw-text-panel(a: *app, f: *frame, layer: *view) {
         let _ = f.label(x + 3, top + 1 + it-index, line-width, row.text, base, :paper, false)
       }
     }
-    if focused {
+    if focused and editing {
       f.bar = draft.mode is :insert
       f.hide = false
       f.cursor-x = x + 3 + layout.col.min(line-width - 1)

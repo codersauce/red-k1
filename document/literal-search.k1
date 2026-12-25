@@ -1,0 +1,30 @@
+// Scan literal UTF-8 in linear time. The caller decides whether a match
+// can overlap the next one and how bytes map to its editing positions.
+ns literal-search
+
+type matcher = { term: string, prefix: buffer[size], matched: size }
+
+fn new(term: string): matcher {
+  let prefix = buffer/allocate[size](term.len())
+  if term.non-empty() { prefix.[0] = 0 }
+  for i in 1.until(term.len()) {
+    let k = prefix.[i - 1]
+    while k > 0 and term.[k] != term.[i] { k = prefix.[k - 1] }
+    prefix.[i] = if term.[k] == term.[i] k + 1 else k
+  }
+  .{ term, prefix, matched = 0 }
+}
+
+ns for matcher {
+  fn accept(*self, c: char, overlap: bool): bool {
+    if self.term.is-empty() return false
+    while self.matched > 0 and self.term.[self.matched] != c {
+      self.matched = self.prefix.[self.matched - 1]
+    }
+    if self.term.[self.matched] != c return false
+    self.matched = self.matched + 1
+    if self.matched != self.term.len() return false
+    self.matched = if overlap self.prefix.[self.matched - 1] else 0
+    true
+  }
+}

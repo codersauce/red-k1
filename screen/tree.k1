@@ -31,6 +31,12 @@ ns for app {
       if self.current-panel() is :some p { self.panel-key(p, key) }
       return
     }
+    if self.command-key(key, :normal) {
+      self.unzoom()
+      tree.focus = false
+      self.start-prompt(:command, "")
+      return
+    }
     if key is {
       "<C-e>" or "q" -> self.toggle-tree(),
       "<C-w>" -> { self.pending = "window" },
@@ -39,7 +45,6 @@ ns for app {
         if tree.index < tree.rows.len tree.select(tree.rows.[tree.index].path)
       },
       "<C-p>" -> { tree.focus = false; self.begin-picker(:files, "") },
-      ":" -> { self.unzoom(); tree.focus = false; self.start-prompt(:command, "") },
       "j" or "<Down>" -> { tree.index = (tree.index + 1).min((tree.rows.len - 1).max(0)) },
       "k" or "<Up>" -> { tree.index = (tree.index - 1).max(0) },
       "g" or "<Home>" -> { tree.index = 0 },

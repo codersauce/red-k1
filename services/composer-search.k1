@@ -1,0 +1,100 @@
+// A composer searches its own fileless document literally. No regular
+// expression, source jump, history write or provider request is involved.
+ns composer
+use document/literal-search
+
+type draft-find = { prior: editor/mode, count: size, rejected: bool }
+
+// Forward searches can overlap. A reverse search must end before the
+// cursor, just like searching the prefix of the draft from the right.
+fn destination(text: string, term: string, at: size, back: bool, count: size): ?size {
+  if term.is-empty() or term.len() > text.len() return :none
+  let scan = literal-search/new(term)
+  let hits: list[size] = []
+  for c in text {
+    if scan.accept(c, true) hits.append(it-index + 1 - term.len())
+  }
+  if hits.is-empty() return :none
+  let current = at
+  for 0.until(count.max(1)) {
+    let limit = if back current - term.len() + 1 else unicode/next(text, current, 0, 1).end
+    let next = editor/match-index(hits.as-span(), limit, fn start. start)
+    let index = if back (next + hits.len - 1) % hits.len else next % hits.len
+    if hits.[index] == current break
+    current = hits.[index]
+  }
+  :some unicode/floor(text, current)
+}
+
+ns for state {
+  fn finish-search(*self, a: *editor/app, accept: bool) {
+    let operator = a.search.pending
+    a.search.pending = :none
+    a.mode = self.find.prior
+    let backwards = a.backward
+    if accept and a.prompt.non-empty() {
+      a.pattern = a.pattern-storage.store(a.prompt)
+    } else { a.backward = a.search.old-direction }
+    a.prompt = a.prompt-storage.store("")
+    a.prompt-at = 0
+    if (not accept) or a.pattern.is-empty() return
+    if operator is :some pending {
+      if pending.current(a) a.apply-search-operator(pending.op, a.pattern, backwards)
+    } else {
+      let cursor = a.view().cursor
+      if destination(a.text().contents(), a.pattern, cursor, backwards, self.find.count) is :some target {
+        a.moved(target)
+      }
+    }
+  }
+
+  fn append-query(*self, a: *editor/app, text: string) {
+    if text.is-empty() or text.contains-string("\0") or a.prompt.len() + text.len() > LIMIT {
+      self.find.rejected = true
+      return
+    }
+    if self.find.rejected return
+    a.prompt = a.prompt-storage.store(a.prompt.concat(text))
+    a.prompt-at = a.prompt.len()
+  }
+
+  fn search-input(*self, a: *editor/app, key: string, paste: bool): bool {
+    if a.mode is :search {
+      // A discarded paste must never turn d/<paste> into an empty
+      // query, which would repeat an unrelated earlier deletion target.
+      if paste {
+        self.append-query(a, editor/first-line(key))
+        return true
+      }
+      if key == "<Esc>" or key == "<C-c>" or key == "<C-g>" {
+        self.finish-search(a, false)
+      } else if key == "<Enter>" or key == "<C-Enter>" or key == "<S-Enter>" or key == "<A-Enter>" {
+        self.finish-search(a, not self.find.rejected)
+      } else {
+        let text = a.prompt
+        if key is {
+          "<BS>" -> { text = text.take(unicode/previous(text, text.len())) },
+          "<C-w>" or "<A-BS>" or "<C-BS>" -> { text = text.take(editor/previous-word(text, text.len())) },
+          _ -> {
+            if editor/literal(key) self.append-query(a, key)
+            return true
+          }
+        }
+        a.prompt = a.prompt-storage.store(text)
+        a.prompt-at = text.len()
+      }
+      return true
+    }
+    if paste or a.mode is :insert or a.pending.non-empty() return false
+    let repeat = key == "n" or key == "N"
+    if (not repeat) and key != "/" and key != "?" return false
+    let count = (a.count.max(1) * a.op-count.max(1)).min(100000)
+    self.find = .{ prior = a.mode, count, rejected = false }
+    let back = if repeat { if key == "N" not a.backward else a.backward } else key == "?"
+    a.start-search(back, count)
+    if repeat self.finish-search(a, true)
+    self.goal = :none
+    self.status = ""
+    true
+  }
+}

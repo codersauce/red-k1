@@ -1,0 +1,109 @@
+#if k1/test ns test-draft-search {
+  use composer/state
+
+  fn type-keys(draft: *state, keys: span[string]) {
+    for key in keys {
+      let mark = mem/current-arena().mark()
+      assert(draft.key(key, false, 40) is :editing)
+      mem/current-arena().pop-to-mark(mark)
+    }
+  }
+
+  fn(test-runtime) enter-finishes-search-without-sending-or-editing-the-draft() {
+    let input = state.0
+    defer input.close()
+    input.begin(1, "health check", [])
+    let draft = input.area.!
+    type-keys(input.&, ["<Esc>", "0", "/", "h"])
+    assert(draft.mode is :search)
+    assert-equals(draft.view().cursor, 0)
+    type-keys(input.&, ["<Enter>"])
+    assert-equals(draft.view().cursor, 5)
+    type-keys(input.&, ["v", "<Enter>", "<Esc>", "V", "<Enter>", "<Esc>", "d", "<Enter>"])
+    assert(draft.text().matches("health check"))
+    assert(input.key("<Enter>", false, 40) is :submit)
+    input.clear()
+    assert(input.area.!.pattern.is-empty())
+    assert(input.area.!.prompt.is-empty())
+  }
+
+  fn(test-runtime) a-pasted-query-defines-the-range-and-an-invalid-paste-cannot-reuse-history() {
+    let input = state.0
+    defer input.close()
+    input.begin(1, "one two three", [])
+    let draft = input.area.!
+    type-keys(input.&, ["<Esc>", "0", "/", "t", "h", "r", "e", "e", "<Enter>", "0"])
+    let oversized = editor/repeated("z", composer/LIMIT + 1)
+    for bad in ["", "\ncmd", "\r\n", "tw\0o", oversized]: span[string] {
+      type-keys(input.&, ["d", "/"])
+      assert(input.key(bad, true, 40) is :editing)
+      assert(input.find.rejected)
+      type-keys(input.&, ["<Enter>"])
+      assert(draft.text().matches("one two three"))
+      assert-equals(draft.pattern, "three")
+    }
+    type-keys(input.&, ["d", "/"])
+    let mark = mem/current-arena().mark()
+    assert(input.key("two\r\nother", true, 40) is :editing)
+    mem/current-arena().pop-to-mark(mark)
+    type-keys(input.&, ["<Enter>"])
+    assert(draft.text().matches("two three"))
+    type-keys(input.&, ["u"])
+    assert(draft.text().matches("one two three"))
+  }
+
+  fn(test-runtime) dot-keeps-its-accepted-target-through-another-search-and-undo() {
+    let before = lifetime/census/live
+    let input = state.0
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      input.begin(i + 1, "unused", [:str "one two one two"])
+      type-keys(input.&, ["<C-p>"])
+      assert-equals(input.index, 1)
+      type-keys(input.&, ["<Esc>", "0", "d", "/", "t", "w", "o", "<Enter>"])
+      let draft = input.area.!
+      assert-equals(input.index, 0)
+      assert(draft.text().matches("two one two"))
+      type-keys(input.&, ["/", "o", "n", "e", "<Enter>", "0", "."])
+      assert(draft.mode is :normal)
+      assert(draft.text().matches("two"))
+      assert-equals(draft.pattern, "one")
+      type-keys(input.&, ["u"])
+      assert(draft.text().matches("two one two"))
+      type-keys(input.&, ["u"])
+      assert(draft.text().matches("one two one two"))
+      input.close()
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(lifetime/census/live, before)
+    }
+  }
+
+  fn(test-runtime) loading-another-draft-cancels-an-unfinished-search-delete() {
+    let input = state.0
+    defer input.close()
+    input.begin(1, "one two three", [])
+    let draft = input.area.!
+    type-keys(input.&, ["<Esc>", "0", "d", "/", "t", "w", "o"])
+    assert(draft.search.pending.is-some())
+    assert(input.reuse("edit two"))
+    assert(draft.search.pending.is-none() and draft.prompt.is-empty())
+    type-keys(input.&, ["<Esc>", "0", "/", "t", "<Enter>"])
+    assert(draft.text().matches("edit two"))
+    assert-equals(draft.view().cursor, 3)
+  }
+
+  fn(test-runtime) an-enter-that-completes-a-replacement-never-submits-the-draft() {
+    let input = state.0
+    defer input.close()
+    input.begin(1, "one two three", [])
+    let draft = input.area.!
+    type-keys(input.&, ["<Esc>", "0", "2", "r", "<Enter>"])
+    assert(draft.text().matches("\ne two three"))
+    assert-equals(draft.view().cursor, 1)
+    type-keys(input.&, ["u", "v", "l", "r", "<Enter>"])
+    assert(draft.text().matches("\n\ne two three"))
+    type-keys(input.&, ["u"])
+    assert(draft.text().matches("one two three"))
+    assert(input.key("<Enter>", false, 40) is :submit)
+  }
+}

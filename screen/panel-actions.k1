@@ -38,6 +38,7 @@ fn panel-mode(layer: *view): string {
     return if mark.linewise "SCROLLBACK VISUAL LINE" else "SCROLLBACK VISUAL"
   }
   let draft = layer.composer.area.!
+  if draft.mode is :search return "SEARCH"
   if draft.visual() return "VISUAL"
   if (draft.mode is :normal) "NORMAL" else "INSERT"
 }
@@ -128,6 +129,10 @@ fn draw-panel-footer(f: *screen/frame, layer: *view, bounds: editor/transcript-g
   let y = bounds.top + 1 + bounds.rows
   let width = area.width - 2
   let mode = panel-mode(layer)
+  if mode == "SEARCH" {
+    editor/draw-surface-bar(f, x, y, width, search-footer(layer.composer.area.!, layer.composer.find, width))
+    return
+  }
   let items: list[bar-item] = []
   for key in panel-hints(mode) {
     let priority: size = if it-index == 0 or key.key == "Esc" 0 else 2

@@ -49,8 +49,12 @@ ns for app {
         if not layer.workspace.filtering self.view-action(target, "filter_changed")
         return true
       }
-      if paste or self.workspace-control(target, key) return true
-      if key == ":" { self.start-prompt(:command, ""); return true }
+      if paste return true
+      if layer.workspace.pending is :none and self.command-key(key, :normal) {
+        self.start-prompt(:command, "")
+        return true
+      }
+      if self.workspace-control(target, key) return true
       let action = if key is {
         "<Enter>" -> "activate", "<Esc>" -> "escape", "<Left>" -> "left", "<Right>" -> "right",
         _ -> key
@@ -78,6 +82,11 @@ ns for app {
     if self.pending == "window" {
       self.reset-keys()
       if key != "c" and key != "q" and self.current-panel() is :some p { self.panel-key(p, key) }
+      return true
+    }
+    if self.command-key(key, :normal) {
+      self.count = 0
+      self.start-prompt(:command, "")
       return true
     }
     let plain = key.len() == 5 and key.starts-with("<A-") and "hjklgGqRHN ".contains(key.[3])
@@ -111,7 +120,6 @@ ns for app {
       "<C-w>" -> { self.pending = "window"; return true },
       "<C-r>" -> "Ctrl-r", "<C-x>" -> "Ctrl-x", "<C-c>" -> "interrupt",
       "H" -> "history", "N" -> "new",
-      ":" -> { self.start-prompt(:command, ""); return true },
       _ -> setting-key(key)
     }
     if key == "q" {

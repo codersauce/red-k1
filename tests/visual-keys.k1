@@ -7,6 +7,25 @@
     a.config = config/BUILTIN.merge(map)
   }
 
+  fn(test-runtime) command-entry-honors-mode-specific-vetoes-and-whole-bindings() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let enter = "{EnterMode='Command'}"
+    let normal = "[keys.normal]\n';'=$enter\n'!'=[2,$enter]\n':'=[]\n"
+    let more = "'z'=[0,$enter]\n'x'=[$enter,'Refresh']\n' '=[$enter,$enter]\n"
+    config-for(a, "$normal$more[keys.visual]\n';'=[]\n[keys.visual_line]\n';'=$enter\n")
+    assert(a.command-key(";", :normal))
+    assert(not a.command-key(";", :insert))
+    assert(not a.command-key(";", :visual))
+    assert(not a.command-key(";", :block))
+    assert(a.command-key(";", :lines))
+    assert(a.command-key("!", :normal))
+    assert(a.command-key(" ", :normal))
+    assert(not a.command-key(":", :normal))
+    assert(not a.command-key("z", :normal))
+    assert(not a.command-key("x", :normal))
+  }
+
   fn(test-runtime) an-unbound-key-retains-the-selection-count-and-message() {
     let a = editor/new()
     defer editor/destroy(a)

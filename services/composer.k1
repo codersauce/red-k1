@@ -9,6 +9,7 @@ let TOO_LARGE: string = "Prompt exceeds 128 KiB"
 type decision = either(u8) { editing, submit, cancel }
 type state = {
   area: ?*editor/app,
+  find: draft-find,
   identity: string,
   cleared: bool,
   event-id: ?size,
@@ -74,7 +75,8 @@ fn local-key(a: *editor/app, key: string): bool {
   }
   if a.pending.non-empty() {
     return if a.pending is {
-      "r" or "f" or "F" or "t" or "T" or "i" or "a" -> editor/literal(key),
+      "r" -> key == "<Enter>" or editor/literal(key),
+      "f" or "F" or "t" or "T" or "i" or "a" -> editor/literal(key),
       _ -> false
     }
   }
@@ -188,6 +190,7 @@ ns for state {
 
   fn reuse(*self, text: string): bool {
     require self.area is :some a and text.len() <= LIMIT else { return false }
+    if a.mode is :search { self.finish-search(a, false) }
     a.reset-keys()
     a.mode = :insert
     if (not a.text().matches(text)) and not self.replace-draft(a, text) return false
@@ -209,11 +212,15 @@ ns for state {
 
   fn key(*self, token: string, paste: bool, width: size): decision {
     let a = self.area.!
+    let doc = a.active().data.&
+    let before = doc.revision
+    if self.search-input(a, token, paste) {
+      if before != doc.revision { self.index = 0 }
+      return :editing
+    }
     let at = a.view().cursor
     let insert = a.mode is :insert
     let pending = a.op.non-empty() or a.pending.non-empty() or a.count > 0
-    let doc = a.active().data.&
-    let before = doc.revision
     // Fresh prompts start in Insert without an open Vim transaction.
     // Each event is undoable until an explicit insert or change groups it.
     let single = insert and not doc.recording
@@ -223,8 +230,9 @@ ns for state {
     if not paste {
       if token == "<C-c>" return :cancel
       if token == "<Esc>" and a.mode is :normal and not pending return :cancel
-      if token == "<Enter>" or token == "<C-Enter>" {
+      if token == "<C-Enter>" or (token == "<Enter>" and a.pending != "r") {
         if pending { a.reset-keys(); return :editing }
+        if a.visual() return :editing
         if a.text().contents().trim-ascii-space().is-empty() {
           self.status = "Prompt is empty"
           return :editing
@@ -269,7 +277,7 @@ ns for state {
       }
     }
     if a.error and a.msg == TOO_LARGE { self.status = TOO_LARGE }
-    if before != a.active().data.revision { self.index = 0 }
+    if before != doc.revision { self.index = 0 }
     :editing
   }
 }
