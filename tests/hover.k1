@@ -201,6 +201,23 @@
     assert(after.lines.[3].text.cells.is-empty())
   }
 
+  fn(test-runtime) hover-keeps-tab-visible-before-expanding-the-help-label() {
+    let h = hover/state.0
+    defer h.close()
+    h.phase = :focused
+    h.visit(.{ path = "/tmp/item.rs", line = 1, column = 0 }, "Go to item")
+    let choices = h.actions().as-span()
+    let short = "Esc close · j/k select · Enter open"
+    let all = "$short · Tab actions"
+    assert-equals(editor/dialog-bar(52, choices).text, "$short  F1 shortcuts +1")
+    for width in 53.until(62) {
+      let bar = editor/dialog-bar(width, choices)
+      let gap = width - editor/display-cells(all) - 2
+      assert-equals(bar.text, "$all${editor/spaces(gap)}F1")
+    }
+    assert-equals(editor/dialog-bar(62, choices).text, "$all F1 shortcuts")
+  }
+
   fn(test-runtime) type-links-own-paths-deduplicate-locations-and-release-on-dismissal() {
     let baseline = lifetime/census/live
     let h = hover/state.0

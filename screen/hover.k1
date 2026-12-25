@@ -154,14 +154,15 @@ ns for state {
       }
       if review.undo bar.append(.{ key = "u", label = "undo edit", token = "u", priority = 0 })
     }
+    // Keep navigation and scroll hints visible before expanding the F1 label.
     if (not preview) and self.choices.non-empty() {
-      bar.append(.{ key = "j/k", label = "select", token = "j", priority = 2 })
+      bar.append(.{ key = "j/k", label = "select", token = "j", priority = 1 })
       bar.append(.{ key = "Enter", label = "open", token = "<Enter>", priority = 0 })
-      bar.append(.{ key = "Tab", label = "actions", token = "<Tab>", priority = 2 })
+      bar.append(.{ key = "Tab", label = "actions", token = "<Tab>", priority = 1 })
     }
     if (not preview) and self.layout.lines.len > self.layout.height {
       let scroll = if self.review.is-some() "↑↓" else "Ctrl-d/u"
-      bar.append(.{ key = scroll, label = "scroll", token = "<C-d>", priority = 2 })
+      bar.append(.{ key = scroll, label = "scroll", token = "<C-d>", priority = 1 })
     }
     bar
   }
