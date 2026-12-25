@@ -206,7 +206,7 @@ An Apple Silicon trial applied the unmodified diff from `c5a0879d` through `a990
 The command `cargo +1.99.1 build --locked --offline --release -j 4 -p red --bin red` took 142 seconds. The preserved terminal had SHA-256 `2dcb18c617e93e68ce3e68959fe35151810665717c976a3a63a737bac04a48d4`.
 
 - The library test `red_starts_when_the_language_server_cannot_open_the_first_document` passed with 3,508 others filtered out.
-- The `lua_plugins` filter `a_stuck_worker` passed two tests with one test thread and six filtered out. The separate test executable had SHA-256 `a7d6928f54973e521792ae1a1918ea2fc0f308b4f600a1e721d454298b7b5e42`.
+- The `lua_plugins` filter `a_stuck_worker` passed two tests with one test thread and six filtered out. During `cargo test --test lua_plugins`, Cargo produced a second `red` terminal with SHA-256 `a7d6928f54973e521792ae1a1918ea2fc0f308b4f600a1e721d454298b7b5e42`. No digest was recorded for the test harness itself.
 
 This trial covered the isolated Rust changes. The editor comparison target stays at `80d78e10`.
 
@@ -229,6 +229,8 @@ The Mac development build passed 1,243 sanitizer tests and 50 process tests. Bot
 - Against complete Rust `80d78e10` (`7f2a213e0d81`), all 52 groups passed. Ten debug histories covered 30 screens and 30 log checks, plus initialization, diagnostics and live timers. The 190 language histories covered 1,068 direct screens, six #535 controls, 203 requests and 78 saves per editor.
 - The same run checked 16 definition histories with 62 direct screens, two independent checks and 32 saves per editor. Thirteen replay cases checked the targets independently, with 26 Rust saves and 18 K1 saves.
 - Against published Red 0.17.0, all 16 groups passed. The 49 language histories covered 238 direct screens, three controls, 79 requests and six saves per editor.
+
+The frozen Apple Silicon archive at `8e360640` (terminal SHA-256 prefix `464c55696d82`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,243 tests in each ordinary, optimized and sanitizer run. Of 658 process tests, 655 passed and three skipped in 296.841 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,969 ms for 100,000 moves and redraws with emulation and a Rust build active.
 
 ### Choosing a visible command in hover documentation
 
