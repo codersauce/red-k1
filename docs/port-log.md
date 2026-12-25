@@ -243,6 +243,8 @@ The same binary passed six isolated repeats and all six viewer tests at the orig
 
 **Mac retry.** The archive retained terminal digest `c51ea6d80865`. The same 676 process tests ran unchanged, with 673 passes and three skips in 326.995 seconds. All 1,254 sanitizer tests passed. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,922 ms for 100,000 moves and redraws. A Linux guest was active and other tests overlapped validation. The original missing placement remains unexplained.
 
+The unchanged archived terminal (`c51ea6d80865`) passed 34 of 34 groups against `7f2a213e0d81`. It repeated the development counts for mapped bindings, RPC storage, RPC messages and completion, including both purge controls. A separate run against the combined settings build (`089b7d4a57a8`) matched 454 of 458 reports directly, checked four diagnostic locations independently and matched all 632 catalog reports. The plugin settings checks repeated 16 live histories, two offline trials and two restore trials.
+
 The `9462f21e` Windows x64 console (`3b704e9a61ad`) and GUI (`5f1bb9d53a54`) passed subsystem, DLL and resource checks. The Intel Mac terminal (`f5da122f2fd7`) and desktop (`f43e5e0b5440`) also passed static checks. These checks did not run the applications.
 
 ### Keeping Tab actions visible in a narrow hover
