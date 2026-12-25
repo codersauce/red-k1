@@ -193,6 +193,26 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Sizing Sixel images to the terminal grid
+
+At `49ed430` (tree `1d5e03e6`), the [Sixel encoder](../terminal/sixel.k1) sends images at their display size in bands of up to six pixel rows. It replaces the earlier `Pq` header with explicit image dimensions and stops after the final band without advancing the display. The Mac development checks covered a default 160×160 image, a 500×240 image and a 495×234 image for measured 9×18 cells. K1 passed 19 focused sanitizer checks and 1,079 tests in the full sanitizer run.
+
+**Separate Rust comparison build.** The Mac terminal `840870e50860` used a separate `80d78e10` checkout with the Sixel changes from [PR #595](https://github.com/codersauce/red/pull/595). Only `src/editor/markdown_images.rs` changed, with 20 additions and 11 deletions. The build used `sixel_pixel_size` verbatim from `49ded77d`, used the body of `sixel_transmit` for `encode_sixel` and selected the new size only for Sixel. The locked offline release build kept `Cargo.toml` and `Cargo.lock` unchanged. This comparison covers only the Sixel changes from that revision.
+
+- All 50 Sixel stages and all 50 iTerm2 stages matched the separate build, including in strict mode.
+- Against both complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0, all 50 iTerm2 stages and 15 Sixel stages matched directly. The driver verified the remaining 35 Sixel stages against [separate stream hashes](../tests/parity/sixel.json). All 40 placements matched.
+- All three references covered 13 protocol choices, three invalid images and five [loopback server stages](../tests/parity/markdown_remote.py) per protocol. Four loopback Sixel stages differed on each of the two older terminals.
+
+**Peak resident memory.** A separate pilot preceded five alternating Mac pairs per size. A fresh Python process launched each editor on a private terminal and read the child process’s `ru_maxrss`. The table reports median peak resident memory in bytes. All 30 Sixel command bodies were verified. A guest ran concurrently.
+
+| Visible pixels | K1 peak bytes | Rust `840870e50860` peak bytes | Command body bytes | Body SHA-256 prefix |
+| --- | ---: | ---: | ---: | --- |
+| 160×160 | 8,814,592 | 31,506,432 | 6,620 | `614039a43fec` |
+| 500×240 | 9,355,264 | 32,079,872 | 13,064 | `ae4ac60b2e64` |
+| 4096×3840 of 4096×4096 | 76,677,120 | 203,948,032 | 745,914 | `8a05cc29a785` |
+
+These are whole-process samples. They do not isolate the encoder’s contribution or measure latency or physical display behavior.
+
 ### Restoring the terminal when an output reader stalls
 
 At `e91ca03` (tree `831f26b5`), the POSIX terminal uses `termios` to change modes immediately. The [terminal handle](../terminal/tty.k1) keeps the original settings until K1 leaves raw mode and takes a fresh snapshot on resume. This removes the terminal’s libuv dependency and the corresponding Intel Mac patch.
@@ -210,6 +230,8 @@ The final Mac development run at `e91ca03` passed all 42 resize timings, 12 star
 K1 passed `make check` and 1,077 sanitizer tests. The [startup comparison](../tests/parity/terminal_startup.py) ran nine signal and three input cases against each of the original complete Mac terminal (`7f2a213e0d81`) and published Red 0.17.0. All 12 differences per reference were checked independently.
 
 The frozen Apple Silicon archive at `e91ca03` (terminal SHA-256 prefix `c5a54cd781d3`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs each passed 1,077 tests. The process suite passed 648 with three skips in 287.252 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,019 ms for 100,000 moves and redraws. A guest, a separate Rust comparison build and other checks overlapped parts of validation.
+
+The frozen `e91ca03` terminal passed four rounds of six checks. Against each of the complete Mac Rust terminal and published release, nine signal and three input cases retained 12 separately verified differences. The graphics startup comparison covered three input cases including two corrections, six saves, six undos and four exact cell-size checks per reference.
 
 Static checks verified the Windows x64 console (`582a00da65e3`) and GUI (`3a4e1fc3b2e0`) subsystems, DLLs and resources. The Intel Mac terminal (`c61482906461`) and desktop (`f01e5d7d6024`) passed header and signature checks. These checks did not launch the binaries.
 
