@@ -36,6 +36,12 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 
 ## Decisions that matter when switching
 
+- **Moving with a Vim completion menu open.** The menu can stay visible
+  after Left, Right, Home or End. If you move over existing text and
+  type, K1 refuses a completion that would replace that text. Press
+  Ctrl+Space for a new list at the current position. The [movement
+  checks](../tests/parity/completion_motion.py) include the next save and undo.
+
 - **Copilot suggestions.** With Copilot enabled, use `:Copilot complete` to
   enter Insert mode and ask for a suggestion. Alt+\\ requests one while
   typing. A `RequestInlineCompletion` binding needs a focused Insert view.

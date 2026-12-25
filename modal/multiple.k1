@@ -214,7 +214,7 @@ ns for app {
     if self.hx.enabled return false
     if (self.mode is :insert) and self.owns-multi() {
       if not self.multi-insert-key(key) return false
-      self.completion.refine-multi-filter(self, raw)
+      self.completion.refine-filter(self, raw)
       return true
     }
     if self.mode is :normal or self.mode is :visual {

@@ -384,7 +384,11 @@ ns for app {
         }
       }
     }
-    if motion self.end-insert-motion(key, from)
-    else if independent and self.mode is :insert { let _ = self.active().data.commit(self.view().cursor) }
+    if motion {
+      self.end-insert-motion(key, from)
+      if self.completion.follow is :some filter and (not filter.multi) and filter.owner.unchanged(self) {
+        filter.owner.caret = w.cursor
+      }
+    } else if independent and self.mode is :insert { let _ = self.active().data.commit(self.view().cursor) }
   }
 }

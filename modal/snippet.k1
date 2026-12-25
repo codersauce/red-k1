@@ -122,7 +122,7 @@ ns for app {
     else if leading self.moved(at + inserted.len())
     else self.moved(snip.stops.[snip.current].to)
     if vim and self.completion.items.non-empty() {
-      if self.completion.follow.is-some() self.completion.refine-multi-filter(self, raw)
+      if self.completion.follow.is-some() self.completion.refine-filter(self, raw)
       else self.update-completion(key)
     }
     true

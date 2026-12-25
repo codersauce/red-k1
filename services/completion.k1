@@ -38,7 +38,7 @@ type hit = { index: size, rank: size, score: size }
 type change = { main: lsp/patch, extra: list[lsp/patch], snippet: ?snippet/expansion }
 
 type position = { x: size, y: size }
-type multi-filter = { owner: lsp/anchor, position, query: list[u8] }
+type input-filter = { owner: lsp/anchor, position, query: list[u8], multi: bool }
 
 type state = {
   memory: lifetime/region,
@@ -48,7 +48,7 @@ type state = {
   preview: projection,
   origin: lsp/anchor,
   initial-revision: size,
-  follow: ?*multi-filter,
+  follow: ?*input-filter,
   start: size,
   scheduled: ?u64,
   server: u64,
@@ -68,8 +68,8 @@ ns for state {
     self.* = .0
   }
 
-  // Typing at several cursors can shift the original replacement range.
-  // Keep filtering the list without accepting edits or replies for that range.
+  // Moving in Insert and typing at several cursors can leave a menu
+  // on screen without authorizing a replacement at the new position.
   fn current(*self, a: *editor/app): bool { self.valid(a, self.origin) }
 
   fn tracking(*self, a: *editor/app): bool {
@@ -79,7 +79,7 @@ ns for state {
 
   fn valid(*self, a: *editor/app, target: lsp/anchor): bool {
     if not (a.mode is :insert and target.current(a)) return false
-    if self.follow.is-some() and not a.owns-multi() return false
+    if self.follow is :some filter and filter.multi != a.owns-multi() return false
     if self.selection is :some owner and not owner.current(a) return false
     if self.server == 0 return true
     require a.active().language.provider("completionProvider") is :some running else { return false }
@@ -95,7 +95,18 @@ ns for state {
 
   fn begin(*self, a: *editor/app, start: size) {
     // An explicit refresh replaces the candidates in the same popup.
-    let at: ?position = if self.follow is :some prior and self.filtering(a) :some prior.position else :none
+    let at: ?position = :none
+    if self.follow is :some prior and self.filtering(a) {
+      let pos = prior.position
+      if not prior.multi {
+        // A refresh replaces the filter but keeps the menu's screen
+        // anchor. Typing changes both together, so only adjust here.
+        let old = editor/display-cells(string/wrap-bytes(prior.query.as-span()))
+        let next = editor/display-cells(a.text().slice(start, a.view().cursor))
+        pos.x = pos.x + old - next
+      }
+      at = :some pos
+    }
     self.close()
     if a.hx.enabled { self.selection = :some a.selection-owner() }
     self.origin = lsp/anchor/capture(a)
@@ -104,22 +115,33 @@ ns for state {
     if self.selection.is-some() {
       self.checkpoint = a.hx.last.events.len
       self.prefix = std/utf8/count-code-points(a.text().slice(start, self.origin.caret))
-    } else if a.owns-multi() {
-      let query = a.text().slice(start, self.origin.caret)
-      let memory = self.memory.space()
-      let position = at ? editor/multi-popup-position(a, query)
-      let filter = memory.new(multi-filter.{ owner = self.origin, position, query = [] })
-      filter.query.append-span-in(memory, query.span-bytes())
-      self.follow = :some filter
-    }
+    } else if a.owns-multi() or at.is-some() self.pin-filter(a, at)
   }
 
-  // A Tab with no hits and modified printable keys can edit the
-  // document without changing the text in the completion filter.
-  fn refine-multi-filter(*self, a: *editor/app, key: string) {
+  // The menu stays where the user opened it. Its filter changes only
+  // with typing or Backspace, independently of the document caret.
+  fn pin-filter(*self, a: *editor/app, at: ?position) {
+    if self.follow.is-some() return
+    let query = a.text().slice(self.start, self.origin.caret)
+    let memory = self.memory.space()
+    let position = at ? editor/completion-position(a, query)
+    let filter = memory.new(input-filter.{ owner = self.origin, position, query = [], multi = a.owns-multi() })
+    filter.query.append-span-in(memory, query.span-bytes())
+    self.follow = :some filter
+  }
+
+  fn refine-filter(*self, a: *editor/app, key: string) {
     require self.follow is :some filter else { return }
     if filter.owner.revision == a.active().data.revision or self.items.is-empty() return
+    let previous = filter.owner
     filter.owner = lsp/anchor/capture(a)
+    // Never expand a completion range across an existing suffix that
+    // the user moved over. Once stale, only a new request can replace it.
+    if (not filter.multi) and previous.revision == self.origin.revision and
+       previous.caret >= self.start and previous.caret <= self.origin.caret and
+       editor/prefix-start(a.text(), filter.owner.caret) == self.start {
+      self.origin = filter.owner
+    }
     let bytes = filter.query.&
     if key == "<BS>" {
       if bytes.is-empty() return

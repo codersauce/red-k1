@@ -54,6 +54,7 @@ ns for app {
       }
     }
     if menu.items.non-empty() {
+      if menu.follow.is-some() { menu.refine-filter(self, key); return }
       if at < menu.start { menu.close(); return }
       menu.origin.caret = at
       menu.origin.revision = self.active().data.revision
@@ -125,6 +126,12 @@ ns for app {
           if menu.selected().is-some() { self.accept-completion(""); return true }
         },
         "<C-e>" -> { menu.close(); return true },
+        "<Left>" or "<Right>" or "<Home>" or "<End>" -> {
+          menu.pin-filter(self, :none)
+          return false
+        },
+        "<C-l>" or "<C-k>" -> return false,
+        "<Esc>" -> { self.vim.insertion.mapped-motion = true },
         _ -> {}
       }
     }
@@ -187,4 +194,52 @@ fn(test-runtime) replacing-a-split-cannot-revive-the-same-buffer-completion() {
   assert(not origin.current(a))
   a.accept-completion("")
   assert(a.text().matches("alpha al"))
+}
+
+fn(test-runtime) moving-over-existing-text-cannot-enlarge-the-completion-range() {
+  let a = new()
+  defer destroy(a)
+  let _ = a.install("example.txt", "va雪KEEP\r\nvalue variable\r\n", :none)
+  a.start-insert(2)
+  a.request-completion()
+  let menu = a.completion.&
+  assert(menu.visible(a) and menu.current(a))
+  a.key("<End>")
+  a.key("b")
+  assert(menu.visible(a) and not menu.current(a))
+  assert-equals(menu.selected().!.label, "variable")
+  a.key("<Tab>")
+  assert-equals(a.msg, "completion item is stale; buffer changed")
+  assert(a.text().matches("va雪KEEPb\r\nvalue variable\r\n"))
+  assert(menu.memory.memory.is-none())
+}
+
+#if k1/test fn(test-runtime) menu-motion-retains-the-query-only-until-dismissal() {
+  let before = lifetime/census/live
+  let a = new()
+  let _ = a.install("file.txt", "va\nvalue variable\n", :none)
+  a.start-insert(2)
+  let menu = a.completion.&
+  let reserved: size = 0
+  for pass in 0.until(24) {
+    let mark = mem/current-arena().mark()
+    a.request-completion()
+    for i in 0.until(12) {
+      a.key("<Left>")
+      mem/current-arena().pop-to-mark(mark)
+      assert(menu.tracking(a) and not menu.current(a))
+      let filter = menu.follow.!
+      assert-equals(string/wrap-bytes(filter.query.as-span()), "va")
+      if pass == 0 and i == 0 { reserved = menu.memory.reserved() }
+      assert-equals(menu.memory.reserved(), reserved)
+      a.key("<Right>")
+      assert(menu.visible(a) and menu.current(a))
+      mem/current-arena().pop-to-mark(mark)
+    }
+    a.key("<C-e>")
+    assert-equals(menu.memory.reserved(), 0)
+    mem/current-arena().pop-to-mark(mark)
+  }
+  destroy(a)
+  assert-equals(lifetime/census/live, before)
 }

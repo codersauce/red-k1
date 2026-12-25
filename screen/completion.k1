@@ -30,7 +30,7 @@ fn completion-label(
   }
 }
 
-fn multi-popup-position(a: *app, query: string): completion/position {
+fn completion-position(a: *app, query: string): completion/position {
   let layout = measure(a, a.focus)
   .{
     x = a.view().area.x + layout.gutter + layout.cursor-column - display-cells(query),
