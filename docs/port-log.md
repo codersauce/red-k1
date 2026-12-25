@@ -188,6 +188,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Keeping the edit visible after a scroll or jump
+
+At `161d663` (tree `1e8d11206dd1`), a Vim scrolling binding consumes its count. Previously, pressing `2` then F6 followed by `i!` inserted two exclamation marks with eight bindings. The next edit now inserts one. A binding for `MoveLineToViewportBottom` places the current line on the last row allowed by the scroll margin. Jumps and undo use display cells to track the visible part of a wrapped line.
+
+Both new [scroll tests](../tests/scroll.k1) failed before the change. All 21 focused tests then passed. The Mac development build passed `make check` and 1,039 sanitizer tests. Restoring both Ctrl-F cases took movement from 3,518 to 3,520 direct matches plus three controls. Across the four key suites, 7,551 states matched directly and seven used separate controls.
+
+The [mapped viewport checks](../tests/parity/mapped_viewport.py) ran against complete Rust `80d78e10` (`7f2a213e0d81`) on the final Mac development build and against published Red 0.17.0 on an earlier candidate. Each run covered 81 histories, 549 direct screen matches, 48 separately checked screens and 162 writes per editor. Eight extra Rust runs used a separate line-scroll binding to check the intended bottom position.
+
+The final development comparison against the complete terminal passed 33 groups. These included 77 [scrolling histories](../tests/parity/scrolling.py) with 971 direct screen matches, three separate first-row checks and 24 saves.
+
 ### Keeping the next Vim edit on target after dragging in Insert mode
 
 Start with `abcdef`, press `i`, drag across `bcd` and press `d`. The file now reads `aef`. At `3816c65` (tree `02e11752`), Escape keeps the cursor on `e`, so the next `x` leaves `af`. The earlier K1 build left `ef`. A [focused test](../tests/text-mouse.k1) first found the cursor at offset zero instead of one.
