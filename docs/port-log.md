@@ -211,6 +211,14 @@ All four focused groups against `7f2a213e0d81` passed. Four count histories matc
 
 The frozen Apple Silicon archive at `971b5fc` (terminal SHA-256 prefix `1b181e4fcb90`) passed self-check, 22 keyboard checks, 63 replays and 1,104 tests in each ordinary, optimized and sanitizer run. Of 651 process tests, 648 passed and three skipped in 292.888 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,296 ms for 100,000 moves and redraws with a guest and other validation work active.
 
+That archive repeated the terminal graphics checks against `7f2a213e0d81` with the same counts as in development. Kitty matched 72 of 76 stages directly and checked one split and three crops separately. Five image cases matched 42 screens directly, with two independent top-row checks and four saves per editor.
+
+The same frozen Mac run also covered these suites.
+
+- Immediate search covered 64 histories, 1,020 direct matches, ten controls and 128 saves per editor.
+- Vim clipboard covered 126 histories, 1,539 styled frames, 118 effects and 252 saves per editor. These included five blank-line controls, two empty-paste controls and six separately checked selection frames.
+- Multiple-cursor writes matched 749 screens and 172 saves per editor across 86 histories.
+
 ### Keeping the first text row visible when paging through Markdown
 
 At `48a5932` (tree `b30ccfa061cf`), Ctrl-F and Ctrl-B apply the scroll margin to the displayed height of pictures, tables and diagrams. The `H` motion fits that margin to the available screen. The first [regression test](../tests/scroll.k1) found row 13 at the top where it expected row 16, as in the [earlier image comparison](#checking-search-highlights-before-the-next-redraw).
