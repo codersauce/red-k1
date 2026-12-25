@@ -220,6 +220,8 @@ In the three-case strict sample against each older reference, two histories diff
 
 The first `make check` caught a missing test-only guard around an allocation count. After correction, `make check` and 1,262 sanitizer tests passed. Two focused checks included 24 cycles of 12 moves each.
 
+The clean Apple Silicon archive at `a8c55cdf` (terminal SHA-256 prefix `ffdc9746e066`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,262 tests in each ordinary, optimized and sanitizer run. The process suite passed 678 with three skips in 334.434 seconds. Strict signature verification and hidden AppKit checks passed, including text input, selection, wheel movement and a 1080×680 capture. The benchmark took 1,888 ms for 100,000 moves and redraws with a Debian guest and a Rust comparison build active.
+
 ### Giving the visible completion menu priority
 
 At `9f7e76ba` (tree `a05aa89c`), the default `completion.inline_mode = "popup_first"` gives a visible completion menu priority over inline suggestions. Tab and Enter choose a menu item. Ctrl-E dismisses the menu and can reveal an inline suggestion that is still current. A menu with no matches leaves the suggestion available. Automatic requests and `didShow` notifications wait while the menu is visible. An explicit inline request replaces the menu.
