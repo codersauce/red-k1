@@ -212,6 +212,8 @@ With the original executable and test, 12 isolated repeats and 24 traced repeats
 
 The test-only change at `3ed9460` waits for the new grid and the prompt on its expected row. At 36×13, 35×14 and 35×11, all 24 traced repeats on the same executable saw rows 6, 7 and 5 respectively. All 28 ordinary focused repeats also passed. The original timeout’s cause remains open.
 
+**Mac retry.** The original `make check` had passed before the stop. The archive retry kept terminal `21f9c4aa6a7b` unchanged and substituted only `tests/first_run_test.py` from `3ed9460`. It passed self-check, 22 keyboard checks, 63 replays and 1,046 tests in each ordinary, optimized and sanitizer run. The process suite passed 626 with three skips in 270.335 seconds. The desktop passed strict verification of its ad hoc signature and a hidden AppKit check with a 1080×680 capture. The benchmark took 2,104 ms for 100,000 moves and redraws with a guest active. The original test file was restored afterward.
+
 The Intel Mac terminal and desktop (`5f759e5716e9`, `b6ef27d64d2f`) and Windows x64 console and GUI (`756b84e1d4a1`, `77d001afc094`) passed static checks without execution.
 
 ### Waiting for a second key in Vim
