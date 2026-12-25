@@ -205,6 +205,21 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Rechecking the approved directory during an Agent session
+
+At `bcb9dd0d` (tree `37eab02c1563`), K1 checks the identity of the workspace directory before saving a trust decision. The session checks it again during setup, history transfer, follow-up turns, editor tool calls and delivery of worker results. Native Codex requests also require a current workspace grant. Between sessions, saved grants still use the canonical path.
+
+If a check fails, the unsent text stays available for review and an explicit retry. The user can still interrupt the active turn. The [workspace tests](../tests/conversation_test.py) used local standard input and output fixtures with isolated profiles. They used no live accounts and granted no new permissions.
+
+The final Mac development run passed 12 workspace process tests including fresh retry controls, `make check` and 1,283 sanitizer tests. An earlier 88 Agent process tests passed before the last tool fixture expanded from one case to three.
+
+The focused comparisons against complete Rust `80d78e10` (`7f2a213e0d81`) covered the following.
+
+- The [native Agent driver](../tests/parity/agent_native.py) matched 15 frames including ten styled frames and seven replies in five cases. A separate 13 cases matched 38 frames including 25 styled frames and 42 replies.
+- The [conversation driver](../tests/parity/conversation.py) matched 55 screens. It recorded two submissions each for the native, editor, Visual and unsaved cases, and none after declining.
+- The [write checks](../tests/parity/agent_writes.py) matched 50 screens, 32 replies and seven file checks.
+- The [policy checks](../tests/parity/agent_policy.py) covered ten launches, requests and final frames.
+
 ### Preserving an unsaved draft when an update is unavailable
 
 The test-only change at `83484beb` checked `:update` and F6 bound to `UpdateRed` on disposable, unmanaged copies of the editor. Both commands refused the update while leaving the draft editable. The [offline driver](../tests/parity/update_action.py) verified undo, the original file bytes, unchanged executable hashes and the absence of extra installation files. It contacted no server, downloaded nothing and installed no update.
