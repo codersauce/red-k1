@@ -295,6 +295,12 @@ The frozen terminal passed all 36 groups against the original complete Rust term
 
 **Debian 12 terminal at `fa3ef7f0`.** The offline x86-64 guest passed 1,221 tests in each ordinary, optimized and sanitizer run. The process suite passed 646 with seven skips out of 653 in 582.917 seconds. All 22 keyboard checks passed, along with the normal, 128 MiB and installed self-checks. The guest verified the package checksum (`7a1236c2e155`). Host extraction confirmed that the packaged executable was byte-identical to the built terminal (`68b4dde5f1ea`). The built and installed terminals each passed 63 replays.
 
+The same guest ran these comparisons against the complete Linux Rust `80d78e10` terminal.
+
+- The 26 default split histories matched 699 styled screens and 52 writes per editor. The 24 counted operator cases across LF and CRLF matched 324 styled screens and 48 writes per editor.
+- Four trailing-CR cases checked four clipboard writes and eight saves per editor. The clipboard payloads matched and three saves differed. Both editors opened K1 snapshots and restored the original file after undo. The pasted bytes in that separate snapshot check differed.
+- The [Markdown checks](../tests/parity/markdown.py) covered headings, tasks, copying fenced code, undo and drafts.
+
 ### Starting a split at the original pane’s cursor
 
 At `f34e036e` (tree `abff93e5`), a Vim split still starts at the top by default. Set `split_keep_view = true` to start a second view of the same file at the original character and scroll position. The new pane adjusts to its own dimensions. With this option on, each vertical margin can occupy at most half the rows left after reserving one for the cursor. A different file opens at its own position.
