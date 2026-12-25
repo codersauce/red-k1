@@ -206,6 +206,8 @@ The first run passed 11 of 13 groups. The driver lacked a control for displaying
 
 **Checks against pinned Rust.** The initial run against `7f2a213e0d81` passed 91 of 92 groups. Four CRLF cases differed in one [Visual put group](../tests/parity/vim_visual_put.py). The same four cases matched 28 of 28 grids and eight of eight writes in strict mode against the #609 build. After test changes, two focused groups against the pinned terminal each matched 24 screens and four saves directly and checked four screens and four saves independently. A separate run including [trailing CR cases](../tests/parity/trailing_cr.py) passed 13 of 13 groups.
 
+The same Mac development executable from the 91-of-92 run passed all 92 groups on a full rerun against `7f2a213e0d81` with exact byte-count, edit and mark checks. The run covered three line register groups, four Vim put groups, 22 Visual put groups, five block line groups, 46 paste indentation groups, one paste cursor group and 11 multiple-cursor write groups. The 172 Visual put histories matched 1,200 grids and 340 saves directly, with separate checks for four write notices and edits.
+
 **Per-key comparisons.** Twelve suites against the original driver (`a4cedb5a045f`) recorded 28,410 direct matches and 318 controls. The isolated #609 build of [the Rust key driver](../tools/oracle.rs) had SHA-256 `50d9efd5baf2da74578ed9db84c6ba7ef0e36654bb96f439d7578702349ec5e8`.
 
 | Visual key states | Direct matches | Separate checks |
