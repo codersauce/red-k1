@@ -333,6 +333,14 @@ The rerun included 36 search histories, 45 event histories, 67 search edit cases
 
 Static checks verified the PE headers, DLLs and resources of the Windows x64 console (`54c3517bbdd7`) and GUI (`9fcf40b9efa7`). The Intel Mac terminal (`d0912d3b2944`) and desktop (`cb43950cf2a3`) also passed static checks. These checks did not launch the applications.
 
+**Debian 12 terminal at `e76d582`.** A four-vCPU x86-64 QEMU guest with loopback and no network adapter verified 1,881 inputs. All self-checks and 22 keyboard checks passed. Ordinary, optimized and sanitizer runs each passed 1,108 tests. The process suite passed 644 with seven skips in 578.992 seconds. The guest and host verified package `05d0af2dead1` and the identical built and installed terminals (`62a3cfa1d1c6`). Each passed 63 replays. The guest completed the additional comparisons successfully.
+
+The comparisons used complete Linux Rust `80d78e10`, an 80×24 parent terminal and tmux 3.3a.
+
+- The 36 search histories covered 762 direct frames, 165 independent checks, 72 writes per editor and 34 extra Rust writes. The checks distinguished manually selected previews.
+- The `explicit`, `explicit-twice`, `pending-find`, `preview` and `abort` cases covered 44 search events. The [earlier same-size and loading cases](#checking-search-highlights-before-the-next-redraw) remain open.
+- Kitty matched 72 of 76 stages directly with one split and three crop controls. The styled image checks matched 31 of 33 screens directly with two top-row controls and four saves. All ten block screens and ten table screens matched.
+
 ### Keeping an unchanged image in the terminal during refresh
 
 With a 128×128 PNG in Kitty, Ctrl-L and `Q` mapped to `Refresh` each sent the following output per refresh in the Mac development check.
