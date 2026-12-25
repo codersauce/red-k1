@@ -222,6 +222,20 @@ The first `make check` caught a missing test-only guard around an allocation cou
 
 The clean Apple Silicon archive at `a8c55cdf` (terminal SHA-256 prefix `ffdc9746e066`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,262 tests in each ordinary, optimized and sanitizer run. The process suite passed 678 with three skips in 334.434 seconds. Strict signature verification and hidden AppKit checks passed, including text input, selection, wheel movement and a 1080×680 capture. The benchmark took 1,888 ms for 100,000 moves and redraws with a Debian guest and a Rust comparison build active.
 
+**Frozen comparisons.** The archived `a8c55cdf` terminal (`ffdc9746e066`) passed 50 of 50 groups against `7f2a213e0d81`, excluding the Insert arrow suite.
+
+| Suite | Screen checks | Writes, requests and controls |
+| --- | --- | --- |
+| Cursor movement | 37 histories, 87 direct frames and eight cancellation controls | 103 K1 writes, 112 original Rust writes and 27 extra Rust writes |
+| Inline suggestions | 16 menu histories with 62 styled screens, six command histories with 42 screens | Provider counts checked at each step |
+| Ordinary completion | 117 of 117 screens | |
+| Command acceptance | 53 histories and 445 screens including 85 fallbacks | 153 saves, 22 commands and 25 separately checked differences |
+| Completion resolution | 43 histories, 363 direct screens and 12 controls | 124 writes per editor, 84 matching requests, four extra K1 requests and nine separately checked differences |
+| Helix completion | 442 screens | 79 requests and 65 saves |
+| Vim multiple-cursor completion | 30 histories and 472 screens | 156 saves |
+
+The separate frozen Insert arrow comparison against the #597 build (`0a3e1b7387a2`) passed 20 of 20 groups. The 140 histories matched 980 grids and 280 saves per editor.
+
 ### Giving the visible completion menu priority
 
 At `9f7e76ba` (tree `a05aa89c`), the default `completion.inline_mode = "popup_first"` gives a visible completion menu priority over inline suggestions. Tab and Enter choose a menu item. Ctrl-E dismisses the menu and can reveal an inline suggestion that is still current. A menu with no matches leaves the suggestion available. Automatic requests and `didShow` notifications wait while the menu is visible. An explicit inline request replaces the menu.
