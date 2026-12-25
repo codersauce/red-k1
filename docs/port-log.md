@@ -229,6 +229,8 @@ The [Agent history driver](../tests/parity/agent_history.py) separately passed a
 
 The same binary passed six isolated repeats and all six viewer tests at the original deadlines. Each of 18 separate helper trials made one query. All six immediate replies and six replies delayed by 100 ms produced one upload each. The six 600 ms trials displayed only blocks. The helper limit remained 500 ms. These trials do not establish the initial cause.
 
+**Mac retry.** The archive retained terminal digest `c51ea6d80865`. The same 676 process tests ran unchanged, with 673 passes and three skips in 326.995 seconds. All 1,254 sanitizer tests passed. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,922 ms for 100,000 moves and redraws. A Linux guest was active and other tests overlapped validation. The original missing placement remains unexplained.
+
 The `9462f21e` Windows x64 console (`3b704e9a61ad`) and GUI (`5f1bb9d53a54`) passed subsystem, DLL and resource checks. The Intel Mac terminal (`f5da122f2fd7`) and desktop (`f43e5e0b5440`) also passed static checks. These checks did not run the applications.
 
 ### Keeping Tab actions visible in a narrow hover
