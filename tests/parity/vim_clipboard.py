@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from clipboard_session import Mouse, attached, input_event, read, respond, send
+from clipboard_session import NAMED_KEYS, Mouse, attached, input_event, read, respond, send
 from welcome import BINARY
 
 PAIR = "\x0e\x0e"
@@ -50,6 +50,13 @@ CASES = {
     "put-newline": Case(("viwp",), "XY\n bar\n", "foo bar\n", clipboard="XY\n", writes=("foo",)),
     "put-block": Case(("\x16jlp",), "Xc\nXf\n", "abc\ndef\n", writes=("ab\nde\n",)),
     "delete-block": Case(("\x16jld",), "c\nf\n", "abc\ndef\n", reads=0, writes=("ab\nde\n",)),
+    "empty-change": Case(("ylj", "c$", "\x1bkp"), "aa\n\nb\n", "a\n\nb\n", writes=("a",)),
+    "empty-change-local": Case(("ylj", "c$", "\x1bkp"), "aa\n\nb\n", "a\n\nb\n",
+                               flags=("clipboard.enabled=false",), reads=0, writes=()),
+    "empty-change-end": Case(("j", "C", "X\x1b"), "a\nX\nb\n", "a\n\nb\n", reads=0, writes=()),
+    "empty-change-dos": Case(("j", "C", "X\x1b"), "a\r\nX\r\nb\r\n", "a\r\n\r\nb\r\n", reads=0, writes=()),
+    "empty-change-file": Case(("", "C", "X\x1b"), "X", "", reads=0, writes=()),
+    "real-change-end": Case(("C", "X\x1b"), "X", "z", reads=0, writes=("z",)),
     "multi-skip-yank": Case(("A!\x1b0", PAIR, "qy"), "café CAFÉ café!", "café CAFÉ café",
                             reads=0, writes=("café\ncafé",)),
     "multi-ordered-yank": Case((PAIR, "yP"), "cafécafé CAFÉCAFÉ tail", "café CAFÉ tail",
@@ -193,7 +200,7 @@ def trial(exe, reference, name, case=None, *, inspect=None):
             if isinstance(step, str) and step.startswith("="):
                 values["system"] = step[1:]
                 continue
-            for key in ([step] if isinstance(step, (Paste, Mouse)) or step == "<F12>" else step):
+            for key in ([step] if isinstance(step, (Paste, Mouse)) or step in NAMED_KEYS else step):
                 sequence += 1
                 if isinstance(key, Paste):
                     send(stream, dict(type="input", sequence=sequence, event=dict(kind="paste", text=key.text)))
@@ -245,6 +252,23 @@ def selected_rows(name, before, after):
     return tuple(updated), cursor, before[2]
 
 
+def empty_change(red, name, case, events, saves):
+    # On an empty row cl starts Insert without clearing the register.
+    # Verify the destructive result before comparing this separate path.
+    prefix, command, tail = case.steps
+    if command == "c$":
+        assert saves == [case.original.encode()] * 2
+    else:
+        assert saves == [case.saved.encode(), case.original.encode()]
+    raw = tuple(e["text"] for _, e in events if e["type"] == "clipboard_write")
+    assert raw == (() if name == "empty-change-local" else (*case.writes, ""))
+    frames, effects, written = trial(red, True, name, replace(case, steps=(prefix, "cl", tail)))
+    if command == "C":
+        # C has no pending prefix of its own.
+        del frames[len(prefix) + 1]
+    return frames, effects, written
+
+
 def empty_selection(red, name, case, changed, events, writes):
     # Verify the destructive reference result before comparing the safe
     # path with a fresh owner that has neither text nor a local register.
@@ -263,7 +287,7 @@ def empty_selection(red, name, case, changed, events, writes):
 
 def compare(red, names, strict):
     failures = frames = effects = saves = 0
-    selections = empty = 0
+    selections = empty = changes = 0
     for name in names:
         case = CASES[name]
         left, events, written = trial(red, True, name)
@@ -272,7 +296,11 @@ def compare(red, names, strict):
         if name in ("bound-Paste-visual", "bound-PasteBefore-visual") and not strict:
             reveal_paste(red, name, case, left, events, written)
             selections += 1
-        if name.startswith("visual-empty-"):
+        if name.startswith("empty-change"):
+            if not strict and (written != saved or events != actual):
+                left, events, written = empty_change(red, name, case, events, written)
+                changes += 1
+        elif name.startswith("visual-empty-"):
             if not strict:
                 left, events, written = empty_selection(red, name, case, left, events, written)
                 empty += 1
@@ -306,6 +334,8 @@ def compare(red, names, strict):
                     break
             else:
                 print(name, i, "cursor", old[1:], new[1:])
+    if changes:
+        print(f"Verified {changes} blank-line change controls.")
     if empty or selections:
         print(f"Verified {empty} empty-paste controls and {selections} corrected selection frames.")
     print(f"{len(names)} histories, {frames} styled frames, {effects} effects, {saves} saves, {failures} differences.")

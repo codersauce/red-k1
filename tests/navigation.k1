@@ -1,6 +1,59 @@
 #if k1/test ns test-navigation {
   use test-editor/keys
 
+  fn(test-runtime) a-blocked-vertical-motion-never-operates-on-its-own-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("edges.txt", "abc\ndef", :none)
+    keys(a, ["l", "y", "l"])
+    assert-equals(a.vim.registers.[0].value, "b")
+    for motion in ["k", "<Up>", "j", "<Down>"]: span[string] {
+      let at = if motion == "k" or motion == "<Up>" 1 else 5
+      for action in ["d", "c", "y", ">"]: span[string] {
+        a.moved(at)
+        keys(a, [action, "3", motion])
+        assert(a.mode is :normal)
+        assert(a.op.is-empty() and a.count == 0)
+        assert-equals(a.msg, "invalid operator motion")
+        assert-equals(a.view().cursor, at)
+        assert-equals(a.vim.registers.[0].value, "b")
+        assert(b.data.text.matches("abc\ndef"))
+        assert(not b.data.dirty)
+        assert-equals(b.data.current, 0)
+      }
+    }
+    // A partial count can reach a different row.
+    keys(a, ["d", "9", "k"])
+    assert(b.data.text.matches(""))
+    a.key("u")
+    assert(b.data.text.matches("abc\ndef"))
+  }
+
+  fn(test-runtime) a-final-newline-can-supply-the-next-row-of-an-operator() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("last.txt", "abc\ndef\n", :none)
+    keys(a, ["G", "d", "j"])
+    assert(b.data.text.matches("abc"))
+    a.key("u")
+    assert(b.data.text.matches("abc\ndef\n"))
+  }
+
+  fn(test-runtime) space-and-backspace-take-whole-characters-within-the-current-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("columns", "é🌊z\nline", :none)
+    keys(a, ["d", "2", " "])
+    assert(b.data.text.matches("z\nline"))
+    assert-equals(a.vim.registers.[0].value, "é🌊")
+    keys(a, ["u", "0", "l", "d", "<BS>"])
+    assert(b.data.text.matches("🌊z\nline"))
+    keys(a, ["u", "0", "c", "<BS>"])
+    assert(a.mode is :normal)
+    assert-equals(a.msg, "invalid operator motion")
+    assert(b.data.text.matches("é🌊z\nline"))
+  }
+
   fn(test-runtime) counted-boundaries-retain-intermediate-jumps-and-one-operator() {
     let a = editor/new()
     defer editor/destroy(a)

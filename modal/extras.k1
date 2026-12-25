@@ -73,7 +73,7 @@ ns for app {
 
   fn repeat-find(*self, opposite: bool, count: size) {
     if self.vim.find.is-empty() {
-      self.notice("no previous character search")
+      self.notice(if self.op.non-empty() "invalid operator motion" else "no previous character search")
       self.reset-keys()
       return
     }
@@ -197,7 +197,9 @@ ns for app {
         let target = if which == "mark-line" first-text(self.text(), self.text().row(mark.byte)) else mark.byte
         self.destination(target, false, which == "mark-line", numbered = false)
       }
-    } else self.notice(if (key == "'") "previous jump is not set" else "mark $key is not set")
+    } else if self.op.is-empty() {
+      self.notice(if (key == "'") "previous jump is not set" else "mark $key is not set")
+    }
     self.reset-keys()
   }
 }

@@ -61,9 +61,12 @@ class Mouse:
     modifiers: str = ""
 
 
+NAMED_KEYS = {"<F12>": {"function": 12}, "<Up>": "up", "<Down>": "down", "<BS>": "backspace"}
+
+
 def input_event(key, sequence, case):
     ctrl = {"\x0e": "n", "\x12": "r", "\x16": "v"}
-    codes = {"\r": "enter", "\x1b": "escape", "<F12>": {"function": 12}}
+    codes = {"\r": "enter", "\x1b": "escape", **NAMED_KEYS}
     if isinstance(key, Mouse):
         report = dict(kind={key.kind: "Left"}, column=key.column, row=key.row, modifiers=key.modifiers)
         event = dict(kind="mouse", event=report)

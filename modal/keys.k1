@@ -16,7 +16,10 @@ ns for app {
     let row = t.row(w.cursor)
     // These keys have no default Vim binding. Leave an unfinished count
     // available to the next mapped action.
-    if (key == "<PageUp>" or key == "<PageDown>" or key == "|") and self.pending.is-empty() return
+    if self.pending.is-empty() {
+      if key == "<PageUp>" or key == "<PageDown>" return
+      if key == "|" and self.op.is-empty() return
+    }
     // In 2d3w the count on the operator multiplies the count on the motion.
     let count = (self.count.max(1) * self.op-count.max(1)).min(100000)
     let pending = self.pending
@@ -177,6 +180,8 @@ ns for app {
     if self.op.non-empty() {
       if key == "g" { self.pending = "g"; return }
       if key == "/" or key == "?" { self.start-search(key == "?", count); return }
+      // A repeat-search key cancels a pending operator quietly.
+      if key == "n" or key == "N" { self.reset-keys(); return }
       self.resolve-target(self.motion-target(key, count))
       return
     }

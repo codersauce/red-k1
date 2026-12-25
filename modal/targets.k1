@@ -117,6 +117,13 @@ fn object(t: *doc/text, pos: size, key: string, around: bool, count: size): ?tar
 }
 
 ns for app {
+  // A change to the right can start Insert on an empty line. A
+  // blocked leftward motion has no target, even for a change.
+  fn motion-span(*self, from: size, to: size, allow-empty: bool): ?target {
+    if from == to and ((not allow-empty) or self.op != "c") return :none
+    :some between(from, to)
+  }
+
   fn motion-target(*self, key: string, count: size): ?target {
     let t = self.text()
     let pos = self.view().cursor
@@ -125,22 +132,31 @@ ns for app {
     let last = (row + count - 1).min(bottom)
     if key == self.op or (self.op.starts-with("g") and self.op.drop(1) == key) return :some line-target(t, row, last)
     if key is {
-      "j" or "<Down>" -> :some line-target(t, row, (row + count).min(bottom)),
-      "k" or "<Up>" -> :some line-target(t, row, (row - count).max(0)),
+      // The final newline supplies one more row for a downward
+      // operator. A count may stop early but must reach another row.
+      "j" or "<Down>" -> {
+        if row + 1 >= t.starts.len return :none
+        :some line-target(t, row, (row + count).min(bottom))
+      },
+      "k" or "<Up>" -> if row == 0 :none else :some line-target(t, row, (row - count).max(0)),
       "G" -> :some line-target(
         t,
         row,
         if self.count == 0 and self.op-count == 0 bottom else (count - 1).min(bottom)
       ),
       "gg" -> :some line-target(t, row, (count - 1).min(bottom)),
-      "\$" or "<End>" -> :some between(pos, t.end(last)),
-      "0" or "<Home>" -> :some between(t.start(row), pos),
-      "^" -> :some between(first-text(t, row), pos),
-      "l" or "<Right>" -> :some between(pos, self.sideways(true, count)),
-      "h" or "<Left>" -> :some between(self.sideways(false, count), pos),
-      "b" or "B" -> :some between(self.word(key, count), pos),
+      "\$" or "<End>" -> self.motion-span(pos, t.end(last), true),
+      "0" or "<Home>" -> self.motion-span(pos, t.start(row), false),
+      "^" -> self.motion-span(pos, first-text(t, row), false),
+      "l" or "<Right>" or " " -> self.motion-span(pos, self.sideways(true, count), true),
+      "h" or "<Left>" or "<BS>" -> self.motion-span(pos, self.sideways(false, count), false),
+      "b" or "B" -> {
+        let start = self.word(key, count)
+        if start == pos :none else :some exclusive(t, pos, start)
+      },
       "e" or "E" -> :some between(pos, next-byte(t, self.word(key, count))),
       "w" or "W" -> {
+        if pos == t.len() and self.op != "c" return :none
         let big = key == "W"
         if self.op == "c" and not class(t, pos, big) is :space {
           let final = if count == 1 pos else self.word(key, count - 1)
@@ -170,7 +186,7 @@ ns for app {
         self.view().anchor = r.from
         self.moved(prev-byte(self.text(), r.to))
       }
-    } else self.say("No matching target")
+    } else self.notice("invalid operator motion")
     self.reset-keys()
   }
 
