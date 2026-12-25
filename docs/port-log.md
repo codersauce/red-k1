@@ -209,6 +209,8 @@ The revised build matched 72 of 76 Kitty stages directly against each Rust refer
 
 All four focused groups against `7f2a213e0d81` passed. Four count histories matched 64 screens and eight saves, one label history matched 13 screens and two saves, and the key hint checks matched 36 frames including 32 styled popups. K1 passed `make check`, nine focused tests and 1,104 sanitizer tests.
 
+The frozen Apple Silicon archive at `971b5fc` (terminal SHA-256 prefix `1b181e4fcb90`) passed self-check, 22 keyboard checks, 63 replays and 1,104 tests in each ordinary, optimized and sanitizer run. Of 651 process tests, 648 passed and three skipped in 292.888 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,296 ms for 100,000 moves and redraws with a guest and other validation work active.
+
 ### Keeping the first text row visible when paging through Markdown
 
 At `48a5932` (tree `b30ccfa061cf`), Ctrl-F and Ctrl-B apply the scroll margin to the displayed height of pictures, tables and diagrams. The `H` motion fits that margin to the available screen. The first [regression test](../tests/scroll.k1) found row 13 at the top where it expected row 16, as in the [earlier image comparison](#checking-search-highlights-before-the-next-redraw).
@@ -273,6 +275,10 @@ The initial Markdown image comparison passed 12 of 13 groups. All 130 [remote im
 Both differences came from the `tall-page` case. The second Ctrl-F put row 13 at the top instead of row 16. After `G` then Ctrl-B, the top row was 30 instead of 27. Both results repeated in three cycles on `2c40666` and `9df9c39` against the complete Rust terminal and published Red 0.17.0. Among the earlier revisions checked, `3816c65` matched and `161d663` reproduced the differences.
 
 The Windows x64 console (`e7a63d6d3aba`) and GUI (`e2b04e76093d`) and the Intel Mac terminal (`f0eee80fae4b`) and desktop (`50d4eb4e1762`) passed static checks without execution.
+
+**Wine 8 restart check failed.** The unchanged `9df9c39` Windows pair first passed the ordinary console and desktop smoke tests, Lua and tool checks and cleanup across 26 folders. Both exports decoded (`df037d1d84ec` and `79fc5218ea02`). A subsequent clean restart of `trial` failed the exact-byte assertion for `previous.json`. The wrapper’s exit status masked that failure.
+
+A separate Mac diagnostic at `9df9c39` found that `previous.json` matched the first snapshot on immediate exit and after 250 ms. After 5.5 seconds idle, generation two was already present. On exit it rotated to `previous.json` and generation three became the latest. All files remained intact. This observation does not establish the cause of the Wine failure.
 
 ### Joining lines within the selected rows
 
