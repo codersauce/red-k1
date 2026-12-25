@@ -366,7 +366,7 @@ fn destroy(a: *app) {
   a.copilot.close()
   a.clip.free()
   a.opener.destroy()
-  a.multi.memory.release()
+  a.multi.release()
   a.hx.destroy()
   a.previews.release()
   a.chat.destroy()

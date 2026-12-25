@@ -1,0 +1,174 @@
+#if k1/test ns test-multi-repeat {
+  use test-editor/keys
+
+  fn setup(): *editor/app {
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let _ = a.install("example.txt", "one two\none two\nlast line\nanother row\n", :none)
+    // A previous change must not silently run in place of the new one.
+    keys(a, ["A", "X", "<Esc>", "0", "<C-n>", "<C-n>"])
+    a
+  }
+
+  fn(test-runtime) a-multi-selection-change-never-turns-text-back-into-a-motion() {
+    for key in ["j", "w", "X", "d"]: span[string] {
+      let a = setup()
+      defer editor/destroy(a)
+      keys(a, ["c", key, "<Esc>", "3", "G", "0"])
+      let revision = a.active().data.revision
+      keys(a, [".", "."])
+      assert(a.text().matches("$key twoX\n$key two\nlast line\nanother row\n"))
+      assert-equals(a.active().data.revision, revision)
+      assert(a.mode is :normal and a.op.is-empty())
+      a.key("u")
+      assert(a.text().matches("one twoX\none two\nlast line\nanother row\n"))
+    }
+  }
+
+  fn(test-runtime) repeating-a-multiple-insertion-or-append-edits-only-the-new-caret() {
+    for key in ["i", "a"]: span[string] {
+      let a = setup()
+      defer editor/destroy(a)
+      keys(a, [key, "α", "🙂", "<Esc>", "3", "G", "0", "."])
+      let word = if (key == "i") "α🙂one" else "oneα🙂"
+      let repeated = if (key == "i") "α🙂last" else "lα🙂ast"
+      assert(a.text().matches("$word twoX\n$word two\n$repeated line\nanother row\n"))
+      a.key("u")
+      assert(a.text().matches("$word twoX\n$word two\nlast line\nanother row\n"))
+      a.key("u")
+      assert(a.text().matches("one twoX\none two\nlast line\nanother row\n"))
+    }
+  }
+
+  fn(test-runtime) repeated-text-adopts-its-destination-and-ignores-later-register-changes() {
+    let a = test-insert-endings/edit("one x\none y\r\nlast\r\n")
+    defer editor/destroy(a)
+    a.set-register(1, "α\nβ", false, false)
+    keys(a, ["<C-n>", "<C-n>", "a", "<C-r>", "a", "!", "<Esc>"])
+    a.set-register(1, "later", false, false)
+    keys(a, ["G", "0", "2", "."])
+    assert(a.text().matches("oneα\nβ! x\noneα\r\nβ! y\r\nlα\r\nβ!α\r\nβ!ast\r\n"))
+    a.key("u")
+    assert(a.text().matches("oneα\nβ! x\noneα\r\nβ! y\r\nlα\r\nβ!ast\r\n"))
+    a.key("u")
+    assert(a.text().matches("oneα\nβ! x\noneα\r\nβ! y\r\nlast\r\n"))
+  }
+
+  fn(test-runtime) counted-repeat-of-insert-uses-each-new-caret-as-its-next-origin() {
+    let a = setup()
+    defer editor/destroy(a)
+    keys(a, ["i", "q", "X", "<Esc>", "3", "G", "0", "2", "."])
+    assert(a.text().matches("qXone twoX\nqXone two\nqqXXlast line\nanother row\n"))
+    a.key("u")
+    assert(a.text().matches("qXone twoX\nqXone two\nqXlast line\nanother row\n"))
+    a.key("u")
+    assert(a.text().matches("qXone twoX\nqXone two\nlast line\nanother row\n"))
+  }
+
+  fn(test-runtime) a-single-key-deletion-repeats-with-one-undo-step-per-copy() {
+    let a = setup()
+    defer editor/destroy(a)
+    keys(a, ["x", "3", "G", "0", "2", "."])
+    assert(a.text().matches(" twoX\n two\nst line\nanother row\n"))
+    a.key("u")
+    assert(a.text().matches(" twoX\n two\nast line\nanother row\n"))
+  }
+
+  fn(test-runtime) repeating-a-deletion-cannot-leave-an-operator-armed() {
+    let a = setup()
+    defer editor/destroy(a)
+    keys(a, ["d", "3", "G", "0", ".", "j"])
+    assert(a.text().matches(" twoX\n two\nlast line\nanother row\n"))
+    assert(a.mode is :normal and a.op.is-empty())
+    assert-equals(a.text().row(a.view().cursor), 3)
+  }
+
+  fn(test-runtime) a-paste-uses-the-current-register-and-keeps-its-direction() {
+    for key in ["p", "P"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let _ = a.install("test", "one left\none right\nlast line\n", :none)
+      a.set-register(0, "two", false, false)
+      keys(a, ["<C-n>", "<C-n>", key])
+      a.set-register(0, "fresh", false, false)
+      keys(a, ["3", "G", "0", "."])
+      let final = if (key == "p") "lfreshast" else "freshlast"
+      assert(a.text().matches("two left\ntwo right\n$final line\n"))
+      a.key("u")
+      assert(a.text().matches("two left\ntwo right\nlast line\n"))
+    }
+  }
+
+  fn(test-runtime) different-register-rows-cannot-be-replayed-as-the-same-text() {
+    let a = test-insert-endings/edit("one\none\nlast\n")
+    defer editor/destroy(a)
+    a.set-multi-register(1, ["alpha", "beta"])
+    keys(a, ["<C-n>", "<C-n>", "a", "<C-r>", "a", "<Esc>", "G", "0", "."])
+    assert(a.text().matches("onealpha\nonebeta\nlast\n"))
+    assert-equals(a.msg, "no change to repeat")
+  }
+
+  fn(test-runtime) a-copy-from-an-inserted-register-cannot-refresh-the-clipboard-on-dot() {
+    let a = test-insert-registers/attached()
+    defer editor/destroy(a)
+    for key in ["<C-n>", "a", "<C-r>", "+"]: span[string] { a.event(:key key) }
+    assert(a.clip.transfer.active())
+    let mark = mem/current-arena().mark()
+    a.clipboard-reply(:ok :some "FIRST".copied())
+    mem/current-arena().pop-to-mark(mark)
+    for key in ["<Esc>", "j", "0", "."]: span[string] { a.event(:key key) }
+    assert(not a.clip.transfer.active())
+    assert(a.text().matches("oneFIRST\ntFIRSTwo\n"))
+  }
+
+  fn(test-runtime) nested-repeats-charge-the-existing-budget-before-an-edit() {
+    let a = setup()
+    defer editor/destroy(a)
+    keys(a, ["i", "y", "z", "<Esc>", "3", "G", "0"])
+    let revision = a.active().data.revision
+    a.vim.depth = 1
+    a.vim.budget = 3
+    a.repeat(2)
+    assert-equals(a.vim.budget, 0)
+    assert-equals(a.msg, "Replay limit reached")
+    assert-equals(a.active().data.revision, revision)
+    a.vim.depth = 0
+    keys(a, ["."])
+    assert(a.text().matches("yzone twoX\nyzone two\nyzlast line\nanother row\n"))
+  }
+
+  fn(test-runtime) replay-retains-the-deletion-boundary-for-a-word-binding() {
+    let a = test-insert-backwards/editing("one two\none two\nlast line\n")
+    defer editor/destroy(a)
+    keys(a, ["<C-n>", "<C-n>", "i", "x", "<C-w>", "Z", "<Esc>", "3", "G", "0", "."])
+    assert(a.text().matches("Zone two\nZone two\nZlast line\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("Zone two\nZone two\nxlast line\n"))
+    keys(a, ["u"])
+    assert(a.text().matches("Zone two\nZone two\nlast line\n"))
+  }
+
+  fn(test-runtime) replacement-and-abandoned-insertions-release-their-strokes() {
+    let before = lifetime/census/live
+    let a = setup()
+    let mark = mem/current-arena().mark()
+    for 0.until(32) {
+      keys(a, ["i", "Z", "<Esc>", "<Esc>", "u", "g", "g", "0", "<C-n>", "<C-n>"])
+      assert(a.current-multi())
+      assert(a.multi.input.strokes.is-empty())
+      assert-equals(a.vim.last.keys.strokes.len, 1)
+      mem/current-arena().pop-to-mark(mark)
+    }
+    keys(a, ["a", "Y"])
+    assert-equals(a.multi.input.strokes.len, 1)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) leaving-an-untouched-insertion-keeps-the-previous-change() {
+    let a = setup()
+    defer editor/destroy(a)
+    keys(a, ["i", "<Esc>", "3", "G", "0", "."])
+    assert(a.text().matches("one twoX\none two\nlast lineX\nanother row\n"))
+  }
+}

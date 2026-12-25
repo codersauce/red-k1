@@ -5,7 +5,8 @@ use doc/directed
 // to exactly one revision and one window, even across a split.
 type multi = {
   id: size, window: size, generation: size, revision: size,
-  memory: lifetime/region, matches: occurrences, extending: bool, typed: list[size]
+  memory: lifetime/region, matches: occurrences, extending: bool, typed: list[size],
+  insert-after: ?bool, input: tape
 }
 
 fn collapsed(at: size): directed { .{ anchor = at, head = at } }
@@ -30,12 +31,19 @@ fn multi-step(t: *doc/text, at: size, key: string): size {
   }
 }
 
+ns for multi {
+  fn release(*self) {
+    self.input.release()
+    self.memory.release()
+    self.* = .0
+  }
+}
+
 ns for app {
   fn clear-multi(*self) {
     if self.multi.id == 0 return
     if self.lookup(self.multi.id) is :some b b.selected.destroy()
-    self.multi.memory.release()
-    self.multi = .0
+    self.multi.release()
   }
 
   fn begin-multi(*self) {

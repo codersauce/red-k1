@@ -88,9 +88,9 @@ ns for app {
     self.completion.close()
     let at = self.view().cursor
     let t = self.text()
-    // An interactive deletion owns an undo step. During dot the
-    // enclosing repeat owns the entire change, including deletions.
-    if not self.vim.repeating {
+    // Vim's single-cursor repeat owns its entire change. A repeat of
+    // a multi-cursor insertion keeps the original deletion boundary.
+    if (not self.vim.repeating) or self.vim.last.action is :multiple _ {
       let _ = b.data.commit(at)
       self.begin-labeled(:user, "insert")
     }
@@ -99,6 +99,10 @@ ns for app {
       return
     }
     let multi = self.owns-multi()
+    let revision = b.data.revision
+    defer {
+      if multi self.remember-multi-input(revision, .{ value = if word "<C-w>" else "<C-u>", paste = false })
+    }
     if multi and b.selected.ranges.non-empty() {
       let targets: list[multi-target] = []
       let typed = self.multi.typed.as-span()

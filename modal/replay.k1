@@ -4,6 +4,7 @@ let REGISTERS: string = "\"abcdefghijklmnopqrstuvwxyz0123456789-+"
 
 type stroke = { value: string, paste: bool }
 type tape = { memory: lifetime/region, strokes: list[stroke], bytes: size, truncated: bool }
+let REPLAY_LIMIT: size = 10000
 let TAPE_KEYS: size = 65536
 let TAPE_BYTES: size = 16 * 1024 * 1024
 type register-write = either(u8) { yank, remove, numbered, direct }
@@ -234,7 +235,7 @@ ns for app {
     let v = self.vim.&
     if seq.len() == 0 { self.say("Nothing to replay"); return }
     // Nested macros share the outer call’s limit so recursion cannot reset it.
-    if v.depth == 0 { v.budget = 10000 }
+    if v.depth == 0 { v.budget = REPLAY_LIMIT }
     self.play-from(seq, 0, count)
   }
 

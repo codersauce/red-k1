@@ -98,7 +98,84 @@ ns for multi {
   }
 }
 
+type multi-change = either { insert(bool), put(bool), delete-char }
+
 ns for app {
+  // Record the input the cursors actually accepted. Only resolved bytes
+  // and editing operations belong here. Names and ignored keys could
+  // become commands when only one cursor remains.
+  fn remember-multi-input(*self, revision: size, input: stroke) {
+    let m = self.multi.&
+    if m.insert-after.is-none() or self.active().data.revision == revision return
+    m.input.push(input)
+  }
+
+  fn remember-multi-insert(*self) {
+    let m = self.multi.&
+    require m.insert-after is :some after else { return }
+    m.insert-after = :none
+    defer m.input.release()
+    let v = self.vim.&
+    if v.repeating or v.suppress return
+    if m.input.truncated or m.input.strokes.is-empty() {
+      if m.input.truncated or self.active().data.pending.changes.non-empty() v.last.clear()
+      return
+    }
+    // Transfer the resolved inputs to the change before retiring the
+    // session. Repeating an insertion never reads the clipboard.
+    let old = v.last.keys
+    v.last = .0 | .{ keys = m.input, action = :multiple :insert after }
+    m.input = old
+  }
+
+  fn replay-multi-insert(*self, after: bool) {
+    self.start-insert(if after self.sideways(true, 1) else self.view().cursor)
+    if not self.mode is :insert return
+    for input in self.vim.last.keys.strokes {
+      if input.paste {
+        let value = input.value
+        if value.contains('\n') {
+          let t = self.text()
+          value = unicode/normalize-newlines(value, t.newline(t.row(self.view().cursor)))
+        }
+        self.type-text(value)
+      } else if input.value is {
+        "<BS>" -> self.erase-input(true),
+        "<Tab>" or "<Enter>" -> self.insert-whitespace(input.value == "<Tab>"),
+        "<C-w>" or "<C-u>" -> self.erase-insert(input.value == "<C-w>"),
+        _ -> {}
+      }
+      if self.error break
+    }
+    self.finish-insert()
+  }
+
+  // A count repeats the command. Each iteration starts at the previous
+  // caret and owns an undo step. A nested repeat shares the macro budget.
+  fn repeat-multi(*self, change: multi-change, count: size) {
+    let copies = count.max(1)
+    let v = self.vim.&
+    if v.depth == 0 { v.budget = REPLAY_LIMIT }
+    let cost = v.last.keys.strokes.len.max(1)
+    if copies > v.budget / cost { v.budget = 0; self.warn("Replay limit reached"); return }
+    v.budget = v.budget - cost * copies
+    if change is :insert _ and v.last.keys.bytes > (disk/LIMIT - self.text().len()) / copies {
+      self.warn("Insertion exceeds size limit")
+      return
+    }
+    for 0.until(copies) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let revision = self.active().data.revision
+      if change is {
+        :insert after -> self.replay-multi-insert(after),
+        :put after -> self.apply-put(.{ after, kind = :vim, count = 1 }),
+        :delete-char -> self.operate("d", between(self.view().cursor, self.sideways(true, 1)))
+      }
+      if self.error or self.active().data.revision == revision break
+    }
+  }
+
   fn commit-multi(*self) {
     let v = self.vim.&
     let suppressed = v.suppress
@@ -125,6 +202,15 @@ ns for app {
     let limit = if self.prompt-buffer composer/LIMIT else disk/LIMIT
     if t.check-patches(plan.edits.as-span(), limit) is :err reason { self.warn(reason); return }
     if (operation is :delete) self.multi-yank()
+    // The c and d operators consumed explicit selections. Replaying
+    // them without targets could interpret replacement text as motions.
+    if operation is :change or operation is :delete or operation is :discard {
+      self.multi.insert-after = :none
+      if (not self.vim.repeating) and not self.vim.suppress {
+        self.vim.last.clear()
+        if operation is :discard { self.vim.last.action = :multiple :delete-char }
+      }
+    }
     let extending = self.multi.extending
     // A change can leave a newline by erasing the final word. That
     // row was visible already. Only reveal a pre-existing extra row.
@@ -171,10 +257,12 @@ ns for app {
   }
 
   fn multi-input(*self, text: string, erase: bool) {
+    let revision = self.active().data.revision
     if self.active().selected.ranges.is-empty() {
       if erase self.edit-tab(true) else self.type-text(text)
       self.multi.revision = self.active().data.revision
     } else self.multi-replace(if erase :backspace else :type-text, text)
+    self.remember-multi-input(revision, .{ value = if erase "<BS>" else text, paste = not erase })
   }
 
   // A primary-only edit ends simultaneous typing. Keep the insertion
@@ -185,14 +273,13 @@ ns for app {
   }
 
   fn multi-insert-key(*self, key: string): bool {
-    if key == "<Esc>" {
-      self.mode = :normal
-      self.commit-multi()
-      if self.active().selected.ranges.is-empty() self.clear-multi()
-    } else if key == "<Tab>" or key == "<Enter>" {
+    if key == "<Esc>" self.finish-insert()
+    else if key == "<Tab>" or key == "<Enter>" {
       // Native indentation applies to the primary cursor. Keep the same
       // transaction open, but retire the other ranges after the edit.
+      let revision = self.active().data.revision
       self.insert-key(key)
+      self.remember-multi-input(revision, .{ value = key, paste = false })
       if self.active().data.revision != self.multi.revision self.retire-secondary-cursors()
     } else if key == "<BS>" self.multi-input("", true)
     else if literal(key) self.multi-input(key, false)
@@ -202,9 +289,11 @@ ns for app {
 
   fn multi-collapse(*self, key: string) {
     self.multi.typed.clear()
+    self.multi.input.release()
     let s = self.active().selected.&
     if key == "y" self.multi-yank()
     else {
+      self.multi.insert-after = :some (key == "a")
       self.begin-labeled(:user, if (key == "i") "multi-cursor insert" else "multi-cursor append")
       self.mode = :insert
     }
@@ -249,6 +338,12 @@ ns for app {
       }
       targets.append(.{ index = it-index, range, value = text })
     }
+    let revision = self.active().data.revision
     self.multi-apply(targets.&, if reg.lines :lines else if selecting :select else if after :after else :before)
+    let v = self.vim.&
+    if self.active().data.revision != revision and (not v.repeating) and not v.suppress {
+      v.last.clear()
+      v.last.action = :multiple :put after
+    }
   }
 }

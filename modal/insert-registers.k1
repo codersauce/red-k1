@@ -131,7 +131,16 @@ ns for app {
       } else :none
       targets.append(.{ index = it-index, range, value })
     }
+    let revision = self.active().data.revision
     self.multi-apply(targets.&, :type-text)
+    if self.active().data.revision == revision or self.multi.insert-after.is-none() return
+    // A block can give each cursor a different row. In that case there
+    // is no shared text to insert at a new location.
+    if values.len() != targets.len { self.multi.input.truncated = true; return }
+    for row in values {
+      if row != values.[0] { self.multi.input.truncated = true; return }
+    }
+    self.remember-multi-input(revision, .{ value = values.[0], paste = true })
   }
 
   fn apply-register(*self, value: register-value) {

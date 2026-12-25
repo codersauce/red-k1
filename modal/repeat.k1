@@ -5,7 +5,10 @@ ns editor
 type visual-extent = { shape: mode, rows: size, columns: size, includes-break: bool }
 // Some operations need a resolved value in addition to the keystrokes.
 // All retained strings share the tape's lifetime.
-type repeat-action = either { keys, number(number-change), search(search-change), substitute(substitute-command) }
+type repeat-action = either {
+  keys, number(number-change), search(search-change), substitute(substitute-command),
+  multiple(multi-change)
+}
 type vim-change = {
   keys: tape, extent: visual-extent, action: repeat-action, input-start: size,
   registers: list[saved-insertion], next-register: size
@@ -149,6 +152,7 @@ ns for app {
       v.repeating = false
     }
     if v.last.action is {
+      :multiple change -> { self.repeat-multi(change, count); return },
       :number plan -> {
         let amount = if selected plan.amount else number-step(plan.amount, count)
         self.apply-number(plan | .{ amount })

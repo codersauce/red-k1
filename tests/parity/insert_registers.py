@@ -101,6 +101,20 @@ add("clip-direct", "ji", "<F12>", "X" + ESC, clip="live", reads=1,
     flags=('keys.insert.F12={InsertFromRegister="+"}',))
 
 
+# A repeat at one caret must resolve the actions that ran on multiple
+# occurrences. Check the intermediate text restored by the first undo.
+for cmd in ("i", "a"):
+    for label, part in (
+        ("typed", ("x", "\x17", "Z")), ("start", ("a bc", "\x15", "Y")),
+        ("word", ("\x17",)), ("line", ("\x15",)), ("read", ("a", READ + "a", "B")),
+        ("tab", ("aa", "<Tab>", "\x17", "y")), ("enter", ("aa", "\r", "\x17", "y")),
+    ):
+        for count, dot in (("once", "."), ("twice", "2.")):
+            add(f"multi-dot-{cmd}-{label}-{count}", '"ayiwAX' + ESC + "0w", "\x0e\x0e" + cmd, *part, ESC,
+                "3G02l", dot, text="xx one two\nyy one two\nlast line\nmore\n",
+                flags=("formatting.on_paste=false",))
+
+
 def compare(red, names):
     checked = callbacks = saves = failures = 0
     for name in names:

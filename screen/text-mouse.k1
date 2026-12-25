@@ -94,7 +94,13 @@ ns for app {
     if (not owned) or not selection.insert return
     // A mouse selection returns directly to Insert. Escape without
     // typing keeps this entry point. Change already owns an undo group.
-    if self.mode is :normal { self.enter-insert(self.view().cursor, direct = true) }
+    if self.mode is :normal {
+      self.enter-insert(self.view().cursor, direct = true)
+      if self.mode is :insert {
+        self.vim.insertion.resumed = true
+        if not self.vim.repeating self.restart-insert-capture()
+      }
+    }
     else if self.mode is :insert { self.vim.insertion.direct = true }
   }
 
@@ -133,10 +139,11 @@ ns for app {
   fn press-text(*self, m: terminal/mouse, at: size, on-row: bool) {
     let w = self.view()
     let count = self.count-click(m)
-    let from-insert = self.mode is :insert
+    // A third click can extend the word selection made by the second.
+    // Both belong to the Insert session that began the gesture.
+    let from-insert = self.mode is :insert or (count > 1 and self.mouse-selection.owns(w) and self.mouse-selection.insert)
     let continuing = from-insert and self.owns-multi() and count == 1 and m.button == 0
     if continuing { self.active().selected.destroy() }
-    else self.clear-multi()
     self.mouse-selection = .0
     let extend = m.button & (4 | 8) != 0
     let from = w.cursor
@@ -150,6 +157,7 @@ ns for app {
     else if count == 2 { unit = :word }
     if self.visual() self.normal()
     if self.mode is :insert and (count > 1 or extend) { self.finish-insert() }
+    if not continuing self.clear-multi()
     let insert = self.mode is :insert
     if insert and not continuing { let _ = self.active().data.commit(w.cursor) }
     self.moved(at)

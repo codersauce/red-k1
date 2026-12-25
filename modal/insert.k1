@@ -77,6 +77,15 @@ ns for app {
   }
 
   fn finish-insert(*self) {
+    // A mouse selection or a pane change can end simultaneous typing
+    // without an Escape key. It still owns the same repeat and undo.
+    if self.owns-multi() {
+      self.remember-multi-insert()
+      self.mode = :normal
+      self.commit-multi()
+      if self.active().selected.ranges.is-empty() self.clear-multi()
+      return
+    }
     // Red closes the edit at the original insertion point, before moving
     // the normal-mode cursor to the counted or rectangular result.
     let original = self.view().cursor
@@ -211,6 +220,11 @@ ns for app {
       keys.push(.{ value = "<Esc>", paste = false })
       self.keep-change()
     }
+    self.restart-insert-capture()
+  }
+
+  fn restart-insert-capture(*self) {
+    let v = self.vim.&
     v.capture.clear()
     v.capture.keys.push(.{ value = "i", paste = false })
     v.capture.input-start = 1
