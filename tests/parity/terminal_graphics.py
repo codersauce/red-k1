@@ -44,7 +44,7 @@ class Screen:
     def send(self, data):
         assert os.write(self.master, data) == len(data)
 
-    def receive(self, *, reply=b"", start=False, timeout=5):
+    def receive(self, *, reply=b"", start=False, timeout=5, until=b""):
         # Wait for a complete frame and drain delayed placement changes.
         # Answer keyboard discovery independently of the image probe.
         data = bytearray()
@@ -53,7 +53,7 @@ class Screen:
             if not select.select([self.master], [], [], 0.12)[0]:
                 if self.proc.poll() is not None:
                     break
-                if not start or b"NORMAL" in data or b"INSERT" in data:
+                if until in data and (not start or b"NORMAL" in data or b"INSERT" in data):
                     break
                 continue
             data.extend(os.read(self.master, 65536))
@@ -64,18 +64,19 @@ class Screen:
                 self.send(reply)
                 reply = b""
         assert not reply, "No cell-size query"
+        assert until in data, ("Missing terminal response", until, bytes(data[-120:]))
         if start:
             assert b"NORMAL" in data or b"INSERT" in data, "Missing first editing frame"
         return bytes(data)
 
-    def step(self, keys):
+    def step(self, keys, *, until=b""):
         if isinstance(keys, tuple):
             cols, rows = keys
             fcntl.ioctl(self.master, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
             self.proc.send_signal(signal.SIGWINCH)
         else:
             self.send(keys)
-        return self.receive()
+        return self.receive(until=until)
 
 
 @contextmanager
@@ -168,8 +169,11 @@ def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b""):
         if env and "TMUX" in env:
             assert b"\x1bPtmux;" in initial and QUERY not in initial
         stages = [packets(initial)]
+        # Scrolling off the image must remove its placement before gg
+        # draws it again. A quiet PTY can still be waiting to repaint.
+        jumps = {b"G": b"\x1b_Ga=d,", b"gg": b"\x1b_Ga=p,"} if text == LARGE else {}
         for keys in steps:
-            stages.append(packets(screen.step(keys)))
+            stages.append(packets(screen.step(keys, until=jumps.get(keys, b""))))
     return [*stages, packets(screen.shutdown)]
 
 
