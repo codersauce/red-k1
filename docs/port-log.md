@@ -188,6 +188,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Preserving a Visual selection when commenting is unavailable
+
+At `358124d` (tree `87f5efa5`), a direct Vim comment action on a file without comment syntax reports the missing syntax and keeps the selection. In the [three-line test](../tests/mapped-edits.k1), the user selects `alpha` and `beta` and invokes a custom F6 binding. The next `x` removes both lines, leaving `gamma`. Undo restores all three. The default Visual `gc` binding explicitly returns to Normal mode and clears the routine notice.
+
+A mapped formatting range excludes its end line only once. When the last included row is blank, formatting keeps that blank line and leaves the following text alone.
+
+The first 68 Mac development histories against complete Rust `80d78e10` (`7f2a213e0d81`) matched 383 of 387 screens and all 136 saves. Another 36 histories matched 153 of 225 screens and 63 of 72 saves. A focused run then passed 42 histories with 259 screens and 84 saves. Two extra notice frames remained for default `gc`. After correction, all 22 default checks passed. An additional notice on a reversed range brought a later run to 105 of 108 before the final fix.
+
+The final [mapped line comparisons](../tests/parity/mapped_lines.py) matched all 720 screens and 244 saves per editor across 122 histories against the complete Rust terminal. The published Red 0.17.0 subset matched 438 screens and 144 saves per editor across 72 histories. After adding an explicit check on the remaining text, nine mapped cases and one standard case passed again with 64 frames and 20 saves. K1 passed 18 focused checks and 1,068 sanitizer tests.
+
+Before the last reversed-range notice fix, a separate run passed all 28 groups. It covered 106 comment histories with 627 screens and 212 saves, plus 137 reflow histories with 764 screens and 274 saves. Marker checks were separate.
+
 ### Resolving many language edits on one line
 
 At `08f3856` (tree `e6725ac1`), K1 groups UTF-16 range endpoints by line and [scans each affected line once](../services/lsp-edits.k1) to find byte offsets. The Agent rename preview shares this lookup. Insertions at the same position keep their request order. If a range is invalid, the error identifies the first bad range in the original request.
