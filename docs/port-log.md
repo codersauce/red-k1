@@ -193,6 +193,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Restoring the terminal when an output reader stalls
+
+At `e91ca03` (tree `831f26b5`), the POSIX terminal uses `termios` to change modes immediately. The [terminal handle](../terminal/tty.k1) keeps the original settings until K1 leaves raw mode and takes a fresh snapshot on resume. This removes the terminal’s libuv dependency and the corresponding Intel Mac patch.
+
+On a stop signal K1 ends the current write, cancels queued frames and restores the terminal settings. If the output queue is full, the terminal may still miss the commands that show the cursor and leave the alternate screen. The upstream comparison for [PR #593](https://github.com/codersauce/red/pull/593) covered source only.
+
+In private Mac terminals at `7f269d2`, both clean and edited sessions remained blocked after 7.5 seconds. Once the reader resumed, they exited with the original signal. The unsaved draft was recoverable and the source file on disk stayed unchanged.
+
+The same three checks ran on different development binaries. On the earlier build, the [editor](../tests/terminal_test.py) and [attached client](../tests/session_test.py) timed out at five seconds with output blocked. The slow-reader case passed. An earlier version of that test had stalled because a queued redraw stopped the editor from reading keys. The shutdown test now confirms the edit before blocking output. The ordinary input test lets the reader recover before typing.
+
+The first partial fix still blocked for at least a second in two of seven trials when a stop arrived before the first write of a 640×420 redraw, zero or one millisecond after resize. Both trials with the output queue already full before entering raw mode stayed blocked for at least two seconds.
+
+The final Mac development run at `e91ca03` passed all 42 resize timings, 12 startup trials and 36 cases with the queue filled during editing. The last set used three signals across 18 clean and 18 edited sessions, including recovery of unsaved text. Eight process checks passed five times each. The wider terminal, session and conversation run passed 110 checks. Eight additional suspend and resume trials changed the shell settings.
+
+K1 passed `make check` and 1,077 sanitizer tests. The [startup comparison](../tests/parity/terminal_startup.py) ran nine signal and three input cases against each of the original complete Mac terminal (`7f2a213e0d81`) and published Red 0.17.0. All 12 differences per reference were checked independently.
+
 ### Keeping the cursor aligned with a complete displayed character
 
 At `cb5bea3` (tree `1dafbe33`), K1 uses the full grapheme, the sequence that forms a displayed character, to calculate columns and vertical edit targets. The [grid](../screen/grid.k1) clears any leftover cells when new text overlaps a glyph wider than two columns. The [accessibility test](../desktop/accessibility.k1) verifies that all four cells in one example point to the same starting text offset.
@@ -225,6 +241,8 @@ The final Mac development rerun passed 16 of 16 groups against `7f2a213e0d81`. I
 At frame 76,000 in the first measured pair, both runs reported 87,736 bytes of peak scratch use and 3,641 retained frame bytes. A guest and comparisons ran concurrently. The test did not measure typing latency.
 
 **Apple Silicon archive.** At `cb5bea3`, the frozen Mac build (terminal SHA-256 prefix `4590da53c91b`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs passed 1,077 tests each. The process suite passed 643 with three skips in 285.231 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The separate archive benchmark took 2,042 ms for 100,000 moves and redraws with a Debian guest and other checks active.
+
+The frozen terminal passed 24 of 24 groups against `7f2a213e0d81`. The run repeated the 51 column histories, 86 multiple-cursor write histories and 12 typing histories with the same counts and controls as in development. It also matched 472 screens and 156 saves per editor across 30 [multiple-cursor completion histories](../tests/parity/vim_multi_completion.py).
 
 ### Finding a complete match after a partial emoji
 
