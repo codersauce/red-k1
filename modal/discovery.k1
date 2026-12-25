@@ -48,6 +48,10 @@ ns for app {
       "NextOverlappingInlineComment" -> self.move-comment(:next-here),
       "PreviousOverlappingInlineComment" -> self.move-comment(:previous-here),
       "CompareFileOnDisk" -> self.compare-disk(),
+      "Refresh" -> { self.refresh = true },
+      "Print" -> self.notice(value/str(argument, "")),
+      "PrintWarning" -> self.routine-warning(value/str(argument, "")),
+      "PreviewTheme" or "SetTheme" -> self.plugin-theme(value/str(argument, ""), name == "SetTheme"),
       "PrintRegisters" -> self.list-registers(),
       "MoveToPreviousFunction" -> self.move-object(:function, true),
       "MoveToNextFunction" -> self.move-object(:function, false),
@@ -218,8 +222,12 @@ ns for app {
       "MovePaneDividerLeft" or "MovePaneDividerRight" or "MovePaneDividerUp" or "MovePaneDividerDown" -> {
         let vertical = name.ends-with("Left") or name.ends-with("Right")
         let negative = name.ends-with("Left") or name.ends-with("Up")
+        let grow = name.starts-with("ResizeWindow")
+        // MovePaneDivider acts on the edge held by resize mode. A
+        // standalone ResizeWindow targets the current pane directly.
+        if (not grow) and not self.resize.active return true
         let amount = value/number(argument, 1).max(0).min(10000)
-        self.move-divider(vertical, if negative 0 - amount else amount, name.starts-with("ResizeWindow"))
+        self.move-divider(vertical, if negative 0 - amount else amount, grow)
       },
       _ -> { return false }
     }

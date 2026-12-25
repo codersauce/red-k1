@@ -161,7 +161,7 @@ def screen(rows, delta, directory, height=19):
     return tuple(rows[i] for i in range(height)), delta["cursor"], delta["cursor_state"]
 
 
-def trial(exe, reference, name, case=None):
+def trial(exe, reference, name, case=None, *, inspect=None):
     case = case or CASES[name]
     flags = ["editing_model=vim", "formatting.on_save=false", "search.ignorecase=true",
              "search.smartcase=false", "clipboard.enabled=true", *case.flags]
@@ -194,6 +194,8 @@ def trial(exe, reference, name, case=None):
                     respond(stream, msg, values, name == "refused" and msg["type"] == "clipboard_read")
             if step == SAVE:
                 saves.append(path.read_bytes())
+        if inspect:
+            inspect(path)
     return frames, effects, saves
 
 

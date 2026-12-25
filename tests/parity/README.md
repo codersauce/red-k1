@@ -517,6 +517,8 @@ env RED_K1_ESCAPE_DATA="$escapes/reference" ./tools/k1 test . --sanitize -- test
 
 Short-window cases in [scrolling.py](scrolling.py) compare separate downward and upward motions around overlapping scroll margins. In a 15×6 terminal the top row can lose the word `first`. The test requires the word to remain visible and checks the saved deletion and undo. Add `--strict` to count all missing text as a difference.
 
+Run `python3 tests/parity/mapped_counts.py .cache/editor-update/target/release/red` for counts on window actions, nested bindings, repeated mappings, settings, messages and saves. Check the styled frame after every key, then compare the saved file and its undo. The next edit must insert exactly one exclamation mark. Inspect the isolated profile to distinguish a saved theme choice from a preview.
+
 Run `python3 tests/parity/mapped_viewport.py .cache/editor-update/target/release/red` for scrolling from bindings. Type one character after a counted key and check the save and undo. When the reference leaves a line in place instead of moving it to the bottom, the test also uses a separate line-scroll binding to reach the expected row. Pass `--strict` to compare the original positions.
 
 Run `python3 tests/parity/wrapped_jumps.py .cache/editor-update/target/release/red` for 160 combinations of terminal size, line length and scroll margin. Two more cases use `$` and `55l` to move onto a continuation. They verify the next deletion and both saves before repeating the motion in a scrolled reference view. Pass `--strict` for the original cursor positions.

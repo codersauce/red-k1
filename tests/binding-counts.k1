@@ -1,0 +1,43 @@
+#if k1/test ns test-binding-counts {
+  fn session(bindings: string): *editor/app {
+    let a = editor/new()
+    a.explicit = config/parse(bindings).!
+    a.config = config/BUILTIN.merge(a.explicit)
+    let _ = a.install("sample", "abcdef\nsecond\nlast\n", :none)
+    a
+  }
+
+  fn(test-runtime) only-the-bound-action-receives-a-leading-count() {
+    let a = session("keys.normal.F6={SetRelativeLineNumbers=true}\nkeys.normal.F7.l='Refresh'")
+    defer editor/destroy(a)
+    test-editor/keys(a, ["2", "<F6>", "x"])
+    assert(a.options.relative)
+    assert(a.text().matches("bcdef\nsecond\nlast\n"))
+    test-editor/keys(a, ["u", "3", "<F7>", "l", "i", "!", "<Esc>"])
+    assert(a.text().matches("!abcdef\nsecond\nlast\n"))
+  }
+
+  fn(test-runtime) a-window-count-and-a-repeated-mapping-use-the-complete-action() {
+    let a = session("keys.normal.F6='SplitVertical'\nkeys.normal.F7='NextWindow'\nkeys.normal.F8=[2,'MoveRight']")
+    defer editor/destroy(a)
+    test-editor/keys(a, ["2", "<F6>"])
+    assert-equals(a.windows().len, 3)
+    let focus = a.focus
+    test-editor/keys(a, ["3", "<F7>"])
+    assert-equals(a.focus, focus)
+    test-editor/keys(a, ["2", "<F8>", "x"])
+    assert(a.text().matches("abcdf\nsecond\nlast\n"))
+  }
+
+  fn(test-runtime) divider-actions-require-an-active-resize() {
+    let a = session("keys.normal.F6={MovePaneDividerLeft=2}\nkeys.normal.F7='EnterPaneResizeMode'")
+    defer editor/destroy(a)
+    assert(a.split(true))
+    let _ = editor/paint(a)
+    let start = a.view().area.x
+    a.key("<F6>")
+    assert-equals(a.view().area.x, start)
+    test-editor/keys(a, ["<F7>", "h", "<Esc>"])
+    assert-equals(a.view().area.x, start - 1)
+  }
+}

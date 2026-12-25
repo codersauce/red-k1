@@ -96,10 +96,16 @@ fn vim-binding(bound: json): bool {
 }
 
 fn repeats-binding(action: json, vim-command: bool): bool {
+  // A prefix repeats the whole sequence, including an inner repeat.
+  if action is :array _ return true
   let name = if action is :object fields and fields.len() == 1 fields.[0].key else value/str(action, "")
   if name is {
     "DeleteCurrentLine" or "DeleteCurrentLines" or "YankCurrentLine" or "YankCurrentLines" or
     "DeletePreviousChar" or "DeleteWord" or "InsertTab" or "InsertNewLine" -> true,
+    "ToggleWrap" or "TogglePaneZoom" or "SplitVertical" or "SplitHorizontal" or
+    "NextWindow" or "PreviousWindow" or "MoveWindowLeft" or "MoveWindowRight" or
+    "MoveWindowUp" or "MoveWindowDown" or "ResizeWindowLeft" or "ResizeWindowRight" or
+    "ResizeWindowUp" or "ResizeWindowDown" -> true,
     "DeleteCharAtCursorPos" or "InsertLineBelowCursor" or "InsertLineAtCursor" or
     "Paste" or "PasteBefore" -> not vim-command,
     _ -> false
@@ -397,6 +403,9 @@ ns for app {
       self.mapping.budget = 10000
       self.mapped-list([bound], 1, 0, count)
     } else self.mapped-action(bound, 0)
+    // A resolved binding consumes its prefix even when the action has
+    // no count parameter. Operators already kept their own count.
+    self.count = 0
     if edge self.end-insert-motion()
     m.vim-command = false
     m.running = false
