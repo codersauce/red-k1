@@ -254,6 +254,12 @@ The unchanged archive matched the isolated Rust client (`df2a7387c6f9`) in all t
 
 The same guest verified ten exports, 17 Git and two Symbols plugin tests, a 131,333-byte located tool, seven file associations, two Lua cases and an invalid configuration. Cleanup removed only folders 20, 21 and 24 of 26. Starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. The checks verified folder reuse, preservation of a 1,010-byte draft and distinct names `trial` and `Trial`.
 
+**First Debian QEMU attempt at `1ab6ffa5`.** The four-vCPU guest with 4 GiB of memory reported `PROCESS_FAILED`. It verified 1,933 source inputs and the hashes of the pinned Linux Rust terminal and the separate wrapped-line and language client builds. The K1 terminal (`e59b5666587c`) passed both self-checks including the 128 MiB run and all 22 keyboard checks.
+
+The linker reported “No space left on device” while linking the ordinary test executable. LLVM reported the same error while writing optimized output. The guest had no usable temporary directory. None of the 63 replays passed. The 683 process methods reported 742 errors including subtests and six skips. The sanitizer command stopped with a bus error whose cause is unconfirmed.
+
+The package copy and tar export also ran out of space. No package was exported and the post-package comparisons did not run.
+
 ### Keeping saves in order when a language server falls behind
 
 At `32d61d0d` (tree `d55a77ed`), each language server has its own [output queue](../services/lsp-output.k1). The queue records the lengths and document IDs of the last 1,024 frames. Beyond 512 frames or 8 MiB, a new full-document update can replace a wholly unwritten copy of the same document. The search can pass other full snapshots. A save, request, incremental edit or any other kind of frame stops it.
