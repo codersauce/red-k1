@@ -202,6 +202,12 @@ At `d46e2516` (tree `fa59c49b`), the [session owner](../sessions/owner.k1) queri
 
 In a private Mac test with the parent and client both at 96×26, the earlier `dc09ead0` build produced ten callbacks in the `explicit` case compared with seven in Rust. The counts also differed for `loading` (four and five) and `pending-find` (four and seven). The revised Mac development build passed 12 of 12 trials with and without a controlling terminal.
 
+**Input during Lua startup.** With 160 settings writes at startup, the observer missed `EnterSearch`. Editing during 260 or 320 writes could stop the observer. The first fix still lost a cursor callback. An intermediate build then passed all six combinations of those three workloads and two terminal sizes.
+
+The first full sanitizer run passed 1,156 of 1,159 tests. Three plugin request tests failed. K1 now retains early input only for declared listeners, with an exception for resize events. The [startup checks](../tests/plugin-changes.k1) cover which events survive registration. The final development build passed `make check`, 25 focused tests, all 1,159 sanitizer tests and 95 process tests.
+
+The final [event comparisons](../tests/parity/search_events.py) covered 51 searches and 372 events against complete Rust `80d78e10` (`7f2a213e0d81`) and 11 searches and 80 events against published Red 0.17.0. The cases included 260 startup writes. Both comparisons checked the manual preview separately. The three headless startup cases retained the known difference when no size was available.
+
 ### Anchoring Kitty images to text cells inside tmux
 
 At `67b64514` (tree `044c3991`), explicitly setting `markdown_images = "kitty"` inside tmux anchors images to text cells in the pane. With focus events enabled, K1 resends visible images when the pane regains focus. This mode needs a Kitty-compatible terminal, true color and tmux passthrough. K1 leaves automatic detection and tmux settings unchanged.
