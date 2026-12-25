@@ -205,6 +205,24 @@ The archived terminal passed all 23 pointer comparison groups against complete R
 
 A separate locked offline Rust release run passed 27 filtered tests in `editing`. The `mouse_selection_` filter picked 26 tests and `test_undo_insert_text_action` picked one.
 
+### Comparing mapped Vim keys across 1,130 histories
+
+The first Apple Silicon run at `da40faa` passed 144 of 145 groups. The exception was the [CRLF block insertion](#checking-line-endings-after-a-mapped-block-insertion) in `mapped_positions-17`. The frozen `b056d83` terminal (`dfab1dcbd7e0`) passed **145 of 145 groups** against complete Rust `80d78e10` (`7f2a213e0d81`). The table separates direct matches from results checked against independent expectations.
+
+| Suite | Histories | Matching screens | Separate screens | Matching saves | Separate saves |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Edits](../tests/parity/mapped_edits.py) | 165 | 979 | 0 | 330 | 0 |
+| [Positions](../tests/parity/mapped_positions.py) | 146 | 816 | 3 | 289 | 3 |
+| [Input](../tests/parity/mapped_input.py) | 188 | 1,036 | 72 | 541 | 23 |
+| [Selection](../tests/parity/mapped_selection.py) | 295 | 2,231 | 56 | 872 | 13 |
+| [History](../tests/parity/mapped_history.py) | 18 | 84 | 46 | 54 | 30 |
+| [Navigation](../tests/parity/mapped_navigation.py) | 172 | 1,190 | 24 | 344 | 0 |
+| [Registers](../tests/parity/mapped_registers.py) | 27 | 189 | 0 | 81 | 0 |
+| [Files](../tests/parity/mapped_files.py) | 55 | 468 | 3 | 116 | 0 |
+| [Save commands](../tests/parity/mapped_saves.py) | 64 | 486 | 1 | — | — |
+
+Navigation included 24 separate Insert-mode screens. The Files suite checked three #550 highlights separately. Save commands verified **487 disk states** across 64 histories. Those are checks on file contents, so the save columns for that suite are blank.
+
 ### Checking line endings after a mapped block insertion
 
 The first Mac comparison stopped in `mapped_positions-17` at step two of `extra-block-ends-0`. Complete Rust `80d78e10` (`7f2a213e0d81`) and the frozen K1 `da40faa` terminal (`5b7ff4395730`) displayed the same two rows. Rust wrote 13 bytes, including an extra carriage return on each row. K1 preserved the original CRLF pairs and wrote 11 bytes. Published Red 0.17.0 split the rows at the carriage returns. Undo restored the same seven bytes in all three editors.
