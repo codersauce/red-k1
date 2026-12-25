@@ -270,9 +270,9 @@ type frame = {
   hide: bool
 }
 
-// Graphics commands can move the terminal cursor. Send them between
-// the changed rows and the final cursor controls, inside one update.
-type packet = { bytes: string, controls: size, changed: bool }
+// The terminal can insert graphics before or after the changed rows.
+// Both positions stay inside the update and precede the cursor controls.
+type packet = { bytes: string, split: size, changed: bool }
 
 type retained-row = { text: string, storage: buffer[u8] }
 type cache = {
@@ -601,15 +601,16 @@ ns for cache {
   // Input gets a frame even when a key was ignored. A background service
   // only needs to send changes, including a cursor-only change.
   fn update(*self, f: *frame, reset: bool, input: bool): string {
-    let batch = self.encode(f, reset, input)
+    let batch = self.encode(f, reset, input, before-rows = false)
     if batch.changed batch.bytes else ""
   }
 
-  fn encode(*self, f: *frame, reset: bool, input: bool): packet {
+  fn encode(*self, f: *frame, reset: bool, input: bool, before-rows: bool): packet {
     let esc = terminal/ESC
     self.prepare(f.cols, f.rows, reset)
     let out = string-builder/new()
     out.write("${esc}[?2026h${esc}[?25l")
+    let rows = out.peek().len()
     let changed = reset or input
     for row in 0.until(f.rows) {
       let fresh = f.encode(row)
@@ -639,7 +640,7 @@ ns for cache {
       self.cursor.text = string/wrap-raw(self.cursor.storage.data, n)
       changed = true
     }
-    .{ bytes = text, controls, changed }
+    .{ bytes = text, split = if before-rows rows else controls, changed }
   }
 }
 

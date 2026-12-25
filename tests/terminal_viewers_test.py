@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 
+from parity.kitty_cells import PLACEHOLDER, placement_id, verify_cells
 from parity.terminal_graphics import BINARY, REPLY, SOURCE, packets, terminal, uploads
 
 REPORT = b"""pane %3 $1 on
@@ -75,6 +76,25 @@ class ViewerTest(unittest.TestCase):
                     self.assertIn("▀".encode(), frame)
                     self.assertFalse(uploads(packets(frame + more + ed.step(b"j"))))
                 self.assertTrue(self.log.exists())
+
+    def test_upload_and_virtual_placement_reach_tmux_before_their_cells(self):
+        self.helper()
+        for mode in ("kitty", "auto"):
+            with self.subTest(mode=mode), terminal(BINARY, False, mode, env=self.env) as ed:
+                data = ed.receive(start=True, until=b"a=p,U=1")
+                records = packets(data)
+                self.assertEqual(len(uploads(records)), 1)
+                number = placement_id(records[-1], 16, 8)
+                upload = data.index(b"_Ga=t,f=32,s=16,v=16,i=%d," % number)
+                placed = data.index(b"_G" + records[-1][1])
+                self.assertLess(upload, placed)
+                self.assertLess(placed, data.index(PLACEHOLDER))
+                self.assertEqual(data.count(PLACEHOLDER), 128)
+                verify_cells(data, number, 16, 0, 8)
+                # Use one synchronized update even when auto first drew blocks.
+                start = data.rindex(b"\x1b[?2026h", 0, upload)
+                end = data.index(b"\x1b[?2026l", start)
+                self.assertLess(data.rindex(PLACEHOLDER), end)
 
     def test_numeric_passthrough_still_requires_a_complete_terminal_description(self):
         self.helper()

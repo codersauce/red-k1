@@ -28,15 +28,15 @@ ns for placement {
   }
 }
 
-// An ordinary text frame still needs just one write. On the first
-// graphics command send its rows, then restore the cursor after the last.
+// Split a synchronized update only if it has graphics commands.
+// Ordinary text frames still need a single write.
 type delivery = { packet: screen/packet, started: bool, tmux: bool }
 
 ns for delivery {
   fn start(*self): bool {
     if self.started return true
     self.started = true
-    emit(self.packet.bytes.take(self.packet.controls))
+    emit(self.packet.bytes.take(self.packet.split))
   }
 
   fn remove(*self, old: placement): bool {
@@ -45,7 +45,7 @@ ns for delivery {
   }
 
   fn finish(*self): bool {
-    if self.started return emit(self.packet.bytes.drop(self.packet.controls))
+    if self.started return emit(self.packet.bytes.drop(self.packet.split))
     (not self.packet.changed) or emit(self.packet.bytes)
   }
 
@@ -153,9 +153,10 @@ ns for graphics {
     } else []
     let plan: span[graphic-draw] = if cells [] else self.plan(f)
     let reset = a.refresh or self.repaint(plan)
-    let tx = delivery.{
-      packet = cache.encode(f, reset, input), started = false, tmux = a.display.hints.tmux
-    }
+    // tmux can forward cells immediately. Define virtual images before
+    // the first cell names them. Cursor-based graphics go over the text.
+    let packet = cache.encode(f, reset, input, before-rows = cells)
+    let tx = delivery.{ packet, started = false, tmux = a.display.hints.tmux }
     let next: list[placement] = []
     if reset {
       for old in self.previous {
