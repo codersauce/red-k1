@@ -218,6 +218,10 @@ The revised K1 and isolated Rust results agreed in all three cases in the initia
 
 The ten output histories against the isolated Rust terminal again verified the expected document content and the order at requests and saves. Eight intermediate sequences of full-document updates differed.
 
+**Static builds.** At `be6b7e21`, both Intel Mac x86-64 builds passed local signature checks (terminal `e521394deefc`, desktop `a35a52e1232d`). The Windows x64 console (`7f25d0cc4c43`) and desktop (`493bc3ec4ab1`) passed subsystem, DLL and resource checks. The compiler warned that the Windows branch of `wait-for-drain` left its `waiting` argument unused.
+
+At `1ab6ffa5`, that branch explicitly discards the unused argument without changing the timing. Mac `make check` and nine focused tests passed, including seven queue and two pipe checks. The Windows builds (`a512a844edb0` and `d653a4a8fb3c`) repeated the static checks without the warning. Neither check launched Windows binaries.
+
 ### Keeping saves in order when a language server falls behind
 
 At `32d61d0d` (tree `d55a77ed`), each language server has its own [output queue](../services/lsp-output.k1). The queue records the lengths and document IDs of the last 1,024 frames. Beyond 512 frames or 8 MiB, a new full-document update can replace a wholly unwritten copy of the same document. The search can pass other full snapshots. A save, request, incremental edit or any other kind of frame stops it.
@@ -304,6 +308,12 @@ The clean Apple Silicon archive at `c0c5ae65` (terminal SHA-256 prefix `a0887af2
 Against the isolated wrapped-line terminal (`01912d1f39a5`), the frozen `a0887af2b37a` build repeated 272 histories per line ending. Each run matched 10,140 frames including the 104 clipped-path checks, verified 276 first rows independently and matched 544 writes per editor. The 194 split histories and 268 LF target histories also repeated the development counts.
 
 The same frozen `c0c5ae65` terminal also passed all 52 groups against the original `7f2a213e0d81` terminal. It repeated the development scope and counts, including all 24 wrapped-jump groups.
+
+**First Debian 12 run at `c0c5ae65`.** The offline four-vCPU QEMU guest reported `PROCESS_FAILED` during the six-case [long-line comparison](../tests/parity/long_lines.py). The assertion in `jump_controls` at line 135 requires both the expected saved data and a cursor at `(32, 22)`. The failure did not identify which condition failed.
+
+The guest verified 1,929 inputs. It passed the normal and 128 MiB self-checks, 22 keyboard checks and 1,265 tests in each ordinary, optimized and sanitizer run. The process suite passed 675 with seven skips in 688.568 seconds. The guest and host verified package `cff38cb382fb` and the identical built and installed terminals (`f6c2fcbb0a5b`). Each passed 63 replays.
+
+Earlier comparisons against complete Linux Rust `80d78e10` passed 26 default split histories with 699 screens and 52 writes per editor. Eight wrapped jumps checked 36 direct frames and two revealed targets, with 16 writes per editor and four extra Rust writes.
 
 ### Keeping the active part of a wrapped line visible
 
