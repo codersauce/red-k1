@@ -196,6 +196,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Starting a split at the original pane’s cursor
+
+At `f34e036e` (tree `abff93e5`), a Vim split still starts at the top by default. Set `split_keep_view = true` to start a second view of the same file at the original character and scroll position. The new pane adjusts to its own dimensions. With this option on, each vertical margin can occupy at most half the rows left after reserving one for the cursor. A different file opens at its own position.
+
+**Separate Rust reference for [PR #611](https://github.com/codersauce/red/pull/611).** The [Mac comparison recipe](../tests/parity/README.md) applied only the two source changes from `c5a0879d` to complete Rust `80d78e10` with the original Cargo manifests and lockfile. A three-way application hit a context conflict in `window.rs`. Ordinary `git apply --index` reproduced tree `2c02b85f6127dba25af05e8eb125f625e079d5d5`. The terminal SHA-256 was `c2b11966b4c3900be04f58f69bd34e57c3afe816f96578d2f17d567e4bb6da3b`.
+
+Adding only the corresponding tests, the locked offline build of the two test targets took 4 minutes 2 seconds. The editing target (`18e20aa49505`) passed 31 tests including three new checks, with 483 filtered out. Movement (`1b186bf7aa4e`) passed 29 including the jump list check, with 118 filtered out. Both totals include the same 28 shared editor harness tests.
+
+**Mac development comparisons.** With the option enabled, the [split driver](../tests/parity/split_views.py) passed all 20 groups against `c2b11966b4c3`. Across 194 histories it matched 4,467 styled screens directly and 388 exact disk writes per editor. Default settings matched 26 histories, 699 screens and 52 writes per editor against each of the original complete Rust terminal (`7f2a213e0d81`) and published Red 0.17.0.
+
+K1 passed `make check` and 1,221 sanitizer tests. Results against the pinned Rust key driver (`a4cedb5a045f`) stayed unchanged. The editor suite matched 1,393 states, source actions matched 1,947 with six separate checks and movement matched 3,520 with three separate checks.
+
 ### Counting Vim puts from named registers
 
 At `d3c02a25` (tree `cdc565f5`), named register prefixes remain opt-in through `vim_register_prefix = true`. Counts on the two sides of the register name multiply. In an eight-line file, `2"b2dd` now deletes four lines into register `b`. The earlier K1 build deleted all eight.
