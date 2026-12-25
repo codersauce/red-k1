@@ -350,6 +350,20 @@ results in the [port log](../docs/port-log.md).
   write. The [PTY test](../tests/terminal_viewers_test.py) checks the
   order of the actual bytes within the synchronized update.
 
+## 2026-12-25 · Holding a clipboard request across input events
+
+- **Keep a number with the pending write.** At `5d3e4cf9`, each sign-in
+  step already had a numeric identifier. The [copy request](../services/copilot-account.k1)
+  stores it beside a copy of the bytes. Closing the dialog can then release
+  its memory immediately. A later callback checks the current step before
+  updating the message.
+- **Read the old flag before the callback.** A clipboard helper can finish
+  a read and start another operation in the same turn. The [event handler](../modal/clipboard.k1)
+  saves the old direction in a local variable and clears the shared flag
+  before dispatch. Clearing it afterwards could overwrite the next read.
+  A [pipe test](../tests/copilot.k1) finishes a read and checks the next
+  write without touching the system clipboard.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
@@ -399,6 +413,7 @@ results in the [port log](../docs/port-log.md).
 | ece91b55 | 141,875 | 4,627 |
 | 592df8d6 | 142,695 | 4,663 |
 | d0741246 | 143,468 | 4,663 |
+| 32ae2f69 | 144,223 | 4,672 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -498,6 +513,8 @@ Count physical lines, including comments, blanks and tests. Use
 | 592df8d6 | Desktop | 256 ms | 276 ms |
 | d0741246 | Terminal | 265 ms | 290 ms |
 | d0741246 | Desktop | 265 ms | 282 ms |
+| 32ae2f69 | Terminal | 261 ms | 283 ms |
+| 32ae2f69 | Desktop | 268 ms | 287 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -651,6 +668,15 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | d0741246 | `./tools/k1 check .` | 6.74 s | 0.24 s | 0.24 s |
 | d0741246 | `./tools/k1 build .` | 6.69 s | 0.75 s | 0.79 s |
 | d0741246 | `./tools/k1 build . --optimize` | 13.94 s | 2.90 s | 4.58 s |
+| 32ae2f69 | `./tools/k1 check .` | 7.47 s | 0.23 s | 0.23 s |
+| 32ae2f69 | `./tools/k1 build .` | 7.05 s | 0.80 s | 0.79 s |
+| 32ae2f69 | `./tools/k1 build . --optimize` | 12.96 s | 2.67 s | 4.40 s |
+
+At `32ae2f69`, the optimized edits took 7.06, 4.40 and 4.30 s.
+All six edited binaries reported the expected versions. The uncached checks
+excluded 6.253 s for terminal setup and 7.177 s for desktop setup.
+No guest or parallel K1 build ran. The one-minute load average went from
+4.07 to 11.71 during this sample.
 
 At `d0741246`, the optimized edits took 7.43, 4.49 and 4.58 s.
 All six edited executables reported their expected versions. Uncached
