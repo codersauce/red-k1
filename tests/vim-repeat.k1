@@ -1,4 +1,26 @@
 #if k1/test ns test-vim-repeat {
+  fn(test-runtime) a-count-before-r-enter-replaces-graphemes-with-one-lf() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("", "é🌊x\r\nabc\r\n", :none)
+    test-editor/keys(a, ["2", "r", "<Enter>"])
+    assert(b.data.text.matches("\nx\r\nabc\r\n"))
+    assert-equals(a.view().cursor, 1)
+    test-editor/keys(a, ["j", "."])
+    assert(b.data.text.matches("\nx\r\n\nc\r\n"))
+    assert-equals(a.view().cursor, 5)
+    test-editor/keys(a, ["u"])
+    assert(b.data.text.matches("\nx\r\nabc\r\n"))
+    test-editor/keys(a, ["u", "4", "r", "<Enter>"])
+    assert-equals(a.msg, "invalid operator motion")
+    assert(not b.data.dirty)
+    test-editor/keys(a, ["v", "j", "r", "<Enter>"])
+    assert(a.mode is :normal)
+    assert(b.data.text.matches("\n\n\n\r\n\nbc\r\n"))
+    test-editor/keys(a, ["u"])
+    assert(b.data.text.matches("é🌊x\r\nabc\r\n"))
+  }
+
   fn(test-runtime) a-backward-selection-repeats-forward-and-preserves-the-gv-marks() {
     let a = editor/new()
     defer editor/destroy(a)

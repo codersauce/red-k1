@@ -91,6 +91,12 @@ for label, source, steps, bounds in (
         BOUNDS[name] = bounds
 
 
+# Both editors replace three cells per row. The selection should
+# include the final z as well as the wide glyph and the full tab.
+CASES["break-cells"] = "a🌊z\nb\tQ\n", ["l" + BLOCK + "jr", "\r"], "a\n\n\n\nb\n\n\nQ\n"
+BOUNDS["break-cells"] = {0: (1, 2, 1, 4)}
+
+
 # These start with an existing register. Paste must replace one range
 # per row rather than the contiguous bytes between opposite corners.
 PASTE = "cat one\nDOG two\nabcdE\nABCDE\n12345\nlast\n"

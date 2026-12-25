@@ -74,6 +74,38 @@ for keys, after in (
 for replacement in "dcyftFT":
     CASES["literal-" + replacement] = "abc", ["vlr", replacement], replacement * 2 + "c"
 
+# Normal r consumes one range. Visual r fills each selected character
+# or block cell and leaves existing line boundaries intact.
+for label, source, keys, expected in (
+    ("one", "one two\nsecond\n", "r", "\nne two\nsecond\n"),
+    ("two", "one two\nsecond\n", "2r", "\ne two\nsecond\n"),
+    ("indent", "    abc\nlast\n", "^r", "    \nbc\nlast\n"),
+    ("last", "abc\ndef\n", "2lr", "ab\n\ndef\n"),
+    ("crlf", "abc\r\ndef\r\n", "2r", "\nc\r\ndef\r\n"),
+    ("mixed", "abc\n123\r\nend", "jr", "abc\n\n23\r\nend"),
+    ("eof", "one\r\ntwo", "jr", "one\r\n\nwo"),
+    ("single", "a", "r", "\n"),
+    ("wide", "🌊é!", "2r", "\n!"),
+    ("visual", "abc\nxyz\n", "vjr", "\n\n\n\n\nyz\n"),
+    ("visual-crlf", "abc\r\nxyz\r\n", "vjr", "\n\n\n\r\n\nyz\r\n"),
+    ("lines", "abc\r\nxy\r\n", "Vjr", "\n\n\n\r\n\n\n\r\n"),
+    ("block", "abc\r\nxy\r\n", BLOCK + "jlr", "\n\nc\r\n\n\n\r\n"),
+    ("combining", "é🌊z\nother\n", "vlr", "\n\nz\nother\n"),
+):
+    CASES["break-" + label] = source, [keys, "\r"], expected
+
+for label, source, keys in (
+    ("over", "a\nb\n", "2r\r"),
+    ("empty", "\nend\n", "r\r"),
+    ("tab", "abcdef\n", "2r\t"),
+    ("backspace", "abcd\nefgh\n", "lr\x7f"),
+    ("visual-tab", "abcd\nefgh\n", "vlr\t"),
+):
+    name = "break-refuse-" + label
+    CASES[name] = source, [keys, ESC], source
+    UNCHANGED.add(name)
+
+
 HELIX = {
     "helix-upper": (WORDS, ["%", "\x1b`"]),
     "helix-lower": (WORDS, ["%", "`"]),

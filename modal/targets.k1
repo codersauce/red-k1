@@ -175,8 +175,12 @@ ns for app {
   }
 
   fn replace-chars(*self, key: string, count: size) {
-    if not literal(key) return
-    if self.visual() { self.transform-selection(:replace key); return }
+    if key != "<Enter>" and not literal(key) { self.notice("invalid operator motion"); return }
+    if self.visual() {
+      let value = if (key == "<Enter>") "\n" else key
+      self.transform-selection(:replace value)
+      return
+    }
     self.replace-at-cursor(key, count, true)
   }
 
@@ -191,12 +195,18 @@ ns for app {
       remaining = remaining - 1
     }
     if count < 1 or remaining > 0 {
-      if not advance self.notice("not enough characters to replace")
+      self.notice(if advance "invalid operator motion" else "not enough characters to replace")
       return
     }
     self.begin-labeled(:user, if advance "vim edit" else "replace chars")
-    let value = repeated(key, count)
-    if self.edit(at, stop, value) self.moved(if advance at + value.len() - key.len() else at)
+    // Normal r<Enter> replaces the whole count with one LF. Leave
+    // the cursor on the next row, even if the original line used CRLF.
+    let split = advance and key == "<Enter>"
+    let value = if split "\n" else repeated(key, count)
+    if self.edit(at, stop, value) {
+      let target = if split at + 1 else if advance at + value.len() - key.len() else at
+      self.moved(target)
+    }
     let _ = self.commit()
   }
 }
