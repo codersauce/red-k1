@@ -203,6 +203,20 @@ The permanent [multiple-cursor checks](../tests/parity/multi_cursor.py) matched 
 
 **Open cursor differences.** A separate 228-case exploration improved from 1,526 to 1,916 matching states out of 2,103. The remaining 187 differences affected horizontal caret positions across four kinds of input. The text matched throughout.
 
+**Time to scan one line.** An optimized Mac helper compared `7f269d2` with `da4c8be` over 17 alternating pairs. The document and compiled literal were ready before each measurement. Each backward search started at the end of the initial selection and scanned one line for the last match. The times are median microseconds per scan. Paired savings are the median of the earlier time minus the revised time within each pair.
+
+| Repeated text | Copies | Earlier (µs) | Revised (µs) | Paired saving (µs) | Scans per sample |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `abc` and a space | 2,048 | 74.792 | 75.212 | −1.302 | 12 |
+| `a` and 68 spaces | 512 | 16.292 | 16.392 | −0.236 | 12 |
+| `é` and a space | 256 | 1,382.364 | 16.416 | 1,366.375 | 4 |
+| `é` and a space | 1,024 | 21,919.520 | 57.729 | 21,862.438 | 2 |
+| `漢字` and a space | 768 | 21,610.354 | 66.438 | 21,546.125 | 2 |
+| `👨‍👩‍👧` and a space, literal search | 512 | 10,138.458 | 62.562 | 10,054.188 | 2 |
+| `é` and a space, gap at midpoint | 512 | 5,614.104 | 29.958 | 5,583.396 | 2 |
+
+The two ASCII samples took slightly longer. For the line with the buffer gap at its midpoint, the increase in arena usage per scan fell from 2,356,224 to 1,536 bytes. The other inputs used zero additional arena bytes on both builds. A guest and other checks were active. The measurements exclude typing and drawing.
+
 ### Checking permissions before moving a workspace file
 
 At `7f269d2` (tree `e98c0c50`), the editor’s [64-byte file record](../files/disk.k1) includes permission bits. K1 checks them before moving a file or reversing a move, even when the observed change time (`ctime`) matches.
