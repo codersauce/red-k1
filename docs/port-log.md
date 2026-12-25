@@ -182,6 +182,21 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Recalling a prompt without sending it
+
+At `c2491ca` (tree `0a2137b9`), pressing Up on the first visible line of a docked draft browses up to 50 distinct prompts from that panel. Down restores the unsent text and cursor. In Insert mode, Ctrl-R opens a literal history search with its own cursor. Up and Down preview matches. Enter accepts one as a single undoable edit. A second Enter sends it. In Normal mode, Ctrl-R still performs redo.
+
+If the panel refreshes its history, K1 clears the selected match and keeps the search open. A pending Enter cannot submit the draft. Escape or Ctrl-G cancels the search and keeps the original text.
+
+The first Mac development run passed 20 of 22 groups. Two misses involved narrow styling and the expected cursor position. Of 19 added cases, 17 passed initially. All six focused retries passed.
+
+Before the final changes to restoration, disabled input and status display, the Mac development build ran against the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0. Each run covered the following.
+
+- The [history driver](../tests/parity/composer_history.py) checked 56 cases and 388 styled screens. Eight screens used a separate keyboard run to check where a click placed the query cursor. The driver inserted a marker and checked 59 exact submissions per editor plus one extra Rust submission. The strict sample retained the four original click differences.
+- The [Agent driver](../tests/parity/agent_search.py) checked 26 screens, two local turns per editor and five draft requests. Recall and undo sent no additional requests.
+
+Against the complete Rust terminal, the final focused run covered 14 cases, 96 screens and 15 submissions per editor plus the extra keyboard control. It also repeated the Agent checks. K1 passed 1,013 sanitizer tests and 18 process tests.
+
 ### Repeating a Vim replacement on a shorter row
 
 An earlier Mac development run for draft search passed 68 of 69 groups against the complete Rust `80d78e10` terminal (`7f2a213e0d81`). K1 showed an extra warning in `replace-count`. All 32 saves in that group matched.
