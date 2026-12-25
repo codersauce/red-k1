@@ -1419,6 +1419,14 @@ At 09:55:00–09:55:47 UTC on December 25, Rust Red’s main branch was at `79fe
 
 The configured registry still lacked `detty` 0.2.0 at `0b7d9509` and `79fee143`, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Only #551 and #552 remained open among the 11 reports. The editor comparison target stayed at `80d78e10`.
 
+The 10:55:01–10:55:53 UTC source review on December 25 found three more commits beyond `79fee143`. The 13 changed files included no Cargo files.
+
+- [PR #605](https://github.com/codersauce/red/pull/605) (`bd3d08cb`) treats close signals within 300 ms as one request. Later hangups leave graceful shutdown in progress.
+- [PR #601](https://github.com/codersauce/red/pull/601) (`b6baa4b7`) changed Insert arrow movement after suggestions and register input, and where Ctrl-U stops deleting.
+- [PR #604](https://github.com/codersauce/red/pull/604) (`b711d802`) changed image placement through text cells in tmux, color and passthrough detection, redrawing on focus and fallback behavior including GNU Screen.
+
+The configured Cargo index still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `79fee143` and `b711d802`. Nine tracked reports were closed. Only #551 and #552 remained open. These were source observations. The comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
