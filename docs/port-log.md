@@ -200,6 +200,8 @@ The [paired startup checks](../tests/parity/terminal_startup.py) used complete R
 
 Against the complete terminal, the [graphics checks](../tests/parity/terminal_graphics.py) covered three startup cases with two corrections, four cell-size cases, 59 matching Kitty stages and one separate split layout. They also matched 50 stages each for iTerm2 and Sixel, checked 13 protocol choices and verified three invalid-image fallbacks.
 
+Static checks passed on the `78e00dd` Intel Mac terminal and desktop (`0ed7b04f378d`, `526301b6e37c`) and Windows x64 console and GUI (`84267efdf5ea`, `534dfd3c9d06`). These checks did not launch the applications.
+
 ### Preserving a Visual selection when commenting is unavailable
 
 At `358124d` (tree `87f5efa5`), a direct Vim comment action on a file without comment syntax reports the missing syntax and keeps the selection. In the [three-line test](../tests/mapped-edits.k1), the user selects `alpha` and `beta` and invokes a custom F6 binding. The next `x` removes both lines, leaving `gamma`. Undo restores all three. The default Visual `gc` binding explicitly returns to Normal mode and clears the routine notice.
@@ -213,6 +215,22 @@ The final [mapped line comparisons](../tests/parity/mapped_lines.py) matched all
 Before the last reversed-range notice fix, a separate run passed all 28 groups. It covered 106 comment histories with 627 screens and 212 saves, plus 137 reflow histories with 764 screens and 274 saves. Marker checks were separate.
 
 The frozen Apple Silicon archive at `358124d` (terminal SHA-256 prefix `6fa956323868`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,068 tests in each ordinary, optimized and sanitizer run. The process suite passed 638 with three skips in 278.961 seconds. The ad hoc signed desktop passed strict verification and hidden AppKit checks for navigation, draft editing, wheel movement and input with a 1080×680 capture. The benchmark took 2,039 ms for 100,000 moves and redraws during guest activity and other checks.
+
+Two separate runs used the frozen `358124d` terminal against `7f2a213e0d81`. The first passed all 56 groups and the second passed all 88. For rows with two counts, the first gives direct matches and the second gives separate checks. Save counts are per editor.
+
+| Run | Suite | Histories | Screens | Saves or other results |
+| --- | --- | ---: | ---: | --- |
+| 56 groups | Mapped lines | 122 | 720 | 244 saves |
+| | Comments | 106 | 627 | 212 saves |
+| | Reflow | 137 | 764 | 274 saves |
+| | Dense workspace edits | 12 | 31 | 31 directory snapshots per editor |
+| 88 groups | Mapped counts | 138 | 2,996 | 276 saves |
+| | Waiting keys | 66 | 989 + 37 | 127 + 5 saves |
+| | Temporary labels | 61 | 782 + 11 | 122 saves |
+| | Pickers | 146 | 2,289 + 2 | 292 saves |
+| | Picker events | 13 | — | 17 callbacks per editor |
+| | Viewport bindings | 81 | 549 + 48 | 162 saves and 8 extra Rust runs |
+| | Wrapped jumps | 162 | 806 + 2 | 324 saves and 4 extra Rust writes |
 
 ### Resolving many language edits on one line
 
