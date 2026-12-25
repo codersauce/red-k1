@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from blocks import DIAGRAMS, DOC, STEPS
-from markdown_images import BINARY, ESC, ROOT, SAVE, Case, run
+from markdown_images import BINARY, ESC, PAGES, ROOT, SAVE, Case, run
 from terminal_views import difference, visible_first_row
 
 BASE = "---\ntitle: Release notes\nready: true\nnumber: 21\n---\n\n# Title\n\nend\n"
@@ -28,6 +28,7 @@ def meta(body, options=()):
 
 
 CASES = {
+    "diagram-pages": Case(FLOW + "after\n" * 41, PAGES),
     "base": meta(BASE),
     "vertical": meta(META),
     "nested": meta(NESTED),

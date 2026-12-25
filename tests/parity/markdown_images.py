@@ -23,6 +23,8 @@ SEARCH = "intro\n\n![two](b.png)\nend\n" + "normal\n" * 35
 SHORT = "top\n![photo](b.png)\nafter\nnext\nlast\n"
 DOWN, UP = ESC + "[<65;13;4M", ESC + "[<64;13;4M"
 NARROW = ((48, 13), "")
+PAGES = NARROW + ("\x06", "\x06", "\x02", "\x02", "\x06", "G", "\x02", "gg")
+WRAPPED = TALL.replace("row 14\n", "row 14 " + "abcdef " * 27 + "\n")
 PHOTO = "before\n![large](b.png)\nafter\n"
 LABELS = """before
 ![ok](a.png)
@@ -81,7 +83,16 @@ CASES = {
     "tall-ctrl": Case(TALL, NARROW + ("\x18",) * 9 + ("\x19",) * 8,
                       (*BLOCKS, 'keys.normal."Ctrl-x"={ ScrollLineDown=1 }',
                        'keys.normal."Ctrl-y"={ ScrollLineUp=1 }')),
-    "tall-page": Case(TALL, NARROW + ("\x06", "\x06", "\x02", "\x02", "\x06", "G", "\x02", "gg"), BLOCKS),
+    "tall-page": Case(TALL, PAGES, BLOCKS),
+    "page-one": Case(TALL, PAGES, (*BLOCKS, "scrolloff=1")),
+    "page-zero": Case(TALL, PAGES, (*BLOCKS, "scrolloff=0")),
+    "page-clipped": Case(TALL, PAGES, (*BLOCKS, "wrap=false")),
+    "page-labels": Case(TALL, PAGES, OFF),
+    "page-capped": Case(TALL, PAGES, (*BLOCKS, "markdown_image_max_height=4")),
+    "page-down-edit": Case(WRAPPED, NARROW + ("\x06", "\x06", "H", "x", (96, 18), SAVE, "u", SAVE),
+                           BLOCKS, (WRAPPED.replace("row 16\n", "ow 16\n"), WRAPPED)),
+    "page-up-edit": Case(TALL, ((48, 19), "G", "\x02", "H", "x", (96, 18), SAVE, "u", SAVE),
+                         BLOCKS, (TALL.replace("row 11\n", "ow 11\n"), TALL)),
     "tall-mapped": Case(TALL, NARROW + ("4j", "3k", "4gj", "3gk", "H", "3L", "2H", "M", "zz", "zt", "zb"), BLOCKS),
     "tall-motion": Case(TALL, NARROW + ("20j", "4j", "j", "j", "k", "k", "2k", "gg", "G"), BLOCKS),
     "tall-selected": Case(TALL, NARROW + ("j", "V", "j", "j", "2j", "3k", ESC, "gg"), BLOCKS),
@@ -213,6 +224,14 @@ def compare(red, names, themes=False, strict=False):
                 if not strict and name == "tall-motion" and case.steps[i] == "20j":
                     assert a[0][1] == "  15 row 15" and a[0][-2].endswith("21:1")
                     visible_first_row(a, b, "  14 row 14", (6, 8))
+                    corrected += 1
+                    continue
+                if not strict and name == "page-down-edit" and i == 3:
+                    visible_first_row(a, b, "  16 row 16", (6, 8))
+                    corrected += 1
+                    continue
+                if not strict and name == "page-up-edit" and i == 2:
+                    visible_first_row(a, b, "  11 row 11", (6, 14))
                     corrected += 1
                     continue
                 if not strict and i in TOP_AFTER_UNDO.get(name, {}):

@@ -133,6 +133,47 @@
     assert-equals(t.line(49), "line 50")
   }
 
+  fn(test-runtime) full-pages-leave-room-for-the-scroll-margin-beside-pictures() {
+    syntax/replaying-fixtures = true
+    defer { syntax/replaying-fixtures = false }
+    let a = editor/new()
+    defer editor/destroy(a)
+    let lines = string-builder/new()
+    for i in 1.until(42) {
+      if i == 3 or i == 9 or i == 25 or i == 26 { lines.write("![demo](red-k1-128.png)\n") }
+      else { lines.write("row $i\n") }
+    }
+    let text = lines.build()
+    let b = a.install("${k1/module-dir()}/packaging/icons/notes.md", text, :none)
+    a.config = config/BUILTIN.merge(config/parse("markdown_images='halfblocks'").!)
+    a.options.scrolloff = 3
+    a.view().wrap = :some true
+    a.surface-size(48, 13)
+    let _ = editor/paint(a)
+    let t = b.data.text.&
+    let w = a.view()
+    let first: span[size] = [12, 16, 31, 27]
+    let line: span[size] = [12, 23, 41, 30]
+    for key in ["<C-f>", "<C-f>", "G", "<C-b>"]: span[string] {
+      a.key(key)
+      let frame = editor/paint(a)
+      assert-equals(t.row(w.cursor) + 1, line.[it-index])
+      assert-equals(t.row(w.top) + 1, first.[it-index])
+      assert(frame.row-text(frame.cursor-y).contains-string("row ${line.[it-index]}"))
+    }
+    // H edits the first visible source row. Its margin can include
+    // the last three display rows of the preceding image.
+    a.key("H")
+    let shown = editor/paint(a)
+    assert-equals(shown.cursor-y, 3)
+    assert-equals(w.cursor, t.start(26))
+    assert(shown.row-text(shown.cursor-y).contains-string("row 27"))
+    a.key("x")
+    assert-equals(t.line(26), "ow 27")
+    a.key("u")
+    assert(t.matches(text))
+  }
+
   fn(test-runtime) cropped-picture-rows-never-become-source-columns() {
     syntax/replaying-fixtures = true
     defer { syntax/replaying-fixtures = false }

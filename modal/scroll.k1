@@ -110,16 +110,12 @@ ns for app {
       self.place-page(target, first, height)
       return
     }
-    if self.active().markdown.images.non-empty() {
-      // A page of source lines may span several pages of pictures.
-      // Red scrolls one physical page to find the target before it
-      // falls back to anchoring the destination at the top.
-      let rows = content-lines(self, w, self.active(), view.width, true, first, target + 1, w.cursor)
-      if has-picture(rows.as-span()) and rows.len > height * 2 { first = target }
-    }
     let wrapped = w.wrap ? self.options.wrap
     w.set-source-top(self.active(), first, if wrapped w.skipped-cells(self.active()) else 0)
-    if wrapped w.keep-page(height, :numbered) else { w.page = :free }
+    // A full page chooses a source line. The layout still needs to fit
+    // the scroll margin around it, including beside images and tables.
+    w.page = :free
+    w.reflow = :paged
   }
 
   // H and L count distinct source lines. M targets the middle display

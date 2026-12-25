@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from markdown_source import HEADINGS
 from markup import NARROW, alignment_cursor
-from markdown_images import BINARY, DOWN, ESC, SAVE, UP, Case, difference, run
+from markdown_images import BINARY, DOWN, ESC, PAGES, SAVE, UP, Case, difference, run
 
 PLAIN = "top\n\n| Name | Score |\n| :--- | ---: |\n| apple | 12 |\n| orange | 3 |\n\nend\n"
 COMPACT = "Lead\n\n|Item|Value|Link|\n|--|--|--|\n|a|b|c|\n|d|e|f|\n\nEnd\n"
@@ -52,6 +52,7 @@ def edit_target(text, keys, old, new):
 
 
 CASES = {
+    "table-pages": Case(PLAIN + "after\n" * 41, PAGES),
     "plain": Case(PLAIN, ("", "2j", "j", "j", "3l", "i", ESC, "V", ESC, "gg")),
     "insert-anchor": Case(LONG, ((40, 12), "22j", "20w", "i", ESC, "v", ESC, "V", ESC, "0", "gg")),
     "mapped-anchor": Case(LONG, ((40, 12), "22j", "20w", ESC+"OR", ESC, ESC+"OS", ESC, "V", ESC, "gg"),

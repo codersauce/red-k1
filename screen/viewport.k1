@@ -172,6 +172,16 @@ ns for viewport {
     fit-source-margin(self, top, top, 0)
   }
 
+  // Red searches one more screen for the target. If it lies farther
+  // away, apply the scroll margin from its first display row.
+  fn page-origin(self, requested: size): size {
+    if self.cursor - requested < self.height * 2 return requested
+    let first = self.cursor
+    let row = self.lines.[first].row
+    while first > 0 and self.lines.[first - 1].row == row { first = first - 1 }
+    first
+  }
+
   fn projected(
     self, a: *app, w: *window, b: *item, start: size, tables: bool
   ): size {
@@ -199,7 +209,8 @@ ns for viewport {
       }
       let anchored = (target - anchor.screen.min(height - 1)).max(0).min(cursor).max(cursor - height + 1)
       top = self.fit(anchored, true)
-    } else if w.reflow is :edited or a.mode is :insert or moved or (tables and w.reflow is :word) {
+    } else if w.reflow is :edited or w.reflow is :viewport-motion or a.mode is :insert or
+              moved or (tables and w.reflow is :word) {
       if tables and w.reflow is :word { top = top.min(cursor).max(cursor - height + 1) }
       top = self.fit(top, true)
     } else if lines.[cursor].table and cursor >= top + height and
@@ -210,6 +221,7 @@ ns for viewport {
     } else if w.page is :numbered {
       top = fit-numbered(lines, cursor, top, height)
     } else {
+      if w.reflow is :paged { top = self.page-origin(top) }
       top = self.fit-source(top)
     }
     top
@@ -234,12 +246,8 @@ ns for viewport {
       // Check the margin once, after the last replacement in the batch.
       return fit-source-margin(self | .{ margin = scrolloff }, requested, requested, 0)
     }
-    if w.page is :numbered {
-      // Red searches one more screen for the target line. A farther
-      // jump starts with the target itself, before applying scrolloff.
-      let first = cursor
-      while first > 0 and lines.[first - 1].row == row { first = first - 1 }
-      let origin = if cursor - requested >= height * 2 first else requested
+    if w.page is :numbered or w.reflow is :paged {
+      let origin = self.page-origin(requested)
       let visible = origin.min(cursor).max(cursor + 1 - height)
       return fit-source-margin(self | .{ margin = scrolloff }, visible, visible, 0)
     }

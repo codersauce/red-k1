@@ -83,7 +83,7 @@ type window = {
   page-height: size,
   page: page-lock,
   reflow: either(u8) {
-    steady, resized, origin-removed, edited, tracked, word, bottom, viewport-motion,
+    steady, resized, origin-removed, edited, tracked, word, bottom, viewport-motion, paged,
     table({ at: size, screen: size }),
     vertical({ row: size, top: size })
   },
