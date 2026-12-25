@@ -193,6 +193,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Accepting the Vim search match shown in the preview
+
+At `e76d582` (tree `2ecf5b58`), Ctrl-G moves forward and Ctrl-T moves backward in a Vim `/` or `?` prompt. Enter accepts the displayed match, including for a pending deletion or change. Dot repeats the search edit by counting matches from its new starting position. Editing the pattern recalculates the preview. Escape restores the starting position. Switching panes or changing the document revision cancels the pending action.
+
+The first Mac development run passed one of four focused cases. A later run passed all 24. Before the final refactor, seven of eight search groups passed. The [event check](../tests/parity/search_events.py) then verified that accepting the selected match in K1 skips one cursor movement on Enter and places the edit at column index 17. All 55 histories passed with that check. The development run also passed 60 process tests and recorded 6,172 direct key matches and 11 separate controls.
+
+Opening a split returns Vim to Normal mode. To test a focus change while a prompt is active, the [revised test](../tests/search.k1) changes focus inside the prompt. After the refactor, 25 focused checks passed.
+
+The first full sanitizer run passed 1,108 of 1,109 tests. An old expectation used byte offset 5 while the selected hit was at offset 7. The [updated check](../tests/editor.k1) verifies `x` and undo at offset 7 and retains the `N` and original position checks. All 21 focused checks and all 1,109 sanitizer tests then passed.
+
 ### Keeping an unchanged image in the terminal during refresh
 
 With a 128×128 PNG in Kitty, Ctrl-L and `Q` mapped to `Refresh` each sent the following output per refresh in the Mac development check.
