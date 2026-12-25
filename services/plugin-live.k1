@@ -61,7 +61,7 @@ ns for app {
   ): bool {
     if w.failed { self.cancel-playback(ticket); return false }
     let guarded = scope is :document or scope is :direct-command _ or scope is :git-navigation _ or scope.ui-callback()
-    if w.pending > 0 or (scope is :startup-resize and not w.ready) {
+    if w.pending > 0 or (scope is :startup-event _ and not w.ready) {
       let bytes = data.len()
       for item in w.inbox { bytes = bytes + item.bytes }
       let document = if guarded self.view().buffer-id else 0
@@ -72,7 +72,7 @@ ns for app {
         if scope is :picker-input and prior.append-input(data, document, revision, generation) return true
         // Buffer notifications carry their own revision and cursor.
         // Preserve every one without making each keystroke a pipe turn.
-        if scope is :buffer-change and prior.scope is :buffer-change and prior.append-update(data) return true
+        if prior.continues-edits(scope, snapshot) and prior.append-update(data) return true
       }
       if w.inbox.len >= 128 or bytes > plugins/FRAME_LIMIT {
         self.cancel-playback(ticket)
@@ -107,7 +107,7 @@ ns for app {
   fn preserve-cursor-events(*self) {
     if self.workers.is-empty() or self.lookup(self.view().buffer-id).is-none() return
     for w in self.workers {
-      if w.rpc or w.failed or not w.subscribed("cursor:moved") continue
+      if w.rpc or w.failed or not w.observes("cursor:moved") continue
       let room = plugins/FRAME_LIMIT
       for task in w.inbox { room = room - task.bytes }
       let retained = sdk/preserve(self, w.snapshot.&, w.saved-view.&, room)
@@ -132,12 +132,14 @@ ns for app {
         item.storage.release()
         continue
       }
-      if item.scope is :startup-resize and not w.subscribed("editor:resize") {
+      if item.scope is :startup-event name and not w.subscribed(name) {
         item.storage.release()
         continue
       }
+      // A startup observer may record an earlier event in its own
+      // settings. Keep its original revision for all document actions.
       let accepted = false
-      if item.snapshot is :some state and not state.can-deliver(self) {
+      if item.snapshot is :some state and not state.can-dispatch(self, item.scope) {
         self.cancel-playback(item.ticket)
       } else if self.playback-current(item.ticket) {
         if item.document == 0 or
@@ -453,6 +455,19 @@ ns for app {
     }
   }
 
+  // An edit can arrive while an initial Lua hook saves preferences.
+  // Only shared settings follow this path. Document and workspace
+  // operations still require the original context.
+  fn startup-storage(*self, w: *worker, method: string, args: span[json]): bool {
+    if method != "GetStorage" and method != "SetStorage" return false
+    if w.reload.candidate return false
+    require w.snapshot is :some state and state.same-document(self) else { return false }
+    let startup = w.startup.order != 0 and w.activating and state.initial
+    if (not startup) and not w.scope is :startup-event _ return false
+    let key = value/str(value/arg(args, 0), "")
+    self.storage-slot(w, self.storage-owner(w), key).scope is :shared
+  }
+
   // Built-in startup can span several ticks. An edit must not cancel the
   // initial configuration read or leave the Git worker half initialized.
   fn background-start(w: *worker, method: string): bool {
@@ -560,7 +575,12 @@ ns for app {
       :some self.lua-requests.next()
     } else :none
     let id = request ? value/number(value/field(result, "id"), -1)
-    if w.snapshot is :some state and state.saved is :some old and not state.current(self) {
+    let storage = (not unchanged) and self.startup-storage(w, method, args)
+    if (not unchanged) and (w.scope is :startup-event _) and not storage {
+      self.abandon-callback(w)
+      return
+    }
+    if (not storage) and w.snapshot is :some state and state.saved is :some old and not state.current(self) {
       if old.read(method, id) is :some data {
         w.resume-call(request, sdk/answer(w, method, data))
       } else self.abandon-callback(w)
@@ -586,7 +606,7 @@ ns for app {
       if w.from-search == self.search.generation self.clear-search()
       :ok :null
     } else if unchanged and agent-query(method) self.chat.query-agent(self, w, method, args, id)
-    else if (not expired) and (unchanged or background-start(w, method) or self.conversation-update(w, method, args)) {
+    else if (not expired) and (unchanged or storage or background-start(w, method) or self.conversation-update(w, method, args)) {
       if method == "SetStorage" and w.ready {
         let slot = self.storage-slot(w, self.storage-owner(w), value/str(value/arg(args, 0), ""))
         w.writes.hold(w.serial, slot, value/arg(args, 1))

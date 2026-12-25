@@ -41,6 +41,158 @@
     }
   }
 
+  fn(test-runtime) a-search-entered-before-activation-keeps-its-place-after-the-resize() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let _ = a.install("demo.txt", "one two one\n", :none)
+    let w = plugins/new-worker("fixture:search", "search")
+    a.workers.append-in(a.registry.space(), w)
+    w.startup.order = 1
+    a.layout()
+    a.plugin-event("editor:resize", "[96,26]")
+    w.activating = true
+    w.events.append-in(w.memory.space(), "mode:changed")
+    let mark = mem/current-arena().mark()
+    a.key("/")
+    mem/current-arena().pop-to-mark(mark)
+    assert-equals(w.inbox.len, 2)
+    let event = std/json/parse[json](w.inbox.[1].message()).!
+    assert-equals(value/prop(event, "event"), "mode:changed")
+    assert-equals(value/prop(value/field(event, "payload"), "cause"), "EnterSearch")
+    // A listener that no longer exists must not receive either packet.
+    w.events.clear()
+    w.activating = false
+    w.ready = true
+    a.dispatch-next(w)
+    assert(w.inbox.is-empty() and not w.failed)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) a-registered-mode-listener-keeps-first-input-without-a-resize() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    let _ = a.install("demo.txt", "one two one\n", :none)
+    let w = plugins/new-worker("fixture:mode", "mode")
+    a.workers.append-in(a.registry.space(), w)
+    w.startup.order = 1
+    w.activating = true
+    w.events.append-in(w.memory.space(), "mode:changed")
+    a.layout()
+    test-editor/keys(a, ["/", "o", "n", "<Esc>"])
+    assert-equals(w.inbox.len, 2)
+    for cause in ["EnterSearch", "CancelSearch"]: span[string] {
+      let packet = std/json/parse[json](w.inbox.[it-index].message()).!
+      assert-equals(value/prop(packet, "event"), "mode:changed")
+      assert-equals(value/prop(value/field(packet, "payload"), "cause"), cause)
+    }
+  }
+
+  fn(test-runtime) the-startup-exception-only-allows-shared-settings-in-the-same-document() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("one.txt", "one", :none)
+    let w = plugins/new-worker("builtin:agent", "agent")
+    a.workers.append-in(a.registry.space(), w)
+    w.startup.order = 1
+    w.activating = true
+    w.snapshot = :some sdk/view-state/capture(a, initial = true)
+    let shared: span[json] = [:str "color"]
+    let history: span[json] = [:str "transcript"]
+    test-editor/keys(a, ["i", "X", "<Esc>"])
+    assert(b.data.revision != w.snapshot.!.revision)
+    assert(a.startup-storage(w, "SetStorage", shared))
+    assert(a.startup-storage(w, "GetStorage", shared))
+    assert(not a.startup-storage(w, "SetStorage", history))
+    assert(not a.startup-storage(w, "ApplyEdit", shared))
+    w.reload.candidate = true
+    assert(not a.startup-storage(w, "SetStorage", shared))
+    w.reload.candidate = false
+    w.activating = false
+    w.ready = true
+    w.startup = .0
+    assert(not a.startup-storage(w, "SetStorage", shared))
+    w.scope = :startup-event "mode:changed"
+    assert(a.startup-storage(w, "SetStorage", shared))
+    b.generation = b.generation + 1
+    assert(not a.startup-storage(w, "SetStorage", shared))
+    assert(b.data.text.matches("Xone"))
+  }
+
+  fn(test-runtime) recording-a-startup-event-never-authorizes-moving-a-newer-edit() {
+    let baseline = lifetime/census/live
+    for stale in [false, true]: span[bool] {
+      let mark = mem/current-arena().mark()
+      let a = editor/new()
+      let _ = a.install("letters.txt", "abcde\n", :none)
+      let w = plugins/new-worker("fixture:observer", "observer")
+      w.child = child/start(["cat"]).!
+      w.events.append-in(w.memory.space(), "cursor:moved")
+      w.startup.order = 1
+      w.activating = true
+      a.workers.append-in(a.registry.space(), w)
+      a.key("l")
+      assert-equals(w.inbox.len, 1)
+      if stale {
+        a.begin(:user)
+        assert(a.edit(4, 4, "X"))
+        assert(a.commit())
+      }
+      w.startup = .0
+      w.activating = false
+      w.ready = true
+      a.dispatch-next(w)
+      assert(w.pending != 0)
+      if stale {
+        assert(not w.snapshot.!.current(a))
+        let record = std/json/to-value(.{
+          method = "SetStorage", kind = "execute", args = ["seen", "l"]: span[string]
+        })
+        a.runtime-step(w, record)
+        assert-equals(w.writes.items.len, 1)
+      }
+      let move = std/json/to-value(.{
+        method = "SetCursorPosition", kind = "execute", args = [3, 0]: span[size]
+      })
+      a.runtime-step(w, move)
+      assert-equals(a.view().cursor, if stale 1 else 3)
+      assert(w.writes.items.is-empty() and not w.failed)
+      assert(a.text().matches(if stale "abcdXe\n" else "abcde\n"))
+      editor/destroy(a)
+      mem/current-arena().pop-to-mark(mark)
+      assert-equals(lifetime/census/live, baseline)
+    }
+  }
+
+  fn(test-runtime) startup-edits-share-a-queue-entry-with-their-original-revisions() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("one.txt", "one", :none)
+    let w = plugins/new-worker("fixture:load", "load")
+    a.workers.append-in(a.registry.space(), w)
+    w.startup.order = 1
+    w.activating = true
+    w.events.append-in(w.memory.space(), "buffer:changed")
+    a.key("i")
+    for 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.key("b")
+      mem/current-arena().pop-to-mark(mark)
+    }
+    assert-equals(w.inbox.len, 1)
+    let update = w.inbox.[0].&
+    let events = value/elements(value/field(std/json/parse[json](update.message()).!, "buffer_changes"))
+    assert-equals(events.len(), 32)
+    for entry in events {
+      let payload = value/field(entry, "payload")
+      assert-equals(value/number(value/field(value/field(payload, "cursor"), "column"), -1), it-index + 1)
+      let since = value/number(value/field(payload, "revision"), -1) - update.snapshot.!.revision
+      assert-equals(since, it-index)
+    }
+  }
+
   fn(test-runtime) queued-resizes-expire-if-the-worker-never-subscribes() {
     let baseline = lifetime/census/live
     let a = editor/new()

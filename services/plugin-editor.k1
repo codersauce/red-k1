@@ -229,17 +229,16 @@ ns for app {
     self.start-listeners(name)
     if name == "file:opened" or name == "file:saved" self.start-rpc-listeners(name)
     for w in self.workers {
-      // A terminal can attach while a startup hook is still running.
-      // Keep its resize in order until the worker reports its listeners.
-      let early = name == "editor:resize" and w.startup.order > 0 and (not w.rpc) and not w.ready
-      if early or w.subscribed(name) {
+      let early = w.starting-event(name)
+      if early.is-some() or w.subscribed(name) {
         if w.rpc w.rpc-event(name, payload)
         else {
-          let snapshot: ?sdk/view-state = if name == "cursor:moved" {
+          let snapshot: ?sdk/view-state = if name == "cursor:moved" or early.is-some() {
             :some sdk/view-state/capture(self, initial = false)
           } else :none
           let packet = "{\"event\":${value/quote(name)},\"payload\":$payload}"
-          let scope: plugins/scope = if early :startup-resize else if (name == "buffer:changed") :buffer-change else :event
+          let scope: plugins/scope = if early is :some event :startup-event event
+                                     else if (name == "buffer:changed") :buffer-change else :event
           let sent = self.enqueue-at(w, packet, scope, 0, :none, snapshot)
           if sent and name == "search:highlighted" and w.path == "builtin:cool_search" {
             self.search.auto-clear = :armed

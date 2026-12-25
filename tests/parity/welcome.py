@@ -2,11 +2,16 @@
 
 import argparse
 from contextlib import contextmanager, nullcontext
+import fcntl
 import json
+import os
 from pathlib import Path
+import pty
+import struct
 import subprocess
 import sys
 import tempfile
+import termios
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -36,14 +41,32 @@ def startup_preferences(path, deadline):
 
 
 @contextmanager
+def owner_output(size):
+    # Pin the owner's starting grid separately from the attached client.
+    # The real terminal that launched the tests must not affect callbacks.
+    if size is None:
+        yield subprocess.DEVNULL
+        return
+    master, slave = pty.openpty()
+    try:
+        cols, rows = size
+        fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
+        yield slave
+    finally:
+        os.close(slave)
+        os.close(master)
+
+
+@contextmanager
 def first_launch(
     exe, reference, scratch=None, *, options=(), name="demo.txt",
     content="untouched\n", prepare=None, extra_env=None, enable_plugins=(), expect_welcome=True, owner_ready=None, home=None,
-    startup_args=None, workspace=None, defaults=OFFLINE, check_early_prefs=None, client=BINARY,
+    startup_args=None, workspace=None, defaults=OFFLINE, check_early_prefs=None, client=BINARY, owner_size=None,
 ):
     if home is not None:
         home.mkdir()
-    with (nullcontext(home) if home is not None else tempfile.TemporaryDirectory(prefix="rk-ui-", dir="/tmp")) as tmp:
+    folder = nullcontext(home) if home is not None else tempfile.TemporaryDirectory(prefix="rk-ui-", dir="/tmp")
+    with folder as tmp, owner_output(owner_size) as output:
         root = Path(tmp).resolve()
         env = dict(
             HOME=str(root),
@@ -74,7 +97,8 @@ def first_launch(
             args.extend(["-c", option])
         proc = subprocess.Popen(
             [*args, *([source] if startup_args is None else startup_args)], env=env,
-            cwd=root / workspace if workspace else root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            cwd=root / workspace if workspace else root, stdin=subprocess.DEVNULL, stdout=output,
+            start_new_session=owner_size is not None,
         )
         editor = None
         try:

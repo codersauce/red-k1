@@ -92,6 +92,20 @@ void rk_tty_size(int fd, int *cols, int *rows) {
     }
 }
 
+/* A session owner can inherit a controlling terminal even when its
+ * standard streams are redirected. Query only the geometry. */
+void rk_owner_size(int *cols, int *rows) {
+#ifdef __APPLE__
+    /* An event-only descriptor supports the size ioctl without I/O access. */
+    int access = O_EVTONLY;
+#else
+    int access = O_WRONLY;
+#endif
+    int fd = open("/dev/tty", access | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+    rk_tty_size(fd < 0 ? STDOUT_FILENO : fd, cols, rows);
+    if (fd >= 0) close(fd);
+}
+
 /* Waiting for pending output can block both startup and shutdown.
  * TCSANOW keeps queued keystrokes and does not require a reader. */
 static int tty_mode(int fd, const struct termios *mode) {

@@ -239,12 +239,19 @@ ns for view-state {
     self.generation == b.generation and self.revision == b.data.revision
   }
 
-  fn current(self, a: *app): bool {
+  fn can-dispatch(self, a: *app, scope: plugins/scope): bool {
+    if scope is :startup-event _ return self.same-document(a)
+    self.can-deliver(a)
+  }
+
+  fn same-document(self, a: *app): bool {
     let v = a.view()
-    if self.window != v.identity or self.document != v.buffer-id return false
-    let b = a.active()
-    self.generation == b.generation and self.revision == b.data.revision and
-      ((not self.initial) or self.cursor == v.cursor)
+    self.window == v.identity and self.document == v.buffer-id and self.generation == a.active().generation
+  }
+
+  fn current(self, a: *app): bool {
+    self.same-document(a) and self.revision == a.active().data.revision and
+      ((not self.initial) or self.cursor == a.view().cursor)
   }
 }
 

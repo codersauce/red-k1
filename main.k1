@@ -308,6 +308,7 @@ fn main(argc: u32, argv: ptr): i32 {
   defer { if owner is :some l { session/release(l, true) } }
   let a = editor/new()
   defer editor/destroy(a)
+  #if (not params.windows) { if owner.is-some() session/initial-size(a) }
   if resume {
     let candidate = if workspace/resume(a) is {
       :ok found -> found,

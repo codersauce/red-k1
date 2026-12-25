@@ -28,7 +28,7 @@ end
 # Make the attached client resize while the initial listener is registering.
 STARTUP = """
 red.on("editor:ready", function(ctx)
-    for i = 1, 48 do ctx.storage.set("warm", i) end
+    for i = 1, %d do ctx.storage.set("warm", i) end
 end)
 """
 CASES = {
@@ -47,6 +47,7 @@ CASES = {
     "substitute-final": ["G$", ":%s/one/W/gc\r", "n", "y", "a", "u", "l"],
     "substitute-shrink": [":%s/one/t/gc\r", "n", "n", "n", "n", "l", "u"],
     "loading": ["/", "on", "\x1b", "x"],
+    "early-edit": ["/", "on", "\x1b", "x"],
     "first": ["*", "x"],
     "renew": ["*", "x", "n", "x"],
     "after-motion": ["l", "*", "x"],
@@ -80,33 +81,64 @@ CASES = {
 }
 
 
+# The client starts at 96 × 26. Equal dimensions do not cause a resize
+# or leave a pending viewport motion for the next search to publish.
+SAME_SIZE = ("explicit", "explicit-twice", "pending-find", "loading", "early-edit")
+for source in SAME_SIZE:
+    CASES["same-size-" + source] = CASES[source]
+
+
 def run(exe, reference, name):
+    early_edit = name.endswith("early-edit")
+    count = 260 if early_edit else 48 if name.endswith("loading") else 0
+    owner_size = (96, 26) if name.startswith("same-size-") else (80, 24)
+
     def setup(root, env):
         script = root / "observe.lua"
-        script.write_text(PLUGIN + (STARTUP if name == "loading" else ""))
+        script.write_text(PLUGIN + (STARTUP % count if count else ""))
         config = root / ("config/red" if reference else "config/red-k1")
         config.mkdir(parents=True, exist_ok=True)
         (config / "config.toml").write_text(f"[plugins]\nobserve={json.dumps(str(script))}\n")
 
     def early(saved):
-        assert name == "loading" and 1 <= saved["plugin_storage"]["observe:warm"] <= 48, saved
+        assert 1 <= saved["plugin_storage"]["observe:warm"] <= count, saved
 
     flags = ["key_hints.enabled=false", "completion.auto_trigger=false"]
     with first_launch(exe, reference, content="one only someone one more\none two one\n",
-                      prepare=setup, expect_welcome=False, options=flags, check_early_prefs=early) as (ed, config):
+                      prepare=setup, expect_welcome=False, options=flags, owner_size=owner_size,
+                      check_early_prefs=early) as (ed, config):
         ed.sees("NORMAL")
-        settle(ed, 0.2)
+        if not early_edit:
+            settle(ed, 0.2)
         for step in CASES[name]:
             if isinstance(step, tuple):
                 ed.resize(*step)
             else:
                 ed.send(step, frame=False)
             settle(ed, 0.2)
-        if reference:
-            data = json.loads((config / "preferences.json").read_bytes())
-            return data["plugin_storage"]["observe:changes"]
-        path = config.parents[1] / "state/red-k1/plugin-observe.changes.json"
-        return json.loads(path.read_bytes())
+        def read():
+            if reference:
+                return json.loads((config / "preferences.json").read_bytes())["plugin_storage"]["observe:changes"]
+            path = config.parents[1] / "state/red-k1/plugin-observe.changes.json"
+            return json.loads(path.read_bytes())
+
+        if count:
+            # Trigger the edit before waiting. Finish only after the last
+            # callback has persisted the complete sequence.
+            def recorded():
+                try:
+                    events = read()
+                except (KeyError, FileNotFoundError, ValueError):
+                    return False
+                return events and events[-1]["event"] == "buffer:changed"
+
+            ed.wait(recorded)
+            if reference:
+                done = json.loads((config / "preferences.json").read_bytes())["plugin_storage"]["observe:warm"]
+            else:
+                done = json.loads((config.parents[1] / "state/red-k1/plugin-observe.warm.json").read_bytes())
+            assert done == count, (name, done)
+        return read()
 
 
 def check_selected_match(old, new):
@@ -128,7 +160,14 @@ def compare(red, names, strict=False):
     for name in names:
         old = run(red, True, name)
         new = run(BINARY, False, name)
-        assert old[0]["event"] == "editor:resize" and any(event["event"] == "buffer:changed" for event in old), (name, old)
+        if name.startswith("same-size-"):
+            assert all(event["event"] != "editor:resize" for event in old), (name, old)
+        else:
+            assert old[0] == {"event": "editor:resize", "size": [96, 26]}, (name, old)
+        assert any(event["event"] == "buffer:changed" for event in old), (name, old)
+        if name.endswith(("loading", "early-edit")):
+            events = [e.get("cause", e["event"]) for e in old if e["event"] != "editor:resize"]
+            assert events == ["EnterSearch", "CancelSearch", "CancelSearch", "buffer:changed"], (name, old)
         if old != new and name == "preview" and not strict:
             check_selected_match(old, new)
             controlled += 1

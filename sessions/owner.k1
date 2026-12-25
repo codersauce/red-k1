@@ -4,6 +4,15 @@ use std/json/json
 
 type input-result = either(u8) { invalid, buffered, applied }
 
+// Plugins observe this grid before the first client attaches. Keep the
+// default for a headless launch or dimensions outside the session limits.
+#if (not params.windows) fn initial-size(a: *editor/app) {
+  let cols: i32 = 0
+  let rows: i32 = 0
+  tty/os/owner-size(cols.&, rows.&)
+  if sized(cols.as-size(), rows.as-size()) a.surface-size(cols.as-size(), rows.as-size())
+}
+
 type owner = {
   editor: *editor/app,
   listener,

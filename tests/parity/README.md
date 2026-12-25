@@ -406,7 +406,12 @@ should stay pending until the final decision. [substitute_repeat.py](substitute_
 checks a fresh confirmation against reissuing the same command and reports
 the direct screen count separately. Pass `--strict` for direct comparisons.
 The [event checks](search_events.py) also cover the motion from the
-command to the first question, later decisions and undo.
+command to the first question, later decisions and undo. The fixture supplies
+a private terminal for the owner. When both grids start at 96 × 26 there
+must be no resize. With an 80 × 24 owner and the same client, check the
+initial resize before processing a search. The `loading` and `early-edit`
+cases issue 48 and 260 settings writes during startup. They wait for the
+last callback after sending the edit and compare the full sequence.
 
 Use `python3 tests/parity/shell_filters.py .cache/editor-update/target/release/red`
 for Ex filter boundaries, range errors, shell history and the actual edit

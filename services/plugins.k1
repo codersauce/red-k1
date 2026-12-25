@@ -50,11 +50,15 @@ ns for timer {
 }
 
 type scope = either(u8) {
-  event, startup-resize, buffer-change, document, direct-command(size), conversation(u64), panel, picker, picker-input,
+  event, startup-event(string), buffer-change, document, direct-command(size), conversation(u64), panel, picker, picker-input,
   symbol-picker(size), git-navigation(size), git-check({ document: size, window: size, input: u64 })
 }
 
 ns for scope {
+  fn buffer-update(self): bool {
+    self is :buffer-change or (self is :startup-event name and name == "buffer:changed")
+  }
+
   fn picker-callback(self): bool { self is :picker or self is :picker-input }
   fn ui-callback(self): bool { self is :panel or self.picker-callback() }
 }
@@ -84,6 +88,13 @@ ns for packet {
     self.append-update(message)
   }
 
+  fn continues-edits(*self, next: scope, snapshot: ?sdk/view-state): bool {
+    if self.scope is :buffer-change return next is :buffer-change
+    if not (self.scope.buffer-update() and next.buffer-update()) return false
+    require self.snapshot is :some a and snapshot is :some b else { return false }
+    a.window == b.window and a.document == b.document and a.generation == b.generation
+  }
+
   fn append-update(*self, message: string): bool {
     if self.updates.len >= 63 or self.expanded + message.len() > 256 * arena/kb return false
     // A full 4096-byte filter typed one key at a time would consume over
@@ -103,7 +114,7 @@ ns for packet {
   fn message(*self): string {
     if self.updates.is-empty() return self.data
     let out = string-builder/new()
-    out.write(if (self.scope is :buffer-change) "{\"buffer_changes\":[" else "{\"picker_updates\":[")
+    out.write(if self.scope.buffer-update() "{\"buffer_changes\":[" else "{\"picker_updates\":[")
     out.write(self.data)
     for update in self.updates {
       out.write(",")
@@ -266,6 +277,23 @@ ns for worker {
         return
       }
     }
+  }
+
+  // Only the initial Lua generation can receive input before activation.
+  // Keep stable names for the queue. Before the handshake the subscription
+  // is unknown, so dispatch must check it again once activation completes.
+  fn starting-event(*self, event: string): ?string {
+    if self.ready or self.failed or self.rpc or self.startup.order == 0 return :none
+    if event != "editor:resize" and ((not self.activating) or not matches(self.events, event)) return :none
+    for name in ["editor:resize", "mode:changed", "cursor:moved", "buffer:changed",
+                 "search:highlighted", "search:cleared"]: span[string] {
+      if name == event return :some name
+    }
+    :none
+  }
+
+  fn observes(*self, event: string): bool {
+    self.subscribed(event) or self.starting-event(event).is-some()
   }
 
   fn subscribed(*self, event: string): bool {

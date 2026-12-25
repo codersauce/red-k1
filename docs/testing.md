@@ -68,6 +68,8 @@ Run `python3 tests/parity/terminal_startup.py /path/to/red` in a Unix checkout f
 
 Use `python3 tests/parity/headless_size.py /path/to/red` on macOS or Linux to check [session owner startup](../tests/parity/headless_size.py). Each run starts the internal owner in a new session with a temporary home. The controls supply dimensions through either a test `tput` or a pseudoterminal. The third case has neither. K1 must start and stop cleanly in all three cases and leave the file unchanged. Add `--strict` to require identical startup outcomes.
 
+On macOS and Linux an owner uses the controlling terminal’s size when available, then standard output. A missing or invalid size leaves the 80 × 24 default. It does not read keystrokes, change terminal settings or start `tput`. Run the [search callback comparison](../tests/parity/search_events.py) to compare an unchanged attach with a real resize.
+
 Copy [tools/wire-check.rs](../tools/wire-check.rs) to `examples/red_k1_wire.rs` in the isolated Red checkout. Build the example with `cargo build --locked --example red_k1_wire` there. From this repository run the following check with the two Rust executables. It creates a temporary home, waits for each owner to publish a private endpoint and checks file contents after disconnect and explicit save.
 
 ```fish

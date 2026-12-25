@@ -70,7 +70,7 @@ ns for app {
     }
     for w in self.workers {
       if self.search.hidden and w.path == "builtin:cool_search" continue
-      if w.subscribed("mode:changed") or w.subscribed("cursor:moved") return :some self.input-state()
+      if w.observes("mode:changed") or w.observes("cursor:moved") return :some self.input-state()
     }
     :none
   }

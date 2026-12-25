@@ -6,6 +6,7 @@
 
   ns(lib("rk")) os {
     fn(extern("rk_tty_size")) dimensions(fd: i32, w: *i32, height: *i32)
+    fn(extern("rk_owner_size")) owner-size(w: *i32, height: *i32)
     fn(extern("rk_tty_enter")) enter(fd: i32, saved: *attributes): i32
     fn(extern("rk_tty_leave")) leave(fd: i32, saved: *attributes)
     #if k1/platform-macos fn(extern("rk_reopen_output_tty")) reopen-output(): i32
