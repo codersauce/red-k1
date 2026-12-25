@@ -216,6 +216,15 @@ The editor view driver counts the seven controls separately, for 294 frames in a
 
 K1 passed `make check` and 1,205 sanitizer tests. Thirteen key suites against `188bfc4561db` yielded 30,175 direct matches and 306 controls. A separate original Rust library run (`fe8ff933767b`) passed all 29 tests selected by `ui::render_buffer::tests::` and `unicode_utils::tests::`, with 3,479 filtered out.
 
+**Development redraw timing.** Two separate Mac comparisons used the same baseline (`2b48973f2e84`). Each excluded a warm-up and measured nine alternating pairs of 100,000 moves and redraws with no guest or competing build. Each paired change is the median difference within a pair.
+
+| Candidate | Baseline median | Candidate median | Paired change | One-minute load |
+| --- | ---: | ---: | ---: | ---: |
+| Intermediate per-cell checks (`36685997f279`) | 1,898 ms | 2,074 ms | +176 ms | 4.70 → 5.03 |
+| Final bulk row fill (`17c91ebd8ce0`) | 1,897 ms | 1,888 ms | −10 ms | 9.66 → 7.21 |
+
+All four checkpoints matched. The final checkpoint recorded 87,736 bytes of peak scratch use and 3,641 retained frame bytes. The two series do not establish a general speed trend.
+
 ### Editing while Explore indexes a project
 
 The test-only change at `9e972eb4` checks input at two points during indexing. A [process test](../tests/explore_test.py) holds the real worker at the file listing with a Git fixture. It checks an edit, undo, redo and an explicit save. A [K1 pipe test](../tests/explore.k1) sends the first progress update before editing and checks that the pending disk snapshot leaves the edit intact.
@@ -7943,7 +7952,9 @@ At `872eada` and `e680bcf`, the Apple Silicon runs built the desktop app and ver
 
 ### Checking and rebuilding after an edit
 
-After a one-line version change, the K1 terminal at `accef85` took **0.23 seconds to check and 0.75 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+After a one-line version change, the K1 terminal at `1464279d` took **0.23 seconds to check and 0.78 seconds to build**. The [field log](../meta/k1_fieldlog) records the commands, first runs and source counts.
+
+At `1464279d`, first runs including setup took 7.37 seconds to check, 6.86 seconds to build and 13.01 seconds to build with optimization. All six edited executables printed the expected version. No guest or parallel K1 build ran during the sample recorded at `2879430c`. The one-minute load average rose from 4.87 to 10.58. The measurements cover the full revision.
 
 At `accef85` (`accef856`, before the Insert register changes), first runs including setup took 7.18 seconds to check, 6.93 seconds to build and 12.81 seconds to build with optimization. All six edited executables printed the updated version. No guest or parallel K1 build ran during the sample recorded at `bb9a9f46`. The one-minute load average rose from 8.68 to 10.41.
 
@@ -7975,6 +7986,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 
 | Terminal revision | Check | Build | Optimized build |
 | --- | ---: | ---: | ---: |
+| K1 `1464279d` | 0.23 s | 0.78 s | 4.49 s |
 | K1 `accef85` | 0.23 s | 0.75 s | 4.08 s |
 | K1 `2c40666` | 0.23 s | 0.75 s | 4.29 s |
 | K1 `2a7787d` | 0.23 s | 0.77 s | 4.18 s |
@@ -8019,7 +8031,7 @@ At `b409895` and `3dff23c`, no guest or parallel project build ran. Each rebuilt
 | K1 `8998cbe` | 0.13 s | 0.38 s | 1.87 s |
 | Rust Red `705bf1bd` | 4.30 s | 7.61 s | 64.31 s |
 
-These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `accef85`, checking took 0.23 seconds, building took 0.74 seconds and an optimized build took 2.61 seconds. The three optimized version edits took 6.84, 4.08 and 4.07 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
+These are medians of three runs on the same Apple M5 Max with normal caching. With no edits at `1464279d`, checking took 0.23 seconds, building took 0.75 seconds and an optimized build took 2.63 seconds. The three optimized version edits took 6.82, 4.49 and 4.32 seconds. The edit changed K1’s entry point and Rust’s library. The editors cover different features, so the table measures the time a developer waits in each project.
 
 **Two samples of the same revision.** In the first run at `895bc61`, host load rose and inventory checks overlapped the final measurements. In the repeat recorded at `0eee965`, no other project builds, tests, guest or verification tasks were running. Host load average still rose from 11.41 to 29.24. Each rebuilt binary reported the expected version. The difference between these samples cannot establish a change in compiler performance.
 
@@ -8030,6 +8042,8 @@ For `73bcdb0`, the Linux guest and other project builds were idle. A short shell
 **Paired follow-up.** A separate trial warmed both K1 builds and alternated which ran first in seven pairs of optimized edits. The medians were 4.98 seconds at `f0bd7d1` and 5.88 seconds at `44ec59e`. Subtracting the older time from the newer time within each pair gave a median difference of **+0.23 seconds**. The newer revision was slower in four of seven pairs. Machine load also varied, so these samples cannot isolate the cost of the code changes.
 
 **Full checks used a separate method.** The [uncached K1 checks](../tools/check_time.py) below exclude native setup and test code. Each time is the median of five runs. Physical line counts include tests, comments and blank lines.
+
+At `1464279d`, the uncached checks excluded 5.949 seconds for terminal setup and 7.058 seconds for desktop setup. With test code included, the median checks took 275 ms and 273 ms respectively.
 
 At `accef85`, the uncached checks excluded 5.995 seconds for terminal setup and 6.355 seconds for desktop setup. With test code included, the median checks took 270 ms and 269 ms respectively.
 
@@ -8077,6 +8091,7 @@ With test code included, desktop checks at `b129ec7` took 215, 322, 414, 349 and
 
 | Revision | K1 lines | C and Objective-C lines | Terminal check | Desktop check |
 | --- | ---: | ---: | ---: | ---: |
+| `1464279d` | 140,741 | 4,627 | 253 ms | 259 ms |
 | `accef85` | 138,304 | 4,613 | 254 ms | 257 ms |
 | `2c40666` | 137,088 | 4,608 | 259 ms | 262 ms |
 | `2a7787d` | 134,804 | 4,547 | 256 ms | 253 ms |
