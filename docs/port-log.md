@@ -2978,6 +2978,8 @@ This was a source review only. The configured registry still lacked the locked V
 
 The [preparation script](../tests/parity/prepare_insert_reference.py) at `32ae2f69` uses `--escape-counts` to reproduce this isolated tree. The [Mac development comparison](#cancelling-a-pending-vim-count-with-escape) keeps results for the earlier terminals separate.
 
+The Linux x86-64 cross-build used the same isolated `a36bff8e` tree and the Debian wrappers. The command `cargo +1.99.1 build --locked --offline --release --target x86_64-unknown-linux-gnu -j3 -p red --bin red` took 156 seconds and warned that `type_completion_in_block` was unused. The ELF terminal had SHA-256 `2ee63a55953c32ddf2cde83694ac7da72424a6b24b8bb2a6a74f621fe67e5fe5`. This step only built the executable.
+
 The command `cargo +1.99.1 build --locked --offline --release -j3 -p red --bin red` took 147 seconds and warned about unused `type_completion_in_block`. The filtered `editing` run took 165 seconds. Three tests passed and 511 were filtered out.
 
 | Rust terminal | SHA-256 |
