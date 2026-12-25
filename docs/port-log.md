@@ -217,6 +217,12 @@ Before the final empty-path and NUL checks, the wider comparison against `7f2a21
 
 K1 passed four focused checks including 32 switches, `make check` and 1,283 sanitizer tests.
 
+The clean Apple Silicon archive at `eb84d451` (terminal SHA-256 prefix `df3db356ec9b`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,283 tests in each ordinary, optimized and sanitizer run. The process suite passed 685 with three skips in 348.539 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit input checks with a 1080×680 capture. The benchmark took 1,898 ms for 100,000 moves and redraws with a guest active.
+
+The frozen terminal digest was verified twice. All 11 path histories matched 28 screens against `e00372764da0`. The icon cases repeated 22 screen matches and 16 callbacks against `5cfdb4d4e5d2`. The three compatible cases matched 13 screens and ten callbacks against the original terminal. The wider 50-group comparison remains a development result.
+
+The Intel Mac terminal and app (`83c701d60b6c`, `840bfdd0fbb9`) and the Windows x64 console and desktop (`7ecbbf37db17`, `4400f1d70637`) passed static checks without execution.
+
 ### Checking Git directory pointers before automatic discovery
 
 At `621f8b84` (tree `b941d6bf`), K1 checks the spelling of repository paths before following `.git` and `commondir` pointers. It accepts local paths and the project’s own Windows share. A pointer to a different share, an invalid or oversized pointer or a search starting inside a nested bare repository can leave automatic Git commands idle. K1 repeats the directory check before allowing a plugin process to run Git. A local `HEAD` can still provide the branch label. Explore can fall back to local files.
