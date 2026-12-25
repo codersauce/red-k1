@@ -249,6 +249,10 @@ The final implementation before the additional test passed 59 of 59 groups again
 | Completion resolution | 43 histories, 363 direct screens, 12 controls, 124 saves per editor, 84 matching requests and four additional K1 requests |
 | Workspace edits | 136 direct cases, ten independent controls, 379 frames, 364 directory snapshots per editor and 226 notifications |
 
+**Apple Silicon archive.** The clean `32d61d0d` terminal (`7388821e0d1b`) passed self-check, 22 keyboard checks, 63 replays and 1,273 tests in each ordinary, optimized and sanitizer run. The process suite passed 679 with three skips in 335.672 seconds. The signed desktop passed strict verification and hidden AppKit checks including native input, wheel movement, text and a 1080×680 capture. The benchmark took 1,903 ms for 100,000 moves and redraws. A Debian guest, Rust work and other validation overlapped the run.
+
+The unchanged archive repeated all ten workflows against each of two Rust terminals. Against `7f2a213e0d81`, six process outcomes were checked independently and four intermediate full-text sequences differed. Against `df2a7387c6f9`, no process outcome required a separate check and eight full-text sequences differed. All three strict incremental cases again matched the isolated client exactly.
+
 ### Returning to a wrapped selection in a Helix pane
 
 At `64641195` (tree `b14c8653`), refocusing a wrapped Helix pane reveals its own selection without moving the other pane. Undo preserves the horizontal offset in display columns. Two new [scroll tests](../tests/scroll.k1) initially found the cursor on row 4 instead of 7 and a restored byte offset of zero instead of 126. The Mac development build passed all 31 scroll tests, optimized self-check, `make check` and 1,268 sanitizer tests.
