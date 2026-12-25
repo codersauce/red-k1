@@ -319,6 +319,14 @@ The guest verified 1,929 inputs. It passed the normal and 128 MiB self-checks, 2
 
 Earlier comparisons against complete Linux Rust `80d78e10` passed 26 default split histories with 699 screens and 52 writes per editor. Eight wrapped jumps checked 36 direct frames and two revealed targets, with 16 writes per editor and four extra Rust writes.
 
+**Long-line retries.** The original six cases repeated the same assertion failure in a fresh guest on `f6c2fcbb0a5b`. With an extended observation window, the Rust trace saw no response to `G` by 193 ms. The first `G0kgkg$` was still at line 1, column 1 by 198 ms and reached line 2, column 36,000 with screen coordinates `(32, 22)` by 691 ms. Four of five direct trials and both controls reached the target. The first `G` trial missed it.
+
+Waiting for the destination on both motions exposed a row difference at step three of `jump-edit`. A further trace after `x` still showed line 2, column 36,000 at 196 ms and column 35,999 by 522 ms. The original failure was untraced. The extended diagnostic passed all six cases after additional waits, matching 30 frames directly with 11 independent checks and six saves.
+
+The test-only change at `92bd4f67` (driver SHA-256 prefix `9c2d4c357cdb`) waits for a fresh frame and the expected status position after `G`, `G0kgkg$`, `$`, `2G$x`, `x` and `u`. The key batches, screen comparisons and saved-byte checks stayed intact.
+
+With only this driver changed, the original Debian terminal and complete Linux Rust terminal (`3618bfeba7cc`) passed 30 of 30 direct frames, 11 independent checks and six saves. Two fresh guest repeats matched those counts. Only the six long-line cases were repeated. The original `PROCESS_FAILED` result and its unconfirmed cause remain on record.
+
 ### Keeping the active part of a wrapped line visible
 
 At `39b2705c` (tree `2e50f9a9`), K1 checks whether the display row containing the cursor fits inside the scroll margin. Other parts of the same source line can already be visible while the edit target lies off screen. After a distant jump or a return to a smaller pane, K1 keeps preceding text visible when space permits. The Mac development build passed two new [scroll tests](../tests/scroll.k1), optimized self-check, `make check` and 1,264 sanitizer tests.
