@@ -1,0 +1,91 @@
+// BufferText targets the next composed frame. Keep no references to the
+// mapping or plugin that supplied it, and never write into the document.
+ns editor
+use std/json/json
+
+type buffer-label = {
+  x: size, y: size, text: string, face: screen/face, fg: ?screen/theme-color, bg: ?screen/theme-color
+}
+
+type buffer-labels = {
+  owner: lifetime/region, items: list[buffer-label], bytes: size
+}
+
+fn label-color(data: json): ?screen/theme-color {
+  let c = sdk/channels-of(data).try
+  let alpha = value/number(value/nested(data, "Rgba", "a"), 255)
+  :some .{ rgb = .{ r = c.r, g = c.g, b = c.b }, opacity = alpha, explicit-alpha = alpha != 255 }
+}
+
+fn label-ink(color: ?screen/theme-color, paper: screen/channel-color): string {
+  if color is :some tint tint.over(paper).decimal() else ""
+}
+
+// Only a negative origin hides characters at the left. The legacy offset
+// counts Unicode scalars. Clip the right edge in whole display cells.
+fn label-text(text: string, x: size, room: size): string {
+  let at: size = 0
+  let col: size = 0
+  let out = string-builder/new()
+  if x < 0 {
+    if x <= 0 - text.len() return ""
+    for 0.until(0 - x) {
+      if at >= text.len() return ""
+      at = unicode/decode(text, at).end
+    }
+    if std/utf8/count-code-points(text.drop(at)) <= 3 return ""
+    out.write("...")
+    col = 3
+  }
+  while at < text.len() and col < room {
+    let g = unicode/next(text, at, col, 1)
+    if g.printable {
+      if col + g.cells > room break
+      out.write(text.slice(at, g.end))
+      col = col + g.cells
+    }
+    at = g.end
+  }
+  out.build()
+}
+
+ns for buffer-labels {
+  fn clear(*self) {
+    self.owner.release()
+    self.* = .0
+  }
+
+  fn add(*self, data: json, cols: size, rows: size) {
+    let left = value/field(data, "x")
+    if left is :uint n and n > i64/max-value.u() return
+    let x = value/number(left, cols)
+    let y = value/number(value/field(data, "y"), -1)
+    if x >= cols or y < 0 or y >= rows - 1 return
+    let style = value/field(data, "style")
+    if plugin-marks/style(style) is :err _ return
+    let text = value/prop(data, "text")
+    if text.is-empty() or x <= 0 - text.len() return
+    // Repeated bindings can queue the same large string many times.
+    let cost = text.len() + types/stride[buffer-label]
+    if cost > plugins/FRAME_LIMIT - self.bytes return
+    let space = self.owner.space()
+    self.items.append-in(space, .{
+      x, y, text = text.copied-in(space), face = plugin-face(style),
+      fg = label-color(value/field(style, "fg")), bg = label-color(value/field(style, "bg"))
+    })
+    self.bytes = self.bytes + cost
+  }
+
+  fn draw(*self, f: *screen/frame) {
+    if self.items.is-empty() return
+    let paper = screen/channels(f.rgb(:paper))
+    for item in self.items {
+      let x = item.x.max(0)
+      if x >= f.cols or item.y >= f.rows - 1 continue
+      // Frame cells borrow the visible text until encoding finishes.
+      let text = label-text(item.text, item.x, f.cols - x)
+      let ink = screen/override-color.{ fg = label-ink(item.fg, paper), bg = label-ink(item.bg, paper) }
+      plugin-span(f, x, item.y, f.cols - x, text, .{ face = item.face, ink })
+    }
+  }
+}

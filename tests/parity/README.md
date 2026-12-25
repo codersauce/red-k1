@@ -517,6 +517,8 @@ env RED_K1_ESCAPE_DATA="$escapes/reference" ./tools/k1 test . --sanitize -- test
 
 Short-window cases in [scrolling.py](scrolling.py) compare separate downward and upward motions around overlapping scroll margins. In a 15×6 terminal the top row can lose the word `first`. The test requires the word to remain visible and checks the saved deletion and undo. Add `--strict` to count all missing text as a difference.
 
+Run `python3 tests/parity/mapped_labels.py .cache/editor-update/target/release/red` to check `BufferText` placement, style, clipping, disappearance and exact saves. The controls draw adjacent shorter spans or submit the labels before a movement. They compare the whole frame and require each raw difference to stay on the intended label row. Run with `--strict` to see those differences.
+
 Run `python3 tests/parity/mapped_waiting.py .cache/editor-update/target/release/red` for explicit key tables. Check the cursor and styled grid after each event, including mouse input, an unbound key and a second prefix. For differing saves, compare macro replay with a printable prefix, Insert movement with an ordinary nested binding and paste with no pending shortcut. Use `--strict` to report raw differences. Run the `waiting` case of [key hints](key_hints.py) to check the delayed popup.
 
 Run `python3 tests/parity/mapped_counts.py .cache/editor-update/target/release/red` for counts on window actions, nested bindings, repeated mappings, settings, messages and saves. Check the styled frame after every key, then compare the saved file and its undo. The next edit must insert exactly one exclamation mark. Inspect the isolated profile to distinguish a saved theme choice from a preview.

@@ -437,6 +437,7 @@ fn intro(a: *app, f: *frame) {
 }
 
 fn paint(a: *app): frame {
+  defer a.labels.clear()
   a.present-guide()
   if a.guide.practice is :some practice {
     if a.guide.study.active {
@@ -464,6 +465,7 @@ fn paint(a: *app): frame {
   else draw-status(a, f.&, a.view(), a.active())
   footer(a, f.&)
   if a.splash { intro(a, f.&) }
+  a.labels.draw(f.&)
   draw-plugin-views(a, f.&)
   let menu = if a.completion.visible(a) draw-completion(a, f.&) else :none
   // Keep the completion list at the typed prefix. The caret and

@@ -54,6 +54,7 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 
 - **[Replacing text with line breaks](../tests/parity/vim_transform.py).** In Vim Normal mode, `2r` followed by Enter replaces two characters with one LF. The cursor moves to the start of the new line. Visual replacement inserts one LF per selected character or block cell and preserves existing line endings.
 
+- **[Temporary labels](../tests/parity/mapped_labels.py).** A `BufferText` binding paints one frame at a zero-based column and row. A column of 1 starts the complete label in the second cell. A negative column clips characters at the left. Labels from a list appear together, even when an earlier action moved the cursor. The command row stays clear. Drawing leaves the text, selection and undo history alone.
 - **[Waiting for a second key](../tests/parity/mapped_waiting.py).** In Vim mode, `keys.normal.F12 = { SetWaitingKey = { x = "MoveRight" } }` makes F12 then `x` move right. The waiting cursor appears without a label. A nested key can show another menu. An unmatched key ends the wait without running its usual action. Use a table of follow-up keys. `--check-config` rejects a bare action.
   - A Vim macro keeps the function key so replaying the example cannot turn `x` into a deletion. Moving in Insert mode starts a new undo step at the destination.
   - A terminal paste ends the wait. In Normal and Visual modes K1 inserts the pasted text at the cursor in one undo step and preserves the existing characters. Use Insert mode to get the same result in both editors.

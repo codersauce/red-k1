@@ -248,6 +248,7 @@ type app = {
   options: settings,
   cols: size,
   rows: size,
+  labels: buffer-labels,
   message-storage: lifetime/bytes,
   prompt-storage: lifetime/bytes,
   pattern-storage: lifetime/bytes,
@@ -387,6 +388,7 @@ fn destroy(a: *app) {
   a.file-indexes.destroy()
   a.completion.close()
   free-vim(a.vim.&)
+  a.labels.clear()
   a.message-storage.release()
   a.prompts.release()
   a.prompt-storage.release()

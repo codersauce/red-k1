@@ -24,6 +24,14 @@ fn plugin-color(f: *frame, semantic: json, style: json, key: string, fallback: s
   fallback
 }
 
+fn plugin-face(flags: json): screen/face {
+  .{
+    bold = value/yes(value/field(flags, "bold"), false),
+    italic = value/yes(value/field(flags, "italic"), false),
+    underline = value/yes(value/field(flags, "underline"), false)
+  }
+}
+
 fn plugin-style(f: *frame, data: json, base: screen/override-color): plugin-colors {
   let semantic = value/field(data, "semantic")
   // Bars can carry semantic names. Overlay rows supply a literal style.
@@ -34,11 +42,7 @@ fn plugin-style(f: *frame, data: json, base: screen/override-color): plugin-colo
       fg = plugin-color(f, semantic, style, "fg", base.fg),
       bg = plugin-color(f, semantic, style, "bg", base.bg)
     },
-    face = .{
-      bold = value/yes(value/field(flags, "bold"), false),
-      italic = value/yes(value/field(flags, "italic"), false),
-      underline = value/yes(value/field(flags, "underline"), false)
-    }
+    face = plugin-face(flags)
   }
 }
 

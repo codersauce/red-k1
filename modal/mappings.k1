@@ -225,11 +225,11 @@ ns for app {
       let item = members.[0]
       name = item.key
       argument = item.value
+      if (name == "SetWaitingKey" or name == "BufferText") and not self.error self.say("")
       if name == "SetWaitingKey" {
         let m = self.mapping.&
         m.clear-wait()
         if bindings/single(val) {
-          if not self.error self.say("")
           m.waiting = :some value/retained(argument, m.wait-memory.space())
           if not m.running { self.pending = "mapping" }
         }

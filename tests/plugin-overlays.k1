@@ -1,6 +1,73 @@
 #if k1/test ns test-overlays {
   use std/json/json
 
+  fn(test-runtime) mapped-labels-keep-their-column-and-live-for-one-frame() {
+    let baseline = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("demo.txt", "first\nsecond\nthird\n", :none)
+    a.surface-size(40, 12)
+    let revision = b.data.revision
+    let high: size = 0
+    for pass in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.explicit = config/parse("keys.normal.F12=['MoveDown',{BufferText={x=1,y=2,text='Ready $pass',style={bold=true,italic=true,underline=true,fg={Rgb={r=17,g=49,b=85}}}}}]").!
+      a.key("<F12>")
+      a.explicit = :null
+      assert(a.labels.bytes > 0)
+      mem/current-arena().pop-to-mark(mark)
+      let f = editor/paint(a)
+      assert(a.labels.items.is-empty() and a.labels.owner.reserved() == 0)
+      assert(f.row-text(2).drop(1).starts-with("Ready $pass"))
+      let cell = f.cells.[2 * f.cols + 1]
+      assert(cell.bold and cell.italic and cell.underline)
+      assert-equals(f.foreground(cell), "17;49;85")
+      assert-equals(a.view().cursor, 6)
+      a.key("k")
+      let next = editor/paint(a)
+      assert(next.row-text(2).contains-string("third"))
+      assert-equals(b.data.revision, revision)
+      assert(not b.data.dirty)
+      if pass == 0 { high = lifetime/census/live }
+      assert-equals(lifetime/census/live, high)
+    }
+    let message = std/json/to-value(.{ x = 0, y = 2, text = "last", style = .{ bold = true, italic = false } })
+    a.labels.add(message, a.cols, a.rows)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, baseline)
+  }
+
+  fn(test-runtime) labels-clip-whole-graphemes-and-respect-the-command-row() {
+    assert-equals(editor/label-text("字a💡", 0, 4), "字a")
+    assert-equals(editor/label-text("字a💡", 0, 5), "字a💡")
+    assert-equals(editor/label-text("éclair", -1, 6), "...cla")
+    assert-equals(editor/label-text("a\tb\nc", 0, 6), "abc")
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("demo.txt", "body\n", :none)
+    a.surface-size(40, 12)
+    let style = std/json/to-value(.{ bold = true, italic = false })
+    let label = std/json/to-value(.{ x = 1, y = 2, text = "Badge", style })
+    for invalid in [
+      value/with-field(label, "x", :uint u64/max-value),
+      value/with-field(label, "x", :int (0 - i64/max-value)),
+      value/with-field(label, "y", :int 11),
+      value/with-field(label, "style", :object []),
+      value/with-field(label, "text", :bool true)
+    ]: span[json] {
+      a.labels.add(invalid, 40, 12)
+    }
+    assert-equals(a.labels.owner.reserved(), 0)
+    a.labels.add(label, 40, 12)
+    let bytes = a.labels.bytes
+    a.labels.bytes = plugins/FRAME_LIMIT - bytes + 1
+    a.labels.add(label, 40, 12)
+    assert-equals(a.labels.items.len, 1)
+    a.surface-size(40, 3)
+    let f = editor/paint(a)
+    assert(not f.row-text(2).contains-string("Badge"))
+    assert-equals(a.labels.owner.reserved(), 0)
+  }
+
   fn(test-runtime) overlay-replacement-preserves-order-and-late-updates-cannot-recreate-it() {
     let baseline = lifetime/census/live
     let a = editor/new()
