@@ -8,6 +8,18 @@ let SPECIAL: span[string] = [".", "<", ">", "[", "]", "^", "\""]
 // direction in which the user selected it.
 type visual-area = { mode, anchor: size, cursor: size, forward: bool }
 
+// A Visual endpoint is inclusive. Mapping it past a retained newline
+// can make gv delete a neighboring line after formatting or replay.
+fn visual-delta(d: doc/delta, change: *doc/change, undo: bool): doc/delta {
+  if d.removed == 0 or d.inserted == 0 return d
+  let old = if undo change.replacement else change.old
+  let new = if undo change.old else change.replacement
+  if not (old.ends-with("\n") and new.ends-with("\n")) return d
+  let before = if old.ends-with("\r\n") 2 else 1
+  let after = if new.ends-with("\r\n") 2 else 1
+  .{ at = d.at, removed = d.removed - before, inserted = d.inserted - after }
+}
+
 ns for jumps {
   // The index after the last entry represents the live cursor. Its
   // position joins the history only on the first backward traversal.
@@ -240,9 +252,13 @@ ns for app {
     }
     self.keep-visual()
     self.mode = previous.mode
-    // A saved selection can end at the insertion boundary after a replacement.
-    self.place-caret-at(previous.cursor, allow-end = true)
-    self.view().anchor = previous.anchor.min(self.text().len())
+    let t = self.text()
+    // A selection can span the final newline, but the cursor cannot
+    // visit the empty row after it. Keep the endpoint for the anchor.
+    let cursor = previous.cursor.min(t.len())
+    if cursor == t.len() and t.rows() < t.starts.len { cursor = t.start(t.rows() - 1) }
+    self.place-caret-at(cursor, allow-end = cursor == t.len() or not previous.mode is :lines)
+    self.view().anchor = previous.anchor.min(t.len())
   }
 
   // G and gg carry the grapheme index across lines. Vertical motion

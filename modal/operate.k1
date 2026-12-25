@@ -108,10 +108,8 @@ ns for app {
           if not self.vim.repeating self.remember-area(self.view().anchor, workspace/byte-for(t, head.y, head.x))
           self.enter-normal()
         }
-      } else {
-        self.format-range(first, last)
-        if self.visual() self.normal()
-      }
+      } else if self.visual() self.format-selection(finish = true)
+      else self.format-rows(first, last, self.format-width(), false)
       return
     }
     if op == "gu" or op == "gU" or op == "g~" { self.change-case(op, r); return }

@@ -28,6 +28,13 @@ add("plain", PLAIN, ["gqq"], 16, "txt", expected="alpha beta gamma\ndelta epsilo
 add("count", THREE, ["2gqq"])
 add("double", THREE, ["2gqgq"])
 add("down", THREE, ["gqj"])
+prefix = [f"prefix-{n:02}" for n in range(19)]
+suffix = [f"suffix-{n:02}" for n in range(30)]
+add("distant", "\n".join([*prefix, " ".join(["word"] * 80), *suffix]), ["20G", "gqq"], 10, "txt",
+    flags=("scrolloff=3", "wrap=true"), expected="\n".join([*prefix, *(["word word"] * 40), *suffix]))
+add("restored-rows", "one two three four\nfive six seven eight\nKEEP\n",
+    ["Vj", "gq", "gv", ESC], 9, "txt",
+    expected="one two\nthree\nfour five\nsix seven\neight\nKEEP\n")
 add("up", THREE, ["j", "gqk"])
 add("end", THREE, ["gq2j"])
 add("last", THREE, ["gqG"], same=True)

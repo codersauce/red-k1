@@ -154,6 +154,23 @@ def differences(red, k1, path=()):
         yield path, red, k1
 
 
+def check_visual_end(gaps, selected, *, reference=None):
+    """The inclusive > mark must stay before the following unselected row."""
+    reference = reference or selected
+    assert selected.endswith("\n") and reference.endswith("\n")
+    line = selected.removesuffix("\n").removesuffix("\r")
+    mark = ("session", "special_marks", 2)
+    expected = {
+        (*mark, "char_index"): (len(reference), len(line)),
+        (*mark, "fallback", "line"): (reference.count("\n"), line.count("\n")),
+        (*mark, "fallback", "character"): (0, len(line.rsplit("\n", 1)[-1])),
+    }
+    assert {g["path"]: (g["red"], g["k1"]) for g in gaps} == {
+        path: pair for path, pair in expected.items() if pair[0] != pair[1]
+    }, (expected, gaps)
+    return True
+
+
 def compare(oracle, report):
     original = json.loads(CASES.read_bytes())
     if any("states" not in case for case in original):

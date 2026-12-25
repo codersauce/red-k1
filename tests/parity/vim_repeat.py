@@ -6,7 +6,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from editor import compare_cases
+from editor import check_visual_end, compare_cases
 
 
 def cases():
@@ -99,6 +99,14 @@ SHIFT_GOALS = {
 
 
 def check_repeat(name, step, key, gaps):
+    # With an end mark on the next row, dot moves it a second time.
+    # The original selection occupies only the first two rows.
+    for edit in ("U", "~", "rX"):
+        if name == f"dot-lines-Vj{edit}3G0.uu<C-r><C-r>" and step >= 2 + len(edit):
+            original = "one two three\nalpha beta gamma\n"
+            repeat = "second row here\nfour five six\n" if step >= 6 + len(edit) else ""
+            return check_visual_end(gaps, original, reference=original + repeat)
+
     # A blocked Backspace must leave the next undo key in Normal mode.
     if name == "dot-erase-edge-jli<BS><Esc>k0." and step == 8 and key == ".":
         return gaps == [{"path": ("state", "mode"), "red": "Insert", "k1": "Normal"}]
@@ -110,6 +118,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("oracle", type=Path)
     parser.add_argument("--report", type=Path)
-    parser.add_argument("--strict", action="store_true", help="Report raw differences in mode and the painted cursor")
+    parser.add_argument("--strict", action="store_true", help="Report raw mode, Visual marks and cursor differences")
     args = parser.parse_args()
     compare_cases(args.oracle.resolve(), args.report, cases(), correction=None if args.strict else check_repeat)

@@ -130,12 +130,13 @@ ns for app {
         // The default binding follows this action with EnterMode Normal.
         // A custom mapping can keep the selection for the next action.
         if self.visual() {
-          let t = self.text()
-          let w = self.view()
-          let a = t.row(w.anchor)
-          let b = t.row(w.cursor)
-          if name == "ToggleCommentSelection" self.comment(a.min(b), a.max(b))
-          else self.format-range(a.min(b), a.max(b))
+          if name == "FormatSelection" self.format-selection(finish = false)
+          else {
+            let t = self.text()
+            let a = t.row(self.view().anchor)
+            let b = t.row(self.view().cursor)
+            self.comment(a.min(b), a.max(b))
+          }
         }
       },
       "ToggleCommentRange" or "FormatTextRange" -> {

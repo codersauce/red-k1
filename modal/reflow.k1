@@ -4,7 +4,8 @@ ns reflow
 
 type line = { prefix: string, body: string, suffix: string }
 
-fn classify(text: string, template: ?editor/comment-template): result[line, string] {
+fn classify(raw: string, template: ?editor/comment-template): result[line, string] {
+  let text = if raw.ends-with("\r") raw.drop-right(1) else raw
   let indent = text.take(unicode/leading-bytes(text))
   let content = text.drop(indent.len())
   let plain: line = .{ prefix = indent, body = unicode/trim-end(content), suffix = "" }
@@ -104,13 +105,14 @@ ns for output {
   }
 }
 
-fn format(t: *doc/text, first: size, last: size, width: size, tabs: unicode/stops,
+fn format(text: string, width: size, tabs: unicode/stops,
           template: ?editor/comment-template, newline: string, limit: size): result[output, string] {
   let out = output.0 | .{ text = string-builder/new(), newline, limit }
-  let row = first
-  while row <= last {
-    let layout = classify(t.line(row), template).try
-    row = row + 1
+  let rows = text.split("\n")
+  let pending = rows.next()
+  while pending is :some raw {
+    let layout = classify(raw, template).try
+    pending = rows.next()
     let available = width - columns(layout.prefix, tabs) - unicode/metrics/width(layout.suffix)
     if layout.body.is-empty() or available <= 0 {
       let _ = out.append(layout, layout.body).try
@@ -118,12 +120,12 @@ fn format(t: *doc/text, first: size, last: size, width: size, tabs: unicode/stop
     }
     let body = string-builder/new()
     body.write(layout.body)
-    while row <= last {
-      let next = classify(t.line(row), template).try
+    while pending is :some line-text {
+      let next = classify(line-text, template).try
       if next.body.is-empty() or next.prefix != layout.prefix or next.suffix != layout.suffix break
       body.write(" ")
       body.write(next.body)
-      row = row + 1
+      pending = rows.next()
     }
     let _ = out.paragraph(layout, body.build(), available).try
   }

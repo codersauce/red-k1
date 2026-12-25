@@ -24,6 +24,57 @@
     }
   }
 
+  fn(test-runtime) dot-and-session-reload-keep-the-original-visual-line-range() {
+    for nl in ["\n", "\r\n"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      let b = a.install("words.txt", "α${nl}b${nl}cat${nl}dog${nl}keep${nl}", :none)
+      keys(a, ["V", "j", "U", "3", "G", "0", "."])
+      assert(b.data.text.matches("Α${nl}B${nl}CAT${nl}DOG${nl}keep${nl}"))
+
+      // Read back the actual saved marks, including their scalar offsets.
+      let index = workspace/snapshot-index-for(a, project = false)
+      let saved = workspace/navigation(a, :object [], index.&)
+      b.last-area = :none
+      b.special.[1] = :none
+      b.special.[2] = :none
+      workspace/read-navigation(a, saved)
+      keys(a, ["g", "v"])
+      assert(a.mode is :lines)
+      assert-equals(a.view().cursor, b.data.text.start(1))
+      a.key("d")
+      assert(b.data.text.matches("CAT${nl}DOG${nl}keep${nl}"))
+      keys(a, ["u", "u", "u"])
+      assert(b.data.text.matches("α${nl}b${nl}cat${nl}dog${nl}keep${nl}"))
+    }
+  }
+
+  fn(test-runtime) visual-line-replacement-in-a-macro-replays-the-original-rows() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("words.txt", "one\ntwo\nKEEP\nlast", :none)
+    keys(a, ["q", "a", "V", "j", "U", "V", "j", "r", "a", "q"])
+    assert(b.data.text.matches("aaa\naaa\nKEEP\nlast"))
+    keys(a, ["u", "u", "g", "g", "@", "a"])
+    assert(b.data.text.matches("aaa\naaa\nKEEP\nlast"))
+    a.key("u")
+    assert(b.data.text.matches("one\ntwo\nKEEP\nlast"))
+    keys(a, ["<C-r>", "g", "v", "d"])
+    assert(b.data.text.matches("KEEP\nlast"))
+  }
+
+  fn(test-runtime) case-and-delete-consume-a-trailing-carriage-return-once() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("text.txt", "one\nabc\r", :none)
+    keys(a, ["G", "V", "U"])
+    assert(b.data.text.matches("one\nABC\r"))
+    keys(a, ["u", "G", "d", "d"])
+    assert(b.data.text.matches("one"))
+    a.key("u")
+    assert(b.data.text.matches("one\nabc\r"))
+  }
+
   fn(test-runtime) joining-one-selected-row-cannot-eat-the-next-line() {
     for mode in ["v", "V", "<C-v>"]: span[string] {
       let a = editor/new()

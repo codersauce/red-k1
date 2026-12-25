@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from editor import compare_cases
+from editor import check_visual_end, compare_cases
 
 
 INPUTS = Path(__file__).with_suffix(".json")
@@ -24,6 +24,10 @@ def cases():
 
 
 def visible_target(name, step, key, gaps):
+    visual = "editing-visual-multiline-and-block-replace-and-case-changes-preserve-line-breaks"
+    if (name, step, key) == (visual + "-2", 4, "X") or (name, step, key) == (visual + "-3", 3, "U"):
+        return check_visual_end(gaps, "alpha\nbeta\n")
+
     # The Insert command acts before the final character. Both examples
     # then move right once and split at the end of the Python line.
     column = {
@@ -57,7 +61,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("oracle", type=Path)
     parser.add_argument("--report", type=Path)
-    parser.add_argument("--strict", action="store_true", help="Compare the four original cursor positions too.")
+    parser.add_argument("--strict", action="store_true", help="Compare original cursor positions and Visual marks too.")
     args = parser.parse_args()
     compare_cases(args.oracle.resolve(), args.report, list(cases()),
                   correction=None if args.strict else visible_target)

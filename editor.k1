@@ -556,15 +556,21 @@ ns for app {
 
   // An edit can move marks and jumps even in windows showing another buffer.
   // Helix updates its own ranges while applying a multi-selection edit.
-  fn track(*self, b: *item, deltas: span[doc/delta]) {
+  fn track(*self, b: *item, deltas: span[doc/delta], tx: *doc/transaction, undo: bool) {
     b.filetype-cache.reply = :none
     b.check-filetype = true
     self.notes.track(b, deltas)
-    for d in deltas { self.track-delta(b, d, it-index + 1 == deltas.len()) }
+    for d in deltas {
+      // New input tracks just the latest change. Replay visits the full
+      // transaction, in reverse order for undo.
+      let index = if undo tx.changes.len - 1 - it-index else tx.changes.len - deltas.len() + it-index
+      let selection = visual-delta(d, tx.changes.[index].&, undo)
+      self.track-delta(b, d, selection, it-index + 1 == deltas.len())
+    }
     if not self.hx.applying b.rebase-hx-views(deltas)
   }
 
-  fn track-delta(*self, b: *item, d: doc/delta, last: bool) {
+  fn track-delta(*self, b: *item, d: doc/delta, selection: doc/delta, last: bool) {
     let id = b.data.id
     self.inline-history.track(id, d)
     for draft in self.drafts { let _ = draft.at.track(id, d) }
@@ -572,8 +578,8 @@ ns for app {
     b.top = doc/map-anchor(b.top, d)
     if b.last-area is :some area {
       b.last-area = :some(area | .{
-        anchor = doc/map-mark(area.anchor, d, not area.forward),
-        cursor = doc/map-mark(area.cursor, d, area.forward)
+        anchor = doc/map-mark(area.anchor, selection, not area.forward),
+        cursor = doc/map-mark(area.cursor, selection, area.forward)
       })
     }
     if not self.hx.applying {
@@ -594,8 +600,9 @@ ns for app {
     b.special.[0] = :some d.at
     for i in 1.until(SPECIAL.len()) {
       if b.special.[i] is :some at {
-        let right = SPECIAL.[i] == ">" or SPECIAL.[i] == "]"
-        b.special.[i] = :some doc/map-mark(at, d, right)
+        let mark = SPECIAL.[i]
+        let shift = if mark == "<" or mark == ">" selection else d
+        b.special.[i] = :some doc/map-mark(at, shift, mark == ">" or mark == "]")
       }
     }
     for i in 0.until(self.panes.len) {
@@ -665,7 +672,7 @@ ns for app {
     let shift = b.syntax.can-shift(b.data.&, from, to, insert)
     require b.data.replace(revision, from, to, insert) is :some d else { return false }
     b.syntax.update(t, revision, edit, shift)
-    self.track(b, [d])
+    self.track(b, [d], b.data.pending.&, undo = false)
     self.reports.track(b, d)
     true
   }
@@ -722,7 +729,7 @@ ns for app {
     }
     let result = b.data.replay(redo).try
     if edit is :some change b.syntax.update(t, revision, change, false)
-    self.track(b, result.deltas)
+    self.track(b, result.deltas, tx.&, undo = not redo)
     self.reports.forget(b)
     if tx.origin is :agent { self.inline-history.replayed(self, b, tx.id, redo, result.deltas) }
     let location = if redo tx.after-location else tx.before-location

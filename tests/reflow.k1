@@ -52,6 +52,61 @@
     assert-equals(b.data.text.contents(), initial)
   }
 
+  fn(test-runtime) an-interior-format-keeps-the-entire-row-boundary-in-undo() {
+    for nl in ["\n", "\r\n"]: span[string] {
+      let a = new-editor()
+      defer editor/destroy(a)
+      let prefix = "one${nl}two$nl"
+      let replacement = "one two$nl"
+      let b = a.install("text.txt", prefix.concat("last"), :none)
+      test-editor/keys(a, ["g", "q", "j"])
+      let changes = b.data.nodes.[b.data.current].changes
+      assert-equals(changes.len, 1)
+      assert-equals(changes.[0].old, prefix)
+      assert-equals(changes.[0].replacement, replacement)
+      a.key("u")
+      assert(b.data.text.matches(prefix.concat("last")))
+      a.key("<C-r>")
+      assert(b.data.text.matches(replacement.concat("last")))
+    }
+  }
+
+  fn(test-runtime) manual-reflow-leaves-the-last-row-ending-outside-the-edit() {
+    for tail in ["", "\n", "\r\n", "\r"]: span[string] {
+      let a = new-editor()
+      defer editor/destroy(a)
+      let source = "one\ntwo$tail"
+      let b = a.install("text.txt", source, :none)
+      test-editor/keys(a, ["g", "q", "j"])
+      assert(b.data.text.matches("one two$tail"))
+      let last = b.data.nodes.[b.data.current].changes.[0]
+      assert-equals(last.old, "one\ntwo")
+      assert-equals(last.replacement, "one two")
+      a.key("u")
+      assert(b.data.text.matches(source))
+    }
+  }
+
+  fn(test-runtime) restoring-a-formatted-selection-never-reaches-the-next-paragraph() {
+    for reverse in [false, true]: span[bool] {
+      for undo in 0.until(3) {
+        let a = new-editor()
+        defer editor/destroy(a)
+        let source = "one\ntwo\nKEEP\nlast\n"
+        let b = a.install("text.txt", source, :none)
+        if reverse test-editor/keys(a, ["j", "V", "k"])
+        else test-editor/keys(a, ["V", "j"])
+        test-editor/keys(a, ["g", "q"])
+        if undo >= 1 a.key("u")
+        if undo == 2 a.key("<C-r>")
+        test-editor/keys(a, ["g", "v", "d"])
+        assert-equals(b.data.text.contents(), "KEEP\nlast\n")
+        a.key("u")
+        assert(b.data.text.matches(if undo == 1 source else "one two\nKEEP\nlast\n"))
+      }
+    }
+  }
+
   fn(test-runtime) mixed-terminators-normalize-only-inside-the-formatted-range() {
     let a = new-editor()
     defer editor/destroy(a)
@@ -106,7 +161,7 @@
     test-editor/keys(a, ["3", "g", "q", "q"])
     assert-equals(b.data.text.contents(), initial)
     assert(not b.data.dirty)
-    assert(reflow/format(a.text(), 0, 0, 13, b.indentation.tabs(), :none, "\n", 16) is :err _)
+    assert(reflow/format(a.text().line(0), 13, b.indentation.tabs(), :none, "\n", 16) is :err _)
     assert-equals(b.data.text.contents(), initial)
   }
 

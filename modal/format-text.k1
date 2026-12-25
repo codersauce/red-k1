@@ -2,6 +2,16 @@
 // the current Insert transaction and must not create a separate undo.
 ns editor
 
+fn formatted-point(t: *doc/text, old: doc/caret, bottom: size): size {
+  if old.y > bottom and bottom + 1 == t.rows() {
+    // The final bare CR was outside the formatted range. Leave it
+    // visible and unselected if the former row has disappeared.
+    if t.len() > t.start(bottom) + 1 and t.byte-at(t.len() - 1) == 13 return prev-byte(t, t.len() - 1)
+    return t.len()
+  }
+  workspace/byte-for(t, old.y.min(bottom), old.x)
+}
+
 ns for app {
   fn comment-width(*self): size {
     let language = value/nested(self.config, "languages", self.active().language-id())
@@ -14,38 +24,33 @@ ns for app {
     if self.block-edit(b, "Buffer is read-only") return
     let t = b.data.text.&
     let start = t.start(first)
-    // A range ending at the next row includes the last separator. Rust
-    // normalizes mixed LF and CRLF within that range to CRLF.
-    let end = t.end(last)
-    let stop = if automatic or last + 1 < t.rows() t.after(last) else end
+    // Interior ranges include the separator in the transaction. A
+    // manual format of the final row leaves its ending in the file.
+    let stop = if automatic or last + 1 < t.rows() t.after(last) else t.end(last)
+    if (not automatic) and stop == t.len() and stop > start and t.byte-at(stop - 1) == 13 {
+      stop = stop - 1
+    }
     let text = t.slice(start, stop)
     let newline = if text.contains-string("\r\n") "\r\n" else "\n"
-    let replace-lf = newline == "\r\n" and t.slice(end, stop) == "\n"
-    let room = (if self.prompt-buffer composer/LIMIT else disk/LIMIT) - (t.len() - (end - start))
-    if replace-lf { room = room - 1 }
-    let output = if reflow/format(t, first, last, width, b.indentation.tabs(),
-                                  self.comment-template(), newline, room) is {
+    let tail = if text.ends-with("\n") newline else ""
+    let limit = if self.prompt-buffer composer/LIMIT else disk/LIMIT
+    let room = limit - (t.len() - text.len()) - tail.len()
+    let output = if reflow/format(text, width, b.indentation.tabs(), self.comment-template(), newline, room) is {
       :ok out -> out,
       :err message -> { if not automatic self.notice(message); return }
     }
-    let lines = output.lines
-    // An empty final row at EOF contributes no characters to the range.
-    if stop == end and lines > 1 and output.text.peek().ends-with("\n") { lines = lines - 1 }
-    if replace-lf {
-      output.text.write(newline)
-      end = stop
-    }
+    output.text.write(tail)
     let changed = output.text.build()
-    if text.take(end - start) == changed return
-    if not automatic self.begin-labeled(:user, "format text")
-    if not self.edit(start, end, changed) {
+    if text == changed return
+    if not automatic self.begin-transaction(:user, "format text", remember = false)
+    if not self.edit(start, stop, changed) {
       if not automatic { let _ = self.commit() }
       return
     }
     if automatic {
-      self.moved(start + changed.len())
+      self.moved(start + changed.len() - tail.len())
     } else {
-      let row = first + lines - 1
+      let row = first + output.lines - 1
       self.moved(t.start(row) + unicode/leading-bytes(t.line(row)))
       self.commit-vim-edit()
     }
@@ -58,13 +63,26 @@ ns for app {
     (area.width - self.gutter(area.width, self.active())).max(1).min(79)
   }
 
-  fn format-range(*self, first: size, last: size) {
-    let visual = self.visual()
-    let width = self.format-width()
-    // The exclusive end of a Visual range on an empty row is column zero.
+  fn format-selection(*self, finish: bool) {
     let t = self.text()
-    let end = if visual and last > first and t.start(last) == t.end(last) last - 1 else last
-    self.format-rows(first, end, width, false)
+    let anchor = t.caret-at(self.view().anchor)
+    let head = t.caret-at(self.view().cursor)
+    let first = anchor.y.min(head.y)
+    let last = anchor.y.max(head.y)
+    let before = t.rows()
+    // The exclusive end on an empty row is column zero.
+    let end = if last > first and t.start(last) == t.end(last) last - 1 else last
+    self.format-rows(first, end, self.format-width(), false)
+
+    // gv keeps the old grapheme columns. If lines merged, the previous
+    // end row can now belong to a paragraph outside the selection.
+    let bottom = last + t.rows() - before
+    self.view().anchor = formatted-point(t, anchor, bottom)
+    if not finish return
+    if not self.vim.repeating {
+      self.remember-area(self.view().anchor, formatted-point(t, head, bottom))
+    }
+    self.enter-normal()
   }
 
   fn wrap-comment(*self) {

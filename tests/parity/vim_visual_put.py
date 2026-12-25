@@ -5,12 +5,17 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from editor import compare_cases
+from editor import check_visual_end, compare_cases
 from vim_objects import compare
 
 BLOCK = "\x16"
 SOURCE = "dog 🐈\nfrog two\nroses are red\nviolets\nblue\ncloud\n"
 CASES = {}
+# Independently reconstruct the text through the last selected LF,
+# including any prefix above the selection, in both undo states.
+ENDINGS = {}
+YANKS = {"word": "dog", "letters": "do", "multiline": "dog 🐈\nfr",
+         "line": "dog 🐈\n", "lines": "dog 🐈\nfrog two\n", "block": "do\nfr"}
 for reg, yank in (
     ("word", "yiw"), ("letters", "vly"), ("multiline", "vjly"),
     ("line", "yy"), ("lines", "2yy"), ("block", BLOCK + "jly"),
@@ -20,7 +25,13 @@ for reg, yank in (
         ("whole", "V"), ("two", "Vj"), ("count", "vll2"), ("two-lines", "V2"),
     ):
         for op in "pP":
-            CASES[f"{reg}-{label}-{op}"] = (SOURCE, [yank, "3G0", select, op])
+            name = f"{reg}-{label}-{op}"
+            CASES[name] = (SOURCE, [yank, "3G0", select, op])
+            if select.startswith("V"):
+                prefix = "dog 🐈\nfrog two\n"
+                old = "roses are red\n" + ("violets\n" if select == "Vj" else "")
+                inserted = YANKS[reg] * (2 if select == "V2" else 1)
+                ENDINGS["put-" + name] = (prefix + old, prefix + inserted.rstrip("\n") + "\n")
 
 for tag, source in (
     ("eof", "dog\nlast"), ("spaces", "  dog \n  last\n"), ("wide", "𝔾ø雪\nabc\n"),
@@ -29,7 +40,12 @@ for tag, source in (
     for reg, yank in (("letters", "vly"), ("line", "yy")):
         for label, select in (("char", "vl"), ("line", "V")):
             for op in "pP":
-                CASES[f"{tag}-{reg}-{label}-{op}"] = (source, [yank, "G0", select, op])
+                name = f"{tag}-{reg}-{label}-{op}"
+                CASES[name] = (source, [yank, "G0", select, op])
+                if select == "V" and source.endswith("\n"):
+                    first = source.split("\n")[0]
+                    copied = first if reg == "line" else first[:2]
+                    ENDINGS["put-" + name] = (source, first + "\n" + copied + "\n")
 
 for label, source in (
     ("empty", "dog\n\n\nend\n"),
@@ -40,6 +56,17 @@ for label, source in (
         for selection, at in (("chars", ["2G0", "vl"]), ("last", ["G0", "v"])):
             for op in "pP":
                 CASES[f"{label}-{reg}-{selection}-{op}"] = (source, [yank, *at, op])
+
+
+for op in "pP":
+    ENDINGS[f"put-empty-line-chars-{op}"] = ("dog\n\n", "dog\n\ndog\n")
+
+
+def visual_end(name, step, key, gaps):
+    if name not in ENDINGS or key not in ("p", "P", "u", "<C-r>"):
+        return False
+    before, after = ENDINGS[name]
+    return check_visual_end(gaps, before if key == "u" else after)
 
 
 def histories(names):
@@ -57,10 +84,12 @@ if __name__ == "__main__":
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--oracle", action="store_true", help="Use the per-key reference instead of live Red")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--strict", action="store_true", help="Include raw Visual end marks with --oracle")
     args = parser.parse_args()
     names = args.cases or CASES
     if args.oracle:
-        compare_cases(args.red.resolve(), args.report, histories(names))
+        compare_cases(args.red.resolve(), args.report, histories(names),
+                      correction=None if args.strict else visual_end)
     else:
         # These two cases replace two spaces with the same two spaces.
         unchanged = {"spaces-letters-char-p", "spaces-letters-char-P"}
