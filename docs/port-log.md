@@ -199,6 +199,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Reviewing a catalog release before approving native highlighting
+
+At `592df8d6` (tree `cb646886`), K1 starts on **Install without native highlighting** for a release with a native grammar. Earlier, the option for syntax highlighting asked for approval without opening a review. Both **Install with syntax highlighting** and **Inspect grammar digests** now show the source, commit and SHA-256 values. K1 checks the selected release again before installing and verifies the file bytes.
+
+The first Mac development run passed 21 of 23 process tests. Two notices about missing tools and replacement were clipped. After fixing the width and warning priority in narrow windows, all 23 passed, followed by 52 of 52 in the wider run. The final 53 of 53 included uppercase, absolute path and previous installation cases. K1 passed `make check` and 1,248 sanitizer tests. The fixtures used inert bytes and local stubs, with no live catalog or native grammar execution.
+
+**Comparing default choices.** An invalid serializer and a missing URL in the initial mock prevented comparison. In the corrected [catalog driver](../tests/parity/catalog_review.py), Rust loaded a synthetic snapshot through a catalog action and K1 read the same data through a local transfer stub. Rust initially selected the option with native highlighting. The driver checked each default independently before moving the Rust selection down to the K1 choice.
+
+Four histories matched 21 of 21 styled screens per reference after seven separate default checks against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. A strict sample of one history retained the two initial choice differences across four screens. Two optional icon probes were excluded.
+
+The complete terminal comparison also repeated 12 [package page histories](#opening-a-language-pack-review-from-a-binding) with 39 screens including four fallback cases, 29 CLI reports, 55 language setup screens and a local language pack cycle. It checked ten plugin records, nine tool records and eight approval records including two declined prompts.
+
 ### Opening a language pack review from a binding
 
 At `bf6fe1a9` (tree `b8660402`), a `PluginManagerSelect` binding can open installed actions, a custom source, an availability notice, catalog retry or a loaded release. `PluginManagerTrustConsent` opens the review for an installed pack. The [confirmation dialog](../tests/plugin-dialog.k1) starts on **Back**. Approval requires visible choices and a fresh key or click after the 350 ms delay. K1 checks the package identity and SHA-256 values again before saving trust.
@@ -2323,6 +2335,12 @@ The 16:55:04–16:55:14 UTC source check on December 25 found two newer commits.
 - [PR #614](https://github.com/codersauce/red/pull/614) (`a9907bfc`) gives the worker its own timeout after the parent deadline.
 
 The 16:55:12–16:55:19 UTC locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` at `c5a0879d`. The 16:56:04 UTC check at `a9907bfc` also lacked `detty`. Only #551 and #552 remained open among the 11 reports. This review covered source only. The comparison target stayed at `80d78e10`.
+
+**December 25 status change.** [Issue #552](https://github.com/codersauce/red/issues/552) closed at 17:09:37 UTC. The 17:55:01–17:55:12 UTC GitHub check found [#551](https://github.com/codersauce/red/issues/551) the only open report among the [11 tracked issues](#rust-red-bugs).
+
+Local Git verification at 17:55:42 UTC confirmed two commits beyond `a9907bfc`, touching 13 files with 261 additions and 45 deletions. [PR #574](https://github.com/codersauce/red/pull/574) (`e38fde0e`) fixed storage cleanup during plugin purge in `src/plugin/package.rs` and `src/preferences.rs`, adding 167 lines and removing one. [PR #615](https://github.com/codersauce/red/pull/615) (`851fa750`) updated the README, images and Markdown documentation. The Cargo files stayed unchanged.
+
+The 17:55:10–17:55:54 UTC locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at both `a9907bfc` and `851fa750`. This review covered source only. The comparison target stayed at `80d78e10`.
 
 ### Editing a multiline draft
 
