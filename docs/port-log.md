@@ -212,6 +212,10 @@ The final optimized Mac development build passed all 24 repeated switches. The o
 - Against `7f2a213e0d81`, all 14 groups passed. They covered 18 file switches and 65 events with three cursor snapshots each, 12 plugin cases, 45 search histories with 336 callbacks and 90 settled screens.
 - Against published Red 0.17.0, all 13 groups passed, including the same switches, 64 immediate search histories and 26 clipboard histories.
 
+The frozen Apple Silicon archive at `9df9c39` (terminal SHA-256 prefix `afe88d241e3c`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. The ordinary, optimized and sanitizer runs passed 1,102 tests each. Of 651 process tests, 648 passed and three skipped in 289.430 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks, including native input, wheel movement and a 1080×680 capture. The benchmark took 1,891 ms for 100,000 moves and redraws with a guest and other checks active.
+
+The Windows x64 console (`e7a63d6d3aba`) and GUI (`e2b04e76093d`) and the Intel Mac terminal (`f0eee80fae4b`) and desktop (`50d4eb4e1762`) passed static checks without execution.
+
 ### Joining lines within the selected rows
 
 At `059071a` (tree `10be7c65`), a count on a Visual join applies once within the selected rows. A successful join returns to Normal mode, including when a function key invokes it. If joining or deleting text forms one combined character, the next edit starts after that character.
