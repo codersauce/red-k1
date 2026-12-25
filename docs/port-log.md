@@ -227,6 +227,30 @@ Against each older reference, the first run passed 23 of 32 groups. Nine focused
 
 K1 passed `make check`, 1,191 sanitizer tests and 11 [focused block tests](../tests/block-insert.k1) including 32 ownership cycles and 131,072 individual mark checks. Thirteen key suites against `188bfc4561db` matched 30,175 states directly and verified 306 separately.
 
+**Reference selection for earlier runs.** The first multiline candidate passed 40 of 43 groups against `7f2a213e0d81` before the target tracking and click changes. All 39 groups from four suites below passed, including their separate controls.
+
+| Suite | Histories | Screens | Saves per editor |
+| --- | ---: | ---: | ---: |
+| [Vim blocks](../tests/parity/vim_blocks.py) | 51 | 452 | 102 |
+| [Block cells](../tests/parity/vim_block_cells.py) | 110 | 795 | 220 |
+| [Linewise registers over a block](../tests/parity/vim_block_lines.py) | 36 | 312 | 68 |
+| [Repeat writes](../tests/parity/vim_repeat_writes.py) | 58 | 492 | 232 |
+
+The run also included three Insert indentation groups that required the #597 changes. The original Rust terminal stopped at `history.rs` line 42 in all three. The final Mac development build passed all 24 indentation histories against each of `0a3e1b7387a2` and `4a008b1b5123`, with 276 direct frames, 40 independent checks, 48 saves per editor and ten extra Rust writes.
+
+**Time to update block targets.** A temporary optimized Mac helper compared scanning every target with shifting the remaining targets together before the final click and guard changes. Each workload ran 12 alternating pairs. The first pair was a warm-up. The medians cover all updates in a batch, in nanoseconds. The paired change is the median of revised minus original time within each of the 11 measured pairs.
+
+| Targets | Updates | Positions | Original (ns) | Revised (ns) | Paired change (ns) |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 4 | 2,048 | Sequential | 4,625 | 2,000 | −2,584 |
+| 4 | 2,048 | Distant | 4,625 | 2,125 | −2,542 |
+| 128 | 512 | Sequential | 10,458 | 500 | −9,916 |
+| 128 | 512 | Distant | 10,750 | 23,125 | +12,416 |
+| 8,192 | 512 | Sequential | 1,236,000 | 500 | −1,235,459 |
+| 8,192 | 512 | Distant | 1,054,416 | 1,454,708 | +400,000 |
+
+Sequential positions started at 1 and advanced by one per update. Distant positions alternated between 1 and `8 × target count − 1`. All final sums agreed. Updating the remaining targets together took less time for sequential positions and more for distant positions with 128 and 8,192 targets. A guest was active. The test excluded setup, document edits, rendering, cursor movement and input.
+
 ### Keeping the first input while a Lua listener registers
 
 At `1f5f445e` (tree `e25614f09739`), K1 retains early input for the initial configured Lua worker, window and document generation. After registration, the bounded queue accepts input only for declared listeners. Before dispatch, K1 [checks the subscription and the original view](architecture.md#memory-ownership) again. A stale startup observation can record an event in the plugin’s shared settings but cannot edit the document, move the cursor or write workspace history.
