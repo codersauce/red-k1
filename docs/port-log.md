@@ -188,6 +188,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Marking pasted text before terminal startup queries
+
+In a terminal simulation, a paste of `dd` reached Vim before the editor enabled paste markers. Vim deleted the line, so the saved file was empty. At `78e00dd` (tree `2daa8fd5`), K1 enables bracketed paste before asking about keyboard and image support. The test now saves `ddone` followed by a newline. Without markers, the editor cannot distinguish a paste from typing.
+
+On macOS and Linux, the foreground editor and session owner attempt a recovery checkpoint on SIGTERM, SIGHUP or SIGINT. The editor releases the terminal before raising the original signal again so its parent sees the reason for exit. SIGKILL cannot run this cleanup.
+
+The Mac development [process checks](../tests/terminal_startup_test.py) included 18 signal trials across all three signals, three phases and two file types, plain text and Markdown. The phases were the startup query, the first clean frame and a frame after editing. On macOS, the temporary `PENDIN` flag cleared at the readiness poll. An early driver looked for a word split by escape sequences. The revised driver checked the unsaved indicator and cursor and waited for the raw mode-change sequence.
+
+The [paired startup checks](../tests/parity/terminal_startup.py) used complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. All nine signal checks and three input histories per reference had separately verified differences. K1 passed 77 process tests including a signaled session owner, 1,068 sanitizer tests, 22 keyboard checks and five Mac input tests.
+
+Against the complete terminal, the [graphics checks](../tests/parity/terminal_graphics.py) covered three startup cases with two corrections, four cell-size cases, 59 matching Kitty stages and one separate split layout. They also matched 50 stages each for iTerm2 and Sixel, checked 13 protocol choices and verified three invalid-image fallbacks.
+
 ### Preserving a Visual selection when commenting is unavailable
 
 At `358124d` (tree `87f5efa5`), a direct Vim comment action on a file without comment syntax reports the missing syntax and keeps the selection. In the [three-line test](../tests/mapped-edits.k1), the user selects `alpha` and `beta` and invokes a custom F6 binding. The next `x` removes both lines, leaving `gamma`. Undo restores all three. The default Visual `gc` binding explicitly returns to Normal mode and clears the routine notice.
