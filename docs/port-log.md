@@ -225,6 +225,8 @@ A separate `--check-config` comparison supplied 21 inputs through both files and
 
 The [Agent history driver](../tests/parity/agent_history.py) separately passed all five groups against the complete terminal, covering 17 cases with 122 matching frames, two corrected previews and 57 replies. K1 passed two selective revert process tests and one process test covering RPC, picker and storage behavior.
 
+The `9462f21e` Windows x64 console (`3b704e9a61ad`) and GUI (`5f1bb9d53a54`) passed subsystem, DLL and resource checks. The Intel Mac terminal (`f5da122f2fd7`) and desktop (`f43e5e0b5440`) also passed static checks. These checks did not run the applications.
+
 ### Keeping Tab actions visible in a narrow hover
 
 At `7ee04348` (tree `57746dab`), the hover footer gives selection, Tab actions and scrolling priority over the longer F1 label. At widths of 53 through 61 columns, shortening “F1 shortcuts” to “F1” leaves room for “Tab actions.”
