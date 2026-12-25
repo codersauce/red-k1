@@ -217,6 +217,8 @@ Three new checks failed initially. The final build passed `make check`, 1,231 sa
 
 The final Mac development build also checked seven [Matchit](../tests/parity/matchit.py) cases for selecting around a match against `7f2a213e0d81`. It matched 42 screens directly, checked four #535 controls and verified 14 saves per editor.
 
+The frozen Apple Silicon archive at `ece91b55` (terminal SHA-256 prefix `193b138c8b73`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs passed 1,231 tests each. Of 653 process tests, 650 passed and three skipped in 283.513 seconds. Strict local signature verification and all hidden AppKit checks passed, including a 1080×680 capture. The benchmark took 2,209 ms for 100,000 moves and redraws with QEMU and comparisons active.
+
 ### Clearing a pending Vim count on a text click
 
 At `80ffc9d6` (tree `f578e8e0`), pressing the mouse in document text clears an idle Normal-mode count. Hovering or pressing Escape while idle keeps the count. Double, triple and quadruple clicks depend on physical presses. After a single click, `x` deletes one character at the new position. A private Neovim 0.12.6 UI check confirmed that result after `2`, `3`, `4` and `3` followed by Escape.
