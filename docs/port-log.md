@@ -285,6 +285,10 @@ The frozen Apple Silicon archive at `1f5f445e` (terminal SHA-256 prefix `238f432
 
 The frozen Mac terminal (`238f43233440`) passed all 20 groups against `7f2a213e0d81`. The same histories from the 25 development groups retained their event, snapshot, request and search control counts.
 
+**Debian 12 terminal at `1f5f445e`.** The four-vCPU x86-64 QEMU guest used TCG emulation and loopback only. It verified 1,898 files and completed the check, build and self-check. All 22 keyboard checks passed. The ordinary, optimized and sanitizer runs each passed 1,179 tests. The process suite passed 645 with seven skips in 615.904 seconds. The built and installed executables passed 63 replays each.
+
+The host verified package `db588c848982` and the identical built and installed terminals (`643c413429ba`). The highest listed glibc symbol version was 2.34. The guest reported `PROCESS_SUITE_OK` and `GUEST_DONE`. This run used a later revision than the [initial Debian listener failure](#starting-a-session-at-the-terminals-actual-size).
+
 ### Repeating a multiple-cursor edit at the next Vim cursor
 
 At `4360c6c3` (tree `4ac99177c9b3`), dot after a multiple-cursor `i` or `a` repeats the literal text and accepted edits at the new cursor. Keys that did nothing stay ignored. Repeating an Insert register uses the original text. Repeating `p` or `P` uses the current local register. Neither reads the system clipboard.
@@ -391,7 +395,7 @@ The extra comparisons used the complete Linux Rust `80d78e10` terminal.
 
 **Focused early-edit diagnostics.** Two repeats on the same Debian executable (`7cb43d122cbd`) again missed `EnterSearch`. The first timing probe lacked the `time` import. The corrected probe recorded six immediate misses in K1 and six successful callbacks in Rust. Two K1 trials each at 25 and 80 ms also missed the event. Both 250 ms trials received it. The initial wrapper itself failed on an unset `rc`.
 
-A later trace alongside the three tmux repeats recorded four immediate K1 misses and all four Rust callbacks. Both K1 trials delayed by 250 ms received the event. At the first immediate key no startup write had completed. The two delayed trials had reached 35 and 36 writes. The timing observations do not establish the original cause. The [later listener change](#keeping-the-first-input-while-a-lua-listener-registers) was checked separately on Mac.
+A later trace alongside the three tmux repeats recorded four immediate K1 misses and all four Rust callbacks. Both K1 trials delayed by 250 ms received the event. At the first immediate key no startup write had completed. The two delayed trials had reached 35 and 36 writes. The timing observations do not establish the original cause. The [later listener change at `1f5f445e`](#keeping-the-first-input-while-a-lua-listener-registers) has separate Mac and Debian results. The original `d46e2516` guest result remains a failure.
 
 **Focused tmux rerun.** With the unchanged Debian executable (`7cb43d122cbd`), tmux 3.3a produced 384 occurrences of the placeholder in the raw stream for 128 displayed cells in the first frame. The counts held in two trials with a 180 ms wait and with 600 and 800 ms quiet intervals. The outer stream wrote each base character, backed up and repainted after the first combining mark, then repeated the backspace and repaint for the second mark. The pane contained each complete cell once.
 
