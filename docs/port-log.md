@@ -196,6 +196,33 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Counting word endings across blank lines
+
+At `fa3ef7f0` (tree `5d457a99`), Vim’s `cw` and `cW` count word endings, including the current character if it ends a word. A blank line can stop `w` but adds no word ending to a change. For example, start on `first` above a blank line and an indented `second third`. Typing `c3W`, then `X` and Escape, now leaves `X`. The earlier K1 build left `X third`.
+
+An initial Ex run began at the end of the file and was discarded. Separate checks with Vim 9.1 and Neovim 0.12.6 used `gg0` to verify the starting position in five examples each.
+
+The Mac development build matched 1,944 frames and 288 writes per editor across 144 new [operator histories](../tests/parity/vim_operator_edges.py) against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. The wider comparison against the complete terminal passed 58 of 58 groups, including 422 operator histories with 5,302 frames and 849 saves per editor. K1 passed `make check` and 1,222 sanitizer tests.
+
+**Key states.** Twelve suites against the original driver (`a4cedb5a045f`) recorded 28,410 direct matches and 318 controls. A separate [motion comparison](../tests/parity/motion_sources.py) covered 639 cases and 3,674 states.
+
+| Comparison | Direct matches | Differences |
+| --- | ---: | ---: |
+| Original driver before the corrections | 3,488 | 186 |
+| Same driver after correcting word changes and the test’s `skipcol` units | 3,576 | 98 |
+| Separate Rust driver with the line ending changes | 3,674 | 0 |
+
+The word change fixed eight states. Measuring `skipcol` in display cells instead of bytes in the test accounted for 80 more. The 98 remaining differences against the original driver involved CRLF positions.
+
+**Separate comparison for #549.** The [preparation script](../tests/parity/prepare_cursor_reference.py) applied the `src/buffer.rs` changes and 36 selected hunks from `src/editor.rs` in [PR #572](https://github.com/codersauce/red/pull/572) to `80d78e10`. The two-file diff added 50 lines and removed 71. The script verified tree `f60f61b409367bbb8a00cad1e2dab7253dbdaec8` with the original Cargo files.
+
+The locked offline Mac release build used four jobs for `--bin red --example red_k1_oracle` and took 146 seconds. Nine small live probes also matched this isolated comparison. The rest of `3d23e0d8` was outside its scope.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Terminal | `477debb9f91c6d0743b80c6100789d2f1c25ba45ebdf37c077ec2562b00f7344` |
+| Key driver | `35be4273ead1c58cf55172bfbd046a0a1f3265d8acef73682846114477dc5534` |
+
 ### Starting a split at the original pane’s cursor
 
 At `f34e036e` (tree `abff93e5`), a Vim split still starts at the top by default. Set `split_keep_view = true` to start a second view of the same file at the original character and scroll position. The new pane adjusts to its own dimensions. With this option on, each vertical margin can occupy at most half the rows left after reserving one for the cursor. A different file opens at its own position.
@@ -219,6 +246,8 @@ Before an internal field rename, a separate Mac development comparison against `
 **Apple Silicon archive.** The frozen `f34e036e` build (terminal SHA-256 prefix `a7a10fc68f58`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,221 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips in 286.096 seconds. Strict signature verification and hidden AppKit checks passed, including input, wheel movement and a 1080×680 capture. The benchmark took 1,922 ms for 100,000 moves and redraws. A Debian guest and a Rust build overlapped validation.
 
 With `split_keep_view` enabled, the frozen terminal passed all 22 groups against the isolated #611 build (`c2b11966b4c3`). The same 194 histories matched 4,467 styled grids and 388 writes per editor.
+
+The same frozen Mac terminal separately passed all 31 groups against the original `7f2a213e0d81`. The 38 window histories matched 410 screens directly. The 77 scrolling histories matched 971 screens directly with three top-row checks and 24 saves. The 34 mouse scrolling histories matched 109 frames and 66 saves per editor.
 
 ### Counting Vim puts from named registers
 
@@ -269,6 +298,19 @@ The 12 states that moved to direct matches included undo fields and a selection 
 **Apple Silicon archive.** The frozen `c347d208` build (terminal SHA-256 prefix `7b7d973a85e2`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,210 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips in 287.117 seconds. The signed desktop passed strict verification and hidden AppKit checks for native wheel and keyboard input with a 1080×680 capture. The benchmark took 2,166 ms for 100,000 moves and redraws. An emulated guest and comparisons overlapped validation.
 
 The archived terminal passed all 17 groups against `6c4648e6c7a0`. The same 134 histories matched 1,770 frames directly and checked 28 independently. Each editor made 262 matching saves, six separately checked saves and 134 clipboard reads.
+
+**Debian terminal at `c347d208`.** The guest reported `PROCESS_FAILED`. The first Debian process run at `c347d208` took 630.852 seconds. It passed 645 tests with seven skips and one error. The [Copilot test](../tests/copilot_test.py) waited only for replies `first` and `41`, then raised `KeyError: 'edit'` at line 312.
+
+On the unchanged Mac archive (`7b7d973a85e2`), eight ordinary repeats passed. A disposable server that sent `edit` 250 ms after reply `41` reproduced the error in four of four trials. The test-only change at `6b641205` waits for all five reply IDs including `open`, `edit` and `settings`. It preserves the deadline and the checks for rejected requests and file contents. Eight ordinary and four delayed repeats passed on the same Mac executable, followed by all 15 Copilot tests. The cause of the original Debian error remains unconfirmed.
+
+The guest verified 1,904 inputs and passed self-checks including the 128 MiB run, 22 keyboard checks and 1,209 tests in each ordinary, optimized and sanitizer run. The host and guest verified package `c414b14e3fa4` and executable `12a59dab58a7`. The built and installed terminals each passed 63 replays.
+
+The additional comparisons used complete Linux Rust `80d78e10`.
+
+- Seven `DoPing` histories matched 52 screens and checked 14 queries and 14 saves per editor. One recipient choice differed.
+- The Normal and Visual put suites each covered 24 direct screens, four write notices, four matching writes and four differing writes per editor.
+- Five [trailing CR cases](../tests/parity/trailing_cr.py) covered five clipboard writes and ten saves per editor, three of which differed. Both editors checked undo from a shared snapshot.
+- Eight register put histories matched 102 grids and 16 writes per editor.
 
 ### Sending a ping to one ready language server
 
