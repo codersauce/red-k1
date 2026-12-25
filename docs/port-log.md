@@ -217,6 +217,8 @@ With an independent one-second deadline, a blocked read ended in 1.041 seconds a
 
 The last build added only the four `plugins/` changes from `80d78e10` through `b8d11d27`, with 72 additions and 29 deletions. Tree `fbb7d8c1cf8eaa80d66c97616331db6512dff8d8` built in 118 seconds using the same locked offline Mac release command. The terminal SHA-256 was `8eb1f412f6c3a2f689ad01486a521718e18e8eb0e9a99bb2c852314fed0d8bc8`.
 
+Static checks at `f7eeb810` verified the x86-64 architecture and local signatures of the Intel Mac terminal (`8e82763a103d`) and app (`644af32dfeb1`). The Windows x64 console (`6ce315745e9e`) and desktop (`43bc4438c0f4`) passed resource and subsystem checks. These checks did not launch the applications.
+
 ### Isolating Rust startup and worker timeout changes
 
 An Apple Silicon trial applied the unmodified diff from `c5a0879d` through `a9907bfc` ([PR #613](https://github.com/codersauce/red/pull/613) and [PR #614](https://github.com/codersauce/red/pull/614)) to `80d78e10` with `git apply --index`. Only `src/editor.rs`, `src/plugin/author/worker.rs` and `tests/lua_plugins.rs` changed. The resulting tree was `27ebd35590c79fb76a724df90fd8b5186e28b1e0`. The Cargo files stayed unchanged.
@@ -249,6 +251,8 @@ The Mac development build passed 1,243 sanitizer tests and 50 process tests. Bot
 - Against published Red 0.17.0, all 16 groups passed. The 49 language histories covered 238 direct screens, three controls, 79 requests and six saves per editor.
 
 The frozen Apple Silicon archive at `8e360640` (terminal SHA-256 prefix `464c55696d82`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,243 tests in each ordinary, optimized and sanitizer run. Of 658 process tests, 655 passed and three skipped in 296.841 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,969 ms for 100,000 moves and redraws with emulation and a Rust build active.
+
+The same frozen `8e360640` terminal passed all 52 groups against the complete pinned terminal (`7f2a213e0d81`). The six suites repeated the development counts for hover initialization, cross-file navigation, debug reports, language requests, definition history and replay.
 
 ### Choosing a visible command in hover documentation
 
