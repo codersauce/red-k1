@@ -196,6 +196,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Starting a session at the terminal’s actual size
+
+At `d46e2516` (tree `fa59c49b`), the [session owner](../sessions/owner.k1) queries the controlling terminal’s dimensions, falling back to standard output if it cannot open the controlling terminal. An invalid or missing size leaves the 80×24 default. The Mac implementation uses an event-only descriptor for the size query. It reads no keystrokes, leaves terminal settings alone and does not launch `tput`.
+
+In a private Mac test with the parent and client both at 96×26, the earlier `dc09ead0` build produced ten callbacks in the `explicit` case compared with seven in Rust. The counts also differed for `loading` (four and five) and `pending-find` (four and seven). The revised Mac development build passed 12 of 12 trials with and without a controlling terminal.
+
 ### Anchoring Kitty images to text cells inside tmux
 
 At `67b64514` (tree `044c3991`), explicitly setting `markdown_images = "kitty"` inside tmux anchors images to text cells in the pane. With focus events enabled, K1 resends visible images when the pane regains focus. This mode needs a Kitty-compatible terminal, true color and tmux passthrough. K1 leaves automatic detection and tmux settings unchanged.
@@ -518,7 +524,7 @@ Three earlier comparisons against the complete Linux Rust `80d78e10` terminal pa
 
 **Focused Debian retries.** The verified terminal (`9fbc0ad87f8e`) and test files stayed unchanged. With both the parent pseudo-terminal and the attaching client at 96×26, the initial and repeated three-search runs again stopped at `explicit`. Three paired repeats of each of four cases also showed differences at that size.
 
-With parent sizes 80×24, 96×20 and 95×26, the same three cases (`explicit`, `explicit-twice` and `pending-find`) passed at each size with 30 events per run. A separate traced run at 80×24 repeated that result. In the `loading` case K1 still reported four events to Rust’s five, missing `EnterSearch`. Both the same-size checks and the loading difference remain open. The retries covered only these cases.
+With parent sizes 80×24, 96×20 and 95×26, the same three cases (`explicit`, `explicit-twice` and `pending-find`) passed at each size with 30 events per run. A separate traced run at 80×24 repeated that result. In the `loading` case K1 still reported four events to Rust’s five, missing `EnterSearch`. Both the same-size and loading differences remained open in this guest. The [later Mac checks](#starting-a-session-at-the-terminals-actual-size) used a newer K1 build.
 
 ### Joining lines within the selected rows
 
