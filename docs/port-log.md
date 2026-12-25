@@ -224,6 +224,8 @@ The final Mac development rerun passed 16 of 16 groups against `7f2a213e0d81`. I
 
 At frame 76,000 in the first measured pair, both runs reported 87,736 bytes of peak scratch use and 3,641 retained frame bytes. A guest and comparisons ran concurrently. The test did not measure typing latency.
 
+**Apple Silicon archive.** At `cb5bea3`, the frozen Mac build (terminal SHA-256 prefix `4590da53c91b`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks and 63 replays. Ordinary, optimized and sanitizer runs passed 1,077 tests each. The process suite passed 643 with three skips in 285.231 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The separate archive benchmark took 2,042 ms for 100,000 moves and redraws with a Debian guest and other checks active.
+
 ### Finding a complete match after a partial emoji
 
 At `da4c8be` (tree `314ba9c4`), Vim’s next-occurrence search skips a match that cuts through a displayed character while still considering overlapping matches. For example, replacing both complete occurrences of `👩👩` in `👩👩 👨‍👩👩👩` with `X` leaves `X 👨‍👩X`. The joined emoji stays intact.
