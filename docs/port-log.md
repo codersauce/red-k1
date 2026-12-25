@@ -201,6 +201,18 @@ An isolated helper compared K1’s `pixels` calculation with the unmodified `Kit
 
 A separate `80d78e10` build combined the [Sixel changes from #595](#sizing-sixel-images-to-the-terminal-grid) with the new crop calculation. The Rust change covered one source file with 30 additions and 19 deletions and retained the original lockfile. The terminal digest prefix was `e14e1bf434bb`. The separate scene checker built from `tools/native_images.rs` had prefix `11a98522471f`.
 
+**Scene checks before rendering.** The [scene driver](../tests/parity/desktop_images.py) covered 28 histories, 227 Rust image pieces and 242 frame checks. Against `6110d7e61a0d`, the initial run matched 219 frames directly and checked ten split layouts separately, leaving 13 differences. The final run checked those 13 crops independently. Against `11a98522471f`, 232 matched directly and only the ten split layouts needed separate checks.
+
+**Terminal streams.** The first [graphics comparison](../tests/parity/terminal_graphics.py) against the complete Rust terminal (`7f2a213e0d81`) matched 58 of 60 Kitty stages directly, checked one split and found one crop difference. The iTerm2 run stopped at step six of the popup case. The final counts below apply per terminal.
+
+| Protocol | Complete `80d78e10` and published Red 0.17.0, each | Separate `e14e1bf434bb` build |
+| --- | --- | --- |
+| Kitty | 64 direct, one split and three separate crops | 67 direct and one separate split |
+| iTerm2 | 49 direct and one independent check | 50 strict matches |
+| Sixel | 15 direct and 35 separate hash checks | 50 strict matches |
+
+The separate build also matched five loopback stages per protocol in strict mode. These results cover scene data and terminal streams. Physical displays remain untested.
+
 ### Sizing Sixel images to the terminal grid
 
 At `49ed430` (tree `1d5e03e6`), the [Sixel encoder](../terminal/sixel.k1) sends images at their display size in bands of up to six pixel rows. It replaces the earlier `Pq` header with explicit image dimensions and stops after the final band without advancing the display. The Mac development checks covered a default 160×160 image, a 500×240 image and a 495×234 image for measured 9×18 cells. K1 passed 19 focused sanitizer checks and 1,079 tests in the full sanitizer run.
