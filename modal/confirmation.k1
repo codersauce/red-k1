@@ -1,0 +1,42 @@
+// An approval belongs to one question. Only a frame delivered with that
+// question's buttons starts the delay, even when the output queue is slow.
+ns editor
+
+type confirmation-controls = {
+  through: u64, offered: u64, shown: u64, armed: bool, index: size, scroll: size
+}
+
+ns for confirmation-controls {
+  fn presented(*self, offer: u64, initial: size) {
+    if offer == 0 {
+      self.shown = 0
+      self.armed = false
+      self.index = initial
+    } else if offer == self.offered and self.shown == 0 {
+      self.shown = std/time/read-cpu-counter()
+    }
+  }
+
+  // An earlier key can be waiting throughout a blocked terminal write.
+  // Only an empty poll after the delay lets the next press count.
+  fn input-drained(*self) {
+    if (not self.armed) and self.shown != 0 and std/time/elapsed-ms(self.shown) >= 350 {
+      self.armed = true
+    }
+  }
+}
+
+ns for app {
+  fn confirmation-presented(*self, offer: u64) {
+    let login = self.copilot.login.&
+    if self.chat.visible-decision() is :some decision {
+      decision.controls().presented(offer, 0)
+      if login.open() login.buttons.presented(0, login.initial())
+    } else if login.open() login.buttons.presented(offer, login.initial())
+  }
+
+  fn input-drained(*self) {
+    if self.chat.visible-decision() is :some decision decision.controls().input-drained()
+    else if self.copilot.login.open() self.copilot.login.buttons.input-drained()
+  }
+}

@@ -1121,6 +1121,10 @@ Use the [schema extractor](../../tools/agent_tools.py) with `--check` to verify 
 
 Run `python3 tests/parity/copilot.py .cache/reference/target/release/red`. The [local fixture](../copilot_fixture.py) is the only provider in both sessions. The script compares saved settings, cancelled sign-in, device authorization and sign-out. It checks the actual source bytes, UTF-16 position, telemetry settings, displayed completion and acceptance message. The [local tests](../copilot_test.py) exercise malformed suggestions, blocked files, remapped keys and late responses. Live service behavior requires a separate authorized check.
 
+Give each sign-in step time to accept a new press. The terminal tests also
+hold back the first screen and resize the dialog. They check the settings
+file and the server’s recorded requests before and after a deliberate choice.
+
 ## Compare a fresh installation
 
 Run `python3 tests/parity/welcome_panel.py .cache/editor-update/target/release/red` against the 0.17.0 editor or the current comparison build. The [Welcome checks](welcome_panel.py) replay key and mouse choices, help, small windows and paging through the installed notes. They verify both version strings and account for the extra digit in the Rust title before comparing styled cells. Add `select --themes` to check both selected cards and the return to editing under every bundled theme.

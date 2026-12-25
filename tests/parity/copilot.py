@@ -7,9 +7,20 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from terminal_views import difference, grid, resize_grid, styled_cells
 from welcome import BINARY, first_launch
 
 FIXTURE = Path(__file__).resolve().parents[1] / "copilot_fixture.py"
+
+
+def snapshot(ed):
+    return (*grid(ed), styled_cells(ed))
+
+
+def compare_screens(expected, actual):
+    for i, (left, right) in enumerate(zip(expected, actual, strict=True)):
+        if issue := difference(left, right):
+            raise AssertionError(f"Copilot frame {i}: {issue}")
 
 
 def run(exe, reference, tmp):
@@ -34,9 +45,14 @@ def run(exe, reference, tmp):
         ed.send("q")
         ed.send(":Copilot status\r")
         ed.sees("Copilot: Disabled")
+        frames = [snapshot(ed)]
+        ed.send(":Copilot invalid\r")
+        ed.sees("Usage: Copilot")
+        frames.append(snapshot(ed))
         assert not log.exists()
         ed.send(":Copilot enable\r")
         ed.sees("Copilot enabled")
+        frames.append(snapshot(ed))
         ed.wait(lambda: bool(calls("initialized")))
         assert not calls("textDocument/didOpen")
         config = cfg / "config.toml"
@@ -50,11 +66,12 @@ def run(exe, reference, tmp):
         ed.sees("NORMAL")
         ed.send(":Copilot disable\r")
         ed.sees("Copilot disabled")
+        frames.append(snapshot(ed))
         disabled = config.read_bytes()
         opened = calls("textDocument/didOpen")[0]["textDocument"]
         query = calls("textDocument/inlineCompletion")[0]
         prefs = json.loads((cfg / "preferences.json").read_text())
-        return {
+        return frames, {
             "enabled": enabled, "disabled": disabled,
             "seen": prefs["copilot_setup_hint_seen"],
             "typed": opened["text"],
@@ -67,14 +84,16 @@ def run(exe, reference, tmp):
         }
 
 
-def signin(exe, reference, tmp):
-    log = tmp / ("auth-reference" if reference else "auth-port")
+def signin(exe, reference, tmp, size):
+    log = tmp / (("auth-reference" if reference else "auth-port") + str(size[0]))
     flags = [
         "disable_ai=false", f"copilot.command={json.dumps(sys.executable)}",
         f"copilot.args={json.dumps([str(FIXTURE), str(log)])}",
     ]
     with first_launch(exe, reference, options=flags) as (ed, cfg):
         ed.send("q")
+        ed.sees("NORMAL")
+        resize_grid(ed, *size)
         ed.send(":Copilot signin\r")
         ed.sees("Enable GitHub Copilot?")
         ed.send("\x1b")
@@ -83,12 +102,20 @@ def signin(exe, reference, tmp):
         assert not log.exists() and not config.exists()
         ed.send(":Copilot signin\r")
         ed.sees("Enable GitHub Copilot?")
-        ed.send("\x1b[D\r")
+        ed.pump_for(0.48)
+        frames = [snapshot(ed)]
+        ed.send("\x1b[D")
+        ed.pump_for(0.1)
+        frames.append(snapshot(ed))
+        ed.send("\r")
         ed.sees("FAKE-1234")
         ed.sees("Open GitHub")
         assert "workspace/executeCommand" not in log.read_text()
+        ed.pump_for(0.48)
+        frames.append(snapshot(ed))
         ed.send("\r")
         ed.sees("Copilot signed in")
+        frames.append(snapshot(ed))
         ed.send(":Copilot signout\r")
         ed.wait(lambda: '"signOut"' in log.read_text())
         messages = [json.loads(line) for line in log.read_text().split("\n")[:-1]]
@@ -96,7 +123,7 @@ def signin(exe, reference, tmp):
         controls = [(m["method"], m.get("params")) for m in messages
                     if m.get("method") in ("signIn", "signOut", "workspace/executeCommand")]
         assert len(controls) == 3
-        return controls, config.read_bytes()
+        return frames, (controls, config.read_bytes())
 
 
 if __name__ == "__main__":
@@ -104,11 +131,18 @@ if __name__ == "__main__":
     parser.add_argument("red", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="rk-copilot-") as work:
-        auth = signin(args.red.resolve(), True, Path(work))
-        assert auth == signin(BINARY, False, Path(work))
+        count = 0
+        for size in ((96, 26), (48, 20)):
+            expected, auth = signin(args.red.resolve(), True, Path(work), size)
+            actual, local = signin(BINARY, False, Path(work), size)
+            assert auth == local
+            compare_screens(expected, actual)
+            count += len(expected)
         print("Offline device flow, cancelled opt-in, explicit confirmation and sign-out matched.")
-        old = run(args.red.resolve(), True, Path(work))
-        new = run(BINARY, False, Path(work))
+        expected, old = run(args.red.resolve(), True, Path(work))
+        actual, new = run(BINARY, False, Path(work))
+        compare_screens(expected, actual)
+        print(f"{count + len(expected)} styled sign-in and status screens matched.")
     differences = {key: (old[key], new[key]) for key in old if old[key] != new[key]}
     assert not differences, differences
     print("Both v5 sessions matched on consent changes, telemetry, UTF-16 position, shown item and explicit acceptance.")

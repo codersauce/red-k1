@@ -27,7 +27,7 @@ fn agent-dialog(a: *app, subject: conversation/decision): confirmation-layout {
 fn draw-agent-dialog(a: *app, f: *frame) {
   require a.chat.visible-decision() is :some subject else { return }
   let dialog = agent-dialog(a, subject)
-  if dialog.targets.non-empty() { f.agent-offer = subject.controls().offered }
+  if dialog.targets.non-empty() { f.offer-id = subject.controls().offered }
   dialog.draw(f, subject.controls().scroll)
 }
 

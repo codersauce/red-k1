@@ -96,8 +96,8 @@ ns for app {
     let saved = self.persist-settings([.{ path = ["copilot", "enabled"], value = :bool enable }])
     if enable {
       let _ = self.ensure-copilot()
-      self.say("Copilot enabled. Eligible source files may be sent to GitHub")
-    } else self.say("Copilot disabled")
+      self.notice("Copilot enabled; eligible source files may be sent to GitHub")
+    } else self.notice("Copilot disabled")
     if saved is :err why {
       let state = if enable "enabled" else "disabled"
       self.warn("Copilot $state for this session only. Could not save configuration: $why")
@@ -130,7 +130,7 @@ ns for app {
     if cmd == "" or cmd == "status" {
       let state = if not self.copilot-allowed() "Disabled"
                   else if c.status.is-empty() "Not started" else c.status
-      self.say("Copilot: $state")
+      self.notice("Copilot: $state")
       return
     }
     if self.vim.depth > 0 return
@@ -142,7 +142,7 @@ ns for app {
     }
     if cmd == "signin" { self.start-sign-in(); return }
     if cmd != "request" and cmd != "complete" and cmd != "restart" and cmd != "signout" {
-      self.say("Usage: Copilot enable|disable|signin|signout|status|restart|complete")
+      self.notice("Usage: Copilot enable|disable|signin|signout|status|restart|complete")
       return
     }
     if not c.enabled { self.warn("Copilot is disabled. Use :Copilot enable"); return }

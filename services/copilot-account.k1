@@ -10,7 +10,7 @@ type sign-in = {
   phase: sign-in-phase,
   id: size,
   started: u64,
-  accept: bool,
+  buttons: confirmation-controls,
   copied: bool,
   code: string,
   command: string,
@@ -23,10 +23,16 @@ ns for sign-in {
     self.* = .0
   }
 
+  fn initial(*self): size { if (self.phase is :consent) 1 else 0 }
+
+  fn show(*self, phase: sign-in-phase) {
+    self.phase = phase
+    self.buttons = .0 | .{ offered = time/read-cpu-counter(), index = self.initial() }
+  }
+
   fn fail(*self, why: string) {
-    self.phase = :failed
+    self.show(:failed)
     self.id = 0
-    self.accept = true
     self.error = messages/bounded(why, 512).copied-in(self.memory.space())
   }
 
@@ -64,8 +70,7 @@ ns for app {
     }
     self.mark-copilot-seen()
     if not self.copilot-allowed() {
-      self.copilot.login.phase = :consent
-      self.copilot.login.accept = false
+      self.copilot.login.show(:consent)
     } else self.confirm-sign-in()
   }
 
@@ -75,8 +80,8 @@ ns for app {
     c.login.close()
     self.copilot-enabled(true)
     if c.server.is-none() { self.warn("Copilot: ${c.status}"); return }
-    c.login.phase = :requesting
-    if not self.error self.say("Contacting GitHub Copilot...")
+    c.login.show(:requesting)
+    if not self.error self.notice("Contacting GitHub Copilot...")
   }
 
   fn copy-device-code(*self) {
@@ -90,7 +95,7 @@ ns for app {
     let c = self.copilot.&
     let login = c.login.&
     if key == "<Esc>" or key == "<C-c>" or key == "n" or key == "N" or
-       (key == "<Enter>" and not login.accept) {
+       (key == "<Enter>" and (login.buttons.index != 0 or login.phase is :requesting)) {
       if login.id != 0 and c.server is :some srv {
         srv.notify("\$/cancelRequest", std/json/to-string(.{ id = login.id }))
       }
@@ -98,16 +103,18 @@ ns for app {
       self.say("")
       return
     }
+    if not (login.buttons.armed and self.direct-command-input()) return
+    if self.vim.repeating or sign-in-box(self).targets.is-empty() return
     if key is {
-      "<Left>" or "<S-Tab>" or "h" or "k" -> { login.accept = true },
-      "<Right>" or "<Tab>" or "l" or "j" -> { login.accept = false },
-      "c" -> self.copy-device-code(),
+      "<Left>" or "<S-Tab>" or "h" or "k" -> { login.buttons.index = 0 },
+      "<Right>" or "<Tab>" or "l" or "j" -> { login.buttons.index = 1 },
+      "c" -> if (login.phase is :code or login.phase is :waiting) self.copy-device-code(),
       "y" or "Y" or "<Enter>" -> {
         if login.phase is {
           :consent or :failed -> self.confirm-sign-in(),
           :code -> {
             require c.server is :some srv and srv.ready else { return }
-            login.phase = :waiting
+            login.show(:waiting)
             login.started = time/read-cpu-counter()
             login.id = srv.request("workspace/executeCommand", login.command)
           },
@@ -159,15 +166,14 @@ ns for app {
       let data = std/json/to-string(command)
       if data.len() > 65536 { login.fail("Device authorization response is too large"); return }
       let memory = login.memory.space()
-      login.phase = :code
+      login.show(:code)
       login.code = code.copied-in(memory)
       login.command = data.copied-in(memory)
-      login.accept = true
       self.copy-device-code()
     } else {
       login.close()
       c.report("Signed in")
-      self.say("Copilot signed in")
+      self.notice("Copilot signed in")
     }
   }
 }

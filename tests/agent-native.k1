@@ -11,7 +11,7 @@
     worker.ready = true
     worker.pending = 1
     worker.scope = :conversation 1
-    let buttons = agent-tools/controls.0
+    let buttons = editor/confirmation-controls.0
     assert(not agent-tools/offer(a, buttons.&))
     assert(buttons.through > 0 and buttons.offered == 0)
 
@@ -34,30 +34,30 @@
     let buttons = a.chat.trust.&
     buttons.offered = 7
     let initial = editor/paint(a)
-    assert-equals(initial.agent-offer, 7)
+    assert-equals(initial.offer-id, 7)
     // Painting a frame for inspection cannot arm it. A late flush of a
     // previous question cannot arm this one either.
-    a.chat.presented(6)
+    a.confirmation-presented(6)
     a.key("<Right>")
     assert-equals(buttons.shown, 0)
     assert-equals(buttons.index, 0)
-    a.chat.presented(initial.agent-offer)
+    a.confirmation-presented(initial.offer-id)
     let started = buttons.shown
     assert(started > 0)
-    a.chat.presented(initial.agent-offer)
+    a.confirmation-presented(initial.offer-id)
     assert-equals(buttons.shown, started)
     // Model a write that blocked for the entire delay. Dispatching a
     // previously queued key must not arm the decision.
     buttons.shown = 1
     a.key("<Right>")
     assert-equals(buttons.index, 0)
-    a.chat.input-drained()
+    a.input-drained()
     a.key("<Right>")
     assert-equals(buttons.index, 1)
     a.surface-size(80, 5)
     let small = editor/paint(a)
-    assert-equals(small.agent-offer, 0)
-    a.chat.presented(small.agent-offer)
+    assert-equals(small.offer-id, 0)
+    a.confirmation-presented(small.offer-id)
     assert-equals(buttons.shown, 0)
     assert-equals(buttons.index, 0)
     assert(not buttons.armed)

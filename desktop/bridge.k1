@@ -159,7 +159,7 @@
       draw-images(a, f.&, images, y, grid)
     }
     os/cursor(f.cursor-x, f.cursor-y, if f.bar 1 else 0, if f.hide 0 else 1)
-    a.chat.presented(f.agent-offer)
+    a.confirmation-presented(f.offer-id)
     #if k1/platform-macos {
       let range = accessible-range(a, f.&)
       os/access-focus(focus-label(a).to-c(), range.left, range.first, range.right, range.last)
@@ -685,7 +685,7 @@
       if a.tick() { redraw = true }
       if redraw { draw(a, cache.&, profile.current.box_drawing); redraw = false }
       if os/event(event.&, a.wait-ms()) != 0 { redraw = dispatch(a, event, motion.&) }
-      else a.chat.input-drained()
+      else a.input-drained()
       a.suspend = false
     }
     0

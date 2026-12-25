@@ -9,7 +9,7 @@ let ITEM_LIMIT: size = 32
 
 type approval = {
   memory: lifetime/region, id: json, thread: string, turn: string, item: string,
-  message: string, deadline: u64, controls: agent-tools/controls
+  message: string, deadline: u64, controls: editor/confirmation-controls
 }
 
 type turn = {

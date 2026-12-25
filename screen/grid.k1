@@ -246,7 +246,7 @@ ns for cell {
 }
 
 type frame = {
-  agent-offer: u64,
+  offer-id: u64,
   palette: ?*palette,
   selection-colors: buffer[string],
   inline-inks: ?inline-inks,

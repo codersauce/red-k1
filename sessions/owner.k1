@@ -20,7 +20,7 @@ type owner = {
   candidate: stream,
   push-updates: bool,
   frame: history,
-  agent-offer: u64,
+  offer-id: u64,
   paste: child/queue,
   clipboard-sequence: ?size
 }
@@ -37,7 +37,7 @@ ns for owner {
       peer         = .0,
       candidate    = .0,
       frame        = .0,
-      agent-offer  = 0,
+      offer-id     = 0,
       push-updates = false,
       paste        = .0,
       clipboard-sequence = :none
@@ -52,8 +52,8 @@ ns for owner {
     // a different terminal, so retain the working palette without guessing.
     self.editor.terminal-light = :none
     self.editor.detached = true
-    self.agent-offer = 0
-    self.editor.chat.presented(0)
+    self.offer-id = 0
+    self.editor.confirmation-presented(0)
     self.editor.end-gesture()
     self.editor.cancel-panel-press()
     self.editor.clip.source-panel = 0
@@ -111,8 +111,8 @@ ns for owner {
     } else "{\"type\":\"render\",\"sequence\":$sequence,\"delta\":$d}"
     self.peer.send(msg)
     // Do not retain a pointer to a question while the stream drains.
-    self.agent-offer = f.agent-offer
-    if self.agent-offer == 0 a.chat.presented(0)
+    self.offer-id = f.offer-id
+    if self.offer-id == 0 a.confirmation-presented(0)
   }
 
   fn resize(*self, msg: json): bool {
@@ -251,7 +251,7 @@ ns for owner {
         return
       }
       peer.pump()
-      if peer.input.view().is-empty() and peer.output.view().is-empty() self.editor.chat.input-drained()
+      if peer.input.view().is-empty() and peer.output.view().is-empty() self.editor.input-drained()
       for 0.until(64) {
         let mark = mem/current-arena().mark()
         require peer.next() is :some event else { break }
@@ -278,9 +278,9 @@ ns for owner {
     }
     if changed and self.push-updates and peer.fd > 0 and self.clipboard-sequence.is-none() self.draw(0, :changes)
     if peer.fd > 0 and peer.output.view().non-empty() peer.pump()
-    if self.agent-offer != 0 and peer.fd > 0 and (not peer.failed) and peer.output.view().is-empty() {
-      self.editor.chat.presented(self.agent-offer)
-      self.agent-offer = 0
+    if self.offer-id != 0 and peer.fd > 0 and (not peer.failed) and peer.output.view().is-empty() {
+      self.editor.confirmation-presented(self.offer-id)
+      self.offer-id = 0
     }
     if peer.input.view().contains-string("\n") return
     let fd = if peer.fd == 0 -1i32 else peer.fd

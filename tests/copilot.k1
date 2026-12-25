@@ -1,0 +1,80 @@
+#if k1/test ns copilot-tests {
+  fn(test-runtime) each-authorization-step-needs-its-own-visible-frame-and-a-fresh-press() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("demo.txt", "text\n", :none)
+    a.surface-size(96, 26)
+    let login = a.copilot.login.&
+    login.show(:consent)
+    let first = editor/paint(a).offer-id
+    assert(first != 0 and first == login.buttons.offered)
+    a.event(:key "<Left>")
+    assert-equals(login.buttons.index, 1)
+    a.confirmation-presented(first)
+    login.buttons.shown = 1
+    a.event(:key "<Left>")
+    assert-equals(login.buttons.index, 1)
+    a.input-drained()
+    a.event(:paste "<Left>")
+    a.event(:repeat "<Left>")
+    a.key("<Left>")
+    assert-equals(login.buttons.index, 1)
+    a.event(:key "<Left>")
+    assert-equals(login.buttons.index, 0)
+
+    // A code that arrived while the old frame was in flight is a new
+    // question, even if the buttons occupy the same cells.
+    login.show(:code)
+    login.code = "SAMPLE"
+    a.confirmation-presented(first)
+    assert(login.buttons.shown == 0 and not login.buttons.armed)
+    let code = editor/paint(a).offer-id
+    assert(code == login.buttons.offered and code != first)
+    a.confirmation-presented(code)
+    login.buttons.shown = 1
+    a.input-drained()
+    a.event(:key "<Right>")
+    assert-equals(login.buttons.index, 1)
+    login.fail("retry")
+    a.confirmation-presented(code)
+    assert(login.buttons.shown == 0 and not login.buttons.armed)
+    a.event(:key "<Esc>")
+    assert(not login.open())
+    assert(a.text().matches("text\n"))
+  }
+
+  fn(test-runtime) hiding-or-replacing-sign-in-resets-the-default-and-click-targets() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("demo.txt", "untouched\n", :none)
+    let login = a.copilot.login.&
+    login.show(:consent)
+    a.surface-size(96, 26)
+    let full = editor/paint(a)
+    a.confirmation-presented(full.offer-id)
+    let select = editor/sign-in-box(a).targets.[2]
+    let press = terminal/mouse.{ x = select.x, y = select.y, button = 0, release = false }
+    login.buttons.shown = 1
+    a.event(:mouse press)
+    assert-equals(login.buttons.index, 1)
+    a.input-drained()
+    a.event(:key "<Left>")
+    assert-equals(login.buttons.index, 0)
+    a.event(:mouse press)
+    assert-equals(login.buttons.index, 1)
+    a.event(:key "<Left>")
+    a.surface-size(36, 8)
+    let small = editor/paint(a)
+    assert-equals(small.offer-id, 0)
+    assert(editor/sign-in-box(a).targets.is-empty())
+    a.confirmation-presented(small.offer-id)
+    a.input-drained()
+    a.event(:key "<Left>")
+    assert-equals(login.buttons.index, 1)
+    a.surface-size(96, 26)
+    a.event(:key "<Left>")
+    assert-equals(login.buttons.index, 1)
+    a.event(:key "<Esc>")
+    assert(not login.open())
+  }
+}

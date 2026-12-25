@@ -13,7 +13,7 @@ type session = {
   native: bool,
   child: child/process,
   stage,
-  trust: agent-tools/controls,
+  trust: editor/confirmation-controls,
   execution: agent-native/turn,
   follow: agent-follow/state,
   paused: bool,
@@ -592,29 +592,6 @@ ns for session {
 
   fn asking(*self): bool { self.visible-decision().is-some() }
 
-  // A slow terminal write can hold up the event loop past the delay
-  // while approval keys are already waiting. Only an empty input poll
-  // after the delay establishes that new keys belong to this question.
-  fn input-drained(*self) {
-    require self.visible-decision() is :some decision else { return }
-    let buttons = decision.controls()
-    if (not buttons.armed) and buttons.shown != 0 and std/time/elapsed-ms(buttons.shown) >= 350 {
-      buttons.armed = true
-    }
-  }
-
-  fn presented(*self, offer: u64) {
-    require self.visible-decision() is :some decision else { return }
-    let buttons = decision.controls()
-    if offer == 0 {
-      buttons.shown = 0
-      buttons.armed = false
-      buttons.index = 0
-    } else if offer == buttons.offered and buttons.shown == 0 {
-      buttons.shown = std/time/read-cpu-counter()
-    }
-  }
-
   fn cancel-jobs(*self) {
     for i in 0.until(self.tool-jobs.len) { self.tool-jobs.[i].&.close() }
     self.tool-jobs.clear()
@@ -643,11 +620,11 @@ ns for session {
 // Resolve a visible choice again for each event. A provider may withdraw
 // it or request a different decision between a repaint and a keystroke.
 type decision = either(u8) {
-  workspace(*agent-tools/controls), unsaved(*agent-tools/question), execution(*agent-native/approval)
+  workspace(*editor/confirmation-controls), unsaved(*agent-tools/question), execution(*agent-native/approval)
 }
 
 ns for decision {
-  fn controls(self): *agent-tools/controls {
+  fn controls(self): *editor/confirmation-controls {
     if self is {
       :workspace data -> data,
       :unsaved q -> q.controls.&,

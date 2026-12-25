@@ -12,16 +12,11 @@ let DECISION_MS: u64 = 600000
 
 fn now-ms(): u64 { std/time/counter-to-nanos(std/time/read-cpu-counter()) / 1000000 }
 
-// The focused button and scroll offset belong to the exact question.
-// The offer identifies one question while a frame is still in transit.
-// Only a frame containing its buttons starts the input delay.
-type controls = { through: u64, offered: u64, shown: u64, armed: bool, index: size, scroll: size }
-
 type choice = either(u8) { keep, save, decline }
 type decision = { buffer: size, generation: size, save: size, answer: choice }
 type question = {
   memory: lifetime/region, id: json, params: json, name: string,
-  target: decision, revision: size, deadline: u64, controls
+  target: decision, revision: size, deadline: u64, controls: editor/confirmation-controls
 }
 
 ns for decision {
@@ -121,7 +116,7 @@ fn service-question(a: *app, session: *session): bool {
 
 // Wait out the current typing burst. Once visible the dialog also
 // ignores acceptance keys for a short interval.
-fn offer(a: *app, controls: *controls): bool {
+fn offer(a: *app, controls: *editor/confirmation-controls): bool {
   if a.chat.asking() or a.shortcuts.open or a.comment-view.open or a.inline-form.open or
      a.inline-browser.open or a.comparison.open or a.copilot.login.open() or a.browser.open or
      a.status.open or not (a.mode is :normal or a.visual() or a.mode is :insert) return false

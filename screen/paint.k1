@@ -66,7 +66,7 @@ fn draw-source(
   let active = focus and part.row == cursor-row and (a.hx.enabled or not a.visual()) and (not a.completion.filtering(a)) and
     (not a.hover.open()) and (not a.comment-view.open) and (not a.inline-browser.open) and
     (not a.rename.open) and (not a.status.open) and (not a.browser.open) and
-    (not a.guide.page.welcoming()) and
+    (not a.guide.page.welcoming()) and (not a.copilot.login.open()) and
     (not picker-open) and (not a.inline-form.open) and a.dialog-worker().is-none()
   let paper: role = if active :active else :paper
   // Clearing a translucent background has already composited the blank
@@ -497,7 +497,7 @@ fn paint(a: *app): frame {
   draw-key-hints(a, f.&)
   draw-shortcuts(a, f.&)
   if a.comparison.open draw-comparison(a, f.&)
-  if a.copilot.login.open() draw-sign-in(a, f.&)
-  if a.chat.asking() { draw-agent-dialog(a, f.&) }
+  if a.chat.asking() draw-agent-dialog(a, f.&)
+  else if a.copilot.login.open() draw-sign-in(a, f.&)
   f
 }

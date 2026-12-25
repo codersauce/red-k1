@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 
 from terminal_test import Editor
@@ -211,6 +212,70 @@ class CopilotTest(unittest.TestCase):
         self.assertEqual(self.source.read_text(), "suggestedtext\n")
         self.assertFalse(self.records("workspace/executeCommand"))
 
+    def test_queued_keys_cannot_enable_the_provider(self):
+        e = self.start()
+        e.send(":Copilot signin\ry", frame=False)
+        e.wait(lambda: "Enable GitHub Copilot?" in e.screen or self.log.exists())
+        e.pump_for(0.48)
+        self.assertFalse(self.cfg.exists())
+        self.assertFalse(self.log.exists())
+        self.assertIn("Enable GitHub Copilot?", e.screen)
+        e.send("\x1b")
+        e.wait(lambda: "Enable GitHub Copilot?" not in e.screen)
+        e.send(":Copilot signin\r\x1b[D\r", frame=False)
+        e.pump_for(0.48)
+        self.assertFalse(self.cfg.exists())
+        self.assertFalse(self.log.exists())
+        # A queued Enter can still take the safe default, Cancel.
+        if "Enable GitHub Copilot?" in e.screen:
+            e.send("\x1b")
+            e.wait(lambda: "Enable GitHub Copilot?" not in e.screen)
+        e.quit()
+        self.assertEqual(self.source.read_bytes(), b"text\n")
+
+    def test_a_blocked_screen_cannot_grant_consent(self):
+        e = self.start()
+        e.stall_output(":Copilot signin\r")
+        # Hold output past the delay, then put an answer in the input
+        # queue before the confirmation frame can reach the reader.
+        time.sleep(0.42)
+        e.send("y", frame=False)
+        e.sees("Enable GitHub Copilot?")
+        e.pump_for(0.48)
+        self.assertFalse(self.cfg.exists())
+        self.assertFalse(self.log.exists())
+        e.send("y", frame=False)
+        e.sees("FAKE-1234")
+        self.assertEqual(len(self.records("signIn")), 1)
+        self.assertFalse(self.records("workspace/executeCommand"))
+        e.send("\x1b")
+        e.wait(lambda: "FAKE-1234" not in e.screen)
+        e.quit()
+
+    def test_signin_buttons_require_a_readable_prompt(self):
+        e = self.start()
+        e.send(":Copilot signin\r")
+        e.sees("Enable and sign in")
+        e.resize(36, 8)
+        e.sees("Resize or Esc to cancel")
+        e.pump_for(0.48)
+        e.send("y", frame=False)
+        e.pump_for(0.1)
+        self.assertFalse(self.cfg.exists())
+        self.assertFalse(self.log.exists())
+        e.resize(96, 26)
+        e.sees("Enable and sign in")
+        e.pump_for(0.48)
+        row, col = next((y, text.index("Enable and sign in") + 1)
+                        for y, text in e.lines.items() if "Enable and sign in" in text)
+        e.send(f"\x1b[<0;{col};{row}M\x1b[<0;{col};{row}m", frame=False)
+        e.sees("FAKE-1234")
+        self.assertEqual(len(self.records("signIn")), 1)
+        self.assertFalse(self.records("workspace/executeCommand"))
+        e.send("\x1b")
+        e.wait(lambda: "FAKE-1234" not in e.screen)
+        e.quit()
+
     def test_signin_needs_consent_and_does_not_sync_text(self):
         e = self.start()
         e.send(":Copilot signin\r")
@@ -221,6 +286,7 @@ class CopilotTest(unittest.TestCase):
         self.assertFalse(self.cfg.exists())
         e.send(":Copilot signin\r")
         e.sees("Enable GitHub Copilot?")
+        e.pump_for(0.48)
         e.send("\x1b[D\r")
         e.sees("FAKE-1234")
         self.assertFalse(self.records("workspace/executeCommand"))
@@ -228,6 +294,7 @@ class CopilotTest(unittest.TestCase):
         e.wait(lambda: "FAKE-1234" not in e.screen)
         e.send(":Copilot signin\r")
         e.sees("FAKE-1234")
+        e.pump_for(0.48)
         e.send("\r")
         e.sees("Copilot signed in")
         self.assertEqual(
@@ -246,6 +313,7 @@ class CopilotTest(unittest.TestCase):
         e = self.start(None, "copilot.enabled=true", mode="bad")
         e.send(":Copilot signin\r")
         e.sees("Invalid device authorization response")
+        e.pump_for(0.48)
         e.send("y")
         self.expect(e, "signIn", 2)
         e.sees("Invalid device authorization response")

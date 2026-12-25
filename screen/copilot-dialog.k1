@@ -7,7 +7,7 @@ fn sign-in-box(a: *app): confirmation-layout {
     :consent -> "Eligible source files may be sent to GitHub for inline suggestions. Red will remember that Copilot is enabled.",
     :requesting -> "Requesting a device code from GitHub Copilot...",
     :code -> {
-      if login.copied "Code ${login.code} was sent to the clipboard. Open GitHub and paste it to continue."
+      if login.copied "Code ${login.code} was copied to the clipboard. Open GitHub and paste it to continue."
       else "Enter code ${login.code} on GitHub's device activation page. Clipboard copy is unavailable."
     },
     :waiting -> "Waiting for GitHub authorization...\n\nCode: ${login.code}",
@@ -26,9 +26,14 @@ fn sign-in-box(a: *app): confirmation-layout {
   if approve.is-empty() return confirmation-box(a.cols, confirmation-height(a), title, prompt, [close], 0)
   let actions = selectable([decision-action("y", approve), close]).to-list()
   if (login.phase is :code) actions.append(decision-action("c", "Copy code"))
-  confirmation-box(a.cols, confirmation-height(a), title, prompt, actions.as-span(), if login.accept 0 else 1)
+  let box = confirmation-box(a.cols, confirmation-height(a), title, prompt, actions.as-span(), login.buttons.index)
+  // A clipped warning cannot explain what the user would be accepting.
+  if box.limit != 0 or box.body.width < display-cells(title) { box.targets = [] }
+  box
 }
 
 fn draw-sign-in(a: *app, f: *screen/frame) {
-  sign-in-box(a).draw(f, 0)
+  let box = sign-in-box(a)
+  if box.targets.non-empty() { f.offer-id = a.copilot.login.buttons.offered }
+  box.draw(f, 0)
 }
