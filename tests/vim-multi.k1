@@ -249,6 +249,33 @@
     assert(b.data.text.matches(source))
   }
 
+  fn(test-runtime) a-partial-match-can-overlap-the-next-complete-occurrence() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("people", "👩👩 👨‍👩👩👩", :none)
+    test-editor/keys(a, ["v", "l", N])
+    assert-equals(b.selected.ranges.len, 2)
+    assert-equals(b.selected.active().lo(), "👩👩 👨‍👩".len())
+    test-editor/keys(a, ["c", "Z", "<Esc>"])
+    assert(b.data.text.matches("Z 👨‍👩Z"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) scanning-backward-across-a-gap-keeps-whole-keywords-only() {
+    let text = "é _é é́ éa é́ é _é"
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("accents", text, :none)
+    let t = b.data.text.&
+    let cut = "é _é é́ ".len()
+    t.replace-raw(cut, cut, "", t.scalar-offset(cut), 0)
+    test-editor/keys(a, [N, "N", "c", "Z", "<Esc>"])
+    assert(t.matches("Z _é é́ éa é́ Z _é"))
+    a.key("u")
+    assert(t.matches(text))
+  }
+
   fn(test-runtime) a-visual-seed-takes-precedence-over-earlier-overlapping-hits() {
     let a = editor/new()
     defer editor/destroy(a)

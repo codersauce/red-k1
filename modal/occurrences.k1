@@ -11,12 +11,26 @@ fn occurrence-at(t: *doc/text, at: size): directed {
   point(t, at)
 }
 
-fn occurrence-boundary(t: *doc/text, at: size): bool {
-  if at == 0 or at >= t.len() return true
-  if t.byte-at(at) < 128 and t.byte-at(at - 1) < 128 return true
-  let row = t.row(at)
-  let offset = at - t.start(row)
-  unicode/floor(t.line(row), offset) == offset
+// A rejected literal can overlap the next candidate. Starts and ends
+// each move forward, so neither edge has to rescan the line or copy a
+// line across the gap for every hit.
+type occurrence-edge = { at: size, previous: size }
+
+ns for occurrence-edge {
+  fn seek(*self, text: string, wanted: size): bool {
+    if wanted <= self.at return wanted == self.at
+    if wanted >= 2 and text.[wanted - 2].as-u8() < 128 and text.[wanted - 1].as-u8() < 128 and
+       text.[wanted - 1] != '\r' and (wanted == text.len() or text.[wanted].as-u8() < 128) {
+      self.at = wanted
+      self.previous = unicode/previous(text, wanted)
+      return true
+    }
+    while self.at < wanted {
+      self.previous = self.at
+      self.at = unicode/next(text, self.at, 0, 1).end
+    }
+    self.at == wanted
+  }
 }
 
 type occurrences = {
@@ -59,19 +73,30 @@ ns for occurrences {
     let source = t.slice(base, to)
     let result: ?directed = :none
     if self.seed.lo() >= from and self.seed.hi() <= to { result = :some self.seed }
+    let starts = occurrence-edge.0
+    let ends = occurrence-edge.0
     let offset: size = 0
     while re.find(source, offset) is :some hit {
       let start = base + hit.from
       let end = base + hit.to
       offset = hit.to
-      if start < from or not occurrence-boundary(t, start) continue
-      if not occurrence-boundary(t, end) {
-        offset = next-byte(t, start) - base
+      if not starts.seek(source, hit.from) {
+        offset = starts.at
         continue
       }
+      if self.whole and start > 0 {
+        let before = if hit.from == 0 code-at(t, prev-byte(t, start))
+                     else unicode/decode(source, starts.previous).value
+        if keyword-char(before) continue
+      }
+      if not ends.seek(source, hit.to) {
+        offset = unicode/next(source, hit.from, 0, 1).end
+        continue
+      }
+      if start < from continue
       if self.whole {
-        if start > 0 and class(t, prev-byte(t, start), false) is :keyword continue
-        if end < t.len() and class(t, end, false) is :keyword continue
+        let after = if hit.to == source.len() code-at(t, end) else unicode/decode(source, hit.to).value
+        if keyword-char(after) continue
       }
       if start < self.seed.hi() and end > self.seed.lo() continue
       let candidate: directed = .{ anchor = start, head = end }

@@ -28,6 +28,15 @@ def cases():
     pair = NEXT * 2
     add("word", "foo foo foo_bar foo", pair + "cbar<Esc>u<C-r>", NEXT * 3 + "ci<Esc>u")
     add("visual", "foobar foo foobar", "vll" + NEXT + "cX<Esc>u", "llvhh" + NEXT + "iX<Esc>u")
+    for label, source, prefix in (
+        ("flag", "🇺🇺 🇰🇺🇺🇺", "v"),
+        ("tone", "👋 👋🏾👋", "v"),
+        ("family", "👩👩 👨‍👩👩👩", "vl"),
+        ("overlap", "👩👩\n👨‍👩👩👩\n👩👩\n", "vl"),
+        ("mark", "aa aáaaa aaa", "vl"),
+        ("joined", "👧👧 👨‍👨‍👧‍👧👧👧", "vl"),
+    ):
+        add("edge_" + label, source, *(prefix + NEXT + nav + "cX<Esc>u" for nav in ("", "nN", "NN", "Nqq", "nQ")))
     add("accent", "a á a", "v" + NEXT + "cX<Esc>u")
     add("seed", "foo foo", "vll" + NEXT + "<Esc>gvcX<Esc>u")
     add("multiline", "foo\nfoo", "vj" + NEXT + "<Esc>")
