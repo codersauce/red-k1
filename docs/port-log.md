@@ -185,6 +185,19 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Copying fields from a Markdown reply table
+
+At `d706b65` (tree `1f6f694c`), copying a complete row rejoins wrapped text within each field and keeps empty fields in place with tabs. A partial selection copies only the highlighted fragments. If a word cannot fit in a column, the panel stacks labels above values. A header without data still shows the labels. Inline code keeps repeated spaces, including spaces inside a quoted argument.
+
+The [layout code](../screen/panel-tables.k1) reserves space for the first set of rows and grows that space geometrically as tables accumulate. K1 shows the table as source if the layout would exceed 16,384 fields or if the header size multiplied by the row count would exceed 2 MiB.
+
+The first Mac development run passed 43 of 44 cases. Searching for `eV` crossed the boundary between `Name` and `Value`. The final run passed 23 groups against complete Rust `80d78e10` (`7f2a213e0d81`) and 12 against published Red 0.17.0. Each comparison included the following.
+
+- [Table selections](../tests/parity/panel_tables.py) covered 62 histories with 570 matching screens, 22 independently checked screens and 124 saves per editor. Eleven copied selections differed. The driver checked the expected bytes for each editor and retained 21 raw screen differences.
+- Five [inline code and header cases](../tests/parity/panel_literals.py) used separate Rust runs with visible markers for spaces or hard breaks between labels. The driver checked 45 control screens, ten saves per editor and ten additional Rust saves. All 45 original screens differed.
+
+The complete Rust run also covered 78 other Markdown histories with 643 matching screens and 156 saves per editor, five tag cases with 60 control screens and ten saves per editor plus ten extra Rust saves, and seven click cases. K1 passed 23 focused checks and 1,029 sanitizer tests. Seven separately selected Rust library tests for selection passed.
+
 ### Showing character references and following displayed file paths
 
 At `e43564d` (tree `0f1bd0bf`), Markdown replies decode named and numeric character references. For example, `&#x96EA;` displays as 雪 in prose and stays literal inside code. For an automatic file link with escaped punctuation, K1 checks the full displayed filename. An explicit Markdown link keeps its own destination.
@@ -227,6 +240,8 @@ The wider Mac development comparison at `cb7a375` passed all 29 groups against `
 ### Upstream source and dependency check
 
 At 00:55:00–00:55:10 UTC, Rust Red’s main branch remained at `1c0e8725`. Of the 11 [tracked reports](#rust-red-bugs), nine were closed and #551 and #552 remained open. The locked checks still needed Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at `1c0e8725`. The configured registry offered versions through 0.2.1 and 0.12.5 respectively. Comparisons continued against `80d78e10`.
+
+The 01:54:56–01:55:07 UTC recheck still found `1c0e8725` at the tip, the same registry limits and only #551 and #552 open among those 11 reports.
 
 ### Editing a multiline draft
 
