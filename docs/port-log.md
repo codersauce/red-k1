@@ -251,7 +251,11 @@ The frozen Apple Silicon archive at `c2491ca` (terminal SHA-256 prefix `6781c2a3
 
 That archive passed all 19 groups against the complete locked Rust terminal (`7f2a213e0d81`). The 56 history cases repeated the 388 screen checks, including eight keyboard controls, and 59 callbacks per editor plus one extra Rust callback. The four original click differences remained. The local Agent checks covered 26 search screens, five draft requests and 88 prompt frames. The Lua composer checks covered 109 screens, 26 replies and 25 history checks.
 
-The Intel Mac and Windows x64 cross-builds at `c2491ca` passed static checks. The Mac terminal and desktop SHA-256 prefixes were `5c9948cbe798` and `eda4c684311b`. The Windows console and GUI prefixes were `b15bfa3352dd` and `a196f3234b5d`. These checks covered the binaries without launching them.
+The Intel Mac and Windows x64 cross-builds at `c2491ca` passed static checks. The Intel Mac terminal and desktop SHA-256 prefixes were `5c9948cbe798` and `eda4c684311b`. Neither Intel Mac binary ran.
+
+**Windows under Wine 8.** An offline Debian guest verified seven checksums and ran the unchanged Windows console (`b15bfa3352dd`) and GUI (`a196f3234b5d`) builds. Console, worker, directory, shell, Helix, session ownership and desktop checks passed. The host verified the 1072×634 frame (`6a1fe539536b`) and checked the pixels of the 160×168 picture (`d9e67f1863be`).
+
+The run also checked ten assets, seven file associations and Lua filetype rules. Cleanup removed only folders 20, 21 and 24 of 26. The checks covered name reuse, names differing by case and a prepared 1,010-byte recovery draft. Native Windows execution and prompt history under Wine remain untested.
 
 ### Repeating a Vim replacement on a shorter row
 
