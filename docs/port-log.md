@@ -196,6 +196,26 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Matching a plugin label’s click target to its displayed columns
+
+In a Mac test, a C1 control character in a plugin window bar shifted a click at column 10 from the `leaf` segment to `first`. At `1464279d` (tree `59762c3fcc24`), K1 removes controls from plugin bars, overlays and truncation markers before measuring their width. Nonbreaking spaces still occupy a column. The source view keeps visible markers for otherwise hidden edit targets. These were synthetic display checks.
+
+The first [grid tests](../tests/grid.k1) failed on a directly assigned cell and a fill at maximum width. A separate test exposed incorrect rounding at a CRLF boundary. The corrected checks covered 3,072 offsets, all 32 C1 controls, 90 fill comparisons and 32 redraw cycles with storage reuse.
+
+The final Mac development run passed all 23 groups against complete Rust `80d78e10` (`7f2a213e0d81`). An intermediate run grouped the same cases into 29 groups.
+
+| Suite | Histories | Direct screen matches | Separate checks and saves |
+| --- | ---: | ---: | --- |
+| [Window bars](../tests/parity/window_bars.py) | 12 | 102 | Clicked segment and action |
+| [Overlays](../tests/parity/overlays.py) | 9 | 69 | Truncation markers |
+| Status line | 71 | 198 | |
+| [Helix reflow](../tests/parity/helix_reflow.py) | 36 | 170 | 10 visible controls and 72 saves |
+| [Editor views](../tests/parity/editor_views.py) | 38 | 287 | Two startup frames, five #535 cursor controls and three saves |
+
+The editor view driver counts the seven controls separately, for 294 frames in all. The window bar and overlay cases repeated against published Red 0.17.0 with the same counts across six of six groups.
+
+K1 passed `make check` and 1,205 sanitizer tests. Thirteen key suites against `188bfc4561db` yielded 30,175 direct matches and 306 controls. A separate original Rust library run (`fe8ff933767b`) passed all 29 tests selected by `ui::render_buffer::tests::` and `unicode_utils::tests::`, with 3,479 filtered out.
+
 ### Editing while Explore indexes a project
 
 The test-only change at `9e972eb4` checks input at two points during indexing. A [process test](../tests/explore_test.py) holds the real worker at the file listing with a Git fixture. It checks an edit, undo, redo and an explicit save. A [K1 pipe test](../tests/explore.k1) sends the first progress update before editing and checks that the pending disk snapshot leaves the edit intact.
