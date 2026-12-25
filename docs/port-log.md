@@ -222,6 +222,8 @@ The clean Apple Silicon archive at `5d3e4cf9` (terminal SHA-256 prefix `76d3aa37
 
 The benchmark took 1,982 ms for 100,000 moves and redraws. At frame 76,000, peak scratch use was 87,736 bytes and the retained frame used 3,641 bytes. A Debian guest and other validation work ran concurrently.
 
+The frozen terminal repeated all 40 groups against `7f2a213e0d81` with the same counts as the development run. Against each of that terminal and published Red 0.17.0, the offline checks also repeated 12 styled screens and two protocol v5 sessions. Each of the three device copy cases checked eight phases and three commands. The disabled, four-byte and terminal setups again recorded zero, zero and four synthetic writes per editor. The archived terminal digest remained `76d3aa3756b8` after the runs.
+
 ### Starting each language server in a separate Unix session
 
 At `be6b7e21` (tree `6dad5311`), K1 requests `POSIX_SPAWN_SETSID` where available for language servers only. The server gets a separate session and process group. Ordinary workers keep their own process groups. The Windows adapter’s function signature changed while its private job handling stayed the same.
