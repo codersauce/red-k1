@@ -228,6 +228,16 @@ Nine further split histories at 96×19, 60×15 and 40×10 went from three displa
 - The 162 wrapped jumps matched 806 frames directly with two revealed targets, 324 saves per editor and four extra control saves.
 - The 77 scrolling histories matched 971 frames directly with three top-row checks and 24 saves per editor.
 
+After the 57-group run, a second comparison passed 47 of 47 groups against the same pinned terminal. This run also preceded the final margin adjustment.
+
+| Suite | Histories | Direct screens | Separate checks | Saves per editor |
+| --- | ---: | ---: | --- | ---: |
+| Markdown wrapping | 41 | 450 | 12 literal checks | 32 |
+| Markdown images | 72 | 646 | 14 top rows | 20 |
+| Markdown blocks | 86 | 908 | 28 top rows | 40 |
+| Editor views | 38 | 287 | Two startup frames and five #535 controls | 3 |
+| Mouse scrolling | 34 | 109 | — | 66 |
+
 ### Sending a Kitty image placement before its text cells
 
 At `d0741246` (tree `a3fa607a`), K1 sends the virtual Kitty image upload and placement before the changed text rows in the same synchronized terminal update. Cursor-based graphics still follow the rows. A new [private terminal check](../tests/terminal_viewers_test.py) failed in both explicit and automatic mode before the change, then passed in both. It verifies the upload, placement and all 128 cells bearing the image ID in the raw output.
