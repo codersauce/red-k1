@@ -207,6 +207,8 @@ The wider development run passed all 45 groups against the complete terminal. Se
 
 The frozen Apple Silicon terminal at `2a7787d` (`80f03078d89f`) passed all 35 comparison groups against `7f2a213e0d81`. These included the 66 waiting-key histories and the 138 [count histories](#keeping-a-vim-count-with-its-binding). The executable digest stayed unchanged.
 
+That Mac archive also passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,044 tests in each ordinary, optimized and sanitizer run. The process suite passed 626 with three skips in 269.566 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. A guest ran during testing. The benchmark took 2,240 ms for 100,000 moves and redraws with Wine active.
+
 ### Keeping a Vim count with its binding
 
 At `d57bcd8` (tree `558d59cd`), a resolved binding consumes the count even when its action takes no count. A count repeats a whole sequence, including any repetition inside it. For example, with F6 bound to a vertical split, `2` then F6 creates two new panes. The next `i!` inserts one exclamation mark. Moving a divider requires an active resize.
@@ -231,6 +233,8 @@ The frozen Apple Silicon archive at `d57bcd8` (terminal SHA-256 prefix `0440caf0
 | **Total** | **939** | **8,269** | **155** | **2,322** | **39** |
 
 Static checks passed for the Intel Mac terminal (`e615211442fb`) and desktop (`e8e0e698a90c`), and for the Windows x64 console (`5f048b6d22ca`) and GUI (`5b1a8db1d3cd`). These checks did not launch the applications.
+
+The unchanged `d57bcd8` Windows pair later passed the offline Wine 8 smoke tests. The host verified the 1072×634 frame (`42edb9f8295d`) and picture pixels (`dfcd065758cd`). Tool and language checks passed. Session cleanup removed only folders 20, 21 and 24 of 26. Other checks covered reuse of a session claim, names that differ by case and preservation of a 1,010-byte draft. This run did not test individual mapped actions or native Windows.
 
 ### Reporting a Git check cancelled by a file reload
 
