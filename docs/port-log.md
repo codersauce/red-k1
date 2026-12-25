@@ -185,6 +185,17 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Copying lists and following links in quoted replies
+
+At `1357f30` (tree `ec16f3c4`), selections keep the displayed list numbers, indentation, task boxes and link labels. The quotation bars stay on screen. In a reply containing `<em>src/main.rs</em>`, the next-link command `]l` can visit the file path and skips the closing tag.
+
+The initial Mac development run passed 29 of 31 cases. The two differences concerned spacing at an empty heading and HTML coloring. The final [Markdown comparisons](../tests/parity/panel_markdown.py) ran against the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0. Each run covered two sets of checks.
+
+- The 57 shared histories included the earlier 24 code cases. They matched 473 styled screens and 114 saves per editor.
+- Five tag cases used a second Rust run with character references that displayed the same closing tags. The driver checked 60 frames against those controls and retained all 60 raw differences. It verified ten saves per editor and ten extra Rust saves.
+
+The [K1 reflow test](../tests/panel-markdown.k1) checked the copied text and link target across 74 widths from 16 through 89 columns. The build passed 14 focused checks and 1,020 sanitizer tests. Twelve related comparison groups passed against the complete Rust terminal.
+
 ### Selecting code in a Markdown reply
 
 At `cb7a375` (tree `a6182fbc`), Visual selection in a reply copies the displayed code with its indentation and internal blank lines. A long line still copies as one line when the panel wraps it. The language label and frame stay outside the selection and the searchable text. Copying the entire reply keeps the original Markdown.
@@ -192,6 +203,8 @@ At `cb7a375` (tree `a6182fbc`), Visual selection in a reply copies the displayed
 The [terminal checks](../tests/parity/panel_markdown.py) pasted selections into a disposable file, saved, undid the paste and saved again. The Mac development build passed 24 cases against each of the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0. Each run matched 195 styled screens and verified 48 saves per editor against the expected bytes. Seven earlier regression groups also passed against the complete Rust terminal.
 
 K1 passed `make check` and 1,017 sanitizer tests. The 11 focused sanitizer checks included [copy, search and cursor positions](../tests/panel-markdown.k1) at all 88 widths from 8 through 95 columns. They also checked plain text and which closing fences end a code block.
+
+The wider Mac development comparison at `cb7a375` passed all 29 groups against `7f2a213e0d81`.
 
 ### Upstream source and dependency check
 
