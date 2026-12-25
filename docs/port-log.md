@@ -352,6 +352,18 @@ The Windows x64 console (`e7a63d6d3aba`) and GUI (`e2b04e76093d`) and the Intel 
 
 A separate Mac diagnostic at `9df9c39` found that `previous.json` matched the first snapshot on immediate exit and after 250 ms. After 5.5 seconds idle, generation two was already present. On exit it rotated to `previous.json` and generation three became the latest. All files remained intact. This observation does not establish the cause of the Wine failure.
 
+**Wine retry.** A fresh offline Wine 8 guest ran the unchanged Windows pair. All smoke, tool and 26-folder cleanup checks passed. The frame digest prefix was `29f3bcf6bb09` and the decoded picture prefix was `152fa2a6b6a3`. The retry required an explicit `WINDOWS_RECOVERY_OK` result.
+
+The diagnostic recorded each intermediate checkpoint during three restarts of `trial`. Each `previous.json` matched the bytes observed immediately before the final rotation.
+
+| Restart | Generation at launch | Previous at exit | Latest at exit |
+| --- | ---: | ---: | ---: |
+| Immediate | 1 | 1 | 2 |
+| Held open while idle | 2 | 3 | 4 |
+| Immediate | 4 | 4 | 5 |
+
+The middle run was ready 3.76 seconds after launch, wrote an idle checkpoint at 6.25 seconds and stopped at 7.15 seconds. The clean folder was reused, the prepared 1,010-byte draft stayed intact and `Trial` received a separate folder. The original failure remains unexplained. The retry covered Wine only.
+
 **Debian 12 terminal at `9df9c39`.** The four-vCPU guest without a network adapter reported `PROCESS_FAILED` after an extra [search event check](../tests/parity/search_events.py) returned `SEARCH_EVENTS_FAILED`. In the `explicit` case, the Rust reference’s event list began with `EnterSearch`. The expected initial resize was missing. The cause remains open.
 
 The guest verified 1,880 inputs. The ordinary, optimized and sanitizer runs passed 1,101 tests each. The process suite passed 644 with seven skips in 588.971 seconds. The normal, 128 MiB and installed self-checks passed along with 22 keyboard checks. The guest and host verified the tar archive (`417919121412`) and terminal (`9fbc0ad87f8e`). Both the built and installed terminals passed 63 replays.
