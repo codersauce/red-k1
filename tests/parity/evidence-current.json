@@ -121,6 +121,22 @@
       "tests/parity/ex_commands.py#\":join!\""
     ]
   },
+  "action/AppendAtMultiSelectionEnd": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Used the Mac editor keys i, a and c across selected occurrences. Compared insertion sites and Unicode writes, then checked the undo state for the group.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"insert\":",
+      "tests/parity/multi_cursor_writes.py#\"append\":",
+      "tests/parity/multi_cursor_writes.py#\"change-wide\":",
+      "tests/parity/multi_cursor.py#\"word\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
   "action/AppendBlock": {
     "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
     "note": "In a private Mac terminal with the full locked editor, checked F6 and letter bindings, including wide and short rows, repeated operations and text inserted before Escape. Matched edits and undos or checked the separate controls in the driver.",
@@ -233,6 +249,22 @@
       "tests/parity/mapped_labels.py#\"no-style\":",
       "tests/plugin-overlays.k1#mapped-labels-keep-their-column-and-live-for-one-frame",
       "tests/plugin-overlays.k1#labels-clip-whole-graphemes-and-respect-the-command-row"
+    ]
+  },
+  "action/CancelSearch": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked the prompt after each input including /, both modes after cancellation and cursor and mode events through a local listener. Pressing Escape restores the original edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_frames.py#\"prompt\"",
+      "tests/parity/search_events.py#\"abort\"",
+      "tests/parity/search_events.py#\"mode:changed\"",
+      "tests/parity/search_history.py#\"cancel\"",
+      "tests/parity/search_history.py#\"middle\""
     ]
   },
   "action/CancelShellCommand": {
@@ -413,6 +445,25 @@
       "tests/parity/links.py#def compare_routes",
       "tests/markdown_test.py#test_failed_split_does_not_change_the_layout_buffer_or_jump_history",
       "tests/markdown_test.py#test_link_target_focus_reuse_reorder_and_manual_clear"
+    ]
+  },
+  "action/ClearMultiSelection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
     ]
   },
   "action/ClearSearchHighlight": {
@@ -787,6 +838,23 @@
       "tests/parity/multi_cursor.py#add(\"direction\","
     ]
   },
+  "action/DeleteMultiSelectionBlackHole": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim d and x through the Mac editor. Checked the unnamed register, ordered clipboard events and which bytes a subsequent paste and undo restored. Used an isolated clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-ordered-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-black-hole\"",
+      "tests/parity/vim_clipboard.py#\"multi-x\"",
+      "tests/parity/multi_cursor_writes.py#\"delete\"",
+      "tests/parity/multi_cursor_writes.py#\"black-hole\""
+    ]
+  },
   "action/DeletePreviousChar": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -1147,6 +1215,120 @@
       "tests/parity/helix_help.py#\"explore\":",
       "tests/parity/explore.py#SCENARIOS =",
       "tests/parity/explore_names.py#def check("
+    ]
+  },
+  "action/ExtendMultiSelectionLeft": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "action/ExtendMultiSelectionLineEnd": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "action/ExtendMultiSelectionLineStart": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "action/ExtendMultiSelectionRight": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "action/ExtendMultiSelectionWordEnd": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "action/ExtendMultiSelectionWordForward": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
     ]
   },
   "action/FelixBlockComments": {
@@ -1792,6 +1974,22 @@
       "tests/parity/inline.py#:inline-last"
     ]
   },
+  "action/InsertAtMultiSelectionStart": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Used the Mac editor keys i, a and c across selected occurrences. Compared insertion sites and Unicode writes, then checked the undo state for the group.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"insert\":",
+      "tests/parity/multi_cursor_writes.py#\"append\":",
+      "tests/parity/multi_cursor_writes.py#\"change-wide\":",
+      "tests/parity/multi_cursor.py#\"word\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
   "action/InsertBlock": {
     "k1": "b056d834a84fcfc9b06e9d58ca17eeac128e8e81",
     "note": "In a private Mac terminal with the full locked editor, checked F6 and letter bindings, including wide and short rows, repeated operations and text inserted before Escape. Matched edits and undos or checked the separate controls in the driver.",
@@ -1935,6 +2133,25 @@
       "tests/parity/mapped_positions.py#def content_case(",
       "tests/parity/mapped_positions.py#def intact_crlf(",
       "tests/parity/vim_objects.py#in original_edits"
+    ]
+  },
+  "action/InvertMultiSelection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
     ]
   },
   "action/JoinLines": {
@@ -3200,6 +3417,24 @@
       "tests/parity/lua_picker.py#\"pick-cancel\":"
     ]
   },
+  "action/NotifyPlugins": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared colors and listener notifications after moving away, entering Insert and clearing explicitly. Checks include disabled and replacement listeners. Ctrl-G and Enter have an independent check for the selected location.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_views.py#\"persist.txt\"",
+      "tests/parity/search_frames.py#\"insert\"",
+      "tests/parity/search_frames.py#\"clear\"",
+      "tests/parity/search_frames.py#DISABLED =",
+      "tests/parity/search_events.py#\"left\":",
+      "tests/parity/search_events.py#\"insert\":",
+      "tests/parity/search_events.py#def check_selected_match("
+    ]
+  },
   "action/OnlyWindow": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Exercised the native window sequence with a destination pane or file under the cursor. Compared the full styled grid, caret and native cursor. The pane histories separately check focus by editing, saving and undoing.",
@@ -3569,6 +3804,24 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/PasteAfterMultiSelection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared p and P over ranges and collapsed cursors using the internal multi-selection actions. Inspected both file versions and the following operation. Multiline highlights use independent checks for the reference display differences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"paste-after\"",
+      "tests/parity/multi_cursor_writes.py#\"paste-before\"",
+      "tests/parity/multi_cursor_writes.py#\"register\"",
+      "tests/parity/vim_clipboard.py#\"multi-two-lines\"",
+      "tests/parity/vim_clipboard.py#\"multi-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-tail\"",
+      "tests/parity/vim_clipboard.py#def selected_rows"
+    ]
+  },
   "action/PasteBefore": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -3581,6 +3834,24 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_yank_line_key_sequence_pastes_linewise",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/PasteBeforeMultiSelection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared p and P over ranges and collapsed cursors using the internal multi-selection actions. Inspected both file versions and the following operation. Multiline highlights use independent checks for the reference display differences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"paste-after\"",
+      "tests/parity/multi_cursor_writes.py#\"paste-before\"",
+      "tests/parity/multi_cursor_writes.py#\"register\"",
+      "tests/parity/vim_clipboard.py#\"multi-two-lines\"",
+      "tests/parity/vim_clipboard.py#\"multi-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-tail\"",
+      "tests/parity/vim_clipboard.py#def selected_rows"
     ]
   },
   "action/Picked": {
@@ -3939,6 +4210,25 @@
       "tests/languages_reload_test.py#test_shebang_controls_unsaved_source_and_invalid_reload_is_atomic",
       "tests/languages_reload_test.py#test_invalid_language_keeps_the_entire_live_registry_until_a_successful_retry",
       "tests/languages_reload_test.py#test_reload_drops_removed_rules_and_preserves_explicit_syntax"
+    ]
+  },
+  "action/RemoveActiveMultiSelection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
     ]
   },
   "action/RenameSymbol": {
@@ -4573,6 +4863,22 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/SelectNextOccurrence": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Ctrl-N, n and N with active selection counts and wraparound. Checked a mapped SelectNextOccurrence and a previous hit through N, then saved the result and undid it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"wrap\"",
+      "tests/parity/multi_cursor_writes.py#\"next-prev\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-match\"",
+      "tests/parity/multi_cursor_writes.py#\"word-boundaries\"",
+      "tests/parity/multi_cursor.py#\"sparse\""
+    ]
+  },
   "action/SelectNextUndoBranch": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -4585,6 +4891,22 @@
       "tests/parity/source_actions.json#tests/editing.rs:undo_tree_preserves_and_traverses_sibling_branches",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/SelectPreviousOccurrence": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Ctrl-N, n and N with active selection counts and wraparound. Checked a mapped SelectNextOccurrence and a previous hit through N, then saved the result and undid it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"wrap\"",
+      "tests/parity/multi_cursor_writes.py#\"next-prev\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-match\"",
+      "tests/parity/multi_cursor_writes.py#\"word-boundaries\"",
+      "tests/parity/multi_cursor.py#\"sparse\""
     ]
   },
   "action/SelectPreviousUndoBranch": {
@@ -4803,6 +5125,25 @@
       "tests/parity/helix_routes.py#LANGUAGE =",
       "tests/parity/helix_routes.py#assert params[\"position\"]",
       "tests/parity/helix_routes.py#assert params[\"textDocument\"][\"uri\"]"
+    ]
+  },
+  "action/SkipMultiSelection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
     ]
   },
   "action/SplitHorizontal": {
@@ -5380,6 +5721,25 @@
       "tests/parity/markdown_actions.py#quoted-tab",
       "tests/parity/markdown_actions.py#updated =",
       "tests/markdown_test.py#test_tab_task_toggle_and_undo_preserve_crlf_and_other_markers"
+    ]
+  },
+  "action/ToggleMultiCursorExtendMode": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
     ]
   },
   "action/TogglePaneZoom": {
@@ -15658,6 +16018,36 @@
       "tests/agent_writes_test.py#test_approval_ignores_early_keys_and_paste_then_remembers_keep"
     ]
   },
+  "tests-src/src/buffer.rs:2540/regex_matches_preserve_rope_positions_for_unicode_and_line_breaks": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked Unicode positions, multiline hits, reverse navigation and undo. The local index tests exercise multibyte positions across line breaks and compare the single-match path with indexed lookup.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#indexed-matches-keep-both-edges-across-lines-and-utf8",
+      "tests/search.k1#streaming-search-and-full-index-choose-the-same-hit",
+      "tests/parity/search_edits.py#\"unicode\"",
+      "tests/parity/search_large.py#\"unicode\""
+    ]
+  },
+  "tests-src/src/buffer.rs:2610/regex_match_from_finds_one_match_in_either_direction": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked Unicode positions, multiline hits, reverse navigation and undo. The local index tests exercise multibyte positions across line breaks and compare the single-match path with indexed lookup.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#indexed-matches-keep-both-edges-across-lines-and-utf8",
+      "tests/search.k1#streaming-search-and-full-index-choose-the-same-hit",
+      "tests/parity/search_edits.py#\"unicode\"",
+      "tests/parity/search_large.py#\"unicode\""
+    ]
+  },
   "tests-src/src/buffer.rs:2652/lsp_positions_preserve_unicode_crlf_and_clamped_boundaries": {
     "k1": "bab435cfa5d4f134fd4baf914fa265ce03d913ad",
     "note": "Compared definition destinations, cursor and the next deletion, including a combining mark, a wide character, an emoji, CRLF and a bare carriage return. Three histories matched directly. Five checked both targets separately, including exact save and undo bytes.",
@@ -16465,6 +16855,267 @@
       "tests/agent_writes_test.py#test_agent_preserves_the_order_of_repeated_newlines"
     ]
   },
+  "tests-src/src/editing/multi_selection.rs:321/keyword_matches_are_whole_words_and_wrap": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Ctrl-N, n and N with active selection counts and wraparound. Checked a mapped SelectNextOccurrence and a previous hit through N, then saved the result and undid it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"wrap\"",
+      "tests/parity/multi_cursor_writes.py#\"next-prev\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-match\"",
+      "tests/parity/multi_cursor_writes.py#\"word-boundaries\"",
+      "tests/parity/multi_cursor.py#\"sparse\""
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:337/next_and_previous_activate_existing_or_add_wrapped_matches": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Ctrl-N, n and N with active selection counts and wraparound. Checked a mapped SelectNextOccurrence and a previous hit through N, then saved the result and undid it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"wrap\"",
+      "tests/parity/multi_cursor_writes.py#\"next-prev\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-match\"",
+      "tests/parity/multi_cursor_writes.py#\"word-boundaries\"",
+      "tests/parity/multi_cursor.py#\"sparse\""
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:351/skip_follows_direction_and_remove_chooses_selected_neighbor": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:369/skipping_after_selecting_every_match_reduces_the_set": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:378/removing_the_first_selection_activates_the_next_remaining_one": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:389/collapsed_duplicate_cursors_keep_the_active_selection_index": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked editing at coincident and adjacent points and deleting the union of overlapping ranges. Compared the active selection, following Insert text and undo across multiple rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"anchor\"",
+      "tests/parity/multi_cursor.py#\"adjacent\"",
+      "tests/parity/multi_cursor.py#\"overlap\"",
+      "tests/parity/vim_clipboard.py#\"multi-coincident\"",
+      "tests/parity/vim_clipboard.py#\"multi-adjacent\"",
+      "tests/parity/vim_clipboard.py#\"multi-change\"",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:398/seeded_occurrences_use_whole_graphemes_and_keyword_boundaries": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Tested overlapping Unicode matches, including a flag, a skin tone, a combining mark and a joined family. Compared forward and reverse selection, the changed files and undo against the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"edge-flag\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-family\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-backward\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-accent\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-tone\"",
+      "tests/vim-multi.k1#a-partial-match-can-overlap-the-next-complete-occurrence",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:424/punctuation_and_whitespace_select_one_grapheme": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked punctuation, whitespace, mixed case, smart case and multibyte selection ranges through the Vim editor. Compared Mac terminal results and Unicode source offsets on the exercised paths.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"punctuation\"",
+      "tests/parity/multi_cursor_writes.py#\"space\"",
+      "tests/parity/multi_cursor_writes.py#\"smart-unicode\"",
+      "tests/parity/multi_cursor_writes.py#\"mixed-case\"",
+      "tests/parity/multi_cursor.py#\"unicode\"",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:439/case_insensitive_matching_preserves_ranges": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked punctuation, whitespace, mixed case, smart case and multibyte selection ranges through the Vim editor. Compared Mac terminal results and Unicode source offsets on the exercised paths.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"punctuation\"",
+      "tests/parity/multi_cursor_writes.py#\"space\"",
+      "tests/parity/multi_cursor_writes.py#\"smart-unicode\"",
+      "tests/parity/multi_cursor_writes.py#\"mixed-case\"",
+      "tests/parity/multi_cursor.py#\"unicode\"",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:454/smartcase_keeps_uppercase_needles_case_sensitive": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked punctuation, whitespace, mixed case, smart case and multibyte selection ranges through the Vim editor. Compared Mac terminal results and Unicode source offsets on the exercised paths.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"punctuation\"",
+      "tests/parity/multi_cursor_writes.py#\"space\"",
+      "tests/parity/multi_cursor_writes.py#\"smart-unicode\"",
+      "tests/parity/multi_cursor_writes.py#\"mixed-case\"",
+      "tests/parity/multi_cursor.py#\"unicode\"",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:466/unicode_ranges_use_scalar_offsets": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked punctuation, whitespace, mixed case, smart case and multibyte selection ranges through the Vim editor. Compared Mac terminal results and Unicode source offsets on the exercised paths.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"punctuation\"",
+      "tests/parity/multi_cursor_writes.py#\"space\"",
+      "tests/parity/multi_cursor_writes.py#\"smart-unicode\"",
+      "tests/parity/multi_cursor_writes.py#\"mixed-case\"",
+      "tests/parity/multi_cursor.py#\"unicode\"",
+      "tests/vim-multi.k1#smartcase-checks-unicode-and-does-not-change-the-search-pattern"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:476/explicit_ranges_match_literal_text_instead_of_expanding_to_words": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked forward and reverse Visual seeds, multiline selections and restoring the original selection with gv. An overlapping earlier match must not replace the selected seed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"backward\"",
+      "tests/parity/multi_cursor_writes.py#\"multiline\"",
+      "tests/parity/multi_cursor_writes.py#\"seed\"",
+      "tests/parity/multi_cursor.py#\"touching\"",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:491/explicit_ranges_remain_the_seed_when_an_earlier_match_overlaps_them": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked forward and reverse Visual seeds, multiline selections and restoring the original selection with gv. An overlapping earlier match must not replace the selected seed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"backward\"",
+      "tests/parity/multi_cursor_writes.py#\"multiline\"",
+      "tests/parity/multi_cursor_writes.py#\"seed\"",
+      "tests/parity/multi_cursor.py#\"touching\"",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:503/explicit_ranges_skip_matches_that_end_inside_a_grapheme": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Tested overlapping Unicode matches, including a flag, a skin tone, a combining mark and a joined family. Compared forward and reverse selection, the changed files and undo against the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"edge-flag\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-family\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-backward\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-accent\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-tone\"",
+      "tests/vim-multi.k1#a-partial-match-can-overlap-the-next-complete-occurrence",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters"
+    ]
+  },
+  "tests-src/src/editing/multi_selection.rs:518/explicit_ranges_skip_matches_that_start_inside_a_grapheme": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Tested overlapping Unicode matches, including a flag, a skin tone, a combining mark and a joined family. Compared forward and reverse selection, the changed files and undo against the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"edge-flag\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-family\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-backward\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-accent\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-tone\"",
+      "tests/vim-multi.k1#a-partial-match-can-overlap-the-next-complete-occurrence",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters"
+    ]
+  },
   "tests-src/src/editing/reflow.rs:135/reflows_plain_paragraphs_and_preserves_boundaries": {
     "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
     "note": "Compared gqq, a counted gqgq, a backwards motion, Visual ranges and CRLF with the locked editor. Verified document markers, joined paragraphs and plain text with explicit output checks and a second save after undo.",
@@ -17143,6 +17794,94 @@
       "tests/parity/config_diagnostics.py#\"clean\"",
       "tests/parity/config_diagnostics.py#\"after-open\"",
       "tests/parity/config_diagnostics.py#\"resize\""
+    ]
+  },
+  "tests-src/src/editor.rs:39680/search_match_cache_reuses_matches_and_invalidates_on_revision_or_case_change": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Exercised two separate documents, edits, undo and case changes. Checked that hits stay with the correct document and revision and the old query cache cannot supply offsets for the replacement.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#prior-queries-never-cross-a-buffer-revision-or-case-change",
+      "tests/search.k1#a-manual-hit-cannot-cross-a-document-change",
+      "tests/parity/search_edits.py#\"repeat\""
+    ]
+  },
+  "tests-src/src/editor.rs:39704/search_match_cache_distinguishes_buffers_with_the_same_revision": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Exercised two separate documents, edits, undo and case changes. Checked that hits stay with the correct document and revision and the old query cache cannot supply offsets for the replacement.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#prior-queries-never-cross-a-buffer-revision-or-case-change",
+      "tests/search.k1#a-manual-hit-cannot-cross-a-document-change",
+      "tests/parity/search_edits.py#\"repeat\""
+    ]
+  },
+  "tests-src/src/editor.rs:39718/incremental_search_reuses_bounded_prior_queries_without_stale_matches": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Measured retained match storage across repeated prefix edits and scratch resets. Checked eviction of dense queries and exercised the dense search in a live terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#editing-a-prefix-reuses-the-same-offsets-with-bounded-history",
+      "tests/search.k1#very-common-queries-leave-the-history-on-replacement",
+      "tests/search.k1#dense-navigation-reuses-its-ranges-across-scratch-resets",
+      "tests/parity/search_large.py#\"dense\": Case"
+    ]
+  },
+  "tests-src/src/editor.rs:39749/incremental_search_does_not_retain_pathologically_dense_prior_matches": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Measured retained match storage across repeated prefix edits and scratch resets. Checked eviction of dense queries and exercised the dense search in a live terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#editing-a-prefix-reuses-the-same-offsets-with-bounded-history",
+      "tests/search.k1#very-common-queries-leave-the-history-on-replacement",
+      "tests/search.k1#dense-navigation-reuses-its-ranges-across-scratch-resets",
+      "tests/parity/search_large.py#\"dense\": Case"
+    ]
+  },
+  "tests-src/src/editor.rs:39768/search_match_navigation_preserves_direction_boundaries_and_wrapping": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Covered forward, reverse, wrapped and disabled-wrap lookup, plus sparse and dense hit numbering. After Ctrl-G or Ctrl-T the chosen occurrence is checked with independent movements on the Rust terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/search.k1#indexed-matches-keep-both-edges-across-lines-and-utf8",
+      "tests/search.k1#search-navigation-skips-empty-boundaries",
+      "tests/parity/search_history.py#\"no-wrap\"",
+      "tests/parity/search_history.py#\"last-hit\"",
+      "tests/parity/search_history.py#\"forward-from-last\""
+    ]
+  },
+  "tests-src/src/editor.rs:39833/incremental_search_on_an_oversized_line_only_finds_the_next_match": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared a two-MiB line through the prompt, cancellation, commit and repeat when no total is required. Checked that preview can find one hit before materializing the full index.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_large.py#\"preview\": Case",
+      "tests/parity/search_large.py#def run(",
+      "tests/search.k1#oversized-line-preview-finds-one-hit-before-building-the-index"
     ]
   },
   "tests-src/src/editor.rs:40889/bracket_matching_highlights_multiline_partner_in_active_window": {
@@ -18251,6 +18990,22 @@
       "tests/parity/lua_records.py#\"search:cleared\""
     ]
   },
+  "tests-src/src/editor.rs:48758/cancel_search_emits_mode_changed_event": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked the prompt after each input including /, both modes after cancellation and cursor and mode events through a local listener. Pressing Escape restores the original edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_frames.py#\"prompt\"",
+      "tests/parity/search_events.py#\"abort\"",
+      "tests/parity/search_events.py#\"mode:changed\"",
+      "tests/parity/search_history.py#\"cancel\"",
+      "tests/parity/search_history.py#\"middle\""
+    ]
+  },
   "tests-src/src/editor.rs:49232/text_panel_file_links_require_an_existing_file": {
     "k1": "2a2055d6eca29fb6b9dc9c7ceaee392ab4aa269d",
     "note": "Directly checked files on disk. A missing file and a directory both retained panel focus, with an explicit K1 warning in place of the empty status row.",
@@ -18311,6 +19066,22 @@
       "tests/parity/command_entry.py#\"reader\":",
       "tests/parity/command_entry.py#\"room\":",
       "tests/parity/command_entry.py#\"composer-normal\":"
+    ]
+  },
+  "tests-src/src/editor.rs:49523/enter_search_mode_renders_prompt_immediately": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked the prompt after each input including /, both modes after cancellation and cursor and mode events through a local listener. Pressing Escape restores the original edit target.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_frames.py#\"prompt\"",
+      "tests/parity/search_events.py#\"abort\"",
+      "tests/parity/search_events.py#\"mode:changed\"",
+      "tests/parity/search_history.py#\"cancel\"",
+      "tests/parity/search_history.py#\"middle\""
     ]
   },
   "tests-src/src/editor.rs:49612/scrollback_enter_copies_to_the_system_clipboard_without_sending": {
@@ -19815,6 +20586,20 @@
       "tests/markdown.k1#multiline-code-protects-formulas-and-link-actions"
     ]
   },
+  "tests-src/src/editor/markdown_conceal.rs:1586/search_highlight_follows_visible_columns_on_other_lines": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked match backgrounds on a Markdown row with emphasis and a linked occurrence, plus repeated navigation and clearing the highlights.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_views.py#\"notes.md\"",
+      "tests/parity/search_views.py#**helper**",
+      "tests/parity/search_views.py#def colors("
+    ]
+  },
   "tests-src/src/editor/markdown_conceal.rs:1638/alert_markers_are_concealed_and_other_quotes_stay_visible": {
     "k1": "7f54d2d677ebc5aa92eff6bac0a9acd1bd10aa61",
     "note": "Checked ordinary quotes, five alert kinds, nested alerts, variable spacing, narrow wrapping, edits, splits, selection, search and disabled conceal on the isolated Mac reference. Fenced examples remain literal.",
@@ -20171,6 +20956,688 @@
       "tests/parity/markdown_blocks.py#meta-change",
       "tests/parity/markdown_blocks.py#markdown-frontmatter",
       "tests/markdown.k1#frontmatter-folds-scalars-and-switches-to-vertical-pairs"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:2910/text_images_reuse_each_source_and_size_across_redraws": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Tested reuse of the same reference and cell dimensions, repeated redraws, eviction under cache pressure and replacement after the file changed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"cache-pressure\"",
+      "tests/parity/markdown_images.py#\"refresh\"",
+      "tests/pictures.k1#picture-slots-reuse-pixels-and-retire-changed-files",
+      "tests/pictures.k1#text-grids-survive-redraw-and-retire-by-size"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:2940/parses_local_absolute_and_remote_image_lines": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Markdown sources and HTML image attributes through the Mac terminal. Covered local paths and encoded requests to a loopback server, including decoding a single layer of references.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"relative\"",
+      "tests/parity/markdown_images.py#\"html\"",
+      "tests/parity/markdown_images.py#\"tag\"",
+      "tests/parity/markdown_remote.py#\"encoded\"",
+      "tests/parity/markdown_remote.py#\"html\"",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:2971/html_img_lines_read_quoted_and_unquoted_attributes": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Markdown sources and HTML image attributes through the Mac terminal. Covered local paths and encoded requests to a loopback server, including decoding a single layer of references.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"relative\"",
+      "tests/parity/markdown_images.py#\"html\"",
+      "tests/parity/markdown_images.py#\"tag\"",
+      "tests/parity/markdown_remote.py#\"encoded\"",
+      "tests/parity/markdown_remote.py#\"html\"",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3050/oversized_html_images_fit_both_axes_proportionally": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared pixel and percentage dimensions, the height limit, wrapping and terminal resizing. Inspected the document rows following a tall image as well as the image block.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"percent\"",
+      "tests/parity/markdown_images.py#\"pixel-box\"",
+      "tests/parity/markdown_images.py#\"tall-resize\"",
+      "tests/parity/markdown_images.py#\"default-size\"",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3066/html_width_maps_pixels_and_percent_and_caps_rows": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared pixel and percentage dimensions, the height limit, wrapping and terminal resizing. Inspected the document rows following a tall image as well as the image block.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"percent\"",
+      "tests/parity/markdown_images.py#\"pixel-box\"",
+      "tests/parity/markdown_images.py#\"tall-resize\"",
+      "tests/parity/markdown_images.py#\"default-size\"",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3103/html_img_reveal_marks_the_source_line": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked navigation onto the declaration and back, source text, placeholders, reserved rows and the following line in the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tag-pixels\"",
+      "tests/parity/markdown_images.py#\"source\"",
+      "tests/parity/markdown_images.py#\"target\"",
+      "tests/parity/markdown_images.py#\"tall-walk\"",
+      "tests/parity/markdown_images.py#\"light\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3127/html_images_decode_references_once_before_resolving_the_source": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Markdown sources and HTML image attributes through the Mac terminal. Covered local paths and encoded requests to a loopback server, including decoding a single layer of references.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"relative\"",
+      "tests/parity/markdown_images.py#\"html\"",
+      "tests/parity/markdown_images.py#\"tag\"",
+      "tests/parity/markdown_remote.py#\"encoded\"",
+      "tests/parity/markdown_remote.py#\"html\"",
+      "tests/markdown-images.k1#html-image-attributes-end-before-entity-decoding",
+      "tests/markdown-images.k1#only-a-complete-image-line-claims-a-row"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3148/images_are_indexed_only_in_live_markdown": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared live image recognition, source edits and markup visibility. Verified that a loopback server receives only the real request when example declarations occur in code and prose.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"edit-live\"",
+      "tests/parity/markdown_images.py#\"show-markup\"",
+      "tests/parity/markdown_remote.py#\"fenced\"",
+      "tests/markdown-images.k1#image-declarations-respect-markdown-blocks-and-spanning-code",
+      "tests/markdown-images.k1#pending-image-index-never-applies-to-newer-text"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3179/fenced_images_are_not_document_images": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared live image recognition, source edits and markup visibility. Verified that a loopback server receives only the real request when example declarations occur in code and prose.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"edit-live\"",
+      "tests/parity/markdown_images.py#\"show-markup\"",
+      "tests/parity/markdown_remote.py#\"fenced\"",
+      "tests/markdown-images.k1#image-declarations-respect-markdown-blocks-and-spanning-code",
+      "tests/markdown-images.k1#pending-image-index-never-applies-to-newer-text"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3188/reserves_rows_from_aspect_ratio_and_caps_height": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared pixel and percentage dimensions, the height limit, wrapping and terminal resizing. Inspected the document rows following a tall image as well as the image block.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"percent\"",
+      "tests/parity/markdown_images.py#\"pixel-box\"",
+      "tests/parity/markdown_images.py#\"tall-resize\"",
+      "tests/parity/markdown_images.py#\"default-size\"",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3206/virtual_rows_collapse_when_the_line_is_revealed": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked navigation onto the declaration and back, source text, placeholders, reserved rows and the following line in the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tag-pixels\"",
+      "tests/parity/markdown_images.py#\"source\"",
+      "tests/parity/markdown_images.py#\"target\"",
+      "tests/parity/markdown_images.py#\"tall-walk\"",
+      "tests/parity/markdown_images.py#\"light\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3235/layout_reserves_vertical_space_for_an_image_line": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared pixel and percentage dimensions, the height limit, wrapping and terminal resizing. Inspected the document rows following a tall image as well as the image block.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"percent\"",
+      "tests/parity/markdown_images.py#\"pixel-box\"",
+      "tests/parity/markdown_images.py#\"tall-resize\"",
+      "tests/parity/markdown_images.py#\"default-size\"",
+      "tests/pictures.k1#image-layout-fits-pixel-and-percent-dimensions"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3261/probe_response_detects_kitty_ok_and_sixel_attribute": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised terminal discovery in private PTYs, including device replies, inherited variables, multiplexer passthrough and malformed responses. Physical terminals remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols",
+      "tests/parity/terminal_graphics.py#def compare_invalid",
+      "tests/parity/terminal_graphics.py#\"large-tmux\"",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#ignore-inherited-protocols-until-the-multiplexer-replies"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3275/env_hints_prefer_kitty_then_iterm_then_sixel": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised terminal discovery in private PTYs, including device replies, inherited variables, multiplexer passthrough and malformed responses. Physical terminals remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols",
+      "tests/parity/terminal_graphics.py#def compare_invalid",
+      "tests/parity/terminal_graphics.py#\"large-tmux\"",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#ignore-inherited-protocols-until-the-multiplexer-replies"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3332/tmux_ignores_env_graphics_until_a_query_succeeds": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised terminal discovery in private PTYs, including device replies, inherited variables, multiplexer passthrough and malformed responses. Physical terminals remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols",
+      "tests/parity/terminal_graphics.py#def compare_invalid",
+      "tests/parity/terminal_graphics.py#\"large-tmux\"",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#ignore-inherited-protocols-until-the-multiplexer-replies"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3370/auto_falls_back_to_halfblocks_then_placeholder": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared the terminal fallback, light and dark source reveal, and visible labels for missing or unreadable pictures. Included loopback error responses.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"auto-rgb\"",
+      "tests/parity/markdown_images.py#\"auto\"",
+      "tests/parity/markdown_images.py#\"light-pixels\"",
+      "tests/parity/markdown_images.py#\"errors\"",
+      "tests/parity/markdown_remote.py#\"not-found\"",
+      "tests/parity/markdown_remote.py#\"broken\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3400/placeholder_names_the_image_and_the_error": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared the terminal fallback, light and dark source reveal, and visible labels for missing or unreadable pictures. Included loopback error responses.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"auto-rgb\"",
+      "tests/parity/markdown_images.py#\"auto\"",
+      "tests/parity/markdown_images.py#\"light-pixels\"",
+      "tests/parity/markdown_images.py#\"errors\"",
+      "tests/parity/markdown_remote.py#\"not-found\"",
+      "tests/parity/markdown_remote.py#\"broken\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3414/halfblocks_sample_top_and_bottom_pixels": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared half-block foreground and background samples, alpha and decoded sizes on local inputs. K1 checks the resampled channels separately. Decoder equivalence for arbitrary PNGs remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"picture\"",
+      "tests/parity/markdown_images.py#\"light-pixels\"",
+      "tests/pictures.k1#decode-into-the-callers-arena-before-releasing-native-pixels",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3427/kitty_sixel_and_iterm_payloads_carry_the_image": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked Kitty packets, decoded iTerm2 images, Sixel payloads and cell-size negotiation. The Sixel comparison checks separate stream fingerprints for the newer physical proportions in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_kitty",
+      "tests/parity/terminal_graphics.py#def compare_rasters",
+      "tests/parity/terminal_graphics.py#def compare_cells",
+      "tests/parity/terminal_graphics.py#def check_sixel",
+      "tests/graphics.k1#sixel-pixels-fill-the-cells-without-enlarging-other-transports"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3454/graphics_rasters_use_cell_pixels_not_cell_counts": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked Kitty packets, decoded iTerm2 images, Sixel payloads and cell-size negotiation. The Sixel comparison checks separate stream fingerprints for the newer physical proportions in K1.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_kitty",
+      "tests/parity/terminal_graphics.py#def compare_rasters",
+      "tests/parity/terminal_graphics.py#def compare_cells",
+      "tests/parity/terminal_graphics.py#def check_sixel",
+      "tests/graphics.k1#sixel-pixels-fill-the-cells-without-enlarging-other-transports"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3497/resampling_mixes_neighbors_instead_of_copying_one_pixel": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared half-block foreground and background samples, alpha and decoded sizes on local inputs. K1 checks the resampled channels separately. Decoder equivalence for arbitrary PNGs remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"picture\"",
+      "tests/parity/markdown_images.py#\"light-pixels\"",
+      "tests/pictures.k1#decode-into-the-callers-arena-before-releasing-native-pixels",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3525/decodes_a_generated_png": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared half-block foreground and background samples, alpha and decoded sizes on local inputs. K1 checks the resampled channels separately. Decoder equivalence for arbitrary PNGs remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"picture\"",
+      "tests/parity/markdown_images.py#\"light-pixels\"",
+      "tests/pictures.k1#decode-into-the-callers-arena-before-releasing-native-pixels",
+      "tests/pictures.k1#resize-matches-reds-rgba-before-the-terminal-selects-glyphs"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3536/display_layout_reserves_image_rows_and_scrolls_inside_them": {
+    "k1": "48a593286962f0418fba50b90d604b847ad56be4",
+    "note": "Compared motion, wheel input and page margins through large images, including edited source and undo. Checked the occupied top row independently on two page routes and one counted motion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tall-walk\"",
+      "tests/parity/markdown_images.py#\"tall-wheel\"",
+      "tests/parity/markdown_images.py#\"tall-page\"",
+      "tests/parity/markdown_images.py#\"page-up-edit\"",
+      "tests/parity/markdown_images.py#\"page-down-edit\"",
+      "tests/parity/markdown_images.py#\"tall-motion\"",
+      "tests/scroll.k1#full-pages-leave-room-for-the-scroll-margin-beside-pictures"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3594/normal_mode_draws_a_placeholder_until_the_cursor_lands_on_the_image": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked navigation onto the declaration and back, source text, placeholders, reserved rows and the following line in the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tag-pixels\"",
+      "tests/parity/markdown_images.py#\"source\"",
+      "tests/parity/markdown_images.py#\"target\"",
+      "tests/parity/markdown_images.py#\"tall-walk\"",
+      "tests/parity/markdown_images.py#\"light\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3640/images_that_are_off_are_not_downloaded": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "With image display off, verified that K1 makes no loopback request at startup or after edits and repaints. The reference request with display off is intentionally excluded from the K1 behavior.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/picture_network_test.py#test_disabled_does_not_request_even_on_edit_and_repaint",
+      "tests/parity/markdown_images.py#\"off-rgb\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3690/halfblocks_paint_away_from_the_cursor_and_source_returns_on_the_line": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared the terminal fallback, light and dark source reveal, and visible labels for missing or unreadable pictures. Included loopback error responses.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"auto-rgb\"",
+      "tests/parity/markdown_images.py#\"auto\"",
+      "tests/parity/markdown_images.py#\"light-pixels\"",
+      "tests/parity/markdown_images.py#\"errors\"",
+      "tests/parity/markdown_remote.py#\"not-found\"",
+      "tests/parity/markdown_remote.py#\"broken\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3781/vertical_motion_steps_over_image_rows": {
+    "k1": "48a593286962f0418fba50b90d604b847ad56be4",
+    "note": "Compared motion, wheel input and page margins through large images, including edited source and undo. Checked the occupied top row independently on two page routes and one counted motion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tall-walk\"",
+      "tests/parity/markdown_images.py#\"tall-wheel\"",
+      "tests/parity/markdown_images.py#\"tall-page\"",
+      "tests/parity/markdown_images.py#\"page-up-edit\"",
+      "tests/parity/markdown_images.py#\"page-down-edit\"",
+      "tests/parity/markdown_images.py#\"tall-motion\"",
+      "tests/scroll.k1#full-pages-leave-room-for-the-scroll-margin-beside-pictures"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3900/kitty_image_cells_stay_blank_when_a_popup_opens": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared overlays on the same image through private terminal protocols. Checked placements, clipped source rectangles and the frame after dismissal. Pixel output on physical displays remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"overlay\"",
+      "tests/parity/terminal_graphics.py#\"popup\"",
+      "tests/parity/terminal_graphics.py#def check_iterm_crop",
+      "tests/graphics.k1#popup-cuts-placements-without-changing-the-raster"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:3996/overlay_rects_hide_an_intersecting_image_and_ignore_the_rest": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared overlays on the same image through private terminal protocols. Checked placements, clipped source rectangles and the frame after dismissal. Pixel output on physical displays remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"overlay\"",
+      "tests/parity/terminal_graphics.py#\"popup\"",
+      "tests/parity/terminal_graphics.py#def check_iterm_crop",
+      "tests/graphics.k1#popup-cuts-placements-without-changing-the-raster"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4048/kitty_placement_stays_under_an_overlay_and_sixel_is_removed": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared overlays on the same image through private terminal protocols. Checked placements, clipped source rectangles and the frame after dismissal. Pixel output on physical displays remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"overlay\"",
+      "tests/parity/terminal_graphics.py#\"popup\"",
+      "tests/parity/terminal_graphics.py#def check_iterm_crop",
+      "tests/graphics.k1#popup-cuts-placements-without-changing-the-raster"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4219/forced_redraw_deletes_kitty_ids_before_forgetting_them": {
+    "k1": "971b5fc81836cda82f20777037eaa943ed3c900f",
+    "note": "Checked Kitty packet order when paging an image offscreen, returning and resizing. The mapped refresh and Ctrl-L leave unchanged placements resident. Checked terminal output only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"page\": (LARGE",
+      "tests/parity/terminal_graphics.py#assert port[3] ==",
+      "tests/parity/terminal_graphics.py#if name == \"resize\":",
+      "tests/binding-counts.k1#refresh-preserves-the-current-display-cache-state"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4240/scroll_deletes_a_placement_that_left_the_screen_and_moves_one_that_stayed": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised the placements leaving and returning to view, including the terminal jump and multiplexer captures. Retained the full Kitty sequence for comparison.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"scroll\"",
+      "tests/parity/terminal_graphics.py#\"tmux\"",
+      "tests/parity/terminal_graphics.py#def kitty_trial",
+      "tests/parity/terminal_graphics.py#def unwrapped",
+      "tests/graphics.k1#terminal-image-ids-stay-with-their-pane-and-recycle-offscreen"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4265/tmux_passthrough_wraps_stale_placement_deletes": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised the placements leaving and returning to view, including the terminal jump and multiplexer captures. Retained the full Kitty sequence for comparison.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#\"scroll\"",
+      "tests/parity/terminal_graphics.py#\"tmux\"",
+      "tests/parity/terminal_graphics.py#def kitty_trial",
+      "tests/parity/terminal_graphics.py#def unwrapped",
+      "tests/graphics.k1#terminal-image-ids-stay-with-their-pane-and-recycle-offscreen"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4283/multiplexers_use_kitty_when_the_query_succeeds": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised terminal discovery in private PTYs, including device replies, inherited variables, multiplexer passthrough and malformed responses. Physical terminals remain open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def compare_protocols",
+      "tests/parity/terminal_graphics.py#def compare_invalid",
+      "tests/parity/terminal_graphics.py#\"large-tmux\"",
+      "tests/graphics.k1#invalid-or-unsolicited-replies-never-enable-graphics",
+      "tests/graphics.k1#ignore-inherited-protocols-until-the-multiplexer-replies"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4333/fingerprint_covers_every_painted_image_row": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked the row cache on blank cells whose crop or picture changes and the return to an earlier frame. This covers visible invalidation on the sampled pictures.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/native-images.k1#the-row-cache-detects-crops-and-replacements-on-blank-cells",
+      "tests/parity/markdown_images.py#\"refresh\"",
+      "tests/parity/markdown_images.py#\"undo-redo\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4390/cropped_kitty_placement_uses_a_source_rect": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared placement positions and payloads after cropping, scrolling and resizing. K1 retains the last visible pixels at a fractional row edge. The reference crop and size differences have independent checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def check_kitty_crop",
+      "tests/parity/terminal_graphics.py#def check_iterm_crop",
+      "tests/parity/terminal_graphics.py#def check_sixel",
+      "tests/graphics.k1#a-scrolled-picture-keeps-the-last-pixel-of-its-last-row",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4435/cropped_placement_keeps_pixels_per_row_as_the_scroll_offset_changes": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared placement positions and payloads after cropping, scrolling and resizing. K1 retains the last visible pixels at a fractional row edge. The reference crop and size differences have independent checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def check_kitty_crop",
+      "tests/parity/terminal_graphics.py#def check_iterm_crop",
+      "tests/parity/terminal_graphics.py#def check_sixel",
+      "tests/graphics.k1#a-scrolled-picture-keeps-the-last-pixel-of-its-last-row",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4452/a_top_crop_is_placed_instead_of_scaling_the_whole_image": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared placement positions and payloads after cropping, scrolling and resizing. K1 retains the last visible pixels at a fractional row edge. The reference crop and size differences have independent checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def check_kitty_crop",
+      "tests/parity/terminal_graphics.py#def check_iterm_crop",
+      "tests/parity/terminal_graphics.py#def check_sixel",
+      "tests/graphics.k1#a-scrolled-picture-keeps-the-last-pixel-of-its-last-row",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4492/sixel_and_iterm_crop_the_bitmap_to_the_visible_rows": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared placement positions and payloads after cropping, scrolling and resizing. K1 retains the last visible pixels at a fractional row edge. The reference crop and size differences have independent checks.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/terminal_graphics.py#def check_kitty_crop",
+      "tests/parity/terminal_graphics.py#def check_iterm_crop",
+      "tests/parity/terminal_graphics.py#def check_sixel",
+      "tests/graphics.k1#a-scrolled-picture-keeps-the-last-pixel-of-its-last-row",
+      "tests/graphics.k1#iterm-encodes-just-the-visible-pixels"
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4533/declaration_line_keeps_the_image_block_the_same_height": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked navigation onto the declaration and back, source text, placeholders, reserved rows and the following line in the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"tag-pixels\"",
+      "tests/parity/markdown_images.py#\"source\"",
+      "tests/parity/markdown_images.py#\"target\"",
+      "tests/parity/markdown_images.py#\"tall-walk\"",
+      "tests/parity/markdown_images.py#\"light\""
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4647/bounded_append_stops_before_the_cap": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Served oversized bodies with and without a declared length over loopback. Checked the request history and error label, the next motions and the saved document. This is end-to-end limit coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_remote.py#\"/oversize\"",
+      "tests/parity/markdown_remote.py#\"/large-stream\"",
+      "tests/parity/markdown_remote.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4656/remote_body_stops_when_it_exceeds_the_image_cap": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Served oversized bodies with and without a declared length over loopback. Checked the request history and error label, the next motions and the saved document. This is end-to-end limit coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_remote.py#\"/oversize\"",
+      "tests/parity/markdown_remote.py#\"/large-stream\"",
+      "tests/parity/markdown_remote.py#def compare("
+    ]
+  },
+  "tests-src/src/editor/markdown_images.rs:4683/keymap_popup_covers_halfblocks_and_the_image_returns": {
+    "k1": "971b5fc81836cda82f20777037eaa943ed3c900f",
+    "note": "Displayed a delayed keymap popup over a half-block image. Compared the styled cells and caret before the popup, while it covered the picture and after Escape restored it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/markdown_images.py#\"picture-hints\"",
+      "tests/parity/markdown_images.py#assert before == after",
+      "tests/parity/markdown_images.py#ed.sees(\"g · keymaps\")"
     ]
   },
   "tests-src/src/editor/markdown_links.rs:1017/returned_wrapped_link_survives_screen_line_down_and_up": {
@@ -21467,6 +22934,21 @@
       "tests/parity/statusline.py#\"hidden-right\"",
       "tests/parity/statusline.py#\"both\"",
       "tests/statusline.k1#hidden-sections-do-not-renumber-the-neighboring-colors"
+    ]
+  },
+  "tests-src/src/editor/rendering.rs:6819/search_highlight_skips_common_matches_on_an_oversized_wrapped_line": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared the exact line-size threshold, an oversized line and a large one-hit preview, including the effect of edits. These large-file checks disable wrapping, with a separate wrapped-row check on a smaller file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_large.py#\"limit\": long_line",
+      "tests/parity/search_large.py#\"oversized\": long_line",
+      "tests/parity/search_large.py#\"preview\": Case",
+      "tests/parity/search_views.py#\"wrapping.txt\""
     ]
   },
   "tests-src/src/editor/shell_command.rs:709/shell_expansion_preserves_quoting_and_expands_vim_placeholders": {
@@ -24521,6 +26003,42 @@
       "tests/parity/lua_reads.py#\"crlf\":",
       "tests/parity/lua_reads.py#\"tail\":",
       "tests/parity/lua_reads.py#\"later\":"
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:13841/cool_search_clears_search_highlight_on_non_search_movement": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared colors and listener notifications after moving away, entering Insert and clearing explicitly. Checks include disabled and replacement listeners. Ctrl-G and Enter have an independent check for the selected location.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_views.py#\"persist.txt\"",
+      "tests/parity/search_frames.py#\"insert\"",
+      "tests/parity/search_frames.py#\"clear\"",
+      "tests/parity/search_frames.py#DISABLED =",
+      "tests/parity/search_events.py#\"left\":",
+      "tests/parity/search_events.py#\"insert\":",
+      "tests/parity/search_events.py#def check_selected_match("
+    ]
+  },
+  "tests-src/src/plugin/runtime.rs:13884/cool_search_clears_search_highlight_on_insert_mode": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared colors and listener notifications after moving away, entering Insert and clearing explicitly. Checks include disabled and replacement listeners. Ctrl-G and Enter have an independent check for the selected location.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_views.py#\"persist.txt\"",
+      "tests/parity/search_frames.py#\"insert\"",
+      "tests/parity/search_frames.py#\"clear\"",
+      "tests/parity/search_frames.py#DISABLED =",
+      "tests/parity/search_events.py#\"left\":",
+      "tests/parity/search_events.py#\"insert\":",
+      "tests/parity/search_events.py#def check_selected_match("
     ]
   },
   "tests-src/src/plugin/runtime.rs:15641/git_menus_and_prompts_use_scoped_picker_callbacks": {
@@ -31969,6 +33487,20 @@
       "tests/parity/mouse_selection.py#\"tab\":"
     ]
   },
+  "tests-tests/tests/editing.rs:9753/bracketed_paste_uses_first_line_in_search_mode": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Sent a multiline paste as a single event to a live Vim search prompt. Checked the edit at the first line of the pattern, the ignored suffix, the file and undo. Repeated this in an operator prompt.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"multiline\"",
+      "tests/parity/search_history.py#Paste(\"beta\\r\\nignored\")",
+      "tests/parity/search_edits.py#\"pasted\""
+    ]
+  },
   "tests-tests/tests/editing.rs:9800/test_undo_paste_and_paste_before": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 14 steps from this function. Compared editor and recovery state after each key or action.",
@@ -32518,6 +34050,20 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/movement.rs:1030/search_navigation_without_previous_search_reports_no_op": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked n and N without a previous pattern through an attached Vim session, then verified the edit and undo. A failed search and an absent prior pattern also have distinct per-key trials.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"no-pattern\"",
+      "tests/parity/vim_search.py#\"repeat-\" + name",
+      "tests/editor.k1#search-options-and-wrap-boundaries"
+    ]
+  },
   "tests-tests/tests/movement.rs:1047/wrapped_search_reports_the_boundary_it_crossed": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 3 steps from this function. Compared editor and recovery state after each key or action.",
@@ -32544,6 +34090,20 @@
       "tests/parity/source_actions.json#tests/movement.rs:search_preview_moves_while_typing_and_escape_restores_origin",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/movement.rs:1098/search_prompt_cursor_follows_active_draft": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared the search line and the caret after moving into the middle of a draft, inserting a missing letter and cancelling. Checked the next write against the original location.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"middle\"",
+      "tests/parity/search_history.py#Paste(\"alha\")",
+      "tests/parity/search_edits.py#\"edit-query\""
     ]
   },
   "tests-tests/tests/movement.rs:1112/search_enter_commits_preview_and_n_repeats_direction": {
@@ -32628,6 +34188,37 @@
       "tests/parity/source_actions.json#tests/movement.rs:paragraph_and_sentence_motions_are_visual_and_jump_aware",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/movement.rs:1286/search_highlights_visible_matches_and_nohlsearch_clears_them": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared search colors before and after :noh and :nohlsearch, explicit clears, repeated motions and the next edit. The attached checks include separate disabled and custom listener cases.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_views.py#\":nohlsearch",
+      "tests/parity/search_views.py#def colors(",
+      "tests/parity/search_events.py#\"explicit-twice\"",
+      "tests/parity/search_frames.py#\"hidden\""
+    ]
+  },
+  "tests-tests/tests/movement.rs:1315/search_uses_rust_regex_and_case_options": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Exercised Vim case options, Unicode and ASCII word searches, a digit pattern, named groups, invalid expressions and both directions. The index tests include changes to smart case between searches.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_status.py#PATTERNS =",
+      "tests/parity/search_status.py#def expressions(",
+      "tests/parity/search_edits.py#\"case-plain\"",
+      "tests/parity/search_edits.py#\"search.smartcase=true\"",
+      "tests/search.k1#prior-queries-never-cross-a-buffer-revision-or-case-change"
     ]
   },
   "tests-tests/tests/movement.rs:1359/test_search_word_under_cursor_keeps_underscore_in_keyword": {
@@ -33380,6 +34971,734 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/multi_cursor.rs:130/o_flips_each_extend_mode_anchor": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:147/ctrl_n_promotes_each_vertical_cursor_to_its_word": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared counted vertical cursors in both directions, short and blank rows, tabs, promotion to words and boundary stops. Checked key states and writes through direct and mapped keys on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"boundary\"",
+      "tests/parity/multi_cursor.py#\"direction\"",
+      "tests/parity/multi_cursor.py#\"blank\"",
+      "tests/parity/multi_cursor.py#\"tabs\"",
+      "tests/parity/multi_cursor_writes.py#\"promote\"",
+      "tests/parity/multi_cursor_writes.py#\"count-end\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-up\"",
+      "tests/parity/multi_cursor_writes.py#\"count-short\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:158/extend_mode_moves_by_grapheme_and_selects_complete_unicode_clusters": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:169/ctrl_down_skips_shorter_lines_and_inserts_at_each_vertical_cursor": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared counted vertical cursors in both directions, short and blank rows, tabs, promotion to words and boundary stops. Checked key states and writes through direct and mapped keys on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"boundary\"",
+      "tests/parity/multi_cursor.py#\"direction\"",
+      "tests/parity/multi_cursor.py#\"blank\"",
+      "tests/parity/multi_cursor.py#\"tabs\"",
+      "tests/parity/multi_cursor_writes.py#\"promote\"",
+      "tests/parity/multi_cursor_writes.py#\"count-end\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-up\"",
+      "tests/parity/multi_cursor_writes.py#\"count-short\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:190/vertical_cursor_direction_changes_activate_existing_cursors_before_adding": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared counted vertical cursors in both directions, short and blank rows, tabs, promotion to words and boundary stops. Checked key states and writes through direct and mapped keys on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"boundary\"",
+      "tests/parity/multi_cursor.py#\"direction\"",
+      "tests/parity/multi_cursor.py#\"blank\"",
+      "tests/parity/multi_cursor.py#\"tabs\"",
+      "tests/parity/multi_cursor_writes.py#\"promote\"",
+      "tests/parity/multi_cursor_writes.py#\"count-end\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-up\"",
+      "tests/parity/multi_cursor_writes.py#\"count-short\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:209/ctrl_up_orders_cursors_by_document_position": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared counted vertical cursors in both directions, short and blank rows, tabs, promotion to words and boundary stops. Checked key states and writes through direct and mapped keys on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"boundary\"",
+      "tests/parity/multi_cursor.py#\"direction\"",
+      "tests/parity/multi_cursor.py#\"blank\"",
+      "tests/parity/multi_cursor.py#\"tabs\"",
+      "tests/parity/multi_cursor_writes.py#\"promote\"",
+      "tests/parity/multi_cursor_writes.py#\"count-end\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-up\"",
+      "tests/parity/multi_cursor_writes.py#\"count-short\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:222/vertical_cursors_include_empty_lines_at_column_zero": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared counted vertical cursors in both directions, short and blank rows, tabs, promotion to words and boundary stops. Checked key states and writes through direct and mapped keys on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"boundary\"",
+      "tests/parity/multi_cursor.py#\"direction\"",
+      "tests/parity/multi_cursor.py#\"blank\"",
+      "tests/parity/multi_cursor.py#\"tabs\"",
+      "tests/parity/multi_cursor_writes.py#\"promote\"",
+      "tests/parity/multi_cursor_writes.py#\"count-end\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-up\"",
+      "tests/parity/multi_cursor_writes.py#\"count-short\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:236/vertical_cursors_preserve_display_columns_across_tabs_and_spaces": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared counted vertical cursors in both directions, short and blank rows, tabs, promotion to words and boundary stops. Checked key states and writes through direct and mapped keys on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"boundary\"",
+      "tests/parity/multi_cursor.py#\"direction\"",
+      "tests/parity/multi_cursor.py#\"blank\"",
+      "tests/parity/multi_cursor.py#\"tabs\"",
+      "tests/parity/multi_cursor_writes.py#\"promote\"",
+      "tests/parity/multi_cursor_writes.py#\"count-end\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-up\"",
+      "tests/parity/multi_cursor_writes.py#\"count-short\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:251/vertical_cursor_at_a_document_boundary_is_a_noop": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared counted vertical cursors in both directions, short and blank rows, tabs, promotion to words and boundary stops. Checked key states and writes through direct and mapped keys on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"boundary\"",
+      "tests/parity/multi_cursor.py#\"direction\"",
+      "tests/parity/multi_cursor.py#\"blank\"",
+      "tests/parity/multi_cursor.py#\"tabs\"",
+      "tests/parity/multi_cursor_writes.py#\"promote\"",
+      "tests/parity/multi_cursor_writes.py#\"count-end\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-up\"",
+      "tests/parity/multi_cursor_writes.py#\"count-short\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:263/ctrl_n_change_types_at_each_selected_occurrence_as_one_undo": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Used the Mac editor keys i, a and c across selected occurrences. Compared insertion sites and Unicode writes, then checked the undo state for the group.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"insert\":",
+      "tests/parity/multi_cursor_writes.py#\"append\":",
+      "tests/parity/multi_cursor_writes.py#\"change-wide\":",
+      "tests/parity/multi_cursor.py#\"word\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:282/visual_ctrl_n_uses_the_exact_selection_and_adds_the_next_occurrence": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked forward and reverse Visual seeds, multiline selections and restoring the original selection with gv. An overlapping earlier match must not replace the selected seed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"backward\"",
+      "tests/parity/multi_cursor_writes.py#\"multiline\"",
+      "tests/parity/multi_cursor_writes.py#\"seed\"",
+      "tests/parity/multi_cursor.py#\"touching\"",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:305/visual_ctrl_n_skips_literal_matches_that_split_graphemes": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Tested overlapping Unicode matches, including a flag, a skin tone, a combining mark and a joined family. Compared forward and reverse selection, the changed files and undo against the Mac terminal.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"edge-flag\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-family\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-backward\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-accent\"",
+      "tests/parity/multi_cursor_writes.py#\"edge-tone\"",
+      "tests/vim-multi.k1#a-partial-match-can-overlap-the-next-complete-occurrence",
+      "tests/vim-multi.k1#literal-matches-must-not-split-combining-characters"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:326/visual_ctrl_n_preserves_the_visual_seed_for_gv": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked forward and reverse Visual seeds, multiline selections and restoring the original selection with gv. An overlapping earlier match must not replace the selected seed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"backward\"",
+      "tests/parity/multi_cursor_writes.py#\"multiline\"",
+      "tests/parity/multi_cursor_writes.py#\"seed\"",
+      "tests/parity/multi_cursor.py#\"touching\"",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:348/visual_ctrl_n_keeps_multiline_selections_in_visual_mode": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked forward and reverse Visual seeds, multiline selections and restoring the original selection with gv. An overlapping earlier match must not replace the selected seed.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"backward\"",
+      "tests/parity/multi_cursor_writes.py#\"multiline\"",
+      "tests/parity/multi_cursor_writes.py#\"seed\"",
+      "tests/parity/multi_cursor.py#\"touching\"",
+      "tests/vim-multi.k1#a-visual-seed-takes-precedence-over-earlier-overlapping-hits"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:362/ctrl_n_wraps_without_adding_duplicate_selections": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Ctrl-N, n and N with active selection counts and wraparound. Checked a mapped SelectNextOccurrence and a previous hit through N, then saved the result and undid it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"wrap\"",
+      "tests/parity/multi_cursor_writes.py#\"next-prev\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-match\"",
+      "tests/parity/multi_cursor_writes.py#\"word-boundaries\"",
+      "tests/parity/multi_cursor.py#\"sparse\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:378/multi_cursor_insert_supports_backspace_and_paste": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Used a private protocol v5 clipboard on Mac. Pasted at vertical cursors, removed a combining sequence with Backspace, changed clipboard contents, pasted again and typed. Verified ordered reads and the exact file before and after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-down-erase\"",
+      "tests/parity/vim_clipboard.py#\"multi-down-again\"",
+      "tests/parity/vim_clipboard.py#\"multi-paste-wide\"",
+      "tests/parity/multi_cursor_writes.py#\"change-input\"",
+      "tests/parity/multi_cursor_writes.py#\"input-grapheme\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:398/multi_cursor_i_inserts_at_each_selection_start_as_one_undo": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Used the Mac editor keys i, a and c across selected occurrences. Compared insertion sites and Unicode writes, then checked the undo state for the group.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"insert\":",
+      "tests/parity/multi_cursor_writes.py#\"append\":",
+      "tests/parity/multi_cursor_writes.py#\"change-wide\":",
+      "tests/parity/multi_cursor.py#\"word\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:419/multi_cursor_a_appends_to_each_selection_end_as_one_undo": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Used the Mac editor keys i, a and c across selected occurrences. Compared insertion sites and Unicode writes, then checked the undo state for the group.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"insert\":",
+      "tests/parity/multi_cursor_writes.py#\"append\":",
+      "tests/parity/multi_cursor_writes.py#\"change-wide\":",
+      "tests/parity/multi_cursor.py#\"word\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:43/shift_arrows_expand_vertical_cursors_like_visual_multi": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:441/overlapping_destructive_selections_edit_their_union_once": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked editing at coincident and adjacent points and deleting the union of overlapping ranges. Compared the active selection, following Insert text and undo across multiple rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"anchor\"",
+      "tests/parity/multi_cursor.py#\"adjacent\"",
+      "tests/parity/multi_cursor.py#\"overlap\"",
+      "tests/parity/vim_clipboard.py#\"multi-coincident\"",
+      "tests/parity/vim_clipboard.py#\"multi-adjacent\"",
+      "tests/parity/vim_clipboard.py#\"multi-change\"",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:456/multi_cursor_backspace_and_paste_respect_grapheme_boundaries": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Used a private protocol v5 clipboard on Mac. Pasted at vertical cursors, removed a combining sequence with Backspace, changed clipboard contents, pasted again and typed. Verified ordered reads and the exact file before and after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-down-erase\"",
+      "tests/parity/vim_clipboard.py#\"multi-down-again\"",
+      "tests/parity/vim_clipboard.py#\"multi-paste-wide\"",
+      "tests/parity/multi_cursor_writes.py#\"change-input\"",
+      "tests/parity/multi_cursor_writes.py#\"input-grapheme\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:480/extending_coincident_cursors_keeps_the_second_cursor_active": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked editing at coincident and adjacent points and deleting the union of overlapping ranges. Compared the active selection, following Insert text and undo across multiple rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"anchor\"",
+      "tests/parity/multi_cursor.py#\"adjacent\"",
+      "tests/parity/multi_cursor.py#\"overlap\"",
+      "tests/parity/vim_clipboard.py#\"multi-coincident\"",
+      "tests/parity/vim_clipboard.py#\"multi-adjacent\"",
+      "tests/parity/vim_clipboard.py#\"multi-change\"",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:501/multi_cursor_navigation_wraps_and_reports_the_active_selection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Ctrl-N, n and N with active selection counts and wraparound. Checked a mapped SelectNextOccurrence and a previous hit through N, then saved the result and undid it.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"wrap\"",
+      "tests/parity/multi_cursor_writes.py#\"next-prev\"",
+      "tests/parity/multi_cursor_writes.py#\"mapped-count-match\"",
+      "tests/parity/multi_cursor_writes.py#\"word-boundaries\"",
+      "tests/parity/multi_cursor.py#\"sparse\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:525/q_skips_in_the_last_direction_and_shift_q_removes_the_active_selection": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:546/skipped_occurrences_are_excluded_from_the_following_edit": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Exercised q, Q and Escape on Mac. Checked skipping after selecting all matches, removing the first active range, changing direction, clearing the last selection and which occurrences the next edit touched.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-remove-first\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-full\"",
+      "tests/parity/vim_clipboard.py#\"multi-remove-next\"",
+      "tests/parity/multi_cursor_writes.py#\"back-remove\"",
+      "tests/parity/multi_cursor_writes.py#\"skip\"",
+      "tests/parity/multi_cursor_writes.py#\"clear\"",
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:562/multi_cursor_navigation_does_not_replace_normal_search_state": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "After a word or prompt search, entered multiple selection, navigated, exited and repeated the original search. Matched the first reply for each key, next replacement and both saved files with the stock, disabled and custom listeners.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_frames.py#\"next\":",
+      "tests/parity/search_frames.py#\"back\":",
+      "tests/parity/search_frames.py#\"prompt\":",
+      "tests/parity/search_frames.py#\"two\":",
+      "tests/parity/search_frames.py#case = Case"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:583/d_deletes_selected_occurrences_into_the_default_register_as_one_undo": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim d and x through the Mac editor. Checked the unnamed register, ordered clipboard events and which bytes a subsequent paste and undo restored. Used an isolated clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-ordered-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-black-hole\"",
+      "tests/parity/vim_clipboard.py#\"multi-x\"",
+      "tests/parity/multi_cursor_writes.py#\"delete\"",
+      "tests/parity/multi_cursor_writes.py#\"black-hole\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:607/x_deletes_selected_occurrences_without_replacing_the_default_register": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim d and x through the Mac editor. Checked the unnamed register, ordered clipboard events and which bytes a subsequent paste and undo restored. Used an isolated clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-ordered-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-black-hole\"",
+      "tests/parity/vim_clipboard.py#\"multi-x\"",
+      "tests/parity/multi_cursor_writes.py#\"delete\"",
+      "tests/parity/multi_cursor_writes.py#\"black-hole\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:61/tab_enters_extend_mode_and_tab_again_collapses_at_each_head": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:629/deleting_adjacent_selections_merges_the_collapsed_cursors": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked editing at coincident and adjacent points and deleting the union of overlapping ranges. Compared the active selection, following Insert text and undo across multiple rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"anchor\"",
+      "tests/parity/multi_cursor.py#\"adjacent\"",
+      "tests/parity/multi_cursor.py#\"overlap\"",
+      "tests/parity/vim_clipboard.py#\"multi-coincident\"",
+      "tests/parity/vim_clipboard.py#\"multi-adjacent\"",
+      "tests/parity/vim_clipboard.py#\"multi-change\"",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:644/deleted_selections_leave_editable_cursors_across_lines": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked editing at coincident and adjacent points and deleting the union of overlapping ranges. Compared the active selection, following Insert text and undo across multiple rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"anchor\"",
+      "tests/parity/multi_cursor.py#\"adjacent\"",
+      "tests/parity/multi_cursor.py#\"overlap\"",
+      "tests/parity/vim_clipboard.py#\"multi-coincident\"",
+      "tests/parity/vim_clipboard.py#\"multi-adjacent\"",
+      "tests/parity/vim_clipboard.py#\"multi-change\"",
+      "tests/vim-multi.k1#overlapping-selections-delete-their-union-in-one-transaction"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:666/p_and_shift_p_replace_selected_occurrences_and_reselect_them": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared p and P over ranges and collapsed cursors using the internal multi-selection actions. Inspected both file versions and the following operation. Multiline highlights use independent checks for the reference display differences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"paste-after\"",
+      "tests/parity/multi_cursor_writes.py#\"paste-before\"",
+      "tests/parity/multi_cursor_writes.py#\"register\"",
+      "tests/parity/vim_clipboard.py#\"multi-two-lines\"",
+      "tests/parity/vim_clipboard.py#\"multi-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-tail\"",
+      "tests/parity/vim_clipboard.py#def selected_rows"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:692/p_and_shift_p_paste_after_and_before_collapsed_cursors": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared p and P over ranges and collapsed cursors using the internal multi-selection actions. Inspected both file versions and the following operation. Multiline highlights use independent checks for the reference display differences.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor_writes.py#\"paste-after\"",
+      "tests/parity/multi_cursor_writes.py#\"paste-before\"",
+      "tests/parity/multi_cursor_writes.py#\"register\"",
+      "tests/parity/vim_clipboard.py#\"multi-two-lines\"",
+      "tests/parity/vim_clipboard.py#\"multi-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-tail\"",
+      "tests/parity/vim_clipboard.py#def selected_rows"
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:716/multi_cursor_delete_payloads_survive_clipboard_sync_and_paste_in_order": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim d and x through the Mac editor. Checked the unnamed register, ordered clipboard events and which bytes a subsequent paste and undo restored. Used an isolated clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-ordered-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-delete\"",
+      "tests/parity/vim_clipboard.py#\"multi-black-hole\"",
+      "tests/parity/vim_clipboard.py#\"multi-x\"",
+      "tests/parity/multi_cursor_writes.py#\"delete\"",
+      "tests/parity/multi_cursor_writes.py#\"black-hole\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:739/blockwise_payload_mismatch_preserves_unmatched_selected_regions": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked unequal block payloads, linewise puts with several cursors on one line and a private clipboard that changed after a deletion. Compared the ordered events, following edit, saves and undo on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-short-point\"",
+      "tests/parity/vim_clipboard.py#\"multi-short-range\"",
+      "tests/parity/vim_clipboard.py#\"multi-same-text\"",
+      "tests/parity/vim_clipboard.py#\"multi-line-register\"",
+      "tests/parity/vim_clipboard.py#\"changed\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:758/blockwise_payload_mismatch_inserts_nothing_at_extra_collapsed_cursors": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked unequal block payloads, linewise puts with several cursors on one line and a private clipboard that changed after a deletion. Compared the ordered events, following edit, saves and undo on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-short-point\"",
+      "tests/parity/vim_clipboard.py#\"multi-short-range\"",
+      "tests/parity/vim_clipboard.py#\"multi-same-text\"",
+      "tests/parity/vim_clipboard.py#\"multi-line-register\"",
+      "tests/parity/vim_clipboard.py#\"changed\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:778/external_clipboard_changes_replace_structured_multi_cursor_payloads": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked unequal block payloads, linewise puts with several cursors on one line and a private clipboard that changed after a deletion. Compared the ordered events, following edit, saves and undo on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-short-point\"",
+      "tests/parity/vim_clipboard.py#\"multi-short-range\"",
+      "tests/parity/vim_clipboard.py#\"multi-same-text\"",
+      "tests/parity/vim_clipboard.py#\"multi-line-register\"",
+      "tests/parity/vim_clipboard.py#\"changed\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:799/linewise_register_pastes_once_per_selected_region_and_merges_same_line_cursors": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked unequal block payloads, linewise puts with several cursors on one line and a private clipboard that changed after a deletion. Compared the ordered events, following edit, saves and undo on Mac.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-short-point\"",
+      "tests/parity/vim_clipboard.py#\"multi-short-range\"",
+      "tests/parity/vim_clipboard.py#\"multi-same-text\"",
+      "tests/parity/vim_clipboard.py#\"multi-line-register\"",
+      "tests/parity/vim_clipboard.py#\"changed\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:820/y_yanks_ordered_unicode_regions_and_collapses_to_their_starts": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked ordering, Unicode payloads and skipped matches for multi-selection yanks through Vim keys. Verified the following put and that undo still reaches the preceding text edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-ordered-yank\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-yank\"",
+      "tests/parity/multi_cursor_writes.py#\"yank-put\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:849/yanked_multi_cursor_payloads_paste_back_in_region_order": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked ordering, Unicode payloads and skipped matches for multi-selection yanks through Vim keys. Verified the following put and that undo still reaches the preceding text edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-ordered-yank\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-yank\"",
+      "tests/parity/multi_cursor_writes.py#\"yank-put\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:86/extend_mode_supports_word_and_line_motions": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Compared Vim Tab, Shift arrows, o and word and line motions through the editor keys on Mac. Checked the selections and carets, then changed text and undid it. Internal actions were exercised through those keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/multi_cursor.py#\"extend\"",
+      "tests/parity/multi_cursor.py#\"selected_motion\"",
+      "tests/parity/multi_cursor.py#\"graphemes\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-right\"",
+      "tests/parity/multi_cursor_writes.py#\"shift-left\"",
+      "tests/parity/multi_cursor_writes.py#\"word-step\"",
+      "tests/parity/multi_cursor_writes.py#\"flip\"",
+      "tests/parity/multi_cursor_writes.py#\"cluster\""
+    ]
+  },
+  "tests-tests/tests/multi_cursor.rs:866/y_respects_skipped_regions_and_does_not_create_an_undo_entry": {
+    "k1": "9df9c395b8440c4af9a5316a40a23fa5f6ecb6ed",
+    "note": "Checked ordering, Unicode payloads and skipped matches for multi-selection yanks through Vim keys. Verified the following put and that undo still reaches the preceding text edit.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/vim_clipboard.py#\"multi-ordered-yank\"",
+      "tests/parity/vim_clipboard.py#\"multi-skip-yank\"",
+      "tests/parity/multi_cursor_writes.py#\"yank-put\"",
+      "tests/parity/multi_cursor.py#\"unicode\""
+    ]
+  },
   "tests-tests/tests/notifications.rs:33/actionable_inbox_routes_real_keys_through_search_and_dismissal": {
     "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
     "note": "Opened history from a message and by command on Mac. Search, dismissal, new issues, copying to a register and reopening were among 392 screens and three register saves versus isolated 80d. The driver substitutes elapsed timestamps.",
@@ -33393,6 +35712,164 @@
       "tests/parity/messages.py#\"notice-click\"",
       "tests/parity/messages.py#\"search\"",
       "tests/parity/messages.py#\"copy-unicode\""
+    ]
+  },
+  "tests-tests/tests/search_history.rs:111/search_history_filters_by_prefix_and_restores_the_original_draft": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared forward, backward and command history in independent session owners. Exercised prefix recall, draft restoration, editing, backspace and first-line-only paste. Checked every frame and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"shared\"",
+      "tests/parity/search_history.py#\"prefix\"",
+      "tests/parity/search_history.py#\"left\"",
+      "tests/parity/search_history.py#\"typed\", \"x\"",
+      "tests/parity/search_history.py#Paste(\"x\\nignored\")"
+    ]
+  },
+  "tests-tests/tests/search_history.rs:134/search_history_edits_start_a_new_prefix_session": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared forward, backward and command history in independent session owners. Exercised prefix recall, draft restoration, editing, backspace and first-line-only paste. Checked every frame and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"shared\"",
+      "tests/parity/search_history.py#\"prefix\"",
+      "tests/parity/search_history.py#\"left\"",
+      "tests/parity/search_history.py#\"typed\", \"x\"",
+      "tests/parity/search_history.py#Paste(\"x\\nignored\")"
+    ]
+  },
+  "tests-tests/tests/search_history.rs:157/recalled_search_previews_and_commits_in_the_current_direction": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Followed repeated history navigation in both directions and with incremental search disabled. A manual preview survives recalling the same pattern. For Enter after manual selection, checked the committed match, replacement and undo against a separate sequence using n.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"inverse\"",
+      "tests/parity/search_history.py#\"disabled\"",
+      "tests/parity/search_history.py#\"unchanged\"",
+      "tests/parity/search_history.py#\"recall\"",
+      "tests/parity/search_history.py#\"no-preview\"",
+      "tests/search.k1#accepting-a-search-keeps-the-hit-selected-by-hand"
+    ]
+  },
+  "tests-tests/tests/search_history.rs:188/unchanged_history_recall_preserves_manual_preview_navigation": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Followed repeated history navigation in both directions and with incremental search disabled. A manual preview survives recalling the same pattern. For Enter after manual selection, checked the committed match, replacement and undo against a separate sequence using n.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"inverse\"",
+      "tests/parity/search_history.py#\"disabled\"",
+      "tests/parity/search_history.py#\"unchanged\"",
+      "tests/parity/search_history.py#\"recall\"",
+      "tests/parity/search_history.py#\"no-preview\"",
+      "tests/search.k1#accepting-a-search-keeps-the-hit-selected-by-hand"
+    ]
+  },
+  "tests-tests/tests/search_history.rs:202/search_history_respects_disabled_incremental_search": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Followed repeated history navigation in both directions and with incremental search disabled. A manual preview survives recalling the same pattern. For Enter after manual selection, checked the committed match, replacement and undo against a separate sequence using n.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"inverse\"",
+      "tests/parity/search_history.py#\"disabled\"",
+      "tests/parity/search_history.py#\"unchanged\"",
+      "tests/parity/search_history.py#\"recall\"",
+      "tests/parity/search_history.py#\"no-preview\"",
+      "tests/search.k1#accepting-a-search-keeps-the-hit-selected-by-hand"
+    ]
+  },
+  "tests-tests/tests/search_history.rs:218/submitted_searches_persist_but_cancelled_and_empty_drafts_do_not": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Checked that submitted searches persist and cancelled changes leave only the submitted patterns in preferences. The attached comparisons also cover cancellation, empty drafts and edits to recalled entries.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/prompt_test.py#test_search_history_and_edited_recall",
+      "tests/parity/search_history.py#\"shared\"",
+      "tests/parity/search_history.py#\"prefix\"",
+      "tests/parity/search_history.py#\"cancel\""
+    ]
+  },
+  "tests-tests/tests/search_history.rs:252/middle_of_line_search_edits_preview_and_cancel_restore_origin": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared the search line and the caret after moving into the middle of a draft, inserting a missing letter and cancelling. Checked the next write against the original location.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"middle\"",
+      "tests/parity/search_history.py#Paste(\"alha\")",
+      "tests/parity/search_edits.py#\"edit-query\""
+    ]
+  },
+  "tests-tests/tests/search_history.rs:267/reopening_an_ex_prompt_starts_an_editable_draft": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Reopened Ex after Escape, a backspace in an empty draft, Enter or a whitespace-only command. Moved inside a Unicode draft, edited and cancelled it. Compared all input frames and the later file and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"ex-caret\"",
+      "tests/parity/search_history.py#edit(\"ex-\" + label",
+      "tests/parity/search_history.py#\"abandon\"",
+      "tests/parity/search_history.py#\"spaces\", (\"   \\r\""
+    ]
+  },
+  "tests-tests/tests/search_history.rs:290/command_caret_edits_the_draft_and_escape_preserves_the_buffer": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Reopened Ex after Escape, a backspace in an empty draft, Enter or a whitespace-only command. Moved inside a Unicode draft, edited and cancelled it. Compared all input frames and the later file and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"ex-caret\"",
+      "tests/parity/search_history.py#edit(\"ex-\" + label",
+      "tests/parity/search_history.py#\"abandon\"",
+      "tests/parity/search_history.py#\"spaces\", (\"   \\r\""
+    ]
+  },
+  "tests-tests/tests/search_history.rs:80/search_history_is_shared_by_both_prompts_and_separate_from_commands": {
+    "k1": "e76d5827d46a8b767d20eee98e31354c15e9584f",
+    "note": "Compared forward, backward and command history in independent session owners. Exercised prefix recall, draft restoration, editing, backspace and first-line-only paste. Checked every frame and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/search_history.py#\"shared\"",
+      "tests/parity/search_history.py#\"prefix\"",
+      "tests/parity/search_history.py#\"left\"",
+      "tests/parity/search_history.py#\"typed\", \"x\"",
+      "tests/parity/search_history.py#Paste(\"x\\nignored\")"
     ]
   },
   "tests-tests/tests/self_check.rs:20/self_check_reports_every_bundled_plugin_and_finishes_with_success": {
