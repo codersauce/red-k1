@@ -288,6 +288,10 @@ In a separate six-suite run against `7f2a213e0d81`, the same archive passed 42 o
 
 Static x64 checks passed for the Windows console (`5f21bb95f819`) and desktop (`ce5fd01c4d0a`), and for the Intel Mac terminal (`4fa36b52faee`) and desktop (`f105549caba5`). These checks did not launch those binaries.
 
+**Windows under Wine 8.** An offline guest ran the unchanged `e0b3516e` Windows pair after verifying seven hashes. The standard tool checks, private console, Helix filters, self-check, workers, 19 plugin tests and 26-folder cleanup passed. Across three restarts the starting, previous and latest generations were `1/1/2`, `2/3/4` and `4/4/5`. A 1,010-byte draft stayed intact and names differing by case stayed distinct.
+
+The host verified the 1072×634 frame (`02e33002b95a`) and 160×168 picture (`d9eb52c5b41e`), including seams, transparency and colors. These checks did not exercise Visual Block insertion specifically or native Windows.
+
 ### Keeping the first input while a Lua listener registers
 
 At `1f5f445e` (tree `e25614f09739`), K1 retains early input for the initial configured Lua worker, window and document generation. After registration, the bounded queue accepts input only for declared listeners. Before dispatch, K1 [checks the subscription and the original view](architecture.md#memory-ownership) again. A stale startup observation can record an event in the plugin’s shared settings but cannot edit the document, move the cursor or write workspace history.
