@@ -214,6 +214,12 @@ Longer lines exposed display differences outside the 194 permanent histories. In
 
 The earlier [wrapped jumps](../tests/parity/wrapped_jumps.py) comparison against the original terminal covered a different set of 162 histories. It matched 806 screens directly, with two separate controls, 324 writes per editor and four extra Rust writes.
 
+Before an internal field rename, a separate Mac development comparison against `7f2a213e0d81` passed 31 groups. These comprised seven editor view groups, six Vim window groups, 15 Helix window groups and three window preference groups. The 31 Vim histories matched 202 screens directly with two separate guard checks and 62 saves per editor. The 88 Helix histories matched 1,024 screens and 172 saves per editor.
+
+**Apple Silicon archive.** The frozen `f34e036e` build (terminal SHA-256 prefix `a7a10fc68f58`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,221 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips in 286.096 seconds. Strict signature verification and hidden AppKit checks passed, including input, wheel movement and a 1080×680 capture. The benchmark took 1,922 ms for 100,000 moves and redraws. A Debian guest and a Rust build overlapped validation.
+
+With `split_keep_view` enabled, the frozen terminal passed all 22 groups against the isolated #611 build (`c2b11966b4c3`). The same 194 histories matched 4,467 styled grids and 388 writes per editor.
+
 ### Counting Vim puts from named registers
 
 At `d3c02a25` (tree `cdc565f5`), named register prefixes remain opt-in through `vim_register_prefix = true`. Counts on the two sides of the register name multiply. In an eight-line file, `2"b2dd` now deletes four lines into register `b`. The earlier K1 build deleted all eight.
@@ -1937,6 +1943,8 @@ At 13:55:04–13:56:01 UTC on December 25, the Rust source review covered three 
 - [PR #611](https://github.com/codersauce/red/pull/611) (`c5a0879d`) changed cursor and view handling when splitting the same buffer and the scroll margin in short windows.
 
 The configured registry still lacked `detty` 0.2.0 at `c5a0879d`, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Nine of the 11 tracked reports remained closed. Only #551 and #552 were open. The editor comparison target stayed at `80d78e10`.
+
+The 14:55:02–14:55:15 UTC recheck on December 25 found main still at `c5a0879d`. The locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` at `c5a0879d`. The 11 tracked reports were unchanged.
 
 ### Editing a multiline draft
 
