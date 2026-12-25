@@ -210,6 +210,8 @@ The optimized Mac development build passed self-check, `make check`, 28 focused 
 
 The full [terminal graphics comparison](../tests/parity/terminal_graphics.py) used only `7f2a213e0d81`. It covered three startup cases with two corrections, six saves, six exact undos and four cell sizes. Kitty matched 63 of 76 stages directly. The controls checked one split, two crops and ten tmux stages. iTerm2 matched 49 stages with one sizing control and Sixel matched 15 with 35 sizing controls. Twelve mode and shutdown cases matched directly, with a separate fallback check for an unconfirmed viewer. Three invalid images showed errors without sending pixels.
 
+The clean Apple Silicon archive at `d0741246` (terminal SHA-256 prefix `e05150fdc9ac`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,262 tests in each ordinary, optimized and sanitizer run. The process suite passed 679 with three skips in 343.224 seconds. Strict signature verification and hidden AppKit checks passed for text input, native keys, selection and wheel movement with a 1080×680 capture. The benchmark took 2,031 ms for 100,000 moves and redraws with a guest and other checks active.
+
 ### Moving the Vim cursor while a completion menu is open
 
 At `a8c55cdf` (tree `c4239829`), the completion menu keeps its filter during Left, Right, Home and End. K1 accepts only a suggestion whose edit target is still current. If the cursor moves across existing text and the user types, the replacement range cannot expand to cover that text. Ctrl-Space requests a fresh list at the new position.
