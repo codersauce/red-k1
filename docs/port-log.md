@@ -1253,6 +1253,10 @@ The 08:54:52–08:55:46 UTC source review on December 25 verified four commit ha
 
 The configured Cargo registry lacked `detty` at `0b7d9509`, whose lockfile specifies 0.2.0. The earlier locked checks still lacked `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Nine of the 11 reports were closed and #551 and #552 remained open. The comparison target stayed at `80d78e10`.
 
+At 09:55:00–09:55:47 UTC on December 25, Rust Red’s main branch was at `79fee143` ([PR #603](https://github.com/codersauce/red/pull/603)), one commit and seven changed files beyond `0b7d9509`. The Rust change blocks OSC 52 clipboard writes while the Agent controls a shared terminal. After control returns, writes stay blocked until the user runs a command. This was a Rust source review only.
+
+The configured registry still lacked `detty` 0.2.0 at `0b7d9509` and `79fee143`, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Only #551 and #552 remained open among the 11 reports. The editor comparison target stayed at `80d78e10`.
+
 ### Editing a multiline draft
 
 At `6b20c5e` (tree `ed63faa7`), Alt-Enter, Shift-Enter and Ctrl-J insert a line break in a docked draft. In Insert mode, Left and Right cross line breaks in drafts and stop at line ends in ordinary files. The [focused tests](../tests/composer-history.k1) check both cursor behaviors and undo each newline shortcut in one step.
