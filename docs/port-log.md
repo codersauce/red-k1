@@ -207,6 +207,8 @@ The two purge cases matched ten of 12 replies directly against each of complete 
 
 The Rust build used only the `e38fde0e` changes in `src/plugin/package.rs` and `src/preferences.rs` over `80d78e10`. The first patch did not apply near a newer damaged-package test. Adjusting two unchanged context lines for the adjacent test preserved all 167 added lines and the single removal. The resulting tree was `375cc01eaf79141f07f2e994959ba7300e2c9c32`. The Mac command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 133 seconds. The terminal SHA-256 was `fe049adc3f47a143cb64024f3d4ef7c0ad99e4d02829146028b3abce0f28345f`.
 
+The separate Rust library test build for #574 (`7cd3e55b8f53`) passed both selected tests, covering storage and actual package removal. The filter excluded 3,508 other tests.
+
 ### Isolating the Rust configuration changes for picker icons
 
 A separate Mac build used only the `src/config.rs` changes from [PR #589](https://github.com/codersauce/red/pull/589) (`9521de7c`) over `80d78e10`. The patch applied cleanly with 286 additions and seven deletions. The original Cargo files stayed unchanged. Tree `69be09ebf4329195d42fa7943a7e0d3338ea79cd` built in 109 seconds with the same locked offline release command. The terminal SHA-256 was `5cfdb4d4e5d26d5f5617eee5853aecc5962cdb99d56e18d276d01ba38acb158d`.
@@ -224,6 +226,10 @@ The first Mac development run passed 21 of 23 process tests. Two notices about m
 Four histories matched 21 of 21 styled screens per reference after seven separate default checks against complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. A strict sample of one history retained the two initial choice differences across four screens. Two optional icon probes were excluded.
 
 The complete terminal comparison also repeated 12 [package page histories](#opening-a-language-pack-review-from-a-binding) with 39 screens including four fallback cases, 29 CLI reports, 55 language setup screens and a local language pack cycle. It checked ten plugin records, nine tool records and eight approval records including two declined prompts.
+
+The frozen Apple Silicon archive at `592df8d6` (terminal SHA-256 prefix `5213c7d151d6`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,248 tests in each ordinary, optimized and sanitizer run. The process suite passed 666 with three skips in 319.492 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,089 ms for 100,000 moves and redraws with a guest and other checks active.
+
+The frozen terminal passed all four groups against `7f2a213e0d81`. The 12 package histories matched 39 styled screens, including the same four icon fallback cases. The four catalog histories matched 21 styled screens after seven independent checks of the initial selection.
 
 ### Opening a language pack review from a binding
 
