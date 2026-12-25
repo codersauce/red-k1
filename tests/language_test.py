@@ -354,6 +354,14 @@ class LanguageTest(unittest.TestCase):
                 self.assertEqual("LSP destinations" in "\n".join(frames[1][1][0]), case == "choices")
 
     @unittest.skipIf(sys.platform == "win32", "Uses temporary POSIX server launchers")
+    def test_startup_failures_leave_edits_and_recovery_available(self):
+        from parity.lsp_startup import trial
+
+        for case in ("repair", "denied", "session-exit", "session-reject"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix="rk-lsp-", dir="/tmp") as home:
+                trial(BINARY, False, Path(home).resolve() / "project", case)
+
+    @unittest.skipIf(sys.platform == "win32", "Uses temporary POSIX server launchers")
     def test_navigation_capability_depends_on_the_server_executable(self):
         from parity.hover_initialize import trial
 

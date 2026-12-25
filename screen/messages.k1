@@ -176,7 +176,7 @@ fn draw-issue(
       }
       continue
     }
-    if item.severity is :error and (item.issue.is-empty() or item.server.non-empty()) {
+    if item.severity is :error and (item.issue.is-empty() or not item.persistent) {
       if not item.read { missed = missed + 1 }
       if item.active() and (item.server.non-empty() or not item.read) { recent = :some item }
       continue

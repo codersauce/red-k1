@@ -17,7 +17,10 @@ ns for app {
     let row = self.messages.get(self.browser.selected).try
     if row.dismissed return :none
     if row.issue.starts-with("language-tool:") return :some row.issue.drop(14)
-    let server = row.server
+    self.server-language(row.server)
+  }
+
+  fn server-language(*self, server: string): ?string {
     if server.is-empty() return :none
     if server == "rust" return :some "rust"
     let match: ?string = :none

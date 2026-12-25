@@ -196,6 +196,71 @@
     assert-equals(lifetime/census/live, live)
   }
 
+  fn(test-runtime) startup-problems-outlive-transient-errors-until-the-matching-server-recovers() {
+    let live = lifetime/census/live
+    let a = editor/new()
+    let _ = a.install("example.txt", "unmodified\n", :none)
+    let log = a.messages.&
+    a.surface-size(96, 26)
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      a.server-unavailable("rust".copied(), "/one".copied(), "/tools/stub".copied(), "problem $i")
+      mem/current-arena().pop-to-mark(mark)
+    }
+    assert-equals(log.entries.len, 1)
+    let row = log.entries.[0].&
+    assert-equals(row.count, 32)
+    assert-equals(row.summary, ":LspStatus rust · stub unavailable")
+    assert(row.details.contains-string("problem 31") and row.details.contains-string("/tools/stub"))
+    let id = row.id
+    a.open-messages(false, id)
+    assert-equals(a.message-tools().!, "rust")
+    a.browser.close()
+    row.changed = 1
+    a.say("")
+    let view = editor/paint(a)
+    assert(view.row-text(25).starts-with("× :LspStatus rust · stub unavailable"))
+    assert(view.row-text(25).contains-string("[1 needs attention · :messages]"))
+    a.server-unavailable("rust", "/two", "stub", "unrelated")
+    a.server-unavailable("other", "/one", "stub", "not mapped")
+    log.server-error("lsp:request", "rust", "Formatting failed", "temporary")
+    log.entries.[3].changed = 1
+    log.first-transient = 1
+    assert(log.expire() and not log.expire())
+    assert-equals(log.first-transient, 0)
+    log.resolve-key(editor/server-key("rust", "/one"))
+    assert(log.get(id).!.dismissed)
+    assert(log.entries.[1].&.attention() and log.entries.[2].&.attention())
+    a.open-messages(false, log.entries.[2].id)
+    assert(a.message-tools().is-none())
+    a.browser.close()
+    assert(a.text().matches("unmodified\n"))
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, live)
+  }
+
+  fn(test-runtime) a-rejected-handshake-cannot-recover-from-a-second-frame-in-the-same-read() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("demo.txt", "plain", :none)
+    let s = lsp/server.0 | .{ lang = "rust", root = "/one" }
+    let input = s.child.incoming.&
+    defer input.destroy()
+    let reason = "configuration not ready\nsecond line"
+    let rejected = std/json/to-string(.{ id = 1, error = .{ code = -32002, message = reason } })
+    let success = std/json/to-string(.{ id = 1, result = .{ capabilities = .{ hoverProvider = true } } })
+    assert(input.append(lsp/frame(rejected)))
+    assert(input.append(lsp/frame(success)))
+    let tick = lsp/tick.0
+    assert(a.receive-language(s.&, tick.&))
+    assert-equals(tick.received, 1)
+    assert(s.failed and not s.ready)
+    let problem = a.messages.entries.[0].&
+    assert(problem.persistent and problem.details.contains-string(reason))
+    assert(not problem.summary.contains('\n'))
+    assert(a.msg.contains-string("configuration not ready second line"))
+  }
+
   fn(test-runtime) only-owned-errors-can-offer-language-tools() {
     let a = editor/new()
     defer editor/destroy(a)

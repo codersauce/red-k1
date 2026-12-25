@@ -160,9 +160,14 @@ let CAPABILITIES: json = std/json/to-value(
   }
 )
 
-fn tool-name(path: string, windows: bool): string {
+fn tool-file(path: string, windows: bool): string {
   if not windows return disk/basename(path)
-  disk/basename(path.map(fn c. if (c == '\\') '/' else c)).to-ascii-lower()
+  disk/basename(path.map(fn c. if (c == '\\') '/' else c))
+}
+
+fn tool-name(path: string, windows: bool): string {
+  let name = tool-file(path, windows)
+  if windows name.to-ascii-lower() else name
 }
 
 // Only the executable slot identifies a server. For rustup run, skip

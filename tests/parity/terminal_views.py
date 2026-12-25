@@ -4,7 +4,7 @@ import re
 import time
 
 
-def rendered(ed, condition):
+def rendered(ed, condition, *, width=96):
     """Wait for a fresh full frame even if an update started mid-row."""
     refresh = 0
     start = ed.rows
@@ -14,7 +14,7 @@ def rendered(ed, condition):
         if ed.rows > start and ed.rows in ed.lines and condition():
             return True
         if time.monotonic() >= refresh:
-            ed.resize(96 if ed.cols == 97 else 97, ed.rows + 1 if not refresh else ed.rows)
+            ed.resize(width if ed.cols == width + 1 else width + 1, ed.rows + 1 if not refresh else ed.rows)
             refresh = time.monotonic() + .12
         return False
 

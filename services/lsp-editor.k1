@@ -3,6 +3,10 @@ use std/json/json
 
 let LSP_DOCUMENT_BYTES: size = 8 * 1024 * 1024
 
+fn server-key(name: string, root: string): string {
+  "lsp-start:${std/json/to-string([name, root]: span[string])}"
+}
+
 ns for app {
   fn offer-server(*self, b: *item, language: string, command: string) {
     let key = "language-tool:$language"
@@ -145,15 +149,45 @@ ns for app {
         if explicit or self.extra-language-commands() self.say("Starting ${server.command}")
         :some server
       },
-      :err msg -> { self.warn(msg); self.failed-tool(route.language, msg); :none }
+      :err msg -> {
+        self.server-unavailable(lang, route.root, value/prop(spec, "command"), msg)
+        :none
+      }
     }
   }
 
-  fn failed-tool(*self, id: string, why: string) {
-    let local = value/field(value/nested(self.config, "languages", id), "lsp")
-    if local.get("command").is-none() return
-    self.messages.publish-keyed("language-tool:$id", "Red",
-      "Language server failed · $id · Enter for tools", why, :warning)
+  // The command and even the language ID can be shared by independent
+  // processes. Only an initialized replacement at this root clears the issue.
+  fn server-problem(*self, server: string, root: string, summary: string, details: string) {
+    let text = messages/one-line(messages/bounded(summary, messages/SUMMARY_LIMIT))
+    self.messages.publish-persistent(server-key(server, root), "Red", text, details, :error, server)
+    self.say("× $text")
+    self.message-style = :failure
+    self.error = true
+    self.clock.transient-message = std/time/read-cpu-counter()
+  }
+
+  fn server-unavailable(*self, server: string, root: string, command: string, reason: string) {
+    let prefix = "$command: "
+    let cause = if reason.starts-with(prefix) reason.drop(prefix.len()) else reason
+    let failure = "$server failed to start `$command`: $cause"
+    let details = "$failure. Workspace: $root. Check the command and run :languages reload."
+    let summary = details
+    if self.server-language(server) is :some language {
+      let tool = lsp/tool-file(command, params.windows)
+      let label = if tool.is-empty() "Language server" else tool
+      let remedy = if language.is-empty() ":LspStatus" else ":LspStatus $language"
+      summary = "$remedy · $label unavailable"
+    }
+    self.server-problem(server, root, summary, details)
+  }
+
+  fn server-stopped(*self, s: *lsp/server, why: string) {
+    s.failed = true
+    let failure = "Language server ${s.lang}:${s.root} stopped: LSP server error: $why"
+    let report = "$failure. Run :languages reload, repair its configuration, or disable it."
+    let line = s.child.stderr().split-once("\n").before
+    self.server-problem(s.lang, s.root, report, if line.is-empty() report else "$report\n$line")
   }
 
   fn stop-languages(*self) {
@@ -289,10 +323,11 @@ ns for app {
     let id = value/number(value/field(msg, "id"), 0)
     if id == 1 and not s.ready {
       if not s.initialized(msg) {
-        s.failed = true
-        self.warn("LSP initialization failed")
+        let reason = value/str(value/nested(msg, "error", "message"), "invalid or unsupported response")
+        self.server-stopped(s, "language server rejected initialization: $reason")
         return
       }
+      self.messages.resolve-key(server-key(s.lang, s.root))
       if self.shows-section("formatter") { let _ = self.refresh-indicators() }
       if self.extra-language-commands() self.say("${s.lang} language server ready")
       return
@@ -383,15 +418,14 @@ ns for app {
 
   fn receive-language(*self, s: *lsp/server, tick: *lsp/tick): bool {
     let update = false
-    while tick.received < lsp/MESSAGES_PER_TICK {
+    while (not s.failed) and tick.received < lsp/MESSAGES_PER_TICK {
       let mark = mem/current-arena().mark()
       defer mem/current-arena().pop-to-mark(mark)
       let message = if lsp/next(s.child.incoming.&) is {
         :ok :none -> { break },
         :ok :some msg -> msg,
         :err reason -> {
-          self.warn(reason)
-          s.failed = true
+          self.server-stopped(s, reason)
           return true
         }
       }
@@ -430,9 +464,8 @@ ns for app {
         // A noisy server yields first turn to its neighbor next time.
         if tick.received == lsp/MESSAGES_PER_TICK { self.next-server = (index + 1) % count }
       }
-      if (not s.ready) and std/time/elapsed-ms(s.started) > 15000 {
-        self.warn("Language server initialization timed out")
-        s.failed = true
+      if (not s.failed) and (not s.ready) and std/time/elapsed-ms(s.started) > 15000 {
+        self.server-stopped(s, "Language server initialization timed out")
       }
       if s.pending.id > 0 and std/time/elapsed-ms(s.pending.started) > 20000 {
         if s.pending.action is :code-actions { self.code-action-response(s, s.pending, :null) }
@@ -453,10 +486,11 @@ ns for app {
           self.messages.notice(:error, reason, reason)
           self.say("× $reason")
           self.error = true
-        } else {
-          let message = s.child.stderr().split-once("\n").before
-          if not s.failed self.warn("${s.command} stopped. $message")
-          self.failed-tool(s.language-id, "${s.command} stopped. $message")
+        } else if not s.failed {
+          let reason = if s.child.ended {
+            "${s.command} exited unexpectedly with exit status: ${s.child.status}"
+          } else "Lost connection to ${s.command}"
+          self.server-stopped(s, reason)
         }
         s.failed = true
         s.child.destroy()

@@ -433,6 +433,14 @@ and undo, including Markdown hard breaks, symlinks, Save As and mixed line endin
 
 Run `python3 tests/parity/multi_servers.py .cache/editor-update/target/release/red` with local recording servers and a disposable language pack. Check each recipient, URI, language ID, version, unsaved edit, save, undo and close. The tests reload settings while the draft is dirty and check Save As with a formatter on either server. [Ownership tests](../companions.k1) also move an active server between primary and companion slots while preserving its diagnostics and pending request.
 
+Run `python3 tests/parity/lsp_startup.py .cache/editor-update/target/release/red`
+to test startup in direct terminals and attached sessions. The fixture tries
+a missing executable, denied execution, immediate exit and a rejected
+initialization. Check the status line, message details and language tool
+selection. Repair a missing command during an edit and check that the new
+server sees the draft. Each run also checks explicit saves, undo and the
+original settings file.
+
 Run `python3 tests/parity/lsp_ping.py .cache/editor-update/target/release/red`
 to compare a user-defined `DoPing` binding. The local servers record
 the exact query and request ID. Check that only one ready server gets

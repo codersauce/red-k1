@@ -227,7 +227,10 @@ def main(case):
             continue
         request = {"id": msg["id"]}
         if method == "initialize":
-            request["result"] = capabilities(case)
+            if case == "reject-initialize":
+                request["error"] = dict(code=-32002, message="configuration not ready")
+            else:
+                request["result"] = capabilities(case)
         elif method.startswith("textDocument/"):
             action = method.split("/")[1]
             if case in ("hold", "hold-empty", "hold-error") or (case == "hold-types" and action == "typeDefinition"):

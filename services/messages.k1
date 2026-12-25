@@ -107,13 +107,19 @@ ns for store {
   // Plugin issue keys are private to their owner. Replacing an issue
   // keeps its ID so an open message browser still points to the remedy.
   fn publish-issue(*self, owner: string, name: string, key: string, summary: string, details: string): bool {
-    self.retain-issue(std/json/to-string([owner, key]: span[string]), name, summary, details, :error, "")
+    self.retain-issue(std/json/to-string([owner, key]: span[string]), name, summary, details, :error, "", persistent = true)
   }
 
   // Editor keys are never JSON pairs, so a plugin cannot acknowledge
   // or overwrite a warning raised by the file watcher.
   fn publish-keyed(*self, id: string, name: string, summary: string, details: string, level: severity) {
-    if self.retain-issue(id, name, summary, details, level, "") self.clear-overflow()
+    self.publish-persistent(id, name, summary, details, level, "")
+  }
+
+  fn publish-persistent(
+    *self, id: string, name: string, summary: string, details: string, level: severity, server: string
+  ) {
+    if self.retain-issue(id, name, summary, details, level, server, persistent = true) self.clear-overflow()
     else { self.fallback = self.overflow.store(bounded(summary, SUMMARY_LIMIT)) }
   }
 
@@ -125,7 +131,7 @@ ns for store {
   // Repeated server failures share one history record. They use the
   // unread badge, unlike a persistent issue awaiting an explicit remedy.
   fn server-error(*self, key: string, name: string, summary: string, details: string) {
-    if self.retain-issue(key, "Red", summary, details, :error, name) and self.first-transient == 0 {
+    if self.retain-issue(key, "Red", summary, details, :error, name, persistent = false) and self.first-transient == 0 {
       self.first-transient = time/read-cpu-counter()
     }
   }
@@ -137,7 +143,8 @@ ns for store {
     self.first-transient = 0
     for i in 0.until(self.entries.len) {
       let row = self.entries.[i].&
-      if row.server.non-empty() and row.active() and (self.first-transient == 0 or row.changed < self.first-transient) {
+      if row.server.non-empty() and (not row.persistent) and row.active() and
+         (self.first-transient == 0 or row.changed < self.first-transient) {
         self.first-transient = row.changed
       }
     }
@@ -145,22 +152,21 @@ ns for store {
   }
 
   fn retain-issue(
-    *self, id: string, name: string, summary: string, details: string, level: severity, server: string
+    *self, id: string, name: string, summary: string, details: string, level: severity, server: string, persistent: bool
   ): bool {
     for i in 0.until(self.entries.len) {
       let row = self.entries.[i].&
-      if row.issue != id or row.dismissed or (server.non-empty() and not row.active()) continue
+      if row.issue != id or row.dismissed or ((not persistent) and not row.active()) continue
       row.set(name, summary, details, level, :notice)
       row.count = row.count + 1
       row.read = false
-      row.persistent = server.is-empty()
       return true
     }
     let next = self.push(name, summary, details, level, :notice)
     require self.get(next) is :some row else { return false }
     row.issue = id.copied-in(row.content.space())
     row.server = server.copied-in(row.content.space())
-    row.persistent = server.is-empty()
+    row.persistent = persistent
     true
   }
 
