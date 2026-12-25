@@ -213,6 +213,10 @@ The Mac development checks ran separately against the complete terminal and publ
 
 The final development run passed all 43 groups against `7f2a213e0d81`, covering 151 clipboard histories, 55 register copies, 72 paste cases, 43 typed cases and 49 view histories. K1 passed `make check`, 22 focused sanitizer checks and the full 1,234-test sanitizer run.
 
+The frozen Apple Silicon archive at `f1e31935` (terminal SHA-256 prefix `ff25965fe2de`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,234 tests in each ordinary, optimized and sanitizer run. Of 653 process tests, 650 passed and three skipped in 284.285 seconds. Strict local signature verification and hidden AppKit checks passed, including settings recovery and a 1080×680 capture. The benchmark took 2,002 ms for 100,000 moves and redraws with QEMU and other validation active.
+
+Static checks passed on the Intel Mac terminal (`8496cf8b7077`) and desktop (`fadc7f4f7519`) and the Windows x64 console (`e464f7708494`) and GUI (`b1434a143e3f`). These checks did not run the binaries.
+
 ### Copying a Helix register while keeping Select mode
 
 At `ece91b55` (tree `a3fb4d65`), press Space then `?`, choose `copy_between_registers` and enter two register names. For example, `ab` copies all fragments from `a` to `b`. K1 captures the source when the first key arrives. Escape cancels either prompt. The command palette keeps Select mode active through cancellation and copying.
