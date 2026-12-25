@@ -204,6 +204,10 @@ Twelve focused tests passed in each optimized and sanitizer run. The frozen Mac 
 
 The same terminal passed 42 of 42 comparison groups against complete Rust `80d78e10` (`7f2a213e0d81`). They covered 26 Explore position and screen checks, two direct and four independent name jumps, 12 saves per editor, and project and review cases. The color checks covered 152 cases and 772 styled screens.
 
+**Separate Rust library check.** The two affected files at `80d78e10` matched their versions at `014e2811` before applying [PR #608](https://github.com/codersauce/red/pull/608). The exact `c2b5feb0` changes added 32 lines and removed 13, producing tree `cd8246a330f0f32019e743192319664aa564dd2b`. The command `cargo test --locked --offline -p red --release --lib --no-run -j3` took 4 minutes 34 seconds. The test executable had SHA-256 `9312a95ca02dd37fdb36f4edd7c841f101b6a15e1ef858bc6bb08b770d2ced79`.
+
+The test `project_index_lets_the_editor_take_input_while_it_runs` passed three times, with 3,507 tests filtered out each time. The `explore` filter then passed 26 of 26 with 3,482 filtered out. Those 26 included the earlier test. This build covered the isolated Rust library change only.
+
 ### Keeping Visual Block insertions on their original rows
 
 At `e0b3516e` (tree `0bfed583c35d`), a multiline paste after `I`, `A` or `c` reaches the original block rows. Each copy uses its target row’s line ending. A successful arrow movement starts a new typing run. A blocked arrow keeps the insertion in one undo step.
@@ -1739,7 +1743,7 @@ The 11:55:04–11:56:08 UTC source review on December 25 covered a Linux glibc 2
 
 The configured registry still lacked the locked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` at `b711d802` and `014e2811`. Only #551 and #552 remained open among the 11 tracked reports. The editor comparison target stayed at `80d78e10`.
 
-The 12:55:02–12:55:48 UTC source review on December 25 found [PR #608](https://github.com/codersauce/red/pull/608) at `c2b5feb0`, one commit after `014e2811`. The Rust Explore tests now pause indexing after a progress update to check that input works while indexing is incomplete. The 200 ms assertion was removed. Only two files changed. The Cargo manifest and lockfile stayed unchanged.
+The 12:55:02–12:55:48 UTC source review on December 25 found [PR #608](https://github.com/codersauce/red/pull/608) at `c2b5feb0`, one commit after `014e2811`. The Rust Explore tests now pause indexing after a progress update to check that input works while indexing is incomplete. The 200 ms assertion was removed. The changes added 32 lines and removed 13 across two files. The Cargo manifest and lockfile stayed unchanged. A [later Rust library run](#editing-while-explore-indexes-a-project) isolated these changes on the pinned source.
 
 The `cargo tree --locked` checks still lacked `detty` 0.2.0 at `c2b5feb0`, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Of the 11 tracked reports, nine were closed and #551 and #552 remained open. This was a source review only. The editor comparison target stayed at `80d78e10`.
 
