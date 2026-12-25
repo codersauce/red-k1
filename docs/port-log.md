@@ -213,6 +213,13 @@ Eight later saved streams captured the return to one viewer. Each showed one upl
 
 K1 passed `make check`, 1,249 sanitizer tests and 19 process tests including six helper checks. Three resize repeats also passed. In seven trials the editor entered Insert while the child was still sleeping. From the helper’s marker timestamp to observed exit, the interval ranged from 329.8 to 363.1 ms with a median of 355 ms. The measurement excluded startup and an earlier trial that read the process ID too soon.
 
+The [terminal graphics suite](../tests/parity/terminal_graphics.py) ran against the complete pinned terminal on the final Mac development build and against the published release before the parser was tightened. Each run covered the following.
+
+- Three startup histories included two controls, six writes and six undos. Four cell sizes were checked.
+- Kitty matched 63 of 76 stages directly. The remaining checks covered one split, two crops and ten tmux stages, including a simulated `TMUX` value that required block fallback.
+- iTerm2 matched 49 stages directly with one sizing check. Sixel matched 15 directly with 35 sizing checks.
+- The driver checked 12 protocol choices, the separate simulated tmux fallback and three invalid images.
+
 ### Checking that picker icon settings take effect
 
 At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
