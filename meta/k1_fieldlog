@@ -364,6 +364,20 @@ results in the [port log](../docs/port-log.md).
   A [pipe test](../tests/copilot.k1) finishes a read and checks the next
   write without touching the system clipboard.
 
+## 2026-12-25 · Replacing the layout while keeping the edit
+
+- **Give the diff a shorter lifetime than the request.** At `60fbc4aa`
+  the [request](../services/agent.k1) keeps the proposed text and target.
+  The [review](../screen/inline-prompt.k1) wraps those lines in a separate
+  arena. Before replacing the layout, the renderer resets that arena.
+  Closing the diff releases the rows even if the user keeps the proposal.
+- **Check both redraw and replacement.** The [test](../tests/inline-apply.k1)
+  alternates 55 and 95 columns 32 times. After each paint it discards the
+  frame's scratch space and paints again at the same width. The second pass
+  reads retained rows. The next resize must replace them. The [lifetime counter](../document/lifetime.k1)
+  stays level, then returns to its starting value after teardown. The
+  test checks allocation lifetimes. Reserved bytes need a separate check.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
@@ -414,6 +428,7 @@ results in the [port log](../docs/port-log.md).
 | 592df8d6 | 142,695 | 4,663 |
 | d0741246 | 143,468 | 4,663 |
 | 32ae2f69 | 144,223 | 4,672 |
+| ece59556 | 145,089 | 4,672 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -515,6 +530,8 @@ Count physical lines, including comments, blanks and tests. Use
 | d0741246 | Desktop | 265 ms | 282 ms |
 | 32ae2f69 | Terminal | 261 ms | 283 ms |
 | 32ae2f69 | Desktop | 268 ms | 287 ms |
+| ece59556 | Terminal | 267 ms | 287 ms |
+| ece59556 | Desktop | 269 ms | 307 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -671,6 +688,15 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | 32ae2f69 | `./tools/k1 check .` | 7.47 s | 0.23 s | 0.23 s |
 | 32ae2f69 | `./tools/k1 build .` | 7.05 s | 0.80 s | 0.79 s |
 | 32ae2f69 | `./tools/k1 build . --optimize` | 12.96 s | 2.67 s | 4.40 s |
+| ece59556 | `./tools/k1 check .` | 6.54 s | 0.23 s | 0.23 s |
+| ece59556 | `./tools/k1 build .` | 6.87 s | 0.76 s | 0.78 s |
+| ece59556 | `./tools/k1 build . --optimize` | 15.05 s | 3.08 s | 5.06 s |
+
+At `ece59556`, the optimized edits took 7.93, 5.06 and 4.40 s.
+All six edited binaries reported the expected versions. The uncached checks
+excluded 6.812 s for terminal setup and 7.141 s for desktop setup.
+No guest or parallel K1 build ran. The one-minute load average went from
+5.17 to 21.53 during this sample.
 
 At `32ae2f69`, the optimized edits took 7.06, 4.40 and 4.30 s.
 All six edited binaries reported the expected versions. The uncached checks
