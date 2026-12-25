@@ -201,6 +201,16 @@ The wider Mac development run at `6b20c5e` passed all 17 groups against `7f2a213
 
 The frozen Apple Silicon archive at `6b20c5e` (terminal SHA-256 prefix `70d160e7c556`) passed 1,015 tests in each ordinary, optimized and sanitizer run, along with self-check, 22 keyboard checks and 63 replays. The process suite passed 624 tests with three skips in 263.573 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,215 ms for 100,000 moves and redraws while a guest and other checks were active.
 
+The same frozen terminal passed all 40 comparison groups against the complete Rust terminal (`7f2a213e0d81`).
+
+| Suite | Results |
+| --- | --- |
+| Prompt history | 76 histories and 497 matching screens, including eight keyboard controls. Four original click differences remained. Each editor made 79 callbacks, plus one extra Rust callback. |
+| Agent | 26 search screens and five draft requests to the local fixture. |
+| Vim Insert | 78 histories, 791 screens and 312 saves per editor. |
+| Draft search | 94 histories with 314 direct matches, 46 typed controls and 168 separately checked query bars. Each editor made 94 submissions, with ten extra Rust controls. The raw inputs retained 188 screen differences. |
+| Command entry | 52 histories, 238 styled screens and six saves per editor. |
+
 ### Recalling a prompt without sending it
 
 At `c2491ca` (tree `0a2137b9`), pressing Up on the first visible line of a docked draft browses up to 50 distinct prompts from that panel. Down restores the unsent text and cursor. In Insert mode, Ctrl-R opens a literal history search with its own cursor. Up and Down preview matches. Enter accepts one as a single undoable edit. A second Enter sends it. In Normal mode, Ctrl-R still performs redo.
