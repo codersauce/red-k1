@@ -208,7 +208,9 @@ All 13 groups in the wider comparison against the complete terminal passed. Alon
 
 The frozen Apple Silicon archive at `4938c112` (terminal SHA-256 prefix `b510407304ea`) passed self-check, 22 keyboard checks, 63 replays and 1,207 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips. The signed desktop passed strict verification and hidden AppKit checks for wheel and keyboard input with a 1080×680 capture. The benchmark took 1,868 ms for 100,000 moves and redraws. A Debian guest and Rust compilation overlapped validation.
 
-The Windows x64 console (`d04a2065c0ae`) and desktop (`6e3797c1584c`) passed static checks without execution.
+The frozen terminal repeated all 13 groups against `7f2a213e0d81`. The seven ping histories matched 52 styled screens, 14 empty queries and 14 saves per editor. The recipient matched in every case in this run. The 22 multiple-server histories repeated all 43 attachments, 232 document messages, six formatting requests and 44 saves per editor. All 56 Lua language screens matched, with 51 requests and no differences in the traces.
+
+The Windows x64 console (`d04a2065c0ae`) and desktop (`6e3797c1584c`), and the Intel Mac terminal (`bb4e8659d417`) and desktop (`2d6e5c5caf03`), passed static checks without execution.
 
 ### Checking Vim operators against Rust examples
 
