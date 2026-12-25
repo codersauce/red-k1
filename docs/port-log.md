@@ -248,6 +248,8 @@ The frozen terminal repeated the private tmux comparison against both Rust refer
 
 Static checks at `4a2a49b6` verified the Windows x64 console (`08c0ec8f83ab`) and GUI (`5efce57611d4`) subsystems, system DLLs and resources. The Intel Mac terminal (`d484ac569988`) and app (`637a618adbb9`) passed x86-64 architecture and local signature checks. These checks did not run the binaries.
 
+**Windows under Wine 8.** A fresh offline Debian QEMU guest verified seven hashes three times and ran the unchanged Windows pair. The private smoke test covered split and unsaved session recovery, the retention grace period, files and state, self-check, worker deadlines, console Ex commands, Helix pipes and errors, Lua and an authenticated session. Desktop checks covered input, undo, the project tree and a 1072×634 capture (`d97b424501ab`). The host rechecked the 160×168 picture (`f6fffdea19fc`) for corner colors, seams, orientation and a transparent center.
+
 ### Checking that picker icon settings take effect
 
 At `83e1b23c` (tree `7cf361fc`), K1 accepts `[picker.icons]` in a file and supports command-line overrides. The [configuration tests](../tests/cli_test.py) check the effective values with `--print-config`, verify that the file stays unchanged and reject invalid types and styles. Valid styles are `ascii`, `unicode`, `nerd_font` and `none`. The command palette keeps the icon columns blank for `none` so labels stay aligned. Setting `color = false` uses the row color for icons.
