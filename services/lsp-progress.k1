@@ -47,11 +47,14 @@ fn percentage(input: json): ?json {
   }
 }
 
+fn valid-progress-token(token: json): bool {
+  if token is { :str _ or :uint _ -> true, :int n -> n >= 0, _ -> false }
+}
+
 ns for server {
   fn progress(*self, params: json): ?json {
     let token = params.get("token").try
-    let valid = if token is { :str _ or :uint _ -> true, :int n -> n >= 0, _ -> false }
-    if not valid return :none
+    if not valid-progress-token(token) return :none
     let data = params.get("value").try
     let event = std/json/to-value(.{
       token, value = plugin-value(data), lsp_client = .{ name = self.lang, workspace_root = self.root }

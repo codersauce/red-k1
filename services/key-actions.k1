@@ -80,9 +80,42 @@ fn argument(kind: string, v: json): bool {
     "OpenLocationTarget" -> accepts(v, ["current", "horizontal", "vertical"]),
     "PluginLocation" -> location(v),
     "record" or "StatuslineConfig" or
-    "Box<LspCommand>" or "ProgressParams" or "SubstituteCommand" -> v is :object _,
+    "Box<LspCommand>" or "SubstituteCommand" -> v is :object _,
+    "ProgressParams" -> progress-params(v, normalize = false).is-some(),
     _ -> v is :str _ or v is :object _
   }
+}
+
+// Progress bindings carry the same typed fields as the wire protocol.
+// Keep the nested value opaque, even when it is not a work-done report.
+fn progress-params(v: json, normalize: bool): ?json {
+  require v is :object fields else { return :none }
+  if not lsp/valid-progress-token(value/field(v, "token")) return :none
+  if v.get("value").is-none() return :none
+  let out: list[{ key: string, value: json }] = []
+  for field in fields {
+    let part = field.value
+    if part is :null and field.key != "value" continue
+    if field.key is {
+      "token" or "value" -> {},
+      "kind" or "title" or "message" -> if not part is :str _ return :none,
+      "percentage" -> {
+        part = if part is {
+          :int n -> :float n.to-f64(), :uint n -> :float n.to-f64(),
+          :float _ -> part, _ -> return :none
+        }
+      },
+      "cancellable" -> if not part is :bool _ return :none,
+      "lspClient" -> {
+        require value/field(part, "name") is :str name else { return :none }
+        require value/field(part, "workspaceRoot") is :str root else { return :none }
+        if normalize { part = std/json/to-value(.{ name, workspaceRoot = root }) }
+      },
+      _ -> continue
+    }
+    if normalize out.append(.{ key = field.key, value = part })
+  }
+  if normalize :some :object out.as-span() else :some v
 }
 
 fn location(v: json): bool {
@@ -168,6 +201,9 @@ fn normalized(v: json): json {
   if v is :str name return :str canonical(name)
   if single(v) {
     if waiting-action(v) return value/with-field(v, "SetWaitingKey", normalized(value/field(v, "SetWaitingKey")))
+    if v.get("ShowProgress") is :some params {
+      return value/with-field(v, "ShowProgress", progress-params(params, normalize = true).!)
+    }
     // Print the default presentation and column encoding even if omitted.
     if value/field(v, "OpenLivePicker") is :array args and args.[3].get("presentation").is-none() {
       let options = value/with-field(args.[3], "presentation", :str "default")

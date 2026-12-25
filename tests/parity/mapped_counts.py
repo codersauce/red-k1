@@ -47,6 +47,14 @@ for action in ("set wrap", "set number", "set relativenumber"):
 for action in ("Print", "PrintWarning"):
     for tag, text in (("plain", "plain test"), ("unicode", "雪の月")):
         add(f"{action}-{tag}", f'{{{action}="{text}"}}')
+for tag, params in (
+    ("begin", 'token="Indexing 雪",value={kind="begin",title="Build",message="Reading"}'),
+    ("number", 'token=7,value="opaque"'),
+    ("digits", 'token="7",value={kind="report",percentage=25}'),
+    ("end", 'token="Done",value={kind="end",message="result"}'),
+    ("empty", 'token="",value=false'),
+):
+    add(f"progress-{tag}", "{ShowProgress={" + params + "}}")
 for action in ("SetTheme", "PreviewTheme"):
     for theme in (THEME, "missing-test"):
         add(f"{action}-{theme}", f'{{{action}="{theme}"}}')

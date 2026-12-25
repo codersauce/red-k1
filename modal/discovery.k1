@@ -53,6 +53,9 @@ ns for app {
       // invalidate unchanged Kitty images for a paint request.
       "Refresh" or "ClearDiagnostics" -> {},
       "BufferText" -> self.labels.add(argument, self.cols, self.rows),
+      // A binding only shows the text token. Live progress events
+      // arrive separately through the server and its plugin listeners.
+      "ShowProgress" -> if value/field(argument, "token") is :str token self.notice(token),
       "Print" -> self.notice(value/str(argument, "")),
       "PrintWarning" -> self.routine-warning(value/str(argument, "")),
       "PreviewTheme" or "SetTheme" -> self.plugin-theme(value/str(argument, ""), name == "SetTheme"),

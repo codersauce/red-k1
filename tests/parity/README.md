@@ -713,6 +713,11 @@ Run `python3 tests/parity/mapped_waiting.py .cache/editor-update/target/release/
 
 Run `python3 tests/parity/mapped_counts.py .cache/editor-update/target/release/red` for counts on window actions, nested bindings, repeated mappings, settings, messages and saves. Check the styled frame after every key, then compare the saved file and its undo. The next edit must insert exactly one exclamation mark. Inspect the isolated profile to distinguish a saved theme choice from a preview.
 
+The `progress-*` cases bind `ShowProgress` directly. Text tokens appear as
+ordinary notices until the next key. Numeric tokens stay silent. The
+[server tests](../lsp-progress.k1) separately check how plugin listeners
+receive actual progress, including reports that share a token.
+
 Run `python3 tests/parity/mapped_viewport.py .cache/editor-update/target/release/red` for scrolling from bindings. Type one character after a counted key and check the save and undo. When the reference leaves a line in place instead of moving it to the bottom, the test also uses a separate line-scroll binding to reach the expected row. Pass `--strict` to compare the original positions.
 
 Run `python3 tests/parity/wrapped_jumps.py .cache/editor-update/target/release/red` for 160 combinations of terminal size, line length and scroll margin. Two more cases use `$` and `55l` to move onto a continuation. They verify the next deletion and both saves before repeating the motion in a scrolled reference view. Pass `--strict` for the original cursor positions.

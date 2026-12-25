@@ -34,6 +34,41 @@
     assert(lsp/percentage(:str "NaN").is-none())
   }
 
+  fn(test-runtime) progress-with-an-opaque-value-keeps-the-token-and-omits-work-done-fields() {
+    let s = lsp/server.0 | .{ lang = "test", root = "/project" }
+    let message = std/json/to-value(.{ token = 7, value = "opaque" })
+    let event = s.progress(message).!
+    assert-equals(value/prop(event, "value"), "opaque")
+    assert-equals(value/number(value/field(event, "token"), 0), 7)
+    assert-equals(value/prop(value/field(event, "lsp_client"), "name"), "test")
+    for key in ["kind", "title", "percentage", "message", "cancellable"]: span[string] {
+      assert(event.get(key).is-none())
+    }
+  }
+
+  fn(test-runtime) mapped-progress-shows-only-string-tokens-until-the-next-key() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("code.txt", "abc\n", :none)
+    a.explicit = config/parse(`
+      [keys.normal]
+      F5 = { ShowProgress = { token = "Indexing 雪", value = { message = "private" } } }
+      F6 = { ShowProgress = { token = 7, value = true } }
+      F7 = { ShowProgress = { token = "7", value = 17 } }
+    `).!
+    a.config = config/BUILTIN.merge(a.explicit)
+    a.key("<F5>")
+    assert-equals(a.msg, "Indexing 雪")
+    assert(a.message-style is :notice)
+    a.key("<F6>")
+    assert(a.msg.is-empty())
+    a.key("<F7>")
+    assert-equals(a.msg, "7")
+    a.key("l")
+    assert(a.msg.is-empty())
+    assert-equals(a.view().cursor, 1)
+  }
+
   fn(test-runtime) reports-coalesce-by-client-and-token-before-end-and-survive-message-scratch() {
     let baseline = lifetime/census/live
     let a = editor/new()
