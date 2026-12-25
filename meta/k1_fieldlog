@@ -291,6 +291,22 @@ results in the [port log](../docs/port-log.md).
   keeps later insertions in the right order. The [tests](../tests/insert-registers.k1)
   release scratch after a reply and exercise 32 consecutive replacements.
 
+## 2026-12-25 · Slices and retained positions
+
+- **Clip the distance before adding the start.** At `1464279d` the
+  [screen row](../screen/grid.k1) clips a fill to the remaining columns.
+  Adding a large positive start to `i64/max-value` used to skip the fill.
+  The two positions passed to `buffer.slice` are the start and exclusive
+  end. Calling `fill` on that slice avoids checking the same space for
+  terminal controls in every column. The [tests](../tests/grid.k1) compare
+  90 ranges with individual writes, including cuts through wide glyphs.
+- **Keep one owner for deferred positions.** The
+  [block insertion](../modal/block.k1) only allocates target positions
+  if the cursor enters a later row. The plan owns the region across
+  input frames. On Escape, it moves out of the optional field before
+  the edits begin, so the edits cannot move their own targets. A
+  deferred release covers all returns, including an invalidated tab.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
@@ -336,6 +352,7 @@ results in the [port log](../docs/port-log.md).
 | 2a7787d | 134,804 | 4,547 |
 | 2c40666 | 137,088 | 4,608 |
 | accef85 | 138,304 | 4,613 |
+| 1464279d | 140,741 | 4,627 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -427,6 +444,8 @@ Count physical lines, including comments, blanks and tests. Use
 | 2c40666 | Desktop | 262 ms | 278 ms |
 | accef85 | Terminal | 254 ms | 270 ms |
 | accef85 | Desktop | 257 ms | 269 ms |
+| 1464279d | Terminal | 253 ms | 275 ms |
+| 1464279d | Desktop | 259 ms | 273 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -568,6 +587,15 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | accef85 | `./tools/k1 check .` | 7.18 s | 0.23 s | 0.23 s |
 | accef85 | `./tools/k1 build .` | 6.93 s | 0.74 s | 0.75 s |
 | accef85 | `./tools/k1 build . --optimize` | 12.81 s | 2.61 s | 4.08 s |
+| 1464279d | `./tools/k1 check .` | 7.37 s | 0.23 s | 0.23 s |
+| 1464279d | `./tools/k1 build .` | 6.86 s | 0.75 s | 0.78 s |
+| 1464279d | `./tools/k1 build . --optimize` | 13.01 s | 2.63 s | 4.49 s |
+
+At `1464279d`, the three optimized edits took 6.82, 4.49 and 4.32 s.
+All six edited binaries printed the expected version. Uncached checks
+excluded 5.949 s of terminal setup and 7.058 s of desktop setup.
+No guest or parallel K1 build ran. The one-minute load average rose
+from 4.87 to 10.58. These measurements cover the full revision.
 
 At `accef85`, the optimized edits took 6.84, 4.08 and 4.07 s. Each of the
 six edited binaries printed its updated version. Uncached checks excluded
