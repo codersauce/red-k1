@@ -192,7 +192,7 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 At `08f3856` (tree `e6725ac1`), K1 groups UTF-16 range endpoints by line and [scans each affected line once](../services/lsp-edits.k1) to find byte offsets. The Agent rename preview shares this lookup. Insertions at the same position keep their request order. If a range is invalid, the error identifies the first bad range in the original request.
 
-The [K1 tests](../tests/workspace-requests.k1) compared 512 endpoints with individual lookups and checked 512 insertions at the two ends of a replacement. The Mac development build passed 26 focused checks and 1,066 sanitizer tests.
+The [K1 tests](../tests/workspace-requests.k1) compared 512 endpoints with individual lookups and checked 512 insertions at the two ends of a replacement. The Mac development build passed 26 focused checks, 1,066 sanitizer tests and 66 process tests.
 
 All 12 [dense edit histories](../tests/parity/workspace_ranges.py) matched against both complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Each run covered 31 frames and 31 directory snapshots per editor. The 18 development groups against the complete terminal all passed, including these 12 cases, the earlier 146 workspace requests, 192 Agent replies and 43 rename messages.
 
@@ -232,7 +232,23 @@ Manual copy checks used both the complete Rust `80d78e10` terminal (`7f2a213e0d8
 
 The first strict [refresh comparison](../tests/parity/drag_copy.py) stopped when a row moved. After increasing the test terminal from 96×20 to 96×28, three runs against the panel build passed. Each checked four release timings. Two matched directly and K1 blocked two copies during a shift. Six later explicit copies per run used independent checks. The eight raw differences remained visible. These Mac results are separate from the [earlier Debian drag failure](#copying-a-selection-on-release-in-a-text-panel).
 
+**Separate development run.** The `08e89a1` Mac development build passed all 44 groups against the panel build (`93ae8cfd8fdb`). These included the following checks.
+
+| Suite | Histories | Results |
+| --- | ---: | --- |
+| Selections | 73 | 660 matching frames and 146 saves per editor |
+| Lua transcripts | 122 | 766 frames and 122 reports |
+| Tables | 62 | 550 direct frames, 42 controls and 124 saves per editor. Eleven copied selections and 41 raw frames differed. |
+| Prompt jumps | 20 | 194 frames and 40 saves per editor |
+| Clicks | 7 | Four cases used separate controls. |
+| Markdown | 78 | 643 frames and 156 saves per editor |
+| Inline tags | 5 | 60 original frame differences checked against separate controls |
+
 **Apple Silicon archive.** The frozen `08e89a1` terminal (`4658f642b247`) passed self-check, 22 keyboard checks, 63 replays and 1,063 tests in each ordinary, optimized and sanitizer run. The process suite passed 638 with three skips in 277.849 seconds. The signed desktop passed strict verification and hidden AppKit checks including pointer and draft input with a 1080×680 capture. The benchmark took 2,336 ms for 100,000 moves and redraws with a guest and other checks running.
+
+Against `93ae8cfd8fdb`, the frozen terminal passed all four timing checks and six delayed copy checks. It also passed 16 ordinary histories with 20 in-memory writes and 35 clipboard checkpoints with six writes per editor.
+
+Against complete Rust `80d78e10` (`7f2a213e0d81`), the same frozen terminal passed 35 manual checkpoints with five writes per editor. It repeated all [146 workspace requests](#applying-edits-requested-by-a-language-server) with the same 136 direct cases, ten controls, 379 frames, 364 directory snapshots per editor and 226 document messages.
 
 ### Applying edits requested by a language server
 
