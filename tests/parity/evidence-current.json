@@ -154,6 +154,36 @@
       "tests/parity/completion_server.py#(\"multi-commit\","
     ]
   },
+  "action/ApplyLspWorkspaceEdit": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Mac v5 session with a local server. Sent unsolicited edits before typing and during Insert. Compared replies, document traffic, focused text, cursor, disk at the reply, saves and undo. The two encodings share preflight. This covers server requests, not every origin.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"two-in-one\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#def summary(rows, home):",
+      "tests/workspace_requests_test.py#test_fresh_updates_advance_the_origin_version_before_the_next_request"
+    ]
+  },
+  "action/ApplyLspWorkspaceEditOperations": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Mac v5 session with a local server. Sent unsolicited edits before typing and during Insert. Compared replies, document traffic, focused text, cursor, disk at the reply, saves and undo. The two encodings share preflight. This covers server requests, not every origin.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"two-in-one\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#def summary(rows, home):",
+      "tests/workspace_requests_test.py#test_fresh_updates_advance_the_origin_version_before_the_next_request"
+    ]
+  },
   "action/BalanceWindows": {
     "k1": "28cc405af7fd428014fea0d0f9d75acde3e05d92",
     "note": "Compared the default Ctrl-W sequence to adjust, balance or maximize a pane, including leaving resize mode. Checked the focused file with a Unicode insertion, save and undo, and verified the other files stayed unchanged. The driver ran on the cf1360b Mac development build.",
@@ -186,6 +216,23 @@
       "tests/parity/buffer_do.py#\"stop\"",
       "tests/parity/buffer_do.py#\"confirm\"",
       "tests/parity/buffer_do.py#assert contents() == expected"
+    ]
+  },
+  "action/BufferText": {
+    "k1": "67bc73108353fec33dd73b401d566cabd9d0c42e",
+    "note": "Checked one-frame labels, overlapping actions, clipping near a wide glyph and the command row, literal coordinates, invalid argument shapes and unchanged file bytes in isolated Mac sessions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_labels.py#\"clip-wide\":",
+      "tests/parity/mapped_labels.py#\"stack\":",
+      "tests/parity/mapped_labels.py#\"status\":",
+      "tests/parity/mapped_labels.py#\"no-style\":",
+      "tests/plugin-overlays.k1#mapped-labels-keep-their-column-and-live-for-one-frame",
+      "tests/plugin-overlays.k1#labels-clip-whole-graphemes-and-respect-the-command-row"
     ]
   },
   "action/CancelShellCommand": {
@@ -432,6 +479,21 @@
       "tests/parity/helix_language.py#\"highlights\":",
       "tests/parity/helix_language.py#\"edited\":",
       "tests/parity/helix_language.py#def trial("
+    ]
+  },
+  "action/Command": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Checked set wrap, number and relativenumber, and the direct wrap and relative number actions on long lines. Prefixed counts did not reach the insertion. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#\"set wrap\", \"set number\", \"set relativenumber\"",
+      "tests/parity/mapped_counts.py#\"{SetRelativeLineNumbers=true}\"",
+      "tests/parity/mapped_counts.py#\"{SetWrap=true}\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
     ]
   },
   "action/CommandPalette": {
@@ -1036,6 +1098,22 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "action/ExitPaneResizeMode": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Exercised all four directions in a split layout while resizing and outside resize mode. Included ExitPaneResizeMode alone and after a move. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#divider = f\"{{MovePaneDivider{direction}=2}}\"",
+      "tests/parity/mapped_counts.py#add(\"active-\"",
+      "tests/parity/mapped_counts.py#add(\"inactive-\"",
+      "tests/parity/mapped_counts.py#\"ExitPaneResizeMode\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
+    ]
+  },
   "action/ExitTutorial": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "The Mac drivers compared nine quick-tour and 22 guided progress samples with both references. K1 separately checked progress through a restart, mapped shortcuts, restored project state and refusal to write from the practice view. These are selected lesson paths.",
@@ -1544,6 +1622,21 @@
       "tests/parity/helix_language.py#\"action-no-server\":"
     ]
   },
+  "action/FormatTextRange": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared explicit inclusive and exclusive ends, CRLF, wide text, blank rows and multiline block comments. A Visual mapping with an explicit blank final line and a Visual selection used separate cursor expectations.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_lines.py#f\"format-trailing-{label}\"",
+      "tests/parity/mapped_lines.py#f\"format-selected-{label}\"",
+      "tests/parity/mapped_lines.py#(\"crlf\",",
+      "tests/mapped-edits.k1#a-mapped-range-excludes-its-end-line-only-once"
+    ]
+  },
   "action/GoToDefinition": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "Compared Vim and Helix definition warnings with LSP disabled or the capability absent. Followed jumps in both directions. K1 also stopped a queued line deletion in a mapping or macro and left ordinary keys usable.",
@@ -1572,6 +1665,38 @@
       "tests/parity/source_actions.json#tests/movement.rs:test_goto_line",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/HalfPageDown": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared explicit counts, a preceding Vim count, small geometry and Visual selections. Checked the insertion or deletion at the destination and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportTop\", \"MoveToViewportBottom\", \"HalfPageDown\", \"HalfPageUp\"",
+      "tests/parity/mapped_viewport.py#\"ScrollLineUp\"",
+      "tests/parity/mapped_viewport.py#\"-visual\"",
+      "tests/parity/mapped_viewport.py#\"-small\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
+  "action/HalfPageUp": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared explicit counts, a preceding Vim count, small geometry and Visual selections. Checked the insertion or deletion at the destination and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportTop\", \"MoveToViewportBottom\", \"HalfPageDown\", \"HalfPageUp\"",
+      "tests/parity/mapped_viewport.py#\"ScrollLineUp\"",
+      "tests/parity/mapped_viewport.py#\"-visual\"",
+      "tests/parity/mapped_viewport.py#\"-small\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
     ]
   },
   "action/HideInlineAssist": {
@@ -2119,6 +2244,22 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/MoveLineToViewportBottom": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Checked the visible row and the next edit on plain, short, clipped and wrapped files. Compared unchanged raw behavior and separate scroll controls for the cases where the reference did not move the viewport.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#def bottom(label,",
+      "tests/parity/mapped_viewport.py#bottom(\"margin\",",
+      "tests/parity/mapped_viewport.py#bottom(\"wrapped-margin\",",
+      "tests/parity/mapped_viewport.py#if name == \"bottom-prefix\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
   "action/MoveLineToViewportCenter": {
     "k1": "258a56c20865e1c10a76e78d7531b18a2362b94a",
     "note": "On the frozen Mac terminal against the complete locked Rust build, the center fixture verified the bundled normal sequence, the intervening terminal frames, the saved result and undo.",
@@ -2130,6 +2271,70 @@
     "tests": [
       "tests/parity/vim_bindings.py#def bind(",
       "tests/parity/vim_bindings.py#\"center\""
+    ]
+  },
+  "action/MovePaneDividerDown": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Exercised all four directions in a split layout while resizing and outside resize mode. Included ExitPaneResizeMode alone and after a move. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#divider = f\"{{MovePaneDivider{direction}=2}}\"",
+      "tests/parity/mapped_counts.py#add(\"active-\"",
+      "tests/parity/mapped_counts.py#add(\"inactive-\"",
+      "tests/parity/mapped_counts.py#\"ExitPaneResizeMode\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
+    ]
+  },
+  "action/MovePaneDividerLeft": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Exercised all four directions in a split layout while resizing and outside resize mode. Included ExitPaneResizeMode alone and after a move. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#divider = f\"{{MovePaneDivider{direction}=2}}\"",
+      "tests/parity/mapped_counts.py#add(\"active-\"",
+      "tests/parity/mapped_counts.py#add(\"inactive-\"",
+      "tests/parity/mapped_counts.py#\"ExitPaneResizeMode\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
+    ]
+  },
+  "action/MovePaneDividerRight": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Exercised all four directions in a split layout while resizing and outside resize mode. Included ExitPaneResizeMode alone and after a move. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#divider = f\"{{MovePaneDivider{direction}=2}}\"",
+      "tests/parity/mapped_counts.py#add(\"active-\"",
+      "tests/parity/mapped_counts.py#add(\"inactive-\"",
+      "tests/parity/mapped_counts.py#\"ExitPaneResizeMode\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
+    ]
+  },
+  "action/MovePaneDividerUp": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Exercised all four directions in a split layout while resizing and outside resize mode. Included ExitPaneResizeMode alone and after a move. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#divider = f\"{{MovePaneDivider{direction}=2}}\"",
+      "tests/parity/mapped_counts.py#add(\"active-\"",
+      "tests/parity/mapped_counts.py#add(\"inactive-\"",
+      "tests/parity/mapped_counts.py#\"ExitPaneResizeMode\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
     ]
   },
   "action/MoveRight": {
@@ -2636,6 +2841,53 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "action/MoveToViewportBottom": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared explicit counts, a preceding Vim count, small geometry and Visual selections. Checked the insertion or deletion at the destination and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportTop\", \"MoveToViewportBottom\", \"HalfPageDown\", \"HalfPageUp\"",
+      "tests/parity/mapped_viewport.py#\"ScrollLineUp\"",
+      "tests/parity/mapped_viewport.py#\"-visual\"",
+      "tests/parity/mapped_viewport.py#\"-small\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
+  "action/MoveToViewportMiddle": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared direct and counted actions, a clipped horizontal line and wrapping. Verified where the next edit landed and restored the original file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportMiddle\", \"MoveLineToViewportCenter\", \"PageUp\", \"PageDown\"",
+      "tests/parity/mapped_viewport.py#\"-wrapped\"",
+      "tests/parity/mapped_viewport.py#\"-horizontal\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
+  "action/MoveToViewportTop": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared explicit counts, a preceding Vim count, small geometry and Visual selections. Checked the insertion or deletion at the destination and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportTop\", \"MoveToViewportBottom\", \"HalfPageDown\", \"HalfPageUp\"",
+      "tests/parity/mapped_viewport.py#\"ScrollLineUp\"",
+      "tests/parity/mapped_viewport.py#\"-visual\"",
+      "tests/parity/mapped_viewport.py#\"-small\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
   "action/MoveUp": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -3121,6 +3373,22 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "action/OpenLivePicker": {
+    "k1": "15679b7df5a80fe0de80456a096e42378c4db38a",
+    "note": "Compared static and live pickers in private sessions, including real clicks, paste, control characters, cancellation and restoring Insert or a Visual selection. The standalone keys use explicit cursor and delivery controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_pickers.py#'OpenLivePicker' if live else 'OpenPicker'",
+      "tests/parity/mapped_pickers.py#sample(\"insert-choose\"",
+      "tests/parity/mapped_pickers.py#\"paste-line\"",
+      "tests/parity/mapped_pickers.py#\"filter-click\"",
+      "tests/picker-pointer.k1#a-mapped-picker-retains-its-rows-and-returns-to-the-same-selection"
+    ]
+  },
   "action/OpenLocation": {
     "k1": "decd8f58668519be700f9fd5ce3c38428acbeae8",
     "note": "Compared ordinary and split openings, paths with spaces, absolute positions and encoded columns in 55 mapped histories. Compared 468 screens directly, checked three Visual Block end cells separately against the actual edits, and checked 116 saves.",
@@ -3149,6 +3417,22 @@
     "tests": [
       "tests/parity/helix_routes.py#for trail in bindings(table, ACTIONS)",
       "tests/parity/helix_routes.py#def compare(red, names, strict)"
+    ]
+  },
+  "action/OpenPicker": {
+    "k1": "15679b7df5a80fe0de80456a096e42378c4db38a",
+    "note": "Compared static and live pickers in private sessions, including real clicks, paste, control characters, cancellation and restoring Insert or a Visual selection. The standalone keys use explicit cursor and delivery controls.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_pickers.py#'OpenLivePicker' if live else 'OpenPicker'",
+      "tests/parity/mapped_pickers.py#sample(\"insert-choose\"",
+      "tests/parity/mapped_pickers.py#\"paste-line\"",
+      "tests/parity/mapped_pickers.py#\"filter-click\"",
+      "tests/picker-pointer.k1#a-mapped-picker-retains-its-rows-and-returns-to-the-same-selection"
     ]
   },
   "action/OpenStatuslineManager": {
@@ -3241,6 +3525,36 @@
       "tests/parity/release_notes.py#\"outside\""
     ]
   },
+  "action/PageDown": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared direct and counted actions, a clipped horizontal line and wrapping. Verified where the next edit landed and restored the original file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportMiddle\", \"MoveLineToViewportCenter\", \"PageUp\", \"PageDown\"",
+      "tests/parity/mapped_viewport.py#\"-wrapped\"",
+      "tests/parity/mapped_viewport.py#\"-horizontal\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
+  "action/PageUp": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared direct and counted actions, a clipped horizontal line and wrapping. Verified where the next edit landed and restored the original file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportMiddle\", \"MoveLineToViewportCenter\", \"PageUp\", \"PageDown\"",
+      "tests/parity/mapped_viewport.py#\"-wrapped\"",
+      "tests/parity/mapped_viewport.py#\"-horizontal\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
   "action/Paste": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed a direct action in the editing and movement corpus. Compared per-step editor and recovery state. This checks the exercised argument values only.",
@@ -3267,6 +3581,20 @@
       "tests/parity/source_actions.json#tests/editing.rs:test_yank_line_key_sequence_pastes_linewise",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "action/Picked": {
+    "k1": "15679b7df5a80fe0de80456a096e42378c4db38a",
+    "note": "Sent a mapped string and a numeric event ID to a Lua subscriber. Compared callback payloads, including tab and newline data, with the full pinned editor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_picker_events.py#\"picked\":",
+      "tests/parity/mapped_picker_events.py#\"tab\":",
+      "tests/parity/mapped_picker_events.py#\"newline\":"
     ]
   },
   "action/PlayMacro": {
@@ -3312,6 +3640,21 @@
       "tests/parity/settings_ui.py#:statusline",
       "tests/parity/settings_ui.py#path.read_bytes()",
       "tests/parity/settings_ui.py#\"help-save\""
+    ]
+  },
+  "action/PreviewTheme": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Tried Nord and an unavailable theme with and without a count. Verified the persisted theme for SetTheme and the absence of a settings file after preview or failure. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#(\"SetTheme\", \"PreviewTheme\")",
+      "tests/parity/mapped_counts.py#\"missing-test\"",
+      "tests/parity/mapped_counts.py#assert tomllib.loads(config.read_text())",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
     ]
   },
   "action/PreviousBuffer": {
@@ -3420,6 +3763,21 @@
       "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
+  "action/Print": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Tested plain and Unicode notices and warnings and a refresh through direct and prefixed keys. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#(\"Print\", \"PrintWarning\")",
+      "tests/parity/mapped_counts.py#\"雪の月\"",
+      "tests/parity/mapped_counts.py#\"ToggleWrap\", \"Refresh\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
+    ]
+  },
   "action/PrintRegisters": {
     "k1": "decd8f58668519be700f9fd5ce3c38428acbeae8",
     "note": "Set a macro containing literal angle brackets, Unicode and a newline. Rejected invalid notation, printed and played the original macro, inspected the undo tree, compared the disk preview and kept edits with the default action. Also compared 27 register mapping histories and saved bytes after undo and redo.",
@@ -3437,6 +3795,21 @@
       "tests/parity/mapped_registers.py#capture(setup",
       "tests/parity/mapped_registers.py#capture(\":registers",
       "tests/parity/mapped_registers.py#saves.append"
+    ]
+  },
+  "action/PrintWarning": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Tested plain and Unicode notices and warnings and a refresh through direct and prefixed keys. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#(\"Print\", \"PrintWarning\")",
+      "tests/parity/mapped_counts.py#\"雪の月\"",
+      "tests/parity/mapped_counts.py#\"ToggleWrap\", \"Refresh\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
     ]
   },
   "action/Quit": {
@@ -3504,6 +3877,21 @@
       "tests/parity/inline_disabled.py#\"private\":",
       "tests/parity/inline_disabled.py#def wrapped_prompt(",
       "tests/inline-history.k1#disable-before-or-during-a-prompt-keeps-the-entire-turn-local"
+    ]
+  },
+  "action/Refresh": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Tested plain and Unicode notices and warnings and a refresh through direct and prefixed keys. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#(\"Print\", \"PrintWarning\")",
+      "tests/parity/mapped_counts.py#\"雪の月\"",
+      "tests/parity/mapped_counts.py#\"ToggleWrap\", \"Refresh\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
     ]
   },
   "action/RejectTutorialProposal": {
@@ -3798,6 +4186,21 @@
       "tests/parity/vim_windows.py#if file == target else data"
     ]
   },
+  "action/RespondLspWorkspaceEdit": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Mac v5 session with a local server. Sent unsolicited edits before typing and during Insert. Compared replies, document traffic, focused text, cursor, disk at the reply, saves and undo. The two encodings share preflight. This covers server requests, not every origin.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"two-in-one\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#def summary(rows, home):",
+      "tests/workspace_requests_test.py#test_fresh_updates_advance_the_origin_version_before_the_next_request"
+    ]
+  },
   "action/RestartLearnLesson": {
     "k1": "b0d20b6e8554683f91ba76bb2d85339681f9fa29",
     "note": "K1 process tests cover starting Essentials, restarting, returning to the hub and using both learn next and tutorial next during practice. They verify progress and the unsaved project.",
@@ -4049,6 +4452,22 @@
       "tests/parity/vim_bindings.py#\"scroll\""
     ]
   },
+  "action/ScrollLineUp": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Vim in Mac comparison sessions. Compared explicit counts, a preceding Vim count, small geometry and Visual selections. Checked the insertion or deletion at the destination and both writes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_viewport.py#\"MoveToViewportTop\", \"MoveToViewportBottom\", \"HalfPageDown\", \"HalfPageUp\"",
+      "tests/parity/mapped_viewport.py#\"ScrollLineUp\"",
+      "tests/parity/mapped_viewport.py#\"-visual\"",
+      "tests/parity/mapped_viewport.py#\"-small\"",
+      "tests/scroll.k1#mapped-view-actions-consume-the-count-before-the-next-edit"
+    ]
+  },
   "action/ScrollUp": {
     "k1": "c1399224029568abdcdb418ce7dbb33c0d913716",
     "note": "Checked the scroll from the middle of a document and separately tested fresh and previously selected targets. Compared the subsequent edit and undo on disk. Preserved the visible target for #536.",
@@ -4248,6 +4667,21 @@
       "tests/parity/mapped_navigation.py#JumpToMark="
     ]
   },
+  "action/SetRelativeLineNumbers": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Checked set wrap, number and relativenumber, and the direct wrap and relative number actions on long lines. Prefixed counts did not reach the insertion. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#\"set wrap\", \"set number\", \"set relativenumber\"",
+      "tests/parity/mapped_counts.py#\"{SetRelativeLineNumbers=true}\"",
+      "tests/parity/mapped_counts.py#\"{SetWrap=true}\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
+    ]
+  },
   "action/SetSyntax": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Opened the picker and changed the active syntax through a command, selection and completion. Checked off, automatic detection, and manual overrides.",
@@ -4260,6 +4694,52 @@
       "tests/parity/tmux_syntax.py#\"choose\":",
       "tests/parity/tmux_syntax.py#\"complete\":",
       "tests/parity/tmux_syntax.py#\"query\":"
+    ]
+  },
+  "action/SetTheme": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Tried Nord and an unavailable theme with and without a count. Verified the persisted theme for SetTheme and the absence of a settings file after preview or failure. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#(\"SetTheme\", \"PreviewTheme\")",
+      "tests/parity/mapped_counts.py#\"missing-test\"",
+      "tests/parity/mapped_counts.py#assert tomllib.loads(config.read_text())",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
+    ]
+  },
+  "action/SetWaitingKey": {
+    "k1": "2a7787dce476631a2dde248895f1dbcfc8cef081",
+    "note": "In a Mac v5 client, entered a group by mapping, followed bound and unbound keys, replaced a group, used named and nested keys, and checked the next edit, write and undo. Restored literal input for terminal paste separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_waiting.py#action = \"{SetWaitingKey={\"",
+      "tests/parity/mapped_waiting.py#\"nested-miss\"",
+      "tests/parity/mapped_waiting.py#\"rearm\"",
+      "tests/parity/mapped_waiting.py#\"unbound-delete\"",
+      "tests/parity/mapped_waiting.py#\"paste-insert\""
+    ]
+  },
+  "action/SetWrap": {
+    "k1": "d57bcd83d8e05aded584a7aa83ab0f1e9ec61d2f",
+    "note": "Mapped F12 in isolated Mac sessions. Checked set wrap, number and relativenumber, and the direct wrap and relative number actions on long lines. Prefixed counts did not reach the insertion. Checked frames and the next insertion, write and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_counts.py#\"set wrap\", \"set number\", \"set relativenumber\"",
+      "tests/parity/mapped_counts.py#\"{SetRelativeLineNumbers=true}\"",
+      "tests/parity/mapped_counts.py#\"{SetWrap=true}\"",
+      "tests/parity/mapped_counts.py#files[0].count(b\"!\") == 1"
     ]
   },
   "action/ShowDialog": {
@@ -4738,6 +5218,38 @@
     "status": "partial",
     "tests": [
       "tests/parity/mapped_edits.py#direct-toggle-{n}"
+    ]
+  },
+  "action/ToggleCommentLines": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Mapped explicit counts and ranges in Normal and all three Visual modes. Verified that blank lines and missing syntax retained the target of x when the mapping omitted EnterMode Normal. The bundled sequence cleared the notice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_lines.py#\"ToggleCommentRange\", \"FormatTextRange\"",
+      "tests/parity/mapped_lines.py#\"ToggleCommentLines=2\"",
+      "tests/parity/mapped_lines.py#f\"empty-range-syntax-{label}\"",
+      "tests/parity/mapped_lines.py#f\"sequence-{label}\"",
+      "tests/mapped-edits.k1#an-unavailable-comment-action-preserves-the-next-visual-target"
+    ]
+  },
+  "action/ToggleCommentRange": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Mapped explicit counts and ranges in Normal and all three Visual modes. Verified that blank lines and missing syntax retained the target of x when the mapping omitted EnterMode Normal. The bundled sequence cleared the notice.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/mapped_lines.py#\"ToggleCommentRange\", \"FormatTextRange\"",
+      "tests/parity/mapped_lines.py#\"ToggleCommentLines=2\"",
+      "tests/parity/mapped_lines.py#f\"empty-range-syntax-{label}\"",
+      "tests/parity/mapped_lines.py#f\"sequence-{label}\"",
+      "tests/mapped-edits.k1#an-unavailable-comment-action-preserves-the-next-visual-target"
     ]
   },
   "action/ToggleCommentSelection": {
@@ -15682,6 +16194,42 @@
       "tests/parity/discovery.py#def run("
     ]
   },
+  "tests-src/src/comment.rs:197/parses_line_and_wrapping_comment_templates": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared language and extension markers, line comments, a block wrapper and uncommenting. Checks cover Mac Vim and selected Helix runs, including exact post-undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#add(\"vim-custom\",",
+      "tests/parity/comments.py#add(\"vim-extension\",",
+      "tests/parity/comments.py#add(\"vim-remove\",",
+      "tests/parity/mapped_lines.py#(\"block\",",
+      "tests/parity/mapped_lines.py#(\"custom\","
+    ]
+  },
+  "tests-src/src/comment.rs:268/extracts_reflow_parts_and_preserves_documentation_leaders": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared gqq, a counted gqgq, a backwards motion, Visual ranges and CRLF with the locked editor. Verified document markers, joined paragraphs and plain text with explicit output checks and a second save after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\",",
+      "tests/parity/comment_reflow.py#add(\"plain\",",
+      "tests/parity/comment_reflow.py#add(\"double\",",
+      "tests/parity/comment_reflow.py#add(\"up\",",
+      "tests/parity/comment_reflow.py#add(\"back\",",
+      "tests/parity/comment_reflow.py#add(\"crlf\",",
+      "tests/parity/comment_reflow.py#add(\"prefix\",",
+      "tests/parity/comment_reflow.py#add(\"doc\",",
+      "tests/parity/comment_reflow.py#add(\"paragraph\","
+    ]
+  },
   "tests-src/src/comment.rs:302/continues_line_and_documentation_leaders_but_not_wrapping_comments": {
     "k1": "cf1360be0ec8850a372a969dce79ecbf3c8c7916",
     "note": "Compared selected line and documentation leaders in Helix. Covered opening below and above, Enter after a pair, mid-token splitting and joining unlike markers. Does not cover every wrapping context or Vim command.",
@@ -15915,6 +16463,26 @@
       "tests/edit-ranges.k1#changes-keep-the-unchanged-gaps-in-order",
       "tests/edit-ranges.k1#applying-and-reloading-repeated-rows-preserves-final-newlines",
       "tests/agent_writes_test.py#test_agent_preserves_the_order_of_repeated_newlines"
+    ]
+  },
+  "tests-src/src/editing/reflow.rs:135/reflows_plain_paragraphs_and_preserves_boundaries": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared gqq, a counted gqgq, a backwards motion, Visual ranges and CRLF with the locked editor. Verified document markers, joined paragraphs and plain text with explicit output checks and a second save after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\",",
+      "tests/parity/comment_reflow.py#add(\"plain\",",
+      "tests/parity/comment_reflow.py#add(\"double\",",
+      "tests/parity/comment_reflow.py#add(\"up\",",
+      "tests/parity/comment_reflow.py#add(\"back\",",
+      "tests/parity/comment_reflow.py#add(\"crlf\",",
+      "tests/parity/comment_reflow.py#add(\"prefix\",",
+      "tests/parity/comment_reflow.py#add(\"doc\",",
+      "tests/parity/comment_reflow.py#add(\"paragraph\","
     ]
   },
   "tests-src/src/editing/textarea.rs:1033/macros_and_local_search_do_not_invoke_editor_or_plugin_commands": {
@@ -17325,6 +17893,65 @@
       "tests/parity/helix_language.py#\"action-held\":"
     ]
   },
+  "tests-src/src/editor.rs:46089/workspace_edit_applies_atomically_to_dirty_unicode_buffers": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Compared a hidden UTF-8 file, an open buffer and edits during a dirty insertion. Checked focus, the unsaved-buffer notice, server messages, both files and independent undo. Does not check every history label.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"hidden-both\":",
+      "tests/parity/workspace_requests.py#\"both\":",
+      "tests/parity/workspace_requests.py#\"typed-head\":",
+      "tests/parity/workspace_requests.py#\"typed-inc\":",
+      "tests/parity/workspace_requests.py#\"many-fold\":"
+    ]
+  },
+  "tests-src/src/editor.rs:46254/invalid_or_stale_workspace_edit_never_partially_mutates_buffers": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Checked a valid first document followed by an out-of-bounds range, stale versions, unknown versions and edits following pending resource operations. Confirmed the untouched documents and server notifications.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"bad-batch\":",
+      "tests/parity/workspace_requests.py#\"stale-hidden\":",
+      "tests/parity/workspace_requests.py#\"version-unopened\":",
+      "tests/workspace_requests_test.py#test_every_invalid_batch_leaves_text_and_the_original_files_untouched"
+    ]
+  },
+  "tests-src/src/editor.rs:46371/versioned_workspace_edit_is_rejected_when_lsp_version_is_unknown": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Checked a valid first document followed by an out-of-bounds range, stale versions, unknown versions and edits following pending resource operations. Confirmed the untouched documents and server notifications.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"bad-batch\":",
+      "tests/parity/workspace_requests.py#\"stale-hidden\":",
+      "tests/parity/workspace_requests.py#\"version-unopened\":",
+      "tests/workspace_requests_test.py#test_every_invalid_batch_leaves_text_and_the_original_files_untouched"
+    ]
+  },
+  "tests-src/src/editor.rs:46481/a_workspace_edit_resumes_insert_mode_as_one_undo_group": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Typed on both sides of a server edit. Verified the saved text and all three undo points in the two editors.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"typed-resume\":",
+      "tests/workspace_requests_test.py#test_user_input_on_both_sides_of_a_reply_keeps_separate_undo_steps"
+    ]
+  },
   "tests-src/src/editor.rs:46525/rename_response_creates_an_atomic_workspace_edit_action": {
     "k1": "ddb0b248e10c7ec8978502b246964f0acd5f85dd",
     "note": "In Vim and Helix checked rename prompt navigation, replacement, paste and cancellation. Compared language requests, target bytes, undo and redo with a local server.",
@@ -17338,6 +17965,37 @@
       "tests/parity/helix_language.py#\"rename-empty\":",
       "tests/parity/helix_language.py#\"rename-paste\" + suffix",
       "tests/parity/helix_language.py#\"rename-grow\" + suffix"
+    ]
+  },
+  "tests-src/src/editor.rs:46744/server_workspace_edit_returns_an_ordered_action_and_invalid_input_returns_failure": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Mac v5 session with a local server. Sent unsolicited edits before typing and during Insert. Compared replies, document traffic, focused text, cursor, disk at the reply, saves and undo. The two encodings share preflight. This covers server requests, not every origin.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"two-in-one\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#def summary(rows, home):",
+      "tests/workspace_requests_test.py#test_fresh_updates_advance_the_origin_version_before_the_next_request"
+    ]
+  },
+  "tests-src/src/editor.rs:46795/unopened_workspace_edit_becomes_an_attributed_dirty_buffer_without_writing_disk": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Compared a hidden UTF-8 file, an open buffer and edits during a dirty insertion. Checked focus, the unsaved-buffer notice, server messages, both files and independent undo. Does not check every history label.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"hidden-both\":",
+      "tests/parity/workspace_requests.py#\"both\":",
+      "tests/parity/workspace_requests.py#\"typed-head\":",
+      "tests/parity/workspace_requests.py#\"typed-inc\":",
+      "tests/parity/workspace_requests.py#\"many-fold\":"
     ]
   },
   "tests-src/src/editor.rs:46976/format_on_save_response_applies_the_edit_before_writing_and_does_not_recurse": {
@@ -21850,6 +22508,20 @@
       "tests/learn_test.py#test_complete_all_checkpoints_and_restore_an_unsaved_split"
     ]
   },
+  "tests-src/src/lsp/capabilities.rs:482/advertises_only_supported_workspace_edit_capabilities": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Inspected workspace capabilities received by the actual language server, the diagnostic report and an offline Copilot responder. Only the language server advertised structured edits.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#caps[\"workspaceEdit\"][\"resourceOperations\"]",
+      "tests/parity/debug_reports.py#advertised[\"workspace\"][\"applyEdit\"]",
+      "tests/copilot_test.py#test_completion_service_has_no_workspace_write_capability"
+    ]
+  },
   "tests-src/src/lsp/client.rs:2217/a_server_that_stops_reading_does_not_block_the_editor": {
     "k1": "81a0f24e56207c959e7ef1db7f76687b3c87ed88",
     "note": "Compared a reader, a 180 ms pause and a stalled reader alone or with a healthy companion. Checked typed text, disk save and undo. K1 retired the stalled process before Rust, checked separately. Tested pending frame counts and progress under a byte limit.",
@@ -21958,6 +22630,207 @@
       "tests/parity/agent_providers.py#\"distinct\":",
       "tests/parity/agent_providers.py#[\"languageId\"]",
       "tests/parity/agent_providers.py#def simultaneous_pulls("
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:372/file_uris_roundtrip_reserved_and_unicode_paths": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Verified the resulting directory names after URI decoding of a literal plus and a percent-encoded wave. Used only disposable local paths.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"uri-plus\":",
+      "tests/parity/workspace_requests.py#\"uri-emoji\":",
+      "tests/parity/workspace_requests.py#def snapshot(root):"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:385/absolute_file_uris_still_normalize_parent_segments": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Used isolated Mac workspaces and a local server. Checked a dirty document through nested/.., a stale version, and two text batches across an alias rename of each of the active and hidden files. Compared names, unsaved text, writes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_files.py#\"dirty-alias\"",
+      "tests/parity/workspace_files.py#\"hidden-same\"",
+      "tests/parity/workspace_files.py#\"open-same\"",
+      "tests/parity/workspace_files.py#\"stale-alias\"",
+      "tests/parity/workspace_files.py#expected = (\"X\" if typed"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:405/file_uris_reject_invalid_escapes_and_remote_authorities": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Sent localhost, remote authority and malformed escape cases. Compared the request ID, rejection and untouched files in temporary Mac workspaces.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"invalid-percent\":",
+      "tests/parity/workspace_requests.py#\"uri-authority\":",
+      "tests/parity/workspace_requests.py#\"other-authority\":"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:423/text_edits_apply_with_utf16_crlf_and_multiple_documents_lines": {
+    "k1": "08f38568f9a3904ecd384d33b9b805283f44dc7d",
+    "note": "Checked 512 UTF-16 endpoints against single lookups, including a gap inside the line. Twelve live histories compared reverse, interleaved, invalid, overlapping, CRLF and later-batch ranges. Verified screens and exact bytes after write and undo when applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#sorted-endpoints-match-individual-positions-including-invalid-and-split-scalars",
+      "tests/workspace-requests.k1#sorting-never-hides-the-first-invalid-range",
+      "tests/parity/workspace_ranges.py#\"interleaved\":",
+      "tests/parity/workspace_ranges.py#\"surrogate\":",
+      "tests/parity/workspace_ranges.py#\"crlf\":",
+      "tests/parity/workspace_ranges.py#\"late\":"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:438/text_edits_accept_the_empty_line_after_a_final_newline": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Inserted into the empty line following the final LF. Checked disk before writing, after the write and after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"newline-last\":",
+      "tests/parity/workspace_requests.py#disk.append(snapshot(root))"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:481/text_edits_preserve_same_position_insert_order": {
+    "k1": "08f38568f9a3904ecd384d33b9b805283f44dc7d",
+    "note": "Sent 256 insertions and a replacement at one position. Compared the ordered result to an independent string and verified undo. The K1 test also interleaves 512 insertions at both ends.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_ranges.py#case == \"same-position\"",
+      "tests/workspace-requests.k1#sort-preserves-wire-order-for-coincident-insertions-at-both-edges"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:488/text_edits_reject_overlap_invalid_ranges_and_split_surrogates": {
+    "k1": "08f38568f9a3904ecd384d33b9b805283f44dc7d",
+    "note": "Checked 512 UTF-16 endpoints against single lookups, including a gap inside the line. Twelve live histories compared reverse, interleaved, invalid, overlapping, CRLF and later-batch ranges. Verified screens and exact bytes after write and undo when applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#sorted-endpoints-match-individual-positions-including-invalid-and-split-scalars",
+      "tests/workspace-requests.k1#sorting-never-hides-the-first-invalid-range",
+      "tests/parity/workspace_ranges.py#\"interleaved\":",
+      "tests/parity/workspace_ranges.py#\"surrogate\":",
+      "tests/parity/workspace_ranges.py#\"crlf\":",
+      "tests/parity/workspace_ranges.py#\"late\":"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:500/workspace_changes_parse_and_sort_documents": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Compared both ordered changes and URI maps on two documents. A later version check and confirmation annotation rejected the entire request. A plain annotation was accepted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"both\":",
+      "tests/parity/workspace_requests.py#\"order-across\":",
+      "tests/parity/workspace_requests.py#\"annotated\":",
+      "tests/parity/workspace_requests.py#\"confirm-file\":",
+      "tests/parity/workspace_requests.py#\"check-revision\":"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:517/workspace_document_changes_preserve_versions_and_annotations": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Compared both ordered changes and URI maps on two documents. A later version check and confirmation annotation rejected the entire request. A plain annotation was accepted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"both\":",
+      "tests/parity/workspace_requests.py#\"order-across\":",
+      "tests/parity/workspace_requests.py#\"annotated\":",
+      "tests/parity/workspace_requests.py#\"confirm-file\":",
+      "tests/parity/workspace_requests.py#\"check-revision\":"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:536/workspace_edits_reject_resource_operations_ambiguous_forms_and_non_file_uris": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Rejected a mixed payload, unsupported URI, unknown operation and invalid option types. A text-only caller rejects a file operation. This covers a subset of malformed messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"unknown\":",
+      "tests/parity/workspace_requests.py#\"mixed\":",
+      "tests/parity/workspace_requests.py#\"non-file\":",
+      "tests/parity/workspace_requests.py#\"bad-options\":",
+      "tests/workspace-requests.k1#decode-only-local-filenames-and-approved-annotations"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:546/workspace_operations_preserve_resource_order_and_options": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Ordered create, rename, delete and text batches in an isolated Mac workspace. Checked overwritten and ignored paths together, names and exact contents before saving, and the text left after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"overwrite-ignore\":",
+      "tests/parity/workspace_requests.py#\"both-options\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#\"move-create\":",
+      "tests/parity/workspace_requests.py#\"chain\":",
+      "tests/parity/workspace_requests.py#\"repeated-files\":"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:588/workspace_operations_reject_unknown_kinds_missing_uris_and_bad_options": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Rejected a mixed payload, unsupported URI, unknown operation and invalid option types. A text-only caller rejects a file operation. This covers a subset of malformed messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"unknown\":",
+      "tests/parity/workspace_requests.py#\"mixed\":",
+      "tests/parity/workspace_requests.py#\"non-file\":",
+      "tests/parity/workspace_requests.py#\"bad-options\":",
+      "tests/workspace-requests.k1#decode-only-local-filenames-and-approved-annotations"
+    ]
+  },
+  "tests-src/src/lsp/edit.rs:604/workspace_operations_reject_change_annotations_that_require_confirmation": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Compared both ordered changes and URI maps on two documents. A later version check and confirmation annotation rejected the entire request. A plain annotation was accepted.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"both\":",
+      "tests/parity/workspace_requests.py#\"order-across\":",
+      "tests/parity/workspace_requests.py#\"annotated\":",
+      "tests/parity/workspace_requests.py#\"confirm-file\":",
+      "tests/parity/workspace_requests.py#\"check-revision\":"
     ]
   },
   "tests-src/src/lsp/manager.rs:1898/a_feature_may_be_described_by_an_object": {
@@ -22187,6 +23060,317 @@
       "tests/companions.k1#out-of-order-actions-use-the-producers-document-version",
       "tests/companions.k1#capabilities-and-diagnostics-have-independent-owners",
       "tests/companion_servers_test.py#test_dispatch_and_diagnostics"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1386/prepares_unicode_edits_for_open_and_unopened_documents": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Compared a hidden UTF-8 file, an open buffer and edits during a dirty insertion. Checked focus, the unsaved-buffer notice, server messages, both files and independent undo. Does not check every history label.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"hidden-both\":",
+      "tests/parity/workspace_requests.py#\"both\":",
+      "tests/parity/workspace_requests.py#\"typed-head\":",
+      "tests/parity/workspace_requests.py#\"typed-inc\":",
+      "tests/parity/workspace_requests.py#\"many-fold\":"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1427/creates_edits_and_renames_a_workspace_file_in_order": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Ordered create, rename, delete and text batches in an isolated Mac workspace. Checked overwritten and ignored paths together, names and exact contents before saving, and the text left after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"overwrite-ignore\":",
+      "tests/parity/workspace_requests.py#\"both-options\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#\"move-create\":",
+      "tests/parity/workspace_requests.py#\"chain\":",
+      "tests/parity/workspace_requests.py#\"repeated-files\":"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1453/preserves_text_edits_across_a_same_path_rename": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Used isolated Mac workspaces and a local server. Checked a dirty document through nested/.., a stale version, and two text batches across an alias rename of each of the active and hidden files. Compared names, unsaved text, writes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_files.py#\"dirty-alias\"",
+      "tests/parity/workspace_files.py#\"hidden-same\"",
+      "tests/parity/workspace_files.py#\"open-same\"",
+      "tests/parity/workspace_files.py#\"stale-alias\"",
+      "tests/parity/workspace_files.py#expected = (\"X\" if typed"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1533/rejects_a_same_path_rename_after_delete": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Checked references to a removed source, including a same-path rename after deletion. Compared both replies and the directory before and after an explicit write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"rename-old\":",
+      "tests/parity/workspace_requests.py#\"self-after-delete\":",
+      "tests/parity/workspace_requests.py#\"double-delete\":"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1559/rejects_ignored_resource_edits_that_exceed_the_aggregate_snapshot_budget": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Used isolated Mac workspaces and a local server. Exercised sparse files, including a 64 MiB control, a file above 16 MiB, ignored creates and renames over budget, and document content plus original snapshots. Checked acceptance, refusal text, permission bits and file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_files.py#\"ignored-rename\"",
+      "tests/parity/workspace_files.py#\"ignored-create\"",
+      "tests/parity/workspace_files.py#\"within-limit\"",
+      "tests/parity/workspace_files.py#\"same-limit\"",
+      "tests/parity/workspace_files.py#\"too-much-text\"",
+      "tests/parity/workspace_files.py#state(root) == before"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1610/recreates_renamed_and_deleted_workspace_files_in_order": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Ordered create, rename, delete and text batches in an isolated Mac workspace. Checked overwritten and ignored paths together, names and exact contents before saving, and the text left after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"overwrite-ignore\":",
+      "tests/parity/workspace_requests.py#\"both-options\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#\"move-create\":",
+      "tests/parity/workspace_requests.py#\"chain\":",
+      "tests/parity/workspace_requests.py#\"repeated-files\":"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1643/rejects_text_edits_for_renamed_and_deleted_workspace_files": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Checked references to a removed source, including a same-path rename after deletion. Compared both replies and the directory before and after an explicit write.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"rename-old\":",
+      "tests/parity/workspace_requests.py#\"self-after-delete\":",
+      "tests/parity/workspace_requests.py#\"double-delete\":"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1684/failed_resource_sequence_rolls_back_prior_operations": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Forced a late collision after a move, overwrite and delete. Checked original inodes and bytes, plus a separate rollback where a competing occupant must survive. Mac K1 sanitizer and corresponding filtered Rust library tests ran separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#rollback-restores-moves-and-overwrites-in-reverse-order",
+      "tests/workspace-requests.k1#rollback-never-overwrites-a-new-occupant"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1716/rejects_stale_versions_open_deletes_outside_paths_and_symlinks": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "The server fixture exercised a stale source, an external destination, an open delete and protected names. The K1 process check verified both symlink forms and preserved data throughout.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"typed-delete\":",
+      "tests/parity/workspace_requests.py#\"stale-rename\":",
+      "tests/parity/workspace_requests.py#\"rename-outside\":",
+      "tests/parity/workspace_requests.py#\"bad-protected\":",
+      "tests/workspace_requests_test.py#test_protocol_rejects_links_and_protected_names_before_mutating_a_batch"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1804/detects_resource_changes_between_prepare_and_commit": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Replaced the file with a different inode and identical bytes before commit. Checked separate permission and parent swaps. K1 retained the new files and permissions. Corresponding Rust library checks ran separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#same-bytes-under-another-inode-cancel-the-transaction",
+      "tests/workspace-requests.k1#stale-targets-and-replaced-directories-block-the-whole-request",
+      "tests/workspace-requests.k1#a-permission-change-cancels-a-move-and-protects-a-later-writer-on-rollback"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1824/revalidates_unopened_file_snapshots_for_text_only_workspace_edits": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Modified an unopened document between preparation and publication. The sanitizer test rejected the stale plan, retained the newer bytes and did not add a buffer. Compared with the corresponding locked Rust library test separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#a-text-only-request-rechecks-the-unopened-file-before-adding-a-buffer"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1881/refuses_identical_byte_replacements_and_permission_changes_before_commit": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Replaced the file with a different inode and identical bytes before commit. Checked separate permission and parent swaps. K1 retained the new files and permissions. Corresponding Rust library checks ran separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#same-bytes-under-another-inode-cancel-the-transaction",
+      "tests/workspace-requests.k1#stale-targets-and-replaced-directories-block-the-whole-request",
+      "tests/workspace-requests.k1#a-permission-change-cancels-a-move-and-protects-a-later-writer-on-rollback"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:1920/refuses_a_swapped_logical_workspace_root_before_exposing_paths": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Replaced the workspace and redirected an ancestor to the original inode. The latter test initially failed. After walking from the filesystem root neither trial created a file in the replacement directory.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#both-projects-limit-the-scope-and-only-the-original-directory-qualifies",
+      "tests/workspace-requests.k1#a-link-above-the-root-cannot-forward-authority-to-the-same-inode"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2064/rejects_a_workspace_root_below_a_symlinked_ancestor": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Replaced the workspace and redirected an ancestor to the original inode. The latter test initially failed. After walking from the filesystem root neither trial created a file in the replacement directory.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#both-projects-limit-the-scope-and-only-the-original-directory-qualifies",
+      "tests/workspace-requests.k1#a-link-above-the-root-cannot-forward-authority-to-the-same-inode"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2085/rejects_fifo_targets_without_blocking": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Used isolated Mac workspaces and a local server. Exercised a FIFO and directory after a pending create. Neither stalled the reply. Both editors rejected the batch, agreed on the reported path and preserved file identities and permissions.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_files.py#os.mkfifo(target",
+      "tests/parity/workspace_files.py#\"directory\": create",
+      "tests/parity/workspace_files.py#state(root) == before"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2104/no_replace_rename_preserves_a_concurrently_created_destination": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Verified Mac rollback preserves a concurrent occupant and refuses to move a file whose permissions changed after the first move. Covered a late create at the destination. The Rust library cases ran separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#rollback-never-overwrites-a-new-occupant",
+      "tests/workspace-requests.k1#a-permission-change-cancels-a-move-and-protects-a-later-writer-on-rollback",
+      "tests/workspace-requests.k1#rollback-restores-moves-and-overwrites-in-reverse-order"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2150/refuses_a_later_resource_operation_and_rollback_when_a_target_changes_mid_sequence": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Forced a late collision after a move, overwrite and delete. Checked original inodes and bytes, plus a separate rollback where a competing occupant must survive. Mac K1 sanitizer and corresponding filtered Rust library tests ran separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#rollback-restores-moves-and-overwrites-in-reverse-order",
+      "tests/workspace-requests.k1#rollback-never-overwrites-a-new-occupant"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2183/refuses_rollback_after_an_identical_byte_replacement_or_permission_change": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Verified Mac rollback preserves a concurrent occupant and refuses to move a file whose permissions changed after the first move. Covered a late create at the destination. The Rust library cases ran separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#rollback-never-overwrites-a-new-occupant",
+      "tests/workspace-requests.k1#a-permission-change-cancels-a-move-and-protects-a-later-writer-on-rollback",
+      "tests/workspace-requests.k1#rollback-restores-moves-and-overwrites-in-reverse-order"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2265/overwrite_takes_precedence_over_ignore_if_exists": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Ordered create, rename, delete and text batches in an isolated Mac workspace. Checked overwritten and ignored paths together, names and exact contents before saving, and the text left after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"overwrite-ignore\":",
+      "tests/parity/workspace_requests.py#\"both-options\":",
+      "tests/parity/workspace_requests.py#\"create-move\":",
+      "tests/parity/workspace_requests.py#\"move-create\":",
+      "tests/parity/workspace_requests.py#\"chain\":",
+      "tests/parity/workspace_requests.py#\"repeated-files\":"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2354/rejects_protected_control_and_secret_paths": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "The server fixture exercised a stale source, an external destination, an open delete and protected names. The K1 process check verified both symlink forms and preserved data throughout.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"typed-delete\":",
+      "tests/parity/workspace_requests.py#\"stale-rename\":",
+      "tests/parity/workspace_requests.py#\"rename-outside\":",
+      "tests/parity/workspace_requests.py#\"bad-protected\":",
+      "tests/workspace_requests_test.py#test_protocol_rejects_links_and_protected_names_before_mutating_a_batch"
+    ]
+  },
+  "tests-src/src/lsp/workspace_edit.rs:2375/rejects_workspace_edits_that_exceed_the_aggregate_content_budget": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Used isolated Mac workspaces and a local server. Exercised sparse files, including a 64 MiB control, a file above 16 MiB, ignored creates and renames over budget, and document content plus original snapshots. Checked acceptance, refusal text, permission bits and file contents.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_files.py#\"ignored-rename\"",
+      "tests/parity/workspace_files.py#\"ignored-create\"",
+      "tests/parity/workspace_files.py#\"within-limit\"",
+      "tests/parity/workspace_files.py#\"same-limit\"",
+      "tests/parity/workspace_files.py#\"too-much-text\"",
+      "tests/parity/workspace_files.py#state(root) == before"
     ]
   },
   "tests-src/src/main.rs:1392/detached_key_input_preserves_function_keys_and_combined_modifiers": {
@@ -24281,6 +25465,40 @@
       "tests/parity/indent_commands.py#def bundled_indents(",
       "tests/parity/indent_commands.py#target line is out of range",
       "tests/indentation.k1#indentation-follows-multibyte-edits-in-the-same-document"
+    ]
+  },
+  "tests-src/src/text_position.rs:108/batch_offsets_match_single_lookups_in_input_order": {
+    "k1": "08f38568f9a3904ecd384d33b9b805283f44dc7d",
+    "note": "Checked 512 UTF-16 endpoints against single lookups, including a gap inside the line. Twelve live histories compared reverse, interleaved, invalid, overlapping, CRLF and later-batch ranges. Verified screens and exact bytes after write and undo when applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#sorted-endpoints-match-individual-positions-including-invalid-and-split-scalars",
+      "tests/workspace-requests.k1#sorting-never-hides-the-first-invalid-range",
+      "tests/parity/workspace_ranges.py#\"interleaved\":",
+      "tests/parity/workspace_ranges.py#\"surrogate\":",
+      "tests/parity/workspace_ranges.py#\"crlf\":",
+      "tests/parity/workspace_ranges.py#\"late\":"
+    ]
+  },
+  "tests-src/src/text_position.rs:124/converts_utf16_positions_without_splitting_scalars": {
+    "k1": "08f38568f9a3904ecd384d33b9b805283f44dc7d",
+    "note": "Checked 512 UTF-16 endpoints against single lookups, including a gap inside the line. Twelve live histories compared reverse, interleaved, invalid, overlapping, CRLF and later-batch ranges. Verified screens and exact bytes after write and undo when applicable.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#sorted-endpoints-match-individual-positions-including-invalid-and-split-scalars",
+      "tests/workspace-requests.k1#sorting-never-hides-the-first-invalid-range",
+      "tests/parity/workspace_ranges.py#\"interleaved\":",
+      "tests/parity/workspace_ranges.py#\"surrogate\":",
+      "tests/parity/workspace_ranges.py#\"crlf\":",
+      "tests/parity/workspace_ranges.py#\"late\":"
     ]
   },
   "tests-src/src/textobjects.rs:1024/synthesized_comment_interiors_preserve_unicode_scalar_positions": {
@@ -27201,6 +28419,60 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:13431/vim_half_page_keys_move_the_cursor_by_half_a_viewport": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Used size 80 by 12 and repeated Ctrl-D and Ctrl-U after explicit counts. Compared screen rows, including the line under the caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"half\":",
+      "tests/parity/scrolling.py#if name == \"half\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13486/counted_half_page_remembers_the_scroll_distance": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Used size 80 by 12 and repeated Ctrl-D and Ctrl-U after explicit counts. Compared screen rows, including the line under the caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"half\":",
+      "tests/parity/scrolling.py#if name == \"half\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13542/ctrl_y_and_alt_e_scroll_the_view_with_and_without_a_count": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Compared Ctrl-Y and Alt-e with counts, boundaries and a remapped line scroll. File tree behavior is separate from this trial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"remap\":",
+      "tests/parity/scrolling.py#\"line\": WALK",
+      "tests/parity/scrolling.py#\"bounds\": BOUNDS"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13579/scroll_line_down_can_be_remapped_and_ctrl_e_stays_the_file_tree": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Compared Ctrl-Y and Alt-e with counts, boundaries and a remapped line scroll. File tree behavior is separate from this trial.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"remap\":",
+      "tests/parity/scrolling.py#\"line\": WALK",
+      "tests/parity/scrolling.py#\"bounds\": BOUNDS"
+    ]
+  },
   "tests-tests/tests/editing.rs:1359/mouse_selection_double_click_drag_extends_by_whole_words_in_both_directions": {
     "k1": "3816c6595dcd001accb62339a2b14f002353ea77",
     "note": "Replayed on macOS against the full locked terminal. Compared both drag directions starting with a double click. Checked the exact alpha beta payload and the following delete, change, paste and undo.",
@@ -27214,6 +28486,32 @@
       "tests/parity/mouse_selection.py#\"word-left\":",
       "tests/parity/mouse_selection.py#\"word-right\":",
       "tests/parity/mouse_selection.py#\"word-back\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13641/nowrap_half_page_still_remembers_a_count": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Used size 80 by 12 and repeated Ctrl-D and Ctrl-U after explicit counts. Compared screen rows, including the line under the caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"half\":",
+      "tests/parity/scrolling.py#if name == \"half\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13659/consecutive_counted_half_pages_keep_the_screen_row": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Used size 80 by 12 and repeated Ctrl-D and Ctrl-U after explicit counts. Compared screen rows, including the line under the caret.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"half\":",
+      "tests/parity/scrolling.py#if name == \"half\":"
     ]
   },
   "tests-tests/tests/editing.rs:13684/structural_text_objects_support_inner_outer_and_linewise_operators": {
@@ -27666,6 +28964,38 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:1859/comment_configuration_supports_language_overrides": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared language and extension markers, line comments, a block wrapper and uncommenting. Checks cover Mac Vim and selected Helix runs, including exact post-undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#add(\"vim-custom\",",
+      "tests/parity/comments.py#add(\"vim-extension\",",
+      "tests/parity/comments.py#add(\"vim-remove\",",
+      "tests/parity/mapped_lines.py#(\"block\",",
+      "tests/parity/mapped_lines.py#(\"custom\","
+    ]
+  },
+  "tests-tests/tests/editing.rs:1874/comment_configuration_prefers_extension_specific_overrides": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared language and extension markers, line comments, a block wrapper and uncommenting. Checks cover Mac Vim and selected Helix runs, including exact post-undo bytes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comments.py#add(\"vim-custom\",",
+      "tests/parity/comments.py#add(\"vim-extension\",",
+      "tests/parity/comments.py#add(\"vim-remove\",",
+      "tests/parity/mapped_lines.py#(\"block\",",
+      "tests/parity/mapped_lines.py#(\"custom\","
+    ]
+  },
   "tests-tests/tests/editing.rs:1889/comment_operation_is_one_undoable_and_redoable_transaction": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 6 steps from this function. Compared editor and recovery state after each key or action.",
@@ -27736,6 +29066,102 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/editing.rs:1939/format_gqq_reflows_comments_to_the_configured_width": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared gqq, a counted gqgq, a backwards motion, Visual ranges and CRLF with the locked editor. Verified document markers, joined paragraphs and plain text with explicit output checks and a second save after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\",",
+      "tests/parity/comment_reflow.py#add(\"plain\",",
+      "tests/parity/comment_reflow.py#add(\"double\",",
+      "tests/parity/comment_reflow.py#add(\"up\",",
+      "tests/parity/comment_reflow.py#add(\"back\",",
+      "tests/parity/comment_reflow.py#add(\"crlf\",",
+      "tests/parity/comment_reflow.py#add(\"prefix\",",
+      "tests/parity/comment_reflow.py#add(\"doc\",",
+      "tests/parity/comment_reflow.py#add(\"paragraph\","
+    ]
+  },
+  "tests-tests/tests/editing.rs:1959/format_operator_honors_motions_visual_ranges_and_crlf": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared gqq, a counted gqgq, a backwards motion, Visual ranges and CRLF with the locked editor. Verified document markers, joined paragraphs and plain text with explicit output checks and a second save after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\",",
+      "tests/parity/comment_reflow.py#add(\"plain\",",
+      "tests/parity/comment_reflow.py#add(\"double\",",
+      "tests/parity/comment_reflow.py#add(\"up\",",
+      "tests/parity/comment_reflow.py#add(\"back\",",
+      "tests/parity/comment_reflow.py#add(\"crlf\",",
+      "tests/parity/comment_reflow.py#add(\"prefix\",",
+      "tests/parity/comment_reflow.py#add(\"doc\",",
+      "tests/parity/comment_reflow.py#add(\"paragraph\","
+    ]
+  },
+  "tests-tests/tests/editing.rs:1977/format_gqgq_honors_a_line_count": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared gqq, a counted gqgq, a backwards motion, Visual ranges and CRLF with the locked editor. Verified document markers, joined paragraphs and plain text with explicit output checks and a second save after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\",",
+      "tests/parity/comment_reflow.py#add(\"plain\",",
+      "tests/parity/comment_reflow.py#add(\"double\",",
+      "tests/parity/comment_reflow.py#add(\"up\",",
+      "tests/parity/comment_reflow.py#add(\"back\",",
+      "tests/parity/comment_reflow.py#add(\"crlf\",",
+      "tests/parity/comment_reflow.py#add(\"prefix\",",
+      "tests/parity/comment_reflow.py#add(\"doc\",",
+      "tests/parity/comment_reflow.py#add(\"paragraph\","
+    ]
+  },
+  "tests-tests/tests/editing.rs:1992/format_gqq_reflows_plain_text_without_a_comment_language": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Compared gqq, a counted gqgq, a backwards motion, Visual ranges and CRLF with the locked editor. Verified document markers, joined paragraphs and plain text with explicit output checks and a second save after undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"line\",",
+      "tests/parity/comment_reflow.py#add(\"plain\",",
+      "tests/parity/comment_reflow.py#add(\"double\",",
+      "tests/parity/comment_reflow.py#add(\"up\",",
+      "tests/parity/comment_reflow.py#add(\"back\",",
+      "tests/parity/comment_reflow.py#add(\"crlf\",",
+      "tests/parity/comment_reflow.py#add(\"prefix\",",
+      "tests/parity/comment_reflow.py#add(\"doc\",",
+      "tests/parity/comment_reflow.py#add(\"paragraph\","
+    ]
+  },
+  "tests-tests/tests/editing.rs:2026/insert_mode_wraps_line_comments_and_undoes_the_session_atomically": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Exercised width overrides, wrapping during insertion, a missing marker slot and two marker slots. Compared the two writes, including a complete undo of a wrapped insertion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"insert-comment-crlf\",",
+      "tests/parity/comment_reflow.py#add(\"override\",",
+      "tests/parity/comment_reflow.py#add(\"invalid-object\",",
+      "tests/parity/comment_reflow.py#add(\"invalid\",",
+      "tests/parity/comment_reflow.py#\"commenting.auto_wrap=false\""
+    ]
+  },
   "tests-tests/tests/editing.rs:2044/enter_continues_documentation_comment_leaders": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 9 steps from this function. Compared editor and recovery state after each key or action.",
@@ -27764,6 +29190,22 @@
       "tests/parity/helix_open_lines.py#\"comment-mid-token\":",
       "tests/parity/helix_open_lines.py#\"comment-above\":",
       "tests/parity/helix_open_lines.py#\"comment-different\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2076/automatic_comment_formatting_respects_language_width_and_opt_outs": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Exercised width overrides, wrapping during insertion, a missing marker slot and two marker slots. Compared the two writes, including a complete undo of a wrapped insertion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"insert-comment-crlf\",",
+      "tests/parity/comment_reflow.py#add(\"override\",",
+      "tests/parity/comment_reflow.py#add(\"invalid-object\",",
+      "tests/parity/comment_reflow.py#add(\"invalid\",",
+      "tests/parity/comment_reflow.py#\"commenting.auto_wrap=false\""
     ]
   },
   "tests-tests/tests/editing.rs:2116/comment_unknown_language_leaves_the_buffer_unchanged": {
@@ -27808,6 +29250,22 @@
       "tests/parity/syntax_picker.py#two-names",
       "tests/parity/syntax_picker.py#comments",
       "tests/parity/syntax_picker.py#dirty"
+    ]
+  },
+  "tests-tests/tests/editing.rs:2198/comment_invalid_template_fails_without_changing_the_buffer": {
+    "k1": "358124d55a1cac4d30483dd028a474c9e329e133",
+    "note": "Exercised width overrides, wrapping during insertion, a missing marker slot and two marker slots. Compared the two writes, including a complete undo of a wrapped insertion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/comment_reflow.py#add(\"insert-comment-crlf\",",
+      "tests/parity/comment_reflow.py#add(\"override\",",
+      "tests/parity/comment_reflow.py#add(\"invalid-object\",",
+      "tests/parity/comment_reflow.py#add(\"invalid\",",
+      "tests/parity/comment_reflow.py#\"commenting.auto_wrap=false\""
     ]
   },
   "tests-tests/tests/editing.rs:2218/change_word_and_dot_each_have_a_file_undo_entry": {
@@ -30921,6 +32379,82 @@
       "tests/parity/format_save.py#def run("
     ]
   },
+  "tests-tests/tests/lsp_lazy.rs:549/workspace_edit_uri_with_parent_alias_updates_the_existing_dirty_buffer": {
+    "k1": "07a300ca9152126cdc9f8b7fce56f9b0edd9fec9",
+    "note": "Used isolated Mac workspaces and a local server. Checked a dirty document through nested/.., a stale version, and two text batches across an alias rename of each of the active and hidden files. Compared names, unsaved text, writes and undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_files.py#\"dirty-alias\"",
+      "tests/parity/workspace_files.py#\"hidden-same\"",
+      "tests/parity/workspace_files.py#\"open-same\"",
+      "tests/parity/workspace_files.py#\"stale-alias\"",
+      "tests/parity/workspace_files.py#expected = (\"X\" if typed"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:604/server_workspace_edit_without_an_originating_root_fails_closed_for_an_open_target": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "The Mac unit test rejected a retired producer before publication. A separate offline completion service did not advertise edits and could not create a file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/workspace-requests.k1#an-edit-cannot-follow-an-old-instance-or-a-newer-generation",
+      "tests/copilot_test.py#test_completion_service_has_no_workspace_write_capability"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:653/server_workspace_edit_opens_and_syncs_an_unopened_dirty_buffer_before_success_reply": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Recorded didClose, didOpen and didChange before the success reply on matching destinations. Compared a dirty source renamed to another extension. Saving was explicit. File renames survived text undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"two-files-ext\":",
+      "tests/parity/workspace_requests.py#\"renamed-only\":",
+      "tests/parity/workspace_requests.py#\"typed-move\":",
+      "tests/parity/workspace_requests.py#\"inc-rename\":",
+      "tests/workspace_requests_test.py#test_open_rename_rebinds_the_server_and_undo_only_changes_text"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:717/invalid_server_workspace_edit_reports_failure_without_opening_or_mutating_the_target": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Checked a valid first document followed by an out-of-bounds range, stale versions, unknown versions and edits following pending resource operations. Confirmed the untouched documents and server notifications.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"bad-batch\":",
+      "tests/parity/workspace_requests.py#\"stale-hidden\":",
+      "tests/parity/workspace_requests.py#\"version-unopened\":",
+      "tests/workspace_requests_test.py#test_every_invalid_batch_leaves_text_and_the_original_files_untouched"
+    ]
+  },
+  "tests-tests/tests/lsp_lazy.rs:775/resource_only_rename_closes_old_lsp_uri_and_opens_new_uri_without_losing_unsaved_text": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Recorded didClose, didOpen and didChange before the success reply on matching destinations. Compared a dirty source renamed to another extension. Saving was explicit. File renames survived text undo.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#\"two-files-ext\":",
+      "tests/parity/workspace_requests.py#\"renamed-only\":",
+      "tests/parity/workspace_requests.py#\"typed-move\":",
+      "tests/parity/workspace_requests.py#\"inc-rename\":",
+      "tests/workspace_requests_test.py#test_open_rename_rebinds_the_server_and_undo_only_changes_text"
+    ]
+  },
   "tests-tests/tests/lsp_save.rs:96/did_save_contains_the_final_formatted_text": {
     "k1": "a94bb8be9c602b418825f7d2ae4c00c17c75a16a",
     "note": "Compared document lifetimes through a delayed save and a reload, including one format request and an explicit second write after undo. The controlled server log and exact file checks distinguish formatted and fallback output.",
@@ -31281,6 +32815,36 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/movement.rs:1665/viewport_motions_record_jumps_but_page_scrolling_does_not": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Checked H, M and L after scrolling, Ctrl-O and Tab, and counted motions on wrapped lines. The page check also includes unbound physical keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"view\": SCREEN",
+      "tests/parity/scrolling.py#\"view-wrap\":",
+      "tests/parity/scrolling.py#\"full\":",
+      "tests/parity/scrolling.py#\"margin-last-small\":"
+    ]
+  },
+  "tests-tests/tests/movement.rs:168/vim_parity_screen_motions_respect_a_scrolled_viewport_and_counts": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Checked H, M and L after scrolling, Ctrl-O and Tab, and counted motions on wrapped lines. The page check also includes unbound physical keys.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#\"view\": SCREEN",
+      "tests/parity/scrolling.py#\"view-wrap\":",
+      "tests/parity/scrolling.py#\"full\":",
+      "tests/parity/scrolling.py#\"margin-last-small\":"
+    ]
+  },
   "tests-tests/tests/movement.rs:1698/test_movement_boundaries": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed one input history and 6 steps from this function. Compared editor and recovery state after each key or action.",
@@ -31463,6 +33027,21 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/movement.rs:2061/test_scrolling_clamps_to_last_real_line": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Drove a sequence of wheel and line events at the top, in the middle and at EOF. Compared the first visible text and the cursor through the subsequent upward motion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#WHEEL_DOWN =",
+      "tests/parity/scrolling.py#\"gutter-no-newline\":",
+      "tests/parity/scrolling.py#\"bounds-wrap\":",
+      "tests/parity/scrolling.py#\"wheel-long\""
+    ]
+  },
   "tests-tests/tests/movement.rs:221/visual_modes_inherit_move_to_bottom": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed 3 input histories and 6 steps from this function. Compared editor and recovery state after each key or action.",
@@ -31475,6 +33054,36 @@
       "tests/parity/source_actions.json#tests/movement.rs:visual_modes_inherit_move_to_bottom",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/movement.rs:2251/test_scroll_movement": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Drove a sequence of wheel and line events at the top, in the middle and at EOF. Compared the first visible text and the cursor through the subsequent upward motion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#WHEEL_DOWN =",
+      "tests/parity/scrolling.py#\"gutter-no-newline\":",
+      "tests/parity/scrolling.py#\"bounds-wrap\":",
+      "tests/parity/scrolling.py#\"wheel-long\""
+    ]
+  },
+  "tests-tests/tests/movement.rs:2316/test_mouse_scroll_down_at_wrapped_eof_does_not_underflow": {
+    "k1": "161d6637773ed885e92cfa086ee53773de70b253",
+    "note": "Mac comparison against the locked terminal. Drove a sequence of wheel and line events at the top, in the middle and at EOF. Compared the first visible text and the cursor through the subsequent upward motion.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/scrolling.py#WHEEL_DOWN =",
+      "tests/parity/scrolling.py#\"gutter-no-newline\":",
+      "tests/parity/scrolling.py#\"bounds-wrap\":",
+      "tests/parity/scrolling.py#\"wheel-long\""
     ]
   },
   "tests-tests/tests/movement.rs:2465/test_move_to_specific_position": {
