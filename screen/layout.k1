@@ -372,7 +372,13 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
     if blocks and (not wrapping) and (column < w.left or column >= w.left + width) { top = cursor }
     top = page.projected(a, w, b, top, tables)
   } else if a.hx.enabled and (not independent) and id == a.focus and height > 0 and cards.is-empty() {
-    top = page.fit(top, wrapping)
+    // Switching panes reveals the stored selection. Delay the display
+    // margin until the next file command, even across extra redraws.
+    if wrapping and w.reflow is :refocused {
+      let origin = page.page-origin(top).min(cursor).max(cursor + 1 - height)
+      top = fit-source-margin(page, origin, origin, lines.[origin].column)
+      w.keep-page(height, :placed)
+    } else { top = page.fit(top, wrapping) }
   } else if not independent {
     let requested = top
     top = top.min(cursor - margin).max(cursor + 1 - height + margin).max(0)

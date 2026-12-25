@@ -64,20 +64,25 @@ for width, height in ((80, 9), (80, 14), (80, 4), (96, 19), (80, 26)):
                     ("119G5l", moves), 120, 5, size=(width, height), gap=gap, wrap=wrap)
 
 
+def exercise(red, name, fixture, pinned):
+    case, size, (row, column) = fixture
+    lines = case.original.splitlines(keepends=True)
+    line = lines[row - 1]
+    lines[row - 1] = line[:column] + "Ω" + line[column:]
+    expected = ["".join(lines).encode(), case.original.encode()]
+    check = case if pinned else replace(case, flags=(*case.flags, "split_keep_view=true"))
+    left, old, original = trial(red, True, name, case, size=size)
+    right, new, written = trial(BINARY, False, name, check, size=size)
+    assert original == written == expected, (name, row, column)
+    assert old == new == [], name
+    return left, right
+
+
 def compare(red, names, pinned):
     cases = PINNED if pinned else CASES
     grids = 0
     for name in names:
-        case, size, (row, column) = cases[name]
-        lines = case.original.splitlines(keepends=True)
-        line = lines[row - 1]
-        lines[row - 1] = line[:column] + "Ω" + line[column:]
-        expected = ["".join(lines).encode(), case.original.encode()]
-        check = case if pinned else replace(case, flags=(*case.flags, "split_keep_view=true"))
-        left, old, original = trial(red, True, name, case, size=size)
-        right, new, written = trial(BINARY, False, name, check, size=size)
-        assert original == written == expected, (name, row, column)
-        assert old == new == [], name
+        left, right = exercise(red, name, cases[name], pinned)
         for i, (a, b) in enumerate(zip(left, right, strict=True)):
             assert a == b, (name, i, a[1], b[1])
             grids += 1

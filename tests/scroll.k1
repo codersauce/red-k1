@@ -615,6 +615,71 @@
     }
   }
 
+  fn(test-runtime) returning-to-a-wrapped-helix-pane-reveals-its-own-selection-once() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.hx.enabled = true
+    a.options.scrolloff = 3
+    a.options.split-view = true
+    a.surface-size(96, 19)
+    let line = "000 ".concat(editor/repeated("α界🙂壱", 24)).concat("\n")
+    let t = a.install("focus.txt", editor/repeated(line, 80), :none).data.text.&
+    a.view().wrap = :some true
+    test-editor/keys(a, ["4", "0", "g", "g"])
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["5", "7", "l"])
+    let _ = editor/paint(a)
+    let target = a.view().cursor
+    test-editor/keys(a, ["<C-w>", "s"])
+    let _ = editor/paint(a)
+    let other = a.focus
+    let origin = a.view().top
+    let offset = a.view().skip
+    test-editor/keys(a, ["<C-w>", "w"])
+    for 0.until(3) {
+      let visible = editor/paint(a)
+      assert-equals(visible.cursor-y, 7)
+      assert-equals(a.view().cursor, target)
+      assert-equals(t.row(a.view().top), 36)
+      assert-equals(a.panes.[other].view.top, origin)
+      assert-equals(a.panes.[other].view.skip, offset)
+    }
+    a.key("i")
+    assert-equals(editor/paint(a).cursor-y, 4)
+    assert-equals(a.view().cursor, target)
+  }
+
+  fn(test-runtime) helix-undo-keeps-the-visible-continuation-across-a-wide-edit() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.hx.enabled = true
+    a.options.scrolloff = 3
+    a.surface-size(80, 26)
+    let line = "000 ".concat(editor/repeated("α界🙂壱", 24)).concat("\n")
+    let source = editor/repeated(line, 80)
+    let b = a.install("again.txt", source, :none)
+    a.view().wrap = :some true
+    test-editor/keys(a, ["4", "0", "g", "g"])
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["5", "7", "l"])
+    let before = editor/paint(a)
+    let target = a.view().cursor
+    let offset = a.view().skip
+    assert(offset > 0)
+    test-editor/keys(a, ["i", "Ω", "<Esc>"])
+    let _ = editor/paint(a)
+    assert(not b.data.text.matches(source))
+    a.key("u")
+    let after = editor/paint(a)
+    assert(b.data.text.matches(source))
+    assert-equals(a.view().cursor, target)
+    assert-equals(a.view().skip, offset)
+    assert-equals(after.cursor-y, before.cursor-y)
+    assert-equals(after.row-text(0), before.row-text(0))
+  }
+
   fn(test-runtime) helix-wheel-preserves-the-selection-even-when-the-caret-leaves-the-frame() {
     let before = lifetime/census/live
     let a = editor/new()

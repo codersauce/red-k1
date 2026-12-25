@@ -171,6 +171,7 @@ ns for app {
     self.restore-page-margin()
     self.visit-buffer(self.view().buffer-id)
     self.enter-window()
+    if self.hx.enabled and self.view().reflow is :steady { self.view().reflow = :refocused }
   }
 
   // Closing a pane leaves its document, undo tree and pending writes

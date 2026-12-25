@@ -171,8 +171,14 @@ ns for app {
     let node = d.nodes.[index].&
     let snapshot = if redo node.selections-after else node.selections-before
     let top = if redo node.after-location.vtop else node.before-location.vtop
+    // History records the first source line. Carry the current display
+    // offset across replay, even if the two lines use different bytes.
+    let w = self.view()
+    let skip = if (w.wrap ? self.options.wrap) w.skipped-cells(self.active()) else 0
     self.undo(redo)
-    if self.hx.enabled { self.hx-scroll(d.text.start(top.max(0).min(d.text.starts.len - 1))) }
+    if self.hx.enabled {
+      self.view().set-source-top(self.active(), top.max(0).min(d.text.starts.len - 1), skip)
+    }
     let s = self.hx-set()
     if snapshot.ranges.len > 0 s.set(snapshot.ranges.as-span(), snapshot.primary)
     // External transactions have no selection snapshots. Their deltas

@@ -243,6 +243,15 @@ python3 tests/parity/split_views.py .cache/split-ref/target/release/red
 
 The first run leaves the settings unchanged. The second enables `split_keep_view` in K1. Both compare styled screens, the position of an inserted character on disk and the full file after undo. The second also checks horizontal scrolling, wrapped continuations, and small viewports where two full margins cannot fit.
 
+For lines that fill several screen rows, run [the wrapped split comparison](wrapped_splits.py) against the [combined scrolling build](prepare_cursor_reference.py) prepared with `--wrapped` below.
+
+```fish
+python3 tests/parity/wrapped_splits.py .cache/wrap-ref/target/release/red
+python3 tests/parity/wrapped_splits.py path/to/pinned/red --default-helix
+```
+
+The first run enables `split_keep_view` and checks both editing models. It covers a single long line, a whole file of long lines, horizontal and vertical splits, refocusing and a nested split. If an older continuation hides the first row after Vim undo, the test requires the exact styled row from before insertion and checks the other pane and both cursors. Use `--strict` for the unadjusted frames. The second command measures the remaining differences with the older reference in Helix, leaving the split setting untouched.
+
 Run `python3 tests/parity/vim_routes.py path/to/red` for default Vim buffer, picker, Git and Explore bindings and two exchanged mappings. The language pack picker uses a missing local catalog. The navigation checks preserve all three source files. Git checks use disposable repositories without remotes and assert the commit subject, parent, staged contents and working files.
 
 Use `python3 tests/parity/shifted_shortcuts.py path/to/red` to pair each terminal client with both session owners. This catches input differences hidden by using one client for both owners. For a fixed client the driver compares styled cells and cursors. Across clients it compares text and cursors, since one client can use an implicit terminal background. The driver saves and undoes typed letters, Helix joins and Vim deletions. It checks shifted alternates against the corresponding shortcut in each client and compares two Shift-X forms with literal `x` and `X`. Add `--strict` to require identical destinations and edit targets.
