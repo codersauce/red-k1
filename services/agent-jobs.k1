@@ -4,6 +4,8 @@ ns agent-tools
 use std/json/json
 use conversation/session
 
+let JOB_SECONDS: size = 30
+
 type origin = { directory: string, path: string, instance: string, rename: ?rename-context }
 type job = {
   memory: lifetime/region, child: child/process, started: u64,
@@ -38,7 +40,7 @@ ns for job {
 
   fn output(*self, a: *editor/app, timed-out: bool): result[json, failure] {
     let plugin = self.origin.directory.non-empty()
-    if timed-out {
+    if timed-out or (plugin and self.child.status == author/EXPIRED) {
       let message = if plugin "plugin worker timed out"
                     else if self.origin.rename.is-some() "LSP request timed out"
                     else "Workspace scan timed out"
@@ -81,7 +83,7 @@ fn start-author(
   require disk/temporary-directory("red-plugin") is :ok dir else { return :err failed("Cannot create a temporary workspace") }
   let running = false
   defer { if not running { let _ = std/files/remove-dir(dir) } }
-  require author/launch(name, ".", dir) is :ok proc else { return :err failed("Cannot start plugin worker") }
+  require author/launch(name, ".", dir, JOB_SECONDS) is :ok proc else { return :err failed("Cannot start plugin worker") }
   let worker = proc
   worker.close-after-write = true
   if not worker.send(data) {

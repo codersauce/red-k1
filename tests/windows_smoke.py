@@ -94,6 +94,14 @@ def smoke(binaries, wine=None, capture=None):
         run("io.exe")
         check_recovery(root, run)
         run("red-k1.exe", "--self-check")
+        # Keep stdin open. A blocked fixture must still end on its own.
+        with subprocess.Popen(
+            command("red-k1.exe", "--plugin-author", "check", "unused.lua"), cwd=root,
+            env=dict(env, RED_PLUGIN_WORKER="1"), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        ) as worker:
+            assert worker.wait(timeout=15) == 124
+            assert worker.stdout.read() == b""
+        print("Win64 blocked fixture deadline passed")
         filetype = run(
             "red-k1.exe", "language", "detect", "--json", "--name", "main.rs", "-"
         )

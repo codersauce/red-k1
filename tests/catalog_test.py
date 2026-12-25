@@ -2,8 +2,10 @@
 
 import json
 from pathlib import Path
+import select
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -261,6 +263,46 @@ end
         self.assertNotEqual(
             self.cli("--plugin-author", "check", script, check=False).returncode, 0
         )
+
+    def test_worker_rejects_missing_or_invalid_time_limit(self):
+        script = self.root / "safe.lua"
+        script.write_text("return\n")
+        for value in (None, "", "0", "-2", "1x", "9999999999999999999999"):
+            with self.subTest(value=value):
+                env = dict(self.env)
+                if value is not None:
+                    env["RED_PLUGIN_WORKER"] = value
+                result = subprocess.run([BINARY, "--plugin-author", "check", script],
+                                        cwd=self.root, env=env, input=b"{}", capture_output=True, timeout=4)
+                self.assertEqual((result.returncode, result.stdout), (2, b""))
+
+    def test_worker_deadline_applies_inside_a_native_lua_call(self):
+        # A single library call does not yield to Lua's instruction hook.
+        script = self.root / "move.lua"
+        script.write_text("table.move({}, 1, math.maxinteger - 1, 2)\n")
+        result = subprocess.run([BINARY, "--plugin-author", "check", script],
+                                cwd=self.root, env=dict(self.env, RED_PLUGIN_WORKER="1"),
+                                input=b"{}", capture_output=True, timeout=6)
+        self.assertEqual((result.returncode, result.stdout), (124, b""))
+
+    @unittest.skipIf(sys.platform == "win32", "select on a POSIX pipe")
+    def test_worker_closes_its_pipes_even_if_the_supervisor_exits(self):
+        # The short-lived launcher exits without reaping the worker. Keep
+        # the input pipe open here so EOF cannot finish the job for it.
+        launch = (
+            "import subprocess, sys\n"
+            "worker = subprocess.Popen(sys.argv[1:])\n"
+            "print('started', flush=True)\n"
+        )
+        with subprocess.Popen(
+            [sys.executable, "-c", launch, BINARY, "--plugin-author", "check", self.root],
+            cwd=self.root, env=dict(self.env, RED_PLUGIN_WORKER="1"),
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0,
+        ) as parent:
+            self.assertEqual(parent.wait(timeout=5), 0)
+            self.assertEqual(parent.stdout.readline(), b"started\n")
+            self.assertTrue(select.select([parent.stdout], [], [], 5)[0])
+            self.assertEqual(parent.stdout.read(1), b"")
 
     def test_bundled_scenarios_and_editor_state(self):
         cases = json.loads((ROOT / "tests/parity/plugins.json").read_text())

@@ -12,6 +12,28 @@
 #include <unistd.h>
 extern char **environ;
 
+/* A fixture can be stuck in a native Lua call, stdio or a full pipe.
+ * The worker lives for one job. Never wait for cleanup on its deadline. */
+static volatile sig_atomic_t timeout_status;
+static void worker_expired(int signal_number) {
+    (void)signal_number;
+    _exit(timeout_status);
+}
+
+int rk_worker_deadline(int seconds, int status) {
+    struct sigaction action = {0};
+    sigset_t alarm_set;
+    action.sa_handler = worker_expired;
+    sigemptyset(&action.sa_mask);
+    timeout_status = status;
+    if (sigaction(SIGALRM, &action, NULL)) return -1;
+    sigemptyset(&alarm_set);
+    sigaddset(&alarm_set, SIGALRM);
+    if (pthread_sigmask(SIG_UNBLOCK, &alarm_set, NULL)) return -1;
+    alarm((unsigned)seconds);
+    return 0;
+}
+
 /* Endpoints in fds[] are stdin, stdout, stderr from the editor's side. */
 int rk_spawn(char *const argv[], int fds[3], const char *cwd, char *const env[]) {
     int pairs[3][2], opened = 0, rc;

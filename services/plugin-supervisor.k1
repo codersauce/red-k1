@@ -7,10 +7,18 @@ let LIMIT: size = 4 * 1024 * 1024
 // A source byte can expand to a six-byte JSON escape in transit.
 let INPUT_LIMIT: size = LIMIT * 6 + 256 * 1024
 
-fn launch(op: string, path: string, dir: string): result[child/process, string] {
+let FIXTURE_SECONDS: size = 15
+let GRACE_SECONDS: size = 5
+let EXPIRED: i32 = 124
+
+ns(lib("rk")) os {
+  fn(extern("rk_worker_deadline")) deadline(seconds: i32, status: i32): i32
+}
+
+fn launch(op: string, path: string, dir: string, seconds: size): result[child/process, string] {
   let env: span[string] = [
     "HOME=$dir", "XDG_CONFIG_HOME=$dir", "XDG_STATE_HOME=$dir", "XDG_CACHE_HOME=$dir",
-    "XDG_DATA_HOME=$dir", "TMPDIR=$dir", "RED_PLUGIN_WORKER=1"
+    "XDG_DATA_HOME=$dir", "TMPDIR=$dir", "RED_PLUGIN_WORKER=${seconds + GRACE_SECONDS}"
   ]
   child/spawn([std/sys/exe-path(), "--plugin-author", op, path], dir, :some env)
 }
@@ -20,7 +28,7 @@ fn isolated(op: string, input: string, job: string): result[json, string] {
   let path = if input.starts-with("@") input else disk/canonical(input).try
   let dir = disk/temporary-directory("red-plugin").try
   defer { let _ = std/files/remove-dir(dir) }
-  let worker = launch(op, path, dir).try
+  let worker = launch(op, path, dir, FIXTURE_SECONDS).try
   defer worker.destroy()
   worker.close-after-write = true
   if not worker.send(job) return :err "Cannot write plugin job"
@@ -28,11 +36,13 @@ fn isolated(op: string, input: string, job: string): result[json, string] {
   while not worker.done() {
     worker.pump()
     if worker.failed or worker.incoming.view().len() > LIMIT return :err "Invalid or oversized worker response"
-    if std/time/elapsed-ms(start) > 15000 return :err "plugin fixture exceeded its 15 second deadline"
+    if worker.status == EXPIRED or std/time/elapsed-ms(start) > FIXTURE_SECONDS.u() * 1000 {
+      return :err "plugin fixture exceeded its $FIXTURE_SECONDS second deadline"
+    }
     if not worker.done() std/thread/sleep-ms(2)
   }
-  let response = worker.incoming.view().copied()
   if worker.status != 0 return :err "fixture worker exited unexpectedly"
+  let response = worker.incoming.view().copied()
   require std/json/parse[json](response) is :ok report else { return :err "Malformed worker response" }
   if report.get("error") is :some error return :err value/str(error, "Plugin failed")
   :ok report
@@ -66,7 +76,10 @@ fn evaluate(op: string, pkg: *lua/package, job: json): result[json, string] {
 }
 
 fn worker(op: string, path: string): i32 {
-  if (std/sys/env("RED_PLUGIN_WORKER") ? "") != "1" return 2
+  // Arm before reading stdin. The parent may exit before sending a job.
+  let seconds = terminal/number(std/sys/env("RED_PLUGIN_WORKER") ? "", 0)
+  if seconds < 1 or seconds > agent-tools/JOB_SECONDS + GRACE_SECONDS return 2
+  if os/deadline(seconds.low[i32], EXPIRED) != 0 return 2
   let payload = if execute(op, path) is {
     :ok data -> std/json/to-string(data),
     :err reason -> std/json/to-string(.{ error = reason })

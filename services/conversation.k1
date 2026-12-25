@@ -628,7 +628,7 @@ ns for session {
       let valid = self.stage is :working and self.thread == job.thread and self.turn == job.turn
       if valid {
         job.child.pump()
-        let limit: u64 = if job.origin.rename.is-some() 20000 else 30000
+        let limit: u64 = if job.origin.rename.is-some() 20000 else agent-tools/JOB_SECONDS.u() * 1000
         let timeout = std/time/elapsed-ms(job.started) > limit
         if not (job.child.failed or job.child.done() or timeout) continue
         let _ = agent-tools/respond(self, job.id, job.name, job.arguments(), job.output(a, timeout)).try

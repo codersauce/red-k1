@@ -2,6 +2,20 @@
  * three standard streams and are tracked by handles, never by PID alone. */
 #include "win.h"
 
+/* The disposable worker owns one timer until process exit. Its main
+ * thread may be inside a native call and unable to dispatch messages. */
+static VOID CALLBACK worker_expired(PVOID status, BOOLEAN fired) {
+    (void)fired;
+    TerminateProcess(GetCurrentProcess(), (UINT)(uintptr_t)status);
+}
+
+int rk_worker_deadline(int seconds, int status) {
+    HANDLE timer;
+    return CreateTimerQueueTimer(&timer, NULL, worker_expired, (PVOID)(uintptr_t)status,
+                                 (DWORD)seconds * 1000, 0, WT_EXECUTEONLYONCE | WT_EXECUTEINTIMERTHREAD)
+        ? 0 : -1;
+}
+
 struct tracked {
     HANDLE process, job;
     DWORD pid;
