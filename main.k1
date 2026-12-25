@@ -300,6 +300,11 @@ fn main(argc: u32, argv: ptr): i32 {
     }
     owner = :some endpoint
   }
+  // Register before the listener and editor so both finish cleanup
+  // before a terminal editor or session owner reports the signal.
+  defer {
+    #if (not params.windows) { if not opts.gui terminal/os/finish-signal() }
+  }
   defer { if owner is :some l { session/release(l, true) } }
   let a = editor/new()
   defer editor/destroy(a)

@@ -6,6 +6,7 @@ import json
 import os
 import pty
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -425,6 +426,20 @@ class DetachTest(unittest.TestCase):
         e.sees("[No Name]")
         e.sees("without a disk path")
         e.quit()
+
+    def test_signaled_owner_releases_the_endpoint_after_saving_the_draft(self):
+        proc = self.owner()
+        stream, _ = self.connect()
+        self.key(stream, "i", 1)
+        self.assertEqual(self.key(stream, "雪", 2)["type"], "render")
+        proc.send_signal(signal.SIGTERM)
+        self.assertEqual(proc.wait(timeout=8), -signal.SIGTERM)
+        for suffix in ("pid", "sock", "token"):
+            self.assertFalse((self.run / f"test.{suffix}").exists())
+        self.assertEqual(self.file.read_bytes(), b"abc\n")
+        sessions = self.root / "state/red-k1/sessions"
+        latest, = sessions.glob("detached-*/latest.json")
+        self.assertEqual(json.loads(latest.read_bytes())["buffers"][0]["contents"], "雪abc\n")
 
     def test_automatic_snapshot_recovers_a_dirty_owner_and_rotates_generations(self):
         proc = self.owner()

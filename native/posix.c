@@ -41,6 +41,15 @@ int rk_signal(void) {
     if (resize) { resize = 0; return 3; }
     return 0;
 }
+/* Run in ordinary process context after editor cleanup. The parent
+   should observe the original signal even when Red caught it first. */
+void rk_finish_signal(void) {
+    int sig = stop;
+    if (!sig) return;
+    if (signal(sig, SIG_DFL) != SIG_ERR) raise(sig);
+    _exit(128 + sig);
+}
+
 void rk_suspend(void) { raise(SIGSTOP); }
 
 void rk_cell_size(uint16_t *width, uint16_t *height) {

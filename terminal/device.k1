@@ -7,6 +7,7 @@ ns(lib("rk")) os {
   #if (not params.windows) fn(extern("rk_cell_size")) cell-size(width: *u16, height: *u16)
   fn(extern("rk_signals")) setup-signals()
   fn(extern("rk_signal")) take-signal(): i32
+  #if (not params.windows) fn(extern("rk_finish_signal")) finish-signal()
   fn(extern("rk_suspend")) stop-self()
   #if k1/platform-macos fn(extern("rk_input_from")) read-from(fd: i32, data: ptr, capacity: size, timeout-ms: i32): i32
   fn(extern("rk_input")) read(data: ptr, capacity: size, timeout-ms: i32): i32
@@ -77,10 +78,12 @@ fn enter-with(d: *device, requested: string, alternate: bool): bool {
   if not tty/enter(d.tty.&) return false
   d.active = true
   let _ = measure(d)
-  negotiate(d, requested)
   d.alternate = alternate
+  // A paste sent in response to the first terminal query must arrive
+  // with boundaries. Otherwise its bytes can be mistaken for Vim keys.
+  if alternate and not emit("${ESC}[?1049h${ESC}[?7l${ESC}[?2004h${ESC}[?1004h${ESC}[?1002h${ESC}[?1006h") return false
+  negotiate(d, requested)
   if not alternate return true
-  if not emit("${ESC}[?1049h${ESC}[?7l${ESC}[?2004h${ESC}[?1004h${ESC}[?1002h${ESC}[?1006h") return false
   #if not params.windows {
     let _ = emit("${ESC}[?2031h")
     query-appearance()

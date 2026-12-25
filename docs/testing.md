@@ -57,6 +57,8 @@ The [local tests](../tests/terminal_input_test.py) also check suspend and
 resume, the original input bytes, foreground ownership, an unrelated terminal,
 redirected output, key inspection, scripts and detached launch.
 
+Run `python3 tests/parity/terminal_startup.py /path/to/red` in a Unix checkout for the [private terminal comparison](../tests/parity/terminal_startup.py). It sends input at the first terminal query and checks all three stop signals while starting, after the first frame and after an edit. The pinned Rust build predates the [shutdown](https://github.com/codersauce/red/pull/588) and [startup](https://github.com/codersauce/red/pull/590) fixes. Use `--strict` to report every difference. The [K1 process tests](../tests/terminal_startup_test.py) also split a bracketed paste across the first frame and check both undo steps.
+
 ## Check both session clients
 
 Use `python3 tests/parity/headless_size.py /path/to/red` on macOS or Linux to check [session owner startup](../tests/parity/headless_size.py). Each run starts the internal owner in a new session with a temporary home. The controls supply dimensions through either a test `tput` or a pseudoterminal. The third case has neither. K1 must start and stop cleanly in all three cases and leave the file unchanged. Add `--strict` to require identical startup outcomes.

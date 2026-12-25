@@ -520,6 +520,7 @@ class EditorTest(unittest.TestCase):
         e.send("iwork ")
         e.proc.terminate()
         e.wait(lambda: e.proc.poll() is not None)
+        self.assertEqual(e.proc.returncode, -signal.SIGTERM)
         e.check_modes()
         records = (
             subprocess.check_output([BINARY, "--list-recovery"], env=e.env)
