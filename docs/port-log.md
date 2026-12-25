@@ -201,6 +201,21 @@ Two new reflow tests failed before the change. For an interior range, the undo r
 
 In the Mac development macro fixture both editors landed on line two after two undos. The saved bytes were checked for LF and CRLF before the driver added `gg` to return to the first line.
 
+**Exploratory Mac checks.** The first 1,088 histories matched 6,237 of 6,732 raw key states. A separate 256 histories matched 1,042 of 1,504 states. After correcting the range boundary, 8,118 of the combined 8,236 states matched. Only the Visual marks still differed at that stage. In 132 additional deletion histories per reference, 78 saves matched directly and 54 used separate checks for the protected rows. All 132 undos matched.
+
+Before final cleanup, the Mac development build passed 44 of 44 groups against complete Rust `80d78e10`. These included 21 [Visual reflow histories](../tests/parity/visual_reflow.py) and the following cases. Screen totals include the indicated controls.
+
+| Suite | Histories | Screens | Saves | Controls |
+| --- | ---: | ---: | ---: | --- |
+| Comments | 139 | 778 | 278 | 10 checks for #548 |
+| Visual restore | 76 | 652 | 156 | 6 checks for #550 |
+| Paste | 172 | 1,204 | 344 | |
+| Repeat | 58 | 492 | 232 | One check for #535 and three other controls |
+
+The final optimized development build passed seven of seven groups against each of `7f2a213e0d81` and published Red 0.17.0. The 22 reflow histories matched 123 screens and 44 saves per editor. The 21 new restoration histories matched 194 frames directly and 189 against fresh selections of the intended rows, with 42 K1 saves. Before cleanup, strict comparison retained differences in all 21 histories.
+
+K1 passed 30 focused checks, `make check` and 1,094 sanitizer tests. The 13 key suites initially flagged 195 additional selection-end checks, including 162 for put commands. The final run matched 30,102 states directly and verified 311 separately.
+
 ### Editing the last sentence and placing the cursor after a linewise paste
 
 At `6236e2f` (tree `e0b54d99`), Vim’s forward sentence and paragraph operators include the final displayed character or trailing newline when they reach the end of the file. A blocked backward motion at the start leaves the text intact. The [operator tests](../tests/prose.k1) check the register, undo and redo as well as the text.
