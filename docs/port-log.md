@@ -199,6 +199,18 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Showing a text token from a progress binding
+
+At `9462f21e` (tree `388b11b9`), a `ShowProgress` binding with `token = "7"` displays a notice until the next key. With `token = 7`, it stays silent. The binding shares [token validation](../tests/lsp-progress.k1) with language server progress. K1 checks the types of the named fields, preserves the nested `value` and drops unrecognized outer fields.
+
+Each of the first ten [counted binding histories](../tests/parity/mapped_counts.py) differed on one row. The run matched 145 of 155 screens and all 20 saves per editor. An intermediate build passed 32 of 34 groups against complete Rust `80d78e10` (`7f2a213e0d81`) and seven of nine against published Red 0.17.0. Six text tokens appeared dim instead of using the ordinary notice color.
+
+The final Mac development build passed 25 of 25 groups against the complete terminal, matching 3,151 screens and 296 saves per editor across 148 histories. Against the release it passed four of four groups with 18 histories, 279 screens and 36 saves per editor. K1 passed self-check, `make check` and 1,254 sanitizer tests.
+
+**Settings checks.** Against only the [combined settings build](#checking-that-picker-icon-settings-take-effect) (`089b7d4a57a8`), the initial run matched 451 of 456 reports directly, checked four locations separately and found one extra unknown key. The final run matched 454 of 458 directly and verified the four locations independently. The plugin configuration checks matched 16 live histories, two offline cases and two restore cases.
+
+A separate `--check-config` comparison supplied 21 inputs through both files and overrides against each of the complete terminal and the release. Each reference gave 30 direct matches. The 12 remaining file cases independently checked `CFG201` paths, the set of messages and the column of each K1 key.
+
 ### Keeping Tab actions visible in a narrow hover
 
 At `7ee04348` (tree `57746dab`), the hover footer gives selection, Tab actions and scrolling priority over the longer F1 label. At widths of 53 through 61 columns, shortening “F1 shortcuts” to “F1” leaves room for “Tab actions.”
