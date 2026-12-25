@@ -222,6 +222,10 @@ The focused comparisons against complete Rust `80d78e10` (`7f2a213e0d81`) covere
 
 The clean Apple Silicon archive at `bcb9dd0d` (terminal SHA-256 prefix `bb70081988de`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard protocol checks, 63 replays and 1,283 tests in each ordinary, optimized and sanitizer run. The process suite passed 700 with three skips in 350.828 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks for synthetic wheel movement, draft input, delayed paste, keys and undo with a 1080×680 capture. The benchmark took 2,318 ms for 100,000 moves and redraws with a Debian guest and other local checks active.
 
+**Frozen Mac comparisons.** Against `7f2a213e0d81`, the first five native cases matched all 15 frames. The conversation run matched 54 of 55 screens. In the editor-only case at step ten after F1, row 24 in K1 still showed part of a border in place of the suffix. Cursor positions and recorded submissions matched.
+
+An unchanged conversation rerun matched all 55 screens. The same 12 workspace process cases passed. Separate comparisons matched 38 frames across 13 native cases, 50 write screens with seven file checks and ten policy cases, with the same counts as in development. A private tmux trace repeated 16 F1 open and close pairs per editor after two prompts. All observations including the caret agreed. The original cause remains open. These were separate reruns.
+
 Separate static checks verified the Intel Mac terminal (`362846bbfbd1`) and app (`25a8ff035eae`) and the Windows x64 console (`dc2ce9df4f87`) and GUI (`1952b7f458d6`). The checks covered binary formats, imports, Windows resources and the Intel desktop build. They did not launch those applications.
 
 ### Preserving an unsaved draft when an update is unavailable
