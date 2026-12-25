@@ -97,6 +97,7 @@ type state = {
   decision-opened: u64,
   decision: plugins/prompt-choice,
   pack-footer-width: size,
+  pack-warning: string,
   job: child/process,
   git-root: string,
   outside-git: bool,

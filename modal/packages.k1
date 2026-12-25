@@ -87,7 +87,6 @@ ns for app {
     }
     let p = self.pack-picker(:install, "Install ${value/prop(op.shown, "name")}", "")
     packages/releases(p, op)
-    p.rank("", true)
   }
 
   fn show-grammar-review(*self, id: string) {
@@ -119,14 +118,49 @@ ns for app {
     for item in grammars { details.writeln("${item.language}: ${item.file.digest}") }
     details.write("\nApproval is limited to these exact installed bytes. If they change before approval, Red will stop.")
     let shown = packages/approval-snapshot(pkg, grammars)
+    let approve = operation.0 | .{ name = "trust", id, trust = true, shown = :str shown }
+    self.grammar-review(title, details.build(), "Approve exact bytes", approve, .0 | .{ name = "installed", id })
+    :ok
+  }
+
+  fn review-catalog-entry(*self, request: json) {
+    // A mapping can refer to a loaded release. It cannot substitute its
+    // own catalog URL, artifact or list of hashes for the one we fetched.
+    let pkg = value/field(request, "package")
+    let id = value/prop(pkg, "id")
+    require self.manager.find(id) is :some entry and value/prop(request, "catalog_url") == self.manager.url and
+            config/same-values(pkg, entry) else {
+      self.warn("Catalog entry changed. Reload the catalog and review the new release")
+      return
+    }
+    self.review-release(.0 | .{ name = "catalog-review", id, source = self.manager.url, shown = entry })
+  }
+
+  fn review-release(*self, op: operation) {
+    let pkg = op.shown
+    let artifact = value/nested(pkg, "artifacts", packages/target())
+    let hashes = config/sorted(value/field(artifact, "grammars"))
+    if hashes.is-empty() { self.warn("No native grammar to approve"); return }
+    let title = messages/one-line(value/prop(pkg, "name"))
+    let details = string-builder/new()
+    details.writeln("Native Tree-sitter grammars execute inside Red.\n")
+    details.writeln("Package: $title v${value/prop(pkg, "version")}")
+    details.writeln("Source: ${value/prop(pkg, "repository")} @ ${value/prop(pkg, "resolved_commit")}")
+    details.writeln("\nVerified SHA-256:")
+    for item in hashes { details.writeln("${item.key}: ${value/str(item.value, "")}") }
+    details.write("\nApproval is limited to these exact catalog-verified bytes.")
+    let approve = op | .{ name = "catalog", trust = true }
+    self.grammar-review(title, details.build(), "Approve and install", approve, op | .{ name = "release" })
+  }
+
+  fn grammar-review(*self, title: string, body: string, label: string, approve: operation, back: operation) {
     let p = self.pack-picker(:approval, "Approve native grammars for $title", "")
-    p.set-footer(details.build(), "")
-    packages/offer(p, "Approve exact bytes", "", "", .0 | .{ name = "trust", id, trust = true, shown = :str shown })
-    packages/offer(p, "Back", "", "", .0 | .{ name = "installed", id })
+    p.set-footer(body, "")
+    packages/offer(p, label, "", "", approve)
+    packages/offer(p, "Back", "", "", back)
     p.rank("", true)
     p.index = 1
     p.decision-opened = std/time/read-cpu-counter()
-    :ok
   }
 
   fn preview-pack(*self, task: operation) {
@@ -205,6 +239,7 @@ ns for app {
       },
       "updates" -> self.preview-pack(op),
       "release" -> self.show-release(op),
+      "catalog-review" or "inspect-grammars" -> self.review-release(op),
       "review" -> self.show-grammar-review(op.id),
       _ -> {
         if op.trust and not approval { self.warn("Approve native grammars first"); return }

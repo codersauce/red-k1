@@ -51,6 +51,7 @@ fn pack-footer-width(p: *picker/state): size {
 
 fn pack-width(p: *picker/state): size {
   if p.pack-page is :tools or p.pack-page is :tool-actions or p.pack-page is :servers return 90
+  if p.pack-page is :install return (display-cells(p.status) + 4).max(84)
   if not p.pack-page is :list return 84
   let width = if p.pack-footer-width > 0 p.pack-footer-width else pack-footer-width(p)
   for entry in p.entries {
@@ -72,6 +73,8 @@ fn draw-packs(a: *app, f: *frame) {
     :list -> PACK_PROMPT, :actions -> "Filter actions", :install -> "Filter install options", _ -> ""
   }
   let status = if p.busy "⠋ ${p.status}" else p.status
+  // Keep the consequence visible when the source and version do not fit.
+  if p.pack-warning.non-empty() and display-cells(status) + 6 > f.cols { status = p.pack-warning }
   let area = draw-filter(a, f, p.title, hint, status, false)
   if p.hits.is-empty() { empty-results(f, area, "No matches", false); return }
   let style = picker-style(a)

@@ -80,7 +80,7 @@ class PackageTest(unittest.TestCase):
         self.assertEqual((self.root / "other.txt").read_text(), "!left\nright\n")
 
     def catalog(
-        self, *, bad_path=None, link=False, wrong_size=False, wrong_digest=False
+        self, *, bad_path=None, link=False, wrong_size=False, wrong_digest=False, grammar=None, wrong_grammar=False
     ):
         # Transfer fixtures are local. Use the production gzip and archive reader.
         curl = self.root / "curl"
@@ -100,11 +100,14 @@ class PackageTest(unittest.TestCase):
                 info.size = len(data)
                 stream.addfile(info, io.BytesIO(data))
 
+            if grammar is not None:
+                add("parser.bin", grammar)
+            parser = b'path="parser.bin"' if grammar is not None else b'builtin="json"'
             add(
                 "red-plugin.toml",
                 b'[plugin]\nid="language-test"\nname="Language"\nversion="1.2.3"\n'
                 b'red_api="^0.23.0"\n[languages.demo]\nextensions=["demo"]\n'
-                b'[languages.demo.grammar]\nbuiltin="json"\n',
+                b'[languages.demo.grammar]\n' + parser + b'\n',
             )
             add("LICENSE", b"example")
             if bad_path:
@@ -120,6 +123,8 @@ class PackageTest(unittest.TestCase):
             sha256="0" * 64 if wrong_digest else hashlib.sha256(payload).hexdigest(),
             size=len(payload) + int(wrong_size),
         )
+        if grammar is not None:
+            artifact["grammars"] = {"demo": "0" * 64 if wrong_grammar else hashlib.sha256(grammar).hexdigest()}
         package = dict(
             id=name,
             name="Language",
@@ -158,6 +163,71 @@ class PackageTest(unittest.TestCase):
         ed.send(":plugins\r")
         ed.sees("Language packs")
         return ed
+
+    def native_release(self, grammar, **options):
+        self.catalog(grammar=grammar, **options)
+        ed = self.manager()
+        ed.sees("1 pack")
+        ed.send("language-test\r", frame=False)
+        ed.sees("Inspect grammar digests")
+        default = next(line for line in ed.lines.values() if "Install without native highlighting" in line)
+        self.assertIn("›", default)
+        return ed
+
+    def test_catalog_default_installs_without_native_trust(self):
+        grammar = b"inert catalog grammar"
+        ed = self.native_release(grammar)
+        ed.send("\r", frame=False)
+        ed.sees("Installed Language")
+        self.assertEqual((self.dir / "language-test/parser.bin").read_bytes(), grammar)
+        self.assertFalse((self.dir.parent / "trusted-grammars.json").exists())
+        self.dismiss_manager(ed)
+        ed.quit()
+
+    def test_catalog_review_checks_the_chosen_release_and_actual_bytes(self):
+        grammar = b"example bytes"
+        ed = self.native_release(grammar)
+        digest = hashlib.sha256(grammar).hexdigest()
+        trust = self.dir.parent / "trusted-grammars.json"
+        directory = self.dir / "language-test"
+        ed.send("inspect\r", frame=False)
+        ed.sees("Approve and install")
+        ed.sees(digest)
+        ed.pump_for(.41)
+        ed.send("\r", frame=False)
+        ed.sees("Inspect grammar digests")
+        self.assertFalse(directory.exists() or trust.exists())
+        ed.send("with syntax\ry", frame=False)
+        ed.sees(digest)
+        ed.sees("example/demo @ " + "1" * 40)
+        ed.pump_for(.41)
+        self.assertFalse(directory.exists() or trust.exists())
+        ed.send("y", frame=False)
+        ed.sees("Installed Language")
+        parser = directory / "parser.bin"
+        self.assertEqual(parser.read_bytes(), grammar)
+        self.assertEqual(json.loads(trust.read_bytes())["grammars"], {str(parser): digest})
+        self.dismiss_manager(ed)
+        ed.quit()
+
+    def test_catalog_review_declines_a_changed_release_or_wrong_grammar(self):
+        for changed in (True, False):
+            with self.subTest(changed=changed):
+                ed = self.native_release(b"inert catalog grammar", wrong_grammar=not changed)
+                ed.send("with syntax\r", frame=False)
+                ed.sees("Approve and install")
+                if changed:
+                    file = self.root / "catalog.json"
+                    data = json.loads(file.read_bytes())
+                    data["packages"][0]["resolved_commit"] = "f" * 40
+                    file.write_text(json.dumps(data))
+                ed.pump_for(.41)
+                ed.send("y", frame=False)
+                ed.sees("Catalog entry changed" if changed else "Catalog grammar digest mismatch")
+                self.assertFalse((self.dir / "language-test").exists())
+                self.assertFalse((self.dir.parent / "trusted-grammars.json").exists())
+                self.dismiss_manager(ed)
+                ed.quit()
 
     def test_manager_installs_catalog_and_reloads_the_language(self):
         self.catalog()
@@ -232,7 +302,7 @@ class PackageTest(unittest.TestCase):
         changed["packages"][0]["version"] = "1.2.4"
         file.write_text(json.dumps(changed))
         ed.send("\x1b[17~", frame=False)
-        ed.sees("Curated · v1.2.3 · demo · Tools ready")
+        ed.sees("example/demo · Curated · v1.2.3 · demo · No missing commands")
         self.assertFalse((self.dir / "language-test").exists())
         ed.send("\r", frame=False)
         ed.sees("Catalog entry changed")
@@ -363,6 +433,9 @@ class PackageTest(unittest.TestCase):
         ed.sees("1 pack")
         ed.send("absent-lsp\r")
         ed.sees("Missing absent-lsp required, no-fmt optional")
+        ed.resize(51, 17)
+        ed.wait(lambda: any("Missing absent-lsp required, no-fmt optional" in row and "Curated" not in row
+                            for row in ed.lines.values()))
         self.assertFalse((self.root / "executed").exists())
         ed.sees("Back to language packs")
         ed.send("back\r")
@@ -377,7 +450,7 @@ class PackageTest(unittest.TestCase):
         ed.sees("1 pack")
         ed.send("curated\r")
         ed.sees("Install language pack")
-        ed.sees("Curated · v1.2.3 · demo · Tools ready")
+        ed.sees("example/demo · Curated · v1.2.3 · demo · No missing commands")
         ed.sees("Back to language packs")
         ed.send("back\r")
         ed.sees("Language packs")
@@ -413,11 +486,26 @@ class PackageTest(unittest.TestCase):
         self.assertNotIn("→ v1.12.0", ed.screen)
         ed.send("curated\r")
         ed.sees("Replaces custom install")
+        ed.resize(34, 16)
+        ed.wait(lambda: any("Replaces custom install" in row and "Curated" not in row for row in ed.lines.values()))
+        ed.resize(96, 26)
         ed.send("back\r")
         ed.sees("Custom · v0.1.0 · Enabled")
         self.assertIn("0.1.0", self.cli("list").stdout)
         self.dismiss_manager(ed)
         ed.quit()
+
+    def test_catalog_matches_uppercase_grammar_hash_without_granting_trust(self):
+        grammar = b"still just text"
+        self.catalog(grammar=grammar)
+        file = self.root / "catalog.json"
+        data = json.loads(file.read_bytes())
+        for artifact in data["packages"][0]["artifacts"].values():
+            artifact["grammars"]["demo"] = hashlib.sha256(grammar).hexdigest().upper()
+        file.write_text(json.dumps(data))
+        self.cli("install", "--catalog", "language-test", "--no-trust-native-grammars")
+        self.assertEqual((self.dir / "language-test/parser.bin").read_bytes(), grammar)
+        self.assertFalse((self.dir.parent / "trusted-grammars.json").exists())
 
     def test_catalog_update_fails_closed_on_bad_archives(self):
         self.catalog()
@@ -429,6 +517,8 @@ class PackageTest(unittest.TestCase):
         original = record.read_bytes()
         for scenario in (
             dict(bad_path="../outside"),
+            dict(bad_path=str(self.root / "absolute")),
+            dict(grammar=b"mismatch", wrong_grammar=True),
             dict(bad_path="LICENSE"),
             dict(bad_path=".red-install.json"),
             dict(link=True),
@@ -441,6 +531,8 @@ class PackageTest(unittest.TestCase):
                 self.assertNotEqual(failed.returncode, 0)
                 self.assertEqual(record.read_bytes(), original)
                 self.assertFalse((self.dir / "outside").exists())
+                self.assertFalse((self.root / "absolute").exists())
+                self.assertFalse((self.dir.parent / "trusted-grammars.json").exists())
                 self.assertFalse(list(self.dir.glob(".red-stage-*")))
         self.catalog()
         self.cli("update", "language-test")

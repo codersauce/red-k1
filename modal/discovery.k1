@@ -93,6 +93,7 @@ ns for app {
       "ListPlugins" -> self.list-plugins(),
       "PluginManagerSelect" -> { return self.select-pack-page(value/str(argument, "")) },
       "PluginManagerTrustConsent" -> self.show-grammar-review(value/str(argument, "")),
+      "PluginManagerCatalogConsent" -> self.review-catalog-entry(argument),
       "SetSyntax" -> self.set-syntax(value/str(argument, "")),
       "SelectPreviousUndoBranch" -> self.select-undo-branch(false),
       "SelectNextUndoBranch" -> self.select-undo-branch(true),

@@ -88,7 +88,11 @@ ns for manager {
 }
 
 fn offer(p: *picker/state, title: string, annotation: string, search: string, task: operation) {
-  let category = if (task.name == "review") "Warning" else ""
+  let category = if task.name is {
+    "review" or "catalog-review" -> "Warning",
+    "cancel" -> if (p.pack-page is :install) "Cancel" else "",
+    _ -> ""
+  }
   p.add(.0 | .{ title, annotation, category, path = search, payload = std/json/to-string(task) })
 }
 
@@ -237,7 +241,7 @@ fn tool-present(command: string): bool {
   false
 }
 
-fn release-status(op: operation): string {
+fn release-status(p: *picker/state, op: operation) {
   let info = op.shown
   let tier = value/prop(info, "tier").capitalize-ascii()
   let version = value/prop(info, "version")
@@ -250,12 +254,16 @@ fn release-status(op: operation): string {
     let kind = if value/yes(value/field(tool, "optional"), false) "optional" else "required"
     missing.append("$name $kind")
   }
-  let readiness = if missing.is-empty() "Tools ready" else "Missing ${string/join(missing.as-span(), ", ")}"
-  let status = "$tier · v$version · ${string/join(languages.as-span(), ", ")} · $readiness"
+  let readiness = if missing.is-empty() "No missing commands" else "Missing ${string/join(missing.as-span(), ", ")}"
+  let source = "${value/prop(info, "repository")} · $tier · v$version"
+  let status = "$source · ${string/join(languages.as-span(), ", ")} · $readiness"
+  let warning = if missing.is-empty() "" else readiness
   if installed(op.id) is :ok prior and not same-catalog(prior, op.source) {
-    status = "$status · Replaces custom install"
+    warning = "Replaces custom install"
+    status = "$status · $warning"
   }
-  status
+  p.pack-warning = warning.copied-in(p.results.space())
+  p.set-footer(status, "")
 }
 
 fn releases(p: *picker/state, op: operation) {
@@ -264,13 +272,18 @@ fn releases(p: *picker/state, op: operation) {
   let n = if value/field(artifact, "grammars") is :object groups groups.len() else 0
   let label = if n > 0 "Install without native highlighting" else "Install language pack"
   let why = if n > 0 "Native grammar remains disabled" else "No native grammar approval required"
+  if n > 0 {
+    offer(p, "Install with syntax highlighting", "Native code runs inside Red", "", op | .{ name = "catalog-review" })
+  }
   offer(p, label, why, "", op | .{ name = "catalog", trust = false })
   if n > 0 {
-    offer(p, "Install with syntax highlighting", "Native grammar runs inside Red", "",
-          op | .{ name = "catalog", trust = true })
+    offer(p, "Inspect grammar digests", "SHA-256 and source", "", op | .{ name = "inspect-grammars" })
   }
   offer(p, "Back to language packs", "Leave the package unchanged", "", .0 | .{ name = "cancel" })
-  p.set-footer(release-status(op), "")
+  release-status(p, op)
+  p.rank("", true)
+  // Native highlighting is always an explicit decision.
+  if n > 0 { p.index = 1 }
 }
 
 // A query can name a language and its provider in either order. Prefer

@@ -905,6 +905,14 @@ Run `python3 tests/parity/lua_surfaces.py .cache/reference/target/release/red` t
 
 Run `python3 tests/parity/language_packs.py .cache/editor-update/target/release/red` to compare installing, disabling, enabling and removing a local language pack with the catalog unavailable. [Package tests](../package_test.py) simulate transfers and verify that a changed release or grammar cannot reuse a previous selection.
 
+Run `python3 tests/parity/catalog_review.py .cache/editor-update/target/release/red`
+for a catalog with two inert grammar digests. Rust gets a snapshot from
+its catalog action. K1 reads the same data through a local transfer stub.
+Check the initial selection in each editor, move Rust to the option that
+leaves native code disabled, then compare styled screens. Use `--strict`
+to report the different defaults. The [process tests](../package_test.py)
+also check a local archive, changed metadata and a wrong digest.
+
 Run `python3 tests/parity/package_pages.py .cache/editor-update/target/release/red`
 to compare shortcuts for installed actions, catalog retry, a custom source
 and native grammar review. Each trial uses an isolated home with an invalid
