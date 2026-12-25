@@ -205,6 +205,25 @@ The [column comparisons](../tests/parity/vim_columns.py) covered 51 histories ag
 
 Before the final shortcut for a single display cell, both references covered 86 multiple-cursor histories with 749 grids and 172 saves per editor. The complete terminal also covered 12 typing histories with 72 matching frames, 60 separate checks and 48 saves per editor.
 
+The final Mac development rerun passed 16 of 16 groups against `7f2a213e0d81`. It repeated the 51 column histories and all 86 multiple-cursor write histories, including 749 grids and 172 saves per editor for the latter.
+
+**Moving and redrawing the grid.** The [stress test](../screen/stress.k1) timed 100,000 moves and redraws with optimized Mac development executables. Both comparisons used `da4c8be` as the baseline. In seven initial pairs, the medians were 2,055 and 2,130 ms. The median paired change was +77 ms. After adding the single-cell path, nine pairs gave the following results.
+
+| Pair | `da4c8be` (ms) | `cb5bea3` (ms) | Change (ms) |
+| ---: | ---: | ---: | ---: |
+| 1 | 2112 | 1915 | −197 |
+| 2 | 2042 | 1884 | −158 |
+| 3 | 2063 | 1894 | −169 |
+| 4 | 2073 | 1912 | −161 |
+| 5 | 2060 | 1879 | −181 |
+| 6 | 2083 | 1882 | −201 |
+| 7 | 2071 | 1876 | −195 |
+| 8 | 2112 | 1886 | −226 |
+| 9 | 2095 | 1882 | −213 |
+| **Median** | **2073** | **1884** | **−195** |
+
+At frame 76,000 in the first measured pair, both runs reported 87,736 bytes of peak scratch use and 3,641 retained frame bytes. A guest and comparisons ran concurrently. The test did not measure typing latency.
+
 ### Finding a complete match after a partial emoji
 
 At `da4c8be` (tree `314ba9c4`), Vim’s next-occurrence search skips a match that cuts through a displayed character while still considering overlapping matches. For example, replacing both complete occurrences of `👩👩` in `👩👩 👨‍👩👩👩` with `X` leaves `X 👨‍👩X`. The joined emoji stays intact.
