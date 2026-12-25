@@ -199,6 +199,16 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Changing one plugin setting without replacing its defaults
+
+At `43f0398b` (tree `a2c75575`), setting `plugin_config.git.signs.add = "A"` changes just the addition marker. If a built-in field has the wrong type, K1 reports it and keeps the previous valid value while accepting valid sibling fields. Integer and floating-point settings can take either numeric type. Custom fields still reach the plugin. Replacing a permission entry does not inherit its earlier list of allowed commands.
+
+The Mac development comparisons used only the [separate settings build](#checking-that-picker-icon-settings-take-effect) (`089b7d4a57a8`) with the #578 and #589 changes. The first run matched 395 of 414 reports. After the change, 413 of 414 matched directly and K1 supplied one additional key location. All 632 catalog reports matched. This cleared all 23 earlier `plugin_config` differences against that build.
+
+The expanded [settings driver](../tests/parity/settings.py) matched 418 of 422 reports directly. Four independent checks verified that K1 points to the inline assignment. In the final file subset, 186 of 190 reports matched directly and the same four location checks passed. Strict comparison retained all four differences. A [multiline literal test](../tests/plugin-config.k1) initially expected line four. The corrected test checks the exact assignment offset on line three.
+
+The [Lua plugin checks](../tests/parity/plugin_config.py) matched replies and screens for 16 live histories, including named and bulk reads and startup. The driver also checked two offline and two restore cases. K1 passed five focused sanitizer checks, 1,250 tests in the full sanitizer run and `make check`. The CLI, settings, UI and plugin process run passed 67 with one skip.
+
 ### Checking tmux viewers before using Kitty image cells
 
 At `4a2a49b6` (tree `8077303f`), the standalone terminal starts with block characters inside tmux when `markdown_images = "auto"`. While an image is visible, a [read-only check](../terminal/tmux-viewers.k1) requires passthrough, a recognized terminal name for every viewer of the pane and exact RGB foreground and background support (`setrgbf` and `setrgbb`). The check allows 500 ms, 256 KiB of output, up to 32 viewers and up to 32 linked sessions. Uncertain results leave the image in blocks.
@@ -236,7 +246,7 @@ The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin r
 
 The frozen Apple Silicon archive at `83e1b23c` (terminal SHA-256 prefix `0384c489d489`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,248 tests in each ordinary, optimized and sanitizer run. The process suite passed 667 with three skips in 306.778 seconds. The signed desktop passed hidden AppKit checks, including native input and a 1080×680 capture. The benchmark took 1,944 ms for 100,000 moves and redraws with a Linux guest and other checks active.
 
-The frozen terminal repeated all 19 groups against the configuration-only build (`5cfdb4d4e5d2`) with the same case and screen counts as the development run. Those checks are separate from the outstanding `plugin_config` results against `089b7d4a57a8`.
+The frozen terminal repeated all 19 groups against the configuration-only build (`5cfdb4d4e5d2`) with the same case and screen counts as the development run. Those checks are separate from the `plugin_config` results against `089b7d4a57a8`. The [later plugin settings checks](#changing-one-plugin-setting-without-replacing-its-defaults) revisited the 23 differences on that build.
 
 ### Checking plugin storage after removal and purge
 
