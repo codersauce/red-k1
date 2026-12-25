@@ -163,6 +163,22 @@ def cases():
             for event in ("<Enter><Right>", "<Tab><Right>", "<BS>", "<C-x>", "<C-l>", "<C-c>", "<Enter><BS>")
         ),
     )
+    add(
+        "counts", "xx\nxx\nxx\nxx\n",
+        "2" + DOWN + "cZ<Esc>u", "G3" + UP + "iZ<Esc>u",
+        "3" + DOWN + "<Tab>ocZ<Esc>u", "9" + DOWN + "iZ<Esc>u",
+    )
+    add("skip", "xxx\na\nbb\nxxy\nxxz\n", "ll4" + DOWN + "iZ<Esc>u")
+    add(
+        "trailing", "head\nabc\n",
+        *(
+            "G" + DOWN + motion + key + "Z<Esc>u<C-r>"
+            for motion in ("<Tab>", "<Tab>" * 2, "<Tab>w", "<Tab>" + NEXT, "<Tab>o" + NEXT, NEXT, NEXT * 2)
+            for key in ("c", "i")
+        ),
+    )
+    add("cluster", "😃\n你\n", "G" + DOWN + "<S-Right>cZ<Esc>u")
+    add("unfilled", "\nx\n\n", "G" + DOWN + "<Tab>iZ<Esc>u")
     long_row = "a " * 121 + "\n"
     add("wrapped_end", long_row + "second\n", "G" + DOWN + "iX<Esc>u")
     add("sparse", "target\n" + "other words\n" * 502 + "target", NEXT + "NcX<Esc>u", pair + "cX<Esc>u")

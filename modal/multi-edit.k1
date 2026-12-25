@@ -105,6 +105,9 @@ ns for app {
     if t.check-patches(plan.edits.as-span(), limit) is :err reason { self.warn(reason); return }
     if (operation is :delete) self.multi-yank()
     let extending = self.multi.extending
+    // A change can leave a newline by erasing the final word. That
+    // row was visible already. Only reveal a pre-existing extra row.
+    let reveal = operation is :change and s.active().lo() == t.len()
     let insert = operation is :type-text or operation is :backspace or operation is :change
     if insert or operation is :delete or operation is :discard { plan.collapse(t, []) }
     else if operation is :lines and not self.multi-collapsed() {
@@ -120,7 +123,7 @@ ns for app {
     self.multi.matches = .0
     self.multi.extending = extending and operation is :select
     self.mode = if insert :insert else :normal
-    self.hx-cursor()
+    if reveal self.multi-cursor() else self.hx-cursor()
     if not insert self.commit-multi()
   }
 
@@ -177,16 +180,7 @@ ns for app {
     }
     self.multi.matches = .0
     self.multi.extending = false
-    self.hx-cursor()
-    let t = self.text()
-    let w = self.view()
-    // Normal mode cannot display the final empty line. On entry to
-    // Insert, reveal that extra screen row just as a wrapped motion does.
-    if self.mode is :insert and t.row(w.cursor) >= t.rows() and (w.wrap ? self.options.wrap) {
-      self.layout()
-      let view = measure(self, self.focus)
-      if view.width > 0 self.shift-rows(view, true, 1)
-    }
+    self.multi-cursor()
   }
 
   fn multi-put(*self, after: bool) {

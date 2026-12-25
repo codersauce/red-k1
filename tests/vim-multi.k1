@@ -49,6 +49,55 @@
     assert-equals(a.pattern, "still searching")
   }
 
+  fn(test-runtime) counted-vertical-cursors-skip-short-lines-and-stop-at-the-edge() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("columns", "xxx\na\nbb\nxxy\nxxz\n", :none)
+    test-editor/keys(a, ["l", "l", "4", DOWN])
+    assert-equals(b.selected.ranges.len, 3)
+    assert-equals(b.selected.primary, 2)
+    test-editor/keys(a, ["i", "Z", "<Esc>"])
+    assert(b.data.text.matches("xxZx\na\nbb\nxxZy\nxxZz\n"))
+    test-editor/keys(a, ["u", "G", "0", "3", "<C-Up>"])
+    assert-equals(b.selected.ranges.len, 4)
+    assert-equals(b.selected.primary, 0)
+    test-editor/keys(a, ["i", "!", "<Esc>"])
+    assert(b.data.text.matches("xxx\n!a\n!bb\n!xxy\n!xxz\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) extending-to-the-trailing-row-keeps-the-normal-cursor-on-the-last-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("end", "head\nabc\n", :none)
+    test-editor/keys(a, ["G", DOWN, "<Tab>"])
+    assert-equals(b.selected.active().head, b.data.text.len())
+    assert-equals(a.view().cursor, 5)
+    test-editor/keys(a, [N, "c", "Z", "<Esc>"])
+    assert(b.data.text.matches("head\nZ\n"))
+    a.key("u")
+    assert(not b.data.dirty)
+    test-editor/keys(a, ["G", "0", DOWN, "<Tab>", "<Tab>", "i", "Z", "<Esc>"])
+    assert(b.data.text.matches("head\nZabc\nZ"))
+    a.key("u")
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) change-before-crlf-keeps-the-next-edit-on-the-last-letter() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("dos", "aa aa\r\n", :none)
+    test-editor/keys(a, [N, N, "c", "Z", "<Esc>"])
+    assert-equals(a.view().cursor, 2)
+    test-editor/keys(a, ["r", "M"])
+    assert(b.data.text.matches("Z M\r\n"))
+    test-editor/keys(a, ["u", "x"])
+    assert(b.data.text.matches("Z \r\n"))
+    test-editor/keys(a, ["u", "u"])
+    assert(not b.data.dirty)
+  }
+
   fn(test-runtime) the-primary-window-and-revision-own-the-targets() {
     let a = editor/new()
     defer editor/destroy(a)

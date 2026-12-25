@@ -99,9 +99,9 @@ ns for app {
       if key != "q" { search.backward = key == "N" }
       next = search.neighbor(self.text(), next)
       if key == "q" s.ranges.remove(s.primary)
-      self.add-multi(next)
+      let _ = self.add-multi(next)
     }
-    self.hx-cursor()
+    self.multi-cursor()
   }
 
   fn next-occurrence(*self) {
@@ -113,7 +113,7 @@ ns for app {
       if self.multi-collapsed() {
         for r in s.ranges { s.ranges.[it-index] = occurrence-at(t, r.head) }
         self.multi.extending = true
-        self.hx-cursor()
+        self.multi-cursor()
         return
       }
     }
@@ -139,6 +139,6 @@ ns for app {
     }
     self.multi.extending = true
     s.set([seed], 0)
-    if visual self.move-occurrence("n") else self.hx-cursor()
+    if visual self.move-occurrence("n") else self.multi-cursor()
   }
 }

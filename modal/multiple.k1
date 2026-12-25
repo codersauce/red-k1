@@ -62,11 +62,11 @@ ns for app {
     true
   }
 
-  fn add-multi(*self, next: directed) {
+  fn add-multi(*self, next: directed): bool {
     let s = self.active().selected.&
     let index = match-index(s.ranges.as-span(), next.lo(), fn r. r.lo())
-    if index < s.ranges.len and s.ranges.[index] == next { s.primary = index; return }
-    if s.ranges.len >= 10000 { self.warn("Too many selections"); return }
+    if index < s.ranges.len and s.ranges.[index] == next { s.primary = index; return true }
+    if s.ranges.len >= 10000 { self.warn("Too many selections"); return false }
     // Both vertical points and occurrence matches arrive disjoint.
     // Most forward additions append without copying existing ranges.
     let end = s.ranges.len
@@ -75,14 +75,32 @@ ns for app {
     for i in 0.until(end - index) { s.ranges.[end - i] = s.ranges.[end - i - 1] }
     s.ranges.[index] = next
     s.primary = index
+    true
   }
 
-  fn vertical-cursor(*self, delta: size) {
+  // Normal mode shows the last real line even if the active range
+  // points just past a final newline. Keep the range for Insert.
+  fn multi-cursor(*self) {
+    self.hx-cursor()
+    let t = self.text()
+    let w = self.view()
+    if w.cursor != t.len() or t.row(w.cursor) < t.rows() return
+    if self.mode is :normal {
+      self.moved(t.start(t.rows() - 1))
+    } else if (w.wrap ? self.options.wrap) {
+      self.layout()
+      let view = measure(self, self.focus)
+      if view.width > 0 self.shift-rows(view, true, 1)
+    }
+  }
+
+  fn vertical-cursor(*self, delta: size, count: size) {
     if self.multi.id != 0 and (self.multi.extending or not self.multi-collapsed()) return
     let t = self.text()
     let tabs = self.indent-options().tabs()
     let origin = self.view().cursor
     let goal = block-edge(t, origin, tabs)
+    let remaining = count
     let row = if self.multi.id == 0 goal.row else t.row(self.active().selected.active().head)
     row = row + delta
     while row >= 0 and row < t.starts.len {
@@ -93,15 +111,13 @@ ns for app {
           self.begin-multi()
           self.active().selected.set([collapsed(origin)], 0)
         }
-        self.add-multi(collapsed(t.start(row) + offset))
-        self.hx-cursor()
-        // The empty row after a final newline can receive Insert
-        // input. Normal mode still shows the last real line.
-        if row >= t.rows() self.moved(t.start(t.rows() - 1))
-        return
+        if not self.add-multi(collapsed(t.start(row) + offset)) break
+        remaining = remaining - 1
+        if remaining == 0 break
       }
       row = row + delta
     }
+    if remaining < count self.multi-cursor()
   }
 
   fn extend-multi(*self, key: string) {
@@ -122,7 +138,7 @@ ns for app {
     }
     self.multi.extending = not collapse
     self.multi.matches = .0
-    self.hx-cursor()
+    self.multi-cursor()
   }
 
   // While a session is active, these keys have priority over Normal
@@ -165,10 +181,10 @@ ns for app {
 
   fn multi-action(*self, action: string): bool {
     if self.hx.enabled return false
+    let count = self.count.max(1).min(65535)
     if action is {
       "SelectNextOccurrence" -> {
         if self.mode is :normal or self.mode is :visual {
-          let count = self.count.max(1).min(65535)
           for 0.until(count) {
             let mark = mem/current-arena().mark()
             self.next-occurrence()
@@ -178,7 +194,7 @@ ns for app {
         }
       },
       "AddCursorDown" or "AddCursorUp" -> {
-        if (self.mode is :normal) self.vertical-cursor(if (action == "AddCursorDown") 1 else -1)
+        if (self.mode is :normal) self.vertical-cursor(if (action == "AddCursorDown") 1 else -1, count)
       },
       _ -> { return false }
     }
