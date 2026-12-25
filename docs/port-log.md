@@ -473,6 +473,10 @@ The frozen Apple Silicon archive at `bf6fe1a9` (terminal SHA-256 prefix `cbc5c3d
 
 Strict signature verification and hidden AppKit checks passed, including native key input and a 1080×680 capture. The same frozen terminal passed all three comparison groups against `7f2a213e0d81`. All 39 screens matched across the 12 histories, including the four fallback cases where both editors ignored the picker icon options.
 
+The clean Apple Silicon archive at `8275160d` (terminal SHA-256 prefix `9ca3a2759bab`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,258 tests in each ordinary, optimized and sanitizer run. The process suite passed 677 with three skips in 326.975 seconds. The signed desktop passed strict verification and hidden AppKit checks through input and a 1080×680 capture. The benchmark took 1,901 ms for 100,000 moves and redraws with a Linux guest active. Other checks overlapped validation.
+
+The frozen terminal passed all seven groups against `7f2a213e0d81`, including 12 sign-in and status screens, 42 command screens, 36 preview screens and 25 preview writes per editor. The separate `--themes` run on the same executable passed all 134 themes with 402 styled screens and 268 verified writes per editor.
+
 ### Giving the Lua authoring worker its own deadline
 
 At `f7eeb810` (tree `0b46de90`), the [worker](../services/plugin-supervisor.k1) starts its own timer before reading standard input. The parent allows 15 seconds for a command-line fixture and 30 seconds for an Agent job. The worker deadline adds five seconds to each limit. If that deadline expires, the worker exits with status 124 even if the parent cannot stop it.
