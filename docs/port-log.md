@@ -225,6 +225,10 @@ A separate `--check-config` comparison supplied 21 inputs through both files and
 
 The [Agent history driver](../tests/parity/agent_history.py) separately passed all five groups against the complete terminal, covering 17 cases with 122 matching frames, two corrected previews and 57 replies. K1 passed two selective revert process tests and one process test covering RPC, picker and storage behavior.
 
+**First Apple Silicon archive run.** The `9462f21e` terminal (`c51ea6d80865`) passed `make check`, self-check, 22 keyboard checks, 63 replays and 1,254 tests in each ordinary and optimized run. During `make verify`, the process suite passed 672 tests with three skips and one failure in 326.936 seconds. The [idle pane test](../tests/terminal_viewers_test.py) did not see the expected initial Kitty placement `a=p,U=1`. Other work ran concurrently.
+
+The same binary passed six isolated repeats and all six viewer tests at the original deadlines. Each of 18 separate helper trials made one query. All six immediate replies and six replies delayed by 100 ms produced one upload each. The six 600 ms trials displayed only blocks. The helper limit remained 500 ms. These trials do not establish the initial cause.
+
 The `9462f21e` Windows x64 console (`3b704e9a61ad`) and GUI (`5f1bb9d53a54`) passed subsystem, DLL and resource checks. The Intel Mac terminal (`f5da122f2fd7`) and desktop (`f43e5e0b5440`) also passed static checks. These checks did not run the applications.
 
 ### Keeping Tab actions visible in a narrow hover
