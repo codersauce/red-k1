@@ -285,6 +285,15 @@ That same archive passed 26 of 26 groups against the complete Rust terminal (`7f
 - All 52 command-entry histories passed with 238 styled screens and six saves per editor.
 - Agent search matched 18 transcript screens. The local fixture received the five expected draft requests and none before submission.
 
+**Debian terminal at `1a2ac5c`.** The QEMU guest with loopback verified 1,833 inputs, passed both self-checks and 22 keyboard checks, and passed 1,006 tests in each ordinary, optimized and sanitizer run. The process suite passed 620 with seven skips in 541.224 seconds. The guest and host verified the package (`af77710fe034`). The built and installed executables matched (`c21420a21973`) and passed 63 replays each.
+
+The guest completed all additional checks against the complete Linux Rust `80d78e10` terminal (`3618bfeba7cc`).
+
+- Twelve command-entry histories matched 69 styled screens and six saves per editor.
+- Twelve draft searches matched 31 screens directly and 20 using typed controls. The driver checked 22 query bars separately and verified 12 callbacks per editor plus four extra controls. The original inputs retained 30 differences.
+- Vim transformations matched 50 screens and 20 saves. Repeat matched 16 screens and eight saves.
+- Agent search covered 18 transcript screens, two local turns per editor and five draft screens.
+
 ### Replacing text with line breaks in Vim
 
 At `02ff03e` (tree `515f1ba4`), typing `2r` then Enter in Normal mode replaces two characters with one line feed and moves the cursor to the start of the new line. In Visual mode, `r` then Enter inserts a line feed for each selected character or rectangular cell. Existing line endings stay intact. The exact revision passed `make check` and 15 focused sanitizer tests.
