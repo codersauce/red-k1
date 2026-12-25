@@ -154,10 +154,15 @@ leaves no lines to select, so jumping to it lands on the next character.
 K1 reads the local `HEAD` version with Git and applies built-in LF and
 CRLF settings. A bare carriage return remains part of its row. The
 reader allows three seconds for Git and up to 32 MiB per version.
-Files needing an external checkout filter, encoding conversion or
-identifier expansion are outside the supported cases. If the comparison
-cannot finish within its limits, K1 keeps the current selection and
-reports that the diff is unavailable. These keys do not stage or save.
+If the file has a checkout filter, K1 keeps the selection and explains
+why it cannot compare the file. This differs from Rust Red. Moving the
+cursor should not run a repository command or start a download, and
+comparing the unconverted bytes could select the wrong lines. The
+[same check](../tests/plugin_git_test.py) applies to all six commands and
+to macro playback. A refusal stops the rest of a macro before a following
+edit can act on the old selection. Encoding conversion, identifier expansion
+and comparisons that exceed the limits also leave the selection in place.
+These keys do not stage or save.
 
 ## What to test before regular use
 

@@ -64,6 +64,30 @@ class GitStatusTest(unittest.TestCase):
         self.assertEqual(self.git("ls-files", "--stage", "-z"), index)
         ed.quit()
 
+    def filtered_file(self):
+        marker = self.root / ".git" / "smudge-called"
+        self.git("config", "filter.fixture.smudge", "echo invoked >>.git/smudge-called && cat")
+        (self.root / ".gitattributes").write_text("sample.txt filter=fixture\n")
+        return marker
+
+    def test_helix_change_keys_leave_checkout_filters_idle(self):
+        text = b"original\nchanged\n"
+        self.file.write_bytes(text)
+        marker = self.filtered_file()
+        for keys in ("]g", "[g", "]G", "[G", "mig", "mag"):
+            with self.subTest(keys=keys):
+                ed = self.start("-c", "editing_model=helix", "-c", 'disabled_plugins=["git"]',
+                                "-c", "clipboard.enabled=false")
+                self.assertNotIn("checkout filter", ed.screen)
+                ed.send(keys, frame=False)
+                ed.sees("checkout filter")
+                self.assertTrue(ed.lines[ed.rows - 1].endswith(" 1:1"))
+                self.assertNotIn("[+]", ed.screen)
+                self.assertFalse(marker.exists())
+                self.assertEqual(self.git("ls-files", "--stage", "-z"), self.index)
+                self.assertEqual(self.file.read_bytes(), text)
+                ed.quit()
+
     def test_helix_git_refusal_stops_a_recorded_delete(self):
         text = b"original\nchanged\n"
         self.file.write_bytes(text)
@@ -75,9 +99,7 @@ class GitStatusTest(unittest.TestCase):
         ed.send("ugg", frame=False)
         ed.wait(lambda: "changed" in ed.screen and ed.lines[ed.rows - 1].endswith(" 1:1"))
 
-        marker = self.root / ".git" / "smudge-called"
-        self.git("config", "filter.fixture.smudge", "echo invoked >>.git/smudge-called && cat")
-        (self.root / ".gitattributes").write_text("sample.txt filter=fixture\n")
+        marker = self.filtered_file()
         ed.send("q", frame=False)
         ed.sees("checkout filter")
         self.assertIn("original", ed.screen)
