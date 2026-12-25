@@ -70,6 +70,74 @@
     assert-equals(lifetime/census/live, before)
   }
 
+  fn(test-runtime) an-early-search-waits-for-a-configured-listener-to-register() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    a.config = config/BUILTIN
+    let _ = a.install("demo.txt", "one two one\n", :none)
+    let w = plugins/new-worker("observe.lua", "observe")
+    a.workers.append-in(a.registry.space(), w)
+    w.startup.order = 1
+    w.pending = 1
+    a.layout()
+    w.snapshot = :some sdk/view-state/capture(a, initial = true)
+    let window = a.view().identity
+    a.view().identity = window + 1
+    a.plugin-event("mode:changed", "{}")
+    a.view().identity = window
+    let b = a.active()
+    let generation = b.generation
+    b.generation = generation + 1
+    a.plugin-event("cursor:moved", "{}")
+    b.generation = generation
+    a.plugin-event("agent:activity", "{}")
+    a.plugin-event("file:opened", "{}")
+    assert(w.inbox.is-empty())
+    test-editor/keys(a, ["/"])
+    assert-equals(w.inbox.len, 1)
+    let event = std/json/parse[json](w.inbox.[0].message()).!
+    assert-equals(value/prop(value/field(event, "payload"), "cause"), "EnterSearch")
+    w.activating = true
+    w.events.append-in(w.memory.space(), "mode:changed")
+    test-editor/keys(a, ["o", "n", "<Esc>"])
+    assert-equals(w.inbox.len, 2)
+    let last = std/json/parse[json](w.inbox.[1].message()).!
+    assert-equals(value/prop(value/field(last, "payload"), "cause"), "CancelSearch")
+    // An absent listener must never be called once registration ends.
+    w.events.clear()
+    w.pending = 0
+    w.activating = false
+    w.ready = true
+    a.dispatch-next(w)
+    assert(w.inbox.is-empty() and not w.failed)
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) input-before-registration-stays-with-the-original-lua-worker() {
+    let w = plugins/new-worker("observe.lua", "observe")
+    defer w.destroy()
+    w.pending = 1
+    assert(not w.observes("mode:changed"))
+    w.startup.order = 1
+    assert(not w.observes("mode:changed"))
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("file", "first", :none)
+    w.snapshot = :some sdk/view-state/capture(a, initial = false)
+    assert(not w.observes("mode:changed"))
+    w.snapshot = :some sdk/view-state/capture(a, initial = true)
+    assert(w.observes("mode:changed") and w.observes("buffer:changed"))
+    w.reload.candidate = true
+    assert(not w.observes("mode:changed"))
+    w.reload.candidate = false
+    w.rpc = true
+    assert(not w.observes("mode:changed"))
+    w.rpc = false
+    w.failed = true
+    assert(not w.observes("mode:changed"))
+  }
+
   fn(test-runtime) a-registered-mode-listener-keeps-first-input-without-a-resize() {
     let a = editor/new()
     defer editor/destroy(a)

@@ -26,15 +26,10 @@ ns for registration-wait {
   }
 }
 
-fn registering(w: *plugins/worker): bool {
-  w.startup.order != 0 and w.configured-lua() and (not w.reload.candidate) and
-    w.pending != 0 and (not w.ready) and (not w.activating) and (not w.failed) and w.stopping is :running
-}
-
 ns for app {
   fn hold-command(*self, input: string): bool {
     if self.vim.depth != 0 or self.mapping.running return false
-    if self.workers.find-index(fn w. registering(w)).is-none() return false
+    if self.workers.find-index(fn w. w.registering()).is-none() return false
     let text = input.trim-ascii-space()
     let call = ex/parse(text)
     let name = call.name
@@ -48,7 +43,7 @@ ns for app {
     let waiting = self.prompts.registration.&
     let memory = waiting.memory.space()
     for w in self.workers {
-      if registering(w) waiting.instances.append-in(memory, w.instance.copied-in(memory))
+      if w.registering() waiting.instances.append-in(memory, w.instance.copied-in(memory))
     }
     let b = self.active()
     waiting.name = name.copied-in(memory)
@@ -82,7 +77,7 @@ ns for app {
       }
     } else {
       for w in self.workers {
-        if registering(w) and waiting.instances.as-span().contains(w.instance) return false
+        if w.registering() and waiting.instances.as-span().contains(w.instance) return false
       }
     }
     // The same path now performs argument validation and records history.

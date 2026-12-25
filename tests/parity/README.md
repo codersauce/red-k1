@@ -435,7 +435,11 @@ a private terminal for the owner. When both grids start at 96 × 26 there
 must be no resize. With an 80 × 24 owner and the same client, check the
 initial resize before processing a search. The `loading` and `early-edit`
 cases issue 48 and 260 settings writes during startup. They wait for the
-last callback after sending the edit and compare the full sequence.
+last callback after sending the edit and compare the full sequence. In
+`early-edit`, send `/` on the first Normal frame. An initial listener
+must receive `EnterSearch` before cancellation, even when it finishes
+registering after the key. [The worker tests](../plugin-changes.k1) also
+cover a replaced worker, a changed document and an undeclared listener.
 
 Use `python3 tests/parity/shell_filters.py .cache/editor-update/target/release/red`
 for Ex filter boundaries, range errors, shell history and the actual edit

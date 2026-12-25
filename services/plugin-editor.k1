@@ -230,6 +230,9 @@ ns for app {
     if name == "file:opened" or name == "file:saved" self.start-rpc-listeners(name)
     for w in self.workers {
       let early = w.starting-event(name)
+      if early.is-some() and name != "editor:resize" and not w.activating {
+        require w.snapshot is :some view and view.same-document(self) else { continue }
+      }
       if early.is-some() or w.subscribed(name) {
         if w.rpc w.rpc-event(name, payload)
         else {

@@ -279,12 +279,26 @@ ns for worker {
     }
   }
 
-  // Only the initial Lua generation can receive input before activation.
-  // Keep stable names for the queue. Before the handshake the subscription
-  // is unknown, so dispatch must check it again once activation completes.
+  // Commands and input both wait only for the initial configured script.
+  // A plugin loaded later must not inherit earlier input.
+  fn registering(*self): bool {
+    self.startup.order != 0 and self.configured-lua() and (not self.reload.candidate) and
+      self.pending != 0 and (not self.ready) and (not self.activating) and (not self.failed) and self.stopping is :running
+  }
+
+  // Registration can finish after the client sends its first key.
+  // Hold only these events, then check subscriptions again on dispatch.
   fn starting-event(*self, event: string): ?string {
     if self.ready or self.failed or self.rpc or self.startup.order == 0 return :none
-    if event != "editor:resize" and ((not self.activating) or not matches(self.events, event)) return :none
+    if event != "editor:resize" {
+      if self.activating {
+        if not matches(self.events, event) return :none
+      } else {
+        // A command waiting for a declaration has no authority to
+        // capture input. Only the original editor view can do that.
+        require self.snapshot is :some view and view.initial and self.registering() else { return :none }
+      }
+    }
     for name in ["editor:resize", "mode:changed", "cursor:moved", "buffer:changed",
                  "search:highlighted", "search:cleared"]: span[string] {
       if name == event return :some name
