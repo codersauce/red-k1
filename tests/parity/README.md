@@ -1144,6 +1144,11 @@ Run `python3 tests/parity/clang_completion.py .cache/reference/target/release/re
 
 Run `python3 tests/parity/diagnostics.py .cache/reference/target/release/red` to compare the signs, inline text, colors, italic styling, truncation and status counts for controlled server messages. The [live clangd workflow](../../docs/testing.md#check-live-language-servers) exercises diagnostic updates while completing a C field.
 
+The redraw case sends `ClearDiagnostics` for the current file and a different URI.
+It checks that the reports stay visible. At 46 columns a diagnostic starts
+outside the pane. That step compares K1 with an ordinary Rust refresh because
+clearing the clipped row can end the reference process.
+
 ## Compare Insert-mode completion
 
 ```fish

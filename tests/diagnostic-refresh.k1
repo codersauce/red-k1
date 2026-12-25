@@ -1,4 +1,28 @@
 #if k1/test ns language-tool-tests {
+  fn(test-runtime) repainting-a-row-keeps-both-the-report-and-the-edit() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("code.txt", "alpha beta\n", :none)
+    let uri = lsp/uri(b.file.path)
+    let keys = "keys.normal.F6={ClearDiagnostics=[\"$uri\",[0,0,50]]}"
+    a.explicit = config/parse(keys).!
+    a.config = config/BUILTIN.merge(a.explicit)
+    test-editor/keys(a, ["r", "Z"])
+    let entry = diagnostic("keep me", 0, 5)
+    a.reports.record(1, "test", uri, :some b, publication(uri, [entry]), :push)
+    let prior = a.reports.generation
+    a.refresh = false
+    a.key("<F6>")
+    assert(a.msg.is-empty())
+    assert(not (a.error or a.refresh))
+    assert-equals(a.reports.generation, prior)
+    assert-equals(b.language.diagnostics.len, 1)
+    assert-equals(b.language.diagnostics.[0].message, "keep me")
+    assert(a.text().matches("Zlpha beta\n"))
+    a.key("u")
+    assert(a.text().matches("alpha beta\n"))
+  }
+
   fn(test-runtime) a-delayed-refresh-must-still-match-the-document-version-and-server() {
     let before = lifetime/census/live
     let a = editor/new()

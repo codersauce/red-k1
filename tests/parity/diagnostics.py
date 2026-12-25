@@ -21,7 +21,9 @@ MESSAGES = [
     (4, None, "unknown severity"),
     (5, 1, "long call"),
 ]
+CLEAR, OTHER, CLIPPED = "\x1b[17~", "\x1b[18~", "\x1b[19~"
 CASES = [
+    (["wrap=false"], ["l", CLEAR, OTHER, "5j", (46, 17), CLIPPED, (96, 26), CLEAR]),
     ([], ["l", "j", "j", "j", "j", "j", (46, 17), (27, 12), (96, 26), "gg"]),
     (["show_diagnostics=false"], ["l", "j"]),
     (["diagnostics.gutter_signs=false"], ["l", "j"]),
@@ -72,27 +74,50 @@ def run(exe, reference, options, steps):
         f"lsp.servers.rust.args={json.dumps(args)}",
         *options,
     ]
-    with first_launch(exe, reference, name="main.rs", content=SOURCE, options=opts, prepare=prepare) as (ed, _):
+
+    def setup(root, env):
+        prepare(root, env)
+        if CLEAR not in steps:
+            return
+
+        def binding(file, rows):
+            return "{ClearDiagnostics=" + json.dumps([(root / file).as_uri(), rows]) + "}"
+
+        opts.append("keys.normal.F6=" + binding("main.rs", [0, 1, 1, 5, 200]))
+        opts.append("keys.normal.F7=" + binding("other.rs", [0, 1, 5]))
+        # The reference can exit when the note begins outside the pane.
+        # Require the same frame as an ordinary refresh in that case.
+        opts.append("keys.normal.F8=" + ('"Refresh"' if reference else binding("main.rs", [5])))
+
+    with first_launch(exe, reference, name="main.rs", content=SOURCE, options=opts, prepare=setup) as (ed, _):
         log = Path(ed.env["HOME"]) / "events"
         ed.wait(lambda: log.exists() and "textDocument/didOpen" in log.read_text())
-        return capture(ed, steps, painted)
+        frames = capture(ed, steps, painted)
+        for i, step in enumerate(steps):
+            if step in (CLEAR, OTHER, CLIPPED):
+                assert frames[i] == frames[i - 1] and "■" in frames[i][0][0], (step, frames[i])
+        return frames
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
     args = parser.parse_args()
-    passed = total = 0
+    passed = total = controls = 0
     for options, steps in CASES:
         expected = run(args.red.resolve(), True, options, steps)
         actual = run(BINARY, False, options, steps)
         for step, old, new in zip(steps, expected, actual, strict=True):
-            total += 1
             diff = difference(old, new)
+            if step == CLIPPED:
+                assert not diff, diff
+                controls += 1
+                continue
+            total += 1
             if diff:
                 print(f"{options} {step!r} {diff}")
             else:
                 passed += 1
-    print(f"{passed}/{total} diagnostic screens matched.")
+    print(f"{passed}/{total} diagnostic screens matched, {controls} clipped redraw control.")
     if passed < total:
         raise SystemExit(1)
