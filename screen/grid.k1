@@ -394,6 +394,16 @@ fn color(role, light: bool): string {
 
 fn blank(bg: role): cell { .0 | .{ text = " ", fg = :text, bg, width = 1 } }
 
+// A cell can come straight from a drawing command, without passing
+// through label layout. Its bytes must never become terminal commands.
+fn safe-glyph(text: string, width: size): string {
+  if text.len() == 1 {
+    let byte = text.[0].as-u8()
+    if byte >= 32 and byte < 127 return text
+  } else if unicode/next-control(text, 0).is-none() return text
+  if width == 1 "�" else "�".concat(editor/spaces(width - 1))
+}
+
 ns for frame {
   fn new(cols: size, rows: size, light: bool): frame {
     .0 | .{ cols, rows, light, cells = buffer/filled(cols * rows, blank(:paper)) }
@@ -403,11 +413,18 @@ ns for frame {
     if x < 0 or y < 0 or x >= self.cols or y >= self.rows return
     let at = y * self.cols + x
     if width == 1 and self.cells.[at].width == 1 {
-      self.cells.[at] = .0 | .{ text = s, fg, bg, width = 1, bold }
+      self.cells.[at] = .0 | .{ text = safe-glyph(s, 1), fg, bg, width = 1, bold }
       return
     }
     let fits = width > 0 and width <= self.cols - x and width <= 65535
     let count: size = if fits width else 1
+    self.clear-edges(y, at, at + count)
+    self.cells.[at] = .0 | .{ text = if fits safe-glyph(s, count) else " ", fg, bg, width = count.low[u16], bold }
+    for i in 1.until(count) { self.cells.[at + i] = .0 | .{ text = " ", fg = :text, bg } }
+  }
+
+  fn clear-edges(*self, y: size, at: size, end: size) {
+    let stop = end
     // Clear the parts of earlier glyphs left outside the new run.
     // Either edge can land halfway through a different glyph.
     if self.cells.[at].tail() {
@@ -415,13 +432,10 @@ ns for frame {
       while first > y * self.cols and self.cells.[first].tail() { first = first - 1 }
       for i in first.until(at) { self.cells.[i] = blank(self.cells.[i].bg) }
     }
-    let stop = at + count
     while stop < (y + 1) * self.cols and self.cells.[stop].tail() {
       self.cells.[stop] = blank(self.cells.[stop].bg)
       stop = stop + 1
     }
-    self.cells.[at] = .0 | .{ text = if fits s else " ", fg, bg, width = count.low[u16], bold }
-    for i in 1.until(count) { self.cells.[at + i] = .0 | .{ text = " ", fg = :text, bg } }
   }
 
   // File icons and plugin segments can supply their own RGB color. Keep
@@ -441,10 +455,19 @@ ns for frame {
     if ink < 0 self.picture-inks.[0 - ink - 1] else self.inks.[ink - 1]
   }
 
+  // A caller can ask to fill the remaining width. Clip the distance
+  // before adding it to a positive start so even the maximum size fits.
+  fn right-edge(*self, x: size, width: size): size {
+    if width <= 0 or x >= self.cols return 0
+    if x < 0 (x + width).max(0).min(self.cols) else x + width.min(self.cols - x)
+  }
+
   fn tint(*self, x: size, y: size, width: size, rgb: string) {
     if rgb.is-empty() or y < 0 or y >= self.rows or width <= 0 return
+    let right = self.right-edge(x, width)
+    if right <= x.max(0) return
     let ink = self.ink-index(rgb, "")
-    for i in x.max(0).until((x + width).min(self.cols)) { self.cells.[y * self.cols + i].ink = ink }
+    for i in x.max(0).until(right) { self.cells.[y * self.cols + i].ink = ink }
   }
 
   fn background(*self, c: cell): string {
@@ -460,7 +483,13 @@ ns for frame {
   }
 
   fn fill-styled(*self, x: size, y: size, width: size, fg: role, bg: role) {
-    for col in x.until((x + width).min(self.cols)) { self.put(col, y, " ", 1, fg, bg, false) }
+    if y < 0 or y >= self.rows return
+    let start = x.max(0)
+    let end = self.right-edge(x, width)
+    if start >= end return
+    let row = y * self.cols
+    self.clear-edges(y, row + start, row + end)
+    self.cells.slice(row + start, row + end).fill(blank(bg) | .{ fg })
   }
 
   fn label(*self, x: size, y: size, width: size, s: string, fg: role, bg: role, bold: bool): size {

@@ -38,6 +38,11 @@ red.on("editor:ready", function() add("demo", 8, "folder") end)
 red.command { name = "BarDefault", run = function() add("demo", 8, "folder") end }
 red.command { name = "BarRight", run = function() add("demo", 8, "folder", "truncate_right") end }
 red.command { name = "BarDots", run = function() add("demo", 8, "folder", "truncate_left", "..") end }
+red.command { name = "BarAscii", run = function() add("demo", 8, "east" .. string.char(7, 9, 27, 127) .. "west") end }
+red.command { name = "BarC1", run = function() add("demo", 8, "east" .. string.char(194, 128, 194, 133, 194, 155, 194, 159) .. "west") end }
+red.command { name = "BarSpace", run = function() add("demo", 8, "east" .. string.char(194, 160) .. "west") end }
+red.command { name = "BarWide", run = function() add("demo", 8, "α🌊" .. string.char(194, 159) .. "é雪") end }
+red.command { name = "BarMarker", run = function() add("demo", 8, "folder", "truncate_left", "!" .. string.char(194, 155) .. ">") end }
 red.command { name = "BarTie", run = function() add("second", 8, "other") end }
 red.command { name = "BarLow", run = function() add("second", 7, "other") end }
 red.command { name = "BarHigh", run = function() add("second", 9, "other") end }
@@ -67,6 +72,8 @@ HITS = [click(x, 1) for x in (1, 7, 8, 9, 11, 14, 15, 19, 31, 32)]
 CASES = {
     "basic": HITS,
     "light": HITS,
+    "controls": [step for name in ("Ascii", "C1", "Space", "Wide") for step in (f":Bar{name}\r", click(10, 1))],
+    "marker": [":BarMarker\r", (20, 11), click(3, 1), (13, 10), click(4, 1)],
     "clip": [(21, 13), click(1, 1), click(2, 1), click(9, 1), click(21, 1), (10, 11),
              click(1, 1), click(2, 1), click(10, 1)],
     "right": [":BarRight\r", (21, 15), click(1, 1), click(20, 1), click(21, 1), (10, 9), click(9, 1), click(10, 1)],
@@ -111,6 +118,15 @@ def run(exe, reference, case):
             assert [frame[0][-1] for frame in frames] == (
                 [""] + ["click 0 first begin"] * 2 + ["click 0 leaf visit"] * 4 + [""] + ["click 0 tail end"] * 2 + [""]
             )
+        if case == "controls":
+            for index, title in enumerate(("eastwest", "eastwest", "east\xa0west", "α🌊é雪")):
+                assert frames[2 * index + 1][0][0] == f"{title} 雪🌊.rs >> class::method"
+                action = "first begin" if index == 2 else "leaf visit"
+                assert frames[2 * index + 2][0][-1] == "click 0 " + action
+        if case == "marker":
+            assert frames[2][0][0] == "!>s >> class::method"
+            assert frames[3][0][-1] == "click 0 leaf visit"
+            assert frames[4][0][0] == "!>ass::method"
         if case == "split":
             assert frames[3][0][-1] == "click 0 first begin"
             assert frames[4][0][-1] == "click 1 leaf visit"

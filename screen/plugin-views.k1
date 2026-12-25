@@ -26,8 +26,9 @@ fn draw-panel(a: *app, f: *frame, layer: *view) {
 // can leave a gap, so measure the surviving text again.
 fn overlay-line(text: string, width: size, config: json): string {
   if width <= 0 return ""
+  let text = single-row(text)
   if display-cells(text) <= width return text
-  let label = value/str(value/field(config, "truncate_marker"), "…")
+  let label = single-row(value/str(value/field(config, "truncate_marker"), "…"))
   let marker = label.take(unicode/at-column(label, width, 1))
   let room = width - display-cells(marker)
   if value/prop(config, "overflow") == "truncate_right" {

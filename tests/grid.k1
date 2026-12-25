@@ -1,0 +1,246 @@
+#if k1/test ns tests-grid {
+  use screen/frame
+
+  fn(test-runtime) a-direct-cell-rejects-controls-before-encoding-the-row() {
+    let f = frame/new(5, 1, false)
+    for value in [0, 7, 9, 13, 27, 31, 127, 128, 155, 159]: span[size] {
+      f.put(1, 0, terminal/codepoint(value), 1, :text, :paper, false)
+      assert(f.row-text(0) == " �   ")
+      assert(f.encode(0).ends-with(" �   "))
+    }
+  }
+
+  fn(test-runtime) large-fills-clip-without-adding-width-to-the-start-column() {
+    let f = frame/new(5, 1, false)
+    let _ = f.label(0, 0, 5, "hello", :text, :paper, false)
+    f.fill(3, 0, i64/max-value, :active)
+    assert-equals(f.row-text(0), "hel  ")
+    f.fill(7, 0, 4, :active)
+    f.fill(0, 2, 2, :active)
+    assert(f.cells.[2].bg is :paper and f.cells.[3].bg is :active and f.cells.[4].bg is :active)
+  }
+
+  fn(test-runtime) control-filtering-keeps-nearby-scalars-and-every-ascii-offset() {
+    for byte in 0.until(128) {
+      for offset in 0.until(24) {
+        let mark = mem/current-arena().mark()
+        defer mem/current-arena().pop-to-mark(mark)
+        let text = buffer/filled(25, 65u8)
+        text.[offset] = byte.low[u8]
+        let value = string/wrap-byte-buffer(text)
+        let found = unicode/next-control(value, 0)
+        if byte >= 32 and byte < 127 {
+          assert(found.is-none())
+          assert-equals(editor/single-row(value), value)
+        } else {
+          assert-equals(found.!.start, offset)
+          assert-equals(found.!.end, offset + 1)
+          assert-equals(editor/single-row(value), "AAAAAAAAAAAAAAAAAAAAAAAA")
+        }
+      }
+    }
+    let visible = "é雪👋🏽${terminal/codepoint(160)}"
+    for n in 128.until(160) {
+      let control = terminal/codepoint(n)
+      assert-equals(editor/single-row("$control$visible$control"), visible)
+      let f = frame/new(5, 1, false)
+      f.put(0, 0, "a$control", 2, :text, :paper, false)
+      assert-equals(f.row-text(0), "�    ")
+      assert(not f.encode(0).contains-string(control))
+    }
+  }
+
+  fn(test-runtime) a-clipped-fill-and-tint-keep-the-other-cells-intact() {
+    let f = frame/new(5, 2, false)
+    let _ = f.label(0, 0, 5, "hello", :text, :paper, false)
+    f.fill(-2, 0, 4, :active)
+    f.fill(i64/min-value, 0, i64/max-value, :paper)
+    f.fill(i64/max-value, 0, 1, :active)
+    assert-equals(f.row-text(0), "  llo")
+    f.tint(3, 0, i64/max-value, "1;2;3")
+    assert-equals(f.cells.[2].ink, 0)
+    assert(f.cells.[3].ink != 0 and f.cells.[4].ink == f.cells.[3].ink)
+    f.tint(i64/max-value, 1, i64/max-value, "4;5;6")
+    assert-equals(f.inks.len, 1)
+    assert-equals(f.cells.[5].ink, 0)
+    let _ = f.label(2, 1, 6, "hello", :text, :paper, true)
+    assert-equals(f.row-text(1), "  hel")
+    assert(f.cells.[9].bold)
+  }
+
+  fn(test-runtime) restoring-a-covered-continuation-repaints-only-that-row() {
+    let cache = screen/cache.0
+    defer cache.clear()
+    for glyph in ["界", "🙂", "👩‍💻"]: span[string] {
+      let f = frame/new(5, 3, false)
+      f.hide = true
+      f.put(1, 1, glyph, 2, :text, :paper, false)
+      let _ = cache.update(f.&, true, false)
+      f.put(2, 1, "╭", 1, :text, :paper, false)
+      let overlay = cache.update(f.&, false, false)
+      assert(overlay.contains-string("╭") and not overlay.contains-string(glyph))
+      f.put(1, 1, glyph, 2, :text, :paper, false)
+      let restored = cache.update(f.&, false, false)
+      assert(restored.contains-string("${terminal/ESC}[2;1H"))
+      assert(not restored.contains-string("${terminal/ESC}[1;1H"))
+      assert(not restored.contains-string("${terminal/ESC}[3;1H"))
+      assert(restored.contains-string(glyph) and not restored.contains-string("╭"))
+      assert(f.cells.[7].tail())
+      assert(cache.update(f.&, false, false).is-empty())
+    }
+  }
+
+  fn(test-runtime) row-cache-reuses-storage-through-text-style-and-size-changes() {
+    let before = lifetime/census/live
+    let c = screen/cache.0
+    let f = frame/new(8, 2, false)
+    let _ = f.label(0, 0, 8, "👩‍💻界", :text, :paper, true)
+    let _ = c.present(f.&, true)
+    let space = c.lines.[0].storage.data
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let fresh = frame/new(8, 2, false)
+      let text = if i % 2 == 0 "é" else "x"
+      fresh.put(0, 0, text, 1, :text, :paper, false)
+      assert(c.update(fresh.&, false, false).non-empty())
+      assert(c.lines.[0].storage.data == space)
+      assert-equals(c.lines.[0].text, fresh.encode(0))
+      fresh.cells.[0].bold = true
+      assert(c.update(fresh.&, false, false).non-empty())
+      assert(c.update(fresh.&, false, false).is-empty())
+    }
+    let bigger = frame/new(9, 3, false)
+    assert(c.update(bigger.&, false, false).contains-string("${terminal/ESC}[3;1H"))
+    assert-equals(c.lines.len, 3)
+    assert-equals(c.lines.[0].text, bigger.encode(0))
+    c.clear()
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) display-strings-use-cell-width-and-do-not-split-emoji() {
+    for s in ["hello", "你好", "👋", "café", "", "👨‍👩‍👧‍👦"]: span[string] {
+      let widths: span[size] = [5, 4, 2, 4, 0, 2]
+      assert-equals(unicode/metrics/width(s), widths.[it-index])
+    }
+    assert-equals(unicode/metrics/scalar-width(9), 0)
+    assert-equals(unicode/metrics/scalar-width(0x4e2d), 2)
+    assert-equals(unicode/metrics/scalar-width(0x1f44b), 2)
+    for control in [7, 27, 127, 155]: span[size] {
+      let c = terminal/codepoint(control)
+      assert-equals(unicode/metrics/width(c), 0)
+      assert-equals(unicode/metrics/width("👩‍💻${c}界"), 4)
+    }
+    let f = frame/new(5, 3, false)
+    let _ = f.label(0, 0, 3, "a👋b", :text, :paper, false)
+    let _ = f.label(0, 1, 5, "a👋b", :text, :paper, false)
+    let _ = f.label(0, 2, 2, "👨‍👩‍👧‍👦x", :text, :paper, false)
+    assert-equals(f.row-text(0), "a👋  ")
+    assert-equals(f.row-text(1), "a👋b ")
+    assert-equals(f.row-text(2), "👨‍👩‍👧‍👦   ")
+    assert-equals(editor/title-tail("a👨‍👩‍👧‍👦世z", 4), "世z")
+    assert-equals(editor/title-tail("é👋x", 3), "👋x")
+    assert-equals(editor/title-tail("visible", 0), "")
+  }
+
+  fn(test-runtime) overlay-truncation-honors-markers-and-both-directions() {
+    let right = std/json/to-value(.{ overflow = "truncate_right" })
+    let left = std/json/to-value(.{ overflow = "truncate_left" })
+    let dots = std/json/to-value(.{ overflow = "truncate_right", truncate_marker = "..." })
+    assert-equals(editor/overlay-line("src/👨‍👩‍👧‍👦/function", 10, left), "…/function")
+    assert-equals(editor/overlay-line("ab👋cd", 5, right), "ab👋…")
+    assert-equals(editor/overlay-line("visible", 2, dots), "..")
+    assert-equals(editor/overlay-line("fit", 5, right), "fit")
+    assert-equals(editor/overlay-line("hidden", 0, left), "")
+  }
+
+  fn(test-runtime) columns-round-down-within-wide-text-and-expanded-tabs() {
+    let line = "hello世界"
+    for col in [0, 5, 6, 7, 8, 9, 20]: span[size] {
+      let bytes: span[size] = [0, 5, 5, 8, 8, 11, 11]
+      let columns: span[size] = [0, 5, 5, 7, 7, 9, 9]
+      let indices: span[size] = [0, 5, 5, 6, 6, 7, 7]
+      let at = unicode/at-column(line, col, 4)
+      assert-equals(at, bytes.[it-index])
+      assert-equals(unicode/column(line, at, 4), columns.[it-index])
+      let point = unicode/metrics/locate(line, col, by-column = true)
+      assert-equals(point.index, indices.[it-index])
+      assert-equals(unicode/metrics/locate(line, point.index, by-column = false).column, columns.[it-index])
+    }
+    let tabs = "\ta\t中"
+    assert-equals(unicode/column(tabs, tabs.len(), 4), 10)
+    for col in [3, 4, 7, 8]: span[size] {
+      assert-equals(unicode/at-column(tabs, col, 4), it-index)
+    }
+  }
+
+  fn(test-runtime) crlf-and-joined-graphemes-have-one-boundary-per-edit-target() {
+    let family = "👨‍👩‍👧‍👦"
+    let input: span[string] = [
+      "", "ordinary ASCII text\nnext line", "a\r\nb", "a\r\n\r\nb", "a\rb\nc", "\r\r\n\n", "é", family, "🇧🇷", "é\r\n👋"
+    ]
+    let counts: span[size] = [0, 29, 3, 4, 5, 3, 1, 1, 1, 3]
+    for text in input {
+      assert-equals(unicode/grapheme-index(text, text.len()), counts.[it-index])
+      assert-equals(unicode/grapheme-byte(text, counts.[it-index]), text.len())
+    }
+    for text in [family, "é", "🇧🇷", "\r\n"]: span[string] {
+      for at in 0.until(text.len()) {
+        assert-equals(unicode/floor(text, at), 0)
+        assert-equals(unicode/previous(text, at + 1), 0)
+      }
+    }
+    let line = "a👋b"
+    for start in [0, 1, 5]: span[size] {
+      let ends: span[size] = [1, 5, 6]
+      assert-equals(unicode/next(line, start, 0, 1).end, ends.[it-index])
+      assert-equals(unicode/previous(line, ends.[it-index]), start)
+    }
+  }
+
+  fn(test-runtime) document-slices-count-scalars-and-preserve-spaces-before-the-separator() {
+    for source in ["abc", "abc\n", "abc\r\n", "abc  \r\n"]: span[string] {
+      let t = doc/text/new(source)
+      defer t.destroy()
+      assert-equals(t.line(0), if it-index == 3 "abc  " else "abc")
+    }
+    let t = doc/text/new("a👋世界")
+    defer t.destroy()
+    assert-equals(t.slice(t.scalar-byte(1).!, t.scalar-byte(3).!), "👋世")
+    assert-equals(t.slice(0, t.scalar-byte(2).!), "a👋")
+    assert-equals(t.slice(t.scalar-byte(3).!, t.len()), "界")
+    assert-equals(t.slice(0, t.scalar-byte(3).!), "a👋世")
+  }
+
+  fn(test-runtime) a-picker-removes-one-word-with-its-trailing-whitespace() {
+    for value in ["", " \t\n", "one\n", "one two   ", "one\nsecond", "one path/to/file.rs",
+                  "one 👨‍👩‍👧é ", "中文　下一个"]: span[string] {
+      let expected: span[string] = ["", "", "", "one ", "one\n", "one ", "one ", "中文　"]
+      assert-equals(value.take(editor/filter-word-start(value)), expected.[it-index])
+    }
+  }
+  fn(test-runtime) a-row-fill-clears-partial-glyphs-at-both-edges() {
+    for left in 0.until(9) {
+      for width in 0.until(10) {
+        let mark = mem/current-arena().mark()
+        defer mem/current-arena().pop-to-mark(mark)
+        let row = frame/new(8, 2, false)
+        let cells = frame/new(8, 2, false)
+        for f in [row.&, cells.&]: span[*frame] {
+          f.put(0, 0, "a", 1, :text, :paper, false)
+          f.put(0, 1, "界", 2, :text, :paper, true)
+          f.put(2, 1, "👨‍👩‍👧‍👦", 2, :text, :active, false)
+          f.put(5, 1, "雪", 2, :text, :paper, true)
+        }
+        row.fill-styled(left, 1, width, :accent, :active)
+        for x in left.until(left + width) { cells.put(x, 1, " ", 1, :accent, :active, false) }
+        assert-equals(row.encode(1), cells.encode(1))
+        assert-equals(row.encode(0), cells.encode(0))
+        for i in 0.until(16) {
+          assert-equals(row.cells.[i].width, cells.cells.[i].width)
+          assert-equals(row.cells.[i].text, cells.cells.[i].text)
+        }
+      }
+    }
+  }
+}

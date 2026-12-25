@@ -36,6 +36,18 @@ red.command { name = "OverTop", run = function() create("top", 0, "truncate_left
 red.command { name = "OverLeft", run = function() create("bottom", 7, "truncate_left", "…", 0) lines() end }
 red.command { name = "OverRight", run = function() create("top", 8, "truncate_right", "..", 0) lines() end }
 red.command { name = "OverAvoid", run = function() create("avoid_cursor", 0, "truncate_left", "…", 1) lines() end }
+local function symbols(width, overflow, marker)
+    create("bottom", width, overflow, marker, 0)
+    local style = { fg = red.json.null, bg = red.json.null, bold = true, italic = false }
+    red.ui.update_overlay("card", red.array {
+        { "east" .. string.char(194, 155) .. "west", style },
+        { "λ" .. string.char(9, 127) .. "🌊Ábc", style },
+        { "α" .. string.char(194, 160) .. "βγδεζη", style },
+    })
+end
+red.command { name = "RawSymbols", run = function() symbols(0, "truncate_left", "…") end }
+red.command { name = "LeftSymbols", run = function() symbols(7, "truncate_left", "!" .. string.char(194, 133) .. ">") end }
+red.command { name = "RightSymbols", run = function() symbols(6, "truncate_right", "…") end }
 red.command { name = "OverBusy", run = function() red.ui.update_overlay_busy("card", true) end }
 red.command { name = "OverStop", run = function() red.ui.update_overlay_busy("card", false) end }
 red.command { name = "OverEmpty", run = function() create("bottom", 0, "truncate_left", "…", 0) end }
@@ -52,6 +64,7 @@ CASES = {
     "avoid": [(48, 15), ":OverAvoid\r", "7j", "10j", "gg", "G", "gg", ":OverClose\r"],
     "busy": [":OverBusy\r", "next", ":OverStop\r", ":OverLeft\r", ":OverBusy\r", "next", ":OverStop\r"],
     "replace": [":OverEmpty\r", "j", ":OverUpdate\r", ":OverClose\r", ":OverUpdate\r", "k", ":OverTop\r"],
+    "controls": [":RawSymbols\r", ":LeftSymbols\r", ":RightSymbols\r", ":OverClose\r"],
     "tiny": [":OverTop\r", (10, 5), (8, 4), (9, 3), (22, 8), ":OverClose\r"],
 }
 
@@ -84,6 +97,13 @@ def run(exe, reference, name):
             else:
                 settle(ed)
             frames.append((*grid(ed), styled_cells(ed)))
+        if name == "controls":
+            expected = [("eastwest", "λ🌊Ábc", "α\xa0βγδεζη"),
+                        ("!>twest", "λ🌊Ábc", "!>γδεζη"),
+                        ("eastw…", "λ🌊Ábc", "α\xa0βγδ…")]
+            for frame, labels in zip(frames[1:4], expected, strict=True):
+                for line, label in zip(frame[0][-5:-2], labels, strict=True):
+                    assert line.endswith(" " + label), (line, label)
         return frames
 
 

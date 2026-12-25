@@ -50,6 +50,17 @@ fn is-control(cp: i32): bool {
   cp < 32 or (cp >= 127 and cp <= 159)
 }
 
+// UI strings can contain C0, DEL and C1 controls. Only bytes in
+// the first two ranges and the UTF-8 lead byte C2 need inspection.
+fn next-control(text: string, from: size): ?{ start: size, end: size } {
+  for i in from.until(text.len()) {
+    let byte = text.[i].as-u8()
+    if byte < 32 or byte == 127 return :some .{ start = i, end = i + 1 }
+    if byte == 0xc2 and is-control(decode(text, i).value) return :some .{ start = i, end = i + 2 }
+  }
+  :none
+}
+
 // Call only at a grapheme boundary. Resetting the break state there is valid.
 // Width belongs to the cluster: a family emoji does not occupy eight cells.
 fn next[policy: tab-policy](text: string, at: size, column: size, tabs: policy): cluster {
@@ -101,7 +112,10 @@ fn previous(text: string, at: size): size {
 
 fn floor(text: string, at: size): size {
   if at == 0 or at >= text.len() return at.min(text.len())
-  if text.[at].as-u8() < 128 and text.[at - 1].as-u8() < 128 return at
+  if text.[at].as-u8() < 128 and text.[at - 1].as-u8() < 128 {
+    // CRLF is the only grapheme spanning adjacent ASCII bytes.
+    return if text.[at] == '\n' and text.[at - 1] == '\r' at - 1 else at
+  }
   let i: size = 0
   while i < at {
     let stop = next(text, i, 0, 1).end

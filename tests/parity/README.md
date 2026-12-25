@@ -574,7 +574,7 @@ The malformed-symbol case waits for both startup symbol requests before attachin
 
 Run `python3 tests/parity/overlays.py .cache/reference/target/release/red` to compare plugin overlays. The driver checks width in display cells, both truncation directions, light and dark colors, alignment, resize, spinner phases and replacement. A late update after removal must leave the old overlay closed.
 
-Run `python3 tests/parity/window_bars.py .cache/reference/target/release/red` to check per-window Lua bars, their priorities and how closing a single bar affects another split. The fixture checks both columns of a wide glyph, the ends of clickable segments, truncation markers, and the text a plugin actually receives on each click.
+Run `python3 tests/parity/window_bars.py .cache/reference/target/release/red` to check per-window Lua bars, their priorities and how closing a single bar affects another split. The fixture checks both columns of a wide glyph, the ends of clickable segments, truncation markers, and the text a plugin actually receives on each click. Both overlay and window-bar tests cover C0, DEL and C1 controls in plugin text and truncation markers. A nonbreaking space must keep its column. The [grid tests](../grid.k1) also exercise partial wide glyphs, row reuse across redraws, control bytes at every alignment and oversized fills.
 
 Run `python3 tests/parity/mouse_selection.py .cache/reference/target/release/red` for Vim mouse selection. Compare the styled screen, cursor, pasted selection and file after undo. Save-time formatting is disabled here so spaces at the selection boundary survive the write. [Interruptions](../text-mouse.k1) cover changes of focus, window size and document revision.
 

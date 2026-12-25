@@ -9,11 +9,10 @@ use std/json/json
 fn single-row(text: string): string {
   let start: size = 0
   let out = string-builder.0
-  for c in text {
-    if c >= ' ' and c.as-u8() != 127 continue
+  while unicode/next-control(text, start) is :some control {
     if start == 0 { out = string-builder/new() }
-    out.write(text.slice(start, it-index))
-    start = it-index + 1
+    out.write(text.slice(start, control.start))
+    start = control.end
   }
   if start == 0 return text
   out.write(text.drop(start))
@@ -88,7 +87,7 @@ ns for window-bar {
       if total > width break
     }
     let suffix = total > width and value/str(value/field(self.settings, "overflow"), "truncate_left") == "truncate_left"
-    let marker = if total > width value/str(value/field(self.settings, "truncate_marker"), "…") else ""
+    let marker = if total > width single-row(value/str(value/field(self.settings, "truncate_marker"), "…")) else ""
     marker = marker.take(unicode/at-column(marker, width, 1))
     let cells = display-cells(marker)
     let remaining = width - cells
