@@ -199,6 +199,17 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Isolating Rust startup and worker timeout changes
+
+An Apple Silicon trial applied the unmodified diff from `c5a0879d` through `a9907bfc` ([PR #613](https://github.com/codersauce/red/pull/613) and [PR #614](https://github.com/codersauce/red/pull/614)) to `80d78e10` with `git apply --index`. Only `src/editor.rs`, `src/plugin/author/worker.rs` and `tests/lua_plugins.rs` changed. The resulting tree was `27ebd35590c79fb76a724df90fd8b5186e28b1e0`. The Cargo files stayed unchanged.
+
+The command `cargo +1.99.1 build --locked --offline --release -j 4 -p red --bin red` took 142 seconds. The preserved terminal had SHA-256 `2dcb18c617e93e68ce3e68959fe35151810665717c976a3a63a737bac04a48d4`.
+
+- The library test `red_starts_when_the_language_server_cannot_open_the_first_document` passed with 3,508 others filtered out.
+- The `lua_plugins` filter `a_stuck_worker` passed two tests with one test thread and six filtered out. The separate test executable had SHA-256 `a7d6928f54973e521792ae1a1918ea2fc0f308b4f600a1e721d454298b7b5e42`.
+
+This trial covered the isolated Rust changes. The editor comparison target stays at `80d78e10`.
+
 ### Returning to the source after following a hover link
 
 At `8e360640` (tree `4da78d73`), K1 requests Markdown documentation with plain text as a fallback and advertises `hoverActions`. It advertises `rust-analyzer.gotoLocation` for rust-analyzer and rust-glancer launched directly or through `rustup run`. A link uses the current buffer, including unsaved text. Ctrl-O returns to the original file and column.
