@@ -211,6 +211,10 @@ All 19 groups then passed. They covered 26 theme screens and configuration state
 
 The command `cargo +1.99.1 build --locked --offline --release -j4 -p red --bin red` took 114 seconds. The terminal SHA-256 was `089b7d4a57a82d7107876c1852d04f6e596d5b84e0ca0a54c2d30a1148abc6de`. Against this settings build, 389 of 390 broader reports and 610 of 632 catalog reports matched. All 23 outstanding results were under `plugin_config`. The main comparison target remains `80d78e10`.
 
+The frozen Apple Silicon archive at `83e1b23c` (terminal SHA-256 prefix `0384c489d489`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,248 tests in each ordinary, optimized and sanitizer run. The process suite passed 667 with three skips in 306.778 seconds. The signed desktop passed hidden AppKit checks, including native input and a 1080×680 capture. The benchmark took 1,944 ms for 100,000 moves and redraws with a Linux guest and other checks active.
+
+The frozen terminal repeated all 19 groups against the configuration-only build (`5cfdb4d4e5d2`) with the same case and screen counts as the development run. Those checks are separate from the outstanding `plugin_config` results against `089b7d4a57a8`.
+
 ### Checking plugin storage after removal and purge
 
 The test-only change at `0fabddb5` used the `592df8d6` Mac development build. The [RPC storage checks](../tests/parity/rpc_storage.py) installed two local plugins, gave each a marker file and stored distinct values, `31` and `72` or `first` and `second`. Ordinary removal and reinstallation retained both sets of data. Purging the first plugin in K1 removed only its marker and value.
