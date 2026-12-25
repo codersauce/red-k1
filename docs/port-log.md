@@ -197,6 +197,8 @@ The complete Rust comparison also passed 11 related groups. The 92 [Markdown tab
 
 The frozen Apple Silicon archive at `e43564d` (terminal SHA-256 prefix `1f6064e8ebbe`) passed self-check, 22 keyboard checks, 63 replays and 1,022 tests in each ordinary, optimized and sanitizer run. Of 628 process tests, 625 passed and three skipped in 265.633 seconds. The signed desktop passed strict verification and hidden AppKit checks with a 1080×680 capture. The benchmark took 2,347 ms for 100,000 moves and redraws with a guest and other checks running.
 
+The same archive passed all seven groups against `7f2a213e0d81`. The 21 character reference histories, one literal code case and three path cases matched 214 frames and 50 saves per editor. Five additional tag histories retained 60 original differences. A separate Rust run supplied 60 control frames and ten additional saves alongside the ten saves per editor. Four [panel link cases](../tests/parity/panel_links.py) matched 28 screens and two saves per editor.
+
 ### Copying lists and following links in quoted replies
 
 At `1357f30` (tree `ec16f3c4`), selections keep the displayed list numbers, indentation, task boxes and link labels. The quotation bars stay on screen. In a reply containing `<em>src/main.rs</em>`, the next-link command `]l` can visit the file path and skips the closing tag.
