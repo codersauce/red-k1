@@ -220,6 +220,10 @@ The exploratory Helix subset initially differed on 92 of 2,064 frames in 49 of 9
 
 The standalone clipboard run covered 38 cases with 306 direct matches, nine no-value checks and 135 ordered effects. Three client and owner pairings checked 15 terminal frames, four private OSC 52 writes and two saves.
 
+**Apple Silicon archive.** The clean `64641195` terminal (`c331d88fcb79`) passed self-check, 22 keyboard checks, 63 replays and 1,268 tests in each ordinary, optimized and sanitizer run. The process suite passed 679 with three skips in 333.409 seconds. The signed desktop passed strict verification and hidden AppKit checks with text input and a 1080×680 capture. The benchmark took 2,050 ms for 100,000 moves and redraws with a Debian guest and other checks active.
+
+Against `01912d1f39a5` the frozen terminal repeated all 192 wrapped histories with 4,020 direct frames, 12 controls and 384 writes per editor. The other 194 split cases matched 4,467 screens and 388 writes per editor. The separate 26 default split histories repeated 699 screen matches and 52 writes per editor against each of `7f2a213e0d81` and published Red 0.17.0.
+
 ### Keeping wrapped typing in view through Escape and undo
 
 At `c0c5ae65` (tree `26de0a13`), Insert mode uses available screen rows as text wraps. Escape reapplies the Normal-mode margin. On undo, K1 fits that margin and checks the preceding segment when a wide character wrapped early.
