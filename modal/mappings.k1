@@ -3,12 +3,19 @@ use std/json/json
 
 type mapping = {
   storage: lifetime/bytes, prefix: string,
+  waiting: ?json, wait-memory: lifetime/region,
   timer: commands/hint-clock, running: bool, budget: size, capture-start: size, vim-command: bool
 }
 
 ns for mapping {
-  // Only the path survives the input event. A reload may replace the
-  // configuration arena before the next key arrives.
+  // SetWaitingKey can come from the middle of a list. Keep its own
+  // table through a settings reload, even when the list has gone away.
+  fn clear-wait(*self) {
+    self.waiting = :none
+    self.wait-memory.release()
+  }
+
+  // Ordinary nested bindings look up the path in the current settings.
   fn group(*self, root: json): json {
     if self.prefix.is-empty() root else commands/key-group(root, self.prefix)
   }
@@ -218,6 +225,16 @@ ns for app {
       let item = members.[0]
       name = item.key
       argument = item.value
+      if name == "SetWaitingKey" {
+        let m = self.mapping.&
+        m.clear-wait()
+        if bindings/single(val) {
+          if not self.error self.say("")
+          m.waiting = :some value/retained(argument, m.wait-memory.space())
+          if not m.running { self.pending = "mapping" }
+        }
+        return
+      }
       if self.file-action(name, argument, before) return
       let arg = value/str(item.value, "")
       if item.key == "EnterMode" {
@@ -351,6 +368,39 @@ ns for app {
     :some inherited
   }
 
+  // The explicit group owns one key, even if no action matches. A nested
+  // group starts the visible prefix here, after the original trigger.
+  fn waiting-key(*self, key: string, table: json) {
+    let m = self.mapping.&
+    let label = setting-key(key)
+    let next = table.get(label)
+    if label == " " and next.is-none() { next = table.get("Space") }
+    if terminal/split-key(key) is :some parts and parts.name == "Tab" and next.is-none() {
+      next = table.get("Tab")
+    }
+    // A nonzero digit takes the place of the continuation and starts
+    // a new count. In Insert mode digits can be ordinary bindings.
+    let digit = (self.mode is :normal or self.visual()) and key.len() == 1 and key.[0] >= '1' and key.[0] <= '9'
+    if (not digit) and next is :some child and child is :object _ and not bindings/single(child) {
+      m.waiting = :some child
+      m.extend(label)
+      return
+    }
+    // The leaf can itself arm another group. Move its owner out before
+    // dispatch, then release the old table when the action returns.
+    let owner = m.wait-memory
+    defer owner.release()
+    m.wait-memory = .0
+    m.waiting = :none
+    self.pending = ""
+    m.prefix = ""
+    if digit { self.normal-key(key); return }
+    if next is :some bound {
+      self.say("")
+      self.run-binding(key, bound)
+    }
+  }
+
   fn remap(*self, key: string): bool {
     // The configured Vim maps must not intercept a Helix command.
     // Its file keys and host prefixes both belong to Felix.
@@ -386,6 +436,12 @@ ns for app {
       self.pending = "mapping"
       return true
     }
+    self.run-binding(key, bound)
+    true
+  }
+
+  fn run-binding(*self, key: string, bound: json) {
+    let m = self.mapping.&
     m.prefix = ""
     self.pending = ""
     m.running = true
@@ -407,8 +463,12 @@ ns for app {
     // no count parameter. Operators already kept their own count.
     self.count = 0
     if edge self.end-insert-motion()
-    m.vim-command = false
-    m.running = false
-    true
+    self.finish-binding()
+  }
+
+  fn finish-binding(*self) {
+    self.mapping.vim-command = false
+    self.mapping.running = false
+    if self.mapping.waiting.is-some() { self.pending = "mapping" }
   }
 }

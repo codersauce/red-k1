@@ -62,7 +62,7 @@ fn argument(kind: string, v: json): bool {
       }
       true
     },
-    "Box<KeyAction>" -> valid(v),
+    "Box<KeyAction>" -> (not waiting-action(v)) and (not single(v)) and valid-group(v),
     "Value" -> true,
     "TextRange" -> text-range(v).is-some(),
     "OpenLocationTarget" -> accepts(v, ["current", "horizontal", "vertical"]),
@@ -124,23 +124,33 @@ fn repeated(items: span[json]): bool {
   items.len() == 2 and argument("u16", items.[0])
 }
 
+// SetWaitingKey consumes a table on the next keystroke. A malformed
+// payload cannot be reinterpreted as a second key called SetWaitingKey.
+fn waiting-action(v: json): bool {
+  v is :object fields and fields.len() == 1 and fields.[0].key == "SetWaitingKey"
+}
+
 fn valid(v: json): bool {
   if single(v) return true
+  if waiting-action(v) return false
   if v is :array items {
     if repeated(items) return valid(items.[1])
     for item in items { if not single(item) return false }
     return true
   }
-  if v is :object entries {
-    for entry in entries { if not valid(entry.value) return false }
-    return true
-  }
-  false
+  valid-group(v)
+}
+
+fn valid-group(v: json): bool {
+  require v is :object entries else { return false }
+  for entry in entries { if not valid(entry.value) return false }
+  true
 }
 
 fn normalized(v: json): json {
   if v is :str name return :str canonical(name)
   if single(v) {
+    if waiting-action(v) return value/with-field(v, "SetWaitingKey", normalized(value/field(v, "SetWaitingKey")))
     // Rust serializes the default unit even when the user omitted it.
     if value/field(v, "OpenLocation") is :array args and args.[0].get("column_encoding").is-none() {
       let point = value/with-field(args.[0], "column_encoding", :str "utf8-byte")

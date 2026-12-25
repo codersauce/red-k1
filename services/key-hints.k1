@@ -113,6 +113,7 @@ fn overlay-group(base: json, patch: json): json {
 }
 
 fn continuations(a: *app, prefix: string): json {
+  if a.mapping.waiting is :some table return table
   let mode = if a.mode is {
     :insert -> "insert", :visual -> "visual", :lines -> "visual_line",
     :block -> "visual_block", :command -> "command", _ -> "normal"

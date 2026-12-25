@@ -27,6 +27,8 @@ CASES = {
                     "v ", "vg", "V ", "\x16 "]),
     "operators": ([], ["d", ">", "<", "m", "f", "y", "dg", "u", "gc", "ci", "r", " z"]),
     "bindings": (BINDINGS, ["Q", "Qz", "g", " "]),
+    "waiting": (['keys.normal.F12={SetWaitingKey={g={x="MoveRight",m="MoveDown",z={q="MoveLeft"}}}}'],
+                ["\x1b[24~", "\x1b[24~g", "\x1b[24~gz"]),
     "markdown": ([], COMMON),
     "light": (['theme="red-light.json"'], COMMON),
     "disabled": (["key_hints.enabled=false"], COMMON),
@@ -114,6 +116,8 @@ def trial(exe, reference, case):
         for key in keys:
             ed.send(key, frame=False)
             visible = case not in ("operators", "disabled") and (case, key) != ("helix", "g")
+            if case == "waiting" and key == "\x1b[24~":
+                visible = False
             if visible:
                 ed.sees("· keymaps")
             else:

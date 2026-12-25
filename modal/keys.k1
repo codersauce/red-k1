@@ -317,6 +317,10 @@ ns for app {
     }
     if self.tree.focus { self.tree-key(key); return }
     self.splash = false
+    if (not self.mapping.running) and self.mapping.waiting is :some table {
+      self.waiting-key(key, table)
+      return
+    }
     // Unbound Visual keys leave the message and count untouched. Give
     // user mappings and pending motions (such as fo) their usual chance.
     if self.unbound-file-key(key) {
@@ -388,7 +392,7 @@ ns for app {
   }
 
   fn apply-paste(*self, raw: string) {
-    if commands/key-prefix(self).non-empty() self.reset-keys()
+    if self.mapping.waiting.is-some() or commands/key-prefix(self).non-empty() self.reset-keys()
     self.completion.close()
     if self.tree.focus return
     if (not self.hx.enabled) and self.mode is :normal and
@@ -472,7 +476,7 @@ ns for app {
       },
       :mouse m -> {
         completion/before-input(self)
-        if self.blocked-input.is-empty() and commands/key-prefix(self).is-empty() self.click(m)
+        if self.blocked-input.is-empty() and self.mapping.waiting.is-none() and commands/key-prefix(self).is-empty() self.click(m)
       },
       :paste value -> self.paste(value),
       :problem msg -> self.warn(msg),

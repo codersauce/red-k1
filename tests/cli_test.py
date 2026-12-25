@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 from cli_report import capture
@@ -196,8 +197,6 @@ class UtilityTest(unittest.TestCase):
         self.assertIn("vim_register_prefix must be true or false", bad.stderr)
 
     def test_invalid_group_members_leave_valid_bindings_and_precise_locations(self):
-        import tomllib
-
         defaults = tomllib.loads(self.cli("--print-config").stdout)["keys"]["normal"]
         file = self.home / "config.toml"
 
@@ -223,10 +222,25 @@ class UtilityTest(unittest.TestCase):
                     [("d=", ["a", "d"]), ("b=", ["b"])])
             inspect(key + '={a="Nope", b={c="Nope"}}', key, defaults.get(key),
                     [("a=", ["a"]), ("c=", ["b", "c"])])
+        for payload in ('"MoveRight"', '["Save"]', '[2,"MoveUp"]', '{Print="text"}', '{x="Missing"}'):
+            inspect('j={SetWaitingKey=' + payload + '}', "j", defaults["j"], [("j=", [])])
+        inspect('Q={k="MoveDown", j={SetWaitingKey="MoveRight"}}',
+                "Q", {"k": "MoveDown"}, [("j=", ["j"])])
         inspect('"Ctrl-w"={a="MoveUp", j="Nope"}', "Ctrl-w", dict(defaults["Ctrl-w"], a="MoveUp"),
                 [("j=", ["j"])])
         inspect('Q={left=["MoveUp","MoveLeft"], "🌊.x"={"a,b"="Nope"}, d="Nope"}',
                 "Q", {"left": ["MoveUp", "MoveLeft"]}, [('"a,b"', ["🌊.x", "a,b"]), ("d=", ["d"])])
+
+    def test_waiting_key_override_needs_a_follow_up_table(self):
+        action = 'keys.normal.F12={SetWaitingKey="MoveRight"}'
+        for report in ("--print-config", "--check-config"):
+            refused = self.cli("-c", action, report, check=False)
+            self.assertEqual(refused.returncode, 1)
+            self.assertIn("invalid config override", refused.stderr)
+        nested = 'keys.normal.F12.SetWaitingKey={x="MoveRight", g={y="YankCodeBlock"}}'
+        rendered = self.cli("-c", nested, "--print-config")
+        key = tomllib.loads(rendered.stdout)["keys"]["normal"]["F12"]
+        self.assertEqual(key, {"SetWaitingKey": {"x": "MoveRight", "g": {"y": "yank-code-block"}}})
 
     def test_locations_ignore_examples_inside_strings_and_follow_nested_tables(self):
         file = self.home / "config.toml"

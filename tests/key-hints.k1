@@ -49,6 +49,53 @@
     assert-equals(commands/key-prefix(a), "g")
   }
 
+  fn(test-runtime) an-explicit-wait-owns-its-bindings-through-reload() {
+    let before = lifetime/census/live
+    let a = editor/new()
+    let b = a.install("note.txt", "abc\ndef\n", :none)
+    let live: size = 0
+    let quiet = config/BUILTIN.merge(config/parse("key_hints.delay_ms=0").!)
+    a.config = quiet
+    let mouse = terminal/mouse.{ button = 0, x = 6, y = 1, release = false }
+    for pass in 0.until(48) {
+      let mark = mem/current-arena().mark()
+      a.explicit = config/parse("keys.normal.F12 = [{ Print='ready' }, { SetWaitingKey={ g={ x='MoveRight' }, l={ SetWaitingKey={ x='MoveDown' } } } }]").!
+      a.key("<F12>")
+      assert(a.mapping.waiting.is-some() and not a.mapping.timer.visible)
+      assert(a.msg.is-empty() and commands/key-prefix(a).is-empty())
+      a.explicit = :null
+      mem/current-arena().pop-to-mark(mark)
+      a.event(:mouse mouse)
+      assert-equals(a.view().cursor, 0)
+      if pass % 3 == 0 {
+        a.key("g")
+        assert-equals(commands/key-prefix(a), "g")
+        assert(a.mapping.timer.visible)
+        let hints = commands/hints(a, "g")
+        assert-equals(hints.len(), 1)
+        assert-equals(hints.[0].key, "x")
+        a.key("x")
+        assert-equals(a.view().cursor, 1)
+        a.key("h")
+      } else if pass % 3 == 1 {
+        a.key("l")
+        assert(a.mapping.waiting.is-some() and a.mapping.prefix.is-empty())
+        a.key("x")
+        assert-equals(a.view().cursor, 4)
+        a.key("k")
+      } else a.key("x")
+      assert(not b.data.dirty)
+      assert(a.mapping.waiting.is-none() and a.pending.is-empty())
+      assert-equals(a.mapping.wait-memory.reserved(), 0)
+      if pass == 2 { live = lifetime/census/live }
+      if pass > 2 assert-equals(lifetime/census/live, live)
+    }
+    a.explicit = config/parse("keys.normal.F12.SetWaitingKey.x='MoveRight'").!
+    a.key("<F12>")
+    editor/destroy(a)
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) mapping-reacquires-nested-keys-after-each-input() {
     let before = lifetime/census/live
     let a = editor/new()

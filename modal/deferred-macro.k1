@@ -178,7 +178,7 @@ ns for app {
           v.depth = frame.depth
           self.mapping.running = true
           self.mapped-list(batch.actions, batch.level, frame.next, frame.rounds)
-          self.mapping.running = false
+          self.finish-binding()
         }
       }
       if self.quit or self.error break

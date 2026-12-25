@@ -348,6 +348,7 @@ fn destroy(a: *app) {
   a.shortcuts.close()
   a.comparison.close()
   a.mapping.storage.release()
+  a.mapping.clear-wait()
   close-shell(a.shell.&)
   a.last-shell.storage.release()
   for job in a.jobs { job.close() }
@@ -449,7 +450,10 @@ ns for app {
   fn visual(*self): bool { self.mode is :visual or self.mode is :lines or self.mode is :block }
 
   fn reset-keys(*self) {
-    if self.pending == "mapping" { self.mapping.prefix = "" }
+    if self.pending == "mapping" {
+      self.mapping.prefix = ""
+      self.mapping.clear-wait()
+    }
     self.mapping.timer = .0
     self.count = 0
     self.op-count = 0

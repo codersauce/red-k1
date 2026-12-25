@@ -94,6 +94,10 @@ ns for loaded {
 
   fn recover-keys(*self, path: span[string], v: json): ?json {
     if path.len() >= 3 and bindings/valid(v) return :some v
+    if path.len() >= 3 and bindings/waiting-action(v) {
+      self.report("CFG201", path, "SetWaitingKey needs a table of key bindings", "kept the previous valid binding")
+      return :none
+    }
     if v is :object _ {
       let fields: list[entry] = []
       for item in sorted(v) {

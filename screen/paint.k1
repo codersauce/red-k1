@@ -344,7 +344,7 @@ fn footer(a: *app, f: *frame) {
     let waiting = commands/key-prefix(a)
     if waiting.is-empty() and not a.hx.enabled {
       let key = if a.pending is {
-        "mark" -> "m", "mark-line" -> "'", "mark-byte" -> "`", "register" -> "\"", _ -> a.pending
+        "mapping" -> "", "mark" -> "m", "mark-line" -> "'", "mark-byte" -> "`", "register" -> "\"", _ -> a.pending
       }
       let count = if a.count > 0 "${a.count}" else ""
       // A counted literal argument goes through both the count and
