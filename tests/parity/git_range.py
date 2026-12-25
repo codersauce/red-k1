@@ -156,6 +156,10 @@ def run(exe, reference, home, case):
         for step in CASES[case]:
             if isinstance(step, tuple):
                 ed.resize(*step)
+                if not views:
+                    # A leading resize still shows the worktree. Its marker
+                    # can arrive after the first frame at the new size.
+                    first_sign(ed)
             else:
                 ed.send(step, frame=False)
                 if step.startswith(":GitDiff") and case not in REJECTED:
