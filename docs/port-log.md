@@ -210,6 +210,18 @@ Each input repeats the indicated text and ends with LF. Ascending and descending
 
 All 180 trials checked the file before and after an explicit save and checked undo for valid edits. The measurements exclude display time. The single-edit sample showed no consistent advantage.
 
+**Endpoint lookup and patch validation alone.** A separate optimized helper in a temporary `08e89a1` archive compared the earlier and revised code on prebuilt inputs. One warm-up pair preceded 11 alternating pairs. The table gives median microseconds per call. No editor, file writes, interprocess communication or rendering entered these timings.
+
+| Input | Edits | Calls per sample | Earlier (µs) | Revised (µs) |
+| --- | --- | ---: | ---: | ---: |
+| 12,000 × `🌊éx` | 1 | 100 | 47.426 | 45.664 |
+| 12,000 × `🌊éx` | 4 | 20 | 184.415 | 34.610 |
+| 12,000 × `abc` | 256 | 3 | 4,401.514 | 23.639 |
+| 12,000 × `🌊éx` | 256 | 1 | 12,494.458 | 58.041 |
+| 12,000 × `🌊éx` | 256 descending plus an invalid endpoint | 1 | 12,614.125 | 186.583 |
+| 1,024 × `ab` | 1,000 in reverse order | 4 | 1,252.854 | 42.562 |
+| 72 × `abc` | 16 in reverse order | 200 | 2.244 | 0.552 |
+
 ### Keeping a copy tied to the selected reply
 
 At `08e89a1` (tree `9ffc7cf8`), K1 cancels a drag if a new turn summary moves the reply under the pointer. After the drag finishes, K1 follows the reply by its unique block ID and checks the selected bytes. If the ID is missing or duplicated, or the selected text has changed, K1 clears the highlight so the user can select the text again.
