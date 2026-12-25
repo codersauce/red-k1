@@ -692,6 +692,36 @@
       "tests/parity/copilot.py#ed.sees(\"Copilot signed in\")"
     ]
   },
+  "action/CopilotCopySignInCode": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Replayed the device dialog, manual copies, moving wait indicator, failed attempt, retry and dismissal in private terminals. Checked server commands and four synthetic clipboard packets, or none when disabled or limited. No live account or system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_account.py#def gated(",
+      "tests/parity/copilot_account.py#def compare(",
+      "tests/parity/copilot_account.py#view(\"fresh\"",
+      "tests/copilot.k1#sign-in-copy-results-belong-to-the-visible-code",
+      "tests/copilot.k1#check-device-copy-again-before-sending-to-the-attached-client"
+    ]
+  },
+  "action/CopilotDismissSignIn": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared sign-in, cancellation, explicit continuation and sign-out with a local server in two terminal sizes. Checked the saved setting and absence of document opens during authorization.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#def signin(",
+      "tests/parity/copilot.py#compare_screens(expected, actual)",
+      "tests/copilot_test.py#test_signin_needs_consent_and_does_not_sync_text"
+    ]
+  },
   "action/CopilotEnableAndSignIn": {
     "k1": "6a7c5e3ee5f5879c915be21d255f07cca39213bc",
     "note": "Offline fixture on the archived 167e75c terminal with 6a7c5e3 tests. Verified enable confirmation, fake device code, no premature command before acceptance, completion and sign-out. Live login is unverified.",
@@ -718,6 +748,35 @@
       "tests/parity/copilot.py#def signin(",
       "tests/parity/copilot.py#ed.sees(\"FAKE-1234\")",
       "tests/parity/copilot.py#ed.sees(\"Copilot signed in\")"
+    ]
+  },
+  "action/CopilotRespond": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Answered one local server question and dismissed the next. Checked the original string and integer request IDs, complete selected object and null reply.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_requests_keep_ids_and_payloads_and_decline_external_side_effects",
+      "tests/copilot_fixture.py#window/showMessageRequest"
+    ]
+  },
+  "action/CopilotRetrySignIn": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Replayed the device dialog, manual copies, moving wait indicator, failed attempt, retry and dismissal in private terminals. Checked server commands and four synthetic clipboard packets, or none when disabled or limited. No live account or system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_account.py#def gated(",
+      "tests/parity/copilot_account.py#def compare(",
+      "tests/parity/copilot_account.py#view(\"fresh\"",
+      "tests/copilot.k1#sign-in-copy-results-belong-to-the-visible-code",
+      "tests/copilot.k1#check-device-copy-again-before-sending-to-the-attached-client"
     ]
   },
   "action/CopyTextPanelTurn": {
@@ -1040,6 +1099,20 @@
     "tests": [
       "tests/parity/helix_routes.py#for trail in bindings(table, ACTIONS)",
       "tests/parity/helix_routes.py#def compare(red, names, strict)"
+    ]
+  },
+  "action/DismissInlineCompletion": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Observed cancellation before a newer change, answered the cancelled request late, and checked the resulting screen and saved bytes. Also checked dismissal without accepting a preview.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_server_cancellation_precedes_newer_text_and_late_result_is_ignored",
+      "tests/copilot_test.py#test_inline_preview_has_no_edit_until_tab_and_esc_dismisses",
+      "tests/parity/copilot_commands.py#DismissInlineCompletion"
     ]
   },
   "action/DismissTutorialDemo": {
@@ -17132,6 +17205,20 @@
       "tests/parity/helix_open_lines.py#\"comment-different\":"
     ]
   },
+  "tests-src/src/config.rs:2907/completion_modes_preserve_defaults_and_allow_copilot_only": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared inline suggestions with ordinary completion disabled or with no popup matches. Checked per-step request counts and the acceptance message in popup_first mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"disabled\":",
+      "tests/parity/copilot_menu.py#\"empty\":",
+      "tests/parity/copilot_menu.py#completion.inline_mode=popup_first"
+    ]
+  },
   "tests-src/src/config.rs:2984/independent_invalid_values_do_not_hide_valid_siblings": {
     "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
     "note": "Combined a zero tab width, an unknown search key and a malformed agent command with valid search and wrap preferences. Checked three locations, surviving fields, later override and disabled agent support. Inline diagnostics separately check the exact assignment even when a value or comment repeats its name.",
@@ -17312,6 +17399,32 @@
       "tests/settings_ui_test.py#test_bad_file_is_unchanged_and_the_preview_can_be_cancelled"
     ]
   },
+  "tests-src/src/config.rs:3497/update_copilot_config_preserves_other_settings_and_comments": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Used a local provider to check opt-in, settings writes, restart, automatic suggestions after reopening, and disabling. Compared the exact edited table with its comment and unrelated setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_enable_persists_restart_reopens_and_disable_stops_worker",
+      "tests/parity/copilot.py#def run(exe, reference, tmp)"
+    ]
+  },
+  "tests-src/src/config.rs:3533/persist_copilot_config_creates_and_reloads_user_setting": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Used a local provider to check opt-in, settings writes, restart, automatic suggestions after reopening, and disabling. Compared the exact edited table with its comment and unrelated setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_enable_persists_restart_reopens_and_disable_stops_worker",
+      "tests/parity/copilot.py#def run(exe, reference, tmp)"
+    ]
+  },
   "tests-src/src/config.rs:3680/config_overrides_replace_scalars_and_merge_nested_tables": {
     "k1": "43f0398b3825bd8e18a682c344f02b835d8278a6",
     "note": "Compared effective settings from partial plugin tables, newly defined fields, a nested symbol icon map and ordered command-line overrides. Checked that user values win and unrelated built-in defaults survive. Compared named and bulk reads and startup callbacks in local Lua sessions using the reference with the two settings changes.",
@@ -17409,6 +17522,19 @@
       "tests/parity/completion.py#(\"no-words\",",
       "tests/parity/completion.py#(\"threshold\",",
       "tests/parity/completion.py#(\"limit\","
+    ]
+  },
+  "tests-src/src/config.rs:4799/copilot_configuration_is_opt_in_and_accepts_overrides": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Used a local provider to check opt-in, settings writes, restart, automatic suggestions after reopening, and disabling. Compared the exact edited table with its comment and unrelated setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_enable_persists_restart_reopens_and_disable_stops_worker",
+      "tests/parity/copilot.py#def run(exe, reference, tmp)"
     ]
   },
   "tests-src/src/config.rs:4846/default_config_maps_ctrl_w_a_to_agent_open": {
@@ -17547,6 +17673,101 @@
       "tests/companions.k1#exact-document-groups-win-and-equal-selectors-keep-the-first-id"
     ]
   },
+  "tests-src/src/config.rs:5543/lsp_initialization_options_and_settings_survive_configuration_round_trips": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Launched one local server for JavaScript and TSX, checked the workspace URI, explicit initialization options, document language IDs and responses to server configuration requests.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_shared_server_routes_document_ids_and_replies_to_settings",
+      "tests/language_test.py#init[0][\"initializationOptions\"]"
+    ]
+  },
+  "tests-src/src/copilot.rs:1011/initialization_authentication_and_server_requests_follow_protocol": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared sign-in, cancellation, explicit continuation and sign-out with a local server in two terminal sizes. Checked the saved setting and absence of document opens during authorization.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#def signin(",
+      "tests/parity/copilot.py#compare_screens(expected, actual)",
+      "tests/copilot_test.py#test_signin_needs_consent_and_does_not_sync_text"
+    ]
+  },
+  "tests-src/src/copilot.rs:733/privacy_defaults_and_invalid_patterns_fail_closed": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Tried completion through excluded names, aliases of excluded files, a link outside the workspace, invalid patterns and a byte limit. Checked that the local server saw no messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_file_aliases_do_not_bypass_exclusions",
+      "tests/copilot_test.py#test_global_disable_and_invalid_rules_prevent_requests"
+    ]
+  },
+  "tests-src/src/copilot.rs:747/document_uri_paths_preserve_workspace_privacy": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Tried completion through excluded names, aliases of excluded files, a link outside the workspace, invalid patterns and a byte limit. Checked that the local server saw no messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_file_aliases_do_not_bypass_exclusions",
+      "tests/copilot_test.py#test_global_disable_and_invalid_rules_prevent_requests"
+    ]
+  },
+  "tests-src/src/copilot.rs:815/symlinks_cannot_bypass_exclusions_or_workspace_boundary": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Tried completion through excluded names, aliases of excluded files, a link outside the workspace, invalid patterns and a byte limit. Checked that the local server saw no messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_file_aliases_do_not_bypass_exclusions",
+      "tests/copilot_test.py#test_global_disable_and_invalid_rules_prevent_requests"
+    ]
+  },
+  "tests-src/src/copilot.rs:860/protocol_syncs_cancels_and_closes_documents": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Observed cancellation before a newer change, answered the cancelled request late, and checked the resulting screen and saved bytes. Also checked dismissal without accepting a preview.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_server_cancellation_precedes_newer_text_and_late_result_is_ignored",
+      "tests/copilot_test.py#test_inline_preview_has_no_edit_until_tab_and_esc_dismisses",
+      "tests/parity/copilot_commands.py#DismissInlineCompletion"
+    ]
+  },
+  "tests-src/src/copilot.rs:973/completion_commands_are_allowlisted": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared the UTF-16 query after a non-BMP character, the initial text and the acceptance command after Ctrl+L. Checked an unrecognized provider command separately with the local fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#\"position\": query[",
+      "tests/parity/copilot.py#\"accepted\": calls(",
+      "tests/copilot_test.py#test_already_enabled_automatic_then_manual_acceptance",
+      "tests/copilot_test.py#test_unrecognized_provider_commands_are_never_executed"
+    ]
+  },
   "tests-src/src/editing/line_hunks.rs:332/hunks_reproduce_the_new_document_for_inserts_deletes_and_unicode": {
     "k1": "8e62d52c7468cea70e7fe3fcea31a96c7dd48d02",
     "note": "K1 applied small diffs over repeated characters, Unicode and line breaks, then checked full-file writes and a Helix reload including undo and redo. Checked the resulting bytes. The two implementations may choose different hunk boundaries.",
@@ -17632,7 +17853,7 @@
       "tests/parity/motion_sources.py#\"aXaXaX trailing\"",
       "tests/parity/motion_sources.py#\"ordinary final source\"",
       "tests/parity/motion_sources.py#f\"$2F{char}\"",
-      "tests/parity/prepare_cursor_reference.py#def prepare(source, target):"
+      "tests/parity/prepare_cursor_reference.py#def prepare(source, target"
     ]
   },
   "tests-src/src/editing/motion.rs:307/indexed_final_cursor_preserves_unicode_graphemes_crlf_and_motion_boundaries": {
@@ -17647,7 +17868,7 @@
       "tests/parity/motion_sources.py#\"aXaXaX trailing\"",
       "tests/parity/motion_sources.py#\"ordinary final source\"",
       "tests/parity/motion_sources.py#f\"$2F{char}\"",
-      "tests/parity/prepare_cursor_reference.py#def prepare(source, target):"
+      "tests/parity/prepare_cursor_reference.py#def prepare(source, target"
     ]
   },
   "tests-src/src/editing/motion.rs:345/indexed_quote_objects_preserve_escapes_across_ascii_and_unicode_rope_chunks": {
@@ -19148,6 +19369,36 @@
       "tests/parity/search_large.py#\"preview\": Case",
       "tests/parity/search_large.py#def run(",
       "tests/search.k1#oversized-line-preview-finds-one-hit-before-building-the-index"
+    ]
+  },
+  "tests-src/src/editor.rs:40418/wrapped_line_continuation_renders": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Used wrapped ASCII and wide rows with several margins. Verified the cursor cell at the end of the line, the saved target and undo, including separate checks for restored first rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_targets.py#def check_first_row(",
+      "tests/parity/wrapped_targets.py#def run(",
+      "tests/parity/wrapped_targets.py#visible_columns(line.split(",
+      "tests/scroll.k1#jumping-far-within-a-line-keeps-the-preceding-screenful"
+    ]
+  },
+  "tests-src/src/editor.rs:40446/wrapped_line_continuation_renders_when_scrolled": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Used wrapped ASCII and wide rows with several margins. Verified the cursor cell at the end of the line, the saved target and undo, including separate checks for restored first rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_targets.py#def check_first_row(",
+      "tests/parity/wrapped_targets.py#def run(",
+      "tests/parity/wrapped_targets.py#visible_columns(line.split(",
+      "tests/scroll.k1#jumping-far-within-a-line-keeps-the-preceding-screenful"
     ]
   },
   "tests-src/src/editor.rs:40889/bracket_matching_highlights_multiline_partner_in_active_window": {
@@ -20917,6 +21168,96 @@
       "tests/parity/rust_import.py#symbols.rs"
     ]
   },
+  "tests-src/src/editor/display_layout.rs:1501/inline_prediction_inserts_virtual_rows_and_preserves_source_offsets": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared styled previews on narrow, wrapped, Unicode and CRLF documents, then dismissed and checked source bytes. Separate local tests accepted a multiline insertion. Inline comments are outside this check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_preview.py#\"wrap\":",
+      "tests/parity/copilot_preview.py#\"tab\":",
+      "tests/parity/copilot_preview.py#def compare(",
+      "tests/copilot_test.py#test_multiline_range_preserves_crlf_and_wide_text"
+    ]
+  },
+  "tests-src/src/editor/display_layout.rs:1535/inline_prediction_wraps_unicode_and_keeps_later_comments_aligned": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared styled previews on narrow, wrapped, Unicode and CRLF documents, then dismissed and checked source bytes. Separate local tests accepted a multiline insertion. Inline comments are outside this check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_preview.py#\"wrap\":",
+      "tests/parity/copilot_preview.py#\"tab\":",
+      "tests/parity/copilot_preview.py#def compare(",
+      "tests/copilot_test.py#test_multiline_range_preserves_crlf_and_wide_text"
+    ]
+  },
+  "tests-src/src/editor/display_layout.rs:1701/skipcol_starts_at_later_wrapped_segment": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Used wrapped ASCII and wide rows with several margins. Verified the cursor cell at the end of the line, the saved target and undo, including separate checks for restored first rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_targets.py#def check_first_row(",
+      "tests/parity/wrapped_targets.py#def run(",
+      "tests/parity/wrapped_targets.py#visible_columns(line.split(",
+      "tests/scroll.k1#jumping-far-within-a-line-keeps-the-preceding-screenful"
+    ]
+  },
+  "tests-src/src/editor/display_layout.rs:1716/skipcol_only_applies_to_first_viewport_line": {
+    "k1": "c0c5ae658fc6c406f89c7502f74a2d32b9a18285",
+    "note": "Inserted beside wide characters and moved across wrapped rows with LF and CRLF. Compared viewport, undo, restored row text and continuation offsets. This covers wide text, leaving tab-specific limits open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_insert.py#def restored_row(",
+      "tests/parity/wrapped_insert.py#def run(",
+      "tests/scroll.k1#insert-uses-the-available-rows-before-scrolling-a-wrapped-line",
+      "tests/scroll.k1#continuation-offsets-follow-cells-across-different-encodings",
+      "tests/scroll.k1#undo-brings-an-earlier-wide-cell-back-into-view"
+    ]
+  },
+  "tests-src/src/editor/display_layout.rs:1753/wrapped_segments_preserve_tab_and_unicode_boundaries": {
+    "k1": "c0c5ae658fc6c406f89c7502f74a2d32b9a18285",
+    "note": "Inserted beside wide characters and moved across wrapped rows with LF and CRLF. Compared viewport, undo, restored row text and continuation offsets. This covers wide text, leaving tab-specific limits open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_insert.py#def restored_row(",
+      "tests/parity/wrapped_insert.py#def run(",
+      "tests/scroll.k1#insert-uses-the-available-rows-before-scrolling-a-wrapped-line",
+      "tests/scroll.k1#continuation-offsets-follow-cells-across-different-encodings",
+      "tests/scroll.k1#undo-brings-an-earlier-wide-cell-back-into-view"
+    ]
+  },
+  "tests-src/src/editor/display_layout.rs:1800/layout_limits_a_very_long_wrapped_line_to_the_viewport": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Checked that a long source line kept only a bounded window of display rows. Repeated the long end jump at two terminal sizes.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/scroll.k1#very-long-lines-keep-a-bounded-window-of-wrapped-rows",
+      "tests/parity/long_lines.py#\"resize\":"
+    ]
+  },
   "tests-src/src/editor/explore_ui.rs:1498/sidebar_names_the_function_and_the_symbol": {
     "k1": "c23868c66ce23465a3b1634de5cdd5436b061b13",
     "note": "Compared the source, reference counts, sidebar, follow and dim colors, and review trail. Replayed five screen states across all bundled themes and checked nested calls, multiline expressions, repeated resizing and presentation-only changes.",
@@ -22021,6 +22362,324 @@
       "tests/parity/annotations.py#CHOOSE =",
       "tests/parity/annotations.py#REBASE =",
       "tests/annotations.k1#comment-anchors-follow-line-edits-and-undo"
+    ]
+  },
+  "tests-src/src/editor/inline_comments/tests.rs:596/wheel_cursor_clamping_preserves_a_visible_wrapped_segment_boundary": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Compared wheel input above and below visible long lines. Verified the highlighted cells separately when the earlier terminal painted a second cursor.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"wheel\":",
+      "tests/parity/long_lines.py#def check_wheel("
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1453/completion_can_be_disabled_without_disabling_copilot": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared inline suggestions with ordinary completion disabled or with no popup matches. Checked per-step request counts and the acceptance message in popup_first mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"disabled\":",
+      "tests/parity/copilot_menu.py#\"empty\":",
+      "tests/parity/copilot_menu.py#completion.inline_mode=popup_first"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1585/only_insertion_equivalent_edits_are_accepted": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Applied a multiline insertion beside non-BMP text with CRLF. Checked the stored suffix and remapped Tab before explicit acceptance.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_multiline_range_preserves_crlf_and_wide_text",
+      "tests/copilot_test.py#test_replacement_must_keep_suffix_and_honor_insert_remap"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1604/utf16_boundaries_and_crlf_are_preserved": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Applied a multiline insertion beside non-BMP text with CRLF. Checked the stored suffix and remapped Tab before explicit acceptance.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_multiline_range_preserves_crlf_and_wide_text",
+      "tests/copilot_test.py#test_replacement_must_keep_suffix_and_honor_insert_remap"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1617/account_message_picker_preserves_all_actions_and_answers_dismissal": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Answered one local server question and dismissed the next. Checked the original string and integer request IDs, complete selected object and null reply.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_requests_keep_ids_and_payloads_and_decline_external_side_effects",
+      "tests/copilot_fixture.py#window/showMessageRequest"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1654/available_copilot_is_suggested_once_without_starting_it": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Checked first use and preference reload with a local executable. The initial hint left the server stopped.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_available_hint_is_shown_once_without_starting_the_server"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1682/copilot_hint_respects_global_ai_disable": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Tried enabling, signing in and requesting a completion under global AI disable. Checked the notice, settings, hint preference and absence of server messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_global_ai_disable_prevents_consent_and_launch"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1698/signin_confirms_consent_then_enables_and_starts_authentication": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared sign-in, cancellation, explicit continuation and sign-out with a local server in two terminal sizes. Checked the saved setting and absence of document opens during authorization.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#def signin(",
+      "tests/parity/copilot.py#compare_screens(expected, actual)",
+      "tests/copilot_test.py#test_signin_needs_consent_and_does_not_sync_text"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1761/copilot_enable_and_disable_survive_restart": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Used a local provider to check opt-in, settings writes, restart, automatic suggestions after reopening, and disabling. Compared the exact edited table with its comment and unrelated setting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_enable_persists_restart_reopens_and_disable_stops_worker",
+      "tests/parity/copilot.py#def run(exe, reference, tmp)"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1783/signin_persists_existing_session_enablement_and_signout_keeps_it": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared sign-in, cancellation, explicit continuation and sign-out with a local server in two terminal sizes. Checked the saved setting and absence of document opens during authorization.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#def signin(",
+      "tests/parity/copilot.py#compare_screens(expected, actual)",
+      "tests/copilot_test.py#test_signin_needs_consent_and_does_not_sync_text"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1845/global_ai_disable_prevents_persisting_copilot_consent": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Tried enabling, signing in and requesting a completion under global AI disable. Checked the notice, settings, hint preference and absence of server messages.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_global_ai_disable_prevents_consent_and_launch"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1883/sign_in_copies_the_code_stays_open_and_tracks_the_result": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Replayed the device dialog, manual copies, moving wait indicator, failed attempt, retry and dismissal in private terminals. Checked server commands and four synthetic clipboard packets, or none when disabled or limited. No live account or system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_account.py#def gated(",
+      "tests/parity/copilot_account.py#def compare(",
+      "tests/parity/copilot_account.py#view(\"fresh\"",
+      "tests/copilot.k1#sign-in-copy-results-belong-to-the-visible-code",
+      "tests/copilot.k1#check-device-copy-again-before-sending-to-the-attached-client"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:1972/multiline_preview_preserves_source_and_accepts_as_one_undo_step": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared styled previews on narrow, wrapped, Unicode and CRLF documents, then dismissed and checked source bytes. Separate local tests accepted a multiline insertion. Inline comments are outside this check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_preview.py#\"wrap\":",
+      "tests/parity/copilot_preview.py#\"tab\":",
+      "tests/parity/copilot_preview.py#def compare(",
+      "tests/copilot_test.py#test_multiline_range_preserves_crlf_and_wide_text"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2005/stale_preview_cannot_mutate_and_escape_keeps_vim_behavior": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Observed cancellation before a newer change, answered the cancelled request late, and checked the resulting screen and saved bytes. Also checked dismissal without accepting a preview.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_server_cancellation_precedes_newer_text_and_late_result_is_ignored",
+      "tests/copilot_test.py#test_inline_preview_has_no_edit_until_tab_and_esc_dismisses",
+      "tests/parity/copilot_commands.py#DismissInlineCompletion"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2028/late_responses_are_discarded_and_global_disable_wins": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Observed cancellation before a newer change, answered the cancelled request late, and checked the resulting screen and saved bytes. Also checked dismissal without accepting a preview.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_server_cancellation_precedes_newer_text_and_late_result_is_ignored",
+      "tests/copilot_test.py#test_inline_preview_has_no_edit_until_tab_and_esc_dismisses",
+      "tests/parity/copilot_commands.py#DismissInlineCompletion"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2077/inline_completion_respects_remapped_insert_keys": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Applied a multiline insertion beside non-BMP text with CRLF. Checked the stored suffix and remapped Tab before explicit acceptance.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_multiline_range_preserves_crlf_and_wide_text",
+      "tests/copilot_test.py#test_replacement_must_keep_suffix_and_honor_insert_remap"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2108/ctrl_l_accepts_inline_completion": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared the UTF-16 query after a non-BMP character, the initial text and the acceptance command after Ctrl+L. Checked an unrecognized provider command separately with the local fixture.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot.py#\"position\": query[",
+      "tests/parity/copilot.py#\"accepted\": calls(",
+      "tests/copilot_test.py#test_already_enabled_automatic_then_manual_acceptance",
+      "tests/copilot_test.py#test_unrecognized_provider_commands_are_never_executed"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2177/ordinary_completion_remains_automatically_available": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared a visible word menu during automatic and pending inline requests. Checked which suggestion appeared, which keys accepted it and the number of provider requests at each step.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"hidden-accept\":",
+      "tests/parity/copilot_menu.py#\"held\":",
+      "tests/parity/copilot_menu.py#\"return\":",
+      "tests/copilot.k1#a-hidden-reply-survives-the-read-and-cannot-be-accepted-behind-a-menu"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2208/completion_popup_hides_ghost_text_and_owns_acceptance": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared a visible word menu during automatic and pending inline requests. Checked which suggestion appeared, which keys accepted it and the number of provider requests at each step.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"hidden-accept\":",
+      "tests/parity/copilot_menu.py#\"held\":",
+      "tests/parity/copilot_menu.py#\"return\":",
+      "tests/copilot.k1#a-hidden-reply-survives-the-read-and-cannot-be-accepted-behind-a-menu"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2263/completion_popup_defers_copilot_until_it_closes": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared a visible word menu during automatic and pending inline requests. Checked which suggestion appeared, which keys accepted it and the number of provider requests at each step.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"hidden-accept\":",
+      "tests/parity/copilot_menu.py#\"held\":",
+      "tests/parity/copilot_menu.py#\"return\":",
+      "tests/copilot.k1#a-hidden-reply-survives-the-read-and-cannot-be-accepted-behind-a-menu"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2309/inflight_copilot_result_waits_for_completion_popup": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared a visible word menu during automatic and pending inline requests. Checked which suggestion appeared, which keys accepted it and the number of provider requests at each step.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"hidden-accept\":",
+      "tests/parity/copilot_menu.py#\"held\":",
+      "tests/parity/copilot_menu.py#\"return\":",
+      "tests/copilot.k1#a-hidden-reply-survives-the-read-and-cannot-be-accepted-behind-a-menu"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2349/empty_completion_popup_does_not_block_copilot": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared inline suggestions with ordinary completion disabled or with no popup matches. Checked per-step request counts and the acceptance message in popup_first mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"disabled\":",
+      "tests/parity/copilot_menu.py#\"empty\":",
+      "tests/parity/copilot_menu.py#completion.inline_mode=popup_first"
+    ]
+  },
+  "tests-src/src/editor/inline_completion.rs:2378/empty_ordinary_completion_does_not_cancel_copilot": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Compared inline suggestions with ordinary completion disabled or with no popup matches. Checked per-step request counts and the acceptance message in popup_first mode.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_menu.py#\"disabled\":",
+      "tests/parity/copilot_menu.py#\"empty\":",
+      "tests/parity/copilot_menu.py#completion.inline_mode=popup_first"
     ]
   },
   "tests-src/src/editor/inline_history/tests.rs:289/inline_prompt_history_is_workspace_scoped_recent_deduplicated_and_recoverable": {
@@ -24388,6 +25047,21 @@
       "tests/markdown.k1#table-mode-changes-keep-the-screen-row-of-a-wrapped-cell"
     ]
   },
+  "tests-src/src/editor/navigation_perf_tests.rs:78/revealing_a_wrapped_cursor_in_the_top_margin_scrolls_up_one_row": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Used wrapped ASCII and wide rows with several margins. Verified the cursor cell at the end of the line, the saved target and undo, including separate checks for restored first rows.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_targets.py#def check_first_row(",
+      "tests/parity/wrapped_targets.py#def run(",
+      "tests/parity/wrapped_targets.py#visible_columns(line.split(",
+      "tests/scroll.k1#jumping-far-within-a-line-keeps-the-preceding-screenful"
+    ]
+  },
   "tests-src/src/editor/notifications.rs:1058/word_backspace_updates_the_editor_owned_message_query": {
     "k1": "988606a9c02fa9db421cc004b7d2535c468f4efc",
     "note": "Compared Ctrl-W in Messages and Jobs search, motion to the first and last messages, and typing g and G while searching.",
@@ -24565,6 +25239,20 @@
       "tests/parity/language_tool_setup.py#\"install command\"",
       "tests/parity/language_tool_setup.py#\"update command\"",
       "tests/messages.k1#startup-problems-outlive-transient-errors-until-the-matching-server-recovers"
+    ]
+  },
+  "tests-src/src/editor/rendering.rs:5454/wrapped_helix_cells_match_painted_text_cursor_and_selection": {
+    "k1": "6464119566b971093419b55acf11a5dbd9a6d634",
+    "note": "Compared styled cells and cursor in wrapped Helix splits through pane changes, edits and undo. Checked the viewport offset for the selected wide text and the untouched pane separately.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_splits.py#def compare(",
+      "tests/scroll.k1#returning-to-a-wrapped-helix-pane-reveals-its-own-selection-once",
+      "tests/scroll.k1#helix-undo-keeps-the-visible-continuation-across-a-wide-edit"
     ]
   },
   "tests-src/src/editor/rendering.rs:5824/git_porcelain_changes_are_grouped_for_the_statusline": {
@@ -25976,6 +26664,31 @@
       "tests/copilot_test.py#test_completion_service_has_no_workspace_write_capability"
     ]
   },
+  "tests-src/src/lsp/client.rs:2088/unicode_frame_header_counts_body_bytes": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Decoded an incomplete frame followed by two messages with the same UTF-8 payload. Verified both results and an empty receive queue. Optional header combinations need separate coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "services/lsp-wire.k1#fn(test-runtime) framing-and-units()"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:2113/exited_server_fails_initialization_with_stderr_and_preserves_editor_cleanup": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Forced local startup failure, rejected initialization and an early exit. Verified editable documents and recovery, with command repair and repeated writes. This covers the editor outcomes only.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_startup_failures_leave_edits_and_recovery_available",
+      "tests/parity/lsp_startup.py#def trial("
+    ]
+  },
   "tests-src/src/lsp/client.rs:2217/a_server_that_stops_reading_does_not_block_the_editor": {
     "k1": "81a0f24e56207c959e7ef1db7f76687b3c87ed88",
     "note": "Compared a reader, a 180 ms pause and a stalled reader alone or with a healthy companion. Checked typed text, disk save and undo. K1 retired the stalled process before Rust, checked separately. Tested pending frame counts and progress under a byte limit.",
@@ -26027,6 +26740,44 @@
       "tests/lsp-output.k1#progress-restarts-the-grace-period-for-a-large-write"
     ]
   },
+  "tests-src/src/lsp/client.rs:2380/test_parse_publish_diagnostics": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Displayed a diagnostic from a local language server, inspected it, closed the view and followed a definition. This checks the live path for the supported diagnostic payload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_diagnostics_hover_and_definition",
+      "tests/service_fixture.py#publishDiagnostics"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:2398/test_parse_publish_diagnostics_with_uri": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Displayed a diagnostic from a local language server, inspected it, closed the view and followed a definition. This checks the live path for the supported diagnostic payload.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_diagnostics_hover_and_definition",
+      "tests/service_fixture.py#publishDiagnostics"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:2492/lsp_frame_reader_accepts_optional_headers_and_multiple_frames": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Decoded an incomplete frame followed by two messages with the same UTF-8 payload. Verified both results and an empty receive queue. Optional header combinations need separate coverage.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "services/lsp-wire.k1#fn(test-runtime) framing-and-units()"
+    ]
+  },
   "tests-src/src/lsp/client.rs:2594/initialize_advertises_hover_navigation_only_to_compatible_rust_servers": {
     "k1": "8e36064079d403e51048e644391ef7e085ba00ae",
     "note": "Recorded initialization on 14 private launchers. Checked the ordered Markdown and plaintext formats, the hover action flag and the local navigation command for seven recognized Rust server invocations. Included indirect and similarly named tools.",
@@ -26043,6 +26794,112 @@
       "tests/hover.k1#navigation-follows-the-launched-rust-server-only"
     ]
   },
+  "tests-src/src/lsp/client.rs:2950/workspace_apply_edit_request_is_preserved_and_receives_a_response": {
+    "k1": "c9dfed2bd0bc42decd43d2ac48feae1d00d2cede",
+    "note": "Replayed server requests in a disposable workspace, including requests on open. Verified advertised capabilities, replies with matching IDs, files before and after save, and independent safeguards for stale and outside requests.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/workspace_requests.py#def request_cases(",
+      "tests/parity/workspace_requests.py#def opened(",
+      "tests/parity/workspace_requests.py#def control(",
+      "tests/parity/workspace_requests.py#def run("
+    ]
+  },
+  "tests-src/src/lsp/client.rs:3011/shutdown_waits_for_the_response_before_sending_exit": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Recorded the normal shutdown and exit and compared startup and blocked shutdown with a real child and helper. Checked the process group, session, helper lifetime and unchanged file.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/lsp_processes.py#def wait_for(",
+      "tests/parity/lsp_processes.py#def run(",
+      "tests/parity/lsp_processes.py#assert (root / \"shutdown\")",
+      "tests/language_test.py#test_only_an_unresponsive_server_takes_its_helper_with_it"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:3604/did_save_honors_negotiated_options_and_queued_initialization": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Sent a nonchanging shell filter over mixed line endings between a real edit and undo. Verified input bytes, saved bytes and the server's change and save sequence. Also checked negotiated save text after formatting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_echo_filter_keeps_mixed_separators_and_only_publishes_real_edits",
+      "tests/language_test.py#test_format_on_save_and_wait_before_quit",
+      "tests/service_fixture.py#includeText"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:3851/canonical_edits_use_incremental_sync_and_keep_shared_snapshots": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Negotiated numeric incremental and full sync with a private server, compared document digests through insertion, undo and redo, checked version advancement and saved CRLF bytes. Internal Rust snapshot sharing is outside this check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#def exercise(self, mode):",
+      "tests/language_test.py#test_incremental(",
+      "tests/language_test.py#test_full(",
+      "tests/lsp_server.py#\"textDocumentSync\": 1 if args.mode == \"full\" else 2"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:3940/full_sync_moves_contents_into_notification_and_releases_cached_copy": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Negotiated numeric incremental and full sync with a private server, compared document digests through insertion, undo and redo, checked version advancement and saved CRLF bytes. Internal Rust snapshot sharing is outside this check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#def exercise(self, mode):",
+      "tests/language_test.py#test_incremental(",
+      "tests/language_test.py#test_full(",
+      "tests/lsp_server.py#\"textDocumentSync\": 1 if args.mode == \"full\" else 2"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:4013/queued_text_accounts_for_json_escapes_and_non_ascii_bytes": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Checked byte-heavy queued snapshots with escaped characters. Preserved the first complete frame across replacement, compaction and a partially sent prefix. The tested K1 limits apply to encoded output.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-output.k1#a-byte-heavy-writer-keeps-its-first-snapshot-and-counts-escaped-bytes",
+      "tests/lsp-output.k1#full-snapshots-stay-bounded-through-compaction-and-ring-wrap",
+      "tests/lsp-output.k1#a-partially-sent-frame-cannot-be-replaced",
+      "tests/parity/lsp_output.py#\"large\":",
+      "tests/parity/lsp_output.py#\"incremental\":"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:4024/queued_large_document_fits_but_escaped_text_still_counts_toward_the_limit": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Checked byte-heavy queued snapshots with escaped characters. Preserved the first complete frame across replacement, compaction and a partially sent prefix. The tested K1 limits apply to encoded output.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/lsp-output.k1#a-byte-heavy-writer-keeps-its-first-snapshot-and-counts-escaped-bytes",
+      "tests/lsp-output.k1#full-snapshots-stay-bounded-through-compaction-and-ring-wrap",
+      "tests/lsp-output.k1#a-partially-sent-frame-cannot-be-replaced",
+      "tests/parity/lsp_output.py#\"large\":",
+      "tests/parity/lsp_output.py#\"incremental\":"
+    ]
+  },
   "tests-src/src/lsp/client.rs:4116/test_calculate_changes_roundtrip": {
     "k1": "bab435cfa5d4f134fd4baf914fa265ce03d913ad",
     "note": "Replayed incremental edits and undo on the server copy for eight line separators. Checked version, URI, final disk bytes and the text sent on save. Two of 16 inputs needed independent checks of a bare carriage return.",
@@ -26056,6 +26913,20 @@
       "tests/parity/line_sync.py#doc[\"version\"] > version",
       "tests/parity/line_sync.py#assert replayed == [saved, original]",
       "tests/lsp-lines.k1#a-return-at-a-block-edge-can-gain-or-lose-a-paired-lf"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:4143/test_calculate_changes_equal_input_is_empty": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Sent a nonchanging shell filter over mixed line endings between a real edit and undo. Verified input bytes, saved bytes and the server's change and save sequence. Also checked negotiated save text after formatting.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_echo_filter_keeps_mixed_separators_and_only_publishes_real_edits",
+      "tests/language_test.py#test_format_on_save_and_wait_before_quit",
+      "tests/service_fixture.py#includeText"
     ]
   },
   "tests-src/src/lsp/client.rs:4149/test_calculate_changes_positions_are_line_relative": {
@@ -26086,6 +26957,49 @@
       "tests/parity/line_sync.py#doc[\"version\"] > version",
       "tests/parity/line_sync.py#assert replayed == [saved, original]",
       "tests/lsp-lines.k1#a-return-at-a-block-edge-can-gain-or-lose-a-paired-lf"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:4189/incremental_multiline_deletions_advance_utf16_positions_once": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Tested a changed CRLF beside Unicode scalars and a split at a document block edge. Verified the replacement range, UTF-16 position and line lookup after gaining or losing LF. The internal diff strategies can differ.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "services/lsp-wire.k1#fn(test-runtime) framing-and-units()",
+      "tests/lsp-lines.k1#a-return-at-a-block-edge-can-gain-or-lose-a-paired-lf",
+      "tests/lsp-lines.k1#protocol-rows-and-editor-rows-roundtrip-through-the-gap"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:4207/incremental_changes_preserve_crlf_fallback_at_a_block_boundary": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Tested a changed CRLF beside Unicode scalars and a split at a document block edge. Verified the replacement range, UTF-16 position and line lookup after gaining or losing LF. The internal diff strategies can differ.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "services/lsp-wire.k1#fn(test-runtime) framing-and-units()",
+      "tests/lsp-lines.k1#a-return-at-a-block-edge-can-gain-or-lose-a-paired-lf",
+      "tests/lsp-lines.k1#protocol-rows-and-editor-rows-roundtrip-through-the-gap"
+    ]
+  },
+  "tests-src/src/lsp/client.rs:4249/test_initialize_result_accepts_text_document_sync_kind": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Negotiated numeric incremental and full sync with a private server, compared document digests through insertion, undo and redo, checked version advancement and saved CRLF bytes. Internal Rust snapshot sharing is outside this check.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#def exercise(self, mode):",
+      "tests/language_test.py#test_incremental(",
+      "tests/language_test.py#test_full(",
+      "tests/lsp_server.py#\"textDocumentSync\": 1 if args.mode == \"full\" else 2"
     ]
   },
   "tests-src/src/lsp/client.rs:4400/test_did_open_params_uses_configured_language_id": {
@@ -26867,6 +27781,19 @@
       "tests/parity/workspace_files.py#\"same-limit\"",
       "tests/parity/workspace_files.py#\"too-much-text\"",
       "tests/parity/workspace_files.py#state(root) == before"
+    ]
+  },
+  "tests-src/src/lsp/workspace_settings.rs:719/preserves_explicit_initialization_options_and_other_settings": {
+    "k1": "1ab6ffa5c9518f546746649d92c0029541e8a5f3",
+    "note": "Launched one local server for JavaScript and TSX, checked the workspace URI, explicit initialization options, document language IDs and responses to server configuration requests.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/language_test.py#test_shared_server_routes_document_ids_and_replies_to_settings",
+      "tests/language_test.py#init[0][\"initializationOptions\"]"
     ]
   },
   "tests-src/src/main.rs:1392/detached_key_input_preserves_function_keys_and_combined_modifiers": {
@@ -28725,6 +29652,18 @@
       "tests/parity/agent_search.py#DRAFTS ="
     ]
   },
+  "tests-src/src/preferences.rs:1032/copilot_setup_hint_is_unseen_by_default_and_survives_reload": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Checked first use and preference reload with a local executable. The initial hint left the server stopped.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/copilot_test.py#test_available_hint_is_shown_once_without_starting_the_server"
+    ]
+  },
   "tests-src/src/preferences.rs:1076/saved_command_history_reloads_in_order": {
     "k1": "93ad9165a0b798300b30829c2ab92d5e2711db9d",
     "note": "Compared command, search and Find Files entries in the saved profile, local recall in each window and the unchanged sibling picker key. Reopened K1 after contention and checked all three prompt types with real keys.",
@@ -29943,6 +30882,70 @@
       "tests/parity/completion_server.py#(\"rebase\",",
       "tests/parity/completion_server.py#release.touch()",
       "tests/parity/completion_server.py#menu_grid(ed)"
+    ]
+  },
+  "tests-src/src/ui/copilot_signin.rs:301/opening_github_keeps_the_dialog_open_and_switches_to_waiting": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Replayed the device dialog, manual copies, moving wait indicator, failed attempt, retry and dismissal in private terminals. Checked server commands and four synthetic clipboard packets, or none when disabled or limited. No live account or system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_account.py#def gated(",
+      "tests/parity/copilot_account.py#def compare(",
+      "tests/parity/copilot_account.py#view(\"fresh\"",
+      "tests/copilot.k1#sign-in-copy-results-belong-to-the-visible-code",
+      "tests/copilot.k1#check-device-copy-again-before-sending-to-the-attached-client"
+    ]
+  },
+  "tests-src/src/ui/copilot_signin.rs:317/waiting_dialog_keeps_the_code_visible_and_can_copy_it_again": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Replayed the device dialog, manual copies, moving wait indicator, failed attempt, retry and dismissal in private terminals. Checked server commands and four synthetic clipboard packets, or none when disabled or limited. No live account or system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_account.py#def gated(",
+      "tests/parity/copilot_account.py#def compare(",
+      "tests/parity/copilot_account.py#view(\"fresh\"",
+      "tests/copilot.k1#sign-in-copy-results-belong-to-the-visible-code",
+      "tests/copilot.k1#check-device-copy-again-before-sending-to-the-attached-client"
+    ]
+  },
+  "tests-src/src/ui/copilot_signin.rs:340/waiting_spinner_advances_on_the_shared_interval": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Replayed the device dialog, manual copies, moving wait indicator, failed attempt, retry and dismissal in private terminals. Checked server commands and four synthetic clipboard packets, or none when disabled or limited. No live account or system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_account.py#def gated(",
+      "tests/parity/copilot_account.py#def compare(",
+      "tests/parity/copilot_account.py#view(\"fresh\"",
+      "tests/copilot.k1#sign-in-copy-results-belong-to-the-visible-code",
+      "tests/copilot.k1#check-device-copy-again-before-sending-to-the-attached-client"
+    ]
+  },
+  "tests-src/src/ui/copilot_signin.rs:358/failed_sign_in_can_request_a_fresh_code": {
+    "k1": "5d3e4cf960d585879a688222f62254a80baa2997",
+    "note": "Replayed the device dialog, manual copies, moving wait indicator, failed attempt, retry and dismissal in private terminals. Checked server commands and four synthetic clipboard packets, or none when disabled or limited. No live account or system clipboard.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/copilot_account.py#def gated(",
+      "tests/parity/copilot_account.py#def compare(",
+      "tests/parity/copilot_account.py#view(\"fresh\"",
+      "tests/copilot.k1#sign-in-copy-results-belong-to-the-visible-code",
+      "tests/copilot.k1#check-device-copy-again-before-sending-to-the-attached-client"
     ]
   },
   "tests-src/src/ui/hover_info.rs:1017/hover_navigation_opens_a_utf16_location_locally": {
@@ -33232,6 +34235,20 @@
       "tests/parity/mouse_selection.py#\"word-left\":",
       "tests/parity/mouse_selection.py#\"word-right\":",
       "tests/parity/mouse_selection.py#\"word-back\":"
+    ]
+  },
+  "tests-tests/tests/editing.rs:13610/half_page_counts_wrapped_continuations_as_screen_rows": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Drove half-page motions in both directions across wrapped continuations and checked the viewport after resizing. Full-page behavior on every buffer size remains open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"pages\":",
+      "tests/parity/long_lines.py#\"last-page\":",
+      "tests/parity/editor_views.py#\"page-wrap\":"
     ]
   },
   "tests-tests/tests/editing.rs:13641/nowrap_half_page_still_remembers_a_count": {
@@ -38038,6 +39055,86 @@
       "tests/parity/scrolling.py#\"wheel-long\""
     ]
   },
+  "tests-tests/tests/movement.rs:2088/last_line_jumps_keep_wrapped_context_above_the_cursor": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Compared last-line and numbered jumps, re-entry from a long line and movement below the wrapped segment. Checked visible text, cursor and follow-up deletion in narrow views.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"jump\":",
+      "tests/parity/long_lines.py#\"enter\":",
+      "tests/parity/long_lines.py#\"jump-edit\":",
+      "tests/parity/wrapped_jumps.py#def edit_target(",
+      "tests/scroll.k1#a-numbered-jump-and-undo-preserve-the-wrapped-edit-target"
+    ]
+  },
+  "tests-tests/tests/movement.rs:2108/test_wrapped_move_to_bottom_reaches_visible_last_line": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Compared last-line and numbered jumps, re-entry from a long line and movement below the wrapped segment. Checked visible text, cursor and follow-up deletion in narrow views.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"jump\":",
+      "tests/parity/long_lines.py#\"enter\":",
+      "tests/parity/long_lines.py#\"jump-edit\":",
+      "tests/parity/wrapped_jumps.py#def edit_target(",
+      "tests/scroll.k1#a-numbered-jump-and-undo-preserve-the-wrapped-edit-target"
+    ]
+  },
+  "tests-tests/tests/movement.rs:2125/test_wrapped_go_to_last_line_reaches_visible_last_line": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Compared last-line and numbered jumps, re-entry from a long line and movement below the wrapped segment. Checked visible text, cursor and follow-up deletion in narrow views.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"jump\":",
+      "tests/parity/long_lines.py#\"enter\":",
+      "tests/parity/long_lines.py#\"jump-edit\":",
+      "tests/parity/wrapped_jumps.py#def edit_target(",
+      "tests/scroll.k1#a-numbered-jump-and-undo-preserve-the-wrapped-edit-target"
+    ]
+  },
+  "tests-tests/tests/movement.rs:2153/test_wrapped_move_down_reaches_end_of_large_wrapped_file": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Compared last-line and numbered jumps, re-entry from a long line and movement below the wrapped segment. Checked visible text, cursor and follow-up deletion in narrow views.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"jump\":",
+      "tests/parity/long_lines.py#\"enter\":",
+      "tests/parity/long_lines.py#\"jump-edit\":",
+      "tests/parity/wrapped_jumps.py#def edit_target(",
+      "tests/scroll.k1#a-numbered-jump-and-undo-preserve-the-wrapped-edit-target"
+    ]
+  },
+  "tests-tests/tests/movement.rs:2168/test_wrapped_move_down_keeps_cursor_bottom_anchored": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Compared last-line and numbered jumps, re-entry from a long line and movement below the wrapped segment. Checked visible text, cursor and follow-up deletion in narrow views.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"jump\":",
+      "tests/parity/long_lines.py#\"enter\":",
+      "tests/parity/long_lines.py#\"jump-edit\":",
+      "tests/parity/wrapped_jumps.py#def edit_target(",
+      "tests/scroll.k1#a-numbered-jump-and-undo-preserve-the-wrapped-edit-target"
+    ]
+  },
   "tests-tests/tests/movement.rs:221/visual_modes_inherit_move_to_bottom": {
     "k1": "d75eddc9ab74a141cbe6b7fc05a932ddc765b3ac",
     "note": "Replayed 3 input histories and 6 steps from this function. Compared editor and recovery state after each key or action.",
@@ -38127,6 +39224,22 @@
       "tests/parity/scrolling.py#\"page-goal\":",
       "tests/parity/scrolling.py#\"margin-last-small\":",
       "tests/parity/scrolling.py#\"fit-height\":"
+    ]
+  },
+  "tests-tests/tests/movement.rs:2436/distant_insert_centers_a_wrapped_segment": {
+    "k1": "c0c5ae658fc6c406f89c7502f74a2d32b9a18285",
+    "note": "Inserted beside wide characters and moved across wrapped rows with LF and CRLF. Compared viewport, undo, restored row text and continuation offsets. This covers wide text, leaving tab-specific limits open.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/wrapped_insert.py#def restored_row(",
+      "tests/parity/wrapped_insert.py#def run(",
+      "tests/scroll.k1#insert-uses-the-available-rows-before-scrolling-a-wrapped-line",
+      "tests/scroll.k1#continuation-offsets-follow-cells-across-different-encodings",
+      "tests/scroll.k1#undo-brings-an-earlier-wide-cell-back-into-view"
     ]
   },
   "tests-tests/tests/movement.rs:2465/test_move_to_specific_position": {
@@ -38369,6 +39482,20 @@
       "tests/parity/source_actions.py#def visible_target("
     ]
   },
+  "tests-tests/tests/movement.rs:558/test_screen_line_start_and_end_use_wrapped_segment": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Replayed screen-line start, end and counted moves on long text. Compared direct frames, then checked the edit and undo across the screen edge.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"boundary\":",
+      "tests/parity/long_lines.py#\"columns\":",
+      "tests/parity/long_lines.py#\"beyond-screen\":"
+    ]
+  },
   "tests-tests/tests/movement.rs:584/test_wrap_uses_skipcol_for_deep_wrapped_cursor": {
     "k1": "f34e036ef3a112914f27e18e4d7353189a4feb0b",
     "note": "Checked a trailing LF and wrapped continuations, including deep offsets and an actual deletion and undo. K1 can expose the editable glyph when the reference cursor stays on the preceding continuation. The separate reveal control exercises that case.",
@@ -38397,6 +39524,34 @@
       "tests/parity/source_actions.json#tests/movement.rs:vim_parity_paragraph_motions_land_on_empty_lines_and_honor_counts",
       "tests/parity/source_actions.py#def cases(",
       "tests/parity/source_actions.py#def visible_target("
+    ]
+  },
+  "tests-tests/tests/movement.rs:753/test_screen_line_down_reveals_hidden_wrapped_segment": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Replayed screen-line start, end and counted moves on long text. Compared direct frames, then checked the edit and undo across the screen edge.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"boundary\":",
+      "tests/parity/long_lines.py#\"columns\":",
+      "tests/parity/long_lines.py#\"beyond-screen\":"
+    ]
+  },
+  "tests-tests/tests/movement.rs:777/test_screen_line_up_returns_from_hidden_wrapped_segment": {
+    "k1": "39b2705cbe45e17f827b85f703efbeba33913204",
+    "note": "Replayed screen-line start, end and counted moves on long text. Compared direct frames, then checked the edit and undo across the screen edge.",
+    "platforms": [
+      "aarch64-apple-darwin"
+    ],
+    "red": "80d78e105c2412f0e28e207764455e62c98f24f0",
+    "status": "partial",
+    "tests": [
+      "tests/parity/long_lines.py#\"boundary\":",
+      "tests/parity/long_lines.py#\"columns\":",
+      "tests/parity/long_lines.py#\"beyond-screen\":"
     ]
   },
   "tests-tests/tests/movement.rs:92/vim_parity_sentence_motions_handle_closers_paragraphs_and_unicode": {
