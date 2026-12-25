@@ -193,6 +193,22 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Joining lines within the selected rows
+
+At `059071a` (tree `10be7c65`), a count on a Visual join applies once within the selected rows. A successful join returns to Normal mode, including when a function key invokes it. If joining or deleting text forms one combined character, the next edit starts after that character.
+
+| Vim command | Spacing |
+| --- | --- |
+| `J` | Removes leading ASCII spaces and tabs from the next line, keeps Unicode spaces and skips the extra space at an empty boundary. |
+| `:join` or a direct `JoinLines` binding | Trims Unicode whitespace and can add a space at an empty boundary. |
+| `gJ` or `:join!` | Removes the line break and leaves the text on either side intact. |
+
+In the first Mac development probe against complete Rust `80d78e10` (`7f2a213e0d81`), 137 of 216 histories matched exactly. The first save matched in 159 and undo matched in 205. A separate 54 edit histories initially matched 18 first saves and all 54 undos. Both saves later matched in all 54, with some display differences remaining. Thirty follow-up cases for direct bindings matched each Rust reference.
+
+Two of the first 12 join tests failed. A combined-character check also found the cursor at offset zero instead of three. The final build passed `make check`, 46 focused tests and 1,100 sanitizer tests. Thirteen key suites gave 30,170 direct matches and 311 independent checks.
+
+The final [join driver](../tests/parity/vim_joins.py) ran 167 histories against each of the complete Rust terminal and published Red 0.17.0. Each run checked 1,983 direct frames, 84 paired frames, 36 single-join controls, 40 marker frames and 334 K1 saves. A seven-case strict sample retained four join differences and three marker differences.
+
 ### Restoring a Visual selection after formatting
 
 At `e29d6a8` (tree `7627689d`), Vim’s `gv` restores the original columns within the rows formatted by `gq`. A whole-line edit ends before the next untouched row. For example, select the lines `one` and `two` above `KEEP`, format with `gq`, restore with `gv` and delete. The [selection check](../tests/reflow.k1) verifies that `KEEP` survives, including after undo and redo.
