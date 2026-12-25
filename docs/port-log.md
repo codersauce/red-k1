@@ -182,6 +182,20 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Using command bindings and searching an unsent draft
+
+At `1a2ac5c` (tree `f23471023a60`), a Normal-mode binding for command entry works in a panel, workspace or draft. Filters, a pending character search and Insert mode still accept the typed character. A more specific Visual binding takes precedence.
+
+In a draft, use `/` or `?` for a literal search and `n` or `N` to repeat it. Enter confirms the search without sending the draft. Escape cancels it. Paste supplies the first line of the query. K1 cancels a pending deletion if it rejects the paste, so it cannot reuse an old search term. Dot repeats a completed search edit. Each edit has its own undo.
+
+Before the final changes to disabled input and draft state, the Mac development build ran the following comparisons against both complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. Counts are per reference.
+
+- [Command entry](../tests/parity/command_entry.py) passed 14 of 36 initial cases before the changes. The expanded run passed 52 histories with 238 styled screens and six saves per editor.
+- [Draft search](../tests/parity/composer_search.py) covered 94 histories. Matching screens totaled 360 including typed controls. The driver checked 168 search bars separately and compared every other cell. It verified the exact text of 94 Lua submissions per editor and ten extra Rust submissions with the command retyped. The original inputs produced 188 raw screen differences.
+- [Agent search](../tests/parity/agent_search.py) matched 18 transcript screens and five draft screens. The local provider received each expected request only after explicit submission.
+
+The process run passed 37 checks with one skip. The final Mac development build passed `make check` and 1,007 sanitizer tests. The 30 focused checks included draft reuse and 32 close and reopen cycles. A final comparison against the complete Rust terminal covered 24 draft cases and the Agent checks. Three histories run with `--strict` retained 12 differences.
+
 ### Replacing text with line breaks in Vim
 
 At `02ff03e` (tree `515f1ba4`), typing `2r` then Enter in Normal mode replaces two characters with one line feed and moves the cursor to the start of the new line. In Visual mode, `r` then Enter inserts a line feed for each selected character or rectangular cell. Existing line endings stay intact. The exact revision passed `make check` and 15 focused sanitizer tests.
