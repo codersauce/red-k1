@@ -252,6 +252,8 @@ Static checks at `a74076d0` verified the Windows x64 console (`692a03b199bd`) an
 
 The frozen Apple Silicon archive at `bf6fe1a9` (terminal SHA-256 prefix `cbc5c3d1e217`) passed `make check verify sanitize desktop bench`, 22 keyboard checks, 63 replays and 1,248 tests in each ordinary, optimized and sanitizer run. The process suite passed 662 with three skips in 305.047 seconds. The benchmark took 1,944 ms for 100,000 moves and redraws while a guest and other checks ran.
 
+Strict signature verification and hidden AppKit checks passed, including native key input and a 1080×680 capture. The same frozen terminal passed all three comparison groups against `7f2a213e0d81`. All 39 screens matched across the 12 histories, including the four fallback cases where both editors ignored the picker icon options.
+
 ### Giving the Lua authoring worker its own deadline
 
 At `f7eeb810` (tree `0b46de90`), the [worker](../services/plugin-supervisor.k1) starts its own timer before reading standard input. The parent allows 15 seconds for a command-line fixture and 30 seconds for an Agent job. The worker deadline adds five seconds to each limit. If that deadline expires, the worker exits with status 124 even if the parent cannot stop it.
