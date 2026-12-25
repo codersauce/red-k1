@@ -342,6 +342,18 @@ Static checks passed on the Intel Mac terminal (`8496cf8b7077`) and desktop (`fa
 
 **Windows under Wine 8.** A guest without a network adapter verified seven hashes three times and ran the unchanged `f1e31935` Windows pair. The host checked the 1072×634 frame (`e821fe4dd076`) and 160×168 picture (`b7a13748291d`), including seams, orientation and opacity. Ten runtime checks, tools, filetype detection including Lua and 26-folder cleanup passed. The starting, previous and latest checkpoint generations were `1/1/2`, `2/3/4` and `4/4/5`. The 1,010-byte draft and names differing by case stayed distinct. These checks did not cover clipboard interoperability or native Windows.
 
+**Debian 12 terminal at `f1e31935`.** The offline four-vCPU x86-64 QEMU guest verified 1,913 source files and completed the full run. The self-checks, 22 keyboard checks and 1,233 tests in each ordinary, optimized and sanitizer run passed. The process suite passed 646 with seven skips in 599.915 seconds. The host and guest verified the archive (`7b632541fd33`) and matching built and installed terminals (`e0dbc51f9bea`). Each terminal passed 63 replays.
+
+The guest compared these cases with the complete Linux Rust `80d78e10` terminal.
+
+| Helix histories | Screen and clipboard checks | Saved files |
+| --- | --- | --- |
+| 55 register copies | 1,074 direct matches and 80 differing screens across ten protected destinations | 110 saves per editor and 20 extra Rust control saves |
+| 72 pastes | 957 styled screens and two clipboard events | 144 exact saves per editor |
+| 151 clipboard text cases | 2,870 direct matches and 226 independent screens using 25 extra Rust controls | 302 saves per editor including 16 differences |
+| 38 multiple-selection cases | 306 direct matches, nine no-value controls and 135 ordered effects | Three private client and owner pairings also checked 15 frames, four OSC 52 writes and two saves |
+| 12 separate bare-CR cases | Files ending in a literal carriage return | 24 saves per editor including eight differences |
+
 ### Copying a Helix register while keeping Select mode
 
 At `ece91b55` (tree `a3fb4d65`), press Space then `?`, choose `copy_between_registers` and enter two register names. For example, `ab` copies all fragments from `a` to `b`. K1 captures the source when the first key arrives. Escape cancels either prompt. The command palette keeps Select mode active through cancellation and copying.
