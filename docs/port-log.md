@@ -206,6 +206,12 @@ The frozen Apple Silicon terminal at `67bc731` (`21f9c4aa6a7b`) passed all 51 co
 - [Lua decorations](../tests/parity/lua_decorations.py) matched 173 screens across 38 workflows. [Gutter signs](../tests/parity/lua_gutter.py) matched 103 across 26.
 - [Lua surfaces](../tests/parity/lua_surfaces.py) covered 193 styled screens and 35 active buffer and window layout checks.
 
+**First Mac archive run.** The ordinary and optimized runs at `67bc731` each passed 1,046 tests. In 281.791 seconds, 625 process tests passed, three skipped and one timed out. The [small-window Welcome test](../tests/first_run_test.py) expected “What’s new in Red” and saw “Discover every command.”
+
+With the original executable and test, 12 isolated repeats and 24 traced repeats passed. Before each of three `xcit` inputs, every trace located “Esc edit” on rows 6, 6 and 7. The last two readings came from earlier layouts.
+
+The test-only change at `3ed9460` waits for the new grid and the prompt on its expected row. At 36×13, 35×14 and 35×11, all 24 traced repeats on the same executable saw rows 6, 7 and 5 respectively. All 28 ordinary focused repeats also passed. The original timeout’s cause remains open.
+
 The Intel Mac terminal and desktop (`5f759e5716e9`, `b6ef27d64d2f`) and Windows x64 console and GUI (`756b84e1d4a1`, `77d001afc094`) passed static checks without execution.
 
 ### Waiting for a second key in Vim
