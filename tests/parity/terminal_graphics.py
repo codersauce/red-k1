@@ -22,6 +22,7 @@ from time import monotonic
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
+from kitty_cells import check_large_tmux
 from replay import CONFIG
 from terminal_test import BINARY
 
@@ -162,13 +163,15 @@ def uploads(records):
     return images
 
 
-def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b"", extra=""):
+def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b"", extra="", *, frames=None):
     with terminal(exe, reference, mode, text, env, extra=extra) as screen:
         initial = screen.receive(reply=reply, start=True)
         assert QUERY in unwrapped(initial)
         if env and "TMUX" in env:
             assert b"\x1bPtmux;" in initial and QUERY not in initial
         stages = [packets(initial)]
+        if frames is not None:
+            frames.append(initial)
         # Scrolling off the image must remove its placement before gg
         # draws it again. A quiet PTY can still be waiting to repaint.
         jumps = {}
@@ -176,7 +179,10 @@ def kitty_trial(exe, reference, text, steps, mode="kitty", env=None, reply=b"", 
             jumps = {b"G": b"\x1b_Ga=d,", b"gg": b"\x1b_Ga=p,",
                      b"\x06": b"\x1b_Ga=d,", b"\x02": b"\x1b_Ga=p,"}
         for keys in steps:
-            stages.append(packets(screen.step(keys, until=jumps.get(keys, b""))))
+            data = screen.step(keys, until=jumps.get(keys, b""))
+            stages.append(packets(data))
+            if frames is not None:
+                frames.append(data)
     return [*stages, packets(screen.shutdown)]
 
 
@@ -195,7 +201,7 @@ def check_split(rust, port):
 
 # After j reveals the declaration, the first source row is hidden.
 # Older terminals round a single row down, losing pixels at the bottom.
-KITTY_CROPS = {"large-tmux": (128, 12), "fraction": (128, 15), "small": (16, 15)}
+KITTY_CROPS = {"fraction": (128, 15), "small": (16, 15)}
 
 
 def check_kitty_crop(name, old, new):
@@ -226,10 +232,11 @@ def compare_kitty(red, strict):
         "page": (LARGE, [b"\x0c", b"Q", b"\x06", b"\x02", b"\x0c", b"Q"],
                  "kitty", None, b"", 'keys.normal.Q="Refresh"\n'),
     }
-    total = corrected = crops = failed = 0
+    total = corrected = crops = tmux = failed = 0
     for name, args in histories.items():
         rust = kitty_trial(red, True, *args)
-        port = kitty_trial(BINARY, False, *args)
+        frames = [] if name == "large-tmux" else None
+        port = kitty_trial(BINARY, False, *args, frames=frames)
         assert uploads(port[0]), name
         if name == "resize":
             for stage in port[1:-1]:
@@ -246,6 +253,8 @@ def compare_kitty(red, strict):
             # This 128×128 image needs more than one batch of 16 chunks.
             assert len(port[0]) > 16
             assert uploads(port[0])[0][:2] == (128, 128)
+            assert uploads(port[0]) == uploads(rust[0])
+            check_large_tmux(rust, port, frames)
         if name == "reply":
             assert uploads(port[0]) == [(16, 16, "d7afffaeb874d47ea0d95b222a5b436779fc857c3bd69d0f472c00746bb1970d")]
             assert all(not uploads(stage) for stage in port[1:])
@@ -254,6 +263,13 @@ def compare_kitty(red, strict):
         for step, (left, right) in enumerate(zip(rust, port, strict=True)):
             total += 1
             if left == right:
+                continue
+            if not strict and name == "large-tmux":
+                tmux += 1
+                continue
+            if not strict and name == "tmux" and step == len(port) - 1:
+                assert left == [(None, b"a=d,d=A,q=2")] and right == [(None, b"a=d,d=I,i=1,q=2")]
+                tmux += 1
                 continue
             if not strict and name in KITTY_CROPS and step == 1:
                 check_kitty_crop(name, left, right)
@@ -265,8 +281,8 @@ def compare_kitty(red, strict):
                 continue
             failed += 1
             print(name, step, "packet counts", len(left), len(right), "uploads", uploads(left), uploads(right))
-    print(f"{total-corrected-crops-failed}/{total} identical Kitty stages, "
-          f"{corrected} checked splits and {crops} checked crops.")
+    print(f"{total-corrected-crops-tmux-failed}/{total} identical Kitty stages, "
+          f"{corrected} checked splits, {crops} checked crops and {tmux} checked tmux stages.")
     if failed:
         raise SystemExit(1)
 

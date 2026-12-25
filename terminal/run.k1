@@ -117,7 +117,10 @@ fn run(a: *editor/app): i32 {
       }
       if not event is :ignore {
         waiting = false
-        if event is :focus true { terminal/query-appearance() }
+        if event is :focus true {
+          graphics.virtual.refocus()
+          terminal/query-appearance()
+        }
         a.event(event)
         redraw = true
       }

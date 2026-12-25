@@ -1,0 +1,168 @@
+// A cursor placement outside tmux ignores the pane's origin. Inside
+// tmux each cell names its source row, column and a 24-bit image ID.
+ns terminal
+
+let KITTY_CELL: string = string/wrap-bytes([0xf4u8, 0x8e, 0xbb, 0xae])
+
+fn kitty-virtual(id: size, area: picture/extent): string {
+  "${ESC}_Ga=p,U=1,i=$id,c=${area.cols},r=${area.rows},q=2${ESC}\\"
+}
+
+fn kitty-delete-image(id: size): string {
+  "${ESC}_Ga=d,d=I,i=$id,q=2${ESC}\\"
+}
+
+fn mark-image(f: *screen/frame, draw: screen/graphic, id: size) {
+  let color = screen/channel-color.{ r = id / 65536, g = id / 256 % 256, b = id % 256 }
+  let fg = color.decimal()
+  let area = draw.area
+  let bg = ""
+  let ink: size = 0
+  for offset in 0.until(area.height) {
+    let row = draw.first + offset
+    if row >= KITTY_MARKS.len() break
+    // Every cell is at most three UTF-8 scalars. Keep the row on
+    // frame scratch so the cell slices survive until encoding.
+    let text = string-builder/with-capacity(area.width * 12)
+    let continuation = false
+    for col in 0.until(area.width) {
+      let x = area.x + col
+      let cell = f.cells.[(area.y + offset) * f.cols + x].&
+      if not cell.graphic { continuation = false; continue }
+      // With autowrap off, tmux attaches marks at the right edge
+      // to the previous cell. A bare marker continues its left neighbor.
+      let symbol = KITTY_CELL
+      if x + 1 < f.cols and col < KITTY_MARKS.len() {
+        let start = text.peek().len()
+        text.write(KITTY_CELL)
+        std/utf8/write-codepoint(text.&, KITTY_MARKS.[row])
+        std/utf8/write-codepoint(text.&, KITTY_MARKS.[col])
+        symbol = text.peek().drop(start)
+      } else if not continuation continue
+      let paper = f.background(cell.*)
+      if ink == 0 or paper != bg {
+        bg = paper
+        f.picture-inks.append(.{ fg, bg })
+        ink = 0 - f.picture-inks.len
+      }
+      cell.* = .0 | .{ text = symbol, width = 1, ink, graphic = true }
+      continuation = true
+    }
+  }
+}
+
+// Pixel data stays in the picture cache. Retain only the source ID,
+// raster dimensions and cell dimensions used by each virtual placement.
+type upload-state = either(u8) { new, sent, resend }
+type virtual-image = { source: size, area: picture/extent, pixels: picture/extent, used: size, state: upload-state }
+type virtual-upload = { slot: size, view: *editor/picture-view }
+type virtual-images = { slots: list[virtual-image], seed: size }
+
+ns for virtual-image {
+  fn same(self, source: size, cells: picture/extent, pixels: picture/extent): bool {
+    self.source == source and self.area.cols == cells.cols and self.area.rows == cells.rows and
+      self.pixels.cols == pixels.cols and self.pixels.rows == pixels.rows
+  }
+
+  fn bytes(self): size { self.pixels.cols * self.pixels.rows * 4 }
+}
+
+ns for virtual-images {
+  // tmux windows share one outer terminal's image numbers. Give this
+  // editor a random starting point and never delete another ID on exit.
+  fn id(*self, slot: size): size {
+    (self.seed + slot) % 0xffffff + 1
+  }
+
+  fn reserve(*self, storage: *arena, view: *editor/picture-view, pixels: picture/extent): size {
+    let empty = self.slots.len
+    for entry in self.slots {
+      if entry.source == 0 { empty = it-index; continue }
+      if entry.same(view.source.id, view.area, pixels) return it-index
+    }
+    if self.slots.is-empty() { self.seed = std/sys/random(0xffffff) }
+    if empty == self.slots.len self.slots.append-in(storage, .0)
+    self.slots.[empty] = .0 | .{ source = view.source.id, area = view.area, pixels }
+    empty
+  }
+
+  fn stage(
+    *self, storage: *arena, f: *screen/frame, cell: picture/cell-size, generation: size
+  ): span[virtual-upload] {
+    let queue: list[virtual-upload] = []
+    for draw in f.graphics {
+      let view = draw.view
+      let pixels = picture/raster(view.source, view.area, cell, :kitty)
+      let slot = self.reserve(storage, view, pixels)
+      let image = self.slots.[slot].&
+      if image.used != generation and not image.state is :sent { queue.append(.{ slot, view }) }
+      image.used = generation
+      mark-image(f, draw, self.id(slot))
+    }
+    queue.as-span()
+  }
+
+  // A hidden window can lose its transmission even when the text is
+  // still in tmux's grid. Reuse the same IDs when it becomes visible.
+  fn refocus(*self) {
+    for i in 0.until(self.slots.len) {
+      if self.slots.[i].state is :sent { self.slots.[i].state = :resend }
+    }
+  }
+
+  fn discard(*self, slot: size): string {
+    let state = self.slots.[slot].state
+    self.slots.[slot] = .0
+    if (state is :new) "" else passthrough(true, kitty-delete-image(self.id(slot)))
+  }
+
+  fn clear(*self): string {
+    let out = string-builder/new()
+    for i in 0.until(self.slots.len) {
+      if self.slots.[i].source != 0 out.write(self.discard(i))
+    }
+    self.slots.clear()
+    out.build()
+  }
+
+  fn trim(*self, generation: size): string {
+    let bytes: size = 0
+    let count: size = 0
+    for entry in self.slots {
+      bytes = bytes + entry.bytes()
+      if entry.source != 0 { count = count + 1 }
+    }
+    let out = string-builder/new()
+    while bytes > picture/CACHE_BYTES or count > 256 {
+      let oldest = generation
+      let slot = -1
+      for entry in self.slots {
+        if entry.source != 0 and entry.used < oldest { slot = it-index; oldest = entry.used }
+      }
+      if slot < 0 break
+      bytes = bytes - self.slots.[slot].bytes()
+      count = count - 1
+      out.write(self.discard(slot))
+    }
+    out.build()
+  }
+
+  fn send(*self, a: *editor/app, tx: *delivery, queue: span[virtual-upload], generation: size): bool {
+    let removed = self.trim(generation)
+    if removed.non-empty() and not (tx.start() and emit(removed)) return false
+    for item in queue {
+      let mark = mem/current-arena().mark()
+      defer mem/current-arena().pop-to-mark(mark)
+      let entry = self.slots.[item.slot].&
+      let size = entry.pixels
+      require item.view.raster(a.pictures.&, size.cols, size.rows) is :some image else { continue }
+      let id = self.id(item.slot)
+      if not tx.start() return false
+      entry.state = :resend
+      if not kitty-transmit(id, image, true) return false
+      if not emit(passthrough(true, kitty-virtual(id, entry.area))) return false
+      entry.state = :sent
+    }
+    true
+  }
+}

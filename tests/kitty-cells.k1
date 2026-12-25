@@ -1,0 +1,117 @@
+#if k1/test ns test-kitty-cells {
+  use terminal/ESC
+
+  fn(test-runtime) scrolling-keeps-the-original-row-and-the-image-color() {
+    let f = screen/frame/new(16, 6, false)
+    let view = editor/picture-view.0 | .{ area = .{ cols = 6, rows = 4 } }
+    f.stage(view.&, 2, 1, 2)
+    f.stage(view.&, 2, 2, 3)
+    let previous = f.background(f.cells.[18])
+    f.put(3, 1, "!", 1, :text, :paper, false)
+    terminal/mark-image(f.&, f.graphics.[0], 0x010203)
+    let marker = terminal/codepoint(0x10eeee)
+    let row = marker.concat(terminal/codepoint(0x30e))
+    assert-equals(f.cells.[18].text, row.concat(terminal/codepoint(0x305)))
+    assert-equals(f.cells.[19].text, "!")
+    assert-equals(f.cells.[20].text, row.concat(terminal/codepoint(0x30e)))
+    assert-equals(f.cells.[34].text, marker.concat(terminal/codepoint(0x310)).concat(terminal/codepoint(0x305)))
+    assert-equals(f.foreground(f.cells.[18]), "1;2;3")
+    assert-equals(f.background(f.cells.[18]), previous)
+    assert-equals(f.cells.[18].width, 1)
+  }
+
+  fn(test-runtime) only-a-continuation-fits-on-the-terminal-right-edge() {
+    let f = screen/frame/new(6, 2, false)
+    let view = editor/picture-view.0 | .{ area = .{ cols = 3, rows = 1 } }
+    f.stage(view.&, 3, 0, 0)
+    f.stage(view.&, 5, 1, 0)
+    for draw in f.graphics { terminal/mark-image(f.&, draw, 8) }
+    let marker = terminal/codepoint(0x10eeee)
+    let first = terminal/codepoint(0x305)
+    assert-equals(f.cells.[3].text, marker.concat(first).concat(first))
+    assert-equals(f.cells.[5].text, marker)
+    assert-equals(f.cells.[11].text, " ")
+  }
+
+  fn(test-runtime) each-kitty-coordinate-has-one-distinct-combining-mark() {
+    let marks = terminal/KITTY_MARKS
+    assert-equals(marks.len(), 297)
+    assert-equals(marks.[296], 0x1d244)
+    for i in 1.until(marks.len()) { assert(marks.[i] > marks.[i - 1]) }
+    let f = screen/frame/new(330, 2, false)
+    let view = editor/picture-view.0 | .{ area = .{ cols = 330, rows = 298 } }
+    f.stage(view.&, 0, 0, 296)
+    f.stage(view.&, 0, 1, 297)
+    terminal/mark-image(f.&, f.graphics.[0], 7)
+    let marker = terminal/codepoint(0x10eeee)
+    let last = terminal/codepoint(0x1d244)
+    assert-equals(f.cells.[296].text, marker.concat(last).concat(last))
+    assert-equals(f.cells.[297].text, marker)
+    assert-equals(f.cells.[330].text, " ")
+  }
+
+  fn(test-runtime) the-virtual-placement-covers-the-full-grid-without-moving-the-cursor() {
+    assert-equals(terminal/kitty-virtual(103, .{ cols = 17, rows = 12 }), "${ESC}_Ga=p,U=1,i=103,c=17,r=12,q=2${ESC}\\")
+    assert-equals(terminal/kitty-delete-image(15), "${ESC}_Ga=d,d=I,i=15,q=2${ESC}\\")
+  }
+
+  fn(test-runtime) equal-grids-share-an-upload-and-refocus-reuses-its-id() {
+    let before = lifetime/census/live
+    let g = terminal/graphics.0
+    let virtual = g.virtual.&
+    let view = editor/picture-view.0 | .{
+      source = .{ id = 1, width = 80, height = 80, note = "" },
+      area = .{ cols = 8, rows = 4 }, mode = :kitty
+    }
+    let f = screen/frame/new(24, 5, false)
+    f.stage(view.&, 1, 0, 0)
+    f.stage(view.&, 12, 0, 0)
+    let one = virtual.stage(g.registry.space(), f.&, picture/DEFAULT_CELL, 1)
+    assert-equals(one.len(), 1)
+    let id = virtual.id(0)
+    assert(id > 0 and id <= 0xffffff)
+    assert-equals(f.foreground(f.cells.[1]), f.foreground(f.cells.[12]))
+    virtual.slots.[0].state = :sent
+    assert(virtual.stage(g.registry.space(), f.&, picture/DEFAULT_CELL, 2).is-empty())
+    virtual.refocus()
+    assert-equals(virtual.stage(g.registry.space(), f.&, picture/DEFAULT_CELL, 3).len(), 1)
+    assert-equals(virtual.id(0), id)
+    assert-equals(virtual.clear(), terminal/passthrough(true, terminal/kitty-delete-image(id)))
+    assert(virtual.clear().is-empty())
+    g.release()
+    assert-equals(lifetime/census/live, before)
+  }
+
+  fn(test-runtime) an-image-that-was-never-sent-cannot-delete-a-terminal-id() {
+    let g = terminal/graphics.0
+    defer g.release()
+    let view = editor/picture-view.0
+    view.source.id = 12
+    let _ = g.virtual.reserve(g.registry.space(), view.&, .{ cols = 10, rows = 4 })
+    g.virtual.refocus()
+    assert(g.virtual.clear().is-empty())
+  }
+
+  fn(test-runtime) the-oldest-hidden-image-yields-its-slot-before-visible-pixels() {
+    let g = terminal/graphics.0
+    defer g.release()
+    let view = editor/picture-view.0
+    let v = g.virtual.&
+    let large = picture/extent.{ cols = 4096, rows = 4096 }
+    for i in 1.until(33) {
+      view.source.id = i
+      let slot = v.reserve(g.registry.space(), view.&, large)
+      assert(slot < 2)
+      v.slots.[slot].state = :sent
+      v.slots.[slot].used = i
+      let removed = v.trim(i)
+      if i == 1 assert(removed.is-empty())
+      else assert-equals(removed, terminal/passthrough(true, terminal/kitty-delete-image(v.id(1 - slot))))
+      assert-equals(v.slots.[slot].source, i)
+    }
+    assert-equals(v.slots.len, 2)
+    v.seed = 0xfffffe
+    assert-equals(v.id(0), 0xffffff)
+    assert-equals(v.id(1), 1)
+  }
+}

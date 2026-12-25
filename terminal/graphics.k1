@@ -11,7 +11,7 @@ type placement = { id: size, part: size, area: rect, pixels: rect, mode: picture
 type graphic-draw = { id: size, draw: screen/graphic, pieces: span[rect] }
 type graphics = {
   registry: lifetime/region, uploads: list[upload], generation: size,
-  memory: lifetime/region, previous: span[placement]
+  memory: lifetime/region, previous: span[placement], virtual: virtual-images
 }
 
 fn same-area(a: rect, b: rect): bool {
@@ -79,7 +79,14 @@ ns for graphics {
   }
 
   fn leave(*self, display: picture/display) {
-    if display.hints.kitty or display.probe.kitty or self.previous.find-index(fn p. p.mode is :kitty).is-some() {
+    if display.hints.tmux {
+      let commands = string-builder/new()
+      commands.write(self.virtual.clear())
+      for item in self.uploads {
+        if item.mode is :kitty { commands.write(passthrough(true, kitty-delete-image(it-index + 1))) }
+      }
+      if commands.peek().non-empty() restore(commands.build())
+    } else if display.hints.kitty or display.probe.kitty or self.previous.find-index(fn p. p.mode is :kitty).is-some() {
       restore(passthrough(display.hints.tmux, "${ESC}_Ga=d,d=A,q=2${ESC}\\"))
     }
     self.release()
@@ -135,12 +142,16 @@ ns for graphics {
   }
 
   fn present(*self, a: *editor/app, f: *screen/frame, cache: *screen/cache, input: bool): bool {
-    if f.graphics.is-empty() and self.previous.is-empty() {
+    let cells = a.display.hints.tmux and value/prop(a.config, "markdown_images") == "kitty"
+    if f.graphics.is-empty() and self.previous.is-empty() and (cells or self.virtual.slots.is-empty()) {
       let text = cache.update(f, a.refresh, input)
       return text.is-empty() or emit(text)
     }
     self.generation = self.generation + 1
-    let plan = self.plan(f)
+    let queue: span[virtual-upload] = if cells {
+      self.virtual.stage(self.registry.space(), f, a.display.cell(), self.generation)
+    } else []
+    let plan: span[graphic-draw] = if cells [] else self.plan(f)
     let reset = a.refresh or self.repaint(plan)
     let tx = delivery.{
       packet = cache.encode(f, reset, input), started = false, tmux = a.display.hints.tmux
@@ -151,6 +162,12 @@ ns for graphics {
         if not tx.remove(old) return false
         self.uploads.[old.id - 1].source = 0
       }
+    }
+    if cells {
+      if not self.virtual.send(a, tx.&, queue, self.generation) return false
+    } else if self.virtual.slots.non-empty() {
+      let commands = self.virtual.clear()
+      if commands.non-empty() and not (tx.start() and emit(commands)) return false
     }
     for entry in plan {
       let id = entry.id
