@@ -209,6 +209,10 @@ Before the refactor, strict comparison matched 782 of 927 frames. All 17 manuall
 
 Separate private terminals running Vim 9.1 and Neovim 0.12.6 confirmed the selected targets through saved bytes. Each ran six cases covering forward and reverse search, a previous match, two advances and the `d/` and `d?` operators.
 
+The frozen Apple Silicon archive at `e76d582` (terminal SHA-256 prefix `dc1e5ac5dbab`) passed self-check, 22 keyboard checks, 63 replays and 1,109 tests in each ordinary, optimized and sanitizer run. Of 651 process tests, 648 passed and three skipped in 308.685 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,448 ms for 100,000 moves and redraws with emulation and other checks running.
+
+Static checks verified the PE headers, DLLs and resources of the Windows x64 console (`54c3517bbdd7`) and GUI (`9fcf40b9efa7`). The Intel Mac terminal (`d0912d3b2944`) and desktop (`cb43950cf2a3`) also passed static checks. These checks did not launch the applications.
+
 ### Keeping an unchanged image in the terminal during refresh
 
 With a 128×128 PNG in Kitty, Ctrl-L and `Q` mapped to `Refresh` each sent the following output per refresh in the Mac development check.
