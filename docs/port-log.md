@@ -216,6 +216,17 @@ The rerun against `7f2a213e0d81` covered only paste indentation. It passed all 4
 
 That same terminal passed all 83 groups against `b56635383b60`. The 214 line ending histories repeated the development counts. The 155 register histories matched 3,052 grids directly with 28 clipboard events and 310 writes per editor. The 125 backward deletion histories covered 2,156 direct matches, 17 controls, 250 writes per editor and six extra Rust writes. Three standalone pastes and three undos passed per editor. The `windows` CRLF case passed in strict mode.
 
+**Wider rerun against the original terminal.** The frozen `5623a1794d9e` build passed 91 of 91 groups against `7f2a213e0d81` with the revised CRLF controls. The earlier 90-of-91 development result is recorded above.
+
+| Suite | Screen and event checks | Save checks |
+| --- | --- | --- |
+| [Paste indentation](../tests/parity/paste_indent.py) | 361 histories, 4,069 screens including four selection controls, 184 clipboard events | 722 saves including 12 protected literals |
+| [Paste formatting](../tests/parity/paste_format.py) | 47 histories, 43 requests, 307 grids and two order controls | 141 saves |
+| [Paste cursor](../tests/parity/paste_cursor.py) | Eight histories and 64 grids | 32 saves |
+| [Vim clipboard](../tests/parity/vim_clipboard.py) | 126 histories, 1,539 styled grids and 118 effects | 252 saves |
+| [Line registers](../tests/parity/line_registers.py) | 197 direct matches, 19 separate screens and 18 clipboard writes | 36 saves including three separately checked differences |
+| [Mapped positions](../tests/parity/mapped_positions.py) | 146 histories and 816 directly matching grids | 289 directly matching saves |
+
 ### Starting a session at the terminal’s actual size
 
 At `d46e2516` (tree `fa59c49b`), the [session owner](../sessions/owner.k1) queries the controlling terminal’s dimensions, falling back to standard output if it cannot open the controlling terminal. An invalid or missing size leaves the 80×24 default. The Mac implementation uses an event-only descriptor for the size query. It reads no keystrokes, leaves terminal settings alone and does not launch `tput`.
