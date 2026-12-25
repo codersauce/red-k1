@@ -107,6 +107,18 @@ def run(exe, reference, home, name, steps=None):
             if key == SAVE:
                 ed.wait(lambda: ed.frames > before and "written" in ed.lines.get(ed.rows, "").lower())
             settle(ed, 0.19)
+            # On a busy machine the session can still be on the first
+            # row when the settle interval ends. Wait for the destination
+            # in the status line before checking the independently drawn grid.
+            target = None
+            if key == "G":
+                target = f"{len(text.splitlines())}:1"
+            elif name.startswith("jump"):
+                target = {"G0kgkg$": "2:36000", "$": "2:36000", "2G$x": "2:35999",
+                          "x": "2:35999", "u": "2:36000"}.get(key)
+            if target:
+                ed.wait(lambda: ed.frames > before and
+                        ed.lines.get(ed.rows - 1, "").rstrip().endswith(" " + target), timeout=15)
             # The reference can publish the g prefix before it finishes
             # traversing hundreds of wrapped rows for a counted motion.
             if isinstance(key, str) and key.endswith(("gj", "gk")):
