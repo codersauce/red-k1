@@ -213,6 +213,12 @@ The final Mac development run passed all 45 groups against the [isolated #609 bu
 
 Four per-key suites against the original Rust key driver (`a4cedb5a045f`) recorded 9,501 direct matches and 76 independent controls.
 
+The frozen Apple Silicon archive at `d3c02a25` (terminal SHA-256 prefix `9a6e64eec47a`) passed 22 keyboard checks, 63 replays and 1,218 tests in each ordinary, optimized and sanitizer run. The process suite passed 650 with three skips in 316.639 seconds. The signed desktop passed strict verification and hidden AppKit checks for native input and wheel movement with a 1080×680 capture. The benchmark took 2,495 ms for 100,000 moves and redraws with a guest, other builds and comparisons active.
+
+The frozen terminal passed 37 of 37 groups against `6c4648e6c7a0`. The regrouped run repeated the 252 named put histories and 183 Insert register histories with the same screen, clipboard and file counts as in development.
+
+Static checks passed for the Windows x64 console (`7f0906bf585c`) and GUI (`8fcf40ad7a62`) and the Intel Mac terminal (`a2504d579906`) and desktop (`8807399203d9`). These checks did not launch the binaries.
+
 ### Preserving file line endings when putting Vim registers
 
 At `c347d208` (tree `b3a842ddc375`), `p` and `P` use the file’s line ending when it has one consistent style. K1 considers the current text and the last saved version. In a mixed file, deleting the last CRLF and putting that line back preserves its ending. If neither version has a line break, the first incoming separator determines the style. A lone CR stays literal. The register retains its original bytes. A linewise put below an unterminated row leaves the new last row unterminated.
