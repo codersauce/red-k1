@@ -278,6 +278,10 @@ The clean Apple Silicon archive at `accef856` (terminal SHA-256 prefix `c250aa3e
 
 The archived terminal repeated all 24 rapid-signal trials in private pseudo-terminals. Every trial reported the first signal, restored settings, completed terminal cleanup, preserved a recovery snapshot of the unsaved draft and kept the original file bytes intact.
 
+**Debian 12 terminal at `accef856`.** A four-vCPU x86-64 QEMU guest with loopback only verified 1,886 files. Ordinary, optimized and sanitizer runs passed 1,122 tests each. The process suite passed 645 with seven skips in 595.809 seconds. The self-checks and 22 keyboard checks passed. The guest and host verified package `c8572a7d48c9` and the identical built and installed terminals (`8a54f0ef7955`). Both passed 63 replays.
+
+The guest also completed its comparisons against the complete Linux Rust `80d78e10` terminal. Nine signal and three input histories retained 12 independently checked differences. Eight selected [indentation histories](../tests/parity/insert_indentation.py) covered 60 direct frames, 40 controls, 16 saves per editor and ten extra Rust writes. Eight [modified Insert key histories](../tests/parity/vim_insert_keys.py) matched 80 screens and 32 saves per editor.
+
 ### Binding backward deletion in Vim Insert mode
 
 At `7ad138cb` (tree `596113af`), K1 accepts two new [Insert bindings](compatibility.md#vim-insert-bindings). The default key map stays unchanged. For example, these settings map Ctrl-W to delete the previous word and Ctrl-U to delete back to the indentation, then to the start of the line. The optional Ctrl-C entry returns to Normal mode.
