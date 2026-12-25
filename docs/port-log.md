@@ -214,6 +214,8 @@ The final Mac development comparison passed all 54 groups against `7f2a213e0d81`
 
 The frozen Apple Silicon archive at `6236e2f` (terminal SHA-256 prefix `df2350f32de7`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,088 tests in each ordinary, optimized and sanitizer run. The process suite passed 648 with three skips in 282.642 seconds. Strict signature verification and hidden AppKit checks passed with wheel and text input and a 1080×680 capture. The benchmark took 2,045 ms for 100,000 moves and redraws with a guest and other checks running.
 
+The frozen terminal passed 44 of 44 comparison groups against `7f2a213e0d81`. The run regrouped the same 418 histories from the 54 development groups above. The screen, clipboard, control and save counts stayed the same.
+
 The Intel Mac terminal (`aff00cdc00c0`) and desktop (`2da9867476ce`) and the Windows x64 console (`02a1267a893e`) and GUI (`5888b4f8639b`) passed static checks without execution.
 
 ### Leaving the current Vim line intact when a motion is blocked
@@ -324,6 +326,15 @@ The frozen Apple Silicon archive at `e91ca03` (terminal SHA-256 prefix `c5a54cd7
 The frozen `e91ca03` terminal passed four rounds of six checks. Against each of the complete Mac Rust terminal and published release, nine signal and three input cases retained 12 separately verified differences. The graphics startup comparison covered three input cases including two corrections, six saves, six undos and four exact cell-size checks per reference.
 
 Static checks verified the Windows x64 console (`582a00da65e3`) and GUI (`3a4e1fc3b2e0`) subsystems, DLLs and resources. The Intel Mac terminal (`c61482906461`) and desktop (`f01e5d7d6024`) passed header and signature checks. These checks did not launch the binaries.
+
+**First Debian 12 guest at `e91ca03`.** The four-vCPU guest reported `PROCESS_FAILED`. Of 651 process tests in 591.039 seconds, 641 passed, seven skipped and three failed.
+
+- The [CLI utility test](../tests/cli_test.py) timed out waiting eight seconds for self-check.
+- The slow-reader and blocked attached-session cases both stopped at the `fill_output` assertion in [terminal_test.py](../tests/terminal_test.py), line 182 at this revision. Three additional rounds of six cases each had four passes and the same two failures. Their cause remains open.
+
+The guest verified 1,875 inputs. Ordinary, optimized and sanitizer runs passed 1,076 tests each. Both standalone self-checks passed, including the 128 MiB run. The terminal (`77e7cb6b28f4`) passed 22 keyboard checks and 63 replays. Package `344aae76efb7` passed verification and the installed terminal passed another 63 replays.
+
+Against the complete Linux Rust `80d78e10` terminal, nine signal and three input histories retained 12 independently checked differences. The 51 Vim column histories matched 570 frames directly and 76 through separate controls, with 102 saves per editor. Ten multiple-cursor histories matched 85 screens and 20 saves per editor.
 
 ### Keeping the cursor aligned with a complete displayed character
 
