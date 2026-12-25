@@ -199,6 +199,24 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Giving the Lua authoring worker its own deadline
+
+At `f7eeb810` (tree `0b46de90`), the [worker](../services/plugin-supervisor.k1) starts its own timer before reading standard input. The parent allows 15 seconds for a command-line fixture and 30 seconds for an Agent job. The worker deadline adds five seconds to each limit. If that deadline expires, the worker exits with status 124 even if the parent cannot stop it.
+
+The first Mac development run passed one of three [worker checks](../tests/catalog_test.py). A native Lua `table.move` call was still running at 2.5 seconds, a test reached its six-second timeout and the launcher pipe stayed open. The revised run passed all three checks, including six missing or invalid limit cases.
+
+With an independent one-second deadline, a blocked read ended in 1.041 seconds and the native call ended in 1.016 seconds. The usual parent timeout appeared at 15.008 seconds. When the parent was suspended for 20 seconds starting 1.5 seconds into a trial, the same message appeared at 21.516 seconds. K1 passed 1,243 sanitizer tests, 29 catalog and Agent tool checks and five Agent plugin checks.
+
+**Plugin authoring comparisons.** The [driver](../tests/parity/plugin_author.py) checked 439 replies, exit statuses and file snapshots. The results depended on which bundled Lua files the host used.
+
+| Comparison with the development build | Matches | Scope |
+| --- | ---: | --- |
+| [Isolated Rust #613 and #614 build](#isolating-rust-startup-and-worker-timeout-changes) (`2dcb18c617e9`) | 421 of 439 | The 18 differences came from Git and Symbols assets. |
+| Mac archive at `8e360640` | 439 of 439 | Both sides used K1. |
+| Same isolated Rust source with four updated Lua files (`8eb1f412f6c3`) | 439 of 439 | The four files matched K1’s shipped copies. |
+
+The last build added only the four `plugins/` changes from `80d78e10` through `b8d11d27`, with 72 additions and 29 deletions. Tree `fbb7d8c1cf8eaa80d66c97616331db6512dff8d8` built in 118 seconds using the same locked offline Mac release command. The terminal SHA-256 was `8eb1f412f6c3a2f689ad01486a521718e18e8eb0e9a99bb2c852314fed0d8bc8`.
+
 ### Isolating Rust startup and worker timeout changes
 
 An Apple Silicon trial applied the unmodified diff from `c5a0879d` through `a9907bfc` ([PR #613](https://github.com/codersauce/red/pull/613) and [PR #614](https://github.com/codersauce/red/pull/614)) to `80d78e10` with `git apply --index`. Only `src/editor.rs`, `src/plugin/author/worker.rs` and `tests/lua_plugins.rs` changed. The resulting tree was `27ebd35590c79fb76a724df90fd8b5186e28b1e0`. The Cargo files stayed unchanged.
