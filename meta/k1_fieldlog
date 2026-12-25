@@ -246,6 +246,20 @@ results in the [port log](../docs/port-log.md).
   [recovery test](../tests/windows_smoke.py) runs the shipped executable
   against a [split session](../tests/schema2.json) whose ratio is `0.5`.
 
+## 2026-12-25 · Waiting for a mapped key
+
+- **Keep the right lifetime.** An ordinary [key group](../modal/mappings.k1)
+  keeps its path so that subsequent keys use reloaded settings. A
+  `SetWaitingKey` action can occur inside a list and has no such path.
+  It retains just its table in a region, like [Red’s owned action](https://github.com/codersauce/red/blob/80d78e105c2412f0e28e207764455e62c98f24f0/src/editor.rs#L19434-L19436).
+  On the last key, dispatch takes ownership of the old table and uses
+  `defer` to release it. The action can therefore start another wait
+  without freeing the binding it is still executing.
+- **Check the boundary.** The [lifetime test](../tests/key-hints.k1)
+  discarded the original settings before resolving each of 48 sequences.
+  The hint menu and the actual command used the same table. No region
+  stayed allocated for a finished wait.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
@@ -288,6 +302,7 @@ results in the [port log](../docs/port-log.md).
 | e7ec808 | 131,625 | 4,500 |
 | e248fa5 | 132,302 | 4,500 |
 | d706b65 | 134,168 | 4,500 |
+| 2a7787d | 134,804 | 4,547 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -373,6 +388,8 @@ Count physical lines, including comments, blanks and tests. Use
 | e248fa5 | Desktop | 242 ms | 266 ms |
 | d706b65 | Terminal | 256 ms | 272 ms |
 | d706b65 | Desktop | 249 ms | 267 ms |
+| 2a7787d | Terminal | 256 ms | 270 ms |
+| 2a7787d | Desktop | 253 ms | 266 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -505,6 +522,14 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | d706b65 | `./tools/k1 check .` | 6.82 s | 0.23 s | 0.23 s |
 | d706b65 | `./tools/k1 build .` | 6.58 s | 0.73 s | 0.75 s |
 | d706b65 | `./tools/k1 build . --optimize` | 12.33 s | 2.62 s | 4.19 s |
+| 2a7787d | `./tools/k1 check .` | 6.63 s | 0.23 s | 0.23 s |
+| 2a7787d | `./tools/k1 build .` | 6.82 s | 0.76 s | 0.77 s |
+| 2a7787d | `./tools/k1 build . --optimize` | 12.69 s | 2.63 s | 4.18 s |
+
+At `2a7787d`, the optimized edits took 7.04, 4.18 and 4.16 s. All six
+edited binaries reported their new version. Uncached checks excluded
+5.884 s of terminal setup and 6.215 s of desktop setup. No guest or
+parallel K1 build ran. The one-minute load average rose from 7.31 to 12.77.
 
 At `d706b65`, the three optimized edits took 6.94, 4.19 and 4.15 s.
 Each of the six edited binaries printed the new version. Uncached
