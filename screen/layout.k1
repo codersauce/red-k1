@@ -380,7 +380,15 @@ fn measure-view(a: *app, id: size, w: *window, bars: bool, fixed: bool): layout 
       let space = if wrapping or cards.non-empty() requested else 0
       top = top.min((lines.len - height).max(space))
       if wrapping and height > 0 and id == a.focus and cards.is-empty() {
-        top = page.wrapped(w, t, requested, top, start, a.page-margin(height), a.mode is :insert)
+        top = page.wrapped(a, w, t, requested, top, start)
+        // A saved offset can point beyond the restored cursor. When
+        // a wide glyph wrapped early, the nominal start column can
+        // belong to the previous segment. Preserve any margin that fit.
+        if top == cursor and requested > cursor and lines.[requested].row == row and
+           column / width < lines.[requested].column / width {
+          let origin = column / width * width
+          while top > 0 and lines.[top - 1].row == row and lines.[top].column > origin { top = top - 1 }
+        }
         // Scroll the final line's remaining continuations into view, but
         // never past the screen row containing the cursor.
         if row == rows - 1 {

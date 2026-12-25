@@ -114,6 +114,80 @@
     assert(t.matches(original))
   }
 
+  fn(test-runtime) insert-uses-the-available-rows-before-scrolling-a-wrapped-line() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.options.scrolloff = 3
+    a.surface-size(19, 10)
+    let short = editor/repeated("000 abc defx\n", 39)
+    let line = editor/repeated("abc defx", 40)
+    let source = "${short}040 $line\n$short"
+    let t = a.install("insert.txt", source, :none).data.text.&
+    let w = a.view()
+    w.wrap = :some true
+    test-editor/keys(a, ["4", "0", "G"])
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["1", "1", "l", "i"])
+    let initial = editor/paint(a)
+    assert-equals(initial.cursor-y, 4)
+    let before = w.top
+    for i in 1.until(83) {
+      let mark = mem/current-arena().mark()
+      a.key("X")
+      let expected = (4 + (11 + i) / 14).min(7)
+      for 0.until(2) {
+        let frame = editor/paint(a)
+        assert-equals(frame.cursor-y, expected)
+        assert-equals(frame.cursor-x, 5 + (11 + i) % 14)
+        if i <= 44 assert-equals(w.top, before)
+      }
+      mem/current-arena().pop-to-mark(mark)
+    }
+    a.key("<Esc>")
+    let normal = editor/paint(a)
+    assert-equals(normal.cursor-y, 4)
+    assert-equals(w.cursor, t.start(39) + 92)
+    a.key("u")
+    let restored = editor/paint(a)
+    assert-equals(restored.cursor-y, 4)
+    assert-equals(w.top, before)
+    assert(restored.row-text(0).contains-string("000 abc defx"))
+    assert(t.matches(source))
+  }
+
+  fn(test-runtime) undo-brings-an-earlier-wide-cell-back-into-view() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    a.config = config/BUILTIN
+    a.options.scrolloff = 3
+    a.surface-size(20, 10)
+    let short = editor/repeated("000 α界🙂壱\n", 39)
+    let line = editor/repeated("α界🙂壱", 40)
+    let source = "${short}040 $line\n$short"
+    let t = a.install("wide.txt", source, :none).data.text.&
+    a.view().wrap = :some true
+    test-editor/keys(a, ["4", "0", "G"])
+    let _ = editor/paint(a)
+    test-editor/keys(a, ["9", "1", "l"])
+    let _ = editor/paint(a)
+    let target = a.view().cursor
+    a.key("i")
+    let _ = editor/paint(a)
+    for 0.until(37) {
+      a.key("界")
+      let _ = editor/paint(a)
+    }
+    a.key("<Esc>")
+    let _ = editor/paint(a)
+    a.key("u")
+    let frame = editor/paint(a)
+    assert(t.matches(source))
+    assert-equals(a.view().cursor, target)
+    assert-equals(frame.cursor-y, 1)
+    assert-equals(frame.cursor-x, 7)
+  }
+
   fn(test-runtime) continuation-offsets-follow-cells-across-different-encodings() {
     let a = editor/new()
     defer editor/destroy(a)

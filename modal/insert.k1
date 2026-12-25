@@ -126,6 +126,10 @@ ns for app {
       // Each generated space or tab occupies one grapheme.
       w.cursor = grapheme-at(t, t.rows() - 1, (cleanup.removed - 1).max(0))
     }
+    // Restore the display-row margin at the final Normal mode position.
+    if insertion.edited and w.reflow is :steady and (w.wrap ? self.options.wrap) {
+      w.reflow = :edited
+    }
     self.normal()
     let changed = self.commit-at(after.min(t.len()))
     let empty-tail = insertion.resumed and self.vim.capture.keys.strokes.len <= 2

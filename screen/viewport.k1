@@ -228,9 +228,10 @@ ns for viewport {
   }
 
   fn wrapped(
-    self, w: *window, t: *doc/text, requested: size, fallback: size,
-    start: size, scrolloff: size, insert: bool
+    self, a: *app, w: *window, t: *doc/text, requested: size, fallback: size, start: size
   ): size {
+    let insert = a.mode is :insert
+    let scrolloff = a.page-margin(self.height)
     let lines = self.lines
     let cursor = self.cursor
     let height = self.height
@@ -251,6 +252,14 @@ ns for viewport {
       let origin = self.page-origin(requested)
       let visible = origin.min(cursor).max(cursor + 1 - height)
       return fit-source-margin(self | .{ margin = scrolloff }, visible, visible, 0)
+    }
+    // Entering Insert makes room around the caret. While typing, a soft
+    // wrap can use that room. Apply the source margin only if the new
+    // origin would still show the caret, including on repeated paints.
+    if insert and a.vim.insertion.edited and wrapped and requested <= cursor and
+       (w.reflow is :steady or w.reflow is :edited) {
+      let visible = requested.max(cursor + 1 - height)
+      return fit-source-margin(self, visible, visible, lines.[visible].column)
     }
     // A page-sized slice of one long line may start partway through it.
     // An upward step can still use the previous visible page when the

@@ -729,10 +729,14 @@ python3 tests/parity/prepare_cursor_reference.py /path/to/red .cache/wrap-ref --
 cargo build --locked --offline --release -p red --bin red --manifest-path .cache/wrap-ref/Cargo.toml
 python3 tests/parity/wrapped_targets.py .cache/wrap-ref/target/release/red
 python3 tests/parity/wrapped_targets.py .cache/wrap-ref/target/release/red --crlf
+python3 tests/parity/wrapped_insert.py .cache/wrap-ref/target/release/red
+python3 tests/parity/wrapped_insert.py .cache/wrap-ref/target/release/red --crlf
 python3 tests/parity/long_lines.py .cache/wrap-ref/target/release/red jump jump-edit jump-edit-fast --strict
 ```
 
 [The end-of-line checks](wrapped_targets.py) include 300 through 600 characters in steps of 20, then vary width, scroll margin, line length and character width. At each destination, the cursor must sit on `E`. The driver checks the exact deletion and undo on disk. In six histories the reference restores the first line number alone after undo. K1 must show the five letters previously visible on that line with the same styles, cursor and all other rows. Use `--strict` to see the original differences.
+
+[Insert and undo](wrapped_insert.py) types into ASCII and wide text on line 40. Compare every key through Escape, a write, undo and a second write. Validate the bytes independently for both writes. Each clipped write notice must match the path in its own temporary directory. The comparison still checks its styling and cursor. If undo leaves just a number on the first row in the reference, K1 must restore the complete row that was visible before Insert. Pass `--strict` to report those missing rows.
 
 Run `python3 tests/parity/scrolling.py .cache/reference/target/release/red` to compare Vim paging, line scrolling, jumps and the mouse wheel. Tests include custom scroll distances, zero wheel movement, wrapping, wide characters, scroll margins and split focus. A pending count must survive physical Page keys that have no default Vim binding.
 
