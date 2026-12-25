@@ -193,6 +193,19 @@ Deleting a selection with `d` or `x` finishes the deletion before typing starts.
 
 In a Mac development comparison against complete Rust `80d78e10` (`7f2a213e0d81`), matching drag histories rose from 80 of 140 to all 140. The protocol v5 client kept clipboard data in memory. The histories included typing, cancellation and the next `x`. K1 passed `make check`, 1,035 sanitizer tests and 41 process tests. All 51 development comparison groups passed before the final test-only changes.
 
+**Mouse and clipboard checks.** An intermediate 71-case run against the complete Rust terminal exposed eight differing frames in two histories that returned to Insert. The final [mouse clipboard driver](../tests/parity/mouse_clipboard.py) ran 91 histories against that terminal and separately against published Red 0.17.0. Each run checked 118 clipboard requests in memory and 182 saves per editor. The system clipboard stayed untouched.
+
+| Frame checks per reference | Count |
+| --- | ---: |
+| Direct matches | 1,271 |
+| Matches from four independent gestures starting on the last visible letter, `f` | 39 |
+| Separate column checks for line endings | 26 |
+| Separate column checks for mapped movements | 10 |
+
+Before the final test changes, each `--strict` run matched 1,285 frames directly, with 61 frame differences and four differing pairs of clipboard and file results. Both ways of checking the frames account for 1,346 observations.
+
+A separate terminal probe expected one undo to restore a file after multiple edits. That cleanup check failed. The repeat checked saved bytes through every undo in all 17 scenarios, plus eight separate cases per reference. These exploratory runs remain outside the comparison totals.
+
 ### Reporting the caret for rectangular selections on macOS
 
 At `b056d83` (tree `bcfee327d19c`), K1 reports `VisualBlock` mode and the active caret to AppKit. A single continuous range across a rectangle would include text outside the selection and a line number. The [K1 test](../desktop/accessibility.k1) checks the caret in a fresh file and after three earlier selections.
