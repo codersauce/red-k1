@@ -233,6 +233,8 @@ During verification, the only file temporarily updated was the comparison driver
 
 At `c0b15e9`, the driver waits for the first Git marker after a leading resize. The focused run on those four histories and the five rejected ranges matched all 38 grids, 38 index checks and nine HEAD checks.
 
+The full rerun with the `c0b15e9` tests passed **38 of 38 groups** against `7f2a213e0d81`. The list of 175 histories was byte-identical to the earlier 37-of-38 run. It covered selected lines, hunks, jumps, ranges, marker order and marker positions. The Mac executable still matched `2d571170a19a` afterward. This retry does not establish the cause of the earlier untraced failures.
+
 ### Keeping the edit visible after a scroll or jump
 
 At `161d663` (tree `1e8d11206dd1`), a Vim scrolling binding consumes its count. Previously, pressing `2` then F6 followed by `i!` inserted two exclamation marks with eight bindings. The next edit now inserts one. A binding for `MoveLineToViewportBottom` places the current line on the last row allowed by the scroll margin. Jumps and undo use display cells to track the visible part of a wrapped line.
