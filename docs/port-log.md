@@ -214,6 +214,10 @@ The focused process run passed 35 tests, including reconnect, a blocked terminal
 
 The permanent [offline comparison](../tests/parity/copilot.py) checked eight prompt screens and four status screens at two sizes against each of the complete terminal and published Red 0.17.0. It verified the simulated device flow, stored settings, recorded telemetry and the displayed and accepted suggestion. The release recorded availability before the first attachment. All three final groups passed against the complete terminal, including 55 conversation screens and 53 approval cases with 35 styled checks and 49 replies.
 
+The clean Apple Silicon archive at `a582ed0a` (terminal SHA-256 prefix `7fb3952e32ea`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,256 tests in each ordinary, optimized and sanitizer run. The process suite passed 676 with three skips in 328.282 seconds. The signed desktop passed strict verification and hidden AppKit checks including native input and a 1080×680 capture. The benchmark took 1,893 ms for 100,000 moves and redraws with a Linux guest active. Development work overlapped validation.
+
+The frozen terminal repeated all three groups against `7f2a213e0d81`. They covered the same 53 approval cases including 35 styled checks and 49 replies, 55 conversation screens, 12 Copilot screens and the same protocol v5 method checks. The run used only local fixtures.
+
 ### Showing a text token from a progress binding
 
 At `9462f21e` (tree `388b11b9`), a `ShowProgress` binding with `token = "7"` displays a notice until the next key. With `token = 7`, it stays silent. The binding shares [token validation](../tests/lsp-progress.k1) with language server progress. K1 checks the types of the named fields, preserves the nested `value` and drops unrecognized outer fields.
