@@ -353,6 +353,10 @@ The linker reported “No space left on device” while linking the ordinary tes
 
 The package copy and tar export also ran out of space. No package was exported and the post-package comparisons did not run.
 
+**Separate Debian retry with 8 GiB.** The four-vCPU guest used the same cpio image (`e3522a157a29`), 1,933 source files, tests and deadlines. Guest memory increased from 4 to 8 GiB. The built executable still matched `e59b5666587c`. Both self-checks including the 128 MiB run, 22 keyboard checks and 1,272 tests in each ordinary, optimized and sanitizer run passed. The process suite passed 676 with seven skips in 678.017 seconds.
+
+The host verified the exported package (`c7f63bda3d9a`) and terminal digests. The installed executable was byte-identical and passed self-check. The built and installed terminals each passed 63 replays. The retry reported `PROCESS_SUITE_OK` and `GUEST_DONE`. The earlier 4 GiB run remains a failure and the cause of its sanitizer bus error remains open.
+
 ### Keeping saves in order when a language server falls behind
 
 At `32d61d0d` (tree `d55a77ed`), each language server has its own [output queue](../services/lsp-output.k1). The queue records the lengths and document IDs of the last 1,024 frames. Beyond 512 frames or 8 MiB, a new full-document update can replace a wholly unwritten copy of the same document. The search can pass other full snapshots. A save, request, incremental edit or any other kind of frame stops it.
