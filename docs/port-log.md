@@ -196,6 +196,23 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Counting Vim puts from named registers
+
+At `d3c02a25` (tree `cdc565f5`), named register prefixes remain opt-in through `vim_register_prefix = true`. Counts on the two sides of the register name multiply. In an eight-line file, `2"b2dd` now deletes four lines into register `b`. The earlier K1 build deleted all eight.
+
+With the option enabled, `"+p` requests the system clipboard and `"*p` requests the primary selection when available. Use `P` to put text before the cursor. A direct read requires a readable clipboard, clipboard access and paste synchronization. An empty, missing or refused reply leaves a Visual selection intact. Recorded puts keep the resolved text in memory for replay. Saved macros contain only keys.
+
+Three of the first four [unit tests](../tests/vim-clipboard.k1) failed, as did an additional count test before the correction. K1 passed `make check`, 45 focused checks and 1,218 sanitizer tests. The checks included 32 recording and append cycles and [paused replay](../tests/deferred.k1).
+
+In 160 preliminary Mac histories, the number with matching screens rose from 144 to all 160. Reads and writes matched throughout. Before the final change to the recorded key sequence, a separate 33-group run included line endings, and 21 of 21 groups passed against the original pinned terminal (`7f2a213e0d81`).
+
+The final Mac development run passed all 45 groups against the [isolated #609 build](#preparing-a-separate-rust-build-for-insert-keys) (`6c4648e6c7a0`).
+
+- The [named put suite](../tests/parity/named_puts.py) covered 252 histories, 3,087 direct screen matches, 32 independent selection checks and 231 reads. Each editor made 472 matching writes and 32 separately checked writes. The earlier strict comparison retained 32 differences for empty or absent replies.
+- The Insert register suite covered 183 histories, 3,950 screens, 28 clipboard events and 366 matching writes per editor.
+
+Four per-key suites against the original Rust key driver (`a4cedb5a045f`) recorded 9,501 direct matches and 76 independent controls.
+
 ### Preserving file line endings when putting Vim registers
 
 At `c347d208` (tree `b3a842ddc375`), `p` and `P` use the file’s line ending when it has one consistent style. K1 considers the current text and the last saved version. In a mixed file, deleting the last CRLF and putting that line back preserves its ending. If neither version has a line break, the first incoming separator determines the style. A lone CR stays literal. The register retains its original bytes. A linewise put below an unterminated row leaves the new last row unterminated.
