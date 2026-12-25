@@ -328,6 +328,8 @@ For an additional compatibility check, pass `--wine wine64` in an isolated Wine 
 
 ## Verify an update offline
 
+Run `PYTHONPATH=tests python3 tests/parity/update_action.py /path/to/red` to check the editor command and an F6 binding. The test copies both executables to temporary directories without installation receipts. It checks the refusal message, the unsaved edit and its undo, the original file and the executable digest. Neither editor needs an update server for this check.
+
 Use `python3 tests/parity/update.py --minisign /path/to/minisign` on a Mac or Linux build host. The test uses [Minisign 2](https://jedisct1.github.io/minisign/), tar, the local compiler and the native libraries built by `make build`. It builds two versions in a temporary directory and signs a local archive with a disposable test key. A local stand-in for curl records every request. This leaves the installed editor and normal build keys alone.
 
 The test checks the release tag, checksum, archive member type and count, version, self-check, detached session lock and final binary bytes. It builds two more candidates with a broken theme and a failing plugin activation. It checks that failures preserve the old executable and remove the staging directory.
