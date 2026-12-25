@@ -36,6 +36,13 @@ The [comparison catalog](../tests/parity/README.md) records Rust Red at `705bf1b
 
 ## Decisions that matter when switching
 
+- **Copilot suggestions.** With Copilot enabled, use `:Copilot complete` to
+  enter Insert mode and ask for a suggestion. Alt+\\ requests one while
+  typing. A `RequestInlineCompletion` binding needs a focused Insert view.
+  The unrecognized `:Copilot request` prints usage and sends no text.
+  Suggestions appear in italics. Press Ctrl+L to accept or Esc to leave
+  Insert without applying the preview.
+
 - **Copilot sign-in.** After `:Copilot signin`, read the prompt before choosing
   Enable. Each step waits 350 ms after its buttons appear and for queued input
   to drain. Use a new keypress or click to continue. If the explanation

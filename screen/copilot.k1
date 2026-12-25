@@ -3,7 +3,7 @@
 ns editor
 use screen/frame
 
-type inline-cell = { row: size, col: size, width: size, text: string, ghost: bool }
+type inline-cell = { row: size, col: size, width: size, text: string }
 
 fn draw-suggestion(a: *app, f: *frame, w: *window, b: *item, l: layout) {
   let draft = a.copilot.&
@@ -19,13 +19,14 @@ fn draw-suggestion(a: *app, f: *frame, w: *window, b: *item, l: layout) {
   let col = l.cursor-column
   let logical = unicode/source-column(t.line(part.row), w.cursor - t.start(part.row), tabs, a.hx.enabled)
   let glyphs: list[inline-cell] = []
+  let tail: list[{ y: size, part: segment }] = []
   let suffix = t.slice(w.cursor, t.end(part.row).max(w.cursor))
   for text in [draft.suggestion, suffix]: span[string] {
     let ghost = it-index == 0
     let offset: size = 0
     while offset < text.len() and row < bottom {
       let c = text.[offset]
-      if c == '\n' or c == '\r' {
+      if ghost and (c == '\n' or c == '\r') {
         if c == '\n' { row = row + 1; col = 0; logical = 0 }
         offset = offset + 1
         continue
@@ -37,9 +38,21 @@ fn draw-suggestion(a: *app, f: *frame, w: *window, b: *item, l: layout) {
         col = 0
       }
       if row >= bottom break
-      if col + width <= l.width and c != '\t' {
-        let value = if g.printable text.slice(offset, g.end) else "·"
-        glyphs.append(.{ row, col, width, text = value, ghost })
+      if col + width <= l.width {
+        if ghost {
+          let value = if c == '\t' "" else if g.printable text.slice(offset, g.end) else "·"
+          glyphs.append(.{ row, col, width, text = value })
+        } else {
+          // A suggestion moves the suffix on screen. Keep its original
+          // byte range so the normal source renderer can use its syntax.
+          if tail.is-empty() or tail.[tail.len - 1].y != row {
+            let source = segment.0 | .{
+              row = part.row, start = w.cursor + offset, column = logical, inset = col, source = part.source
+            }
+            tail.append(.{ y = row, part = source })
+          }
+          tail.[tail.len - 1].part.end = w.cursor + g.end
+        }
       }
       offset = g.end
       col = col + width
@@ -67,10 +80,21 @@ fn draw-suggestion(a: *app, f: *frame, w: *window, b: *item, l: layout) {
       y = y - 1
     }
   }
-  f.fill(x + l.cursor-column, line, l.width - l.cursor-column, :active)
-  for y in (line + 1).until((row + 1).min(bottom)) { f.fill(w.area.x, y, w.area.width, :paper) }
+  f.fill(x + l.cursor-column, line, l.width - l.cursor-column, :paper)
+  for y in (line + 1).until((row + 1).min(bottom)) {
+    f.fill(w.area.x, y, w.area.width, :paper)
+    f.fill-styled(w.area.x, y, l.gutter - l.lane, :gutter, :gutter-paper)
+  }
   for g in glyphs {
-    let bg: screen/role = if g.row == line :active else :paper
-    f.put(x + g.col, g.row, g.text, g.width, if g.ghost :dim else :text, bg, false)
+    let left = x + g.col
+    if g.width <= 0 or left < 0 or left + g.width > f.cols or g.row < 0 or g.row >= f.rows continue
+    if g.text.is-empty() f.fill-styled(left, g.row, g.width, :suggestion, :paper)
+    else f.put(left, g.row, g.text, g.width, :suggestion, :paper, false)
+    let count = if g.text.is-empty() g.width else 1
+    for i in 0.until(count) { f.cells.[g.row * f.cols + left + i].italic = true }
+  }
+  let marks = search-highlights.0
+  for slice in tail {
+    let _ = draw-content(a, f, w, b, l, slice.part, slice.y, false, marks.&, [], false, :paper)
   }
 }

@@ -378,8 +378,8 @@ ns for app {
         if self.remap(key) return
       }
     }
-    if key == "<A-\\>" and (self.mode is :normal or self.mode is :insert) {
-      self.copilot-command("request")
+    if key == "<A-\\>" and self.mode is :insert {
+      self.request-copilot(false)
       return
     }
     if self.copilot.suggestion.non-empty() {

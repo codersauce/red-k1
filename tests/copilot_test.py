@@ -56,6 +56,32 @@ class CopilotTest(unittest.TestCase):
         e.sees("NORMAL")
         e.quit(":wq\r")
 
+    def test_only_a_focused_insert_request_can_open_a_document(self):
+        e = self.start(None, "copilot.enabled=true", "copilot.debounce_ms=60000",
+                       'keys.normal.F6="RequestInlineCompletion"',
+                       'keys.normal.F7={Copilot="complete"}',
+                       'keys.insert.F6="RequestInlineCompletion"')
+        for key in (":Copilot request\r", ":Copilot complete extra\r", "\x1b[18~"):
+            e.send(key, frame=False)
+            e.sees("Usage: Copilot")
+            e.send("l")
+            e.wait(lambda: "Usage: Copilot" not in e.screen)
+        for key in ("\x1b\\", "\x1b[17~"):
+            e.send(key, frame=False)
+            e.pump_for(0.15)
+        self.assertFalse(self.log.exists())
+        e.send("0i\x1b[17~", frame=False)
+        e.sees("suggestedtext")
+        request = self.expect(e, "textDocument/inlineCompletion")
+        self.assertEqual(request["context"], {"triggerKind": 1})
+        self.assertEqual(len(self.records("textDocument/didOpen")), 1)
+        self.assertEqual(len(self.records("textDocument/inlineCompletion")), 1)
+        e.send("\x1b")
+        e.sees("NORMAL")
+        self.assertFalse(self.records("workspace/executeCommand"))
+        e.quit()
+        self.assertEqual(self.source.read_bytes(), b"text\n")
+
     def test_already_enabled_automatic_then_manual_acceptance(self):
         e = self.start(None, "copilot.enabled=true")
         self.assertFalse(self.log.exists())
@@ -68,7 +94,6 @@ class CopilotTest(unittest.TestCase):
                          {"telemetry": {"telemetryLevel": "off"}})
         self.assertEqual(self.expect(e, "textDocument/didShowCompletion")["item"]["providerData"],
                          {"marker": "fixture"})
-        e.sees("Ctrl-L accept")
         e.sees("🌿abcsuggestedtext")
         self.assertIn("[+]", e.screen)
         self.assertEqual(self.source.read_bytes(), b"text\n")
@@ -99,7 +124,7 @@ class CopilotTest(unittest.TestCase):
         e = self.start()
         e.send("iX")
         self.expect(e, "textDocument/inlineCompletion")
-        e.sees("Ctrl-L accept")
+        e.sees("Xsuggestedtext")
         e.send("\x1b")
         e.send("\x1b")
         e.send(":Copilot disable\r")

@@ -116,6 +116,15 @@ ns for palette {
     next.set-color(:pair-ink, pair.fg)
     next.helix-colors(canvas, pair.bg, pair.fg)
     next.syntax-colors(colors, canvas)
+    if theme-swatch(colors, ["editorGhostText.foreground"]) is :some ghost {
+      next.set-color(:suggestion, ghost.over(bg))
+    } else {
+      let comment = role:syntax-comment.enum-value().as-size()
+      // The editor uses the raw placeholder color when comments have
+      // no color. A dialog may adjust that color for its own surface.
+      let fallback = if next.token-color.[comment] comment else role:hint.enum-value().as-size()
+      next.rgb.[role:suggestion.enum-value().as-size()] = next.rgb.[fallback]
+    }
     let raised: channel-color = .{
       r = (bg.r + 25).min(255),
       g = (bg.g + 25).min(255),
@@ -341,7 +350,7 @@ fn(test-runtime) dialog-colors-match-the-embedded-themes() {
       :popup-frame, :picker-prompt, :picker-field, :picker-bar, :picker-key, :picker-muted, :result-text, :result-detail, :popup, :popup-edge, :choice, :hint,
       :hx-selection, :hx-selection-ink, :hx-active-selection, :hx-active-ink,
       :hx-field, :hx-field-point, :hx-pair-selection, :hx-pair-ink, :hx-pair-point, :hx-pair-point-ink,
-      :hx-point, :hx-active-point, :hx-point-ink, :hx-active-point-ink, :hx-empty, :hx-empty-ink, :hx-candidate, :hx-hint,
+      :hx-point, :hx-active-point, :hx-point-ink, :hx-active-point-ink, :hx-empty, :hx-empty-ink, :hx-candidate, :hx-hint, :suggestion,
       :pair-ink, :pair-paper, :action-bg, :action-text, :result-selection, :preview-focus,
       :filter-blank, :filter-active-blank, :filter-bg, :filter-text, :filter-secondary, :filter-muted, :filter-edge, :filter-active-bg,
       :filter-active-text, :filter-active-secondary, :filter-active-muted, :filter-active-edge,

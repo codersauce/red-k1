@@ -62,7 +62,11 @@ ns for app {
   }
 
   fn start-sign-in(*self) {
-    if self.vim.depth != 0 or value/yes(value/field(self.config, "disable_ai"), false) return
+    if self.vim.depth != 0 return
+    if value/yes(value/field(self.config, "disable_ai"), false) {
+      self.refuse-command("Copilot is disabled by disable_ai = true")
+      return
+    }
     let app = value/prop(value/field(self.config, "copilot"), "command")
     if diagnostics/executable(app).is-none() {
       self.warn("Copilot language server not found: $app")

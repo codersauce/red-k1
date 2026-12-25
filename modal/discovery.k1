@@ -36,7 +36,8 @@ ns for app {
         self.reset-keys()
       },
       "Copilot" -> self.copilot-command(value/str(argument, "")),
-      "RequestInlineCompletion" -> self.copilot-command("request"),
+      "CopilotDismissSignIn" -> self.copilot.login.close(),
+      "RequestInlineCompletion" -> self.request-copilot(false),
       "AcceptInlineCompletion" -> self.accept-copilot(),
       "DismissInlineCompletion" -> self.copilot.clear(),
       "AddSampleInlineComment" -> self.sample-comment(),

@@ -304,7 +304,14 @@ ns for app {
       "update" -> self.start-update(),
       "jobs" -> self.open-messages(true, 0),
       "messages" -> self.open-messages(false, 0),
-      "Copilot" -> self.copilot-command(arg),
+      "Copilot" -> {
+        // Only the command line and its palette entry pair an Insert
+        // transition with a request. A mapped request needs Insert first.
+        if arg == "complete" and self.vim.depth == 0 {
+          if self.mode is :normal { self.enter-insert(self.view().cursor, direct = true) }
+          self.request-copilot(false)
+        } else self.copilot-command(arg)
+      },
       "copy" -> {
         let t = self.text()
         self.copy-text(t.line(t.row(self.view().cursor)))

@@ -28,7 +28,6 @@ type copilot = {
   accepted: string,
   preview: bool,
   automatic: bool,
-  inserting: bool,
   scheduled: bool,
   wanted: bool,
   message-id: size,
@@ -72,7 +71,6 @@ ns for copilot {
     self.revision = b.data.revision
     self.at = a.view().cursor
     self.window = a.focus
-    self.inserting = a.mode is :insert
     self.since = time/read-cpu-counter()
   }
 }
@@ -135,49 +133,56 @@ ns for app {
     }
     if self.vim.depth > 0 return
     if cmd == "enable" or cmd == "disable" { self.copilot-enabled(cmd == "enable"); return }
-    if cmd == "complete" and self.mode is :normal { self.start-insert(self.view().cursor) }
-    if value/yes(value/field(self.config, "disable_ai"), false) {
-      self.refuse-command("Copilot is disabled by disable_ai = true")
-      return
-    }
     if cmd == "signin" { self.start-sign-in(); return }
-    if cmd != "request" and cmd != "complete" and cmd != "restart" and cmd != "signout" {
+    if cmd != "restart" and cmd != "signout" {
       self.notice("Usage: Copilot enable|disable|signin|signout|status|restart|complete")
       return
     }
-    if not c.enabled { self.warn("Copilot is disabled. Use :Copilot enable"); return }
+    if not self.check-copilot() return
     if cmd == "restart" {
       c.close()
       c.enabled = true
-      if self.ensure-copilot() self.say("Copilot: Starting")
+      let _ = self.ensure-copilot()
       return
     }
-    if cmd == "signout" {
-      c.clear()
-      c.login.close()
-      if self.ensure-copilot() { c.sign-out = true }
-      return
-    }
-    self.request-copilot(false)
+    c.clear()
+    c.login.close()
+    if self.ensure-copilot() { c.sign-out = true }
+  }
+
+  fn check-copilot(*self): bool {
+    if self.copilot-allowed() return true
+    if value/yes(value/field(self.config, "disable_ai"), false) self.refuse-command("Copilot is disabled by disable_ai = true")
+    else self.refuse-command("Copilot is disabled; use :Copilot enable to allow source-code transmission")
+    false
+  }
+
+  fn inline-focused(*self): bool {
+    self.mode is :insert and (not self.tree.focus) and self.current-panel().is-none() and self.visible-workspace().is-none()
   }
 
   fn schedule-copilot(*self) {
     let c = self.copilot.&
     c.clear()
     if (not self.copilot-allowed()) or c.failed or self.vim.depth != 0 or self.vim.repeating return
-    if (not self.mode is :insert) or self.tree.focus or self.active().file.path.is-empty() return
+    if (not self.inline-focused()) or self.active().file.path.is-empty() return
     c.capture(self)
     c.scheduled = true
   }
 
   fn request-copilot(*self, automatic: bool) {
+    if self.vim.depth != 0 or self.vim.repeating or not self.inline-focused() return
+    // An explicit action takes over the Insert cursor, even if there is
+    // no suggestion. Escape then uses the recorded edit position.
+    if (not automatic) and not self.hx.enabled { self.vim.insertion.mapped-motion = true }
     let c = self.copilot.&
     c.clear()
     let b = self.active()
     if not provider-path/eligible(self, b) {
-      if not automatic self.warn("Copilot: file excluded, outside workspace, or too large")
+      if not automatic self.refuse-command("Copilot: file excluded, outside workspace, or too large")
       return
     }
+    if (not automatic) and not self.check-copilot() return
     if not self.ensure-copilot() return
     if c.attached != b.data.id or c.path != b.file.path or c.document.language-id != b.syntax.lang {
       c.document.close()
@@ -188,15 +193,13 @@ ns for app {
     c.capture(self)
     c.wanted = true
     c.automatic = automatic
-    if not automatic self.say("Requesting Copilot completion…")
   }
 
   fn copilot-current(*self): bool {
     let c = self.copilot.&
     let b = self.active()
-    if c.inserting and not self.mode is :insert return false
     b.data.id == c.id and b.data.revision == c.revision and b.generation == c.generation and
-      self.view().cursor == c.at and self.focus == c.window and not self.tree.focus
+      self.view().cursor == c.at and self.focus == c.window and self.inline-focused()
   }
 
   fn copilot-reply(*self, result: json) {
@@ -212,9 +215,6 @@ ns for app {
       if c.server is :some srv {
         srv.notify("textDocument/didShowCompletion", std/json/to-string(.{ item }))
       }
-      let preview = text.split-once("\n")
-      let more = if preview.after.is-some() " …" else ""
-      self.say("Ctrl-L accept · F4 inspect · ${preview.before}$more")
       return
     }
     if not c.automatic self.say("No inline suggestion")

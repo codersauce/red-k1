@@ -1,4 +1,55 @@
 #if k1/test ns copilot-tests {
+  fn(test-runtime) a-manual-request-needs-focus-and-stale-replies-cannot-replace-the-preview() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("code.rs", "fn main() {}\n", :none)
+    a.config = config/BUILTIN.merge(config/parse("disable_ai=true").!)
+    a.request-copilot(false)
+    assert(a.msg.is-empty())
+    a.start-insert(3)
+    let provider = a.copilot.&
+    provider.capture(a)
+    assert(a.copilot-current())
+    a.tree.focus = true
+    a.request-copilot(false)
+    assert(a.msg.is-empty())
+    assert(not a.copilot-current())
+    a.tree.focus = false
+    a.moved(4)
+    let item = std/json/to-value(.{ insertText = "other" })
+    a.copilot-reply(:array [item])
+    assert(provider.suggestion.is-empty())
+    assert(provider.server.is-none())
+    assert(a.text().matches("fn main() {}\n"))
+  }
+
+  fn(test-runtime) a-suggestion-only-colors-the-insertion-and-keeps-the-source-intact() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let _ = a.install("code.txt", "before after\nlast\n", :none)
+    a.start-insert(7)
+    a.copilot.capture(a)
+    a.copilot.suggestion = "new"
+    a.surface-size(64, 15)
+    let frame = editor/paint(a)
+    let seen: size = 0
+    for cell in frame.cells {
+      if cell.fg is :suggestion {
+        assert(cell.italic and cell.bg is :paper)
+        seen = seen + 1
+      }
+    }
+    assert-equals(seen, 3)
+    let cursor = a.view().cursor
+    a.copilot.suggestion = "雪\t🌿\nnext"
+    for width in [1, 5, 6, 12, 31, 80]: span[size] {
+      a.surface-size(width, 12)
+      let _ = editor/paint(a)
+      assert(a.text().matches("before after\nlast\n"))
+      assert-equals(a.view().cursor, cursor)
+    }
+  }
+
   fn(test-runtime) each-authorization-step-needs-its-own-visible-frame-and-a-fresh-press() {
     let a = editor/new()
     defer editor/destroy(a)
