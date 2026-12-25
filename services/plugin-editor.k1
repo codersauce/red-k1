@@ -434,8 +434,11 @@ ns for app {
     // Live text takes precedence. File previews must remain in this workspace.
     let path = value/prop(preview, "path")
     if path.is-empty() or w.rpc or w.path.starts-with("fixture:") return .0
-    require w.search-links.resolve(self.root, path) is :some local else { return .0 }
     let row = value/number(value/field(preview, "line"), -1).min(100000000).max(-1) + 1
+    // Resolution itself may cross a share. Preserve the original label
+    // and focus row for a declined preview without resolving its name.
+    require local-path/preview(path) is :some name else { return .0 | .{ path, row } }
+    require w.search-links.resolve(self.root, name) is :some local else { return .0 }
     let id = if self.existing(local) is :some b b.data.id else 0
     .0 | .{ path = local, id, row }
   }

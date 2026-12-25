@@ -15,6 +15,29 @@
     ] { assert(markdown/image-line(text).is-none()) }
   }
 
+  fn(test-runtime) only-local-declarations-can-request-picture-files() {
+    for source in [
+      "![x](//unit.invalid/a/p.png)", "![x](\\\\unit.invalid\\a\\p.png)",
+      "![x](/\\unit.invalid/a/p.png)", "![x](\\/unit.invalid/a/p.png)",
+      "![x](</%5Cunit.invalid/a/p.png>)", "![x](\\??\\UNC\\unit.invalid\\a\\p.png)",
+      "![x](file:////unit.invalid/a/p.png)", "![x](file:///%5Cunit.invalid/a/p.png)",
+      "<img src='//unit.invalid/a/p.png'>", "<p><img src=&#47;&#47;unit.invalid/a/p.png></p>"
+    ]: span[string] {
+      let image = markdown/image-line(source).!
+      assert(not image.remote())
+      assert(image.filename().is-none())
+    }
+    let local = markdown/image-line("![x](file:///tmp/my%20file.png)").!
+    assert-equals(local.filename().!, "/tmp/my file.png")
+    let a = editor/new()
+    defer editor/destroy(a)
+    let text = "<img src='//unit.invalid/a.png'>\n<img src='next.png'>\n"
+    let b = a.install("notes.md", text, :none)
+    finish-index(b)
+    assert(b.markdown.image-at(0).is-none())
+    assert-equals(b.markdown.image-at(1).!.target, "next.png")
+  }
+
   fn(test-runtime) html-image-attributes-end-before-entity-decoding() {
     let line = `<img src="a&amp;b.png" alt="&quot;A&#x26;B&quot; &amp;amp;" width="&#53;0%">`
     let image = markdown/image-line(line).!

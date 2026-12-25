@@ -184,8 +184,7 @@ ns for index {
       let line = t.line(row)
       if t.start(row) + unicode/leading-bytes(line) != start continue
       require image-line(line) is :some image else { continue }
-      let alloc = self.memory.space()
-      self.images.append-in(alloc, image.retained(row, alloc))
+      self.record-image(image, row)
     }
   }
 }

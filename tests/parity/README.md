@@ -822,6 +822,24 @@ Add `--graphics` to check standalone Kitty, iTerm2 and Sixel payloads.
 The [K1 process suite](../picture_network_test.py) covers a temporary
 HTTPS trust root, cancellation, timeouts, scrolling and offline mode.
 
+For [automatic preview paths](preview_paths.py), use the isolated
+[picker and Markdown changes](https://github.com/codersauce/red/commit/61a8e0b5108a30ae9fd3c14fa4b2c0a3cb29c937).
+The [preparation script](prepare_preview_reference.py) imports the path
+helper and those two callers into the pinned editor. It uses the older
+`ImageSource::Local` spelling and verifies tree `c7703702`.
+
+```fish
+python3 tests/parity/prepare_preview_reference.py /path/to/red .cache/preview-reference
+cargo build --manifest-path .cache/preview-reference/Cargo.toml --release --locked -p red --bin red
+python3 tests/parity/preview_paths.py .cache/preview-reference/target/release/red
+```
+
+On Unix, an extra slash before a temporary file mimics the spelling of
+a share while staying on the same computer. The tests compare rendered
+images, visible text, focus colors and the cursor. They also verify that
+explicitly opening the same temporary file still works. These cases do
+not exercise a Windows share.
+
 Run `python3 tests/parity/markdown_images.py .cache/editor-update/target/release/red` for local image labels, missing and invalid files, HTML sizing, source reveal, counts and saved edits. One narrow view checks that `3j` reaches the `t` in `alt` before `x`. The colored-block cases compare the glyph and both colors on every cell. They include a mid-session file replacement, 42 separate thumbnails, a click and two views of one image. Use `--all-themes` to compare the placeholder, revealed source and line selection for each bundled theme.
 
 The tall-picture tests cover wheels, jumps, paging, scrolling with a mapping, selection, resizing and search. After `20j` or undo just below a picture, the reference can paint a line number with no text. The driver checks every other cell, both cursors and all styles. It requires K1 to show the missing text and verifies that the next deletion removes the character under the caret. Use `--strict` to include those cells in the direct comparison. Run `python3 tests/parity/markdown_restore.py .cache/editor-update/target/release/red` to exchange cropped image and diagram views through both standalone editors with tmux. It checks the saved row offset and original file and session bytes in each direction.

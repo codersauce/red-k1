@@ -109,16 +109,7 @@ ns for cache {
   }
 
   fn local-source(*self, base: string, image: markdown/image-ref): source {
-    if image.remote() return .0
-    let name = image.target
-    if name.starts-with("file://") {
-      require markdown/component(name.drop(7)) is :ok target else { return .0 | .{ note = "unreadable" } }
-      name = target
-    }
-    if name.contains('\0') return .0 | .{ note = "unreadable" }
-    #if params.windows {
-      if name.starts-with("\\\\") or name.starts-with("//") return .0 | .{ note = "unreadable" }
-    }
+    require image.filename() is :some name else { return .0 | .{ note = "unreadable" } }
     let file = directory/absolute(base, name)
     let path = if disk/resolve(file) is {
       :ok path -> path,

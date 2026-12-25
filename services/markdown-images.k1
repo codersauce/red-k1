@@ -10,6 +10,19 @@ ns for image-ref {
     self | .{ row, alt = self.alt.copied-in(alloc), target = self.target.copied-in(alloc) }
   }
 
+  fn filename(self): ?string {
+    if self.remote() return :none
+    let name = self.target
+    if name.starts-with("file://") {
+      require component(name.drop(7)) is :ok decoded else { return :none }
+      name = decoded
+    }
+    // A document can use paths relative to its own Windows share.
+    // Keep the existing restriction on explicit network picture names.
+    if not local-path/allowed("", name, params.windows) return :none
+    :some name
+  }
+
   fn remote(self): bool {
     self.target.starts-with-ignore-ascii-case("http://") or self.target.starts-with-ignore-ascii-case("https://")
   }
@@ -122,6 +135,14 @@ fn image-line(line: string): ?image-ref {
 }
 
 ns for index {
+  // Skip just this declaration. Another tag in the same HTML block
+  // may still name a local image.
+  fn record-image(*self, image: image-ref, row: size) {
+    if (not image.remote()) and image.filename().is-none() return
+    let alloc = self.memory.space()
+    self.images.append-in(alloc, image.retained(row, alloc))
+  }
+
   fn image-at(*self, row: size): ?image-ref {
     if self.inlines.is-some() return :none
     let entries = self.images.as-span()
@@ -136,8 +157,7 @@ ns for index {
       let line = unicode/trim-text(t.line(row))
       if not line.starts-with("<") break
       require image-line(line) is :some image else { break }
-      let alloc = self.memory.space()
-      self.images.append-in(alloc, image.retained(row, alloc))
+      self.record-image(image, row)
     }
   }
 }

@@ -35,6 +35,37 @@
     }
   }
 
+  fn(test-runtime) declining-an-automatic-preview-releases-the-last-file() {
+    let before = lifetime/census/live
+    let root = disk/temporary-directory("red-preview").!
+    defer { let _ = std/files/remove-dir(root) }
+    let path = "$root/example.txt"
+    defer { let _ = std/files/remove(path) }
+    let _ = disk/write(path, .0, "", "local contents\n", false).!
+    let p = picker/state.0
+    p.begin(:changed)
+    p.preview-height = 4
+    p.add(.0 | .{ path, title = "first" })
+    p.add(.0 | .{ path = "/$path", title = "second" })
+    p.rank("", true)
+    let retained = lifetime/census/live
+    for i in 0.until(32) {
+      let mark = mem/current-arena().mark()
+      p.index = 1
+      p.preview-location()
+      assert(p.location.is-none())
+      assert(p.preview.contains-string("on another computer"))
+      p.index = 0
+      p.preview-location()
+      mem/current-arena().pop-to-mark(mark)
+      assert(p.preview.is-empty())
+      assert-equals(p.location.!.data.text.line(0), "local contents")
+      assert-equals(lifetime/census/live, retained)
+    }
+    p.close()
+    assert-equals(lifetime/census/live, before)
+  }
+
   fn(test-runtime) preview-reuses-one-window-and-backs-up-at-eof() {
     let baseline = lifetime/census/live
     let temp = std/sys/env("TMPDIR") ? "/tmp"

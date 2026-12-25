@@ -154,7 +154,13 @@ fn draw-location-picker(a: *app, f: *frame) {
     }
     else if layout.preview.height > 0 and p.preview.non-empty() {
       let box = layout.preview
-      let _ = f.label(box.x, box.y, box.width, p.preview, :choice, :popup, false)
+      // A failed preview has one visible line. Keep the same focus
+      // colors as the first row of a loaded file.
+      let focus = entry.row == 1
+      let fg: role = if focus :chosen-text else :choice
+      let bg: role = if focus :preview-focus else :popup
+      if focus f.fill-styled(box.x, box.y, box.width, fg, bg)
+      let _ = f.label(box.x, box.y, box.width, p.preview, fg, bg, false)
     }
   }
   if p.hits.is-empty() {

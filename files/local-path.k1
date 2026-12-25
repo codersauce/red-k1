@@ -48,6 +48,20 @@ fn join(base: string, path: string): ?string {
   else :some directory/absolute(base, path)
 }
 
+// Picker entries may come from a server or plugin. Keep the spelling
+// for selection and check it before even looking up file attributes.
+fn preview(path: string): ?string {
+  if path.is-empty() or path.contains('\0') return :none
+  #if params.windows {
+    let name = plain(path).try
+    if name.starts-with("//") {
+      let base = disk/resolve(".") ? ""
+      if not allowed(base, name, true) return :none
+    }
+    :some name
+  } else if allowed("", path, false) :some path else :none
+}
+
 // Stop ancestor walks at /, /C: or the project share. Probing a server
 // name by itself is a different operation from inspecting a checkout.
 fn root-width(path: string, windows: bool): size {

@@ -92,7 +92,11 @@ ns for state {
     let alloc = self.preview-memory.space()
     // File discovery lists file aliases without descending into linked
     // directories. Resolve the preview separately from the display name.
-    let path = item.path
+    require local-path/preview(item.path) is :some name else {
+      self.preview = "Unable to preview ${item.path}: it is on another computer. Open it to see it".copied-in(alloc)
+      return
+    }
+    let path = name
     if self.files.source is :some slot and disk/os/kind(path.to-c()) == 2 {
       path = disk/workspace-file(slot.root, path) ? path
     }

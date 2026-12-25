@@ -54,7 +54,8 @@ fn preview-for(a: *app, entry: picker/choice): string {
     p.preview-key = entry.path
     p.preview = ""
     p.preview-memory.reset()
-    let file = mem/with-arena(p.preview-memory.space(), disk/read(entry.path, 2 * 1024 * 1024))
+    require local-path/preview(entry.path) is :some name else { return "" }
+    let file = mem/with-arena(p.preview-memory.space(), disk/read(name, 2 * 1024 * 1024))
     if file is :ok img {
       if std/utf8/is-valid(img.content.span-bytes()) and not img.content.contains-string("\0") {
         p.preview = img.content
