@@ -206,6 +206,12 @@ K1 passed `make check`, 17 focused checks and 1,154 sanitizer tests. A separate 
 
 The command `cargo test --locked --offline -p red --release --lib --no-run -j3` built tree `715cba05fc5d5263cfe095bac56c0f520823b07f`. The library test executable had SHA-256 `d83e2680d3a5755fc450e0d0d91ddfd55badbc3dcbc9acab2cf512c09217a139`. All 26 selected tests passed in groups of 15, five, four and two, with 3,508 filtered out. This check did not build the complete newer editor or exercise automatic detection.
 
+**Private tmux sessions.** The Mac development [split-pane check](../tests/parity/tmux_images.py) ran three times against complete Rust `80d78e10` (`7f2a213e0d81`) and three times against published Red 0.17.0. In tmux 3.8 the right pane started at zero-based column 49 of a 96×26 outer terminal. The 16×16 RGBA uploads matched. Each run checked 128, 112, 128, 112 and 128 K1 cells across five views, both inside the pane and in the outer terminal stream. K1 resent the same pixels with the same ID on refocus and deleted the image by ID.
+
+**Protocol checks against the pinned terminal.** The first test mistook the query for an upload. After the driver correction, the comparison checked the [Kitty coordinates](../tests/parity/kitty_cells.py) including the 50×12 image and shutdown. Strict comparison matched Kitty packets at 68 of 76 stages. The remaining eight stages used one split check, two crop checks and five tmux controls.
+
+The iTerm2 comparison had 49 direct matches and one control. Sixel had 15 direct matches and 35 controls. Other checks covered three startup cases with two corrections, four cell sizes, 13 modes and three invalid images. The tests examined terminal data without a physical display.
+
 ### Inserting a Vim register without leaving Insert mode
 
 At `dc09ead0` (tree `ef12a851`), the following [optional bindings](compatibility.md#vim-insert-bindings) let Ctrl-R wait for a register name and F12 insert register `a` directly. The pinned defaults stay unchanged.
