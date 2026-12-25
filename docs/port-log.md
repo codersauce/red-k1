@@ -199,6 +199,8 @@ K1 passed `make check`, 24 focused checks and 1,015 sanitizer tests. A separate 
 
 The wider Mac development run at `6b20c5e` passed all 17 groups against `7f2a213e0d81`. The [Vim Insert tests](../tests/parity/vim_insert_keys.py) covered 78 histories, 791 screens and 312 saves per editor. Other checks covered 88 [Agent draft frames](../tests/parity/agent_prompt.py), 109 [Lua composer screens](../tests/parity/lua_composer.py) with 26 replies and 25 history checks, seven panel search click cases, 26 Agent search screens and five Agent draft requests.
 
+The frozen Apple Silicon archive at `6b20c5e` (terminal SHA-256 prefix `70d160e7c556`) passed 1,015 tests in each ordinary, optimized and sanitizer run, along with self-check, 22 keyboard checks and 63 replays. The process suite passed 624 tests with three skips in 263.573 seconds. Strict signature verification and hidden AppKit checks passed with a 1080×680 capture. The benchmark took 2,215 ms for 100,000 moves and redraws while a guest and other checks were active.
+
 ### Recalling a prompt without sending it
 
 At `c2491ca` (tree `0a2137b9`), pressing Up on the first visible line of a docked draft browses up to 50 distinct prompts from that panel. Down restores the unsent text and cursor. In Insert mode, Ctrl-R opens a literal history search with its own cursor. Up and Down preview matches. Enter accepts one as a single undoable edit. A second Enter sends it. In Normal mode, Ctrl-R still performs redo.
