@@ -252,6 +252,14 @@ Separate checks against the complete Linux Rust `80d78e10` terminal covered thes
 
 Two Kitty scroll steps differed in packet count. At step six Rust sent zero packets and K1 sent one. At step seven Rust sent two and K1 sent one. Neither editor uploaded an image in either step. The cause remains open.
 
+**Kitty-only repeats.** Five traced pairs with the original Debian executable and driver each recorded 33 commands per editor and passed all 12 scroll stages. The full Kitty rerun matched 64 stages directly and checked one split and three crops separately, covering all 68 stages.
+
+In a separate Mac diagnostic, the test paused only the private editor process before sending `G` and resumed it after 179 ms. The original driver treated 120 ms of silence as the end of a response. In all three trials per editor, it saw no packet after `G`. After `gg` it saw two packets from Rust `7f2a213e0d81` and one from the K1 development build.
+
+The [test-only change](../tests/parity/terminal_graphics.py) at `e86207e` waits for the image placement to be deleted after `G` and restored after `gg`. Deadlines stayed unchanged. All three delayed trials per Mac editor then showed one deletion followed by one placement. The full Mac run at `e29d6a8` matched 64 stages directly with one split and three crop controls.
+
+The unchanged Debian terminal (`7ebc960e9874`) repeated the five traced pairs and all 68 Kitty stages with only that driver replaced (SHA-256 prefix `9bd709fa4eff`). The results again showed 33 commands per editor in each pair and 64 direct matches plus four controls. These repeats cover Kitty only. The initial guest failure was untraced.
+
 ### Editing the last sentence and placing the cursor after a linewise paste
 
 At `6236e2f` (tree `e0b54d99`), Vim’s forward sentence and paragraph operators include the final displayed character or trailing newline when they reach the end of the file. A blocked backward motion at the start leaves the text intact. The [operator tests](../tests/prose.k1) check the register, undo and redo as well as the text.
