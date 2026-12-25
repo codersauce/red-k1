@@ -204,6 +204,10 @@ An isolated Mac helper tested all nine ordered pairs of SIGHUP, SIGINT and SIGTE
 
 The final Mac development run tested six mixed sequences twice at each spacing, 0.5 ms and 5 ms. All 24 trials reported the first signal and passed recovery and terminal restoration checks. K1 passed `make check` and 36 [terminal process tests](../tests/terminal_startup_test.py). These trials exercised K1. The [upstream review](#upstream-source-and-dependency-check) of PR #605 covered source only.
 
+The clean Apple Silicon archive at `accef856` (terminal SHA-256 prefix `c250aa3e1c83`) passed `make check verify sanitize desktop bench`, self-check, 22 keyboard checks, 63 replays and 1,123 tests in each ordinary, optimized and sanitizer run. The process suite passed 649 with three skips in 284.773 seconds. The desktop passed strict verification of its ad hoc signature and hidden AppKit checks with a 1080×680 capture. The benchmark took 1,907 ms for 100,000 moves and redraws with a guest active.
+
+The archived terminal repeated all 24 rapid-signal trials in private pseudo-terminals. Every trial reported the first signal, restored settings, completed terminal cleanup, preserved a recovery snapshot of the unsaved draft and kept the original file bytes intact.
+
 ### Binding backward deletion in Vim Insert mode
 
 At `7ad138cb` (tree `596113af`), K1 accepts two new [Insert bindings](compatibility.md#vim-insert-bindings). The default key map stays unchanged. For example, these settings map Ctrl-W to delete the previous word and Ctrl-U to delete back to the indentation, then to the start of the line. The optional Ctrl-C entry returns to Normal mode.
@@ -265,6 +269,8 @@ The [preparation script](../tests/parity/prepare_insert_reference.py) reproduced
 **Second comparison build.** Applying only the unmodified [PR #601](https://github.com/codersauce/red/pull/601) patch (`b6baa4b7`) to that tree produced `6cc004b5b146289e9da8b767fa7607d932ca4f92`. Relative to `80d78e10`, this build changed 26 files with 3,095 additions and 198 deletions. It kept the original lockfile.
 
 The same locked offline terminal command took 2 minutes 30 seconds on Mac and produced SHA-256 `27466a6789e852af5f4414e86f8e3ae2bd2f1c6150d07ce62ba99ab9f8495faf`. The compiler again warned about unused `type_completion_in_block`. The 78 existing typed cases without register input passed against K1 `7ad138cb`.
+
+The locked Rust library test build for tree `6cc004b5` produced SHA-256 `4fb7a3010baa51372af1a1d398f890a365c2a054dd0737248279a27a3799c52c` and the same unused-code warning. All 26 tests selected by `editor::insert_keys::tests::` passed, with 3,515 others filtered out.
 
 ### Keeping a blocked Insert arrow in the same undo step
 
