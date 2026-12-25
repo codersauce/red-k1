@@ -185,6 +185,14 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Selecting code in a Markdown reply
+
+At `cb7a375` (tree `a6182fbc`), Visual selection in a reply copies the displayed code with its indentation and internal blank lines. A long line still copies as one line when the panel wraps it. The language label and frame stay outside the selection and the searchable text. Copying the entire reply keeps the original Markdown.
+
+The [terminal checks](../tests/parity/panel_markdown.py) pasted selections into a disposable file, saved, undid the paste and saved again. The Mac development build passed 24 cases against each of the complete Rust `80d78e10` terminal (`7f2a213e0d81`) and published Red 0.17.0. Each run matched 195 styled screens and verified 48 saves per editor against the expected bytes. Seven earlier regression groups also passed against the complete Rust terminal.
+
+K1 passed `make check` and 1,017 sanitizer tests. The 11 focused sanitizer checks included [copy, search and cursor positions](../tests/panel-markdown.k1) at all 88 widths from 8 through 95 columns. They also checked plain text and which closing fences end a code block.
+
 ### Upstream source and dependency check
 
 At 00:55:00–00:55:10 UTC, Rust Red’s main branch remained at `1c0e8725`. Of the 11 [tracked reports](#rust-red-bugs), nine were closed and #551 and #552 remained open. The locked checks still needed Vimlet 0.2.2 at `77c52609` and `merman` 0.13.1 at `1c0e8725`. The configured registry offered versions through 0.2.1 and 0.12.5 respectively. Comparisons continued against `80d78e10`.
