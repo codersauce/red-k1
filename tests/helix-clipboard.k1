@@ -232,6 +232,72 @@
     assert(a.error)
   }
 
+  fn(test-runtime) empty-clipboard-cannot-replace-helix-selections() {
+    let a = fixture()
+    defer editor/destroy(a)
+    let b = a.active()
+    let revision = b.data.revision
+    let before = a.hx-set().snapshot(mem/current-arena())
+    for answer in [:none, :some ""]: span[?string] {
+      for name in ["+", "*"]: span[string] {
+        a.key("v")
+        assert(a.mode is :visual)
+        test-editor/keys(a, ["\"", name, "R"])
+        assert(a.clip.transfer.operation is :replace)
+        a.clipboard-reply(:ok answer)
+        assert(a.mode is :visual)
+        assert(b.data.text.matches("a bb ccc\n"))
+        assert-equals(b.data.revision, revision)
+        assert-equals(b.data.current, 0)
+        assert-equals(a.hx-set().ranges.len, 2)
+        for r in a.hx-set().ranges {
+          assert-equals(r.anchor, before.ranges.[it-index].anchor)
+          assert-equals(r.head, before.ranges.[it-index].head)
+        }
+        a.key("v")
+      }
+    }
+    test-editor/keys(a, ["2", " ", "R"])
+    a.clipboard-reply(:ok :some "λ")
+    assert(b.data.text.matches("λλ λλ ccc\n"))
+    a.key("u")
+    assert(b.data.text.matches("a bb ccc\n"))
+    assert(not b.data.dirty)
+  }
+
+  fn(test-runtime) empty-clipboard-stops-the-macro-before-its-following-delete() {
+    let a = fixture()
+    defer editor/destroy(a)
+    for action in ["p", "P", "R"]: span[string] {
+      a.hx.store("a", ["\"+${action}d"])
+      test-editor/keys(a, ["\"", "a", "q"])
+      assert(a.clip.transfer.active())
+      a.clipboard-reply(:ok :some "")
+      assert-equals(a.hx.playback.depth, 0)
+      assert(a.text().matches("a bb ccc\n"))
+      assert(not a.active().data.dirty)
+    }
+    a.key("d")
+    assert(a.text().matches("  ccc\n"))
+  }
+
+  fn(test-runtime) linewise-helix-paste-keeps-a-final-bare-return-on-the-original-row() {
+    for prefix in ["", "first\n", "first\r\n"]: span[string] {
+      let a = editor/new()
+      defer editor/destroy(a)
+      a.hx.enabled = true
+      let initial = prefix.concat("abc\r")
+      let b = a.install("test.txt", initial, :none)
+      let newline = if prefix.ends-with("\r\n") "\r\n" else "\n"
+      a.key("g")
+      a.key("e")
+      a.hx-put(["xy\n"], "p", 1)
+      assert(b.data.text.matches("$initial${newline}xy$newline"))
+      a.key("u")
+      assert(b.data.text.matches(initial))
+    }
+  }
+
   fn(test-runtime) history-uses-a-fresh-read-before-each-write() {
     let a = fixture()
     defer editor/destroy(a)

@@ -64,7 +64,7 @@ def respond(stream, msg, values, case):
     reply(stream, msg, values, refused)
 
 
-def trial(exe, reference, case):
+def trial(exe, reference, case, *, no_value=False):
     # A command starting with = simulates a copy in another app.
     initial = None if case == "empty" else "mem"
     values = {"system": initial, "primary": initial}
@@ -77,7 +77,7 @@ def trial(exe, reference, case):
         seq = 0
         for command in CASES[case]:
             if command.startswith("="):
-                values["system"] = command[1:]
+                values["system"] = None if no_value else command[1:]
                 continue
             effects = []
             for key in ([command] if command == '<F12>' else command):
@@ -129,18 +129,32 @@ def terminal(exe, reference, client):
         return frames
 
 
-def compare(red):
-    total = effects = 0
+def compare(red, strict=False):
+    total = effects = protected = 0
     for case in CASES:
         expected = trial(red, True, case)
         actual = trial(BINARY, False, case)
-        for old, new in zip(expected, actual, strict=True):
+        if case == "empty-text" and not strict:
+            # With no payload, preserve every target, undo step and mode.
+            # Reproduce the raw cursor and text differences independently.
+            control = trial(red, True, case, no_value=True)
+            assert actual == control, case
+            assert expected[1][2][0].endswith("1 abb ccc")
+            assert expected[4][2][0].endswith("1 a b ccc")
+            assert all(frame[2][0].endswith("1 a bb ccc") for frame in actual)
+        for j, (old, new) in enumerate(zip(expected, actual, strict=True)):
             assert old[:2] == new[:2], (case, old[:2], new[:2])
+            effects += len(old[1])
+            if case == "empty-text" and not strict and old != new:
+                assert old[2][17].endswith(" 1:2" if j < 3 else " 1:3")
+                assert new[2][17].endswith(" 1:1")
+                protected += 1
+                continue
             for i, (a, b) in enumerate(zip(old[2], new[2], strict=True)):
                 assert a == b, (case, old[0], i, a, b)
             total += 1
-            effects += len(old[1])
-    print(f"{total} clipboard screens and {effects} ordered effects matched across {len(CASES)} cases.")
+    print(f"{total} direct clipboard screens, {protected} no-value controls and "
+          f"{effects} ordered effects across {len(CASES)} cases.")
     rust = terminal(red, True, red)
     for owner, reference in ((red, True), (BINARY, False)):
         frames = terminal(owner, reference, BINARY)
@@ -152,4 +166,6 @@ def compare(red):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("red", type=Path)
-    compare(parser.parse_args().red.resolve())
+    parser.add_argument("--strict", action="store_true", help="Also require raw empty-string matches")
+    args = parser.parse_args()
+    compare(args.red.resolve(), args.strict)

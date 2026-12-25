@@ -155,8 +155,8 @@ ns for app {
         _ -> caret(t, r)
       }
       let prefix: size = 0
-      if linewise and placement == "p" and pos == t.len() and pos > 0 and
-         t.byte-at(pos - 1) != 10 and t.byte-at(pos - 1) != 13 {
+      // Only LF ends a row. Keep a final bare CR with the original text.
+      if linewise and placement == "p" and pos == t.len() and pos > 0 and t.byte-at(pos - 1) != 10 {
         prefix = newline.len()
         text = newline.concat(text)
       }

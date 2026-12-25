@@ -136,10 +136,17 @@ ns for app {
     let write-only = if (t.target is :primary) c.capabilities.primary is :write-only
                      else c.capabilities.system-write-only
     let fragments = c.fragments(t.target, value, write-only)
+    // Empty text cannot authorize an edit. Check the complete payload,
+    // since real multi-selection yanks can include empty fragments.
+    if fragments.is-empty() or (fragments.len() == 1 and fragments.[0].is-empty()) {
+      if t.operation is :copy-from { self.hx-copy-unavailable(); return }
+      if t.operation is :replace or t.operation is :before or t.operation is :after or t.operation is :insert {
+        self.hx.playback.cancel()
+        return
+      }
+    }
     if t.operation is :copy-from {
-      if fragments.is-empty() or (fragments.len() == 1 and fragments.[0].is-empty()) {
-        self.hx-copy-unavailable()
-      } else self.hx-copy-source(name, fragments)
+      self.hx-copy-source(name, fragments)
       return
     }
     if t.operation is :play-macro {
@@ -163,7 +170,6 @@ ns for app {
       self.hx-transfer(name, :write-history selected, 1, next.as-span())
       return
     }
-    if fragments.is-empty() and not t.operation is :repeat-search _ return
     if t.operation is {
       :repeat-search forward -> self.hx-repeat-search(fragments, forward, t.count),
       :after -> self.hx-put(fragments, "p", t.count),
