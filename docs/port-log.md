@@ -205,6 +205,12 @@ Against the isolated Rust `ec516f8d` terminal, 11,041 key states matched directl
 
 ## 25 December 2026
 
+### Preserving an unsaved draft when an update is unavailable
+
+The test-only change at `83484beb` checked `:update` and F6 bound to `UpdateRed` on disposable, unmanaged copies of the editor. Both commands refused the update while leaving the draft editable. The [offline driver](../tests/parity/update_action.py) verified undo, the original file bytes, unchanged executable hashes and the absence of extra installation files. It contacted no server, downloaded nothing and installed no update.
+
+The Mac archive at `bc8e6b70` matched both refusals per editor against each of complete Rust `80d78e10` (`7f2a213e0d81`) and published Red 0.17.0. The K1 terminal digest matched `5777a43ca8b5` before and after. An earlier Mac development run covered the same two commands.
+
 ### Applying repository exclusions in file and text searches
 
 At `bc8e6b70` (tree `79124880`), K1 uses `info/exclude` in directory listings, the file picker, filename searches and content searches. It resolves a relative `gitdir` from the checkout and a relative `commondir` from the Git directory. Without `commondir` it uses that Git directory directly.
