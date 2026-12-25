@@ -393,6 +393,14 @@ and undo, including Markdown hard breaks, symlinks, Save As and mixed line endin
 
 Run `python3 tests/parity/multi_servers.py .cache/editor-update/target/release/red` with local recording servers and a disposable language pack. Check each recipient, URI, language ID, version, unsaved edit, save, undo and close. The tests reload settings while the draft is dirty and check Save As with a formatter on either server. [Ownership tests](../companions.k1) also move an active server between primary and companion slots while preserving its diagnostics and pending request.
 
+Run `python3 tests/parity/lsp_ping.py .cache/editor-update/target/release/red`
+to compare a user-defined `DoPing` binding. The local servers record
+the exact query and request ID. Check that only one ready server gets
+the ping and that repeated presses use the same recipient. The driver
+reports differences in which eligible server Rust chooses. It also
+compares the screen, edits, saves and undo with both declaration orders
+and with language services disabled.
+
 Run `python3 tests/parity/lsp_output.py .cache/editor-update/target/release/red` on macOS or Linux to send 1,500 ordinary keystrokes through full document synchronization. The local readers consume immediately, pause for 180 ms, or stop until the editor warns. Compare every received version, both saves, undo, shutdown and the behavior of a healthy second reader. Use `--strict` to expose the stopped process lifetime difference.
 
 Run `python3 tests/parity/format_reload.py .cache/editor-update/target/release/red` to replace, remove or retain a language server while an ordinary save or Save As waits for formatting. The fixture leaves the request unanswered until reload or an explicit release. Compare both files, undo, late edits, competing writes and both servers’ document messages.

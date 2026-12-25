@@ -110,7 +110,7 @@ fn repeats-binding(action: json, vim-command: bool): bool {
   if name is {
     "DeleteCurrentLine" or "DeleteCurrentLines" or "YankCurrentLine" or "YankCurrentLines" or
     "DeletePreviousChar" or "DeleteWord" or "InsertTab" or "InsertNewLine" -> true,
-    "ToggleWrap" or "TogglePaneZoom" or "SplitVertical" or "SplitHorizontal" or
+    "DoPing" or "ToggleWrap" or "TogglePaneZoom" or "SplitVertical" or "SplitHorizontal" or
     "NextWindow" or "PreviousWindow" or "MoveWindowLeft" or "MoveWindowRight" or
     "MoveWindowUp" or "MoveWindowDown" or "ResizeWindowLeft" or "ResizeWindowRight" or
     "ResizeWindowUp" or "ResizeWindowDown" -> true,

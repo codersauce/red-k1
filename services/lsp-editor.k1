@@ -493,6 +493,18 @@ ns for app {
     self.start-format-save(b, name, target, close)
   }
 
+  // DoPing can test a connection even when this file has no server.
+  // Prefer an attached server and leave any pending navigation intact.
+  fn ping-language-server(*self) {
+    let target = self.active().language.first-ready(fn _. true)
+    if target.is-none() {
+      for s in self.servers {
+        if s.ready and not s.failed { target = :some s; break }
+      }
+    }
+    if target is :some s { let _ = s.request("workspace/symbol", `{"query":""}`) }
+  }
+
   fn request-language(*self, action: lsp/action, arg: string) {
     if action is :hover { self.request-hover(); return }
     let b = self.active()

@@ -1,0 +1,56 @@
+#if k1/test ns language-tool-tests {
+  fn(test-runtime) ping-does-not-launch-a-server-or-replace-a-pending-request() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("sample.rs", "fn sample() {}\n", :none)
+    assert(a.editor-action("DoPing", :null))
+    assert(a.servers.is-empty())
+    let s = lsp/spawn("rust", std/json/to-value(.{ command = "cat" }), a.root).!
+    a.servers.append-in(a.registry.space(), s)
+    b.language.attach(s, "rust")
+    let start = s.serial
+    assert(a.editor-action("DoPing", :null))
+    assert-equals(s.serial, start)
+    s.ready = true
+    let id = s.request("textDocument/definition", "{}")
+    s.pending = .0 | .{ action = :definition, id }
+    assert(a.editor-action("DoPing", :null))
+    assert-equals(s.serial, id + 1)
+    assert(s.child.outgoing.view().contains-string(`"method":"workspace/symbol","params":{"query":""}`))
+    a.language-message(s, std/json/to-value(.{ id = s.serial, result = "ignored" }))
+    assert-equals(s.pending.id, id)
+    assert(s.pending.action is :definition)
+    assert(b.data.text.matches("fn sample() {}\n"))
+    assert(not b.data.dirty)
+    s.failed = true
+    assert(a.editor-action("DoPing", :null))
+    assert-equals(s.serial, id + 1)
+  }
+
+  fn(test-runtime) ping-prefers-the-current-file-and-uses-only-one-live-server() {
+    let a = editor/new()
+    defer editor/destroy(a)
+    let b = a.install("test.txt", "hello", :none)
+    let options = std/json/to-value(.{ command = "cat" })
+    let other = lsp/spawn("other", options, a.root).!
+    let current = lsp/spawn("current", options, a.root).!
+    a.servers.append-in(a.registry.space(), other)
+    a.servers.append-in(a.registry.space(), current)
+    other.ready = true
+    current.ready = true
+    let first = other.serial
+    let second = current.serial
+    b.language.attach(current, "current")
+    assert(a.editor-action("DoPing", :null))
+    assert-equals(other.serial, first)
+    assert-equals(current.serial, second + 1)
+    current.failed = true
+    assert(a.editor-action("DoPing", :null))
+    assert-equals(other.serial, first + 1)
+    assert-equals(current.serial, second + 1)
+    other.failed = true
+    assert(a.editor-action("DoPing", :null))
+    assert-equals(other.serial, first + 1)
+    assert-equals(current.serial, second + 1)
+  }
+}

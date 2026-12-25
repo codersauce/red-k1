@@ -76,6 +76,7 @@ ns for app {
       "DumpDiagnostics" -> self.dump("di"),
       "DumpCapabilities" -> self.dump("dc"),
       "DumpTimers" -> self.dump("dt"),
+      "DoPing" -> self.ping-language-server(),
       "FilePicker" -> self.begin-picker(:files, ""),
       "OpenThemeBrowser" -> self.begin-picker(:themes, ""),
       "ViewLogs" -> self.view-log(),
