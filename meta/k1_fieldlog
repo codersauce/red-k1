@@ -276,6 +276,21 @@ results in the [port log](../docs/port-log.md).
   waiting for a reader before the first frame. The [tests](../tests/terminal_test.py)
   cover a stopped reader, a slow one that resumes and suspension.
 
+## 2026-12-25 · Bounded scans and retained text
+
+- **String offsets count bytes.** At `accef85` the [Vim word scan](../modal/insert-backwards.k1)
+  examines at most 64 trailing ASCII bytes before falling back to one
+  forward pass. A Unicode prepend character can share a grapheme with
+  an ASCII letter. Check that boundary before taking the short path.
+  Each branch returns a byte offset into the same line.
+- **Retain resolved values with their owner.** At `dc09ead0` a
+  [register insertion](../modal/insert-registers.k1) reserves its place in
+  the change before a clipboard request. A record update copies the
+  string handle, so use `copied-in` to keep the bytes in the tape's arena.
+  A rejected reply leaves its slot empty. Repeating the change then
+  keeps later insertions in the right order. The [tests](../tests/insert-registers.k1)
+  release scratch after a reply and exercise 32 consecutive replacements.
+
 ## Source size and compile time
 
 | Revision | K1 lines | Native C/ObjC lines |
@@ -320,6 +335,7 @@ results in the [port log](../docs/port-log.md).
 | d706b65 | 134,168 | 4,500 |
 | 2a7787d | 134,804 | 4,547 |
 | 2c40666 | 137,088 | 4,608 |
+| accef85 | 138,304 | 4,613 |
 
 Count physical lines, including comments, blanks and tests. Use
 `git grep -c '^' REV -- '*.k1'` and sum the counts. For native code use
@@ -409,6 +425,8 @@ Count physical lines, including comments, blanks and tests. Use
 | 2a7787d | Desktop | 253 ms | 266 ms |
 | 2c40666 | Terminal | 259 ms | 270 ms |
 | 2c40666 | Desktop | 262 ms | 278 ms |
+| accef85 | Terminal | 254 ms | 270 ms |
+| accef85 | Desktop | 257 ms | 269 ms |
 
 The five desktop checks including tests at `b129ec7` took 215, 322, 414,
 349 and 316 ms. The spread makes it hard to infer a trend from that row.
@@ -547,6 +565,15 @@ a [broken asset manifest](k1_wishlist.md#language-gaps).
 | 2c40666 | `./tools/k1 check .` | 6.25 s | 0.23 s | 0.23 s |
 | 2c40666 | `./tools/k1 build .` | 6.60 s | 0.74 s | 0.75 s |
 | 2c40666 | `./tools/k1 build . --optimize` | 12.82 s | 2.76 s | 4.29 s |
+| accef85 | `./tools/k1 check .` | 7.18 s | 0.23 s | 0.23 s |
+| accef85 | `./tools/k1 build .` | 6.93 s | 0.74 s | 0.75 s |
+| accef85 | `./tools/k1 build . --optimize` | 12.81 s | 2.61 s | 4.08 s |
+
+At `accef85`, the optimized edits took 6.84, 4.08 and 4.07 s. Each of the
+six edited binaries printed its updated version. Uncached checks excluded
+5.995 s of terminal setup and 6.355 s of desktop setup. No guest or
+parallel K1 build ran. The one-minute load average rose from 8.68 to 10.41.
+The later register insertion change at `dc09ead0` is outside this sample.
 
 At `2c40666`, the optimized edits took 7.18, 4.29 and 4.28 s. All six
 edited binaries printed the expected version. Uncached checks excluded
