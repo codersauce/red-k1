@@ -217,6 +217,10 @@ An earlier run of 152 histories against `b18b8b7a7d6a` differed in ten cases inv
 
 K1 passed 24 focused tests, `make check` and 1,147 sanitizer tests.
 
+**Before the final mouse change.** The Mac development build passed 20 local process tests and 49 comparison groups against the complete Rust terminal (`7f2a213e0d81`). Seven invocations of the [Helix clipboard driver](../tests/parity/helix_clipboard.py) rejected case arguments before running any trials.
+
+A separate invocation without case arguments on that same development build passed 38 cases with 315 grids and 135 clipboard effects. Three client and owner pairings checked 15 terminal frames, four OSC 52 writes and two saves. These results are separate from the 49 groups.
+
 ### Reporting the first POSIX shutdown signal
 
 At `accef856` (tree `977761e0`), K1 retains the first close request when the shell and terminal send more than one signal. After saving recovery data and restoring the terminal, K1 reports the first signal to the parent.
@@ -353,6 +357,10 @@ The [test-only change](../tests/parity/search_views.py) at `7e3fffa4` waits for 
 The rerun included 36 search histories, 45 event histories, 67 search edit cases, 90 color checks, 64 immediate search histories, 101 drafts, 46 expression cases and 18 file switches. Six large-file cases matched 54 screens and 12 saves per editor.
 
 Static checks verified the PE headers, DLLs and resources of the Windows x64 console (`54c3517bbdd7`) and GUI (`9fcf40b9efa7`). The Intel Mac terminal (`d0912d3b2944`) and desktop (`cb43950cf2a3`) also passed static checks. These checks did not launch the applications.
+
+**Windows under Wine 8.** The unchanged `e76d582` Windows pair passed the offline smoke test. Seven hashes were verified three times. The checks covered files, private state, the console, Helix, Lua, session ownership, ten runtime exports, seven filetype reports and cleanup across 26 folders. The 1072×634 frame (`35921dcdd313`) and picture (`98a351f63945`) passed verification.
+
+Across three restarts of `trial`, the generation numbers at launch, in the previous checkpoint and in the latest checkpoint were `1/1/2`, `2/3/4` and `4/4/5`. The prepared 1,010-byte draft remained intact and `Trial` used a separate folder. These checks covered neither search-specific behavior nor native Windows.
 
 **Debian 12 terminal at `e76d582`.** A four-vCPU x86-64 QEMU guest with loopback and no network adapter verified 1,881 inputs. All self-checks and 22 keyboard checks passed. Ordinary, optimized and sanitizer runs each passed 1,108 tests. The process suite passed 644 with seven skips in 578.992 seconds. The guest and host verified package `05d0af2dead1` and the identical built and installed terminals (`62a3cfa1d1c6`). Each passed 63 replays. The guest completed the additional comparisons successfully.
 
