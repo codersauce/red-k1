@@ -23,12 +23,17 @@ static volatile sig_atomic_t stop, resize, suspend_editor;
 static void note_signal(int sig) {
     if (sig == SIGWINCH || sig == SIGCONT) resize = 1;
     else if (sig == SIGTSTP) suspend_editor = 1;
-    else stop = sig;
+    /* A closing terminal and its shell can both signal us. Report the
+     * first request after saving the draft and restoring the terminal. */
+    else if (!stop) stop = sig;
 }
 
 void rk_signals(void) {
     struct sigaction a = {0};
     sigemptyset(&a.sa_mask);
+    sigaddset(&a.sa_mask, SIGHUP);
+    sigaddset(&a.sa_mask, SIGTERM);
+    sigaddset(&a.sa_mask, SIGINT);
     a.sa_handler = note_signal;
     int signals[] = {SIGWINCH, SIGTSTP, SIGCONT, SIGTERM, SIGHUP, SIGINT};
     for (size_t i = 0; i < sizeof signals / sizeof *signals; i++)

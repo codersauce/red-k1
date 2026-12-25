@@ -62,6 +62,16 @@ class TerminalStartupTest(unittest.TestCase):
                 for b in json.loads(snapshot.read_text())["buffers"]
             ))
 
+    def test_repeated_shutdown_requests_preserve_the_first_signal_and_draft(self):
+        for first, more in (
+            (signal.SIGHUP, (signal.SIGHUP,) * 3),
+            (signal.SIGTERM, (signal.SIGTERM,) * 3),
+            (signal.SIGHUP, (signal.SIGTERM,)),
+            (signal.SIGTERM, (signal.SIGHUP,)),
+        ):
+            with self.subTest(first=first, more=more):
+                self.assertEqual(interrupt(BINARY, False, first, "dirty", followups=more), (True, True, True))
+
     def test_each_signal_returns_the_terminal_and_preserves_dirty_text(self):
         for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             for phase in ("query", "dirty"):

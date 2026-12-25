@@ -9,6 +9,7 @@ import signal
 import sys
 import tempfile
 import termios
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from replay import CONFIG
@@ -53,7 +54,7 @@ def before_queries(terminal):
     return ENABLE in terminal.raw and terminal.raw.index(ENABLE) < first
 
 
-def interrupt(exe, rust, sig, phase, ext="txt"):
+def interrupt(exe, rust, sig, phase, ext="txt", *, followups=()):
     with editor(exe, rust, ext) as (terminal, path):
         if phase != "query":
             terminal.sees("NORMAL")
@@ -70,6 +71,11 @@ def interrupt(exe, rust, sig, phase, ext="txt"):
             terminal.send("\x1b", frame=False)
             terminal.wait(lambda: b"NORMAL" in terminal.raw[marker:])
         terminal.proc.send_signal(sig)
+        for other in followups:
+            time.sleep(0.005)
+            if terminal.proc.poll() is not None:
+                break
+            terminal.proc.send_signal(other)
         terminal.wait(lambda: terminal.proc.poll() is not None, timeout=8)
         terminal.pump(0)
         # A readiness poll clears the kernel's transient PENDIN flag on macOS.
