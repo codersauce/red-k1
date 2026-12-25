@@ -240,6 +240,8 @@ In `test_git_actions_keep_unrelated_changes_on_disk_and_in_the_index`, the `hunk
 
 Retrying `make bench` rebuilt the terminal (`488aae3d14af`), so the additional byte-equality check against the original binary failed. The rebuilt terminal took 1,963 ms for 100,000 moves and redraws with QEMU and other tests active. The process retry and benchmark used different executables.
 
+The rebuilt terminal passed a separate self-check, 63 K1 replays and the full process suite. Of 653 methods, 650 passed and three skipped in 283.525 seconds. It repeated all 19 groups against `7f2a213e0d81` with the same cases, counts and controls as the original executable. Its digest matched `488aae3d14af` before and after these checks.
+
 Static checks verified x86-64 architecture and local signatures on the Intel Mac terminal (`b9a6cc390c5e`) and desktop (`9b7be3e3f6e2`). The Windows x64 console (`ad4ca1cd6983`) and GUI (`8dd6de1dc5b6`) passed subsystem, system DLL and resource checks. These checks did not run the applications.
 
 ### Keeping Helix paste counts and panel input separate
@@ -2070,7 +2072,7 @@ At 13:55:04–13:56:01 UTC on December 25, the Rust source review covered three 
 
 The configured registry still lacked `detty` 0.2.0 at `c5a0879d`, `merman` 0.13.1 at `627a57d8` and Vimlet 0.2.2 at `77c52609`. Nine of the 11 tracked reports remained closed. Only #551 and #552 were open. The editor comparison target stayed at `80d78e10`.
 
-The 14:55:02–14:55:15 UTC recheck on December 25 found main still at `c5a0879d`. The locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` at `c5a0879d`. The 11 tracked reports were unchanged.
+The 14:55:02–14:55:15 and 15:55:02–15:55:16 UTC rechecks on December 25 found main still at `c5a0879d`. The locked checks still lacked Vimlet 0.2.2 at `77c52609`, `merman` 0.13.1 at `627a57d8` and `detty` 0.2.0 at `c5a0879d`. Nine of the 11 tracked reports remained closed and #551 and #552 remained open. The comparison target stayed at `80d78e10`.
 
 ### Editing a multiline draft
 
